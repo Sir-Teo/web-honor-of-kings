@@ -13,7 +13,11 @@ Use a landscape viewport. Choose Arthur, Angela, or Hou Yi and confirm to enter 
 
 ## GitHub Pages
 
-The Pages workflow verifies the full regression suite before building and deploying pushes to `main`. Run the same checks locally:
+Play the published build at [teozeng.dev/web-honor-of-kings](https://teozeng.dev/web-honor-of-kings/).
+
+Pages currently publishes the locally verified static build from `codex/gh-pages`. On October 29, 2026, GitHub blocked the custom `main` workflow before execution because of an account billing/spending-limit issue. All 2,368 tests and the Pages build passed locally; the separate [Pages build and deployment succeeded](https://github.com/Sir-Teo/web-honor-of-kings/actions/runs/40988333506). The live `deployment.json` identifies the gameplay source commit.
+
+The custom workflow verifies the full regression suite before building and deploying pushes to `main`. To use it for subsequent automatic releases, resolve the account billing issue and switch the repository's Pages source to **GitHub Actions**. Until then, publishing a new verified build requires updating `codex/gh-pages`. Run the same checks locally:
 
 ```sh
 npm ci
