@@ -1,0 +1,74 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Root Type="Assets.Scripts.GameLogic.CActorInfo">
+  <ActorName>基地</ActorName>
+  <eventIDs Type="System.Int32[]" />
+  <useMecanim>0</useMecanim>
+  <DoubleJoystick>0</DoubleJoystick>
+  <animSubType>0</animSubType>
+  <ArtPrefabLOD Type="System.String[]">
+    <Item Type="System.String">Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationBlue_0_LOD1</Item>
+    <Item Type="System.String">Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationBlue_0_LOD1</Item>
+    <Item Type="System.String">Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationBlue_0_LOD2</Item>
+    <Item Type="System.String">Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationBlue_0_LOD3</Item>
+    <Item Type="System.String">Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationBlue_0_LOD4</Item>
+    <Item Type="System.String">Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationBlue_0_LOD0</Item>
+  </ArtPrefabLOD>
+  <SkillEffectPath>Prefab_Characters/Prefab_Organ/PVP_P_StationBlue_01_5v5_Low.prefab</SkillEffectPath>
+  <enemyCampUseDifferentArtPrefab>0</enemyCampUseDifferentArtPrefab>
+  <ArtLobbyShowLOD Type="System.String[]">
+    <Item Type="System.String"></Item>
+    <Item Type="System.String"></Item>
+  </ArtLobbyShowLOD>
+  <ArtLobbyShowInfoSetPaths Type="System.String[]">
+    <Item Type="System.String"></Item>
+    <Item Type="System.String"></Item>
+  </ArtLobbyShowInfoSetPaths>
+  <SoundBanks Type="System.String[]" />
+  <SkinPrefab Type="Assets.Scripts.GameLogic.SkinElement[]" />
+  <UseNewAnimaSoundType>0</UseNewAnimaSoundType>
+  <shadowHeight>6.746391</shadowHeight>
+  <AnimaSound Type="Assets.Scripts.GameLogic.AnimaSoundElement[]" />
+  <TransConfigs Type="Assets.Scripts.GameLogic.TransformConfig[]">
+    <Item Type="Assets.Scripts.GameLogic.TransformConfig">
+      <Offset Type="UnityEngine.Vector3">
+        <x>0</x>
+        <y>0</y>
+        <z>0</z>
+      </Offset>
+      <Scale>1</Scale>
+    </Item>
+  </TransConfigs>
+  <InteractiveAnimaVfx Type="Assets.Scripts.GameLogic.InteractiveAnimaVfxElement[]" />
+  <LobbySoundBanks Type="System.String[]" />
+  <LobbyScale>1</LobbyScale>
+  <LobbyScale2>1</LobbyScale2>
+  <collisionType>2</collisionType>
+  <iCollisionCenter Type="VInt3">
+    <x>0</x>
+    <y>800</y>
+    <z>0</z>
+  </iCollisionCenter>
+  <iCollisionSize Type="VInt3">
+    <x>2400</x>
+    <y>7000</y>
+    <z>3500</z>
+  </iCollisionSize>
+  <iBulletHeight>400</iBulletHeight>
+  <iAttackLineHeight>3200</iAttackLineHeight>
+  <fowVolume>0</fowVolume>
+  <fowUpdateFrameCnt>0</fowUpdateFrameCnt>
+  <BtResourcePath>WrapperAI/Organ/CrystalWithAttack</BtResourcePath>
+  <deadAgePath></deadAgePath>
+  <ActSounds Type="Assets.Scripts.GameLogic.ActSound[]" />
+  <callMonsterConfigID>0</callMonsterConfigID>
+  <vibrationFiles Type="System.String[]" />
+  <hudHeight>4700</hudHeight>
+  <hudScale Type="VInt3">
+    <x>1000</x>
+    <y>1000</y>
+    <z>1000</z>
+  </hudScale>
+  <actorVolume>0</actorVolume>
+  <actorHeight>0</actorHeight>
+  <HudType>6</HudType>
+</Root>

@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "authority": "Original passive rowA4 copy composed with common AGE startup gate; successful Action construction/rate remain prepared.",
+  "row50028": {
+    "sourceKey": "cc02015efe411ace",
+    "sourceSha256": "771a61c90305f1e92ab12754692ba57c37433ab9369411d35b38a5ea85c7d3ec",
+    "index": 261,
+    "offset": 48176,
+    "bytesHex": "6cc30000000000000000000000000000c1034cee00254001c1034cee00443d01c1034cee002d4001010000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000",
+    "sha256": "23dd000d2ca4b4815b3f5333184fb781654051c2c7d94966f480232ecda8c88c"
+  },
+  "fixtures": [
+    {
+      "rowA4": 1,
+      "contextD72": false,
+      "frameDeltaMs": 0,
+      "owner60": 1,
+      "initialActionUpdateRequests": [
+        0
+      ]
+    },
+    {
+      "rowA4": 1,
+      "contextD72": false,
+      "frameDeltaMs": 16,
+      "owner60": 1,
+      "initialActionUpdateRequests": [
+        16
+      ]
+    },
+    {
+      "rowA4": 1,
+      "contextD72": false,
+      "frameDeltaMs": 66,
+      "owner60": 1,
+      "initialActionUpdateRequests": [
+        66
+      ]
+    },
+    {
+      "rowA4": 0,
+      "contextD72": false,
+      "frameDeltaMs": 66,
+      "owner60": 0,
+      "initialActionUpdateRequests": []
+    },
+    {
+      "rowA4": 2,
+      "contextD72": false,
+      "frameDeltaMs": 66,
+      "owner60": 0,
+      "initialActionUpdateRequests": []
+    },
+    {
+      "rowA4": 0,
+      "contextD72": true,
+      "frameDeltaMs": 66,
+      "owner60": 0,
+      "initialActionUpdateRequests": [
+        66
+      ]
+    }
+  ],
+  "source": [
+    {
+      "rva": "0x2f46438",
+      "length": 88,
+      "bytesHex": "ff4301d1fe1b00f9f44f04a948dc00d0f30300aa08cd42f900013fd6685640f949d800f00a02805200810091283d41f96a8a00b900013fd629008052685640f960a601a9099142393f050071693a40f9ea179f1a6a820139",
+      "sha256": "daab12d269aa60ee3523131bf4d05eab08ec2f490849ec01ed07313467056d0a"
+    },
+    {
+      "rva": "0x2f46cd8",
+      "length": 232,
+      "bytesHex": "fe0f1df8f65701a9f44f02a9560040f9f30302aa2a0040f9f40301aa2b0840b9f50300aac84a40f9c99a40b91f010aeb20014b7a40030054880100b40a0d40b95f01096b21010054090940b929050071090900b9a1000054090140f9e00308aa290940f920013fd6880240f9c84a00f9890640f9c94e00f98a0a40f9ca5200f9e80000b40a0d40b95f01096b81000054090940b929050011090900b9e8dc00d0e00315aa081947f900013fd648dc00d0690240f90a000012e00315aae10314aae20313aaf44f42a92aad0339f65741a9032d43f9fe0743f860001fd6e8dc00d0039947f960001fd6",
+      "sha256": "cd0ed86b98b2084f7ee681103c1b7898f151c4e70fd9c04b2caefffecb693f6a"
+    },
+    {
+      "rva": "0x2f462ec",
+      "length": 20,
+      "bytesHex": "085440f9089542391f010071e0079f1ac0035fd6",
+      "sha256": "31ef8a05f60bc87f0a346bb03e4fe96a3ea50ef0d0d9f6bd0e97b5ca3a808086"
+    },
+    {
+      "rva": "0x2d2a350",
+      "length": 84,
+      "bytesHex": "880240f9085d40f9e00314aae10315aa00013fd688824139e8000035c80240f969f000b0000142f9281d42f900013fd620010036c80240f929ed00d0ea1b40f908d141f9400140f9015940b928c141f900013fd6",
+      "sha256": "4b8d7369c12926bba9dfd3a714517609cd272d52e99b9ddb42f8eca00d147456"
+    },
+    {
+      "rva": "0x36a6de4",
+      "length": 8,
+      "bytesHex": "00c87539c0035fd6",
+      "sha256": "4553b87ad783b10ec5489ca5b9e2131e94670a802b13f310a7e419b5347a4fd2"
+    }
+  ],
+  "facts": [
+    "Passive initialization2f4647c compares physicalrowA4==1 and stores owner60. Actual50028 A4=1; value2 is not treated as true by this producer.",
+    "Common initializer2d2a350..3a0 testsowner60 OR actuallevelcontextD72 and forwards currentFrameSynchr58 unchanged to initialAction.Update before return.",
+    "A5 is separate:2f462ec readsrowA5 nonzero and2f46cd8 stores that result into executioncontextEB. Actual50028 A5=0; this is not the owner60 immediate gate.",
+    "Requestedinitialupdate0 remains0; fresh AGE Tick0 entry is separately gated on positive localAction time."
+  ],
+  "contract": {
+    "targetCalls": 0,
+    "construction": "Prepared successful Action handle, context/root/frame and nonmutating ownerB8 callback.",
+    "actionUpdate": "Request recorder only; actualrate/scaling/track runner not executed here."
+  },
+  "limits": [
+    "Actual event/controller/passive row installation remains caller-admitted; no universal spawning or reinstallation claim.",
+    "No forced66ms or universalunitrate. Initial rawdelta is not automatically equal to Action local progress.",
+    "Actual R0 HitTrigger positiveTick, 900032 successfulselfrequest/overlay/lifecycle and whole manager ordering remain separate."
+  ]
+}

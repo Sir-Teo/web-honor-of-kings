@@ -1,0 +1,110 @@
+{
+  "recordedAt": "2026-10-28T13:37:39.773330+00:00",
+  "authority": "Scoped source/CPU integration and browser GPU presentation checkpoint. Full fidelity remains unfulfilled.",
+  "checks": [
+    {
+      "command": "npm test",
+      "passed": 508,
+      "failed": 0,
+      "durationMs": 11352.111,
+      "log": "/tmp/hok-native-s1-visual-final-tests.log",
+      "sha256": "99ff412ec659ae57cfbaecac02f139ce9ef11b4b7e3f32d2a33e5771489205de"
+    },
+    {
+      "command": "npm run build",
+      "result": "passed",
+      "viteSeconds": 9.7,
+      "log": "/tmp/hok-native-s1-visual-final-build.log",
+      "sha256": "19a6ffb379eaa71b1ad40442fa2388c7ef3a07528d47126ed8517d74a9b7f1ac",
+      "warning": "Chunk-size advisory"
+    }
+  ],
+  "implementation": [
+    "Five ordinary S1 children with source raw offsets, integer spawn, stored destination, velocity/acceleration and source event boundaries.",
+    "Separate source hit windows and query clocks; configured sphere/rotated-box 2D adapter for known heroes/lane units.",
+    "Source action lifetime fixes deletion at the actual fountain by the legacy rectangle. Regression covers birth,200ms entry,exact1000ms and strict crossing.",
+    "Authenticated LOD4 shader/texture and authored float size/RGBA on prepared square camera-facing cards, with per-child source fly windows."
+  ],
+  "browser": {
+    "url": "http://127.0.0.1:5173/",
+    "hero": "Angela",
+    "observedCardCount": 5,
+    "cardCountAfterWindow": 0,
+    "capturedWarningErrorLogs": [],
+    "inspector": "http://127.0.0.1:5173/?inspectProjectile=angela",
+    "inspectorObserved": "Authenticated blob12, one draw, prepared white RGB with explicit alpha/time/UV probes"
+  },
+  "policies": [
+    "Fresh child startup at cast time, source speed buffs absent, resolved root-kind2 target, flat coordinate bridge, unreplaced nav height and existing integer-ms practice clock.",
+    "Known configured sphere radii are an explicit practice selection, not universal installed runtime collision shapes. Native 3D fallback/candidate enumeration remain open.",
+    "Immediate removal after accepted hero hit is a browser presentation policy.",
+    "FixedLOD4, encodedRGB,flipY true, zero time globals and authored float particle colors are declared inputs, not observed native GPU state."
+  ],
+  "remaining": [
+    "Native active LOD/globals/sorting, particle emission, Color32 stream packing, stretched billboard/cutout and child attachment.",
+    "Native scheduling, world/cell/navigation/override and effective targeting range.",
+    "Full damage/HP hooks and isolated native-to-browser comparisons.",
+    "Other heroes, skills, HUD variants, audio, navigation, online/backend and broader game fidelity."
+  ],
+  "sourceSha256": {
+    "docs/native-angela-combat-integration.md": "7683e3471005b0021e444a278e90a949c04e0daf9b16f95ff999ffffacc2068e",
+    "docs/native-angela-first-cast-observation.json": "7c2da86bb9d9c102a04cca33fb3d06c442a01fed40f9840df6bc1319ac0448b4",
+    "docs/native-projectile-visual-material.md": "4ebe496930881b6bad900097e5e20acbd87a8662e842bb5499b71e1b1dc83628",
+    "public/reference/native-combat/actor-collision-config.json": "4d4d7be1145c9f5bb24017d14c6a1da877d82fe9b86f43a4826e71e406159c40",
+    "public/reference/native-combat/angela-s1-collision.json": "485378ccab6482c43d309ecd2d734b7eae7d5cc366a935c954f2b679027a7c5e",
+    "public/reference/native-combat/angela-s1-direction.json": "f41cd08b6a27fc018b2f2c987169a03692c0ded5859bf2b8e44fe38287134423",
+    "public/reference/native-combat/angela-s1-hit-cadence.json": "e695cc2ef3311f6afecbabf3adef585b2c71ec4ec930b5f453b44e60cde68a0e",
+    "public/reference/native-combat/angela-s1-hit2d.json": "558a0ab7f1b73532a38400edcefc64da7be6d8d466328694006f9d66c6dac513",
+    "public/reference/native-combat/angela-s1-spawn-context.json": "0dea71cdd73bf0637a159717a32486ffa2a7cd60f4df76f88976fadacde360af",
+    "public/reference/native-combat/angela-s1-spawn-space.json": "cb07cae26ac1717d94c203fc04cef70048531e6c60eebe79998913467eaa349f",
+    "public/reference/native-combat/angela-s1-targeting.json": "a26dcb35842c7a4925ccd44a4c7d06e78eca5a4c567e0ecf1abb6f7c7ab50017",
+    "public/reference/native-combat/angela-s1-trajectory.json": "c60ace737a148aa28a99a188185cc2cd6494de2739c2bf8ca23642ba81a4a489",
+    "public/reference/native-combat/angela-s1-velocity-gate.json": "c1f46604f5ca407252131e580c5afb778b845265e665e8005ddd46b4c7101712",
+    "public/reference/native-combat/child-action-startup.json": "6a5d41a88504117699204082216d36147f855aad6bd774c1233ed8da4d1dd4d4",
+    "public/reference/native-combat/projectile-collision-helper.json": "2c728a44c1f607ff321a4fbedcfbf97a2b58e93001e2e396be0f19e7c679e569",
+    "public/reference/native-combat/projectile-event-boundary.json": "71419a4a6f76e4d2127a8e52b696fe5c27d5a993954808c7babcf561781a70a4",
+    "public/reference/native-combat/projectile-integration.json": "54222cdfaafac67910bd66620bc31a800cb0932510ee7a6457e2fc8375c0144b",
+    "public/reference/native-projectiles/angela-s1-fly-admission.json": "b38cf2bce33d3158e3676698816a766b2880709107a9ec5de5924f1c26cbb4c8",
+    "public/reference/native-projectiles/angela-s1-material.json": "164394e52434ead0d2b302c5381e7f11642822ec50f178e44cb3be6fb6538c4f",
+    "public/reference/native-projectiles/angela-s1-particle-color.json": "050f2e35e44850d1705f6c3624c1253ce1b60cd53249d4e349749e0c7bc72884",
+    "public/reference/native-projectiles/angela-s1-visual.json": "53950c82b39c4bc3036a08bbb6783a33c6ea2561d36739687bbc09c5967536d5",
+    "public/reference/native-projectiles/dimension-hero-admission.json": "e8f41569761955c9f711a4e7fd1867d56f3aa827149340f3bd1d2fc99eda3b18",
+    "public/reference/native-projectiles/skin-track-subset.json": "9de98a48a2c6214fcaf4fb0dee6c8f3ec6910a432bc2df4c8538111d4dfc6c0b",
+    "src/game.ts": "62ec6ed024b268e939128e4de757ec60671ff4248afa4273c6f0e88856f7c614",
+    "src/main.ts": "16ac119b41cb0c7139969ed6bedc66b50ff027cfcc3975b9379b94bca4214e1e",
+    "src/native-actor-collision-config-profile.ts": "a8072b6398a1e1e474658b978885083a773c934285e291759c1edd3836623832",
+    "src/native-angela-projectile-profile.ts": "3bf7cec130a19ed5b19460f0d996a5df9b7db70aeb934a328e0e84f8a36e8a9a",
+    "src/native-angela-projectile.ts": "47053114e67157aff43aeb7b425d150ef572ec84d2edf14657043afe87db5490",
+    "src/native-battlefield.ts": "da10643afa38603426d5f98a4bd734991c226d8ccff1ff78c28ad3d34a7f62a3",
+    "src/native-movement.ts": "8e0b410ca939db1aa4b5ed922a55d497a2ee2bbe652cd3fce03938bd538a0951",
+    "src/native-projectile-collision-profile.ts": "207b11120ab1c9f2e1dbc54cbed502da971d89ee3b4cb41ba011b9232ae1afbd",
+    "src/native-projectile-collision.ts": "7bf241cecede2d75d067590631ed148a97d96a2c3265ec69e20991e9b4477db1",
+    "src/native-projectile-direction.ts": "cac532e3ef08b6e9a911c335da99fc80888f03c41adbab1f549aa07e4beb599e",
+    "src/native-projectile-event.ts": "bc78a793f138c9c8d8de5cf1d28f7698da467af68638b8d2fbbed8ec68a6b5b8",
+    "src/native-projectile-hit-clock.ts": "b477afc2049ff36de8a2fcefc5a04b6bd7d1a5de5416cf778c034f765268df2f",
+    "src/native-projectile-kinematics.ts": "6462809a43f8fd729fd6a59d2295df93c842fec68d252d32265fca9238894818",
+    "src/native-projectile-particle-input-profile.ts": "11568786cef932e860bc97a795d4395238554795d65703f1b62947c4e54e45be",
+    "src/native-projectile-spawn.ts": "7c1551810674c52396bcb9309b72376524b26b97b41206eef4aacca886df7788",
+    "src/native-projectile-viewer.ts": "1a9a8ea422367cc0e258af00fd82df9cd06df78a1e7ada1aa63f624b63252635",
+    "src/native-projectile-visual-assets.ts": "f081179ee3f36785a5810934571f1d0569154497e1bce9970e839eac79e57f6d",
+    "src/native-projectile-visual-layer.ts": "54e8fe7ec4c19831ede8da506f6a09adfae80986ca6451bfac5e562549757f4d",
+    "src/native-projectile-visual-material.ts": "6fa166b905eb484d2a44efa1cbae532a0693500b655f846db401fa7d598c53cf",
+    "src/native-projectile-visual-profile.ts": "2dfb90ab7f40fe613c26937a0f7d93e2d45a6e5bb986df6c1ef358bebf448c30",
+    "tests/game.test.mjs": "fef2c07dbaeb8305d30b95a886732fa0eae3e10bf72586065deddea8867c6fdc",
+    "tests/native-angela-projectile.test.mjs": "f47d9df67f8630ccc5a76e4ea1d0163cce093051fafbb20b36acbb49da81cdf9",
+    "tests/native-projectile-collision.test.mjs": "81f5b02317563619b7ac075722d646266fb202d5f90196c6020dd8bbff99b493",
+    "tests/native-projectile-direction.test.mjs": "ec9fa81e781475151e1572e7bc25b585a3ae65924d3416c4527021d1de699f2f",
+    "tests/native-projectile-event-boundary.test.mjs": "a70d104e5cc8d98cefc2ffeeb7ce55a556a158ea2072b47c0d85c97b4187db12",
+    "tests/native-projectile-event.test.mjs": "01be6b44212c76fb57065a33debb01be2f38fea1a4052d6b16cb8aee93d2359a",
+    "tests/native-projectile-hit-clock.test.mjs": "68c5a60ad46ea1171f29e558e7254c9206b37b785721c93bd8f4e3a5ac45828c",
+    "tests/native-projectile-integration.test.mjs": "360f0f26e60b9ed272bbcdfa4ab24f910795e6965f49f2ad53bea2c45792df20",
+    "tests/native-projectile-kinematics.test.mjs": "efb92bc0d685cebb13c5adfb3063003f0779f91b17ff7bdf2ab06e1127014f60",
+    "tests/native-projectile-spawn.test.mjs": "4686b6e7129f12e4d981c905f2b146c100795c1818ee9d225b0aaa71e1b860a0",
+    "tests/native-projectile-visual-material.test.mjs": "6a804848478ff66e476af08ef0dc5605a198a516a40a7fe9385152cafad0ff69",
+    "tools/reference/build_native_angela_projectile_profile.py": "71c2c7965052f76f78c61a93248db65e465add2f76ba54b357b87bb05f277511"
+  },
+  "proofImages": {
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-source-cards.png": "a1b54a762a3c6e598ea97444c4967571167328ef02d4b8fa6a5c37fd8fa62584",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-particle-material.png": "c3c4a2de8725466cf3c2172aeb7806e8f0ab1d22c9db18e06b49cb7b1cca8593"
+  }
+}

@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_ULTIMATE_TARGETING_CURRENT_GUARDS_SOURCE={"url": "/reference/native-combat/arthur-ultimate-targeting-current-guards.json", "sha256": "694635ca01a8f4a405081ae69db5691e7f1f3fe9b4a97098f335d17d3726c59c"} as const;

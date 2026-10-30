@@ -1,0 +1,1296 @@
+{
+  "schemaVersion": 1,
+  "codeVersion": "12.1.1.6",
+  "scope": "Ordinary Arthur16600/16601 hit-window and166000 primary amount/startup declarations",
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/basic-attack-cycle.json",
+      "sha256": "5cce9131f2a369e22b7afd1ebbedd9bfd0182070ef6c60c87f92e185f6ccb5c9"
+    },
+    {
+      "url": "/reference/native-combat/basic-attack-amount.json",
+      "sha256": "a330b9686219750daf46c46633fb9c6021a3158d9fef5672ffc4f8701af0efbe"
+    },
+    {
+      "url": "/reference/native-combat/arthur-s1-runtime.json",
+      "sha256": "d782766b835fad9445f96cdde9fe7df1546a3f7770a115834450e5375c10cf0a"
+    },
+    {
+      "url": "/reference/native-combat/arthur-s1-normal-leave.json",
+      "sha256": "06336ca31dcda86f9db4fbcf1b95b08d30904b9783f128d0a743fced45647e82"
+    },
+    {
+      "url": "/reference/native-combat/child-action-schedule.json",
+      "sha256": "501e4d9e89598fef50ec7b7d9d56bf21a000bada93d1a729d9ccb40a9f876080"
+    },
+    {
+      "url": "/reference/native-combat/structure-hurt-actions.json",
+      "sha256": "58f8575e0360f32ffd7cc47e59a4dc89fc7ad7e122fc5552a734ebb0f3894b7c"
+    },
+    {
+      "url": "/reference/native-combat/basic-attack-target-inputs.json",
+      "sha256": "f4064f2bbeb26a9d83b31c62a76106e01213a023206750d814f1a383678b7f7c"
+    },
+    {
+      "url": "/reference/native-combat/actor-collision-config.json",
+      "sha256": "4d4d7be1145c9f5bb24017d14c6a1da877d82fe9b86f43a4826e71e406159c40"
+    }
+  ],
+  "roots": [
+    {
+      "skillId": 16600,
+      "rootDeclaredMs": 1500,
+      "programKey": "0700422cf501f8d6",
+      "programSha256": "6682c93b26e3448691c3aed5b71f2205811741ced9a89277d487f4b233d612b4",
+      "spawnTrack": {
+        "index": 9,
+        "typeHash": "0xb0bf3fe9",
+        "eventClass": "AGE::SpawnObjectDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 685,
+            "startMs": 200,
+            "durationMs": 500,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 2,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 196,
+                "sourceByteOffset": 697,
+                "rawHex": "0002000000"
+              },
+              {
+                "name": "objectSpaceId",
+                "value": 0,
+                "propertyIndex": 5,
+                "nativeType": "int32",
+                "nativeFieldOffset": 204,
+                "sourceByteOffset": 707,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "translation",
+                "value": [
+                  0,
+                  0,
+                  1500
+                ],
+                "propertyIndex": 26,
+                "nativeType": "VInt3",
+                "nativeFieldOffset": 88,
+                "sourceByteOffset": 717,
+                "rawHex": "000000000000000000dc050000"
+              }
+            ]
+          }
+        ]
+      },
+      "collisionTrack": {
+        "index": 10,
+        "typeHash": "0x991b51c6",
+        "eventClass": "AGE::SetCollisionTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 761,
+            "startMs": 200,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 2,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 152,
+                "sourceByteOffset": 773,
+                "rawHex": "0002000000"
+              },
+              {
+                "name": "type",
+                "value": 0,
+                "propertyIndex": 1,
+                "nativeType": "int32",
+                "nativeFieldOffset": 156,
+                "sourceByteOffset": 783,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "Size",
+                "value": [
+                  3000,
+                  10000,
+                  4000
+                ],
+                "propertyIndex": 3,
+                "nativeType": "VInt3",
+                "nativeFieldOffset": 116,
+                "sourceByteOffset": 793,
+                "rawHex": "00b80b000010270000a00f0000"
+              }
+            ]
+          }
+        ]
+      },
+      "hitTrack": {
+        "index": 11,
+        "typeHash": "0xe8c0442",
+        "eventClass": "AGE::HitTriggerDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 837,
+            "startMs": 200,
+            "durationMs": 300,
+            "properties": [
+              {
+                "name": "triggerId",
+                "value": 2,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 304,
+                "sourceByteOffset": 849,
+                "rawHex": "0002000000"
+              },
+              {
+                "name": "attackerId",
+                "value": 0,
+                "propertyIndex": 1,
+                "nativeType": "int32",
+                "nativeFieldOffset": 308,
+                "sourceByteOffset": 859,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "triggerInterval",
+                "value": 1000,
+                "propertyIndex": 4,
+                "nativeType": "int32",
+                "nativeFieldOffset": 320,
+                "sourceByteOffset": 869,
+                "rawHex": "00e8030000"
+              },
+              {
+                "name": "TriggerActorInterval",
+                "value": 1000,
+                "propertyIndex": 6,
+                "nativeType": "int32",
+                "nativeFieldOffset": 328,
+                "sourceByteOffset": 879,
+                "rawHex": "00e8030000"
+              },
+              {
+                "name": "TriggerActorCount",
+                "value": 32,
+                "propertyIndex": 64,
+                "nativeType": "int32",
+                "nativeFieldOffset": 384,
+                "sourceByteOffset": 889,
+                "rawHex": "0020000000"
+              },
+              {
+                "name": "CollideMaxCount",
+                "value": 1,
+                "propertyIndex": 75,
+                "nativeType": "int32",
+                "nativeFieldOffset": 412,
+                "sourceByteOffset": 899,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "TargetSkillCombine_1",
+                "value": 166000,
+                "propertyIndex": 88,
+                "nativeType": "int32",
+                "nativeFieldOffset": 448,
+                "sourceByteOffset": 909,
+                "rawHex": "0070880200"
+              },
+              {
+                "name": "TargetSkillCombine_2",
+                "value": 166130,
+                "propertyIndex": 89,
+                "nativeType": "int32",
+                "nativeFieldOffset": 452,
+                "sourceByteOffset": 919,
+                "rawHex": "00f2880200"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "skillId": 16601,
+      "rootDeclaredMs": 1500,
+      "programKey": "04b36d74f6c1d041",
+      "programSha256": "9f1074e9d3e80521ce5604ffaed3aea22c849a022237521d50a9bef702a2c24b",
+      "spawnTrack": {
+        "index": 9,
+        "typeHash": "0xb0bf3fe9",
+        "eventClass": "AGE::SpawnObjectDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 685,
+            "startMs": 200,
+            "durationMs": 500,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 2,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 196,
+                "sourceByteOffset": 697,
+                "rawHex": "0002000000"
+              },
+              {
+                "name": "objectSpaceId",
+                "value": 0,
+                "propertyIndex": 5,
+                "nativeType": "int32",
+                "nativeFieldOffset": 204,
+                "sourceByteOffset": 707,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "translation",
+                "value": [
+                  0,
+                  0,
+                  1500
+                ],
+                "propertyIndex": 26,
+                "nativeType": "VInt3",
+                "nativeFieldOffset": 88,
+                "sourceByteOffset": 717,
+                "rawHex": "000000000000000000dc050000"
+              }
+            ]
+          }
+        ]
+      },
+      "collisionTrack": {
+        "index": 10,
+        "typeHash": "0x991b51c6",
+        "eventClass": "AGE::SetCollisionTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 761,
+            "startMs": 200,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 2,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 152,
+                "sourceByteOffset": 773,
+                "rawHex": "0002000000"
+              },
+              {
+                "name": "type",
+                "value": 0,
+                "propertyIndex": 1,
+                "nativeType": "int32",
+                "nativeFieldOffset": 156,
+                "sourceByteOffset": 783,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "Size",
+                "value": [
+                  3000,
+                  10000,
+                  4000
+                ],
+                "propertyIndex": 3,
+                "nativeType": "VInt3",
+                "nativeFieldOffset": 116,
+                "sourceByteOffset": 793,
+                "rawHex": "00b80b000010270000a00f0000"
+              }
+            ]
+          }
+        ]
+      },
+      "hitTrack": {
+        "index": 11,
+        "typeHash": "0xe8c0442",
+        "eventClass": "AGE::HitTriggerDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 837,
+            "startMs": 200,
+            "durationMs": 300,
+            "properties": [
+              {
+                "name": "triggerId",
+                "value": 2,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 304,
+                "sourceByteOffset": 849,
+                "rawHex": "0002000000"
+              },
+              {
+                "name": "attackerId",
+                "value": 0,
+                "propertyIndex": 1,
+                "nativeType": "int32",
+                "nativeFieldOffset": 308,
+                "sourceByteOffset": 859,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "triggerInterval",
+                "value": 1000,
+                "propertyIndex": 4,
+                "nativeType": "int32",
+                "nativeFieldOffset": 320,
+                "sourceByteOffset": 869,
+                "rawHex": "00e8030000"
+              },
+              {
+                "name": "TriggerActorInterval",
+                "value": 1000,
+                "propertyIndex": 6,
+                "nativeType": "int32",
+                "nativeFieldOffset": 328,
+                "sourceByteOffset": 879,
+                "rawHex": "00e8030000"
+              },
+              {
+                "name": "TriggerActorCount",
+                "value": 32,
+                "propertyIndex": 64,
+                "nativeType": "int32",
+                "nativeFieldOffset": 384,
+                "sourceByteOffset": 889,
+                "rawHex": "0020000000"
+              },
+              {
+                "name": "CollideMaxCount",
+                "value": 1,
+                "propertyIndex": 75,
+                "nativeType": "int32",
+                "nativeFieldOffset": 412,
+                "sourceByteOffset": 899,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "TargetSkillCombine_1",
+                "value": 166000,
+                "propertyIndex": 88,
+                "nativeType": "int32",
+                "nativeFieldOffset": 448,
+                "sourceByteOffset": 909,
+                "rawHex": "0070880200"
+              },
+              {
+                "name": "TargetSkillCombine_2",
+                "value": 166130,
+                "propertyIndex": 89,
+                "nativeType": "int32",
+                "nativeFieldOffset": 452,
+                "sourceByteOffset": 919,
+                "rawHex": "00f2880200"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "primary": {
+    "combineId": 166000,
+    "rowIndex": 1274,
+    "sourceByteOffset": 1335304,
+    "rawTableSha256": "7c9d730f7404faa8c88a44f9f92863c576bf3883c4d5ed06485c1950091c3052",
+    "rawRowSha256": "8bc87fe3730f58073478817feacde99a0678fb52f96a57650f1df3239b2e4308",
+    "parameters": [
+      0,
+      0,
+      10000,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      10000,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "growthGroups": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "bAgeImmeExcute": 0,
+    "bAgeImmeStop": 0,
+    "rawDuration": 0,
+    "programKey": "33974310816dcd1a",
+    "programSha256": "fae3c9d062988af55cbc21ddda2438416001c7c65562fc4ca73ec8afc6488e8c",
+    "declaredActionMs": 500,
+    "skillFuncInstantTrack": 5,
+    "skillFuncInstantStartMs": 0
+  },
+  "amountFixtures": [
+    {
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": true,
+      "selector": 0,
+      "flat": 0,
+      "physicalAttackSnapshot": 0,
+      "rawBaseline": 0
+    },
+    {
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": true,
+      "selector": 0,
+      "flat": 0,
+      "physicalAttackSnapshot": 182,
+      "rawBaseline": 182
+    },
+    {
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 25,
+      "baseTermEnabled": true,
+      "selector": 0,
+      "flat": 0,
+      "physicalAttackSnapshot": 333,
+      "rawBaseline": 358
+    },
+    {
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 25,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "physicalAttackSnapshot": 333,
+      "rawBaseline": 333
+    },
+    {
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 10000,
+      "baseTermEnabled": true,
+      "selector": 0,
+      "flat": 0,
+      "physicalAttackSnapshot": 1000,
+      "rawBaseline": 11000
+    }
+  ],
+  "freshHitWindowFixtures": [
+    {
+      "eventFamily": "Duration",
+      "startMs": 200,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 0,
+      "events": [],
+      "endMs": 500,
+      "preparedActive": false
+    },
+    {
+      "eventFamily": "Duration",
+      "startMs": 200,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 199,
+      "events": [],
+      "endMs": 500,
+      "preparedActive": false
+    },
+    {
+      "eventFamily": "Duration",
+      "startMs": 200,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 200,
+      "events": [],
+      "endMs": 500,
+      "preparedActive": false
+    },
+    {
+      "eventFamily": "Duration",
+      "startMs": 200,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 201,
+      "events": [
+        [
+          "enter",
+          201
+        ],
+        [
+          "update",
+          1
+        ]
+      ],
+      "endMs": 500,
+      "preparedActive": false
+    },
+    {
+      "eventFamily": "Duration",
+      "startMs": 200,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 499,
+      "events": [
+        [
+          "enter",
+          499
+        ],
+        [
+          "update",
+          299
+        ]
+      ],
+      "endMs": 500,
+      "preparedActive": false
+    },
+    {
+      "eventFamily": "Duration",
+      "startMs": 200,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 500,
+      "events": [
+        [
+          "enter",
+          500
+        ],
+        [
+          "update",
+          300
+        ]
+      ],
+      "endMs": 500,
+      "preparedActive": false
+    },
+    {
+      "eventFamily": "Duration",
+      "startMs": 200,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 501,
+      "events": [
+        [
+          "enter",
+          501
+        ],
+        [
+          "leave",
+          501
+        ]
+      ],
+      "endMs": 500,
+      "preparedActive": false
+    },
+    {
+      "eventFamily": "Duration",
+      "startMs": 200,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 1500,
+      "events": [
+        [
+          "enter",
+          1500
+        ],
+        [
+          "leave",
+          1500
+        ]
+      ],
+      "endMs": 500,
+      "preparedActive": false
+    }
+  ],
+  "activeHitWindowFixtures": [
+    {
+      "eventFamily": "Duration",
+      "startMs": 200,
+      "freshPreviousTrackTimeMs": 201,
+      "currentMs": 201,
+      "events": [
+        [
+          "update",
+          1
+        ]
+      ],
+      "endMs": 500,
+      "preparedActive": true
+    },
+    {
+      "eventFamily": "Duration",
+      "startMs": 200,
+      "freshPreviousTrackTimeMs": 201,
+      "currentMs": 500,
+      "events": [
+        [
+          "update",
+          300
+        ]
+      ],
+      "endMs": 500,
+      "preparedActive": true
+    },
+    {
+      "eventFamily": "Duration",
+      "startMs": 200,
+      "freshPreviousTrackTimeMs": 201,
+      "currentMs": 501,
+      "events": [
+        [
+          "leave",
+          501
+        ]
+      ],
+      "endMs": 500,
+      "preparedActive": true
+    }
+  ],
+  "freshHurtTickFixtures": [
+    {
+      "eventFamily": "Tick",
+      "startMs": 0,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 0,
+      "events": [],
+      "declaredActionMs": 500
+    },
+    {
+      "eventFamily": "Tick",
+      "startMs": 0,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 1,
+      "events": [
+        [
+          "enter",
+          1
+        ]
+      ],
+      "declaredActionMs": 500
+    },
+    {
+      "eventFamily": "Tick",
+      "startMs": 0,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 2,
+      "events": [
+        [
+          "enter",
+          2
+        ]
+      ],
+      "declaredActionMs": 500
+    },
+    {
+      "eventFamily": "Tick",
+      "startMs": 0,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 33,
+      "events": [
+        [
+          "enter",
+          33
+        ]
+      ],
+      "declaredActionMs": 500
+    }
+  ],
+  "structureConfiguredShapes": [
+    {
+      "cfgId": 1690,
+      "identity": {
+        "family": "structure",
+        "cfgId": 1690,
+        "difficulty": 1,
+        "nativeActorType": 2,
+        "actorInfoKey": "20886baaf2747976",
+        "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_blue_actorinfo.actorinfo",
+        "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+        "organSource": {
+          "tableId": 78,
+          "tableKey": "19449db6ab285176",
+          "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+          "row": 384,
+          "byteOffset": 107672,
+          "stride": 280,
+          "rowSha256": "320df1cc866f895b480f0e77e04d956eaab5be81989d9028d8fe4f30af8800e4",
+          "actorInfoFieldOffset": 16,
+          "actorInfoDictionaryOffset": 135276
+        }
+      },
+      "actorInfo": {
+        "url": "/reference/native-actorinfo/20886baaf2747976.xml",
+        "sha256": "9369b53fe3c245fb932755dbdd1872853a5877b33ea8ff92776e0e9913c838ea",
+        "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+      },
+      "centerRaw": [
+        0,
+        0,
+        0
+      ],
+      "sizeRaw": [
+        450,
+        2000,
+        450
+      ],
+      "configuredRadiusChoiceRaw": 450
+    },
+    {
+      "cfgId": 1691,
+      "identity": {
+        "family": "structure",
+        "cfgId": 1691,
+        "difficulty": 1,
+        "nativeActorType": 2,
+        "actorInfoKey": "20886baaf2747976",
+        "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_blue_actorinfo.actorinfo",
+        "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+        "organSource": {
+          "tableId": 78,
+          "tableKey": "19449db6ab285176",
+          "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+          "row": 385,
+          "byteOffset": 107952,
+          "stride": 280,
+          "rowSha256": "a6da2e5851c4d7b024c98fe89aecd590f7753d18f8d148ff16d9938d4c89d643",
+          "actorInfoFieldOffset": 16,
+          "actorInfoDictionaryOffset": 135276
+        }
+      },
+      "actorInfo": {
+        "url": "/reference/native-actorinfo/20886baaf2747976.xml",
+        "sha256": "9369b53fe3c245fb932755dbdd1872853a5877b33ea8ff92776e0e9913c838ea",
+        "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+      },
+      "centerRaw": [
+        0,
+        0,
+        0
+      ],
+      "sizeRaw": [
+        450,
+        2000,
+        450
+      ],
+      "configuredRadiusChoiceRaw": 450
+    },
+    {
+      "cfgId": 1696,
+      "identity": {
+        "family": "structure",
+        "cfgId": 1696,
+        "difficulty": 1,
+        "nativeActorType": 2,
+        "actorInfoKey": "20886baaf2747976",
+        "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_blue_actorinfo.actorinfo",
+        "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+        "organSource": {
+          "tableId": 78,
+          "tableKey": "19449db6ab285176",
+          "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+          "row": 390,
+          "byteOffset": 109352,
+          "stride": 280,
+          "rowSha256": "34d4a2115ed42ce679d58c2a9d8fefd431c2001510c3bd78d4dc1661c8c440f3",
+          "actorInfoFieldOffset": 16,
+          "actorInfoDictionaryOffset": 135276
+        }
+      },
+      "actorInfo": {
+        "url": "/reference/native-actorinfo/20886baaf2747976.xml",
+        "sha256": "9369b53fe3c245fb932755dbdd1872853a5877b33ea8ff92776e0e9913c838ea",
+        "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+      },
+      "centerRaw": [
+        0,
+        0,
+        0
+      ],
+      "sizeRaw": [
+        450,
+        2000,
+        450
+      ],
+      "configuredRadiusChoiceRaw": 450
+    },
+    {
+      "cfgId": 1697,
+      "identity": {
+        "family": "structure",
+        "cfgId": 1697,
+        "difficulty": 1,
+        "nativeActorType": 2,
+        "actorInfoKey": "20886baaf2747976",
+        "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_blue_actorinfo.actorinfo",
+        "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+        "organSource": {
+          "tableId": 78,
+          "tableKey": "19449db6ab285176",
+          "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+          "row": 391,
+          "byteOffset": 109632,
+          "stride": 280,
+          "rowSha256": "ca3c3b75924e91f6214bd19c0fcb39b7546aafbe8079c2a42a28e0bca7cea0d4",
+          "actorInfoFieldOffset": 16,
+          "actorInfoDictionaryOffset": 135276
+        }
+      },
+      "actorInfo": {
+        "url": "/reference/native-actorinfo/20886baaf2747976.xml",
+        "sha256": "9369b53fe3c245fb932755dbdd1872853a5877b33ea8ff92776e0e9913c838ea",
+        "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+      },
+      "centerRaw": [
+        0,
+        0,
+        0
+      ],
+      "sizeRaw": [
+        450,
+        2000,
+        450
+      ],
+      "configuredRadiusChoiceRaw": 450
+    },
+    {
+      "cfgId": 1698,
+      "identity": {
+        "family": "structure",
+        "cfgId": 1698,
+        "difficulty": 1,
+        "nativeActorType": 2,
+        "actorInfoKey": "20886baaf2747976",
+        "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_blue_actorinfo.actorinfo",
+        "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+        "organSource": {
+          "tableId": 78,
+          "tableKey": "19449db6ab285176",
+          "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+          "row": 392,
+          "byteOffset": 109912,
+          "stride": 280,
+          "rowSha256": "7043e62ee1e48f03748a7a2e56219a15da791ca406d3c6b3bc1497732862a83a",
+          "actorInfoFieldOffset": 16,
+          "actorInfoDictionaryOffset": 135276
+        }
+      },
+      "actorInfo": {
+        "url": "/reference/native-actorinfo/20886baaf2747976.xml",
+        "sha256": "9369b53fe3c245fb932755dbdd1872853a5877b33ea8ff92776e0e9913c838ea",
+        "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+      },
+      "centerRaw": [
+        0,
+        0,
+        0
+      ],
+      "sizeRaw": [
+        450,
+        2000,
+        450
+      ],
+      "configuredRadiusChoiceRaw": 450
+    },
+    {
+      "cfgId": 92,
+      "identity": {
+        "family": "structure",
+        "cfgId": 92,
+        "difficulty": 1,
+        "nativeActorType": 2,
+        "actorInfoKey": "e071fda1b2177941",
+        "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/crystal/crystal_newstyle_blue_actorinfo.actorinfo",
+        "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Crystal/Crystal_newstyle_Blue_Actorinfo",
+        "organSource": {
+          "tableId": 78,
+          "tableKey": "19449db6ab285176",
+          "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+          "row": 98,
+          "byteOffset": 27592,
+          "stride": 280,
+          "rowSha256": "4e80c8191d2c070e250565aa44bb76289511dc7c671662f58d0de669bc0bebcc",
+          "actorInfoFieldOffset": 16,
+          "actorInfoDictionaryOffset": 135436
+        }
+      },
+      "actorInfo": {
+        "url": "/reference/native-actorinfo/e071fda1b2177941.xml",
+        "sha256": "5e3c5ffc48ee09fa3a6686bcb0b3dda926d934d12c23d6dc1eb782bdc8aca013",
+        "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+      },
+      "centerRaw": [
+        0,
+        800,
+        0
+      ],
+      "sizeRaw": [
+        2400,
+        7000,
+        3500
+      ],
+      "configuredRadiusChoiceRaw": 2400
+    },
+    {
+      "cfgId": 1693,
+      "identity": {
+        "family": "structure",
+        "cfgId": 1693,
+        "difficulty": 1,
+        "nativeActorType": 2,
+        "actorInfoKey": "6d3e0adcdfb20012",
+        "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_red_actorinfo.actorinfo",
+        "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+        "organSource": {
+          "tableId": 78,
+          "tableKey": "19449db6ab285176",
+          "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+          "row": 387,
+          "byteOffset": 108512,
+          "stride": 280,
+          "rowSha256": "5fc869d4a5ea5fc32c7c38745b654de70a55ca34f27e3aebfbc67f0c918bc050",
+          "actorInfoFieldOffset": 16,
+          "actorInfoDictionaryOffset": 135600
+        }
+      },
+      "actorInfo": {
+        "url": "/reference/native-actorinfo/6d3e0adcdfb20012.xml",
+        "sha256": "c955ac7fc47a10fb271802e09bb47f230020e4f4d62d4b41fef1245a9f21c491",
+        "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+      },
+      "centerRaw": [
+        0,
+        0,
+        0
+      ],
+      "sizeRaw": [
+        450,
+        2000,
+        450
+      ],
+      "configuredRadiusChoiceRaw": 450
+    },
+    {
+      "cfgId": 1694,
+      "identity": {
+        "family": "structure",
+        "cfgId": 1694,
+        "difficulty": 1,
+        "nativeActorType": 2,
+        "actorInfoKey": "6d3e0adcdfb20012",
+        "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_red_actorinfo.actorinfo",
+        "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+        "organSource": {
+          "tableId": 78,
+          "tableKey": "19449db6ab285176",
+          "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+          "row": 388,
+          "byteOffset": 108792,
+          "stride": 280,
+          "rowSha256": "17ee04df0a98958f9965afbb708945d07eeedb7d6861fd32b9c835b92a9074ed",
+          "actorInfoFieldOffset": 16,
+          "actorInfoDictionaryOffset": 135600
+        }
+      },
+      "actorInfo": {
+        "url": "/reference/native-actorinfo/6d3e0adcdfb20012.xml",
+        "sha256": "c955ac7fc47a10fb271802e09bb47f230020e4f4d62d4b41fef1245a9f21c491",
+        "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+      },
+      "centerRaw": [
+        0,
+        0,
+        0
+      ],
+      "sizeRaw": [
+        450,
+        2000,
+        450
+      ],
+      "configuredRadiusChoiceRaw": 450
+    },
+    {
+      "cfgId": 1699,
+      "identity": {
+        "family": "structure",
+        "cfgId": 1699,
+        "difficulty": 1,
+        "nativeActorType": 2,
+        "actorInfoKey": "6d3e0adcdfb20012",
+        "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_red_actorinfo.actorinfo",
+        "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+        "organSource": {
+          "tableId": 78,
+          "tableKey": "19449db6ab285176",
+          "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+          "row": 393,
+          "byteOffset": 110192,
+          "stride": 280,
+          "rowSha256": "1c6b68499da31fb9575f4ff3f6c117975cf5aa7a34a91b8c6d1e67245bd6a906",
+          "actorInfoFieldOffset": 16,
+          "actorInfoDictionaryOffset": 135600
+        }
+      },
+      "actorInfo": {
+        "url": "/reference/native-actorinfo/6d3e0adcdfb20012.xml",
+        "sha256": "c955ac7fc47a10fb271802e09bb47f230020e4f4d62d4b41fef1245a9f21c491",
+        "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+      },
+      "centerRaw": [
+        0,
+        0,
+        0
+      ],
+      "sizeRaw": [
+        450,
+        2000,
+        450
+      ],
+      "configuredRadiusChoiceRaw": 450
+    },
+    {
+      "cfgId": 16100,
+      "identity": {
+        "family": "structure",
+        "cfgId": 16100,
+        "difficulty": 1,
+        "nativeActorType": 2,
+        "actorInfoKey": "6d3e0adcdfb20012",
+        "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_red_actorinfo.actorinfo",
+        "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+        "organSource": {
+          "tableId": 78,
+          "tableKey": "19449db6ab285176",
+          "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+          "row": 394,
+          "byteOffset": 110472,
+          "stride": 280,
+          "rowSha256": "27f17867ed37fe74a6493f086482ec6d394bd30e6537dfe1a59acc877ee19851",
+          "actorInfoFieldOffset": 16,
+          "actorInfoDictionaryOffset": 135600
+        }
+      },
+      "actorInfo": {
+        "url": "/reference/native-actorinfo/6d3e0adcdfb20012.xml",
+        "sha256": "c955ac7fc47a10fb271802e09bb47f230020e4f4d62d4b41fef1245a9f21c491",
+        "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+      },
+      "centerRaw": [
+        0,
+        0,
+        0
+      ],
+      "sizeRaw": [
+        450,
+        2000,
+        450
+      ],
+      "configuredRadiusChoiceRaw": 450
+    },
+    {
+      "cfgId": 16101,
+      "identity": {
+        "family": "structure",
+        "cfgId": 16101,
+        "difficulty": 1,
+        "nativeActorType": 2,
+        "actorInfoKey": "6d3e0adcdfb20012",
+        "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_red_actorinfo.actorinfo",
+        "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+        "organSource": {
+          "tableId": 78,
+          "tableKey": "19449db6ab285176",
+          "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+          "row": 395,
+          "byteOffset": 110752,
+          "stride": 280,
+          "rowSha256": "81393e05079fb3898987df903b4bac12c5460b6d220cb9746646ceacf29462de",
+          "actorInfoFieldOffset": 16,
+          "actorInfoDictionaryOffset": 135600
+        }
+      },
+      "actorInfo": {
+        "url": "/reference/native-actorinfo/6d3e0adcdfb20012.xml",
+        "sha256": "c955ac7fc47a10fb271802e09bb47f230020e4f4d62d4b41fef1245a9f21c491",
+        "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+      },
+      "centerRaw": [
+        0,
+        0,
+        0
+      ],
+      "sizeRaw": [
+        450,
+        2000,
+        450
+      ],
+      "configuredRadiusChoiceRaw": 450
+    },
+    {
+      "cfgId": 95,
+      "identity": {
+        "family": "structure",
+        "cfgId": 95,
+        "difficulty": 1,
+        "nativeActorType": 2,
+        "actorInfoKey": "ad6c4eae1f14e8f8",
+        "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/crystal/crystal_newstyle_red_actorinfo.actorinfo",
+        "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Crystal/Crystal_newstyle_Red_Actorinfo",
+        "organSource": {
+          "tableId": 78,
+          "tableKey": "19449db6ab285176",
+          "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+          "row": 101,
+          "byteOffset": 28432,
+          "stride": 280,
+          "rowSha256": "f1452ce1c2ae13b9dd62aae65160860f0ee2681af8f41689e5fc86a7d275729d",
+          "actorInfoFieldOffset": 16,
+          "actorInfoDictionaryOffset": 135704
+        }
+      },
+      "actorInfo": {
+        "url": "/reference/native-actorinfo/ad6c4eae1f14e8f8.xml",
+        "sha256": "e2562bea2952b3413b53bd8fafea175a5c35b737769e52fc3ccc4ff4110cc467",
+        "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+      },
+      "centerRaw": [
+        0,
+        800,
+        0
+      ],
+      "sizeRaw": [
+        2400,
+        7000,
+        3500
+      ],
+      "configuredRadiusChoiceRaw": 2400
+    }
+  ],
+  "code": [
+    {
+      "rva": "0x2d1f39c",
+      "length": 916,
+      "sha256": "b89e0617b8319f8104c7f90c77be7af582c997cfa6dfb792ea5b60604fcbdbc0",
+      "bytesHex": "ff8301d1fe1300f9f85f03a9f65704a9f44f05a9081840b9f303012af50300aa16700091097d1e5369000035e80316aa02000014c80240f9080140f9083140b91f01136bcc190054f40315aa970e45f888025cf8ea0e40f90bad41394a0940f958a941396b0f003449000034d60240f9c00240f9a96e40b90a3040b95f01136b6a0000543f010a6bcd000054eb2241b97f010a6b4c0600547f01136b0c0600547804003408b1413928040034c8e900b00900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00317aa2200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9080040f9e10314aa085940f900013fd648f500d0a0d20091e10316aa08a544f900013fd6c00240f9a96e40b90a3040b9083440b908010a0b1f01136b2a0e00543f01086bec0d005448f500d0b7d20091e00317aae10316aa08dd44f900013fd61f040031e00c005498040034a80a40f908b1413928040034c8e900b0b82a40f90900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00318aa4200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9e10314aa080040f9086140f900013fd648f500d0e00317aae10316aa08b544f900013fd63600001449000034d60240f9c00240f9093040b93f01136b8a000054aa6e40b95f01096bcd000054ea2241b95f01096b8c0500545f01136b4c0500547804003408b1413928040034c8e900b00900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00317aa6200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9080040f9e10314aa085940f900013fd628008052a8f20139a83640b9093900123f05007121020054a98e43f8087d1e531f010071a802899a000140f9083040b91f01136b8d000054890240f9292141b93301130b090040f96202084be10314aa286940f900013fd6f44f45a9f65744a9f85f43a9fe1340f9ff830191c0035fd6"
+    },
+    {
+      "rva": "0x2fea76c",
+      "length": 544,
+      "sha256": "217ec373130d243346369c764e4921e3b6f64e506f38e680fc730b3d318f3a04",
+      "bytesHex": "ff4301d1fe6701a9f85f02a9f65703a9f44f04a9350041b938009052f30301aaf40300aad82ea072bf1e007160010054bf120071a102005428d3009020009052c02ea07208e544f900013fd608d800d0626201910700001428d300900007001108e544f900013fd608d800d062020191088145f9e00314aae10313aa00013fd6e00300b95b000014e8048052698240397762019176020191e80700b969003837e4031f2a1500001488df00d0e1130091e2230091e3330091e00313aaff0f00b9083143f900013fd6e4031f2a60010036e80f40b91f05003100010054e90313aa2a4540b84a7d1e534a000034290140f9280d088b040540b908d800d0e00314aae10317aae20316aae303152a080947f900013fd608d800d0f503002a610241b9e00314aa081147f900013fd608d800d0f603002ae00314aae10313aa085946f900013fd608d800d0f70300aae00314aae10313aa086145f900013fd628d30090f30300aa000b001108f544f900013fd64003003628ce00d039e000b0e103152a08c941f9140140f928c742f9800240f900013fd6800240f9e103162a28c742f900013fd639e000b0800240f9e10317aa28e742f900013fd6800240f9e10313aa28e742f900013fd628e000b0800240f9082543f900013fd66802178ba97e4093087d099bc97e4093080dc99ae80300b928d30090000f0011e103009108e144f900013fd6f44f44a9f65743a9f85f42a9fe6741a9e00340b9ff430191c0035fd6"
+    },
+    {
+      "rva": "0x2fea98c",
+      "length": 888,
+      "sha256": "df8101838a0f0cee4a45c8770497ccf04c53a4c3177516dd33f41884a470d9e1",
+      "bytesHex": "ff0302d1fd7b02a9fc6f03a9fa6704a9f85f05a9f65706a9f44f07a908d800d01a209c52f50301aaf70300aababea072086146f900013fd608d800d0f303002ae00317aae10315aa086945f900013fd608d800d0f40300aae00317aae10315aa087145f900013fd608d800d0f603002ae00317aae10315aa087945f900013fd6a94641b9f703002aa90a0034a84a41b91f0500714b0a0054aa0681b92b0100136b01080aac0a81b9aec24e69ad0e81b94a7d0b9bab8280b960298bd2c010a7f22f050253ce7d0c9bc0bad8f2a08de6f26b7d0d9b51fd7e930d7d8f0a2f0240b211718252ce7d409b210903536b7d409bea29119bcffd4b93eefd4e8b6ffd4b93017d810aebfd4b8b0c7e0c9b6b7d019b21110553ce7d0d9b290d045370fd7e938c0dda9acffd7e93100240b2ef0140b24a7d409b0b2e119b707e4093ee39119b0f7d810a087d890a697d409beb7d109b4ffd7fd3887e089b4afd4bd38c7d0d9b6dfd7e93ad0140b210fd7e93100240b2ce7d409bab2d119b81fd7e930822119b210040b2cdfd4b934a010f0b6b7d409badfd4e8b087d409b2ffd4b932c30119b6efd7fd36bfd4bd3e9fd498b6b010e0b0efd4b93c8fd488b8c7d409b08c12b8b08c12a8b8afd4b9308010d8b4afd4c8b0801098b00010a8b60000014a80a81b97b298bd2a97680b9db10a7f2aa0e81b9dbbad8f2ab8280b9bb8de6f2287d089b8cdf00d0697d0a9baa0681b91d7d5b9bc80180523c7d5b9ba9764039b9ff4b93ea0700f998ff4b93e81700b969003037e8031faa1c000014883143f9e1530091e2630091e3730091e00315aafa030caaff1f00b900013fd6e8031faae0010036e91f40b9ec031aaa1a209c52babea0723f05003180010054e80315aa0a4540b84a7d1e534a000034080140f9080d098b080580b904000014ec031aaa1a209c52babea072a90a81b939ff5d8baa7a80b9ab8680b9497d099b4a048052087d0b9bab8240393a0dda9aea1700b9087d5b9b1bff5c8b09fd4b9338fd488b6b001037e8031faa13000014883143f9e1530091e2630091e3730091e00315aaff1f00b900013fd6e8031faa40010036e91f40b93f050031e0000054a84640b8087d1e5348000034b50240f9a80e098b080580b989c2338bea0740f929c1368b29c1378b29010a8b2901198b29011b8b2901188b29011a8b2001088bf44f47a9f65746a9f85f45a9fa6744a9fc6f43a9fd7b42a9ff030291c0035fd6"
+    },
+    {
+      "rva": "0x2fead04",
+      "length": 64,
+      "sha256": "986801753ed9f5cbcc2ad75885498614c7b47789ddadd030378ae73156c81687",
+      "bytesHex": "08844239a8010034281081b929d480b9287d089b69298bd2c910a7f2c9bad8f2a98de6f2087d499b09fd7fd308fd4bd30001090bc0035fd6e0031f2ac0035fd6"
+    }
+  ],
+  "conclusions": {
+    "amount": "166000 matches ordinary selector0/flat0/Param2=10000/Param9=10000; AD + enabled property36. Snapshot values remain explicit inputs.",
+    "window": "Fresh Duration200 equality waits; firstpositive after200 through500 inclusive enters/updates. Fresh samples beyond500 enter then leave without normalUpdate; no blanket side-effect-free skip claim. Already-active crossing500 leaves before normalUpdate.",
+    "hurt": "Primary immediate0 waits next normal chosen snapshot under explicit context overridefalse. Local SkillFuncInstant0 waits at0, enters onpositive. No parent overshoot or fabricated66 initialdelta.",
+    "secondary": "Root requests166000 then166130. Secondary is source-grouped mark trigger, never an unconditional extra amount. Present marks and accepted P5 remain separate."
+  },
+  "fixtureContract": {
+    "originalCompleteNormalCalculator": true,
+    "originalCompleteFreshEventRunner": true,
+    "targetCalls": 0,
+    "stubs": [
+      "Event enter/update record only; active-duration vector append modeled",
+      "Optional/keyed amounts return0; external getter inputs explicit; normal selectors and coefficients execute original instructions"
+    ]
+  },
+  "limits": [
+    "No actual native input, attack acceptance, controller/candidate enumeration or HP observation.",
+    "Configured local box does not establish current installed shape/physical pose/axes or parent-follow. First-sample whole-window skip enter/leave side effects remain outside the normal-update helper admission.",
+    "Root AS, manager phase, selected target query, normal receiver and no forced/reentry/leave-hit overrides are caller admissions.",
+    "A1E1 conditional hit-reaction/stop/animation, native complete packet/critical/shield/HP outputs and166130 present-mark behavior remain separate."
+  ]
+}

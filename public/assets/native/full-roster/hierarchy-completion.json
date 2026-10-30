@@ -1,0 +1,153 @@
+{
+  "inputSha256": "1e26a7022f5487e462beb616e267db5d27de7a4cf1da6e98acde77ef0889192c",
+  "outputSha256": "2728d8cebf5f7b2f888bec3a6513222f563cf2c54c4f0876033b718722f0afed",
+  "heroes": [
+    {
+      "hero": "hero-105-skin-0",
+      "oldNodes": 41,
+      "fullNodes": 41,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-105-skin-1",
+      "oldNodes": 41,
+      "fullNodes": 41,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-106-skin-0",
+      "oldNodes": 43,
+      "fullNodes": 43,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-109-skin-0",
+      "oldNodes": 40,
+      "fullNodes": 40,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-110-skin-0",
+      "oldNodes": 81,
+      "fullNodes": 81,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-110-skin-1",
+      "oldNodes": 81,
+      "fullNodes": 81,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-110-skin-2",
+      "oldNodes": 81,
+      "fullNodes": 81,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-110-skin-3",
+      "oldNodes": 81,
+      "fullNodes": 81,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-112-skin-0",
+      "oldNodes": 42,
+      "fullNodes": 42,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-114-skin-0",
+      "oldNodes": 32,
+      "fullNodes": 32,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-117-skin-0",
+      "oldNodes": 45,
+      "fullNodes": 45,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-118-skin-0",
+      "oldNodes": 36,
+      "fullNodes": 36,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-123-skin-0",
+      "oldNodes": 50,
+      "fullNodes": 50,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-129-skin-0",
+      "oldNodes": 35,
+      "fullNodes": 35,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-152-skin-0",
+      "oldNodes": 40,
+      "fullNodes": 40,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-153-skin-0",
+      "oldNodes": 36,
+      "fullNodes": 36,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-167-skin-0",
+      "oldNodes": 40,
+      "fullNodes": 40,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-174-skin-0",
+      "oldNodes": 54,
+      "fullNodes": 54,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-184-skin-0",
+      "oldNodes": 52,
+      "fullNodes": 52,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-184-skin-1",
+      "oldNodes": 52,
+      "fullNodes": 52,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-193-skin-0",
+      "oldNodes": 52,
+      "fullNodes": 52,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-193-skin-1",
+      "oldNodes": 52,
+      "fullNodes": 52,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-537-skin-0",
+      "oldNodes": 66,
+      "fullNodes": 66,
+      "newNodes": []
+    },
+    {
+      "hero": "hero-538-skin-0",
+      "oldNodes": 49,
+      "fullNodes": 49,
+      "newNodes": []
+    }
+  ],
+  "limits": [
+    "Recovering helper transforms does not prove the correct animation LOD or clip binding."
+  ]
+}

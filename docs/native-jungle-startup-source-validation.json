@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "outcome": "Progress: source identity and prepared startup dispatch corrected. Core gameplay goal remains active.",
+  "scope": "Core match gameplay only; no product-shell work.",
+  "reference": "Official Android12.1.1.6/revision5193994; captures qualify the retained patched practice separately.",
+  "findings": [
+    "All441820 public table126 bytes match the retained package at paired endpoints; named loader copies184bytes.",
+    "Actual registered24field offsets include one leading static constant;23instance offsets match serialized positions plus8.",
+    "Actual C8/D8/E0/E8 thunks resolve through their cells, not adjacent bodies.",
+    "Ten original-code startup scenarios exercise actualD8 state notification; startup does not deliver the timer.",
+    "Prepared browser helper preserves zero-delay countdown and separates authored display delay in the notification.",
+    "Five original fresh-reset/prefix scenarios place the selected Map startup request at logical0; full Map body/group order remains external.",
+    "Actual Buff initializer uses D73, distinct from generic child/passive/P5 D72. Browser Buff guard routing is corrected under the selected false profile."
+  ],
+  "validation": {
+    "tests": 2083,
+    "failures": 0,
+    "productionBuild": "passed",
+    "testLog": {
+      "path": "/tmp/hok-core-jungle-startup-tests.log",
+      "sha256": "770e018b8d75b0cc7a55a26496a4227a428593c8f5f7e24c40993fed3dbba3f9"
+    },
+    "buildLog": {
+      "path": "/tmp/hok-core-jungle-startup-build.log",
+      "sha256": "b2c58e4700f752a3cf8755b4e394ca1a012e5d585c66f357a9c2d6d10a97cf63"
+    },
+    "warning": "Pre-existing production chunk-size warning.",
+    "browser": "No new visual/browser capture: renderer and Game source are unchanged. Buff guard routing changes imported helpers; the selected false-profile behavior is covered by source and Game tests."
+  },
+  "artifacts": [
+    {
+      "path": "public/reference/native-jungle-config/passive-table126-source-join.json",
+      "sha256": "40413ff9a4fdef253aab25357b11da00dcdb53cca260b82c15c5d44927713cb3"
+    },
+    {
+      "path": "public/reference/native-entities/jungle-startup-dispatch.json",
+      "sha256": "189686ca661f6bb6223d1dd2acc98d584b911133d55f022bd343d5df882909cd"
+    },
+    {
+      "path": "src/native-jungle-passive-table126-profile.ts",
+      "sha256": "f392e86766554431d22f43fdcc505824ecd42e20a8cdcec2f553eb17f286a19e"
+    },
+    {
+      "path": "src/native-jungle-startup-dispatch-profile.ts",
+      "sha256": "4037ab577fb99f13b4c1aac955c2e9ad9fcea9e5805243f755655c3784cec878"
+    },
+    {
+      "path": "src/native-jungle-runtime-edges.ts",
+      "sha256": "42cd7edea7bc2abd87c15f63204850f8377f1006853819dc9b21e9d44265f9b2"
+    },
+    {
+      "path": "tools/reference/build_native_jungle_passive_table126.py",
+      "sha256": "dd7a12ed5d908e5abe192426aa2b8b73abee7ab714cb25d199a16ab428b36546"
+    },
+    {
+      "path": "tools/extraction/build_native_jungle_startup_dispatch.py",
+      "sha256": "2cc570d535471d81f6a6cfd31a3e7534caab7c483b9bd6c71b28b340c968bfaa"
+    },
+    {
+      "path": "tools/extraction/native_jungle_startup_dispatch_fixture.py",
+      "sha256": "fa104da667be2c2b17ad05b30ca68d52fe6f8b93a772636c009fd38c9a151a27"
+    },
+    {
+      "path": "tests/native-jungle-passive-table126.test.mjs",
+      "sha256": "12164bb23f2b96f8fad1f651804bf379a39da81b354f17202de8d648cd54cc17"
+    },
+    {
+      "path": "tests/native-jungle-runtime-edges.test.mjs",
+      "sha256": "1af116d820cee87f5eca7f427acbfb40577db8bc367fa139c7c915ae4b2814b7"
+    },
+    {
+      "path": "docs/native-jungle-passive-table126.md",
+      "sha256": "64086cfa6c3f60adc07d847f1637f69e124865d6224402f5424b9a35a3ea9539"
+    },
+    {
+      "path": "docs/native-jungle-startup-dispatch.md",
+      "sha256": "2de2faeb6d3e3f416e78b3ddf33b76bdaf61ff37fb3ae01da2b9921139aafa7e"
+    },
+    {
+      "path": "public/reference/native-entities/jungle-fresh-clock.json",
+      "sha256": "385c5529fc06c92db94e3392ebba90e09f34b99a4a6bf3720a42c991cb34d590"
+    },
+    {
+      "path": "tools/extraction/native_jungle_fresh_clock_fixture.py",
+      "sha256": "ecfd04043dc47b45d1496511fbde856d0ec4208186b42f64124e2e182c51eaef"
+    },
+    {
+      "path": "tools/extraction/build_native_jungle_fresh_clock.py",
+      "sha256": "d4ed86cba637b744c31c58975c7b9957faf580f25678aea8bed7e1aa93eccb8c"
+    },
+    {
+      "path": "tests/native-jungle-fresh-clock.test.mjs",
+      "sha256": "d8c3bee52bc0623119b83dea55d9b92fde58f8943f9e913c6ff0551ea6553619"
+    },
+    {
+      "path": "docs/native-jungle-fresh-clock.md",
+      "sha256": "47cc792edea1731020fc42de9326025574c058ee7072d2eee09da074c2683bdf"
+    },
+    {
+      "path": "tools/extraction/native_source_thunk.py",
+      "sha256": "e86b7c8093a31fd9085cbf98c774d914f11199e7627be7199b6b6e97f3bb4522"
+    },
+    {
+      "path": "tests/native-source-thunk.test.mjs",
+      "sha256": "638c8bce5d367683c5f5cb431ac0a08a872131cd241820fade2846f2928de028"
+    },
+    {
+      "path": "public/reference/native-combat/buff-context-startup.json",
+      "sha256": "f0c9dba3303aea5cc8fa6064f1f7980aea9a4810219fd60e0222b9aeb0a31bf0"
+    },
+    {
+      "path": "src/native-buff-context-startup.ts",
+      "sha256": "9c06f81f4e674f4b60127e3a075b70d9adab705246579477a6decafb97f606ea"
+    },
+    {
+      "path": "src/native-arthur-s1-charged.ts",
+      "sha256": "0459caef90561693364f79529bd396a121a3527a380b157ca09691f4b7197051"
+    },
+    {
+      "path": "src/native-arthur-silence.ts",
+      "sha256": "8599a35cbb31cd64d824ef6375dfd5098f5b7244233fb32969ceb9301d154a9c"
+    },
+    {
+      "path": "src/browser-arthur-charged-primary.ts",
+      "sha256": "fc18a9f28685a639adc27e0c19f26b5d9c224380c543f2a01b7b5258d319cc9c"
+    },
+    {
+      "path": "src/browser-arthur-marks.ts",
+      "sha256": "c5d8a73260b590f07742f420d5d9750d240d49f4341942655f8b494c2df37256"
+    },
+    {
+      "path": "src/browser-arthur-silence.ts",
+      "sha256": "4f5d98d726c9986b599c0979b845bb4983aa8bdcd907c4bffaf929303568deac"
+    },
+    {
+      "path": "tests/native-buff-context-startup.test.mjs",
+      "sha256": "0dd2d2e76c382376318471c2ce722ccbcfb03d605d66be0ab9dbd7a8bc0a56e3"
+    }
+  ],
+  "limits": [
+    "Current monster passive installation and mode-specific lookup overrides remain separate.",
+    "Selected fresh Map entry clock0 is proved under its contract; full scene/group ordering, normal camp lifecycle/activation and AI remain unfinished.",
+    "No new normal Game camp scheduler or complete gameplay fidelity is admitted.",
+    "Test totals and source closures do not measure a fidelity percentage."
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "recordedAt": "2026-10-28T04:42:54.957698+00:00",
+  "authority": "Source/implementation consistency, scoped passive native pose/camera evidence and browser GPU checks; no full fidelity claim",
+  "checks": [
+    {
+      "command": "npm test",
+      "passed": 327,
+      "failed": 0,
+      "durationMs": 11543.426333,
+      "log": "/tmp/hok-source-animation-runtime-tests.log"
+    },
+    {
+      "command": "npm run build",
+      "result": "passed",
+      "viteSeconds": 6.71,
+      "log": "/tmp/hok-source-animation-runtime-build.log",
+      "warning": "Existing chunk-size advisory"
+    }
+  ],
+  "browser": {
+    "observed": [
+      "Source pose inspector Hou Yi Idle at.717s and Angela Spell3_2 at.417s rendered with body/outline programs",
+      "Original-source option disabled for Arthur; return to export playback works",
+      "Default Hou Yi practice loaded, moved and castArrowVolley with original legacy source sampling and corrected camera target height",
+      "No captured browser warning/error logs"
+    ],
+    "proofImages": {
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-source-pose-hou-yi-idle-0717.png": "39724232eff4e69292deee4deb6cf565060be913d93681cf74906e6972e600b0",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-source-pose-angela-spell3-0417.png": "c48ee9816fd2be34fc8bc93afd4f55776361241315a29cdb7d0e18a1da57e50c",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-source-camera-practice-hou-yi.png": "a56515e30fdaba5f8e2fbca457640ecfddd69ac397a32966abde36772af0d3e6"
+    }
+  },
+  "native": {
+    "poseComparison": "Four weighted native Idle transforms,40localcomponents, maxcomponenterror5.960464477539063e-8 at capturedwrappedtime1.8926842212677002; not fullall-bone/world/skinning parity",
+    "camera": "Shared non-third-person normal target setter derives hero lift from ActorInfo.iBulletHeight*.001; stationarytutoriallensandlift corroborated",
+    "input": "Fresh UI drag endpoint positions remained(-53780,0,-53860); no accepted movement/speed measurement established"
+  },
+  "remaining": [
+    "Native animation clock/wrap/transition/layer/additive/root-motion parity",
+    "Full bone/world/skinned pose and paired pixel comparisons",
+    "Exact current GPU program/pass/uniform/final postprocess selection",
+    "Follow interpolation and actual18.003262 offset versuszoomfield18",
+    "Complete roster/skills/UI/assets/navigation/match rules/backend/network/persistence"
+  ],
+  "sourceSha256": {
+    "src/native-animation.ts": "4dfcbe797f826d7b226fa11cbbc1906a6767f03265ccc611a197e5b9ce68ee49",
+    "src/native-hero.ts": "a742cd2d4b195e1e94e4bc19cad04e5e68326bebd9fdb46e86da758677b41444",
+    "src/native-legacy-pose.ts": "2b4aee7e4da1813992f9d6ace0fb2a80293bb7adedd506622fc77313797e1bb1",
+    "src/native-legacy-pose-profile.ts": "a3076eb0754ffb1167ca614bd6a46ca28e516bb2be27efc9743ddbec478e827b",
+    "src/native-legacy-pose-player.ts": "67d9b7385e7248313c3f68356345d8b768d5ac7fc85a3799223a8f19fbfb4956",
+    "src/native-body-viewer.ts": "142c45211608d77b35750df22d182f898a65f793c0dbf041de314906d6d9cff2",
+    "src/native-camera-follow-profile.ts": "8538fefe7d7748954cdc55f82a766cd87add460486f58c04a2109b832bbd69ff",
+    "src/native-battlefield.ts": "081e438f7e607298daf58e877587d90b6921ef0e6c2b8bd8dd942571fa54fcd7",
+    "src/native-hero-outline.ts": "35400025afe828c0df0db63b463cb9b06fa2820db3d61b29bcb2aa876778ffef",
+    "src/style.css": "923a671bac55328544203d4cb6461fb1e6d5e577af04fd99416c9b3c5b682a79",
+    "tests/native-source-animator.test.mjs": "abfe1528511643c3599406163927f8ac89c48d67fce009f70a5176ccfbfcc8d3",
+    "tests/native-legacy-pose-player.test.mjs": "513a7399888ea1cbcffd6c994cfb6e574364b192bb58218c332eb17d6c464ad4",
+    "public/reference/native-hero-animation/legacy-pose-policy.json": "d0d8bde1aba54a90b980dc0d73a6000ddc2b42d12033b231aeef575b1f59bcb5",
+    "public/reference/native-hero-animation/legacy-pose-comparison.json": "99dd3eb522ec73077bd4356a84d4eb5ef0c4dd83cebba303d76bda9ceb8da361",
+    "public/reference/native-camera/tutorial-state.json": "efeb0e0e03ca930c7902b4a7b831a44caa7adbabad85e214319bd94fae6ac928"
+  }
+}

@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Export exact finite current primary key0 native node cache and ordered adjacency."""
+from pathlib import Path
+import hashlib,json,struct
+ROOT=Path(__file__).resolve().parents[2];R=Path('/Users/teodev/Developer/hok-reference/recovered/native-navigation');pre='solo-primary-nodes-1028-k-b-';p=R/(pre+'summary.json');s=json.loads(p.read_text());sha=lambda b:hashlib.sha256(b).hexdigest()
+for x in s['receipts']:
+ b=Path(x['output']).read_bytes();assert len(b)==x['length']and sha(b)==x['sha256']
+arrays={}
+for name in ['vertices','indices','nodes']:
+ b=(R/(pre+name+'.bin')).read_bytes();assert b==(R/(pre+name+'-end.bin')).read_bytes()and sha(b)==s['arrays'][name]['sha256'];arrays[name]=b
+vs=[list(v)for v in struct.iter_unpack('<iii',arrays['vertices'])];ix=list(struct.unpack('<'+'I'*(len(arrays['indices'])//4),arrays['indices']));nodes=[]
+for i in range(len(arrays['nodes'])//68):
+ b=arrays['nodes'][i*68:(i+1)*68];tri=list(struct.unpack_from('<3I',b));assert tri==ix[i*3:i*3+3];assert struct.unpack_from('<I',b,24)[0]==i
+ h=struct.unpack_from('<I',b,40)[0];assert h>>30==0;n=h&32767;assert 0<=n<=3
+ pairs=[struct.unpack_from('<2I',b,44+j*8)for j in range(n)];assert all(v[0]<len(ix)//3 for v in pairs)
+ nodes.append({'indices':tri,'flags':struct.unpack_from('<I',b,32)[0],'neighbors':[x[0]for x in pairs],'neighborRawCostBits':[x[1]for x in pairs]})
+linkPath=Path('/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-primary-links-1028-k-link-keys.bin');assert linkPath.read_bytes()==bytes(4)
+transformPath=Path('/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-primary-nav-transform-1028-k-mesh-transform-head.bin');assert transformPath.read_bytes()[0xb9]==0
+# Every exported reverse/shared edge is validated against the native node order, not derived/reordered.
+for i,n in enumerate(nodes):
+ for j in n['neighbors']:assert len(set(n['indices'])&set(nodes[j]['indices']))>=1
+GP=Path('/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark');gridPath=GP/'solo-primary-grid-1028-k-summary.json';grid=json.loads(gridPath.read_text());verifyPath=GP/'solo-primary-grid-verify-1028-k-summary.json';verify=json.loads(verifyPath.read_text());assert verify['allExternalCandidatesEqualEarlierRead']and verify['count']==788
+assert (grid['columns'],grid['rows'],grid['cellSize'],grid['minimumX'],grid['minimumZ'])==(30,30,4000,-59858,-59858)
+assert len(grid['cells'])==900
+for index,ids in enumerate(grid['cells']):
+ if ids:
+  data=(GP/f'solo-primary-grid-verify-1028-k-cell-{index}.bin').read_bytes();assert list(struct.unpack('<'+'I'*len(ids),data))==ids
+receiptDigests=[]
+for prefix in ['solo-primary-grid-1028-k-','solo-primary-grid-verify-1028-k-','solo-primary-links-1028-k-','solo-primary-nav-transform-1028-k-']:
+ for rp in sorted(GP.glob(prefix+'*.bin.json')):
+  j=json.loads(rp.read_text());bb=Path(j['output']).read_bytes();assert len(bb)==j['length']and sha(bb)==j['sha256'];receiptDigests.append([rp.name,j['sha256']])
+out={'schemaVersion':1,'authority':'Finite current Solo primary key0 native triangle-cache bytes; ordered adjacency preserved, no query invocation/result','additionalReceipts':{'count':len(receiptDigests),'orderedNamesAndDigestsSha256':sha(json.dumps(receiptDigests,separators=(',',':')).encode())},'context':{k:s[k]for k in ['pid','gameCoreBias','root','host','hero','generation','primary','mesh','meshGeneration','includeMask','regionMask','meshFrame','meshLocalFlag']},'grid':{k:grid[k]for k in ['columns','rows','cellSize','minimumX','minimumZ','cells']},'gridSource':{'summarySha256':sha(gridPath.read_bytes()),'verificationSha256':sha(verifyPath.read_bytes()),'allExternalCandidatesEndEqual':True},'frame':s['meshFrame'],'localTransform':False,'linkedKeys':[0],'vertices':vs,'nodes':nodes,'sourceArrays':s['arrays'],'privateCaptureSummary':{'path':str(p),'sha256':sha(p.read_bytes())},'headerRechecks':s['headerRechecks'],'admission':{'nativeTriangleCacheAndAdjacencyBytesEstablished':True,'currentQueryObserved':False,'universalPlainPvpMeshSelection':False},'limits':s['limits']+['Base mesh has native cuts and layer changes; this is not the unmodified packaged Nav graph.','Node neighbors may share just one vertex; the source edge consumer separately matches reversed edge endpoints and filters includeMask.']}
+p=ROOT/'public/reference/native-navigation/solo-primary-native-cache.json';p.write_text(json.dumps(out,indent=2)+'\n');digest=sha(p.read_bytes())
+runtime={k:out[k]for k in ['frame','localTransform','linkedKeys','grid','vertices']};runtime['nodes']=[{k:n[k]for k in ['indices','flags','neighbors']}for n in nodes]
+meta={'proofUrl':'/reference/native-navigation/solo-primary-native-cache.json','proofSha256':digest,'sourceMode':'Retained Solo Practice hero169/gen14 key0 snapshot; explicit browser input choice','activeNativeQueryObserved':False,'plainPvpSelectionEstablished':False}
+ts=ROOT/'src/native-flat-navigation-mesh-profile.ts';ts.write_text('// Generated by build_native_primary_navigation_cache.py; do not edit.\nimport type {NativeFlatNavMesh} from \'./native-flat-navigation-resolver\';\nexport const NATIVE_FLAT_NAV_MESH_SOURCE='+json.dumps(meta,separators=(',',':'))+' as const;\nexport const NATIVE_FLAT_NAV_MESH='+json.dumps(runtime,separators=(',',':'))+' as const satisfies NativeFlatNavMesh;\n');assert ts.stat().st_size<1048576
+print(digest,'runtimeBytes',ts.stat().st_size,'runtimeSHA',sha(ts.read_bytes()))

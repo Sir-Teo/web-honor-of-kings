@@ -1,0 +1,18 @@
+import {NATIVE_JUNGLE_DIRECT_ATTACKS} from './native-jungle-direct-attack-profile';
+export {NATIVE_JUNGLE_DIRECT_ATTACK_SOURCE,NATIVE_JUNGLE_DIRECT_ATTACKS} from './native-jungle-direct-attack-profile';
+export type NativeJungleDirectAttackSkill=20660|20661|20662|20663|20664|20665;
+const i32=(n:number)=>{if(!Number.isInteger(n)||n< -2147483648||n>2147483647)throw new RangeError('Source signed32 required');return n;};
+function profile(skill:NativeJungleDirectAttackSkill){const p=NATIVE_JUNGLE_DIRECT_ATTACKS[skill];if(!p)throw new RangeError('Unsupported direct jungle attack root');return p;}
+export interface NativeJungleDirectAttackAdmission{originalNormalSkillAndTargetSnapshot:true;actualUnmodifiedRootTrackClock:true;noContextOrTargetRemap:true;actualCandidateFilterAndRecipientJoin:true;}
+function admit(g:NativeJungleDirectAttackAdmission){for(const k of ['originalNormalSkillAndTargetSnapshot','actualUnmodifiedRootTrackClock','noContextOrTargetRemap','actualCandidateFilterAndRecipientJoin']as const)if(g[k]!==true)throw new RangeError(`Unadmitted direct attack ${k}`);}
+/** Target is the accepted SkillUseContext60 snapshot. Current controller/nearest target is not substituted.
+ * A fired event with no accepted valid/alive snapshot target still spends this tick. */
+export function nativeJungleDirectAttackTickPrepared(skill:NativeJungleDirectAttackSkill,actualTrackLocalMs:number,alreadyFired:boolean,snapshotTargetAccepted:boolean,g:NativeJungleDirectAttackAdmission){
+ admit(g);const p=profile(skill);if(i32(actualTrackLocalMs)<0||actualTrackLocalMs>p.declaredDurationMs||typeof alreadyFired!=='boolean'||typeof snapshotTargetAccepted!=='boolean')throw new RangeError('Actual direct track clock and accepted snapshot target result required');
+ const fire=!alreadyFired&&actualTrackLocalMs>p.hitTickMs;return{fired:alreadyFired||fire,eventFired:fire,childRequest:fire&&snapshotTargetAccepted?{combineId:p.combineId,programKey:p.combineProgramKey,declaredDurationMs:p.combineDeclaredDurationMs,ageImmediateRaw:p.combineImmediateRaw,targetRole:'accepted-skill-context-target-snapshot' as const}:undefined,damageCommitted:false as const};
+}
+/** Exact function record selection. Third golem20730 has no physical function1. */
+export function nativeJungleDirectAttackSelectedPhysicalPrepared(skill:NativeJungleDirectAttackSkill,functionIndex:0|1,actualSourceConditionalFunctionIndex:true){const p=profile(skill);if(actualSourceConditionalFunctionIndex!==true||![0,1].includes(functionIndex))throw new RangeError('Actual original conditional function index required');const c=(p.physicalCoefficients as Readonly<Record<number,number>>)[functionIndex];return c===undefined?{selected:false as const}:{selected:true as const,coefficient:c,functionIndex};}
+export function nativeJungleDirectAttackAmountPrepared(skill:NativeJungleDirectAttackSkill,functionIndex:0|1,physicalAttackSnapshot:number,g:{actualSourceConditionalFunctionIndex:true;originalSnapshotSingleOverlayAndNoOptionalTerms:true}){
+ if(g.originalSnapshotSingleOverlayAndNoOptionalTerms!==true||i32(physicalAttackSnapshot)<0)throw new RangeError('Original nonnegative effective AD snapshot and ordinary calculation required');const f=nativeJungleDirectAttackSelectedPhysicalPrepared(skill,functionIndex,g.actualSourceConditionalFunctionIndex);if(!f.selected)throw new RangeError('No matching original physical function record');const raw=BigInt(physicalAttackSnapshot)*BigInt(f.coefficient)/10000n;if(raw>2147483647n)throw new RangeError('Outside admitted nonoverflowing amount subset');return{rawBeforeModifiers:Number(raw),damageCommitted:false as const};
+}

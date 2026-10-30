@@ -1,0 +1,846 @@
+{
+  "schema": 1,
+  "apkVersion": "12.1.1.6",
+  "apkSha256": "1704febca36a0540b23780a7cf76bba5af9fff37f846444b4f8b55be11387e6f",
+  "hero": "hou-yi",
+  "resourceVersion": "12.1.1.6",
+  "logicalPackagePath": "RawAssets/HOK/Common/Sound/Android_LOD3_PCK/Hero_HouYi_SFX.pck",
+  "packageKey": "aef8c5689c09cc8b",
+  "packageSha256": "3fdde11ab1760ea696605b01ae472a6e4a18799d34b5b36f9ab4b5090b476f47",
+  "bankId": 1806465982,
+  "bankSha256": "16e2d86941f4c5bd727d67376a35618219e699853cc694475a8ed372b3d63bb6",
+  "bankVersion": 135,
+  "registry": {
+    "sourceKey": "52cbb8a240b51faf",
+    "sha256": "1fc4f8e1d6649c2448585096d90266c4a4392883bebcbb93525d409734b7b5fc",
+    "entries": 41932,
+    "consumed": 1950360
+  },
+  "media": [
+    {
+      "mediaId": 4496323,
+      "file": "hou-yi-4496323.wav",
+      "url": "/assets/native/audio/hou-yi-4496323.wav",
+      "sha256": "a5cea2e055c636210931218791dfd370544b1a5d7f000076ffb282211a6f9cf1",
+      "sourceWemSha256": "a0e832677c439ed9e3f38ac8671cb45a4ff4418594813409ccfaea511d0baa68",
+      "sourceBankDataOffset": 320,
+      "sourcePackageOffset": 396,
+      "sourceBytes": 4843,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 62475,
+      "sampleWidthBytes": 2,
+      "duration": 1.4166666666666667
+    },
+    {
+      "mediaId": 21001020,
+      "file": "hou-yi-21001020.wav",
+      "url": "/assets/native/audio/hou-yi-21001020.wav",
+      "sha256": "1fc026bfefce35360fc820f303db6407a3180eb5d7a9f9538687fcd3ab842b2a",
+      "sourceWemSha256": "ad79b267fa5fa6139841ca0f1e4462a0fccb52f60ddf3416a40a21d1de74a74b",
+      "sourceBankDataOffset": 5168,
+      "sourcePackageOffset": 5244,
+      "sourceBytes": 11681,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 134917,
+      "sampleWidthBytes": 2,
+      "duration": 3.059342403628118
+    },
+    {
+      "mediaId": 30654883,
+      "file": "hou-yi-30654883.wav",
+      "url": "/assets/native/audio/hou-yi-30654883.wav",
+      "sha256": "8937c0e11cc138ab0cbad7b1a35ebe70de8f6ef2adcb910761caf5a5357cf85e",
+      "sourceWemSha256": "9cded5366e771b71a26f85dd07337570147c21bd5855ef27f420270b6b3efb0c",
+      "sourceBankDataOffset": 16864,
+      "sourcePackageOffset": 16940,
+      "sourceBytes": 4056,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 53288,
+      "sampleWidthBytes": 2,
+      "duration": 1.208344671201814
+    },
+    {
+      "mediaId": 64171450,
+      "file": "hou-yi-64171450.wav",
+      "url": "/assets/native/audio/hou-yi-64171450.wav",
+      "sha256": "bfd9e22cf2386da413ad22f87fa7eb0c507c752c3a02c65c399234e1a73a39a7",
+      "sourceWemSha256": "2b08d2f116064d1e2dc5fc2820857378bc701fbe70bc366a0dd67a81ba9d0644",
+      "sourceBankDataOffset": 20928,
+      "sourcePackageOffset": 21004,
+      "sourceBytes": 4064,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 53288,
+      "sampleWidthBytes": 2,
+      "duration": 1.208344671201814
+    },
+    {
+      "mediaId": 123700507,
+      "file": "hou-yi-123700507.wav",
+      "url": "/assets/native/audio/hou-yi-123700507.wav",
+      "sha256": "6f9ba0c02b511dc660157bd2b4a29b45d1e38b56d2551fddeb9a2d630ae9f2bc",
+      "sourceWemSha256": "2d349ba56b51b77bec41f12e3cd48ce79ae2c0a8fb84077638e2af9252b2b3f9",
+      "sourceBankDataOffset": 24992,
+      "sourcePackageOffset": 25068,
+      "sourceBytes": 4357,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 56906,
+      "sampleWidthBytes": 2,
+      "duration": 1.2903854875283447
+    },
+    {
+      "mediaId": 154624275,
+      "file": "hou-yi-154624275.wav",
+      "url": "/assets/native/audio/hou-yi-154624275.wav",
+      "sha256": "ea4bdf891e1e9f59d06abdb97f7512c8d17395e0e3f4864587f9f81480861723",
+      "sourceWemSha256": "c718e0eb9e519704288551403c94c0816e0020b8a0ecfda8e6bf2477c70fd3ee",
+      "sourceBankDataOffset": 29360,
+      "sourcePackageOffset": 29436,
+      "sourceBytes": 21963,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 270653,
+      "sampleWidthBytes": 2,
+      "duration": 6.137256235827665
+    },
+    {
+      "mediaId": 155495554,
+      "file": "hou-yi-155495554.wav",
+      "url": "/assets/native/audio/hou-yi-155495554.wav",
+      "sha256": "2763deb89d8d84df18bd97b48dfd8504f1f872c03b1ffc72f076764eab28446b",
+      "sourceWemSha256": "e502938ffcd9b0fa2df1f47c4e0cbd46d67cf8a47cd9b9b08b7d9ecc8e0b69a1",
+      "sourceBankDataOffset": 51328,
+      "sourcePackageOffset": 51404,
+      "sourceBytes": 3785,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 47775,
+      "sampleWidthBytes": 2,
+      "duration": 1.0833333333333333
+    },
+    {
+      "mediaId": 207539359,
+      "file": "hou-yi-207539359.wav",
+      "url": "/assets/native/audio/hou-yi-207539359.wav",
+      "sha256": "17f7c254b8b7d0aeea7042ccee5b50bb456512e64b451513b950f0a60794d515",
+      "sourceWemSha256": "2ec204702e8852f2640f3e8e8ee0a52d4c9f5d1dbf958cfea67fc2b3ab19286c",
+      "sourceBankDataOffset": 55120,
+      "sourcePackageOffset": 55196,
+      "sourceBytes": 4109,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 54755,
+      "sampleWidthBytes": 2,
+      "duration": 1.241609977324263
+    },
+    {
+      "mediaId": 222734309,
+      "file": "hou-yi-222734309.wav",
+      "url": "/assets/native/audio/hou-yi-222734309.wav",
+      "sha256": "314131ea811cda830b750b3749009b6a5c56a3e218da4e2e1415550721da1138",
+      "sourceWemSha256": "e0f0cb85f0e1ae3ca11b5662b76fe6bd98bcd06279aeb40b09ac75890810fac0",
+      "sourceBankDataOffset": 59232,
+      "sourcePackageOffset": 59308,
+      "sourceBytes": 3128,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 50054,
+      "sampleWidthBytes": 2,
+      "duration": 1.1350113378684807
+    },
+    {
+      "mediaId": 252371288,
+      "file": "hou-yi-252371288.wav",
+      "url": "/assets/native/audio/hou-yi-252371288.wav",
+      "sha256": "f3a4b61ef178bfdce1c20cc84472429b8b77b0eb5f3e320ecdadda27dc953d4c",
+      "sourceWemSha256": "c886bd90b0b4f3f14ecd3313276e1c91b4c886e8e023385d9fc062abc8acda45",
+      "sourceBankDataOffset": 62368,
+      "sourcePackageOffset": 62444,
+      "sourceBytes": 4893,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 58800,
+      "sampleWidthBytes": 2,
+      "duration": 1.3333333333333333
+    },
+    {
+      "mediaId": 311411477,
+      "file": "hou-yi-311411477.wav",
+      "url": "/assets/native/audio/hou-yi-311411477.wav",
+      "sha256": "a2656da52d3199f83cca94ee63ec30bedba8232b5e76b9703b4dfa3c4d50e16d",
+      "sourceWemSha256": "746398e23f1e3a61e4f9c9bdd8db8c84a429e6bf1d82d78fd1fd8980aadaa8d4",
+      "sourceBankDataOffset": 67264,
+      "sourcePackageOffset": 67340,
+      "sourceBytes": 3039,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 53288,
+      "sampleWidthBytes": 2,
+      "duration": 1.208344671201814
+    },
+    {
+      "mediaId": 346873542,
+      "file": "hou-yi-346873542.wav",
+      "url": "/assets/native/audio/hou-yi-346873542.wav",
+      "sha256": "135ab18aad6f5dc4731c5721171406a38649ab4c5e7d87b9e7b7a25338274e77",
+      "sourceWemSha256": "6e233ddfcee704ab5526e1205a87339156e3fd8284f49ac12034497b7bb50e15",
+      "sourceBankDataOffset": 70304,
+      "sourcePackageOffset": 70380,
+      "sourceBytes": 5132,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 66150,
+      "sampleWidthBytes": 2,
+      "duration": 1.5
+    },
+    {
+      "mediaId": 422471591,
+      "file": "hou-yi-422471591.wav",
+      "url": "/assets/native/audio/hou-yi-422471591.wav",
+      "sha256": "ea4bdf891e1e9f59d06abdb97f7512c8d17395e0e3f4864587f9f81480861723",
+      "sourceWemSha256": "a3d8cdf7016e98ae9751962b8fc5427de75c8954551fd2324b6b923033878285",
+      "sourceBankDataOffset": 75440,
+      "sourcePackageOffset": 75516,
+      "sourceBytes": 22029,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 270653,
+      "sampleWidthBytes": 2,
+      "duration": 6.137256235827665
+    },
+    {
+      "mediaId": 461970452,
+      "file": "hou-yi-461970452.wav",
+      "url": "/assets/native/audio/hou-yi-461970452.wav",
+      "sha256": "de568953d7804b4abb833d2f0da0de1f3cdda707bb89d510e55bec9d72932626",
+      "sourceWemSha256": "dc4ed7343ef103a828881d204e8a7d6b51c68585d7fdfbbe0a107937f6dcb5e5",
+      "sourceBankDataOffset": 97472,
+      "sourcePackageOffset": 97548,
+      "sourceBytes": 3128,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 51450,
+      "sampleWidthBytes": 2,
+      "duration": 1.1666666666666667
+    },
+    {
+      "mediaId": 551201524,
+      "file": "hou-yi-551201524.wav",
+      "url": "/assets/native/audio/hou-yi-551201524.wav",
+      "sha256": "be272327761552d8bb98cf59efed370d0d4ec70cecff14252287b47906237a15",
+      "sourceWemSha256": "1257ad4a3414ea3b6b6a541563f4cf01e41c855cd4f37732e626be8b638a9cae",
+      "sourceBankDataOffset": 100608,
+      "sourcePackageOffset": 100684,
+      "sourceBytes": 4206,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 55125,
+      "sampleWidthBytes": 2,
+      "duration": 1.25
+    },
+    {
+      "mediaId": 654261636,
+      "file": "hou-yi-654261636.wav",
+      "url": "/assets/native/audio/hou-yi-654261636.wav",
+      "sha256": "b07891dade952da562ef8891cf17c8204c969ce6d7a459acefa808452ce80413",
+      "sourceWemSha256": "4bb4cf323ac48b29eb3c2d72b456ff8df7256eb0ae67a91392a92879a096f9e5",
+      "sourceBankDataOffset": 104816,
+      "sourcePackageOffset": 104892,
+      "sourceBytes": 4080,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 53395,
+      "sampleWidthBytes": 2,
+      "duration": 1.2107709750566893
+    },
+    {
+      "mediaId": 661625837,
+      "file": "hou-yi-661625837.wav",
+      "url": "/assets/native/audio/hou-yi-661625837.wav",
+      "sha256": "ec1086402134d4470fcaa8d25065fb661b9e749652fff62c4d9d62b8920feade",
+      "sourceWemSha256": "80df6f9b94a87f1becba90489623f47d1380b6dfda741220ddbd21fb0686d8ff",
+      "sourceBankDataOffset": 108896,
+      "sourcePackageOffset": 108972,
+      "sourceBytes": 5951,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 64579,
+      "sampleWidthBytes": 2,
+      "duration": 1.46437641723356
+    },
+    {
+      "mediaId": 725933485,
+      "file": "hou-yi-725933485.wav",
+      "url": "/assets/native/audio/hou-yi-725933485.wav",
+      "sha256": "7b4ae7c2f6aaa8acb6a99076fedd11da3abbdc4ccf15ee25551602cdb97a4459",
+      "sourceWemSha256": "51fc4276cd14f0b6b727e48bdced89f33d46185c774d932b708ba4a4c381f074",
+      "sourceBankDataOffset": 114848,
+      "sourcePackageOffset": 114924,
+      "sourceBytes": 4558,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 60729,
+      "sampleWidthBytes": 2,
+      "duration": 1.3770748299319728
+    },
+    {
+      "mediaId": 751091754,
+      "file": "hou-yi-751091754.wav",
+      "url": "/assets/native/audio/hou-yi-751091754.wav",
+      "sha256": "66f8f48f10f8c8da293e0d523755c5533b2fb44cc0ca58558f147081109f563b",
+      "sourceWemSha256": "9861e864f6570479388827c1fc001ba62c6f18f075f930fe2543627d9f11bdf5",
+      "sourceBankDataOffset": 119408,
+      "sourcePackageOffset": 119484,
+      "sourceBytes": 3824,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 49980,
+      "sampleWidthBytes": 2,
+      "duration": 1.1333333333333333
+    },
+    {
+      "mediaId": 803536639,
+      "file": "hou-yi-803536639.wav",
+      "url": "/assets/native/audio/hou-yi-803536639.wav",
+      "sha256": "7a969d8f14636e5d880b4075e098e29e4c3fb67871ea541052b3914a992f214c",
+      "sourceWemSha256": "a8108d1d7220a567e23d879e08a81d8edcb98afb8fd1a6ecdec0f3fba22d370d",
+      "sourceBankDataOffset": 123232,
+      "sourcePackageOffset": 123308,
+      "sourceBytes": 3901,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 42000,
+      "sampleWidthBytes": 2,
+      "duration": 0.9523809523809523
+    },
+    {
+      "mediaId": 831550262,
+      "file": "hou-yi-831550262.wav",
+      "url": "/assets/native/audio/hou-yi-831550262.wav",
+      "sha256": "0b966ba3376242e0884b9df445f0d57ff9f97a35a0231b30f1034dc1cb0d47c4",
+      "sourceWemSha256": "22819e933eb101ed0c1b419850dd9bca393548572d6625ddda9003bd44e564d8",
+      "sourceBankDataOffset": 127136,
+      "sourcePackageOffset": 127212,
+      "sourceBytes": 5719,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 60732,
+      "sampleWidthBytes": 2,
+      "duration": 1.3771428571428572
+    },
+    {
+      "mediaId": 884229752,
+      "file": "hou-yi-884229752.wav",
+      "url": "/assets/native/audio/hou-yi-884229752.wav",
+      "sha256": "41d1640180cd4683ca3152f864482908d8a3efe9eac99ff1df243526af3fbf02",
+      "sourceWemSha256": "09708756a2db1f97249e4777ba3b458f951ac83ac84af2a56170de0b78419a2e",
+      "sourceBankDataOffset": 132864,
+      "sourcePackageOffset": 132940,
+      "sourceBytes": 4133,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 52966,
+      "sampleWidthBytes": 2,
+      "duration": 1.2010430839002268
+    }
+  ],
+  "events": [
+    {
+      "name": "Play_HouYi_Attack",
+      "eventId": 629015731,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "0efa75479cc9f82f",
+          "fileSha256": "5d430ef6131e66cd7b057b3ed8a3a0fd8a93f01cca63c3bf56801ea68feee250",
+          "offset": 977,
+          "length": 17
+        },
+        {
+          "fileKey": "bb65581c09dc98bb",
+          "fileSha256": "6ae4f4ca5d26f742d2a27513f25429921e468e9825733fbfc12737f862258095",
+          "offset": 775,
+          "length": 17
+        },
+        {
+          "fileKey": "382ca98fcac28145",
+          "fileSha256": "6ae4f4ca5d26f742d2a27513f25429921e468e9825733fbfc12737f862258095",
+          "offset": 775,
+          "length": 17
+        },
+        {
+          "fileKey": "0be32738b98e5a53",
+          "fileSha256": "5cbc823614529a56ff4ca17eec8eac91a86b276f368c197b14488cd001735a26",
+          "offset": 977,
+          "length": 17
+        },
+        {
+          "fileKey": "08965380daffc8bb",
+          "fileSha256": "5e7dba06d906e0e02b7f0eea723bcdc754d1e0e11756b980d6c0290091266bea",
+          "offset": 773,
+          "length": 17
+        },
+        {
+          "fileKey": "0cf217d85e2369c4",
+          "fileSha256": "7f9e38a689a499240f5631869c46761b7b9d164349332a5d7419a6278526bdac",
+          "offset": 793,
+          "length": 17
+        },
+        {
+          "fileKey": "ab374bec19f5c3b2",
+          "fileSha256": "54e09ddba208afbe274ba3235731c5471af270184924019bc3763f80e5088f3a",
+          "offset": 831,
+          "length": 17
+        }
+      ],
+      "actions": [
+        503030517
+      ],
+      "targets": [
+        872895982
+      ],
+      "mediaIds": [
+        123700507,
+        725933485,
+        884229752
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 503030517,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "playMediaIds": [
+        123700507,
+        725933485,
+        884229752
+      ]
+    },
+    {
+      "name": "Play_HouYi_Attack_Hit",
+      "eventId": 1085743937,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "aff226a89d2e2cf4",
+          "fileSha256": "a89875042316d5fdea52a22b1b6cb702d6aa706a76a23ad4f6e526008b361ce7",
+          "offset": 301,
+          "length": 21
+        },
+        {
+          "fileKey": "6c5cd32a3e2490cd",
+          "fileSha256": "a89875042316d5fdea52a22b1b6cb702d6aa706a76a23ad4f6e526008b361ce7",
+          "offset": 301,
+          "length": 21
+        },
+        {
+          "fileKey": "681b47a8ba841087",
+          "fileSha256": "5f9696f9dd8c871a4e0edfed936ada3cad3a4f3d803686b580a9767baf7e7484",
+          "offset": 306,
+          "length": 21
+        },
+        {
+          "fileKey": "5fa6d1392d052034",
+          "fileSha256": "3b8be243f0ee40bf9989c55c4cbe32bc0b906baa62d4ff49beff3816fd631c23",
+          "offset": 303,
+          "length": 21
+        },
+        {
+          "fileKey": "f89f5b13ca704129",
+          "fileSha256": "a89875042316d5fdea52a22b1b6cb702d6aa706a76a23ad4f6e526008b361ce7",
+          "offset": 301,
+          "length": 21
+        },
+        {
+          "fileKey": "abb19a25198facad",
+          "fileSha256": "5f9696f9dd8c871a4e0edfed936ada3cad3a4f3d803686b580a9767baf7e7484",
+          "offset": 306,
+          "length": 21
+        },
+        {
+          "fileKey": "be54a710ac23ff12",
+          "fileSha256": "ffe9d127a91b634fa540da97c38bd1c63cbd75af776807f50b81f87d53e0f4b5",
+          "offset": 393,
+          "length": 21
+        },
+        {
+          "fileKey": "6a2b8be97881e049",
+          "fileSha256": "5f9696f9dd8c871a4e0edfed936ada3cad3a4f3d803686b580a9767baf7e7484",
+          "offset": 306,
+          "length": 21
+        },
+        {
+          "fileKey": "ade2e266df6dd89f",
+          "fileSha256": "5f9696f9dd8c871a4e0edfed936ada3cad3a4f3d803686b580a9767baf7e7484",
+          "offset": 306,
+          "length": 21
+        },
+        {
+          "fileKey": "6e9ba1c07c449873",
+          "fileSha256": "bb59c8bcd39ff842c2e9ff6f7bbf24d295362862e60d9551d5399465a0c4e398",
+          "offset": 336,
+          "length": 21
+        },
+        {
+          "fileKey": "8ded2180ff38b641",
+          "fileSha256": "a89875042316d5fdea52a22b1b6cb702d6aa706a76a23ad4f6e526008b361ce7",
+          "offset": 301,
+          "length": 21
+        }
+      ],
+      "actions": [
+        224819303
+      ],
+      "targets": [
+        763705841
+      ],
+      "mediaIds": [
+        222734309,
+        311411477,
+        461970452
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 224819303,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "playMediaIds": [
+        222734309,
+        311411477,
+        461970452
+      ]
+    },
+    {
+      "name": "Play_HouYi_Skill_A",
+      "eventId": 2110700782,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "7b1a0fa0c9869a5c",
+          "fileSha256": "e2fe07015b9961231527d0afe418626d7aca7f8f87d8524d9dc25d8907d9eda5",
+          "offset": 419,
+          "length": 18
+        },
+        {
+          "fileKey": "dcffef652e4a088c",
+          "fileSha256": "97e74c9ba7f15bb83df5fcbd4b45cc00c26f2c45b10aa08070259ea55379c6af",
+          "offset": 495,
+          "length": 18
+        },
+        {
+          "fileKey": "79943d31cb35a8db",
+          "fileSha256": "ecac5ed45200c9a989e5a578f2190fedaf413a1adf324d37be0ecb2d61108d23",
+          "offset": 299,
+          "length": 18
+        },
+        {
+          "fileKey": "9c3f1a1cce407ecf",
+          "fileSha256": "dd3ac959f6943ac98926374bbf890d0b24b543381932604fb2e47ae931128699",
+          "offset": 1179,
+          "length": 18
+        },
+        {
+          "fileKey": "58a4c46aaa266883",
+          "fileSha256": "2235a51fab8251c1ee11fc5db55eef193e5ebc3cf0a7705f929a2c8ba78142d9",
+          "offset": 648,
+          "length": 18
+        },
+        {
+          "fileKey": "9f8ceed32d647461",
+          "fileSha256": "7542ce7e98c6e0eb780df5a98e6d6ec54c0c1dbda241abf2c4f4430a182683ad",
+          "offset": 1179,
+          "length": 18
+        }
+      ],
+      "actions": [
+        686533448
+      ],
+      "targets": [
+        814731828
+      ],
+      "mediaIds": [
+        207539359,
+        654261636,
+        751091754
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 686533448,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "playMediaIds": [
+        207539359,
+        654261636,
+        751091754
+      ]
+    },
+    {
+      "name": "Play_HouYi_Skill_A_buff",
+      "eventId": 2520517222,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "492bc9a83b49dab5",
+          "fileSha256": "19165d052adacc6c49fb40c45e9d790a7fef7d87fd2f0e76f37f3a02580392d0",
+          "offset": 225,
+          "length": 23
+        }
+      ],
+      "actions": [
+        927151647
+      ],
+      "targets": [
+        207822642
+      ],
+      "mediaIds": [
+        661625837
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 927151647,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "playMediaIds": [
+        661625837
+      ]
+    },
+    {
+      "name": "Play_HouYi_Skill_B",
+      "eventId": 2110700781,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "4aad28cfd883b183",
+          "fileSha256": "f0bf325fde6c020a7e749ec2073ebc51feb1eb268c9e39219e9bbfe012e9251e",
+          "offset": 1251,
+          "length": 18
+        }
+      ],
+      "actions": [
+        639447762
+      ],
+      "targets": [
+        838969257
+      ],
+      "mediaIds": [
+        21001020
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 639447762,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "playMediaIds": [
+        21001020
+      ]
+    },
+    {
+      "name": "Play_HouYi_Skill_B_Hit",
+      "eventId": 1186641039,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "be54a710ac23ff12",
+          "fileSha256": "ffe9d127a91b634fa540da97c38bd1c63cbd75af776807f50b81f87d53e0f4b5",
+          "offset": 477,
+          "length": 22
+        },
+        {
+          "fileKey": "be54a710ac23ff12",
+          "fileSha256": "ffe9d127a91b634fa540da97c38bd1c63cbd75af776807f50b81f87d53e0f4b5",
+          "offset": 565,
+          "length": 22
+        }
+      ],
+      "actions": [
+        192246501
+      ],
+      "targets": [
+        1056307101
+      ],
+      "mediaIds": [
+        155495554
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 192246501,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "playMediaIds": [
+        155495554
+      ]
+    },
+    {
+      "name": "Play_HouYi_Skill_C",
+      "eventId": 2110700780,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "3204e9a8a0f733bf",
+          "fileSha256": "d55238110cd1c48952dc75872ec69170942d560c711c7709e14529d04e9f602c",
+          "offset": 836,
+          "length": 18
+        },
+        {
+          "fileKey": "0c25157a5e44b981",
+          "fileSha256": "7539788839c6115ce58d99428d815493a6cf2a36d90a87e906dd4c7d38a15069",
+          "offset": 909,
+          "length": 18
+        },
+        {
+          "fileKey": "060beba614ceb55e",
+          "fileSha256": "9309999699de494e9667d0172a1116df09918146a60782cabf5ef5b1ac8d227e",
+          "offset": 909,
+          "length": 18
+        },
+        {
+          "fileKey": "1bf2603d2935467f",
+          "fileSha256": "36f6afb4c00c08842c4efcbb12d71233df50815bcf0c91202bee6f2b826602e2",
+          "offset": 1106,
+          "length": 18
+        },
+        {
+          "fileKey": "0f72e931bd67af13",
+          "fileSha256": "c8f0ea5f9ed4e89042e605dbba5129b609eca6fd059edb3becb8153bcbd6d920",
+          "offset": 1228,
+          "length": 18
+        },
+        {
+          "fileKey": "1067a40302ccb71f",
+          "fileSha256": "36f6afb4c00c08842c4efcbb12d71233df50815bcf0c91202bee6f2b826602e2",
+          "offset": 1106,
+          "length": 18
+        }
+      ],
+      "actions": [
+        376549480
+      ],
+      "targets": [
+        192469113
+      ],
+      "mediaIds": [
+        422471591
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 376549480,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "playMediaIds": [
+        422471591
+      ]
+    },
+    {
+      "name": "Play_HouYi_Skill_C_Hit",
+      "eventId": 2599722290,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "3bab1097898b71fb",
+          "fileSha256": "30d500d437713dfd32fa9569937e1ceb72ffd9bd4da41d963540a0bef329c09d",
+          "offset": 301,
+          "length": 22
+        }
+      ],
+      "actions": [
+        707729228
+      ],
+      "targets": [
+        466887884
+      ],
+      "mediaIds": [
+        803536639
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 707729228,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "playMediaIds": [
+        803536639
+      ]
+    },
+    {
+      "name": "Play_HouYi_Skill_C_Hit_2D",
+      "eventId": 2264837791,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "3bab1097898b71fb",
+          "fileSha256": "30d500d437713dfd32fa9569937e1ceb72ffd9bd4da41d963540a0bef329c09d",
+          "offset": 333,
+          "length": 25
+        }
+      ],
+      "actions": [
+        112576085
+      ],
+      "targets": [
+        1038714820
+      ],
+      "mediaIds": [
+        803536639
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 112576085,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "playMediaIds": [
+        803536639
+      ]
+    }
+  ],
+  "unresolvedEventIds": [
+    195097727,
+    387322269,
+    1808444011,
+    1880811102,
+    1932625530,
+    2145277681,
+    2505933328,
+    3730954553,
+    3973792556,
+    4176672560
+  ],
+  "wwiserXmlSha256": "f707a981e6749e32f24a6bb4e653198043066d4dd6062df3affdd70e21d7111d",
+  "decoder": {
+    "path": "/Users/teodev/Developer/hok-reference/tools/vgmstream-mac/vgmstream-cli",
+    "sha256": "db0a5b4d72d939c72a41b9f21db1ddb7262b21843becfd069c2f2f13411dd0e1"
+  },
+  "limits": [
+    "Decoded PCM media and named HIRC links are source evidence, not full Wwise spatial/volume/random/sequence/RTPC playback implementation.",
+    "Game action-to-event timing and runtime mixing remain unverified.",
+    "Other hero/language packages are separate resources; this export does not substitute their media."
+  ]
+}

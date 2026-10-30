@@ -1,0 +1,4709 @@
+{
+  "schemaVersion": 1,
+  "authority": "Original12.1.1.6 bank/ARM64 instructions with explicit prepared source ray distance; no live game/listener/voice observation or target execution.",
+  "attenuationId": 315234292,
+  "eventName": "Play_MeiLin_Skill_A",
+  "sources": {
+    "engine": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/libAkSoundEngine-valid.so",
+      "sha256": "8ef37e8089c2bdc6374dcb9dd75b8837395aa76795151496b13e161f4b79c5d1"
+    },
+    "bank": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/audio-mei-lin/Hero_MeiLin_SFX.bnk",
+      "sha256": "26c6c546aef1bd4cb3ca33ae388821ee40b9f450766cba66f35dab3799447378"
+    },
+    "plan": {
+      "url": "/assets/native/audio/mei-lin/wwise-plan.json",
+      "sha256": "614b51f1b534d22f8bb50f8f40e519f3082e4afb2bae5977e45c54fbd1ad98b6"
+    }
+  },
+  "sourceBinding": {
+    "actorMixerId": 861465909,
+    "rawAttenuationPropertyOffset": 109101,
+    "rawAttenuationPropertyId": 315234292,
+    "sourcePlanActorMixer": {
+      "type": "CAkActorMixer",
+      "sourceBank": "Hero_MeiLin_SFX",
+      "fxIds": [],
+      "parent": {
+        "value": "0",
+        "format": null,
+        "offset": 109094
+      },
+      "overrideBus": {
+        "value": "3392476170",
+        "format": null,
+        "offset": 109090
+      },
+      "mediaId": null,
+      "actionType": null,
+      "target": null,
+      "children": [
+        453239865
+      ],
+      "properties": [
+        {
+          "id": 70,
+          "name": "0x46 [AttenuationID]",
+          "values": [
+            {
+              "offset": "109101",
+              "type": "tid",
+              "name": "pValue",
+              "value": "315234292"
+            }
+          ]
+        }
+      ],
+      "policy": {
+        "u16MaxNumInstance": {
+          "value": "8",
+          "format": null,
+          "offset": 109131
+        },
+        "eBelowThresholdBehavior": {
+          "value": "1",
+          "format": "0x01 [KillVoice]",
+          "offset": 109133
+        }
+      },
+      "playlist": [],
+      "rtpc": [
+        {
+          "name": "RTPC",
+          "index": "0",
+          "children": [
+            {
+              "offset": "109139",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1221953477"
+            },
+            {
+              "offset": "109143",
+              "type": "u8",
+              "name": "rtpcType",
+              "value": "0",
+              "valuefmt": "0x00 [GameParameter]"
+            },
+            {
+              "offset": "109144",
+              "type": "u8",
+              "name": "rtpcAccum",
+              "value": "2",
+              "valuefmt": "0x02 [Additive]"
+            },
+            {
+              "offset": "109145",
+              "type": "var",
+              "name": "ParamID",
+              "value": "39",
+              "valuefmt": "0x27 [UserAuxSendVolume0]"
+            },
+            {
+              "offset": "109146",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "223869751"
+            },
+            {
+              "offset": "109150",
+              "type": "u8",
+              "name": "eScaling",
+              "value": "2",
+              "valuefmt": "0x02 [dB]"
+            },
+            {
+              "offset": "109151",
+              "type": "u16",
+              "name": "ulSize",
+              "value": "4"
+            },
+            {
+              "name": "pRTPCMgr",
+              "count": "4",
+              "children": [
+                {
+                  "name": "AkRTPCGraphPoint",
+                  "index": "0",
+                  "children": [
+                    {
+                      "offset": "109153",
+                      "type": "f32",
+                      "name": "From",
+                      "value": "0.0"
+                    },
+                    {
+                      "offset": "109157",
+                      "type": "f32",
+                      "name": "To",
+                      "value": "-1.0"
+                    },
+                    {
+                      "offset": "109161",
+                      "type": "u32",
+                      "name": "Interp",
+                      "value": "9",
+                      "valuefmt": "0x09 [Constant]"
+                    }
+                  ]
+                },
+                {
+                  "name": "AkRTPCGraphPoint",
+                  "index": "1",
+                  "children": [
+                    {
+                      "offset": "109165",
+                      "type": "f32",
+                      "name": "From",
+                      "value": "0.4869999885559082"
+                    },
+                    {
+                      "offset": "109169",
+                      "type": "f32",
+                      "name": "To",
+                      "value": "-1.0"
+                    },
+                    {
+                      "offset": "109173",
+                      "type": "u32",
+                      "name": "Interp",
+                      "value": "4",
+                      "valuefmt": "0x04 [Linear]"
+                    }
+                  ]
+                },
+                {
+                  "name": "AkRTPCGraphPoint",
+                  "index": "2",
+                  "children": [
+                    {
+                      "offset": "109177",
+                      "type": "f32",
+                      "name": "From",
+                      "value": "0.5820000171661377"
+                    },
+                    {
+                      "offset": "109181",
+                      "type": "f32",
+                      "name": "To",
+                      "value": "0.0"
+                    },
+                    {
+                      "offset": "109185",
+                      "type": "u32",
+                      "name": "Interp",
+                      "value": "9",
+                      "valuefmt": "0x09 [Constant]"
+                    }
+                  ]
+                },
+                {
+                  "name": "AkRTPCGraphPoint",
+                  "index": "3",
+                  "children": [
+                    {
+                      "offset": "109189",
+                      "type": "f32",
+                      "name": "From",
+                      "value": "1.0"
+                    },
+                    {
+                      "offset": "109193",
+                      "type": "f32",
+                      "name": "To",
+                      "value": "0.0"
+                    },
+                    {
+                      "offset": "109197",
+                      "type": "u32",
+                      "name": "Interp",
+                      "value": "4",
+                      "valuefmt": "0x04 [Linear]"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "RTPC",
+          "index": "1",
+          "children": [
+            {
+              "offset": "109201",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1221953477"
+            },
+            {
+              "offset": "109205",
+              "type": "u8",
+              "name": "rtpcType",
+              "value": "0",
+              "valuefmt": "0x00 [GameParameter]"
+            },
+            {
+              "offset": "109206",
+              "type": "u8",
+              "name": "rtpcAccum",
+              "value": "2",
+              "valuefmt": "0x02 [Additive]"
+            },
+            {
+              "offset": "109207",
+              "type": "var",
+              "name": "ParamID",
+              "value": "0",
+              "valuefmt": "0x00 [Volume]"
+            },
+            {
+              "offset": "109208",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "228533585"
+            },
+            {
+              "offset": "109212",
+              "type": "u8",
+              "name": "eScaling",
+              "value": "2",
+              "valuefmt": "0x02 [dB]"
+            },
+            {
+              "offset": "109213",
+              "type": "u16",
+              "name": "ulSize",
+              "value": "4"
+            },
+            {
+              "name": "pRTPCMgr",
+              "count": "4",
+              "children": [
+                {
+                  "name": "AkRTPCGraphPoint",
+                  "index": "0",
+                  "children": [
+                    {
+                      "offset": "109215",
+                      "type": "f32",
+                      "name": "From",
+                      "value": "0.0"
+                    },
+                    {
+                      "offset": "109219",
+                      "type": "f32",
+                      "name": "To",
+                      "value": "0.0"
+                    },
+                    {
+                      "offset": "109223",
+                      "type": "u32",
+                      "name": "Interp",
+                      "value": "9",
+                      "valuefmt": "0x09 [Constant]"
+                    }
+                  ]
+                },
+                {
+                  "name": "AkRTPCGraphPoint",
+                  "index": "1",
+                  "children": [
+                    {
+                      "offset": "109227",
+                      "type": "f32",
+                      "name": "From",
+                      "value": "0.47099998593330383"
+                    },
+                    {
+                      "offset": "109231",
+                      "type": "f32",
+                      "name": "To",
+                      "value": "0.0"
+                    },
+                    {
+                      "offset": "109235",
+                      "type": "u32",
+                      "name": "Interp",
+                      "value": "4",
+                      "valuefmt": "0x04 [Linear]"
+                    }
+                  ]
+                },
+                {
+                  "name": "AkRTPCGraphPoint",
+                  "index": "2",
+                  "children": [
+                    {
+                      "offset": "109239",
+                      "type": "f32",
+                      "name": "From",
+                      "value": "0.578000009059906"
+                    },
+                    {
+                      "offset": "109243",
+                      "type": "f32",
+                      "name": "To",
+                      "value": "-0.8415106534957886"
+                    },
+                    {
+                      "offset": "109247",
+                      "type": "u32",
+                      "name": "Interp",
+                      "value": "9",
+                      "valuefmt": "0x09 [Constant]"
+                    }
+                  ]
+                },
+                {
+                  "name": "AkRTPCGraphPoint",
+                  "index": "3",
+                  "children": [
+                    {
+                      "offset": "109251",
+                      "type": "f32",
+                      "name": "From",
+                      "value": "1.0"
+                    },
+                    {
+                      "offset": "109255",
+                      "type": "f32",
+                      "name": "To",
+                      "value": "-0.8415106534957886"
+                    },
+                    {
+                      "offset": "109259",
+                      "type": "u32",
+                      "name": "Interp",
+                      "value": "4",
+                      "valuefmt": "0x04 [Linear]"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pluginId": null,
+      "pluginParameters": {},
+      "stateGroupCount": {
+        "value": "0",
+        "format": null,
+        "offset": 109136
+      },
+      "statePropertyCount": {
+        "value": "0",
+        "format": null,
+        "offset": 109135
+      },
+      "fxSlots": [],
+      "processing": {
+        "ePannerType": {
+          "value": "0",
+          "format": "0 [DirectSpeakerAssignment]",
+          "offset": null
+        },
+        "bHasListenerRelativeRouting": {
+          "value": "1",
+          "format": null,
+          "offset": null
+        },
+        "bPositioningInfoOverrideParent": {
+          "value": "1",
+          "format": null,
+          "offset": null
+        },
+        "bOverrideUserAuxSends": {
+          "value": "0",
+          "format": null,
+          "offset": null
+        },
+        "bHasAux": {
+          "value": "1",
+          "format": null,
+          "offset": null
+        },
+        "bOverrideReflectionsAuxBus": {
+          "value": "0",
+          "format": null,
+          "offset": null
+        },
+        "reflectionsAuxBus": {
+          "value": "0",
+          "format": null,
+          "offset": 109125
+        }
+      }
+    },
+    "sourceHircType": 14,
+    "recordOffset": 104490,
+    "recordLength": 167,
+    "recordHex": "f417ca1200000000ffff01ff02020500000000000000000009000000f94915400000000002000000ff0729410d7d0abf0200000014817c411aaa49bf020000000000a041000080bf04000000000400000000000000c842090000004c798b400000c84204000000bc82734100000000090000000000a04100000000040000000100d50a87a200011a05086201020200000080bf000080bf040000000000803f0000000004000000",
+    "coneEnabled": false,
+    "curveToUseRaw": [
+      0,
+      0,
+      0,
+      -1,
+      -1,
+      1,
+      -1
+    ]
+  },
+  "binding": {
+    "parse": "HIRC14\u2192206670/206c24. Object+df cone bitfalse; authored selectors\u2192d8..de. Two distance curves installed at object+30/+48, stride24.",
+    "gainPreprocessing": "For any table referenced by selectors0/1/2, parser206e98..207120 converts serialized scaling2 to native0, adds1 to every point To and recomputes slopes. This selected curve therefore yields linear factors directly, not the earlier RTPC dB conversion.",
+    "selection": "11c270..2e8 reads selectorsd8/d9/da, validatesnotff/nonempty and selects tables for x20/x21/x22. All3 equal table0 for this source.",
+    "evaluation": "11b0f0..11b334 reads prepared ray+24 float distance, exact table interpolation and native0 scaling; stores linear factors at ray+30/+34/+38. Identical selected tables reuse computed result. Source cone disabled.",
+    "mixInput": "117548 loads connection+1c normalizer. In selected positive branch117594 it computes float32 reciprocal and multiplies chosen ray factor at1175e4. Matching ray+50 must equal connection+d0. Selector connection+16c:0\u2192ray30,1\u2192ray34,2\u2192ray38,other\u21921. This is downstream matrix input preparation, not final mix gain; ownership/fieldnames/epsilon branch remain unjoined.",
+    "boundary": "Helper ends at these per-ray factors. Actual ray construction, source/listener identities, distance units/scaling/multi-ray policy and application to source media/bus/device mix remain required inputs/joins."
+  },
+  "tables": [
+    {
+      "index": 0,
+      "nativeScaling": 0,
+      "nativeCachedIndex": 1,
+      "nativePoints": [
+        [
+          -3.4028234663852886e+38,
+          1.0,
+          9
+        ],
+        [
+          0.0,
+          1.0,
+          9
+        ],
+        [
+          2.3326399326324463,
+          1.0,
+          2
+        ],
+        [
+          10.564452171325684,
+          0.4590293765068054,
+          2
+        ],
+        [
+          15.781513214111328,
+          0.21224820613861084,
+          2
+        ],
+        [
+          20.0,
+          0.0,
+          4
+        ],
+        [
+          3.4028234663852886e+38,
+          0.0,
+          9
+        ]
+      ],
+      "nativeSlopePairs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.12147992849349976,
+          0.2704853117465973
+        ],
+        [
+          0.19167880713939667,
+          0.12339058518409729
+        ],
+        [
+          0.2370518296957016,
+          0.10612410306930542
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "nativeScaling": 0,
+      "nativeCachedIndex": 1,
+      "nativePoints": [
+        [
+          -3.4028234663852886e+38,
+          100.0,
+          9
+        ],
+        [
+          0.0,
+          100.0,
+          9
+        ],
+        [
+          4.358556747436523,
+          100.0,
+          4
+        ],
+        [
+          15.219417572021484,
+          0.0,
+          9
+        ],
+        [
+          20.0,
+          0.0,
+          4
+        ],
+        [
+          3.4028234663852886e+38,
+          0.0,
+          9
+        ]
+      ],
+      "nativeSlopePairs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -9.207372665405273,
+          -100.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    }
+  ],
+  "hostFixtures": [
+    {
+      "preparedRayDistance": 0.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "factorBits": [
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    {
+      "preparedRayDistance": 1.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "factorBits": [
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    {
+      "preparedRayDistance": 2.3326399326324463,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "factorBits": [
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    {
+      "preparedRayDistance": 3.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.9359923601150513,
+        0.9359923601150513,
+        0.9359923601150513
+      ],
+      "factorBits": [
+        "3f6f9d32",
+        "3f6f9d32",
+        "3f6f9d32"
+      ]
+    },
+    {
+      "preparedRayDistance": 5.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.7654632329940796,
+        0.7654632329940796,
+        0.7654632329940796
+      ],
+      "factorBits": [
+        "3f43f566",
+        "3f43f566",
+        "3f43f566"
+      ]
+    },
+    {
+      "preparedRayDistance": 10.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.4788481593132019,
+        0.4788481593132019,
+        0.4788481593132019
+      ],
+      "factorBits": [
+        "3ef52b96",
+        "3ef52b96",
+        "3ef52b96"
+      ]
+    },
+    {
+      "preparedRayDistance": 10.564452171325684,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.4590293765068054,
+        0.4590293765068054,
+        0.4590293765068054
+      ],
+      "factorBits": [
+        "3eeb05e6",
+        "3eeb05e6",
+        "3eeb05e6"
+      ]
+    },
+    {
+      "preparedRayDistance": 15.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.23350094258785248,
+        0.23350094258785248,
+        0.23350094258785248
+      ],
+      "factorBits": [
+        "3e6f1adf",
+        "3e6f1adf",
+        "3e6f1adf"
+      ]
+    },
+    {
+      "preparedRayDistance": 15.781513214111328,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.21224820613861084,
+        0.21224820613861084,
+        0.21224820613861084
+      ],
+      "factorBits": [
+        "3e595798",
+        "3e595798",
+        "3e595798"
+      ]
+    },
+    {
+      "preparedRayDistance": 19.999000549316406,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        2.5147232008748688e-05,
+        2.5147232008748688e-05,
+        2.5147232008748688e-05
+      ],
+      "factorBits": [
+        "37d2f345",
+        "37d2f345",
+        "37d2f345"
+      ]
+    },
+    {
+      "preparedRayDistance": 20.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "factorBits": [
+        "00000000",
+        "00000000",
+        "00000000"
+      ]
+    },
+    {
+      "preparedRayDistance": 21.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "factorBits": [
+        "00000000",
+        "00000000",
+        "00000000"
+      ]
+    },
+    {
+      "preparedRayDistance": 100.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "factorBits": [
+        "00000000",
+        "00000000",
+        "00000000"
+      ]
+    },
+    {
+      "preparedRayDistance": 0.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "factorBits": [
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    {
+      "preparedRayDistance": 7.400000095367432,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.6029800772666931,
+        0.6029800772666931,
+        0.6029800772666931
+      ],
+      "factorBits": [
+        "3f1a5ce7",
+        "3f1a5ce7",
+        "3f1a5ce7"
+      ]
+    },
+    {
+      "preparedRayDistance": 14.800000190734863,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.23982971906661987,
+        0.23982971906661987,
+        0.23982971906661987
+      ],
+      "factorBits": [
+        "3e7595ec",
+        "3e7595ec",
+        "3e7595ec"
+      ]
+    },
+    {
+      "preparedRayDistance": 2.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "factorBits": [
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    {
+      "preparedRayDistance": 9.399999618530273,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.5027040839195251,
+        0.5027040839195251,
+        0.5027040839195251
+      ],
+      "factorBits": [
+        "3f00b137",
+        "3f00b137",
+        "3f00b137"
+      ]
+    },
+    {
+      "preparedRayDistance": 16.799999237060547,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.14156833291053772,
+        0.14156833291053772,
+        0.14156833291053772
+      ],
+      "factorBits": [
+        "3e10f74a",
+        "3e10f74a",
+        "3e10f74a"
+      ]
+    },
+    {
+      "preparedRayDistance": 4.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.8467361330986023,
+        0.8467361330986023,
+        0.8467361330986023
+      ],
+      "factorBits": [
+        "3f58c3b3",
+        "3f58c3b3",
+        "3f58c3b3"
+      ]
+    },
+    {
+      "preparedRayDistance": 11.399999618530273,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.4029088616371155,
+        0.4029088616371155,
+        0.4029088616371155
+      ],
+      "factorBits": [
+        "3ece4a12",
+        "3ece4a12",
+        "3ece4a12"
+      ]
+    },
+    {
+      "preparedRayDistance": 18.799999237060547,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.03877574950456619,
+        0.03877574950456619,
+        0.03877574950456619
+      ],
+      "factorBits": [
+        "3d1ed352",
+        "3d1ed352",
+        "3d1ed352"
+      ]
+    },
+    {
+      "preparedRayDistance": 6.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.6921736001968384,
+        0.6921736001968384,
+        0.6921736001968384
+      ],
+      "factorBits": [
+        "3f31324a",
+        "3f31324a",
+        "3f31324a"
+      ]
+    },
+    {
+      "preparedRayDistance": 13.399999618530273,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.29428625106811523,
+        0.29428625106811523,
+        0.29428625106811523
+      ],
+      "factorBits": [
+        "3e96acb0",
+        "3e96acb0",
+        "3e96acb0"
+      ]
+    },
+    {
+      "preparedRayDistance": 0.6000000238418579,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "factorBits": [
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    {
+      "preparedRayDistance": 8.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.5695443153381348,
+        0.5695443153381348,
+        0.5695443153381348
+      ],
+      "factorBits": [
+        "3f11cda8",
+        "3f11cda8",
+        "3f11cda8"
+      ]
+    },
+    {
+      "preparedRayDistance": 15.399999618530273,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.2219313681125641,
+        0.2219313681125641,
+        0.2219313681125641
+      ],
+      "factorBits": [
+        "3e6341fa",
+        "3e6341fa",
+        "3e6341fa"
+      ]
+    },
+    {
+      "preparedRayDistance": 2.5999999046325684,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.9739301800727844,
+        0.9739301800727844,
+        0.9739301800727844
+      ],
+      "factorBits": [
+        "3f79537d",
+        "3f79537d",
+        "3f79537d"
+      ]
+    },
+    {
+      "preparedRayDistance": 10.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.4788481593132019,
+        0.4788481593132019,
+        0.4788481593132019
+      ],
+      "factorBits": [
+        "3ef52b96",
+        "3ef52b96",
+        "3ef52b96"
+      ]
+    },
+    {
+      "preparedRayDistance": 17.399999618530273,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.10572119057178497,
+        0.10572119057178497,
+        0.10572119057178497
+      ],
+      "factorBits": [
+        "3dd8845a",
+        "3dd8845a",
+        "3dd8845a"
+      ]
+    },
+    {
+      "preparedRayDistance": 4.599999904632568,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.7970143556594849,
+        0.7970143556594849,
+        0.7970143556594849
+      ],
+      "factorBits": [
+        "3f4c0922",
+        "3f4c0922",
+        "3f4c0922"
+      ]
+    },
+    {
+      "preparedRayDistance": 12.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.3665139377117157,
+        0.3665139377117157,
+        0.3665139377117157
+      ],
+      "factorBits": [
+        "3ebba7b7",
+        "3ebba7b7",
+        "3ebba7b7"
+      ]
+    },
+    {
+      "preparedRayDistance": 19.399999618530273,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.01724100671708584,
+        0.01724100671708584,
+        0.01724100671708584
+      ],
+      "factorBits": [
+        "3c8d3d03",
+        "3c8d3d03",
+        "3c8d3d03"
+      ]
+    },
+    {
+      "preparedRayDistance": 6.599999904632568,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.6520318388938904,
+        0.6520318388938904,
+        0.6520318388938904
+      ],
+      "factorBits": [
+        "3f26eb8f",
+        "3f26eb8f",
+        "3f26eb8f"
+      ]
+    },
+    {
+      "preparedRayDistance": 14.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.2687716782093048,
+        0.2687716782093048,
+        0.2687716782093048
+      ],
+      "factorBits": [
+        "3e899c71",
+        "3e899c71",
+        "3e899c71"
+      ]
+    },
+    {
+      "preparedRayDistance": 1.2000000476837158,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "factorBits": [
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    {
+      "preparedRayDistance": 8.600000381469727,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.5389824509620667,
+        0.5389824509620667,
+        0.5389824509620667
+      ],
+      "factorBits": [
+        "3f09fac1",
+        "3f09fac1",
+        "3f09fac1"
+      ]
+    },
+    {
+      "preparedRayDistance": 16.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.19604352116584778,
+        0.19604352116584778,
+        0.19604352116584778
+      ],
+      "factorBits": [
+        "3e48bfa2",
+        "3e48bfa2",
+        "3e48bfa2"
+      ]
+    },
+    {
+      "preparedRayDistance": 3.200000047683716,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.9175024032592773,
+        0.9175024032592773,
+        0.9175024032592773
+      ],
+      "factorBits": [
+        "3f6ae170",
+        "3f6ae170",
+        "3f6ae170"
+      ]
+    },
+    {
+      "preparedRayDistance": 10.600000381469727,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.45651280879974365,
+        0.45651280879974365,
+        0.45651280879974365
+      ],
+      "factorBits": [
+        "3ee9bc0c",
+        "3ee9bc0c",
+        "3ee9bc0c"
+      ]
+    },
+    {
+      "preparedRayDistance": 18.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.07416778802871704,
+        0.07416778802871704,
+        0.07416778802871704
+      ],
+      "factorBits": [
+        "3d97e548",
+        "3d97e548",
+        "3d97e548"
+      ]
+    },
+    {
+      "preparedRayDistance": 5.199999809265137,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.750166654586792,
+        0.750166654586792,
+        0.750166654586792
+      ],
+      "factorBits": [
+        "3f400aec",
+        "3f400aec",
+        "3f400aec"
+      ]
+    },
+    {
+      "preparedRayDistance": 12.600000381469727,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.33338314294815063,
+        0.33338314294815063,
+        0.33338314294815063
+      ],
+      "factorBits": [
+        "3eaab132",
+        "3eaab132",
+        "3eaab132"
+      ]
+    },
+    {
+      "preparedRayDistance": 20.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "factorBits": [
+        "00000000",
+        "00000000",
+        "00000000"
+      ]
+    },
+    {
+      "preparedRayDistance": 7.199999809265137,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.6147640347480774,
+        0.6147640347480774,
+        0.6147640347480774
+      ],
+      "factorBits": [
+        "3f1d612d",
+        "3f1d612d",
+        "3f1d612d"
+      ]
+    },
+    {
+      "preparedRayDistance": 14.600000381469727,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.24652118980884552,
+        0.24652118980884552,
+        0.24652118980884552
+      ],
+      "factorBits": [
+        "3e7c700d",
+        "3e7c700d",
+        "3e7c700d"
+      ]
+    },
+    {
+      "preparedRayDistance": 1.7999999523162842,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "factorBits": [
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    {
+      "preparedRayDistance": 9.199999809265137,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.5112946629524231,
+        0.5112946629524231,
+        0.5112946629524231
+      ],
+      "factorBits": [
+        "3f02e435",
+        "3f02e435",
+        "3f02e435"
+      ]
+    },
+    {
+      "preparedRayDistance": 16.600000381469727,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.15447144210338593,
+        0.15447144210338593,
+        0.15447144210338593
+      ],
+      "factorBits": [
+        "3e1e2dc3",
+        "3e1e2dc3",
+        "3e1e2dc3"
+      ]
+    },
+    {
+      "preparedRayDistance": 3.799999952316284,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.8639487028121948,
+        0.8639487028121948,
+        0.8639487028121948
+      ],
+      "factorBits": [
+        "3f5d2bbe",
+        "3f5d2bbe",
+        "3f5d2bbe"
+      ]
+    },
+    {
+      "preparedRayDistance": 11.199999809265137,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.41576582193374634,
+        0.41576582193374634,
+        0.41576582193374634
+      ],
+      "factorBits": [
+        "3ed4df42",
+        "3ed4df42",
+        "3ed4df42"
+      ]
+    },
+    {
+      "preparedRayDistance": 18.600000381469727,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.04690811038017273,
+        0.04690811038017273,
+        0.04690811038017273
+      ],
+      "factorBits": [
+        "3d4022b8",
+        "3d4022b8",
+        "3d4022b8"
+      ]
+    },
+    {
+      "preparedRayDistance": 5.800000190734863,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.7061928510665894,
+        0.7061928510665894,
+        0.7061928510665894
+      ],
+      "factorBits": [
+        "3f34c90e",
+        "3f34c90e",
+        "3f34c90e"
+      ]
+    },
+    {
+      "preparedRayDistance": 13.199999809265137,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.3035164773464203,
+        0.3035164773464203,
+        0.3035164773464203
+      ],
+      "factorBits": [
+        "3e9b6683",
+        "3e9b6683",
+        "3e9b6683"
+      ]
+    },
+    {
+      "preparedRayDistance": 0.4000000059604645,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "factorBits": [
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    {
+      "preparedRayDistance": 7.800000190734863,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.5803702473640442,
+        0.5803702473640442,
+        0.5803702473640442
+      ],
+      "factorBits": [
+        "3f149325",
+        "3f149325",
+        "3f149325"
+      ]
+    },
+    {
+      "preparedRayDistance": 15.199999809265137,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.22753480076789856,
+        0.22753480076789856,
+        0.22753480076789856
+      ],
+      "factorBits": [
+        "3e68fee2",
+        "3e68fee2",
+        "3e68fee2"
+      ]
+    },
+    {
+      "preparedRayDistance": 2.4000000953674316,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.9933780431747437,
+        0.9933780431747437,
+        0.9933780431747437
+      ],
+      "factorBits": [
+        "3f7e4e06",
+        "3f7e4e06",
+        "3f7e4e06"
+      ]
+    },
+    {
+      "preparedRayDistance": 9.800000190734863,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.48648086190223694,
+        0.48648086190223694,
+        0.48648086190223694
+      ],
+      "factorBits": [
+        "3ef91405",
+        "3ef91405",
+        "3ef91405"
+      ]
+    },
+    {
+      "preparedRayDistance": 17.200000762939453,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.11719308793544769,
+        0.11719308793544769,
+        0.11719308793544769
+      ],
+      "factorBits": [
+        "3df002ee",
+        "3df002ee",
+        "3df002ee"
+      ]
+    },
+    {
+      "preparedRayDistance": 4.400000095367432,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.8132689595222473,
+        0.8132689595222473,
+        0.8132689595222473
+      ],
+      "factorBits": [
+        "3f503265",
+        "3f503265",
+        "3f503265"
+      ]
+    },
+    {
+      "preparedRayDistance": 11.800000190734863,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.37828290462493896,
+        0.37828290462493896,
+        0.37828290462493896
+      ],
+      "factorBits": [
+        "3ec1ae4c",
+        "3ec1ae4c",
+        "3ec1ae4c"
+      ]
+    },
+    {
+      "preparedRayDistance": 19.200000762939453,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.02394215390086174,
+        0.02394215390086174,
+        0.02394215390086174
+      ],
+      "factorBits": [
+        "3cc42256",
+        "3cc42256",
+        "3cc42256"
+      ]
+    },
+    {
+      "preparedRayDistance": 6.400000095367432,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.6650930643081665,
+        0.6650930643081665,
+        0.6650930643081665
+      ],
+      "factorBits": [
+        "3f2a438a",
+        "3f2a438a",
+        "3f2a438a"
+      ]
+    },
+    {
+      "preparedRayDistance": 13.800000190734863,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.2769138514995575,
+        0.2769138514995575,
+        0.2769138514995575
+      ],
+      "factorBits": [
+        "3e8dc7a7",
+        "3e8dc7a7",
+        "3e8dc7a7"
+      ]
+    },
+    {
+      "preparedRayDistance": 1.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "factorBits": [
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    {
+      "preparedRayDistance": 8.399999618530273,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.548850417137146,
+        0.548850417137146,
+        0.548850417137146
+      ],
+      "factorBits": [
+        "3f0c8176",
+        "3f0c8176",
+        "3f0c8176"
+      ]
+    },
+    {
+      "preparedRayDistance": 15.800000190734863,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.21085502207279205,
+        0.21085502207279205,
+        0.21085502207279205
+      ],
+      "factorBits": [
+        "3e57ea61",
+        "3e57ea61",
+        "3e57ea61"
+      ]
+    },
+    {
+      "preparedRayDistance": 3.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.9359923601150513,
+        0.9359923601150513,
+        0.9359923601150513
+      ],
+      "factorBits": [
+        "3f6f9d32",
+        "3f6f9d32",
+        "3f6f9d32"
+      ]
+    },
+    {
+      "preparedRayDistance": 10.399999618530273,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.4645410180091858,
+        0.4645410180091858,
+        0.4645410180091858
+      ],
+      "factorBits": [
+        "3eedd852",
+        "3eedd852",
+        "3eedd852"
+      ]
+    },
+    {
+      "preparedRayDistance": 17.799999237060547,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.08420854806900024,
+        0.08420854806900024,
+        0.08420854806900024
+      ],
+      "factorBits": [
+        "3dac7588",
+        "3dac7588",
+        "3dac7588"
+      ]
+    },
+    {
+      "preparedRayDistance": 5.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.7654632329940796,
+        0.7654632329940796,
+        0.7654632329940796
+      ],
+      "factorBits": [
+        "3f43f566",
+        "3f43f566",
+        "3f43f566"
+      ]
+    },
+    {
+      "preparedRayDistance": 12.399999618530273,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.3440640866756439,
+        0.3440640866756439,
+        0.3440640866756439
+      ],
+      "factorBits": [
+        "3eb0292b",
+        "3eb0292b",
+        "3eb0292b"
+      ]
+    },
+    {
+      "preparedRayDistance": 19.799999237060547,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.005269944202154875,
+        0.005269944202154875,
+        0.005269944202154875
+      ],
+      "factorBits": [
+        "3bacaf7f",
+        "3bacaf7f",
+        "3bacaf7f"
+      ]
+    },
+    {
+      "preparedRayDistance": 7.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.6268672943115234,
+        0.6268672943115234,
+        0.6268672943115234
+      ],
+      "factorBits": [
+        "3f207a60",
+        "3f207a60",
+        "3f207a60"
+      ]
+    },
+    {
+      "preparedRayDistance": 14.399999618530273,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.2535753846168518,
+        0.2535753846168518,
+        0.2535753846168518
+      ],
+      "factorBits": [
+        "3e81d4a2",
+        "3e81d4a2",
+        "3e81d4a2"
+      ]
+    },
+    {
+      "preparedRayDistance": 1.600000023841858,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "factorBits": [
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    {
+      "preparedRayDistance": 9.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.5202045440673828,
+        0.5202045440673828,
+        0.5202045440673828
+      ],
+      "factorBits": [
+        "3f052c20",
+        "3f052c20",
+        "3f052c20"
+      ]
+    },
+    {
+      "preparedRayDistance": 16.399999618530273,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.1678517758846283,
+        0.1678517758846283,
+        0.1678517758846283
+      ],
+      "factorBits": [
+        "3e2be156",
+        "3e2be156",
+        "3e2be156"
+      ]
+    },
+    {
+      "preparedRayDistance": 3.5999999046325684,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.8814806342124939,
+        0.8814806342124939,
+        0.8814806342124939
+      ],
+      "factorBits": [
+        "3f61a8b7",
+        "3f61a8b7",
+        "3f61a8b7"
+      ]
+    },
+    {
+      "preparedRayDistance": 11.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.42898547649383545,
+        0.42898547649383545,
+        0.42898547649383545
+      ],
+      "factorBits": [
+        "3edba3fc",
+        "3edba3fc",
+        "3edba3fc"
+      ]
+    },
+    {
+      "preparedRayDistance": 18.399999618530273,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.055517617613077164,
+        0.055517617613077164,
+        0.055517617613077164
+      ],
+      "factorBits": [
+        "3d636671",
+        "3d636671",
+        "3d636671"
+      ]
+    },
+    {
+      "preparedRayDistance": 5.599999904632568,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.7205314636230469,
+        0.7205314636230469,
+        0.7205314636230469
+      ],
+      "factorBits": [
+        "3f3874c0",
+        "3f3874c0",
+        "3f3874c0"
+      ]
+    },
+    {
+      "preparedRayDistance": 13.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.3131093382835388,
+        0.3131093382835388,
+        0.3131093382835388
+      ],
+      "factorBits": [
+        "3ea04fde",
+        "3ea04fde",
+        "3ea04fde"
+      ]
+    },
+    {
+      "preparedRayDistance": 0.20000000298023224,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "factorBits": [
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    {
+      "preparedRayDistance": 7.599999904632568,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.5915155410766602,
+        0.5915155410766602,
+        0.5915155410766602
+      ],
+      "factorBits": [
+        "3f176d90",
+        "3f176d90",
+        "3f176d90"
+      ]
+    },
+    {
+      "preparedRayDistance": 15.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.23350094258785248,
+        0.23350094258785248,
+        0.23350094258785248
+      ],
+      "factorBits": [
+        "3e6f1adf",
+        "3e6f1adf",
+        "3e6f1adf"
+      ]
+    },
+    {
+      "preparedRayDistance": 2.200000047683716,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "factorBits": [
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    {
+      "preparedRayDistance": 9.600000381469727,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.4944327771663666,
+        0.4944327771663666,
+        0.4944327771663666
+      ],
+      "factorBits": [
+        "3efd264b",
+        "3efd264b",
+        "3efd264b"
+      ]
+    },
+    {
+      "preparedRayDistance": 17.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.129142165184021,
+        0.129142165184021,
+        0.129142165184021
+      ],
+      "factorBits": [
+        "3e043dd8",
+        "3e043dd8",
+        "3e043dd8"
+      ]
+    },
+    {
+      "preparedRayDistance": 4.199999809265137,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.8298428654670715,
+        0.8298428654670715,
+        0.8298428654670715
+      ],
+      "factorBits": [
+        "3f547095",
+        "3f547095",
+        "3f547095"
+      ]
+    },
+    {
+      "preparedRayDistance": 11.600000381469727,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.3904145061969757,
+        0.3904145061969757,
+        0.3904145061969757
+      ],
+      "factorBits": [
+        "3ec7e469",
+        "3ec7e469",
+        "3ec7e469"
+      ]
+    },
+    {
+      "preparedRayDistance": 19.0,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.03112039901316166,
+        0.03112039901316166,
+        0.03112039901316166
+      ],
+      "factorBits": [
+        "3cfef035",
+        "3cfef035",
+        "3cfef035"
+      ]
+    },
+    {
+      "preparedRayDistance": 6.199999809265137,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.6784736514091492,
+        0.6784736514091492,
+        0.6784736514091492
+      ],
+      "factorBits": [
+        "3f2db073",
+        "3f2db073",
+        "3f2db073"
+      ]
+    },
+    {
+      "preparedRayDistance": 13.600000381469727,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.28541871905326843,
+        0.28541871905326843,
+        0.28541871905326843
+      ],
+      "factorBits": [
+        "3e922267",
+        "3e922267",
+        "3e922267"
+      ]
+    },
+    {
+      "preparedRayDistance": 0.800000011920929,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "factorBits": [
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    {
+      "preparedRayDistance": 8.199999809265137,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.5590376853942871,
+        0.5590376853942871,
+        0.5590376853942871
+      ],
+      "factorBits": [
+        "3f0f1d18",
+        "3f0f1d18",
+        "3f0f1d18"
+      ]
+    },
+    {
+      "preparedRayDistance": 15.600000381469727,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.2166905701160431,
+        0.2166905701160431,
+        0.2166905701160431
+      ],
+      "factorBits": [
+        "3e5de422",
+        "3e5de422",
+        "3e5de422"
+      ]
+    },
+    {
+      "preparedRayDistance": 2.799999952316284,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.9548015594482422,
+        0.9548015594482422,
+        0.9548015594482422
+      ],
+      "factorBits": [
+        "3f746de0",
+        "3f746de0",
+        "3f746de0"
+      ]
+    },
+    {
+      "preparedRayDistance": 10.199999809265137,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.47153496742248535,
+        0.47153496742248535,
+        0.47153496742248535
+      ],
+      "factorBits": [
+        "3ef16d08",
+        "3ef16d08",
+        "3ef16d08"
+      ]
+    },
+    {
+      "preparedRayDistance": 17.600000381469727,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.09472627937793732,
+        0.09472627937793732,
+        0.09472627937793732
+      ],
+      "factorBits": [
+        "3dc1ffda",
+        "3dc1ffda",
+        "3dc1ffda"
+      ]
+    },
+    {
+      "preparedRayDistance": 4.800000190734863,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.781079113483429,
+        0.781079113483429,
+        0.781079113483429
+      ],
+      "factorBits": [
+        "3f47f4cd",
+        "3f47f4cd",
+        "3f47f4cd"
+      ]
+    },
+    {
+      "preparedRayDistance": 12.199999809265137,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.35510769486427307,
+        0.35510769486427307,
+        0.35510769486427307
+      ],
+      "factorBits": [
+        "3eb5d0ad",
+        "3eb5d0ad",
+        "3eb5d0ad"
+      ]
+    },
+    {
+      "preparedRayDistance": 19.600000381469727,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.011016923002898693,
+        0.011016923002898693,
+        0.011016923002898693
+      ],
+      "factorBits": [
+        "3c348053",
+        "3c348053",
+        "3c348053"
+      ]
+    },
+    {
+      "preparedRayDistance": 6.800000190734863,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.6392898559570312,
+        0.6392898559570312,
+        0.6392898559570312
+      ],
+      "factorBits": [
+        "3f23a880",
+        "3f23a880",
+        "3f23a880"
+      ]
+    },
+    {
+      "preparedRayDistance": 14.199999809265137,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.260992169380188,
+        0.260992169380188,
+        0.260992169380188
+      ],
+      "factorBits": [
+        "3e85a0c4",
+        "3e85a0c4",
+        "3e85a0c4"
+      ]
+    },
+    {
+      "preparedRayDistance": 1.399999976158142,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "factorBits": [
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    {
+      "preparedRayDistance": 8.800000190734863,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.5294339060783386,
+        0.5294339060783386,
+        0.5294339060783386
+      ],
+      "factorBits": [
+        "3f0788fb",
+        "3f0788fb",
+        "3f0788fb"
+      ]
+    },
+    {
+      "preparedRayDistance": 16.200000762939453,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.18170903623104095,
+        0.18170903623104095,
+        0.18170903623104095
+      ],
+      "factorBits": [
+        "3e3a11ef",
+        "3e3a11ef",
+        "3e3a11ef"
+      ]
+    },
+    {
+      "preparedRayDistance": 3.4000000953674316,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.89933180809021,
+        0.89933180809021,
+        0.89933180809021
+      ],
+      "factorBits": [
+        "3f663a9c",
+        "3f663a9c",
+        "3f663a9c"
+      ]
+    },
+    {
+      "preparedRayDistance": 10.800000190734863,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.4425678253173828,
+        0.4425678253173828,
+        0.4425678253173828
+      ],
+      "factorBits": [
+        "3ee29840",
+        "3ee29840",
+        "3ee29840"
+      ]
+    },
+    {
+      "preparedRayDistance": 18.200000762939453,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.06460411846637726,
+        0.06460411846637726,
+        0.06460411846637726
+      ],
+      "factorBits": [
+        "3d844f2a",
+        "3d844f2a",
+        "3d844f2a"
+      ]
+    },
+    {
+      "preparedRayDistance": 5.400000095367432,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.7351893782615662,
+        0.7351893782615662,
+        0.7351893782615662
+      ],
+      "factorBits": [
+        "3f3c355f",
+        "3f3c355f",
+        "3f3c355f"
+      ]
+    },
+    {
+      "preparedRayDistance": 12.800000190734863,
+      "rayOffsets": [
+        "0x30",
+        "0x34",
+        "0x38"
+      ],
+      "linearFactors": [
+        0.3230648934841156,
+        0.3230648934841156,
+        0.3230648934841156
+      ],
+      "factorBits": [
+        "3ea568c3",
+        "3ea568c3",
+        "3ea568c3"
+      ]
+    }
+  ],
+  "code": [
+    {
+      "name": "HIRC14-source-dispatch",
+      "rva": "0x13571c",
+      "length": 124,
+      "sha256": "5473bd4b462c3b7a45d867dc4f3fa0348af8ecc1b3f398a93e6dd24332482a7c",
+      "bytesHex": "021600d0611240b8e00314aa42f043f95c0040f956220094802100b484030691020040b9a03b00f9e00304aaa23f00f9a44300f9c452fc9780b341b9a44340f9a23f40f9a13b40f9403c00344308c01a86d740f96088001bdc5860f89c0000b5dc0100149c0740f95c3b00b4801340b95f00006b81ffff54e2feff17",
+      "assembly": [
+        "13571c adrp x2, #0x3f7000",
+        "135720 ldur w1, [x19, #1]",
+        "135724 mov x0, x20",
+        "135728 ldr x2, [x2, #0x7e0]",
+        "13572c ldr x28, [x2]",
+        "135730 bl #0x13e088",
+        "135734 cbz x0, #0x135b64",
+        "135738 add x4, x28, #0x180",
+        "13573c ldr w2, [x0]",
+        "135740 str x0, [x29, #0x70]",
+        "135744 mov x0, x4",
+        "135748 str x2, [x29, #0x78]",
+        "13574c str x4, [x29, #0x80]",
+        "135750 bl #0x4a260",
+        "135754 ldr w0, [x28, #0x1b0]",
+        "135758 ldr x4, [x29, #0x80]",
+        "13575c ldr x2, [x29, #0x78]",
+        "135760 ldr x1, [x29, #0x70]",
+        "135764 cbz w0, #0x135eec",
+        "135768 udiv w3, w2, w0",
+        "13576c ldr x6, [x28, #0x1a8]",
+        "135770 msub w0, w3, w0, w2",
+        "135774 ldr x28, [x6, w0, uxtw #3]",
+        "135778 cbnz x28, #0x135788",
+        "13577c b #0x135eec",
+        "135780 ldr x28, [x28, #8]",
+        "135784 cbz x28, #0x135eec",
+        "135788 ldr w0, [x28, #0x10]",
+        "13578c cmp w2, w0",
+        "135790 b.ne #0x135780",
+        "135794 b #0x13531c"
+      ]
+    },
+    {
+      "name": "HIRC14-new-parser-call",
+      "rva": "0x135eec",
+      "length": 68,
+      "sha256": "9d26adc0fc1dfd18d96741f10169af1ed66e9df7f9dc5d5b7af284824f278041",
+      "bytesHex": "e00304aa1c1600d0a14300f9a23f00f9c54ffc97803744f9a03b00f9d650fc97a23f40f9e003022ad7410394fc0300aaa14340f980e1ffb4621240b83f430394e103002a",
+      "assembly": [
+        "135eec mov x0, x4",
+        "135ef0 adrp x28, #0x3f7000",
+        "135ef4 str x1, [x29, #0x80]",
+        "135ef8 str x2, [x29, #0x78]",
+        "135efc bl #0x49e10",
+        "135f00 ldr x0, [x28, #0x868]",
+        "135f04 str x0, [x29, #0x70]",
+        "135f08 bl #0x4a260",
+        "135f0c ldr x2, [x29, #0x78]",
+        "135f10 mov w0, w2",
+        "135f14 bl #0x206670",
+        "135f18 mov x28, x0",
+        "135f1c ldr x1, [x29, #0x80]",
+        "135f20 cbz x0, #0x135b50",
+        "135f24 ldur w2, [x19, #1]",
+        "135f28 bl #0x206c24",
+        "135f2c mov w1, w0"
+      ]
+    },
+    {
+      "name": "attenuation-constructor",
+      "rva": "0x206670",
+      "length": 272,
+      "sha256": "47cd76e74e8e5ed7d6ab655b413348fb44cf36f48bd4e39aef2faa71f099a22b",
+      "bytesHex": "fd7bbea9011e80d2fd030091f35301a9f403002a40008052d8cefb97f30300aa000700b4e103142a5a52fd97e50313aa600f00d000803c912100805202008012a00403f8e00313aaa11000b9615a00b9617200b9618a00b961a200b961ba00b961d200b9614200b9615a00b9617200b97f7200f97fea00b97fee00b9626203397f1a00f97f3a00b97f3e00b9626603397f2600f97f5200b97f5600b9626a03397f3200f97f6a00b97f6e00b9626e03397f3e00f97f8200b97f8600b9618a00b9627203397f4a00f97f9a00b961a200b961ba00b97f9e00b9627603397f5600f97fb200b97fb600b9627a03397f6200f97fca00b97fce00b961d200b916ffff97e00313aaf35341a9fd7bc2a8c0035fd6",
+      "assembly": [
+        "206670 stp x29, x30, [sp, #-0x20]!",
+        "206674 mov x1, #0xf0",
+        "206678 mov x29, sp",
+        "20667c stp x19, x20, [sp, #0x10]",
+        "206680 mov w20, w0",
+        "206684 mov w0, #2",
+        "206688 bl #0xfa1e8",
+        "20668c mov x19, x0",
+        "206690 cbz x0, #0x206770",
+        "206694 mov w1, w20",
+        "206698 bl #0x15b000",
+        "20669c mov x5, x19",
+        "2066a0 adrp x0, #0x3f4000",
+        "2066a4 add x0, x0, #0xf20",
+        "2066a8 mov w1, #1",
+        "2066ac mov w2, #-1",
+        "2066b0 str x0, [x5], #0x30",
+        "2066b4 mov x0, x19",
+        "2066b8 str w1, [x5, #0x10]",
+        "2066bc str w1, [x19, #0x58]",
+        "2066c0 str w1, [x19, #0x70]",
+        "2066c4 str w1, [x19, #0x88]",
+        "2066c8 str w1, [x19, #0xa0]",
+        "2066cc str w1, [x19, #0xb8]",
+        "2066d0 str w1, [x19, #0xd0]",
+        "2066d4 str w1, [x19, #0x40]",
+        "2066d8 str w1, [x19, #0x58]",
+        "2066dc str w1, [x19, #0x70]",
+        "2066e0 str xzr, [x19, #0xe0]",
+        "2066e4 str wzr, [x19, #0xe8]",
+        "2066e8 str wzr, [x19, #0xec]",
+        "2066ec strb w2, [x19, #0xd8]",
+        "2066f0 str xzr, [x19, #0x30]",
+        "2066f4 str wzr, [x19, #0x38]",
+        "2066f8 str wzr, [x19, #0x3c]",
+        "2066fc strb w2, [x19, #0xd9]",
+        "206700 str xzr, [x19, #0x48]",
+        "206704 str wzr, [x19, #0x50]",
+        "206708 str wzr, [x19, #0x54]",
+        "20670c strb w2, [x19, #0xda]",
+        "206710 str xzr, [x19, #0x60]",
+        "206714 str wzr, [x19, #0x68]",
+        "206718 str wzr, [x19, #0x6c]",
+        "20671c strb w2, [x19, #0xdb]",
+        "206720 str xzr, [x19, #0x78]",
+        "206724 str wzr, [x19, #0x80]",
+        "206728 str wzr, [x19, #0x84]",
+        "20672c str w1, [x19, #0x88]",
+        "206730 strb w2, [x19, #0xdc]",
+        "206734 str xzr, [x19, #0x90]",
+        "206738 str wzr, [x19, #0x98]",
+        "20673c str w1, [x19, #0xa0]",
+        "206740 str w1, [x19, #0xb8]",
+        "206744 str wzr, [x19, #0x9c]",
+        "206748 strb w2, [x19, #0xdd]",
+        "20674c str xzr, [x19, #0xa8]",
+        "206750 str wzr, [x19, #0xb0]",
+        "206754 str wzr, [x19, #0xb4]",
+        "206758 strb w2, [x19, #0xde]",
+        "20675c str xzr, [x19, #0xc0]",
+        "206760 str wzr, [x19, #0xc8]",
+        "206764 str wzr, [x19, #0xcc]",
+        "206768 str w1, [x19, #0xd0]",
+        "20676c bl #0x2063c4",
+        "206770 mov x0, x19",
+        "206774 ldp x19, x20, [sp, #0x10]",
+        "206778 ldp x29, x30, [sp], #0x20",
+        "20677c ret "
+      ]
+    },
+    {
+      "name": "attenuation-source-parser",
+      "rva": "0x206c24",
+      "length": 1288,
+      "sha256": "5c627eacb8e28ebd46bba46b94536c8889bd2aee89d03c45b77e6d61701cafb5",
+      "bytesHex": "ff4302d1fd7b01a9fd430091e827076df35302a9ea2f086df55b03a9f76304a9f96b05a9fb7306a923104039027c43397f001f6be3079f1a62000033027c0339c22100372214009141004039532000910160033941044039016403394108403901680339410c4039016c0339411040390170033941144039017403394118403901780339551c4039d52300344824001cf60300aa2924001c1ac00091982300181b008052772300180a41201e2b41201e410340f97902403974124078810000b40000805255cdfb975f0300f95f0b00b95f0f00b9b4010035e0038052bf4300d1e827476df35342a9ea2f486df55b43a9f76344a9f96b45a9fb7346a9fd7b41a9ff430291c0035fd6fc031b2a820a0011e0031caa9ceb7bd3416c1c53230080529c0f00cb2108020bdc021c8b00008052214c7e92834300b9420b00b922cdfb97400300f9401900b4826e1c53730e00914208144be10313aa42747e92590f00b900300091a20df997420340f927018052430b40b9e10302aa470800b9600800516504005106ec7cd338c400b8a4ec7cd3290440b9840805cbc10800cb4600048b4100018be003032a08ec7cd3490400b9000900cb210440b9c70800b9576824b8c10400b983050034a10400914000008b26ec7cd3e50302aac60801cbe403271e4600068b03102e1e06102c1e05103c1e100000143f100071601200543f1c0071c01100543f04007180110054270c0051ff781e72e11100540008291e000000bda530009100200091bf0006eb40020054a01040bda10840b9a10440bd3f2400710138211e010400bda00c40bda20040bd0038221e6018201e000000bdc1fcff54a530009100200091bf0006eb04801fbc01feff54c06243391f001b6b20060054c06643391f001b6bc0050054c06a43391f001b6b600500547b07001180ee7cd3bf021b6b140814cb5a6300917302148b01f0ff547502407918008052730a009137008052b5030034601a4039741e0091610240b9621240390418001263164039a000383685164038a0180012041c042aa5ff3f37850240b9931e009186124039e00316aa94524078e70313aaf40300b9f723003941feff971f04007101eeff541807001180ee7cd3bf02186b140814cb7302148ba1fcff542000805268ffff17400f40b98000003580008052400f00b9d2ffff171f08007101faff544301003484400091401000914400048b01102e1e000040bd0028211e00c400bc1f0004eb81ffff54e003032a5f0f00b901ec7cd3200800cb23f8ff34630400514000008b6304009164ec7cd3830803cbe403271e4300038b03102e1e06102c1e05103c1e100000143f100071c00700543f1c0071200700543f040071e0060054240c00519f781e724107005400082b1e000000bd42300091002000915f0003ebe0f4ff54401040bd410840b9410440bd3f2400710138211e010400bd400c40bd420040bd0038221e6018201e000000bdc1fcff54040000bdefffff170008281e000000bd78ffff170008211e000000bd75ffff173f080071a00400543f18007121eeff542108261e010400bd6effff179f3b00b9800680521affff17205040bc226400914104001c0008211e001800bd209040bc0008211e001c00bd23d040b8032000b9231041b8032400b9215041b8012800b9e6feff1700082a1e000000bdcdffff170008211e000000bdcaffff173f080071200100543f180071c1f8ff542108261e010400bdc3ffff172108251e010400bd4cffff172108251e010400bdbdffff1740008052f6feff17",
+      "assembly": [
+        "206c24 sub sp, sp, #0x90",
+        "206c28 stp x29, x30, [sp, #0x10]",
+        "206c2c add x29, sp, #0x10",
+        "206c30 stp d8, d9, [sp, #0x70]",
+        "206c34 stp x19, x20, [sp, #0x20]",
+        "206c38 stp d10, d11, [sp, #0x80]",
+        "206c3c stp x21, x22, [sp, #0x30]",
+        "206c40 stp x23, x24, [sp, #0x40]",
+        "206c44 stp x25, x26, [sp, #0x50]",
+        "206c48 stp x27, x28, [sp, #0x60]",
+        "206c4c ldrb w3, [x1, #4]",
+        "206c50 ldrb w2, [x0, #0xdf]",
+        "206c54 cmp w3, wzr",
+        "206c58 cset w3, ne",
+        "206c5c bfxil w2, w3, #0, #1",
+        "206c60 strb w2, [x0, #0xdf]",
+        "206c64 tbnz w2, #0, #0x20709c",
+        "206c68 add x2, x1, #5",
+        "206c6c ldrb w1, [x2]",
+        "206c70 add x19, x2, #8",
+        "206c74 strb w1, [x0, #0xd8]",
+        "206c78 ldrb w1, [x2, #1]",
+        "206c7c strb w1, [x0, #0xd9]",
+        "206c80 ldrb w1, [x2, #2]",
+        "206c84 strb w1, [x0, #0xda]",
+        "206c88 ldrb w1, [x2, #3]",
+        "206c8c strb w1, [x0, #0xdb]",
+        "206c90 ldrb w1, [x2, #4]",
+        "206c94 strb w1, [x0, #0xdc]",
+        "206c98 ldrb w1, [x2, #5]",
+        "206c9c strb w1, [x0, #0xdd]",
+        "206ca0 ldrb w1, [x2, #6]",
+        "206ca4 strb w1, [x0, #0xde]",
+        "206ca8 ldrb w21, [x2, #7]",
+        "206cac cbz w21, #0x207124",
+        "206cb0 ldr s8, #0x207138",
+        "206cb4 mov x22, x0",
+        "206cb8 ldr s9, #0x20713c",
+        "206cbc add x26, x0, #0x30",
+        "206cc0 ldr w24, #0x207130",
+        "206cc4 mov w27, #0",
+        "206cc8 ldr w23, #0x207134",
+        "206ccc fmov s10, s8",
+        "206cd0 fmov s11, s9",
+        "206cd4 ldr x1, [x26]",
+        "206cd8 ldrb w25, [x19]",
+        "206cdc ldurh w20, [x19, #1]",
+        "206ce0 cbz x1, #0x206cf0",
+        "206ce4 mov w0, #0",
+        "206ce8 bl #0xfa23c",
+        "206cec str xzr, [x26]",
+        "206cf0 str wzr, [x26, #8]",
+        "206cf4 str wzr, [x26, #0xc]",
+        "206cf8 cbnz w20, #0x206d2c",
+        "206cfc mov w0, #0x1f",
+        "206d00 sub sp, x29, #0x10",
+        "206d04 ldp d8, d9, [sp, #0x70]",
+        "206d08 ldp x19, x20, [sp, #0x20]",
+        "206d0c ldp d10, d11, [sp, #0x80]",
+        "206d10 ldp x21, x22, [sp, #0x30]",
+        "206d14 ldp x23, x24, [sp, #0x40]",
+        "206d18 ldp x25, x26, [sp, #0x50]",
+        "206d1c ldp x27, x28, [sp, #0x60]",
+        "206d20 ldp x29, x30, [sp, #0x10]",
+        "206d24 add sp, sp, #0x90",
+        "206d28 ret ",
+        "206d2c mov w28, w27",
+        "206d30 add w2, w20, #2",
+        "206d34 mov x0, x28",
+        "206d38 lsl x28, x28, #5",
+        "206d3c lsl w1, w2, #4",
+        "206d40 mov w3, #1",
+        "206d44 sub x28, x28, x0, lsl #3",
+        "206d48 add w1, w1, w2, lsl #2",
+        "206d4c add x28, x22, x28",
+        "206d50 mov w0, #0",
+        "206d54 and x1, x1, #0x3ffffc",
+        "206d58 str w3, [x28, #0x40]",
+        "206d5c str w2, [x26, #8]",
+        "206d60 bl #0xfa1e8",
+        "206d64 str x0, [x26]",
+        "206d68 cbz x0, #0x207090",
+        "206d6c lsl w2, w20, #4",
+        "206d70 add x19, x19, #3",
+        "206d74 sub w2, w2, w20, lsl #2",
+        "206d78 mov x1, x19",
+        "206d7c and x2, x2, #0xfffffffc",
+        "206d80 str w25, [x26, #0xc]",
+        "206d84 add x0, x0, #0xc",
+        "206d88 bl #0x4a410",
+        "206d8c ldr x2, [x26]",
+        "206d90 mov w7, #9",
+        "206d94 ldr w3, [x26, #8]",
+        "206d98 mov x1, x2",
+        "206d9c str w7, [x2, #8]",
+        "206da0 sub w0, w3, #2",
+        "206da4 sub w5, w3, #1",
+        "206da8 lsl x6, x0, #4",
+        "206dac str w24, [x1], #0xc",
+        "206db0 lsl x4, x5, #4",
+        "206db4 ldr w9, [x1, #4]",
+        "206db8 sub x4, x4, x5, lsl #2",
+        "206dbc sub x1, x6, x0, lsl #2",
+        "206dc0 add x6, x2, x4",
+        "206dc4 add x1, x2, x1",
+        "206dc8 mov w0, w3",
+        "206dcc lsl x8, x0, #4",
+        "206dd0 str w9, [x2, #4]",
+        "206dd4 sub x0, x8, x0, lsl #2",
+        "206dd8 ldr w1, [x1, #4]",
+        "206ddc str w7, [x6, #8]",
+        "206de0 str w23, [x2, x4]",
+        "206de4 str w1, [x6, #4]",
+        "206de8 cbz w3, #0x206e98",
+        "206dec add x1, x5, #1",
+        "206df0 add x0, x2, x0",
+        "206df4 lsl x6, x1, #4",
+        "206df8 mov x5, x2",
+        "206dfc sub x6, x6, x1, lsl #2",
+        "206e00 fmov s4, wzr",
+        "206e04 add x6, x2, x6",
+        "206e08 fmov s3, #1.00000000",
+        "206e0c fmov s6, #0.50000000",
+        "206e10 fmov s5, #-0.50000000",
+        "206e14 b #0x206e54",
+        "206e18 cmp w1, #4",
+        "206e1c b.eq #0x207068",
+        "206e20 cmp w1, #7",
+        "206e24 b.eq #0x20705c",
+        "206e28 cmp w1, #1",
+        "206e2c b.eq #0x20705c",
+        "206e30 sub w7, w1, #3",
+        "206e34 tst w7, #0xfffffffd",
+        "206e38 b.ne #0x207074",
+        "206e3c fmul s0, s0, s9",
+        "206e40 str s0, [x0]",
+        "206e44 add x5, x5, #0xc",
+        "206e48 add x0, x0, #8",
+        "206e4c cmp x5, x6",
+        "206e50 b.eq #0x206e98",
+        "206e54 ldr s0, [x5, #0x10]",
+        "206e58 ldr w1, [x5, #8]",
+        "206e5c ldr s1, [x5, #4]",
+        "206e60 cmp w1, #9",
+        "206e64 fsub s1, s0, s1",
+        "206e68 str s1, [x0, #4]",
+        "206e6c ldr s0, [x5, #0xc]",
+        "206e70 ldr s2, [x5]",
+        "206e74 fsub s0, s0, s2",
+        "206e78 fdiv s0, s3, s0",
+        "206e7c str s0, [x0]",
+        "206e80 b.ne #0x206e18",
+        "206e84 add x5, x5, #0xc",
+        "206e88 add x0, x0, #8",
+        "206e8c cmp x5, x6",
+        "206e90 stur s4, [x0, #-8]",
+        "206e94 b.ne #0x206e54",
+        "206e98 ldrb w0, [x22, #0xd8]",
+        "206e9c cmp w0, w27",
+        "206ea0 b.eq #0x206f64",
+        "206ea4 ldrb w0, [x22, #0xd9]",
+        "206ea8 cmp w0, w27",
+        "206eac b.eq #0x206f64",
+        "206eb0 ldrb w0, [x22, #0xda]",
+        "206eb4 cmp w0, w27",
+        "206eb8 b.eq #0x206f64",
+        "206ebc add w27, w27, #1",
+        "206ec0 lsl x0, x20, #4",
+        "206ec4 cmp w21, w27",
+        "206ec8 sub x20, x0, x20, lsl #2",
+        "206ecc add x26, x26, #0x18",
+        "206ed0 add x19, x19, x20",
+        "206ed4 b.ne #0x206cd4",
+        "206ed8 ldrh w21, [x19]",
+        "206edc mov w24, #0",
+        "206ee0 add x19, x19, #2",
+        "206ee4 mov w23, #1",
+        "206ee8 cbz w21, #0x206f5c",
+        "206eec ldrb w0, [x19, #6]",
+        "206ef0 add x20, x19, #7",
+        "206ef4 ldr w1, [x19]",
+        "206ef8 ldrb w2, [x19, #4]",
+        "206efc and w4, w0, #0x7f",
+        "206f00 ldrb w3, [x19, #5]",
+        "206f04 tbz w0, #7, #0x206f18",
+        "206f08 ldrb w5, [x20], #1",
+        "206f0c and w0, w5, #0x7f",
+        "206f10 orr w4, w0, w4, lsl #7",
+        "206f14 tbnz w5, #7, #0x206f08",
+        "206f18 ldr w5, [x20]",
+        "206f1c add x19, x20, #7",
+        "206f20 ldrb w6, [x20, #4]",
+        "206f24 mov x0, x22",
+        "206f28 ldurh w20, [x20, #5]",
+        "206f2c mov x7, x19",
+        "206f30 str w20, [sp]",
+        "206f34 strb w23, [sp, #8]",
+        "206f38 bl #0x20683c",
+        "206f3c cmp w0, #1",
+        "206f40 b.ne #0x206d00",
+        "206f44 add w24, w24, #1",
+        "206f48 lsl x0, x20, #4",
+        "206f4c cmp w21, w24",
+        "206f50 sub x20, x0, x20, lsl #2",
+        "206f54 add x19, x19, x20",
+        "206f58 b.ne #0x206eec",
+        "206f5c mov w0, #1",
+        "206f60 b #0x206d00",
+        "206f64 ldr w0, [x26, #0xc]",
+        "206f68 cbnz w0, #0x206f78",
+        "206f6c mov w0, #4",
+        "206f70 str w0, [x26, #0xc]",
+        "206f74 b #0x206ebc",
+        "206f78 cmp w0, #2",
+        "206f7c b.ne #0x206ebc",
+        "206f80 cbz w3, #0x206fa8",
+        "206f84 add x4, x4, #0x10",
+        "206f88 add x0, x2, #4",
+        "206f8c add x4, x2, x4",
+        "206f90 fmov s1, #1.00000000",
+        "206f94 ldr s0, [x0]",
+        "206f98 fadd s0, s0, s1",
+        "206f9c str s0, [x0], #0xc",
+        "206fa0 cmp x0, x4",
+        "206fa4 b.ne #0x206f94",
+        "206fa8 mov w0, w3",
+        "206fac str wzr, [x26, #0xc]",
+        "206fb0 lsl x1, x0, #4",
+        "206fb4 sub x0, x1, x0, lsl #2",
+        "206fb8 cbz w3, #0x206ebc",
+        "206fbc sub w3, w3, #1",
+        "206fc0 add x0, x2, x0",
+        "206fc4 add x3, x3, #1",
+        "206fc8 lsl x4, x3, #4",
+        "206fcc sub x3, x4, x3, lsl #2",
+        "206fd0 fmov s4, wzr",
+        "206fd4 add x3, x2, x3",
+        "206fd8 fmov s3, #1.00000000",
+        "206fdc fmov s6, #0.50000000",
+        "206fe0 fmov s5, #-0.50000000",
+        "206fe4 b #0x207024",
+        "206fe8 cmp w1, #4",
+        "206fec b.eq #0x2070e4",
+        "206ff0 cmp w1, #7",
+        "206ff4 b.eq #0x2070d8",
+        "206ff8 cmp w1, #1",
+        "206ffc b.eq #0x2070d8",
+        "207000 sub w4, w1, #3",
+        "207004 tst w4, #0xfffffffd",
+        "207008 b.ne #0x2070f0",
+        "20700c fmul s0, s0, s11",
+        "207010 str s0, [x0]",
+        "207014 add x2, x2, #0xc",
+        "207018 add x0, x0, #8",
+        "20701c cmp x2, x3",
+        "207020 b.eq #0x206ebc",
+        "207024 ldr s0, [x2, #0x10]",
+        "207028 ldr w1, [x2, #8]",
+        "20702c ldr s1, [x2, #4]",
+        "207030 cmp w1, #9",
+        "207034 fsub s1, s0, s1",
+        "207038 str s1, [x0, #4]",
+        "20703c ldr s0, [x2, #0xc]",
+        "207040 ldr s2, [x2]",
+        "207044 fsub s0, s0, s2",
+        "207048 fdiv s0, s3, s0",
+        "20704c str s0, [x0]",
+        "207050 b.ne #0x206fe8",
+        "207054 str s4, [x0]",
+        "207058 b #0x207014",
+        "20705c fmul s0, s0, s8",
+        "207060 str s0, [x0]",
+        "207064 b #0x206e44",
+        "207068 fmul s0, s0, s1",
+        "20706c str s0, [x0]",
+        "207070 b #0x206e44",
+        "207074 cmp w1, #2",
+        "207078 b.eq #0x20710c",
+        "20707c cmp w1, #6",
+        "207080 b.ne #0x206e44",
+        "207084 fmul s1, s1, s6",
+        "207088 str s1, [x0, #4]",
+        "20708c b #0x206e44",
+        "207090 str wzr, [x28, #0x38]",
+        "207094 mov w0, #0x34",
+        "207098 b #0x206d00",
+        "20709c ldur s0, [x1, #5]",
+        "2070a0 add x2, x1, #0x19",
+        "2070a4 ldr s1, #0x20712c",
+        "2070a8 fmul s0, s0, s1",
+        "2070ac str s0, [x0, #0x18]",
+        "2070b0 ldur s0, [x1, #9]",
+        "2070b4 fmul s0, s0, s1",
+        "2070b8 str s0, [x0, #0x1c]",
+        "2070bc ldur w3, [x1, #0xd]",
+        "2070c0 str w3, [x0, #0x20]",
+        "2070c4 ldur w3, [x1, #0x11]",
+        "2070c8 str w3, [x0, #0x24]",
+        "2070cc ldur w1, [x1, #0x15]",
+        "2070d0 str w1, [x0, #0x28]",
+        "2070d4 b #0x206c6c",
+        "2070d8 fmul s0, s0, s10",
+        "2070dc str s0, [x0]",
+        "2070e0 b #0x207014",
+        "2070e4 fmul s0, s0, s1",
+        "2070e8 str s0, [x0]",
+        "2070ec b #0x207014",
+        "2070f0 cmp w1, #2",
+        "2070f4 b.eq #0x207118",
+        "2070f8 cmp w1, #6",
+        "2070fc b.ne #0x207014",
+        "207100 fmul s1, s1, s6",
+        "207104 str s1, [x0, #4]",
+        "207108 b #0x207014",
+        "20710c fmul s1, s1, s5",
+        "207110 str s1, [x0, #4]",
+        "207114 b #0x206e44",
+        "207118 fmul s1, s1, s5",
+        "20711c str s1, [x0, #4]",
+        "207120 b #0x207014",
+        "207124 mov w0, #2",
+        "207128 b #0x206d00"
+      ]
+    },
+    {
+      "name": "ray-attenuation-selected-channel-evaluator",
+      "rva": "0x11afe8",
+      "length": 5852,
+      "sha256": "82b66f621d48432e97deb6e0fd955c91b1f9b912249a21efcf1eb913e9dd91b7",
+      "bytesHex": "fd7bb6a9fd030091e827056df76303a9ea2f066df35301a9ec37076df55b02a9f96b04a9ee4300fdf80300aa00d04439608e3037170080d2160080d2150080d2140080d2fa160090330040f940d744f9000040f9190c403999000034002840f91f001febf9079f1ae00318aaa14f00f957990094001c0053a14f40f9a000003440d744f9020040f940004039c05d0035375e00b4e67e4339c600001242b5001c5ad744f927b5001c26b5001c25b5001c450340f904b5001c03b5001c10b5001c5640201ee840201edf40201ebe40201e9d40201e7c40201e15b3001c14b3001c13b3001c1242201e5140201efb40201eda40201eb940201e9840201e7740201eedae001869b0001c571200b4742500b4831240b9890240f9602640bde703032ae4ec7cd3840807cb2201048b216964bc443000911020211e0a210054c30000353605001441405fbce20304aa1020211ee547005463040071443000d141ffff54e80302aa070080d2e20304aa8430009101415fbc880a40b98b0180524a0840b90138211e071dab9b084280520829ca1a2b01078b2a6967bc281c0036400440bd20000a1f820e40b95f0c0071c02f00545f100071003200545f080071202a0054831200b9603200bd350600b49f0215eb40290054a31240b9a90240f9612640bde703032ae4ec7cd3840807cb2201048b2a6964bc4430009130202a1eea240054c30000350c0500144a405fbce20304aa30202a1ea542005463040071443000d141ffff54e80302aa070080d2e20304aa843000910a415fbca80a40b98b0180524a0840b92a382a1e071dab9b084280520829ca1a2b01078b2b6967bc08200036410440bd41050b1fa20e40b95f0c0071e03600545f100071203900545f08007140320054a31200b9613600bd160600b49f0216eba0050054c31240b9c90240f9602640bde803032a04ed7cd3840808cb2201048b216964bc473000911020211eea190054c3000035dd04001441405fbce20304aa1020211ee53c005463040071443000d141ffff54810040bde70302aa080080d2e20304aac40a40b98b0180524a0840b90138211e8420ab9b084280520829ca1a2b01048b2a6964bc28150036400440bd20000a1fc20e40b95f0c0071003700545f100071803400545f080071200b0054c31200b9603a00bd66030035990000346b3e40bd6821201ee1060054800000346b4240bd6821201ea1250054220840b9040d8052230040f973a20191427ca49b6200028b7f0202ebe1ebff54f35341a9e827456df55b42a9ea2f466df76343a9ec37476df96b44a9ee4340fdfd7bcaa8c0035fd6ea1a40bd612a40bdeb1e40bd5021211e002b41bd6a3400547021211ea935005421382a1e6a392a1e2a182a1e0008301e6a5e00bde103271e00082a1e1020221e840100540018071f03f0a7520200391e44580012422009128300030b6000271e0110051f200c001f4100271e0108211e603240bd0008211e603200bdc7ffff17a36040b9a9400191aa2840f9e703032ae4ec7cd3840807cb4201048b406964bc443000917021201e0a350054c30000359804001440405fbce20304aa7021201e6574005463040071443000d141ffff54e80302aa070080d2e20304aa8430009100415fbc280940b99d0100141820201e01102e1e0a103e1e0078211e00682a1ea46900540d90361e01103e1e0c102e1e04f0a752c31200b92030001f0200261e47580012427857d3e400040b4100221e8a00271e2128351e4b092a1e40292c1e0c103e1e6a310a1f0b08201e6009201e4a09341e4019201e2000131f00082d1e8cffff175f21007121082a1e4c0440bd8a0440bd600540bdc9120054820e40b95f0c0071201300545f100071c07400545f080071a1290054e003271e710000144a0c40bd880a40b910202a1ee41000546a0400115f01086be30000540e000014810c40bd1020211eeb000054ea03022ae40307aa42050011873000915f00086b03ffff54810040bde3030a2ae40307aae7030a2a823000d1e7f07dd3f1feff1700102e1e03ffff175f21007121082a1e4c0440bdea0440bd600540bda9150054c20e40b95f0c0071602100545f100071207000545f080071012d0054e003271eb1ffff174a0c40bdc40a40b910202a1ec41500546a0400115f01046be30000540e000014e10c40bd1020211eeb000054ea03022ae70308aa42050011e83000915f00046b03ffff54e10040bde3030a2ae70308aae8030a2ae23000d108f17dd329ffff175f2100714e0440bd4a092b1e8c0440bd610540bdc9110054a20e40b95f0c0071601600545f100071006b00545f080071e1270054ec03271e930000144b0c40bda80a40b930202b1ee40f00546a0400111f010a6be80000540e0000148a0c40bd30202a1eeb000054ea03022ae4030baa420500118b3000911f01026b08ffff548a0040bde7030a2ae3030a2ae4030baa823000d1e7f07dd3d2feff17603600bde4feff171820201e0a102e1e01103e1e00782a1e0068211e244600540190361e0a103e1e0c102e1e04f0a7520d103e1e4031001f4a80001c0200261e47580012427857d3e400040b4000221e8b00271e0a282a1e60092b1e6c292c1e0b340b1f8d092c1e007f001cac092c1ead7e001c6b092d1e6b192c1e402d001f0008211e91feff17e7f07dd37dfeff17020d00b042c00e9142586a786400001082a8228b40001fd6e003271e017d001c1020211ea4160054ea7c001ca17c001c0028011f0200391e4758001204f0a752e400040b422009122a7c001c8100271ec07b001c2028001fca7b001c0028011f4100271e0008211e74feff17417b001c6a7a001c0108211ee003271e30202a1ec4cdff54007a001cca79001c21000a1f2200391ee9ffff17a31840b9aa200091a90440f9e803032a04ed7cd3840808cb2201048b206964bc473000917021201e4a120054c30000359b03001440405fbce20304aa7021201ea555005463040071443000d141ffff54e70302aa080080d2800040bde20304aa440940b988000014020d00b042100f9142586a786400001082a8228b40001fd6e7f07dd366feff17020d00b042600f9142586a786400001082a8228b40001fd608f17dd38efeff173820201e0b102e1e2c782b1e01103e1e8c69211ec44800540a90361e0b103e1e0d102e1e04f0a7520e103e1e61350c1f0b72001c2200261e47580012427857d3e400040b4100221e8c00271e2b282b1e81092c1e8d292d1e2c380c1fae092d1ec170001ccd092d1e6e70001c8c092e1e8c192d1e6131011f21082a1e50feff17e103271eca6f001c30202a1ea4110054ab6f001c6a6f001c212c0a1f2200391e4758001204f0a752e400040b42200912eb6e001c8a00271e816e001c412d011f8b6e001c212c0a1f4a00271e21082a1e3bfeff170a6e001c2b6d001c2a082a1ee103271e50212b1ea4c6ff54c16c001c8b6c001c4a050b1f4201391ee9ffff170108321ee003271e3020311e84cbff5421681b1f04f0a752c31200b92200391e4758001242200912e400040b8000271e0160191f205c001f4100271e0008211e50feff17e003271e1020361ee40b0054007c081f04f0a752c31200b90200391e4758001242200912e400040b8000271e01741e1f2070001f4100271e0008211e40feff17677c7dd384300091c8fdff17e003271e01102e1e605e00bd71feff17677c7dd384300091f2fdff17687c7dd3873000911ffeff17e003271ecffdff170a102e1e56feff174a0c40bd440940b970212a1e0508005408f17dd38c0180524b0840b96b39201e8420ac9b084280520829cb1a2c01048b216964bc08250036400440bd6001011f420d40b95f0c0071602f00545f100071003700545f08007160310054613240bda31800b92008201e603200bd1dfeff174a0c40bd280940b970212a1e25070054e7f07dd38c0180524b0840b96b39201e071dac9b084280520829cb1a4c01078b416967bc68230036400440bd6001011f220d40b95f0c0071802500545f100071203200545f080071802700546b3240bda36000b96a3640bd613a40bd6b09201e4a09201e2008201e6b3200bd6a3600bd603a00bdf7fdff17e103271ebefdff17e003271ec31200b9ecfdff176b0400119f000b6be80000540f000014e10c40bd7021211eeb000054eb03022ae70308aa62050011e83000919f00026b08ffff54e20307aae3030b2ae70308aae8030b2a400040bde23000d108f17dd3aeffff176b0400111f010b6be80000540f000014810c40bd7021211eeb000054eb03022ae40307aa62050011873000915f00086b03ffff54e20304aae3030b2ae40307aae7030b2a400040bd823000d1e7f07dd3b5ffff17400440f91f001febe0079f1a37a2ffb50600805211fdff17cb54001c8a54001c2a2c0a1fab54001c4109211e4a54001c2a2c0a1f2108201e20300a1f49fdff170b102e1e0040211e6b39211e6c092b1e8009201e00280b1f42fdff170b102e1e2008201e2a282b1e00300a1f3dfdff172108211e6b52001c2a52001c2a2c0a1f2b52001c4a2d011f0b52001c412d011f2030001f33fdff17aa51001c30202a1e883200542b08211e6d51001c2a51001c2008201e6a350a1f0151001c4a050b1fe150001c4b050b1f00300b1f25fdff170b10311e2008201e2a282b1e00300a1f20fdff172a08211e4009201e0030011f1cfdff172108211e4c4d001c0b4d001c2b300b1f0c4d001c6b31011fec4c001c6131011f2028001f12fdff170b10311e2008201e2a282b1e00300a1f6efdff170b4c001cca4b001c2a2c0a1feb4b001c4109211e8a4b001c2a2c0a1f2108201e20300a1f64fdff170b102e1e0040211e6b39211e6c092b1e8009201e00280b1f5dfdff170d10311e4109211e4c292d1e21380c1f28fdff174b49001c0c49001c4c2d0c1f0b49001c8a092a1eec48001c4b310b1f4a09211e41390b1f1efdff170d102e1e2140211eaa392a1e4e092a1ec109211e21300a1f17fdff172a08211e4009201e0030011f43fdff172108211e0c46001ccb45001c2b300b1fcc45001c6b31011fac45001c6131011f2028001f39fdff170b102e1e2008201e2a282b1e00300a1f34fdff172108211e2b45001cea44001c2a2c0a1feb44001c4a2d011fcb44001c412d011f2030001f2afdff173020291ee82800542b08211e4d44001c0a44001c2008201e6a350a1fe143001c4a050b1fc143001c4b050b1f00300b1f1dfdff174a092a1e4b41001c0d41001c4d2d0d1f0b41001cad2d0a1feb40001caa2d0a1f4131011fe3fcff170d102e1e4109211e4c292d1e21380c1fdefcff174a092a1e6b40001c2c40001c4c2d0c1f2b40001c8c2d0a1f0b40001c8a2d0a1f4139011fd4fcff17ab3f001c50212b1e482200544c092a1e6d3f001c2b3f001c4109211e8b350b1f0d3f001c0a3f001c6d350c1fac290c1f21380c1fc6fcff174b092a1e6109211e21380a1fc2fcff177f2100714c0440bd6109211eea0440bd800540bd49030054420d40b95f0c0071e00900545f100071403900545f080071811c0054e003271e640000147f2100716b09211e4a0440bd810440bd800540bd69000054e003271ee1feff17020d00b042b00f9142586b786400001082a8228b40001fd60190261ed1fdff17020d00b04200109142586b786400001082a8228b40001fd6613a001c1020211e641900544a3a001c013a001c0028011f0200391e4758001204f0a752e400040b422009128a39001c8100271e2039001c2028001f2a39001c0028011f4100271e0008211ec6feff171820201ee42e00540d90361e01103e1e0b102e1e04f0a7520c103e1e00782b1e00682c1e202c001f4136001c0200261e47580012427857d3e400040b4000221e8a00271e0128211e40092a1e4b292b1e0a300a1f60092b1e0b082b1ec034001c4a09201e40192b1e8a34001c20000a1f00082d1ea8feff17e003271e0134001c1020211ec4120054ea33001ca133001c0028011f0200391e4758001204f0a752e400040b422009122a33001c8100271ec032001c2028001fca32001c0028011f4100271e0008211e77feff171820201e01102e1e0a103e1e0078211e00682a1ec42700540c90361e01103e1e0b102e1e04f0a7520d103e1e202c001fa12f001c0200261e47580012427857d3e400040b4000221e8a00271e0128211e40092a1e4b292b1e0a340a1f60092b1e0b082b1e202e001c4a09201e40192b1eea2d001c20000a1f00082c1e57feff17412e001c6a2d001c0108211ee003271e30202a1ea4cdff54002d001cca2c001c21000a1f2200391e96ffff17e12c001c0a2c001c0108211ee003271e30202a1ec4c8ff54a02b001c6a2b001c21000a1f2200391ebeffff170d90261eb5fcff170a90261ebcfdff17179f40f9132741b9170400b5f3030034c01600f0a14f00f900f043f9140040f995020691e00315aa15b8fc9782b241b9a14f40f922250034600ac21a83d640f900cc021b605860f8800000b523010014000440f9202400b4021040b97f02026b81ffff54021440b9f70300aa42040011021400b9e00315aaa14f00f9ecb6fc97179f00f9a14f40f9976dffb4e06243391ffc0371801b005402e87bd3400c00cbe202008b421840f9e21a00b400c00091f402008be06643391ffc0371c01a005402e87bd3400c00cbe202008b421840f9221a00b400c00091f502008be06a43391ffc03714019005402e87bd3400c00cbe202008b421840f9a21800b400c00091f602008b51fbff17677c7dd384300091280940b901feff1787300091687c7dd3440940b9e1fdff17e003271ef1fdff17e003271e0bfeff178d1f001c8b1f001ca139211e6d1f001c2a08211e4b350b1f2d1f001c6b350a1f0d1f001c6a350a1f0b102e1e412d011f2030001f8ffbff17cb1d001ced1d001c6a392a1e8c1d001c4b092a1e6c350c1f6d1d001c8c350b1f4d1d001c8d350b1f0b102e1eaa2d0a1f4139011fb2fbff170d1c001c0b1c001ca139211eed1b001c2a08211e4b350b1fad1b001c6b350a1f8d1b001c6a350a1f0b102e1e412d011f2030001fd4fbff170018001c78fbff17c117001ca7fbff17a001271ec31200b9d5fbff17c118001c7021211ee813005461092b1e8d18001c4c18001c6009201e2c340c1f2b18001c8b2d011f0c18001c6131011f0028011fc5fdff170110311e6009201e6129211e0028011fc0fdff178c15001c4115001c6131011f6c15001c2b082b1e0115001c6131011f6b09201e6029011fb6fdff170a102e1e0040211e4a392b1e4b092a1e6009201e00040a1faffdff1761092b1e2008201e00280b1fabfdff176b092b1e4c12001c0a12001c6a310a1f0c12001c4a310b1fec11001c4b310b1f6005001fa1fdff1701102e1e6009201e6129211e0028011f9cfdff176b092b1e6c11001c2111001c6131011f2c11001c21300b1f0c11001c2b300b1f6029001f92fdff172a08211e4d09201ea031011f72fdff172108211eab0e001c6c0e001c2c2c0c1f6b0e001c8c2d011f4b0e001c812d011f2028001f68fdff170a102e1e2008201e2a282a1e00300a1f63fdff172108211ecb0d001c8a0d001c2a2c0a1f8b0d001c4a2d011f6b0d001c412d011f2030001f59fdff170a0d001c30202a1e680600542a08211ecd0c001c8b0c001c2008201e4b350b1f610c001c6b050a1f410c001c6a050a1f00300a1f4bfdff170a10311e2008201e2a282a1e00300a1f46fdff17cb09001c8a09001c2a2c0a1fab09001c4109211e4a09001c2b2c0a1f2108201e20300b1f3cfdff170c102e1e0040211e8139211e2b08211e6009201e0028011f35fdff17140080d22bffff17160080d28efaff17150080d231ffff17070080d2d6faff170c90261ec4feff170d90261e01102e1e8afeff17070080d200fbff17080080d22efbff170d07001c0b07001ca139211eed06001c2a08211e4b350b1fad06001c6b350a1f8d06001c6a350a1f0b102e1e412d011f2030001f16fdff174d05001c4c05001cab392b1e2d05001c61092b1e2c340c1fed04001c8c35011fcd04001c8135011f0c102e1e2b300b1f6029001f24fdff174001001c0dfdff17080080d2440940b9f8fcff17070080d2280940b911fdff17170080d2e6feff17",
+      "assembly": [
+        "11afe8 stp x29, x30, [sp, #-0xa0]!",
+        "11afec mov x29, sp",
+        "11aff0 stp d8, d9, [sp, #0x50]",
+        "11aff4 stp x23, x24, [sp, #0x30]",
+        "11aff8 stp d10, d11, [sp, #0x60]",
+        "11affc stp x19, x20, [sp, #0x10]",
+        "11b000 stp d12, d13, [sp, #0x70]",
+        "11b004 stp x21, x22, [sp, #0x20]",
+        "11b008 stp x25, x26, [sp, #0x40]",
+        "11b00c str d14, [sp, #0x80]",
+        "11b010 mov x24, x0",
+        "11b014 ldrb w0, [x0, #0x134]",
+        "11b018 tbnz w0, #6, #0x11c1e4",
+        "11b01c mov x23, #0",
+        "11b020 mov x22, #0",
+        "11b024 mov x21, #0",
+        "11b028 mov x20, #0",
+        "11b02c adrp x26, #0x3f7000",
+        "11b030 ldr x19, [x1]",
+        "11b034 ldr x0, [x26, #0x9a8]",
+        "11b038 ldr x0, [x0]",
+        "11b03c ldrb w25, [x0, #3]",
+        "11b040 cbz w25, #0x11b050",
+        "11b044 ldr x0, [x0, #0x50]",
+        "11b048 cmp x0, xzr",
+        "11b04c cset w25, ne",
+        "11b050 mov x0, x24",
+        "11b054 str x1, [x29, #0x98]",
+        "11b058 bl #0x1415b4",
+        "11b05c uxtb w0, w0",
+        "11b060 ldr x1, [x29, #0x98]",
+        "11b064 cbz w0, #0x11b078",
+        "11b068 ldr x0, [x26, #0x9a8]",
+        "11b06c ldr x2, [x0]",
+        "11b070 ldrb w0, [x2]",
+        "11b074 cbnz w0, #0x11bc2c",
+        "11b078 cbz x23, #0x11bc3c",
+        "11b07c ldrb w6, [x23, #0xdf]",
+        "11b080 and w6, w6, #1",
+        "11b084 ldr s2, #0x11c72c",
+        "11b088 ldr x26, [x26, #0x9a8]",
+        "11b08c ldr s7, #0x11c730",
+        "11b090 ldr s6, #0x11c734",
+        "11b094 ldr s5, #0x11c738",
+        "11b098 ldr x5, [x26]",
+        "11b09c ldr s4, #0x11c73c",
+        "11b0a0 ldr s3, #0x11c740",
+        "11b0a4 ldr s16, #0x11c744",
+        "11b0a8 fmov s22, s2",
+        "11b0ac fmov s8, s7",
+        "11b0b0 fmov s31, s6",
+        "11b0b4 fmov s30, s5",
+        "11b0b8 fmov s29, s4",
+        "11b0bc fmov s28, s3",
+        "11b0c0 ldr s21, #0x11c720",
+        "11b0c4 ldr s20, #0x11c724",
+        "11b0c8 ldr s19, #0x11c728",
+        "11b0cc fmov s18, s16",
+        "11b0d0 fmov s17, s2",
+        "11b0d4 fmov s27, s7",
+        "11b0d8 fmov s26, s6",
+        "11b0dc fmov s25, s5",
+        "11b0e0 fmov s24, s4",
+        "11b0e4 fmov s23, s3",
+        "11b0e8 ldr w13, #0x11c6c4",
+        "11b0ec ldr s9, #0x11c6f8",
+        "11b0f0 cbz x23, #0x11b338",
+        "11b0f4 cbz x20, #0x11b5a0",
+        "11b0f8 ldr w3, [x20, #0x10]",
+        "11b0fc ldr x9, [x20]",
+        "11b100 ldr s0, [x19, #0x24]",
+        "11b104 mov w7, w3",
+        "11b108 lsl x4, x7, #4",
+        "11b10c sub x4, x4, x7, lsl #2",
+        "11b110 add x2, x9, x4",
+        "11b114 ldr s1, [x9, x4]",
+        "11b118 add x4, x2, #0xc",
+        "11b11c fcmpe s0, s1",
+        "11b120 b.ge #0x11b540",
+        "11b124 cbnz w3, #0x11b13c",
+        "11b128 b #0x11c600",
+        "11b12c ldur s1, [x2, #-0xc]",
+        "11b130 mov x2, x4",
+        "11b134 fcmpe s0, s1",
+        "11b138 b.pl #0x11ba34",
+        "11b13c subs w3, w3, #1",
+        "11b140 sub x4, x2, #0xc",
+        "11b144 b.ne #0x11b12c",
+        "11b148 mov x8, x2",
+        "11b14c mov x7, #0",
+        "11b150 mov x2, x4",
+        "11b154 add x4, x4, #0xc",
+        "11b158 ldur s1, [x8, #-0xc]",
+        "11b15c ldr w8, [x20, #8]",
+        "11b160 mov w11, #0xc",
+        "11b164 ldr w10, [x2, #8]",
+        "11b168 fsub s1, s0, s1",
+        "11b16c umaddl x7, w8, w11, x7",
+        "11b170 mov w8, #0x210",
+        "11b174 asr w8, w8, w10",
+        "11b178 add x11, x9, x7",
+        "11b17c ldr s10, [x9, x7]",
+        "11b180 tbz w8, #0, #0x11b504",
+        "11b184 ldr s0, [x2, #4]",
+        "11b188 fmadd s0, s1, s10, s0",
+        "11b18c ldr w2, [x20, #0xc]",
+        "11b190 cmp w2, #3",
+        "11b194 b.eq #0x11b78c",
+        "11b198 cmp w2, #4",
+        "11b19c b.eq #0x11b7dc",
+        "11b1a0 cmp w2, #2",
+        "11b1a4 b.eq #0x11b6e8",
+        "11b1a8 str w3, [x20, #0x10]",
+        "11b1ac str s0, [x19, #0x30]",
+        "11b1b0 cbz x21, #0x11b274",
+        "11b1b4 cmp x20, x21",
+        "11b1b8 b.eq #0x11b6e0",
+        "11b1bc ldr w3, [x21, #0x10]",
+        "11b1c0 ldr x9, [x21]",
+        "11b1c4 ldr s1, [x19, #0x24]",
+        "11b1c8 mov w7, w3",
+        "11b1cc lsl x4, x7, #4",
+        "11b1d0 sub x4, x4, x7, lsl #2",
+        "11b1d4 add x2, x9, x4",
+        "11b1d8 ldr s10, [x9, x4]",
+        "11b1dc add x4, x2, #0xc",
+        "11b1e0 fcmpe s1, s10",
+        "11b1e4 b.ge #0x11b680",
+        "11b1e8 cbnz w3, #0x11b200",
+        "11b1ec b #0x11c61c",
+        "11b1f0 ldur s10, [x2, #-0xc]",
+        "11b1f4 mov x2, x4",
+        "11b1f8 fcmpe s1, s10",
+        "11b1fc b.pl #0x11ba50",
+        "11b200 subs w3, w3, #1",
+        "11b204 sub x4, x2, #0xc",
+        "11b208 b.ne #0x11b1f0",
+        "11b20c mov x8, x2",
+        "11b210 mov x7, #0",
+        "11b214 mov x2, x4",
+        "11b218 add x4, x4, #0xc",
+        "11b21c ldur s10, [x8, #-0xc]",
+        "11b220 ldr w8, [x21, #8]",
+        "11b224 mov w11, #0xc",
+        "11b228 ldr w10, [x2, #8]",
+        "11b22c fsub s10, s1, s10",
+        "11b230 umaddl x7, w8, w11, x7",
+        "11b234 mov w8, #0x210",
+        "11b238 asr w8, w8, w10",
+        "11b23c add x11, x9, x7",
+        "11b240 ldr s11, [x9, x7]",
+        "11b244 tbz w8, #0, #0x11b644",
+        "11b248 ldr s1, [x2, #4]",
+        "11b24c fmadd s1, s10, s11, s1",
+        "11b250 ldr w2, [x21, #0xc]",
+        "11b254 cmp w2, #3",
+        "11b258 b.eq #0x11b934",
+        "11b25c cmp w2, #4",
+        "11b260 b.eq #0x11b984",
+        "11b264 cmp w2, #2",
+        "11b268 b.eq #0x11b8b0",
+        "11b26c str w3, [x21, #0x10]",
+        "11b270 str s1, [x19, #0x34]",
+        "11b274 cbz x22, #0x11b334",
+        "11b278 cmp x20, x22",
+        "11b27c b.eq #0x11b330",
+        "11b280 ldr w3, [x22, #0x10]",
+        "11b284 ldr x9, [x22]",
+        "11b288 ldr s0, [x19, #0x24]",
+        "11b28c mov w8, w3",
+        "11b290 lsl x4, x8, #4",
+        "11b294 sub x4, x4, x8, lsl #2",
+        "11b298 add x2, x9, x4",
+        "11b29c ldr s1, [x9, x4]",
+        "11b2a0 add x7, x2, #0xc",
+        "11b2a4 fcmpe s0, s1",
+        "11b2a8 b.ge #0x11b5e4",
+        "11b2ac cbnz w3, #0x11b2c4",
+        "11b2b0 b #0x11c624",
+        "11b2b4 ldur s1, [x2, #-0xc]",
+        "11b2b8 mov x2, x4",
+        "11b2bc fcmpe s0, s1",
+        "11b2c0 b.pl #0x11ba5c",
+        "11b2c4 subs w3, w3, #1",
+        "11b2c8 sub x4, x2, #0xc",
+        "11b2cc b.ne #0x11b2b4",
+        "11b2d0 ldr s1, [x4]",
+        "11b2d4 mov x7, x2",
+        "11b2d8 mov x8, #0",
+        "11b2dc mov x2, x4",
+        "11b2e0 ldr w4, [x22, #8]",
+        "11b2e4 mov w11, #0xc",
+        "11b2e8 ldr w10, [x2, #8]",
+        "11b2ec fsub s1, s0, s1",
+        "11b2f0 umaddl x4, w4, w11, x8",
+        "11b2f4 mov w8, #0x210",
+        "11b2f8 asr w8, w8, w10",
+        "11b2fc add x11, x9, x4",
+        "11b300 ldr s10, [x9, x4]",
+        "11b304 tbz w8, #0, #0x11b5a8",
+        "11b308 ldr s0, [x2, #4]",
+        "11b30c fmadd s0, s1, s10, s0",
+        "11b310 ldr w2, [x22, #0xc]",
+        "11b314 cmp w2, #3",
+        "11b318 b.eq #0x11b9f8",
+        "11b31c cmp w2, #4",
+        "11b320 b.eq #0x11b9b0",
+        "11b324 cmp w2, #2",
+        "11b328 b.eq #0x11b48c",
+        "11b32c str w3, [x22, #0x10]",
+        "11b330 str s0, [x19, #0x38]",
+        "11b334 cbnz w6, #0x11b3a0",
+        "11b338 cbz w25, #0x11b348",
+        "11b33c ldr s11, [x19, #0x3c]",
+        "11b340 fcmp s11, #0.0",
+        "11b344 b.ne #0x11b420",
+        "11b348 cbz w0, #0x11b358",
+        "11b34c ldr s11, [x19, #0x40]",
+        "11b350 fcmp s11, #0.0",
+        "11b354 b.ne #0x11b808",
+        "11b358 ldr w2, [x1, #8]",
+        "11b35c mov w4, #0x68",
+        "11b360 ldr x3, [x1]",
+        "11b364 add x19, x19, #0x68",
+        "11b368 umull x2, w2, w4",
+        "11b36c add x2, x3, x2",
+        "11b370 cmp x19, x2",
+        "11b374 b.ne #0x11b0f0",
+        "11b378 ldp x19, x20, [sp, #0x10]",
+        "11b37c ldp d8, d9, [sp, #0x50]",
+        "11b380 ldp x21, x22, [sp, #0x20]",
+        "11b384 ldp d10, d11, [sp, #0x60]",
+        "11b388 ldp x23, x24, [sp, #0x30]",
+        "11b38c ldp d12, d13, [sp, #0x70]",
+        "11b390 ldp x25, x26, [sp, #0x40]",
+        "11b394 ldr d14, [sp, #0x80]",
+        "11b398 ldp x29, x30, [sp], #0xa0",
+        "11b39c ret ",
+        "11b3a0 ldr s10, [x23, #0x18]",
+        "11b3a4 ldr s1, [x19, #0x28]",
+        "11b3a8 ldr s11, [x23, #0x1c]",
+        "11b3ac fcmpe s10, s1",
+        "11b3b0 ldr s0, [x24, #0x128]",
+        "11b3b4 b.ge #0x11ba40",
+        "11b3b8 fcmpe s11, s1",
+        "11b3bc b.ls #0x11ba70",
+        "11b3c0 fsub s1, s1, s10",
+        "11b3c4 fsub s10, s11, s10",
+        "11b3c8 fdiv s10, s1, s10",
+        "11b3cc fmul s0, s0, s16",
+        "11b3d0 str s10, [x19, #0x5c]",
+        "11b3d4 fmov s1, wzr",
+        "11b3d8 fmul s0, s0, s10",
+        "11b3dc fcmpe s0, s2",
+        "11b3e0 b.mi #0x11b410",
+        "11b3e4 fmadd s0, s0, s7, s6",
+        "11b3e8 mov w3, #0x3f800000",
+        "11b3ec fcvtzu w2, s0",
+        "11b3f0 and w4, w2, #0x7fffff",
+        "11b3f4 and w2, w2, #0xff800000",
+        "11b3f8 add w3, w4, w3",
+        "11b3fc fmov s0, w3",
+        "11b400 fmadd s1, s0, s5, s4",
+        "11b404 fmadd s0, s1, s0, s3",
+        "11b408 fmov s1, w2",
+        "11b40c fmul s1, s0, s1",
+        "11b410 ldr s0, [x19, #0x30]",
+        "11b414 fmul s0, s0, s1",
+        "11b418 str s0, [x19, #0x30]",
+        "11b41c b #0x11b338",
+        "11b420 ldr w3, [x5, #0x60]",
+        "11b424 add x9, x5, #0x50",
+        "11b428 ldr x10, [x5, #0x50]",
+        "11b42c mov w7, w3",
+        "11b430 lsl x4, x7, #4",
+        "11b434 sub x4, x4, x7, lsl #2",
+        "11b438 add x2, x10, x4",
+        "11b43c ldr s0, [x10, x4]",
+        "11b440 add x4, x2, #0xc",
+        "11b444 fcmpe s11, s0",
+        "11b448 b.ge #0x11bae8",
+        "11b44c cbnz w3, #0x11b464",
+        "11b450 b #0x11c6b0",
+        "11b454 ldur s0, [x2, #-0xc]",
+        "11b458 mov x2, x4",
+        "11b45c fcmpe s11, s0",
+        "11b460 b.pl #0x11c2ec",
+        "11b464 subs w3, w3, #1",
+        "11b468 sub x4, x2, #0xc",
+        "11b46c b.ne #0x11b454",
+        "11b470 mov x8, x2",
+        "11b474 mov x7, #0",
+        "11b478 mov x2, x4",
+        "11b47c add x4, x4, #0xc",
+        "11b480 ldur s0, [x8, #-0xc]",
+        "11b484 ldr w8, [x9, #8]",
+        "11b488 b #0x11bafc",
+        "11b48c fcmpe s0, #0.0",
+        "11b490 fmov s1, #1.00000000",
+        "11b494 fmov s10, #-1.00000000",
+        "11b498 fminnm s0, s0, s1",
+        "11b49c fmaxnm s0, s0, s10",
+        "11b4a0 b.mi #0x11c1d4",
+        "11b4a4 fmov s13, #-20.00000000",
+        "11b4a8 fmov s1, #-1.00000000",
+        "11b4ac fmov s12, #1.00000000",
+        "11b4b0 mov w4, #0x3f800000",
+        "11b4b4 str w3, [x22, #0x10]",
+        "11b4b8 fmadd s0, s1, s0, s12",
+        "11b4bc fmov w2, s0",
+        "11b4c0 and w7, w2, #0x7fffff",
+        "11b4c4 ubfx x2, x2, #0x17, #8",
+        "11b4c8 add w4, w7, w4",
+        "11b4cc scvtf s1, w2",
+        "11b4d0 fmov s10, w4",
+        "11b4d4 fadd s1, s1, s21",
+        "11b4d8 fmul s11, s10, s10",
+        "11b4dc fadd s0, s10, s12",
+        "11b4e0 fmov s12, #-1.00000000",
+        "11b4e4 fmadd s10, s11, s10, s12",
+        "11b4e8 fmul s11, s0, s0",
+        "11b4ec fmul s0, s11, s0",
+        "11b4f0 fmul s10, s10, s20",
+        "11b4f4 fdiv s0, s10, s0",
+        "11b4f8 fmadd s0, s1, s19, s0",
+        "11b4fc fmul s0, s0, s13",
+        "11b500 b #0x11b330",
+        "11b504 cmp w10, #8",
+        "11b508 fmul s1, s1, s10",
+        "11b50c ldr s12, [x2, #4]",
+        "11b510 ldr s10, [x4, #4]",
+        "11b514 ldr s0, [x11, #4]",
+        "11b518 b.ls #0x11b770",
+        "11b51c ldr w2, [x20, #0xc]",
+        "11b520 cmp w2, #3",
+        "11b524 b.eq #0x11b788",
+        "11b528 cmp w2, #4",
+        "11b52c b.eq #0x11c3c4",
+        "11b530 cmp w2, #2",
+        "11b534 b.ne #0x11ba68",
+        "11b538 fmov s0, wzr",
+        "11b53c b #0x11b700",
+        "11b540 ldr s10, [x2, #0xc]",
+        "11b544 ldr w8, [x20, #8]",
+        "11b548 fcmpe s0, s10",
+        "11b54c b.mi #0x11b768",
+        "11b550 add w10, w3, #1",
+        "11b554 cmp w10, w8",
+        "11b558 b.lo #0x11b574",
+        "11b55c b #0x11b594",
+        "11b560 ldr s1, [x4, #0xc]",
+        "11b564 fcmpe s0, s1",
+        "11b568 b.lt #0x11b584",
+        "11b56c mov w10, w2",
+        "11b570 mov x4, x7",
+        "11b574 add w2, w10, #1",
+        "11b578 add x7, x4, #0xc",
+        "11b57c cmp w2, w8",
+        "11b580 b.lo #0x11b560",
+        "11b584 ldr s1, [x4]",
+        "11b588 mov w3, w10",
+        "11b58c mov x4, x7",
+        "11b590 mov w7, w10",
+        "11b594 sub x2, x4, #0xc",
+        "11b598 lsl x7, x7, #3",
+        "11b59c b #0x11b160",
+        "11b5a0 fmov s0, #1.00000000",
+        "11b5a4 b #0x11b1b0",
+        "11b5a8 cmp w10, #8",
+        "11b5ac fmul s1, s1, s10",
+        "11b5b0 ldr s12, [x2, #4]",
+        "11b5b4 ldr s10, [x7, #4]",
+        "11b5b8 ldr s0, [x11, #4]",
+        "11b5bc b.ls #0x11b870",
+        "11b5c0 ldr w2, [x22, #0xc]",
+        "11b5c4 cmp w2, #3",
+        "11b5c8 b.eq #0x11b9f4",
+        "11b5cc cmp w2, #4",
+        "11b5d0 b.eq #0x11c3d4",
+        "11b5d4 cmp w2, #2",
+        "11b5d8 b.ne #0x11bb78",
+        "11b5dc fmov s0, wzr",
+        "11b5e0 b #0x11b4a4",
+        "11b5e4 ldr s10, [x2, #0xc]",
+        "11b5e8 ldr w4, [x22, #8]",
+        "11b5ec fcmpe s0, s10",
+        "11b5f0 b.mi #0x11b8a8",
+        "11b5f4 add w10, w3, #1",
+        "11b5f8 cmp w10, w4",
+        "11b5fc b.lo #0x11b618",
+        "11b600 b #0x11b638",
+        "11b604 ldr s1, [x7, #0xc]",
+        "11b608 fcmpe s0, s1",
+        "11b60c b.lt #0x11b628",
+        "11b610 mov w10, w2",
+        "11b614 mov x7, x8",
+        "11b618 add w2, w10, #1",
+        "11b61c add x8, x7, #0xc",
+        "11b620 cmp w2, w4",
+        "11b624 b.lo #0x11b604",
+        "11b628 ldr s1, [x7]",
+        "11b62c mov w3, w10",
+        "11b630 mov x7, x8",
+        "11b634 mov w8, w10",
+        "11b638 sub x2, x7, #0xc",
+        "11b63c lsl x8, x8, #3",
+        "11b640 b #0x11b2e4",
+        "11b644 cmp w10, #8",
+        "11b648 ldr s14, [x2, #4]",
+        "11b64c fmul s10, s10, s11",
+        "11b650 ldr s12, [x4, #4]",
+        "11b654 ldr s1, [x11, #4]",
+        "11b658 b.ls #0x11b890",
+        "11b65c ldr w2, [x21, #0xc]",
+        "11b660 cmp w2, #3",
+        "11b664 b.eq #0x11b930",
+        "11b668 cmp w2, #4",
+        "11b66c b.eq #0x11c3cc",
+        "11b670 cmp w2, #2",
+        "11b674 b.ne #0x11bb70",
+        "11b678 fmov s12, wzr",
+        "11b67c b #0x11b8c8",
+        "11b680 ldr s11, [x2, #0xc]",
+        "11b684 ldr w8, [x21, #8]",
+        "11b688 fcmpe s1, s11",
+        "11b68c b.mi #0x11b888",
+        "11b690 add w10, w3, #1",
+        "11b694 cmp w8, w10",
+        "11b698 b.hi #0x11b6b4",
+        "11b69c b #0x11b6d4",
+        "11b6a0 ldr s10, [x4, #0xc]",
+        "11b6a4 fcmpe s1, s10",
+        "11b6a8 b.lt #0x11b6c4",
+        "11b6ac mov w10, w2",
+        "11b6b0 mov x4, x11",
+        "11b6b4 add w2, w10, #1",
+        "11b6b8 add x11, x4, #0xc",
+        "11b6bc cmp w8, w2",
+        "11b6c0 b.hi #0x11b6a0",
+        "11b6c4 ldr s10, [x4]",
+        "11b6c8 mov w7, w10",
+        "11b6cc mov w3, w10",
+        "11b6d0 mov x4, x11",
+        "11b6d4 sub x2, x4, #0xc",
+        "11b6d8 lsl x7, x7, #3",
+        "11b6dc b #0x11b224",
+        "11b6e0 str s0, [x19, #0x34]",
+        "11b6e4 b #0x11b274",
+        "11b6e8 fcmpe s0, #0.0",
+        "11b6ec fmov s10, #1.00000000",
+        "11b6f0 fmov s1, #-1.00000000",
+        "11b6f4 fminnm s0, s0, s10",
+        "11b6f8 fmaxnm s0, s0, s1",
+        "11b6fc b.mi #0x11bfc0",
+        "11b700 fmov s1, #-20.00000000",
+        "11b704 fmov s10, #-1.00000000",
+        "11b708 fmov s12, #1.00000000",
+        "11b70c mov w4, #0x3f800000",
+        "11b710 fmov s13, #-1.00000000",
+        "11b714 fmadd s0, s10, s0, s12",
+        "11b718 ldr s10, #0x11c720",
+        "11b71c fmov w2, s0",
+        "11b720 and w7, w2, #0x7fffff",
+        "11b724 ubfx x2, x2, #0x17, #8",
+        "11b728 add w4, w7, w4",
+        "11b72c scvtf s0, w2",
+        "11b730 fmov s11, w4",
+        "11b734 fadd s10, s0, s10",
+        "11b738 fmul s0, s11, s11",
+        "11b73c fadd s12, s11, s12",
+        "11b740 fmadd s11, s0, s11, s13",
+        "11b744 fmul s13, s12, s12",
+        "11b748 ldr s0, #0x11c728",
+        "11b74c fmul s12, s13, s12",
+        "11b750 ldr s13, #0x11c724",
+        "11b754 fmul s11, s11, s13",
+        "11b758 fdiv s11, s11, s12",
+        "11b75c fmadd s0, s10, s0, s11",
+        "11b760 fmul s0, s0, s1",
+        "11b764 b #0x11b1a8",
+        "11b768 lsl x7, x7, #3",
+        "11b76c b #0x11b160",
+        "11b770 adrp x2, #0x2bc000",
+        "11b774 add x2, x2, #0x3b0",
+        "11b778 ldrh w2, [x2, w10, uxtw #1]",
+        "11b77c adr x4, #0x11b788",
+        "11b780 add x2, x4, w2, sxth #2",
+        "11b784 br x2",
+        "11b788 fmov s0, wzr",
+        "11b78c ldr s1, #0x11c72c",
+        "11b790 fcmpe s0, s1",
+        "11b794 b.mi #0x11ba68",
+        "11b798 ldr s10, #0x11c734",
+        "11b79c ldr s1, #0x11c730",
+        "11b7a0 fmadd s0, s0, s1, s10",
+        "11b7a4 fcvtzu w2, s0",
+        "11b7a8 and w7, w2, #0x7fffff",
+        "11b7ac mov w4, #0x3f800000",
+        "11b7b0 add w4, w7, w4",
+        "11b7b4 and w2, w2, #0xff800000",
+        "11b7b8 ldr s10, #0x11c73c",
+        "11b7bc fmov s1, w4",
+        "11b7c0 ldr s0, #0x11c738",
+        "11b7c4 fmadd s0, s1, s0, s10",
+        "11b7c8 ldr s10, #0x11c740",
+        "11b7cc fmadd s0, s0, s1, s10",
+        "11b7d0 fmov s1, w2",
+        "11b7d4 fmul s0, s0, s1",
+        "11b7d8 b #0x11b1a8",
+        "11b7dc ldr s1, #0x11c744",
+        "11b7e0 ldr s10, #0x11c72c",
+        "11b7e4 fmul s1, s0, s1",
+        "11b7e8 fmov s0, wzr",
+        "11b7ec fcmpe s1, s10",
+        "11b7f0 b.mi #0x11b1a8",
+        "11b7f4 ldr s0, #0x11c734",
+        "11b7f8 ldr s10, #0x11c730",
+        "11b7fc fmadd s1, s1, s10, s0",
+        "11b800 fcvtzu w2, s1",
+        "11b804 b #0x11b7a8",
+        "11b808 ldr w3, [x5, #0x18]",
+        "11b80c add x10, x5, #8",
+        "11b810 ldr x9, [x5, #8]",
+        "11b814 mov w8, w3",
+        "11b818 lsl x4, x8, #4",
+        "11b81c sub x4, x4, x8, lsl #2",
+        "11b820 add x2, x9, x4",
+        "11b824 ldr s0, [x9, x4]",
+        "11b828 add x7, x2, #0xc",
+        "11b82c fcmpe s11, s0",
+        "11b830 b.ge #0x11ba78",
+        "11b834 cbnz w3, #0x11b84c",
+        "11b838 b #0x11c6a4",
+        "11b83c ldur s0, [x2, #-0xc]",
+        "11b840 mov x2, x4",
+        "11b844 fcmpe s11, s0",
+        "11b848 b.pl #0x11c2fc",
+        "11b84c subs w3, w3, #1",
+        "11b850 sub x4, x2, #0xc",
+        "11b854 b.ne #0x11b83c",
+        "11b858 mov x7, x2",
+        "11b85c mov x8, #0",
+        "11b860 ldr s0, [x4]",
+        "11b864 mov x2, x4",
+        "11b868 ldr w4, [x10, #8]",
+        "11b86c b #0x11ba8c",
+        "11b870 adrp x2, #0x2bc000",
+        "11b874 add x2, x2, #0x3c4",
+        "11b878 ldrh w2, [x2, w10, uxtw #1]",
+        "11b87c adr x4, #0x11b888",
+        "11b880 add x2, x4, w2, sxth #2",
+        "11b884 br x2",
+        "11b888 lsl x7, x7, #3",
+        "11b88c b #0x11b224",
+        "11b890 adrp x2, #0x2bc000",
+        "11b894 add x2, x2, #0x3d8",
+        "11b898 ldrh w2, [x2, w10, uxtw #1]",
+        "11b89c adr x4, #0x11b8a8",
+        "11b8a0 add x2, x4, w2, sxth #2",
+        "11b8a4 br x2",
+        "11b8a8 lsl x8, x8, #3",
+        "11b8ac b #0x11b2e4",
+        "11b8b0 fcmpe s1, #0.0",
+        "11b8b4 fmov s11, #1.00000000",
+        "11b8b8 fminnm s12, s1, s11",
+        "11b8bc fmov s1, #-1.00000000",
+        "11b8c0 fmaxnm s12, s12, s1",
+        "11b8c4 b.mi #0x11c1dc",
+        "11b8c8 fmov s10, #-20.00000000",
+        "11b8cc fmov s11, #-1.00000000",
+        "11b8d0 fmov s13, #1.00000000",
+        "11b8d4 mov w4, #0x3f800000",
+        "11b8d8 fmov s14, #-1.00000000",
+        "11b8dc fmadd s1, s11, s12, s13",
+        "11b8e0 ldr s11, #0x11c720",
+        "11b8e4 fmov w2, s1",
+        "11b8e8 and w7, w2, #0x7fffff",
+        "11b8ec ubfx x2, x2, #0x17, #8",
+        "11b8f0 add w4, w7, w4",
+        "11b8f4 scvtf s1, w2",
+        "11b8f8 fmov s12, w4",
+        "11b8fc fadd s11, s1, s11",
+        "11b900 fmul s1, s12, s12",
+        "11b904 fadd s13, s12, s13",
+        "11b908 fmadd s12, s1, s12, s14",
+        "11b90c fmul s14, s13, s13",
+        "11b910 ldr s1, #0x11c728",
+        "11b914 fmul s13, s14, s13",
+        "11b918 ldr s14, #0x11c724",
+        "11b91c fmul s12, s12, s14",
+        "11b920 fdiv s12, s12, s13",
+        "11b924 fmadd s1, s11, s1, s12",
+        "11b928 fmul s1, s1, s10",
+        "11b92c b #0x11b26c",
+        "11b930 fmov s1, wzr",
+        "11b934 ldr s10, #0x11c72c",
+        "11b938 fcmpe s1, s10",
+        "11b93c b.mi #0x11bb70",
+        "11b940 ldr s11, #0x11c734",
+        "11b944 ldr s10, #0x11c730",
+        "11b948 fmadd s1, s1, s10, s11",
+        "11b94c fcvtzu w2, s1",
+        "11b950 and w7, w2, #0x7fffff",
+        "11b954 mov w4, #0x3f800000",
+        "11b958 add w4, w7, w4",
+        "11b95c and w2, w2, #0xff800000",
+        "11b960 ldr s11, #0x11c73c",
+        "11b964 fmov s10, w4",
+        "11b968 ldr s1, #0x11c738",
+        "11b96c fmadd s1, s10, s1, s11",
+        "11b970 ldr s11, #0x11c740",
+        "11b974 fmadd s1, s1, s10, s11",
+        "11b978 fmov s10, w2",
+        "11b97c fmul s1, s1, s10",
+        "11b980 b #0x11b26c",
+        "11b984 ldr s10, #0x11c744",
+        "11b988 ldr s11, #0x11c72c",
+        "11b98c fmul s10, s1, s10",
+        "11b990 fmov s1, wzr",
+        "11b994 fcmpe s10, s11",
+        "11b998 b.mi #0x11b26c",
+        "11b99c ldr s1, #0x11c734",
+        "11b9a0 ldr s11, #0x11c730",
+        "11b9a4 fmadd s10, s10, s11, s1",
+        "11b9a8 fcvtzu w2, s10",
+        "11b9ac b #0x11b950",
+        "11b9b0 fmul s1, s0, s18",
+        "11b9b4 fmov s0, wzr",
+        "11b9b8 fcmpe s1, s17",
+        "11b9bc b.mi #0x11b32c",
+        "11b9c0 fmadd s1, s1, s27, s26",
+        "11b9c4 mov w4, #0x3f800000",
+        "11b9c8 str w3, [x22, #0x10]",
+        "11b9cc fcvtzu w2, s1",
+        "11b9d0 and w7, w2, #0x7fffff",
+        "11b9d4 and w2, w2, #0xff800000",
+        "11b9d8 add w4, w7, w4",
+        "11b9dc fmov s0, w4",
+        "11b9e0 fmadd s1, s0, s25, s24",
+        "11b9e4 fmadd s0, s1, s0, s23",
+        "11b9e8 fmov s1, w2",
+        "11b9ec fmul s0, s0, s1",
+        "11b9f0 b #0x11b330",
+        "11b9f4 fmov s0, wzr",
+        "11b9f8 fcmpe s0, s22",
+        "11b9fc b.mi #0x11bb78",
+        "11ba00 fmadd s0, s0, s8, s31",
+        "11ba04 mov w4, #0x3f800000",
+        "11ba08 str w3, [x22, #0x10]",
+        "11ba0c fcvtzu w2, s0",
+        "11ba10 and w7, w2, #0x7fffff",
+        "11ba14 and w2, w2, #0xff800000",
+        "11ba18 add w4, w7, w4",
+        "11ba1c fmov s0, w4",
+        "11ba20 fmadd s1, s0, s30, s29",
+        "11ba24 fmadd s0, s1, s0, s28",
+        "11ba28 fmov s1, w2",
+        "11ba2c fmul s0, s0, s1",
+        "11ba30 b #0x11b330",
+        "11ba34 ubfiz x7, x3, #3, #0x20",
+        "11ba38 add x4, x4, #0xc",
+        "11ba3c b #0x11b15c",
+        "11ba40 fmov s0, wzr",
+        "11ba44 fmov s1, #1.00000000",
+        "11ba48 str s0, [x19, #0x5c]",
+        "11ba4c b #0x11b410",
+        "11ba50 ubfiz x7, x3, #3, #0x20",
+        "11ba54 add x4, x4, #0xc",
+        "11ba58 b #0x11b220",
+        "11ba5c ubfiz x8, x3, #3, #0x20",
+        "11ba60 add x7, x4, #0xc",
+        "11ba64 b #0x11b2e0",
+        "11ba68 fmov s0, wzr",
+        "11ba6c b #0x11b1a8",
+        "11ba70 fmov s10, #1.00000000",
+        "11ba74 b #0x11b3cc",
+        "11ba78 ldr s10, [x2, #0xc]",
+        "11ba7c ldr w4, [x10, #8]",
+        "11ba80 fcmpe s11, s10",
+        "11ba84 b.pl #0x11bb84",
+        "11ba88 lsl x8, x8, #3",
+        "11ba8c mov w12, #0xc",
+        "11ba90 ldr w11, [x2, #8]",
+        "11ba94 fsub s11, s11, s0",
+        "11ba98 umaddl x4, w4, w12, x8",
+        "11ba9c mov w8, #0x210",
+        "11baa0 asr w8, w8, w11",
+        "11baa4 add x12, x9, x4",
+        "11baa8 ldr s1, [x9, x4]",
+        "11baac tbz w8, #0, #0x11bf4c",
+        "11bab0 ldr s0, [x2, #4]",
+        "11bab4 fmadd s0, s11, s1, s0",
+        "11bab8 ldr w2, [x10, #0xc]",
+        "11babc cmp w2, #3",
+        "11bac0 b.eq #0x11c0ac",
+        "11bac4 cmp w2, #4",
+        "11bac8 b.eq #0x11c1a8",
+        "11bacc cmp w2, #2",
+        "11bad0 b.eq #0x11c0fc",
+        "11bad4 ldr s1, [x19, #0x30]",
+        "11bad8 str w3, [x5, #0x18]",
+        "11badc fmul s0, s1, s0",
+        "11bae0 str s0, [x19, #0x30]",
+        "11bae4 b #0x11b358",
+        "11bae8 ldr s10, [x2, #0xc]",
+        "11baec ldr w8, [x9, #8]",
+        "11baf0 fcmpe s11, s10",
+        "11baf4 b.pl #0x11bbd8",
+        "11baf8 lsl x7, x7, #3",
+        "11bafc mov w12, #0xc",
+        "11bb00 ldr w11, [x2, #8]",
+        "11bb04 fsub s11, s11, s0",
+        "11bb08 umaddl x7, w8, w12, x7",
+        "11bb0c mov w8, #0x210",
+        "11bb10 asr w8, w8, w11",
+        "11bb14 add x12, x10, x7",
+        "11bb18 ldr s1, [x10, x7]",
+        "11bb1c tbz w8, #0, #0x11bf88",
+        "11bb20 ldr s0, [x2, #4]",
+        "11bb24 fmadd s0, s11, s1, s0",
+        "11bb28 ldr w2, [x9, #0xc]",
+        "11bb2c cmp w2, #3",
+        "11bb30 b.eq #0x11bfe0",
+        "11bb34 cmp w2, #4",
+        "11bb38 b.eq #0x11c17c",
+        "11bb3c cmp w2, #2",
+        "11bb40 b.eq #0x11c030",
+        "11bb44 ldr s11, [x19, #0x30]",
+        "11bb48 str w3, [x5, #0x60]",
+        "11bb4c ldr s10, [x19, #0x34]",
+        "11bb50 ldr s1, [x19, #0x38]",
+        "11bb54 fmul s11, s11, s0",
+        "11bb58 fmul s10, s10, s0",
+        "11bb5c fmul s0, s1, s0",
+        "11bb60 str s11, [x19, #0x30]",
+        "11bb64 str s10, [x19, #0x34]",
+        "11bb68 str s0, [x19, #0x38]",
+        "11bb6c b #0x11b348",
+        "11bb70 fmov s1, wzr",
+        "11bb74 b #0x11b26c",
+        "11bb78 fmov s0, wzr",
+        "11bb7c str w3, [x22, #0x10]",
+        "11bb80 b #0x11b330",
+        "11bb84 add w11, w3, #1",
+        "11bb88 cmp w4, w11",
+        "11bb8c b.hi #0x11bba8",
+        "11bb90 b #0x11bbcc",
+        "11bb94 ldr s1, [x7, #0xc]",
+        "11bb98 fcmpe s11, s1",
+        "11bb9c b.lt #0x11bbb8",
+        "11bba0 mov w11, w2",
+        "11bba4 mov x7, x8",
+        "11bba8 add w2, w11, #1",
+        "11bbac add x8, x7, #0xc",
+        "11bbb0 cmp w4, w2",
+        "11bbb4 b.hi #0x11bb94",
+        "11bbb8 mov x2, x7",
+        "11bbbc mov w3, w11",
+        "11bbc0 mov x7, x8",
+        "11bbc4 mov w8, w11",
+        "11bbc8 ldr s0, [x2]",
+        "11bbcc sub x2, x7, #0xc",
+        "11bbd0 lsl x8, x8, #3",
+        "11bbd4 b #0x11ba8c",
+        "11bbd8 add w11, w3, #1",
+        "11bbdc cmp w8, w11",
+        "11bbe0 b.hi #0x11bbfc",
+        "11bbe4 b #0x11bc20",
+        "11bbe8 ldr s1, [x4, #0xc]",
+        "11bbec fcmpe s11, s1",
+        "11bbf0 b.lt #0x11bc0c",
+        "11bbf4 mov w11, w2",
+        "11bbf8 mov x4, x7",
+        "11bbfc add w2, w11, #1",
+        "11bc00 add x7, x4, #0xc",
+        "11bc04 cmp w2, w8",
+        "11bc08 b.lo #0x11bbe8",
+        "11bc0c mov x2, x4",
+        "11bc10 mov w3, w11",
+        "11bc14 mov x4, x7",
+        "11bc18 mov w7, w11",
+        "11bc1c ldr s0, [x2]",
+        "11bc20 sub x2, x4, #0xc",
+        "11bc24 lsl x7, x7, #3",
+        "11bc28 b #0x11bafc",
+        "11bc2c ldr x0, [x2, #8]",
+        "11bc30 cmp x0, xzr",
+        "11bc34 cset w0, ne",
+        "11bc38 cbnz x23, #0x11b07c",
+        "11bc3c mov w6, #0",
+        "11bc40 b #0x11b084",
+        "11bc44 ldr s11, #0x11c6dc",
+        "11bc48 ldr s10, #0x11c6d8",
+        "11bc4c fmadd s10, s1, s10, s11",
+        "11bc50 ldr s11, #0x11c6e4",
+        "11bc54 fmul s1, s10, s1",
+        "11bc58 ldr s10, #0x11c6e0",
+        "11bc5c fmadd s10, s1, s10, s11",
+        "11bc60 fmul s1, s1, s0",
+        "11bc64 fmadd s0, s1, s10, s12",
+        "11bc68 b #0x11b18c",
+        "11bc6c fmov s11, #1.00000000",
+        "11bc70 fneg s0, s0",
+        "11bc74 fsub s11, s11, s1",
+        "11bc78 fmul s12, s11, s11",
+        "11bc7c fmul s0, s12, s0",
+        "11bc80 fmadd s0, s0, s11, s10",
+        "11bc84 b #0x11b18c",
+        "11bc88 fmov s11, #1.00000000",
+        "11bc8c fmul s0, s1, s0",
+        "11bc90 fadd s10, s1, s11",
+        "11bc94 fmadd s0, s0, s10, s12",
+        "11bc98 b #0x11b18c",
+        "11bc9c fmul s1, s1, s1",
+        "11bca0 ldr s11, #0x11c6ec",
+        "11bca4 ldr s10, #0x11c6e8",
+        "11bca8 fmadd s10, s1, s10, s11",
+        "11bcac ldr s11, #0x11c6f0",
+        "11bcb0 fmadd s10, s10, s1, s11",
+        "11bcb4 ldr s11, #0x11c6f4",
+        "11bcb8 fmadd s1, s10, s1, s11",
+        "11bcbc fmadd s0, s1, s0, s12",
+        "11bcc0 b #0x11b18c",
+        "11bcc4 ldr s10, #0x11c6f8",
+        "11bcc8 fcmpe s1, s10",
+        "11bccc b.hi #0x11c31c",
+        "11bcd0 fmul s11, s1, s1",
+        "11bcd4 ldr s13, #0x11c700",
+        "11bcd8 ldr s10, #0x11c6fc",
+        "11bcdc fmul s0, s1, s0",
+        "11bce0 fmadd s10, s11, s10, s13",
+        "11bce4 ldr s1, #0x11c704",
+        "11bce8 fmadd s10, s10, s11, s1",
+        "11bcec ldr s1, #0x11c708",
+        "11bcf0 fmadd s11, s10, s11, s1",
+        "11bcf4 fmadd s0, s0, s11, s12",
+        "11bcf8 b #0x11b18c",
+        "11bcfc fmov s11, #-3.00000000",
+        "11bd00 fmul s0, s1, s0",
+        "11bd04 fadd s10, s1, s11",
+        "11bd08 fmadd s0, s0, s10, s12",
+        "11bd0c b #0x11b18c",
+        "11bd10 fmul s10, s1, s1",
+        "11bd14 fmul s0, s10, s0",
+        "11bd18 fmadd s0, s0, s1, s12",
+        "11bd1c b #0x11b18c",
+        "11bd20 fmul s1, s1, s1",
+        "11bd24 ldr s12, #0x11c6cc",
+        "11bd28 ldr s11, #0x11c6c8",
+        "11bd2c fmadd s11, s1, s11, s12",
+        "11bd30 ldr s12, #0x11c6d0",
+        "11bd34 fmadd s11, s11, s1, s12",
+        "11bd38 ldr s12, #0x11c6d4",
+        "11bd3c fmadd s1, s11, s1, s12",
+        "11bd40 fmadd s0, s1, s0, s10",
+        "11bd44 b #0x11b18c",
+        "11bd48 fmov s11, #-3.00000000",
+        "11bd4c fmul s0, s1, s0",
+        "11bd50 fadd s10, s1, s11",
+        "11bd54 fmadd s0, s0, s10, s12",
+        "11bd58 b #0x11b310",
+        "11bd5c ldr s11, #0x11c6dc",
+        "11bd60 ldr s10, #0x11c6d8",
+        "11bd64 fmadd s10, s1, s10, s11",
+        "11bd68 ldr s11, #0x11c6e4",
+        "11bd6c fmul s1, s10, s1",
+        "11bd70 ldr s10, #0x11c6e0",
+        "11bd74 fmadd s10, s1, s10, s11",
+        "11bd78 fmul s1, s1, s0",
+        "11bd7c fmadd s0, s1, s10, s12",
+        "11bd80 b #0x11b310",
+        "11bd84 fmov s11, #1.00000000",
+        "11bd88 fneg s0, s0",
+        "11bd8c fsub s11, s11, s1",
+        "11bd90 fmul s12, s11, s11",
+        "11bd94 fmul s0, s12, s0",
+        "11bd98 fmadd s0, s0, s11, s10",
+        "11bd9c b #0x11b310",
+        "11bda0 fmov s13, #-3.00000000",
+        "11bda4 fmul s1, s10, s1",
+        "11bda8 fadd s12, s10, s13",
+        "11bdac fmadd s1, s1, s12, s14",
+        "11bdb0 b #0x11b250",
+        "11bdb4 ldr s11, #0x11c6dc",
+        "11bdb8 ldr s12, #0x11c6d8",
+        "11bdbc fmadd s12, s10, s12, s11",
+        "11bdc0 ldr s11, #0x11c6e0",
+        "11bdc4 fmul s10, s12, s10",
+        "11bdc8 ldr s12, #0x11c6e4",
+        "11bdcc fmadd s11, s10, s11, s12",
+        "11bdd0 fmul s10, s10, s1",
+        "11bdd4 fmadd s1, s10, s11, s14",
+        "11bdd8 b #0x11b250",
+        "11bddc fmov s13, #1.00000000",
+        "11bde0 fneg s1, s1",
+        "11bde4 fsub s10, s13, s10",
+        "11bde8 fmul s14, s10, s10",
+        "11bdec fmul s1, s14, s1",
+        "11bdf0 fmadd s1, s1, s10, s12",
+        "11bdf4 b #0x11b250",
+        "11bdf8 fmul s10, s1, s1",
+        "11bdfc fmul s0, s10, s0",
+        "11be00 fmadd s0, s0, s1, s12",
+        "11be04 b #0x11b310",
+        "11be08 fmul s1, s1, s1",
+        "11be0c ldr s12, #0x11c6cc",
+        "11be10 ldr s11, #0x11c6c8",
+        "11be14 fmadd s11, s1, s11, s12",
+        "11be18 ldr s12, #0x11c6d0",
+        "11be1c fmadd s11, s11, s1, s12",
+        "11be20 ldr s12, #0x11c6d4",
+        "11be24 fmadd s1, s11, s1, s12",
+        "11be28 fmadd s0, s1, s0, s10",
+        "11be2c b #0x11b310",
+        "11be30 fmov s11, #1.00000000",
+        "11be34 fmul s0, s1, s0",
+        "11be38 fadd s10, s1, s11",
+        "11be3c fmadd s0, s0, s10, s12",
+        "11be40 b #0x11b310",
+        "11be44 fmul s1, s1, s1",
+        "11be48 ldr s11, #0x11c6ec",
+        "11be4c ldr s10, #0x11c6e8",
+        "11be50 fmadd s10, s1, s10, s11",
+        "11be54 ldr s11, #0x11c6f0",
+        "11be58 fmadd s10, s10, s1, s11",
+        "11be5c ldr s11, #0x11c6f4",
+        "11be60 fmadd s1, s10, s1, s11",
+        "11be64 fmadd s0, s1, s0, s12",
+        "11be68 b #0x11b310",
+        "11be6c fcmpe s1, s9",
+        "11be70 b.hi #0x11c38c",
+        "11be74 fmul s11, s1, s1",
+        "11be78 ldr s13, #0x11c700",
+        "11be7c ldr s10, #0x11c6fc",
+        "11be80 fmul s0, s1, s0",
+        "11be84 fmadd s10, s11, s10, s13",
+        "11be88 ldr s1, #0x11c704",
+        "11be8c fmadd s10, s10, s11, s1",
+        "11be90 ldr s1, #0x11c708",
+        "11be94 fmadd s11, s10, s11, s1",
+        "11be98 fmadd s0, s0, s11, s12",
+        "11be9c b #0x11b310",
+        "11bea0 fmul s10, s10, s10",
+        "11bea4 ldr s11, #0x11c6cc",
+        "11bea8 ldr s13, #0x11c6c8",
+        "11beac fmadd s13, s10, s13, s11",
+        "11beb0 ldr s11, #0x11c6d0",
+        "11beb4 fmadd s13, s13, s10, s11",
+        "11beb8 ldr s11, #0x11c6d4",
+        "11bebc fmadd s10, s13, s10, s11",
+        "11bec0 fmadd s1, s10, s1, s12",
+        "11bec4 b #0x11b250",
+        "11bec8 fmov s13, #1.00000000",
+        "11becc fmul s1, s10, s1",
+        "11bed0 fadd s12, s10, s13",
+        "11bed4 fmadd s1, s1, s12, s14",
+        "11bed8 b #0x11b250",
+        "11bedc fmul s10, s10, s10",
+        "11bee0 ldr s11, #0x11c6ec",
+        "11bee4 ldr s12, #0x11c6e8",
+        "11bee8 fmadd s12, s10, s12, s11",
+        "11beec ldr s11, #0x11c6f0",
+        "11bef0 fmadd s12, s12, s10, s11",
+        "11bef4 ldr s11, #0x11c6f4",
+        "11bef8 fmadd s10, s12, s10, s11",
+        "11befc fmadd s1, s10, s1, s14",
+        "11bf00 b #0x11b250",
+        "11bf04 ldr s11, #0x11c6f8",
+        "11bf08 fcmpe s10, s11",
+        "11bf0c b.hi #0x11c354",
+        "11bf10 fmul s12, s10, s10",
+        "11bf14 ldr s13, #0x11c700",
+        "11bf18 ldr s11, #0x11c6fc",
+        "11bf1c fmul s1, s10, s1",
+        "11bf20 fmadd s11, s12, s11, s13",
+        "11bf24 ldr s13, #0x11c704",
+        "11bf28 ldr s10, #0x11c708",
+        "11bf2c fmadd s13, s11, s12, s13",
+        "11bf30 fmadd s12, s13, s12, s10",
+        "11bf34 fmadd s1, s1, s12, s14",
+        "11bf38 b #0x11b250",
+        "11bf3c fmul s11, s10, s10",
+        "11bf40 fmul s1, s11, s1",
+        "11bf44 fmadd s1, s1, s10, s14",
+        "11bf48 b #0x11b250",
+        "11bf4c cmp w11, #8",
+        "11bf50 ldr s12, [x2, #4]",
+        "11bf54 fmul s1, s11, s1",
+        "11bf58 ldr s10, [x7, #4]",
+        "11bf5c ldr s0, [x12, #4]",
+        "11bf60 b.ls #0x11bfc8",
+        "11bf64 ldr w2, [x10, #0xc]",
+        "11bf68 cmp w2, #3",
+        "11bf6c b.eq #0x11c0a8",
+        "11bf70 cmp w2, #4",
+        "11bf74 b.eq #0x11c69c",
+        "11bf78 cmp w2, #2",
+        "11bf7c b.ne #0x11c30c",
+        "11bf80 fmov s0, wzr",
+        "11bf84 b #0x11c114",
+        "11bf88 cmp w11, #8",
+        "11bf8c fmul s11, s11, s1",
+        "11bf90 ldr s10, [x2, #4]",
+        "11bf94 ldr s1, [x4, #4]",
+        "11bf98 ldr s0, [x12, #4]",
+        "11bf9c b.ls #0x11bfa8",
+        "11bfa0 fmov s0, wzr",
+        "11bfa4 b #0x11bb28",
+        "11bfa8 adrp x2, #0x2bc000",
+        "11bfac add x2, x2, #0x3ec",
+        "11bfb0 ldrh w2, [x2, w11, uxtw #1]",
+        "11bfb4 adr x4, #0x11bfc0",
+        "11bfb8 add x2, x4, w2, sxth #2",
+        "11bfbc br x2",
+        "11bfc0 fmov s1, #20.00000000",
+        "11bfc4 b #0x11b708",
+        "11bfc8 adrp x2, #0x2bc000",
+        "11bfcc add x2, x2, #0x400",
+        "11bfd0 ldrh w2, [x2, w11, uxtw #1]",
+        "11bfd4 adr x4, #0x11bfe0",
+        "11bfd8 add x2, x4, w2, sxth #2",
+        "11bfdc br x2",
+        "11bfe0 ldr s1, #0x11c72c",
+        "11bfe4 fcmpe s0, s1",
+        "11bfe8 b.mi #0x11c314",
+        "11bfec ldr s10, #0x11c734",
+        "11bff0 ldr s1, #0x11c730",
+        "11bff4 fmadd s0, s0, s1, s10",
+        "11bff8 fcvtzu w2, s0",
+        "11bffc and w7, w2, #0x7fffff",
+        "11c000 mov w4, #0x3f800000",
+        "11c004 add w4, w7, w4",
+        "11c008 and w2, w2, #0xff800000",
+        "11c00c ldr s10, #0x11c73c",
+        "11c010 fmov s1, w4",
+        "11c014 ldr s0, #0x11c738",
+        "11c018 fmadd s0, s1, s0, s10",
+        "11c01c ldr s10, #0x11c740",
+        "11c020 fmadd s0, s0, s1, s10",
+        "11c024 fmov s1, w2",
+        "11c028 fmul s0, s0, s1",
+        "11c02c b #0x11bb44",
+        "11c030 fcmpe s0, #0.0",
+        "11c034 b.mi #0x11c610",
+        "11c038 fmov s13, #-20.00000000",
+        "11c03c fmov s1, #-1.00000000",
+        "11c040 fmov s11, #1.00000000",
+        "11c044 mov w4, #0x3f800000",
+        "11c048 fmov s12, #-1.00000000",
+        "11c04c fminnm s0, s0, s11",
+        "11c050 fmaxnm s0, s0, s12",
+        "11c054 fmadd s0, s1, s0, s11",
+        "11c058 ldr s1, #0x11c720",
+        "11c05c fmov w2, s0",
+        "11c060 and w7, w2, #0x7fffff",
+        "11c064 ubfx x2, x2, #0x17, #8",
+        "11c068 add w4, w7, w4",
+        "11c06c scvtf s0, w2",
+        "11c070 fmov s10, w4",
+        "11c074 fadd s1, s0, s1",
+        "11c078 fmul s0, s10, s10",
+        "11c07c fadd s11, s10, s11",
+        "11c080 fmadd s10, s0, s10, s12",
+        "11c084 fmul s0, s11, s11",
+        "11c088 fmul s11, s0, s11",
+        "11c08c ldr s0, #0x11c724",
+        "11c090 fmul s10, s10, s0",
+        "11c094 fdiv s0, s10, s11",
+        "11c098 ldr s10, #0x11c728",
+        "11c09c fmadd s0, s1, s10, s0",
+        "11c0a0 fmul s0, s0, s13",
+        "11c0a4 b #0x11bb44",
+        "11c0a8 fmov s0, wzr",
+        "11c0ac ldr s1, #0x11c72c",
+        "11c0b0 fcmpe s0, s1",
+        "11c0b4 b.mi #0x11c30c",
+        "11c0b8 ldr s10, #0x11c734",
+        "11c0bc ldr s1, #0x11c730",
+        "11c0c0 fmadd s0, s0, s1, s10",
+        "11c0c4 fcvtzu w2, s0",
+        "11c0c8 and w7, w2, #0x7fffff",
+        "11c0cc mov w4, #0x3f800000",
+        "11c0d0 add w4, w7, w4",
+        "11c0d4 and w2, w2, #0xff800000",
+        "11c0d8 ldr s10, #0x11c73c",
+        "11c0dc fmov s1, w4",
+        "11c0e0 ldr s0, #0x11c738",
+        "11c0e4 fmadd s0, s1, s0, s10",
+        "11c0e8 ldr s10, #0x11c740",
+        "11c0ec fmadd s0, s0, s1, s10",
+        "11c0f0 fmov s1, w2",
+        "11c0f4 fmul s0, s0, s1",
+        "11c0f8 b #0x11bad4",
+        "11c0fc fcmpe s0, #0.0",
+        "11c100 fmov s1, #1.00000000",
+        "11c104 fmov s10, #-1.00000000",
+        "11c108 fminnm s0, s0, s1",
+        "11c10c fmaxnm s0, s0, s10",
+        "11c110 b.mi #0x11c608",
+        "11c114 fmov s12, #-20.00000000",
+        "11c118 fmov s1, #-1.00000000",
+        "11c11c fmov s11, #1.00000000",
+        "11c120 mov w4, #0x3f800000",
+        "11c124 fmov s13, #-1.00000000",
+        "11c128 fmadd s0, s1, s0, s11",
+        "11c12c ldr s1, #0x11c720",
+        "11c130 fmov w2, s0",
+        "11c134 and w7, w2, #0x7fffff",
+        "11c138 ubfx x2, x2, #0x17, #8",
+        "11c13c add w4, w7, w4",
+        "11c140 scvtf s0, w2",
+        "11c144 fmov s10, w4",
+        "11c148 fadd s1, s0, s1",
+        "11c14c fmul s0, s10, s10",
+        "11c150 fadd s11, s10, s11",
+        "11c154 fmadd s10, s0, s10, s13",
+        "11c158 fmul s0, s11, s11",
+        "11c15c fmul s11, s0, s11",
+        "11c160 ldr s0, #0x11c724",
+        "11c164 fmul s10, s10, s0",
+        "11c168 fdiv s0, s10, s11",
+        "11c16c ldr s10, #0x11c728",
+        "11c170 fmadd s0, s1, s10, s0",
+        "11c174 fmul s0, s0, s12",
+        "11c178 b #0x11bad4",
+        "11c17c ldr s1, #0x11c744",
+        "11c180 ldr s10, #0x11c72c",
+        "11c184 fmul s1, s0, s1",
+        "11c188 fmov s0, wzr",
+        "11c18c fcmpe s1, s10",
+        "11c190 b.mi #0x11bb44",
+        "11c194 ldr s0, #0x11c734",
+        "11c198 ldr s10, #0x11c730",
+        "11c19c fmadd s1, s1, s10, s0",
+        "11c1a0 fcvtzu w2, s1",
+        "11c1a4 b #0x11bffc",
+        "11c1a8 ldr s1, #0x11c744",
+        "11c1ac ldr s10, #0x11c72c",
+        "11c1b0 fmul s1, s0, s1",
+        "11c1b4 fmov s0, wzr",
+        "11c1b8 fcmpe s1, s10",
+        "11c1bc b.mi #0x11bad4",
+        "11c1c0 ldr s0, #0x11c734",
+        "11c1c4 ldr s10, #0x11c730",
+        "11c1c8 fmadd s1, s1, s10, s0",
+        "11c1cc fcvtzu w2, s1",
+        "11c1d0 b #0x11c0c8",
+        "11c1d4 fmov s13, #20.00000000",
+        "11c1d8 b #0x11b4ac",
+        "11c1dc fmov s10, #20.00000000",
+        "11c1e0 b #0x11b8d0",
+        "11c1e4 ldr x23, [x24, #0x138]",
+        "11c1e8 ldr w19, [x24, #0x124]",
+        "11c1ec cbnz x23, #0x11c26c",
+        "11c1f0 cbz w19, #0x11c26c",
+        "11c1f4 adrp x0, #0x3f7000",
+        "11c1f8 str x1, [x29, #0x98]",
+        "11c1fc ldr x0, [x0, #0x7e0]",
+        "11c200 ldr x20, [x0]",
+        "11c204 add x21, x20, #0x180",
+        "11c208 mov x0, x21",
+        "11c20c bl #0x4a260",
+        "11c210 ldr w2, [x20, #0x1b0]",
+        "11c214 ldr x1, [x29, #0x98]",
+        "11c218 cbz w2, #0x11c6bc",
+        "11c21c udiv w0, w19, w2",
+        "11c220 ldr x3, [x20, #0x1a8]",
+        "11c224 msub w0, w0, w2, w19",
+        "11c228 ldr x0, [x3, w0, uxtw #3]",
+        "11c22c cbnz x0, #0x11c23c",
+        "11c230 b #0x11c6bc",
+        "11c234 ldr x0, [x0, #8]",
+        "11c238 cbz x0, #0x11c6bc",
+        "11c23c ldr w2, [x0, #0x10]",
+        "11c240 cmp w19, w2",
+        "11c244 b.ne #0x11c234",
+        "11c248 ldr w2, [x0, #0x14]",
+        "11c24c mov x23, x0",
+        "11c250 add w2, w2, #1",
+        "11c254 str w2, [x0, #0x14]",
+        "11c258 mov x0, x21",
+        "11c25c str x1, [x29, #0x98]",
+        "11c260 bl #0x49e10",
+        "11c264 str x23, [x24, #0x138]",
+        "11c268 ldr x1, [x29, #0x98]",
+        "11c26c cbz x23, #0x11b01c",
+        "11c270 ldrb w0, [x23, #0xd8]",
+        "11c274 cmp w0, #0xff",
+        "11c278 b.eq #0x11c5e8",
+        "11c27c lsl x2, x0, #5",
+        "11c280 sub x0, x2, x0, lsl #3",
+        "11c284 add x2, x23, x0",
+        "11c288 ldr x2, [x2, #0x30]",
+        "11c28c cbz x2, #0x11c5e8",
+        "11c290 add x0, x0, #0x30",
+        "11c294 add x20, x23, x0",
+        "11c298 ldrb w0, [x23, #0xd9]",
+        "11c29c cmp w0, #0xff",
+        "11c2a0 b.eq #0x11c5f8",
+        "11c2a4 lsl x2, x0, #5",
+        "11c2a8 sub x0, x2, x0, lsl #3",
+        "11c2ac add x2, x23, x0",
+        "11c2b0 ldr x2, [x2, #0x30]",
+        "11c2b4 cbz x2, #0x11c5f8",
+        "11c2b8 add x0, x0, #0x30",
+        "11c2bc add x21, x23, x0",
+        "11c2c0 ldrb w0, [x23, #0xda]",
+        "11c2c4 cmp w0, #0xff",
+        "11c2c8 b.eq #0x11c5f0",
+        "11c2cc lsl x2, x0, #5",
+        "11c2d0 sub x0, x2, x0, lsl #3",
+        "11c2d4 add x2, x23, x0",
+        "11c2d8 ldr x2, [x2, #0x30]",
+        "11c2dc cbz x2, #0x11c5f0",
+        "11c2e0 add x0, x0, #0x30",
+        "11c2e4 add x22, x23, x0",
+        "11c2e8 b #0x11b02c",
+        "11c2ec ubfiz x7, x3, #3, #0x20",
+        "11c2f0 add x4, x4, #0xc",
+        "11c2f4 ldr w8, [x9, #8]",
+        "11c2f8 b #0x11bafc",
+        "11c2fc add x7, x4, #0xc",
+        "11c300 ubfiz x8, x3, #3, #0x20",
+        "11c304 ldr w4, [x10, #8]",
+        "11c308 b #0x11ba8c",
+        "11c30c fmov s0, wzr",
+        "11c310 b #0x11bad4",
+        "11c314 fmov s0, wzr",
+        "11c318 b #0x11bb44",
+        "11c31c ldr s13, #0x11c70c",
+        "11c320 ldr s11, #0x11c710",
+        "11c324 fsub s1, s13, s1",
+        "11c328 ldr s13, #0x11c714",
+        "11c32c fmul s10, s1, s1",
+        "11c330 fmadd s11, s10, s11, s13",
+        "11c334 ldr s13, #0x11c718",
+        "11c338 fmadd s11, s11, s10, s13",
+        "11c33c ldr s13, #0x11c71c",
+        "11c340 fmadd s10, s11, s10, s13",
+        "11c344 fmov s11, #1.00000000",
+        "11c348 fmadd s1, s10, s1, s11",
+        "11c34c fmadd s0, s1, s0, s12",
+        "11c350 b #0x11b18c",
+        "11c354 ldr s11, #0x11c70c",
+        "11c358 ldr s13, #0x11c714",
+        "11c35c fsub s10, s11, s10",
+        "11c360 ldr s12, #0x11c710",
+        "11c364 fmul s11, s10, s10",
+        "11c368 fmadd s12, s11, s12, s13",
+        "11c36c ldr s13, #0x11c718",
+        "11c370 fmadd s12, s12, s11, s13",
+        "11c374 ldr s13, #0x11c71c",
+        "11c378 fmadd s13, s12, s11, s13",
+        "11c37c fmov s11, #1.00000000",
+        "11c380 fmadd s10, s13, s10, s11",
+        "11c384 fmadd s1, s10, s1, s14",
+        "11c388 b #0x11b250",
+        "11c38c ldr s13, #0x11c70c",
+        "11c390 ldr s11, #0x11c710",
+        "11c394 fsub s1, s13, s1",
+        "11c398 ldr s13, #0x11c714",
+        "11c39c fmul s10, s1, s1",
+        "11c3a0 fmadd s11, s10, s11, s13",
+        "11c3a4 ldr s13, #0x11c718",
+        "11c3a8 fmadd s11, s11, s10, s13",
+        "11c3ac ldr s13, #0x11c71c",
+        "11c3b0 fmadd s10, s11, s10, s13",
+        "11c3b4 fmov s11, #1.00000000",
+        "11c3b8 fmadd s1, s10, s1, s11",
+        "11c3bc fmadd s0, s1, s0, s12",
+        "11c3c0 b #0x11b310",
+        "11c3c4 ldr s0, #0x11c6c4",
+        "11c3c8 b #0x11b1a8",
+        "11c3cc ldr s1, #0x11c6c4",
+        "11c3d0 b #0x11b26c",
+        "11c3d4 fmov s0, w13",
+        "11c3d8 str w3, [x22, #0x10]",
+        "11c3dc b #0x11b330",
+        "11c3e0 ldr s1, #0x11c6f8",
+        "11c3e4 fcmpe s11, s1",
+        "11c3e8 b.hi #0x11c664",
+        "11c3ec fmul s1, s11, s11",
+        "11c3f0 ldr s13, #0x11c700",
+        "11c3f4 ldr s12, #0x11c6fc",
+        "11c3f8 fmul s0, s11, s0",
+        "11c3fc fmadd s12, s1, s12, s13",
+        "11c400 ldr s11, #0x11c704",
+        "11c404 fmadd s11, s12, s1, s11",
+        "11c408 ldr s12, #0x11c708",
+        "11c40c fmadd s1, s11, s1, s12",
+        "11c410 fmadd s0, s0, s1, s10",
+        "11c414 b #0x11bb28",
+        "11c418 fmov s1, #-3.00000000",
+        "11c41c fmul s0, s11, s0",
+        "11c420 fadd s1, s11, s1",
+        "11c424 fmadd s0, s0, s1, s10",
+        "11c428 b #0x11bb28",
+        "11c42c ldr s12, #0x11c6dc",
+        "11c430 ldr s1, #0x11c6d8",
+        "11c434 fmadd s1, s11, s1, s12",
+        "11c438 ldr s12, #0x11c6e4",
+        "11c43c fmul s11, s1, s11",
+        "11c440 ldr s1, #0x11c6e0",
+        "11c444 fmadd s1, s11, s1, s12",
+        "11c448 fmul s11, s11, s0",
+        "11c44c fmadd s0, s11, s1, s10",
+        "11c450 b #0x11bb28",
+        "11c454 fmov s10, #1.00000000",
+        "11c458 fneg s0, s0",
+        "11c45c fsub s10, s10, s11",
+        "11c460 fmul s11, s10, s10",
+        "11c464 fmul s0, s11, s0",
+        "11c468 fmadd s0, s0, s10, s1",
+        "11c46c b #0x11bb28",
+        "11c470 fmul s1, s11, s11",
+        "11c474 fmul s0, s1, s0",
+        "11c478 fmadd s0, s0, s11, s10",
+        "11c47c b #0x11bb28",
+        "11c480 fmul s11, s11, s11",
+        "11c484 ldr s12, #0x11c6cc",
+        "11c488 ldr s10, #0x11c6c8",
+        "11c48c fmadd s10, s11, s10, s12",
+        "11c490 ldr s12, #0x11c6d0",
+        "11c494 fmadd s10, s10, s11, s12",
+        "11c498 ldr s12, #0x11c6d4",
+        "11c49c fmadd s11, s10, s11, s12",
+        "11c4a0 fmadd s0, s11, s0, s1",
+        "11c4a4 b #0x11bb28",
+        "11c4a8 fmov s1, #1.00000000",
+        "11c4ac fmul s0, s11, s0",
+        "11c4b0 fadd s1, s11, s1",
+        "11c4b4 fmadd s0, s0, s1, s10",
+        "11c4b8 b #0x11bb28",
+        "11c4bc fmul s11, s11, s11",
+        "11c4c0 ldr s12, #0x11c6ec",
+        "11c4c4 ldr s1, #0x11c6e8",
+        "11c4c8 fmadd s1, s11, s1, s12",
+        "11c4cc ldr s12, #0x11c6f0",
+        "11c4d0 fmadd s1, s1, s11, s12",
+        "11c4d4 ldr s12, #0x11c6f4",
+        "11c4d8 fmadd s11, s1, s11, s12",
+        "11c4dc fmadd s0, s11, s0, s10",
+        "11c4e0 b #0x11bb28",
+        "11c4e4 fmul s10, s1, s1",
+        "11c4e8 fmul s13, s10, s0",
+        "11c4ec fmadd s0, s13, s1, s12",
+        "11c4f0 b #0x11bab8",
+        "11c4f4 fmul s1, s1, s1",
+        "11c4f8 ldr s11, #0x11c6cc",
+        "11c4fc ldr s12, #0x11c6c8",
+        "11c500 fmadd s12, s1, s12, s11",
+        "11c504 ldr s11, #0x11c6d0",
+        "11c508 fmadd s12, s12, s1, s11",
+        "11c50c ldr s11, #0x11c6d4",
+        "11c510 fmadd s1, s12, s1, s11",
+        "11c514 fmadd s0, s1, s0, s10",
+        "11c518 b #0x11bab8",
+        "11c51c fmov s10, #1.00000000",
+        "11c520 fmul s0, s1, s0",
+        "11c524 fadd s10, s1, s10",
+        "11c528 fmadd s0, s0, s10, s12",
+        "11c52c b #0x11bab8",
+        "11c530 fmul s1, s1, s1",
+        "11c534 ldr s11, #0x11c6ec",
+        "11c538 ldr s10, #0x11c6e8",
+        "11c53c fmadd s10, s1, s10, s11",
+        "11c540 ldr s11, #0x11c6f0",
+        "11c544 fmadd s10, s10, s1, s11",
+        "11c548 ldr s11, #0x11c6f4",
+        "11c54c fmadd s1, s10, s1, s11",
+        "11c550 fmadd s0, s1, s0, s12",
+        "11c554 b #0x11bab8",
+        "11c558 ldr s10, #0x11c6f8",
+        "11c55c fcmpe s1, s10",
+        "11c560 b.hi #0x11c62c",
+        "11c564 fmul s10, s1, s1",
+        "11c568 ldr s13, #0x11c700",
+        "11c56c ldr s11, #0x11c6fc",
+        "11c570 fmul s0, s1, s0",
+        "11c574 fmadd s11, s10, s11, s13",
+        "11c578 ldr s1, #0x11c704",
+        "11c57c fmadd s11, s11, s10, s1",
+        "11c580 ldr s1, #0x11c708",
+        "11c584 fmadd s10, s11, s10, s1",
+        "11c588 fmadd s0, s0, s10, s12",
+        "11c58c b #0x11bab8",
+        "11c590 fmov s10, #-3.00000000",
+        "11c594 fmul s0, s1, s0",
+        "11c598 fadd s10, s1, s10",
+        "11c59c fmadd s0, s0, s10, s12",
+        "11c5a0 b #0x11bab8",
+        "11c5a4 ldr s11, #0x11c6dc",
+        "11c5a8 ldr s10, #0x11c6d8",
+        "11c5ac fmadd s10, s1, s10, s11",
+        "11c5b0 ldr s11, #0x11c6e4",
+        "11c5b4 fmul s1, s10, s1",
+        "11c5b8 ldr s10, #0x11c6e0",
+        "11c5bc fmadd s11, s1, s10, s11",
+        "11c5c0 fmul s1, s1, s0",
+        "11c5c4 fmadd s0, s1, s11, s12",
+        "11c5c8 b #0x11bab8",
+        "11c5cc fmov s12, #1.00000000",
+        "11c5d0 fneg s0, s0",
+        "11c5d4 fsub s1, s12, s1",
+        "11c5d8 fmul s11, s1, s1",
+        "11c5dc fmul s0, s11, s0",
+        "11c5e0 fmadd s0, s0, s1, s10",
+        "11c5e4 b #0x11bab8",
+        "11c5e8 mov x20, #0",
+        "11c5ec b #0x11c298",
+        "11c5f0 mov x22, #0",
+        "11c5f4 b #0x11b02c",
+        "11c5f8 mov x21, #0",
+        "11c5fc b #0x11c2c0",
+        "11c600 mov x7, #0",
+        "11c604 b #0x11b15c",
+        "11c608 fmov s12, #20.00000000",
+        "11c60c b #0x11c11c",
+        "11c610 fmov s13, #20.00000000",
+        "11c614 fmov s1, #1.00000000",
+        "11c618 b #0x11c040",
+        "11c61c mov x7, #0",
+        "11c620 b #0x11b220",
+        "11c624 mov x8, #0",
+        "11c628 b #0x11b2e0",
+        "11c62c ldr s13, #0x11c70c",
+        "11c630 ldr s11, #0x11c710",
+        "11c634 fsub s1, s13, s1",
+        "11c638 ldr s13, #0x11c714",
+        "11c63c fmul s10, s1, s1",
+        "11c640 fmadd s11, s10, s11, s13",
+        "11c644 ldr s13, #0x11c718",
+        "11c648 fmadd s11, s11, s10, s13",
+        "11c64c ldr s13, #0x11c71c",
+        "11c650 fmadd s10, s11, s10, s13",
+        "11c654 fmov s11, #1.00000000",
+        "11c658 fmadd s1, s10, s1, s11",
+        "11c65c fmadd s0, s1, s0, s12",
+        "11c660 b #0x11bab8",
+        "11c664 ldr s13, #0x11c70c",
+        "11c668 ldr s12, #0x11c710",
+        "11c66c fsub s11, s13, s11",
+        "11c670 ldr s13, #0x11c714",
+        "11c674 fmul s1, s11, s11",
+        "11c678 fmadd s12, s1, s12, s13",
+        "11c67c ldr s13, #0x11c718",
+        "11c680 fmadd s12, s12, s1, s13",
+        "11c684 ldr s13, #0x11c71c",
+        "11c688 fmadd s1, s12, s1, s13",
+        "11c68c fmov s12, #1.00000000",
+        "11c690 fmadd s11, s1, s11, s12",
+        "11c694 fmadd s0, s11, s0, s10",
+        "11c698 b #0x11bb28",
+        "11c69c ldr s0, #0x11c6c4",
+        "11c6a0 b #0x11bad4",
+        "11c6a4 mov x8, #0",
+        "11c6a8 ldr w4, [x10, #8]",
+        "11c6ac b #0x11ba8c",
+        "11c6b0 mov x7, #0",
+        "11c6b4 ldr w8, [x9, #8]",
+        "11c6b8 b #0x11bafc",
+        "11c6bc mov x23, #0",
+        "11c6c0 b #0x11c258"
+      ]
+    },
+    {
+      "name": "mix-ray-factor-selection",
+      "rva": "0x117548",
+      "length": 180,
+      "sha256": "6ac3c4f8541f2ff43e36d0d9484755ac902ed3aafe38439ed2136ee0a6ce5e93",
+      "bytesHex": "04170090200840b9811e40bd844445f9e303002a73f07dd363f47ed3737a009163780091800040bd737e7c92e40300913020201e9f6033cbed03009164787c92bf6124cbf9030091ad15005400102e1e0118211e040d8052230040f913008052047ca49be00303aa6300048b0400001400a001917f0000ebe0010054012840f95f0001eb61ffff54816e41b9e403132aa05933f881120035003040bd0008211e00a001917f0000eb73060011207b24bc61feff54",
+      "assembly": [
+        "117548 adrp x4, #0x3f7000",
+        "11754c ldr w0, [x1, #8]",
+        "117550 ldr s1, [x20, #0x1c]",
+        "117554 ldr x4, [x4, #0xa88]",
+        "117558 mov w3, w0",
+        "11755c lsl x19, x3, #3",
+        "117560 lsl x3, x3, #2",
+        "117564 add x19, x19, #0x1e",
+        "117568 add x3, x3, #0x1e",
+        "11756c ldr s0, [x4]",
+        "117570 and x19, x19, #0xffffffff0",
+        "117574 mov x4, sp",
+        "117578 fcmpe s1, s0",
+        "11757c sub sp, x4, x19",
+        "117580 mov x13, sp",
+        "117584 and x4, x3, #0x7fffffff0",
+        "117588 sub sp, x13, x4",
+        "11758c mov x25, sp",
+        "117590 b.le #0x117844",
+        "117594 fmov s0, #1.00000000",
+        "117598 fdiv s1, s0, s1",
+        "11759c mov w4, #0x68",
+        "1175a0 ldr x3, [x1]",
+        "1175a4 mov w19, #0",
+        "1175a8 umull x4, w0, w4",
+        "1175ac mov x0, x3",
+        "1175b0 add x3, x3, x4",
+        "1175b4 b #0x1175c4",
+        "1175b8 add x0, x0, #0x68",
+        "1175bc cmp x3, x0",
+        "1175c0 b.eq #0x1175fc",
+        "1175c4 ldr x1, [x0, #0x50]",
+        "1175c8 cmp x2, x1",
+        "1175cc b.ne #0x1175b8",
+        "1175d0 ldr w1, [x20, #0x16c]",
+        "1175d4 mov w4, w19",
+        "1175d8 str x0, [x13, w19, uxtw #3]",
+        "1175dc cbnz w1, #0x11782c",
+        "1175e0 ldr s0, [x0, #0x30]",
+        "1175e4 fmul s0, s0, s1",
+        "1175e8 add x0, x0, #0x68",
+        "1175ec cmp x3, x0",
+        "1175f0 add w19, w19, #1",
+        "1175f4 str s0, [x25, x4, lsl #2]",
+        "1175f8 b.ne #0x1175c4"
+      ]
+    },
+    {
+      "name": "mix-selected-factor-alternatives",
+      "rva": "0x11782c",
+      "length": 48,
+      "sha256": "c06640b7127a9e7ede7969e87418d66b95cbe3b03158a4adb6003d638de5f069",
+      "bytesHex": "3f040071200100543f080071a000005400102e1e69ffff1701102e1e55ffff17003840bd65ffff17003440bd63ffff17",
+      "assembly": [
+        "11782c cmp w1, #1",
+        "117830 b.eq #0x117854",
+        "117834 cmp w1, #2",
+        "117838 b.eq #0x11784c",
+        "11783c fmov s0, #1.00000000",
+        "117840 b #0x1175e4",
+        "117844 fmov s1, #1.00000000",
+        "117848 b #0x11759c",
+        "11784c ldr s0, [x0, #0x38]",
+        "117850 b #0x1175e4",
+        "117854 ldr s0, [x0, #0x34]",
+        "117858 b #0x1175e4"
+      ]
+    }
+  ],
+  "fixturePolicy": {
+    "hostOnly": true,
+    "fpcr": 0,
+    "hooks": [
+      "Bounded host allocatorfa1e8",
+      "ELF imported memcpy4a410"
+    ],
+    "parserStop": "206ed8 before InitialRTPC2726759125 subscription",
+    "selectionRun": "11c270\u219211b02c executes actual selectors",
+    "evaluationRun": "11b0f0\u219211b334 before cone/obstruction/occlusion processing",
+    "inputs": "Fresh prepared attenuation object with source167-byte record; original distance tables, explicit float32ray+24; no invented world-distance conversion."
+  },
+  "requiredPreparedInputs": [
+    "Exact effective attenuation object315234292 selected for source voice.",
+    "Resolved source/listener identities and already scaled native ray+24 float; no browser unit conversion assumed.",
+    "For later mix: ray+50/connection+d0 matching identity, connection+16c selected factor, connection+1c normalizer and its threshold branch.",
+    "Current cone/obstruction/occlusion/multi-ray state, listener routing/panning and complete downstream bus/device processing."
+  ],
+  "admission": {
+    "distanceTableInstallation": true,
+    "selectedThreeFactorArithmetic": true,
+    "liveDistanceOrListener": false,
+    "finalMix": false,
+    "playback": false
+  },
+  "limits": [
+    "Actual source/listener positions and ownership, distance-scaling factor and selected ray distance remain unobserved. Do not pass browser distances without their source unit bridge.",
+    "Auxiliary RTPC2726759125 Positioning_Cone_Attenuation remains separate. Parser fixture stops before that subscription; cone authoredfalse does not silently remove every downstream reference.",
+    "Authored selector5 uses table1 (100\u21920), but its render-role/mix consumer is not labeled here.",
+    "Ray-factor assignment does not prove final source media gain, multi-listener aggregation, panning, attenuation ownership, voice state or bus/device mix.",
+    "No native-sound rejection or Game playback changed."
+  ]
+}

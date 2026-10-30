@@ -1,0 +1,188 @@
+{
+  "checkpoint": "Prepared camp XYZ and source Map startup request order",
+  "createdAt": "2026-10-29T20:56:00.872390+00:00",
+  "status": "Progress toward active core-gameplay goal; full fidelity unfulfilled",
+  "previousGoalTurnClassification": "progress",
+  "heightCorrection": {
+    "source": "Map point266023 XYZ(-38600,1000,3900)",
+    "physicalPointRaw": {
+      "x": -38600,
+      "y": 1000,
+      "z": 3900
+    },
+    "configuredSphereCenterRaw": {
+      "x": -38600,
+      "y": 1200,
+      "z": 3900
+    },
+    "scope": "Prepared combat fixture now preserves source camp altitude in the existing production physical pose and renderer; nearby hero positions remain prepared.",
+    "browser": [
+      {
+        "path": "docs/verification/jungle-camp-height-1029/ready.json",
+        "sha256": "7f5d21ab23b218c029fbb170ad51548ad453b2c893bf28c907ef7c3bd66c25ff",
+        "bytes": 1603
+      },
+      {
+        "path": "docs/verification/jungle-camp-height-1029/ready.jpg",
+        "sha256": "742f4aa2a99890cb9b5afc1e302d8eba49664bd4e939da6a49ff8e06d1be5e1b",
+        "bytes": 154849
+      },
+      {
+        "path": "docs/verification/jungle-camp-height-1029/impact.json",
+        "sha256": "2877569731c64f0cdfa1ed15dfb3e7e90a33175c0fcab9b4f1d784404f50943d",
+        "bytes": 2365
+      },
+      {
+        "path": "docs/verification/jungle-camp-height-1029/impact.jpg",
+        "sha256": "32bebca2208c5654eb30600d499da6a8815fd1c9e18cbc14d753c5134cbdb9b8",
+        "bytes": 156746
+      },
+      {
+        "path": "docs/verification/jungle-camp-height-1029/cleanup.json",
+        "sha256": "bec5fc04191945f06049c1049fb593d096835d106812ad0ec045b0f8b01e4cd5",
+        "bytes": 1735
+      },
+      {
+        "path": "docs/verification/jungle-camp-height-1029/browser-log.json",
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "bytes": 3
+      },
+      {
+        "path": "docs/verification/jungle-camp-height-1029/post-build-ready.json",
+        "sha256": "7f5d21ab23b218c029fbb170ad51548ad453b2c893bf28c907ef7c3bd66c25ff",
+        "bytes": 1603
+      },
+      {
+        "path": "docs/verification/jungle-camp-height-1029/post-build-ready.jpg",
+        "sha256": "742f4aa2a99890cb9b5afc1e302d8eba49664bd4e939da6a49ff8e06d1be5e1b",
+        "bytes": 154849
+      }
+    ]
+  },
+  "startup": {
+    "proof": {
+      "path": "public/reference/native-entities/jungle-map-startup.json",
+      "sha256": "d8c26674e57981702dbf5321dfcb8a6b4354f64f22db36499e9b30b731c8a1d8",
+      "bytes": 23388
+    },
+    "originalArmScenarios": 10,
+    "scope": "Whole original Map body under declared providers; source vectors, actual C8 execution and normal Game startup remain outside admission."
+  },
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2142,
+      "pass": 2142,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": {
+      "path": "/tmp/hok-core-camp-startup-height-tests.log",
+      "sha256": "ffabf793f7565624603cf9494c1209f973925f1b123b61281746199eb1c9e1ce",
+      "bytes": 223665
+    }
+  },
+  "subsequentFocusedTests": {
+    "command": "node --test tests/native-jungle-ai-cd2-update.test.mjs",
+    "counts": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": {
+      "path": "/tmp/hok-core-camp-ai-cd2-tests.log",
+      "sha256": "36bdaa6eb91cf4a9a0bb6d4495a809d2d0ce7f1a9c1320b3b93b129956d650d3",
+      "bytes": 404
+    },
+    "qualification": "The current-branch test file was added after the full regression run started and is validated separately."
+  },
+  "build": {
+    "command": "npm run build",
+    "log": {
+      "path": "/tmp/hok-core-camp-startup-height-build.log",
+      "sha256": "6577e048e16c6771c85ba864ae11acad118441e772846705d62e3cd922f89826",
+      "bytes": 2422
+    },
+    "entry": {
+      "path": "dist/assets/index-C7Q-KDIS.js",
+      "sha256": "21f79cb2bcbef2da3f87e090652a1e9593355e11451d93fe933582678ee0d782",
+      "bytes": 1570433
+    },
+    "chunkSizeWarning": true
+  },
+  "separateAiProofs": [
+    {
+      "path": "public/reference/native-jungle-combat/ai-skill-methods.json",
+      "sha256": "f5dd0a1a09bfcc2f2dc851acc6303a3f6c4c029b8a92a4074e5655ab1fc03d97",
+      "bytes": 162163
+    },
+    {
+      "path": "public/reference/native-jungle-combat/ai-cd2-update.json",
+      "sha256": "944326a5b23f3e4bb7a2b69ef38efb58dedff79fee5dd885369a7b4e82cdabdd",
+      "bytes": 18922
+    }
+  ],
+  "source": [
+    {
+      "path": "tools/interaction/jungle-combat-scene.ts",
+      "sha256": "3cf8afde7b7437ad8b13b19ea9e5c7ee278b57d79c52c11e98605eb64ca5090b",
+      "bytes": 7572
+    },
+    {
+      "path": "dist/dev-fixtures/jungle-combat/scene.js",
+      "sha256": "6e171a671d36903b107fad17e6ff14a1aa867a4e10736cb426c2ed0d98b95c88",
+      "bytes": 3933176
+    },
+    {
+      "path": "src/native-jungle-map-startup.ts",
+      "sha256": "38645f204d030fcdc252000e42eabe9f154c64af58c6202232b02d26689d3419",
+      "bytes": 4129
+    },
+    {
+      "path": "src/native-jungle-map-startup-profile.ts",
+      "sha256": "8f7ee6a283a20e17bc3f85558f6bc22d71e7e5fbc4364aebd4e709cdfe006e50",
+      "bytes": 247
+    },
+    {
+      "path": "tests/native-jungle-alternate-game.test.mjs",
+      "sha256": "d90fd906e9b2ff4fd5d91b093c3b32de670a5877660f2a5432e7a8ce23e23487",
+      "bytes": 8164
+    },
+    {
+      "path": "tests/native-jungle-map-startup.test.mjs",
+      "sha256": "d83b84c87b847017d5c1fd5377373b50284d74a9b28b9ae8d704c7f310efc53c",
+      "bytes": 4341
+    },
+    {
+      "path": "tools/extraction/native_jungle_map_startup_fixture.py",
+      "sha256": "30caf855246fa0c7337de0b9826e71d1e12db19798f0b65ada774532a10e99d6",
+      "bytes": 6864
+    },
+    {
+      "path": "tools/extraction/build_native_jungle_map_startup.py",
+      "sha256": "8b1e336f42ec2f6bcc47e36475664267aaa968a55e2059d6ebf453523bad7cca",
+      "bytes": 6556
+    },
+    {
+      "path": "tools/reference/build_browser_jungle_height_checkpoint.py",
+      "sha256": "aef985b3d396f5488a81536d13c4328eda732ce8058cc87fd7bf644f818abeb2",
+      "bytes": 5338
+    }
+  ],
+  "historicalCheckpoint": {
+    "path": "docs/native-browser-alternate-jungle-validation.json",
+    "sha256": "137c19de6af17e6d872c8d245756ef6fa27d18d429033f752adaf9ca6734ff5c",
+    "bytes": 7867
+  },
+  "qualifications": [
+    "Prior checkpoint flattened camp altitude; its receipts remain historical and unchanged.",
+    "Terrain stayed visible for this browser check; native foliage fading/material/camera parity is not established.",
+    "No production Game scheduler, native AI or camp death/respawn behavior was added in this correction.",
+    "No native input/reset/function call/hook/write was used. No paired native/browser fidelity claim."
+  ]
+}

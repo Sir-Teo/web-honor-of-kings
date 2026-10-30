@@ -1,0 +1,203 @@
+{
+  "checkpoint": "Ordinary ranged attack release, birth, spatial flight and victim dispatch",
+  "createdAt": "2026-10-28T22:55:44.116692+00:00",
+  "status": "Selected ordinary browser adapters validated; full core gameplay fidelity remains unfulfilled",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "212f3b48e9c5067bbb79a4a7d8e9daab2f490f8eeb0de571dc31dbe4f3b8655d",
+      "bytes": 127678
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "8a8a831bbd7a5adf52d01f2178052e6ab31732f48f0168df64c41d8546e36849",
+      "bytes": 24453
+    },
+    {
+      "path": "src/browser-basic-attack.ts",
+      "sha256": "29b20c65d22d67c51b1296863248793aa43085680fa74f536d4d75844d79ffc4",
+      "bytes": 3487
+    },
+    {
+      "path": "src/native-basic-attack-target-profile.ts",
+      "sha256": "a1d6ed5ba1197346dafa6ef3e057e8ba44c414e012d944959db799e94b82e87f",
+      "bytes": 3322
+    },
+    {
+      "path": "tools/reference/build_native_basic_target_inputs.py",
+      "sha256": "e374c676ebc19e6145e51d550f03f39dcb685146d52a57a46c63dc4a7e43dafe",
+      "bytes": 2703
+    },
+    {
+      "path": "tests/browser-basic-attack.test.mjs",
+      "sha256": "65e60506b29f16e3bf58362d409ab957b3d11d82c6b31dc76d4e7be64d455ae6",
+      "bytes": 7905
+    },
+    {
+      "path": "tests/native-basic-attack-target-inputs.test.mjs",
+      "sha256": "ccebf6ad74b7519d993a99b7cfef078f82a4826f9ff8e228e82b07ed0d692a3b",
+      "bytes": 1574
+    },
+    {
+      "path": "tests/game.test.mjs",
+      "sha256": "3ef852b8d8309fb1905047ff59cb37529d46d6641d941343620a32e4e6f6447f",
+      "bytes": 58581
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/basic-attack-core.json",
+      "sha256": "fbb10d166dd03ec6f90c9636b946d6e8520490c5325822a9f2e0623693909df2",
+      "bytes": 168491
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-cycle.json",
+      "sha256": "5cce9131f2a369e22b7afd1ebbedd9bfd0182070ef6c60c87f92e185f6ccb5c9",
+      "bytes": 425928
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-lifecycle.json",
+      "sha256": "b27a29ab721e8f861f3cabf0ca877fc5e921caf8db78f30f406285a5de885642",
+      "bytes": 134460
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-amount.json",
+      "sha256": "a330b9686219750daf46c46633fb9c6021a3158d9fef5672ffc4f8701af0efbe",
+      "bytes": 75874
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-hurt-context.json",
+      "sha256": "3dd7bf533d0181140f51fbe0720a06266506b1cfc8b63feeb3e60e23a6972b0c",
+      "bytes": 68062
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-birth.json",
+      "sha256": "90f18f3d77c95f57f17afe512db29fd362d9fe38124745f1f128db3ca8b74033",
+      "bytes": 32099
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-spatial-step.json",
+      "sha256": "489c5fb462ee3f4cf85e50ef4fb54279adcd273172830ea7e6d35cd5bba09c60",
+      "bytes": 58681
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-destination.json",
+      "sha256": "af5c75efb2265eae74be056ce7554e6e3b68cc2a3ae4f22e1ce179c1d7a6d2a1",
+      "bytes": 20785
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-target-inputs.json",
+      "sha256": "eba931e42a6374f0afa198675ec40c642910d21fd98faa38d11731524323d4ab",
+      "bytes": 31513
+    },
+    {
+      "path": "public/reference/native-combat/child-action-schedule.json",
+      "sha256": "501e4d9e89598fef50ec7b7d9d56bf21a000bada93d1a729d9ccb40a9f876080",
+      "bytes": 115133
+    },
+    {
+      "path": "public/reference/native-combat/child-action-gate-observation.json",
+      "sha256": "05b3764d6d504ebee2c11b3675e0efb7bc16877a342d5682a88e516d86acd301",
+      "bytes": 7185
+    }
+  ],
+  "implemented": [
+    "Ordinary Angela14200/01/02 and HouYi16900/01 roots use their sharedA1B1 child after authored200 action milliseconds",
+    "Fresh child waits for the next chosen Game pass, actor2 is not rendered before SpawnObject enter",
+    "At child enter sample current browser physical parent pose; exact source affine uses translation(0,1000,0) forAngela or(0,1500,800) forHouYi",
+    "Constant raw speed12000/18000, fullXYZ source direction rescaling, inclusiveXZ arrival and complete destination snap for configured targets",
+    "Exact configured native ActorInfo iCollisionSize.x coefficient and iBulletHeight for3heroes/31lane identities, refreshed victim destination each pass",
+    "Separate once-only source condition3/HitTick requests route to selected execution victim; no bystander collision or retarget",
+    "Source amount AD+enabled intensity, prepared intensity0 and single ordinary overlay; selected integer physical armor then existing browser shield/HP adapter",
+    "Movement is inclusive at4950/3000; a crossing does not force a final update/hit; whole declared5000 lifetime remains distinct",
+    "Pause freezes clocks; chosen pre-release cancellation and post-release source death policy; source-configured target heights render through native display bridge"
+  ],
+  "browserPolicies": [
+    "Unscaled accepted root clock and existing Game phase; one next-child manager pass, no override/pooling/reentrant pass",
+    "Initial ordinary slot IDs and successful slot/config admission belong to Game; strengthened/volley paths retain existing proxies",
+    "Caster physical pose is synthesized through current flat browser bridge; accepted native receiver position is not observed",
+    "Configured ActorInfo identity chosen unchanged, targetActorRoot380=0, target precise positionfalse; actual runtime field/override writers remain unobserved",
+    "Attack amount snapshot selected at release; property36 contribution0 and Hurt flagtrue chosen explicitly, not inferred for every native context",
+    "Existing browser target protection, immunity/filter eligibility, shields, HP/death/reward ordering; complete native hooks/crit/cancellation not joined",
+    "Unknown target families keep a separate flat proxy and legacy birth-height draw; no fabricated configured destination",
+    "Immediate logical projectile removal when one-shot Tick consumes; complete native residual visual stop-track behavior not reconstructed"
+  ],
+  "remaining": [
+    "Effective search/request-start range and basic cooldown/action-speed/cancellation admission",
+    "HouYi strengthened/volley self-combines and Arthur melee/charged hit scheduling",
+    "Unknown target ActorInfo and destination inputs, runtime overrides and full navigation/collision receiver corrections",
+    "Source clip controller/crossfade/speed and authored basic projectile effects",
+    "Native final modifiers/shields/secondary HP/death interleaving and paired isolated damage/trajectory traces"
+  ],
+  "validation": {
+    "tests": {
+      "passed": 879,
+      "failed": 0,
+      "durationMs": 10781.852417,
+      "log": {
+        "path": "/tmp/hok-browser-basic-spatial-runtime-tests.log",
+        "sha256": "c4436bfc751ce2a939ad4e9bf9ead85320bbcec2a58284b7175e83ee49538718",
+        "bytes": 90936
+      }
+    },
+    "build": {
+      "passed": true,
+      "viteSeconds": 4.31,
+      "log": {
+        "path": "/tmp/hok-browser-basic-spatial-runtime-build.log",
+        "sha256": "3a2068422392845ad9cc6c2e60529a8da40e0939894d7eec5bcc4816791870f1",
+        "bytes": 2381
+      }
+    },
+    "browser": {
+      "route": "http://127.0.0.1:5173/",
+      "interaction": "Normal Angela selection, WASD to lane, held Space for ordinary attack; combat view and projectile dots rendered",
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-angela-source-basic-flight-1028.png",
+        "sha256": "cee46d173066fb8c1ac183ff1ddee84e77a77c48cc07dce50047be4a3c847934",
+        "bytes": 173400
+      },
+      "warningsOrErrors": [],
+      "qualification": "Visual combat smoke check only; no isolated GPU projectile trajectory, native pixel parity or exact browser frame timing claim."
+    }
+  },
+  "nativePractice": {
+    "mode": "Solo Practice selected through ordinary UI; hero169/Solarus mirror opponent, AI/waves disabled, rank1Afterglow learned",
+    "hostEndpoint": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/solo-hou-yi-1028-f.json",
+      "sha256": "3472743ce62b195d4df5b98f827959a3cd8c60655c098f1d4338853b9b9e13ab",
+      "bytes": 11563
+    },
+    "firstCastReceipt": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/native-core-solo-afterglow-cast-1028-f.json",
+      "sha256": "588894e7bfe3751bd8f28ef979114f4d9ee59eaea4490085eaf1938dfd4b7491",
+      "bytes": 1427
+    },
+    "firstCastVideo": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/native-core-solo-afterglow-cast-1028-f.mp4",
+      "sha256": "50f989ccbbc5702e638b59255fff35ef46b8a40f691ce1ce0fc6ecd5647cfb5d",
+      "bytes": 2567970
+    },
+    "nearCastReceipt": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/native-core-solo-afterglow-near-1028-f.json",
+      "sha256": "630d9fdd6e22ad849d1c24ba24a624652ad4bcbc58a6c70a30bad5b860c92871",
+      "bytes": 1429
+    },
+    "nearCastVideo": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/native-core-solo-afterglow-near-1028-f.mp4",
+      "sha256": "aafb96f0d793d9a55c67c44100cb7ee3de1a5582d1edd1e56d134132ff555ff1",
+      "bytes": 789774
+    },
+    "nearImpactImage": {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/native-core-solo-afterglow-near-1028-f-2500.png",
+      "sha256": "ba1a214d4a54c5634565a1e4e4c3518f70e84a511979995ef910daa2c9cee96d",
+      "bytes": 1018547
+    },
+    "observed": "AcceptedAfterglow cast animation, effect and cooldown7/6 visible in SDKframes",
+    "limits": [
+      "Training mode changes and mutable level/economy are separate from ordinary PvP.",
+      "No isolated victim HP delta, input-to-impact timing or exact source frame measurement inferred from video.",
+      "Historical source host fields are guarded passive sequential reads, not current reusable pointers."
+    ]
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "recordedAt": "2026-10-28T13:51:43.181575+00:00",
+  "authority": "Scoped native tutorial UI observations and source-backed passive stat sampling. No isolated damage or synchronized native/browser comparison.",
+  "observed": [
+    "Native tutorial at level2 displayed second-skill learning prompt. UI upgrade led through a camera cinematic and enemy setup.",
+    "The first100ms S2 UI press did not visibly clear the guide; native-angela-s2-cast-01 is an attempt, not a successful cast claim.",
+    "A later600ms held S2 press produced HIT, flame/spiral effects and the next S1 prompt. native-angela-s2-after-01 covers aftermath only.",
+    "A220ms S1 press advanced the combination. native-angela-combo-01/frame-02.png visibly contains five orange/red fireballs; later UI shows MULTI-HIT."
+  ],
+  "stats": {
+    "privateResult": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-stats-1028-b.json",
+    "sha256": "3a7843247baad2e54425f4d6a41161bfbbc1a57b03862bcb36a36878b7c961aa",
+    "hostHeroConfigId": 142,
+    "actorGeneration": 24,
+    "identityStable": true,
+    "classMapStable": true,
+    "frameBracket": [
+      49390,
+      49390
+    ],
+    "clock80Bracket": [
+      3259740,
+      3259740
+    ],
+    "currentHpDecoded": 3523,
+    "currentHpStable": true,
+    "selectedS1": 14210,
+    "learnedS1Rank": 1,
+    "ordinaryRankAdmitted": true,
+    "effectiveMagicAttackAdmitted": false,
+    "effectiveMagicDefenceAdmitted": false,
+    "reason": "Initial collector still stops totals at custom callback and nonempty conversion map. Numeric no-override candidates are not final stats."
+  },
+  "limits": [
+    "Target HP is affected by tutorial/teammate/multiple skill activity. No isolated per-hit amount is inferred.",
+    "Visible buff numerals and HIT/MULTI-HIT guide strings are not source-bound event counters.",
+    "Host screenshot bounds are not native action clocks. The unchanged passive frame bracket is a snapshot observation only.",
+    "Native tutorial scripted camera/position changes are separate from ordinary practice camera parity.",
+    "APK12.1.1.6 and patched startup resources12.1.1.7 qualification remains."
+  ],
+  "captures": {
+    "native-angela-s2-cast-01": {
+      "captureManifest": "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-s2-cast-01/capture.json",
+      "manifestSha256": "eb8faef71f2ceffe406f0f011f5c0bec36ac4ad33ac0343e1864fd04c7b5158d",
+      "frameSha256": {
+        "frame-00.png": "3404ffb96a725623f878452e98436023ec4e2ead3862dbd544c100722b181e45",
+        "frame-01.png": "94ecc1155941bf559d81c0c52a91eb663d6bdd6e3f3c2d4781a3af3892095015",
+        "frame-02.png": "d0a205129acb7d36744c20849d63c0442eb04f22193ca605de6cdd37ed68233b",
+        "frame-03.png": "34783a48b4471195d45d139d886962d65af714cdcde788fbf11634d5df521094",
+        "frame-04.png": "c7bea9702c3bd0a5f47f0d5d66711f78e0dc88bc56c1ba428e4138eb5cfaa928",
+        "frame-05.png": "598702d74764ef17b8192a3ad0dec5e303ec159548fd099e5a3730b01dfe246b",
+        "frame-06.png": "bc91e8deb2f2c3bbdf1628d1ce0865dde095a0a80f7677a93e493ab26ed85d59",
+        "frame-07.png": "fd7db833c29df41c49bca6e2175e6c50265c467a2803e71213d4975627202d86",
+        "frame-08.png": "23a34ac2b69ddb954792e6fc9e6d4d762d108ce50ddbb9504d3dc906b73a0c4d",
+        "frame-09.png": "8a46cdde8d1f56288d75d21a03064b4c72cb9bd6721c26313cbb4728d5668337",
+        "frame-10.png": "fd92eaf750f6da28cad6dedc1e54d4e663b8b71e316df1d9f3ed629838738e4e",
+        "frame-11.png": "e98091ea6c70be9ed50c22ca4ba4a31d308f2107a8594e889d5baf286d44d889",
+        "frame-12.png": "4fb348f4b3b68194f18bc6076effb95a74534e21822eb84feb647a20342c7bac",
+        "frame-13.png": "ea1dfbcd9d2dc664fe737197100822c231888b2a9c6dd3c9a10d778edfc3b03f",
+        "frame-14.png": "4fe153f40bf3562953e661e3371dbf2620027b41a003e1d6daaf973eed2122d7",
+        "frame-15.png": "c26a10811562cd11a592319170b54ef450a427c06ad04a97c9cb4c1b2daf4075"
+      }
+    },
+    "native-angela-s2-after-01": {
+      "captureManifest": "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-s2-after-01/capture.json",
+      "manifestSha256": "e8370573cfdeb8e0b7cbf4d9d868c1fb6449320ac845358ab770df771ef77050",
+      "frameSha256": {
+        "frame-00.png": "68ab64718ad6f801641b1b24987719c7d70380b82274d1921c300cb89256034e",
+        "frame-01.png": "e3fa66bdc26f39e3203279b77c397e279ae0dc852ed9f3105c219de22666d97b",
+        "frame-02.png": "6062a91c8a04ea63b9661562b3336e80a3c92c48b6016f7ff241ee714b46e5a1",
+        "frame-03.png": "a317bbe892fd2f3f9df075228485d440e9d4173231a1f1b068ef0058ca1ca050",
+        "frame-04.png": "484ad24f166f975c74a7a9ce8bd69ac80d4712ad6e6de8da6c365e9b7c7e31a1",
+        "frame-05.png": "1ccc0f614be14f6dbfd8c0714674eac85222c335fa6464aa53211bfdd7323430",
+        "frame-06.png": "e86a483931ded5e27f6f3d724a08e406b95e9b654e1a6cd12ace712b0c997b7b",
+        "frame-07.png": "763fb629b704fc867b519b375395204f14ca8f1e9c0df9fd034f29d132a98bb0",
+        "frame-08.png": "6571708f7a893bc9c59c0ccce51c4602914da0665198ce5fc53a03e87c765548",
+        "frame-09.png": "5ada10e2f01a840eca24ca9864354a50edca767d9d590c80a72c021aeda5e930",
+        "frame-10.png": "7e5e5ec17151bfba3431239b6e07b54eb024b3e86b0541055dd8026a69fa59c6",
+        "frame-11.png": "81694e149866e0f55a832411b984b7ccf428addae16e973f419af1733021847e"
+      }
+    },
+    "native-angela-combo-01": {
+      "captureManifest": "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-combo-01/capture.json",
+      "manifestSha256": "a0c988e0c321482cd61a556b99ef1dfcb4c290c3fea8ea5ebc70fdd1ce12e2b8",
+      "frameSha256": {
+        "frame-00.png": "4ff7342bba89e1fe44871fa2ea627094eb461e9550c2ca3a6b062f821e052f26",
+        "frame-01.png": "8dd9780f0a6fe0af09c354a434551a69f2024a783996134a462e85c26b072072",
+        "frame-02.png": "84a9f3d0b5f5e9d0ffb8038fdf3406bdab63dd66f763415bc5e3dd69d0f5388f",
+        "frame-03.png": "166cba5b3ac111b4cab2a8cd5d1403f5c555352bc7ac96d1d3266d082f9c538c",
+        "frame-04.png": "abac7278fc6f80e8be65f93925c4c9c229fc0ac045c3d9c7274dfbfa2a5bb550",
+        "frame-05.png": "b4135167f5270cdcf0bcf0afcb6d9b5454220438c7e2d615157a20de0b48a301",
+        "frame-06.png": "45ed6d693d02fbcb6155158b47f6c88e68c51da01dc3acba482e4779a11091bb",
+        "frame-07.png": "bd86b289ee6e2c61f07391777c18e795a37f85420c5a7998654172763d6a297e",
+        "frame-08.png": "48a809364ddbfd3b41569ed4974a5ae5b120b3532c1fd8f698afec4a593028d4",
+        "frame-09.png": "48bf5e57dced1fd8608a3b3e1e0d14965f320a8e4be25d3ca6af5276d840906a",
+        "frame-10.png": "cf7ae7cb24214c808e67860a59bd2dc86efbb7365fdd8120205ccd9953b3967a",
+        "frame-11.png": "3e84a511ad0b5acca44957400dfbb7fdcc9eca006f406e7882b08b4233884db7",
+        "frame-12.png": "79920fed6920166ab0d796e6e816836e2e63bc6dad94ebad5cbf824dec16f062",
+        "frame-13.png": "a405ccf52d72d24fe6eef48a4d7cb1f5b7bbd918f28ec889c9731d90b3ac0eb5",
+        "frame-14.png": "fccb959383bd9d345c1e4a5c62823cccef13514273e2b2f6b2664436b1371611",
+        "frame-15.png": "3a9cba7755f756eddf1cc8c3d0fe267358b2930f1d826f15dac1371afd321bdf"
+      }
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "recordedAt": "2026-10-28T05:19:55.821633+00:00",
+  "authority": "Implementation/source consistency, explicit browser presentation guard and scoped passive native evidence; no full-fidelity claim",
+  "checks": [
+    {
+      "command": "npm test",
+      "passed": 362,
+      "failed": 0,
+      "durationMs": 4453.451458,
+      "log": "/tmp/hok-opaque-presentation-tests.log"
+    },
+    {
+      "command": "npm run build",
+      "result": "passed",
+      "viteSeconds": 5.0,
+      "log": "/tmp/hok-opaque-presentation-build.log",
+      "warning": "Existing chunk-size advisory"
+    }
+  ],
+  "implementation": {
+    "s1Filters": "All five fireballs are tagged; normal tower/base exclusion occurs before acceptance and does not consume the projectile. CPU test covers both structures and an eligible later hero.",
+    "damageStages": "Original rank/AP amount and signed32 post-armor repeat stages are implemented/tested as pure helpers, not yet in the Game damage pipeline.",
+    "presentation": "Explicit alpha:false WebGL2 context verified at construction; native player-ID alpha no longer controls browser composition. Source GLSL and material alpha unchanged.",
+    "browser": [
+      "All three retained rigs render colored body/outline passes",
+      "Angela source Spell1 at.417s and live practice Q render colored textures",
+      "No captured browser warning/error logs",
+      "Practice paused for continued comparison"
+    ]
+  },
+  "nativeEvidence": [
+    "S1 per-target count dictionary and explicit hero-hit StopTrack chain",
+    "Independent passive142900 amount with layer-before-division arithmetic",
+    "Mark elapsed>=3000 clear and AddLayer refresh at cap",
+    "Controller cleanup removes DEFAULT0/effectType1; universal death/revive entry classification remains open",
+    "Live root/body world matrix and 22 matching shared material properties",
+    "Live PlayerId8/255 differs from saved0 and directly affects only body alpha",
+    "CPU GraphicsFormat RGB_ETC2_UNorm supports present encoded/manual-decode profile",
+    "Guest GLES wrappers forward uniform calls; actual active GPU program/uniform values remain unobserved"
+  ],
+  "remaining": [
+    "Replace provisional S1 damage/repeat/passive routing after source gate/order admission",
+    "Integrate source minion piercing/hero-hit collision shutdown; same-tick order and visual cleanup qualified",
+    "Full native action/frame scheduling, physics/collision and final damage hooks",
+    "Native internal RGBA player-ID targets, active GPU program/uniforms and final postprocessing",
+    "Complete roster, menus, match rules, equipment/passives, navigation, audio, backend/network/persistence"
+  ],
+  "sourceSha256": {
+    "src/game.ts": "b2d638a5e8d0ccbb625324832400cdc888fdd187fd1d1b8771e6577135806ae5",
+    "src/native-angela-damage.ts": "67bbbe28fc97feb276908c5362e997e317a8f8551bec1109a08632f0a6eb9bb1",
+    "src/native-angela-damage-profile.ts": "064720eabca2ba2f3f0d72ed66e5daaab95fb81f01d34199ad05bdf1f7637b50",
+    "src/native-angela-hit-filter-profile.ts": "66d08992a0e1d7806912de49c4e950c9c4f2aeb66ddd4622531dce35c4530d95",
+    "src/native-presentation-renderer.ts": "ab63647441cbf0b1b0e3307b4ea3d5e6e5d8153f72b46acec88c407e0988e211",
+    "src/native-battlefield.ts": "f889dbc6c5aab21ffe85e598c4768b0806a682bc030178c073339441ee7d01b9",
+    "src/native-body-viewer.ts": "262eaaffc99e73332dfc782a1391fd2332f2dcabc81733cf1bf3a9a6f230c0f9",
+    "public/reference/native-combat/angela-s1-hit-filters.json": "ad1b7d05e7458163b5abd79d57702af97ebf55bb0cfb27162ecbe37c7b0af73b",
+    "public/reference/native-combat/angela-s1-bullet-stop.json": "dfe4eaf154a48d54f249b2d79cb881b6080f05d359d1eb3dadac441ab30ed189",
+    "public/reference/native-combat/angela-passive-mark.json": "a1b6ccf032979bba58168c4f4049040256e8cd12be71ee30a2a7b9ae16457164",
+    "public/reference/native-combat/angela-passive-layer-amount.json": "f0dffac46f1b03c3d945d059316427d1993e44d58a48144b3449de626a1f4dd6",
+    "public/reference/native-combat/angela-passive-mark-clock.json": "013610791d38744268f88c22098b128e3e45841fbb80c7ef81bc7eaaa107b83a",
+    "public/reference/native-combat/angela-s1-actor-cleanup.json": "1d67b4f538c5b12d3c54326baf11201f692ed5d1123e817f7f6dd9cc962d243e",
+    "public/reference/native-lighting/tutorial-hero-pose.json": "003ff232a97c6120444c3117131130343e8b65470aad9ea3cc84e039fe7522d5",
+    "public/reference/native-lighting/tutorial-hero-material.json": "cdd9e42119a105e136bb88f0a468f1b6a5a3f11f60f1d539e6e22f3a2323beb4",
+    "public/reference/native-lighting/tutorial-hero-texture.json": "eff10499818d97fd4fa2bfefde650f79644373f1e6510b09ec87d7f9bb65a05a",
+    "public/reference/native-lighting/tutorial-gles-cache-feasibility.json": "7f844bb9a10886384801d6fecd4b19860366d5ec2775276ddc56492c45479ffd"
+  },
+  "installedRenderer": {
+    "version": "three0.186.1",
+    "path": "node_modules/three/src/renderers/WebGLRenderer.js",
+    "sha256": "9e8740aad691246b31b3704014e8f3bbd38a8e7bf4b1b4d23868541b023cc63a",
+    "observation": "Context attributes request alpha:true independent of the renderer alpha/default option."
+  },
+  "proofImages": {
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-render-regression.png": "35acccfe42d03f0361fcbe92a6df70f800a57d6034de0a3b63d449af7ae0aef9",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-opaque-angela-source-spell1.png": "54a0808430651f2cef718755e3f4ba52c73b07ded456f4bb7f25d27bffeaa28f",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-opaque-angela-practice-spell1.png": "a78d214244ac266546f6a2ca35e51166d2e1627bc3d2255bd55e0101ac4bebac",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-opaque-hou-yi-source-idle.png": "4c9b632902b0bb474a894c0e92f886b28182a0fb9fa558a3f3b51e2d57470354",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-opaque-arthur-saved-pose.png": "b1b6ea7981c91c3fd0c2aeb44f904f5bf7438e9be94143b45356a01eb4b580f0"
+  }
+}

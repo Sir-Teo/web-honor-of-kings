@@ -1,0 +1,436 @@
+import './style.css';
+import { Game } from './game';
+import { getHero, HEROES, type HeroId } from './heroes';
+import type { InputState, Point } from './types';
+import type { NativeBattlefield } from './native-battlefield';
+import { getEquipment } from './items';
+import { mountNativeEquipmentShop } from './native-equipment-shop';
+import { layoutNativeHud } from './native-hud';
+import { mountNativeJoystick } from './native-joystick-control';
+import { PracticeKillQueue } from './native-kill-queue';
+import { mountNativeKillBanner } from './native-kill-banner';
+import {browserAngelaS1ActiveTouchAxes} from './browser-angela-touch-input';
+import {BrowserNativeFrameClock} from './browser-native-frame-clock';
+
+const app = document.querySelector<HTMLDivElement>('#app')!;
+let selectedHero: HeroId = 'arthur';
+let previewAbility = 0;
+let game: Game | null = null;
+let animationFrame = 0;
+let matchEvents: AbortController | null = null;
+let matchGeneration = 0;
+let nativeBattlefield: NativeBattlefield | null = null;
+
+function heroEmblem(heroId: HeroId) {
+  const hero = getHero(heroId);
+  return `<img src="${hero.portrait}" alt="" draggable="false" />`;
+}
+
+function landingTemplate() {
+  const hero = getHero(selectedHero);
+  const abilities = [hero.passive, ...hero.skills];
+  const ability = abilities[previewAbility];
+  return `<main class="hero-selection" style="--hero-color:${hero.color};--hero-art:url('${hero.splash}')">
+    <div class="selection-background" aria-hidden="true"></div>
+    <header class="selection-header">
+      <div class="selection-heading"><span class="hok-symbol" aria-hidden="true">♜</span><div><small>HONOR OF KINGS</small><h1>Hero Selection</h1></div></div>
+      <div class="selection-mode"><span>5v5</span><b>Practice</b></div>
+      <div class="selection-actions"><button class="icon-button" data-action="help" aria-label="Show controls">?</button></div>
+    </header>
+    <aside class="draft-team" aria-label="Your team">
+      ${Array.from({ length: 5 }, (_, index) => { const teammate = index === 0 ? hero : HEROES[index % HEROES.length]; return `<div class="draft-team-member ${index === 0 ? 'is-player' : ''}"><span class="team-member-portrait">${heroEmblem(teammate.id)}</span><span><b>${index === 0 ? 'You' : `Teammate ${index}`}</b><small>${teammate.name}</small></span><i>${index === 0 ? '✓' : '·'}</i></div>`; }).join('')}
+    </aside>
+    <section class="selected-hero-detail" aria-labelledby="selected-hero-name">
+      <span class="hero-role-label">${hero.role} <i>·</i> ${hero.lane}</span>
+      <h2 id="selected-hero-name">${hero.name}</h2><span class="hero-chinese-name" lang="zh">${hero.chineseName}</span>
+      <div class="hero-ability-tabs" aria-label="Hero abilities">${abilities.map((skill, index) => `<button data-preview="${index}" class="${previewAbility === index ? 'selected' : ''}" aria-label="${skill.name}" aria-pressed="${previewAbility === index}"><img src="${skill.icon}" alt=""/><small>${index === 0 ? 'PASSIVE' : index === 3 ? 'ULTIMATE' : `SKILL ${index}`}</small></button>`).join('')}</div>
+      <article class="ability-detail"><span>${previewAbility === 0 ? 'PASSIVE' : previewAbility === 3 ? 'ULTIMATE' : `SKILL ${previewAbility}`}</span><h3>${ability.name}</h3><p>${ability.description}</p></article>
+    </section>
+    <section class="hero-roster" aria-label="Hero roster"><header><h2>Heroes</h2><span>${HEROES.length}</span></header><div class="hero-cards" role="radiogroup" aria-label="Choose your hero">${HEROES.map((choice) => `<button class="hero-card ${selectedHero === choice.id ? 'selected' : ''}" data-hero="${choice.id}" role="radio" aria-checked="${selectedHero === choice.id}" style="--card-color:${choice.color}"><img src="${choice.portrait}" alt=""/><span><strong>${choice.name}</strong><small>${choice.role}</small></span><i>${selectedHero === choice.id ? '✓' : ''}</i></button>`).join('')}</div><button class="confirm-hero" data-action="start">Confirm</button><p class="selection-control-hint">WASD move · Q E R skills</p></section>
+    <footer class="selection-footer"><span>HONOR OF KINGS <i>王者荣耀</i></span><button data-action="help">Controls</button></footer>
+    <div class="modal-backdrop hidden" id="help-modal"><section class="dialog help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title"><button class="dialog-close" data-action="close-help" aria-label="Close">×</button><small class="dialog-kicker">PRACTICE</small><h2 id="help-title">Controls</h2><div class="guide-grid"><div><b>01</b><h3>Move and attack</h3><p>WASD or the joystick moves your hero. Aim with the mouse. Hold click or Space for basic attacks. Hold Z for minions, C for structures.</p></div><div><b>02</b><h3>Use your skills</h3><p>Q, E and R cast skills. On touch, drag a skill to aim and release to cast. Use + to learn skills as you level up.</p></div><div><b>03</b><h3>Push to the crystal</h3><p>Fight with allied minions, buy equipment with B, and clear the towers in a lane. F recalls to base and G activates Recovery.</p></div></div><button class="primary-small" data-action="close-help">Close</button></section></div>
+  </main>`;
+}
+
+function showLanding() {
+  if (animationFrame) cancelAnimationFrame(animationFrame);
+  matchEvents?.abort(); matchGeneration++; nativeBattlefield?.dispose(); nativeBattlefield = null;
+  animationFrame = 0; game = null;
+  app.innerHTML = landingTemplate();
+  app.querySelectorAll<HTMLButtonElement>('[data-hero]').forEach((button) => button.addEventListener('click', () => {
+    selectedHero = button.dataset.hero as HeroId; previewAbility = 0;
+    showLanding();
+    requestAnimationFrame(() => document.querySelector(`[data-hero="${selectedHero}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center' }));
+  }));
+  app.querySelectorAll<HTMLButtonElement>('[data-preview]').forEach((button) => button.addEventListener('click', () => { previewAbility = Number(button.dataset.preview); showLanding(); }));
+  app.querySelectorAll<HTMLElement>('[data-action]').forEach((element) => element.addEventListener('click', () => {
+    const action = element.dataset.action;
+    if (action === 'start') { startMatch(selectedHero); }
+    if (action === 'help') document.querySelector('#help-modal')?.classList.remove('hidden');
+    if (action === 'close-help') document.querySelector('#help-modal')?.classList.add('hidden');
+  }));
+  app.querySelectorAll<HTMLButtonElement>('[data-nav]').forEach((button) => button.addEventListener('click', () => {
+    if (button.dataset.nav === 'heroes') document.querySelector('#hero-select')?.scrollIntoView({ behavior: 'smooth' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+}
+
+function gameTemplate(heroId: HeroId) {
+  const hero = getHero(heroId);
+  return `<main class="game-shell">
+    <canvas id="game-canvas" aria-label="Honor of Kings battlefield"></canvas>
+    <div class="game-topbar">
+      <button class="hud-icon" data-game-action="pause" aria-label="Pause game">Ⅱ</button>
+      <div class="match-score"><div class="team-score blue"><span>BLUE</span><b id="blue-score">0</b></div><div class="match-clock"><small>HONOR OF KINGS</small><b id="match-time">00:00</b></div><div class="team-score red"><b id="red-score">0</b><span>RED</span></div></div>
+      <div class="hud-actions"><button class="hud-icon score-toggle" data-game-action="scores" aria-label="Open scoreboard">≡</button><span class="fps" id="fps">60 FPS</span><button class="hud-icon" data-game-action="help" aria-label="Show controls">?</button></div>
+    </div>
+    <div class="minimap-frame"><canvas id="minimap" width="200" height="200" aria-label="Battlefield minimap"></canvas><span>HONOR OF KINGS</span></div>
+    <div class="team-portraits" id="team-portraits" aria-label="Allied heroes"></div><div class="objective-strip"><span id="tower-count">♜ 9 : 9</span><span id="wave-time">Wave in 10s</span></div>
+    <div class="announcement" id="announcement"><b></b><span></span></div>
+    <div class="player-panel">
+      <div class="player-portrait" style="--hero-color:${hero.color}">${heroEmblem(heroId)}<span id="player-level">1</span></div>
+      <div class="player-bars"><div class="player-name"><b>${hero.name}</b><span>${hero.title}</span></div><div class="bar health"><i id="health-fill"></i><span id="health-text">${hero.health} / ${hero.health}</span></div><div class="bar mana"><i id="mana-fill"></i><span id="mana-text">${hero.mana} / ${hero.mana}</span></div><div class="xp-track"><i id="xp-fill"></i></div></div>
+    </div>
+    <div class="joystick-zone" id="joystick"><div class="joystick-ring"><img class="joystick-border-indicator" src="/assets/native/hud-sprites/joystick-borderindicator-image-quad.png" alt="" draggable="false"/><div class="joystick-knob" id="joystick-knob"></div></div><span>MOVE</span></div>
+    <div class="economy-panel"><button class="shop-toggle" data-game-action="shop" aria-label="Open equipment shop"><span>◈</span><b id="gold-count">300</b><small>SHOP <kbd>B</kbd></small></button><div class="inventory" id="inventory" aria-label="Your equipment"></div></div>
+    <div class="utility-controls"><button data-game-action="recall" id="recall-button" aria-label="Recall"><span><img src="/assets/native/utility-icons/900050.png" alt="" draggable="false"/></span><b>Recall</b><kbd>F</kbd></button><button data-game-action="recover" id="recovery-button" aria-label="Recovery"><span><img src="/assets/native/utility-icons/HEAL1.png" alt="" draggable="false"/></span><b>Recovery</b><kbd>G</kbd><i id="recovery-timer"></i></button><button data-game-action="flash" id="flash-button" aria-label="Flash"><span><img src="/assets/native/utility-icons/flash.png" alt="" draggable="false"/></span><b>Flash</b><kbd>H</kbd><i id="flash-timer"></i></button></div>
+    <div class="recall-progress hidden" id="recall-progress"><span>RETURNING TO BASE</span><div><i id="recall-fill"></i></div><small>Moving, attacking, or taking damage cancels recall</small></div>
+    <div class="combat-controls">
+      <div class="skill-row">${hero.skills.map((skill, index) => `<div class="skill-slot"><button class="upgrade-skill hidden" data-upgrade="${index}" aria-label="Upgrade ${skill.name}"><img src="/assets/native/hud-sprites/image-quad-Btatlea_dd_cIon--52316743540618401.png" alt="" draggable="false"/></button><button class="skill-button" data-skill="${index}" style="--skill-color:${hero.color}" aria-label="${skill.name}: ${skill.description}"><span class="skill-key">${['Q', 'E', 'R'][index]}</span><span class="skill-icon"><img src="${skill.icon}" alt=""/></span><span class="skill-cooldown" id="cooldown-${index}"></span><small>${skill.name}</small><span class="skill-rank" id="rank-${index}"></span></button></div>`).join('')}</div>
+      <div class="target-controls"><button data-target="minion" aria-label="Attack minions">♟<kbd>Z</kbd></button><button data-target="structure" aria-label="Attack structures">♜<kbd>C</kbd></button></div><button class="attack-button" id="attack-button" aria-label="Basic attack"><img src="/assets/native/hud-sprites/image-quad-Btatlec_ommnoAttcak-6935403216497822851.png" alt="" draggable="false"/><small>ATTACK</small></button>
+    </div>
+    <div class="controls-hint">WASD MOVE <span>·</span> HOLD CLICK ATTACK <span>·</span> Q E R SKILLS <span>·</span> B SHOP <span>·</span> F RECALL</div>
+    <div class="death-overlay hidden" id="death-overlay"><small>YOU HAVE FALLEN</small><b id="respawn-time">7</b><span>Return to the fight. </span></div>
+    <div class="shop-overlay hidden" id="shop-panel"></div>
+    <div class="modal-backdrop hidden" id="score-modal"><section class="dialog scoreboard-dialog" role="dialog" aria-modal="true" aria-labelledby="score-title"><button class="dialog-close" data-game-action="close-scores" aria-label="Close scoreboard">×</button><small class="dialog-kicker">5 vs 5 · HONOR OF KINGS</small><h2 id="score-title">Battle overview</h2><div id="scoreboard"></div><p>Clear a full lane of towers, then destroy the enemy crystal.</p></section></div>
+    <div class="modal-backdrop hidden" id="pause-modal"><section class="dialog pause-dialog"><small class="dialog-kicker">PRACTICE PAUSED</small><h2>Paused</h2><p>The practice match is paused.</p><button class="primary-small" data-game-action="resume">Resume</button><button class="secondary-small" data-game-action="restart">Restart</button><button class="text-button" data-game-action="quit">Hero selection</button><div class="pause-controls">WASD · Move &nbsp; Q E R · Skills &nbsp; Click · Attack</div></section></div>
+    <div class="modal-backdrop hidden" id="result-modal"><section class="dialog result-dialog"><small class="dialog-kicker">MATCH COMPLETE</small><h2 id="result-title">VICTORY</h2><p id="result-copy">The Red Crystal has been destroyed.</p><div class="result-stats"><div><b id="result-kills">0</b><span>TEAM KILLS</span></div><div><b id="result-time">00:00</b><span>MATCH TIME</span></div><div><b id="result-level">1</b><span>HERO LEVEL</span></div></div><button class="primary-small" data-game-action="restart">PLAY AGAIN</button><button class="text-button" data-game-action="quit">Choose another hero</button></section></div>
+    <div class="modal-backdrop hidden" id="game-help-modal"><section class="dialog help-dialog" role="dialog" aria-modal="true"><button class="dialog-close" data-game-action="close-help">×</button><small class="dialog-kicker">${hero.role.toUpperCase()}</small><h2>${hero.name}'s abilities</h2><p>Earn XP near defeated enemies. Tap + to learn or upgrade a skill. Your ultimate unlocks at level 4. On touch, drag a skill to aim and release to cast.</p><div class="ability-guide">${hero.skills.map((skill, index) => `<div><span style="color:${hero.color}"><img src="${skill.icon}" alt=""/></span><section><small>${['Q', 'E', 'R'][index]} · ${skill.cooldown}s cooldown</small><h3>${skill.name}</h3><p>${skill.description}</p></section></div>`).join('')}</div><button class="primary-small" data-game-action="close-help">BACK TO BATTLE</button></section></div>
+  </main>`;
+}
+
+function startMatch(heroId: HeroId) {
+  if (animationFrame) cancelAnimationFrame(animationFrame);
+  matchEvents?.abort(); nativeBattlefield?.dispose(); nativeBattlefield = null; matchEvents = new AbortController();
+  const signal = matchEvents.signal;
+  const generation = ++matchGeneration;
+  selectedHero = heroId;
+  app.innerHTML = gameTemplate(heroId);
+  game = new Game(heroId);
+  const jungleTemplateKeys=game.nativeJungleTemplateKeys;
+  const canvas = document.querySelector<HTMLCanvasElement>('#game-canvas')!;
+  const ctx = canvas.getContext('2d')!;
+  let battlefieldLoading = true;
+  const loading = document.createElement('div'); loading.className = 'battlefield-loading';
+  loading.setAttribute('role', 'status'); loading.textContent = 'Loading battlefield…'; canvas.after(loading);
+  void import('./native-battlefield').then(async ({ NativeBattlefield }) => {
+    if (generation !== matchGeneration) return;
+    const battlefield = new NativeBattlefield(); nativeBattlefield = battlefield;
+    canvas.before(battlefield.canvas); battlefield.resize(canvas.clientWidth, canvas.clientHeight);
+    await battlefield.load(() => { if (generation === matchGeneration) loading.textContent = 'Loading battlefield…'; });
+    if (generation !== matchGeneration) return;
+    await battlefield.loadJungleTemplates(jungleTemplateKeys,() => { if (generation === matchGeneration) loading.textContent = 'Loading jungle camps…'; });
+    if (generation !== matchGeneration) return;
+    battlefieldLoading = false; loading.remove();
+  }).catch((error: unknown) => {
+    if (generation !== matchGeneration) return;
+    console.error('Native battlefield could not load', error);
+    nativeBattlefield?.dispose(); nativeBattlefield = null;
+    battlefieldLoading = false; loading.remove();
+  });
+  const minimap = document.querySelector<HTMLCanvasElement>('#minimap')!;
+  const minimapCtx = minimap.getContext('2d')!;
+  const input: InputState = { move: { x: 0, y: 0 }, aim: { x: 1, y: 0 }, pointerWorld: { x: 0, y: 0 }, attack: false };
+  const keys = new Set<string>();
+  const attackPointers = new Map<number, 'all' | 'minion' | 'structure'>();
+  let helpVisible = false;
+  let pointerAimed = false;
+  let resultShown = false;
+  let lastTime = performance.now();
+  const nativeFrameClock=new BrowserNativeFrameClock();
+  let frame = 0;
+  let overlay: 'shop' | 'scores' | null = null;
+  let inventoryKey = 'initial';
+  const ui = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const equipmentShop = mountNativeEquipmentShop(ui('shop-panel'), {
+    close: () => closeOverlay(), buy: id => { game?.buyItem(String(id)); }, sell: index => { game?.sellItem(index); },
+    quote: id => game?.getEquipmentQuote(String(id)),
+  });
+  let shopStateKey = '';
+  signal.addEventListener('abort', () => equipmentShop.dispose(), { once: true });
+  const killQueue = new PracticeKillQueue();
+  const killBanner = mountNativeKillBanner(canvas.parentElement!);
+  signal.addEventListener('abort', () => killBanner.dispose(), { once: true });
+
+
+  const resize = () => {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(canvas.clientWidth * ratio); canvas.height = Math.round(canvas.clientHeight * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    nativeBattlefield?.resize(canvas.clientWidth, canvas.clientHeight);
+    layoutNativeHud(canvas.parentElement!, canvas.clientWidth, canvas.clientHeight);
+    killBanner.resize(canvas.clientWidth, canvas.clientHeight);
+  };
+  resize(); window.addEventListener('resize', resize, { signal });
+
+  const aimFromScreen = (clientX: number, clientY: number) => {
+    if (!game || overlay) return;
+    const bounds = canvas.getBoundingClientRect();
+    const point = { x: clientX - bounds.left, y: clientY - bounds.top };
+    input.pointerWorld = nativeBattlefield?.screenToWorld(point, game.renderState()) ?? game.screenToWorld(point, canvas.clientWidth, canvas.clientHeight);
+    pointerAimed = true;
+  };
+  canvas.addEventListener('pointermove', (event) => { if (event.pointerType === 'mouse') aimFromScreen(event.clientX, event.clientY); });
+  canvas.addEventListener('pointerdown', (event) => { if (!overlay && event.pointerType === 'mouse' && event.button === 0) { aimFromScreen(event.clientX, event.clientY); attackPointers.set(event.pointerId, 'all'); input.attack = true; canvas.setPointerCapture(event.pointerId); } });
+  window.addEventListener('pointerup', (event) => attackPointers.delete(event.pointerId), { signal });
+  window.addEventListener('pointercancel', (event) => attackPointers.delete(event.pointerId), { signal });
+  canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+
+  const keyChange = (event: KeyboardEvent, down: boolean) => {
+    if (['INPUT', 'TEXTAREA'].includes((event.target as HTMLElement).tagName)) return;
+    const key = event.key.toLowerCase();
+    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'q', 'e', 'r', '1', '2', '3', ' ', 'escape', 'b', 'f', 'g', 'h', 'z', 'c', 'tab'].includes(key)) event.preventDefault();
+    if (down) keys.add(key); else keys.delete(key);
+    if (down && !event.repeat) {
+      if (event.shiftKey && /^Digit[123]$/.test(event.code)) game?.upgradeSkill(Number(event.code.slice(-1)) - 1);
+      else {
+        if (['q', '1'].includes(key)) castSkill(0);
+        if (['e', '2'].includes(key)) castSkill(1);
+        if (['r', '3'].includes(key)) castSkill(2);
+      }
+      if (key === 'escape') { if (helpVisible) closeHelp(); else if (overlay) closeOverlay(); else togglePause(); }
+      if (key === 'b' && !game?.isPaused) toggleOverlay('shop');
+      if (key === 'tab' && !game?.isPaused) toggleOverlay('scores');
+      if (!overlay && key === 'f') game?.recall();
+      if (!overlay && key === 'g') game?.recover();
+      if (!overlay && key === 'h') game?.flash();
+    }
+    if (!overlay && key === ' ') input.attack = down;
+    if (!overlay && ['z', 'c'].includes(key)) { input.attack = down; input.targetMode = down ? key === 'z' ? 'minion' : 'structure' : 'all'; }
+  };
+  window.addEventListener('keydown', (event) => keyChange(event, true), { signal });
+  window.addEventListener('keyup', (event) => keyChange(event, false), { signal });
+  window.addEventListener('blur', () => { keys.clear(); attackPointers.clear(); input.move = { x: 0, y: 0 }; input.attack = false; if (game && !game.snapshot().result) togglePause(true); }, { signal });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); attackPointers.clear(); input.attack = false; togglePause(true); } }, { signal });
+
+  function castSkill(index: number) {
+    if (!game || game.isPaused || overlay) return;
+    if (!game.castSkill(index)) return;
+    document.querySelector(`[data-skill="${index}"]`)?.classList.add('cast');
+    setTimeout(() => { if (generation === matchGeneration) document.querySelector(`[data-skill="${index}"]`)?.classList.remove('cast'); }, 180);
+  }
+
+  app.querySelectorAll<HTMLButtonElement>('[data-skill]').forEach((button) => {
+    const index = Number(button.dataset.skill);
+    let pointer: { id: number; x: number; y: number; cancel: boolean } | null = null;
+    button.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      if (event.pointerType === 'mouse') { castSkill(index); return; }
+      if (!overlay && game?.previewSkill(index)) {
+        pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, cancel: false };
+        button.setPointerCapture(event.pointerId);
+      }
+    });
+    button.addEventListener('pointermove', (event) => {
+      if (!pointer || pointer.id !== event.pointerId) return;
+      const pixels={x:event.clientX-pointer.x,y:event.clientY-pointer.y};
+      const legacyDelta={x:pixels.x/85,y:pixels.y/85};
+      // Already-active browser gesture: press origin/current CSS viewport are
+      // explicit policies; fresh native activation and camera stages are separate.
+      const delta=heroId==='angela'&&index===0?browserAngelaS1ActiveTouchAxes(pixels,{width:canvas.clientWidth,height:canvas.clientHeight}):legacyDelta;
+      pointer.cancel = Math.hypot(legacyDelta.x, legacyDelta.y) > 2.1;
+      if (!pointer.cancel) game?.previewSkill(index, delta);
+      button.classList.toggle('aim-cancel', pointer.cancel);
+    });
+    button.addEventListener('pointerup', (event) => {
+      if (!pointer || pointer.id !== event.pointerId) return;
+      if (!pointer.cancel) castSkill(index);
+      pointer = null; game?.previewSkill(null); button.classList.remove('aim-cancel');
+    });
+    button.addEventListener('pointercancel', () => { pointer = null; game?.previewSkill(null); button.classList.remove('aim-cancel'); });
+  });
+  const attackButton = document.querySelector<HTMLButtonElement>('#attack-button')!;
+  attackButton.addEventListener('pointerdown', (event) => { event.preventDefault(); attackPointers.set(event.pointerId, 'all'); input.attack = true; attackButton.setPointerCapture(event.pointerId); });
+  attackButton.addEventListener('pointerup', (event) => attackPointers.delete(event.pointerId));
+  attackButton.addEventListener('pointercancel', (event) => attackPointers.delete(event.pointerId));
+
+  const joystick = document.querySelector<HTMLDivElement>('#joystick')!;
+  const joystickControl = mountNativeJoystick(joystick, input, signal, () => !!game && !game.isPaused && !overlay && !helpVisible && !battlefieldLoading);
+
+
+  function closeOverlay() {
+    overlay = null; game?.previewSkill(null);
+    ui('shop-panel').classList.add('hidden'); ui('score-modal').classList.add('hidden');
+    keys.clear(); attackPointers.clear(); joystickControl.release(); input.attack = false; input.move = { x: 0, y: 0 };
+  }
+  function toggleOverlay(kind: 'shop' | 'scores') {
+    if (!game || game.isPaused || game.snapshot().result) return;
+    if (overlay === kind) { closeOverlay(); return; }
+    closeOverlay(); overlay = kind;
+    ui(kind === 'shop' ? 'shop-panel' : 'score-modal').classList.remove('hidden');
+    if (kind === 'shop') { equipmentShop.update({ gold: game.snapshot().gold, inventory: game.snapshot().inventory.map(Number) }); ui('shop-panel').querySelector<HTMLButtonElement>('.native-equip-close')?.focus(); }
+  }
+  app.querySelectorAll<HTMLButtonElement>('[data-upgrade]').forEach((button) => button.addEventListener('pointerdown', (event) => {
+    event.preventDefault(); event.stopPropagation();
+    game?.upgradeSkill(Number(button.dataset.upgrade));
+  }));
+  app.querySelectorAll<HTMLButtonElement>('[data-target]').forEach((button) => {
+    button.addEventListener('pointerdown', (event) => { event.preventDefault(); input.targetMode = button.dataset.target as 'minion' | 'structure'; attackPointers.set(event.pointerId, input.targetMode); input.attack = true; button.setPointerCapture(event.pointerId); });
+    button.addEventListener('pointerup', (event) => attackPointers.delete(event.pointerId));
+    button.addEventListener('pointercancel', (event) => attackPointers.delete(event.pointerId));
+  });
+
+  function closeHelp() {
+    helpVisible = false; ui('game-help-modal').classList.add('hidden'); game?.setPaused(false);
+  }
+  function togglePause(force?: boolean) {
+    if (helpVisible) { if (!force) closeHelp(); return; }
+    if (!game || game.snapshot().result) return;
+    const paused = force ?? !game.isPaused;
+    closeOverlay(); keys.clear(); input.attack = false;
+    game.setPaused(paused);
+    document.querySelector('#pause-modal')?.classList.toggle('hidden', !paused);
+  }
+  app.querySelectorAll<HTMLElement>('[data-game-action]').forEach((element) => element.addEventListener('click', () => {
+    const action = element.dataset.gameAction;
+    if (action === 'shop') toggleOverlay('shop');
+    if (action === 'scores') toggleOverlay('scores');
+    if (action === 'close-shop' || action === 'close-scores') closeOverlay();
+    if (action === 'recall') game?.recall();
+    if (action === 'recover') game?.recover();
+    if (action === 'flash') game?.flash();
+    if (action === 'pause') togglePause(true);
+    if (action === 'resume') togglePause(false);
+    if (action === 'restart') startMatch(selectedHero);
+    if (action === 'quit') showLanding();
+    if (action === 'help') { closeOverlay(); helpVisible = true; game?.setPaused(true); document.querySelector('#game-help-modal')?.classList.remove('hidden'); }
+    if (action === 'close-help') closeHelp();
+  }));
+
+  const updateBar = (id: string, value: number, max: number, text: string) => {
+    const fill = document.querySelector<HTMLElement>(`#${id}-fill`); const label = document.querySelector(`#${id}-text`);
+    if (fill) fill.style.width = `${Math.max(0, (max > 0 ? value / max * 100 : 0))}%`;
+    if (label) label.textContent = text;
+  };
+  const formatTime = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
+  const loop = (now: number) => {
+    if (!game) return;
+    const uiDelta = Math.max(0, (now - lastTime) / 1000);
+    lastTime = now;
+    const horizontal = Number(keys.has('d') || keys.has('arrowright')) - Number(keys.has('a') || keys.has('arrowleft'));
+    const vertical = Number(keys.has('s') || keys.has('arrowdown')) - Number(keys.has('w') || keys.has('arrowup'));
+    input.attack = attackPointers.size > 0 || keys.has(' ') || keys.has('z') || keys.has('c');
+    input.targetMode = keys.has('z') ? 'minion' : keys.has('c') ? 'structure' : [...attackPointers.values()].at(-1) ?? 'all';
+    if (overlay || helpVisible) { input.move = { x: 0, y: 0 }; input.attack = false; }
+    else if (horizontal || vertical) input.move = { x: horizontal, y: vertical };
+    else if (!joystickControl.active) input.move = { x: 0, y: 0 };
+    if (!pointerAimed && Math.hypot(input.move.x, input.move.y) > 0.05) {
+      const direction: Point = { x: input.move.x, y: input.move.y };
+      input.aim = direction;
+    }
+    game.setInput(input);
+    const running=!game.isPaused&&!game.snapshot().result&&!battlefieldLoading&&!(window.innerWidth<900&&window.innerHeight>window.innerWidth);
+    game.observeRenderDelta(uiDelta);
+    for(const event of nativeFrameClock.advance(now,running).events){
+      if(event.kind==='logic')game.updateNativeLogic(event.delta!);
+      else if(event.kind==='micro')game.updateNativeActors(event.delta!);
+    }
+    const renderState=game.renderState();
+    if (nativeBattlefield) nativeBattlefield.render(ctx, renderState,running?uiDelta:0);
+    else game.render(ctx, canvas.clientWidth, canvas.clientHeight);
+    if (frame++ % 8 === 0) {
+      canvas.dataset.jungleCamps=JSON.stringify(renderState.jungle);
+      canvas.dataset.jungleActors=JSON.stringify(renderState.units.filter(u=>u.nativeJungleSpawnId).map(u=>({id:u.id,key:u.nativeJungleKey,spawnId:u.nativeJungleSpawnId,pos:u.pos,elevation:u.nativeElevation,hp:u.hp,maxHp:u.maxHp})));
+      if (nativeBattlefield) nativeBattlefield.renderMinimap(minimapCtx, minimap.width, minimap.height, renderState);
+      else game.renderMinimap(minimapCtx, minimap.width, minimap.height);
+    }
+    const state = game.snapshot();
+    killQueue.enqueue(game.drainHeroKillEvents());
+    // Browser pause freezes presentation. Native UnityCache.Time time-scale and
+    // priority merging remain unobserved; this clock is independent of sim ms.
+    if (!game.isPaused) killQueue.update(uiDelta);
+    if (killQueue.current && !state.result) {
+      killBanner.show(killQueue.current); killBanner.sampleTime(killQueue.animationSeconds);
+    }
+    else killBanner.hide();
+    ui('gold-count').textContent = String(state.gold);
+    const nextShopKey = `${state.gold}:${state.inventory.join('|')}:${state.result ?? ''}`;
+    if (overlay === 'shop' && shopStateKey !== nextShopKey) { shopStateKey = nextShopKey; equipmentShop.update({ gold: state.gold, inventory: state.inventory.map(Number) }); }
+    ui('tower-count').textContent = `♜ ${state.blueTowers} : ${state.redTowers}`;
+    ui('wave-time').textContent = `Wave in ${Math.ceil(state.nextWave)}s`;
+    ui('recall-progress').classList.toggle('hidden', state.recall <= 0);
+    ui('recall-fill').style.width = `${(1 - state.recall / 6) * 100}%`;
+    ui<HTMLButtonElement>('recovery-button').disabled = state.recoveryCooldown > 0 || !state.playerAlive;
+    ui<HTMLButtonElement>('flash-button').disabled = state.flashCooldown > 0 || !state.playerAlive;
+    ui('flash-timer').textContent = state.flashCooldown > 0 ? `${Math.ceil(state.flashCooldown)}` : '';
+    ui('recovery-timer').textContent = state.recoveryCooldown > 0 ? `${Math.ceil(state.recoveryCooldown)}` : '';
+    if (inventoryKey !== state.inventory.join('|')) {
+      inventoryKey = state.inventory.join('|');
+      ui('inventory').replaceChildren(...Array.from({ length: 6 }, (_, index) => {
+        const item = getEquipment(state.inventory.filter(id => getEquipment(id)?.slot === 'common')[index]);
+        const slot = document.createElement('span'); slot.className = `inventory-slot ${item ? 'filled' : ''}`; slot.title = item ? `${item.name}: ${item.description}` : 'Empty equipment slot';
+        if (item) { const image = document.createElement('img'); image.src = item.icon; image.alt = ''; slot.append(image); } else slot.textContent = '·'; return slot;
+      }));
+    }
+    if (frame % 8 === 0) {
+      ui('team-portraits').innerHTML = state.scores.filter((score) => score.team === 'blue' && !score.player).map((score) => `<span class="${score.alive ? '' : 'is-dead'}" title="${score.name}">${heroEmblem(score.heroId)}</span>`).join('');
+      if (overlay === 'scores') ui('scoreboard').innerHTML = (['blue', 'red'] as const).map((team) => `<div class="score-team ${team}"><h3>${team === 'blue' ? 'BLUE' : 'RED'}<span>LVL &nbsp; K / D &nbsp; GOLD</span></h3>${state.scores.filter((score) => score.team === team).map((score) => `<div class="score-row ${score.player ? 'is-player' : ''} ${score.alive ? '' : 'is-dead'}"><span>${heroEmblem(score.heroId)}</span><b>${score.name}${score.player ? ' · YOU' : ''}</b><small>${score.level}</small><strong>${score.kills} / ${score.deaths}</strong><em>${score.gold}</em></div>`).join('')}</div>`).join('');
+    }
+    document.querySelector('#blue-score')!.textContent = String(state.blueKills);
+    document.querySelector('#red-score')!.textContent = String(state.redKills);
+    document.querySelector('#match-time')!.textContent = formatTime(state.time);
+    document.querySelector('#player-level')!.textContent = String(state.playerLevel);
+    document.querySelector('#fps')!.textContent = `${Math.round(state.fps)} FPS`;
+    updateBar('health', state.playerHealth, state.playerMaxHealth, `${Math.ceil(state.playerHealth)} / ${state.playerMaxHealth}`);
+    updateBar('mana', state.playerMana, state.playerMaxMana, `${Math.floor(state.playerMana)} / ${state.playerMaxMana}`);
+    const xp = document.querySelector<HTMLElement>('#xp-fill')!; xp.style.width = `${Math.min(100, state.playerXp / state.playerXpNext * 100)}%`;
+    state.cooldowns.forEach((cooldown, index) => {
+      const overlay = document.querySelector(`#cooldown-${index}`)!;
+      overlay.textContent = cooldown > 0.05 ? String(Math.ceil(cooldown)) : '';
+      overlay.parentElement?.classList.toggle('cooling', cooldown > 0.05);
+      const rank = state.skillRanks[index];
+      overlay.parentElement?.classList.toggle('locked', !rank);
+      if (!rank) overlay.textContent = index === 2 && state.playerLevel < 4 ? 'LV 4' : 'LOCKED';
+      ui(`rank-${index}`).textContent = rank ? '•'.repeat(rank) : '';
+      app.querySelector(`[data-upgrade="${index}"]`)?.classList.toggle('hidden', !game!.canUpgradeSkill(index));
+    });
+    const announcement = game.getAnnouncement();
+    const announcementElement = document.querySelector<HTMLElement>('#announcement')!;
+    announcementElement.classList.toggle('visible', announcement.life > 0 && !state.result && !killQueue.current);
+    announcementElement.querySelector('b')!.textContent = announcement.text;
+    announcementElement.querySelector('span')!.textContent = announcement.subtext;
+    document.querySelector('#death-overlay')?.classList.toggle('hidden', state.playerAlive);
+    if (!state.playerAlive) document.querySelector('#respawn-time')!.textContent = String(Math.ceil(state.respawn));
+    if (state.result && !resultShown) {
+      resultShown = true; closeOverlay();
+      document.querySelector('#result-title')!.textContent = state.result === 'blue' ? 'VICTORY' : 'DEFEAT';
+      document.querySelector('#result-copy')!.textContent = state.result === 'blue' ? 'The Red Crystal has been destroyed. Victory.' : 'The Blue Crystal has been destroyed. Defeat.';
+      document.querySelector('#result-kills')!.textContent = String(state.blueKills);
+      document.querySelector('#result-time')!.textContent = formatTime(state.time);
+      document.querySelector('#result-level')!.textContent = String(state.playerLevel);
+      setTimeout(() => { if (generation === matchGeneration) document.querySelector('#result-modal')?.classList.remove('hidden'); }, 900);
+    }
+    animationFrame = requestAnimationFrame(loop);
+  };
+  animationFrame = requestAnimationFrame(loop);
+}
+
+const nativeInspection = new URLSearchParams(location.search).get('inspectNative');
+if (new URLSearchParams(location.search).has('inspectBeam')) {
+  void import('./native-angela-s3-viewer').then(({mountNativeAngelaS3Viewer})=>mountNativeAngelaS3Viewer(app)).catch((error:unknown)=>{console.error(error);app.textContent='Native ultimate preview could not load; inspect browser diagnostics.';});
+} else if (new URLSearchParams(location.search).has('inspectProjectile')) {
+  void import('./native-projectile-viewer').then(({mountNativeProjectileViewer})=>mountNativeProjectileViewer(app)).catch((error:unknown)=>{console.error(error);app.textContent='Native particle preview could not load; inspect browser diagnostics.';});
+} else if (new URLSearchParams(location.search).has('inspectBody')) {
+  void import('./native-body-viewer').then(({ mountNativeBodyViewer }) => mountNativeBodyViewer(app, new URLSearchParams(location.search).get('inspectBody') ?? 'arthur'));
+} else if (new URLSearchParams(location.search).has('inspectKill')) {
+  void import('./native-kill-banner-viewer').then(({ mountNativeKillBannerViewer }) => mountNativeKillBannerViewer(app));
+} else if (new URLSearchParams(location.search).has('inspectFonts')) {
+  void import('./native-font-viewer').then(({ mountNativeFontViewer }) => mountNativeFontViewer(app));
+} else if (new URLSearchParams(location.search).has('inspectAudio')) {
+  void import('./native-audio-viewer').then(({ mountNativeAudioViewer }) => mountNativeAudioViewer(app, new URLSearchParams(location.search).get('inspectAudio') ?? 'hou-yi'));
+} else if (nativeInspection?.startsWith('hero-')) {
+  void import('./native-roster-viewer').then(({ mountNativeRosterViewer }) => mountNativeRosterViewer(app, nativeInspection));
+} else if (nativeInspection) {
+  void import('./native-viewer').then(({ mountNativeViewer }) => mountNativeViewer(app, nativeInspection));
+} else showLanding();

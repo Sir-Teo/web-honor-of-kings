@@ -1,0 +1,2 @@
+// Generated; conditional active radial mapping before strategy/camera.
+export const NATIVE_ANGELA_TOUCH_MAPPING = {"activationRadiusForm":15,"fallbackCursorRadiusForm":110,"cameraIdentityIsConditional":true,"universalFixedDeadZoneClosed":false,"proofSha256":"e171926608e0a7cc4115b6cf7c73a556f12ca7fa31b6cac97f4135e30ce13639","proofUrl":"/reference/native-combat/angela-s1-touch-mapping.json"} as const;

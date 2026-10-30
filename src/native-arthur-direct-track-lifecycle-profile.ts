@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_DIRECT_TRACK_LIFECYCLE_SOURCE={"url": "/reference/native-combat/arthur-direct-track-lifecycle.json", "sha256": "d19c35e92b3697a575542e3e60824ed038ed1c36685e13e50254a1d593139008"} as const;

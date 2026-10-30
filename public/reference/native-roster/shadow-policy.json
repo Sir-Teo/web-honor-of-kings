@@ -1,0 +1,2602 @@
+{
+  "schemaVersion": 1,
+  "apkVersion": "12.1.1.6",
+  "scope": "Source Alpha_Multiply pass and ordinary missing-color defaults for17 retained static renderer instances; not live native draw parity.",
+  "engineColorDefault": {
+    "value": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "semanticIndex": 3,
+    "defaultByteOffset": 4,
+    "engineSha256": "85e7f264d19b79e356666b431e51d0f8a541062c7579d7baa53bd9d10fe39a31",
+    "proofUrl": "/reference/native-roster/vertex-color-defaults.json",
+    "proofSha256": "9d8f75450b723fdae72f6ebc1d7810efc2b5376f7e7df95145840540f87f538e",
+    "sourceRanges": [
+      {
+        "startRva": "0x1221180",
+        "endExclusiveRva": "0x1221224",
+        "sha256": "d4cb55c813a70146d222aaf8b766a7558f5d8c907a8dbd2d368149c7fc757002"
+      },
+      {
+        "startRva": "0x11ee420",
+        "endExclusiveRva": "0x11ee438",
+        "sha256": "fea4f207ce1e0f7be5f743cd95067ab80e33ea7f36a30e6378fe71d1ade88c15"
+      },
+      {
+        "startRva": "0x11ef800",
+        "endExclusiveRva": "0x11ef818",
+        "sha256": "0ee15bb2aa7f79df733255eae7385c2d6d65d3716c3b1c0bc42b6af09b9688ef"
+      },
+      {
+        "startRva": "0xe151a0",
+        "endExclusiveRva": "0xe152e0",
+        "sha256": "424fcc31a3163f600b057b5ee8b66f8d7e44c87779015138a450a321d6abbe71"
+      },
+      {
+        "startRva": "0xe152e0",
+        "endExclusiveRva": "0xe15304",
+        "sha256": "36a0068c2d46ffdd03df93b4f95bb02d8c2867920ac87dc87f7a2aa8dca61d1e"
+      },
+      {
+        "startRva": "0xe15414",
+        "endExclusiveRva": "0xe15550",
+        "sha256": "21bc7f31a5eeda4d791bc97351bc791bc6a2194dd9ff6d1772770dba6667f09a"
+      },
+      {
+        "startRva": "0x103aa8c",
+        "endExclusiveRva": "0x103ab30",
+        "sha256": "8639615679a0a914274cc6302f6ff3c12742b9622d37229c568c59775a1d827c"
+      },
+      {
+        "startRva": "0x1034d30",
+        "endExclusiveRva": "0x1034d3c",
+        "sha256": "457691c55eb0b048a02e09bdb468dc3a620d645317eceb3db41ca15eb0370dfe"
+      },
+      {
+        "startRva": "0x11f67f0",
+        "endExclusiveRva": "0x11f67fc",
+        "sha256": "11beec67449576e7290c7fc71c07a977ab8699ab2a7b9c9a871b648fa3a0e8fd"
+      },
+      {
+        "startRva": "0x11f1b18",
+        "endExclusiveRva": "0x11f1bac",
+        "sha256": "e13d6b829a6636b3e876afca5751896d6ccd72fc4e439424fc30584aaae1f716"
+      },
+      {
+        "startRva": "0x11ee12c",
+        "endExclusiveRva": "0x11ee160",
+        "sha256": "1e792f1b708b7023971ae820a4934137a6a0b91a22c49d7ef95bef3a8fedb4f4"
+      },
+      {
+        "startRva": "0x11ee178",
+        "endExclusiveRva": "0x11ee228",
+        "sha256": "825e6b953a04355d86ceb1ebdd3c0ade2f7d477d63cd7f334f611b7544604b07"
+      },
+      {
+        "startRva": "0x121c598",
+        "endExclusiveRva": "0x121c660",
+        "sha256": "a1cba0b96877be5a51d0380bf1689910a4cccba0bdd101e71bb5e594e3ba7ee0"
+      },
+      {
+        "startRva": "0x121c6dc",
+        "endExclusiveRva": "0x121c72c",
+        "sha256": "068b7b3e41cc6a6393ebf0e4be3d4fe66df39ac17da07044104062ecab5ed494"
+      },
+      {
+        "startRva": "0x121c7e8",
+        "endExclusiveRva": "0x121c824",
+        "sha256": "7a06657bfee397671a184448a5d8118b89cfe3963096be582303299470aca604"
+      },
+      {
+        "startRva": "0x121c8a0",
+        "endExclusiveRva": "0x121c8b0",
+        "sha256": "80f159ba6769a147acd766e667fd3392f26903714ef00908285f1908fab59e04"
+      }
+    ],
+    "missingChannelBuilder": "0xe152e0",
+    "shaderNameChannelTable": "0x1c3c0c8",
+    "constantAttributeBinder": "0x121c598",
+    "getDefaultBufferVirtualSlot": "0x380",
+    "glesFunctionSlot": "0x628",
+    "qualification": "Missing requested COLOR0 in the ordinary retained engine vertex-declaration/default-stream path, with GLES constant-attribute lowering. No additional vertex-stream override assumed."
+  },
+  "shader": {
+    "name": "S_Game_SceneCommon/Alpha_Multiply",
+    "source": {
+      "file_key": "90c06b5002568f3e",
+      "path_id": "6525344282585980407",
+      "source_sha256": "0da4d29b9361e9256b3e4a1aa0cdcad350eb7a384977882ab2a789116d96bd29"
+    },
+    "program": {
+      "platform": 9,
+      "file": "90c06b5002568f3e-9.glsl.txt",
+      "decoded_bytes": 2664,
+      "decoded_sha256": "4829e75e0f80fea97d10f8522cc1261b217d22bad8b73dd9883694831239d226",
+      "text_sha256": "6307df850b4746e39e295745b88d1f0155726efd158910ac6eb2beee30268d18"
+    },
+    "programUrl": "/assets/native/full-roster/shaders/90c06b5002568f3e-9.glsl.txt",
+    "shaderManifestSha256": "3f190a4ac2a46bf558fa58cb27ca745fda4f1e36ee6e9b119d6f50e7218bc5d1",
+    "singleSerializedSubshaderAndPass": true,
+    "state": {
+      "m_Name": "",
+      "rtBlend0": {
+        "srcBlend": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "destBlend": {
+          "val": 3.0,
+          "name": "<noninit>"
+        },
+        "srcBlendAlpha": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "destBlendAlpha": {
+          "val": 3.0,
+          "name": "<noninit>"
+        },
+        "blendOp": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "blendOpAlpha": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "colMask": {
+          "val": 14.0,
+          "name": "<noninit>"
+        }
+      },
+      "rtBlend1": {
+        "srcBlend": {
+          "val": 1.0,
+          "name": "<noninit>"
+        },
+        "destBlend": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "srcBlendAlpha": {
+          "val": 1.0,
+          "name": "<noninit>"
+        },
+        "destBlendAlpha": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "blendOp": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "blendOpAlpha": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "colMask": {
+          "val": 15.0,
+          "name": "<noninit>"
+        }
+      },
+      "rtBlend2": {
+        "srcBlend": {
+          "val": 1.0,
+          "name": "<noninit>"
+        },
+        "destBlend": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "srcBlendAlpha": {
+          "val": 1.0,
+          "name": "<noninit>"
+        },
+        "destBlendAlpha": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "blendOp": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "blendOpAlpha": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "colMask": {
+          "val": 15.0,
+          "name": "<noninit>"
+        }
+      },
+      "rtBlend3": {
+        "srcBlend": {
+          "val": 1.0,
+          "name": "<noninit>"
+        },
+        "destBlend": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "srcBlendAlpha": {
+          "val": 1.0,
+          "name": "<noninit>"
+        },
+        "destBlendAlpha": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "blendOp": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "blendOpAlpha": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "colMask": {
+          "val": 15.0,
+          "name": "<noninit>"
+        }
+      },
+      "rtBlend4": {
+        "srcBlend": {
+          "val": 1.0,
+          "name": "<noninit>"
+        },
+        "destBlend": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "srcBlendAlpha": {
+          "val": 1.0,
+          "name": "<noninit>"
+        },
+        "destBlendAlpha": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "blendOp": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "blendOpAlpha": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "colMask": {
+          "val": 15.0,
+          "name": "<noninit>"
+        }
+      },
+      "rtBlend5": {
+        "srcBlend": {
+          "val": 1.0,
+          "name": "<noninit>"
+        },
+        "destBlend": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "srcBlendAlpha": {
+          "val": 1.0,
+          "name": "<noninit>"
+        },
+        "destBlendAlpha": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "blendOp": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "blendOpAlpha": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "colMask": {
+          "val": 15.0,
+          "name": "<noninit>"
+        }
+      },
+      "rtBlend6": {
+        "srcBlend": {
+          "val": 1.0,
+          "name": "<noninit>"
+        },
+        "destBlend": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "srcBlendAlpha": {
+          "val": 1.0,
+          "name": "<noninit>"
+        },
+        "destBlendAlpha": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "blendOp": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "blendOpAlpha": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "colMask": {
+          "val": 15.0,
+          "name": "<noninit>"
+        }
+      },
+      "rtBlend7": {
+        "srcBlend": {
+          "val": 1.0,
+          "name": "<noninit>"
+        },
+        "destBlend": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "srcBlendAlpha": {
+          "val": 1.0,
+          "name": "<noninit>"
+        },
+        "destBlendAlpha": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "blendOp": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "blendOpAlpha": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "colMask": {
+          "val": 15.0,
+          "name": "<noninit>"
+        }
+      },
+      "rtSeparateBlend": false,
+      "zClip": {
+        "val": 1.0,
+        "name": "<noninit>"
+      },
+      "zTest": {
+        "val": 4.0,
+        "name": "<noninit>"
+      },
+      "zWrite": {
+        "val": 0.0,
+        "name": "<noninit>"
+      },
+      "culling": {
+        "val": 2.0,
+        "name": "<noninit>"
+      },
+      "conservative": {
+        "val": 0.0,
+        "name": "<noninit>"
+      },
+      "offsetFactor": {
+        "val": 0.0,
+        "name": "<noninit>"
+      },
+      "offsetUnits": {
+        "val": 0.0,
+        "name": "<noninit>"
+      },
+      "alphaToMask": {
+        "val": 0.0,
+        "name": "<noninit>"
+      },
+      "stencilOp": {
+        "pass": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "fail": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "zFail": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "comp": {
+          "val": 8.0,
+          "name": "<noninit>"
+        }
+      },
+      "stencilOpFront": {
+        "pass": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "fail": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "zFail": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "comp": {
+          "val": 8.0,
+          "name": "<noninit>"
+        }
+      },
+      "stencilOpBack": {
+        "pass": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "fail": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "zFail": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "comp": {
+          "val": 8.0,
+          "name": "<noninit>"
+        }
+      },
+      "stencilReadMask": {
+        "val": 255.0,
+        "name": "<noninit>"
+      },
+      "stencilWriteMask": {
+        "val": 255.0,
+        "name": "<noninit>"
+      },
+      "stencilRef": {
+        "val": 0.0,
+        "name": "<noninit>"
+      },
+      "fogStart": {
+        "val": 0.0,
+        "name": "unity_FogStart"
+      },
+      "fogEnd": {
+        "val": 0.0,
+        "name": "unity_FogEnd"
+      },
+      "fogDensity": {
+        "val": 0.0,
+        "name": "unity_FogDensity"
+      },
+      "fogColor": {
+        "x": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "y": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "z": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "w": {
+          "val": 0.0,
+          "name": "<noninit>"
+        },
+        "name": "unity_FogColor"
+      },
+      "fogMode": 0,
+      "gpuProgramID": 20563,
+      "m_Tags": {
+        "tags": [
+          [
+            "IGNOREPROJECTOR",
+            "true"
+          ],
+          [
+            "QUEUE",
+            "Transparent"
+          ],
+          [
+            "RenderType",
+            "Transparent"
+          ]
+        ]
+      },
+      "m_LOD": 100,
+      "lighting": false
+    }
+  },
+  "formula": {
+    "vertex": "world = ObjectToWorld * localPosition; projectedWorld = (world.x, GroundLevel, world.z, world.w); clip = MatrixVP * projectedWorld. h = min(abs(world.y-GroundLevel)*0.25,1); varying.rgb=(1+h)*vertexColor.rgb; varying.w=0.600000024*h; uv = sourceUV*MainTex_ST.xy+MainTex_ST.zw.",
+    "fragment": "sample=texture(MainTex,uv); out.rgb=clamp(max(varying.www,varying.rgb)*sample.rgb,0,1); out.a=sample.a.",
+    "ordinaryWhiteReduction": "For proved default white and0<=h<=1, max(0.600000024*h,1+h)=1+h. Full formula retained; no alpha-derived tint is substituted.",
+    "blend": "SourceRGB*Zero + DestRGB*SourceRGB, Add. ColorWriteMask14 writes RGB and preserves destination alpha.",
+    "groundLevelSource": "Per-material raw float retained perrenderer, default shader property0.10000000149011612."
+  },
+  "renderStateNames": {
+    "srcBlend": "Zero",
+    "destBlend": "SrcColor",
+    "blendOp": "Add",
+    "zTest": "LessEqual",
+    "cull": "Back"
+  },
+  "samplerPolicy": {
+    "filterRaw": 1,
+    "filter": "Bilinear",
+    "wrapURaw": 0,
+    "wrapVRaw": 0,
+    "wrapU": "Repeat",
+    "wrapV": "Repeat",
+    "qualification": "Serialized filter/wrap/aniso/mip bias retained. Runtime streaming/mipmap/backend sampler modifications remain independent."
+  },
+  "metadataEnums": {
+    "FilterMode": {
+      "namespace": "UnityEngine",
+      "typeDefinitionIndex": 49421,
+      "fields": [
+        {
+          "name": "Point",
+          "value": 0,
+          "metadataOffset": 31779044,
+          "encodedHex": "00"
+        },
+        {
+          "name": "Bilinear",
+          "value": 1,
+          "metadataOffset": 31779045,
+          "encodedHex": "02"
+        },
+        {
+          "name": "Trilinear",
+          "value": 2,
+          "metadataOffset": 31779046,
+          "encodedHex": "04"
+        }
+      ]
+    },
+    "TextureWrapMode": {
+      "namespace": "UnityEngine",
+      "typeDefinitionIndex": 49422,
+      "fields": [
+        {
+          "name": "Repeat",
+          "value": 0,
+          "metadataOffset": 31779047,
+          "encodedHex": "00"
+        },
+        {
+          "name": "Clamp",
+          "value": 1,
+          "metadataOffset": 31779048,
+          "encodedHex": "02"
+        },
+        {
+          "name": "Mirror",
+          "value": 2,
+          "metadataOffset": 31779049,
+          "encodedHex": "04"
+        },
+        {
+          "name": "MirrorOnce",
+          "value": 3,
+          "metadataOffset": 31779050,
+          "encodedHex": "06"
+        }
+      ]
+    },
+    "BlendMode": {
+      "namespace": "UnityEngine.Rendering",
+      "typeDefinitionIndex": 49882,
+      "fields": [
+        {
+          "name": "Zero",
+          "value": 0,
+          "metadataOffset": 31780448,
+          "encodedHex": "00"
+        },
+        {
+          "name": "One",
+          "value": 1,
+          "metadataOffset": 31780449,
+          "encodedHex": "02"
+        },
+        {
+          "name": "DstColor",
+          "value": 2,
+          "metadataOffset": 31780450,
+          "encodedHex": "04"
+        },
+        {
+          "name": "SrcColor",
+          "value": 3,
+          "metadataOffset": 31780451,
+          "encodedHex": "06"
+        },
+        {
+          "name": "OneMinusDstColor",
+          "value": 4,
+          "metadataOffset": 31780452,
+          "encodedHex": "08"
+        },
+        {
+          "name": "SrcAlpha",
+          "value": 5,
+          "metadataOffset": 31780453,
+          "encodedHex": "0a"
+        },
+        {
+          "name": "OneMinusSrcColor",
+          "value": 6,
+          "metadataOffset": 31780454,
+          "encodedHex": "0c"
+        },
+        {
+          "name": "DstAlpha",
+          "value": 7,
+          "metadataOffset": 31780455,
+          "encodedHex": "0e"
+        },
+        {
+          "name": "OneMinusDstAlpha",
+          "value": 8,
+          "metadataOffset": 31780456,
+          "encodedHex": "10"
+        },
+        {
+          "name": "SrcAlphaSaturate",
+          "value": 9,
+          "metadataOffset": 31780457,
+          "encodedHex": "12"
+        },
+        {
+          "name": "OneMinusSrcAlpha",
+          "value": 10,
+          "metadataOffset": 31780458,
+          "encodedHex": "14"
+        }
+      ]
+    },
+    "BlendOp": {
+      "namespace": "UnityEngine.Rendering",
+      "typeDefinitionIndex": 49883,
+      "fields": [
+        {
+          "name": "Add",
+          "value": 0,
+          "metadataOffset": 31780459,
+          "encodedHex": "00"
+        },
+        {
+          "name": "Subtract",
+          "value": 1,
+          "metadataOffset": 31780460,
+          "encodedHex": "02"
+        },
+        {
+          "name": "ReverseSubtract",
+          "value": 2,
+          "metadataOffset": 31780461,
+          "encodedHex": "04"
+        },
+        {
+          "name": "Min",
+          "value": 3,
+          "metadataOffset": 31780462,
+          "encodedHex": "06"
+        },
+        {
+          "name": "Max",
+          "value": 4,
+          "metadataOffset": 31780463,
+          "encodedHex": "08"
+        },
+        {
+          "name": "LogicalClear",
+          "value": 5,
+          "metadataOffset": 31780464,
+          "encodedHex": "0a"
+        },
+        {
+          "name": "LogicalSet",
+          "value": 6,
+          "metadataOffset": 31780465,
+          "encodedHex": "0c"
+        },
+        {
+          "name": "LogicalCopy",
+          "value": 7,
+          "metadataOffset": 31780466,
+          "encodedHex": "0e"
+        },
+        {
+          "name": "LogicalCopyInverted",
+          "value": 8,
+          "metadataOffset": 31780467,
+          "encodedHex": "10"
+        },
+        {
+          "name": "LogicalNoop",
+          "value": 9,
+          "metadataOffset": 31780468,
+          "encodedHex": "12"
+        },
+        {
+          "name": "LogicalInvert",
+          "value": 10,
+          "metadataOffset": 31780469,
+          "encodedHex": "14"
+        },
+        {
+          "name": "LogicalAnd",
+          "value": 11,
+          "metadataOffset": 31780470,
+          "encodedHex": "16"
+        },
+        {
+          "name": "LogicalNand",
+          "value": 12,
+          "metadataOffset": 31780471,
+          "encodedHex": "18"
+        },
+        {
+          "name": "LogicalOr",
+          "value": 13,
+          "metadataOffset": 31780472,
+          "encodedHex": "1a"
+        },
+        {
+          "name": "LogicalNor",
+          "value": 14,
+          "metadataOffset": 31780473,
+          "encodedHex": "1c"
+        },
+        {
+          "name": "LogicalXor",
+          "value": 15,
+          "metadataOffset": 31780474,
+          "encodedHex": "1e"
+        },
+        {
+          "name": "LogicalEquivalence",
+          "value": 16,
+          "metadataOffset": 31780475,
+          "encodedHex": "20"
+        },
+        {
+          "name": "LogicalAndReverse",
+          "value": 17,
+          "metadataOffset": 31780476,
+          "encodedHex": "22"
+        },
+        {
+          "name": "LogicalAndInverted",
+          "value": 18,
+          "metadataOffset": 31780477,
+          "encodedHex": "24"
+        },
+        {
+          "name": "LogicalOrReverse",
+          "value": 19,
+          "metadataOffset": 31780478,
+          "encodedHex": "26"
+        },
+        {
+          "name": "LogicalOrInverted",
+          "value": 20,
+          "metadataOffset": 31780479,
+          "encodedHex": "28"
+        },
+        {
+          "name": "Multiply",
+          "value": 21,
+          "metadataOffset": 31780480,
+          "encodedHex": "2a"
+        },
+        {
+          "name": "Screen",
+          "value": 22,
+          "metadataOffset": 31780481,
+          "encodedHex": "2c"
+        },
+        {
+          "name": "Overlay",
+          "value": 23,
+          "metadataOffset": 31780482,
+          "encodedHex": "2e"
+        },
+        {
+          "name": "Darken",
+          "value": 24,
+          "metadataOffset": 31780483,
+          "encodedHex": "30"
+        },
+        {
+          "name": "Lighten",
+          "value": 25,
+          "metadataOffset": 31780484,
+          "encodedHex": "32"
+        },
+        {
+          "name": "ColorDodge",
+          "value": 26,
+          "metadataOffset": 31780485,
+          "encodedHex": "34"
+        },
+        {
+          "name": "ColorBurn",
+          "value": 27,
+          "metadataOffset": 31780486,
+          "encodedHex": "36"
+        },
+        {
+          "name": "HardLight",
+          "value": 28,
+          "metadataOffset": 31780487,
+          "encodedHex": "38"
+        },
+        {
+          "name": "SoftLight",
+          "value": 29,
+          "metadataOffset": 31780488,
+          "encodedHex": "3a"
+        },
+        {
+          "name": "Difference",
+          "value": 30,
+          "metadataOffset": 31780489,
+          "encodedHex": "3c"
+        },
+        {
+          "name": "Exclusion",
+          "value": 31,
+          "metadataOffset": 31780490,
+          "encodedHex": "3e"
+        },
+        {
+          "name": "HSLHue",
+          "value": 32,
+          "metadataOffset": 31780491,
+          "encodedHex": "40"
+        },
+        {
+          "name": "HSLSaturation",
+          "value": 33,
+          "metadataOffset": 31780492,
+          "encodedHex": "42"
+        },
+        {
+          "name": "HSLColor",
+          "value": 34,
+          "metadataOffset": 31780493,
+          "encodedHex": "44"
+        },
+        {
+          "name": "HSLLuminosity",
+          "value": 35,
+          "metadataOffset": 31780494,
+          "encodedHex": "46"
+        }
+      ]
+    },
+    "CompareFunction": {
+      "namespace": "UnityEngine.Rendering",
+      "typeDefinitionIndex": 49884,
+      "fields": [
+        {
+          "name": "Disabled",
+          "value": 0,
+          "metadataOffset": 31780495,
+          "encodedHex": "00"
+        },
+        {
+          "name": "Never",
+          "value": 1,
+          "metadataOffset": 31780496,
+          "encodedHex": "02"
+        },
+        {
+          "name": "Less",
+          "value": 2,
+          "metadataOffset": 31780497,
+          "encodedHex": "04"
+        },
+        {
+          "name": "Equal",
+          "value": 3,
+          "metadataOffset": 31780498,
+          "encodedHex": "06"
+        },
+        {
+          "name": "LessEqual",
+          "value": 4,
+          "metadataOffset": 31780499,
+          "encodedHex": "08"
+        },
+        {
+          "name": "Greater",
+          "value": 5,
+          "metadataOffset": 31780500,
+          "encodedHex": "0a"
+        },
+        {
+          "name": "NotEqual",
+          "value": 6,
+          "metadataOffset": 31780501,
+          "encodedHex": "0c"
+        },
+        {
+          "name": "GreaterEqual",
+          "value": 7,
+          "metadataOffset": 31780502,
+          "encodedHex": "0e"
+        },
+        {
+          "name": "Always",
+          "value": 8,
+          "metadataOffset": 31780503,
+          "encodedHex": "10"
+        }
+      ]
+    },
+    "CullMode": {
+      "namespace": "UnityEngine.Rendering",
+      "typeDefinitionIndex": 49885,
+      "fields": [
+        {
+          "name": "Off",
+          "value": 0,
+          "metadataOffset": 31780504,
+          "encodedHex": "00"
+        },
+        {
+          "name": "Front",
+          "value": 1,
+          "metadataOffset": 31780505,
+          "encodedHex": "02"
+        },
+        {
+          "name": "Back",
+          "value": 2,
+          "metadataOffset": 31780506,
+          "encodedHex": "04"
+        }
+      ]
+    },
+    "ColorWriteMask": {
+      "namespace": "UnityEngine.Rendering",
+      "typeDefinitionIndex": 49886,
+      "fields": [
+        {
+          "name": "Alpha",
+          "value": 1,
+          "metadataOffset": 31780507,
+          "encodedHex": "02"
+        },
+        {
+          "name": "Blue",
+          "value": 2,
+          "metadataOffset": 31780508,
+          "encodedHex": "04"
+        },
+        {
+          "name": "Green",
+          "value": 4,
+          "metadataOffset": 31780509,
+          "encodedHex": "08"
+        },
+        {
+          "name": "Red",
+          "value": 8,
+          "metadataOffset": 31780510,
+          "encodedHex": "10"
+        },
+        {
+          "name": "All",
+          "value": 15,
+          "metadataOffset": 31780511,
+          "encodedHex": "1e"
+        }
+      ]
+    }
+  },
+  "metadataSha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+  "nativeColorSpace": {
+    "proofUrl": "/reference/native-lighting/config.json",
+    "proofSha256": "b6fc66bca10599570ca164eb5fc9230ffd08d1aca9ce30ab6290753656d07903",
+    "playerSettings": {
+      "source": "/Users/teodev/Developer/hok-reference/package/globalgamemanagers",
+      "sha256": "f9e62995f9b85b1c7905842e97249679fc6d073bb71d73ab1076631e8f55bd72",
+      "prefixFields": [
+        {
+          "name": "productGUID",
+          "value": {
+            "data[0]": 1194258968,
+            "data[1]": 1093603221,
+            "data[2]": 2768715920,
+            "data[3]": 3401661429
+          },
+          "fileOffset": 5568,
+          "objectOffset": 0,
+          "byteLength": 16,
+          "rawHex": "18f22e47950f2f41904007a5f53bc1ca"
+        },
+        {
+          "name": "AndroidProfiler",
+          "value": false,
+          "fileOffset": 5584,
+          "objectOffset": 16,
+          "byteLength": 1,
+          "rawHex": "00"
+        },
+        {
+          "name": "AndroidFilterTouchesWhenObscured",
+          "value": false,
+          "fileOffset": 5585,
+          "objectOffset": 17,
+          "byteLength": 1,
+          "rawHex": "00"
+        },
+        {
+          "name": "AndroidEnableSustainedPerformanceMode",
+          "value": false,
+          "fileOffset": 5586,
+          "objectOffset": 18,
+          "byteLength": 2,
+          "rawHex": "0000"
+        },
+        {
+          "name": "defaultScreenOrientation",
+          "value": 4,
+          "fileOffset": 5588,
+          "objectOffset": 20,
+          "byteLength": 4,
+          "rawHex": "04000000"
+        },
+        {
+          "name": "targetDevice",
+          "value": 2,
+          "fileOffset": 5592,
+          "objectOffset": 24,
+          "byteLength": 4,
+          "rawHex": "02000000"
+        },
+        {
+          "name": "useOnDemandResources",
+          "value": false,
+          "fileOffset": 5596,
+          "objectOffset": 28,
+          "byteLength": 4,
+          "rawHex": "00000000"
+        },
+        {
+          "name": "accelerometerFrequency",
+          "value": 60,
+          "fileOffset": 5600,
+          "objectOffset": 32,
+          "byteLength": 4,
+          "rawHex": "3c000000"
+        },
+        {
+          "name": "companyName",
+          "value": "Tencent",
+          "fileOffset": 5604,
+          "objectOffset": 36,
+          "byteLength": 12,
+          "rawHex": "0700000054656e63656e7400"
+        },
+        {
+          "name": "productName",
+          "value": "Honor of Kings",
+          "fileOffset": 5616,
+          "objectOffset": 48,
+          "byteLength": 20,
+          "rawHex": "0e000000486f6e6f72206f66204b696e67730000"
+        },
+        {
+          "name": "defaultCursor",
+          "value": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "fileOffset": 5636,
+          "objectOffset": 68,
+          "byteLength": 12,
+          "rawHex": "000000000000000000000000"
+        },
+        {
+          "name": "cursorHotspot",
+          "value": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "fileOffset": 5648,
+          "objectOffset": 80,
+          "byteLength": 8,
+          "rawHex": "0000000000000000"
+        },
+        {
+          "name": "m_SplashScreenBackgroundColor",
+          "value": {
+            "r": 0.13333334028720856,
+            "g": 0.1725490242242813,
+            "b": 0.21176470816135406,
+            "a": 1.0
+          },
+          "fileOffset": 5656,
+          "objectOffset": 88,
+          "byteLength": 16,
+          "rawHex": "8988083eb1b0303ed9d8583e0000803f"
+        },
+        {
+          "name": "m_ShowUnitySplashScreen",
+          "value": false,
+          "fileOffset": 5672,
+          "objectOffset": 104,
+          "byteLength": 1,
+          "rawHex": "00"
+        },
+        {
+          "name": "m_ShowUnitySplashLogo",
+          "value": false,
+          "fileOffset": 5673,
+          "objectOffset": 105,
+          "byteLength": 3,
+          "rawHex": "000000"
+        },
+        {
+          "name": "m_SplashScreenOverlayOpacity",
+          "value": 1.0,
+          "fileOffset": 5676,
+          "objectOffset": 108,
+          "byteLength": 4,
+          "rawHex": "0000803f"
+        },
+        {
+          "name": "m_SplashScreenAnimation",
+          "value": 0,
+          "fileOffset": 5680,
+          "objectOffset": 112,
+          "byteLength": 4,
+          "rawHex": "00000000"
+        },
+        {
+          "name": "m_SplashScreenLogoStyle",
+          "value": 1,
+          "fileOffset": 5684,
+          "objectOffset": 116,
+          "byteLength": 4,
+          "rawHex": "01000000"
+        },
+        {
+          "name": "m_SplashScreenDrawMode",
+          "value": 0,
+          "fileOffset": 5688,
+          "objectOffset": 120,
+          "byteLength": 4,
+          "rawHex": "00000000"
+        },
+        {
+          "name": "m_SplashScreenBackgroundAnimationZoom",
+          "value": 1.0,
+          "fileOffset": 5692,
+          "objectOffset": 124,
+          "byteLength": 4,
+          "rawHex": "0000803f"
+        },
+        {
+          "name": "m_SplashScreenLogoAnimationZoom",
+          "value": 1.0,
+          "fileOffset": 5696,
+          "objectOffset": 128,
+          "byteLength": 4,
+          "rawHex": "0000803f"
+        },
+        {
+          "name": "m_SplashScreenBackgroundLandscapeAspect",
+          "value": 1.0,
+          "fileOffset": 5700,
+          "objectOffset": 132,
+          "byteLength": 4,
+          "rawHex": "0000803f"
+        },
+        {
+          "name": "m_SplashScreenBackgroundPortraitAspect",
+          "value": 1.0,
+          "fileOffset": 5704,
+          "objectOffset": 136,
+          "byteLength": 4,
+          "rawHex": "0000803f"
+        },
+        {
+          "name": "m_SplashScreenBackgroundLandscapeUvs",
+          "value": {
+            "x": 0.0,
+            "y": 0.0,
+            "width": 1.0,
+            "height": 1.0
+          },
+          "fileOffset": 5708,
+          "objectOffset": 140,
+          "byteLength": 16,
+          "rawHex": "00000000000000000000803f0000803f"
+        },
+        {
+          "name": "m_SplashScreenBackgroundPortraitUvs",
+          "value": {
+            "x": 0.0,
+            "y": 0.0,
+            "width": 1.0,
+            "height": 1.0
+          },
+          "fileOffset": 5724,
+          "objectOffset": 156,
+          "byteLength": 16,
+          "rawHex": "00000000000000000000803f0000803f"
+        },
+        {
+          "name": "m_SplashScreenLogos",
+          "value": [],
+          "fileOffset": 5740,
+          "objectOffset": 172,
+          "byteLength": 4,
+          "rawHex": "00000000"
+        },
+        {
+          "name": "m_SplashScreenBackgroundLandscape",
+          "value": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "fileOffset": 5744,
+          "objectOffset": 176,
+          "byteLength": 12,
+          "rawHex": "000000000000000000000000"
+        },
+        {
+          "name": "m_SplashScreenBackgroundPortrait",
+          "value": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "fileOffset": 5756,
+          "objectOffset": 188,
+          "byteLength": 12,
+          "rawHex": "000000000000000000000000"
+        },
+        {
+          "name": "m_UnitySplashLogo",
+          "value": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "fileOffset": 5768,
+          "objectOffset": 200,
+          "byteLength": 12,
+          "rawHex": "000000000000000000000000"
+        },
+        {
+          "name": "m_VirtualRealitySplashScreen",
+          "value": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "fileOffset": 5780,
+          "objectOffset": 212,
+          "byteLength": 12,
+          "rawHex": "000000000000000000000000"
+        },
+        {
+          "name": "m_HolographicTrackingLossScreen",
+          "value": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "fileOffset": 5792,
+          "objectOffset": 224,
+          "byteLength": 12,
+          "rawHex": "000000000000000000000000"
+        },
+        {
+          "name": "defaultScreenWidth",
+          "value": 1024,
+          "fileOffset": 5804,
+          "objectOffset": 236,
+          "byteLength": 4,
+          "rawHex": "00040000"
+        },
+        {
+          "name": "defaultScreenHeight",
+          "value": 768,
+          "fileOffset": 5808,
+          "objectOffset": 240,
+          "byteLength": 4,
+          "rawHex": "00030000"
+        },
+        {
+          "name": "defaultScreenWidthWeb",
+          "value": 960,
+          "fileOffset": 5812,
+          "objectOffset": 244,
+          "byteLength": 4,
+          "rawHex": "c0030000"
+        },
+        {
+          "name": "defaultScreenHeightWeb",
+          "value": 600,
+          "fileOffset": 5816,
+          "objectOffset": 248,
+          "byteLength": 4,
+          "rawHex": "58020000"
+        },
+        {
+          "name": "m_StereoRenderingPath",
+          "value": 0,
+          "fileOffset": 5820,
+          "objectOffset": 252,
+          "byteLength": 4,
+          "rawHex": "00000000"
+        },
+        {
+          "name": "m_ActiveColorSpace",
+          "value": 0,
+          "fileOffset": 5824,
+          "objectOffset": 256,
+          "byteLength": 4,
+          "rawHex": "00000000"
+        }
+      ],
+      "activeColorSpace": 0,
+      "activeColorSpaceName": "Gamma",
+      "limits": [
+        "Generic PlayerSettings parser fails on later customized arrays; bounded prefix through activeColorSpace is decoded and byte-offset proven."
+      ]
+    },
+    "limits": [
+      "Project Gamma0 and texture internalColorSpace1=sRGB are distinct source facts. Automatic Three sRGB decoding/output conversion is not selected by this policy; retain explicit source-shader/engine qualification."
+    ]
+  },
+  "rosterIndexSha256": "fe4ad5de6839a8c7001f99ee2746009deecb21c127d781bd79253ffd3d3bd191",
+  "renderers": [
+    {
+      "textureMipFields": {
+        "m_MipCount": 1,
+        "m_MipsStripped": 0,
+        "m_StreamingMipmaps": false,
+        "m_IgnoreMipmapLimit": false
+      },
+      "heroId": 105,
+      "rendererId": "hero-105-static-0",
+      "sourceRenderer": {
+        "fileKey": "1bddefeda9c81615",
+        "pathId": "-8117226488841292381",
+        "type": "MeshRenderer",
+        "sha256": "bee47e5c868f9ae9aa62f3e41e6a37920537b1e4144081c134fcdea3efac7802"
+      },
+      "sourceMesh": {
+        "fileKey": "4870ed0b5a9def73",
+        "pathId": "5925537449316018185",
+        "type": "Mesh",
+        "sha256": "dc08f41e87dd0f0dcc1607e9d54730fd16e365d546e63aa094cf865e7f51af26"
+      },
+      "materialSource": {
+        "fileKey": "41f66f46b33089c0",
+        "pathId": "-5169248511740583228",
+        "type": "Material",
+        "sha256": "9d41253897e2c6ddfcd9c373028fa24606600cd9c5807b0a78cbd8ef25343df2"
+      },
+      "meshNode": 3,
+      "groundLevel": 0.10000000149011612,
+      "mainTexture": {
+        "slot": "_MainTex",
+        "scale": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "source": {
+          "fileKey": "af61c89b1db155ab",
+          "pathId": "2758725931325412902",
+          "type": "Texture2D",
+          "sha256": "2d8cd58892a81ea127a6a263a0e9897d4d9c0c4d04102bf3a28cab7b4cf9e01b"
+        },
+        "url": "/assets/native/full-roster/hero-105-static-0-material-0-_MainTex.png",
+        "sha256": "402f8eb1b75b00cc7cd3b89da20679a9e0f7024648579b0d18699441b63f9fe4",
+        "streamKey": "9d18e6ac2f80c6c5",
+        "streamSha256": "3706774e866c4f32866e3edd3464fac5f680c5877da46a3a2e17bbe76e34f0e2",
+        "streamOffset": 0,
+        "streamSize": 576,
+        "sampler": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "textureColorSpaceRaw": 1,
+        "textureFormatRaw": 50,
+        "width": 32,
+        "height": 32
+      },
+      "vertexColorSourceAbsent": true,
+      "ordinaryMissingColor": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "textureMipFields": {
+        "m_MipCount": 1,
+        "m_MipsStripped": 0,
+        "m_StreamingMipmaps": false,
+        "m_IgnoreMipmapLimit": false
+      },
+      "heroId": 106,
+      "rendererId": "hero-106-static-0",
+      "sourceRenderer": {
+        "fileKey": "c9b62650fb594ed3",
+        "pathId": "-7101024030280996111",
+        "type": "MeshRenderer",
+        "sha256": "d95c6d540d03f7ea3b77f43a41851a2a75f89ba52f7cb52f310cf16241311347"
+      },
+      "sourceMesh": {
+        "fileKey": "4870ed0b5a9def73",
+        "pathId": "367814268350378997",
+        "type": "Mesh",
+        "sha256": "dc08f41e87dd0f0dcc1607e9d54730fd16e365d546e63aa094cf865e7f51af26"
+      },
+      "materialSource": {
+        "fileKey": "41f66f46b33089c0",
+        "pathId": "-5169248511740583228",
+        "type": "Material",
+        "sha256": "9d41253897e2c6ddfcd9c373028fa24606600cd9c5807b0a78cbd8ef25343df2"
+      },
+      "meshNode": 3,
+      "groundLevel": 0.10000000149011612,
+      "mainTexture": {
+        "slot": "_MainTex",
+        "scale": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "source": {
+          "fileKey": "af61c89b1db155ab",
+          "pathId": "2758725931325412902",
+          "type": "Texture2D",
+          "sha256": "2d8cd58892a81ea127a6a263a0e9897d4d9c0c4d04102bf3a28cab7b4cf9e01b"
+        },
+        "url": "/assets/native/full-roster/hero-106-static-0-material-0-_MainTex.png",
+        "sha256": "402f8eb1b75b00cc7cd3b89da20679a9e0f7024648579b0d18699441b63f9fe4",
+        "streamKey": "9d18e6ac2f80c6c5",
+        "streamSha256": "3706774e866c4f32866e3edd3464fac5f680c5877da46a3a2e17bbe76e34f0e2",
+        "streamOffset": 0,
+        "streamSize": 576,
+        "sampler": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "textureColorSpaceRaw": 1,
+        "textureFormatRaw": 50,
+        "width": 32,
+        "height": 32
+      },
+      "vertexColorSourceAbsent": true,
+      "ordinaryMissingColor": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "textureMipFields": {
+        "m_MipCount": 1,
+        "m_MipsStripped": 0,
+        "m_StreamingMipmaps": false,
+        "m_IgnoreMipmapLimit": false
+      },
+      "heroId": 109,
+      "rendererId": "hero-109-static-0",
+      "sourceRenderer": {
+        "fileKey": "09d1c9567b15b793",
+        "pathId": "-1594567397453632858",
+        "type": "MeshRenderer",
+        "sha256": "4945c3b20b47bd306248d395143a7b1cedf305709a942f0e7c920343e009dc48"
+      },
+      "sourceMesh": {
+        "fileKey": "4870ed0b5a9def73",
+        "pathId": "4117482840447778209",
+        "type": "Mesh",
+        "sha256": "dc08f41e87dd0f0dcc1607e9d54730fd16e365d546e63aa094cf865e7f51af26"
+      },
+      "materialSource": {
+        "fileKey": "41f66f46b33089c0",
+        "pathId": "-5169248511740583228",
+        "type": "Material",
+        "sha256": "9d41253897e2c6ddfcd9c373028fa24606600cd9c5807b0a78cbd8ef25343df2"
+      },
+      "meshNode": 3,
+      "groundLevel": 0.10000000149011612,
+      "mainTexture": {
+        "slot": "_MainTex",
+        "scale": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "source": {
+          "fileKey": "af61c89b1db155ab",
+          "pathId": "2758725931325412902",
+          "type": "Texture2D",
+          "sha256": "2d8cd58892a81ea127a6a263a0e9897d4d9c0c4d04102bf3a28cab7b4cf9e01b"
+        },
+        "url": "/assets/native/full-roster/hero-109-static-0-material-0-_MainTex.png",
+        "sha256": "402f8eb1b75b00cc7cd3b89da20679a9e0f7024648579b0d18699441b63f9fe4",
+        "streamKey": "9d18e6ac2f80c6c5",
+        "streamSha256": "3706774e866c4f32866e3edd3464fac5f680c5877da46a3a2e17bbe76e34f0e2",
+        "streamOffset": 0,
+        "streamSize": 576,
+        "sampler": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "textureColorSpaceRaw": 1,
+        "textureFormatRaw": 50,
+        "width": 32,
+        "height": 32
+      },
+      "vertexColorSourceAbsent": true,
+      "ordinaryMissingColor": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "textureMipFields": {
+        "m_MipCount": 1,
+        "m_MipsStripped": 0,
+        "m_StreamingMipmaps": false,
+        "m_IgnoreMipmapLimit": false
+      },
+      "heroId": 110,
+      "rendererId": "hero-110-static-0",
+      "sourceRenderer": {
+        "fileKey": "34bae14026aed44e",
+        "pathId": "-5176180553716968208",
+        "type": "MeshRenderer",
+        "sha256": "a5a696a778bac765850262bd60c02833e612318cf365886d0fa67cb5db15fc2d"
+      },
+      "sourceMesh": {
+        "fileKey": "4870ed0b5a9def73",
+        "pathId": "367814268350378997",
+        "type": "Mesh",
+        "sha256": "dc08f41e87dd0f0dcc1607e9d54730fd16e365d546e63aa094cf865e7f51af26"
+      },
+      "materialSource": {
+        "fileKey": "41f66f46b33089c0",
+        "pathId": "-5169248511740583228",
+        "type": "Material",
+        "sha256": "9d41253897e2c6ddfcd9c373028fa24606600cd9c5807b0a78cbd8ef25343df2"
+      },
+      "meshNode": 3,
+      "groundLevel": 0.10000000149011612,
+      "mainTexture": {
+        "slot": "_MainTex",
+        "scale": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "source": {
+          "fileKey": "af61c89b1db155ab",
+          "pathId": "2758725931325412902",
+          "type": "Texture2D",
+          "sha256": "2d8cd58892a81ea127a6a263a0e9897d4d9c0c4d04102bf3a28cab7b4cf9e01b"
+        },
+        "url": "/assets/native/full-roster/hero-110-static-0-material-0-_MainTex.png",
+        "sha256": "402f8eb1b75b00cc7cd3b89da20679a9e0f7024648579b0d18699441b63f9fe4",
+        "streamKey": "9d18e6ac2f80c6c5",
+        "streamSha256": "3706774e866c4f32866e3edd3464fac5f680c5877da46a3a2e17bbe76e34f0e2",
+        "streamOffset": 0,
+        "streamSize": 576,
+        "sampler": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "textureColorSpaceRaw": 1,
+        "textureFormatRaw": 50,
+        "width": 32,
+        "height": 32
+      },
+      "vertexColorSourceAbsent": true,
+      "ordinaryMissingColor": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "textureMipFields": {
+        "m_MipCount": 1,
+        "m_MipsStripped": 0,
+        "m_StreamingMipmaps": false,
+        "m_IgnoreMipmapLimit": false
+      },
+      "heroId": 112,
+      "rendererId": "hero-112-static-0",
+      "sourceRenderer": {
+        "fileKey": "fa57c5c2a8c76707",
+        "pathId": "-4088015515187848547",
+        "type": "MeshRenderer",
+        "sha256": "e82091baab75d18518ffef7b7715d305caa78bc8522e7adc90c67f3eee650b6d"
+      },
+      "sourceMesh": {
+        "fileKey": "4870ed0b5a9def73",
+        "pathId": "4117482840447778209",
+        "type": "Mesh",
+        "sha256": "dc08f41e87dd0f0dcc1607e9d54730fd16e365d546e63aa094cf865e7f51af26"
+      },
+      "materialSource": {
+        "fileKey": "41f66f46b33089c0",
+        "pathId": "-5169248511740583228",
+        "type": "Material",
+        "sha256": "9d41253897e2c6ddfcd9c373028fa24606600cd9c5807b0a78cbd8ef25343df2"
+      },
+      "meshNode": 3,
+      "groundLevel": 0.10000000149011612,
+      "mainTexture": {
+        "slot": "_MainTex",
+        "scale": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "source": {
+          "fileKey": "af61c89b1db155ab",
+          "pathId": "2758725931325412902",
+          "type": "Texture2D",
+          "sha256": "2d8cd58892a81ea127a6a263a0e9897d4d9c0c4d04102bf3a28cab7b4cf9e01b"
+        },
+        "url": "/assets/native/full-roster/hero-112-static-0-material-0-_MainTex.png",
+        "sha256": "402f8eb1b75b00cc7cd3b89da20679a9e0f7024648579b0d18699441b63f9fe4",
+        "streamKey": "9d18e6ac2f80c6c5",
+        "streamSha256": "3706774e866c4f32866e3edd3464fac5f680c5877da46a3a2e17bbe76e34f0e2",
+        "streamOffset": 0,
+        "streamSize": 576,
+        "sampler": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "textureColorSpaceRaw": 1,
+        "textureFormatRaw": 50,
+        "width": 32,
+        "height": 32
+      },
+      "vertexColorSourceAbsent": true,
+      "ordinaryMissingColor": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "textureMipFields": {
+        "m_MipCount": 1,
+        "m_MipsStripped": 0,
+        "m_StreamingMipmaps": false,
+        "m_IgnoreMipmapLimit": false
+      },
+      "heroId": 117,
+      "rendererId": "hero-117-static-0",
+      "sourceRenderer": {
+        "fileKey": "339999c9012ee683",
+        "pathId": "-7891926351381498812",
+        "type": "MeshRenderer",
+        "sha256": "90be552d523450a944d2762299e75d92c85c4aeea330431abf6dceb339766747"
+      },
+      "sourceMesh": {
+        "fileKey": "4870ed0b5a9def73",
+        "pathId": "367814268350378997",
+        "type": "Mesh",
+        "sha256": "dc08f41e87dd0f0dcc1607e9d54730fd16e365d546e63aa094cf865e7f51af26"
+      },
+      "materialSource": {
+        "fileKey": "41f66f46b33089c0",
+        "pathId": "-5169248511740583228",
+        "type": "Material",
+        "sha256": "9d41253897e2c6ddfcd9c373028fa24606600cd9c5807b0a78cbd8ef25343df2"
+      },
+      "meshNode": 3,
+      "groundLevel": 0.10000000149011612,
+      "mainTexture": {
+        "slot": "_MainTex",
+        "scale": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "source": {
+          "fileKey": "af61c89b1db155ab",
+          "pathId": "2758725931325412902",
+          "type": "Texture2D",
+          "sha256": "2d8cd58892a81ea127a6a263a0e9897d4d9c0c4d04102bf3a28cab7b4cf9e01b"
+        },
+        "url": "/assets/native/full-roster/hero-117-static-0-material-0-_MainTex.png",
+        "sha256": "402f8eb1b75b00cc7cd3b89da20679a9e0f7024648579b0d18699441b63f9fe4",
+        "streamKey": "9d18e6ac2f80c6c5",
+        "streamSha256": "3706774e866c4f32866e3edd3464fac5f680c5877da46a3a2e17bbe76e34f0e2",
+        "streamOffset": 0,
+        "streamSize": 576,
+        "sampler": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "textureColorSpaceRaw": 1,
+        "textureFormatRaw": 50,
+        "width": 32,
+        "height": 32
+      },
+      "vertexColorSourceAbsent": true,
+      "ordinaryMissingColor": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "textureMipFields": {
+        "m_MipCount": 1,
+        "m_MipsStripped": 0,
+        "m_StreamingMipmaps": false,
+        "m_IgnoreMipmapLimit": false
+      },
+      "heroId": 118,
+      "rendererId": "hero-118-static-0",
+      "sourceRenderer": {
+        "fileKey": "f1bf8637033463a9",
+        "pathId": "-7077250156612185441",
+        "type": "MeshRenderer",
+        "sha256": "454ef150c32378d2a20305acb72444f3d38f6122215b491c0efd19e2c68dbcf4"
+      },
+      "sourceMesh": {
+        "fileKey": "4870ed0b5a9def73",
+        "pathId": "4117482840447778209",
+        "type": "Mesh",
+        "sha256": "dc08f41e87dd0f0dcc1607e9d54730fd16e365d546e63aa094cf865e7f51af26"
+      },
+      "materialSource": {
+        "fileKey": "41f66f46b33089c0",
+        "pathId": "-5169248511740583228",
+        "type": "Material",
+        "sha256": "9d41253897e2c6ddfcd9c373028fa24606600cd9c5807b0a78cbd8ef25343df2"
+      },
+      "meshNode": 3,
+      "groundLevel": 0.10000000149011612,
+      "mainTexture": {
+        "slot": "_MainTex",
+        "scale": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "source": {
+          "fileKey": "af61c89b1db155ab",
+          "pathId": "2758725931325412902",
+          "type": "Texture2D",
+          "sha256": "2d8cd58892a81ea127a6a263a0e9897d4d9c0c4d04102bf3a28cab7b4cf9e01b"
+        },
+        "url": "/assets/native/full-roster/hero-118-static-0-material-0-_MainTex.png",
+        "sha256": "402f8eb1b75b00cc7cd3b89da20679a9e0f7024648579b0d18699441b63f9fe4",
+        "streamKey": "9d18e6ac2f80c6c5",
+        "streamSha256": "3706774e866c4f32866e3edd3464fac5f680c5877da46a3a2e17bbe76e34f0e2",
+        "streamOffset": 0,
+        "streamSize": 576,
+        "sampler": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "textureColorSpaceRaw": 1,
+        "textureFormatRaw": 50,
+        "width": 32,
+        "height": 32
+      },
+      "vertexColorSourceAbsent": true,
+      "ordinaryMissingColor": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "textureMipFields": {
+        "m_MipCount": 1,
+        "m_MipsStripped": 0,
+        "m_StreamingMipmaps": false,
+        "m_IgnoreMipmapLimit": false
+      },
+      "heroId": 123,
+      "rendererId": "hero-123-static-0",
+      "sourceRenderer": {
+        "fileKey": "6b4577ef591d7887",
+        "pathId": "-5455532378975242525",
+        "type": "MeshRenderer",
+        "sha256": "c6274eff83ef1f16c2f70ef7a3b463d0d4374d5eb21859ffd161e0a91c85d1ac"
+      },
+      "sourceMesh": {
+        "fileKey": "4870ed0b5a9def73",
+        "pathId": "367814268350378997",
+        "type": "Mesh",
+        "sha256": "dc08f41e87dd0f0dcc1607e9d54730fd16e365d546e63aa094cf865e7f51af26"
+      },
+      "materialSource": {
+        "fileKey": "41f66f46b33089c0",
+        "pathId": "-5169248511740583228",
+        "type": "Material",
+        "sha256": "9d41253897e2c6ddfcd9c373028fa24606600cd9c5807b0a78cbd8ef25343df2"
+      },
+      "meshNode": 3,
+      "groundLevel": 0.10000000149011612,
+      "mainTexture": {
+        "slot": "_MainTex",
+        "scale": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "source": {
+          "fileKey": "af61c89b1db155ab",
+          "pathId": "2758725931325412902",
+          "type": "Texture2D",
+          "sha256": "2d8cd58892a81ea127a6a263a0e9897d4d9c0c4d04102bf3a28cab7b4cf9e01b"
+        },
+        "url": "/assets/native/full-roster/hero-123-static-0-material-0-_MainTex.png",
+        "sha256": "402f8eb1b75b00cc7cd3b89da20679a9e0f7024648579b0d18699441b63f9fe4",
+        "streamKey": "9d18e6ac2f80c6c5",
+        "streamSha256": "3706774e866c4f32866e3edd3464fac5f680c5877da46a3a2e17bbe76e34f0e2",
+        "streamOffset": 0,
+        "streamSize": 576,
+        "sampler": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "textureColorSpaceRaw": 1,
+        "textureFormatRaw": 50,
+        "width": 32,
+        "height": 32
+      },
+      "vertexColorSourceAbsent": true,
+      "ordinaryMissingColor": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "textureMipFields": {
+        "m_MipCount": 1,
+        "m_MipsStripped": 0,
+        "m_StreamingMipmaps": false,
+        "m_IgnoreMipmapLimit": false
+      },
+      "heroId": 129,
+      "rendererId": "hero-129-static-0",
+      "sourceRenderer": {
+        "fileKey": "c52f057137604ccf",
+        "pathId": "4076368519150215132",
+        "type": "MeshRenderer",
+        "sha256": "c1a34aaab2897c9a68a768c3848644a7411929eaf089f371d6da35b9c11e74d4"
+      },
+      "sourceMesh": {
+        "fileKey": "4870ed0b5a9def73",
+        "pathId": "5925537449316018185",
+        "type": "Mesh",
+        "sha256": "dc08f41e87dd0f0dcc1607e9d54730fd16e365d546e63aa094cf865e7f51af26"
+      },
+      "materialSource": {
+        "fileKey": "41f66f46b33089c0",
+        "pathId": "-5169248511740583228",
+        "type": "Material",
+        "sha256": "9d41253897e2c6ddfcd9c373028fa24606600cd9c5807b0a78cbd8ef25343df2"
+      },
+      "meshNode": 3,
+      "groundLevel": 0.10000000149011612,
+      "mainTexture": {
+        "slot": "_MainTex",
+        "scale": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "source": {
+          "fileKey": "af61c89b1db155ab",
+          "pathId": "2758725931325412902",
+          "type": "Texture2D",
+          "sha256": "2d8cd58892a81ea127a6a263a0e9897d4d9c0c4d04102bf3a28cab7b4cf9e01b"
+        },
+        "url": "/assets/native/full-roster/hero-129-static-0-material-0-_MainTex.png",
+        "sha256": "402f8eb1b75b00cc7cd3b89da20679a9e0f7024648579b0d18699441b63f9fe4",
+        "streamKey": "9d18e6ac2f80c6c5",
+        "streamSha256": "3706774e866c4f32866e3edd3464fac5f680c5877da46a3a2e17bbe76e34f0e2",
+        "streamOffset": 0,
+        "streamSize": 576,
+        "sampler": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "textureColorSpaceRaw": 1,
+        "textureFormatRaw": 50,
+        "width": 32,
+        "height": 32
+      },
+      "vertexColorSourceAbsent": true,
+      "ordinaryMissingColor": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "textureMipFields": {
+        "m_MipCount": 1,
+        "m_MipsStripped": 0,
+        "m_StreamingMipmaps": false,
+        "m_IgnoreMipmapLimit": false
+      },
+      "heroId": 152,
+      "rendererId": "hero-152-static-0",
+      "sourceRenderer": {
+        "fileKey": "a91f0e44dbdee86d",
+        "pathId": "4589918012433655586",
+        "type": "MeshRenderer",
+        "sha256": "9f5f1ddba35ac79e7b9f5e6659001d85a2384f08b1d625a2aafd1391693b46b4"
+      },
+      "sourceMesh": {
+        "fileKey": "4870ed0b5a9def73",
+        "pathId": "4117482840447778209",
+        "type": "Mesh",
+        "sha256": "dc08f41e87dd0f0dcc1607e9d54730fd16e365d546e63aa094cf865e7f51af26"
+      },
+      "materialSource": {
+        "fileKey": "41f66f46b33089c0",
+        "pathId": "-5169248511740583228",
+        "type": "Material",
+        "sha256": "9d41253897e2c6ddfcd9c373028fa24606600cd9c5807b0a78cbd8ef25343df2"
+      },
+      "meshNode": 3,
+      "groundLevel": 0.10000000149011612,
+      "mainTexture": {
+        "slot": "_MainTex",
+        "scale": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "source": {
+          "fileKey": "af61c89b1db155ab",
+          "pathId": "2758725931325412902",
+          "type": "Texture2D",
+          "sha256": "2d8cd58892a81ea127a6a263a0e9897d4d9c0c4d04102bf3a28cab7b4cf9e01b"
+        },
+        "url": "/assets/native/full-roster/hero-152-static-0-material-0-_MainTex.png",
+        "sha256": "402f8eb1b75b00cc7cd3b89da20679a9e0f7024648579b0d18699441b63f9fe4",
+        "streamKey": "9d18e6ac2f80c6c5",
+        "streamSha256": "3706774e866c4f32866e3edd3464fac5f680c5877da46a3a2e17bbe76e34f0e2",
+        "streamOffset": 0,
+        "streamSize": 576,
+        "sampler": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "textureColorSpaceRaw": 1,
+        "textureFormatRaw": 50,
+        "width": 32,
+        "height": 32
+      },
+      "vertexColorSourceAbsent": true,
+      "ordinaryMissingColor": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "textureMipFields": {
+        "m_MipCount": 1,
+        "m_MipsStripped": 0,
+        "m_StreamingMipmaps": false,
+        "m_IgnoreMipmapLimit": false
+      },
+      "heroId": 153,
+      "rendererId": "hero-153-static-0",
+      "sourceRenderer": {
+        "fileKey": "43c1e8e1b12b1e68",
+        "pathId": "-4645175225930331005",
+        "type": "MeshRenderer",
+        "sha256": "8cd5d142422afc3393e6edebae3cc54b9df4e4da02f8db688a92fdcae3acca08"
+      },
+      "sourceMesh": {
+        "fileKey": "4870ed0b5a9def73",
+        "pathId": "367814268350378997",
+        "type": "Mesh",
+        "sha256": "dc08f41e87dd0f0dcc1607e9d54730fd16e365d546e63aa094cf865e7f51af26"
+      },
+      "materialSource": {
+        "fileKey": "41f66f46b33089c0",
+        "pathId": "-5169248511740583228",
+        "type": "Material",
+        "sha256": "9d41253897e2c6ddfcd9c373028fa24606600cd9c5807b0a78cbd8ef25343df2"
+      },
+      "meshNode": 3,
+      "groundLevel": 0.10000000149011612,
+      "mainTexture": {
+        "slot": "_MainTex",
+        "scale": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "source": {
+          "fileKey": "af61c89b1db155ab",
+          "pathId": "2758725931325412902",
+          "type": "Texture2D",
+          "sha256": "2d8cd58892a81ea127a6a263a0e9897d4d9c0c4d04102bf3a28cab7b4cf9e01b"
+        },
+        "url": "/assets/native/full-roster/hero-153-static-0-material-0-_MainTex.png",
+        "sha256": "402f8eb1b75b00cc7cd3b89da20679a9e0f7024648579b0d18699441b63f9fe4",
+        "streamKey": "9d18e6ac2f80c6c5",
+        "streamSha256": "3706774e866c4f32866e3edd3464fac5f680c5877da46a3a2e17bbe76e34f0e2",
+        "streamOffset": 0,
+        "streamSize": 576,
+        "sampler": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "textureColorSpaceRaw": 1,
+        "textureFormatRaw": 50,
+        "width": 32,
+        "height": 32
+      },
+      "vertexColorSourceAbsent": true,
+      "ordinaryMissingColor": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "textureMipFields": {
+        "m_MipCount": 1,
+        "m_MipsStripped": 0,
+        "m_StreamingMipmaps": false,
+        "m_IgnoreMipmapLimit": false
+      },
+      "heroId": 167,
+      "rendererId": "hero-167-static-0",
+      "sourceRenderer": {
+        "fileKey": "61acb3941367e7d1",
+        "pathId": "2918243540350523459",
+        "type": "MeshRenderer",
+        "sha256": "78cd04d9f88c87ec0b53df86fac4c76a5bfeec897b62e2f78bd14abe30f47c61"
+      },
+      "sourceMesh": {
+        "fileKey": "4870ed0b5a9def73",
+        "pathId": "367814268350378997",
+        "type": "Mesh",
+        "sha256": "dc08f41e87dd0f0dcc1607e9d54730fd16e365d546e63aa094cf865e7f51af26"
+      },
+      "materialSource": {
+        "fileKey": "41f66f46b33089c0",
+        "pathId": "-5169248511740583228",
+        "type": "Material",
+        "sha256": "9d41253897e2c6ddfcd9c373028fa24606600cd9c5807b0a78cbd8ef25343df2"
+      },
+      "meshNode": 3,
+      "groundLevel": 0.10000000149011612,
+      "mainTexture": {
+        "slot": "_MainTex",
+        "scale": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "source": {
+          "fileKey": "af61c89b1db155ab",
+          "pathId": "2758725931325412902",
+          "type": "Texture2D",
+          "sha256": "2d8cd58892a81ea127a6a263a0e9897d4d9c0c4d04102bf3a28cab7b4cf9e01b"
+        },
+        "url": "/assets/native/full-roster/hero-167-static-0-material-0-_MainTex.png",
+        "sha256": "402f8eb1b75b00cc7cd3b89da20679a9e0f7024648579b0d18699441b63f9fe4",
+        "streamKey": "9d18e6ac2f80c6c5",
+        "streamSha256": "3706774e866c4f32866e3edd3464fac5f680c5877da46a3a2e17bbe76e34f0e2",
+        "streamOffset": 0,
+        "streamSize": 576,
+        "sampler": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "textureColorSpaceRaw": 1,
+        "textureFormatRaw": 50,
+        "width": 32,
+        "height": 32
+      },
+      "vertexColorSourceAbsent": true,
+      "ordinaryMissingColor": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "textureMipFields": {
+        "m_MipCount": 1,
+        "m_MipsStripped": 0,
+        "m_StreamingMipmaps": false,
+        "m_IgnoreMipmapLimit": false
+      },
+      "heroId": 174,
+      "rendererId": "hero-174-static-0",
+      "sourceRenderer": {
+        "fileKey": "dba9b5e769a152be",
+        "pathId": "2683053927616535872",
+        "type": "MeshRenderer",
+        "sha256": "3bfe88f9435a3d474478b6be5a7987e3c6a23ea32262bb196126cbf29fb2b0b5"
+      },
+      "sourceMesh": {
+        "fileKey": "4870ed0b5a9def73",
+        "pathId": "367814268350378997",
+        "type": "Mesh",
+        "sha256": "dc08f41e87dd0f0dcc1607e9d54730fd16e365d546e63aa094cf865e7f51af26"
+      },
+      "materialSource": {
+        "fileKey": "41f66f46b33089c0",
+        "pathId": "-5169248511740583228",
+        "type": "Material",
+        "sha256": "9d41253897e2c6ddfcd9c373028fa24606600cd9c5807b0a78cbd8ef25343df2"
+      },
+      "meshNode": 3,
+      "groundLevel": 0.10000000149011612,
+      "mainTexture": {
+        "slot": "_MainTex",
+        "scale": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "source": {
+          "fileKey": "af61c89b1db155ab",
+          "pathId": "2758725931325412902",
+          "type": "Texture2D",
+          "sha256": "2d8cd58892a81ea127a6a263a0e9897d4d9c0c4d04102bf3a28cab7b4cf9e01b"
+        },
+        "url": "/assets/native/full-roster/hero-174-static-0-material-0-_MainTex.png",
+        "sha256": "402f8eb1b75b00cc7cd3b89da20679a9e0f7024648579b0d18699441b63f9fe4",
+        "streamKey": "9d18e6ac2f80c6c5",
+        "streamSha256": "3706774e866c4f32866e3edd3464fac5f680c5877da46a3a2e17bbe76e34f0e2",
+        "streamOffset": 0,
+        "streamSize": 576,
+        "sampler": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "textureColorSpaceRaw": 1,
+        "textureFormatRaw": 50,
+        "width": 32,
+        "height": 32
+      },
+      "vertexColorSourceAbsent": true,
+      "ordinaryMissingColor": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "textureMipFields": {
+        "m_MipCount": 1,
+        "m_MipsStripped": 0,
+        "m_StreamingMipmaps": false,
+        "m_IgnoreMipmapLimit": false
+      },
+      "heroId": 184,
+      "rendererId": "hero-184-static-0",
+      "sourceRenderer": {
+        "fileKey": "d7215f19e5bfcf06",
+        "pathId": "3529934452956308957",
+        "type": "MeshRenderer",
+        "sha256": "586c8e54e940c7fcc420067ceaec6261f1ac819c1609e9cc1f6a498b3e831514"
+      },
+      "sourceMesh": {
+        "fileKey": "4870ed0b5a9def73",
+        "pathId": "367814268350378997",
+        "type": "Mesh",
+        "sha256": "dc08f41e87dd0f0dcc1607e9d54730fd16e365d546e63aa094cf865e7f51af26"
+      },
+      "materialSource": {
+        "fileKey": "41f66f46b33089c0",
+        "pathId": "-5169248511740583228",
+        "type": "Material",
+        "sha256": "9d41253897e2c6ddfcd9c373028fa24606600cd9c5807b0a78cbd8ef25343df2"
+      },
+      "meshNode": 3,
+      "groundLevel": 0.10000000149011612,
+      "mainTexture": {
+        "slot": "_MainTex",
+        "scale": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "source": {
+          "fileKey": "af61c89b1db155ab",
+          "pathId": "2758725931325412902",
+          "type": "Texture2D",
+          "sha256": "2d8cd58892a81ea127a6a263a0e9897d4d9c0c4d04102bf3a28cab7b4cf9e01b"
+        },
+        "url": "/assets/native/full-roster/hero-184-static-0-material-0-_MainTex.png",
+        "sha256": "402f8eb1b75b00cc7cd3b89da20679a9e0f7024648579b0d18699441b63f9fe4",
+        "streamKey": "9d18e6ac2f80c6c5",
+        "streamSha256": "3706774e866c4f32866e3edd3464fac5f680c5877da46a3a2e17bbe76e34f0e2",
+        "streamOffset": 0,
+        "streamSize": 576,
+        "sampler": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "textureColorSpaceRaw": 1,
+        "textureFormatRaw": 50,
+        "width": 32,
+        "height": 32
+      },
+      "vertexColorSourceAbsent": true,
+      "ordinaryMissingColor": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "textureMipFields": {
+        "m_MipCount": 1,
+        "m_MipsStripped": 0,
+        "m_StreamingMipmaps": false,
+        "m_IgnoreMipmapLimit": false
+      },
+      "heroId": 193,
+      "rendererId": "hero-193-static-0",
+      "sourceRenderer": {
+        "fileKey": "81a9ba44333eee45",
+        "pathId": "5985352451022446349",
+        "type": "MeshRenderer",
+        "sha256": "be11a11ff1ff7b866b88c1e1345fbf50e607d2e04c4c09b83139af580d6c2ee1"
+      },
+      "sourceMesh": {
+        "fileKey": "4870ed0b5a9def73",
+        "pathId": "367814268350378997",
+        "type": "Mesh",
+        "sha256": "dc08f41e87dd0f0dcc1607e9d54730fd16e365d546e63aa094cf865e7f51af26"
+      },
+      "materialSource": {
+        "fileKey": "41f66f46b33089c0",
+        "pathId": "-5169248511740583228",
+        "type": "Material",
+        "sha256": "9d41253897e2c6ddfcd9c373028fa24606600cd9c5807b0a78cbd8ef25343df2"
+      },
+      "meshNode": 3,
+      "groundLevel": 0.10000000149011612,
+      "mainTexture": {
+        "slot": "_MainTex",
+        "scale": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "source": {
+          "fileKey": "af61c89b1db155ab",
+          "pathId": "2758725931325412902",
+          "type": "Texture2D",
+          "sha256": "2d8cd58892a81ea127a6a263a0e9897d4d9c0c4d04102bf3a28cab7b4cf9e01b"
+        },
+        "url": "/assets/native/full-roster/hero-193-static-0-material-0-_MainTex.png",
+        "sha256": "402f8eb1b75b00cc7cd3b89da20679a9e0f7024648579b0d18699441b63f9fe4",
+        "streamKey": "9d18e6ac2f80c6c5",
+        "streamSha256": "3706774e866c4f32866e3edd3464fac5f680c5877da46a3a2e17bbe76e34f0e2",
+        "streamOffset": 0,
+        "streamSize": 576,
+        "sampler": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "textureColorSpaceRaw": 1,
+        "textureFormatRaw": 50,
+        "width": 32,
+        "height": 32
+      },
+      "vertexColorSourceAbsent": true,
+      "ordinaryMissingColor": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "textureMipFields": {
+        "m_MipCount": 1,
+        "m_MipsStripped": 0,
+        "m_StreamingMipmaps": false,
+        "m_IgnoreMipmapLimit": false
+      },
+      "heroId": 537,
+      "rendererId": "hero-537-static-0",
+      "sourceRenderer": {
+        "fileKey": "fa9a1e11a8a5a171",
+        "pathId": "-1037055739341690063",
+        "type": "MeshRenderer",
+        "sha256": "d523b15359748a1eb6a5b628e7927d94076876498cea4e38167ed68734ac2f95"
+      },
+      "sourceMesh": {
+        "fileKey": "4870ed0b5a9def73",
+        "pathId": "367814268350378997",
+        "type": "Mesh",
+        "sha256": "dc08f41e87dd0f0dcc1607e9d54730fd16e365d546e63aa094cf865e7f51af26"
+      },
+      "materialSource": {
+        "fileKey": "41f66f46b33089c0",
+        "pathId": "-5169248511740583228",
+        "type": "Material",
+        "sha256": "9d41253897e2c6ddfcd9c373028fa24606600cd9c5807b0a78cbd8ef25343df2"
+      },
+      "meshNode": 3,
+      "groundLevel": 0.10000000149011612,
+      "mainTexture": {
+        "slot": "_MainTex",
+        "scale": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "source": {
+          "fileKey": "af61c89b1db155ab",
+          "pathId": "2758725931325412902",
+          "type": "Texture2D",
+          "sha256": "2d8cd58892a81ea127a6a263a0e9897d4d9c0c4d04102bf3a28cab7b4cf9e01b"
+        },
+        "url": "/assets/native/full-roster/hero-537-static-0-material-0-_MainTex.png",
+        "sha256": "402f8eb1b75b00cc7cd3b89da20679a9e0f7024648579b0d18699441b63f9fe4",
+        "streamKey": "9d18e6ac2f80c6c5",
+        "streamSha256": "3706774e866c4f32866e3edd3464fac5f680c5877da46a3a2e17bbe76e34f0e2",
+        "streamOffset": 0,
+        "streamSize": 576,
+        "sampler": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "textureColorSpaceRaw": 1,
+        "textureFormatRaw": 50,
+        "width": 32,
+        "height": 32
+      },
+      "vertexColorSourceAbsent": true,
+      "ordinaryMissingColor": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "textureMipFields": {
+        "m_MipCount": 1,
+        "m_MipsStripped": 0,
+        "m_StreamingMipmaps": false,
+        "m_IgnoreMipmapLimit": false
+      },
+      "heroId": 538,
+      "rendererId": "hero-538-static-0",
+      "sourceRenderer": {
+        "fileKey": "b605f865641e47c5",
+        "pathId": "3439507196174247576",
+        "type": "MeshRenderer",
+        "sha256": "e86927411d0509da3832a5722ed9466edc2be78a37aad15fc5256ae3ecee29ad"
+      },
+      "sourceMesh": {
+        "fileKey": "4870ed0b5a9def73",
+        "pathId": "367814268350378997",
+        "type": "Mesh",
+        "sha256": "dc08f41e87dd0f0dcc1607e9d54730fd16e365d546e63aa094cf865e7f51af26"
+      },
+      "materialSource": {
+        "fileKey": "41f66f46b33089c0",
+        "pathId": "-5169248511740583228",
+        "type": "Material",
+        "sha256": "9d41253897e2c6ddfcd9c373028fa24606600cd9c5807b0a78cbd8ef25343df2"
+      },
+      "meshNode": 3,
+      "groundLevel": 0.10000000149011612,
+      "mainTexture": {
+        "slot": "_MainTex",
+        "scale": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "source": {
+          "fileKey": "af61c89b1db155ab",
+          "pathId": "2758725931325412902",
+          "type": "Texture2D",
+          "sha256": "2d8cd58892a81ea127a6a263a0e9897d4d9c0c4d04102bf3a28cab7b4cf9e01b"
+        },
+        "url": "/assets/native/full-roster/hero-538-static-0-material-0-_MainTex.png",
+        "sha256": "402f8eb1b75b00cc7cd3b89da20679a9e0f7024648579b0d18699441b63f9fe4",
+        "streamKey": "9d18e6ac2f80c6c5",
+        "streamSha256": "3706774e866c4f32866e3edd3464fac5f680c5877da46a3a2e17bbe76e34f0e2",
+        "streamOffset": 0,
+        "streamSize": 576,
+        "sampler": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "textureColorSpaceRaw": 1,
+        "textureFormatRaw": 50,
+        "width": 32,
+        "height": 32
+      },
+      "vertexColorSourceAbsent": true,
+      "ordinaryMissingColor": [
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "limits": [
+    "No active hero/shadow draw was captured at the retained legal gate; this is ordinary source-path default behavior, not a live draw observation.",
+    "Dynamic additional vertex streams, scripts rewriting mesh colors and active platform/variant overrides remain independent.",
+    "Conclusion joins retained GLES lowering; no unexamined Vulkan/Metal implementation parity is asserted.",
+    "No full-roster envelope/schema/App/renderer mutation performed by this investigation.",
+    "No primary-pass inference is needed for the retained one-subshader/one-pass static shader, but active platform/keyword variant selection is still not observed.",
+    "Engine missing COLOR0 proof does not establish complete gamma/texture sampling/output parity.",
+    "No App/renderer/shader implementation changed in this source-policy task."
+  ]
+}

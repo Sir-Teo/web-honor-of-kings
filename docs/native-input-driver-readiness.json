@@ -1,0 +1,123 @@
+{
+  "recordedAt": "2026-10-28T17:01:14.080623+00:00",
+  "state": "Authorized; timed joystick and combat gestures executed and visibly advanced native tutorial throughVictory.",
+  "purpose": "Autonomously sustain native tutorial joystick movement.",
+  "priorTests": [
+    "CUA short drag did not progress movement.",
+    "Concurrent held click and target scroll did not change measured actor position.",
+    "Native A/Left keyboard tests did not visibly advance tutorial."
+  ],
+  "observations": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-retreat-held-scroll-before-1028-a.json",
+      "sha256": "207059b5a7a372d8f955882f8ff7788ae483359e3be2b931304480129502b84e",
+      "positionRawInt3": [
+        18507,
+        0,
+        -10917
+      ],
+      "frameBracket": [
+        199417,
+        199450
+      ]
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-retreat-held-scroll-after-1028-a.json",
+      "sha256": "1533fd94a23fac6fb06521a93da4a9680c658120795525f1370874755081cd53",
+      "positionRawInt3": [
+        18507,
+        0,
+        -10917
+      ],
+      "frameBracket": [
+        202258,
+        202284
+      ]
+    }
+  ],
+  "driver": "/Users/teodev/Developer/web-honor-of-kings/tools/interaction/drive_android_joystick.py",
+  "driverSha256": "3f772c4a0e4a073a9909a1f8443229374ef6ce5e2b702f752c85b91458f73b0a",
+  "display": [
+    1280,
+    720
+  ],
+  "plan": {
+    "start": [
+      176,
+      575
+    ],
+    "end": [
+      68,
+      575
+    ],
+    "durationMs": 3000,
+    "mechanism": "Android input touchscreen swipe"
+  },
+  "preflight": "Actual gamePID3236 running; Android focusedwindow is selected game; physical display1280x720 withoutoverride. inputhelp confirms timed swipe and explicitUP support.",
+  "guards": [
+    "Only task-local emulator-5554 and exactgamepackage.",
+    "Duration0.5..10seconds and inboundscoordinates.",
+    "Fresh receipt onexecution; UP attempted in finally.",
+    "No processrestart, hook, directnativefunctioncall or processmemorywrite."
+  ],
+  "scopeRestriction": "Computer-use tool requires explicit user request before using a different UI automation mechanism. A choice is pending; no approval inferred.",
+  "latestReadOnlyPreflight": {
+    "at": "2026-10-28T18:09:23.247063+00:00",
+    "passed": true,
+    "serial": "emulator-5554",
+    "pid": 3236,
+    "physicalDisplay": [
+      1280,
+      720
+    ],
+    "gameFocused": true,
+    "inputExecuted": false,
+    "pendingHumanMethodAuthorization": true
+  },
+  "authorization": {
+    "receivedAt": "2026-10-28",
+    "humanAnswer": "Use ADB for emulator gestures",
+    "scope": "Movement and combat gestures in task-local emulator; method authorization persists"
+  },
+  "currentMethodAuthorizationPending": false,
+  "historicalPreflightNote": "Earlier pendingHumanMethodAuthorization fields are historical, before the explicit answer.",
+  "verifiedOutcomes": [
+    "Source-bound endpoint changed from[18507,0,-10917] to[8695,0,-11537] after first left gesture",
+    "Second left gesture visibly advanced toTutorial4/5",
+    "Crowd-control anddamage presses advanced toTutorial5/5",
+    "Skillupgrade advanced toChallenge1/3",
+    "Native Victoryscreenobserved; ContinuedtoNewHeroAngela/Scorchetteaward",
+    "NewHeroOKledtoanewbattleintroduction; no native menu/login parity inferred"
+  ],
+  "latestDriverDragSupport": {
+    "path": "tools/interaction/drive_android_joystick.py",
+    "sha256": "f455f6087aefc2776e897fdd18832d6c45c9b8ca0d9b8098a2b849367dc0737c",
+    "added": "--drag FROM_X FROM_Y TO_X TO_Y, exclusive with direction/point, unchanged physical display/focus/PID/bounded duration guards and guaranteed UP",
+    "validated": [
+      "python compile",
+      "dry-run exact command review",
+      "source roster scroll observed with a fresh execution receipt"
+    ],
+    "receipt": "/Users/teodev/Developer/hok-reference/recovered/native-core-solo-scroll-1028-f.json",
+    "limits": "Historical driver/receipt hashes remain historical. Screen gestures do not prove game-frame timing."
+  },
+  "latestDriverTapSupport": {
+    "path": "tools/interaction/drive_android_joystick.py",
+    "sha256": "7d5f2122d36b0dd7c4e54a94fee2912109cd1b36a8ae7fd4cec7635a45d5719d",
+    "added": "--tap X Y uses an ordinary short SDK tap, while timed press/drag remain separate; successful SDK taps emit their own UP",
+    "validated": [
+      "python compile",
+      "dry-run command review",
+      "native Solo panel open/close observed with source-app focus/display/PID guards"
+    ],
+    "receipts": [
+      "/Users/teodev/Developer/hok-reference/recovered/native-core-solo-open-panel-tap-1028-h.json",
+      "/Users/teodev/Developer/hok-reference/recovered/native-core-solo-close-panel-tap-1028-h.json"
+    ],
+    "images": [
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-core-solo-tap-open-1028-h.png",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-core-solo-tap-close-1028-h.png"
+    ],
+    "limits": "SDK/host times do not establish native game-frame timing. Earlier driver hashes/receipts stay historical."
+  }
+}

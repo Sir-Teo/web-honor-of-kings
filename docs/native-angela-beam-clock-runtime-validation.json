@@ -1,0 +1,96 @@
+{
+  "recordedAt": "2026-10-28T15:08:31.473429+00:00",
+  "authority": "Scoped source/CPU integration and browser GPU validation. Full fidelity remains active and unfulfilled.",
+  "checks": [
+    {
+      "command": "npm test",
+      "passed": 570,
+      "failed": 0,
+      "durationMs": 8763.660833,
+      "log": "/tmp/hok-angela-beam-clock-runtime-tests.log",
+      "sha256": "7ff90f12479a51ea0a675d8d7542d4e58c2fa24ab145afde55378d4927ec30d1"
+    },
+    {
+      "command": "npm run build",
+      "result": "passed",
+      "viteSeconds": 4.52,
+      "log": "/tmp/hok-angela-beam-clock-runtime-build.log",
+      "sha256": "ffc066fffc7146ae7e30d147d3b02621d2327dcff8797911427498390bf61167",
+      "warning": "Existing chunk-size advisory"
+    }
+  ],
+  "changes": {
+    "s3Geometry": "Ordinary Box24 source pose/3D closest-point arithmetic replaces generic beam hit region for source-configured practice hero/lane spheres. Target centerY is retained.",
+    "s1Animation": "Game-supplied ordinary Angela Spell1 applies exact conditional legacy speed1.063164472579956 to authenticated source clip. Inspector clocks and automaticIdle/Run reset to1.",
+    "s3Inspector": "New /?inspectBeam=angela uses original8-vertex/4-triangle uninstanced beam mesh and source additive materials; glow on prepared square. Caller whiteRGBA and time/UV probes are explicit."
+  },
+  "integrationFixtures": [
+    "Raw forward endpoint12650 inclusive/12651 excluded for selected400-radius target; width1400 inclusive/1401 excluded; behind-caster\u2212650 inclusive/\u2212651 excluded.",
+    "Arthur centerY200 retained: actor elevation4.2 touches vertical boundary;4.201 misses. Old simulationradius9999 does not expand the source box.",
+    "Game S1 conditional clock produces exact corresponding source bone-local pose; public unscaled playback andIdle reset are preserved."
+  ],
+  "browser": {
+    "ultimateUrl": "http://127.0.0.1:5173/?inspectBeam=angela",
+    "beam": "Authenticated blob10,1draw,source uninstanced mesh,whiteRGB/alpha1",
+    "glow": "Authenticated blob8,1draw,prepared square,whiteRGB/alpha1,explicitUVTime.x0.5",
+    "observedAlphaBits": 0,
+    "sourceColorMaskContract": "OriginalRGB-only mask equivalent for stored channels only on checked opaque default framebuffer withALPHA_BITS0;RGBA/offscreen targets reject.",
+    "practiceUrl": "http://127.0.0.1:5173/",
+    "observedPractice": "Angela live cast after source speed change,5source cards, no captured runtime warnings/errors. Not a native clock/pose differential measurement.",
+    "capturedWarningErrorLogs": []
+  },
+  "practicePolicies": [
+    "Box24/no585510/11/12 and configured source sphere dimensions are explicit practice selections. Browser-owned shapes use clear flags in a common flat frame; native current installation/overrides remain unproved.",
+    "Current trigger pose follows caster position and existing browser beam angle. Native parenting, aim-command conversion, rotation and optional projection remain separate. Render scaling is not a collision multiplier.",
+    "S1 uses the retained original Spell1 and chosen ordinary legacy entry. Browser clock/reset/single-action transitions remain; native layer1/crossfade0.15/state reuse/interruption and idle timing are not implemented.",
+    "Ultimate material preview applies no particle instance/AGE/hierarchy transform, size11, emission or UV-scroll script. Active nativeLOD/program/globals remain unobserved."
+  ],
+  "remaining": [
+    "Full S3 particle transform/COLOR0/attachment and world visual integration.",
+    "Upstream touch input, installed collision shapes/flags, targeting/selection and full native scheduling/navigation.",
+    "Isolated native damage/HP comparison and complete output/shield/death/lifecycle behavior.",
+    "Other skills/heroes/UI/audio/network/roster/world rendering fidelity."
+  ],
+  "sourceSha256": {
+    "src/game.ts": "6d20e4ba6f2b61a1f5d5de5132052924da554fba97780a3d49b29d2b5af5327a",
+    "src/native-animation.ts": "b18d0dcb57a172caec48e30117263c1c4fc13bdd0684adee3518cf544f2ece86",
+    "src/native-legacy-pose-player.ts": "67d9b7385e7248313c3f68356345d8b768d5ac7fc85a3799223a8f19fbfb4956",
+    "src/native-legacy-pose.ts": "f0aef3bce289aa6c0920510dc05726ed12975834911ce54931d2e359d7133567",
+    "src/native-legacy-pose-profile.ts": "3b3332b6b8e27595700adac2f687dca8e3e745b3082f5b96ac9820b360322ded",
+    "src/native-battlefield.ts": "da10643afa38603426d5f98a4bd734991c226d8ccff1ff78c28ad3d34a7f62a3",
+    "src/main.ts": "50df94edb8d34350e9b0c534a041e1dd3f763eb5887f24780ffab4d47b1bb3cc",
+    "src/native-presentation-renderer.ts": "ab63647441cbf0b1b0e3307b4ea3d5e6e5d8153f72b46acec88c407e0988e211",
+    "src/native-angela-s3-viewer.ts": "9511c6e84f5cf525d8fa89ee58faeb0f522c967176771b24279b9882e98452a6",
+    "src/native-angela-s3-material.ts": "ce4ba736c73d53d16c867b9e718925b0847d396ea40a7bb872358092eebcf515",
+    "src/native-angela-s3-material-profile.ts": "add5e7bfadb6f8198197a6ae79453673008a5d9b836c3f677e7c7486e4d9fc6c",
+    "src/native-angela-s3-prepared-mesh.ts": "ae70498723bf266e36c4b940cf5ad963a7b0fc14435ba4468837add1d2fcbf02",
+    "src/native-angela-s3-collision.ts": "435847a85e70afaf269d5a143ed11115e614569326d0eb37fe320048e90c088c",
+    "src/native-angela-s3-collision-profile.ts": "f5081c528c334502eefed6bc9d4a89ca9cb6c5331d37295e9cf27492308bfd44",
+    "src/native-angela-s3-practice-pose.ts": "866f8c772a8b485845e0ebfbf982cdbf78df4bbc53470bf7dcdc2ae743609b28",
+    "src/native-angela-s1-animation.ts": "aaa0657eb02e2e3cd5b274394a7bd27f57b90640427bacf4f709ecc773b7e004",
+    "src/native-angela-s1-animation-profile.ts": "d4b6552b21056f31bfae2985b66889227db70f72625cfbaa545423f90d5edcc4",
+    "src/native-actor-collision-config-profile.ts": "a8072b6398a1e1e474658b978885083a773c934285e291759c1edd3836623832",
+    "src/native-projectile-direction.ts": "cac532e3ef08b6e9a911c335da99fc80888f03c41adbab1f549aa07e4beb599e",
+    "src/native-projectile-spawn.ts": "7c1551810674c52396bcb9309b72376524b26b97b41206eef4aacca886df7788",
+    "src/native-angela-s2-initial-impact.ts": "47844e3171ad300aa62527439b65fcacd24699f8400139477b641990989d2039",
+    "tests/game.test.mjs": "9bb727c075d5a7e7307297c5e6afa34782de15f4d65e71fbf9f8544216a6f449",
+    "tests/native-source-animator.test.mjs": "6bf62f189ccb4d397b5c925099589885a121008b6ebd77930b4807432cd96f56",
+    "tests/native-angela-s1-animation.test.mjs": "8ffd901a6a89fd61fabd4d03be4804cc2b728c63ca73f14e4a628350f465cf21",
+    "tests/native-angela-s3-material.test.mjs": "98a8bdf9043b1031446ea033c1c95f5ece7245059119e1cd9c74a643855b6741",
+    "tests/native-angela-s3-collision.test.mjs": "bc9edf5665e141f80abaf3b692fb47ffbec6d0273c0c0d21b38959e6d8606418",
+    "tests/native-angela-s3-practice-pose.test.mjs": "fa1c53ee618054bf80835f3e230e62a38af74bca7e4f48d02013a9cb1a863b1c",
+    "public/reference/native-combat/angela-s1-animation.json": "91bf999c28c7fef79b04b9d680130787f58a6a6a15a7162e493fb13d53da130d",
+    "public/reference/native-combat/angela-s3-geometry.json": "e2fd0e2308c7431b7b38e53bebb3c2e4f60031e5a6b6887ad79fa4b5234ef7c5",
+    "public/reference/native-combat/angela-s3-practice-adapter.json": "948039b617c61d82723cd5b11c306e4024cdf2c3237f35ec5c958044ccdd8364",
+    "public/reference/native-projectiles/angela-s3-material.json": "859ad27f0a9fb057a156140350ae36019145aa71b7584714a78618d868873e80",
+    "public/reference/native-projectiles/angela-s3-lod4-inputs.json": "c8cd56d620a0b4b63706028fcbe3ce00be52b470c7582f883a2b98510115fcea",
+    "public/reference/native-projectiles/angela-s3-visual.json": "1f448f2fbedac207c2f01e3a153379a8ea372e115f46ca86a402b67c44b6fec5",
+    "public/assets/native/effects/angela-s3/manifest.json": "7a33c75bf1f42e4765cc81c6c3e5ac705f094bc078e77144a4bbd21140cecdd0",
+    "public/assets/native/heroes/source-animations/angela-Spell1-92c7f84a00d4941f.json": "4d1de8f60d96ef08970a3805e1c2047d7d837468216c4dc4744f87414bbd81cf"
+  },
+  "proofImages": {
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-s3-beam-material.png": "395705f3e9f26bdeee2a85c6748030df6e6fd4031449edfc88dcfe2a3afe0a7c",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-s3-glow-material.png": "247565ad98620ae722b7a9b3f932237f6682d68ed918c9501877ce3fcc53f49c",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-s1-source-clock-cast.png": "608099bb44797a5f5ef5e91c933be7c52ca75b5eb5bad47887fd0659b8c089b4"
+  }
+}

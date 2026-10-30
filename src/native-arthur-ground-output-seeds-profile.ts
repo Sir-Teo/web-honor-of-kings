@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_GROUND_OUTPUT_SEEDS_SOURCE={"url":"/reference/native-combat/arthur-position-ground-output-seeds.json","sha256":"51d228fe1cb812b620995a7edad22b6a96d90923a2cbeb43f168ee0780d92806"} as const;

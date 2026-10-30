@@ -1,0 +1,1523 @@
+{
+  "schemaVersion": 1,
+  "authority": "Host Unicorn execution of exact retained ARM64 code with caller-populated explicit geometry packets; not native process observation or target invocation.",
+  "dependencies": {
+    "hit2d": {
+      "url": "/reference/native-combat/angela-s1-hit2d.json",
+      "sha256": "558a0ab7f1b73532a38400edcefc64da7be6d8d466328694006f9d66c6dac513"
+    },
+    "collision": {
+      "url": "/reference/native-combat/angela-s1-collision.json",
+      "sha256": "485378ccab6482c43d309ecd2d734b7eae7d5cc366a935c954f2b679027a7c5e"
+    }
+  },
+  "nativeImageSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40",
+  "emulation": {
+    "engine": "Unicorn ARM64",
+    "retainedCode": [
+      {
+        "name": "box sphere2D predicate",
+        "rva": "0x3892e18",
+        "length": 400,
+        "sha256": "369bf48cbbbc1cb0b8d15f784b3cedbe8498ee094c9b8a46013b09e653581b97"
+      },
+      {
+        "name": "box closest-point helper",
+        "rva": "0x38942b4",
+        "length": 732,
+        "sha256": "e04ee233c40c25978809ef145142afc5337afcd445eb1a7df91302d794701635"
+      },
+      {
+        "name": "ordinary box bound arithmetic",
+        "rva": "0x3891848",
+        "length": 96,
+        "sha256": "df9d3d43e67daa64a358f7216804183f9b1503baac4cf78614b22b87aa79af83"
+      }
+    ],
+    "stubs": {
+      "update": "No-op: supplied geometry is already updated and ordinary.",
+      "currentCenter": "Returns object+48 caller-populated common-coordinate packet, flagd1; no coordinate conversion branch.",
+      "otherExternalCalls": "None permitted by supplied flags/code path. Unmapped calls fail emulation."
+    },
+    "coordinatePackets": "Explicit signed32 XYZ, Y0, common frame bytec0 and initialized byted1. Axis packets have same flags.",
+    "observedOrdinarySourceBoxBoundRaw": 5656,
+    "nativeTargetCalls": 0
+  },
+  "profile": {
+    "halfWidthRaw": 750,
+    "halfDepthRaw": 750,
+    "fullHeightRaw": 8000,
+    "ordinaryBoundRaw": 5656,
+    "axisBasis": 1000,
+    "closestPointProductDivisor": 1000000,
+    "sourceConfiguredTargetRadiusUsed": false
+  },
+  "arithmetic": {
+    "dot": "signed32 SUB for sphere-center, signed32 MUL/MADD sum, clamp to\u00b1750000.",
+    "projection": "For each component of eachaxis: signed64 axisComponent*clampedDot; add sign*500000 then signed truncation /1000000. Add each individually rounded contribution to center with signed32 wrapping.",
+    "distance": "Signed32 center differences, signed64 squared terms and signed64 wrapped sum; compare signed<=radiusSquared. Preserve native overflow behavior.",
+    "bound": "Signed32 add radius+5656; compare current horizontal center distanceSquared against signed64 squared bound before closestpoint. Bound5656 independently emulated from source full dimensions.",
+    "scope": "Current-position box/sphere2D predicate only. False result may fall through to native3D caller predicate; no full collision admission claim."
+  },
+  "fixtures": [
+    {
+      "index": 0,
+      "boxCenterRaw": {
+        "x": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "z": 1000
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "z": 0
+      },
+      "effectiveSphereRadiusRaw": 1,
+      "closestPointRaw": {
+        "x": 0,
+        "z": 0
+      },
+      "overlap2D": true,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 1,
+      "boxCenterRaw": {
+        "x": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "z": 1000
+      },
+      "sphereCenterRaw": {
+        "x": 850,
+        "z": 0
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 750,
+        "z": 0
+      },
+      "overlap2D": true,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 2,
+      "boxCenterRaw": {
+        "x": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "z": 1000
+      },
+      "sphereCenterRaw": {
+        "x": 851,
+        "z": 0
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 750,
+        "z": 0
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 3,
+      "boxCenterRaw": {
+        "x": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "z": 1000
+      },
+      "sphereCenterRaw": {
+        "x": 810,
+        "z": 830
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 750,
+        "z": 750
+      },
+      "overlap2D": true,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 4,
+      "boxCenterRaw": {
+        "x": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "z": 1000
+      },
+      "sphereCenterRaw": {
+        "x": 811,
+        "z": 830
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 750,
+        "z": 750
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 5,
+      "boxCenterRaw": {
+        "x": 10000,
+        "z": -20000
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "z": -600
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "z": 800
+      },
+      "sphereCenterRaw": {
+        "x": 11000,
+        "z": -20000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 10960,
+        "z": -19970
+      },
+      "overlap2D": true,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 6,
+      "boxCenterRaw": {
+        "x": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 707,
+        "z": -707
+      },
+      "forwardAxisRaw": {
+        "x": 707,
+        "z": 707
+      },
+      "sphereCenterRaw": {
+        "x": 1100,
+        "z": 0
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1060,
+        "z": 0
+      },
+      "overlap2D": true,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 7,
+      "boxCenterRaw": {
+        "x": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 707,
+        "z": -707
+      },
+      "forwardAxisRaw": {
+        "x": 707,
+        "z": 707
+      },
+      "sphereCenterRaw": {
+        "x": 1161,
+        "z": 0
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1060,
+        "z": 0
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 8,
+      "boxCenterRaw": {
+        "x": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 707,
+        "z": -707
+      },
+      "forwardAxisRaw": {
+        "x": 707,
+        "z": 707
+      },
+      "sphereCenterRaw": {
+        "x": -1161,
+        "z": 0
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": -1060,
+        "z": 0
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 9,
+      "boxCenterRaw": {
+        "x": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "z": -600
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "z": 800
+      },
+      "sphereCenterRaw": {
+        "x": 700,
+        "z": 700
+      },
+      "effectiveSphereRadiusRaw": 0,
+      "closestPointRaw": {
+        "x": 562,
+        "z": 516
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 10,
+      "boxCenterRaw": {
+        "x": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "z": -600
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "z": 800
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "z": 100000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": -150,
+        "z": 1050
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 11,
+      "boxCenterRaw": {
+        "x": 2147483600,
+        "z": -2147483600
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "z": -600
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "z": 800
+      },
+      "sphereCenterRaw": {
+        "x": -2147483600,
+        "z": 2147483600
+      },
+      "effectiveSphereRadiusRaw": 200,
+      "closestPointRaw": {
+        "x": -2147483600,
+        "z": 2147483600
+      },
+      "overlap2D": true,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 12,
+      "boxCenterRaw": {
+        "x": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 707,
+        "z": -707
+      },
+      "forwardAxisRaw": {
+        "x": 707,
+        "z": 707
+      },
+      "sphereCenterRaw": {
+        "x": 2147483647,
+        "z": -2147483648
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "z": 0
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 13,
+      "boxCenterRaw": {
+        "x": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "z": -600
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "z": 800
+      },
+      "sphereCenterRaw": {
+        "x": 50000,
+        "z": 50000
+      },
+      "effectiveSphereRadiusRaw": 2147483647,
+      "closestPointRaw": {
+        "x": 1050,
+        "z": 150
+      },
+      "overlap2D": true,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 14,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "z": 1000
+      },
+      "sphereCenterRaw": {
+        "x": 1983,
+        "z": -3572
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1983,
+        "z": -3572
+      },
+      "overlap2D": true,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 15,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "z": 1000
+      },
+      "sphereCenterRaw": {
+        "x": 1984,
+        "z": -3571
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1984,
+        "z": -3571
+      },
+      "overlap2D": true,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 16,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "z": 1000
+      },
+      "sphereCenterRaw": {
+        "x": 1985,
+        "z": -3570
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1984,
+        "z": -3571
+      },
+      "overlap2D": true,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 17,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "z": 1000
+      },
+      "sphereCenterRaw": {
+        "x": -66,
+        "z": -4222
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 484,
+        "z": -4222
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 18,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "z": 1000
+      },
+      "sphereCenterRaw": {
+        "x": 3233,
+        "z": -5098
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1984,
+        "z": -5071
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 19,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 0,
+        "z": -1000
+      },
+      "forwardAxisRaw": {
+        "x": 1000,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1983,
+        "z": -3572
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1983,
+        "z": -3572
+      },
+      "overlap2D": true,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 20,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 0,
+        "z": -1000
+      },
+      "forwardAxisRaw": {
+        "x": 1000,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1984,
+        "z": -3571
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1984,
+        "z": -3571
+      },
+      "overlap2D": true,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 21,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 0,
+        "z": -1000
+      },
+      "forwardAxisRaw": {
+        "x": 1000,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1985,
+        "z": -3570
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1984,
+        "z": -3571
+      },
+      "overlap2D": true,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 22,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 0,
+        "z": -1000
+      },
+      "forwardAxisRaw": {
+        "x": 1000,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": -66,
+        "z": -4222
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 484,
+        "z": -4222
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 23,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 0,
+        "z": -1000
+      },
+      "forwardAxisRaw": {
+        "x": 1000,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 3233,
+        "z": -5098
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1984,
+        "z": -5071
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 24,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "z": -600
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "z": 800
+      },
+      "sphereCenterRaw": {
+        "x": 1983,
+        "z": -3572
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1804,
+        "z": -3811
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 25,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "z": -600
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "z": 800
+      },
+      "sphereCenterRaw": {
+        "x": 1984,
+        "z": -3571
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1804,
+        "z": -3811
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 26,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "z": -600
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "z": 800
+      },
+      "sphereCenterRaw": {
+        "x": 1985,
+        "z": -3570
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1804,
+        "z": -3811
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 27,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "z": -600
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "z": 800
+      },
+      "sphereCenterRaw": {
+        "x": -66,
+        "z": -4222
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 214,
+        "z": -4432
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 28,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "z": -600
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "z": 800
+      },
+      "sphereCenterRaw": {
+        "x": 3233,
+        "z": -5098
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 2181,
+        "z": -4309
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 29,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 707,
+        "z": -707
+      },
+      "forwardAxisRaw": {
+        "x": 707,
+        "z": 707
+      },
+      "sphereCenterRaw": {
+        "x": 1983,
+        "z": -3572
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1764,
+        "z": -3791
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 30,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 707,
+        "z": -707
+      },
+      "forwardAxisRaw": {
+        "x": 707,
+        "z": 707
+      },
+      "sphereCenterRaw": {
+        "x": 1984,
+        "z": -3571
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1764,
+        "z": -3791
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 31,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 707,
+        "z": -707
+      },
+      "forwardAxisRaw": {
+        "x": 707,
+        "z": 707
+      },
+      "sphereCenterRaw": {
+        "x": 1985,
+        "z": -3570
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1764,
+        "z": -3791
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 32,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 707,
+        "z": -707
+      },
+      "forwardAxisRaw": {
+        "x": 707,
+        "z": 707
+      },
+      "sphereCenterRaw": {
+        "x": -66,
+        "z": -4222
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 174,
+        "z": -4321
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 33,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 707,
+        "z": -707
+      },
+      "forwardAxisRaw": {
+        "x": 707,
+        "z": 707
+      },
+      "sphereCenterRaw": {
+        "x": 3233,
+        "z": -5098
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 2294,
+        "z": -4321
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 34,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 600,
+        "z": 800
+      },
+      "forwardAxisRaw": {
+        "x": -800,
+        "z": 600
+      },
+      "sphereCenterRaw": {
+        "x": 1983,
+        "z": -3572
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1804,
+        "z": -3811
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 35,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 600,
+        "z": 800
+      },
+      "forwardAxisRaw": {
+        "x": -800,
+        "z": 600
+      },
+      "sphereCenterRaw": {
+        "x": 1984,
+        "z": -3571
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1804,
+        "z": -3811
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 36,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 600,
+        "z": 800
+      },
+      "forwardAxisRaw": {
+        "x": -800,
+        "z": 600
+      },
+      "sphereCenterRaw": {
+        "x": 1985,
+        "z": -3570
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1804,
+        "z": -3811
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 37,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 600,
+        "z": 800
+      },
+      "forwardAxisRaw": {
+        "x": -800,
+        "z": 600
+      },
+      "sphereCenterRaw": {
+        "x": -66,
+        "z": -4222
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 214,
+        "z": -4432
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 38,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": 600,
+        "z": 800
+      },
+      "forwardAxisRaw": {
+        "x": -800,
+        "z": 600
+      },
+      "sphereCenterRaw": {
+        "x": 3233,
+        "z": -5098
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 2181,
+        "z": -4309
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 39,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": -707,
+        "z": 707
+      },
+      "forwardAxisRaw": {
+        "x": -707,
+        "z": -707
+      },
+      "sphereCenterRaw": {
+        "x": 1983,
+        "z": -3572
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1764,
+        "z": -3791
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 40,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": -707,
+        "z": 707
+      },
+      "forwardAxisRaw": {
+        "x": -707,
+        "z": -707
+      },
+      "sphereCenterRaw": {
+        "x": 1984,
+        "z": -3571
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1764,
+        "z": -3791
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 41,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": -707,
+        "z": 707
+      },
+      "forwardAxisRaw": {
+        "x": -707,
+        "z": -707
+      },
+      "sphereCenterRaw": {
+        "x": 1985,
+        "z": -3570
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 1764,
+        "z": -3791
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 42,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": -707,
+        "z": 707
+      },
+      "forwardAxisRaw": {
+        "x": -707,
+        "z": -707
+      },
+      "sphereCenterRaw": {
+        "x": -66,
+        "z": -4222
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 174,
+        "z": -4321
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    },
+    {
+      "index": 43,
+      "boxCenterRaw": {
+        "x": 1234,
+        "z": -4321
+      },
+      "rightAxisRaw": {
+        "x": -707,
+        "z": 707
+      },
+      "forwardAxisRaw": {
+        "x": -707,
+        "z": -707
+      },
+      "sphereCenterRaw": {
+        "x": 3233,
+        "z": -5098
+      },
+      "effectiveSphereRadiusRaw": 250,
+      "closestPointRaw": {
+        "x": 2294,
+        "z": -4321
+      },
+      "overlap2D": false,
+      "hostAccessorCalls": [
+        "update-noop",
+        "update-noop",
+        "current-center",
+        "current-center",
+        "current-center",
+        "current-center"
+      ]
+    }
+  ],
+  "conditions": [
+    "Caller supplies already-updated original ordinary sourcebox center and horizontal1000-basis axes, common frame and nativeinteger coordinates.",
+    "Rightaxis=(forward.z,-forward.x); approximatelynormalized integer axis, no browser floating rotation or re-normalization inside helper.",
+    "Caller separately admits sphere target family and effective radius; configured-source browser policy is a distinct explicit choice.",
+    "No later geometry modifier, special bit2 box update, CalcUpAxis or coordinate conversion branch."
+  ],
+  "limits": [
+    "No inferred sweep, cadence, target category, successful hit or finalnativeHP behavior.",
+    "Configured target radius and current native radius remain distinct. Tutorial shapes do not populate fixtures.",
+    "Full native3D fallback and other shape families remain outside the module."
+  ]
+}

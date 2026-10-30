@@ -1,0 +1,2 @@
+// Generated; source defaults with runtime/feature qualifications retained.
+export const NATIVE_ANGELA_TOUCH_SELECTION = {"wheelMode":0,"strategy":"DefaultLimitCursorPos","strategyAdjustsCursor":false,"joystickSize":210,"ordinaryRadiusForm":110,"initialIndicatorMode":1,"matchedFormScaleKnown":false,"proofSha256":"c715b1e0cc190e120b9ac6dfa2862f5d5aa74e75c9f337c8dc40862719915509","proofUrl":"/reference/native-combat/angela-s1-touch-selection.json"} as const;

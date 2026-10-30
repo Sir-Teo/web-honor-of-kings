@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import json,hashlib,struct
+from capstone import Cs,CS_ARCH_ARM64,CS_MODE_ARM
+from probe_native_s3_alignment2_instance import fixture,data,raw,p
+root=Path(__file__).resolve().parents[2];sha=lambda b:hashlib.sha256(b).hexdigest();f32=lambda x:struct.unpack('<f',struct.pack('<f',x))[0]
+up=root/'public/reference/native-projectiles/angela-s3-particle-transform.json';parent=json.loads(up.read_text());old=parent['conditionalTransformCache']['fixtures'];cases=[]
+for x in old:
+ cases.append(dict(cachedMatrix3c=x['cachedMatrix3cColumnMajor'],cachedWorldQuaternion7c=x['cachedWorldQuaternion7c'],cachedParticleScale154=x['cachedParticleScale154'],particlePosition=[0,0,0],particleSize=x['instanceInputs']['size'],particleAxis=[0,0,0],rawParticleGuard3c8=0))
+identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]
+for q,pos,scale,size,axis,guard in[([0,0,0,1],[2,-3,4],[1,2,.5],11,[0,0,1],0),([0,f32(.70710678),0,f32(.70710678)],[2,-3,4],[.5,2,3],17.6,[1,0,0],0),([.5,.5,.5,.5],[-2,3,-4],[3,.5,2],4,[1,2,3],0),([.5,.5,.5,.5],[1,2,3],[1,1,1],11,[0,0,0],100)]:
+ cases.append(dict(cachedMatrix3c=identity,cachedWorldQuaternion7c=q,cachedParticleScale154=scale,particlePosition=pos,particleSize=f32(size),particleAxis=axis,rawParticleGuard3c8=guard))
+cases.append(dict(cachedMatrix3c=old[2]['cachedMatrix3cColumnMajor'],cachedWorldQuaternion7c=[f32(x)for x in[.18257418,.36514836,.54772258,.73029673]],cachedParticleScale154=[.75,1.125,2.75],particlePosition=[1.25,-3.5,4.125],particleSize=f32(.334),particleAxis=[.2,.3,.4],rawParticleGuard3c8=0))
+fixtures=[fixture(x)for x in cases]
+for i in range(3):assert fixtures[i]['matrix']==old[i]['conditionalInstanceMatrixColumnMajor']
+consts={hex(a):list(struct.unpack('<4f',data(a,16)))for a in[0x156d60,0x14e790,0x157d10,0x157850,0x157860,0x153540,0x1543e0,0x156cb0,0x14e1b0]}
+code=[]
+for name,a,n in[('alignment2 quaternion basis',0x1a87444,0xbc),('zero-angle size position input',0x1a964cc,0xb4),('zero-angle matrix construction',0x1a96738,0x2c8),('position scale basis pivot output',0x1a96a00,0x12c)]:
+ b=data(a,n);code.append(dict(name=name,rva=hex(a),byteCount=n,sha256=sha(b),bytesHex=b.hex(),assembly=[f'{i.address:x}: {i.mnemonic} {i.op_str}'for i in Cs(CS_ARCH_ARM64,CS_MODE_ARM).disasm(b,a)]))
+proof={'schemaVersion':1,'scope':'Conditional mode4/alignment2 zero-angle instance arithmetic on explicit prepared source-native inputs. No cache construction or birth/simulation/live admission.','engine':{'path':str(p),'sha256':sha(raw)},'upstreamFixtureSnapshot':{'url':'/reference/native-projectiles/angela-s3-particle-transform.json','sha256AtExtraction':sha(up.read_bytes()),'firstThreeFixtureMatricesExactlyEqual':True},'sourceConstants':consts,'code':code,'fixtures':fixtures,'requiredBranch':{'sourceAlignmentRaw':2,'alignmentBasisOverrideBit29':False,'size3D':False,'rotation3D':False,'particleRotation':0,'incomingRotation':0,'flip':[0,0,0],'pivot':[0,0,0]},'formula':{'basis':'Exact retained quaternion lane operations; cached quaternion is not normalized by helper.','translation':'cache.col3 + cache.col2*particle.z + cache.col1*particle.y + cache.col0*particle.x, native operation order.','linear':'With admitted zero-angle rotation, source rotation matrix is identity. Componentwise cachedParticleScale154 then scalar size (or zero if raw3c8>=100) precede left multiplication by alignment2 basis.','normalBasis':'Source helper emits alignment basis before size/cache-scale application; preserved separately.','reflection':'Explicit reflected-x output uses C*M*C and C*normalBasis*C, with C=diag(-1,1,1,1); source-native cached inputs are never silently reflected.'},'limits':['Only zero scalar/incoming rotation and non3D size/rotation are supported; arbitrary nonzero engine polynomial/axis rotation is rejected.','The particle-axis vector remains explicit and finite. For zero angle its value does not affect the proved matrix; independent host fixtures cover zero, unit and nonunit axes.','No hierarchy TRS builder, emitter/cache selector, age, seed, emission, birth-state, lifetime, current particle, final COLOR0 or runtime source gate is inferred.','Raw3c8 is kept as a source scalar guard, without inventing its gameplay meaning. Values>=100 collapse scaled geometry per source; translation remains.','Exact float32 fused arithmetic is implemented for the admitted branch. Subnormal/overflow quaternion/cache inputs are rejected by the public helper to avoid asserting native FPCR/exception parity outside ordinary finite geometry.']}
+out=root/'public/reference/native-projectiles/angela-s3-instance-arithmetic.json';out.write_text(json.dumps(proof,indent=2)+'\n');digest=sha(out.read_bytes());print(out,digest)
+import re
+module=root/'src/native-angela-s3-instance.ts'
+if module.exists():module.write_text(re.sub(r"(sha256:')[0-9a-f]{64}('} as const;)",lambda m:m[1]+digest+m[2],module.read_text(),count=1))

@@ -1,0 +1,193 @@
+{
+  "checkpoint": "Structure root release, homing flight, accepted-count ramp, true-mode counter and deferred primary hurt Game integration",
+  "createdAt": "2026-10-29T03:53:58.994010+00:00",
+  "status": "Core gameplay fidelity remains unfulfilled",
+  "scope": "Core match gameplay only",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "067fe06dcfb848d2a0789d39a7b0b7b8330be41a054fa1f08a4e1c81015679bf",
+      "bytes": 182885
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "1d382cfd710f1c5d0375c161d50763f938a0d8b57d39efc0f4aca05c5f615837",
+      "bytes": 26370
+    },
+    {
+      "path": "src/browser-structure-flight.ts",
+      "sha256": "5f8eeb1385b6b0f96da4c1908bc2ec4613cab88b36379b017ff9c5416d36266b",
+      "bytes": 4934
+    },
+    {
+      "path": "src/browser-structure-counter.ts",
+      "sha256": "ac32f82df8ef10ebc3d3e553a755d60279d04aef8033a4a897aeda57c48bcfa9",
+      "bytes": 4655
+    },
+    {
+      "path": "src/native-structure-projectile.ts",
+      "sha256": "8b69980a40fb1375a8dcc0db3e0099600b2c4efe6281e5f7dcb857b8ab21a67a",
+      "bytes": 6542
+    },
+    {
+      "path": "src/native-structure-release-schedule.ts",
+      "sha256": "1acddcf7a095da59951d756df31fdbd4f30aa02ca025013584f04314b9990400",
+      "bytes": 4231
+    },
+    {
+      "path": "src/native-structure-counter.ts",
+      "sha256": "62d966442f8a9c98f3f37334a3d70438bdd8f7888d452813bbf56996e3f339a2",
+      "bytes": 5496
+    },
+    {
+      "path": "src/native-structure-counter-config-profile.ts",
+      "sha256": "2786effe9c498bda366d516d927327c885f9d1909e5811d31dbc5d30660ef1bb",
+      "bytes": 3725
+    },
+    {
+      "path": "src/native-structure-counter-mode.ts",
+      "sha256": "8149ee93335727b594c96c354057615814591eefe5624837206abcfd850e9feb",
+      "bytes": 2880
+    },
+    {
+      "path": "src/native-structure-counter-mode-profile.ts",
+      "sha256": "9f76f993d06f9373e8fb76428adf65259f6fc2dadce40e28fa2fb0ed05bc676e",
+      "bytes": 14001
+    },
+    {
+      "path": "src/native-structure-hurt-actions.ts",
+      "sha256": "29a978b73dbd50002724eb8dd0d29512a42288d8a9d72f057ae4e7356374f745",
+      "bytes": 5014
+    },
+    {
+      "path": "tests/browser-structure-flight.test.mjs",
+      "sha256": "fe475bd862430b1d569bb418df43a19d0d649e25bf84539de83381026cea341d",
+      "bytes": 4105
+    },
+    {
+      "path": "tests/browser-structure-game.test.mjs",
+      "sha256": "780cd0f6da78b1d13df07e11f480b5bce677cf19cff13e62fc35b25e34a8dca1",
+      "bytes": 9658
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/structure-projectiles.json",
+      "sha256": "5329a54ba921b80ad0cf5cebd456992dd7cb41449c9731a9f47b0da8c5050f1c",
+      "bytes": 28748
+    },
+    {
+      "path": "public/reference/native-combat/structure-release-schedule.json",
+      "sha256": "dbac747814dc76876c9cd42d1efe7ebd3041c77c89c663fee63835826f3cf280",
+      "bytes": 33950
+    },
+    {
+      "path": "public/reference/native-combat/structure-counter-lifecycle.json",
+      "sha256": "86031566a9a447f5e12a432ffff777c3f80635ad08a05d42e16f43506c7b8954",
+      "bytes": 54933
+    },
+    {
+      "path": "public/reference/native-combat/structure-counter-config.json",
+      "sha256": "09d24147b4be59f01074cc5eff63f1a3c9f04584453e5a7e0a842263c98b42e3",
+      "bytes": 13909
+    },
+    {
+      "path": "public/reference/native-combat/structure-counter-mode.json",
+      "sha256": "c1eb991efb0b28d536ded4d9fb025ac6ca0748a6058ff8b400895933831327a3",
+      "bytes": 66407
+    },
+    {
+      "path": "public/reference/native-combat/structure-hurt-actions.json",
+      "sha256": "58f8575e0360f32ffd7cc47e59a4dc89fc7ad7e122fc5552a734ebb0f3894b7c",
+      "bytes": 72625
+    },
+    {
+      "path": "public/reference/native-combat/structure-ramp.json",
+      "sha256": "1a700d43b1b4e7dba042be3f29ce9a141f0a9b2b37a4596a2827dd4ce94f8449",
+      "bytes": 24376
+    }
+  ],
+  "validation": {
+    "fullTests": {
+      "passed": 1285,
+      "failed": 0,
+      "milliseconds": 15715.147916,
+      "log": {
+        "path": "/tmp/hok-structure-mode-all-tests.log",
+        "sha256": "e3389caeb7d76de5df185623b6040efcd827010d88134323e0ac7aaab2549f3f",
+        "bytes": 132897
+      }
+    },
+    "focusedBrowserCompositionTests": {
+      "passed": 20,
+      "failed": 0,
+      "milliseconds": 381.698083,
+      "log": {
+        "path": "/tmp/hok-structure-mode-game-focused.log",
+        "sha256": "5a0cfde0dfb2b7a3ab7118dbadd6dbec427b0055a99deab40a2a1f0856a8a541",
+        "bytes": 2247
+      }
+    },
+    "build": {
+      "success": true,
+      "viteSeconds": 6.03,
+      "log": {
+        "path": "/tmp/hok-structure-mode-build.log",
+        "sha256": "bf5c777a236444b7e52c9f9b8d7673ca129e2601780086ff1af38bd36417e1f4",
+        "bytes": 2421
+      }
+    },
+    "builtBrowser": {
+      "url": "http://127.0.0.1:4173/",
+      "trace": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-structure-combat-1028.json",
+        "sha256": "bb82d8bf3ef73a5766efd2d2858fd0462c42b92078c4662e50188ceec60bab4b",
+        "bytes": 2064
+      },
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-structure-combat-1028.png",
+        "sha256": "93eb1b38bd8d87f17c587763c415e856cb8f095c9c6735fd12daa665fe5e7b80",
+        "bytes": 167674
+      },
+      "laterReleasedChildren": 123,
+      "laterQueuedPrimaryHurts": 117,
+      "laterAppliedPrimaryHurts": 117,
+      "laterPendingPrimaryHurts": 0,
+      "counterPolicy": "source-kind1-pvp16-true",
+      "warningsErrors": [],
+      "qualification": "Normal controls and AI live match pipeline observed; read-only DOM counters establish browser structure activity. This is not isolated native-vs-browser HP, projectile GPU, cadence or full packet equality."
+    }
+  },
+  "integrated": [
+    "All20 placed structures/12 configured rows use six recovered projectile families; root Tick0 requires positive action time and creates a child pending a separate later positive chosen manager pass",
+    "Towers use15000 raw/s with fresh300 equality waiting; crystals use12000 raw/s and first-positive movement. Source birth affines and configured current target ActorInfo destinations feed integer homing",
+    "Current controller count is published at child entry to select tower track13/14, separately from the accepted hero-attack UseParam count snapshot retained for damage",
+    "All27 retained kind1 map rows matching PVP16 source scene select bTowerWarmerAlways=true. Same hero ignores timeout in this branch; different valid targets reset count and retain720",
+    "True-context target loss uses strict-inside prepared cached730 square; regular update uses strict-outside current reach and remembered target; configured1500/2200 timeouts remain source data",
+    "Tower ramp adds6000 per accepted count after first capped30000; crystal ramp adds5000 capped20000, through the original primary coefficient and accepted snapshot",
+    "Arrival requests deferred actor2 stop separately from residual5000ms child lifetime; stopped/pending bodies are omitted from both renderers",
+    "Primary50000/500009/50001 hurt actions wait the next chosen manager pass and strict>2 local action-ms. Physical raw amount has no property36/D4 term; current defense applies at hurt tick",
+    "Ordinary configured hero/lane recipients are excluded by complete source secondary filters. Special52700/unknown families remain outside this admission",
+    "Explicit impact receipts preserve stable execution victim and unresolved additional trigger2 query; no bystander interception inference"
+  ],
+  "browserPolicies": [
+    "Variable integer browser manager passes and root/child unit rate1/1 with no auxiliary update; exact native global controller/CD action phase not established",
+    "Basic CD arms at browser accepted attack; browser target priority remains minion-first then nearest hero",
+    "Source mode flag bound across all matching retained PVP16 rows without selecting an invented unique native mapID; active context override chain remains qualified",
+    "Prepared cached730 equals configured basic reach squared; actual cached730 producer/current value remains unbound",
+    "Controller state50==1/3d5 gate selectedfalse and visibility alltrue; neither state gate is equated with unit.dead. ForceCountOne/root3b8 context3a0 selectedfalse",
+    "Configured static ActorInfo, ordinary primary pose, common cell0, ActorRoot380=0 and source current browser heading/elevation are prepared inputs",
+    "AD sampled at root release, accepted count at accepted attack, current branch at child entry and defense at hurt tick are explicitly chosen composition phases",
+    "Source death cancels prerelease root; released child and hurt survive while source Unit remains. Dead/invalid target cleanup is browser policy",
+    "Known execution victim HP path admitted while source trigger2 candidate query remains unresolved; unknown configured target families are not silently admitted",
+    "Projectile visuals remain generic gold bodies; native Logic→Lerp, particle and parent attachment are not ported"
+  ],
+  "remaining": [
+    "Impact-phase actor2 shape/query lifecycle and native candidate enumeration/visibility/camp gates",
+    "Actual source controller state50/3d5, cached730 producer, forceCountOne3a0 and full acquisition/abort callback ordering",
+    "Native organ protection area scan and modifier receiver; existing no-minion/protection proxies remain",
+    "Complete damage packet, critical/shield/hooks and HP event behavior",
+    "Native frame cadence/action manager/CD phase and Logic→Lerp rendering/particles",
+    "Full playable roster, bot/skill navigation, jungle spawn producers and broader core combat fidelity"
+  ]
+}

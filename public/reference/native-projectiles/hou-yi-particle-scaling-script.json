@@ -1,0 +1,344 @@
+{
+  "sourceVersion": "12.1.1.6",
+  "component": {
+    "identity": "8c73899b9e1aae43:8767689007341897411",
+    "data": {
+      "m_GameObject": {
+        "m_FileID": 2,
+        "m_PathID": 5299666006847270634
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+        "m_FileID": 1,
+        "m_PathID": -5931034348610433631
+      },
+      "m_Name": "",
+      "particleScale": 0.800000011920929,
+      "alsoScaleGameobject": 1,
+      "scriptGenerated": 0
+    },
+    "serializedTypeOldHash": "7a8a5581425858310bb3d535d07ef2bc",
+    "scriptId": "d5be09f4213ce3ccd8b9ba98da21987d",
+    "fileSha256": "feb4231b28e1fdc09edfb4e760c9ad3175d009fd38237c00eaa58e867da6bf10"
+  },
+  "virtualExternal": {
+    "path": "unity_buildin_payload/resourcesvolumecontext.asset",
+    "guid": "00000000000000000001000000000000",
+    "engineRemapProved": false
+  },
+  "script": {
+    "identity": "852a4b0a375f5cbc:-5931034348610433631",
+    "data": {
+      "m_Name": "ParticleScaler",
+      "m_ExecutionOrder": 0,
+      "m_PropertiesHash": {
+        "bytes[0]": 122,
+        "bytes[1]": 138,
+        "bytes[2]": 85,
+        "bytes[3]": 129,
+        "bytes[4]": 66,
+        "bytes[5]": 88,
+        "bytes[6]": 88,
+        "bytes[7]": 49,
+        "bytes[8]": 11,
+        "bytes[9]": 179,
+        "bytes[10]": 213,
+        "bytes[11]": 53,
+        "bytes[12]": 208,
+        "bytes[13]": 126,
+        "bytes[14]": 242,
+        "bytes[15]": 188
+      },
+      "m_ClassName": "ParticleScaler",
+      "m_Namespace": "",
+      "m_AssemblyName": "Scripts.Plugins.dll"
+    },
+    "objectSha256": "5417cd848ae99d6ae892e9b8537d0c120151066836f27384793bda8cf931a3d9",
+    "fileSha256": "49aafd2680288f87b8deb869164ccd2becd81809dcc64ce29704657e30fe9b42",
+    "uniqueSamePathId": true,
+    "samePropertiesHashMatchesInRetainedScriptFile": [
+      "-5931034348610433631"
+    ]
+  },
+  "metadata": {
+    "sha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+    "typeIndex": 12523,
+    "namespace": "",
+    "name": "ParticleScaler",
+    "image": "Scripts.Plugins.dll",
+    "fields": [
+      {
+        "index": 62686,
+        "name": "particleScale",
+        "typeIndex": 88612
+      },
+      {
+        "index": 62687,
+        "name": "alsoScaleGameobject",
+        "typeIndex": 39349
+      },
+      {
+        "index": 62688,
+        "name": "m_curScale",
+        "typeIndex": 88612
+      },
+      {
+        "index": 62689,
+        "name": "scriptGenerated",
+        "typeIndex": 39353
+      },
+      {
+        "index": 62690,
+        "name": "m_inited",
+        "typeIndex": 39349
+      },
+      {
+        "index": 62691,
+        "name": "particles",
+        "typeIndex": 34724
+      }
+    ]
+  },
+  "il2cppSha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86",
+  "code": [
+    {
+      "name": "OnCreate",
+      "rva": "0x7eb5ae0",
+      "bytesHex": "c0035fd6",
+      "sha256": "110f46b5b35c069160560c6ad6786f647dd44e8760a52a46fc22dbbcd7630b91",
+      "assembly": [
+        "7eb5ae0: ret "
+      ]
+    },
+    {
+      "name": "OnGet",
+      "rva": "0x7eb5ae4",
+      "bytesHex": "fd7bbea9f30b00f9fd030091e86003d0e1031faaf30300aa08a142f900013fd668924039a8000034602240bd01102e1e0020211e81000054f30b40f9fd7bc2a8c0035fd6e86003d0e00313aaf30b40f9e1031f2ae2031faa03ad42f9fd7bc2a860001fd6",
+      "sha256": "b896a1cd311a52c1b158b9a415d61ed0b7929a4388cf71be601fa3f0d70be891",
+      "assembly": [
+        "7eb5ae4: stp x29, x30, [sp, #-0x20]!",
+        "7eb5ae8: str x19, [sp, #0x10]",
+        "7eb5aec: mov x29, sp",
+        "7eb5af0: adrp x8, #0xead3000",
+        "7eb5af4: mov x1, xzr",
+        "7eb5af8: mov x19, x0",
+        "7eb5afc: ldr x8, [x8, #0x540]",
+        "7eb5b00: blr x8",
+        "7eb5b04: ldrb w8, [x19, #0x24]",
+        "7eb5b08: cbz w8, #0x7eb5b1c",
+        "7eb5b0c: ldr s0, [x19, #0x20]",
+        "7eb5b10: fmov s1, #1.00000000",
+        "7eb5b14: fcmp s0, s1",
+        "7eb5b18: b.ne #0x7eb5b28",
+        "7eb5b1c: ldr x19, [sp, #0x10]",
+        "7eb5b20: ldp x29, x30, [sp], #0x20",
+        "7eb5b24: ret ",
+        "7eb5b28: adrp x8, #0xead3000",
+        "7eb5b2c: mov x0, x19",
+        "7eb5b30: ldr x19, [sp, #0x10]",
+        "7eb5b34: mov w1, wzr",
+        "7eb5b38: mov x2, xzr",
+        "7eb5b3c: ldr x3, [x8, #0x558]",
+        "7eb5b40: ldp x29, x30, [sp], #0x20",
+        "7eb5b44: br x3"
+      ]
+    },
+    {
+      "name": "OnRecycle",
+      "rva": "0x7eb5b48",
+      "bytesHex": "c0035fd6",
+      "sha256": "110f46b5b35c069160560c6ad6786f647dd44e8760a52a46fc22dbbcd7630b91",
+      "assembly": [
+        "7eb5b48: ret "
+      ]
+    },
+    {
+      "name": "Start",
+      "rva": "0x7eb5b4c",
+      "bytesHex": "fd7bbea9f30b00f9fd030091e86003d0e1031faaf30300aa08a142f900013fd668924039a8000034602240bd01102e1e0020211e81000054f30b40f9fd7bc2a8c0035fd6e86003d0e00313aaf30b40f9e1031f2ae2031faa03ad42f9fd7bc2a860001fd6",
+      "sha256": "b896a1cd311a52c1b158b9a415d61ed0b7929a4388cf71be601fa3f0d70be891",
+      "assembly": [
+        "7eb5b4c: stp x29, x30, [sp, #-0x20]!",
+        "7eb5b50: str x19, [sp, #0x10]",
+        "7eb5b54: mov x29, sp",
+        "7eb5b58: adrp x8, #0xead3000",
+        "7eb5b5c: mov x1, xzr",
+        "7eb5b60: mov x19, x0",
+        "7eb5b64: ldr x8, [x8, #0x540]",
+        "7eb5b68: blr x8",
+        "7eb5b6c: ldrb w8, [x19, #0x24]",
+        "7eb5b70: cbz w8, #0x7eb5b84",
+        "7eb5b74: ldr s0, [x19, #0x20]",
+        "7eb5b78: fmov s1, #1.00000000",
+        "7eb5b7c: fcmp s0, s1",
+        "7eb5b80: b.ne #0x7eb5b90",
+        "7eb5b84: ldr x19, [sp, #0x10]",
+        "7eb5b88: ldp x29, x30, [sp], #0x20",
+        "7eb5b8c: ret ",
+        "7eb5b90: adrp x8, #0xead3000",
+        "7eb5b94: mov x0, x19",
+        "7eb5b98: ldr x19, [sp, #0x10]",
+        "7eb5b9c: mov w1, wzr",
+        "7eb5ba0: mov x2, xzr",
+        "7eb5ba4: ldr x3, [x8, #0x558]",
+        "7eb5ba8: ldp x29, x30, [sp], #0x20",
+        "7eb5bac: br x3"
+      ]
+    },
+    {
+      "name": "Init",
+      "rva": "0x7eb5bb0",
+      "bytesHex": "fd7bbda9f50b00f9fd030091f44f02a914c503f0f30300aa88d26f39e800003468964039a8010034f44f42a9f50b40f9fd7bc3a8c0035fd6e09b03d02100805200600891350080527f22a19595d22f3968964039a8feff3528008052601a40bde99b03d00a5903d0e00313aa2100805268960039602200bd484d42f9220d41f900013fd6601600f9e8ffff17",
+      "sha256": "55e51e61af9431089ee88dfad1d4399a80e0895f2ce465cf228013fc3c0e3a09",
+      "assembly": [
+        "7eb5bb0: stp x29, x30, [sp, #-0x30]!",
+        "7eb5bb4: str x21, [sp, #0x10]",
+        "7eb5bb8: mov x29, sp",
+        "7eb5bbc: stp x20, x19, [sp, #0x20]",
+        "7eb5bc0: adrp x20, #0xf758000",
+        "7eb5bc4: mov x19, x0",
+        "7eb5bc8: ldrb w8, [x20, #0xbf4]",
+        "7eb5bcc: cbz w8, #0x7eb5be8",
+        "7eb5bd0: ldrb w8, [x19, #0x25]",
+        "7eb5bd4: cbz w8, #0x7eb5c08",
+        "7eb5bd8: ldp x20, x19, [sp, #0x20]",
+        "7eb5bdc: ldr x21, [sp, #0x10]",
+        "7eb5be0: ldp x29, x30, [sp], #0x30",
+        "7eb5be4: ret ",
+        "7eb5be8: adrp x0, #0xf233000",
+        "7eb5bec: mov w1, #1",
+        "7eb5bf0: add x0, x0, #0x218",
+        "7eb5bf4: mov w21, #1",
+        "7eb5bf8: bl #0xe6fe5f4",
+        "7eb5bfc: strb w21, [x20, #0xbf4]",
+        "7eb5c00: ldrb w8, [x19, #0x25]",
+        "7eb5c04: cbnz w8, #0x7eb5bd8",
+        "7eb5c08: mov w8, #1",
+        "7eb5c0c: ldr s0, [x19, #0x18]",
+        "7eb5c10: adrp x9, #0xf233000",
+        "7eb5c14: adrp x10, #0xe9d7000",
+        "7eb5c18: mov x0, x19",
+        "7eb5c1c: mov w1, #1",
+        "7eb5c20: strb w8, [x19, #0x25]",
+        "7eb5c24: str s0, [x19, #0x20]",
+        "7eb5c28: ldr x8, [x10, #0x498]",
+        "7eb5c2c: ldr x2, [x9, #0x218]",
+        "7eb5c30: blr x8",
+        "7eb5c34: str x0, [x19, #0x28]",
+        "7eb5c38: b #0x7eb5bd8"
+      ]
+    },
+    {
+      "name": "ApplyScale default",
+      "rva": "0x7eb5c5c",
+      "bytesHex": "e96003d008704039002040bde203012ae3031faa24b542f9e103082a80001fd6",
+      "sha256": "994e0ac19ba0110f285a7cbc30bbb2164d80a71b1b25e56ae5446ad7a8d7653a",
+      "assembly": [
+        "7eb5c5c: adrp x9, #0xead3000",
+        "7eb5c60: ldrb w8, [x0, #0x1c]",
+        "7eb5c64: ldr s0, [x0, #0x20]",
+        "7eb5c68: mov w2, w1",
+        "7eb5c6c: mov x3, xzr",
+        "7eb5c70: ldr x4, [x9, #0x568]",
+        "7eb5c74: mov w1, w8",
+        "7eb5c78: br x4"
+      ]
+    },
+    {
+      "name": "ApplyScale full",
+      "rva": "0x7eb5c98",
+      "bytesHex": "e923bc6dfd7b01a9fd430091f51300f9f44f03a9e86003d0f503012ae1031faaf403022a0840201ef30300aa08a142f900013fd6486d03b00041201e612240bde0031faa089144f900013fd60821201e0d040054e0030037d5010036e86b03b0e00313aae1031faa082d46f900013fd6a00300b4e86b03f00041201e0141201e0241201ee1031faa08f543f900013fd6602240bde86003d081020012e00313aae2031faa0919201e08c542f92041201e00013fd6e86003d02041201ee00313aae1031faa08c942f900013fd6682200bdf44f43a9fd7b41a9f51340f9e923c46cc0035fd6e0b4fcb0003c1e9131869f95",
+      "sha256": "4b555674e3f87aece9b50e7c58efe7ebfc6a327ee2dc2e0b70b107b4e0d21b1a",
+      "assembly": [
+        "7eb5c98: stp d9, d8, [sp, #-0x40]!",
+        "7eb5c9c: stp x29, x30, [sp, #0x10]",
+        "7eb5ca0: add x29, sp, #0x10",
+        "7eb5ca4: str x21, [sp, #0x20]",
+        "7eb5ca8: stp x20, x19, [sp, #0x30]",
+        "7eb5cac: adrp x8, #0xead3000",
+        "7eb5cb0: mov w21, w1",
+        "7eb5cb4: mov x1, xzr",
+        "7eb5cb8: mov w20, w2",
+        "7eb5cbc: fmov s8, s0",
+        "7eb5cc0: mov x19, x0",
+        "7eb5cc4: ldr x8, [x8, #0x540]",
+        "7eb5cc8: blr x8",
+        "7eb5ccc: adrp x8, #0xec5e000",
+        "7eb5cd0: fmov s0, s8",
+        "7eb5cd4: ldr s1, [x19, #0x20]",
+        "7eb5cd8: mov x0, xzr",
+        "7eb5cdc: ldr x8, [x8, #0x920]",
+        "7eb5ce0: blr x8",
+        "7eb5ce4: fcmp s8, #0.0",
+        "7eb5ce8: b.le #0x7eb5d68",
+        "7eb5cec: tbnz w0, #0, #0x7eb5d68",
+        "7eb5cf0: tbz w21, #0, #0x7eb5d28",
+        "7eb5cf4: adrp x8, #0xec32000",
+        "7eb5cf8: mov x0, x19",
+        "7eb5cfc: mov x1, xzr",
+        "7eb5d00: ldr x8, [x8, #0xc58]",
+        "7eb5d04: blr x8",
+        "7eb5d08: cbz x0, #0x7eb5d7c",
+        "7eb5d0c: adrp x8, #0xec34000",
+        "7eb5d10: fmov s0, s8",
+        "7eb5d14: fmov s1, s8",
+        "7eb5d18: fmov s2, s8",
+        "7eb5d1c: mov x1, xzr",
+        "7eb5d20: ldr x8, [x8, #0x7e8]",
+        "7eb5d24: blr x8",
+        "7eb5d28: ldr s0, [x19, #0x20]",
+        "7eb5d2c: adrp x8, #0xead3000",
+        "7eb5d30: and w1, w20, #1",
+        "7eb5d34: mov x0, x19",
+        "7eb5d38: mov x2, xzr",
+        "7eb5d3c: fdiv s9, s8, s0",
+        "7eb5d40: ldr x8, [x8, #0x588]",
+        "7eb5d44: fmov s0, s9",
+        "7eb5d48: blr x8",
+        "7eb5d4c: adrp x8, #0xead3000",
+        "7eb5d50: fmov s0, s9",
+        "7eb5d54: mov x0, x19",
+        "7eb5d58: mov x1, xzr",
+        "7eb5d5c: ldr x8, [x8, #0x590]",
+        "7eb5d60: blr x8",
+        "7eb5d64: str s8, [x19, #0x20]",
+        "7eb5d68: ldp x20, x19, [sp, #0x30]",
+        "7eb5d6c: ldp x29, x30, [sp, #0x10]",
+        "7eb5d70: ldr x21, [sp, #0x20]",
+        "7eb5d74: ldp d9, d8, [sp], #0x40",
+        "7eb5d78: ret ",
+        "7eb5d7c: adrp x0, #0x1552000",
+        "7eb5d80: add x0, x0, #0x78f",
+        "7eb5d84: bl #0xe697648"
+      ]
+    }
+  ],
+  "sourceSlots": {
+    "Init": {
+      "slot": "0xead3540",
+      "target": "0x7eb5bb0"
+    },
+    "ApplyScale": {
+      "slot": "0xead3558",
+      "target": "0x7eb5c5c"
+    }
+  },
+  "conditionalBehavior": {
+    "OnCreate": "ret",
+    "OnRecycle": "ret",
+    "Init": "if !m_inited: set m_inited=true, m_curScale=particleScale, cache child particles",
+    "OnGetAndStart": "Init(); if scriptGenerated!=0 && m_curScale!=1 then ApplyScale(false)",
+    "selectedSerializedScriptGenerated": 0,
+    "selectedOnGetOrStartScaleWrite": false,
+    "additionalAutomaticScaleMultiplier": 1,
+    "authoredParticleScale": 0.800000011920929,
+    "qualification": "Only ordinary source OnGet/Start with unchanged field and unmodified dispatch. External ApplyScale calls/virtual-context remap/live instance/pool initialization order remain separate."
+  },
+  "admission": {
+    "retainedSourceScriptAssociation": true,
+    "nativeVirtualContextRemap": false,
+    "liveComponentIdentity": false,
+    "noAdditionalOnGetStartScaleUnderPreparedFields": true,
+    "allExternalScaleCallsExcludedBySource": false
+  }
+}

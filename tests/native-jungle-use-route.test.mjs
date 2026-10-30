@@ -1,0 +1,5 @@
+import test from'node:test';import assert from'node:assert/strict';import{readFile}from'node:fs/promises';import{createHash}from'node:crypto';
+const p=JSON.parse(await readFile('public/reference/native-jungle-combat/ai-use-route.json','utf8'));
+test('six original normal RealUseSkill executions preserve accepted lowbit, slot and notifications',()=>{assert.equal(p.fixtures.length,6);for(const f of p.fixtures){assert.equal(f.status,(f.acceptedWord&1)?1:2);assert.deepEqual(f.calls,[{kind:'acceptance',slot:0},{kind:(f.acceptedWord&1)?'success':'failure'}]);}});
+test('source aliases bind actual acceptance and actual start; no completed acceptance adapter is claimed',()=>{assert.equal(p.slots['0x4b2a850'].leafRva,'0x358f534');assert.equal(p.slots['0x4b35b28'].leafRva,'0x36864c4');assert.equal(p.slots['0x4b35e88'].leafRva,'0x3688b1c');assert.equal(p.admission.commonAcceptanceGatesFullyImplemented,false);assert.equal(p.admission.fullCombatCycle,false);});
+test('prior sealed source dependencies remain exact',async()=>{for(const d of p.dependencies)assert.equal(createHash('sha256').update(await readFile(d.path)).digest('hex'),d.sha256);});

@@ -1,0 +1,17 @@
+Prepared ordinary hero attack speed
+
+`src/native-basic-attack-speed.ts` now exposes the source cap resolver and a guarded property18 total calculation. Its immutable proof is `/reference/native-combat/basic-attack-speed.json`, reproduced offline by `tools/extraction/build_native_basic_attack_speed.py`. Eighteen fixtures execute the complete original ARM64 total getter, active dynamic-zero/function1 callback, clamps, and retained conversion branch. No target function is invoked.
+
+The cap producer2fd0c18 reads CLevelContext+556 as the primary policy ID and+e6 bit0 as lower-limit enable. ActorStaticData ushort+86 optionally selects a second policy. Resolver2fd1758 initializes bounds0, queries the primary policy/property pair, always accepts its upper bound, accepts its lower bound only when enabled, then applies nonzero bounds from the optional override policy.
+
+The complete current resident1232-byte cap table equals retained APK key2e66aacefc7356f9 byte for byte (SHA019cb1178036133c937b98bab1edacf0294f0e1da7b44e2162fe302b918866a5). Its twelve-byte rows place policy/property in the first two bytes, upper at+4, lower at+8. Policy0/property18 gives upper20000/lower−10000. Other source policy rows are retained; no universal selected-mode default is inferred.
+
+The prepared getter requires explicit base/growth/level, every ordinary accumulator/ratio, caps and branch admissions. Function1 computes base plus signed32 growth*(level−1)/10000, extra54*ratio60/10000, flat58, reduction50, percentage64 and postFlat5c, then clamps. The outer getter applies finalRatio68 and clamps again. Property18 permits negative values; the helper does not add an invented zero floor. Inherited contribution, explicit/context overrides, dynamicCfg changes and transform90 are excluded.
+
+The retained conversion map has property18 with only inner key2. Positive bonus selects key1 and misses. Zero bonus selects key2; original range-intersection/contribution arithmetic yields zero contribution. The helper admits this exact nonnegative-bonus subset or an explicitly absent conversion policy. It rejects negative-bonus conversion instead of approximating its curve.
+
+The fresh SoloPlayer169 snapshot re-resolved root/host and actor generation14, bound the copied vptr through the constructor relocation map to base ValueProperty, validated the property owner/generation/ID, and bracketed used bytes. At captured soul level14, it retained base1000, growth2000000, flat58=700, caps20000/−10000, policy0/lower-enabled/static override0. This is an observed training contribution, not a no-effects baseline; no origin is assigned to700. A prepared scalar fixture with those values produces4300, while no current native getter call or observed return is claimed.
+
+For an explicit unchanged ordinary no-items/no-effects policy0 baseline, the pre-cap terms are142:500+150*(L−1),166:100*(L−1),169:1000+200*(L−1). The helper uses native integer arithmetic rather than those simplified equations for arbitrary prepared fields. Native equipment dwAttackSpeed at raw+108 feeds property18 extra54 through the existing stat-application proof; it is not percentage64.
+
+The resulting totalRaw is an input to the separately recovered calculated basic-skill CD stage. Action speed, animation release, cancellation, target/request gates, scheduler and full attack cadence remain separate. No Game/UI files or target state were changed.

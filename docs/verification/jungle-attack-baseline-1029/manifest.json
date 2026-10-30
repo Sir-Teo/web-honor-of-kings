@@ -1,0 +1,16 @@
+{
+  "scope": "Historical pre-timed-attack browser baseline, isolated prepared Game fixture. Source Game recovered from the bundled source map; root working tree subsequently changed for passive gold.",
+  "bundledGameSha256": "2b00fd1ec39b05f08934b40fd84efd4f1992cb3488e6f86b42b32162af11d047",
+  "bundleSha256": "c2dcdbebaa54f2f05766b0489aabca44a4aad1f6609f6117a06c2d9750d4e7d0",
+  "observed": "One manual attack request commits135 damage atlogicalMs0 before any logical/Actor frame. This is the existing instant fallback, not the future timed runtime.",
+  "artifacts": [
+    {
+      "path": "docs/verification/jungle-attack-baseline-1029/instant-attack.jpg",
+      "sha256": "0b89e8872ceac6e7b36e2d9ec67389049cafe6862a1c95a921d2bf627b318f81"
+    },
+    {
+      "path": "docs/verification/jungle-attack-baseline-1029/instant-attack.json",
+      "sha256": "f5f6a4a9a666fea472640ce0bde531eeefcefdf2c9347d59caa375005953f115"
+    }
+  ]
+}

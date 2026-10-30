@@ -1,0 +1,1254 @@
+{
+  "schemaVersion": 1,
+  "authority": "Exact16 configured difficulty1 Slot0 metrics for20 ordinary camp members, source table fields and AGE header lengths. No native AI repeat cadence.",
+  "dependencies": [
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-jungle-config/alternate/configured-actors.json",
+      "sha256": "c7dab32be7e89a496c7be545262054fb3d0c08f47080b0214ee8c007b4854ba8"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-jungle-combat/attack-programs.json",
+      "sha256": "4866e98f2ca07ae454d49d9c6543f588046b7a7690dcb84b28ba6f851fdfe5b0"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-jungle-combat/ai-skill-methods.json",
+      "sha256": "f5dd0a1a09bfcc2f2dc851acc6303a3f6c4c029b8a92a4074e5655ab1fc03d97"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-jungle-config/browser-fixed-camps.json",
+      "sha256": "f53a129b307df5aed9b860fc080df8b478e43dfe5558a8192db7b48f510fc5ea"
+    }
+  ],
+  "tables": {
+    "monster": {
+      "key": "03ce4d2871099f4d",
+      "sha256": "cc2b26dabed35ba0b0cdca74de11aa08a125a99dbff0365e90281018023fd21b",
+      "stride": 624,
+      "attackSpeedTypeOffset": 207
+    },
+    "skill": {
+      "key": "d98d347e2b0c0ac5",
+      "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+      "stride": 1088,
+      "fieldOffsets": {
+        "iMaxAttackDistance": 244,
+        "iGuideDistance": 240,
+        "iFixedDistance": 236,
+        "iMaxSearchDistance": 252,
+        "iMaxSearchDistanceGrowthValue": 256,
+        "iCoolDown": 192,
+        "iCoolDownGrowth": 340,
+        "iCoolDownGrowthWithLevel": 336,
+        "bAtkSpeedNoInfluenceCD": 345,
+        "bNoInfluenceAnim": 344,
+        "bImmediateUse": 137,
+        "bSkillTargetRule": 289,
+        "bAgeImmeExcute": 346
+      }
+    }
+  },
+  "selectedMembers": [
+    {
+      "id": "4992118144321459549:0",
+      "configuredKey": "266010:1"
+    },
+    {
+      "id": "-2498821152624150328:0",
+      "configuredKey": "266008:1"
+    },
+    {
+      "id": "5807785928997207083:0",
+      "configuredKey": "2660081:1"
+    },
+    {
+      "id": "8291896992619151645:0",
+      "configuredKey": "266023:1"
+    },
+    {
+      "id": "2580922458183801483:0",
+      "configuredKey": "266050:1"
+    },
+    {
+      "id": "2020272954385176346:0",
+      "configuredKey": "266011:1"
+    },
+    {
+      "id": "6657467531921210620:0",
+      "configuredKey": "266052:1"
+    },
+    {
+      "id": "5066111266557058719:0",
+      "configuredKey": "2660521:1"
+    },
+    {
+      "id": "-2432199128762764031:0",
+      "configuredKey": "266054:1"
+    },
+    {
+      "id": "-7083527013030705838:0",
+      "configuredKey": "266060:1"
+    },
+    {
+      "id": "-1798528236996214713:0",
+      "configuredKey": "266010:1"
+    },
+    {
+      "id": "972178380551690207:0",
+      "configuredKey": "266008:1"
+    },
+    {
+      "id": "4487897179477433100:0",
+      "configuredKey": "2660081:1"
+    },
+    {
+      "id": "-8709671676535948823:0",
+      "configuredKey": "2660142:1"
+    },
+    {
+      "id": "4113287356016956184:0",
+      "configuredKey": "266051:1"
+    },
+    {
+      "id": "7724069738699552349:0",
+      "configuredKey": "266011:1"
+    },
+    {
+      "id": "-5947000031891509616:0",
+      "configuredKey": "266053:1"
+    },
+    {
+      "id": "-2173074454691869846:0",
+      "configuredKey": "2660531:1"
+    },
+    {
+      "id": "-279395742405599667:0",
+      "configuredKey": "2660541:1"
+    },
+    {
+      "id": "387422095971015285:0",
+      "configuredKey": "266061:1"
+    }
+  ],
+  "identities": [
+    {
+      "identity": "266010:1",
+      "monsterRowIndex": 2134,
+      "monsterRowOffset": 1331768,
+      "monsterRowSha256": "dadfd3ffc42cfd493cef365628589d3a496be150a1d3591a22033348ad32b3c9",
+      "skillRowIndex": 931,
+      "skillRowOffset": 1013080,
+      "skillRowSha256": "bea23115606181316cca7fada283329ff8129f61c8bfc9ab33dc4fa481a9b7a4",
+      "sourceSkillFields": {
+        "iMaxAttackDistance": 3000,
+        "iGuideDistance": 3000,
+        "iFixedDistance": 3000,
+        "iMaxSearchDistance": 6000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iCoolDown": 0,
+        "iCoolDownGrowth": 0,
+        "iCoolDownGrowthWithLevel": 0,
+        "bAtkSpeedNoInfluenceCD": 0,
+        "bNoInfluenceAnim": 0,
+        "bImmediateUse": 0,
+        "bSkillTargetRule": 0,
+        "bAgeImmeExcute": 0
+      },
+      "programKey": "63a902d3d1bebe33",
+      "programLogicalPath": "Prefab_Characters/Prefab_Monster/PVPMonster_BlueBaba/skill/M1A1",
+      "programSha256": "a2f4c9009d4ee0898fe77646f27bf6a3fc9754988b509dd4b8780f6394e159be",
+      "programDeclaredDurationMs": 1500
+    },
+    {
+      "identity": "266008:1",
+      "monsterRowIndex": 2132,
+      "monsterRowOffset": 1330520,
+      "monsterRowSha256": "64aeaa5c5f16137ed840aa05dd04d3aee7ab41bf1348b9029e6e969db6f50fb9",
+      "skillRowIndex": 926,
+      "skillRowOffset": 1007640,
+      "skillRowSha256": "fdd70a7f3ac7166f24701450073748e9c9fc8a2f8ec669799f4064651026d0ae",
+      "sourceSkillFields": {
+        "iMaxAttackDistance": 2500,
+        "iGuideDistance": 3500,
+        "iFixedDistance": 3500,
+        "iMaxSearchDistance": 7000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iCoolDown": 0,
+        "iCoolDownGrowth": 0,
+        "iCoolDownGrowthWithLevel": 0,
+        "bAtkSpeedNoInfluenceCD": 0,
+        "bNoInfluenceAnim": 0,
+        "bImmediateUse": 0,
+        "bSkillTargetRule": 1,
+        "bAgeImmeExcute": 0
+      },
+      "programKey": "2bddeaa219408bf8",
+      "programLogicalPath": "Prefab_Characters/Prefab_Monster/PVPMonster_JaguarNew/skill/M1A1",
+      "programSha256": "cbb83c66450716e4976240fa9352dce181aaf773a3d460b9319aae9af63fa9ed",
+      "programDeclaredDurationMs": 1500
+    },
+    {
+      "identity": "2660081:1",
+      "monsterRowIndex": 2133,
+      "monsterRowOffset": 1331144,
+      "monsterRowSha256": "b31b8ae75b23172a1f4f31a6742be578b20f853c7492823e72b51b38f2aac966",
+      "skillRowIndex": 926,
+      "skillRowOffset": 1007640,
+      "skillRowSha256": "fdd70a7f3ac7166f24701450073748e9c9fc8a2f8ec669799f4064651026d0ae",
+      "sourceSkillFields": {
+        "iMaxAttackDistance": 2500,
+        "iGuideDistance": 3500,
+        "iFixedDistance": 3500,
+        "iMaxSearchDistance": 7000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iCoolDown": 0,
+        "iCoolDownGrowth": 0,
+        "iCoolDownGrowthWithLevel": 0,
+        "bAtkSpeedNoInfluenceCD": 0,
+        "bNoInfluenceAnim": 0,
+        "bImmediateUse": 0,
+        "bSkillTargetRule": 1,
+        "bAgeImmeExcute": 0
+      },
+      "programKey": "2bddeaa219408bf8",
+      "programLogicalPath": "Prefab_Characters/Prefab_Monster/PVPMonster_JaguarNew/skill/M1A1",
+      "programSha256": "cbb83c66450716e4976240fa9352dce181aaf773a3d460b9319aae9af63fa9ed",
+      "programDeclaredDurationMs": 1500
+    },
+    {
+      "identity": "266023:1",
+      "monsterRowIndex": 2579,
+      "monsterRowOffset": 1609448,
+      "monsterRowSha256": "7822aa0309c5db5b5221155bf8f313a53952cc2a406ecbe716de75c3b676a1e8",
+      "skillRowIndex": 922,
+      "skillRowOffset": 1003288,
+      "skillRowSha256": "24cbea58460fdfca69bcb623a696d4d61f0e81a34bdf07ca9cd7860c54c90cd1",
+      "sourceSkillFields": {
+        "iMaxAttackDistance": 5000,
+        "iGuideDistance": 3500,
+        "iFixedDistance": 3500,
+        "iMaxSearchDistance": 5000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iCoolDown": 0,
+        "iCoolDownGrowth": 0,
+        "iCoolDownGrowthWithLevel": 0,
+        "bAtkSpeedNoInfluenceCD": 0,
+        "bNoInfluenceAnim": 0,
+        "bImmediateUse": 0,
+        "bSkillTargetRule": 1,
+        "bAgeImmeExcute": 0
+      },
+      "programKey": "55370bf027b3a0f2",
+      "programLogicalPath": "Prefab_Characters/Prefab_Monster/PVPMonster_ Lizard/skill/M1A1",
+      "programSha256": "92904124393545c281aa4f6b0ebb6ae319d79e1477009ad1e90330fc99443346",
+      "programDeclaredDurationMs": 1500
+    },
+    {
+      "identity": "266050:1",
+      "monsterRowIndex": 2140,
+      "monsterRowOffset": 1335512,
+      "monsterRowSha256": "9b7f2a510164ba15fd80c8a1dd6cd095647df3a6a90c5a3b3de11c92fb18a870",
+      "skillRowIndex": 923,
+      "skillRowOffset": 1004376,
+      "skillRowSha256": "83aaaea17748b0f34e94357efccf6ad7d0e9f065a6047aa79b7f497d987a7621",
+      "sourceSkillFields": {
+        "iMaxAttackDistance": 2500,
+        "iGuideDistance": 3500,
+        "iFixedDistance": 3500,
+        "iMaxSearchDistance": 6000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iCoolDown": 0,
+        "iCoolDownGrowth": 0,
+        "iCoolDownGrowthWithLevel": 0,
+        "bAtkSpeedNoInfluenceCD": 0,
+        "bNoInfluenceAnim": 0,
+        "bImmediateUse": 0,
+        "bSkillTargetRule": 1,
+        "bAgeImmeExcute": 0
+      },
+      "programKey": "690c33e9db2d9e1d",
+      "programLogicalPath": "Prefab_Characters/Prefab_Monster/PVPMonster_bear/skill/M1A1",
+      "programSha256": "1aafbe4f21ee5ba1e357048d8bd9bf461fdff080cd779a5e9ebab3ab801f5676",
+      "programDeclaredDurationMs": 1500
+    },
+    {
+      "identity": "266011:1",
+      "monsterRowIndex": 2135,
+      "monsterRowOffset": 1332392,
+      "monsterRowSha256": "805a129c0921a10cc2b3ce9cfbae494819ed7d8c4a1b825776b90eb467ecbb92",
+      "skillRowIndex": 933,
+      "skillRowOffset": 1015256,
+      "skillRowSha256": "b7c0accc6404c873f0fc11b50886a8cbc01931240e6730cf0f0163aba239aa86",
+      "sourceSkillFields": {
+        "iMaxAttackDistance": 3000,
+        "iGuideDistance": 3000,
+        "iFixedDistance": 3000,
+        "iMaxSearchDistance": 6000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iCoolDown": 0,
+        "iCoolDownGrowth": 0,
+        "iCoolDownGrowthWithLevel": 0,
+        "bAtkSpeedNoInfluenceCD": 0,
+        "bNoInfluenceAnim": 0,
+        "bImmediateUse": 0,
+        "bSkillTargetRule": 0,
+        "bAgeImmeExcute": 0
+      },
+      "programKey": "4e65239b5c628950",
+      "programLogicalPath": "Prefab_Characters/Prefab_Monster/PVPMonster_RedBaba/skill/M1A1",
+      "programSha256": "a559a1682e2cfcc7824e9e911fda0678b61d76635cf9d6f0118b4451cb0fe5e9",
+      "programDeclaredDurationMs": 1500
+    },
+    {
+      "identity": "266052:1",
+      "monsterRowIndex": 2142,
+      "monsterRowOffset": 1336760,
+      "monsterRowSha256": "d21bce5df02b60b49ed2b490b8becacf5c48ad1fe0edd08f666469f25f1892e4",
+      "skillRowIndex": 2478,
+      "skillRowOffset": 2696216,
+      "skillRowSha256": "78c66dbd44b7198d8b5aad359f21a812bec380a1a3a8b59530d71bfd64bae091",
+      "sourceSkillFields": {
+        "iMaxAttackDistance": 8000,
+        "iGuideDistance": 3500,
+        "iFixedDistance": 3500,
+        "iMaxSearchDistance": 8000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iCoolDown": 0,
+        "iCoolDownGrowth": 0,
+        "iCoolDownGrowthWithLevel": 0,
+        "bAtkSpeedNoInfluenceCD": 0,
+        "bNoInfluenceAnim": 0,
+        "bImmediateUse": 0,
+        "bSkillTargetRule": 1,
+        "bAgeImmeExcute": 0
+      },
+      "programKey": "cb85d4d179f20f18",
+      "programLogicalPath": "Prefab_Characters/Prefab_Monster/PVPMonster_BlueBird/skill/M1A1_4.0",
+      "programSha256": "94a313231461b12eaf60e05fd70c3cce7a2045f245cf85188f198464bcab4c9e",
+      "programDeclaredDurationMs": 1600
+    },
+    {
+      "identity": "2660521:1",
+      "monsterRowIndex": 2143,
+      "monsterRowOffset": 1337384,
+      "monsterRowSha256": "4cc4d0e34c214db024866870a45295249e9b4e372c49516b3ed1130935d87082",
+      "skillRowIndex": 2479,
+      "skillRowOffset": 2697304,
+      "skillRowSha256": "f8f5f611c73bc75ec1dd96adcad295aecbbbb80be4b26393598492f7b53397d2",
+      "sourceSkillFields": {
+        "iMaxAttackDistance": 9000,
+        "iGuideDistance": 3500,
+        "iFixedDistance": 3500,
+        "iMaxSearchDistance": 9000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iCoolDown": 0,
+        "iCoolDownGrowth": 0,
+        "iCoolDownGrowthWithLevel": 0,
+        "bAtkSpeedNoInfluenceCD": 0,
+        "bNoInfluenceAnim": 0,
+        "bImmediateUse": 0,
+        "bSkillTargetRule": 1,
+        "bAgeImmeExcute": 0
+      },
+      "programKey": "3362582f81617110",
+      "programLogicalPath": "Prefab_Characters/Prefab_Monster/PVPMonster_YeZhu_Small/skill/M1A1_4.0",
+      "programSha256": "6a67eafc1de5bdc608edc69d6bae6badcb5cca5935f6bd8674809c1fa6145b40",
+      "programDeclaredDurationMs": 1600
+    },
+    {
+      "identity": "266054:1",
+      "monsterRowIndex": 2148,
+      "monsterRowOffset": 1340504,
+      "monsterRowSha256": "aa630628f704489a517d3db43821e385cac0ac18cde3530b831e19597da285fa",
+      "skillRowIndex": 928,
+      "skillRowOffset": 1009816,
+      "skillRowSha256": "000c962825a8139b43db3b7ea37de8e1bde80483ce2c29fa68b54ee683db2f61",
+      "sourceSkillFields": {
+        "iMaxAttackDistance": 2500,
+        "iGuideDistance": 3500,
+        "iFixedDistance": 3500,
+        "iMaxSearchDistance": 7000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iCoolDown": 0,
+        "iCoolDownGrowth": 0,
+        "iCoolDownGrowthWithLevel": 0,
+        "bAtkSpeedNoInfluenceCD": 0,
+        "bNoInfluenceAnim": 0,
+        "bImmediateUse": 0,
+        "bSkillTargetRule": 1,
+        "bAgeImmeExcute": 0
+      },
+      "programKey": "f59c3bf2c74f5d96",
+      "programLogicalPath": "Prefab_Characters/Prefab_Monster/PVPMonster_LuXingNiao/skill/M1A1",
+      "programSha256": "15e31fb033e4efb04f60fc908e0f1713201e1353d25c9effba111beee6f3a393",
+      "programDeclaredDurationMs": 1500
+    },
+    {
+      "identity": "266060:1",
+      "monsterRowIndex": 2580,
+      "monsterRowOffset": 1610072,
+      "monsterRowSha256": "00ba46990ee2bbda7b70fb2ff3ee733b80e4f2e04c8dbb1db0f52ee93dab1444",
+      "skillRowIndex": 3045,
+      "skillRowOffset": 3313112,
+      "skillRowSha256": "94c38bd094df18e0281a9f146b068234a53ec99bb2abc30d192af55508cc05a2",
+      "sourceSkillFields": {
+        "iMaxAttackDistance": 2500,
+        "iGuideDistance": 3500,
+        "iFixedDistance": 3500,
+        "iMaxSearchDistance": 6000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iCoolDown": 0,
+        "iCoolDownGrowth": 0,
+        "iCoolDownGrowthWithLevel": 0,
+        "bAtkSpeedNoInfluenceCD": 0,
+        "bNoInfluenceAnim": 0,
+        "bImmediateUse": 0,
+        "bSkillTargetRule": 1,
+        "bAgeImmeExcute": 0
+      },
+      "programKey": "26355d8054d44ba1",
+      "programLogicalPath": "Prefab_Characters/Prefab_Monster/PVPMonster_Monkey/skill/M1A1",
+      "programSha256": "e7a290c8a912b0db1d382a678a2bd5bfa485f44f9b8d0da5c924ca12ae9c5ad4",
+      "programDeclaredDurationMs": 1500
+    },
+    {
+      "identity": "2660142:1",
+      "monsterRowIndex": 2578,
+      "monsterRowOffset": 1608824,
+      "monsterRowSha256": "d427c952d72f6c82807e3b990e948bfe242cfaa186f9b6e0c71362058d736ad8",
+      "skillRowIndex": 922,
+      "skillRowOffset": 1003288,
+      "skillRowSha256": "24cbea58460fdfca69bcb623a696d4d61f0e81a34bdf07ca9cd7860c54c90cd1",
+      "sourceSkillFields": {
+        "iMaxAttackDistance": 5000,
+        "iGuideDistance": 3500,
+        "iFixedDistance": 3500,
+        "iMaxSearchDistance": 5000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iCoolDown": 0,
+        "iCoolDownGrowth": 0,
+        "iCoolDownGrowthWithLevel": 0,
+        "bAtkSpeedNoInfluenceCD": 0,
+        "bNoInfluenceAnim": 0,
+        "bImmediateUse": 0,
+        "bSkillTargetRule": 1,
+        "bAgeImmeExcute": 0
+      },
+      "programKey": "55370bf027b3a0f2",
+      "programLogicalPath": "Prefab_Characters/Prefab_Monster/PVPMonster_ Lizard/skill/M1A1",
+      "programSha256": "92904124393545c281aa4f6b0ebb6ae319d79e1477009ad1e90330fc99443346",
+      "programDeclaredDurationMs": 1500
+    },
+    {
+      "identity": "266051:1",
+      "monsterRowIndex": 2141,
+      "monsterRowOffset": 1336136,
+      "monsterRowSha256": "a4c52990fb7cd90c5f5cc08096c7883ee688ca288cafaf59f94728f49fa61fbb",
+      "skillRowIndex": 923,
+      "skillRowOffset": 1004376,
+      "skillRowSha256": "83aaaea17748b0f34e94357efccf6ad7d0e9f065a6047aa79b7f497d987a7621",
+      "sourceSkillFields": {
+        "iMaxAttackDistance": 2500,
+        "iGuideDistance": 3500,
+        "iFixedDistance": 3500,
+        "iMaxSearchDistance": 6000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iCoolDown": 0,
+        "iCoolDownGrowth": 0,
+        "iCoolDownGrowthWithLevel": 0,
+        "bAtkSpeedNoInfluenceCD": 0,
+        "bNoInfluenceAnim": 0,
+        "bImmediateUse": 0,
+        "bSkillTargetRule": 1,
+        "bAgeImmeExcute": 0
+      },
+      "programKey": "690c33e9db2d9e1d",
+      "programLogicalPath": "Prefab_Characters/Prefab_Monster/PVPMonster_bear/skill/M1A1",
+      "programSha256": "1aafbe4f21ee5ba1e357048d8bd9bf461fdff080cd779a5e9ebab3ab801f5676",
+      "programDeclaredDurationMs": 1500
+    },
+    {
+      "identity": "266053:1",
+      "monsterRowIndex": 2145,
+      "monsterRowOffset": 1338632,
+      "monsterRowSha256": "d04de24d1929f3cb6674c5119f0da0b987af21cc7960b98f6f4b94d8ab6858c8",
+      "skillRowIndex": 2478,
+      "skillRowOffset": 2696216,
+      "skillRowSha256": "78c66dbd44b7198d8b5aad359f21a812bec380a1a3a8b59530d71bfd64bae091",
+      "sourceSkillFields": {
+        "iMaxAttackDistance": 8000,
+        "iGuideDistance": 3500,
+        "iFixedDistance": 3500,
+        "iMaxSearchDistance": 8000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iCoolDown": 0,
+        "iCoolDownGrowth": 0,
+        "iCoolDownGrowthWithLevel": 0,
+        "bAtkSpeedNoInfluenceCD": 0,
+        "bNoInfluenceAnim": 0,
+        "bImmediateUse": 0,
+        "bSkillTargetRule": 1,
+        "bAgeImmeExcute": 0
+      },
+      "programKey": "cb85d4d179f20f18",
+      "programLogicalPath": "Prefab_Characters/Prefab_Monster/PVPMonster_BlueBird/skill/M1A1_4.0",
+      "programSha256": "94a313231461b12eaf60e05fd70c3cce7a2045f245cf85188f198464bcab4c9e",
+      "programDeclaredDurationMs": 1600
+    },
+    {
+      "identity": "2660531:1",
+      "monsterRowIndex": 2146,
+      "monsterRowOffset": 1339256,
+      "monsterRowSha256": "2f307a6fd56b0932804b7a47f3136721286368b7043f055136ddd1462af6ad8b",
+      "skillRowIndex": 2479,
+      "skillRowOffset": 2697304,
+      "skillRowSha256": "f8f5f611c73bc75ec1dd96adcad295aecbbbb80be4b26393598492f7b53397d2",
+      "sourceSkillFields": {
+        "iMaxAttackDistance": 9000,
+        "iGuideDistance": 3500,
+        "iFixedDistance": 3500,
+        "iMaxSearchDistance": 9000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iCoolDown": 0,
+        "iCoolDownGrowth": 0,
+        "iCoolDownGrowthWithLevel": 0,
+        "bAtkSpeedNoInfluenceCD": 0,
+        "bNoInfluenceAnim": 0,
+        "bImmediateUse": 0,
+        "bSkillTargetRule": 1,
+        "bAgeImmeExcute": 0
+      },
+      "programKey": "3362582f81617110",
+      "programLogicalPath": "Prefab_Characters/Prefab_Monster/PVPMonster_YeZhu_Small/skill/M1A1_4.0",
+      "programSha256": "6a67eafc1de5bdc608edc69d6bae6badcb5cca5935f6bd8674809c1fa6145b40",
+      "programDeclaredDurationMs": 1600
+    },
+    {
+      "identity": "2660541:1",
+      "monsterRowIndex": 2149,
+      "monsterRowOffset": 1341128,
+      "monsterRowSha256": "5b05dced684f77f028a3a218331fac5c321b18ce4ae0e8eca6706332b368a207",
+      "skillRowIndex": 928,
+      "skillRowOffset": 1009816,
+      "skillRowSha256": "000c962825a8139b43db3b7ea37de8e1bde80483ce2c29fa68b54ee683db2f61",
+      "sourceSkillFields": {
+        "iMaxAttackDistance": 2500,
+        "iGuideDistance": 3500,
+        "iFixedDistance": 3500,
+        "iMaxSearchDistance": 7000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iCoolDown": 0,
+        "iCoolDownGrowth": 0,
+        "iCoolDownGrowthWithLevel": 0,
+        "bAtkSpeedNoInfluenceCD": 0,
+        "bNoInfluenceAnim": 0,
+        "bImmediateUse": 0,
+        "bSkillTargetRule": 1,
+        "bAgeImmeExcute": 0
+      },
+      "programKey": "f59c3bf2c74f5d96",
+      "programLogicalPath": "Prefab_Characters/Prefab_Monster/PVPMonster_LuXingNiao/skill/M1A1",
+      "programSha256": "15e31fb033e4efb04f60fc908e0f1713201e1353d25c9effba111beee6f3a393",
+      "programDeclaredDurationMs": 1500
+    },
+    {
+      "identity": "266061:1",
+      "monsterRowIndex": 2581,
+      "monsterRowOffset": 1610696,
+      "monsterRowSha256": "53ce84e4303511f5411bbab0022cc7ce8583009265d6987c42e774e41527cbda",
+      "skillRowIndex": 3045,
+      "skillRowOffset": 3313112,
+      "skillRowSha256": "94c38bd094df18e0281a9f146b068234a53ec99bb2abc30d192af55508cc05a2",
+      "sourceSkillFields": {
+        "iMaxAttackDistance": 2500,
+        "iGuideDistance": 3500,
+        "iFixedDistance": 3500,
+        "iMaxSearchDistance": 6000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iCoolDown": 0,
+        "iCoolDownGrowth": 0,
+        "iCoolDownGrowthWithLevel": 0,
+        "bAtkSpeedNoInfluenceCD": 0,
+        "bNoInfluenceAnim": 0,
+        "bImmediateUse": 0,
+        "bSkillTargetRule": 1,
+        "bAgeImmeExcute": 0
+      },
+      "programKey": "26355d8054d44ba1",
+      "programLogicalPath": "Prefab_Characters/Prefab_Monster/PVPMonster_Monkey/skill/M1A1",
+      "programSha256": "e7a290c8a912b0db1d382a678a2bd5bfa485f44f9b8d0da5c924ca12ae9c5ad4",
+      "programDeclaredDurationMs": 1500
+    }
+  ],
+  "records": {
+    "266010:1": {
+      "cfgId": 266010,
+      "difficulty": 1,
+      "slot": 0,
+      "skillId": 20660,
+      "attackRangeRaw": 3000,
+      "guideRangeRaw": 3000,
+      "searchRangeRaw": 6000,
+      "searchRangeGrowthRaw": 0,
+      "fixedDistanceRaw": 3000,
+      "cooldownMs": 0,
+      "cooldownGrowthMs": 0,
+      "cooldownGrowthWithLevel": 0,
+      "attackSpeedNoInfluenceCdRaw": 0,
+      "noInfluenceAnimRaw": 0,
+      "monsterAttackSpeedTypeRaw": 0,
+      "dynamicPropertyId": 17,
+      "authoredActionDurationMs": 1500,
+      "nativeRepeatIntervalMs": null
+    },
+    "266008:1": {
+      "cfgId": 266008,
+      "difficulty": 1,
+      "slot": 0,
+      "skillId": 20630,
+      "attackRangeRaw": 2500,
+      "guideRangeRaw": 3500,
+      "searchRangeRaw": 7000,
+      "searchRangeGrowthRaw": 0,
+      "fixedDistanceRaw": 3500,
+      "cooldownMs": 0,
+      "cooldownGrowthMs": 0,
+      "cooldownGrowthWithLevel": 0,
+      "attackSpeedNoInfluenceCdRaw": 0,
+      "noInfluenceAnimRaw": 0,
+      "monsterAttackSpeedTypeRaw": 0,
+      "dynamicPropertyId": 17,
+      "authoredActionDurationMs": 1500,
+      "nativeRepeatIntervalMs": null
+    },
+    "2660081:1": {
+      "cfgId": 2660081,
+      "difficulty": 1,
+      "slot": 0,
+      "skillId": 20630,
+      "attackRangeRaw": 2500,
+      "guideRangeRaw": 3500,
+      "searchRangeRaw": 7000,
+      "searchRangeGrowthRaw": 0,
+      "fixedDistanceRaw": 3500,
+      "cooldownMs": 0,
+      "cooldownGrowthMs": 0,
+      "cooldownGrowthWithLevel": 0,
+      "attackSpeedNoInfluenceCdRaw": 0,
+      "noInfluenceAnimRaw": 0,
+      "monsterAttackSpeedTypeRaw": 0,
+      "dynamicPropertyId": 17,
+      "authoredActionDurationMs": 1500,
+      "nativeRepeatIntervalMs": null
+    },
+    "266023:1": {
+      "cfgId": 266023,
+      "difficulty": 1,
+      "slot": 0,
+      "skillId": 20600,
+      "attackRangeRaw": 5000,
+      "guideRangeRaw": 3500,
+      "searchRangeRaw": 5000,
+      "searchRangeGrowthRaw": 0,
+      "fixedDistanceRaw": 3500,
+      "cooldownMs": 0,
+      "cooldownGrowthMs": 0,
+      "cooldownGrowthWithLevel": 0,
+      "attackSpeedNoInfluenceCdRaw": 0,
+      "noInfluenceAnimRaw": 0,
+      "monsterAttackSpeedTypeRaw": 0,
+      "dynamicPropertyId": 17,
+      "authoredActionDurationMs": 1500,
+      "nativeRepeatIntervalMs": null
+    },
+    "266050:1": {
+      "cfgId": 266050,
+      "difficulty": 1,
+      "slot": 0,
+      "skillId": 20610,
+      "attackRangeRaw": 2500,
+      "guideRangeRaw": 3500,
+      "searchRangeRaw": 6000,
+      "searchRangeGrowthRaw": 0,
+      "fixedDistanceRaw": 3500,
+      "cooldownMs": 0,
+      "cooldownGrowthMs": 0,
+      "cooldownGrowthWithLevel": 0,
+      "attackSpeedNoInfluenceCdRaw": 0,
+      "noInfluenceAnimRaw": 0,
+      "monsterAttackSpeedTypeRaw": 0,
+      "dynamicPropertyId": 17,
+      "authoredActionDurationMs": 1500,
+      "nativeRepeatIntervalMs": null
+    },
+    "266011:1": {
+      "cfgId": 266011,
+      "difficulty": 1,
+      "slot": 0,
+      "skillId": 20662,
+      "attackRangeRaw": 3000,
+      "guideRangeRaw": 3000,
+      "searchRangeRaw": 6000,
+      "searchRangeGrowthRaw": 0,
+      "fixedDistanceRaw": 3000,
+      "cooldownMs": 0,
+      "cooldownGrowthMs": 0,
+      "cooldownGrowthWithLevel": 0,
+      "attackSpeedNoInfluenceCdRaw": 0,
+      "noInfluenceAnimRaw": 0,
+      "monsterAttackSpeedTypeRaw": 0,
+      "dynamicPropertyId": 17,
+      "authoredActionDurationMs": 1500,
+      "nativeRepeatIntervalMs": null
+    },
+    "266052:1": {
+      "cfgId": 266052,
+      "difficulty": 1,
+      "slot": 0,
+      "skillId": 20621,
+      "attackRangeRaw": 8000,
+      "guideRangeRaw": 3500,
+      "searchRangeRaw": 8000,
+      "searchRangeGrowthRaw": 0,
+      "fixedDistanceRaw": 3500,
+      "cooldownMs": 0,
+      "cooldownGrowthMs": 0,
+      "cooldownGrowthWithLevel": 0,
+      "attackSpeedNoInfluenceCdRaw": 0,
+      "noInfluenceAnimRaw": 0,
+      "monsterAttackSpeedTypeRaw": 0,
+      "dynamicPropertyId": 17,
+      "authoredActionDurationMs": 1600,
+      "nativeRepeatIntervalMs": null
+    },
+    "2660521:1": {
+      "cfgId": 2660521,
+      "difficulty": 1,
+      "slot": 0,
+      "skillId": 20622,
+      "attackRangeRaw": 9000,
+      "guideRangeRaw": 3500,
+      "searchRangeRaw": 9000,
+      "searchRangeGrowthRaw": 0,
+      "fixedDistanceRaw": 3500,
+      "cooldownMs": 0,
+      "cooldownGrowthMs": 0,
+      "cooldownGrowthWithLevel": 0,
+      "attackSpeedNoInfluenceCdRaw": 0,
+      "noInfluenceAnimRaw": 0,
+      "monsterAttackSpeedTypeRaw": 0,
+      "dynamicPropertyId": 17,
+      "authoredActionDurationMs": 1600,
+      "nativeRepeatIntervalMs": null
+    },
+    "266054:1": {
+      "cfgId": 266054,
+      "difficulty": 1,
+      "slot": 0,
+      "skillId": 20632,
+      "attackRangeRaw": 2500,
+      "guideRangeRaw": 3500,
+      "searchRangeRaw": 7000,
+      "searchRangeGrowthRaw": 0,
+      "fixedDistanceRaw": 3500,
+      "cooldownMs": 0,
+      "cooldownGrowthMs": 0,
+      "cooldownGrowthWithLevel": 0,
+      "attackSpeedNoInfluenceCdRaw": 0,
+      "noInfluenceAnimRaw": 0,
+      "monsterAttackSpeedTypeRaw": 0,
+      "dynamicPropertyId": 17,
+      "authoredActionDurationMs": 1500,
+      "nativeRepeatIntervalMs": null
+    },
+    "266060:1": {
+      "cfgId": 266060,
+      "difficulty": 1,
+      "slot": 0,
+      "skillId": 20640,
+      "attackRangeRaw": 2500,
+      "guideRangeRaw": 3500,
+      "searchRangeRaw": 6000,
+      "searchRangeGrowthRaw": 0,
+      "fixedDistanceRaw": 3500,
+      "cooldownMs": 0,
+      "cooldownGrowthMs": 0,
+      "cooldownGrowthWithLevel": 0,
+      "attackSpeedNoInfluenceCdRaw": 0,
+      "noInfluenceAnimRaw": 0,
+      "monsterAttackSpeedTypeRaw": 0,
+      "dynamicPropertyId": 17,
+      "authoredActionDurationMs": 1500,
+      "nativeRepeatIntervalMs": null
+    },
+    "2660142:1": {
+      "cfgId": 2660142,
+      "difficulty": 1,
+      "slot": 0,
+      "skillId": 20600,
+      "attackRangeRaw": 5000,
+      "guideRangeRaw": 3500,
+      "searchRangeRaw": 5000,
+      "searchRangeGrowthRaw": 0,
+      "fixedDistanceRaw": 3500,
+      "cooldownMs": 0,
+      "cooldownGrowthMs": 0,
+      "cooldownGrowthWithLevel": 0,
+      "attackSpeedNoInfluenceCdRaw": 0,
+      "noInfluenceAnimRaw": 0,
+      "monsterAttackSpeedTypeRaw": 0,
+      "dynamicPropertyId": 17,
+      "authoredActionDurationMs": 1500,
+      "nativeRepeatIntervalMs": null
+    },
+    "266051:1": {
+      "cfgId": 266051,
+      "difficulty": 1,
+      "slot": 0,
+      "skillId": 20610,
+      "attackRangeRaw": 2500,
+      "guideRangeRaw": 3500,
+      "searchRangeRaw": 6000,
+      "searchRangeGrowthRaw": 0,
+      "fixedDistanceRaw": 3500,
+      "cooldownMs": 0,
+      "cooldownGrowthMs": 0,
+      "cooldownGrowthWithLevel": 0,
+      "attackSpeedNoInfluenceCdRaw": 0,
+      "noInfluenceAnimRaw": 0,
+      "monsterAttackSpeedTypeRaw": 0,
+      "dynamicPropertyId": 17,
+      "authoredActionDurationMs": 1500,
+      "nativeRepeatIntervalMs": null
+    },
+    "266053:1": {
+      "cfgId": 266053,
+      "difficulty": 1,
+      "slot": 0,
+      "skillId": 20621,
+      "attackRangeRaw": 8000,
+      "guideRangeRaw": 3500,
+      "searchRangeRaw": 8000,
+      "searchRangeGrowthRaw": 0,
+      "fixedDistanceRaw": 3500,
+      "cooldownMs": 0,
+      "cooldownGrowthMs": 0,
+      "cooldownGrowthWithLevel": 0,
+      "attackSpeedNoInfluenceCdRaw": 0,
+      "noInfluenceAnimRaw": 0,
+      "monsterAttackSpeedTypeRaw": 0,
+      "dynamicPropertyId": 17,
+      "authoredActionDurationMs": 1600,
+      "nativeRepeatIntervalMs": null
+    },
+    "2660531:1": {
+      "cfgId": 2660531,
+      "difficulty": 1,
+      "slot": 0,
+      "skillId": 20622,
+      "attackRangeRaw": 9000,
+      "guideRangeRaw": 3500,
+      "searchRangeRaw": 9000,
+      "searchRangeGrowthRaw": 0,
+      "fixedDistanceRaw": 3500,
+      "cooldownMs": 0,
+      "cooldownGrowthMs": 0,
+      "cooldownGrowthWithLevel": 0,
+      "attackSpeedNoInfluenceCdRaw": 0,
+      "noInfluenceAnimRaw": 0,
+      "monsterAttackSpeedTypeRaw": 0,
+      "dynamicPropertyId": 17,
+      "authoredActionDurationMs": 1600,
+      "nativeRepeatIntervalMs": null
+    },
+    "2660541:1": {
+      "cfgId": 2660541,
+      "difficulty": 1,
+      "slot": 0,
+      "skillId": 20632,
+      "attackRangeRaw": 2500,
+      "guideRangeRaw": 3500,
+      "searchRangeRaw": 7000,
+      "searchRangeGrowthRaw": 0,
+      "fixedDistanceRaw": 3500,
+      "cooldownMs": 0,
+      "cooldownGrowthMs": 0,
+      "cooldownGrowthWithLevel": 0,
+      "attackSpeedNoInfluenceCdRaw": 0,
+      "noInfluenceAnimRaw": 0,
+      "monsterAttackSpeedTypeRaw": 0,
+      "dynamicPropertyId": 17,
+      "authoredActionDurationMs": 1500,
+      "nativeRepeatIntervalMs": null
+    },
+    "266061:1": {
+      "cfgId": 266061,
+      "difficulty": 1,
+      "slot": 0,
+      "skillId": 20640,
+      "attackRangeRaw": 2500,
+      "guideRangeRaw": 3500,
+      "searchRangeRaw": 6000,
+      "searchRangeGrowthRaw": 0,
+      "fixedDistanceRaw": 3500,
+      "cooldownMs": 0,
+      "cooldownGrowthMs": 0,
+      "cooldownGrowthWithLevel": 0,
+      "attackSpeedNoInfluenceCdRaw": 0,
+      "noInfluenceAnimRaw": 0,
+      "monsterAttackSpeedTypeRaw": 0,
+      "dynamicPropertyId": 17,
+      "authoredActionDurationMs": 1500,
+      "nativeRepeatIntervalMs": null
+    }
+  },
+  "code": [
+    {
+      "label": "named-range-wrapper",
+      "rva": "0x2d100d8",
+      "bytesHex": "fe0f1ef8f44f01a9e8e900d0f40300aa20039052f303012a8012a07208e544f900013fd6888640f929f100b0e103132ae2031f2af44f41a9080940f9235546f900b940f9fe0742f860001fd6",
+      "sha256": "0501e461d529358d991e94a5057b11c677fcfefd1cbecbae75e1085f8de95474",
+      "instructions": [
+        {
+          "rva": "0x2d100d8",
+          "op": "str",
+          "args": "x30, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0x2d100dc",
+          "op": "stp",
+          "args": "x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2d100e0",
+          "op": "adrp",
+          "args": "x8, #0x4a4e000"
+        },
+        {
+          "rva": "0x2d100e4",
+          "op": "mov",
+          "args": "x20, x0"
+        },
+        {
+          "rva": "0x2d100e8",
+          "op": "mov",
+          "args": "w0, #0x8019"
+        },
+        {
+          "rva": "0x2d100ec",
+          "op": "mov",
+          "args": "w19, w1"
+        },
+        {
+          "rva": "0x2d100f0",
+          "op": "movk",
+          "args": "w0, #0x94, lsl #16"
+        },
+        {
+          "rva": "0x2d100f4",
+          "op": "ldr",
+          "args": "x8, [x8, #0x9c8]"
+        },
+        {
+          "rva": "0x2d100f8",
+          "op": "blr",
+          "args": "x8"
+        },
+        {
+          "rva": "0x2d100fc",
+          "op": "ldr",
+          "args": "x8, [x20, #0x108]"
+        },
+        {
+          "rva": "0x2d10100",
+          "op": "adrp",
+          "args": "x9, #0x4b35000"
+        },
+        {
+          "rva": "0x2d10104",
+          "op": "mov",
+          "args": "w1, w19"
+        },
+        {
+          "rva": "0x2d10108",
+          "op": "mov",
+          "args": "w2, wzr"
+        },
+        {
+          "rva": "0x2d1010c",
+          "op": "ldp",
+          "args": "x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2d10110",
+          "op": "ldr",
+          "args": "x8, [x8, #0x10]"
+        },
+        {
+          "rva": "0x2d10114",
+          "op": "ldr",
+          "args": "x3, [x9, #0xca8]"
+        },
+        {
+          "rva": "0x2d10118",
+          "op": "ldr",
+          "args": "x0, [x8, #0x170]"
+        },
+        {
+          "rva": "0x2d1011c",
+          "op": "ldr",
+          "args": "x30, [sp], #0x20"
+        },
+        {
+          "rva": "0x2d10120",
+          "op": "br",
+          "args": "x3"
+        }
+      ]
+    },
+    {
+      "label": "selected-range-getter",
+      "rva": "0x36878bc",
+      "bytesHex": "ffc300d1fe5701a9f44f02a968a500d0f503022af40300aae10700b9084d46f900013fd6080040f9680300b4090d40b90a0840b93f010a6be1020054084540f913f540b9b502003768a0009094221791e1130091e2230091e3330091e00314aa086946f9ff0f00b900013fd6e8031f2ae0000036e90f40b93f05003180000054880240f9080d098b080540b91301130b02000014930c8052e003132af44f42a9fe5741a9ffc30091c0035fd6",
+      "sha256": "cf803292bd61bbb03ede2d2d8c9d27528168ff7d0814506b59b0c03617b762ea",
+      "instructions": [
+        {
+          "rva": "0x36878bc",
+          "op": "sub",
+          "args": "sp, sp, #0x30"
+        },
+        {
+          "rva": "0x36878c0",
+          "op": "stp",
+          "args": "x30, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0x36878c4",
+          "op": "stp",
+          "args": "x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x36878c8",
+          "op": "adrp",
+          "args": "x8, #0x4b35000"
+        },
+        {
+          "rva": "0x36878cc",
+          "op": "mov",
+          "args": "w21, w2"
+        },
+        {
+          "rva": "0x36878d0",
+          "op": "mov",
+          "args": "x20, x0"
+        },
+        {
+          "rva": "0x36878d4",
+          "op": "str",
+          "args": "w1, [sp, #4]"
+        },
+        {
+          "rva": "0x36878d8",
+          "op": "ldr",
+          "args": "x8, [x8, #0xc98]"
+        },
+        {
+          "rva": "0x36878dc",
+          "op": "blr",
+          "args": "x8"
+        },
+        {
+          "rva": "0x36878e0",
+          "op": "ldr",
+          "args": "x8, [x0]"
+        },
+        {
+          "rva": "0x36878e4",
+          "op": "cbz",
+          "args": "x8, #0x3687950"
+        },
+        {
+          "rva": "0x36878e8",
+          "op": "ldr",
+          "args": "w9, [x8, #0xc]"
+        },
+        {
+          "rva": "0x36878ec",
+          "op": "ldr",
+          "args": "w10, [x0, #8]"
+        },
+        {
+          "rva": "0x36878f0",
+          "op": "cmp",
+          "args": "w9, w10"
+        },
+        {
+          "rva": "0x36878f4",
+          "op": "b.ne",
+          "args": "#0x3687950"
+        },
+        {
+          "rva": "0x36878f8",
+          "op": "ldr",
+          "args": "x8, [x8, #0x88]"
+        },
+        {
+          "rva": "0x36878fc",
+          "op": "ldr",
+          "args": "w19, [x8, #0xf4]"
+        },
+        {
+          "rva": "0x3687900",
+          "op": "tbnz",
+          "args": "w21, #0, #0x3687954"
+        },
+        {
+          "rva": "0x3687904",
+          "op": "adrp",
+          "args": "x8, #0x4a93000"
+        },
+        {
+          "rva": "0x3687908",
+          "op": "add",
+          "args": "x20, x20, #0x5c8"
+        },
+        {
+          "rva": "0x368790c",
+          "op": "add",
+          "args": "x1, sp, #4"
+        },
+        {
+          "rva": "0x3687910",
+          "op": "add",
+          "args": "x2, sp, #8"
+        },
+        {
+          "rva": "0x3687914",
+          "op": "add",
+          "args": "x3, sp, #0xc"
+        },
+        {
+          "rva": "0x3687918",
+          "op": "mov",
+          "args": "x0, x20"
+        },
+        {
+          "rva": "0x368791c",
+          "op": "ldr",
+          "args": "x8, [x8, #0xcd0]"
+        },
+        {
+          "rva": "0x3687920",
+          "op": "str",
+          "args": "wzr, [sp, #0xc]"
+        },
+        {
+          "rva": "0x3687924",
+          "op": "blr",
+          "args": "x8"
+        },
+        {
+          "rva": "0x3687928",
+          "op": "mov",
+          "args": "w8, wzr"
+        },
+        {
+          "rva": "0x368792c",
+          "op": "tbz",
+          "args": "w0, #0, #0x3687948"
+        },
+        {
+          "rva": "0x3687930",
+          "op": "ldr",
+          "args": "w9, [sp, #0xc]"
+        },
+        {
+          "rva": "0x3687934",
+          "op": "cmn",
+          "args": "w9, #1"
+        },
+        {
+          "rva": "0x3687938",
+          "op": "b.eq",
+          "args": "#0x3687948"
+        },
+        {
+          "rva": "0x368793c",
+          "op": "ldr",
+          "args": "x8, [x20]"
+        },
+        {
+          "rva": "0x3687940",
+          "op": "add",
+          "args": "x8, x8, x9, lsl #3"
+        },
+        {
+          "rva": "0x3687944",
+          "op": "ldr",
+          "args": "w8, [x8, #4]"
+        },
+        {
+          "rva": "0x3687948",
+          "op": "add",
+          "args": "w19, w8, w19"
+        },
+        {
+          "rva": "0x368794c",
+          "op": "b",
+          "args": "#0x3687954"
+        },
+        {
+          "rva": "0x3687950",
+          "op": "mov",
+          "args": "w19, #0x64"
+        },
+        {
+          "rva": "0x3687954",
+          "op": "mov",
+          "args": "w0, w19"
+        },
+        {
+          "rva": "0x3687958",
+          "op": "ldp",
+          "args": "x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x368795c",
+          "op": "ldp",
+          "args": "x30, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0x3687960",
+          "op": "add",
+          "args": "sp, sp, #0x30"
+        },
+        {
+          "rva": "0x3687964",
+          "op": "ret",
+          "args": ""
+        }
+      ]
+    }
+  ],
+  "rangeGetterSlot": {
+    "scope": "Offline exact source thunk chain only; current runtime selection remains separate.",
+    "entryRva": "0x36878bc",
+    "steps": [],
+    "leafRva": "0x36878bc",
+    "leafBytesHex": "ffc300d1fe5701a9f44f02a968a500d0f503022af40300aae10700b9084d46f900013fd6080040f9680300b4090d40b90a0840b93f010a6be1020054084540f9",
+    "leafSha256": "462bc72da0556fa1ab7db32a96f16b32fd43f00d9ccbc8051009ff88342e9349"
+  },
+  "admission": {
+    "configuredSlot0Metrics": true,
+    "currentEffectiveRange": false,
+    "currentEffectiveAttackSpeed": false,
+    "nativeRepeatCadence": false,
+    "fullAiParity": false
+  },
+  "limits": [
+    "Difficulty1 is the browser selected configured context; authored ActorMeta0/current mode resolution remains separate.",
+    "GetSkillAttackRange reads selected configF4 and adds signed32 per-slot map bonus fromSkillComponent5C8 when present. attackRangeRaw alone chooses configured no-override/zero-bonus browser policy.",
+    "Monster bAtkSpeedType0 is a source mode byte, not a numeric attack frequency. Dynamic table86 iAtkSpdAdd is a stat input already available through the separate configured growth helper, not an interval.",
+    "All selected SkillCD0 remains cooldown data, never a repeat rate. AuthoredActionDurationMs is unscaled program length, not proof that AI restarts then; accepted use, rate, completion, interruption and tree scheduling remain separate.",
+    "No simulation-unit conversion or fixed native attack interval is exported. Unknown identities and missing Slot0 must reject rather than inherit generic metrics."
+  ]
+}

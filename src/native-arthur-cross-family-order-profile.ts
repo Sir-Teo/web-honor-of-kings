@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_CROSS_FAMILY_ORDER_SOURCE={"url": "/reference/native-combat/arthur-cross-family-order.json", "sha256": "f7cb4940361e76bdf9508c0e684ba1aff01d960b03fabcb5385f923bd558dd70"} as const;

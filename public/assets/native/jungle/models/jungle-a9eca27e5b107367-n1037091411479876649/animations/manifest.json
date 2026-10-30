@@ -1,0 +1,387 @@
+{
+  "schemaVersion": 1,
+  "modelId": "jungle-a9eca27e5b107367-n1037091411479876649",
+  "components": [
+    {
+      "id": "a9eca27e5b107367:5825230073839378659",
+      "type": "Animation",
+      "source": {
+        "fileKey": "a9eca27e5b107367",
+        "pathId": "5825230073839378659",
+        "sha256": "3f21fa379e1cac5f87173f7386f8f1a3ab331743a2a88942c28ede2b1dcca285"
+      },
+      "rootTransform": {
+        "fileKey": "a9eca27e5b107367",
+        "pathId": "4094057538880453755"
+      },
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 1,
+          "m_PathID": "-1037091411479876649"
+        },
+        "m_Enabled": 1,
+        "m_Animation": {
+          "m_FileID": 6,
+          "m_PathID": "-3889386723502925772"
+        },
+        "m_Animations": [
+          {
+            "m_FileID": 7,
+            "m_PathID": "-5732995225075714481"
+          },
+          {
+            "m_FileID": 8,
+            "m_PathID": "8980970831115856832"
+          },
+          {
+            "m_FileID": 6,
+            "m_PathID": "-3889386723502925772"
+          },
+          {
+            "m_FileID": 9,
+            "m_PathID": "-8878176333535404775"
+          },
+          {
+            "m_FileID": 10,
+            "m_PathID": "-2694576164655774127"
+          },
+          {
+            "m_FileID": 11,
+            "m_PathID": "-962826554585004378"
+          },
+          {
+            "m_FileID": 12,
+            "m_PathID": "2068038389623888007"
+          }
+        ],
+        "m_WrapMode": 0,
+        "m_PlayAutomatically": true,
+        "m_AnimatePhysics": false,
+        "m_UseOptimizedClip": false,
+        "m_CullingType": 1,
+        "m_IsAnimationJobRoot": false
+      },
+      "clipIds": [
+        "b533c6ab47f025e2:-5732995225075714481",
+        "a8142abfba8b9442:8980970831115856832",
+        "5485f61446705530:-3889386723502925772",
+        "ebc7f845d9f4955d:-8878176333535404775",
+        "e8c4ab59ba23d091:-2694576164655774127",
+        "51cd86e22356c418:-962826554585004378",
+        "5abf76f7887919bc:2068038389623888007"
+      ]
+    }
+  ],
+  "controllers": [],
+  "avatars": {},
+  "clips": [
+    {
+      "id": "b533c6ab47f025e2:-5732995225075714481",
+      "name": "Atk1",
+      "source": {
+        "file_key": "b533c6ab47f025e2",
+        "path_id": "-5732995225075714481",
+        "sha256": "5e0390d5d43a0c26a08926fa8359b5f4728a1d89e04d034d2a20fbc2ac3255d3"
+      },
+      "raw_file": "../../../clips/78fecdb5104ab88493faa87007c5019b6e69e8c9f187cb87a3a0353c9ad9d14e.raw.json",
+      "rawSha256": "78fecdb5104ab88493faa87007c5019b6e69e8c9f187cb87a3a0353c9ad9d14e",
+      "componentIds": [
+        "a9eca27e5b107367:5825230073839378659"
+      ],
+      "legacy": true,
+      "file": "../../../clips/3b3ea9803a8d33d8cf57284c6fd11d1bd8ea4c95147a571919d698cb19088b14.sample.json",
+      "sha256": "3b3ea9803a8d33d8cf57284c6fd11d1bd8ea4c95147a571919d698cb19088b14",
+      "duration": 1.2000000476837158,
+      "trackCount": 48,
+      "validation": {
+        "streamed_scalar_curves": 0,
+        "dense_scalar_curves": 112,
+        "constant_scalar_curves": 48,
+        "bindings": 48,
+        "resolved_tracks": 48,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 0.0009787106561597314,
+        "quantized_dense_samples": 4256
+      },
+      "sourceCurveFile": "../../../clips/7c7547f06d1c5311ad4608d92847149b4eda859462b18a3f4276914e68025e8f.curves.json",
+      "sourceCurveSha256": "7c7547f06d1c5311ad4608d92847149b4eda859462b18a3f4276914e68025e8f",
+      "sourceCurveValidation": {
+        "bindingCount": 48,
+        "unresolvedBindingCount": 0,
+        "scalarCount": 160,
+        "streamedBytesConsumed": 8,
+        "streamedByteExtent": 8,
+        "endpointCount": 4256,
+        "rawTypetreeMatchesFreshSerializedObject": true
+      }
+    },
+    {
+      "id": "a8142abfba8b9442:8980970831115856832",
+      "name": "Born",
+      "source": {
+        "file_key": "a8142abfba8b9442",
+        "path_id": "8980970831115856832",
+        "sha256": "0cb5a514a082ccb0d1b1ffb0fd2e54c5f1dbbed0d4303d3759416490d376e087"
+      },
+      "raw_file": "../../../clips/395134d5b4dbdd40f3f4901e17a5b147b1b876a720e3f3ab3a04804c5c253cd4.raw.json",
+      "rawSha256": "395134d5b4dbdd40f3f4901e17a5b147b1b876a720e3f3ab3a04804c5c253cd4",
+      "componentIds": [
+        "a9eca27e5b107367:5825230073839378659"
+      ],
+      "legacy": true,
+      "file": "../../../clips/c12279698d02793ce19479727d8dc6b3dbd89ae2d8b1cb3e9877ad37458c507b.sample.json",
+      "sha256": "c12279698d02793ce19479727d8dc6b3dbd89ae2d8b1cb3e9877ad37458c507b",
+      "duration": 2.7333335876464844,
+      "trackCount": 48,
+      "validation": {
+        "streamed_scalar_curves": 0,
+        "dense_scalar_curves": 112,
+        "constant_scalar_curves": 48,
+        "bindings": 48,
+        "resolved_tracks": 48,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 1.749147970109277e-05,
+        "quantized_dense_samples": 9408
+      },
+      "sourceCurveFile": "../../../clips/59dbdb575e2b8169d3afecf55531f0b8143c169f2219e3d302562111f82da320.curves.json",
+      "sourceCurveSha256": "59dbdb575e2b8169d3afecf55531f0b8143c169f2219e3d302562111f82da320",
+      "sourceCurveValidation": {
+        "bindingCount": 48,
+        "unresolvedBindingCount": 0,
+        "scalarCount": 160,
+        "streamedBytesConsumed": 8,
+        "streamedByteExtent": 8,
+        "endpointCount": 9408,
+        "rawTypetreeMatchesFreshSerializedObject": true
+      }
+    },
+    {
+      "id": "5485f61446705530:-3889386723502925772",
+      "name": "Bornidle",
+      "source": {
+        "file_key": "5485f61446705530",
+        "path_id": "-3889386723502925772",
+        "sha256": "5cbd5a1d56ecf85bdc0a40dc7c2e3a5fbeb3044445727ef26d61f942bd35fa82"
+      },
+      "raw_file": "../../../clips/a1810f87425066787a7bce8daedd62cad9c75a960203f2d29485c9bf86082a92.raw.json",
+      "rawSha256": "a1810f87425066787a7bce8daedd62cad9c75a960203f2d29485c9bf86082a92",
+      "componentIds": [
+        "a9eca27e5b107367:5825230073839378659",
+        "a9eca27e5b107367:5825230073839378659"
+      ],
+      "legacy": true,
+      "file": "../../../clips/3f4169963be049365b92ae2d7246b327e7e943d8073b0376c09bcc53b16c5906.sample.json",
+      "sha256": "3f4169963be049365b92ae2d7246b327e7e943d8073b0376c09bcc53b16c5906",
+      "duration": 0.03333333507180214,
+      "trackCount": 48,
+      "validation": {
+        "streamed_scalar_curves": 0,
+        "dense_scalar_curves": 0,
+        "constant_scalar_curves": 160,
+        "bindings": 48,
+        "resolved_tracks": 48,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 7.252792411094333e-08,
+        "quantized_dense_samples": 0
+      },
+      "sourceCurveFile": "../../../clips/84307172b29e2106101ef745969488b3240c75581848925bdcdd1f9afc30425e.curves.json",
+      "sourceCurveSha256": "84307172b29e2106101ef745969488b3240c75581848925bdcdd1f9afc30425e",
+      "sourceCurveValidation": {
+        "bindingCount": 48,
+        "unresolvedBindingCount": 0,
+        "scalarCount": 160,
+        "streamedBytesConsumed": 8,
+        "streamedByteExtent": 8,
+        "endpointCount": 0,
+        "rawTypetreeMatchesFreshSerializedObject": true
+      }
+    },
+    {
+      "id": "ebc7f845d9f4955d:-8878176333535404775",
+      "name": "Dead",
+      "source": {
+        "file_key": "ebc7f845d9f4955d",
+        "path_id": "-8878176333535404775",
+        "sha256": "2a51db1faf50918fa2ffbe53757b8648d0ee454a5bf562a7c86c55def3ca185e"
+      },
+      "raw_file": "../../../clips/d5763779fec560894b976065a9aef57b5b2fd3b60804ac8d749bb964eff90697.raw.json",
+      "rawSha256": "d5763779fec560894b976065a9aef57b5b2fd3b60804ac8d749bb964eff90697",
+      "componentIds": [
+        "a9eca27e5b107367:5825230073839378659"
+      ],
+      "legacy": true,
+      "file": "../../../clips/61d3cc94925a8696780a6dd5ab8f8f9a0dfbb6607bf225bdac47ffd80066ebb0.sample.json",
+      "sha256": "61d3cc94925a8696780a6dd5ab8f8f9a0dfbb6607bf225bdac47ffd80066ebb0",
+      "duration": 2.3333334922790527,
+      "trackCount": 48,
+      "validation": {
+        "streamed_scalar_curves": 0,
+        "dense_scalar_curves": 112,
+        "constant_scalar_curves": 48,
+        "bindings": 48,
+        "resolved_tracks": 48,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 0.0009773544468316686,
+        "quantized_dense_samples": 8064
+      },
+      "sourceCurveFile": "../../../clips/c3a910639c010d104b4d4f15ca4d35f034eac998c435306a88374d3486f5367c.curves.json",
+      "sourceCurveSha256": "c3a910639c010d104b4d4f15ca4d35f034eac998c435306a88374d3486f5367c",
+      "sourceCurveValidation": {
+        "bindingCount": 48,
+        "unresolvedBindingCount": 0,
+        "scalarCount": 160,
+        "streamedBytesConsumed": 8,
+        "streamedByteExtent": 8,
+        "endpointCount": 8064,
+        "rawTypetreeMatchesFreshSerializedObject": true
+      }
+    },
+    {
+      "id": "e8c4ab59ba23d091:-2694576164655774127",
+      "name": "Idle",
+      "source": {
+        "file_key": "e8c4ab59ba23d091",
+        "path_id": "-2694576164655774127",
+        "sha256": "a5968bea45d74889a6b4e9ba7cca9fea532d9325462c0136f62a409b3d9ea650"
+      },
+      "raw_file": "../../../clips/51dde5ec7a1aae14ebe0ac8aae946b46ff526a353f1432b62611556de468c3b2.raw.json",
+      "rawSha256": "51dde5ec7a1aae14ebe0ac8aae946b46ff526a353f1432b62611556de468c3b2",
+      "componentIds": [
+        "a9eca27e5b107367:5825230073839378659"
+      ],
+      "legacy": true,
+      "file": "../../../clips/42355197ac00f80973b59612e39bc63e594cc297fa1861793aa8a25ee122ab20.sample.json",
+      "sha256": "42355197ac00f80973b59612e39bc63e594cc297fa1861793aa8a25ee122ab20",
+      "duration": 1.5000001192092896,
+      "trackCount": 48,
+      "validation": {
+        "streamed_scalar_curves": 74,
+        "dense_scalar_curves": 27,
+        "constant_scalar_curves": 59,
+        "bindings": 48,
+        "resolved_tracks": 48,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 171,
+        "max_streamed_endpoint_error": 3.366927647796558e-08,
+        "max_quaternion_norm_error": 0.0006229699067646921,
+        "quantized_dense_samples": 1269
+      },
+      "sourceCurveFile": "../../../clips/fe2f247fdd78e86e4dc12704733aea847852ac393a496ee2614a1e2468d2e133.curves.json",
+      "sourceCurveSha256": "fe2f247fdd78e86e4dc12704733aea847852ac393a496ee2614a1e2468d2e133",
+      "sourceCurveValidation": {
+        "bindingCount": 48,
+        "unresolvedBindingCount": 0,
+        "scalarCount": 160,
+        "streamedBytesConsumed": 6600,
+        "streamedByteExtent": 6600,
+        "endpointCount": 1269,
+        "rawTypetreeMatchesFreshSerializedObject": true
+      }
+    },
+    {
+      "id": "51cd86e22356c418:-962826554585004378",
+      "name": "Run",
+      "source": {
+        "file_key": "51cd86e22356c418",
+        "path_id": "-962826554585004378",
+        "sha256": "3bb75a1d3fb4f7c6076241419f769beeedfdc0e7c4bfc9277ab54c0b04c65b88"
+      },
+      "raw_file": "../../../clips/7496da67473abc2077e0d076e37b4179e2641b07066e00ca613d0a50c4724a42.raw.json",
+      "rawSha256": "7496da67473abc2077e0d076e37b4179e2641b07066e00ca613d0a50c4724a42",
+      "componentIds": [
+        "a9eca27e5b107367:5825230073839378659"
+      ],
+      "legacy": true,
+      "file": "../../../clips/d1400c1bceebd03ddf2f1aaea77aadaa5562f066e3a8e218c64348ed743375d9.sample.json",
+      "sha256": "d1400c1bceebd03ddf2f1aaea77aadaa5562f066e3a8e218c64348ed743375d9",
+      "duration": 0.7333333492279053,
+      "trackCount": 48,
+      "validation": {
+        "streamed_scalar_curves": 0,
+        "dense_scalar_curves": 112,
+        "constant_scalar_curves": 48,
+        "bindings": 48,
+        "resolved_tracks": 48,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 0.0009026669988780878,
+        "quantized_dense_samples": 2688
+      },
+      "sourceCurveFile": "../../../clips/81c2e0f02895e2972a0e645424bdbe47b7204b0f649c6e82a43b479261cded93.curves.json",
+      "sourceCurveSha256": "81c2e0f02895e2972a0e645424bdbe47b7204b0f649c6e82a43b479261cded93",
+      "sourceCurveValidation": {
+        "bindingCount": 48,
+        "unresolvedBindingCount": 0,
+        "scalarCount": 160,
+        "streamedBytesConsumed": 8,
+        "streamedByteExtent": 8,
+        "endpointCount": 2688,
+        "rawTypetreeMatchesFreshSerializedObject": true
+      }
+    },
+    {
+      "id": "5abf76f7887919bc:2068038389623888007",
+      "name": "Stun",
+      "source": {
+        "file_key": "5abf76f7887919bc",
+        "path_id": "2068038389623888007",
+        "sha256": "f3eea92b044a79f043261107caa4c9465f4597c9449aebea8f96157277980e64"
+      },
+      "raw_file": "../../../clips/7dd478ba60433a5a61b86a519bfd646e3709830d8f3654ad790cebd07d109255.raw.json",
+      "rawSha256": "7dd478ba60433a5a61b86a519bfd646e3709830d8f3654ad790cebd07d109255",
+      "componentIds": [
+        "a9eca27e5b107367:5825230073839378659"
+      ],
+      "legacy": true,
+      "file": "../../../clips/4d81fb910a0ba0d24abbaf7223e87240d9dc6574841261980d7fb4d6eb8e9573.sample.json",
+      "sha256": "4d81fb910a0ba0d24abbaf7223e87240d9dc6574841261980d7fb4d6eb8e9573",
+      "duration": 1.5000001192092896,
+      "trackCount": 48,
+      "validation": {
+        "streamed_scalar_curves": 39,
+        "dense_scalar_curves": 73,
+        "constant_scalar_curves": 48,
+        "bindings": 48,
+        "resolved_tracks": 48,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 99,
+        "max_streamed_endpoint_error": 1.684547756841681e-08,
+        "max_quaternion_norm_error": 0.0009760569724848178,
+        "quantized_dense_samples": 3431
+      },
+      "sourceCurveFile": "../../../clips/a535ebcfa1f1b0d1b09242ff1d2cd8a9953fdfc644d2e1b7a9fdc43ff0129619.curves.json",
+      "sourceCurveSha256": "a535ebcfa1f1b0d1b09242ff1d2cd8a9953fdfc644d2e1b7a9fdc43ff0129619",
+      "sourceCurveValidation": {
+        "bindingCount": 48,
+        "unresolvedBindingCount": 0,
+        "scalarCount": 160,
+        "streamedBytesConsumed": 3684,
+        "streamedByteExtent": 3684,
+        "endpointCount": 3431,
+        "rawTypetreeMatchesFreshSerializedObject": true
+      }
+    }
+  ],
+  "errors": [],
+  "limits": [
+    "All exact component/controller clip references retained; source controller arbitration/layers/transitions are not reconstructed.",
+    "Sample tracks are packaged sample-rate pose exports; original source curves/raw typetrees are separately retained when decoded.",
+    "Property/effect tracks and unresolved bindings remain explicit; no similarly named retargeting."
+  ]
+}

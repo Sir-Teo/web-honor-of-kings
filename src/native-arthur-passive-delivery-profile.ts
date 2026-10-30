@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_PASSIVE_DELIVERY_SOURCE={"url": "/reference/native-combat/arthur-passive-delivery.json", "sha256": "f5a8558a7daaca9e7d7120142ff6c3adb43fe396ac5917aed385c880cefdc20d"} as const;

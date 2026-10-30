@@ -1,0 +1,3003 @@
+{
+  "schemaVersion": 1,
+  "authority": "Bounded retained native instruction/managed declaration proof plus host-only source-code fixtures. No native calls, writes, hooks or UI.",
+  "versionScope": {
+    "resources": "12.1.1.6 original retained prefab/action",
+    "engine": "retained original Unity and IL2CPP library source",
+    "gameCore": "derived retained live executable code, non-atomic capture provenance kept externally",
+    "newPassiveMetadata": "tutorial runtime after patch7; metadata offset/factory receipt only, not observed active particle fields"
+  },
+  "dependencies": {
+    "downgradeScript": {
+      "url": "/reference/native-projectiles/angela-s3-downgrade-script.json",
+      "sha256": "11b73063fb3fed91b0b5140e0d076a6c8fa1c71b856b72b73b3662fbe159eabd"
+    },
+    "objectMatrixBinding": {
+      "url": "/reference/native-projectiles/angela-s3-object-matrix-binding.json",
+      "sha256": "eb2aae002e063d27aaf563332027a910511edba1037e28b8d45799792f69007d"
+    },
+    "manifest": {
+      "url": "/assets/native/effects/angela-s3/manifest.json",
+      "sha256": "7a33c75bf1f42e4765cc81c6c3e5ac705f094bc078e77144a4bbd21140cecdd0"
+    },
+    "authoredInputs": {
+      "url": "/reference/native-projectiles/angela-s3-lod4-inputs.json",
+      "sha256": "c8cd56d620a0b4b63706028fcbe3ce00be52b470c7582f883a2b98510115fcea"
+    }
+  },
+  "images": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/libunity-valid.so",
+      "sha256": "85e7f264d19b79e356666b431e51d0f8a541062c7579d7baa53bd9d10fe39a31"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/libil2cpp-valid.so",
+      "sha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+      "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/libGameCore-valid.so",
+      "sha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea"
+    }
+  ],
+  "captures": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-particle-info-offsets-1028-a-fields.bin",
+      "sha256": "42a380b9c532777821abc5c1e8a3a6d15b6f0bb6a28e7edc4093b925ff4f5f1c",
+      "byteCount": 304,
+      "receiptSha256": "52c3ef3b53d2b54f83f89084cfa5d518a20e9ed1c043586d3ad1dd0dc586577a",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T14:46:25.010507+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d674c5c",
+        "length": 304,
+        "sha256": "42a380b9c532777821abc5c1e8a3a6d15b6f0bb6a28e7edc4093b925ff4f5f1c",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-particle-info-offsets-1028-a-fields.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-particle-info-offsets-1028-a-pointer-cell.bin",
+      "sha256": "7353afb8652135e9556b8f21c6e414f269e1ff888e00a812ed162bf2a8f09434",
+      "byteCount": 8,
+      "receiptSha256": "955559daf8fa4129f3387c56f58c865244434c1c0a8c705fb943479ab7b556ed",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T14:46:24.543066+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71726fc840",
+        "length": 8,
+        "sha256": "7353afb8652135e9556b8f21c6e414f269e1ff888e00a812ed162bf2a8f09434",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-particle-info-offsets-1028-a-pointer-cell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-trigger-particle-1028-a-factory.bin",
+      "sha256": "e19fd209b9275c5a34c27361349753cd930b33ae405c5a8f8108a11133a86c34",
+      "byteCount": 8,
+      "receiptSha256": "fc697bf33924923889af2c72e0ff499dd8917bf253d0e940931301d9a9476c84",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T14:50:47.840608+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7373cc6170",
+        "length": 8,
+        "sha256": "e19fd209b9275c5a34c27361349753cd930b33ae405c5a8f8108a11133a86c34",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-trigger-particle-1028-a-factory.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-trigger-particle-1028-b-template-factory.bin",
+      "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "byteCount": 8,
+      "receiptSha256": "25826cd28cec62ba9a313d5a6ce42fbcb10c24c842b9c779c342ff955a0e319f",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T15:00:28.261461+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7373db05f0",
+        "length": 8,
+        "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-trigger-particle-1028-b-template-factory.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-trigger-particle-1028-c-template-factory.bin",
+      "sha256": "c95e48ae921770e634cb5a3d290dea80bf16d3453ca5e6e75b3736e6488bd1d5",
+      "byteCount": 8,
+      "receiptSha256": "7ec0abef7f046eb12b5d73344b3adf094d919af9a1c42e9f61ac5fb239a33fc0",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T15:05:14.847422+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7373db05e0",
+        "length": 8,
+        "sha256": "c95e48ae921770e634cb5a3d290dea80bf16d3453ca5e6e75b3736e6488bd1d5",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-trigger-particle-1028-c-template-factory.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-particle-draw-matrix-1028-a.bin",
+      "sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376",
+      "byteCount": 64,
+      "receiptSha256": "9a997b2339274e6499e664cb50c8ef372ff262f6405536a6ad476415f0d51fb2",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T15:27:40.147472+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71781d6b80",
+        "length": 64,
+        "sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-particle-draw-matrix-1028-a.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-hokextend-play-1028-a-methodinfo-cell.bin",
+      "sha256": "ec55ce527f3c66c1e2673fb32d4dffb1f0bf682796cfb35a0b833c106ed028d7",
+      "byteCount": 8,
+      "receiptSha256": "336cba50ed2f7e5ee748564eaacf52f46a313a9a2a270c4b9add8327f0f14a27",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T15:44:11.700986+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715da2dbf8",
+        "length": 8,
+        "sha256": "ec55ce527f3c66c1e2673fb32d4dffb1f0bf682796cfb35a0b833c106ed028d7",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-hokextend-play-1028-a-methodinfo-cell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    }
+  ],
+  "managedPointerSlots": [
+    {
+      "slotRva": "0xec3b5b8",
+      "targetRva": "0xbf4e518",
+      "registeredMethods": [
+        {
+          "namespace": "UnityEngine",
+          "type": "ParticleSystem",
+          "name": "set_startSize"
+        }
+      ]
+    },
+    {
+      "slotRva": "0xec3b5f8",
+      "targetRva": "0xbf4e87c",
+      "registeredMethods": [
+        {
+          "namespace": "UnityEngine",
+          "type": "ParticleSystem",
+          "name": "set_startLifetime"
+        }
+      ]
+    },
+    {
+      "slotRva": "0xec3b5a8",
+      "targetRva": "0xbf4e490",
+      "registeredMethods": [
+        {
+          "namespace": "UnityEngine",
+          "type": "ParticleSystem",
+          "name": "set_startSpeed"
+        }
+      ]
+    },
+    {
+      "slotRva": "0xec347e8",
+      "targetRva": "0xbedc2b4",
+      "registeredMethods": [
+        {
+          "namespace": "UnityEngine",
+          "type": "Transform",
+          "name": "set_localScale"
+        }
+      ]
+    },
+    {
+      "slotRva": "0xec5fee8",
+      "targetRva": "0xc329cb4",
+      "registeredMethods": []
+    },
+    {
+      "slotRva": "0xea1b240",
+      "targetRva": "0x6a2fdb8",
+      "registeredMethods": [
+        {
+          "namespace": "",
+          "type": "ParticleHelper",
+          "name": "SetParticleSystemStartSize"
+        }
+      ]
+    },
+    {
+      "slotRva": "0xec3c940",
+      "targetRva": "0xbf55c9c",
+      "registeredMethods": [
+        {
+          "namespace": "",
+          "type": "MinMaxCurve",
+          "name": "get_constant"
+        }
+      ]
+    },
+    {
+      "slotRva": "0xec3bb50",
+      "targetRva": "0xbf51124",
+      "registeredMethods": [
+        {
+          "namespace": "",
+          "type": "MainModule",
+          "name": "set_startSize"
+        }
+      ]
+    },
+    {
+      "slotRva": "0xeabb950",
+      "targetRva": "0x7c3caa8",
+      "registeredMethods": [
+        {
+          "namespace": "",
+          "type": "CPooledGameObjectScript",
+          "name": "get_ParticleInitStates"
+        }
+      ]
+    },
+    {
+      "slotRva": "0xeabb958",
+      "targetRva": "0x7c3cac4",
+      "registeredMethods": [
+        {
+          "namespace": "",
+          "type": "CPooledGameObjectScript",
+          "name": "get_Particles"
+        }
+      ]
+    },
+    {
+      "slotRva": "0xeab5b18",
+      "targetRva": "0x7b5e148",
+      "registeredMethods": [
+        {
+          "namespace": "",
+          "type": "PoolObjectComponentsCache",
+          "name": "GetParticleInitStates"
+        }
+      ]
+    },
+    {
+      "slotRva": "0xeab5b28",
+      "targetRva": "0x7b5e2a0",
+      "registeredMethods": [
+        {
+          "namespace": "",
+          "type": "PoolObjectComponentsCache",
+          "name": "GetParticleSystems"
+        }
+      ]
+    },
+    {
+      "slotRva": "0xeab5b10",
+      "targetRva": "0x7b5dbec",
+      "registeredMethods": [
+        {
+          "namespace": "",
+          "type": "PoolObjectComponentsCache",
+          "name": "InitializeParticleInitStates"
+        }
+      ]
+    },
+    {
+      "slotRva": "0xec3bb60",
+      "targetRva": "0xbf51168",
+      "registeredMethods": [
+        {
+          "namespace": "",
+          "type": "MainModule",
+          "name": "get_startSizeMultiplier"
+        }
+      ]
+    },
+    {
+      "slotRva": "0xec3bad0",
+      "targetRva": "0xbf50f98",
+      "registeredMethods": [
+        {
+          "namespace": "",
+          "type": "MainModule",
+          "name": "get_startLifetimeMultiplier"
+        }
+      ]
+    },
+    {
+      "slotRva": "0xec3bb00",
+      "targetRva": "0xbf5101c",
+      "registeredMethods": [
+        {
+          "namespace": "",
+          "type": "MainModule",
+          "name": "get_startSpeedMultiplier"
+        }
+      ]
+    }
+  ],
+  "selectedEvent": {
+    "track": 81,
+    "sourceByteOffset": 10496,
+    "properties": {
+      "targetId": 0,
+      "resourceName": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_attack01_spell03",
+      "bindPosOffset": [
+        0.0,
+        0.0,
+        0.5
+      ],
+      "scaling": [
+        1.600000023841858,
+        1.600000023841858,
+        1.600000023841858
+      ],
+      "cameraCullType": 2,
+      "applyActionSpeedToParticle": false,
+      "bEncapsulateParticleBounds": true
+    },
+    "rootScaleSerialized": false
+  },
+  "managedInfo": {
+    "typeDefIndex": 29159,
+    "firstFieldIndex": 243549,
+    "fieldCount": 76,
+    "compressedBoxHeaderBytes": 8,
+    "wrapperInlineOffset": "0x150",
+    "selectedFields": {
+      "scaling": {
+        "fieldIndex": 243563,
+        "boxedOffset": "0xb4",
+        "unboxedOffset": "0xac",
+        "ageWrapperOffset": "0x1fc"
+      },
+      "scale": {
+        "fieldIndex": 243565,
+        "boxedOffset": "0xcc",
+        "unboxedOffset": "0xc4",
+        "ageWrapperOffset": "0x214"
+      },
+      "dynamicScale": {
+        "fieldIndex": 243566,
+        "boxedOffset": "0xd0",
+        "unboxedOffset": "0xc8",
+        "ageWrapperOffset": "0x218"
+      },
+      "speedMultiplier": {
+        "fieldIndex": 243567,
+        "boxedOffset": "0xd4",
+        "unboxedOffset": "0xcc",
+        "ageWrapperOffset": "0x21c"
+      },
+      "rootScale": {
+        "fieldIndex": 243568,
+        "boxedOffset": "0xd8",
+        "unboxedOffset": "0xd0",
+        "ageWrapperOffset": "0x220"
+      },
+      "bResetBornScale_bool": {
+        "fieldIndex": 243607,
+        "boxedOffset": "0x147",
+        "unboxedOffset": "0x13f",
+        "ageWrapperOffset": "0x28f"
+      }
+    }
+  },
+  "templateFactory": {
+    "descriptor": "0x7373db0490",
+    "capturedWrongEventDerivedFieldOffset": "0x160",
+    "capturedValue": 0,
+    "sourceBoundBaseFactoryFieldOffset": "0x150",
+    "baseDispatchRva": "0x3c51424",
+    "capturedBaseFactoryRva": "0x3513dd4",
+    "trampolineSlotRva": "0x4b24810",
+    "factoryRva": "0x3513dc8",
+    "constructorPairRva": "0x49fe8c0",
+    "constructorRva": "0x3513e0c",
+    "omittedDefaults": {
+      "rootScale": [
+        1,
+        1,
+        1
+      ],
+      "particleScaleGrow": 0,
+      "particleScaleAffectByCharingRatio": 0,
+      "particleScaleGrowAffectedByProperty": 0,
+      "particleScaleGrowAffectProperty": 0,
+      "particleScaleGrowAffectedByEnergy": 0,
+      "particleScaleDynamicGrowAffectedByEnergy": 0,
+      "particleScaleDynamicGrowAffectedByTime": 0,
+      "bUseTransformByMap": false,
+      "bRootScaleByNum": false
+    },
+    "admitted": true
+  },
+  "producer": {
+    "eventDescriptor": "0x7373cc6010",
+    "factoryRva": "0x3a06484",
+    "constructorRva": "0x2c8b704",
+    "vtableRva": "0x4734c90",
+    "enterRva": "0x2c876e4",
+    "producerSlotRva": "0x4ac93c8",
+    "producerRva": "0x2c88198",
+    "packetStackBase": "sp+0x90",
+    "scalingSourceTemplateOffset": "0x10c",
+    "scalingInfoOffset": "0xac",
+    "rootScaleSourceTemplateOffset": "0x118",
+    "rootScaleInfoOffset": "0xd0",
+    "computedScaleSlotRva": "0x4ac93d8",
+    "computedScaleRva": "0x2c8ad50",
+    "computedScaleInfoOffset": "0xc4"
+  },
+  "defaultPostScalingPlay": {
+    "methodInfoCellRva": "0xf20dbf8",
+    "capturedEncodedValue": "0x60075a85",
+    "usage": 3,
+    "decode": "usage=(encoded>>29)&7; methodDefIndex=(encoded>>1)&0xfffffff",
+    "methodDefIndex": 240962,
+    "methodRowHex": "5e9a750037a9000039700100ffffffffffffffff0190000686000000ffff0000",
+    "methodRowSha256": "eabe0efd4385db15fd91f832c7de673e612d205d1ea490f53e1bd55b6e0a016f",
+    "declaringTypeDefinitionIndex": 43319,
+    "methodName": "Global_PlayAllParticles",
+    "methodRva": "0x5c26290",
+    "registrationEvent": 2,
+    "registrationRva": "0x5c26038",
+    "postScalingEventCallRva": "0x5c2a43c",
+    "runtimeInitializedMethodPointerObserved": false,
+    "sourceDefaultHandlerBindingAdmitted": true,
+    "currentParticleBirthObserved": false,
+    "conditionalMainPlaybackDecision": {
+      "sourceCanDowngrade": false,
+      "whenDownGradeFalse": "Play(false)",
+      "whenDownGradeTrue": "Play(false)",
+      "conditions": [
+        "exact authored source DowngradeSetting list",
+        "cache initialization from that component",
+        "valid main ParticleSystem"
+      ],
+      "actualCacheValueObserved": false
+    },
+    "nativePlayPrewarm": {
+      "serializedValue": false,
+      "nativePropertiesOffset": "0x36",
+      "getterRva": "0xac8f98",
+      "playCoreRva": "0x159c704",
+      "selectedNoPrewarmSelectorRva": "0x159cb80",
+      "skipsPrewarmSimulationGateRva": "0x159cec0",
+      "prewarmBranchCallRva": "0x159cefc",
+      "ordinaryUpdateBirthStillSeparate": true
+    },
+    "qualification": "Exact original default HOK event2 handler binding; captured encoded cell was not initialized. No method initialization/invocation performed; extension overrides, activation order and current particle data remain separate."
+  },
+  "upstreamCachedInitialState": {
+    "scriptClass": "CPooledGameObjectScript",
+    "cacheClass": "PoolObjectComponentsCache",
+    "scriptCacheFieldOffset": "0x50",
+    "cacheParticleInitialArrayOffset": "0x10",
+    "cacheParticleSystemsArrayOffset": "0x20",
+    "cacheInitialStateValidFlagOffset": "0x8",
+    "cacheInitialStateGetterRva": "0x7b5e148",
+    "cacheInitializeParticleInitStatesRva": "0x7b5dbec",
+    "firstInitializationIsLazy": true,
+    "flagSetTrueRva": "0x7b5dffc",
+    "cachedInputNames": [
+      "MainModule.startSizeMultiplier",
+      "MainModule.startLifetimeMultiplier",
+      "MainModule.startSpeedMultiplier",
+      "ParticleSystem Transform",
+      "Transform.localScale"
+    ],
+    "qualification": "Source lazy cache establishment and consumption are joined. Fresh clone/default prefab state is an explicit condition; no active cache contents, script initialization order, birth count/time or current particle state observed."
+  },
+  "ageFreshInitialStage": {
+    "inputStartSize": 11,
+    "inputStartLifetime": 15,
+    "inputStartSpeed": 0,
+    "inputChildLocalScale": [
+      1,
+      1,
+      1
+    ],
+    "scaling": [
+      1.600000023841858,
+      1.600000023841858,
+      1.600000023841858
+    ],
+    "stageStartSize": 17.600000381469727,
+    "stageStartLifetime": 24.0,
+    "stageStartSpeed": 0,
+    "stageChildLocalScale": [
+      1.600000023841858,
+      1.600000023841858,
+      1.600000023841858
+    ],
+    "colorUnchangedByThisStage": true,
+    "qualification": "Fresh cached initial-state loop only. Does not incorporate separate Info.scale, rootScale, pool/reset or final render instance construction."
+  },
+  "drawBridge": {
+    "rendererRttiRva": "0x1c7bef8",
+    "rendererClassName": "ParticleSystemRenderer",
+    "classId": 199,
+    "nativeObjectBytes": 2272,
+    "factoryRva": "0x15dc608",
+    "nativeVtableRva": "0x1c47658",
+    "actualRenderPrepareCallRva": "0x1a6a3a0",
+    "ordinaryCpuJobRva": "0x1a6b7b0",
+    "cpuWriterDispatchRva": "0x1a6f6d0",
+    "mode4DispatchCallRva": "0x1a6f840",
+    "rendererLocalToWorldGetterRva": "0x96d60c",
+    "cpuDrawMatrixGlobalRva": "0x1d85b80",
+    "cpuDrawMatrixCapturedColumns": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "drawMatrixCallbackSlot": "0x120",
+    "commonCallbackRva": "0x1030a2c",
+    "glesNativeVtableRva": "0x1c3b1d0",
+    "glesSetMatrixCallbackSlot": "0x128",
+    "glesSetMatrixRva": "0x11f396c",
+    "glesStoredMatrixOffset": "0x1d94",
+    "glesDirectMatrixUploadRva": "0x11fd2e8",
+    "glesMatrixGlDispatchPointerOffset": "0x27c8",
+    "glesDispatchBaseOffset": "0x2630",
+    "glesDispatchBaseInstalledRva": "0x1205ad8",
+    "glesDispatchGlobalRva": "0x1d7ff98",
+    "glesLoaderRva": "0x11ee378",
+    "glesLoaderCallRva": "0x120641c",
+    "namedGlMatrixDispatchOffset": "0x198",
+    "glMatrixSymbol": "glUniformMatrix4fv",
+    "glMatrixSymbolLiteralRva": "0x235fae",
+    "uploadCount": 1,
+    "uploadTranspose": false,
+    "builtinObjectToWorldIndex": 0,
+    "builtinRegistryRva": "0xf726f8",
+    "candidateObjectMatrixUniformLocationRowOffset": "0x30",
+    "formerInstallerCandidateRva": "0x120fbc4",
+    "formerCandidateCorrection": "Linker x24 has actual row+10 bias; this store reaches actual+40 and is not ObjectToWorld. Corrected candidate120faac..fae0 writes x24+20\u2192actual+30; native_audio owns full reflection join.",
+    "uniformNameToLocationRowBindingAdmitted": true,
+    "drawObjectToWorldUpload": {
+      "conditional": true,
+      "matrix": "identity",
+      "dependencyUrl": "/reference/native-projectiles/angela-s3-object-matrix-binding.json",
+      "conditions": [
+        "optional reflection owner nonnull",
+        "valid reflected ordinary matrix uniform",
+        "auxiliary token0"
+      ],
+      "actualDrawObserved": false
+    },
+    "matrixVpUpload": null,
+    "qualification": "CPU callback passes captured exact identity to device draw-matrix state and source GLES path uploads that same64B via glUniformMatrix4fv or buffer update. ObjectToWorld is named builtin index0, and upload reads location row+30; independent schema2 reflection binding closes name\u2192row ownership under explicit optional-owner/ordinary-uniform/aux0 conditions. No active program/selected gate or actual draw is observed. Renderer getter is not substituted for that missing edge."
+  },
+  "alignmentDispatch": {
+    "rendererAlignmentNativeOffset": "0x2ac",
+    "copiedConfigSourceOffset": "0x288",
+    "copiedAlignmentOffset": "0x24",
+    "dispatchRva": "0x1a6fa9c",
+    "jumpTableRva": "0x2b04cc",
+    "jumpTableBytesHex": "00010206",
+    "selectedRawAlignment": 2,
+    "selectedWriterRva": "0x1a872bc",
+    "basisQuaternionRenderDataOffset": "0xd0",
+    "basisQuaternionCacheOffset": "0x7c",
+    "scalingMode2SelectsMatrixBasisBit29": false
+  },
+  "conditionalTransformCache": {
+    "entryRva": "0x159e0a8",
+    "rawFieldBindings": {
+      "moveWithTransform": {
+        "particlePropertiesOffset": "0x48",
+        "getterRva": "0xacd8e4"
+      },
+      "scalingMode": {
+        "particlePropertiesOffset": "0x4c",
+        "getterRva": "0xace160"
+      }
+    },
+    "selectedRawModes": {
+      "moveWithTransform": 0,
+      "scalingMode": 2
+    },
+    "fixtures": [
+      {
+        "hostMode4WhiteMeshColorOutputRgba": [
+          255,
+          234,
+          223,
+          198
+        ],
+        "cachedWorldQuaternion7c": [
+          0.7071068286895752,
+          -0.0,
+          -0.0,
+          0.7071068286895752
+        ],
+        "alignment2BasisColumnMajor3x4": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.1920928955078125e-07,
+          1.0000001192092896,
+          0.0,
+          0.0,
+          -1.0000001192092896,
+          -1.1920928955078125e-07,
+          0.0
+        ],
+        "conditionalInstanceMatrixColumnMajor": [
+          17.600000381469727,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -2.098083541568485e-06,
+          17.60000228881836,
+          0.0,
+          0.0,
+          -17.60000228881836,
+          -2.098083541568485e-06,
+          0.0,
+          0.0,
+          1.0099999904632568,
+          0.5099999904632568,
+          1.0
+        ],
+        "instanceInputs": {
+          "size": 17.600000381469727,
+          "particlePosition": [
+            0,
+            0,
+            0
+          ],
+          "particleRotation": 0,
+          "size3D": false,
+          "rotation3D": false,
+          "flip": [
+            0,
+            0,
+            0
+          ],
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "sourceAlignmentRaw": 2,
+          "shapeEnabled": false
+        },
+        "syntheticRootUniformScale": 1,
+        "syntheticChildUniformScale": 1,
+        "simulationSpaceRaw": 0,
+        "scalingModeRaw": 2,
+        "effectiveTransformSelector": 0,
+        "sourceNode": "3b588b958961f619:3472349937984686052",
+        "cachedMatrix3cColumnMajor": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.1920928955078125e-07,
+          1.0000001192092896,
+          0.0,
+          0.0,
+          -1.0000001192092896,
+          -1.1920928955078125e-07,
+          0.0,
+          0.0,
+          1.0099999904632568,
+          0.5099999904632568,
+          1.0
+        ],
+        "cachedLossyScale148": [
+          1.0,
+          1.000000238418579,
+          1.000000238418579
+        ],
+        "cachedParticleScale154": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "finalDrawMatrixAdmitted": false
+      },
+      {
+        "hostMode4WhiteMeshColorOutputRgba": [
+          255,
+          234,
+          223,
+          198
+        ],
+        "cachedWorldQuaternion7c": [
+          0.7071068286895752,
+          -0.0,
+          -0.0,
+          0.7071068286895752
+        ],
+        "alignment2BasisColumnMajor3x4": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.1920928955078125e-07,
+          1.0000001192092896,
+          0.0,
+          0.0,
+          -1.0000001192092896,
+          -1.1920928955078125e-07,
+          0.0
+        ],
+        "conditionalInstanceMatrixColumnMajor": [
+          17.600000381469727,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -2.098083541568485e-06,
+          17.60000228881836,
+          0.0,
+          0.0,
+          -17.60000228881836,
+          -2.098083541568485e-06,
+          0.0,
+          0.0,
+          1.0099999904632568,
+          0.5099999904632568,
+          1.0
+        ],
+        "instanceInputs": {
+          "size": 17.600000381469727,
+          "particlePosition": [
+            0,
+            0,
+            0
+          ],
+          "particleRotation": 0,
+          "size3D": false,
+          "rotation3D": false,
+          "flip": [
+            0,
+            0,
+            0
+          ],
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "sourceAlignmentRaw": 2,
+          "shapeEnabled": false
+        },
+        "syntheticRootUniformScale": 1,
+        "syntheticChildUniformScale": 1.600000023841858,
+        "simulationSpaceRaw": 0,
+        "scalingModeRaw": 2,
+        "effectiveTransformSelector": 0,
+        "sourceNode": "3b588b958961f619:3472349937984686052",
+        "cachedMatrix3cColumnMajor": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.1920928955078125e-07,
+          1.0000001192092896,
+          0.0,
+          0.0,
+          -1.0000001192092896,
+          -1.1920928955078125e-07,
+          0.0,
+          0.0,
+          1.0099999904632568,
+          0.5099999904632568,
+          1.0
+        ],
+        "cachedLossyScale148": [
+          1.600000023841858,
+          1.6000005006790161,
+          1.6000005006790161
+        ],
+        "cachedParticleScale154": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "finalDrawMatrixAdmitted": false
+      },
+      {
+        "hostMode4WhiteMeshColorOutputRgba": [
+          255,
+          234,
+          223,
+          198
+        ],
+        "cachedWorldQuaternion7c": [
+          0.7071068286895752,
+          -0.0,
+          -0.0,
+          0.7071068286895752
+        ],
+        "alignment2BasisColumnMajor3x4": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.1920928955078125e-07,
+          1.0000001192092896,
+          0.0,
+          0.0,
+          -1.0000001192092896,
+          -1.1920928955078125e-07,
+          0.0
+        ],
+        "conditionalInstanceMatrixColumnMajor": [
+          17.600000381469727,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -2.098083541568485e-06,
+          17.60000228881836,
+          0.0,
+          0.0,
+          -17.60000228881836,
+          -2.098083541568485e-06,
+          0.0,
+          0.0,
+          1.6160000562667847,
+          0.8159999847412109,
+          1.0
+        ],
+        "instanceInputs": {
+          "size": 17.600000381469727,
+          "particlePosition": [
+            0,
+            0,
+            0
+          ],
+          "particleRotation": 0,
+          "size3D": false,
+          "rotation3D": false,
+          "flip": [
+            0,
+            0,
+            0
+          ],
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "sourceAlignmentRaw": 2,
+          "shapeEnabled": false
+        },
+        "syntheticRootUniformScale": 1.600000023841858,
+        "syntheticChildUniformScale": 1,
+        "simulationSpaceRaw": 0,
+        "scalingModeRaw": 2,
+        "effectiveTransformSelector": 0,
+        "sourceNode": "3b588b958961f619:3472349937984686052",
+        "cachedMatrix3cColumnMajor": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.1920928955078125e-07,
+          1.0000001192092896,
+          0.0,
+          0.0,
+          -1.0000001192092896,
+          -1.1920928955078125e-07,
+          0.0,
+          0.0,
+          1.6160000562667847,
+          0.8159999847412109,
+          1.0
+        ],
+        "cachedLossyScale148": [
+          1.600000023841858,
+          1.6000005006790161,
+          1.6000005006790161
+        ],
+        "cachedParticleScale154": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "finalDrawMatrixAdmitted": false
+      }
+    ],
+    "semantics": "For explicit selector0/scalingMode2 inputs, cached154 is unit scale and cached3c retains hierarchy rotation/translation while stripping hierarchy scale from its basis. Source node translation still responds to ancestor scale. Effective selector0 is separately resolved; it is not a renamed simulationSpace enum."
+  },
+  "code": [
+    {
+      "name": "MainModule prewarm getter",
+      "image": "libunity-valid.so",
+      "rva": "0xac8f98",
+      "byteCount": 84,
+      "bytesHex": "fe0f1ef8f44f01a9f30300aa080040f9080100b4000540f9000100b4082440f914d9403989391794e80300aa05000014f4031f2a03000014f4031f2ae8031faae003142a680200f9f44f41a9fe0742f8c0035fd6",
+      "sha256": "3c55629e21497d09020f8a34e838d31609eff9c9ac835b0a3da5214826ab27ec",
+      "assembly": [
+        "ac8f98: str x30, [sp, #-0x20]!",
+        "ac8f9c: stp x20, x19, [sp, #0x10]",
+        "ac8fa0: mov x19, x0",
+        "ac8fa4: ldr x8, [x0]",
+        "ac8fa8: cbz x8, #0xac8fc8",
+        "ac8fac: ldr x0, [x8, #8]",
+        "ac8fb0: cbz x0, #0xac8fd0",
+        "ac8fb4: ldr x8, [x0, #0x48]",
+        "ac8fb8: ldrb w20, [x8, #0x36]",
+        "ac8fbc: bl #0x10975e0",
+        "ac8fc0: mov x8, x0",
+        "ac8fc4: b #0xac8fd8",
+        "ac8fc8: mov w20, wzr",
+        "ac8fcc: b #0xac8fd8",
+        "ac8fd0: mov w20, wzr",
+        "ac8fd4: mov x8, xzr",
+        "ac8fd8: mov w0, w20",
+        "ac8fdc: str x8, [x19]",
+        "ac8fe0: ldp x20, x19, [sp, #0x10]",
+        "ac8fe4: ldr x30, [sp], #0x20",
+        "ac8fe8: ret "
+      ]
+    },
+    {
+      "name": "native Play prewarm branch",
+      "image": "libunity-valid.so",
+      "rva": "0x159cae8",
+      "byteCount": 32,
+      "bytesHex": "682640f909d940398901003408d540391f010071e8079f1a1501140a601a40f9",
+      "sha256": "47a435efccd4af91c22ca34bfbf07c2d4b0296bd56a2e57444455eec959b04ba",
+      "assembly": [
+        "159cae8: ldr x8, [x19, #0x48]",
+        "159caec: ldrb w9, [x8, #0x36]",
+        "159caf0: cbz w9, #0x159cb20",
+        "159caf4: ldrb w8, [x8, #0x35]",
+        "159caf8: cmp w8, #0",
+        "159cafc: cset w8, ne",
+        "159cb00: and w21, w8, w20",
+        "159cb04: ldr x0, [x19, #0x30]"
+      ]
+    },
+    {
+      "name": "native Play without prewarm selector",
+      "image": "libunity-valid.so",
+      "rva": "0x159cb7c",
+      "byteCount": 16,
+      "bytesHex": "682a40f9f5031f2a000500bd601a40f9",
+      "sha256": "4b69e2370b972f58ddc831178befe263ba07bbf7af2b70cdbb8b3b3618210277",
+      "assembly": [
+        "159cb7c: ldr x8, [x19, #0x50]",
+        "159cb80: mov w21, wzr",
+        "159cb84: str s0, [x8, #4]",
+        "159cb88: ldr x0, [x19, #0x30]"
+      ]
+    },
+    {
+      "name": "native Play prewarm simulation gate",
+      "image": "libunity-valid.so",
+      "rva": "0x159cec0",
+      "byteCount": 68,
+      "bytesHex": "b503003400e4002fe1830091e00313aa7608009400030036682a40f9098540396900003408894039e8010034e02340bde0c3009121008052f31b00f9f60900940d000014",
+      "sha256": "2d16c48cfff6f3e7d2d8efc24aa21d6c38f0d1d685fc0cac001ee4cfeeb5a0de",
+      "assembly": [
+        "159cec0: cbz w21, #0x159cf34",
+        "159cec4: movi d0, #0000000000000000",
+        "159cec8: add x1, sp, #0x20",
+        "159cecc: mov x0, x19",
+        "159ced0: bl #0x159f0a8",
+        "159ced4: tbz w0, #0, #0x159cf34",
+        "159ced8: ldr x8, [x19, #0x50]",
+        "159cedc: ldrb w9, [x8, #0x21]",
+        "159cee0: cbz w9, #0x159ceec",
+        "159cee4: ldrb w8, [x8, #0x22]",
+        "159cee8: cbz w8, #0x159cf24",
+        "159ceec: ldr s0, [sp, #0x20]",
+        "159cef0: add x0, sp, #0x30",
+        "159cef4: mov w1, #1",
+        "159cef8: str x19, [sp, #0x30]",
+        "159cefc: bl #0x159f6d4",
+        "159cf00: b #0x159cf34"
+      ]
+    },
+    {
+      "name": "HOK event2 registration default handler",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x5c26014",
+      "byteCount": 56,
+      "bytesHex": "c07246f974266195821240f9e10313aae87a43f9e3031faaf50300aa00013fd608a344f9e00313aa41008052e20315aae3031faa00013fd6",
+      "sha256": "db1d8a9ac3ea22f9514d9f89ca5e78e2e0dd26d6119e03c3200836376042db00",
+      "assembly": [
+        "5c26014: ldr x0, [x22, #0xce0]",
+        "5c26018: bl #0xb46f9e8",
+        "5c2601c: ldr x2, [x20, #0x20]",
+        "5c26020: mov x1, x19",
+        "5c26024: ldr x8, [x23, #0x6f0]",
+        "5c26028: mov x3, xzr",
+        "5c2602c: mov x21, x0",
+        "5c26030: blr x8",
+        "5c26034: ldr x8, [x24, #0x940]",
+        "5c26038: mov x0, x19",
+        "5c2603c: mov w1, #2",
+        "5c26040: mov x2, x21",
+        "5c26044: mov x3, xzr",
+        "5c26048: blr x8"
+      ]
+    },
+    {
+      "name": "HOK event2 invoked after scaling",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x5c2a428",
+      "byteCount": 24,
+      "bytesHex": "557504b0e00314aa41008052e2031faaa8a644f900013fd6",
+      "sha256": "cd1c947a7a738c05de0ff52d80a9cdc64ddad658430bf9bcd6a93c91854f27b2",
+      "assembly": [
+        "5c2a428: adrp x21, #0xead3000",
+        "5c2a42c: mov x0, x20",
+        "5c2a430: mov w1, #2",
+        "5c2a434: mov x2, xzr",
+        "5c2a438: ldr x8, [x21, #0x948]",
+        "5c2a43c: blr x8"
+      ]
+    },
+    {
+      "name": "encoded metadata initializer decode",
+      "image": "libil2cpp-valid.so",
+      "rva": "0xe6fe61c",
+      "byteCount": 56,
+      "bytesHex": "a0100036087c5dd3080500511f19007148010054a97bf9f01570015329613b918a0000102b6968384a090b8b40011fd6a400009476000014",
+      "sha256": "8309f6dfa17ed4a0a0d4f3ca2a0d4bd554c28dcd792128b9db25b751f4fb5b69",
+      "assembly": [
+        "e6fe61c: tbz w0, #0, #0xe6fe830",
+        "e6fe620: ubfx x8, x0, #0x1d, #3",
+        "e6fe624: sub w8, w8, #1",
+        "e6fe628: cmp w8, #6",
+        "e6fe62c: b.hi #0xe6fe654",
+        "e6fe630: adrp x9, #0x1675000",
+        "e6fe634: ubfx w21, w0, #1, #0x1c",
+        "e6fe638: add x9, x9, #0xed8",
+        "e6fe63c: adr x10, #0xe6fe64c",
+        "e6fe640: ldrb w11, [x9, x8]",
+        "e6fe644: add x10, x10, x11, lsl #2",
+        "e6fe648: br x10",
+        "e6fe64c: bl #0xe6fe8dc",
+        "e6fe650: b #0xe6fe828"
+      ]
+    },
+    {
+      "name": "encoded methodDef resolver",
+      "image": "libil2cpp-valid.so",
+      "rva": "0xe6fe8e4",
+      "byteCount": 20,
+      "bytesHex": "087c1d5313700153680100341f0d0071c0010054",
+      "sha256": "8d1325af6d44bb70c8ed7909e638cc7fea9ef9c4ec81322f5f3c91cdbad983dc",
+      "assembly": [
+        "e6fe8e4: lsr w8, w0, #0x1d",
+        "e6fe8e8: ubfx w19, w0, #1, #0x1c",
+        "e6fe8ec: cbz w8, #0xe6fe918",
+        "e6fe8f0: cmp w8, #3",
+        "e6fe8f4: b.eq #0xe6fe92c"
+      ]
+    },
+    {
+      "name": "encoded methodDef table indexing",
+      "image": "libil2cpp-valid.so",
+      "rva": "0xe6fe92c",
+      "byteCount": 100,
+      "bytesHex": "558600f0a82a47f9005973f8000300b5488600f0498600f0083947f9293547f9083180b92801088b0815138b000540b919fdff97f40300aa70cfff97883640f9894e40f9aa2a47f9082540b96802084b28d968f869f27dd3486929f8a82a47f9006969f8",
+      "sha256": "a4983158334926456419e19512fa7ef1ca7e40d8ea067d02b0803c427ae84a3a",
+      "assembly": [
+        "e6fe92c: adrp x21, #0xf7c9000",
+        "e6fe930: ldr x8, [x21, #0xe50]",
+        "e6fe934: ldr x0, [x8, w19, uxtw #3]",
+        "e6fe938: cbnz x0, #0xe6fe998",
+        "e6fe93c: adrp x8, #0xf7c9000",
+        "e6fe940: adrp x9, #0xf7c9000",
+        "e6fe944: ldr x8, [x8, #0xe70]",
+        "e6fe948: ldr x9, [x9, #0xe68]",
+        "e6fe94c: ldrsw x8, [x8, #0x30]",
+        "e6fe950: add x8, x9, x8",
+        "e6fe954: add x8, x8, x19, lsl #5",
+        "e6fe958: ldr w0, [x8, #4]",
+        "e6fe95c: bl #0xe6fddc0",
+        "e6fe960: mov x20, x0",
+        "e6fe964: bl #0xe6f2724",
+        "e6fe968: ldr x8, [x20, #0x68]",
+        "e6fe96c: ldr x9, [x20, #0x98]",
+        "e6fe970: ldr x10, [x21, #0xe50]",
+        "e6fe974: ldr w8, [x8, #0x24]",
+        "e6fe978: sub w8, w19, w8",
+        "e6fe97c: ldr x8, [x9, w8, sxtw #3]",
+        "e6fe980: lsl x9, x19, #3",
+        "e6fe984: str x8, [x10, x9]",
+        "e6fe988: ldr x8, [x21, #0xe50]",
+        "e6fe98c: ldr x0, [x8, x9]"
+      ]
+    },
+    {
+      "name": "default particle play handler",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x5c26290",
+      "byteCount": 116,
+      "bytesHex": "fd7bbea9f30b00f9fd030091f30300aa08a04a39002c40f9e8010034c00200b4a87404b021008052e2031faa081145f900013fd6602e40f9400200b4a87404b0f30b40f9e1031faa021945f9fd7bc2a840001fd6c00100b4a87404b0f30b40f9e1031f2ae2031faa031145f9fd7bc2a860001fd6",
+      "sha256": "27d6bfa6c3b5b47bcbc6ef173444b4614844a967fa50d99a77395ab579af68f1",
+      "assembly": [
+        "5c26290: stp x29, x30, [sp, #-0x20]!",
+        "5c26294: str x19, [sp, #0x10]",
+        "5c26298: mov x29, sp",
+        "5c2629c: mov x19, x0",
+        "5c262a0: ldrb w8, [x0, #0x2a8]",
+        "5c262a4: ldr x0, [x0, #0x58]",
+        "5c262a8: cbz w8, #0x5c262e4",
+        "5c262ac: cbz x0, #0x5c26304",
+        "5c262b0: adrp x8, #0xeabb000",
+        "5c262b4: mov w1, #1",
+        "5c262b8: mov x2, xzr",
+        "5c262bc: ldr x8, [x8, #0xa20]",
+        "5c262c0: blr x8",
+        "5c262c4: ldr x0, [x19, #0x58]",
+        "5c262c8: cbz x0, #0x5c26310",
+        "5c262cc: adrp x8, #0xeabb000",
+        "5c262d0: ldr x19, [sp, #0x10]",
+        "5c262d4: mov x1, xzr",
+        "5c262d8: ldr x2, [x8, #0xa30]",
+        "5c262dc: ldp x29, x30, [sp], #0x20",
+        "5c262e0: br x2",
+        "5c262e4: cbz x0, #0x5c2631c",
+        "5c262e8: adrp x8, #0xeabb000",
+        "5c262ec: ldr x19, [sp, #0x10]",
+        "5c262f0: mov w1, wzr",
+        "5c262f4: mov x2, xzr",
+        "5c262f8: ldr x3, [x8, #0xa20]",
+        "5c262fc: ldp x29, x30, [sp], #0x20",
+        "5c26300: br x3"
+      ]
+    },
+    {
+      "name": "pooled PlayAll forwards to cache",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x7c3d4c4",
+      "byteCount": 32,
+      "bytesHex": "002840f9c00000b4c873039021000012e2031faa034146f960001fd6c0035fd6",
+      "sha256": "81df4a86306e8cb65be90ec0992501b999da83649e18cdce0fba97c2f249e34b",
+      "assembly": [
+        "7c3d4c4: ldr x0, [x0, #0x50]",
+        "7c3d4c8: cbz x0, #0x7c3d4e0",
+        "7c3d4cc: adrp x8, #0xeab5000",
+        "7c3d4d0: and w1, w1, #1",
+        "7c3d4d4: mov x2, xzr",
+        "7c3d4d8: ldr x3, [x8, #0xc80]",
+        "7c3d4dc: br x3",
+        "7c3d4e0: ret "
+      ]
+    },
+    {
+      "name": "cache PlayAll downgrade branch",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x7b600c8",
+      "byteCount": 100,
+      "bytesHex": "33020036880a40f9e80400b4091140b99f0309eba20300540869773848010034881240f9c80400b4091140b99f0309ebc2020054007976f8c00300b4e8031aaad7ffff17881240f9880200b4091140b99f0309eba2010054007976f8e0f9ffb5e0ccfcd0",
+      "sha256": "605c74ed20ab16ef91275fc51820fdca1a5a2e45f860cd27df1861fb5ddbd0da",
+      "assembly": [
+        "7b600c8: tbz w19, #0, #0x7b6010c",
+        "7b600cc: ldr x8, [x20, #0x10]",
+        "7b600d0: cbz x8, #0x7b6016c",
+        "7b600d4: ldr w9, [x8, #0x10]",
+        "7b600d8: cmp x28, x9",
+        "7b600dc: b.hs #0x7b60150",
+        "7b600e0: ldrb w8, [x8, x23]",
+        "7b600e4: cbz w8, #0x7b6010c",
+        "7b600e8: ldr x8, [x20, #0x20]",
+        "7b600ec: cbz x8, #0x7b60184",
+        "7b600f0: ldr w9, [x8, #0x10]",
+        "7b600f4: cmp x28, x9",
+        "7b600f8: b.hs #0x7b60150",
+        "7b600fc: ldr x0, [x8, x22, lsl #3]",
+        "7b60100: cbz x0, #0x7b60178",
+        "7b60104: mov x8, x26",
+        "7b60108: b #0x7b60064",
+        "7b6010c: ldr x8, [x20, #0x20]",
+        "7b60110: cbz x8, #0x7b60160",
+        "7b60114: ldr w9, [x8, #0x10]",
+        "7b60118: cmp x28, x9",
+        "7b6011c: b.hs #0x7b60150",
+        "7b60120: ldr x0, [x8, x22, lsl #3]",
+        "7b60124: cbnz x0, #0x7b60060",
+        "7b60128: adrp x0, #0x14fe000"
+      ]
+    },
+    {
+      "name": "DowngradeSetting exact particle-list predicate",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x75af3e8",
+      "byteCount": 352,
+      "bytesHex": "fd7bbaa9fb0b00f9fd030091fa6702a9f85f03a9f65704a9f44f05a9b60c04f0f30301aaf40300aac8724439c8060034801a40f9800800b4f5031f2a18e203d059b103f05abd03d03bb4039009000014088853a9e00317aae10313aa00013fd640070037801a40f9b5060011e00700b4081040b9bf02086bf6a79f1a6a060054027747f9e103152a286345f900013fd6481347f9f70300aa09e140b969000035e00308aa1de0c59568df42f9e00317aae1031faae2031faa00013fd640fd0736801a40f9e00500b4027747f9e103152a286345f900013fd6e00400b4f70300aa000040f908d404910909403908014079281d1033e8fa7f37b50bc595e00240f9d4ffff1715e203d021008052b5823b9137008052e00315aa3d3cc595a0220091210080523a3cc59540bd03d02100805200803891363cc595d7720439801a40f9c0f7ffb5f6031f2ae003162afb0b40f9f44f45a9f65744a9f85f43a9fa6742a9",
+      "sha256": "b9ec340f8ad0a1faf44e5a78e31a866732147eaa592338ed7f06b91eeaf740ac",
+      "assembly": [
+        "75af3e8: stp x29, x30, [sp, #-0x60]!",
+        "75af3ec: str x27, [sp, #0x10]",
+        "75af3f0: mov x29, sp",
+        "75af3f4: stp x26, x25, [sp, #0x20]",
+        "75af3f8: stp x24, x23, [sp, #0x30]",
+        "75af3fc: stp x22, x21, [sp, #0x40]",
+        "75af400: stp x20, x19, [sp, #0x50]",
+        "75af404: adrp x22, #0xf746000",
+        "75af408: mov x19, x1",
+        "75af40c: mov x20, x0",
+        "75af410: ldrb w8, [x22, #0x11c]",
+        "75af414: cbz w8, #0x75af4ec",
+        "75af418: ldr x0, [x20, #0x30]",
+        "75af41c: cbz x0, #0x75af52c",
+        "75af420: mov w21, wzr",
+        "75af424: adrp x24, #0xf1f1000",
+        "75af428: adrp x25, #0xebda000",
+        "75af42c: adrp x26, #0xed59000",
+        "75af430: adrp x27, #0xec33000",
+        "75af434: b #0x75af458",
+        "75af438: ldp x8, x2, [x0, #0x138]",
+        "75af43c: mov x0, x23",
+        "75af440: mov x1, x19",
+        "75af444: blr x8",
+        "75af448: tbnz w0, #0, #0x75af530",
+        "75af44c: ldr x0, [x20, #0x30]",
+        "75af450: add w21, w21, #1",
+        "75af454: cbz x0, #0x75af550",
+        "75af458: ldr w8, [x0, #0x10]",
+        "75af45c: cmp w21, w8",
+        "75af460: cset w22, lt",
+        "75af464: b.ge #0x75af530",
+        "75af468: ldr x2, [x24, #0xee8]",
+        "75af46c: mov w1, w21",
+        "75af470: ldr x8, [x25, #0xac0]",
+        "75af474: blr x8",
+        "75af478: ldr x8, [x26, #0xe20]",
+        "75af47c: mov x23, x0",
+        "75af480: ldr w9, [x8, #0xe0]",
+        "75af484: cbnz w9, #0x75af490",
+        "75af488: mov x0, x8",
+        "75af48c: bl #0xe727500",
+        "75af490: ldr x8, [x27, #0x5b8]",
+        "75af494: mov x0, x23",
+        "75af498: mov x1, xzr",
+        "75af49c: mov x2, xzr",
+        "75af4a0: blr x8",
+        "75af4a4: tbz w0, #0, #0x75af44c",
+        "75af4a8: ldr x0, [x20, #0x30]",
+        "75af4ac: cbz x0, #0x75af568",
+        "75af4b0: ldr x2, [x24, #0xee8]",
+        "75af4b4: mov w1, w21",
+        "75af4b8: ldr x8, [x25, #0xac0]",
+        "75af4bc: blr x8",
+        "75af4c0: cbz x0, #0x75af55c",
+        "75af4c4: mov x23, x0",
+        "75af4c8: ldr x0, [x0]",
+        "75af4cc: add x8, x0, #0x135",
+        "75af4d0: ldrb w9, [x8, #2]",
+        "75af4d4: ldrh w8, [x8]",
+        "75af4d8: bfi w8, w9, #0x10, #8",
+        "75af4dc: tbnz w8, #0xf, #0x75af438",
+        "75af4e0: bl #0xe6f23b4",
+        "75af4e4: ldr x0, [x23]",
+        "75af4e8: b #0x75af438",
+        "75af4ec: adrp x21, #0xf1f1000",
+        "75af4f0: mov w1, #1",
+        "75af4f4: add x21, x21, #0xee0",
+        "75af4f8: mov w23, #1",
+        "75af4fc: mov x0, x21",
+        "75af500: bl #0xe6fe5f4",
+        "75af504: add x0, x21, #8",
+        "75af508: mov w1, #1",
+        "75af50c: bl #0xe6fe5f4",
+        "75af510: adrp x0, #0xed59000",
+        "75af514: mov w1, #1",
+        "75af518: add x0, x0, #0xe20",
+        "75af51c: bl #0xe6fe5f4",
+        "75af520: strb w23, [x22, #0x11c]",
+        "75af524: ldr x0, [x20, #0x30]",
+        "75af528: cbnz x0, #0x75af420",
+        "75af52c: mov w22, wzr",
+        "75af530: mov w0, w22",
+        "75af534: ldr x27, [sp, #0x10]",
+        "75af538: ldp x20, x19, [sp, #0x50]",
+        "75af53c: ldp x22, x21, [sp, #0x40]",
+        "75af540: ldp x24, x23, [sp, #0x30]",
+        "75af544: ldp x26, x25, [sp, #0x20]"
+      ]
+    },
+    {
+      "name": "cache writes CanDowngrade",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x7b5df6c",
+      "byteCount": 56,
+      "bytesHex": "609240f9a00d00b4017977f8e87803b0e2031faa089d41f900013fd600010036680a40f9080d00b4091140b91f03096b6205005429008052",
+      "sha256": "e1027a91b96dd7814ba306e1c5e06b735bd533d1fe5005af824fb6566bb8aac3",
+      "assembly": [
+        "7b5df6c: ldr x0, [x19, #0x120]",
+        "7b5df70: cbz x0, #0x7b5e124",
+        "7b5df74: ldr x1, [x8, x23, lsl #3]",
+        "7b5df78: adrp x8, #0xea7a000",
+        "7b5df7c: mov x2, xzr",
+        "7b5df80: ldr x8, [x8, #0x338]",
+        "7b5df84: blr x8",
+        "7b5df88: tbz w0, #0, #0x7b5dfa8",
+        "7b5df8c: ldr x8, [x19, #0x10]",
+        "7b5df90: cbz x8, #0x7b5e130",
+        "7b5df94: ldr w9, [x8, #0x10]",
+        "7b5df98: cmp w24, w9",
+        "7b5df9c: b.hs #0x7b5e048",
+        "7b5dfa0: mov w9, #1"
+      ]
+    },
+    {
+      "name": "script cached particle getters",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x7c3caa8",
+      "byteCount": 56,
+      "bytesHex": "002840f9a00000b4c87303b0e1031faa028d45f940001fd6c0035fd6002840f9a00000b4c87303b0e1031faa029545f940001fd6c0035fd6",
+      "sha256": "d5d70e35717615f807ef3694bdc553e7add93203dbf1abee7505575830e6cfae",
+      "assembly": [
+        "7c3caa8: ldr x0, [x0, #0x50]",
+        "7c3caac: cbz x0, #0x7c3cac0",
+        "7c3cab0: adrp x8, #0xeab5000",
+        "7c3cab4: mov x1, xzr",
+        "7c3cab8: ldr x2, [x8, #0xb18]",
+        "7c3cabc: br x2",
+        "7c3cac0: ret ",
+        "7c3cac4: ldr x0, [x0, #0x50]",
+        "7c3cac8: cbz x0, #0x7c3cadc",
+        "7c3cacc: adrp x8, #0xeab5000",
+        "7c3cad0: mov x1, xzr",
+        "7c3cad4: ldr x2, [x8, #0xb28]",
+        "7c3cad8: br x2",
+        "7c3cadc: ret "
+      ]
+    },
+    {
+      "name": "cache lazy initial-state getter",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x7b5e148",
+      "byteCount": 60,
+      "bytesHex": "fd7bbea9f30b00f9fd030091f30300aa08204039c8000035a87a03f0e00313aae1031faa088945f900013fd6600a40f9f30b40f9fd7bc2a8c0035fd6",
+      "sha256": "985970fa6fe2b56afd56130c17a16d09bf339b1f97c150472a0a6efe0325cf68",
+      "assembly": [
+        "7b5e148: stp x29, x30, [sp, #-0x20]!",
+        "7b5e14c: str x19, [sp, #0x10]",
+        "7b5e150: mov x29, sp",
+        "7b5e154: mov x19, x0",
+        "7b5e158: ldrb w8, [x0, #8]",
+        "7b5e15c: cbnz w8, #0x7b5e174",
+        "7b5e160: adrp x8, #0xeab5000",
+        "7b5e164: mov x0, x19",
+        "7b5e168: mov x1, xzr",
+        "7b5e16c: ldr x8, [x8, #0xb10]",
+        "7b5e170: blr x8",
+        "7b5e174: ldr x0, [x19, #0x10]",
+        "7b5e178: ldr x19, [sp, #0x10]",
+        "7b5e17c: ldp x29, x30, [sp], #0x20",
+        "7b5e180: ret "
+      ]
+    },
+    {
+      "name": "cache initial size multiplier",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x7b5ddb0",
+      "byteCount": 60,
+      "bytesHex": "001600b4487344f9e1031faa00013fd6e88603d0e00300f9e0030091e1031faa08b145f900013fd6881240b91f03086b421300548802168b00c11dbc",
+      "sha256": "3f59bd725be4d0187a07fda9e1835446e6037a07faa64737bbf81f7e0617e598",
+      "assembly": [
+        "7b5ddb0: cbz x0, #0x7b5e070",
+        "7b5ddb4: ldr x8, [x26, #0x8e0]",
+        "7b5ddb8: mov x1, xzr",
+        "7b5ddbc: blr x8",
+        "7b5ddc0: adrp x8, #0xec3b000",
+        "7b5ddc4: str x0, [sp]",
+        "7b5ddc8: mov x0, sp",
+        "7b5ddcc: mov x1, xzr",
+        "7b5ddd0: ldr x8, [x8, #0xb60]",
+        "7b5ddd4: blr x8",
+        "7b5ddd8: ldr w8, [x20, #0x10]",
+        "7b5dddc: cmp w24, w8",
+        "7b5dde0: b.hs #0x7b5e048",
+        "7b5dde4: add x8, x20, x22",
+        "7b5dde8: stur s0, [x8, #-0x24]"
+      ]
+    },
+    {
+      "name": "cache initial lifetime multiplier",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x7b5de08",
+      "byteCount": 64,
+      "bytesHex": "007977f8401400b4487344f9e1031faa00013fd6e88603d0e00300f9e0030091e1031faa086945f900013fd6881240b91f03086b621000548802168b00011ebc",
+      "sha256": "f54995c9a1a422976b8e69030fdad68b4fbb74d7eea8c85304043325f7914ffd",
+      "assembly": [
+        "7b5de08: ldr x0, [x8, x23, lsl #3]",
+        "7b5de0c: cbz x0, #0x7b5e094",
+        "7b5de10: ldr x8, [x26, #0x8e0]",
+        "7b5de14: mov x1, xzr",
+        "7b5de18: blr x8",
+        "7b5de1c: adrp x8, #0xec3b000",
+        "7b5de20: str x0, [sp]",
+        "7b5de24: mov x0, sp",
+        "7b5de28: mov x1, xzr",
+        "7b5de2c: ldr x8, [x8, #0xad0]",
+        "7b5de30: blr x8",
+        "7b5de34: ldr w8, [x20, #0x10]",
+        "7b5de38: cmp w24, w8",
+        "7b5de3c: b.hs #0x7b5e048",
+        "7b5de40: add x8, x20, x22",
+        "7b5de44: stur s0, [x8, #-0x20]"
+      ]
+    },
+    {
+      "name": "cache initial speed multiplier",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x7b5de64",
+      "byteCount": 64,
+      "bytesHex": "007977f8801200b4487344f9e1031faa00013fd6e88603d0e00300f9e0030091e1031faa088145f900013fd6881240b91f03086b820d00548802168b00411ebc",
+      "sha256": "7f76604918715794f98182501a9a1f56e8016098a26b122febee5c3c8256027a",
+      "assembly": [
+        "7b5de64: ldr x0, [x8, x23, lsl #3]",
+        "7b5de68: cbz x0, #0x7b5e0b8",
+        "7b5de6c: ldr x8, [x26, #0x8e0]",
+        "7b5de70: mov x1, xzr",
+        "7b5de74: blr x8",
+        "7b5de78: adrp x8, #0xec3b000",
+        "7b5de7c: str x0, [sp]",
+        "7b5de80: mov x0, sp",
+        "7b5de84: mov x1, xzr",
+        "7b5de88: ldr x8, [x8, #0xb00]",
+        "7b5de8c: blr x8",
+        "7b5de90: ldr w8, [x20, #0x10]",
+        "7b5de94: cmp w24, w8",
+        "7b5de98: b.hs #0x7b5e048",
+        "7b5de9c: add x8, x20, x22",
+        "7b5dea0: stur s0, [x8, #-0x1c]"
+      ]
+    },
+    {
+      "name": "cache initial Transform and scale",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x7b5dec0",
+      "byteCount": 108,
+      "bytesHex": "007977f8c01000b4282f46f9e1031faa00013fd6881240b91f03086b620b00548802168b00811ff8740a40f9f40f00b4881240b91f03086b820a00548802168b00815ff8800f00b468f343f9e1031faa00013fd6881240b91f03086b620900548802168b00053d2d02011fbc",
+      "sha256": "1f2dd2c9c2c7536f74512f71a9effe35c86c0da0c877b7fd022382486ecc9485",
+      "assembly": [
+        "7b5dec0: ldr x0, [x8, x23, lsl #3]",
+        "7b5dec4: cbz x0, #0x7b5e0dc",
+        "7b5dec8: ldr x8, [x25, #0xc58]",
+        "7b5decc: mov x1, xzr",
+        "7b5ded0: blr x8",
+        "7b5ded4: ldr w8, [x20, #0x10]",
+        "7b5ded8: cmp w24, w8",
+        "7b5dedc: b.hs #0x7b5e048",
+        "7b5dee0: add x8, x20, x22",
+        "7b5dee4: stur x0, [x8, #-8]",
+        "7b5dee8: ldr x20, [x19, #0x10]",
+        "7b5deec: cbz x20, #0x7b5e0e8",
+        "7b5def0: ldr w8, [x20, #0x10]",
+        "7b5def4: cmp w24, w8",
+        "7b5def8: b.hs #0x7b5e048",
+        "7b5defc: add x8, x20, x22",
+        "7b5df00: ldur x0, [x8, #-8]",
+        "7b5df04: cbz x0, #0x7b5e0f4",
+        "7b5df08: ldr x8, [x27, #0x7e0]",
+        "7b5df0c: mov x1, xzr",
+        "7b5df10: blr x8",
+        "7b5df14: ldr w8, [x20, #0x10]",
+        "7b5df18: cmp w24, w8",
+        "7b5df1c: b.hs #0x7b5e048",
+        "7b5df20: add x8, x20, x22",
+        "7b5df24: stp s0, s1, [x8, #-0x18]",
+        "7b5df28: stur s2, [x8, #-0x10]"
+      ]
+    },
+    {
+      "name": "cache initial-state flag completion",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x7b5dff8",
+      "byteCount": 12,
+      "bytesHex": "280080526822003914ffff17",
+      "sha256": "74a59452832ec263ea1f068a66b5b3b9aecb4e1607c256c4c4cbbbb3adb2ff9d",
+      "assembly": [
+        "7b5dff8: mov w8, #1",
+        "7b5dffc: strb w8, [x19, #8]",
+        "7b5e000: b #0x7b5dc50"
+      ]
+    },
+    {
+      "name": "AGE callback reads cached initial fields",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x5c29d34",
+      "byteCount": 64,
+      "bytesHex": "3b0d40f949ab44f920013fd6805d00b4081040b9bf0208eb225b0054898904900800138b201147f90db17c2d0ba17d2d0aa57e2d19015eb809e040b91c0140f9",
+      "sha256": "5def669725433bbd0f1470ff2135423cef4ea7695bec4414443a195a75d710fc",
+      "assembly": [
+        "5c29d34: ldr x27, [x9, #0x18]",
+        "5c29d38: ldr x9, [x26, #0x950]",
+        "5c29d3c: blr x9",
+        "5c29d40: cbz x0, #0x5c2a8f0",
+        "5c29d44: ldr w8, [x0, #0x10]",
+        "5c29d48: cmp x21, x8",
+        "5c29d4c: b.hs #0x5c2a8b0",
+        "5c29d50: adrp x9, #0xed59000",
+        "5c29d54: add x8, x0, x19",
+        "5c29d58: ldr x0, [x9, #0xe20]",
+        "5c29d5c: ldp s13, s12, [x8, #-0x1c]",
+        "5c29d60: ldp s11, s8, [x8, #-0x14]",
+        "5c29d64: ldp s10, s9, [x8, #-0xc]",
+        "5c29d68: ldur w25, [x8, #-0x20]",
+        "5c29d6c: ldr w9, [x0, #0xe0]",
+        "5c29d70: ldr x28, [x8]"
+      ]
+    },
+    {
+      "name": "GLES constructor GL dispatch base",
+      "image": "libunity-valid.so",
+      "rva": "0x1205ad8",
+      "byteCount": 80,
+      "bytesHex": "08c68452b4d5fbf2f68246f97802088b1f1800f93f8d00f81f5001a91f5002a9090000f9601613f9648d2794355b00901f0000f18802809ac95b00d0f45740b9f82700f9a09247f968da1bf938cd07f9",
+      "sha256": "e332d2394d037a269a94a7ec728edcfc16ba2ee12bf060801b7c28a0b5c05d3c",
+      "assembly": [
+        "1205ad8: mov w8, #0x2630",
+        "1205adc: movk x20, #0xdead, lsl #48",
+        "1205ae0: ldr x22, [x23, #0xd00]",
+        "1205ae4: add x24, x19, x8",
+        "1205ae8: str xzr, [x0, #0x30]",
+        "1205aec: str xzr, [x9, #8]!",
+        "1205af0: stp xzr, x20, [x0, #0x10]",
+        "1205af4: stp xzr, x20, [x0, #0x20]",
+        "1205af8: str x9, [x0]",
+        "1205afc: str x0, [x19, #0x2628]",
+        "1205b00: bl #0x1be9090",
+        "1205b04: adrp x21, #0x1d69000",
+        "1205b08: cmp x0, #0",
+        "1205b0c: csel x8, x20, x0, eq",
+        "1205b10: adrp x9, #0x1d7f000",
+        "1205b14: ldr w20, [sp, #0x54]",
+        "1205b18: str x24, [sp, #0x48]",
+        "1205b1c: ldr x0, [x21, #0xf20]",
+        "1205b20: str x8, [x19, #0x37b0]",
+        "1205b24: str x24, [x9, #0xf98]"
+      ]
+    },
+    {
+      "name": "GLES invokes named GL loader",
+      "image": "libunity-valid.so",
+      "rva": "0x12063fc",
+      "byteCount": 36,
+      "bytesHex": "f52740f9e15740b979021d8be81700f9a8d983526802088be00315aae81b00f9d79fff97",
+      "sha256": "9241ecead8789d1298ccd334cf7572aa3523f449c1840190b100a3f0215ca5d3",
+      "assembly": [
+        "12063fc: ldr x21, [sp, #0x48]",
+        "1206400: ldr w1, [sp, #0x54]",
+        "1206404: add x25, x19, x29",
+        "1206408: str x8, [sp, #0x28]",
+        "120640c: mov w8, #0x1ecd",
+        "1206410: add x8, x19, x8",
+        "1206414: mov x0, x21",
+        "1206418: str x8, [sp, #0x30]",
+        "120641c: bl #0x11ee378"
+      ]
+    },
+    {
+      "name": "named GL loader incoming base",
+      "image": "libunity-valid.so",
+      "rva": "0x11ee378",
+      "byteCount": 36,
+      "bytesHex": "fe0f1af8fc6f01a9fa6702a9f85f03a9f65704a9f44f05a9d55b00f0f403012af30300aa",
+      "sha256": "7292f0d2a75ff8fa8268ba96532e748c905ad528e04675603b3a58096b0df452",
+      "assembly": [
+        "11ee378: str x30, [sp, #-0x60]!",
+        "11ee37c: stp x28, x27, [sp, #0x10]",
+        "11ee380: stp x26, x25, [sp, #0x20]",
+        "11ee384: stp x24, x23, [sp, #0x30]",
+        "11ee388: stp x22, x21, [sp, #0x40]",
+        "11ee38c: stp x20, x19, [sp, #0x50]",
+        "11ee390: adrp x21, #0x1d69000",
+        "11ee394: mov w20, w1",
+        "11ee398: mov x19, x0"
+      ]
+    },
+    {
+      "name": "particle render-node callback installation",
+      "image": "libunity-valid.so",
+      "rva": "0x15e6068",
+      "byteCount": 48,
+      "bytesHex": "68124579090380520b3300b06ba11791a8f203b9681245791f11007168da48b9ea079f1a492da99b297968f8090701f9",
+      "sha256": "06273f2351553a10bd1fc61b7971bcb6ae74852d09922ee737b3bf38f082eee2",
+      "assembly": [
+        "15e6068: ldrh w8, [x19, #0x288]",
+        "15e606c: mov w9, #0x18",
+        "15e6070: adrp x11, #0x1c47000",
+        "15e6074: add x11, x11, #0x5e8",
+        "15e6078: str w8, [x21, #0x3f0]",
+        "15e607c: ldrh w8, [x19, #0x288]",
+        "15e6080: cmp w8, #4",
+        "15e6084: ldr w8, [x19, #0x8d8]",
+        "15e6088: cset w10, ne",
+        "15e608c: umaddl x9, w10, w9, x11",
+        "15e6090: ldr x9, [x9, x8, lsl #3]",
+        "15e6094: str x9, [x24, #0x208]"
+      ]
+    },
+    {
+      "name": "particle ordinary draw sets matrix",
+      "image": "libunity-valid.so",
+      "rva": "0x15e04e0",
+      "byteCount": 68,
+      "bytesHex": "ff8309d1f80302aaf40301aaf50300aa393ce997880240f9213d00b0090040f921002e91e2031f2ae3031faa160140b9e4031f2a289140f9f30300aab70240f900013fd6",
+      "sha256": "d7d41932da3e46f2e19a72986801b25a77d874674e1e20ffe2e49f316fcf39c6",
+      "assembly": [
+        "15e04e0: sub sp, sp, #0x260",
+        "15e04e4: mov x24, x2",
+        "15e04e8: mov x20, x1",
+        "15e04ec: mov x21, x0",
+        "15e04f0: bl #0x102f5d4",
+        "15e04f4: ldr x8, [x20]",
+        "15e04f8: adrp x1, #0x1d85000",
+        "15e04fc: ldr x9, [x0]",
+        "15e0500: add x1, x1, #0xb80",
+        "15e0504: mov w2, wzr",
+        "15e0508: mov x3, xzr",
+        "15e050c: ldr w22, [x8]",
+        "15e0510: mov w4, wzr",
+        "15e0514: ldr x8, [x9, #0x120]",
+        "15e0518: mov x19, x0",
+        "15e051c: ldr x23, [x21]",
+        "15e0520: blr x8"
+      ]
+    },
+    {
+      "name": "particle alternate draw sets same matrix",
+      "image": "libunity-valid.so",
+      "rva": "0x15dfd88",
+      "byteCount": 68,
+      "bytesHex": "f80302aaf40301aaf50300aa103ee997880240f9213d00d0090040f921002e91e2031f2ae3031faa160140b9e4031f2a289140f9f30300aab70240f900013fd6c83c00b0",
+      "sha256": "ec7e7b7d71a9857865010723db684e36ffb8d689d66dc7ee150e08be71b5983e",
+      "assembly": [
+        "15dfd88: mov x24, x2",
+        "15dfd8c: mov x20, x1",
+        "15dfd90: mov x21, x0",
+        "15dfd94: bl #0x102f5d4",
+        "15dfd98: ldr x8, [x20]",
+        "15dfd9c: adrp x1, #0x1d85000",
+        "15dfda0: ldr x9, [x0]",
+        "15dfda4: add x1, x1, #0xb80",
+        "15dfda8: mov w2, wzr",
+        "15dfdac: mov x3, xzr",
+        "15dfdb0: ldr w22, [x8]",
+        "15dfdb4: mov w4, wzr",
+        "15dfdb8: ldr x8, [x9, #0x120]",
+        "15dfdbc: mov x19, x0",
+        "15dfdc0: ldr x23, [x21]",
+        "15dfdc4: blr x8",
+        "15dfdc8: adrp x8, #0x1d78000"
+      ]
+    },
+    {
+      "name": "device common draw-matrix dispatch",
+      "image": "libunity-valid.so",
+      "rva": "0x1030a2c",
+      "byteCount": 44,
+      "bytesHex": "fe5fbda9f65701a9f44f02a9080040f9f703042af40303aaf30300aaf503022af60301aa089540f900013fd6",
+      "sha256": "00a0abbfd368719f0514c4017dcc04fe2ffa9bf4da205bfbbe628b7f47faea3e",
+      "assembly": [
+        "1030a2c: stp x30, x23, [sp, #-0x30]!",
+        "1030a30: stp x22, x21, [sp, #0x10]",
+        "1030a34: stp x20, x19, [sp, #0x20]",
+        "1030a38: ldr x8, [x0]",
+        "1030a3c: mov w23, w4",
+        "1030a40: mov x20, x3",
+        "1030a44: mov x19, x0",
+        "1030a48: mov w21, w2",
+        "1030a4c: mov x22, x1",
+        "1030a50: ldr x8, [x8, #0x128]",
+        "1030a54: blr x8"
+      ]
+    },
+    {
+      "name": "GLES stores draw matrix",
+      "image": "libunity-valid.so",
+      "rva": "0x11f396c",
+      "byteCount": 56,
+      "bytesHex": "88ca8352290080520800088b8ab283520a000a8b09410139200441ad220c40ad1f01003908068752400501ad09682838420d00adc0035fd6",
+      "sha256": "793ea67bda8f037032a4a8937c67a596ce1b1bf04a29d79c330dbe0feb5dd86e",
+      "assembly": [
+        "11f396c: mov w8, #0x1e54",
+        "11f3970: mov w9, #1",
+        "11f3974: add x8, x0, x8",
+        "11f3978: mov w10, #0x1d94",
+        "11f397c: add x10, x0, x10",
+        "11f3980: strb w9, [x8, #0x50]",
+        "11f3984: ldp q0, q1, [x1, #0x20]",
+        "11f3988: ldp q2, q3, [x1]",
+        "11f398c: strb wzr, [x8]",
+        "11f3990: mov w8, #0x3830",
+        "11f3994: stp q0, q1, [x10, #0x20]",
+        "11f3998: strb w9, [x0, x8]",
+        "11f399c: stp q2, q3, [x10]",
+        "11f39a0: ret "
+      ]
+    },
+    {
+      "name": "GLES direct matrix upload",
+      "image": "libunity-valid.so",
+      "rva": "0x11fd2e8",
+      "byteCount": 20,
+      "bytesHex": "48e753f921008052e2031f2ae30314aa00013fd6",
+      "sha256": "1ce1162993c83f83f8f117d85c0b5eed9485a8632a4d52237eddb009f2aa4611",
+      "assembly": [
+        "11fd2e8: ldr x8, [x26, #0x27c8]",
+        "11fd2ec: mov w1, #1",
+        "11fd2f0: mov w2, wzr",
+        "11fd2f4: mov x3, x20",
+        "11fd2f8: blr x8"
+      ]
+    },
+    {
+      "name": "GLES buffer matrix upload",
+      "image": "libunity-valid.so",
+      "rva": "0x11fd2cc",
+      "byteCount": 24,
+      "bytesHex": "810241ad2a008052830a40ad210101ad230900ad0a890039",
+      "sha256": "8d35aa94c3ba598ad8c116094ee02022be727f4afc2acd29d8c144587f8f639b",
+      "assembly": [
+        "11fd2cc: ldp q1, q0, [x20, #0x20]",
+        "11fd2d0: mov w10, #1",
+        "11fd2d4: ldp q3, q2, [x20]",
+        "11fd2d8: stp q1, q0, [x9, #0x20]",
+        "11fd2dc: stp q3, q2, [x9]",
+        "11fd2e0: strb w10, [x8, #0x22]"
+      ]
+    },
+    {
+      "name": "named GL matrix loader",
+      "image": "libunity-valid.so",
+      "rva": "0x11ef770",
+      "byteCount": 24,
+      "bytesHex": "2182ffd021b83e9106e42794e80300aaa09247f968ce00f9",
+      "sha256": "1ce3ab99a9732765d4846950a16fbc4a99dbcaabb9ccac8ee5e22611a3506d86",
+      "assembly": [
+        "11ef770: adrp x1, #0x235000",
+        "11ef774: add x1, x1, #0xfae",
+        "11ef778: bl #0x1be8790",
+        "11ef77c: mov x8, x0",
+        "11ef780: ldr x0, [x21, #0xf20]",
+        "11ef784: str x8, [x19, #0x198]"
+      ]
+    },
+    {
+      "name": "builtin ObjectToWorld index0 registry",
+      "image": "libunity-valid.so",
+      "rva": "0xf726f8",
+      "byteCount": 40,
+      "bytesHex": "a994ffb0680240f929790291740a00f9f4e644f9090100f9a994ffb0680240f929c902911f0900b9",
+      "sha256": "d46fc8ea8899d070fe7f248e50854413f0ac92e9ede6cf7ace26f932cccbbc9a",
+      "assembly": [
+        "f726f8: adrp x9, #0x207000",
+        "f726fc: ldr x8, [x19]",
+        "f72700: add x9, x9, #0x9e",
+        "f72704: str x20, [x19, #0x10]",
+        "f72708: ldr x20, [x23, #0x9c8]",
+        "f7270c: str x9, [x8]",
+        "f72710: adrp x9, #0x207000",
+        "f72714: ldr x8, [x19]",
+        "f72718: add x9, x9, #0xb2",
+        "f7271c: str wzr, [x8, #8]"
+      ]
+    },
+    {
+      "name": "former matrix row candidate with unresolved bias",
+      "image": "libunity-valid.so",
+      "rva": "0x120fb90",
+      "byteCount": 56,
+      "bytesHex": "884a40b91f05003180010054893a40f9056301918a3240b96302119164020191e003172a3f0100f1e103152a02018a1a59000094003300b9",
+      "sha256": "c80ea2c42a33f786069c26b14b660dc7a19cf36819aea79816c72f522b3ef835",
+      "assembly": [
+        "120fb90: ldr w8, [x20, #0x48]",
+        "120fb94: cmn w8, #1",
+        "120fb98: b.eq #0x120fbc8",
+        "120fb9c: ldr x9, [x20, #0x70]",
+        "120fba0: add x5, x24, #0x58",
+        "120fba4: ldr w10, [x20, #0x30]",
+        "120fba8: add x3, x19, #0x440",
+        "120fbac: add x4, x19, #0x40",
+        "120fbb0: mov w0, w23",
+        "120fbb4: cmp x9, #0",
+        "120fbb8: mov w1, w21",
+        "120fbbc: csel w2, w8, w10, eq",
+        "120fbc0: bl #0x120fd24",
+        "120fbc4: str w0, [x24, #0x30]"
+      ]
+    },
+    {
+      "name": "corrected ObjectToWorld row candidate",
+      "image": "libunity-valid.so",
+      "rva": "0x120faac",
+      "byteCount": 56,
+      "bytesHex": "883a40b91f05003180010054892a40f905e300918a2240b96302119164020191e003172a3f0100f1e103152a02018a1a92000094002300b9",
+      "sha256": "c227081181f4f2fd47f277c04cc6eeb76d337f1cdad13459d18ed7096bd0067e",
+      "assembly": [
+        "120faac: ldr w8, [x20, #0x38]",
+        "120fab0: cmn w8, #1",
+        "120fab4: b.eq #0x120fae4",
+        "120fab8: ldr x9, [x20, #0x50]",
+        "120fabc: add x5, x24, #0x38",
+        "120fac0: ldr w10, [x20, #0x20]",
+        "120fac4: add x3, x19, #0x440",
+        "120fac8: add x4, x19, #0x40",
+        "120facc: mov w0, w23",
+        "120fad0: cmp x9, #0",
+        "120fad4: mov w1, w21",
+        "120fad8: csel w2, w8, w10, eq",
+        "120fadc: bl #0x120fd24",
+        "120fae0: str w0, [x24, #0x20]"
+      ]
+    },
+    {
+      "name": "ParticleSystemRenderer source class registration",
+      "image": "libunity-valid.so",
+      "rva": "0x118a670",
+      "byteCount": 24,
+      "bytesHex": "815700b0882200d021e03b910821189180ba40f9280400f9",
+      "sha256": "6a93fa268cacc5c8305d67dc6492ac41c59baf7a8b451d2998d1d89e6df3d77c",
+      "assembly": [
+        "118a670: adrp x1, #0x1c7b000",
+        "118a674: adrp x8, #0x15dc000",
+        "118a678: add x1, x1, #0xef8",
+        "118a67c: add x8, x8, #0x608",
+        "118a680: ldr x0, [x20, #0x170]",
+        "118a684: str x8, [x1, #8]"
+      ]
+    },
+    {
+      "name": "ParticleSystemRenderer native factory header",
+      "image": "libunity-valid.so",
+      "rva": "0x15dc608",
+      "byteCount": 72,
+      "bytesHex": "ffc300d1fe0b00f9f44f02a9343d00b0f30300aa887a46f9a81b00b4a563fff0637e4092a5682d91e00308aa011c815202018052e4031f2ae60180529bb9d99708fcbf526a320090",
+      "sha256": "cd015978b4d0c7886609cf0bde3709f96408df835442a9ac6c98880e8178e9a1",
+      "assembly": [
+        "15dc608: sub sp, sp, #0x30",
+        "15dc60c: str x30, [sp, #0x10]",
+        "15dc610: stp x20, x19, [sp, #0x20]",
+        "15dc614: adrp x20, #0x1d81000",
+        "15dc618: mov x19, x0",
+        "15dc61c: ldr x8, [x20, #0xcf0]",
+        "15dc620: cbz x8, #0x15dc994",
+        "15dc624: adrp x5, #0x253000",
+        "15dc628: and x3, x19, #0xffffffff",
+        "15dc62c: add x5, x5, #0xb5a",
+        "15dc630: mov x0, x8",
+        "15dc634: mov w1, #0x8e0",
+        "15dc638: mov w2, #8",
+        "15dc63c: mov w4, wzr",
+        "15dc640: mov w6, #0xf",
+        "15dc644: bl #0xc4acb0",
+        "15dc648: mov w8, #-0x200000",
+        "15dc64c: adrp x10, #0x1c28000"
+      ]
+    },
+    {
+      "name": "ParticleSystemRenderer actual vtable assignment",
+      "image": "libunity-valid.so",
+      "rva": "0x15dc72c",
+      "byteCount": 36,
+      "bytesHex": "6a010a2a4b3300f06b611991017c803d0141883c8285c03d0ab801b96a2106910b0000f9",
+      "sha256": "85afbbca7810a6fd78bf47067d9a4c22599df78bbda4ec3f0cd32ed0eb1f004e",
+      "assembly": [
+        "15dc72c: orr w10, w11, w10",
+        "15dc730: adrp x11, #0x1c47000",
+        "15dc734: add x11, x11, #0x658",
+        "15dc738: str q1, [x0, #0x1f0]",
+        "15dc73c: stur q1, [x8, #0x84]",
+        "15dc740: ldr q2, [x12, #0x210]",
+        "15dc744: str w10, [x0, #0x1b8]",
+        "15dc748: add x10, x11, #0x188",
+        "15dc74c: str x11, [x0]"
+      ]
+    },
+    {
+      "name": "actual rendering calls preparation",
+      "image": "libunity-valid.so",
+      "rva": "0x1a6a374",
+      "byteCount": 48,
+      "bytesHex": "626a40f9df6201b9d8420091da821191e00314aae1031baa45b44339e30318aae4031aaad9820591f5031baacefaed97",
+      "sha256": "1746cf435728b204c5ee43ac602f11de82bcb30641aaffaac1a206ce25764331",
+      "assembly": [
+        "1a6a374: ldr x2, [x19, #0xd0]",
+        "1a6a378: str wzr, [x22, #0x160]",
+        "1a6a37c: add x24, x22, #0x10",
+        "1a6a380: add x26, x22, #0x460",
+        "1a6a384: mov x0, x20",
+        "1a6a388: mov x1, x27",
+        "1a6a38c: ldrb w5, [x2, #0xed]",
+        "1a6a390: mov x3, x24",
+        "1a6a394: mov x4, x26",
+        "1a6a398: add x25, x22, #0x160",
+        "1a6a39c: mov x21, x27",
+        "1a6a3a0: bl #0x15e8ed8"
+      ]
+    },
+    {
+      "name": "CPU render job invokes mesh writer",
+      "image": "libunity-valid.so",
+      "rva": "0x1a6f7f8",
+      "byteCount": 80,
+      "bytesHex": "00e342f9e1030091e20314aae30317aae40316aae50319aa7ae7ed97086341b905e342f91f0500716b010054e3030091e00319aae10317aae20314aae40316aae60313aae70315aa970000945a0100b5",
+      "sha256": "2549396da930d314dc116e237ddb43cb419666a770eeb7983990020d91eebd2b",
+      "assembly": [
+        "1a6f7f8: ldr x0, [x24, #0x5c0]",
+        "1a6f7fc: mov x1, sp",
+        "1a6f800: mov x2, x20",
+        "1a6f804: mov x3, x23",
+        "1a6f808: mov x4, x22",
+        "1a6f80c: mov x5, x25",
+        "1a6f810: bl #0x15e95f8",
+        "1a6f814: ldr w8, [x24, #0x160]",
+        "1a6f818: ldr x5, [x24, #0x5c0]",
+        "1a6f81c: cmp w8, #1",
+        "1a6f820: b.lt #0x1a6f84c",
+        "1a6f824: mov x3, sp",
+        "1a6f828: mov x0, x25",
+        "1a6f82c: mov x1, x23",
+        "1a6f830: mov x2, x20",
+        "1a6f834: mov x4, x22",
+        "1a6f838: mov x6, x19",
+        "1a6f83c: mov x7, x21",
+        "1a6f840: bl #0x1a6fa9c",
+        "1a6f844: cbnz x26, #0x1a6f86c"
+      ]
+    },
+    {
+      "name": "ordinary CPU job entry",
+      "image": "libunity-valid.so",
+      "rva": "0x1a6b7b0",
+      "byteCount": 72,
+      "bytesHex": "fe4fbfa9082840a9e903012a0cba80520b15098b3328ac9b610940a9820000b4410100b4e00313aa04000014810000b4e00313aae2031faaba0f0094e00313aafe4fc1a84c100014",
+      "sha256": "56cdbcaed04a134727ca7f6b3838cb2f99800a5bea4bb28c6c957c7768d1e714",
+      "assembly": [
+        "1a6b7b0: stp x30, x19, [sp, #-0x10]!",
+        "1a6b7b4: ldp x8, x10, [x0]",
+        "1a6b7b8: mov w9, w1",
+        "1a6b7bc: mov w12, #0x5d0",
+        "1a6b7c0: add x11, x8, x9, lsl #5",
+        "1a6b7c4: umaddl x19, w1, w12, x10",
+        "1a6b7c8: ldp x1, x2, [x11]",
+        "1a6b7cc: cbz x2, #0x1a6b7dc",
+        "1a6b7d0: cbz x1, #0x1a6b7f8",
+        "1a6b7d4: mov x0, x19",
+        "1a6b7d8: b #0x1a6b7e8",
+        "1a6b7dc: cbz x1, #0x1a6b7ec",
+        "1a6b7e0: mov x0, x19",
+        "1a6b7e4: mov x2, xzr",
+        "1a6b7e8: bl #0x1a6f6d0",
+        "1a6b7ec: mov x0, x19",
+        "1a6b7f0: ldp x30, x19, [sp], #0x10",
+        "1a6b7f4: b #0x1a6f924"
+      ]
+    },
+    {
+      "name": "Renderer localToWorld getter is Transform route",
+      "image": "libunity-valid.so",
+      "rva": "0x96d60c",
+      "byteCount": 160,
+      "bytesHex": "ff4301d1fe4f04a9c00400b4080440f9880400b4f30301aa09f5417909010034004942b919f50694489e00f01f0000f1084544f90101809a11000014081940f9a9980090290111910a1940f90b2140f9282540294a2100916bed7cd34c815fb86b4100d18c01084b9f01096b630000544a410091faffff17410140f9e003009134791894e00740ade20f41ad600600ad620e01adfe4f44a9ff430191c0035fd6",
+      "sha256": "3f7f5cbfc7d67f8174382da50ce6ec45e26ae824347d59675e0b1ab8aab90f6c",
+      "assembly": [
+        "96d60c: sub sp, sp, #0x50",
+        "96d610: stp x30, x19, [sp, #0x40]",
+        "96d614: cbz x0, #0x96d6ac",
+        "96d618: ldr x8, [x0, #8]",
+        "96d61c: cbz x8, #0x96d6ac",
+        "96d620: mov x19, x1",
+        "96d624: ldrh w9, [x8, #0xfa]",
+        "96d628: cbz w9, #0x96d648",
+        "96d62c: ldr w0, [x8, #0x248]",
+        "96d630: bl #0xb2aa94",
+        "96d634: adrp x8, #0x1d38000",
+        "96d638: cmp x0, #0",
+        "96d63c: ldr x8, [x8, #0x888]",
+        "96d640: csel x1, x8, x0, eq",
+        "96d644: b #0x96d688",
+        "96d648: ldr x8, [x8, #0x30]",
+        "96d64c: adrp x9, #0x1c81000",
+        "96d650: add x9, x9, #0x440",
+        "96d654: ldr x10, [x8, #0x30]",
+        "96d658: ldr x11, [x8, #0x40]",
+        "96d65c: ldp w8, w9, [x9]",
+        "96d660: add x10, x10, #8",
+        "96d664: lsl x11, x11, #4",
+        "96d668: ldur w12, [x10, #-8]",
+        "96d66c: sub x11, x11, #0x10",
+        "96d670: sub w12, w12, w8",
+        "96d674: cmp w12, w9",
+        "96d678: b.lo #0x96d684",
+        "96d67c: add x10, x10, #0x10",
+        "96d680: b #0x96d668",
+        "96d684: ldr x1, [x10]",
+        "96d688: mov x0, sp",
+        "96d68c: bl #0xf8bb5c",
+        "96d690: ldp q0, q1, [sp]",
+        "96d694: ldp q2, q3, [sp, #0x20]",
+        "96d698: stp q0, q1, [x19]",
+        "96d69c: stp q2, q3, [x19, #0x20]",
+        "96d6a0: ldp x30, x19, [sp, #0x40]",
+        "96d6a4: add sp, sp, #0x50",
+        "96d6a8: ret "
+      ]
+    },
+    {
+      "name": "mesh default white color",
+      "image": "libunity-valid.so",
+      "rva": "0x1a90a88",
+      "byteCount": 20,
+      "bytesHex": "02e4006f08008012c020231ee8cb00b903e4006f",
+      "sha256": "c066e543f2dfc984049f6684dd52b85f0c0ffdf2961b2549a983a935c087bc59",
+      "assembly": [
+        "1a90a88: movi v2.2d, #0000000000000000",
+        "1a90a8c: mov w8, #-1",
+        "1a90a90: fcmp s6, s3",
+        "1a90a94: str w8, [sp, #0xc8]",
+        "1a90a98: movi v3.2d, #0000000000000000"
+      ]
+    },
+    {
+      "name": "mesh absent color fallback",
+      "image": "libunity-valid.so",
+      "rva": "0x1a9179c",
+      "byteCount": 28,
+      "bytesHex": "9f0100f10d284039ee038e9a0f484039e93b00f9e92303912c018c9a",
+      "sha256": "08f9f6d15f595fa92ba1000cbadf48cfde6622ff059f1a5db34efbf4fff764c9",
+      "assembly": [
+        "1a9179c: cmp x12, #0",
+        "1a917a0: ldrb w13, [x0, #0xa]",
+        "1a917a4: csel x14, xzr, x14, eq",
+        "1a917a8: ldrb w15, [x0, #0x12]",
+        "1a917ac: str x9, [sp, #0x70]",
+        "1a917b0: add x9, sp, #0xc8",
+        "1a917b4: csel x12, x9, x12, eq"
+      ]
+    },
+    {
+      "name": "mesh no active color space path",
+      "image": "libunity-valid.so",
+      "rva": "0x1a91870",
+      "byteCount": 16,
+      "bytesHex": "eb2740f989024139700140f969a10034",
+      "sha256": "9038209f22c1f835564a94a1744d099d401117684acb4636337b17d12132e009",
+      "assembly": [
+        "1a91870: ldr x11, [sp, #0x48]",
+        "1a91874: ldrb w9, [x20, #0x40]",
+        "1a91878: ldr x16, [x11]",
+        "1a9187c: cbz w9, #0x1a92ca8"
+      ]
+    },
+    {
+      "name": "mesh packed color multiply",
+      "image": "libunity-valid.so",
+      "rva": "0x1a93084",
+      "byteCount": 64,
+      "bytesHex": "890140b92b1d0012223d0853245d1053297d18530b000b1b2204021b640c041bc918091b421c1812847c0853697d08338b1c10122901022a29010b2a091e00b9",
+      "sha256": "a7ad853527acd9f42e8003c031b4b1d3e2da3aec25efa16cb721aa9a41b675f9",
+      "assembly": [
+        "1a93084: ldr w9, [x12]",
+        "1a93088: and w11, w9, #0xff",
+        "1a9308c: ubfx w2, w9, #8, #8",
+        "1a93090: ubfx w4, w9, #0x10, #8",
+        "1a93094: lsr w9, w9, #0x18",
+        "1a93098: madd w11, w0, w11, w0",
+        "1a9309c: madd w2, w1, w2, w1",
+        "1a930a0: madd w4, w3, w4, w3",
+        "1a930a4: madd w9, w6, w9, w6",
+        "1a930a8: and w2, w2, #0xff00",
+        "1a930ac: lsr w4, w4, #8",
+        "1a930b0: bfxil w9, w11, #8, #0x18",
+        "1a930b4: and w11, w4, #0xff0000",
+        "1a930b8: orr w9, w9, w2",
+        "1a930bc: orr w9, w9, w11",
+        "1a930c0: str w9, [x16, #0x1c]"
+      ]
+    },
+    {
+      "name": "renderer alignment getter",
+      "image": "libunity-valid.so",
+      "rva": "0xafc8ac",
+      "byteCount": 36,
+      "bytesHex": "fe0f1ff8c00000b4080440f9880000b400ad42b9fe0741f8c0035fd65ca21694339f1694",
+      "sha256": "6aa9fe59b3a45263e597878c2d1fc3215b92a5d7b83da49269db700ef4095b37",
+      "assembly": [
+        "afc8ac: str x30, [sp, #-0x10]!",
+        "afc8b0: cbz x0, #0xafc8c8",
+        "afc8b4: ldr x8, [x0, #8]",
+        "afc8b8: cbz x8, #0xafc8c8",
+        "afc8bc: ldr w0, [x8, #0x2ac]",
+        "afc8c0: ldr x30, [sp], #0x10",
+        "afc8c4: ret ",
+        "afc8c8: bl #0x10a5238",
+        "afc8cc: bl #0x10a4598"
+      ]
+    },
+    {
+      "name": "copy renderer config including alignment",
+      "image": "libunity-valid.so",
+      "rva": "0x15e8d20",
+      "byteCount": 88,
+      "bytesHex": "28004079080000792808403908080039280c4039080c0039284040f8084000f8200c40bd000c00bd201040bd001000bd201440bd001400bd201840bd001800bd202040bd002000bd201c40bd001c00bd282440b9082400b9",
+      "sha256": "f91648752c4e1bb66b0147a81e11429eaa20eee5029022f3832f90fc8ff3d56f",
+      "assembly": [
+        "15e8d20: ldrh w8, [x1]",
+        "15e8d24: strh w8, [x0]",
+        "15e8d28: ldrb w8, [x1, #2]",
+        "15e8d2c: strb w8, [x0, #2]",
+        "15e8d30: ldrb w8, [x1, #3]",
+        "15e8d34: strb w8, [x0, #3]",
+        "15e8d38: ldur x8, [x1, #4]",
+        "15e8d3c: stur x8, [x0, #4]",
+        "15e8d40: ldr s0, [x1, #0xc]",
+        "15e8d44: str s0, [x0, #0xc]",
+        "15e8d48: ldr s0, [x1, #0x10]",
+        "15e8d4c: str s0, [x0, #0x10]",
+        "15e8d50: ldr s0, [x1, #0x14]",
+        "15e8d54: str s0, [x0, #0x14]",
+        "15e8d58: ldr s0, [x1, #0x18]",
+        "15e8d5c: str s0, [x0, #0x18]",
+        "15e8d60: ldr s0, [x1, #0x20]",
+        "15e8d64: str s0, [x0, #0x20]",
+        "15e8d68: ldr s0, [x1, #0x1c]",
+        "15e8d6c: str s0, [x0, #0x1c]",
+        "15e8d70: ldr w8, [x1, #0x24]",
+        "15e8d74: str w8, [x0, #0x24]"
+      ]
+    },
+    {
+      "name": "renderer config is copied from native288",
+      "image": "libunity-valid.so",
+      "rva": "0x15e8fec",
+      "byteCount": 16,
+      "bytesHex": "a1220a91e00318aa4bffff97882e40f9",
+      "sha256": "5183800130942e1229391b90964730a5af8efd07f9d9ab951500a71c80b4096c",
+      "assembly": [
+        "15e8fec: add x1, x21, #0x288",
+        "15e8ff0: mov x0, x24",
+        "15e8ff4: bl #0x15e8d20",
+        "15e8ff8: ldr x8, [x20, #0x58]"
+      ]
+    },
+    {
+      "name": "mode4 alignment dispatch",
+      "image": "libunity-valid.so",
+      "rva": "0x1a6fa9c",
+      "byteCount": 64,
+      "bytesHex": "882440b9080500511f0d0071880100540942ffb0293113918a0000102b6968384a090b8b40011fd6695a0014fd5d0014282c453948002037b861001400660014",
+      "sha256": "653e4b25f74eec708d47588f4322c7676f0fa99b462d5d401a52733f0698a5d8",
+      "assembly": [
+        "1a6fa9c: ldr w8, [x4, #0x24]",
+        "1a6faa0: sub w8, w8, #1",
+        "1a6faa4: cmp w8, #3",
+        "1a6faa8: b.hi #0x1a6fad8",
+        "1a6faac: adrp x9, #0x2b0000",
+        "1a6fab0: add x9, x9, #0x4cc",
+        "1a6fab4: adr x10, #0x1a6fac4",
+        "1a6fab8: ldrb w11, [x9, x8]",
+        "1a6fabc: add x10, x10, x11, lsl #2",
+        "1a6fac0: br x10",
+        "1a6fac4: b #0x1a86468",
+        "1a6fac8: b #0x1a872bc",
+        "1a6facc: ldrb w8, [x1, #0x14b]",
+        "1a6fad0: tbnz w8, #4, #0x1a6fad8",
+        "1a6fad4: b #0x1a881b4",
+        "1a6fad8: b #0x1a892d8"
+      ]
+    },
+    {
+      "name": "alignment2 emitter quaternion basis",
+      "image": "libunity-valid.so",
+      "rva": "0x1a87444",
+      "byteCount": 188,
+      "bytesHex": "282e4539080528376836fff02936fff02036c03d8a36ff900159c33d8836ff9023e5c13d8936ff900240006e4445c33d0615c23d6a36ff902719c23d6398804f0508a04e2190a04f5008a04e5151c13dc690804f6836ffb0e790a04f8498804f2092804f6936fff043dc236e2a36fff0a6dc266e07de276ea3cc214e01f9c03d06ce244e47cc204e202dc33d426dc03d61d4214ec0d4204ee2d4224e610204ad06000014200644ad03f6034fa303913c222ac03d600604ad622a803d",
+      "sha256": "3c0b1626b4889c871c95b135a744f790be558a803f2901655b52a1972912edfe",
+      "assembly": [
+        "1a87444: ldrb w8, [x17, #0x14b]",
+        "1a87448: tbnz w8, #5, #0x1a874e8",
+        "1a8744c: adrp x8, #0x156000",
+        "1a87450: adrp x9, #0x14e000",
+        "1a87454: ldr q0, [x17, #0xd0]",
+        "1a87458: adrp x10, #0x157000",
+        "1a8745c: ldr q1, [x8, #0xd60]",
+        "1a87460: adrp x8, #0x157000",
+        "1a87464: ldr q3, [x9, #0x790]",
+        "1a87468: adrp x9, #0x157000",
+        "1a8746c: ext v2.16b, v0.16b, v0.16b, #8",
+        "1a87470: ldr q4, [x10, #0xd10]",
+        "1a87474: ldr q6, [x8, #0x850]",
+        "1a87478: adrp x10, #0x153000",
+        "1a8747c: ldr q7, [x9, #0x860]",
+        "1a87480: fmul v3.4s, v3.4s, v0.s[2]",
+        "1a87484: rev64 v5.4s, v0.4s",
+        "1a87488: fmul v1.4s, v1.4s, v0.s[1]",
+        "1a8748c: rev64 v16.4s, v2.4s",
+        "1a87490: ldr q17, [x10, #0x540]",
+        "1a87494: fmul v6.4s, v6.4s, v0.s[0]",
+        "1a87498: adrp x8, #0x154000",
+        "1a8749c: fmul v7.4s, v7.4s, v0.s[1]",
+        "1a874a0: fmul v4.4s, v4.4s, v0.s[2]",
+        "1a874a4: fmul v0.4s, v17.4s, v0.s[0]",
+        "1a874a8: adrp x9, #0x156000",
+        "1a874ac: fmul v3.4s, v2.4s, v3.4s",
+        "1a874b0: adrp x10, #0x14e000",
+        "1a874b4: fmul v6.4s, v5.4s, v6.4s",
+        "1a874b8: fmul v7.4s, v16.4s, v7.4s",
+        "1a874bc: fmla v3.4s, v5.4s, v1.4s",
+        "1a874c0: ldr q1, [x8, #0x3e0]",
+        "1a874c4: fmla v6.4s, v16.4s, v4.4s",
+        "1a874c8: fmla v7.4s, v2.4s, v0.4s",
+        "1a874cc: ldr q0, [x9, #0xcb0]",
+        "1a874d0: ldr q2, [x10, #0x1b0]",
+        "1a874d4: fadd v1.4s, v3.4s, v1.4s",
+        "1a874d8: fadd v0.4s, v6.4s, v0.4s",
+        "1a874dc: fadd v2.4s, v7.4s, v2.4s",
+        "1a874e0: stp q1, q0, [x19, #0x80]",
+        "1a874e4: b #0x1a874fc",
+        "1a874e8: ldp q0, q1, [x17, #0x80]",
+        "1a874ec: fmov v3.4s, #1.00000000",
+        "1a874f0: stur q3, [x29, #-0xf0]",
+        "1a874f4: ldr q2, [x17, #0xa0]",
+        "1a874f8: stp q0, q1, [x19, #0x80]",
+        "1a874fc: str q2, [x19, #0xa0]"
+      ]
+    },
+    {
+      "name": "cached emitter quaternion to RenderData",
+      "image": "libunity-valid.so",
+      "rva": "0x15e90e4",
+      "byteCount": 12,
+      "bytesHex": "882a40f904f10191ae000094",
+      "sha256": "1db96272177d6ab3540f5986c9e2c2693162d71df9b78321727a4f329899906e",
+      "assembly": [
+        "15e90e4: ldr x8, [x20, #0x50]",
+        "15e90e8: add x4, x8, #0x7c",
+        "15e90ec: bl #0x15e93a4"
+      ]
+    },
+    {
+      "name": "cache stores world quaternion",
+      "image": "libunity-valid.so",
+      "rva": "0x159eafc",
+      "byteCount": 24,
+      "bytesHex": "2104186e22f8a16e21e4a46e00fc226e601ce16e00c1873c",
+      "sha256": "fe6def83cfdeb46bc3851cfec316c33265a6da9799f561e1a0d3eef16455af65",
+      "assembly": [
+        "159eafc: mov v1.d[1], v1.d[0]",
+        "159eb00: fsqrt v2.4s, v1.4s",
+        "159eb04: fcmgt v1.4s, v1.4s, v4.4s",
+        "159eb08: fdiv v0.4s, v0.4s, v2.4s",
+        "159eb0c: bif v0.16b, v3.16b, v1.16b",
+        "159eb10: stur q0, [x8, #0x7c]"
+      ]
+    },
+    {
+      "name": "RenderData copies world quaternion",
+      "image": "libunity-valid.so",
+      "rva": "0x15e9488",
+      "byteCount": 12,
+      "bytesHex": "9200c03d0022311e1234803d",
+      "sha256": "01b0851eb4ffd885d8fe0a0baf307360d306d0151567b58d2bcbdc9a1e495e68",
+      "assembly": [
+        "15e9488: ldr q18, [x4]",
+        "15e948c: fcmp s16, s17",
+        "15e9490: str q18, [x0, #0xd0]"
+      ]
+    },
+    {
+      "name": "template factory trampoline",
+      "image": "libGameCore-live-code.so",
+      "rva": "0x3513dc8",
+      "byteCount": 24,
+      "bytesHex": "41a700f0210023914760a91788b000b0010944f920001fd6",
+      "sha256": "e5508a739ecf4a4ac8d1509bc30fbb5afa9e2a8e5146c32f01cf3c117b508d56",
+      "assembly": [
+        "3513dc8: adrp x1, #0x49fe000",
+        "3513dcc: add x1, x1, #0x8c0",
+        "3513dd0: b #0x1f6beec",
+        "3513dd4: adrp x8, #0x4b24000",
+        "3513dd8: ldr x1, [x8, #0x810]",
+        "3513ddc: br x1"
+      ]
+    },
+    {
+      "name": "template exact constructor defaults",
+      "image": "libGameCore-live-code.so",
+      "rva": "0x3513f10",
+      "byteCount": 184,
+      "bytesHex": "c8d8fed00af0a752e0e7076f6992049101f6034fcbd8feb00215c33d6a2201b9cad8fed008008012200100fd6035c03d620608ad4189c23dcad8feb02081823c682e01b92181833c40d5c23d01e4006f6af2059168a601b9684e07912081843ce0e5002f7ffe13a9410500ad6aa206917f9a00f9203d00fd29008052410500ad41b1813c6a6207917f4a01b9090100b9695e0739410500ad5ff101b8e00313aab75fa99768ba0791682200f9f44f41a9fe57c2a8c0035fd6",
+      "sha256": "324c5dcd0f87e15955454fb6c3d371e5300d217e5af9ddc8d72a3686dbebdafa",
+      "assembly": [
+        "3513f10: adrp x8, #0x102d000",
+        "3513f14: mov w10, #0x3f800000",
+        "3513f18: movi v0.2d, #0xffffffffffffffff",
+        "3513f1c: add x9, x19, #0x124",
+        "3513f20: fmov v1.4s, #1.00000000",
+        "3513f24: adrp x11, #0x102c000",
+        "3513f28: ldr q2, [x8, #0xc50]",
+        "3513f2c: str w10, [x19, #0x120]",
+        "3513f30: adrp x10, #0x102d000",
+        "3513f34: mov w8, #-1",
+        "3513f38: str d0, [x9]",
+        "3513f3c: ldr q0, [x11, #0xd0]",
+        "3513f40: stp q2, q1, [x19, #0x100]",
+        "3513f44: ldr q1, [x10, #0xa20]",
+        "3513f48: adrp x10, #0x102c000",
+        "3513f4c: stur q0, [x9, #0x28]",
+        "3513f50: str w8, [x19, #0x12c]",
+        "3513f54: stur q1, [x9, #0x38]",
+        "3513f58: ldr q0, [x10, #0xb50]",
+        "3513f5c: movi v1.2d, #0000000000000000",
+        "3513f60: add x10, x19, #0x17c",
+        "3513f64: str w8, [x19, #0x1a4]",
+        "3513f68: add x8, x19, #0x1d3",
+        "3513f6c: stur q0, [x9, #0x48]",
+        "3513f70: movi d0, #0x000000ffffffff",
+        "3513f74: stp xzr, xzr, [x19, #0x138]",
+        "3513f78: stp q1, q1, [x10]",
+        "3513f7c: add x10, x19, #0x1a8",
+        "3513f80: str xzr, [x19, #0x130]",
+        "3513f84: str d0, [x9, #0x78]",
+        "3513f88: mov w9, #1",
+        "3513f8c: stp q1, q1, [x10]",
+        "3513f90: stur q1, [x10, #0x1b]",
+        "3513f94: add x10, x19, #0x1d8",
+        "3513f98: str wzr, [x19, #0x148]",
+        "3513f9c: str w9, [x8]",
+        "3513fa0: strb w9, [x19, #0x1d7]",
+        "3513fa4: stp q1, q1, [x10]",
+        "3513fa8: stur wzr, [x10, #0x1f]",
+        "3513fac: mov x0, x19",
+        "3513fb0: bl #0x1f6be8c",
+        "3513fb4: add x8, x19, #0x1ee",
+        "3513fb8: str x8, [x19, #0x40]",
+        "3513fbc: ldp x20, x19, [sp, #0x10]",
+        "3513fc0: ldp x30, x21, [sp], #0x20",
+        "3513fc4: ret "
+      ]
+    },
+    {
+      "name": "base ClassInfo factory field150 dispatch",
+      "image": "libGameCore-live-code.so",
+      "rva": "0x3c51424",
+      "byteCount": 16,
+      "bytesHex": "00a840f9400000b400001fd6c0035fd6",
+      "sha256": "7e75ec4bc1cbab80e234d6cc68b5d127833b58b5266b740dc76753a5e02f5e09",
+      "assembly": [
+        "3c51424: ldr x0, [x0, #0x150]",
+        "3c51428: cbz x0, #0x3c51430",
+        "3c5142c: br x0",
+        "3c51430: ret "
+      ]
+    },
+    {
+      "name": "base ClassInfo constructor factory fields",
+      "image": "libGameCore-live-code.so",
+      "rva": "0x3c50e60",
+      "byteCount": 16,
+      "bytesHex": "785e15a9e00313aa096c8c97687a00b0",
+      "sha256": "1ac86b4e2dcaecfb9945087d131fdc8fc4d0ae4afe2e26d74e43711d8195b5f2",
+      "assembly": [
+        "3c50e60: stp x24, x23, [x19, #0x150]",
+        "3c50e64: mov x0, x19",
+        "3c50e68: bl #0x1f6be8c",
+        "3c50e6c: adrp x8, #0x4b9d000"
+      ]
+    },
+    {
+      "name": "native event factory",
+      "image": "libGameCore-live-code.so",
+      "rva": "0x3a06484",
+      "byteCount": 12,
+      "bytesHex": "498b00b021f141f920001fd6",
+      "sha256": "cc718cc7a06f19a0ca1f1a11b46af8097882b9b6357649d97e1fa19eba5c16e3",
+      "assembly": [
+        "3a06484: adrp x9, #0x4b6f000",
+        "3a06488: ldr x1, [x9, #0x3e0]",
+        "3a0648c: br x1"
+      ]
+    },
+    {
+      "name": "Enter calls particle producer",
+      "image": "libGameCore-live-code.so",
+      "rva": "0x2c878ec",
+      "byteCount": 44,
+      "bytesHex": "08f200d008e541f9e2630091e00314aae10313aa00013fd608f200d0080542f9e00314aae10313aa00013fd6",
+      "sha256": "1063fa3c2daa2eea4a12b8491a0dbb638b7f82f5f08f321bca5526436c93fd1b",
+      "assembly": [
+        "2c878ec: adrp x8, #0x4ac9000",
+        "2c878f0: ldr x8, [x8, #0x3c8]",
+        "2c878f4: add x2, sp, #0x18",
+        "2c878f8: mov x0, x20",
+        "2c878fc: mov x1, x19",
+        "2c87900: blr x8",
+        "2c87904: adrp x8, #0x4ac9000",
+        "2c87908: ldr x8, [x8, #0x408]",
+        "2c8790c: mov x0, x20",
+        "2c87910: mov x1, x19",
+        "2c87914: blr x8"
+      ]
+    },
+    {
+      "name": "producer packet base",
+      "image": "libGameCore-live-code.so",
+      "rva": "0x2c88b70",
+      "byteCount": 32,
+      "bytesHex": "48e90090e90f805200e4006ff6430291f8430291ca420491083540f9cbfb00b0",
+      "sha256": "aa298bc202a15c7a5db43035abfe6e6c6dab2cdaf1c9ffc1a9ee831d15295fe7",
+      "assembly": [
+        "2c88b70: adrp x8, #0x49b0000",
+        "2c88b74: mov w9, #0x7f",
+        "2c88b78: movi v0.2d, #0000000000000000",
+        "2c88b7c: add x22, sp, #0x90",
+        "2c88b80: add x24, sp, #0x90",
+        "2c88b84: add x10, x22, #0x110",
+        "2c88b88: ldr x8, [x8, #0x68]",
+        "2c88b8c: adrp x11, #0x4c01000"
+      ]
+    },
+    {
+      "name": "template scaling20 to Info ac",
+      "image": "libGameCore-live-code.so",
+      "rva": "0x2c89048",
+      "byteCount": 68,
+      "bytesHex": "03300491e86f073908c047390801203668f000b0084d44f981028052e20314aa00013fd6e30300aaa00340f9c8b20291690840b96a0040f9030c0791090900b90a0100f9",
+      "sha256": "dca1c187c11b0705f4e636d9350f1d6d10c9f6afc9437684860d89d2cd0fa2fe",
+      "assembly": [
+        "2c89048: add x3, x0, #0x10c",
+        "2c8904c: strb w8, [sp, #0x1db]",
+        "2c89050: ldrb w8, [x0, #0x1f0]",
+        "2c89054: tbz w8, #4, #0x2c89074",
+        "2c89058: adrp x8, #0x4a96000",
+        "2c8905c: ldr x8, [x8, #0x898]",
+        "2c89060: mov w1, #0x14",
+        "2c89064: mov x2, x20",
+        "2c89068: blr x8",
+        "2c8906c: mov x3, x0",
+        "2c89070: ldr x0, [x29]",
+        "2c89074: add x8, x22, #0xac",
+        "2c89078: ldr w9, [x3, #8]",
+        "2c8907c: ldr x10, [x3]",
+        "2c89080: add x3, x0, #0x1c3",
+        "2c89084: str w9, [x8, #8]",
+        "2c89088: str x10, [x8]"
+      ]
+    },
+    {
+      "name": "template rootScale69 to Info d0",
+      "image": "libGameCore-live-code.so",
+      "rva": "0x2c89b60",
+      "byteCount": 68,
+      "bytesHex": "03600491e887073908d847390801283668f000b0084d44f9a1088052e20314aa00013fd6e30300aaa00340f9c8420391690840b96a0040f903940791090900b90a0100f9",
+      "sha256": "286d085f65b404a6ed247dab16a3842448456aa60941c9b6735bdda3af3ff272",
+      "assembly": [
+        "2c89b60: add x3, x0, #0x118",
+        "2c89b64: strb w8, [sp, #0x1e1]",
+        "2c89b68: ldrb w8, [x0, #0x1f6]",
+        "2c89b6c: tbz w8, #5, #0x2c89b8c",
+        "2c89b70: adrp x8, #0x4a96000",
+        "2c89b74: ldr x8, [x8, #0x898]",
+        "2c89b78: mov w1, #0x45",
+        "2c89b7c: mov x2, x20",
+        "2c89b80: blr x8",
+        "2c89b84: mov x3, x0",
+        "2c89b88: ldr x0, [x29]",
+        "2c89b8c: add x8, x22, #0xd0",
+        "2c89b90: ldr w9, [x3, #8]",
+        "2c89b94: ldr x10, [x3]",
+        "2c89b98: add x3, x0, #0x1e5",
+        "2c89b9c: str w9, [x8, #8]",
+        "2c89ba0: str x10, [x8]"
+      ]
+    },
+    {
+      "name": "computed scale and dynamicScale",
+      "image": "libGameCore-live-code.so",
+      "rva": "0x2c894a8",
+      "byteCount": 48,
+      "bytesHex": "08f200906900403908ed41f9e97f0739e00314aae10315aae20313aa00013fd608f0a752a00340f9e05701bde85b01b9",
+      "sha256": "bd4d431b20d1bd726471597110119e4d85b6987dd84464cf5e28fc253a89dc14",
+      "assembly": [
+        "2c894a8: adrp x8, #0x4ac9000",
+        "2c894ac: ldrb w9, [x3]",
+        "2c894b0: ldr x8, [x8, #0x3d8]",
+        "2c894b4: strb w9, [sp, #0x1df]",
+        "2c894b8: mov x0, x20",
+        "2c894bc: mov x1, x21",
+        "2c894c0: mov x2, x19",
+        "2c894c4: blr x8",
+        "2c894c8: mov w8, #0x3f800000",
+        "2c894cc: ldr x0, [x29]",
+        "2c894d0: str s0, [sp, #0x154]",
+        "2c894d4: str w8, [sp, #0x158]"
+      ]
+    },
+    {
+      "name": "computed scale returns one plus growth",
+      "image": "libGameCore-live-code.so",
+      "rva": "0x2c8b094",
+      "byteCount": 36,
+      "bytesHex": "00102e1e0029201eff430991f44f44a9f65743a9f85f42a9fd7b41a9e923c56cc0035fd6",
+      "sha256": "fbd6ea87713abde444e0d869059d59b9dd3c913abffbf0e5241333bb1cd731d8",
+      "assembly": [
+        "2c8b094: fmov s0, #1.00000000",
+        "2c8b098: fadd s0, s8, s0",
+        "2c8b09c: add sp, sp, #0x250",
+        "2c8b0a0: ldp x20, x19, [sp, #0x40]",
+        "2c8b0a4: ldp x22, x21, [sp, #0x30]",
+        "2c8b0a8: ldp x24, x23, [sp, #0x20]",
+        "2c8b0ac: ldp x29, x30, [sp, #0x10]",
+        "2c8b0b0: ldp d9, d8, [sp], #0x50",
+        "2c8b0b4: ret "
+      ]
+    },
+    {
+      "name": "wrapper inline Info accessor",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x5c26b14",
+      "byteCount": 20,
+      "bytesHex": "01400591e00308aa022b8052d21e6115002c40f9",
+      "sha256": "16b908182c6a680bdb3381cad130e0461f11462cfdc690f2424d52e0c5cc7c82",
+      "assembly": [
+        "5c26b14: add x1, x0, #0x150",
+        "5c26b18: mov x0, x8",
+        "5c26b1c: mov w2, #0x158",
+        "5c26b20: b #0xb46e668",
+        "5c26b24: ldr x0, [x0, #0x58]"
+      ]
+    },
+    {
+      "name": "unboxed bool getter",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x4eb8114",
+      "byteCount": 20,
+      "bytesHex": "08fc44391f010071e0079f1ac0035fd6c8d504b0",
+      "sha256": "49ecaa4f8436e3f91caa1ef2f44b952291e9f9ab97b8ad6a495fd5a422d181ff",
+      "assembly": [
+        "4eb8114: ldrb w8, [x0, #0x13f]",
+        "4eb8118: cmp w8, #0",
+        "4eb811c: cset w0, ne",
+        "4eb8120: ret ",
+        "4eb8124: adrp x8, #0xe971000"
+      ]
+    },
+    {
+      "name": "AGE scaling size lifetime speed and child transform",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x5c29d9c",
+      "byteCount": 140,
+      "bytesHex": "80fe41bd888004d0e0031baae1031faaa009201e08dd42f900013fd6800242bd888004d0e0031baae1031faa8009201e08fd42f900013fd6800642bd888004d0e0031baae1031faa6009201e08d542f900013fd6a88104d00041201e4141201e2241201e83fe41bde0031faa087547f900013fd6dc5700b4488004f0e0031caae1031faa08f543f900013fd6",
+      "sha256": "6f8ca79852c4b21f8ac39c19fcb4321c97a65643670a64302e5017e7e365ede7",
+      "assembly": [
+        "5c29d9c: ldr s0, [x20, #0x1fc]",
+        "5c29da0: adrp x8, #0xec3b000",
+        "5c29da4: mov x0, x27",
+        "5c29da8: mov x1, xzr",
+        "5c29dac: fmul s0, s13, s0",
+        "5c29db0: ldr x8, [x8, #0x5b8]",
+        "5c29db4: blr x8",
+        "5c29db8: ldr s0, [x20, #0x200]",
+        "5c29dbc: adrp x8, #0xec3b000",
+        "5c29dc0: mov x0, x27",
+        "5c29dc4: mov x1, xzr",
+        "5c29dc8: fmul s0, s12, s0",
+        "5c29dcc: ldr x8, [x8, #0x5f8]",
+        "5c29dd0: blr x8",
+        "5c29dd4: ldr s0, [x20, #0x204]",
+        "5c29dd8: adrp x8, #0xec3b000",
+        "5c29ddc: mov x0, x27",
+        "5c29de0: mov x1, xzr",
+        "5c29de4: fmul s0, s11, s0",
+        "5c29de8: ldr x8, [x8, #0x5a8]",
+        "5c29dec: blr x8",
+        "5c29df0: adrp x8, #0xec5f000",
+        "5c29df4: fmov s0, s8",
+        "5c29df8: fmov s1, s10",
+        "5c29dfc: fmov s2, s9",
+        "5c29e00: ldr s3, [x20, #0x1fc]",
+        "5c29e04: mov x0, xzr",
+        "5c29e08: ldr x8, [x8, #0xee8]",
+        "5c29e0c: blr x8",
+        "5c29e10: cbz x28, #0x5c2a908",
+        "5c29e14: adrp x8, #0xec34000",
+        "5c29e18: mov x0, x28",
+        "5c29e1c: mov x1, xzr",
+        "5c29e20: ldr x8, [x8, #0x7e8]",
+        "5c29e24: blr x8"
+      ]
+    },
+    {
+      "name": "separate rootScale and SetParticleScale",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x5c29f24",
+      "byteCount": 108,
+      "bytesHex": "488004f0e00315aae1031faa08f143f900013fd6832242bd488004f0842642bd8006102d852a42bd828a00bd0308231e08f543f92408241ee00315aa4508251ee1031faa6040201e8140201ea240201e00013fd6486d04f0801642bde00314aae1031faa081d45f900013fd6",
+      "sha256": "e978908d363d94bd248395d7b28c8bebcf694a6ccdf9f54af8d4cd3d1632e536",
+      "assembly": [
+        "5c29f24: adrp x8, #0xec34000",
+        "5c29f28: mov x0, x21",
+        "5c29f2c: mov x1, xzr",
+        "5c29f30: ldr x8, [x8, #0x7e0]",
+        "5c29f34: blr x8",
+        "5c29f38: ldr s3, [x20, #0x220]",
+        "5c29f3c: adrp x8, #0xec34000",
+        "5c29f40: ldr s4, [x20, #0x224]",
+        "5c29f44: stp s0, s1, [x20, #0x80]",
+        "5c29f48: ldr s5, [x20, #0x228]",
+        "5c29f4c: str s2, [x20, #0x88]",
+        "5c29f50: fmul s3, s0, s3",
+        "5c29f54: ldr x8, [x8, #0x7e8]",
+        "5c29f58: fmul s4, s1, s4",
+        "5c29f5c: mov x0, x21",
+        "5c29f60: fmul s5, s2, s5",
+        "5c29f64: mov x1, xzr",
+        "5c29f68: fmov s0, s3",
+        "5c29f6c: fmov s1, s4",
+        "5c29f70: fmov s2, s5",
+        "5c29f74: blr x8",
+        "5c29f78: adrp x8, #0xe9d4000",
+        "5c29f7c: ldr s0, [x20, #0x214]",
+        "5c29f80: mov x0, x20",
+        "5c29f84: mov x1, xzr",
+        "5c29f88: ldr x8, [x8, #0xa38]",
+        "5c29f8c: blr x8"
+      ]
+    },
+    {
+      "name": "constant curve scalar multiply",
+      "image": "libil2cpp-valid.so",
+      "rva": "0x6a2fe10",
+      "byteCount": 64,
+      "bytesHex": "681004b0e00313aae1031faa08a144f900013fd6681004b00008281e01e4006fa00301d1e1031faa083944f9a1073ead00013fd6a0077ead68100490a06300d1",
+      "sha256": "e4cd3331ea796d370b7908192391952d557a7768217851c1f5a40633a2b3e006",
+      "assembly": [
+        "6a2fe10: adrp x8, #0xec3c000",
+        "6a2fe14: mov x0, x19",
+        "6a2fe18: mov x1, xzr",
+        "6a2fe1c: ldr x8, [x8, #0x940]",
+        "6a2fe20: blr x8",
+        "6a2fe24: adrp x8, #0xec3c000",
+        "6a2fe28: fmul s0, s0, s8",
+        "6a2fe2c: movi v1.2d, #0000000000000000",
+        "6a2fe30: sub x0, x29, #0x40",
+        "6a2fe34: mov x1, xzr",
+        "6a2fe38: ldr x8, [x8, #0x870]",
+        "6a2fe3c: stp q1, q1, [x29, #-0x40]",
+        "6a2fe40: blr x8",
+        "6a2fe44: ldp q0, q1, [x29, #-0x40]",
+        "6a2fe48: adrp x8, #0xec3b000",
+        "6a2fe4c: sub x0, x29, #0x18"
+      ]
+    },
+    {
+      "name": "simulation space getter and setter",
+      "image": "libunity-valid.so",
+      "rva": "0xacd8e4",
+      "byteCount": 176,
+      "bytesHex": "fe0f1ef8f44f01a9f30300aa080040f9080100b4000540f9000100b4082440f9144940b936271794e80300aa05000014f4031f2a03000014f4031f2ae8031faae003142a680200f9f44f41a9fe0742f8c0035fd6fe5fbda9f65701a9f44f02a9f30300aa080040f9880b00b4140540f9540b00b4882640f9f503012af69000b0094940b93f01016b0005005489d2413949030034f70314aae18e47f8ffc21f38410100b4a8930090824240f9e3031f2a",
+      "sha256": "c358d7eab01b5dddc1b377d62bd1b0a45dcaa232355dd46788a1311d541d6ff5",
+      "assembly": [
+        "acd8e4: str x30, [sp, #-0x20]!",
+        "acd8e8: stp x20, x19, [sp, #0x10]",
+        "acd8ec: mov x19, x0",
+        "acd8f0: ldr x8, [x0]",
+        "acd8f4: cbz x8, #0xacd914",
+        "acd8f8: ldr x0, [x8, #8]",
+        "acd8fc: cbz x0, #0xacd91c",
+        "acd900: ldr x8, [x0, #0x48]",
+        "acd904: ldr w20, [x8, #0x48]",
+        "acd908: bl #0x10975e0",
+        "acd90c: mov x8, x0",
+        "acd910: b #0xacd924",
+        "acd914: mov w20, wzr",
+        "acd918: b #0xacd924",
+        "acd91c: mov w20, wzr",
+        "acd920: mov x8, xzr",
+        "acd924: mov w0, w20",
+        "acd928: str x8, [x19]",
+        "acd92c: ldp x20, x19, [sp, #0x10]",
+        "acd930: ldr x30, [sp], #0x20",
+        "acd934: ret ",
+        "acd938: stp x30, x23, [sp, #-0x30]!",
+        "acd93c: stp x22, x21, [sp, #0x10]",
+        "acd940: stp x20, x19, [sp, #0x20]",
+        "acd944: mov x19, x0",
+        "acd948: ldr x8, [x0]",
+        "acd94c: cbz x8, #0xacdabc",
+        "acd950: ldr x20, [x8, #8]",
+        "acd954: cbz x20, #0xacdabc",
+        "acd958: ldr x8, [x20, #0x48]",
+        "acd95c: mov w21, w1",
+        "acd960: adrp x22, #0x1cea000",
+        "acd964: ldr w9, [x8, #0x48]",
+        "acd968: cmp w9, w1",
+        "acd96c: b.eq #0xacda0c",
+        "acd970: ldrb w9, [x20, #0x74]",
+        "acd974: cbz w9, #0xacd9dc",
+        "acd978: mov x23, x20",
+        "acd97c: ldr x1, [x23, #0x78]!",
+        "acd980: sturb wzr, [x23, #-4]",
+        "acd984: cbz x1, #0xacd9ac",
+        "acd988: adrp x8, #0x1d41000",
+        "acd98c: ldr x2, [x20, #0x80]",
+        "acd990: mov w3, wzr"
+      ]
+    },
+    {
+      "name": "scalingMode getter and setter",
+      "image": "libunity-valid.so",
+      "rva": "0xace160",
+      "byteCount": 168,
+      "bytesHex": "fe0f1ef8f44f01a9f30300aa080040f9080100b4000540f9000100b4082440f9144d40b917251794e80300aa05000014f4031f2a03000014f4031f2ae8031faae003142a680200f9f44f41a9fe0742f8c0035fd6fe5fbda9f65701a9f44f02a9f30300aa080040f9880b00b4140540f9540b00b4882640f9f503012af6900090094d40b93f01016b0005005489d2413949030034f70314aae18e47f8ffc21f38410100b4889300f0",
+      "sha256": "864cd6a09eb75593bc50e4572270a6d3dcd7abed19175a7c06c75e481f5a207f",
+      "assembly": [
+        "ace160: str x30, [sp, #-0x20]!",
+        "ace164: stp x20, x19, [sp, #0x10]",
+        "ace168: mov x19, x0",
+        "ace16c: ldr x8, [x0]",
+        "ace170: cbz x8, #0xace190",
+        "ace174: ldr x0, [x8, #8]",
+        "ace178: cbz x0, #0xace198",
+        "ace17c: ldr x8, [x0, #0x48]",
+        "ace180: ldr w20, [x8, #0x4c]",
+        "ace184: bl #0x10975e0",
+        "ace188: mov x8, x0",
+        "ace18c: b #0xace1a0",
+        "ace190: mov w20, wzr",
+        "ace194: b #0xace1a0",
+        "ace198: mov w20, wzr",
+        "ace19c: mov x8, xzr",
+        "ace1a0: mov w0, w20",
+        "ace1a4: str x8, [x19]",
+        "ace1a8: ldp x20, x19, [sp, #0x10]",
+        "ace1ac: ldr x30, [sp], #0x20",
+        "ace1b0: ret ",
+        "ace1b4: stp x30, x23, [sp, #-0x30]!",
+        "ace1b8: stp x22, x21, [sp, #0x10]",
+        "ace1bc: stp x20, x19, [sp, #0x20]",
+        "ace1c0: mov x19, x0",
+        "ace1c4: ldr x8, [x0]",
+        "ace1c8: cbz x8, #0xace338",
+        "ace1cc: ldr x20, [x8, #8]",
+        "ace1d0: cbz x20, #0xace338",
+        "ace1d4: ldr x8, [x20, #0x48]",
+        "ace1d8: mov w21, w1",
+        "ace1dc: adrp x22, #0x1cea000",
+        "ace1e0: ldr w9, [x8, #0x4c]",
+        "ace1e4: cmp w9, w1",
+        "ace1e8: b.eq #0xace288",
+        "ace1ec: ldrb w9, [x20, #0x74]",
+        "ace1f0: cbz w9, #0xace258",
+        "ace1f4: mov x23, x20",
+        "ace1f8: ldr x1, [x23, #0x78]!",
+        "ace1fc: sturb wzr, [x23, #-4]",
+        "ace200: cbz x1, #0xace228",
+        "ace204: adrp x8, #0x1d41000"
+      ]
+    },
+    {
+      "name": "selected scalingMode2 cached unit scale",
+      "image": "libunity-valid.so",
+      "rva": "0x159e2fc",
+      "byteCount": 148,
+      "bytesHex": "682a40f900f6030f09f0a752f87e40920f068052cd5dff90085105918c5dff90cb5dffb0ca5dffb0000100fd090900b9c95dffb08ec241a91f2003d5083b0f9b115a77b8010940ada85dffb0d108f837c05dff90a359c33d1164044f84e5c13d12f6034f6545c33d4615c23d0751c13d3019c23d1380c03d1f2003d5203aaf9b115a71b81408c03d951e314e21dc346eb51e326e",
+      "sha256": "0eb63dfa618c807181cd0ca2d8cb42748b6e1ed12402b67f02b62c417a52a930",
+      "assembly": [
+        "159e2fc: ldr x8, [x19, #0x50]",
+        "159e300: fmov v0.2s, #1.00000000",
+        "159e304: mov w9, #0x3f800000",
+        "159e308: and x24, x23, #0xffffffff",
+        "159e30c: mov w15, #0x30",
+        "159e310: adrp x13, #0x156000",
+        "159e314: add x8, x8, #0x154",
+        "159e318: adrp x12, #0x14e000",
+        "159e31c: adrp x11, #0x157000",
+        "159e320: adrp x10, #0x157000",
+        "159e324: str d0, [x8]",
+        "159e328: str w9, [x8, #8]",
+        "159e32c: adrp x9, #0x157000",
+        "159e330: ldp x14, x16, [x20, #0x18]",
+        "159e334: nop ",
+        "159e338: madd x8, x24, x15, x14",
+        "159e33c: ldr w17, [x16, w23, uxtw #2]",
+        "159e340: ldp q1, q2, [x8]",
+        "159e344: adrp x8, #0x153000",
+        "159e348: tbnz w17, #0x1f, #0x159e460",
+        "159e34c: adrp x0, #0x156000",
+        "159e350: ldr q3, [x13, #0xd60]",
+        "159e354: movi v17.4s, #0x80, lsl #24",
+        "159e358: ldr q4, [x12, #0x790]",
+        "159e35c: fmov v18.4s, #1.00000000",
+        "159e360: ldr q5, [x11, #0xd10]",
+        "159e364: ldr q6, [x10, #0x850]",
+        "159e368: ldr q7, [x8, #0x540]",
+        "159e36c: ldr q16, [x9, #0x860]",
+        "159e370: ldr q19, [x0, #0x200]",
+        "159e374: nop ",
+        "159e378: umaddl x0, w17, w15, x14",
+        "159e37c: ldr w17, [x16, w17, uxtw #2]",
+        "159e380: ldr q20, [x0, #0x20]",
+        "159e384: and v21.16b, v20.16b, v17.16b",
+        "159e388: fmul v1.4s, v1.4s, v20.4s",
+        "159e38c: eor v21.16b, v21.16b, v18.16b"
+      ]
+    },
+    {
+      "name": "render simulation matrix selection",
+      "image": "libunity-valid.so",
+      "rva": "0x15e9074",
+      "byteCount": 48,
+      "bytesHex": "4301899a6004402d620c422d6414442d6740462dc108211e720840bdc308231e731840bdc508251ec608301e2006001f",
+      "sha256": "b88010ca07bc81626302182dd3e19a2c35f39a9220d0269db4cde4a16531a1f0",
+      "assembly": [
+        "15e9074: csel x3, x10, x9, eq",
+        "15e9078: ldp s0, s1, [x3]",
+        "15e907c: ldp s2, s3, [x3, #0x10]",
+        "15e9080: ldp s4, s5, [x3, #0x20]",
+        "15e9084: ldp s7, s16, [x3, #0x30]",
+        "15e9088: fmul s1, s6, s1",
+        "15e908c: ldr s18, [x3, #8]",
+        "15e9090: fmul s3, s6, s3",
+        "15e9094: ldr s19, [x3, #0x18]",
+        "15e9098: fmul s5, s6, s5",
+        "15e909c: fmul s6, s6, s16",
+        "15e90a0: fmadd s0, s17, s0, s1"
+      ]
+    },
+    {
+      "name": "render cached154 scale copy",
+      "image": "libunity-valid.so",
+      "rva": "0x15e9114",
+      "byteCount": 24,
+      "bytesHex": "892a40f929510591200140fd210940bd004102fc012d00bd",
+      "sha256": "2bc687d0aac872d2cdafeaf326bdd3bec17cd90c7c425f937a6745f8957da2ce",
+      "assembly": [
+        "15e9114: ldr x9, [x20, #0x50]",
+        "15e9118: add x9, x9, #0x154",
+        "15e911c: ldr d0, [x9]",
+        "15e9120: ldr s1, [x9, #8]",
+        "15e9124: stur d0, [x8, #0x24]",
+        "15e9128: str s1, [x8, #0x2c]"
+      ]
+    },
+    {
+      "name": "render simulation matrix output",
+      "image": "libunity-valid.so",
+      "rva": "0x15e93a4",
+      "byteCount": 60,
+      "bytesHex": "ff0302d1fe4f07a92108406de8539552f30300aa2414416d48d5a7722318426d271ca14e34dc212e911ca44e2040436d721ca34e4704186eb104186e",
+      "sha256": "b9d5e7485bb2190f1a2764c89a0e07734b79879dcba584bc454c97726466ea59",
+      "assembly": [
+        "15e93a4: sub sp, sp, #0x80",
+        "15e93a8: stp x30, x19, [sp, #0x70]",
+        "15e93ac: ldp d1, d2, [x1]",
+        "15e93b0: mov w8, #0xaa9f",
+        "15e93b4: mov x19, x0",
+        "15e93b8: ldp d4, d5, [x1, #0x10]",
+        "15e93bc: movk w8, #0x3eaa, lsl #16",
+        "15e93c0: ldp d3, d6, [x1, #0x20]",
+        "15e93c4: mov v7.16b, v1.16b",
+        "15e93c8: fmul v20.2s, v1.2s, v1.2s",
+        "15e93cc: mov v17.16b, v4.16b",
+        "15e93d0: ldp d0, d16, [x1, #0x30]",
+        "15e93d4: mov v18.16b, v3.16b",
+        "15e93d8: mov v7.d[1], v2.d[0]",
+        "15e93dc: mov v17.d[1], v5.d[0]"
+      ]
+    }
+  ],
+  "admitted": {
+    "serializedScalingToManagedInfo": true,
+    "freshInitialScalingStage": true,
+    "conditionalCachedTransformArithmetic": true,
+    "conditionalAlignment2InstanceArithmetic": true,
+    "conditionalMode4ColorMultiplication": true,
+    "templateRootScaleDefault": true,
+    "resolvedRootScale": false,
+    "resolvedInfoScale": false,
+    "finalMeshInstanceMatrix": false,
+    "finalMeshColor0": false,
+    "activeNativeLODOrParticle": false
+  },
+  "meshColorStage": {
+    "applyActiveColorSpace": false,
+    "sourceMeshColorArray": null,
+    "missingMeshColorFallbackWord": "0xffffffff",
+    "packedSourceInitialRgba": [
+      255,
+      234,
+      223,
+      198
+    ],
+    "packedSourceInitialWord": "0xc6dfeaff",
+    "operation": "Per lane particleByte*(meshByte+1)>>8; missing mesh color white preserves source packed bytes.",
+    "nativeWriterRva": "0x1a93084",
+    "outputColorOffset": "0x1c",
+    "qualification": "Conditional ordinary mode4 no-active-color-space writer. Does not assert a current live particle or skip upstream pool/reset/color-state installation."
+  },
+  "limits": [
+    "Template rootScale1/growth-zero/map-false defaults are source-bound. Original producer base fields are distinct from later context callbacks/pool/reset and final renderer processing; no inferred rootScale1.6.",
+    "Authored alignment2 dispatches1a872bc and builds basis from cached world quaternion before1a96434. Conditional instance fixtures are source-bound for explicit particle inputs; upstream birth-state installation and final vertex/draw state remain separate.",
+    "Source startColor packing is separate; final mode4 COLOR0 must retain particle color, mesh-color multiplication and stream/writer admission independently.",
+    "No screenshot fitting; root/child fixture scales are explicit synthetic inputs, not live target observations."
+  ]
+}

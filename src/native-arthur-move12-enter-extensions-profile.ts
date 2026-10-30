@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_MOVE12_ENTER_EXTENSIONS_SOURCE={"url": "/reference/native-combat/arthur-move12-enter-extensions.json", "sha256": "e4dba5617ebb940d236c4953ec62255fbb3f7b8af1ddd27bd3aa42942ec281ae"} as const;

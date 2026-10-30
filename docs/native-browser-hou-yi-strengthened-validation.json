@@ -1,0 +1,177 @@
+{
+  "checkpoint": "Hou Yi unbuffed strengthened nested flights and strict ranged root release",
+  "createdAt": "2026-10-29T00:55:05.245154+00:00",
+  "status": "Core gameplay fidelity remains unfulfilled",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "72d1e4bd072778dde62a1f99cb6b6656e13c967fa4defe1046d237248ca7b6be",
+      "bytes": 148702
+    },
+    {
+      "path": "src/browser-basic-action.ts",
+      "sha256": "1eb747a451104c0a50f2811bbb4fc017893a87b4409f4816b7aa31e5797911d0",
+      "bytes": 1729
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "bc7537566939fafd95b30b47c14cf729105f0a1679dc999645675798a1ad8cf0",
+      "bytes": 24496
+    },
+    {
+      "path": "src/browser-hou-yi-strengthened.ts",
+      "sha256": "8932021f2f19815b75984dbba062f9eac3924b2febe40fd894a51dd3a6d55dec",
+      "bytes": 4430
+    },
+    {
+      "path": "tests/browser-hou-yi-strengthened-game.test.mjs",
+      "sha256": "49823eda58b4071834a722723a4ce1a13e23c731d9be5b26d265614428da240e",
+      "bytes": 6095
+    },
+    {
+      "path": "tests/browser-basic-attack.test.mjs",
+      "sha256": "c5c6cd9486d5cdd7d10a379e9bba86503c9efbb43873b3607047fa6f0d8f7df5",
+      "bytes": 8003
+    },
+    {
+      "path": "tests/browser-basic-action-rate.test.mjs",
+      "sha256": "917d9ceebc62b9ef5b083c2dd6087b9f92bf8abf4015a41d3cb442a8722177fb",
+      "bytes": 4872
+    },
+    {
+      "path": "tests/browser-basic-attack-cycle.test.mjs",
+      "sha256": "b685c050763052f9ee1ec4a8ac6d582d78e12da62422ff3457c26b34ded534d3",
+      "bytes": 3165
+    },
+    {
+      "path": "tests/browser-hou-yi-passive.test.mjs",
+      "sha256": "38251beb8ab8c61f62bed0020c6d5e6de6d898272de2c65a9bf4edcaad2def0a",
+      "bytes": 6091
+    },
+    {
+      "path": "tests/game.test.mjs",
+      "sha256": "7ffee61edd6b09d81ceedf129ea48f58c3e55741d49cf06555124b5735bfbad1",
+      "bytes": 58864
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/hou-yi-release-boundary.json",
+      "sha256": "4ebbf7762e1d281706a296e56f1f5a560871660e5ef3d6d54fe08887ff5bd1c0",
+      "bytes": 5820
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-strengthened-projectiles.json",
+      "sha256": "e0d467b456d0de318ce701db704b2cbe74adc57956f07950f24f2854dee00fb0",
+      "bytes": 84858
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-strengthened-magic-amount.json",
+      "sha256": "d18fc2687903449a1dd5318ba5aaa7e4b2d436d1517d9d1c36602043bcc4b4b5",
+      "bytes": 47522
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-strengthened-selection.json",
+      "sha256": "8623ab1183db7653d97753b46bfda05b40d49f9cd5232ff91abdbd21e9a99823",
+      "bytes": 20725
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-passive-producers.json",
+      "sha256": "c92635bd4a85f4ae8fd6f89dfb8e3bd6bea92f506058bfb92d4ac94909548bc3",
+      "bytes": 101793
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-cycle.json",
+      "sha256": "5cce9131f2a369e22b7afd1ebbedd9bfd0182070ef6c60c87f92e185f6ccb5c9",
+      "bytes": 425928
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-destination.json",
+      "sha256": "af5c75efb2265eae74be056ce7554e6e3b68cc2a3ae4f22e1ce179c1d7a6d2a1",
+      "bytes": 20785
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-action-speed.json",
+      "sha256": "10179e4025b7ac8f482060e337dc74f931093ca737241d4968c69622c70e2151",
+      "bytes": 79260
+    },
+    {
+      "path": "public/reference/native-combat/child-action-schedule.json",
+      "sha256": "501e4d9e89598fef50ec7b7d9d56bf21a000bada93d1a729d9ccb40a9f876080",
+      "bytes": 115133
+    }
+  ],
+  "implemented": [
+    "Fresh ordinary ranged roots now release only when source action time is strictly greater than 200; equality is preserved.",
+    "Unbuffed strengthened roots retain the 16900/16901 cycle and conditional animation speed.",
+    "Root release queues A1B10. A later positive pass creates A1B11/12/13, and their moving objects enter on another pass. Zero passes do not create a birth.",
+    "Configured hero and lane targets use source affine birth at the current caster pose, adjusted XYZ destinations, initial speed 12000, acceleration 50000, and separate movement and object clocks.",
+    "Side movement enters strictly after 132/264 child milliseconds. Velocity persists between updates; arrival uses XZ, normalization uses XYZ, and crossing an endpoint does not force a final movement update.",
+    "Each one-shot impact retains physical 169010/169012 and magical 169011 requests, including a zero raw magical amount with Param15=10. Only the main arrow refreshes the passive.",
+    "AD/AP snapshots are chosen at release with property36=0. The 40% physical and 4% AP normal terms truncate separately and pass through integer armor before the existing HP adapter."
+  ],
+  "browserPolicies": [
+    "Successful unchanged base-root/function113 selection is chosen. Root context, duration override, property27, auxiliary rate contributions and subsequent rate writers remain explicit prepared inputs.",
+    "Root, fanout and moving-child manager phases are selected explicitly. Children independently use rate 1/1 and zero auxiliary contribution.",
+    "Only configured hero and lane ActorInfo destinations are admitted. Unknown families, including structures, retain the generic strengthened proxy. S1 volley retains its earlier motion and amount with producer-specific SELF effects.",
+    "The browser chooses a stable execution victim, no interception, its recipient gate, removal after a consumed Tick or target loss, and survival after source death following release. Complete native cancellation and receiver hooks remain unported.",
+    "Param15 maps to payload168, whose downstream semantics remain unresolved. The request retains this field; the HP adapter applies only normal amount and armor stages.",
+    "Strengthened visuals remain generic dots. Native effects, shaders, particles, attachment and animation-controller parity remain open.",
+    "The fresh ordinary A1B1 zero-pass SpawnObject lifecycle still needs a separate entry audit. The strict root Tick correction does not establish all child entry/leave behavior."
+  ],
+  "validation": {
+    "focused": {
+      "passed": 114,
+      "failed": 0,
+      "durationMs": 16878.20675,
+      "log": {
+        "path": "/tmp/hok-hou-strengthened-game-focused.log",
+        "sha256": "92b2ccdd7bacd8b99624c2bde12bc79ca74fbb05de635052ca987b6fad435c2e",
+        "bytes": 11906
+      }
+    },
+    "full": {
+      "passed": 1069,
+      "failed": 0,
+      "durationMs": 16553.578458,
+      "log": {
+        "path": "/tmp/hok-hou-strengthened-game-all-tests.log",
+        "sha256": "9283d1c52cdd51ea8ddd6785c4ef3706fff3da0a4873b09f6d5e0fc8471fc9c0",
+        "bytes": 109887
+      }
+    },
+    "build": {
+      "passed": true,
+      "seconds": 7.28,
+      "log": {
+        "path": "/tmp/hok-hou-strengthened-game-build.log",
+        "sha256": "48346fca780852393923c93f00af7478cd2e7c734e600791412fa0bf1799a9cc",
+        "bytes": 2381
+      }
+    },
+    "browser": {
+      "url": "http://127.0.0.1:4173/",
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-hou-yi-strengthened-source-flight-1028.png",
+        "sha256": "b6353955dde20875d68e954aacfdbeb7dff8fe45f8f6169d07b118b80fc9819e",
+        "bytes": 172895
+      },
+      "warningsOrErrors": [],
+      "qualification": "Normal Hou Yi selection, movement and Space attacks ran in the built preview. The image verifies the rendered world and pose; it does not isolate all three GPU trajectories or prove native pose, pixel or HP parity."
+    }
+  },
+  "builtPreview": {
+    "index": {
+      "path": "dist/index.html",
+      "sha256": "9e57839ffe59a5a0b6cc834cf6eae0fb3d16b974418507fbfb9f840d6655db28",
+      "bytes": 744
+    },
+    "mainBundles": [
+      {
+        "path": "dist/assets/index-BsTejflT.js",
+        "sha256": "68adb7ae9b4d9f6fb630457c73a98bc94a958aa2535caafd7261921b077d43f1",
+        "bytes": 893281
+      }
+    ]
+  }
+}

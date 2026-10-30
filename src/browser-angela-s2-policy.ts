@@ -1,0 +1,12 @@
+import type {NativeS2FlightAdmission} from './native-angela-s2-flight';
+import type {NativeS2ConditionalAdmission} from './native-angela-s2-conditional-lifecycle';
+import type {NativeS2PoolMotionAdmission} from './native-angela-s2-pool-motion';
+import type {NativeS2InitialControlAdmission} from './native-angela-s2-initial-control';
+/** Explicit browser subset, not a measurement of installed native state:
+ * fresh ordinary14200, integer Game clock, unchanged direction bag, successful
+ * actors/receivers, no external stops/overrides/reentry. Shape/candidate and
+ * source-buff policies are admitted separately by Game. */
+export const BROWSER_ANGELA_S2_FLIGHT:NativeS2FlightAdmission={effectiveDistanceRaw:10000,effectiveVelocityRaw:14500,ordinaryLayout3MoveType2:true,zeroAccelerationAndGravity:true,reachDestStop:true,noAdjustSpeed:true,sameCoordinateFrame:true,noRelativeOrDynamicFlush:true,noDirectionOrDistanceOverrides:true,validPositionReceiverAcceptsRequest:true,noObserverOrExternalStop:true,noDeferredCompletionBranch:true,selectedOriginalDefault142:true,originalImmediateTickExecuted:true,ordinaryUnpausedUnitySpeedAction:true,spawnContextOverride:false,freshOriginalComponents:true,noExternalTrackStop:true};
+export const BROWSER_ANGELA_S2_CONDITIONAL:NativeS2ConditionalAdmission={originalDefault14200:true,ordinaryKindMembership:true,forwardActionPassNoReentry:true,noMutatingObservers:true,selectedTracksEnabled79:true,selectedTracksNeverStarted:true,noFinishedOrExternallyStoppedTracks:true,unchangedNoStopExecutionFlags:true,emptyConditionExpressions:true,validObject2CommonFrame:true,spawnContextOverride:false,successfulObject3Allocation:true};
+export const BROWSER_ANGELA_S2_POOL:NativeS2PoolMotionAdmission={effectiveDistanceRaw:3000,effectiveVelocityRaw:1000,ordinaryLayout0Target3MoveType2:true,zeroAccelerationAndGravity:true,zeroSpeedLimit:true,noConfusedCompletionOverride:true,reachDestStop:true,noAdjustSpeed:true,sameCoordinateFrame:true,noRelativeOrDynamicFlush:true,noDirectionOrDistanceOverrides:true,validPositionReceiverAcceptsRequest:true,noObserverOrExternalStop:true,noDeferredCompletionBranch:true,noReboundOrReceiverCorrection:true,validCurrentActor:true};
+export const BROWSER_ANGELA_S2_CONTROL:NativeS2InitialControlAdmission={ordinaryUnchanged142291TargetPath:true,validCandidateAndController:true,actionEnteredAndEnabled:true,noExplicitOrPropertyDurationOverride:true,noSourceDurationModifier:true,noTargetControlDurationAdjustment:true,noActionTimeScalingOrExternalStop:true,noForbidTemplateOrSkillFilterOverride:true};

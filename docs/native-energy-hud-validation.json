@@ -1,0 +1,52 @@
+{
+  "recordedAt": "2026-10-28T00:24:22.229731+00:00",
+  "authority": "Browser verification against configured source paths, not native live-battle comparison",
+  "checks": [
+    {
+      "command": "npm test",
+      "passed": 159,
+      "failed": 0,
+      "durationMs": 2686
+    },
+    {
+      "command": "npm run build",
+      "result": "passed",
+      "viteSeconds": 3.35,
+      "warning": "Chunk-size advisory remains"
+    }
+  ],
+  "browser": {
+    "url": "http://127.0.0.1:5173/",
+    "observed": [
+      "Angela ordinary source energy strip visible beneath HP",
+      "Arthur NoEnergy leaves energy strip hidden",
+      "Allied Angela visible in Arthur capture with an energy strip",
+      "Scorching Barrage cast enters cooldown; pause and resume work",
+      "No captured console errors/warnings"
+    ],
+    "proofImages": {
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-energy-hud-angela.png": "040c656ed85a1fa91127f0fe53371cebad11e38f27e0582f19f693e0607407b2",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-energy-hud-arthur.png": "83ed665f7f523fde3dbff763cfb2a1cc50e75bb37220d809a6083cc5c7e48259"
+    }
+  },
+  "sourceFiles": {
+    "src/native-energy-hud-policy.ts": "ae57445f23281785108fa03ba9abbc66a52aedb23707a0a7cc422758523372f8",
+    "src/native-overhead.ts": "2e3abb48eedb0b0fa88014c95a5b61dc0da00c5f351ceccdbef7a25b3c792443",
+    "src/native-overhead-profile.ts": "97b1d46bd5a42136bf3e4f795f42a9f335bc14bda23bdb4c24c6d59822ab95a2",
+    "src/native-battlefield.ts": "9f6b972853b6fcb4e10c2e3fc23c1348c58926ac4d4623ca677ff431cdca4b45",
+    "src/native-ground-metric.ts": "94f7ef5726051d620e245556e7a0d485c3b58521106df158c14d290676541f48",
+    "public/reference/native-hud-overhead/energy-visibility.json": "34ce026d819a27d89856ddd40a74b231de52696a7d7dc2543ef39d95db72c06b",
+    "public/reference/native-hud-overhead/render-profile.json": "961fd7e7d97d4d98affccb5bd840b906cba5e38eccbc129a24b4c1820423f889",
+    "tests/native-energy-hud-policy.test.mjs": "13c49e7698213b89411e3b970c7dcb801c2c7b6dd032b27a104aad563f56f237",
+    "tests/native-overhead.test.mjs": "d4abffdcda38a66679f7d177ba9c2fb85bca4f9ee8427a14dbff00cf92b64f4a",
+    "tests/native-ground-metric.test.mjs": "2d592fca27b23ac12100b679a6ab79ccca3179fc6df1550c6a2868ec2772b448",
+    "tools/reference/build_native_overhead_render_profile.py": "220b372b038b8a7c725e34d35299f61bbb7023e1e6f128d3886d2a051aec4baa",
+    "tools/extraction/build_native_energy_hud_visibility.py": "bcb2727812a88c2917b287f65daa092b83e46974ac8f1925cea282761cbdd610"
+  },
+  "limits": [
+    "Explicit ordinary single-energy, default hero profile; active native actor context is unobserved",
+    "Mana regeneration, secondary energy, hot updates and composed HUD effects remain separate",
+    "Yaw correction aligns current affine render bridge; it does not establish native movement speed or navigation",
+    "Passing checks do not establish global fidelity"
+  ]
+}

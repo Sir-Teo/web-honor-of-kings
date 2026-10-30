@@ -1,0 +1,23 @@
+# Hou Yi S1 extra-sector geometry and clock
+
+The separate [proof](../public/reference/native-combat/hou-yi-s1-sector.json) adds [Sector200/Sphere2 arithmetic and birth inputs](../src/native-hou-yi-s1-sector.ts) and the selected [query/history clock](../src/native-hou-yi-s1-extra-clock.ts). The earlier S1, extra-query and S2 proofs remain unchanged.
+
+A4 track11 creates object2 at local200 for200ms with parent0/objectSpace0, translation(0,0,−250) and direction reference`targetdir`. Track12 installs requested type2, radius8000, height10000, degree200 and rotation0. The same registered SetCollision class and factory as the independent S2 proof request runtime Sector kind3; omitted inner radius is0. The shared HitTriggerDuration constructor makes omitted bApplyIntersects2D false. With an actual current Sphere kind2 target, clean nonprojected shapes and already updated common-frame packets, the exact Sphere/Sector3D callback reaches388e760. Configured ActorInfo alone does not prove a currently installed Sphere or its effective radius.
+
+The source boundary update3890a08 computes the half-angle through200×314/36000 and the native index constant40960000/62832, yielding index1137. A fresh guarded capture reads sine9850 and cosine−1725 over10000, with identical end rereads. Native rational rounding and integer normalization produce the two cached boundaries. Floating trigonometry, a mathematical200-degree wedge or a circle is not substituted. Predicate ordering remains strict vertical rejection, radial bounds, inclusive edge-distance tests and the degree>180 cross-product OR rule. The helper preserves signed32 products/differences, signed64 stages and native integer square root.184 original native predicate fixtures and eight boundary fixtures cover translated/cardinal/diagonal inputs, strict outer and vertical tangencies, rear exclusion and edge acceptance.
+
+The complete original SpawnObject helper2e019f0 provides a useful birth contract. Enter resolves objectSpaceId0 to actual Action actor0 and snapshots the direction reference. Under context1ea=false, valid primary physical parent and integer cell0, local translation is transformed using parent physical position/forward. For example, position(100,0,200), forward(0,0,1000) produces(100,0,−50). Default modifyDirectiontrue then copies the **parent physical forward** in this valid-parent branch, even when the resolved targetdir differs.24 whole-function host fixtures vary parent pose and conflicting direction values. The prepared helper reproduces this birth result without treating targetdir as aim.
+
+This does not prove the pose at every later query. SpawnObject's inherited ordinary process virtual resolves to a no-op; it does not reevaluate the birth helper per query. ParentId0's spawn hierarchy/physical-follow behavior remains unclosed. Therefore intersection still requires the actual updated sector center/forward or an explicit browser pose policy. A birth snapshot must not silently become either a universally frozen sector or an always caster-following sector.
+
+Track13's lowercase triggerInterval500 is the global worker interval. Uppercase TriggerActorInterval500 is separate per-target acceptance spacing. Original component update2f48dac invokes the first eligible worker immediately, discards initial overshoot from its accumulator, then accumulates eligible relative-time differences and invokes once at accumulator>=500, subtracting500 once. With an unchanged fresh component and monotonic local200..400 window, only one worker invocation is possible. Exact400 can be its first eligible query; crossing400 leaves without querying. This does not force any invocation when the track/component is ineligible or crossed entirely.
+
+Per-target history rejects existing targets when signed32(now−lastAccepted)<=500, independently of CollideMaxCount1 rejecting accepted count>=1. Both maps are per component and update on accepted dispatch, not positive damage or successful projectile arrival. TriggerActorCount2 is a worker selection budget; it does not guarantee two arrows. The separate extra-query proof binds mode0 random cyclic selection and post-increment names. Candidate enumeration, visibility, RNG state, spawn success and actual callbacks remain independent.
+
+Six tests, original ARM64 geometry/birth/scheduler/history fixtures and TypeScript pass. No Game/view or native target mutation occurred. The retained runtime reads observed only initialized angle data under fresh source/module/root/host/gen guards, not an active S1.
+
+```sh
+/Users/teodev/Developer/hok-reference/.venv/bin/python tools/extraction/build_native_hou_yi_s1_sector.py
+node --test tests/native-hou-yi-s1-sector.test.mjs
+npx tsc --noEmit
+```

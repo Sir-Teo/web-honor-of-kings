@@ -1,0 +1,193 @@
+{
+  "checkpoint": "Hou Yi S1 extra-query, strengthened immediate wrappers and Bezier Game integration",
+  "createdAt": "2026-10-29T02:49:14.703867+00:00",
+  "status": "Core gameplay fidelity remains unfulfilled",
+  "scope": "Core match gameplay only",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "3e171c72f96deef18e15864dcbebfd5ddd4891ade725daad67cc8da22e3d4b76",
+      "bytes": 169669
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "7e6a344c6c90ed845c040ff5e67587996d954eced6bd7018f80061c9407d80eb",
+      "bytes": 25814
+    },
+    {
+      "path": "src/browser-hou-yi-s1-extra-query.ts",
+      "sha256": "bf8fa3095276fa82a7241e79dd8858a12e98d273a5f3be732f2d03b3f16bbd1b",
+      "bytes": 3508
+    },
+    {
+      "path": "src/browser-hou-yi-extra-flight.ts",
+      "sha256": "9f3f6326fe7d1abe6150b43db36c31ad872956247201a818a1f67fe9e70fe4c4",
+      "bytes": 3735
+    },
+    {
+      "path": "src/native-hou-yi-s1-extra-clock.ts",
+      "sha256": "a34e84d9104bbb1dffe8b86209fa2fcbe0da0584455fe4e5f8e4072f1f56a576",
+      "bytes": 3561
+    },
+    {
+      "path": "src/native-hou-yi-s1-extra-query.ts",
+      "sha256": "fb0db9a098a58b0f6e6d47f0c1d72c9f91adb85f4b244b7442ab7e30b45aaf83",
+      "bytes": 3154
+    },
+    {
+      "path": "src/native-hou-yi-s1-sector.ts",
+      "sha256": "caecfe09960d937dfbdef0476efd3eafa2bcb60a3e3b3f0e9f871ec83903c71d",
+      "bytes": 5548
+    },
+    {
+      "path": "src/native-hou-yi-extra-motion.ts",
+      "sha256": "17d43220c71a18cfb44ab61dda5a8892c426dc7d2f25f6b5578f4b96867f9f5a",
+      "bytes": 3943
+    },
+    {
+      "path": "src/native-hou-yi-extra-motion-profile.ts",
+      "sha256": "a6a8f2e5599fcec6508e178afb21416c785137faab7e68b77bb304495fc06f63",
+      "bytes": 8110
+    },
+    {
+      "path": "src/native-hou-yi-bezier.ts",
+      "sha256": "3865d6ba03ff080fdbe7a865ef292eb2f85f6086e76fa876b5a42ab8453fd3a8",
+      "bytes": 5216
+    },
+    {
+      "path": "tests/browser-hou-yi-extra-game.test.mjs",
+      "sha256": "2931c4f2bb426cae897f9b70f2b21fbfeb3b412cd0292a1ade6cf269c2161edc",
+      "bytes": 7598
+    },
+    {
+      "path": "tests/browser-hou-yi-extra-flight.test.mjs",
+      "sha256": "56bdd38e7ccf996e6b03291dd7bacf32a130d93be62116330b26df2aff4cb762",
+      "bytes": 3066
+    },
+    {
+      "path": "tests/browser-hou-yi-s1-extra-query.test.mjs",
+      "sha256": "5eda52fdfef12292bad4a2a5bfcafded8581ecf203b5bbdde164e85c4c7e5913",
+      "bytes": 3216
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/hou-yi-s1.json",
+      "sha256": "2517ece85e512b662a28c97942daa4faed02d65955f023e24d45923a8036dd6e",
+      "bytes": 448971
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s1-extra-query.json",
+      "sha256": "8ea38cb0f01319aae47f1a0c2b1119fb2d5e70be0e52d186cde71afde1cff221",
+      "bytes": 54371
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s1-sector.json",
+      "sha256": "047b6a5d01f53c42b3609bf922808674ad8be129107b7dc5c72df16cc22019ad",
+      "bytes": 156023
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-extra-motion.json",
+      "sha256": "7983f281c236bf972c2124a3dddc0602b87c2c851fcf0e494c5ecded4c3503bc",
+      "bytes": 60995
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s1-bezier.json",
+      "sha256": "20dd4d656cc8bacd9f226f7677f5c0c9a909f6a2acef9526d564b378fa87a384",
+      "bytes": 186423
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-release-boundary.json",
+      "sha256": "4ebbf7762e1d281706a296e56f1f5a560871660e5ef3d6d54fe08887ff5bd1c0",
+      "bytes": 5820
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-passive-producers.json",
+      "sha256": "c92635bd4a85f4ae8fd6f89dfb8e3bd6bea92f506058bfb92d4ac94909548bc3",
+      "bytes": 101793
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-extra-skin-admission.json",
+      "sha256": "8e16005080afb9d791aa6de470eda8b2823079d1fd097f9bab32d04ec1363c38",
+      "bytes": 7974
+    }
+  ],
+  "validation": {
+    "fullTests": {
+      "passed": 1210,
+      "failed": 0,
+      "milliseconds": 22039.069458,
+      "log": {
+        "path": "/tmp/hok-extra-game-all-tests-final.log",
+        "sha256": "c84a653c96cd959d9264c4c14c22932227282bac855fec67293ce29025783945",
+        "bytes": 125305
+      }
+    },
+    "focusedBrowserCompositionTests": {
+      "passed": 20,
+      "log": {
+        "path": "/tmp/hok-extra-game-focused-final.log",
+        "sha256": "4f9f72432e6e5367985dfd8520ba7d3899aeef9e88201a93f2e9f62d333b1cbf",
+        "bytes": 2364
+      }
+    },
+    "build": {
+      "success": true,
+      "viteSeconds": 7.3,
+      "log": {
+        "path": "/tmp/hok-extra-game-build-current.log",
+        "sha256": "5cb448b704bf674035be6acd54ae48e2aafc6b289ba9e6c218ddd6c8743fac3b",
+        "bytes": 2421
+      }
+    },
+    "builtBrowser": {
+      "url": "http://127.0.0.1:4173/",
+      "trace": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-hou-yi-extras-1028.json",
+        "sha256": "b8bfa2ab198b207db16e47f2a0cd9b7405add1217f13b29d985949113823d42b",
+        "bytes": 3654
+      },
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-hou-yi-extras-1028.png",
+        "sha256": "2fa7a4180538a72d964563ab06a07770b675c127aa77fb60bb3752e33c414dc0",
+        "bytes": 190568
+      },
+      "samplePreparedBasicClip": "Spell1",
+      "samplePreparedClipSpeed": "1.3373334407806396",
+      "sourceExtraEmissionsObserved": 0,
+      "warningsErrors": [],
+      "qualification": "Built preview normal controls, navigation, combat, recovered Spell1 curve/speed and16903 activation observed. No confirmed native extra child in this browser sample (emission counter0); exact query, fanout, motion and damage verified by Node-owned Game fixtures. Particle visuals still generic dots."
+    }
+  },
+  "integrated": [
+    "Root retains independent main-release and extra-query state. Extra window includes200; main Tick waits strictly beyond200; crossing past400 adds no final query",
+    "Query actor2 birth snapshots source physical pose at first eligible200..400 entry, with source localback250 and source parentforward",
+    "Exact Sector200/Sphere2 3D arithmetic for configured hero/lane shapes, organ/currentvictim filtering and independent per-root count/interval history",
+    "Source mode0 cyclic pair selection from caller list/RNG result and accepted postincrement name order:12 then11",
+    "Per-dispatch current113 selection; normal direct extra and strengthened400ms wrappers remain distinct",
+    "Strengthened extra wrappers0/100/200 explicitly request immediate execution; each leaf receives full current frame delta and is excluded from chosen same-pass snapshot",
+    "Eight ordinary leaves use source birth(-300,1700,0),original integer Bezier controls,16000 speed except14000 A4B12s1 and source object/move windows",
+    "Destination uses targetCENTER plus bulletHeight/root380, distinct from ordinary main radius standoff. Changing endpoint rebuilds from originalstart while initial chord duration persists",
+    "Exact-duration endpoint sample does not imply exhaustion; strict crossing/zero-chord source parameter rules feed explicitly chosen browser receiver policy",
+    "Ordinary extra169030 physical and169031 normal magic requests; strengthened169050 physical-only with post-sum division; no extra SELF/layer/113 refresh",
+    "Stable execution victim/no bystander interception; source death after release survives and targetloss cancels under explicit browser cleanup",
+    "Both renderers hide pending poses; active particles remain generic gold dots and DOM exposes read-only counters/clip inputs"
+  ],
+  "browserPolicies": [
+    "Fixed ordinary base HouYi effective skin16900, no skin/context override; A4B12s3 source skin-selection[16907] false chooses object2. Current native skin not inferred",
+    "Query object pose is frozen after entry; actual native later parent-follow remains unbound",
+    "Game unit-list order and Math.random range result stand in for upstream native enumeration/RNG; all-visible policy does not implement native camp/reveal/spectator visibility",
+    "Configured static Sphere/ActorInfo, primary physical frame, same-cell zero and ActorRoot380=0 are prepared inputs, not current native observations",
+    "AD/AP/property36zero/rank snapshots are chosen at extra dispatch and inherited by wrapper leaves; native exact snapshot phase remains unbound",
+    "Root action uses prepared AS rate; independent wrapper/child clocks use1/1 and no auxiliary/action-manager reentry",
+    "Native parameter exhaustion is treated as browser arrival only after browser target/structure receiver admission; native block/end/callback/hurt acceptance not claimed",
+    "Unknown family candidates retain legacy geometry and straight generic projectile adapter; source-configured families take new path"
+  ],
+  "remaining": [
+    "Native candidate enumeration/RNG/vision and actual current primary shape/pose/height/cell inputs",
+    "Query follow-parent, block/end tests, successful hit callbacks, interruption/controller and full packet output semantics",
+    "Param15=10 downstream semantics and full critical/shield/hooks/HP parity",
+    "Native actor2 Logic\u2192Lerp rendering/particle attachment, emission/reuse/LOD/material/GPU visual equality",
+    "Broader gameplay gaps: full roster, bot/skill navigation, jungle spawn producers and structure behavior"
+  ]
+}

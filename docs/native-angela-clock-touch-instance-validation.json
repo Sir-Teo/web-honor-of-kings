@@ -1,0 +1,69 @@
+{
+  "recordedAt": "2026-10-28T16:20:15.449007+00:00",
+  "authority": "Scoped CPU/source integration and browser GPU checks. Full fidelity active/unfulfilled.",
+  "checks": [
+    {
+      "command": "npm test",
+      "log": "/tmp/hok-angela-clock-touch-instance-runtime-tests.log",
+      "sha256": "a6a41aa9bebd19544075892191737d0fd3a6f9732580a5c82348b3ce3c7e403a",
+      "passed": 633,
+      "failed": 0,
+      "durationMs": 8650.624459
+    },
+    {
+      "command": "npm run build",
+      "log": "/tmp/hok-angela-clock-touch-instance-runtime-build.log",
+      "sha256": "6806a69d1ca76d85bdffdba1a9c49bc63d557f1a0e6a8d562bc4715a0cf6ebb2",
+      "result": "passed",
+      "viteSeconds": 4.67
+    },
+    {
+      "command": "Focused source clock/animator/blend tests with additional rounding-difference assertion",
+      "log": "/tmp/hok-angela-source-clock-rounding-tests.log",
+      "sha256": "6c5e8cb037014949b5ffd6f83870607b88d952350ef258271f8d96e62c6c16e2",
+      "passed": 14,
+      "failed": 0,
+      "durationMs": 414.246208
+    }
+  ],
+  "changes": {
+    "eligibleS1Clock": "Source f32(sample delta), f32(speed*delta), double unwrapped accumulation and wrap8 displayed clamp drive eligible Idle\u2192Spell1 source pose. Mixer sample-time input and separate exit policy remain browser choices.",
+    "touch": "Main active Angela S1 pointer mapping consumes source radius110/MatchScreen arithmetic through browser press-origin/CSS viewport policy; previous activation/minstrength/cancel and flat world bridge retained.",
+    "ultimateInspector": "Optional prepared alignment2 fixture CPU-bakes original eight decoded mesh inputs using source FMA order; normalized packedRGBA255/234/223/198; identityObjectToWorld. No liveworld beam replacement."
+  },
+  "browser": {
+    "url": "http://127.0.0.1:5173/?inspectBeam=angela",
+    "prepared": "1draw,ALPHA_BITS0,packedRGBA,identityObjectToWorld",
+    "stageSwitching": "Prepared/source beam and glow switch correctly; glow disables fixture stage.",
+    "warningErrorLogs": [],
+    "image": "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-s3-prepared-instance.png",
+    "imageSha256": "516505638f41a56076ea0e214acdf29ce314174c626e5b639429fc4c3121925e",
+    "touch": "No actual touch gesture admitted: IAB touch command unsupported."
+  },
+  "limits": [
+    "S1 actual native currentcontroller/layers/sample cadence andAGEleave remain unobserved; nonIdle predecessor retains prior browserclock.",
+    "PreparedS3 synthetic parent/root/cache/particle inputs are explicit; native compressed-mesh unpack not independently matched.",
+    "FreshS3 birth source helper is separate from this preparedfixture and end-of-update aging/liveparticle.",
+    "S2 new motion/flight/condition helpers are not yet Game integrated; pool and cleanup ordering remain work."
+  ],
+  "sourceSha256": {
+    "src/native-animation.ts": "ba1544bfc23f3cc161d55130c6adbc48f4a0b270e3029473f107f6bc35ec375f",
+    "src/native-legacy-pose-player.ts": "57d39517c524d45bd0547c21b3d9a746a0084099c005ebd8ae47a0414f5d149c",
+    "src/native-angela-s1-clock.ts": "2ed635cad0892271b548f450d5d6235c3bdd2b6db962c3a2c47b35180e7de47d",
+    "src/native-legacy-crossfade.ts": "75856e3b848b2029e5007af1e4d170e9b35a52e3fb3d7a107dc4c2d14ab27521",
+    "src/main.ts": "d2b5254696b6271ea1011fd6369b41ae2f82d99a1205f9dad76ebbbebe596b81",
+    "src/browser-angela-touch-input.ts": "3c3e71b30cf55e4b7fec4eefaf4ee349a08b016c7ec65acd1b1bb9e182e071bd",
+    "src/native-angela-touch-mapping.ts": "483862e4cac7e04e64d2252cdfa222270a524b44090df17bb9c48b71d60b2224",
+    "src/native-angela-touch-selection.ts": "224d24af08b72a288997ed719da25f949301d82a1b71d51acb279dd9090ff671",
+    "src/native-angela-s3-viewer.ts": "f5384c1459dc34d9201bbfc87ff56c40f02a138c2d336fc109abf38ed3e2a0c9",
+    "src/native-angela-s3-fixture-geometry.ts": "72c3ae734feada66654fdd6c2290c08fcc68f399b027a59b61012cb33b25c98c",
+    "src/native-angela-s3-instance.ts": "ea43e9d7bd338677701dddf69a54fdedc62e745cfeceaeb4584842c32d1a87c5",
+    "src/native-angela-s3-particle-stage-profile.ts": "9aa3c6f6961e83841f0b6458f580e0cba30e5b9da781ff90ce9fb1a6567310ee",
+    "tests/native-source-animator.test.mjs": "1ede20482a8cb270e4c2e96fd43614ec921e962e1c15f8930c14b7094d6c772f",
+    "tests/native-angela-s3-fixture-geometry.test.mjs": "93c0b4f4d1f68b545bbed3b910cc9d544954d3dc64a49a7122056e659c48f4aa",
+    "tests/browser-angela-touch-input.test.mjs": "a0b9f330340494e035c7b6d840ed9ff28084590bf138ac42350e7d8c71e58950",
+    "public/reference/native-hero-animation/angela-s1-clock.json": "b4d49134ea77929b044c1cca1b320766411e73ee1ad4ffafc25dc2b98137dda7",
+    "public/reference/native-projectiles/angela-s3-instance-arithmetic.json": "3e56bd5d3afd7d11d09a65b1012d1d952b0cd0cb5246e0592abb2e6594d53ade",
+    "public/reference/native-projectiles/angela-s3-vertex-positions.json": "35ec1115e187b96c1322a84ca74a5cfa024d55aea328552bac1adc34f13ef0f6"
+  }
+}

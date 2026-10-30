@@ -1,0 +1,675 @@
+{
+  "schemaVersion": 1,
+  "scope": "U1 literal config, selected ordinaryrule1 eligibility and targetedcommit range; input candidate enumeration/aim ranking NOT recovered",
+  "source": {
+    "skillId": 16630,
+    "tableKey": "d98d347e2b0c0ac5",
+    "tableSha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+    "byteOffset": 520216,
+    "rowSha256": "a28328f2aba1f0ede66fdaad0d0bc450cffd4e49a199f16d46b1b079bfa97fe5",
+    "rowHex": "f6400000000000000000000000000000000000000000000000000000000000003a09167aee6f90690e76187aee6f90691380ae16dd1fe24a1380ae16dd1fe24a513e9db4bcdade3c513e9db4bcdade3c1380ae16dd1fe24a000000000000000000000200040000000000000000000000000000000000000049f8a0f1008c970e000000000000000000000000000000000000000000000000000000000000000049f8a0f1001c360e00000000000000000000000000000000000000000000000010a400000000000049f8a0f10090970e00000000000000000100000100000000000000000000000000000000701700007017000070170000701700001027000000000000d4300000e8030000102700000000000048260000302a00000000000001010200000100000000000000000000000000001601000008000000000000000000000000000000000000000000000000000000a8e4ffff00000000000000001d84ae6f3099519f49f8a0f1009f970e49f8a0f100a4970e0000000000000000de87ae6f3099519f49f8a0f100885e0e49f8a0f1001b4a0e01000000000000009f8bae6f3099519f49f8a0f10095550e49f8a0f10099550e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af000000af000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f100a9970e000000000003000000000000c4090000000100000000000000000000000000000000005a00000000000000000000000049f8a0f100b2970e49f8a0f100be970e000000000000000049f8a0f100bd360e49f8a0f10051380e49f8a0f100c0360e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f100bd360e49f8a0f100c0360e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000022000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "fields": {
+      "bSkillType": {
+        "offset": 96,
+        "value": 0,
+        "rawHex": "00"
+      },
+      "bWheelType": {
+        "offset": 97,
+        "value": 0,
+        "rawHex": "00"
+      },
+      "bRangeAppointType": {
+        "offset": 216,
+        "value": 1,
+        "rawHex": "01"
+      },
+      "iFixedDistance": {
+        "offset": 236,
+        "value": 6000,
+        "rawHex": "70170000"
+      },
+      "iGuideDistance": {
+        "offset": 240,
+        "value": 6000,
+        "rawHex": "70170000"
+      },
+      "iMaxAttackDistance": {
+        "offset": 244,
+        "value": 6000,
+        "rawHex": "70170000"
+      },
+      "iGreaterAttackDistance": {
+        "offset": 248,
+        "value": 6000,
+        "rawHex": "70170000"
+      },
+      "iMaxSearchDistance": {
+        "offset": 252,
+        "value": 10000,
+        "rawHex": "10270000"
+      },
+      "iMaxSearchDistanceGrowthValue": {
+        "offset": 256,
+        "value": 0,
+        "rawHex": "00000000"
+      },
+      "iMaxChaseDistance": {
+        "offset": 260,
+        "value": 12500,
+        "rawHex": "d4300000"
+      },
+      "iAddSearchDistance": {
+        "offset": 264,
+        "value": 1000,
+        "rawHex": "e8030000"
+      },
+      "iShortVersionMaxAttackDistance": {
+        "offset": 268,
+        "value": 10000,
+        "rawHex": "10270000"
+      },
+      "bMaxSearchDistanceSelfAdaption": {
+        "offset": 272,
+        "value": 0,
+        "rawHex": "00"
+      },
+      "bSkillUseRule": {
+        "offset": 288,
+        "value": 1,
+        "rawHex": "01"
+      },
+      "bSkillTargetRule": {
+        "offset": 289,
+        "value": 1,
+        "rawHex": "01"
+      },
+      "bSkillTargetRuleSelfAdaption": {
+        "offset": 290,
+        "value": 2,
+        "rawHex": "02"
+      },
+      "dwSkillTargetRuleParam": {
+        "offset": 296,
+        "value": 0,
+        "rawHex": "00000000"
+      },
+      "dwSkillTargetBuffFilter": {
+        "offset": 300,
+        "value": 0,
+        "rawHex": "00000000"
+      },
+      "dwSkillTargetBuff": {
+        "offset": 304,
+        "value": 0,
+        "rawHex": "00000000"
+      },
+      "dwSkillTargetFilter": {
+        "offset": 308,
+        "value": 278,
+        "rawHex": "16010000"
+      },
+      "dwSkillTargetFilterShieldMonsterSubType": {
+        "offset": 312,
+        "value": 8,
+        "rawHex": "08000000"
+      },
+      "dwSkillTargetFilterShieldOrganSubType": {
+        "offset": 316,
+        "value": 0,
+        "rawHex": "00000000"
+      },
+      "dwSkillTargetFilterCallSubType": {
+        "offset": 320,
+        "value": 0,
+        "rawHex": "00000000"
+      }
+    }
+  },
+  "captures": [
+    {
+      "folder": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/cast-target-rule-table-1029-cj",
+      "summarySha256": "0d43606e99f42df458e1f904510febb2ee5990e65f196de1996c9f3ae85a5bf9",
+      "pid": 3236,
+      "bias": "0x72faec6000",
+      "root": "0x6ee72ab000",
+      "host": "0x6ee8ac6648",
+      "hostGeneration": 2217,
+      "currentAction": "0x6ee8828158",
+      "currentActionGeneration": 13601,
+      "stableUsedBytes": true,
+      "usedMappingsEqual": true,
+      "fullMapsEqual": false,
+      "rva": "0x10f9ca0",
+      "bytesHex": "00000000e200000042004c00eb000c016800000042004200c5010000c50100000000c501000000000000000000000000ab012a010000790100000000c501c5010000b201c501c5018d0000004c005001b100c400c501c501390162010000c50100000000c50168004200",
+      "sha256": "8d5bede7112cd890b57d035552fb7aca48269c4b65e34398c03a3c6a6f3a1a68",
+      "receipts": [
+        {
+          "name": "cast-target-rule-table10f9ca0",
+          "address": "0x72fbfbfca0",
+          "length": 106,
+          "sha256": "8d5bede7112cd890b57d035552fb7aca48269c4b65e34398c03a3c6a6f3a1a68",
+          "beforeUtc": "2026-10-29T15:22:20.555885+00:00",
+          "afterUtc": "2026-10-29T15:22:20.640158+00:00",
+          "monotonicBeforeNs": 2472943963769875,
+          "monotonicAfterNs": 2472944048026791
+        },
+        {
+          "name": "cast-target-rule-table10f9ca0-end",
+          "address": "0x72fbfbfca0",
+          "length": 106,
+          "sha256": "8d5bede7112cd890b57d035552fb7aca48269c4b65e34398c03a3c6a6f3a1a68",
+          "beforeUtc": "2026-10-29T15:22:23.942981+00:00",
+          "afterUtc": "2026-10-29T15:22:24.078824+00:00",
+          "monotonicBeforeNs": 2472947350782291,
+          "monotonicAfterNs": 2472947486593166
+        },
+        {
+          "name": "source-0x2fa8800",
+          "address": "0x72fde6e800",
+          "length": 36,
+          "sha256": "296eb578956040e9c34843d192ab2307970520e43a086538b18f90cb545049bb",
+          "beforeUtc": "2026-10-29T15:22:19.071291+00:00",
+          "afterUtc": "2026-10-29T15:22:19.149723+00:00",
+          "monotonicBeforeNs": 2472942480019500,
+          "monotonicAfterNs": 2472942557610625
+        },
+        {
+          "name": "source-0x2fa8800-end",
+          "address": "0x72fde6e800",
+          "length": 36,
+          "sha256": "296eb578956040e9c34843d192ab2307970520e43a086538b18f90cb545049bb",
+          "beforeUtc": "2026-10-29T15:22:21.579717+00:00",
+          "afterUtc": "2026-10-29T15:22:21.642553+00:00",
+          "monotonicBeforeNs": 2472944987576916,
+          "monotonicAfterNs": 2472945050392166
+        }
+      ],
+      "usedMap": "72faec6000-72fce04000 r--p 00000000 fe:35 501309                         /data/data/com.levelinfinite.sgameGlobal.midaspay/app_libs/libGameCore.so",
+      "sourceBytesEqual": true,
+      "declaredPtLoad": {
+        "p_vaddr": 0,
+        "p_offset": 0,
+        "p_filesz": 32755956,
+        "p_memsz": 32755956,
+        "p_flags": 4
+      }
+    },
+    {
+      "folder": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/target-monster-subtype-table-1029-ck",
+      "summarySha256": "a178fecd195a0e06dda32e5fe8147de54ff5747b91a34f5899c1ccbf005b599d",
+      "pid": 3236,
+      "bias": "0x72faec6000",
+      "root": "0x6ee72ab000",
+      "host": "0x6ee8ac6648",
+      "hostGeneration": 2217,
+      "currentAction": "0x6ee8828158",
+      "currentActionGeneration": 13601,
+      "stableUsedBytes": true,
+      "usedMappingsEqual": true,
+      "fullMapsEqual": true,
+      "rva": "0x10f8c4d",
+      "bytesHex": "005c616867",
+      "sha256": "d696e04277f30ec3eeeeaeabe23585902939f7e40b55ec4386571980f7110d37",
+      "receipts": [
+        {
+          "name": "target-monster-subtype-table10f8c4d",
+          "address": "0x72fbfbec4d",
+          "length": 5,
+          "sha256": "d696e04277f30ec3eeeeaeabe23585902939f7e40b55ec4386571980f7110d37",
+          "beforeUtc": "2026-10-29T15:23:43.832108+00:00",
+          "afterUtc": "2026-10-29T15:23:43.905624+00:00",
+          "monotonicBeforeNs": 2473027237758333,
+          "monotonicAfterNs": 2473027311246166
+        },
+        {
+          "name": "target-monster-subtype-table10f8c4d-end",
+          "address": "0x72fbfbec4d",
+          "length": 5,
+          "sha256": "d696e04277f30ec3eeeeaeabe23585902939f7e40b55ec4386571980f7110d37",
+          "beforeUtc": "2026-10-29T15:23:46.914756+00:00",
+          "afterUtc": "2026-10-29T15:23:46.974158+00:00",
+          "monotonicBeforeNs": 2473030320333208,
+          "monotonicAfterNs": 2473030379694500
+        },
+        {
+          "name": "source-0x22f1414",
+          "address": "0x72fd1b7414",
+          "length": 40,
+          "sha256": "fcbc8350f8773e63e710f03fbe41cbd7665edd4ab07df7853b19e48cfaaa9c16",
+          "beforeUtc": "2026-10-29T15:23:41.847535+00:00",
+          "afterUtc": "2026-10-29T15:23:42.007552+00:00",
+          "monotonicBeforeNs": 2473025254049541,
+          "monotonicAfterNs": 2473025413228791
+        },
+        {
+          "name": "source-0x22f1414-end",
+          "address": "0x72fd1b7414",
+          "length": 40,
+          "sha256": "fcbc8350f8773e63e710f03fbe41cbd7665edd4ab07df7853b19e48cfaaa9c16",
+          "beforeUtc": "2026-10-29T15:23:45.199905+00:00",
+          "afterUtc": "2026-10-29T15:23:45.272431+00:00",
+          "monotonicBeforeNs": 2473028605521666,
+          "monotonicAfterNs": 2473028678021250
+        }
+      ],
+      "usedMap": "72faec6000-72fce04000 r--p 00000000 fe:35 501309                         /data/data/com.levelinfinite.sgameGlobal.midaspay/app_libs/libGameCore.so",
+      "sourceBytesEqual": true,
+      "declaredPtLoad": {
+        "p_vaddr": 0,
+        "p_offset": 0,
+        "p_filesz": 32755956,
+        "p_memsz": 32755956,
+        "p_flags": 4
+      }
+    }
+  ],
+  "eligibilityFixtures": [
+    {
+      "actorType": 0,
+      "monsterType": 1,
+      "sourceCamp": 1,
+      "targetCamp": 2,
+      "targetByte387": true,
+      "targetHandleValid": true,
+      "nativeEligible": true
+    },
+    {
+      "actorType": 1,
+      "monsterType": 0,
+      "sourceCamp": 1,
+      "targetCamp": 2,
+      "targetByte387": true,
+      "targetHandleValid": true,
+      "nativeEligible": false
+    },
+    {
+      "actorType": 1,
+      "monsterType": 1,
+      "sourceCamp": 1,
+      "targetCamp": 2,
+      "targetByte387": true,
+      "targetHandleValid": true,
+      "nativeEligible": false
+    },
+    {
+      "actorType": 1,
+      "monsterType": 2,
+      "sourceCamp": 1,
+      "targetCamp": 2,
+      "targetByte387": true,
+      "targetHandleValid": true,
+      "nativeEligible": false
+    },
+    {
+      "actorType": 1,
+      "monsterType": 3,
+      "sourceCamp": 1,
+      "targetCamp": 2,
+      "targetByte387": true,
+      "targetHandleValid": true,
+      "nativeEligible": true
+    },
+    {
+      "actorType": 1,
+      "monsterType": 4,
+      "sourceCamp": 1,
+      "targetCamp": 2,
+      "targetByte387": true,
+      "targetHandleValid": true,
+      "nativeEligible": false
+    },
+    {
+      "actorType": 1,
+      "monsterType": 5,
+      "sourceCamp": 1,
+      "targetCamp": 2,
+      "targetByte387": true,
+      "targetHandleValid": true,
+      "nativeEligible": false
+    },
+    {
+      "actorType": 1,
+      "monsterType": 6,
+      "sourceCamp": 1,
+      "targetCamp": 2,
+      "targetByte387": true,
+      "targetHandleValid": true,
+      "nativeEligible": false
+    },
+    {
+      "actorType": 2,
+      "monsterType": 1,
+      "sourceCamp": 1,
+      "targetCamp": 2,
+      "targetByte387": true,
+      "targetHandleValid": true,
+      "nativeEligible": false
+    },
+    {
+      "actorType": 4,
+      "monsterType": 1,
+      "sourceCamp": 1,
+      "targetCamp": 2,
+      "targetByte387": true,
+      "targetHandleValid": true,
+      "nativeEligible": false
+    },
+    {
+      "actorType": 8,
+      "monsterType": 1,
+      "sourceCamp": 1,
+      "targetCamp": 2,
+      "targetByte387": true,
+      "targetHandleValid": true,
+      "nativeEligible": false
+    },
+    {
+      "actorType": 0,
+      "monsterType": 1,
+      "sourceCamp": 1,
+      "targetCamp": 1,
+      "targetByte387": true,
+      "targetHandleValid": true,
+      "nativeEligible": false
+    },
+    {
+      "actorType": 0,
+      "monsterType": 1,
+      "sourceCamp": 1,
+      "targetCamp": 2,
+      "targetByte387": false,
+      "targetHandleValid": true,
+      "nativeEligible": false
+    },
+    {
+      "actorType": 0,
+      "monsterType": 1,
+      "sourceCamp": 1,
+      "targetCamp": 2,
+      "targetByte387": true,
+      "targetHandleValid": false,
+      "nativeEligible": false
+    }
+  ],
+  "rangeFixtures": [
+    {
+      "dx": 6400,
+      "dz": 0,
+      "requestEe": true,
+      "slotExtensionRaw": 0,
+      "targetResolvedRadiusRaw": 400,
+      "effectiveThresholdRaw": 6400,
+      "slotGetterArguments": [
+        3
+      ],
+      "nativeAccepted": true
+    },
+    {
+      "dx": 6401,
+      "dz": 0,
+      "requestEe": true,
+      "slotExtensionRaw": 0,
+      "targetResolvedRadiusRaw": 400,
+      "effectiveThresholdRaw": 6400,
+      "slotGetterArguments": [
+        3
+      ],
+      "nativeAccepted": false
+    },
+    {
+      "dx": 7600,
+      "dz": 0,
+      "requestEe": false,
+      "slotExtensionRaw": 0,
+      "targetResolvedRadiusRaw": 400,
+      "effectiveThresholdRaw": 7600,
+      "slotGetterArguments": [
+        3
+      ],
+      "nativeAccepted": true
+    },
+    {
+      "dx": 7601,
+      "dz": 0,
+      "requestEe": false,
+      "slotExtensionRaw": 0,
+      "targetResolvedRadiusRaw": 400,
+      "effectiveThresholdRaw": 7600,
+      "slotGetterArguments": [
+        3
+      ],
+      "nativeAccepted": false
+    },
+    {
+      "dx": 3600,
+      "dz": 4800,
+      "requestEe": true,
+      "slotExtensionRaw": 0,
+      "targetResolvedRadiusRaw": 0,
+      "effectiveThresholdRaw": 6000,
+      "slotGetterArguments": [
+        3
+      ],
+      "nativeAccepted": true
+    },
+    {
+      "dx": 3600,
+      "dz": 4801,
+      "requestEe": true,
+      "slotExtensionRaw": 0,
+      "targetResolvedRadiusRaw": 0,
+      "effectiveThresholdRaw": 6000,
+      "slotGetterArguments": [
+        3
+      ],
+      "nativeAccepted": false
+    },
+    {
+      "dx": 8200,
+      "dz": 0,
+      "requestEe": false,
+      "slotExtensionRaw": 500,
+      "targetResolvedRadiusRaw": 400,
+      "effectiveThresholdRaw": 8200,
+      "slotGetterArguments": [
+        3
+      ],
+      "nativeAccepted": true
+    },
+    {
+      "dx": 8201,
+      "dz": 0,
+      "requestEe": false,
+      "slotExtensionRaw": 500,
+      "targetResolvedRadiusRaw": 400,
+      "effectiveThresholdRaw": 8200,
+      "slotGetterArguments": [
+        3
+      ],
+      "nativeAccepted": false
+    }
+  ],
+  "kindFixtures": [
+    {
+      "sourceOwnerType": 0,
+      "slotId": 3,
+      "configuredKind": 1,
+      "requestKind": 0,
+      "nativeAdmitted": false
+    },
+    {
+      "sourceOwnerType": 0,
+      "slotId": 3,
+      "configuredKind": 1,
+      "requestKind": 1,
+      "nativeAdmitted": true
+    },
+    {
+      "sourceOwnerType": 0,
+      "slotId": 3,
+      "configuredKind": 1,
+      "requestKind": 2,
+      "nativeAdmitted": false
+    },
+    {
+      "sourceOwnerType": 0,
+      "slotId": 3,
+      "configuredKind": 1,
+      "requestKind": 3,
+      "nativeAdmitted": false
+    }
+  ],
+  "originFixtures": [
+    {
+      "cachedActorPointerPresent": false,
+      "cachedGenerationMatches": false,
+      "cachedIsOwner": false,
+      "selectedRole": "owner"
+    },
+    {
+      "cachedActorPointerPresent": true,
+      "cachedGenerationMatches": false,
+      "cachedIsOwner": false,
+      "selectedRole": "owner"
+    },
+    {
+      "cachedActorPointerPresent": true,
+      "cachedGenerationMatches": true,
+      "cachedIsOwner": false,
+      "selectedRole": "cached-slot3-actor"
+    },
+    {
+      "cachedActorPointerPresent": true,
+      "cachedGenerationMatches": true,
+      "cachedIsOwner": true,
+      "selectedRole": "owner"
+    }
+  ],
+  "sourceSlots": {
+    "0x4a4ca78": "0x22f0e30",
+    "0x4a4caf0": "0x22f13a8",
+    "0x4a4caf8": "0x22f15ec",
+    "0x4ae9ad8": "0x2fa81e4",
+    "0x4b35ca8": "0x36878bc",
+    "0x4b43070": "0x379f6a4",
+    "0x4b4fe40": "0x38760ec",
+    "0x4b50060": "0x3879418"
+  },
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/arthur-16630.json",
+      "sha256": "548a64dbe8adef03de0698f16d97f3f349b67eb302f138fe6bbe9dd69bed18f4"
+    },
+    {
+      "url": "/reference/native-combat/angela-s1-targeting.json",
+      "sha256": "a26dcb35842c7a4925ccd44a4c7d06e78eca5a4c567e0ecf1abb6f7c7ab50017"
+    },
+    {
+      "url": "/reference/native-combat/current-target-selection.json",
+      "sha256": "4aec7dba2f0c4535408f77cde5f7cbb0b3a3c0fae1941ee21c1b2bf24b17b608"
+    }
+  ],
+  "code": [
+    {
+      "name": "Hero requestkind gate",
+      "rva": "0x2faaf58",
+      "length": 36,
+      "bytesHex": "a80240f9095540b9e9000034895a40b9a9000035085d40b969aa40b91f01096ba13c0054",
+      "sha256": "53a8bed2fa7377a6d9f863d244bd17f44756ee03b4e2a3f094f690640eec55f9"
+    },
+    {
+      "name": "Cachedslot actor rangeorigin selection",
+      "rva": "0x2fab068",
+      "length": 240,
+      "bytesHex": "684640f9098544393f09007181000054086143391f05007140f9ff54c80240f900ad40f9080040f908ed40f900013fd6f9d900f0f80300aa000040f9e1aa40b928c346f900013fd6080040f9a8f7ffb4080d40b9090840b91f01096b21f7ff54000340f9e1aa40b928c346f900013fd6090040f9f80300aae82b40b99f0209eb81000054090b40b91f01096ba0f5ff54890e40b93f01086b21010054880a40b908050071880a00b9a1000054880240f9080940f9e00314aa00013fd6140340f90083c03cf41300f9e083823cb4f3ffb4880e40b90900261e1f01096b21f3ff54880a40b908050011880a00b995ffff17",
+      "sha256": "ff26b29f721e21c75b9d4885d3a3306af63987f0a7a98d32f2eaadcd1fce4221"
+    },
+    {
+      "name": "Installedmode getter and cachedactor index",
+      "rva": "0x35a5dd0",
+      "length": 8,
+      "bytesHex": "00601091c0035fd6",
+      "sha256": "7a74745963e8d0b94c550ea96d8ac241da43da1e3b8fd9320bf4e997cac9b6c4"
+    },
+    {
+      "name": "Slotactor getter",
+      "rva": "0x2fc1d40",
+      "length": 56,
+      "bytesHex": "3f3c0071a8000054080380522800a89b00a10191c0035fd63f4000716100005400a00191c0035fd668d800f008012591000140f9c0035fd6",
+      "sha256": "b8e31a68c944d02b524c7374139ded58eceefef8b817ac0352ef92fc8c451f95"
+    },
+    {
+      "name": "Ordinaryrule1 selector",
+      "rva": "0x2fa859c",
+      "length": 3472,
+      "bytesHex": "ff0302d1fe6704a9f85f05a9f65706a9f44f07a9f50300aa08f040f9f40301aa080100b4080d40b9aa820791a9ea41b9ab8203911f01096b48018b9a02000014a88203910900eed2130140f9ffff01a9e91700f9130200b4690e40b90a0940b93f010a6b610100540081c03cf80313aaf30f00f9e003823c680a40b908050011680a00b9880240f9c80000b51e030014f3031faaf8031faa880240f9486300b4090d40b98a0a40b93f010a6bc1620054094740f9298541393f190071600000543f050071e101005409ad40f9a90100b42a0d40b90b6141b95f010b6b2101005429cd42b93f050071cb000054a95a40f929ad40f929cd42b93f0500714b600054f60315aac90e4bf820ad40f9800100b40a0c40b9296141b95f01096b0101005408dc00d008c943f921008052e20314aa00013fd640030037880240f909ad40f9e90200b42a0d40b90b6141b95f010b6b61020054297942b93f0500710b020054094740f92a914439aa01003529854439f7031f2a3fd10071885c00548b0080d22a0080520b00a1f24a21c99a0b40c0f28b02e0f25f010beae0170054084740f9098144393f150071e1050054c90240f9a95a00b42a0d40b9abba40b95f010b6b215a005420b940f9e05900b40a0c40b9297941b95f01096b6159005408614339a1aa40b91f0500710101005468dc00b0a21240b908ad46f9e3031f2ae4031f2a00013fd60500001468dc00b0085546f9e2031f2a00013fd6c8d40090f703002a083947f900013fd688dc00d0099147f9e8030091e10314aae203172a20013fd6e80340f9281200b4e0030091170d40b9f90b40b98213f697ff02196b41550054084740f9098544393fd10071883900548a0affb04a8132918b0000104c7969786b090c8b60011fd6880240f9e83600b4090d40b98a0a40b93f010a6b61360054c9de00f029612991195d40b9290140f9290140f9205941f9c90240f90a0040f937714139483140f900013fd60a0040f9291f0012482941f9e80200b40b0d40b94a5942b97f010a6b610200543f01176bc0330054e9db00f0371f103300410091ff0300b9289946f9f73300b9e1c30091e2e30091e303009100013fd6e80340b91f050031e8079f1a0800080a880000368e0100143f01176b8031005408da00b0086d45f9e00315aae10314aa00013fd6c030003648dd0090800240f9083140f900013fd620300036084740f9086143391f0500710131005428dd00f0800240f9082147f9e10316aa00013fd66f010014c00240f9e10314aa443aea97404b003608da00b0086d45f9e00315aae10314aa00013fd665010014c00240f9e10314aa52adf897004a003608da00b0086d45f9e00315aae10314aa00013fd640490036084740f9088544391f990071402d0054880240f9e9d800d0a0e20691ff0300b901d1009128b543f9e2c30091e303009100013fd680470036e80340b91f050031a12b005438020014c00240f9e10314aa1e3aea978046003608da00b0086d45f9e00315aae10314aa00013fd6c0450036a85a40f9890240f91f0109ebc1290054a8ba40b9890a40b91f01096b41290054084740f9098d4439e9280035082941b9a828003520020014e0030091f412f6971d0200143fb500f181430054095940b93f09007101430054086540f908b146391f41007140e7ff5413020014a85a40f9890240f91f0109eba1000054a8ba40b9890a40b91f01096be025005428d50090087545f9e00314aa00013fd6c040003649d00090880240f9292542f90a5940b908610591290140f95f0500710901899a280140f9883f00b40a0d40b9290940b95f01096b013f0054094943f9aa5a40f93f010aeb813e0054089946b9a9ba40b91f01096b80220054ef010014880240f9a95a40f91f0109eba1000054880a40b9a9ba40b91f01096b6021005408da00b0086d45f9e00315aae10314aa00013fd6203c0036c00240f9e10314aadfacf897f703002add010014c00240f9e10314aac239ea97003b003608da00b0086d45f9e00315aae10314aa00013fd6403a0036880240f9a95a40f91f0109eba1000054880a40b9a9ba40b91f01096b00010054084740f929d50090013141b9287d45f9e00314aa00013fd6e01c0037084740f9082941b91f050071f7179f1abf010014a85a40f9890240f91f0109eb41370054a8ba40b9890a40b91f01096b401b0054b5010014c00240f9e10314aab3acf8972036003608da00b0086d45f9e00315aae10314aa00013fd660350036c90240f928b940f9083500b40a0d40b9297941b95f01096b81340054890240f94ad00090343540b9094540b908a100914a2142f93f01007149e000b04801889a080140f9000140f9282540f900013fd69f02006b2017005494010014c00240f9e10314aa7a39ea970032003608da00b0086d45f9e00315aae10314aa00013fd640310036880240f9e9d800d0a0e20691ff0300b901d1009128b543f9e2c30091e303009100013fd680000036e80340b91f05003121140054c80240f9890240f9083540b9293540b91f01096b601300547601001408da00b0086d45f9e00315aae10314aa00013fd6002e0036a85a40f9890240f91f0109eb01120054a8ba40b9890a40b91f01096b201100548b000014880240f9085940b91f090071612c005408da00b0086d45f9e00315aae10314aa00013fd6a02b0036c00240f9e10314aa4339ea97a00f0037890240f928ad40f9c82a00b40a0d40b9296141b95f01096b412a0054085140b990ffff1708da00b0086d45f9e00315aae10314aa00013fd640290036c00240f9e10314aa3039ea97a0000036880240f9085940b91f090071c00c0054c00240f9e10314aa40acf8974f00001408da00b0086d45f9e00315aae10314aa00013fd600270036c00240f9e10314aa1e39ea9780260036890240f928ad40f9282600b40a0d40b92b6141b95f010b6ba1250054295940b93f090071c0090054085140b91f05007105010014088144391f050071201400541f090071401900541f11007181080054880240f9c82300b4090d40b98a0a40b93f010a6b41230054c9de00f029612991175d40b9290140f9290140f9205941f9c90240f90a0040f936714139483140f900013fd60a0040f9e91e0012482941f9681d00b40b0d40b94a5942b97f010a6be11c00543f01166be01c0054e9db00f0f61e103300410091ff0300b9289946f9f63300b9e1c30091e2e30091e303009100013fd6e80340b91f050031e8079f1a0800080a081b0037f500001408da00b0086d45f9e00315aae10314aa00013fd6e01d00361200001408da00b0086d45f9e00315aae10314aa00013fd680010037a85a40f9890240f91f0109eb811c0054a8ba40b9890a40b91f01096b011c0054084740f9088d4439a81b003437008052dc0000143fc90071000500543fbd0071e11a0054880240f9a95a40f91f0109eba1000054880a40b9a9ba40b91f01096be019005408da00b0086d45f9e00315aae10314aa00013fd62019003649d00090880240f929f141f90a5940b908610591290140f95f0900710801899a090140f9491200b4290d40b9080940b93f01086bc1110054c00240f9e10314aaa138ea97e0eb073648dd0090800240f9083140f900013fd659ffff17880240f9a95a40f91f0109eba1000054880a40b9a9ba40b91f01096b4015005408da00b0086d45f9e00315aae10314aa00013fd680140036880240f9095940b93f09007101140054086540f908b146391f41007181130054084740f909d500f0152941b9280945f9e00314aae10316aa00013fd680120036f5f6ff34800240f92466ca97f40300aac00240f92166ca97e10300aae00314aa7c0dca97087c209b297c219baa7e151b2801088b1f010aebf7b79f1a85000014880240f9880e00b4090d40b98a0a40b93f010a6b010e0054c9de00d029612991175d40b9290140f9290140f9205941f9c90240f90a0040f936714139483140f900013fd60a0040f9e91e0012482941f9e80b00b40b0d40b94a5942b97f010a6b610b00543f01166b200d0054e9db00d0f61e103300410091ff0300b9289946f9f63300b9e1c30091e2e30091e303009100013fd6e80340b91f050031e8079f1a0800080a8809003659000014880240f9e80a00b4090d40b98a0a40b93f010a6b610a0054c9de00d029612991175d40b9290140f9290140f9205941f9c90240f90a0040f936714139483140f900013fd60a0040f9e91e0012482941f9880700b40b0d40b94a5942b97f010a6b010700543f01166b00070054e9db00d0f61e103300410091ff0300b9289946f9f63300b9e1c30091e2e30091e303009100013fd6e80340b91f050031e8079f1a0800080a280500372e000014c00240f9e10314aa1438ea9740050036880240f9095940b93f11007141e9ff5408ad40f908615c391f010071f7079f1a220000143f01166be1030054a85a40f9890240f91f0109eba1000054a8ba40b9890a40b91f01096be002005408da0090086d45f9e00315aae10314aa00013fd622ffff173f01166be001005408da0090086d45f9e00315aae10314aa00013fd61affff173f01166be100005408da0090086d45f9e00315aae10314aa00013fd612ffff17f7031f2ab30100b4680e40b9e92340b91f01096b21010054680a40b908050071680a00b9a1000054680240f9080940f9e00313aa00013fd6e0020012f44f47a9f65746a9f85f45a9fe6744a9ff030291c0035fd60600001405000014040000140300001402000014cdfec097f30300aae06300911799f297e00313aacdeac097ff0301d1fe1300f9f44f03a9",
+      "sha256": "bd889009b3ee1749e7eb075fb08bb8dc929b4867fcac089b8a75fae17febcc75"
+    },
+    {
+      "name": "Target mask/buff policy",
+      "rva": "0x2fa81e4",
+      "length": 548,
+      "bytesHex": "ff8301d1fe6702a9f85f03a9f65704a9f44f05a908f040f9f30301aa080100b4080d40b90a80079109e841b90b8003911f01096b48018b9a02000014088003910900eed2150140f9ffff00a9e90f00f9b50100b4a90e40b90a0940b93f010a6b010100540081c03cf50700f9e003813ca80a40b908050011a80a00b902000014f5031faaa84640f9095840f9013541b9e10700b9890400b42a0d40b90bb840b95f010b6b01040054360d41f9d60300b4ca0e40b9292142b95f01096b41030054c9f240b93f390072e0020054f7031faaf8031faab41240b9d9d20391297d1e53e80319aa49000034280340f90001178b080040f9080940f9e2130091e103142a00013fd6c9f240b918070091f7b20191283940921f0308eb23feff54e10740b9a84640f929d50090023941b9033d41b9044141b9287945f9e00313aa00013fd6a84640f9a0010036092941b93f090071030200546a0240f90a0100b44b0d40b96c0a40b97f010c6b810000544a5140b93f010a6be100005434d50090012d41b9887e45f9e00313aa00013fd6a0000036f3031f2ae00740f9200200b51b000014c8dc00f0083940f9e023009100013fd600010036e80740f9084540f9013141b9887e45f9e00313aa00013fd620fe073633008052e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e003132af44f45a9f65744a9f85f43a9fe6742a9ff830191c0035fd6",
+      "sha256": "f32db873f9f88b55df36c65272562c8eb717e0dcdcd38bf34dd65db4e635da64"
+    },
+    {
+      "name": "Category exclusion and subtype masks",
+      "rva": "0x22f13a8",
+      "length": 580,
+      "bytesHex": "fe5fbda9f65701a9f44f02a9080040f9681000b4080d40b9f50300aa090840b91f01096bc10f0054c83a01f0e00315aaf603042af303032af403022af703012a083d45f900013fd6a0020036e8031f2ae926c81ac9020036f40300341f050071a1030054a80240f9086540f909c94539290500513f110071e80d00542a70fff04a3531918b0000104c6969386b090c8b60011fd6540c003767000014a80240f9085940b9e926c81a89fd0737960b0034a80240f9095940b93f110071010b0054086540f908014739c826c81a480b00375300001420008052530a00341f090071010a0054a80240f900ad40f9080040f9087d40f900013fd693000836081c00121f050071c008005493001036081c00121f0900714008005493001836081c00121f0d0071c007005493002036081c00121f1100714007005493002836081c00121f150071c006005493003036081c00121f1900714006005493003836081c00121f1d0071c005005493004036081c00121f2100714005005493004836081c00121f250071c004005493005036081c00121f2900714004005493005836081c00121f2d0071c003005493006036081c00121f3100714003005493006836081c00121f350071c002005493007036081c00121f3900714002005493007836081c00121f3d0071c00100547f021072081c0012e9179f1a1f410071e8079f1a2001082a0800001408a940f908054439880100347400103708000014f4001836e0031f2af44f42a9f65741a9fe5fc3a8c0035fd674ff2f3720008052faffff1714ff0f37fdffff17",
+      "sha256": "d6a57711cb0a09a7010335740b27e3e5dddb07f9d5f3c553f4874d6671cd5ebc"
+    },
+    {
+      "name": "Target kind4 hero-mapping check",
+      "rva": "0x22f0e30",
+      "length": 84,
+      "bytesHex": "080040f9480200b4090d40b90a0840b93f010a6bc1010054095940b93f1100716101005409ad40f9290100b42a0d40b9086141b95f01086ba100005428515c396800003420008052c0035fd6e0031f2ac0035fd6",
+      "sha256": "8cec5abda9a3bf7e74f3e37130d86e33cf34ef6dc7e3d7d93c193526ef1a160f"
+    },
+    {
+      "name": "RequiredBuff mode isrules37or48",
+      "rva": "0x379f6a4",
+      "length": 68,
+      "bytesHex": "080040f9c80100b4090d40b90a0840b93f010a6b41010054084540f9080100b4088544391f950071e9179f1a1fc10071e8179f1a2001082ac0035fd6e0031f2ac0035fd6",
+      "sha256": "6e71ba5eac71bec0095bed4684196a8a914b8d4943e8e8efbba5b40154020dfe"
+    },
+    {
+      "name": "Targeted commit/threshold",
+      "rva": "0x2fab258",
+      "length": 1320,
+      "bytesHex": "a80240f9e9d900d001810191286547f9e00317aa00013fd620190036e85a40f949dc00d0e1aa40b900b940f9285546f9e2031f2a00013fd6a80240f9187c409309b943392901003509dc85526a298bd2ca10a7f2097f099bcabad8f2aa8de6f2297dca9b38fd4bd3083140f900ad40f9200100b4090c40b90a6141b93f010a6ba1000054080040f9087940f900013fd6eb000014087941f9096140b9691700340a4140f94b5140b94b1700344b1940f96b054079b8000014e0230091b908f697684640f9088544391fb90071800500541fa90071600d00541f7d007161130054c80240f949dc00d000b940f9288546f9e10315aa00013fd6f70300aae00314aa655dca97a80240f901410091c004ca97087c209b297c219bea7e179b2801088b1f010aebc8100054c80240f92ad000b008b940f9094540b908a100914a2142f93f0100714801889a080140f9160140f9760f00b4c90e40b9080940b93f01086be10e0054a90240f928754039c8130034280940f9211940b9a0000014c80240f949dc00d000b940f9288546f9e10315aa00013fd6f60300aae00314aa3e5dca97a80240f9014100919904ca97087c209b297c219bca7e169b2801088b1f010aeb6919005428d0009017d8009008f947f9160140f9c80240f9005542f9e8c241f900013fd6080040f9a80a00b4080d40b9090840b91f01096b210a0054c80240f9005542f9e8c241f900013fd6090040f90a038052289d4539290d40f90a7d0a9b2a696af8ca0800b40b03805208250b9b490d40b9080940b93f01086b01080054c80240f9005542f9e8c241f900013fd6090040f90a038052289d4539290d40f90a7d0a9ba80240f935696af80975403949170034000940f9011940b9bb00001428d0009017d8009008f947f9160140f9c80240f9005542f9e8c241f900013fd6080040f9c80400b4080d40b9090840b91f01096b41040054c80240f9005542f9e8c241f900013fd6090040f90a038052289d4539290d40f90a7d0a9b2a696af8ea0200b40b03805208250b9b490d40b9080940b93f01086b21020054c80240f9005542f9e8c241f900013fd6090040f90a038052289d4539290d40f90a7d0a9ba80240f935696af809754039e90f0034000940f9011940b980000014f5031f2ab40d00b55d000014c80240f949dc00d000b940f9288546f9e10315aa00013fd6f60300aae00314aacb5cca97a80240f9014100912604ca97087c209b297c219bca7e169b470000140aa1019105000014eb031faa4a0940f90c0380526a290c9b4b0140f98b0100b46b0d40b94a0940b97f010a6b0101005429010034084140f9095140b9c9020034091940f92905407914000014e8031faa1a00001408a101911300001428e200b020410091087d47f900013fd6e80300aa29e000d0e203012a29b540f9e00316aae10308aa20013fd615000052140700b528000014e9031faa080940f90a03805228210a9b000140f9080040f9085540f900013fd6087c4093e9aa40b91701188b49010035a80240f94adc00f0c90240f9083140f920b940f9013540b948c140f900013fd6f742208be00314aa885cca97a80240f9f60300aa003140f9845cca97e10300aae00316aadf03ca97087c209b297c219bea7e179b2801088b1f010aeb29020054e0830091bc07f697f5031f2a680e40b9e94340b91f01096b81c9ff54680a40b908050071680a00b901c9ff54680240f9080940f9e00313aa00013fd643feff173500805254feffb4880e40b9e92b40b91f01096bc1fdff54880a40b908050071880a00b941fdff54880240f9080940f9e00314aa00013fd6e5ffff17",
+      "sha256": "e36e6d33a3981ac692dd7df21d6ce90fd068fcb01c592b333a89fb80a7ccab08"
+    },
+    {
+      "name": "Effective attackrange getter",
+      "rva": "0x36878bc",
+      "length": 172,
+      "bytesHex": "ffc300d1fe5701a9f44f02a968a500d0f503022af40300aae10700b9084d46f900013fd6080040f9680300b4090d40b90a0840b93f010a6be1020054084540f913f540b9b502003768a0009094221791e1130091e2230091e3330091e00314aa086946f9ff0f00b900013fd6e8031f2ae0000036e90f40b93f05003180000054880240f9080d098b080540b91301130b02000014930c8052e003132af44f42a9fe5741a9ffc30091c0035fd6",
+      "sha256": "cf803292bd61bbb03ede2d2d8c9d27528168ff7d0814506b59b0c03617b762ea"
+    }
+  ],
+  "findings": [
+    "U1 row cast/fixed/guide/greater6000, search10000, addSearch1000, chase12500 are distinct authoredscalars. No universal350simulation threshold.",
+    "Ordinary sourceHero/slot3 requiresrequestkind1 whenconfigA8=rangeAppointType1; positionkind2 isnotthisroute.",
+    "Capturedrule1 jumpentry0 selects2fa8824: rejectsamecamp/explicitalliance, then unchangedtargetmask/buffpolicy, targetbyte387, selected280-targetcomponent gate.",
+    "Under ordinarynooverride/noalliance/target278nonpositive/280absent guards: Hero0 accepted; monsterType1/staticbMonsterType3 accepted; ordinarylaneMonsterType1 excluded; Organ2/ordinaryCall4/raw8 excluded. Not globallyhero-only.",
+    "Actual mask278 isexclusion, shieldMonsterMask8exemptsrawsubtype3. Raw subtype3 semanticname notinferred.",
+    "Beforecommit,2fab068..154 can replace ownerorigin with actualgeneration-valid DefaultAttackModecachedslot3actor via2fc1d40. Helperrequiresresolvedorigin, notblanketcasterposition. Targetcommit alreadyreceives selectedgeneration-validSUCactor60. EffectiveR=6000+slotextension. Requestee0 expandsR by12000/10000, ee1leavesR; thenaddresolvedtargetcollisionradius andinclusive XZcenterdistance. SourceYignored.",
+    "Targetradius isactualvalidcontroller virtualf0 orfallback collisionboundvirtuala8, notconfigured browserradius/bodyheight bytablealone.",
+    "SourceownHero/controller/rule/visibility/specialstate andcustomoverrides remain actualinputs.",
+    "Native automatic/manual/lock target choice, aimmetric, candidate order, search10000 consumer, categoryspecialcallbacks and input-route selection remainunclosed; no nearest-to-aim helperprovided."
+  ],
+  "emulation": {
+    "targetCalls": 0,
+    "engine": "OriginalARM64offlineUnicorn",
+    "eligibility": "Whole2fa859c+2fa81e4+22f13a8+22f0e30+22f15ec+379f6a4+3879418+38760ec, actualcapturedswitch/subtypetables. Preparedsourcecontrollerprobe false; target278=0, target280absent; globalcampmanager noalliancemap, noSource218maskoverride.",
+    "range": "Original targetedrangebranch pluswhole36878bc andintegerpointsubtraction. Selected-targetpropertyadmitted; getters supplyactualslot3extension andtargetcontrollerf0radius. Stopat sourcecompare branch before unrelatedcleanup."
+  },
+  "limits": [
+    "No active native target selection/cast observation made bythisworker; passive tables only.",
+    "Not a complete input/commit/SkillCanCast predicate andnotautomatic targetselection.",
+    "Preparedeligibility bypasses customsource218mask layers, alliedcampmap, sourcevisibility/target278positive, target280component, specialkind4hero-map andbuff/controller overrides.",
+    "Search field10000 isauthored only; no sphere/edge/candidateorder/aimradius implied."
+  ]
+}

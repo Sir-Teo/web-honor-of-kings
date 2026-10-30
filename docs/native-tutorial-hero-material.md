@@ -1,0 +1,11 @@
+# Live tutorial hero material values
+
+`public/reference/native-lighting/tutorial-hero-material.json` decodes the live tutorial169 body material7123eabe80 through its native property sheet7123eabfe0. The generator replays retained passive reads and verifies six native source-code ranges byte-for-byte. No material getter was invoked. The registry lookup is source-bound by native ID-to-name consumerf754a4; it resolves1463 property-name entries, including the38 properties in this material.
+
+Native GetFloatImpl97b6f4 dispatchesf34df4. The float range atsheet+118 and key array+B0 map to descriptors+D8; float data is read from values+F8 plus descriptor low20bits plus typed base+168. GetColorImpl_Injected97b718 dispatchesf34984, thenf517c0 on sheet+A0; its typed base is therefore sheet+178. Reusing the float base for colors produces incorrect values and is explicitly rejected by the fixture. Descriptor flag40 can trigger color conversion in the engine getter, so the ledger names these **stored** values rather than claiming GPU uniform results.
+
+Twenty-two of23 shared serialized property names match the retained source material exactly as float32. The only difference is `_PlayerId`: saved0, live0.0313725508749485 (8/255). `_BaseColor` is white; Glossiness/Metalness/MulColor/FresnelIntension are1, FresnelPow2, Fresnel/Glow/Hurt/Rim colors are zero, and ConstCloudShadowColor is0.78. `_MainTex_ST` is(1,1,0,0) and `_MainTex_TexelSize` is(1/256,1/256,256,256).
+
+The retained plain fragment program6 references `_PlayerId` only in assignments to output alpha: positive output-matrix flag writes its square, while the Gamma/reset flag−1 branch writes its raw value. The variable does not directly change this program's RGB expressions. Later compositing or downstream use of that alpha is unbound, so this observation does not establish that PlayerId is visually irrelevant.
+
+Texture GPU format/sRGB sampling, material upload conversion, final GPU program selection and current bone palettes remain separate questions. The stored material match does not prove the browser and native renderer have identical output or explain a perceived color difference. These are non-atomic snapshots of one stationary tutorial process with publisher patch7, compared to retained APK6 source assets.

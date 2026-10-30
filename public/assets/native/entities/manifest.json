@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "entities": {
+    "tower-blue": {
+      "kind": "static",
+      "manifest": "tower-blue/manifest.json",
+      "source_prefab": "PVP_P_TowerBlue_0_LOD4",
+      "vertex_count": 2443
+    },
+    "tower-red": {
+      "kind": "static",
+      "manifest": "tower-red/manifest.json",
+      "source_prefab": "PVP_P_TowerRed_0_LOD4",
+      "vertex_count": 2188
+    },
+    "station-blue": {
+      "kind": "static",
+      "manifest": "station-blue/manifest.json",
+      "source_prefab": "PVP_P_StationBlue_0_LOD4",
+      "vertex_count": 3886
+    },
+    "station-red": {
+      "kind": "static",
+      "manifest": "station-red/manifest.json",
+      "source_prefab": "PVP_P_StationRed_0_LOD4",
+      "vertex_count": 2850
+    },
+    "mst_supercannonsoldier1_low-336dd22c8124a806": {
+      "kind": "skinned",
+      "manifest": "minions/mst_supercannonsoldier1_low-336dd22c8124a806/manifest.json",
+      "rig": "minions/mst_supercannonsoldier1_low-336dd22c8124a806/mst_supercannonsoldier1_low-336dd22c8124a806.rig.json",
+      "native_model_name": "Mst_SuperCannonSoldier1_Low",
+      "source_prefab": "Mst_SuperCannonSoldier1_LOD3",
+      "vertex_count": 914,
+      "animations": "minions/mst_supercannonsoldier1_low-336dd22c8124a806/animations/manifest.json"
+    },
+    "mst_bingxianwarrior02_2023_low-d74447a82546902d": {
+      "kind": "skinned",
+      "manifest": "minions/mst_bingxianwarrior02_2023_low-d74447a82546902d/manifest.json",
+      "rig": "minions/mst_bingxianwarrior02_2023_low-d74447a82546902d/mst_bingxianwarrior02_2023_low-d74447a82546902d.rig.json",
+      "native_model_name": "Mst_Bingxianwarrior02_2023_Low",
+      "source_prefab": "Mst_Bingxianwarrior02_2023_LOD4",
+      "vertex_count": 498,
+      "animations": "minions/mst_bingxianwarrior02_2023_low-d74447a82546902d/animations/manifest.json"
+    },
+    "mst_bingxianwizard01_2023_low-777dfae7c56714bf": {
+      "kind": "skinned",
+      "manifest": "minions/mst_bingxianwizard01_2023_low-777dfae7c56714bf/manifest.json",
+      "rig": "minions/mst_bingxianwizard01_2023_low-777dfae7c56714bf/mst_bingxianwizard01_2023_low-777dfae7c56714bf.rig.json",
+      "native_model_name": "Mst_Bingxianwizard01_2023_Low",
+      "source_prefab": "Mst_Bingxianwizard01_2023_LOD4",
+      "vertex_count": 354,
+      "animations": "minions/mst_bingxianwizard01_2023_low-777dfae7c56714bf/animations/manifest.json"
+    },
+    "mst_bingxianwizard02_2023_low-bf3c6e908d872ef8": {
+      "kind": "skinned",
+      "manifest": "minions/mst_bingxianwizard02_2023_low-bf3c6e908d872ef8/manifest.json",
+      "rig": "minions/mst_bingxianwizard02_2023_low-bf3c6e908d872ef8/mst_bingxianwizard02_2023_low-bf3c6e908d872ef8.rig.json",
+      "native_model_name": "Mst_Bingxianwizard02_2023_Low",
+      "source_prefab": "Mst_Bingxianwizard02_2023_LOD4",
+      "vertex_count": 287,
+      "animations": "minions/mst_bingxianwizard02_2023_low-bf3c6e908d872ef8/animations/manifest.json"
+    },
+    "mst_bingxianwarrior01_mid-11113b74e36aec04": {
+      "kind": "skinned",
+      "manifest": "minions/mst_bingxianwarrior01_mid-11113b74e36aec04/manifest.json",
+      "rig": "minions/mst_bingxianwarrior01_mid-11113b74e36aec04/mst_bingxianwarrior01_mid-11113b74e36aec04.rig.json",
+      "native_model_name": "Mst_Bingxianwarrior01_Mid",
+      "source_prefab": "Mst_Bingxianwarrior01_LOD4",
+      "vertex_count": 446,
+      "animations": "minions/mst_bingxianwarrior01_mid-11113b74e36aec04/animations/manifest.json"
+    },
+    "mst_bingxianwarrior01_2023_low-6e21ababbc239dd2": {
+      "kind": "skinned",
+      "manifest": "minions/mst_bingxianwarrior01_2023_low-6e21ababbc239dd2/manifest.json",
+      "rig": "minions/mst_bingxianwarrior01_2023_low-6e21ababbc239dd2/mst_bingxianwarrior01_2023_low-6e21ababbc239dd2.rig.json",
+      "native_model_name": "Mst_Bingxianwarrior01_2023_Low",
+      "source_prefab": "Mst_Bingxianwarrior01_2023_LOD4",
+      "vertex_count": 372,
+      "animations": "minions/mst_bingxianwarrior01_2023_low-6e21ababbc239dd2/animations/manifest.json"
+    },
+    "mst_bingxianwarrior02_2023_low-3098a1f662afa2a6": {
+      "kind": "skinned",
+      "manifest": "minions/mst_bingxianwarrior02_2023_low-3098a1f662afa2a6/manifest.json",
+      "rig": "minions/mst_bingxianwarrior02_2023_low-3098a1f662afa2a6/mst_bingxianwarrior02_2023_low-3098a1f662afa2a6.rig.json",
+      "native_model_name": "Mst_Bingxianwarrior02_2023_Low",
+      "source_prefab": "Mst_Bingxianwarrior02_2023_LOD4",
+      "vertex_count": 373,
+      "animations": "minions/mst_bingxianwarrior02_2023_low-3098a1f662afa2a6/animations/manifest.json"
+    },
+    "mst_bingxianwizard02_low-5314c5c6216db207": {
+      "kind": "skinned",
+      "manifest": "minions/mst_bingxianwizard02_low-5314c5c6216db207/manifest.json",
+      "rig": "minions/mst_bingxianwizard02_low-5314c5c6216db207/mst_bingxianwizard02_low-5314c5c6216db207.rig.json",
+      "native_model_name": "Mst_Bingxianwizard02_Low",
+      "source_prefab": "Mst_Bingxianwizard02_LOD4",
+      "vertex_count": 182,
+      "animations": "minions/mst_bingxianwizard02_low-5314c5c6216db207/animations/manifest.json"
+    },
+    "mst_bingxianwizard01_2023_low-7e8206956c9321c8": {
+      "kind": "skinned",
+      "manifest": "minions/mst_bingxianwizard01_2023_low-7e8206956c9321c8/manifest.json",
+      "rig": "minions/mst_bingxianwizard01_2023_low-7e8206956c9321c8/mst_bingxianwizard01_2023_low-7e8206956c9321c8.rig.json",
+      "native_model_name": "Mst_Bingxianwizard01_2023_Low",
+      "source_prefab": "Mst_Bingxianwizard01_2023_LOD4",
+      "vertex_count": 310,
+      "animations": "minions/mst_bingxianwizard01_2023_low-7e8206956c9321c8/animations/manifest.json"
+    },
+    "mst_bingxianwizard02_2023_low-dd523d962fa07c6a": {
+      "kind": "skinned",
+      "manifest": "minions/mst_bingxianwizard02_2023_low-dd523d962fa07c6a/manifest.json",
+      "rig": "minions/mst_bingxianwizard02_2023_low-dd523d962fa07c6a/mst_bingxianwizard02_2023_low-dd523d962fa07c6a.rig.json",
+      "native_model_name": "Mst_Bingxianwizard02_2023_Low",
+      "source_prefab": "Mst_Bingxianwizard02_2023_LOD4",
+      "vertex_count": 352,
+      "animations": "minions/mst_bingxianwizard02_2023_low-dd523d962fa07c6a/animations/manifest.json"
+    },
+    "mst_supercannonsoldier2_low-53e30f51e17caf45": {
+      "kind": "skinned",
+      "manifest": "minions/mst_supercannonsoldier2_low-53e30f51e17caf45/manifest.json",
+      "rig": "minions/mst_supercannonsoldier2_low-53e30f51e17caf45/mst_supercannonsoldier2_low-53e30f51e17caf45.rig.json",
+      "native_model_name": "Mst_SuperCannonSoldier2_Low",
+      "source_prefab": "Mst_SuperCannonSoldier2_LOD3",
+      "vertex_count": 1364,
+      "animations": "minions/mst_supercannonsoldier2_low-53e30f51e17caf45/animations/manifest.json"
+    },
+    "mst_bingxianwizard01_mid-5b551a5969299296": {
+      "kind": "skinned",
+      "manifest": "minions/mst_bingxianwizard01_mid-5b551a5969299296/manifest.json",
+      "rig": "minions/mst_bingxianwizard01_mid-5b551a5969299296/mst_bingxianwizard01_mid-5b551a5969299296.rig.json",
+      "native_model_name": "Mst_Bingxianwizard01_Mid",
+      "source_prefab": "Mst_Bingxianwizard01_LOD4",
+      "vertex_count": 372,
+      "animations": "minions/mst_bingxianwizard01_mid-5b551a5969299296/animations/manifest.json"
+    },
+    "mst_supersoldier1_lowlow-2e116779fc865f97": {
+      "kind": "skinned",
+      "manifest": "minions/mst_supersoldier1_lowlow-2e116779fc865f97/manifest.json",
+      "rig": "minions/mst_supersoldier1_lowlow-2e116779fc865f97/mst_supersoldier1_lowlow-2e116779fc865f97.rig.json",
+      "native_model_name": "Mst_SuperSoldier1_LowLow",
+      "source_prefab": "Mst_SuperSoldier1_LOD4",
+      "vertex_count": 696,
+      "animations": "minions/mst_supersoldier1_lowlow-2e116779fc865f97/animations/manifest.json"
+    },
+    "mst_bingxianwarrior02_low-98dec148ca977869": {
+      "kind": "skinned",
+      "manifest": "minions/mst_bingxianwarrior02_low-98dec148ca977869/manifest.json",
+      "rig": "minions/mst_bingxianwarrior02_low-98dec148ca977869/mst_bingxianwarrior02_low-98dec148ca977869.rig.json",
+      "native_model_name": "Mst_Bingxianwarrior02_Low",
+      "source_prefab": "Mst_Bingxianwarrior02_LOD4",
+      "vertex_count": 304,
+      "animations": "minions/mst_bingxianwarrior02_low-98dec148ca977869/animations/manifest.json"
+    },
+    "mst_bingxianwarrior01_2023_low-674b14cdd5f7fdbb": {
+      "kind": "skinned",
+      "manifest": "minions/mst_bingxianwarrior01_2023_low-674b14cdd5f7fdbb/manifest.json",
+      "rig": "minions/mst_bingxianwarrior01_2023_low-674b14cdd5f7fdbb/mst_bingxianwarrior01_2023_low-674b14cdd5f7fdbb.rig.json",
+      "native_model_name": "Mst_Bingxianwarrior01_2023_Low",
+      "source_prefab": "Mst_Bingxianwarrior01_2023_LOD4",
+      "vertex_count": 548,
+      "animations": "minions/mst_bingxianwarrior01_2023_low-674b14cdd5f7fdbb/animations/manifest.json"
+    },
+    "mst_supersoldier2_lowlow-fe8935236c4ff150": {
+      "kind": "skinned",
+      "manifest": "minions/mst_supersoldier2_lowlow-fe8935236c4ff150/manifest.json",
+      "rig": "minions/mst_supersoldier2_lowlow-fe8935236c4ff150/mst_supersoldier2_lowlow-fe8935236c4ff150.rig.json",
+      "native_model_name": "Mst_SuperSoldier2_LowLow",
+      "source_prefab": "Mst_SuperSoldier2_LOD4",
+      "vertex_count": 813,
+      "animations": "minions/mst_supersoldier2_lowlow-fe8935236c4ff150/animations/manifest.json"
+    },
+    "mst_truck1_mid-5e06df79cce34be4": {
+      "kind": "skinned",
+      "manifest": "minions/mst_truck1_mid-5e06df79cce34be4/manifest.json",
+      "rig": "minions/mst_truck1_mid-5e06df79cce34be4/mst_truck1_mid-5e06df79cce34be4.rig.json",
+      "native_model_name": "Mst_Truck1_Mid",
+      "source_prefab": "Mst_Truck1_LOD4",
+      "vertex_count": 376,
+      "animations": "minions/mst_truck1_mid-5e06df79cce34be4/animations/manifest.json"
+    },
+    "mst_truck2_lowlow-135bb699e1af0e43": {
+      "kind": "skinned",
+      "manifest": "minions/mst_truck2_lowlow-135bb699e1af0e43/manifest.json",
+      "rig": "minions/mst_truck2_lowlow-135bb699e1af0e43/mst_truck2_lowlow-135bb699e1af0e43.rig.json",
+      "native_model_name": "Mst_Truck2_LowLow",
+      "source_prefab": "Mst_Truck2_LOD4",
+      "vertex_count": 249,
+      "animations": "minions/mst_truck2_lowlow-135bb699e1af0e43/animations/manifest.json"
+    },
+    "mst_thrower2_lod4-efb25fcf5d139344": {
+      "kind": "skinned",
+      "manifest": "minions/mst_thrower2_lod4-efb25fcf5d139344/manifest.json",
+      "rig": "minions/mst_thrower2_lod4-efb25fcf5d139344/mst_thrower2_lod4-efb25fcf5d139344.rig.json",
+      "native_model_name": "Mst_Thrower2_Lowlow",
+      "source_prefab": "Mst_Thrower2_LOD4",
+      "vertex_count": 329,
+      "animations": "minions/mst_thrower2_lod4-efb25fcf5d139344/animations/manifest.json"
+    },
+    "mst_thrower1_lod4-80b935929253f240": {
+      "kind": "skinned",
+      "manifest": "minions/mst_thrower1_lod4-80b935929253f240/manifest.json",
+      "rig": "minions/mst_thrower1_lod4-80b935929253f240/mst_thrower1_lod4-80b935929253f240.rig.json",
+      "native_model_name": "Mst_Thrower1_Lowlow",
+      "source_prefab": "Mst_Thrower1_LOD4",
+      "vertex_count": 285,
+      "animations": "minions/mst_thrower1_lod4-80b935929253f240/animations/manifest.json"
+    }
+  },
+  "limits": [
+    "Named native prefabs; gameplay entity IDs/placements require table joins."
+  ]
+}

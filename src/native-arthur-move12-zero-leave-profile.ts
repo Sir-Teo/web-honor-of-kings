@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_MOVE12_ZERO_LEAVE_SOURCE={"url": "/reference/native-combat/arthur-move12-zero-leave.json", "sha256": "6b401e168ccd0828b0453cab7e3d55e8f661d5f208666c48757ef102fa6e083c"} as const;

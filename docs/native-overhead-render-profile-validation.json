@@ -1,0 +1,11 @@
+{
+  "renderProfileSha256": "22e08dea5f89d1887782ad0407f78dcdda4cd74bdfd770a09aa8fff0ded9632b",
+  "profiles": 5,
+  "selectedNodes": 18,
+  "pngHashAndExactLogicalUVDimensions": 21,
+  "nativeHeroRectAndProjection": "passed",
+  "nativePixelModeSoldierCalculation": "passed",
+  "tickQuarterTurnUVOrientation": "passed",
+  "explicitSourceProfileChoice": "Default0 source hero profile, browser English; no active native match claim",
+  "sourceCampSuffixReplacement": "proven via InitOherHudUI and exact metadata enemy/self literals"
+}

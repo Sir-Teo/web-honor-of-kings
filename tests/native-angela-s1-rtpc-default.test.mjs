@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {build} from 'esbuild';
+const proof=JSON.parse(await readFile('public/reference/native-combat/angela-s1-rtpc-default.json'));
+const sha=b=>createHash('sha256').update(b).digest('hex');
+test('exact S1 inherited RTPC retains both unresolved authored curves',async()=>{
+ const bytes=await readFile('public/assets/native/audio/mei-lin/wwise-plan.json');
+ assert.equal(sha(bytes),proof.source.plan.sha256);
+ const plan=JSON.parse(bytes),mixer=plan.nodes['861465909'];
+ assert.deepEqual(proof.route.sourceActorMixer,mixer);
+ const fields=r=>Object.fromEntries(r.children.filter(x=>x.value!==undefined).map(x=>[x.name,x.value]));
+ assert.deepEqual(mixer.rtpc.map(r=>fields(r).RTPCID),['1221953477','1221953477']);
+ assert.deepEqual(mixer.rtpc.map(r=>fields(r).ParamID),['39','0']);
+ assert.equal(proof.packagedDefault.id,proof.route.firstBlockedRTPC);
+ const rec=Buffer.from(proof.packagedDefault.bytesHex,'hex');
+ assert.equal(rec.readUInt32LE(0),1221953477);assert.equal(rec.readFloatLE(4),0);
+ assert.equal(rec.length,21);assert.ok(rec.subarray(8).every(x=>x===0));
+});
+test('host original-loader fixtures distinguish default zero from missing and prove conditional fallback',()=>{
+ const f=proof.hostFixtures;
+ assert.equal(f.length,6);assert.deepEqual(f.map(x=>x.output),[0,0,.625,0,.625,0]);
+ assert.equal(f[0].found,true);assert.equal(f[1].found,false);
+ assert.ok(f.every(x=>x.recordLoaded&&x.bytesConsumed===21&&x.initialExistingDefault===123&&x.installedDefault===0));
+ assert.ok(f.slice(3).every(x=>x.processingMissingOverrideBranch));
+ for(const c of proof.code)assert.equal(sha(Buffer.from(c.bytesHex,'hex')),c.sha256);
+ assert.match(proof.consumer.processingFallback,/conditional branch/);
+ assert.equal(proof.playbackAdmitted,false);
+});
+test('native strict player continues rejecting exact selected S1 route',async()=>{
+ const bundle=await build({entryPoints:['src/native-sound.ts'],bundle:true,write:false,format:'esm',platform:'node'});
+ const api=await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+ const plan=JSON.parse(await readFile('public/assets/native/audio/mei-lin/wwise-plan.json'));
+ const selected=api.selectNativeSound(plan,'Play_MeiLin_Skill_A');
+ assert.ok(selected);
+ const route=api.inspectNativeSoundRoute(plan,selected.leaves[0]);
+ assert.ok(route.limits.some(x=>x.includes('861465909')&&/RTPC/.test(x)));
+ assert.ok(route.limits.some(x=>/attenuation/i.test(x)));
+});

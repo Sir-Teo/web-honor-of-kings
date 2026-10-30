@@ -1,0 +1,16 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';import {build} from 'esbuild';
+const b=await build({stdin:{contents:"export * from './src/native-basic-projectile-action-rate';export * from './src/native-basic-projectile-action-rate-profile';",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});const m=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));const sha=b=>createHash('sha256').update(b).digest('hex');const p=JSON.parse(readFileSync('public'+m.NATIVE_BASIC_PROJECTILE_ACTION_RATE_SOURCE.url));
+const good={rootSkillId:14200,selectedOrdinaryFreshA1B1Admitted:true,freshActionResetAndNoLaterRateWriterAdmitted:true,resetRate:{numerator:1n,denominator:1n},childAuxiliary150Return:0,standardUnmodifiedSpawnDefaultsAdmitted:true};
+test('all five ranged roots, own constructor flags, dispatch and stable reset global authenticate',()=>{
+ assert.equal(sha(readFileSync('public'+m.NATIVE_BASIC_PROJECTILE_ACTION_RATE_SOURCE.url)),m.NATIVE_BASIC_PROJECTILE_ACTION_RATE_SOURCE.sha256);assert.equal(sha(readFileSync(p.helper.path)),p.helper.sha256);for(const d of Object.values(p.dependencies))assert.equal(sha(readFileSync('public'+d.url)),d.sha256);
+ assert.deepEqual(p.selectedRoots.map(x=>x.rootSkillId),[14200,14201,14202,16900,16901]);assert.deepEqual(p.defaults,{bAttackSpdAffectPlaySpeed:0,playSpeedScaleRatio:0,SetPlaySpeedType:0,bAgeImmeExcute:0});assert.equal(p.emulation.calleeStubs,0);assert.equal(p.admission.initializedUnitResetPair,true);assert.deepEqual(p.resetGlobalObservation.sourcePairs['installed-reset'].rawInt64Pair,[1,1]);assert.deepEqual(p.resetGlobalObservation.sourcePairs['literal'].rawInt64Pair,[0,1]);assert.deepEqual(p.resetGlobalObservation.sourcePairs['saved-reset'].rawInt64Pair,[0,1]);
+ for(const f of p.fixtures.filter(f=>f.kind==='factorDoesNotReadProperty18'))assert.equal(f.result,0);
+ for(const f of p.fixtures.filter(f=>f.kind==='auxiliaryContributionBranch'))assert.equal(f.finalPC,f.sumZero?'0x2f85d24':'0x2f85cf8');
+ assert.equal(p.admission.currentChildAuxiliary150Return,false);assert.equal(p.admission.currentNativeProjectileOrActualClock,false);
+});
+test('ordinary fresh child keeps its own unit clock independently of prepared parent/root rate',()=>{
+ for(const rootSkillId of p.selectedRoots.map(x=>x.rootSkillId)){const input={...good,rootSkillId};assert.deepEqual(m.nativeOrdinaryBasicProjectileRate(input),{numerator:1n,denominator:1n});assert.equal(m.nativeOrdinaryBasicProjectileClockStep(0,66,input),66);assert.equal(m.nativeOrdinaryBasicProjectileClockStep(188,66,input),254);}
+});
+test('unknown family/branch, root ratio substitution, paused literal and nonzero child auxiliary fail closed',()=>{
+ for(const change of [{rootSkillId:16600},{rootSkillId:16910},{selectedOrdinaryFreshA1B1Admitted:false},{freshActionResetAndNoLaterRateWriterAdmitted:false},{standardUnmodifiedSpawnDefaultsAdmitted:false},{resetRate:{numerator:14300n,denominator:10000n}},{resetRate:{numerator:0n,denominator:1n}},{childAuxiliary150Return:500},{childAuxiliary150Return:-1},{childAuxiliary150Return:NaN}])assert.throws(()=>m.nativeOrdinaryBasicProjectileRate({...good,...change}));
+});

@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_PREDICATE_LIFECYCLE_SOURCE={"url": "/reference/native-combat/arthur-predicate-lifecycle.json", "sha256": "4a3257c9b6795a3842ac1836b06943014af07b994a7f6585e934c3bd9ccb6d79"} as const;

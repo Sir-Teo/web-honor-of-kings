@@ -1,0 +1,14 @@
+import {NATIVE_JUNGLE_FUNCTION_SELECTORS} from './native-jungle-function-selector-profile';
+export {NATIVE_JUNGLE_FUNCTION_SELECTOR_SOURCE} from './native-jungle-function-selector-profile';
+function profile(combineId:number){const p=(NATIVE_JUNGLE_FUNCTION_SELECTORS as Readonly<Record<number,{combineId:number;filterTracks:readonly{track:number;buffId:number;enabled:boolean}[];conditionTrackIds:readonly number[];falseTrack:number;trueTrack:number;coefficients:readonly(number|null)[]}>>)[combineId];if(!p)throw new RangeError('Unsupported original monster damage combine');return p;}
+/** Results are the stored Action filter track outputs sampled when their Tick0 ran. */
+export function nativeJungleDamageFunctionFromStoredResultsPrepared(combineId:number,results:Readonly<Record<number,boolean>>,actualOriginalStoredResultsAndUnmodifiedTracks:true){
+ if(actualOriginalStoredResultsAndUnmodifiedTracks!==true)throw new RangeError('Actual original stored filter results required');const p=profile(combineId),values=p.conditionTrackIds.map(track=>{if(typeof results[track]!=='boolean')throw new RangeError('Every original stored predicate result required');return results[track];});const functionIndex=values.some(Boolean)?1 as const:0 as const;const coefficient=p.coefficients[functionIndex];
+ return Object.freeze({combineId,functionIndex,effectParamIndex:functionIndex+1,selectedTrack:functionIndex===0?p.falseTrack:p.trueTrack,ownTickThresholdMs:functionIndex===0?0:3,physicalRecordMatches:coefficient!==null,physicalCoefficient:coefficient,storedResults:Object.freeze(Object.fromEntries(p.conditionTrackIds.map((track,i)=>[track,values[i]])))});
+}
+/** Narrow full-aggregate fixture scope. A count means FIRST matching valid BuffContext70, not a sum. */
+export function nativeJungleHeroTargetDamageFunctionPrepared(combineId:number,firstMatchingValidContextLayers:Readonly<Record<number,number>>,g:{sourceMonsterType1:true;actualTargetActor1HeroType0:true;unchangedLiteralDefaultsAndNoOverrides:true;ordinaryAggregateAndEmptyCategoryFallbackAdmitted:true;actualOneShotFilterTickDelivery:true;noHistoricalDisabledTrackResults:true}){
+ for(const k of ['sourceMonsterType1','actualTargetActor1HeroType0','unchangedLiteralDefaultsAndNoOverrides','ordinaryAggregateAndEmptyCategoryFallbackAdmitted','actualOneShotFilterTickDelivery','noHistoricalDisabledTrackResults']as const)if(g[k]!==true)throw new RangeError(`Unadmitted source monster filter ${k}`);const p=profile(combineId),results:Record<number,boolean>={};
+ for(const f of p.filterTracks){if(!f.enabled){results[f.track]=false;continue;}const count=firstMatchingValidContextLayers[f.buffId];if(!Number.isInteger(count)||count< -2147483648||count>2147483647)throw new RangeError('Explicit signed32 first matching context count required, including0forabsence');results[f.track]=count===1;}
+ return nativeJungleDamageFunctionFromStoredResultsPrepared(combineId,results,true);
+}

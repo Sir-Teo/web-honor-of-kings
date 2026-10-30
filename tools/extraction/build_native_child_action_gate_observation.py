@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""Retain a qualified guided5v5 observation without changing the schedule source proof."""
+from pathlib import Path
+import hashlib,json,struct,sys
+ROOT=Path(__file__).resolve().parents[2];R=Path('/Users/teodev/Developer/hok-reference/recovered');sys.path.insert(0,str(R));from angela_death_static import read
+sha=lambda b:hashlib.sha256(b).hexdigest();q=lambda b,o=0:struct.unpack_from('<Q',b,o)[0]&0x00ffffffffffffff;u=lambda b,o=0:struct.unpack_from('<I',b,o)[0]
+path=R/'current-tutorial/source-child-gate-1028-a.json';cap=json.loads(path.read_text());assert cap['status']=='observed'and cap['stableUsedBytes']and not cap['changedRanges'];data={};receipts=[]
+for x in cap['captures']:
+ p=Path(x['receipt']['output']);b=p.read_bytes();assert len(b)==x['receipt']['length']and sha(b)==x['receipt']['sha256'];data[x['name']]=b;receipts.append({'name':x['name'],'length':len(b),'sha256':sha(b)})
+assert data['code-d72-getter']==read(0x36a6de4,8);assert q(data['getter-slot'])==0x72faec6000+0x36a6de4
+assert u(data['root-raw-mode'])==cap['rawRootMode310']==0;assert data['context-d72']==b'\0'and not cap['sourceGetterBit0']
+assert q(data['root-cell'])==int(cap['root'],16);h=data['root-level-context-handle'];assert q(h)==int(cap['context'],16)and u(h,8)==u(data['level-context-object-generation'])==cap['contextGeneration']
+ah=data['host-actor-handle'];assert q(ah)==int(cap['hostActor'],16)and u(ah,8)==u(data['host-actor-identity'])==cap['hostGeneration'];assert u(data['host-actor-identity'],0x44)==cap['hostCfgId']==142
+anchors=[k for k in data if not k.startswith('end-')and k not in ['frame-begin','frame-end']];assert all(data[k]==data['end-'+k]for k in anchors)
+source=ROOT/'public/reference/native-combat/child-action-schedule.json';collector=ROOT/'tools/extraction/capture_native_child_action_gate.py';out={'schemaVersion':1,'authority':'Source-bound sequential passive native guided5v5 observation; no native getter call, child creation, attack input, write, hook or scan.','scenario':'Parent observed active guided5v5; ordinary PvP mode naming remains unadmitted.','sourceProof':{'url':'/reference/native-combat/child-action-schedule.json','sha256':sha(source.read_bytes())},'collector':{'path':str(collector.relative_to(ROOT)),'sha256':sha(collector.read_bytes())},'privateCapture':{'path':str(path),'sha256':sha(path.read_bytes()),'usedReceiptDigests':receipts,'qualification':'Private native pointers/host handle bytes remain outside public source profile; only receipt digests and qualified summary are exposed.'},'observation':{'rawRootMode310':0,'contextD72Byte':0,'getterReturnsBit0':False,'contextAndHostGenerationChecksPassed':True,'hostHeroCfgId':142,'stableUsedIdentityGateAndCodeBytes':True,'frameIntervalMs':cap['frameInterval58'],'frameBracket':cap['frameBracket5c'],'logicalClockBracketMs':cap['clockBracket80']},'conclusion':{'currentGuidedContextImmediateOverrideFalse':True,'rawMode0NamesOrdinaryPvP':False,'universalOrFutureContextValue':False,'atomicCastTimeObservation':False,'childOrImpactTimingMeasured':False},'limits':cap['limits']}
+p=ROOT/'public/reference/native-combat/child-action-gate-observation.json';p.write_text(json.dumps(out,indent=2)+'\n');print(sha(p.read_bytes()))

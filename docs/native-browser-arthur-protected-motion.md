@@ -1,0 +1,31 @@
+# Arthur protected movement and passive integration
+
+This checkpoint covers core gameplay in the browser reconstruction of official Android12.1.1.6/revision5193994. It supersedes the original Move12 checkpoint's initialization/protection/terrain gaps. It does not establish full gameplay fidelity.
+
+## Charged movement
+
+Fresh Move12 Enter uses the original type0/trajectory0 target initializer, offset−1500, capped initial distance14500 and speed30000. A zero-XZ target completes the Enter lifecycle without physical movement or the ordinary Leave correction. Initial off-ground recovery recomputes direction and distance before estimating travel time; a failed search clearsC5 while retaining the previous destination/direction. The browser does not initialize Enter from a zero destination or from the first realtime offset.
+
+Normal updates use the original old-destination comparison. A sufficiently large new target displacement locks80 and keeps the old94/direction58. The source distance/horizon protection can lock after movement, and the remaining19c clock then caps/decrements the requested locked step. Locked travel does not use the realtime arrival clamp. Unlocked selected realtime updates refresh direction but do not recalculate19c. Crossing200action-ms performs the selected Leave correction; an entirely skipped fresh window remains unsupported.
+
+Both destination callers use the retained source ordered search and actual primary triangle projection. Five-map admission accounts for the selected registry's other maps instead of assuming there is only one. The admitted core domain is±100000raw X/Z, frame0, masks129/0/0 and the frozen empty category9 world registry. Initial recovery and normal recovery retain their different failure/output rules. A failed normal search preserves old94; it does not invent arrival or stop the cast.
+
+C5true/1acfalse skips the ordinary walking resolver. C5false invokes the recovered full post-step navigation branch, including point, segment, wall and zero-motion outcomes. Its status/collision output locations seed physical height/material exactly as at the source caller. C5false skips the ground callback. A C5true callback that returns false preserves the caller's incoming output seeds and still allows indexed XYZ storage. Ground metadata updatesB0 after storingXYZ and does not itself overwrite candidateY.
+
+The physical provider remains prepared: indexed transform, no parent, B4/Entity80=0, no move-direction-state handle, F4true/F8zero, controller274zero, lockYfalse and no further callback mutation. Nondefault parents/dimensions/controllers, current geometry mutation, invalid-target Move11, retained nonflat locked direction and world rejection/recovery remain unsupported or separate obligations.
+
+## Passive healing
+
+Game now composes the selected16600/16610/16620 passive delivery state with `BrowserArthurPassive`. Source delivery uses unconditional event1 for16600, alive-gated event4 for16610/16620, cooldowns500/2000 with equality ready, and no catch-up loop. The action manager preserves positive Tick0 entry, strict Tick66 removal, rule3 parent replacement, rule1 boost rejection and immediate full-frame child initialization. The base emits entry/periodic heal requests, with one periodic callback at>=2000 and discarded overshoot. The1900ms boost emits entry healing before its ordinary2000ms callback interval.
+
+The nominal request is `100 + trunc(extraHP *250/10000)`. Prepared extraHP is current maximumHP minus the source baseline at the actor's current level, so level growth is not treated as extraHP. The speed predicate uses the signed difference between prepared current movement Property15 and its source base. Selected boots, equipment percentages, Afterglow, Arthur self speed and mark aura contribute before movement command arbitration/controller floor. A movement restriction returning speed0 does not count as a negative property difference. The legacy generic slow timer has no recovered Property15 producer and is excluded from this predicate.
+
+The browser chooses actor delivery before its action snapshot and passes the whole current logical frame to child startup. Active native outer route/cadence remains unbound, so this integration does not change rAF timing or assume a universal66ms tick. Both delivery and action populations are retained through browser death/revival; no passive reinstall is invented. Existing action continuation through native death is a separate unresolved lifecycle question. The prepared HP receiver rejects dead owners, caps against current maximumHP and selects no healing modifiers/overrides. Those receiver choices are separate from the proved nominal request. Other general fountain/world regeneration remains provisional.
+
+## Verification
+
+The [validation record](native-browser-arthur-protected-motion-validation.json) binds the exact source, ARM proofs, tests, production build and saved browser screenshots/receipts. All1,712 tests and the production build pass. New Game regressions cover moving targets, locked direction/clock, large target jumps, rate-dependent horizon, zero Enter, actual terrain projection/search failure, timed heals, level/extraHP, net speed, HP cap and death/revival policy.
+
+A retained native75ms Move12 snapshot matches the prepared final position, destination, direction, locked flag and travel-clock fields when supplied with the later sequential target snapshot and prepared rate11400/10000. The target and native actor snapshot were not atomic; the rate was not independently measured for that exact historical event. This is a consistency fixture, not a paired full-controller trajectory.
+
+Final-build browser play observed the player's `Spell1` and root651ms,14aggregate dash steps,2leaves,7successful terrain projections,42passive heal requests,9applied heals and1dead-owner rejection, with zero unsupported dash/passive counters and no captured console warnings/errors. Aggregate counters include AI. One unknown-family charged fallback was observed and remains a separate incomplete path. The earlier motion-only receipt additionally records a failed terrain search handled without unsupported motion. Screenshots verify the visible running build; neither screenshot establishes native pixel or HP parity.

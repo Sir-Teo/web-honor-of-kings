@@ -1,0 +1,19 @@
+The conditional Run→Spell1 source subset is ready, but native moving-cast arbitration remains unadmitted. A browser actor being in Run before the cast does not establish that native Run is still the predecessor when PlayAnim track5 executes.
+
+The earlier selected SetBehaviourModeTick track0 inherits `stopMove=true` and `clearMoveAnimation=false`. Registered descriptor/factory/placement/constructor joins and the exact default stores are retained in [the proof](../public/reference/native-hero-animation/angela-s1-run-transition.json). Its consumer calls the stopMove helper, which forwards native message `0x1a5`; the separate animation notification is gated by `clearMoveAnimation` and is skipped for this source request. The message's installed callback and state effects remain unjoined. Track2 also forbids movement through350ms; its default `abortMove=false` and `delayChangeAnim=false` do not establish that every movement-state callback preserves Run. The inherited legacy move-state callback is a no-op, but separate animation commands can still exist.
+
+At the narrower boundary where an original nonqueued Run actually remains enabled at weight1 with no fade, accepted S1 has a concrete source route. Ordinary `LegacyAnimPlayComponent.PlayAnim` packs request priority0, while selected S1 packs priority1. Request priority is distinct from the Unity state layer. Request-list removal is not an engine Stop. The subsequent `PlayQueueRemoveAll` skips original states whose flag bit8 is clear; four complete host ARM64 executions retain all original-state/component-array bytes for Run weights0, epsilon, .5 and1. No calls are stubbed. This does not admit a Run that was itself a queued clone.
+
+Under the explicit accepted-top, post-earlier-track, original-Run and same-Unity-layer conditions, [the pure helper](../src/native-angela-s1-run-transition.ts) prepares the same fresh queued Spell1 route: queue mode2, play mode0, zero new clock, ClampForever8, and Float32 fade duration `.15/1.063164472579956`. Existing pinned kernel proofs provide exact weight FMA, strict-overshoot disable, per-binding normalized weight, quaternion hemisphere accumulation and final ordinary normalization. The new sampler authenticates both source clips and the target hierarchy, rejects extra enabled states/mixing/alternate layers, and uses raw source channels before that shared kernel.
+
+Actual Run has116 bindings and Spell1 has107, with Spell1 a strict subset. Run-only channels are three absent Footsteps channels and six present toe channels. At midfade the sampler writes113 present channels; after Run's contribution falls to or below the native epsilon it writes107 and preserves the previous six toe values. Pelvis position is absent from both clips, so it is never written by this transition and must retain the caller's pre-entry local value throughout. This differs from the earlier Idle→Spell1 subset, which has an additional Idle-only pelvis position channel.
+
+The helper requires `originalRunSurvivesEarlierMovementTracksAdmitted=true`; the source proof intentionally keeps `ordinaryMovingCastRetainsRun=false` and `earlierMovementCallbackEffects=false`. That caller condition cannot be inferred from browser movement selection alone. Current controller installation, native Run wrapping/speed/cadence, other callbacks, AGE leave and recovery remain separate. No Game or animation-player consumer was changed. Reproduce with:
+
+```sh
+/Users/teodev/Developer/hok-reference/.venv/bin/python tools/extraction/build_native_angela_s1_run_transition.py
+node --test tests/native-angela-s1-run-transition.test.mjs
+npx tsc --noEmit
+```
+
+A later [message1a5 continuation](native-angela-s1-stop-move-message.md) proves the current tutorial listener lists are empty under a fresh source-bound identity/map bracket. It does not change this transition’s post-earlier-track Run-survival requirement.

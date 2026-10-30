@@ -1,0 +1,306 @@
+{
+  "schemaVersion": 1,
+  "scope": "Selected ordinary A4 HitTriggerDuration leave-worker gate only. Not complete receiver lifecycle or candidate dispatch.",
+  "dependencies": {
+    "public/reference/native-combat/arthur-s1-runtime.json": "d782766b835fad9445f96cdde9fe7df1546a3f7770a115834450e5375c10cf0a"
+  },
+  "sourceImage": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "route": {
+    "eventLeave": "2f571e8\u21922f57194\u21922f485a4(context+38), then common result publication2af3474",
+    "ordinaryGate": "contextD0=0 and template2c3 sign bit clear read template2a3 bTriggerWhenLeave directly; false branches to2f48668 without worker2f4f4f4; true invokes worker with w2=1.",
+    "selectedDefault": "Existing arthur-s1-runtime.json binds template bTriggerWhenLeave omitted/defaultfalse through native ctor3512cec clear294..2a3/property159. No field-reference override admitted.",
+    "normalClock": "Fresh ordinary active Duration.Update interval1000 permits first normal query in A4 own-clock300..600; leave does not add this worker under selected false gate."
+  },
+  "limitations": [
+    "The fixture stops at2f48668 before further cleanup; callbacks behind other flags are not executed or claimed absent.",
+    "Actual receiver entry/setup, collisions, candidate availability, result publication, forced dispatch and event skipping remain independent.",
+    "A4 actual actor receiver is not observed in current HouYi runtime.",
+    "No complete Game dash or normal-hit adapter is supplied."
+  ],
+  "emulation": {
+    "engine": "Unicorn ARM64 host only",
+    "targetInvocations": 0,
+    "actual": "Native ordinary leave gate instructions",
+    "stubs": [
+      "232dbd8 instrumentation logger returns without mutation",
+      "2f4f4f4 records arguments rather than performing hits"
+    ],
+    "fixtures": [
+      {
+        "ordinaryContextD0": 0,
+        "fieldReferenceFlags2c3": 0,
+        "bTriggerWhenLeave": false,
+        "workerCalls": [],
+        "stoppedBeforeFurtherCleanup": true
+      },
+      {
+        "ordinaryContextD0": 0,
+        "fieldReferenceFlags2c3": 0,
+        "bTriggerWhenLeave": true,
+        "workerCalls": [
+          {
+            "context": "0x200000",
+            "reference": "0x200800",
+            "forceLeaveArgument": 1
+          }
+        ],
+        "stoppedBeforeFurtherCleanup": true
+      }
+    ]
+  },
+  "code": {
+    "rva": "0x2f485a4",
+    "length": 196,
+    "sha256": "2e26df73b97eb304ee1201e8498f2243db84b3d05bd65dd9268604a3ec0df3e3",
+    "instructions": [
+      {
+        "rva": "0x2f485a4",
+        "mnemonic": "sub",
+        "operands": "sp, sp, #0x140"
+      },
+      {
+        "rva": "0x2f485a8",
+        "mnemonic": "str",
+        "operands": "x29, [sp, #0xe0]"
+      },
+      {
+        "rva": "0x2f485ac",
+        "mnemonic": "stp",
+        "operands": "x30, x27, [sp, #0xf0]"
+      },
+      {
+        "rva": "0x2f485b0",
+        "mnemonic": "stp",
+        "operands": "x26, x25, [sp, #0x100]"
+      },
+      {
+        "rva": "0x2f485b4",
+        "mnemonic": "stp",
+        "operands": "x24, x23, [sp, #0x110]"
+      },
+      {
+        "rva": "0x2f485b8",
+        "mnemonic": "stp",
+        "operands": "x22, x21, [sp, #0x120]"
+      },
+      {
+        "rva": "0x2f485bc",
+        "mnemonic": "stp",
+        "operands": "x20, x19, [sp, #0x130]"
+      },
+      {
+        "rva": "0x2f485c0",
+        "mnemonic": "adrp",
+        "operands": "x8, #0x4a4e000"
+      },
+      {
+        "rva": "0x2f485c4",
+        "mnemonic": "mov",
+        "operands": "x19, x0"
+      },
+      {
+        "rva": "0x2f485c8",
+        "mnemonic": "mov",
+        "operands": "w0, #2"
+      },
+      {
+        "rva": "0x2f485cc",
+        "mnemonic": "mov",
+        "operands": "x20, x1"
+      },
+      {
+        "rva": "0x2f485d0",
+        "mnemonic": "movk",
+        "operands": "w0, #0x13d, lsl #16"
+      },
+      {
+        "rva": "0x2f485d4",
+        "mnemonic": "ldr",
+        "operands": "x8, [x8, #0x9c8]"
+      },
+      {
+        "rva": "0x2f485d8",
+        "mnemonic": "blr",
+        "operands": "x8"
+      },
+      {
+        "rva": "0x2f485dc",
+        "mnemonic": "ldr",
+        "operands": "w8, [x19, #0xd0]"
+      },
+      {
+        "rva": "0x2f485e0",
+        "mnemonic": "cbz",
+        "operands": "w8, #0x2f48600"
+      },
+      {
+        "rva": "0x2f485e4",
+        "mnemonic": "ldr",
+        "operands": "x0, [x19, #0xc8]"
+      },
+      {
+        "rva": "0x2f485e8",
+        "mnemonic": "ldrb",
+        "operands": "w8, [x0, #0x11d]"
+      },
+      {
+        "rva": "0x2f485ec",
+        "mnemonic": "tbnz",
+        "operands": "w8, #6, #0x2f4861c"
+      },
+      {
+        "rva": "0x2f485f0",
+        "mnemonic": "add",
+        "operands": "x0, x0, #0x10a"
+      },
+      {
+        "rva": "0x2f485f4",
+        "mnemonic": "ldrb",
+        "operands": "w8, [x0]"
+      },
+      {
+        "rva": "0x2f485f8",
+        "mnemonic": "cbnz",
+        "operands": "w8, #0x2f48650"
+      },
+      {
+        "rva": "0x2f485fc",
+        "mnemonic": "b",
+        "operands": "#0x2f48668"
+      },
+      {
+        "rva": "0x2f48600",
+        "mnemonic": "ldr",
+        "operands": "x0, [x19, #0xc8]"
+      },
+      {
+        "rva": "0x2f48604",
+        "mnemonic": "ldrsb",
+        "operands": "w8, [x0, #0x2c3]"
+      },
+      {
+        "rva": "0x2f48608",
+        "mnemonic": "tbnz",
+        "operands": "w8, #0x1f, #0x2f48630"
+      },
+      {
+        "rva": "0x2f4860c",
+        "mnemonic": "add",
+        "operands": "x0, x0, #0x2a3"
+      },
+      {
+        "rva": "0x2f48610",
+        "mnemonic": "ldrb",
+        "operands": "w8, [x0]"
+      },
+      {
+        "rva": "0x2f48614",
+        "mnemonic": "cbnz",
+        "operands": "w8, #0x2f48650"
+      },
+      {
+        "rva": "0x2f48618",
+        "mnemonic": "b",
+        "operands": "#0x2f48668"
+      },
+      {
+        "rva": "0x2f4861c",
+        "mnemonic": "adrp",
+        "operands": "x8, #0x4a96000"
+      },
+      {
+        "rva": "0x2f48620",
+        "mnemonic": "ldr",
+        "operands": "x2, [x19, #0xd8]"
+      },
+      {
+        "rva": "0x2f48624",
+        "mnemonic": "add",
+        "operands": "x3, x0, #0x10a"
+      },
+      {
+        "rva": "0x2f48628",
+        "mnemonic": "mov",
+        "operands": "w1, #0x1e"
+      },
+      {
+        "rva": "0x2f4862c",
+        "mnemonic": "b",
+        "operands": "#0x2f48640"
+      },
+      {
+        "rva": "0x2f48630",
+        "mnemonic": "adrp",
+        "operands": "x8, #0x4a96000"
+      },
+      {
+        "rva": "0x2f48634",
+        "mnemonic": "ldr",
+        "operands": "x2, [x19, #0xd8]"
+      },
+      {
+        "rva": "0x2f48638",
+        "mnemonic": "add",
+        "operands": "x3, x0, #0x2a3"
+      },
+      {
+        "rva": "0x2f4863c",
+        "mnemonic": "mov",
+        "operands": "w1, #0x9f"
+      },
+      {
+        "rva": "0x2f48640",
+        "mnemonic": "ldr",
+        "operands": "x8, [x8, #0x888]"
+      },
+      {
+        "rva": "0x2f48644",
+        "mnemonic": "blr",
+        "operands": "x8"
+      },
+      {
+        "rva": "0x2f48648",
+        "mnemonic": "ldrb",
+        "operands": "w8, [x0]"
+      },
+      {
+        "rva": "0x2f4864c",
+        "mnemonic": "cbz",
+        "operands": "w8, #0x2f48668"
+      },
+      {
+        "rva": "0x2f48650",
+        "mnemonic": "adrp",
+        "operands": "x8, #0x4ae5000"
+      },
+      {
+        "rva": "0x2f48654",
+        "mnemonic": "mov",
+        "operands": "x0, x19"
+      },
+      {
+        "rva": "0x2f48658",
+        "mnemonic": "mov",
+        "operands": "x1, x20"
+      },
+      {
+        "rva": "0x2f4865c",
+        "mnemonic": "mov",
+        "operands": "w2, #1"
+      },
+      {
+        "rva": "0x2f48660",
+        "mnemonic": "ldr",
+        "operands": "x8, [x8, #0x1b8]"
+      },
+      {
+        "rva": "0x2f48664",
+        "mnemonic": "blr",
+        "operands": "x8"
+      }
+    ]
+  }
+}

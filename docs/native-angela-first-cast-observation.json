@@ -1,0 +1,61 @@
+{
+  "recordedAt": "2026-10-28T13:37:39.758855+00:00",
+  "authority": "Native UI screenshots and passive source-bound endpoint observations; no synchronized differential capture or isolated damage attribution.",
+  "runtime": {
+    "apk": "12.1.1.6",
+    "resourceStartup": "patched 12.1.1.7",
+    "hostHeroConfigId": 142,
+    "hostGeneration": 24,
+    "mode": "tutorial",
+    "patchedDisplayName": "Scorchette"
+  },
+  "manualMovement": {
+    "beforeRaw": [
+      -53900,
+      0,
+      -53830
+    ],
+    "afterRaw": [
+      -31187,
+      0,
+      -30652
+    ],
+    "speedAdmitted": false,
+    "limits": "Separate captures span a long interval and user hold/tutorial control/autopath are not isolated.",
+    "privateCapturePaths": [
+      "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-before-manual-0715.json",
+      "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-after-manual-0720.json"
+    ]
+  },
+  "cast": {
+    "count": 16,
+    "captureManifest": "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-cast-01/capture.json",
+    "captureManifestSha256": "1763a6cbcabb224e1099cfa226ffe2854a7ebbc33e1352a3b858b18f8353be63",
+    "observed": "Frame04 contains five orange/red fireballs and Angela Spell1 pose.",
+    "isolatedDamageAdmitted": false,
+    "limits": [
+      "Target HP was already changing from teammate attacks. No native HP difference is attributed to S1.",
+      "Numeral5 on a buff icon is not bound to source passive layer count.",
+      "CUA host timestamps are not synchronized to passive frame-clock receipts. No latency or speed claim.",
+      "Active particle LOD, GPU program/globals and frame-aligned body/particle simulation are not read back."
+    ]
+  },
+  "imageSha256": {
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-cast-01/frame-00.png": "8eeb4922c7b7212462d4e9c295edb2f0d8541846281a222304d7a477206f6cbc",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-cast-01/frame-01.png": "8d833cd640fa0ffed840de0dfeff44910b47881455a2c7603a2d1a578cf6086d",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-cast-01/frame-02.png": "510d1cc4e488e64fd5f8e767920d50cab0a6f3b21b6b2155206bfbbc1483094f",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-cast-01/frame-03.png": "3f56d720a47ce9815d3184e7c8944e86898ce35cb458c3b6b459fe8f68e97bb3",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-cast-01/frame-04.png": "ead97cc1444982c92670be9b4c9809cd5374ca6645cf7806a43ae796e70febdc",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-cast-01/frame-05.png": "ca0769dbe12aac133d13cf62706f7b6efcc2cf43183ac8f06974eee0e3717ac6",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-cast-01/frame-06.png": "a68cc703a32048695b9f82688a3038c6e163b0c2d2e54807cd2e150ba6230b0d",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-cast-01/frame-07.png": "a72083e6091403f700254b815febb470998428e11cad67b1b17107130651329d",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-cast-01/frame-08.png": "3be33fecc02ef2284d445d4489ba08f8d90f34eafce6bcfde04d1b8adedc5327",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-cast-01/frame-09.png": "226b216cb10de8f545438b12d13fc84e4b8ffb3e5b0b390d33dbfad9376fc589",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-cast-01/frame-10.png": "2ac94be1ba06896d1596e1d4033530c6d245b6b892644fa94830ab8db61745f5",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-cast-01/frame-11.png": "730a8357101b3f8653dd513928599428792fd48118f4fca4d1ceb7c4277e5ced",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-cast-01/frame-12.png": "85650d8fd9a443186c5e077a1c00d9b1e29b729f530a06a6f9f39e26423cb5c7",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-cast-01/frame-13.png": "9f6d6718eb537270fe3fc90b0f2a3b14894e09ca982c923782800dd6df0a38f2",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-cast-01/frame-14.png": "0a2a4890deba4b3b30d1914648da1bfb7d24dce32c8c9c3565133e44a8b072c6",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-cast-01/frame-15.png": "30d9a975db16c2caecfd19f87f91575844f27d5031f4f87e6528664cebe88b86"
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "recordedAt": "2026-10-28T04:12:04.117925+00:00",
+  "authority": "Source/implementation consistency, browser GPU checks and scoped passive native tutorial observations; no full parity claim",
+  "checks": [
+    {
+      "command": "npm test",
+      "passed": 302,
+      "failed": 0,
+      "durationMs": 3931.622917,
+      "log": "/tmp/hok-native-body-validation-tests.log"
+    },
+    {
+      "command": "node --test tests/native-tutorial-lighting.test.mjs tests/native-tutorial-quality.test.mjs",
+      "passed": 9,
+      "failed": 0,
+      "durationMs": 110.767875,
+      "qualification": "New tutorial tests added after the302-test snapshot"
+    },
+    {
+      "command": "npm run build",
+      "result": "passed",
+      "viteSeconds": 3.67,
+      "log": "/tmp/hok-native-body-validation-build.log",
+      "warning": "Chunk-size advisory remains"
+    },
+    {
+      "command": "npm run build",
+      "result": "passed",
+      "viteSeconds": 6.0,
+      "log": "/tmp/hok-native-body-runtime-build.log",
+      "qualification": "Final build after tutorial evidence files were added; chunk-size advisory remains"
+    }
+  ],
+  "browser": {
+    "observed": [
+      "All three retained hero rigs rendered captured body program6 with explicit lighting/output inputs and animated skinning",
+      "Output-curve and half-linear branches visibly differ",
+      "Practice uses fixed authored HIGH hero lights/direction and reset/Gamma output",
+      "Arthur movement/facing/camera update kept the source shader visible without warnings/errors",
+      "New Angela match loaded after prior renderer teardown; body and native energy strip remained visible",
+      "Trail rendered at fractional source frame20.5 using recovered dense interpolation",
+      "No captured browser GPU warnings/errors"
+    ],
+    "proofImages": {
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-body-arthur-run-curve.png": "0569d4d466bb9ead0a25073336797de6ae788d7261ae34056d78e2c722727eff",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-body-arthur-half-linear.png": "7f25f4416fadc1ff1e42bf22f62f33127ee37f710219e67a068144c38f0a4cc9",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-body-angela-spell3.png": "2339e63683b3f68306e857dd91a133668b4f6f1b39b83b09ce824ead970a2f72",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-body-hou-yi-atk1.png": "280c54a63ff6e3c972d4a3acabce5777e004390dab43b1b90dead5462051e5df",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-body-practice-arthur.png": "7cccc85391f91c3522578f014e599379898dd94bcbdfa92cd9e56c20ac0fb623",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-body-practice-angela.png": "b29d9e664c20bae19812377278c5ea301a5e22450938e5aa77ce92f67eca0420",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-kill-trail-interpolated.png": "1af510d5ea12fe5ceb716157486e77f37155fe2a50d8128f5a2776cd097e2fec",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-onboarding-solarus.png": "960a9de34972022c2af436c34dad6d6625f1813907f256d21a3cc60c4a783197",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-tutorial-start.png": "2d1ba7127086960aa32743d62bd0ec0f7cfc25413976eb033860eaff3f39af2f"
+    }
+  },
+  "nativeTutorial": {
+    "observed": [
+      "Onboarding was beyond the historical legal gate; default Solarus selection confirmed through visibleUI",
+      "Current PID3236; allocated root and typed host hero169 positively bound",
+      "Captured selected tutorial CPU lighting/output inputs corroborate authored HIGH/Gamma profile",
+      "Observed model filenameLOD3 is retained qualityslot4; shadernameLOD2 is a separate fact",
+      "Movement gestures did not establish accepted movement; normalized endpoints remained unchanged"
+    ],
+    "limits": [
+      "Patched resource7/tutorial findings are not silently promoted to ordinary PvP or originalAPK6 resource state",
+      "No direct GPU program/uniform readback claim",
+      "No target native calls, process writes or ADB input injection",
+      "Manual joystick test requested asynchronously"
+    ]
+  },
+  "sourceFiles": {
+    "src/native-hero-body-material.ts": "4e80e19b7bf01df9fa9c2fd6c8d422a6100f81139d2e40817583958d4627dfe3",
+    "src/native-body-output-profile.ts": "710d3b9ff90ba58d2dc403bd7ce5a4eadf557e51a404e228123ed23bfee24af3",
+    "src/native-hero-light-direction-profile.ts": "a99ee5a72fe8c7c20e865fef7d4bec60cff284be6cd7150093dea64efdac91d2",
+    "src/native-practice-body.ts": "f65b70368172305892e80393064200f53066548120c68c5e5c38846e30350e84",
+    "src/native-battlefield.ts": "be19f014a44765890d57c71fb49f1d54551cc434cdac1fd451b6043d68f06ddc",
+    "src/native-body-viewer.ts": "b2d1f860018176f767f3e11f4c62d2d6d9a0ca2e9932586dca4deb85cef2950e",
+    "src/native-kill-banner.ts": "491310056148fc20f10631299395ea8d4412b8c1ee3f93093090efaced723507",
+    "src/native-kill-banner-animation.ts": "5a8a5a3f5552648fe1da2142d188ce549abdb4af41f157ca5e28a16c3e0ea65d",
+    "src/native-kill-queue.ts": "b245e09e604d03d9bc512150fcd2bdcb3a3a06324d303c8856c290f193102624",
+    "src/native-kill-queue-policy.ts": "9ab6a1d69e7e18ca15b324ba4a6a5f9393a1552410bd2e7849bd4c3bc8e017eb",
+    "src/native-kill-banner-viewer.ts": "2a8335d1394aab634fb7bfbcb9201140d9615270e43721793329f268a63b53f2",
+    "src/main.ts": "d1f7fdb95710e95b6b571e71241050ac7041e646820ec4c7b68cef3e224586c1",
+    "tests/native-practice-body.test.mjs": "27d3ceb1af42431e2c08700a16f11bc0a4ec8a95af070f76f8c951c64e8ad75e",
+    "tests/native-kill-queue.test.mjs": "6d0c43d4d013615fe5031501dff19158e022aaa7b8926933b4e3c466e746975e",
+    "tests/native-hero-body-material.test.mjs": "dfc071f36caeb3929b04bd0a8332a041a7c0ea9795bbc321192f2e2c30de7509",
+    "tests/native-tutorial-lighting.test.mjs": "7a16f8235edca31783ae0cc421241390e9a5b7de9d4dd551f94f41205d51ad7a",
+    "tests/native-tutorial-quality.test.mjs": "ca6e095b2be8decb954fa842e9fd2d2f2b7d734c612dff4be7d30c1d3c1d8a4a",
+    "public/reference/native-lighting/tutorial-state.json": "fd5ab4fdd9cbe9d7290f4effe4d7d6da32b271dd6de04967b5b478c59dcdf8d6",
+    "public/reference/native-lighting/tutorial-quality.json": "414784b7cbff3b5e43a723147b211808722adb39b3ec70edfcda61b85e14db36",
+    "public/reference/native-lighting/main-light-direction.json": "22a46bab62c3dca193e99474b2d0759e0f6fa9f2df7a4ecbae844c60eabe44fa",
+    "public/reference/native-lighting/shader-globals.json": "4ec785f9181c4f375a954ffbe0dfed9c868e52a7b1f2f98d633746e109935e38",
+    "public/reference/native-combat/tutorial-collision-snapshot.json": "7d7fd8d5ce2b722cef3e9475a34e16edbeae0d7c18655dfe28942a153430aad2",
+    "public/reference/native-kill-notify/dense-evaluator.json": "d29868b57d74af073f73f94b1b6afb9732a7a0a3a1e86c12c0bb8616783255ec",
+    "public/reference/native-kill-notify/queue-policy.json": "9af1facb573381a8da302644f6de8a20ffa63efa89999834364406b81ae28d4a"
+  },
+  "remaining": [
+    "Full native shader pass/quality/effect selection and paired pixel comparison",
+    "Outline factory has source/CPU verification only; no outline draw integrated yet",
+    "Current app animations remain30Hz/Three approximations; exact-channel helper and Arthur unresolved bindings remain separate",
+    "Native combat lifecycle/amount hooks, collision constructor causality, navigation and normal-mode verification",
+    "Complete menus, roster gameplay, backend/accounts and other full fidelity requirements remain unfinished"
+  ]
+}

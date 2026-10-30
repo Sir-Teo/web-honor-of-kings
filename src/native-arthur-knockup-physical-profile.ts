@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_KNOCKUP_PHYSICAL_SOURCE={"url": "/reference/native-combat/arthur-knockup-physical.json", "sha256": "1d15ce47de6dbd85a0b5cf810c6271292206014b85074a6d8712ba72489fb97c"} as const;

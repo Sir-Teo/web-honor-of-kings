@@ -1,0 +1,11 @@
+{
+  "sourceLedgerSha256": "3d4a3ed5ad0cae434792c8cfdc721d7577d9c8da00d7663ebb0ce18162c1fdf5",
+  "sourceResourceSha256": "9e7f905ccddb6fe516c68d0510f85b0d26a55f83772055e6ed39f6c7ad90e363",
+  "keyHashIndexAndTextOffsets": "all4passed",
+  "texts": {
+    "Equip_Title_chuji": "Basic",
+    "Equip_Title_zhongji": "Intermediate",
+    "Equip_Title_gaoji": "Advanced",
+    "Equip_Title_fumo": "Enchanted"
+  }
+}

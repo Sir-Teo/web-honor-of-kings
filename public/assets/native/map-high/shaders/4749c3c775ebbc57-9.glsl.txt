@@ -1,0 +1,186 @@
+#ifdef VERTEX
+#version 300 es
+
+#define HLSLCC_ENABLE_UNIFORM_BUFFERS 1
+#if HLSLCC_ENABLE_UNIFORM_BUFFERS
+#define UNITY_UNIFORM
+#else
+#define UNITY_UNIFORM uniform
+#endif
+#define UNITY_SUPPORTS_UNIFORM_LOCATION 1
+#if UNITY_SUPPORTS_UNIFORM_LOCATION
+#define UNITY_LOCATION(x) layout(location = x)
+#define UNITY_BINDING(x) layout(binding = x, std140)
+#else
+#define UNITY_LOCATION(x)
+#define UNITY_BINDING(x) layout(std140)
+#endif
+uniform 	vec4 hlslcc_mtx4x4unity_ObjectToWorld[4];
+uniform 	vec4 hlslcc_mtx4x4unity_MatrixVP[4];
+uniform 	vec4 _AlbedoMap_ST;
+uniform 	vec4 _LightmapST;
+uniform 	vec4 _CloudShadowParam;
+in highp vec4 in_POSITION0;
+in highp vec4 in_TEXCOORD0;
+in highp vec4 in_TEXCOORD1;
+out highp vec4 vs_TEXCOORD0;
+out mediump vec2 vs_TEXCOORD1;
+out mediump vec3 vs_TEXCOORD3;
+vec4 u_xlat0;
+vec4 u_xlat1;
+void main()
+{
+    u_xlat0 = in_POSITION0.yyyy * hlslcc_mtx4x4unity_ObjectToWorld[1];
+    u_xlat0 = hlslcc_mtx4x4unity_ObjectToWorld[0] * in_POSITION0.xxxx + u_xlat0;
+    u_xlat0 = hlslcc_mtx4x4unity_ObjectToWorld[2] * in_POSITION0.zzzz + u_xlat0;
+    u_xlat0 = u_xlat0 + hlslcc_mtx4x4unity_ObjectToWorld[3];
+    u_xlat1 = u_xlat0.yyyy * hlslcc_mtx4x4unity_MatrixVP[1];
+    u_xlat1 = hlslcc_mtx4x4unity_MatrixVP[0] * u_xlat0.xxxx + u_xlat1;
+    u_xlat1 = hlslcc_mtx4x4unity_MatrixVP[2] * u_xlat0.zzzz + u_xlat1;
+    gl_Position = hlslcc_mtx4x4unity_MatrixVP[3] * u_xlat0.wwww + u_xlat1;
+    vs_TEXCOORD0.xy = in_TEXCOORD0.xy * _AlbedoMap_ST.xy + _AlbedoMap_ST.zw;
+    vs_TEXCOORD0.zw = in_TEXCOORD1.xy * _LightmapST.xy + _LightmapST.zw;
+    u_xlat1.xy = u_xlat0.xz + _CloudShadowParam.xy;
+    vs_TEXCOORD3.xyz = u_xlat0.xyz;
+    u_xlat0.xy = u_xlat1.xy / _CloudShadowParam.zz;
+    vs_TEXCOORD1.xy = u_xlat0.xy;
+    return;
+}
+
+#endif
+#ifdef FRAGMENT
+#version 300 es
+
+precision highp float;
+precision highp int;
+#define HLSLCC_ENABLE_UNIFORM_BUFFERS 1
+#if HLSLCC_ENABLE_UNIFORM_BUFFERS
+#define UNITY_UNIFORM
+#else
+#define UNITY_UNIFORM uniform
+#endif
+#define UNITY_SUPPORTS_UNIFORM_LOCATION 1
+#if UNITY_SUPPORTS_UNIFORM_LOCATION
+#define UNITY_LOCATION(x) layout(location = x)
+#define UNITY_BINDING(x) layout(binding = x, std140)
+#else
+#define UNITY_LOCATION(x)
+#define UNITY_BINDING(x) layout(std140)
+#endif
+uniform 	vec4 _Time;
+uniform 	mediump vec3 _ExposureColor;
+uniform 	vec4 _Global_SphericalFog_CenterRadius1;
+uniform 	vec4 _Global_SphericalFog_CenterRadius2;
+uniform 	vec4 _Global_SphericalFog_CenterRadius3;
+uniform 	vec4 _Global_SphericalFog_CenterRadius4;
+uniform 	vec4 _Global_SphericalFog_Fade;
+uniform 	vec4 _Global_SphericalFog_Color;
+uniform 	mediump vec4 _TGFlowScaleSpeed;
+uniform 	mediump vec4 _TGShadowColor;
+uniform 	mediump float _Global_TGSphericalFog;
+uniform 	mediump float _Global_EnableTGCloudShadow;
+UNITY_LOCATION(0) uniform mediump sampler2D _AlbedoMap;
+UNITY_LOCATION(1) uniform mediump sampler2D _TGCloudShadowTex;
+UNITY_LOCATION(2) uniform mediump sampler2D _TGCloudShadowMask;
+UNITY_LOCATION(3) uniform mediump sampler2D _PositionColorMaskTex;
+in highp vec4 vs_TEXCOORD0;
+in mediump vec2 vs_TEXCOORD1;
+in mediump vec3 vs_TEXCOORD3;
+layout(location = 0) out mediump vec4 SV_Target0;
+vec3 u_xlat0;
+mediump vec4 u_xlat16_0;
+mediump vec3 u_xlat16_1;
+vec2 u_xlat2;
+mediump vec2 u_xlat16_2;
+bvec2 u_xlatb2;
+vec3 u_xlat3;
+mediump vec3 u_xlat16_4;
+vec3 u_xlat8;
+float u_xlat12;
+float u_xlat13;
+float u_xlat17;
+void main()
+{
+    u_xlat16_0 = texture(_AlbedoMap, vs_TEXCOORD0.xy);
+    u_xlat16_1.xyz = u_xlat16_0.xyz * _ExposureColor.xyz;
+    u_xlatb2.xy = lessThan(vec4(0.0, 0.0, 0.0, 0.0), vec4(_Global_TGSphericalFog, _Global_EnableTGCloudShadow, _Global_TGSphericalFog, _Global_TGSphericalFog)).xy;
+    u_xlat3.xyz = vs_TEXCOORD3.xyz + (-_Global_SphericalFog_CenterRadius1.xyz);
+    u_xlat12 = dot(u_xlat3.xyz, u_xlat3.xyz);
+    u_xlat12 = sqrt(u_xlat12);
+    u_xlat17 = _Global_SphericalFog_CenterRadius1.w + (-_Global_SphericalFog_Fade.x);
+    u_xlat3.x = _Global_SphericalFog_CenterRadius1.w + _Global_SphericalFog_Fade.x;
+    u_xlat3.x = (-u_xlat17) + u_xlat3.x;
+    u_xlat12 = (-u_xlat17) + u_xlat12;
+    u_xlat17 = float(1.0) / u_xlat3.x;
+    u_xlat12 = u_xlat17 * u_xlat12;
+    u_xlat12 = clamp(u_xlat12, 0.0, 1.0);
+    u_xlat17 = u_xlat12 * -2.0 + 3.0;
+    u_xlat12 = u_xlat12 * u_xlat12;
+    u_xlat12 = u_xlat12 * u_xlat17;
+    u_xlat3.xyz = vs_TEXCOORD3.xyz + (-_Global_SphericalFog_CenterRadius2.xyz);
+    u_xlat17 = dot(u_xlat3.xyz, u_xlat3.xyz);
+    u_xlat17 = sqrt(u_xlat17);
+    u_xlat3.x = _Global_SphericalFog_CenterRadius2.w + (-_Global_SphericalFog_Fade.x);
+    u_xlat8.x = _Global_SphericalFog_CenterRadius2.w + _Global_SphericalFog_Fade.x;
+    u_xlat8.x = (-u_xlat3.x) + u_xlat8.x;
+    u_xlat17 = u_xlat17 + (-u_xlat3.x);
+    u_xlat3.x = float(1.0) / u_xlat8.x;
+    u_xlat17 = u_xlat17 * u_xlat3.x;
+    u_xlat17 = clamp(u_xlat17, 0.0, 1.0);
+    u_xlat3.x = u_xlat17 * -2.0 + 3.0;
+    u_xlat17 = u_xlat17 * u_xlat17;
+    u_xlat17 = u_xlat17 * u_xlat3.x;
+    u_xlat3.xyz = vs_TEXCOORD3.xyz + (-_Global_SphericalFog_CenterRadius3.xyz);
+    u_xlat3.x = dot(u_xlat3.xyz, u_xlat3.xyz);
+    u_xlat3.x = sqrt(u_xlat3.x);
+    u_xlat8.x = _Global_SphericalFog_CenterRadius3.w + (-_Global_SphericalFog_Fade.x);
+    u_xlat3.z = _Global_SphericalFog_CenterRadius3.w + _Global_SphericalFog_Fade.x;
+    u_xlat3.xz = (-u_xlat8.xx) + u_xlat3.xz;
+    u_xlat8.x = float(1.0) / u_xlat3.z;
+    u_xlat3.x = u_xlat8.x * u_xlat3.x;
+    u_xlat3.x = clamp(u_xlat3.x, 0.0, 1.0);
+    u_xlat8.x = u_xlat3.x * -2.0 + 3.0;
+    u_xlat3.x = u_xlat3.x * u_xlat3.x;
+    u_xlat3.x = u_xlat3.x * u_xlat8.x;
+    u_xlat8.xyz = vs_TEXCOORD3.xyz + (-_Global_SphericalFog_CenterRadius4.xyz);
+    u_xlat8.x = dot(u_xlat8.xyz, u_xlat8.xyz);
+    u_xlat8.x = sqrt(u_xlat8.x);
+    u_xlat13 = _Global_SphericalFog_CenterRadius4.w + (-_Global_SphericalFog_Fade.x);
+    u_xlat8.z = _Global_SphericalFog_CenterRadius4.w + _Global_SphericalFog_Fade.x;
+    u_xlat8.xz = (-vec2(u_xlat13)) + u_xlat8.xz;
+    u_xlat13 = float(1.0) / u_xlat8.z;
+    u_xlat8.x = u_xlat13 * u_xlat8.x;
+    u_xlat8.x = clamp(u_xlat8.x, 0.0, 1.0);
+    u_xlat13 = u_xlat8.x * -2.0 + 3.0;
+    u_xlat8.x = u_xlat8.x * u_xlat8.x;
+    u_xlat8.x = u_xlat8.x * u_xlat13;
+    u_xlat12 = min(u_xlat17, u_xlat12);
+    u_xlat12 = min(u_xlat3.x, u_xlat12);
+    u_xlat12 = min(u_xlat8.x, u_xlat12);
+    u_xlat3.xyz = u_xlat16_1.xyz * _Global_SphericalFog_Fade.yyy + _Global_SphericalFog_Color.xyz;
+    u_xlat0.xyz = (-u_xlat16_0.xyz) * _ExposureColor.xyz + u_xlat3.xyz;
+    u_xlat0.xyz = vec3(u_xlat12) * u_xlat0.xyz + u_xlat16_1.xyz;
+    u_xlat16_1.xyz = (u_xlatb2.x) ? u_xlat0.xyz : u_xlat16_1.xyz;
+    if(u_xlatb2.y){
+        u_xlat0.xy = _Time.xx * _TGFlowScaleSpeed.zw;
+        u_xlat0.xy = fract(u_xlat0.xy);
+        u_xlat0.xy = vs_TEXCOORD3.xz * vec2(0.00999999978, 0.00999999978) + u_xlat0.xy;
+        u_xlat0.xy = u_xlat0.xy * _TGFlowScaleSpeed.xy;
+        u_xlat16_0.xyz = texture(_TGCloudShadowTex, u_xlat0.xy).xyz;
+        u_xlat16_2.xy = vs_TEXCOORD3.xz * vec2(0.699999988, 0.699999988) + vec2(50.0, 50.0);
+        u_xlat2.xy = u_xlat16_2.xy * vec2(0.00999999978, 0.00999999978);
+        u_xlat16_2.x = texture(_TGCloudShadowMask, u_xlat2.xy).x;
+        u_xlat16_2.x = u_xlat16_2.x * _TGShadowColor.w;
+        u_xlat16_0.xyz = u_xlat16_0.xyz * _TGShadowColor.xyz + vec3(-1.0, -1.0, -1.0);
+        u_xlat16_0.xyz = u_xlat16_2.xxx * u_xlat16_0.xyz + vec3(1.0, 1.0, 1.0);
+        u_xlat16_1.xyz = u_xlat16_0.xyz * u_xlat16_1.xyz;
+        u_xlat16_1.xyz = u_xlat16_1.xyz;
+    }
+    u_xlat16_0.xyz = texture(_PositionColorMaskTex, vs_TEXCOORD1.xy).xyz;
+    u_xlat16_4.xyz = u_xlat16_0.xyz + u_xlat16_0.xyz;
+    SV_Target0.xyz = u_xlat16_1.xyz * u_xlat16_4.xyz;
+    SV_Target0.w = u_xlat16_0.w * 2.0;
+    return;
+}
+
+#endif

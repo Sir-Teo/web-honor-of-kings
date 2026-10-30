@@ -1,0 +1,497 @@
+{
+  "checkpoint": "Arthur source Move12, prepared physical providers and retained direct predicates in Game",
+  "createdAt": "2026-10-29T11:38:08.563079+00:00",
+  "status": "Active core gameplay goal; fidelity remains unfulfilled",
+  "scope": "Core movement, charged targeting and combat scheduling only",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "98cdb402fd4387e35c4f83aca14a942a6d91a6d7a0ad104e6769adc22bd24849",
+      "bytes": 211223
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "1ec1638f65ca6849f49381aacf39dc175fe8c5873636011e2cb2959ebe9093a3",
+      "bytes": 29832
+    },
+    {
+      "path": "src/browser-arthur-move12.ts",
+      "sha256": "8b1fa5323bc038a68fb484f75df248fdc088c983e270ce720fd1890ba5352bcd",
+      "bytes": 7691
+    },
+    {
+      "path": "src/browser-arthur-prepared-move12.ts",
+      "sha256": "d524cbfb7f95c83e28946e8ff4db0a5fd11f3fd39343d9690348477cde74f302",
+      "bytes": 4841
+    },
+    {
+      "path": "src/native-arthur-move12-poststep-gate.ts",
+      "sha256": "d77a016c91f05857a63ee22d9b5d7e161c067dbbff7916e59e1d6d8a127c3e7c",
+      "bytes": 2311
+    },
+    {
+      "path": "src/native-arthur-move12-poststep-gate-profile.ts",
+      "sha256": "3e8d2942cd911b27f5af0350e34b27eb9e89e4be71816c839a685bb3d556cf52",
+      "bytes": 209
+    },
+    {
+      "path": "src/native-arthur-prepared-ground.ts",
+      "sha256": "9932a4df17b9d1f87c235dc9b39f92590b29284ec30177ca922c1adc9d3886a0",
+      "bytes": 5468
+    },
+    {
+      "path": "src/native-arthur-ground-candidate.ts",
+      "sha256": "f4a3a297324baa35c2c86a220b43087da85dbf07c49574ff825fa0beb89501aa",
+      "bytes": 3161
+    },
+    {
+      "path": "src/native-arthur-indexed-position-store.ts",
+      "sha256": "97e123a8b5a84ce5e3ae6133747631a16c003551a2d6bee12458c23111a7299e",
+      "bytes": 2137
+    },
+    {
+      "path": "src/native-arthur-indexed-position-store-profile.ts",
+      "sha256": "de7816ae0f344196b25278cd5a3a80e58187aebbfd4bdcc3d8c7722237746987",
+      "bytes": 213
+    },
+    {
+      "path": "src/native-arthur-direct-track-lifecycle.ts",
+      "sha256": "a944e4c055310c033628c5e1656a4059a9b50141074d66d907c02805dd500476",
+      "bytes": 3470
+    },
+    {
+      "path": "src/native-arthur-direct-track-lifecycle-profile.ts",
+      "sha256": "5a4121ac43165ddc921c469db42d6feb869b820de68c91fc3d745242edaf6bcd",
+      "bytes": 216
+    },
+    {
+      "path": "src/native-arthur-predicate-lifecycle.ts",
+      "sha256": "400550f894118da68ffe80cc4d71494c06ef5558623c0fa6be67d67095596a31",
+      "bytes": 4004
+    },
+    {
+      "path": "src/native-arthur-predicate-lifecycle-profile.ts",
+      "sha256": "3b141ada8fdb8d819ac5c95e5fc25f0d66f3759b4f4dedb1dffa9064e1d7195c",
+      "bytes": 210
+    },
+    {
+      "path": "src/browser-arthur-charged-root.ts",
+      "sha256": "91809587bc0743672357153b0558a6b0a21b6b921f3bbc710dcc12dabb1027c1",
+      "bytes": 3419
+    },
+    {
+      "path": "src/native-arthur-s1-target-offset.ts",
+      "sha256": "e74a1f8e294b4ddc04b556004b540eb95feba3606707f23a100309d93cc3e998",
+      "bytes": 2733
+    },
+    {
+      "path": "src/native-arthur-s1-dash-step.ts",
+      "sha256": "d1f746a5002ecfec45b46a38bb591c197fc8585c0df9bb3398b81a55df5f78af",
+      "bytes": 2785
+    },
+    {
+      "path": "src/native-arthur-s1-dash-profile.ts",
+      "sha256": "534dbd603cb302072a4572d1c8dc0d034e92dad2d21b5d063780bd89331cd7c3",
+      "bytes": 2914
+    },
+    {
+      "path": "src/native-arthur-s1-leave-position.ts",
+      "sha256": "af0ff3b468a92371103eed68d88f0528b96f69ff1cd25ee9dbb4e5b023cefa98",
+      "bytes": 2025
+    },
+    {
+      "path": "src/native-world-region-query.ts",
+      "sha256": "35b3968ccbb2a342aa46791ca2054f3001aa3ac441629100f5e73088119fa193",
+      "bytes": 4412
+    },
+    {
+      "path": "src/native-world-region-grid-profile.ts",
+      "sha256": "6ecb80cc09fcc22817bde17062f33862982c427a236f92747185e9426ccb4eb3",
+      "bytes": 13055
+    },
+    {
+      "path": "src/native-flat-navigation-resolver.ts",
+      "sha256": "22d6107a5b11d40ebf24021ca3998c458e185ad9ba5346d687b6dbc9c9ba3c0a",
+      "bytes": 9478
+    },
+    {
+      "path": "src/native-flat-navigation-mesh-profile.ts",
+      "sha256": "b446fe71963cdc5c85e2037ce1507f5c0d21282b78ae52b5042baf162a1959af",
+      "bytes": 119591
+    },
+    {
+      "path": "tests/browser-arthur-move12.test.mjs",
+      "sha256": "281a3760f957f66aa9e6f41aacc1a4601f04e183d82676fb6f661f0e60236eb4",
+      "bytes": 6404
+    },
+    {
+      "path": "tests/browser-arthur-prepared-move12.test.mjs",
+      "sha256": "48903e6adbca6969debc8ff3b23656701f1c8e9fb89f1508bf0a815bfa3cf0cc",
+      "bytes": 2281
+    },
+    {
+      "path": "tests/browser-arthur-move12-game.test.mjs",
+      "sha256": "b6c33fe33a5996d234a0e5423119b044ddd751328879d5138508759fc3b3ad86",
+      "bytes": 2497
+    },
+    {
+      "path": "tests/native-arthur-indexed-position-store.test.mjs",
+      "sha256": "26a4337b93590021e38f1e40d60117a5011a93682595982c4776be9616aca2f7",
+      "bytes": 2411
+    },
+    {
+      "path": "tests/native-arthur-prepared-ground.test.mjs",
+      "sha256": "c87015cd827512f4c83d8b6fde3321d758024541206a064f261a941b78647319",
+      "bytes": 3601
+    },
+    {
+      "path": "tests/native-arthur-move12-poststep-gate.test.mjs",
+      "sha256": "96e6371d47dd602cdf5cf14741439e2ff1b40cd39bdfe5f33ad0edabfcd2b466",
+      "bytes": 2786
+    },
+    {
+      "path": "tests/native-arthur-direct-track-lifecycle.test.mjs",
+      "sha256": "2d653694cda9d80cbea0e15d818ea2e96fca6278eaf5b2e71cc62847107f6335",
+      "bytes": 2739
+    },
+    {
+      "path": "tests/native-arthur-predicate-lifecycle.test.mjs",
+      "sha256": "389cfab1dbbaca498f9646da4fa4a0b386b22290a567a45e0070975bd36dde84",
+      "bytes": 3442
+    },
+    {
+      "path": "tests/browser-arthur-query-game.test.mjs",
+      "sha256": "9d63a29689f421c8d6c222d0874ba77ab33885632ce48ec514061a1f7730c515",
+      "bytes": 8677
+    },
+    {
+      "path": "tests/browser-arthur-charged-primary-game.test.mjs",
+      "sha256": "fc622d8eff365c87cd2d780d29caca2d08ed2d944bbc416fb044ad9faee48c1b",
+      "bytes": 8972
+    },
+    {
+      "path": "tests/browser-arthur-silence-game.test.mjs",
+      "sha256": "a4bbaddec6d89aa5cfd8c5cc49c8b560bd61ff334aec8b7ef4a058bd0899acef",
+      "bytes": 5252
+    },
+    {
+      "path": "tests/browser-arthur-marks-game.test.mjs",
+      "sha256": "82e424627f35143e38a8f24a087ca17300bab01826ed178507f287b7126dfa79",
+      "bytes": 7254
+    },
+    {
+      "path": "tests/browser-arthur-charged-root.test.mjs",
+      "sha256": "c7870d63049496584cad629e56c546ab562cdfdf38404af9bd27e2ad18f06275",
+      "bytes": 9467
+    },
+    {
+      "path": "tests/browser-arthur-s1-self.test.mjs",
+      "sha256": "511a88bfc6591117ca3487598dd7e6134c7823787ad367a592c51bfc5dd30c90",
+      "bytes": 6709
+    },
+    {
+      "path": "tests/browser-basic-cooldown.test.mjs",
+      "sha256": "670a43adc50035ffa8dd874388bf33c10233dedbd0e5b737d21e746b1f53ebab",
+      "bytes": 5396
+    },
+    {
+      "path": "tests/game.test.mjs",
+      "sha256": "41881aee8a618d084599c77d39348cdf9ed37dce23c489c4ae6fe390d5965984",
+      "bytes": 59686
+    },
+    {
+      "path": "tools/extraction/build_native_arthur_indexed_position_store.py",
+      "sha256": "1c987a8fec3b1696199b18c5cd0cd0512c132ef534b52415e267ecb0ce6b001e",
+      "bytes": 6487
+    },
+    {
+      "path": "tools/extraction/build_native_arthur_move12_poststep_gate.py",
+      "sha256": "087658a1bc08b436604ca0ccd711982e6f17b3c04495854cf365b683ce12dcf3",
+      "bytes": 6713
+    },
+    {
+      "path": "docs/native-browser-arthur-move12.md",
+      "sha256": "28a9124ba21ca3f16d1f42f918178855ddf0a1e1f594f9a77c6a1ebd05d96989",
+      "bytes": 3130
+    },
+    {
+      "path": "docs/native-arthur-prepared-ground.md",
+      "sha256": "4ee1b511b27648238d0f59fc5f02822669c0d987fd01fa1da8ab5babd54fd210",
+      "bytes": 2952
+    },
+    {
+      "path": "README.md",
+      "sha256": "ca6114d6b7680b7beaa91c27fc8241d6aa9f5a83af2cbc407242ff32511d1e87",
+      "bytes": 22497
+    },
+    {
+      "path": "docs/fidelity.md",
+      "sha256": "707f399d72fd144c14c9346c83b3fee5ab6e92fdeb78776a3aebfc8660cfbd85",
+      "bytes": 72240
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/arthur-a4-query.json",
+      "sha256": "80024c5ea13a51f0c825aae59a44b6e0a6a2bcc1f89b8556f2f6bbf27d0ed070",
+      "bytes": 43435
+    },
+    {
+      "path": "public/reference/native-combat/arthur-query-box.json",
+      "sha256": "a39972f70390a770c7b8abe8ffa3b943b752466a608196813b4fb4e422b6426d",
+      "bytes": 290004
+    },
+    {
+      "path": "public/reference/native-combat/arthur-primary-readmission.json",
+      "sha256": "4db499bc3dd999edcc4bfb03d1172c69835a2221048b4a07ffa89ade4f8b2430",
+      "bytes": 26692
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-charged.json",
+      "sha256": "8c9ac547b480f61a892ead52635bff35ea26994a110423cea1dda91c877a8fbd",
+      "bytes": 63104
+    },
+    {
+      "path": "public/reference/native-combat/arthur-mark-dispatch.json",
+      "sha256": "939fd4070b46321842373609aa48978dad66efa14d958f011096302e14464e06",
+      "bytes": 10049
+    },
+    {
+      "path": "public/reference/native-combat/arthur-silence.json",
+      "sha256": "a365421e2d154945a1edfe27e2e70b4fda9620f0459d6e515cbc4d2e5a29d5be",
+      "bytes": 49350
+    },
+    {
+      "path": "public/reference/native-combat/world-region-empty-query.json",
+      "sha256": "d43833d5a2f30c2c8cd47fccfa052095384b9af03a68106b07fccbc6abddd404",
+      "bytes": 56093
+    },
+    {
+      "path": "public/reference/native-combat/world-region-grid-counts.json",
+      "sha256": "0ebf8ee55186b6610e2b4b5f84c7e1b104692021a9fa5304fd4333c2cd1a029c",
+      "bytes": 56955
+    },
+    {
+      "path": "public/reference/native-combat/arthur-move12-poststep-gate.json",
+      "sha256": "75266064354bbaa601b040fc6b5e326194d3c6f64cd4fdec1b43be3aaf2f79ee",
+      "bytes": 19436
+    },
+    {
+      "path": "public/reference/native-combat/arthur-prepared-ground.json",
+      "sha256": "735806bb25eb2d91d63b0c5793d15a900369a5e6e18cc49163bcdbf4716202f1",
+      "bytes": 113575
+    },
+    {
+      "path": "public/reference/native-combat/arthur-ground-candidate.json",
+      "sha256": "ca9f23c66948c06f7fbb206513f567b545fb992177782e70d946a38128ae6a05",
+      "bytes": 77109
+    },
+    {
+      "path": "public/reference/native-combat/arthur-indexed-position-store.json",
+      "sha256": "e564c9f1a2f2a79c8fec9ee63a6b07fbdfef7fd89c45243a3de531a0e1a49022",
+      "bytes": 14217
+    },
+    {
+      "path": "public/reference/native-combat/arthur-direct-track-lifecycle.json",
+      "sha256": "d19c35e92b3697a575542e3e60824ed038ed1c36685e13e50254a1d593139008",
+      "bytes": 30926
+    },
+    {
+      "path": "public/reference/native-combat/arthur-predicate-lifecycle.json",
+      "sha256": "4a3257c9b6795a3842ac1836b06943014af07b994a7f6585e934c3bd9ccb6d79",
+      "bytes": 43034
+    },
+    {
+      "path": "public/reference/native-combat/arthur-target-clock-addendum.json",
+      "sha256": "ac18515aafdb512347360089fc9bfceec4380c02ed76ebf0fbf6c9d93da67549",
+      "bytes": 9636
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-offset-producer.json",
+      "sha256": "9579582f5a4e84419a6c6780d30b5c9466855f80399a211e678ebdc377f4ed99",
+      "bytes": 33512
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-dash-completion.json",
+      "sha256": "4d40bef8da4500e88afcc1e81eaec54fd9402ab80f41a55d124b00bd723f022b",
+      "bytes": 126310
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-position-commit.json",
+      "sha256": "ea9159d2ca01b9337b1494f420a2416ce4824d97ab603e013c4c4b8255dc944e",
+      "bytes": 57512
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-installed-receivers.json",
+      "sha256": "7bc015e6acb6560db50caec4b23af84b4b4a73fe8fc7da23d8ce377298d12d27",
+      "bytes": 32875
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-leave-position.json",
+      "sha256": "6074f659ef83ecca753bf04d928a5b1899b47523f636145fa12fecbcc7497efd",
+      "bytes": 145975
+    }
+  ],
+  "validation": {
+    "fullTests": {
+      "passed": 1573,
+      "failed": 0,
+      "durationMs": 13183.62125,
+      "log": {
+        "path": "/tmp/hok-move12-final-tests.log",
+        "sha256": "13b7a91b38741a866631fe5a4d022cbe6f01e657e1099b639e1257eb4a76b956",
+        "bytes": 162444
+      }
+    },
+    "productionBuild": {
+      "passed": true,
+      "viteSeconds": 5.14,
+      "log": {
+        "path": "/tmp/hok-move12-final-build.log",
+        "sha256": "2b043c5c3101685677c4dc3f2727d814083b5fe52e27a625ed63f8faa6afe751",
+        "bytes": 2421
+      },
+      "entry": {
+        "path": "dist/assets/index-Ds2bt7r7.js",
+        "sha256": "eb4e1ca444aacbd17d6c355aa404c58b87a59637aaa83f1398333a35f8164bef",
+        "bytes": 1217431
+      },
+      "battlefieldChunks": [
+        {
+          "path": "dist/assets/native-battlefield-BRmxuO42.js",
+          "sha256": "b4807e0971565f9b39eb3993f929e70a1306bd663df3cfec80170e0bb914719c",
+          "bytes": 149728
+        }
+      ]
+    },
+    "preparedDriverAndGame": {
+      "passed": 7,
+      "failed": 0,
+      "log": {
+        "path": "/tmp/hok-move12-providers.log",
+        "sha256": "994bcb85d4fbd8fb868d0d2468d66a034214fe7420b587a931774e6bd0b07fd5",
+        "bytes": 853
+      }
+    },
+    "adaptedRegressions": {
+      "passed": 107,
+      "failed": 0,
+      "log": {
+        "path": "/tmp/hok-move12-adapted.log",
+        "sha256": "5b3d3a5abbd03a113f81d97f307483b0679c5c5cdaf30f701e1421fb12c07307",
+        "bytes": 11240
+      }
+    },
+    "browser": {
+      "savedReceipt": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-move12-1029.json",
+        "sha256": "8e6e1ab137948ccde015abffbe496dd74658805959546c82ab6091d963359525",
+        "bytes": 2747
+      },
+      "savedScreenshot": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-move12-1029.png",
+        "sha256": "ee287527631e7962e64c77c36e3d1e80917f4110d9315374f58d35f196d7dd8c",
+        "bytes": 176155
+      },
+      "finalAttributes": {
+        "engine": "three.js r186",
+        "nativeArthurAuraPercent": "0",
+        "nativeArthurAuraQueries": "20",
+        "nativeArthurBasicHits": "22",
+        "nativeArthurBasicHurts": "22",
+        "nativeArthurBasicQueries": "23",
+        "nativeArthurBasicUnsupported": "0",
+        "nativeArthurChargedAdmitted": "10",
+        "nativeArthurChargedAnimationRequests": "3",
+        "nativeArthurChargedBaseRequests": "5",
+        "nativeArthurChargedBonusRequests": "5",
+        "nativeArthurChargedFallbacks": "0",
+        "nativeArthurChargedQueryRequests": "15",
+        "nativeArthurChargedQueryTargets": "5",
+        "nativeArthurChargedQueryUnsupported": "0",
+        "nativeArthurChargedQueryWorkers": "3",
+        "nativeArthurChargedRejected": "4",
+        "nativeArthurChargedRootCount": "0",
+        "nativeArthurChargedRootMs": "",
+        "nativeArthurDashLeaves": "2",
+        "nativeArthurDashSteps": "15",
+        "nativeArthurDashUnsupported": "1",
+        "nativeArthurDirectPublications": "6",
+        "nativeArthurIndicator": "true",
+        "nativeArthurMarkAdds": "2",
+        "nativeArthurMarkDamageRequests": "10",
+        "nativeArthurMovementMs": "516",
+        "nativeArthurMovementPercent": "3000",
+        "nativeArthurP5Requests": "10",
+        "nativeArthurPendingSelfRoots": "0",
+        "nativeArthurPlayerDashUnsupported": "",
+        "nativeArthurPlayerSilenced": "false",
+        "nativeArthurSilenceEntries": "2",
+        "nativeArthurSilenceLeaves": "2",
+        "nativeArthurUnsupportedAuras": "0",
+        "nativeBasicClip": "",
+        "nativeBasicClipSpeed": "",
+        "nativeNavigationContact": "false",
+        "nativeNavigationEntry": "",
+        "nativeNavigationReason": "",
+        "nativeNavigationResolved": "1440",
+        "nativeNavigationSegmentEntries": "0",
+        "nativeNavigationStatus": "idle",
+        "nativeNavigationUnsupported": "0",
+        "nativePresentationAlpha": "opaque",
+        "nativeProjectileCards": "0",
+        "nativeProjectileVisual": "source-lod4-fresh-local-cutout",
+        "nativeS1Active": "false",
+        "nativeS1Casts": "0",
+        "nativeS1ExtraChildren": "0",
+        "nativeS1ExtraEmissions": "0",
+        "nativeS1ExtraFanouts": "0",
+        "nativeS1MainChildren": "0",
+        "nativeS1RemainingMs": "0",
+        "nativeSelectedBasicSkill": "16600",
+        "nativeStructureAppliedHurts": "33",
+        "nativeStructureCounterPolicy": "source-kind1-pvp16-true",
+        "nativeStructurePendingHurts": "0",
+        "nativeStructureQueuedHurts": "33",
+        "nativeStructureReleased": "36",
+        "nativeUltimateMainMeshes": "0",
+        "nativeUltimateVisual": "source-lod4-prepared-main"
+      },
+      "warningErrors": [],
+      "captureLimit": "Saved later post-respawn battlefield view; not the earlier player root266 observation.",
+      "earlierToolObservation": {
+        "retention": "Recorded from CUA tool output for earlier tab8, before that tab closed; no standalone raw receipt or same-moment saved image",
+        "playerRootMs": 266,
+        "playerClip": "Spell1",
+        "playerClipSpeed": 1.0099999904632568,
+        "playerMotionUnsupported": "",
+        "aggregateMotionSteps": 15,
+        "aggregateMotionLeaves": 4,
+        "aggregateUnsupportedMotion": 3,
+        "aggregateDirectPublications": 12,
+        "qualification": "Aggregate counters include AI; not a paired native capture or isolated native damage comparison"
+      }
+    }
+  },
+  "integrated": [
+    "Game contact teleport removed; selected Move12 uses native offset-1500, speed30000, event delta, arrival clamp and common Leave through200ms root window.",
+    "Positive prepared primary Nav predicate and empty-world query supplied separately from C5/1ac poststep gate. CapturedC5=1/1ac=0 skips ordinary walking resolver.",
+    "Ground scalar becomes transformB0 after candidateXYZ physical storage. Only lockY changes stepY; selected Leave separately corrects destination height.",
+    "Query18 follows physical motion and precedes retained one-shot predicates29/30/31/direct32/33/34. False distance never retries. Direct contexts and independent full-frame buff startup retain request ordering.",
+    "Unknown motion branches hold the cast and report once; unconditional self/query tracks remain independent. No contact teleport or unconditional direct-hit fallback for unsupported motion."
+  ],
+  "preparedInputs": [
+    "Frozen primary map key0 and full cached grid/geometry; frame0 identity transform; include129,excluded0,secondary0.",
+    "Frozen category9 region counts empty, selected world snapshot0.",
+    "Unchanged source type0 template, C5true, no special1ac; indexed common transform, no parent, lockYfalse, no callback position mutation.",
+    "Selected common Leave with controller274=0, no dimension/field overrides. These are browser reconstruction inputs, not guarantees for every current native context.",
+    "Stable Unit IDs stand in for actor handles; chosen pre-entry/source-death cancellation, configured target shapes/Game-order candidate provider and unknown-family packet fallback remain explicit policies."
+  ],
+  "remaining": [
+    "Optimized destination projection when primary237f228 rejects: source template16a selects381a3ac\u2192238096c search with radius2200; exact search/probe/provider composition is in progress.",
+    "Null/stale actor1 Move11, alternate nav maps/frames, live controller interruption/input caching and nondefault callback effects.",
+    "Complete control-duration resistance, accepted-hit/HP pipeline, exact current query geometry/enumeration and native timing/pixel parity.",
+    "Other core gameplay systems and the remaining roster; current three-hero order is not a narrowed fidelity goal.",
+    "Authored realTimeMoveProtectTime66/protectDis10000/maxMoveDistance14500 upstream guard coverage is being checked separately from the resolved-offset/step fixtures; dynamic-target alternatives are not asserted closed."
+  ]
+}

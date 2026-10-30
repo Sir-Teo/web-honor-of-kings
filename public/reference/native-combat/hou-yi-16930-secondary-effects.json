@@ -1,0 +1,1626 @@
+{
+  "schemaVersion": 1,
+  "scope": "169300 literal function75 source-camp visibility contribution and11002 particle-only combine/request lifecycle; optional observers remain qualified",
+  "registration": {
+    "summaryPath": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/skillfunc-special-type75-1029-da/summary.json",
+    "summarySha256": "8d01a548fc2d7957f866c7dc885387678681b2e2bb4a2eebb4321985061787f0",
+    "ptLoadAddendumSha256": "f9db7e7e6ae412e2bc7bbfad2fef1761ca36badc760689096a42bb7d8fb3a0bc",
+    "actualSpecialMethodIndex": 4,
+    "attributeType": 75,
+    "callbackRva": "0x371ded0",
+    "pairedCaptures": [
+      {
+        "name": "special-method-4",
+        "bytesHex": "20a1b3f9720000b410dbe073730000b40000000000000000000000000000000001800100d0a2a7d3730000b4000000000000000000000000000000000000000010f57e23740000b4104f8443740000b400000000104a8042efb07bbcabffff6b0100000001000000d03e5efe7200000000000000000000002000000000000000",
+        "sha256": "9cc6a91517376dc9613509a564da7d4ad6e17af4aa0e9a617d486da3341beea2"
+      },
+      {
+        "name": "special-attribute-4",
+        "bytesHex": "1090acf9720000b4010000004b000000",
+        "sha256": "0e2f7b2c126cbef2933b89580ed349486ec081513a4c5fc244fc1e9aa7309ad3"
+      },
+      {
+        "name": "special-selected75-code",
+        "bytesHex": "e8a000f0011d40f920001fd6fe0f1ef8",
+        "sha256": "7aec3709760cd12a9ff6bbb7a410481024de5aa2f8aa5f0c02b56c462bc59c0f"
+      }
+    ],
+    "stableUsedBytes": true,
+    "fullMapsEqual": true
+  },
+  "relocationSlots": {
+    "0x4b3c038": "0x371da60",
+    "0x4b2afd0": "0x35976dc",
+    "0x4b2afe0": "0x3597870",
+    "0x4aeb3b8": "0x2fc8fb0",
+    "0x4bdb180": "0x40d68a4",
+    "0x4bdb130": "0x40d6418",
+    "0x4aec300": "0x2fdb66c",
+    "0x4ad0628": "0x2d2a760",
+    "0x4ae89c8": "0x2f8f288",
+    "0x4734d70": "0x2ac8c44",
+    "0x4ab2b18": "0x2ac8c3c"
+  },
+  "visibilityFixtures": [
+    {
+      "horizonEnabled": true,
+      "validTarget": true,
+      "validHorizon": true,
+      "initialKind1": 0,
+      "phases": [
+        {
+          "phase": 0,
+          "currentSourceCamp": 1,
+          "result": true,
+          "campKind1Counts": [
+            1,
+            0
+          ],
+          "campVisible18": [
+            1,
+            0
+          ],
+          "events": [
+            {
+              "operation": "link-add",
+              "sourceObjectId": 200,
+              "camp": 1,
+              "relationType": 4
+            },
+            {
+              "operation": "reverse-add",
+              "targetObjectId": 100
+            },
+            {
+              "operation": "visible-state-commit",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "phase": 2,
+          "currentSourceCamp": 1,
+          "result": true,
+          "campKind1Counts": [
+            0,
+            0
+          ],
+          "campVisible18": [
+            0,
+            0
+          ],
+          "events": [
+            {
+              "operation": "link-remove",
+              "sourceObjectId": 200,
+              "camp": 1,
+              "relationType": 4
+            },
+            {
+              "operation": "reverse-remove",
+              "targetObjectId": 100
+            },
+            {
+              "operation": "visible-state-commit",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "horizonEnabled": true,
+      "validTarget": true,
+      "validHorizon": true,
+      "initialKind1": 0,
+      "phases": [
+        {
+          "phase": 0,
+          "currentSourceCamp": 1,
+          "result": true,
+          "campKind1Counts": [
+            1,
+            0
+          ],
+          "campVisible18": [
+            1,
+            0
+          ],
+          "events": [
+            {
+              "operation": "link-add",
+              "sourceObjectId": 200,
+              "camp": 1,
+              "relationType": 4
+            },
+            {
+              "operation": "reverse-add",
+              "targetObjectId": 100
+            },
+            {
+              "operation": "visible-state-commit",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "phase": 0,
+          "currentSourceCamp": 1,
+          "result": true,
+          "campKind1Counts": [
+            2,
+            0
+          ],
+          "campVisible18": [
+            1,
+            0
+          ],
+          "events": [
+            {
+              "operation": "link-add",
+              "sourceObjectId": 200,
+              "camp": 1,
+              "relationType": 4
+            },
+            {
+              "operation": "reverse-add",
+              "targetObjectId": 100
+            }
+          ]
+        },
+        {
+          "phase": 2,
+          "currentSourceCamp": 1,
+          "result": true,
+          "campKind1Counts": [
+            1,
+            0
+          ],
+          "campVisible18": [
+            1,
+            0
+          ],
+          "events": [
+            {
+              "operation": "link-remove",
+              "sourceObjectId": 200,
+              "camp": 1,
+              "relationType": 4
+            },
+            {
+              "operation": "reverse-remove",
+              "targetObjectId": 100
+            }
+          ]
+        },
+        {
+          "phase": 2,
+          "currentSourceCamp": 1,
+          "result": true,
+          "campKind1Counts": [
+            0,
+            0
+          ],
+          "campVisible18": [
+            0,
+            0
+          ],
+          "events": [
+            {
+              "operation": "link-remove",
+              "sourceObjectId": 200,
+              "camp": 1,
+              "relationType": 4
+            },
+            {
+              "operation": "reverse-remove",
+              "targetObjectId": 100
+            },
+            {
+              "operation": "visible-state-commit",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "horizonEnabled": true,
+      "validTarget": true,
+      "validHorizon": true,
+      "initialKind1": 0,
+      "phases": [
+        {
+          "phase": 0,
+          "currentSourceCamp": 1,
+          "result": true,
+          "campKind1Counts": [
+            1,
+            0
+          ],
+          "campVisible18": [
+            1,
+            0
+          ],
+          "events": [
+            {
+              "operation": "link-add",
+              "sourceObjectId": 200,
+              "camp": 1,
+              "relationType": 4
+            },
+            {
+              "operation": "reverse-add",
+              "targetObjectId": 100
+            },
+            {
+              "operation": "visible-state-commit",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "phase": 2,
+          "currentSourceCamp": 2,
+          "result": true,
+          "campKind1Counts": [
+            1,
+            0
+          ],
+          "campVisible18": [
+            1,
+            0
+          ],
+          "events": [
+            {
+              "operation": "link-remove",
+              "sourceObjectId": 200,
+              "camp": 2,
+              "relationType": 4
+            },
+            {
+              "operation": "reverse-remove",
+              "targetObjectId": 100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "horizonEnabled": false,
+      "validTarget": true,
+      "validHorizon": true,
+      "initialKind1": 0,
+      "phases": [
+        {
+          "phase": 0,
+          "currentSourceCamp": 1,
+          "result": true,
+          "campKind1Counts": [
+            0,
+            0
+          ],
+          "campVisible18": [
+            0,
+            0
+          ],
+          "events": [
+            {
+              "operation": "link-add",
+              "sourceObjectId": 200,
+              "camp": 1,
+              "relationType": 4
+            },
+            {
+              "operation": "reverse-add",
+              "targetObjectId": 100
+            }
+          ]
+        },
+        {
+          "phase": 2,
+          "currentSourceCamp": 1,
+          "result": true,
+          "campKind1Counts": [
+            0,
+            0
+          ],
+          "campVisible18": [
+            0,
+            0
+          ],
+          "events": [
+            {
+              "operation": "link-remove",
+              "sourceObjectId": 200,
+              "camp": 1,
+              "relationType": 4
+            },
+            {
+              "operation": "reverse-remove",
+              "targetObjectId": 100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "horizonEnabled": true,
+      "validTarget": false,
+      "validHorizon": true,
+      "initialKind1": 0,
+      "phases": [
+        {
+          "phase": 0,
+          "currentSourceCamp": 1,
+          "result": false,
+          "campKind1Counts": [
+            0,
+            0
+          ],
+          "campVisible18": [
+            0,
+            0
+          ],
+          "events": []
+        },
+        {
+          "phase": 2,
+          "currentSourceCamp": 1,
+          "result": false,
+          "campKind1Counts": [
+            0,
+            0
+          ],
+          "campVisible18": [
+            0,
+            0
+          ],
+          "events": []
+        }
+      ]
+    },
+    {
+      "horizonEnabled": true,
+      "validTarget": true,
+      "validHorizon": false,
+      "initialKind1": 0,
+      "phases": [
+        {
+          "phase": 0,
+          "currentSourceCamp": 1,
+          "result": false,
+          "campKind1Counts": [
+            0,
+            0
+          ],
+          "campVisible18": [
+            0,
+            0
+          ],
+          "events": []
+        },
+        {
+          "phase": 2,
+          "currentSourceCamp": 1,
+          "result": false,
+          "campKind1Counts": [
+            0,
+            0
+          ],
+          "campVisible18": [
+            0,
+            0
+          ],
+          "events": []
+        }
+      ]
+    },
+    {
+      "horizonEnabled": true,
+      "validTarget": true,
+      "validHorizon": true,
+      "initialKind1": 255,
+      "phases": [
+        {
+          "phase": 0,
+          "currentSourceCamp": 1,
+          "result": true,
+          "campKind1Counts": [
+            0,
+            0
+          ],
+          "campVisible18": [
+            0,
+            0
+          ],
+          "events": [
+            {
+              "operation": "link-add",
+              "sourceObjectId": 200,
+              "camp": 1,
+              "relationType": 4
+            },
+            {
+              "operation": "reverse-add",
+              "targetObjectId": 100
+            },
+            {
+              "operation": "visible-state-commit",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "phase": 2,
+          "currentSourceCamp": 1,
+          "result": true,
+          "campKind1Counts": [
+            0,
+            0
+          ],
+          "campVisible18": [
+            0,
+            0
+          ],
+          "events": [
+            {
+              "operation": "link-remove",
+              "sourceObjectId": 200,
+              "camp": 1,
+              "relationType": 4
+            },
+            {
+              "operation": "reverse-remove",
+              "targetObjectId": 100
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "auxiliaryGateFixtures": [
+    {
+      "phase": 0,
+      "suppressed": true,
+      "executionValid": true,
+      "controllerValid": true,
+      "events": [
+        {
+          "operation": "secondary-add",
+          "combineId": 11002
+        }
+      ]
+    },
+    {
+      "phase": 0,
+      "suppressed": true,
+      "executionValid": false,
+      "controllerValid": true,
+      "events": []
+    },
+    {
+      "phase": 0,
+      "suppressed": true,
+      "executionValid": true,
+      "controllerValid": false,
+      "events": []
+    },
+    {
+      "phase": 2,
+      "suppressed": true,
+      "executionValid": true,
+      "controllerValid": true,
+      "events": [
+        {
+          "operation": "secondary-remove",
+          "combineId": 11002,
+          "layers": 1
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "suppressed": true,
+      "executionValid": false,
+      "controllerValid": true,
+      "events": [
+        {
+          "operation": "secondary-remove",
+          "combineId": 11002,
+          "layers": 1
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "suppressed": true,
+      "executionValid": true,
+      "controllerValid": false,
+      "events": []
+    }
+  ],
+  "auxiliary11002": {
+    "sourceTableSha256": "7c9d730f7404faa8c88a44f9f92863c576bf3883c4d5ed06485c1950091c3052",
+    "rowIndex": 5,
+    "rowSha256": "91739e47302221e1e1be26745764a991fe923dfe5a4f8114a882e1aa2308e135",
+    "row": {
+      "iCfgID": 11002,
+      "bDeadNoExec": 0,
+      "bMaintainDepend": 0,
+      "wChangeDurationProperty": 0,
+      "iDependCfgID": 0,
+      "iNeedCheckDependSkillSlotMask": 0,
+      "iMutexEffectType": -1,
+      "astMutexCfgIDs_bytes": {
+        "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "elementType": "ResDT_IntParamArrayNode",
+        "elements": [
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          }
+        ]
+      },
+      "astOverrideCfgIDs_bytes": {
+        "hex": "00000000000000000000000000000000",
+        "elementType": "ResDT_IntParamArrayNode",
+        "elements": [
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          }
+        ]
+      },
+      "iTriggerRate": 0,
+      "iCroupID": 0,
+      "bClearRule": 0,
+      "bRemoveRuleID": 0,
+      "bOverlayType": 0,
+      "bOverlayRule": 3,
+      "bOverlayMaxGrowType": 0,
+      "iOverlayFadeRate": 0,
+      "iDurationOverlayFadeCD": 0,
+      "iDurationOverlayFadeRate": 0,
+      "iValueReductParam": 0,
+      "iValueReductRate": 0,
+      "iOverlayMax": 1,
+      "bEffectType": 1,
+      "bEffectSubType": 0,
+      "bControlEffectType": 0,
+      "bShowType": 0,
+      "bFloatTextID": 0,
+      "bShowMultiFloatText": 0,
+      "bNotHostOnlyFloatText": 0,
+      "bFellowObjFloatText": 0,
+      "strIdSkillCombineName": {
+        "idHex": "0x6fd44bb5bc424928",
+        "kind": "StaticStringId2"
+      },
+      "strIdSkillCombineDesc": {
+        "idHex": "0x6fd44bb5bc4447a6",
+        "kind": "StaticStringId2"
+      },
+      "strIdUnactiveSkillCombineDesc": {
+        "idHex": "0x0000000000000000",
+        "kind": "StaticStringId2"
+      },
+      "strIdPrefab": {
+        "idHex": "0x366b7a00aad3ffb8",
+        "kind": "StaticStringId",
+        "dictionaryOffset": 14265832,
+        "text": "Actions/Buff/Jiansu",
+        "textHash": "0x7e4a4695064a5f57"
+      },
+      "iDuration": -1,
+      "iDurationGrow": 0,
+      "iChangeDurationPropertyRate": 0,
+      "iAdditionalCharingDuration": 0,
+      "iAdditionalCharingDurationGrowth": 0,
+      "iDurationMax": 0,
+      "astSkillFuncInfo_bytes": {
+        "hex": "ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "elementType": "ResDT_SkillFunc",
+        "elements": [
+          {
+            "nSkillFuncType": -1,
+            "dwSkillFuncFreq": 0,
+            "astSkillFuncParam_bytes": {
+              "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            },
+            "astSkillFuncGroup_bytes": {
+              "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            },
+            "astSkillFuncExtraParam_bytes": {
+              "hex": "00000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            }
+          },
+          {
+            "nSkillFuncType": -1,
+            "dwSkillFuncFreq": 0,
+            "astSkillFuncParam_bytes": {
+              "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            },
+            "astSkillFuncGroup_bytes": {
+              "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            },
+            "astSkillFuncExtraParam_bytes": {
+              "hex": "00000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            }
+          },
+          {
+            "nSkillFuncType": -1,
+            "dwSkillFuncFreq": 0,
+            "astSkillFuncParam_bytes": {
+              "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            },
+            "astSkillFuncGroup_bytes": {
+              "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            },
+            "astSkillFuncExtraParam_bytes": {
+              "hex": "00000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            }
+          },
+          {
+            "nSkillFuncType": -1,
+            "dwSkillFuncFreq": 0,
+            "astSkillFuncParam_bytes": {
+              "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            },
+            "astSkillFuncGroup_bytes": {
+              "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            },
+            "astSkillFuncExtraParam_bytes": {
+              "hex": "00000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "bSrcType": 0,
+      "bIsNotifyCSharp": 0,
+      "bIsShowBuff": 0,
+      "bShowBuffGroup": 0,
+      "bGroupCompactShowIndex": 0,
+      "iGroupCompactShowOffset": 0,
+      "iGrowthByTimeStart": 0,
+      "strIdIconPath": {
+        "idHex": "0x0000000000000000",
+        "kind": "StaticStringId"
+      },
+      "strIdUnactiveIconPath": {
+        "idHex": "0x0000000000000000",
+        "kind": "StaticStringId"
+      },
+      "bIsOnlyShowHostPlayerOriginateBuff": 0,
+      "bIsGroupBySrc": 0,
+      "bShowBuffPriority": 0,
+      "bGrowthType": 0,
+      "iGrowthBuffID": 0,
+      "iGrowthByTimeEnd": 0,
+      "iGrowthByTimeInterval": 0,
+      "bDynamicUpdateRule": 0,
+      "bIsInheritByKiller": 0,
+      "bEffectiveTargetType": 0,
+      "iLongRangeReduction": 0,
+      "bIsAssistEffect": 1,
+      "bAgeImmeExcute": 0,
+      "bAgeImmeStop": 0,
+      "bNotGetHate": 0,
+      "bIsInheritByHeroChange": 0,
+      "bStatSlotType": 0,
+      "strIdNameReplacement": {
+        "idHex": "0x0000000000000000",
+        "kind": "StaticStringId"
+      },
+      "strIdNameReplacementFriend": {
+        "idHex": "0x0000000000000000",
+        "kind": "StaticStringId"
+      },
+      "strIdNameReplacementEnemy": {
+        "idHex": "0x0000000000000000",
+        "kind": "StaticStringId"
+      },
+      "strIdNameReplacementColor": {
+        "idHex": "0x0000000000000000",
+        "kind": "StaticStringId"
+      },
+      "bTakeEffectCountMax": 0,
+      "bIsRecordTakeEffectCountWhenAddBuff": 0,
+      "bUsageType": 0,
+      "iSpecialPropertyShowPriority": 0,
+      "strIdSpecialPropertyShowName": {
+        "idHex": "0x0000000000000000",
+        "kind": "StaticStringId"
+      },
+      "bSpecialPropertyType": 0,
+      "bSpecialPropertyShowType": 0,
+      "bOpenFloatDigitIceEffect": 0,
+      "bCancelMergeFloatDigit": 0,
+      "bIsSpecilFloatDigit": 0,
+      "bCampImpKey": 0,
+      "bIconFrameType": 0,
+      "strIdIconFramePath": {
+        "idHex": "0x0000000000000000",
+        "kind": "StaticStringId"
+      },
+      "bIconGrayWhenInactive": 0,
+      "bIconGrayWhenActive": 0,
+      "dwTogetherUpdateGroupID": 0,
+      "iShowTime": 0,
+      "iGrowthLevelMax": 0,
+      "bIsShowMultiSameBuff": 0,
+      "bIsNeedRecoverEpEffect": 0,
+      "bBuffMeleeRemoteType": 0,
+      "bIsDisableStopActionWhenOverlayReplace": 0,
+      "bDonotRemoveWhenCallActorStateChange": 0,
+      "bPerformanceFlag": 0,
+      "bHurtCritTypeMask": 0,
+      "iIgnoreImmune": 0,
+      "bSpecialDigitType": 0
+    },
+    "logicalPath": "Actions/Buff/Jiansu",
+    "canonicalRawPath": "/rawassets/shared/actions/buff/jiansu.bytes",
+    "key": "d3990ce5e159cbbe",
+    "sourceSha256": "9c6301d4d06afb5a60c6d62cf71c19d2a619377e24af8f71197e0d7868361fd2",
+    "rawBytesHex": "e90300000e0100000000000000000000030000000400000073656c660000000006000000746172676574010000000600000062756c6c657402000000020000000c00000042756c6c6574507265666162b825727a000000000a0000005f42756c6c6574506f736119f372000000000000000000000000b80b00000001000000760de4118300000000010000000000000000000000000100000000000000e80300000400000000050000000001000000040500000000010000000842000000003d0000005072656661625f536b696c6c5f456666656374732f436f6d6d6f6e5f456666656374732f4a69616e53755f746f6e67796f6e675f30312e7072656661622105000000000300000034120000",
+    "program": {
+      "format": 1001,
+      "declaredBytes": 270,
+      "headerQwordRaw": "0x0",
+      "parameters": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        }
+      ],
+      "referenceParameterCount": 2,
+      "offset": 127,
+      "complete": true,
+      "referenceParameters": [
+        {
+          "offset": 64,
+          "name": "BulletPrefab",
+          "typeHash": "0x7a7225b8",
+          "value": "",
+          "type": "System.String"
+        },
+        {
+          "offset": 88,
+          "name": "_BulletPos",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "durationRaw": 3000,
+      "flags": 0,
+      "trackCount": 1,
+      "tracks": [
+        {
+          "index": 0,
+          "byteOffset": 127,
+          "typeHash": "0x11e40d76",
+          "bodyBytes": 131,
+          "kind": 0,
+          "enabled": true,
+          "flags": 0,
+          "flag9": 0,
+          "flagsAB": 0,
+          "rawIndex": 0,
+          "conditions": [],
+          "events": [
+            {
+              "index": 0,
+              "byteOffset": 153,
+              "startRaw": 0,
+              "durationRaw": 1000,
+              "properties": [
+                {
+                  "byteOffset": 165,
+                  "propertyIndex": 0,
+                  "byteLength": 5,
+                  "rawHex": "0001000000",
+                  "isReference": false
+                },
+                {
+                  "byteOffset": 175,
+                  "propertyIndex": 4,
+                  "byteLength": 5,
+                  "rawHex": "0001000000",
+                  "isReference": false
+                },
+                {
+                  "byteOffset": 185,
+                  "propertyIndex": 8,
+                  "byteLength": 66,
+                  "rawHex": "003d0000005072656661625f536b696c6c5f456666656374732f436f6d6d6f6e5f456666656374732f4a69616e53755f746f6e67796f6e675f30312e707265666162",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Prefab_Skill_Effects/Common_Effects/JianSu_tongyong_01.prefab"
+                },
+                {
+                  "byteOffset": 256,
+                  "propertyIndex": 33,
+                  "byteLength": 5,
+                  "rawHex": "0003000000",
+                  "isReference": false
+                }
+              ]
+            }
+          ],
+          "endByteOffset": 266
+        }
+      ],
+      "footerOffset": 266,
+      "footer": "0x1234"
+    },
+    "durationFixture": {
+      "requested": -1,
+      "actionLength": 1073741823,
+      "eventStart": 0,
+      "eventDuration": 357913941
+    },
+    "admissionFixtures": [
+      {
+        "incomingCombineId": 11002,
+        "contexts": [],
+        "events": [
+          {
+            "operation": "setIncomingOverlay",
+            "value": 1
+          }
+        ],
+        "admitted": true,
+        "incomingOverlay": 1
+      },
+      {
+        "incomingCombineId": 11002,
+        "contexts": [
+          {
+            "combineId": 11002
+          }
+        ],
+        "events": [
+          {
+            "operation": "stopOld",
+            "index": 0,
+            "arg1": 0,
+            "arg2": 0
+          },
+          {
+            "operation": "setIncomingOverlay",
+            "value": 1
+          }
+        ],
+        "admitted": true,
+        "incomingOverlay": 1
+      },
+      {
+        "incomingCombineId": 11002,
+        "contexts": [
+          {
+            "combineId": 169310
+          }
+        ],
+        "events": [
+          {
+            "operation": "setIncomingOverlay",
+            "value": 1
+          }
+        ],
+        "admitted": true,
+        "incomingOverlay": 1
+      }
+    ]
+  },
+  "code": [
+    {
+      "name": "registered75 literal handler",
+      "rva": "0x371da60",
+      "length": 1148,
+      "bytesHex": "ff8301d1fe6f01a9fa6702a9f85f03a9f65704a9f44f05a9889900b0f30300aa091041b9c0009052e13300910021a072083145f9e933003900013fd6680240f9a80700b4090d40b96a0a40b93f010a6b21070054094141f9e90600b4290d40b9088942b93f01086b61060054149e0090e00313aae1031f2ae2031f2a886647f900013fd6f803002a886647f9e00313aa41008052e2031f2a00013fd6f503002a886647f9e00313aa61008052e2031f2a00013fd6f603002a886647f9e00313aa81008052e2031f2a00013fd6681241b9df020071f403002ad6169f1a776200911f090071a0030054081c00351f07007181050054e80240f9480500b4090d40b96a2240b93f010a6bc1040054690240f96aa000b0035d40b9e10317aae203152ae403162a20ad40f948e947f900013fd640000014e2031f2af44f45a9e003022af65744a9f85f43a9fa6742a9fe6f41a9ff830191c0035fd61f070071c1080054e80240f9880800b4090d40b96a2240b93f010a6b01080054690240f96aa000b0035d40b9e10317aae203152ae403162a20ad40f948f147f900013fd65a00001428a300d008612991080140f9190140f9200342f9e00300b4080c40b9290b44b91f01096b61030054daa000d048e740f900013fd61f080071c3020054380080527ba000b007000014200342f91807001148e740f900013fd61f03006ba2010054680240f9095d40b91f03096be0feff5400ad40f9e10317aa68eb47f9e203152ae303182ae403162a00013fd6efffff179f060071ab110054940700377408083754091037340a183714012036680240f9699e00d08100805222008052004141f9285d42f900013fd622008052340f2837b2ffff1728a300d008612991080140f9190140f9200342f9e00300b4080c40b9290b44b91f01096b61030054daa000d048e740f900013fd61f080071c3020054380080527ba000b007000014200342f91807001148e740f900013fd61f03006ba2010054680240f9095d40b91f03096be0feff5400ad40f9e10317aa68f347f9e203152ae303182ae403162a00013fd6efffff179f0600710b0b005414050037f4050837d4061037b4071837940820377409283751000014680240f9699e00d0e1031f2a22008052004141f9285d42f900013fd6f4f70f36680240f9699e00d02100805222008052004141f9285d42f900013fd614f71736680240f9699e00d04100805222008052004141f9285d42f900013fd634f61f36680240f9699e00d06100805222008052004141f9285d42f900013fd654f52737b0ffff17680240f9699e00d0e1031f2a02008012004141f9285d42f900013fd674fa0f36680240f9699e00d02100805202008012004141f9285d42f900013fd694f91736680240f9699e00d04100805202008012004141f9285d42f900013fd6b4f81f36680240f9699e00d06100805202008012004141f9285d42f900013fd6d4f72736680240f9699e00d08100805202008012004141f9285d42f900013fd61401283602008012680240f9699e00d0a1008052004141f9285d42f900013fd62200805233ffff17e8a000f0011d40f920001fd6",
+      "sha256": "636f241602abd29d4b18b933bf977472061c6d27781bb93489bd7f0f90c12d02"
+    },
+    {
+      "name": "75 callback bridge",
+      "rva": "0x371ded0",
+      "length": 12,
+      "bytesHex": "e8a000f0011d40f920001fd6",
+      "sha256": "26824ca3cadce79371f042df03ed0a3dee68a22dea2fad058bc96ee1e52e713f"
+    },
+    {
+      "name": "target controller visibility entry/leave",
+      "rva": "0x35976dc",
+      "length": 816,
+      "bytesHex": "fe0f1cf8f85f01a9f65702a9f44f03a9090840f9284141f9480b00b40a0d40b9298942b95f01096bc10a0054f303042af403032af50300aae303022af60301aa290040f99f06003141000054345d40b9008540f9374141f9400100b40a0c40b9081141b95f01086bc100005488ac00d0213540b9e203142a086944f900013fd6e08640f9400100b4080c40b9e91241b91f01096bc1000054a80a40f989ac00d0013540b9287944f900013fd6a80a40f9184141f968aa00d0009340f917830491089142f900013fd6189340f9c90240f9001f40f9084340b91f0009eb81000054c90a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6c80240f9081f00f9c90640f9092300f9ca0a40f90a2700f9e80000b40a0d40b95f01096b81000054090940b929050011090900b9a80a40f9a9aa0090e103142ae203132ae40317aa23008052f44f43a9f65742a9f85f41a9004141f925dd41f9fe0744f8a0001fd6f44f43a9f65742a9f85f41a9fe0744f8c0035fd6fe0f1cf8f85f01a9f65702a9f44f03a9090840f9284141f9880b00b40a0d40b9298942b95f01096b010b0054f303042af403032af50300aaf60301aa290040f9a90300b42a0d40b9cb0a40b95f010b6b21030054008540f9374141f9600100b40a0c40b9081141b95f01086be100005488ac00d0e303022a213540b9e203142a087144f900013fd6e08640f9400100b4080c40b9e91241b91f01096bc1000054a80a40f989ac00d0013540b9288144f900013fd6a80a40f9184141f968aa00d0009340f917830491089142f900013fd6189340f9c90240f9001f40f9084340b91f0009eb81000054c90a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6c80240f9081f00f9c90640f9092300f9ca0a40f90a2700f9e80000b40a0d40b95f01096b81000054090940b929050011090900b9a80a40f9a9aa0090e103142ae203132ae40317aa03008012f44f43a9f65742a9f85f41a9004141f925dd41f9fe0744f8a0001fd6f44f43a9f65742a9f85f41a9fe0744f8c0035fd6",
+      "sha256": "d9ed1be05cd9eaa0720be43b1cf71212c97d3c3df6c2360807d336832b0b4fd5"
+    },
+    {
+      "name": "target perCamp mutation",
+      "rva": "0x2fc8fb0",
+      "length": 604,
+      "bytesHex": "fe0f1af8fc6f01a9fa6702a9f85f03a9f65704a9f44f05a928d400d0f30300aa20029052f703012ae1330039e1330091082945f94014a072f40304aaf503032af603022a00013fd6d70f003428cf00f008f947f91a0140f9480340f908ad41f908714d39e80e003439cf00f0614a40b918df00b039bf41f901010034280340f9c3e1009063f01791c2008052000140f908e347f900013fd69b0240f93b0500b4680f40b9890a40b91f01096ba1040054600b40f9690a40f9681b40b91f0009eb81000054691a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6680a40f9680b00f9690e40f9690f00f96a1240f96a1300f9e80000b40a0d40b95f01096b81000054090940b929050011090900b9880240f9163100b9880240f9172900b9fffe037121040054480340f908ad41f9080d44b9c8040034f7031faa1ae97bd33b0080529ce000d00c000014683640f9e103162a89c340f9e203152ae30314aa0001178b20013fd6f78200917b0700915f0317ebc0020054680a40f9085d40b97f0308eb20ffff54880240f908feffb4090d40b98a0a40b93f010a6b81fdff541b2900b9eaffff17683640f989e000d0ea060051e103162ae203152ae30314aa00150a8b28c140f900013fd6688640f9e80000b4090d40b96a1241b93f010a6b61000054292080520961007908d900d0e00313aa085d41f900013fd6614a40b901010034280340f9c3e1009063f01791e2008052000140f908e347f900013fd6f44f45a9f65744a9f85f43a9fa6742a9fc6f41a9fe0746f8c0035fd6",
+      "sha256": "c1da017b45a97f4db57591f98c3b1d7126bc3449f9380bbcd1397dba6bdfac26"
+    },
+    {
+      "name": "kind1 byte mutation",
+      "rva": "0x40d68a4",
+      "length": 172,
+      "bytesHex": "fe0f1df8f65701a9f44f02a9c84b0090f40300aac0009052f503012ae13300914014a07208e144f9d6009052f30303aa5614a072e20f00b900013fd6e80f40b9a800f83789c2358b2a2140394801080b0700001489c2358beb03084b2a2140394801080b5f012b6be833881a28210039c84b0090c0060011e1230091f5230039082945f900013fd6285800b0e00314aae10313aa089940f900013fd6f44f42a9f65741a9fe0743f8c0035fd6",
+      "sha256": "0c70b0fb32b3ff63bac01926456e0e8414f6a813ee15fa1646e584735bd56b99"
+    },
+    {
+      "name": "camp visibility recompute",
+      "rva": "0x40d6418",
+      "length": 424,
+      "bytesHex": "fe5fbda9f65701a9f44f02a9f30300aa08304039f40301aa480100346846c0391f010071ec000054684ac0391f0100718c000054684ec0391f0500718b000054680640f91fdd58f2600000543500805208000014680a40f91f0104f1081d0013e9a79f1a1f050071e8a79f1a3501080ac84b0090200090524014a07208f544f900013fd640040036c84600d0d75800b0e103152a08c941f9160140f9e80643f9c00240f900013fd6c00240f961624039e80643f900013fd6c00240f961664039e80643f900013fd6880240f9e80000b4090d40b98a0a40b93f010a6b6100005401b1403902000014e1031f2ac85800b0c00240f908c542f900013fd6c85800b0c00240f9082543f900013fd6686240391f01156b8003005468664039c8020034b5020037880240f9680200b4090d40b98a0a40b93f010a6be1010054082d40b91f11007181010054681e40b91f0100714c020054c84600b008f947f9080140f9080140f908ad41f9080943b9681e00b90a000014e00313aae103152ae20314aa04d1bb97b5000034681e40b91f0500714b0000547f1e00b9f44f42a9f65741a9fe5fc3a8c0035fd6",
+      "sha256": "bbfc87d8ac5295bb9307ffd3741827a430d484da56ab540e74651c546d4a146b"
+    },
+    {
+      "name": "actual visible18 commit prefix",
+      "rva": "0x2fca9a8",
+      "length": 64,
+      "bytesHex": "ff8301d1fe2300f9f44f05a928d40090f40300aa20008052e1330139e13301916014a072082545f9f30302aa00013fd6e83341399f1e00b988620039690240f9",
+      "sha256": "00e7626121ef971b050260db6786d2852b4235228f6b2b63f3e54ae9f3db1ba6"
+    },
+    {
+      "name": "function7 secondary tail",
+      "rva": "0x430fd38",
+      "length": 372,
+      "bytesHex": "68b640f9880a00b4080d40b9697241b91f01096b010a0054683e00d0e00313aa41018052e2031f2a086547f900013fd6680240f9080900b4090d40b96a0a40b93f010a6b81080054493b00b029e137910a5940b908610591290140f95f0100710801899a090140f9690700b4f403002a1f0400710b070054290d40b9080940b93f01086b81060054083e00b060b640f9081543f900013fd6080040f9480200b4090d40b9e20300aa0a0840b9681241b93f010a6ba101005488010035680240f9e93e00b0e10313aae303142ae4031f2ae5031f2a000141f9288141f900013fd61d000014681241b91f09007141030054680240f9ea3e00b00900eed2ffff04a9ff7f0ea9000141f948b140f9e92f00f9e97b00f9e2031f2ae3031f2ae4031f2ae6031f2ae9830391e7230191e103142a25008052ff230039e90b00f9ff03003900013fd6e0830391de75a897e0230191dc75a897f44f55a920008052f65754a9f85f53a9fa6752a9fe6f51a9fd8340f9ff830591",
+      "sha256": "04d1c44406f3b29e37b39fc2dc6d55bad10be09da93a0318136594571cd8b8be"
+    },
+    {
+      "name": "secondary add wrapper",
+      "rva": "0x2fdb66c",
+      "length": 136,
+      "bytesHex": "ff0301d1fe4f03a90800eed2ffff01a9ff230079ff0700f9e81700f988d800b0e4470039e317002908a141f985ec00b0e3630091a5801691e403009100013fd6f303002ae00f40f9800100b4080c40b9e92340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd660020012fe4f43a9ff030191c0035fd6",
+      "sha256": "d8b834163c8e12bc33ae5156b76082b5beff22366c68d1cc6279fe6582102c78"
+    },
+    {
+      "name": "current execution lookup",
+      "rva": "0x2d2a760",
+      "length": 68,
+      "bytesHex": "081440f9880100b4090d40b90a3040b93f010a6b0101005469e900d02961149100e940f928ed00b0210140f902bd47f940001fd688ec00b008e12a91000140f9c0035fd6",
+      "sha256": "913fd0da91117529858307a191b63b63720a1cb13bc57fe996626e99115ed66e"
+    },
+    {
+      "name": "secondary target role install",
+      "rva": "0x2fddad0",
+      "length": 212,
+      "bytesHex": "e80740f9a90240f9162540f9c08e40f9c82241b91f0009eb81000054a90a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6a80240f9c88e00f9a90640f9c99200f9aa0a40f9ca9600f9e80000b40a0d40b95f01096b81000054090940b929050011090900b9e80740f9890a40f9152540f9a0a640f9a85241b91f0009eb81000054891a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9",
+      "sha256": "31c10a15e06482376a1ee78dfea494c30e188226e897a557e4bfdc507030c667"
+    },
+    {
+      "name": "negative Action duration scaler",
+      "rva": "0x2d27844",
+      "length": 756,
+      "bytesHex": "ff0302d1fd7b02a9fc6f03a9fa6704a9f85f05a9f65706a9f44f07a9e20700b921160034152041b9f40300aabf060071ab1500543f0000710900b812e8a79f1a29b1811a7f000072aa129f1a4901090baa7e41d3297d4093ea0700f9e90b00f9297d159b2bfd7e936b0140b269250a9b290dd59a892201b989ae41b9e90f00f92913003449e400b0fa031faa1b01042a29d547f9330140f905000014e80f40f95a0700915f0308ebe011005489ca40f9080380525727089be80240f908ffffb40a03805249270a9b0a0d40b9290940b95f01096b41feff54091940b92a394092eafdff340b038052f8031faa4a7d0b9b5c6100d1297d1e531d71009149000034bd0340f9a06b78f8200e00b4b903188b080c40b9290b40b91f01096b810d0054080040f9080d40f900013fd648ec00f0f60300aa085145f900013fd6c80240f9e10300aae00316aa085d40f900013fd61f0000723613939ac00240f9a00800b4080c40b9c90a40b91f01096b21080054db010037080040f9083540f900013fd640010036c80240f9ebab40a9093180b9297d0a9b2afd7e934a0140b249250b9b290dd59a093100b9e80240f9c00240f9082940f9093040b9082141b93f01086b6d000054083000b9c00240f9080040f9087140f900013fd640030036e80740b9e800003648ec00f0c00240f9e103152a08a545f900013fd640020036c90240f9ecab40a9283580b90a7d0a9b4bfd7e936b0140b26a290c9b4a0dd59a2a3500b989c24839e9000034c00240f9093440b90a0040f92101084b487940f900013fd6e80240f9c00240f9082940f909284629012141b94801090b1f01016b8d03005448ec00f0089d45f900013fd618000014fb010037a06b78f8080040f9083540f900013fd640010036a86b78f8ebab40a9093180b9297d0a9b2afd7e934a0140b249250b9b290dd59a093100b9e90240f9a86b78f8292940f90a3140b9292141b95f01096b4d000054093100b99f0318eb60eeff54e80240f918630091091940b985ffff17f44f47a9f65746a9f85f45a9fa6744a9",
+      "sha256": "7905a7f52220ab1ce7b8420131596e353cd29ad88bb7686fd9e0ebd709cb52b3"
+    }
+  ],
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/hou-yi-16930-receivers.json",
+      "sha256": "efc5cd10345189d05493887a52d78ec2715482b43b57fc6b84b4390393035659"
+    },
+    {
+      "url": "/reference/native-combat/hou-yi-16930-impact.json",
+      "sha256": "73853cb5709a8a5f83cd19b9eb405ade3c0fbf74ad405d2cad73be8aa1b2f85c"
+    },
+    {
+      "url": "/reference/native-combat/arthur-cross-family-order.json",
+      "sha256": "f7cb4940361e76bdf9508c0e684ba1aff01d960b03fabcb5385f923bd558dd70"
+    },
+    {
+      "url": "/reference/native-combat/angela-s2-conditional-lifecycle.json",
+      "sha256": "c17a5dfae49c653075c29d2ee3c51db2ce582bf8329923c55dd38c6964aa54cd"
+    },
+    {
+      "url": "/reference/native-combat/angela-auxiliary-mark.json",
+      "sha256": "41b66ff5f2d088988da8db43980072fcc72fecc46ec1d416cd2dfb893067e48f"
+    },
+    {
+      "url": "/reference/native-projectiles/angela-s1-particle-lod-admission.json",
+      "sha256": "7cfb84fc8d5799ed65ec8bdcf06d2579bf65075bd2e6e6cb043878d0d465861e"
+    }
+  ],
+  "fixtureContract": {
+    "targetCalls": 0,
+    "visibility": "Whole original75 handler, target controller methods, perCamp/counter mutation/recompute; actualvisible18 commitprefix. Typed link managers recorded; pool contextrefresh/no-op and optional observer tails nonmutating. Prepared basehidden byte10=1/noothercounts.",
+    "auxiliary": "Original function7tail with controlled valid/stale executor/controller handles; add/removalrecorders. Original whole Action.SetDuration; eventclassification/scalability stubs tied to actualTriggerParticle Duration virtuale0true."
+  },
+  "limits": [
+    "Literal75sourcevalid branch reads CURRENTsourcecamp on eachphase, no savedcamp. Sourceinvalid fallback enumeratesothercamps; unsupported inhelper.",
+    "No directHP or movement/skillforbid request occurs inselected75branch; visibility relation/observer changes can affect targeting and actions, and are not assertednoop.",
+    "11002onlyTriggerParticle andallSkillFuncRecordsminus1 positivelyexclude configuredcorefunctionrequests. Actualparticle resources/receivers/rendercallbacks remain separate.",
+    "Negative11002durationmapslargefinite0x3fffffff, not infinite or authored3000 timer. Scalableevent1000 becomes357913941; actualphase2 one-layer same-ID removal normally ends it sooner.",
+    "Auxphase2 removaldoesnotrequirevalidoriginActionexecutionhandle, thoughsourcephase0adddoes. Target/controller/contextgates remainrequired.",
+    "Original source12.1.1.6 andretained runtime registry/code arequalified separately from arbitrary futurepatch overrides. NoGame/frozenhelper edits."
+  ]
+}

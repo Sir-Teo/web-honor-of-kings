@@ -1,0 +1,63 @@
+{
+  "recordedAt": "2026-10-27T23:56:19.757624+00:00",
+  "authority": "Browser integration verification; source evidence qualifications remain in linked reports",
+  "checks": [
+    {
+      "command": "npm test",
+      "passed": 148,
+      "failed": 0,
+      "qualification": "Snapshot before addition of native-minion-stats.test.mjs; includes all44 Game tests"
+    },
+    {
+      "command": "node --test tests/native-minion-stats.test.mjs",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "command": "npm run build",
+      "result": "passed",
+      "warning": "Vite chunk-size advisory remains"
+    }
+  ],
+  "browser": {
+    "url": "http://127.0.0.1:5173/",
+    "hero": "angela",
+    "observed": [
+      "Practice scene rendered",
+      "Magic category selected",
+      "Sparkling Sapphire MP+400 details",
+      "Purchased item appears in inventory",
+      "No captured warning/error console entries"
+    ],
+    "screenshot": "/Users/teodev/Developer/hok-reference/browser-proof/native-mana-shop-current.png"
+  },
+  "files": {
+    "src/game.ts": "b2736afe8c81f90ee4c137d14af211d4974ffa670449554eb9c92f2aaa8b8463",
+    "src/heroes.ts": "76c0605634e39720cd6e1bca4456fbd1c244561a488408a176b82564cbdfb828",
+    "src/native-baseline.ts": "d89542d28557290ec0f21e8102e1d63165d3755a682c2d8fc665c655c7e184ad",
+    "src/native-pool-ratio.ts": "f0cec7326937824c784fbf562ddafee1228d2464c2a273f3b4c223504da2bff8",
+    "src/native-skill-energy.ts": "4cde651585341042c6d175f40dbadc817966a47dfe8a035e5d8f242505216ed0",
+    "src/native-mitigation.ts": "ca77d8ab688e327cd3b051fde1c36479df6d6e512b1443929021f597135e4c01",
+    "src/native-skill-damage-profile.ts": "1d32a869d107482e3fffa6dda83d7c86afd9a44dbe34426275f0bf63e8c02ca0",
+    "src/native-minion-stats.ts": "6b9a954c489c1f6ad18a31d0e8d1215cc738b6a78b1fcea6113968acd06e2e0a",
+    "src/native-minion-stat-profile.ts": "36e5c9403465120d7662f249c0a33a7ff71ab3d9d72ec94a67979760d094713b",
+    "src/native-minion-growth-policy.ts": "efe5c54f2334735b6ae0c088b1c15f9555bd64021303da2677386c0b6abfa177",
+    "src/native-equipment-shop.ts": "59bc53b8df8cec49b5305d3bf08924ff7444b9f0873831e428a580ba3b9b3ae9",
+    "src/native-shop-root-policy.ts": "562bd79e152a87f87ca2a608ff0f8bd933b07a20f5be76ee91bcbedcdb74d342",
+    "tests/game.test.mjs": "4e3cb08b1df310a67ddd9f43cd13d929b2ec739a0f99fcf9cf750da7344a3a39",
+    "tests/native-minion-stats.test.mjs": "a87bca349b80d89480b6694afa408af1ebe5b5eb59d2a800d1467f9898587cd3",
+    "public/reference/native-skills/energy-cost-profile.json": "4baa48d2a69d16a74ef297769c50fef45266e14ac9fd1932cd33dece7d40a529",
+    "public/reference/native-combat/mitigation.json": "3b6d6c7aead55c317e1793c85664703195c074abf6fa7b946817a240e8824a94",
+    "public/reference/native-combat/skill-damage-types.json": "4a4e17910499a5a649caffa48cb4dff9385d831aa31b7f45e96d406dc587d4fe",
+    "public/reference/native-combat/fixed-clock.json": "b6981bbdf0402b633f2cc709026698e4446683a3dae56c46d3650b2f2ef1af65",
+    "public/reference/native-entities/minion-stat-profile.json": "a4ca30242b788faf5fa459e415a260b162ceba1d5be722456c8e36dfb164238f",
+    "public/reference/native-entities/value-wrapper-factory.json": "d32c6821b95a0fec531e40e20e968ebee784278763719d4fa22d792767c71cf8",
+    "public/reference/native-equipment-layout/root-policy.json": "0a8d1c22eef29b7d2deffcb5f9f52fe8813e10a6cf1af08bf3eafaa2c529e600"
+  },
+  "limits": [
+    "Not a native battle runtime comparison",
+    "No fidelity percentage assigned",
+    "Native mode/component selection, movement units/cadence and complete damage formulas unresolved",
+    "Hopper loaded source library but REA bridge timed out during background analysis"
+  ]
+}

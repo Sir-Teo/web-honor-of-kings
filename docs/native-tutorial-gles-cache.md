@@ -1,0 +1,9 @@
+# Bounded guest GLES cache inspection
+
+`public/reference/native-lighting/tutorial-gles-cache-feasibility.json` records a passive inspection of the tutorial process's loaded guest graphics libraries and four source-bound wrapper functions. The maps show emulator GLES wrappers, `libGLESv2_enc.so`, `libOpenglCodecCommon.so`, and `libOpenglSystemCommon.so`. A Vulkan loader is also mapped; loaded libraries alone do not identify the active draw API. Four copied vendor ELFs retain exact source paths/SHA256 hashes, and the selected runtime wrapper bytes match those artifacts.
+
+`GL2Encoder::s_glUniform4fv`775a4 validates type/location/count and forwards the caller's original values pointer to the saved encoder+1060 callback. Matrix4fv777e4 behaves similarly through+1088. The validation call does not receive the value array. The successful GetUniformfv75b68 path validates and then forwards the requested output buffer to+F98, rather than loading a local float/matrix cache in that wrapper. GLSharedGroup exports prove that program/type/location/sampler metadata exists; that metadata is not automatically a cache of arbitrary numeric uniform values.
+
+The current EGLThreadInfo accessorE6BC uses TPIDR_EL0 and TLS resolvers. This investigation has not anchored the active render thread's EGL/encoder instance through passive retained globals. No GL getter, function injection, command interception, ptrace, register request or target write was used to obtain one. Active program ID, `g_ColorMatrix` and `g_ExposureScale` therefore remain null in this ledger. The earlier source-predicted Unity globals retain their separate authority.
+
+This is a bounded unknown, not an assertion that every guest or host driver lacks a cache. Further progress would require a source-bound passive render-thread/context anchor and a demonstrated retained value store. The inspected validation/forwarding paths do not justify fabricating such values.

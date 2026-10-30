@@ -1,0 +1,246 @@
+{
+  "schema": 1,
+  "clips": [
+    {
+      "name": "Hit",
+      "source": {
+        "file_key": "d5ae446927418fd0",
+        "path_id": "-7016110370073646830",
+        "sha256": "7b9fe9ccefb8b24e58a29648064072bf2159c0a34d09119af67fe9d0d70de23a"
+      },
+      "file": "mst_bingxianwizard01_2023_low-777dfae7c56714bf-Hit-d5ae446927418fd0.json",
+      "duration": 0.5,
+      "track_count": 42,
+      "validation": {
+        "streamed_scalar_curves": 0,
+        "dense_scalar_curves": 98,
+        "constant_scalar_curves": 42,
+        "bindings": 42,
+        "resolved_tracks": 42,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 0.000982171058391934,
+        "quantized_dense_samples": 1666
+      }
+    },
+    {
+      "name": "Dead",
+      "source": {
+        "file_key": "7c32dd6aae027aa5",
+        "path_id": "6411490192886514709",
+        "sha256": "7dd0173be3798f17d8fe264644668ab135d36bd0f6d6962051dee917c9432b1e"
+      },
+      "file": "mst_bingxianwizard01_2023_low-777dfae7c56714bf-Dead-7c32dd6aae027aa5.json",
+      "duration": 1.5000001192092896,
+      "track_count": 42,
+      "validation": {
+        "streamed_scalar_curves": 0,
+        "dense_scalar_curves": 98,
+        "constant_scalar_curves": 42,
+        "bindings": 42,
+        "resolved_tracks": 42,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 0.0008539636302588027,
+        "quantized_dense_samples": 4606
+      }
+    },
+    {
+      "name": "Idle",
+      "source": {
+        "file_key": "21efad38d3086c80",
+        "path_id": "2038090431558198303",
+        "sha256": "0cc4abc2219bf1bfe4914ee424dbd28584a356bddb05ae24bf9925cdf1d46e80"
+      },
+      "file": "mst_bingxianwizard01_2023_low-777dfae7c56714bf-Idle-21efad38d3086c80.json",
+      "duration": 1.3333333730697632,
+      "track_count": 42,
+      "validation": {
+        "streamed_scalar_curves": 12,
+        "dense_scalar_curves": 86,
+        "constant_scalar_curves": 42,
+        "bindings": 42,
+        "resolved_tracks": 42,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 36,
+        "max_streamed_endpoint_error": 8.900848558202057e-09,
+        "max_quaternion_norm_error": 0.0009842160655381127,
+        "quantized_dense_samples": 3612
+      }
+    },
+    {
+      "name": "Run",
+      "source": {
+        "file_key": "2c4817aa3e02abdc",
+        "path_id": "-2442049766207409720",
+        "sha256": "02057f93a552c2c9259d3749e68983ab55b4daf45670de25e19f5c2cb767387c"
+      },
+      "file": "mst_bingxianwizard01_2023_low-777dfae7c56714bf-Run-2c4817aa3e02abdc.json",
+      "duration": 0.7333333492279053,
+      "track_count": 42,
+      "validation": {
+        "streamed_scalar_curves": 0,
+        "dense_scalar_curves": 98,
+        "constant_scalar_curves": 42,
+        "bindings": 42,
+        "resolved_tracks": 42,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 0.0009963844818777767,
+        "quantized_dense_samples": 2352
+      }
+    },
+    {
+      "name": "Stun",
+      "source": {
+        "file_key": "2b4baad9996aefd6",
+        "path_id": "-1959100885835024943",
+        "sha256": "e97da9431396e18e73f728ae4d49827580e2a1ba185d54b17bfb08d5dfbfd44c"
+      },
+      "file": "mst_bingxianwizard01_2023_low-777dfae7c56714bf-Stun-2b4baad9996aefd6.json",
+      "duration": 1.3333333730697632,
+      "track_count": 42,
+      "validation": {
+        "streamed_scalar_curves": 16,
+        "dense_scalar_curves": 82,
+        "constant_scalar_curves": 42,
+        "bindings": 42,
+        "resolved_tracks": 42,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 44,
+        "max_streamed_endpoint_error": 2.1262038574221265e-08,
+        "max_quaternion_norm_error": 0.0009736928254878707,
+        "quantized_dense_samples": 3444
+      }
+    },
+    {
+      "name": "Atk2",
+      "source": {
+        "file_key": "bf81ed0d8d4b0b52",
+        "path_id": "8609379331933538823",
+        "sha256": "083845737af3780e7b8621763971152c6d9e0bc579b7082f3f4b82cfd4ace738"
+      },
+      "file": "mst_bingxianwizard01_2023_low-777dfae7c56714bf-Atk2-bf81ed0d8d4b0b52.json",
+      "duration": 1.3333333730697632,
+      "track_count": 42,
+      "validation": {
+        "streamed_scalar_curves": 3,
+        "dense_scalar_curves": 98,
+        "constant_scalar_curves": 42,
+        "bindings": 45,
+        "resolved_tracks": 42,
+        "property_tracks": 3,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 0.000993743628568522,
+        "quantized_dense_samples": 4116
+      }
+    },
+    {
+      "name": "Atk1",
+      "source": {
+        "file_key": "cc4708b01e82c72e",
+        "path_id": "2409048987157527841",
+        "sha256": "d5df28009258de3f7c6478fc3cde55875efccb8fc3a752e97f0aa009f6073d5d"
+      },
+      "file": "mst_bingxianwizard01_2023_low-777dfae7c56714bf-Atk1-cc4708b01e82c72e.json",
+      "duration": 1.3333333730697632,
+      "track_count": 42,
+      "validation": {
+        "streamed_scalar_curves": 3,
+        "dense_scalar_curves": 98,
+        "constant_scalar_curves": 42,
+        "bindings": 45,
+        "resolved_tracks": 42,
+        "property_tracks": 3,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 0.0009924782184591585,
+        "quantized_dense_samples": 4116
+      }
+    },
+    {
+      "name": "Swoon",
+      "source": {
+        "file_key": "9fa549d02ddf3b3d",
+        "path_id": "2933184028804797476",
+        "sha256": "9a9af6fd12fdab772d2e186f974dd58cd551c152a763d3f3030cb42daba7290b"
+      },
+      "file": "mst_bingxianwizard01_2023_low-777dfae7c56714bf-Swoon-9fa549d02ddf3b3d.json",
+      "duration": 1.3333333730697632,
+      "track_count": 42,
+      "validation": {
+        "streamed_scalar_curves": 16,
+        "dense_scalar_curves": 82,
+        "constant_scalar_curves": 42,
+        "bindings": 42,
+        "resolved_tracks": 42,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 44,
+        "max_streamed_endpoint_error": 2.1262038574221265e-08,
+        "max_quaternion_norm_error": 0.0009736928254878707,
+        "quantized_dense_samples": 3444
+      }
+    },
+    {
+      "name": "Run2",
+      "source": {
+        "file_key": "57d2f99e25a2069b",
+        "path_id": "-4400523267708209576",
+        "sha256": "5e29c620eb9f025c4ee22e3419363c6cf8c335a6b94f2b10e5124d8c46a91321"
+      },
+      "file": "mst_bingxianwizard01_2023_low-777dfae7c56714bf-Run2-57d2f99e25a2069b.json",
+      "duration": 0.5333333611488342,
+      "track_count": 42,
+      "validation": {
+        "streamed_scalar_curves": 0,
+        "dense_scalar_curves": 98,
+        "constant_scalar_curves": 42,
+        "bindings": 42,
+        "resolved_tracks": 42,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 0.0008580297086481226,
+        "quantized_dense_samples": 1764
+      }
+    },
+    {
+      "name": "Atk3",
+      "source": {
+        "file_key": "523441a8c0792cd0",
+        "path_id": "-7159126443960453375",
+        "sha256": "35cc32f064462c29a106257cc39ffbba14a7ffcf7a8956c1510274fb10111803"
+      },
+      "file": "mst_bingxianwizard01_2023_low-777dfae7c56714bf-Atk3-523441a8c0792cd0.json",
+      "duration": 1.3333333730697632,
+      "track_count": 42,
+      "validation": {
+        "streamed_scalar_curves": 3,
+        "dense_scalar_curves": 98,
+        "constant_scalar_curves": 42,
+        "bindings": 45,
+        "resolved_tracks": 42,
+        "property_tracks": 3,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 0.0009735888196031883,
+        "quantized_dense_samples": 4116
+      }
+    }
+  ],
+  "errors": []
+}

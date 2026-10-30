@@ -1,0 +1,635 @@
+{
+  "schema": 1,
+  "apkVersion": "12.1.1.6",
+  "apkSha256": "1704febca36a0540b23780a7cf76bba5af9fff37f846444b4f8b55be11387e6f",
+  "hero": "hou-yi",
+  "bankKind": "VO",
+  "language": "EN",
+  "resourceVersion": "12.1.1.6",
+  "logicalPackagePath": "RawAssets/HOK/Common/Sound/Android_LOD3_PCK/EN/Hero_HouYi_VO.pck",
+  "packageKey": "7e1577dd4c258577",
+  "packageSha256": "adcedc421cf332b524bd5eb6919bd971c48ff3e49f0f000121b1f1944b1dee4a",
+  "bankId": 1777828772,
+  "bankSha256": "2fb90fa92cdd4ade77b0451573c2a79bb7fb879a3c6344a96b2b055d314cc77c",
+  "bankVersion": 135,
+  "registry": {
+    "sourceKey": "52cbb8a240b51faf",
+    "sha256": "1fc4f8e1d6649c2448585096d90266c4a4392883bebcbb93525d409734b7b5fc",
+    "entries": 41932,
+    "consumed": 1950360
+  },
+  "media": [
+    {
+      "mediaId": 61136590,
+      "file": "hou-yi-61136590.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-61136590.wav",
+      "sha256": "c4f291c16f42b1394f48a10f01df6a2f504bfef77e4fcda215dbfc5d81131352",
+      "sourceWemSha256": "561f5754dab248550390fe31a0b289967dd683dab64c2f3cf75a7f4b789bee55",
+      "sourceBankDataOffset": 288,
+      "sourcePackageOffset": 376,
+      "sourceBytes": 3805,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 52308,
+      "sampleWidthBytes": 2,
+      "duration": 1.453
+    },
+    {
+      "mediaId": 85678007,
+      "file": "hou-yi-85678007.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-85678007.wav",
+      "sha256": "b2da0b401cb96f35174a36ce5769ee962126da4499892573843720409342df8f",
+      "sourceWemSha256": "48a3ea1b410219d67c0fe23f877b5e964ec3bf74009b3c22f28faa754f0154bd",
+      "sourceBankDataOffset": 4096,
+      "sourcePackageOffset": 4184,
+      "sourceBytes": 5177,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 58195,
+      "sampleWidthBytes": 2,
+      "duration": 1.6165277777777778
+    },
+    {
+      "mediaId": 141860714,
+      "file": "hou-yi-141860714.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-141860714.wav",
+      "sha256": "1805fbe52a78e37c570c99ecc9a33b7b359d2ecc86b29d9e131dbf564fec4997",
+      "sourceWemSha256": "60e93014b9f1d4db05ce227326337581c391519d8172b315664f8747c0a322af",
+      "sourceBankDataOffset": 9280,
+      "sourcePackageOffset": 9368,
+      "sourceBytes": 4586,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 52607,
+      "sampleWidthBytes": 2,
+      "duration": 1.4613055555555556
+    },
+    {
+      "mediaId": 167971384,
+      "file": "hou-yi-167971384.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-167971384.wav",
+      "sha256": "764d6314e57e397ee4704ccab8f152ea3e7d0d571ee5683034bdc01c9c0740fa",
+      "sourceWemSha256": "3d16adee240c906bc30102b5bd6a90bbb419798ed2ed5a212b427edae0263ce9",
+      "sourceBankDataOffset": 13872,
+      "sourcePackageOffset": 13960,
+      "sourceBytes": 7928,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 100560,
+      "sampleWidthBytes": 2,
+      "duration": 2.7933333333333334
+    },
+    {
+      "mediaId": 188679619,
+      "file": "hou-yi-188679619.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-188679619.wav",
+      "sha256": "f47cb0c59dacabfa8b76be7c6186a9d51bfa079f00f28168afeb5fbead8b7a4c",
+      "sourceWemSha256": "de7e796f774a60e8c1ce11fdd5ea770d1f4e7f6dc432849de7f01969a148e6c6",
+      "sourceBankDataOffset": 21808,
+      "sourcePackageOffset": 21896,
+      "sourceBytes": 5196,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 58800,
+      "sampleWidthBytes": 2,
+      "duration": 1.6333333333333333
+    },
+    {
+      "mediaId": 246223965,
+      "file": "hou-yi-246223965.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-246223965.wav",
+      "sha256": "c02b386e40ba8751ac57fa19bb4bfd2ca3c92e2fcb87403c2c02223a2a729738",
+      "sourceWemSha256": "639316e821d69aab988c0b0740cd0cdb96dd0ed5cc3232d69de41732c740de9d",
+      "sourceBankDataOffset": 27008,
+      "sourcePackageOffset": 27096,
+      "sourceBytes": 7403,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 80400,
+      "sampleWidthBytes": 2,
+      "duration": 2.2333333333333334
+    },
+    {
+      "mediaId": 255010709,
+      "file": "hou-yi-255010709.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-255010709.wav",
+      "sha256": "58722ca1ee9ed6f71c1c6243b3294b0385cff39269555cf96d662a48037da8e9",
+      "sourceWemSha256": "5c9381576498bd2ff4a39d221465b456b8d18b26eddb073619f1299a2220be0b",
+      "sourceBankDataOffset": 34416,
+      "sourcePackageOffset": 34504,
+      "sourceBytes": 17086,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 163800,
+      "sampleWidthBytes": 2,
+      "duration": 4.55
+    },
+    {
+      "mediaId": 336003495,
+      "file": "hou-yi-336003495.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-336003495.wav",
+      "sha256": "0007c69a6764886b53906bc5d98898e3f711789bb481f118bc9bfb6d53fc33d8",
+      "sourceWemSha256": "bb7368178270c6f3f13fa1166ddd54255cd11e5d832acad04bd79fc73f3a5324",
+      "sourceBankDataOffset": 51504,
+      "sourcePackageOffset": 51592,
+      "sourceBytes": 4614,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 53841,
+      "sampleWidthBytes": 2,
+      "duration": 1.4955833333333333
+    },
+    {
+      "mediaId": 397828160,
+      "file": "hou-yi-397828160.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-397828160.wav",
+      "sha256": "dc670794ca3e0e924c86a1aac3addd13c64ecc4b1a47cd25156d0d0394f22069",
+      "sourceWemSha256": "57fe0d36700b6c32f978484ae94cdb2cfb0662d00649ea0fc62342c00a6b8e0a",
+      "sourceBankDataOffset": 56128,
+      "sourcePackageOffset": 56216,
+      "sourceBytes": 5642,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 59400,
+      "sampleWidthBytes": 2,
+      "duration": 1.65
+    },
+    {
+      "mediaId": 505913907,
+      "file": "hou-yi-505913907.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-505913907.wav",
+      "sha256": "2873dc7580f4750d3e33ffb8921a8efac712a88974e3c993c6c65e4ec62b08d0",
+      "sourceWemSha256": "b0c9e7f0163c4b361bcf91ac4ac1cc43c6d039693191730ceabd492a72bcb4c1",
+      "sourceBankDataOffset": 61776,
+      "sourcePackageOffset": 61864,
+      "sourceBytes": 5398,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 63156,
+      "sampleWidthBytes": 2,
+      "duration": 1.7543333333333333
+    },
+    {
+      "mediaId": 514719722,
+      "file": "hou-yi-514719722.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-514719722.wav",
+      "sha256": "2241527d00db4a055a09b75017f0ad8e94468fed49f2fc93468f89e615bc4d37",
+      "sourceWemSha256": "52823062c3dd38261848879778493fe581116e253e8168a7a42768879bd26e40",
+      "sourceBankDataOffset": 67184,
+      "sourcePackageOffset": 67272,
+      "sourceBytes": 11537,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 120600,
+      "sampleWidthBytes": 2,
+      "duration": 3.35
+    },
+    {
+      "mediaId": 545512590,
+      "file": "hou-yi-545512590.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-545512590.wav",
+      "sha256": "c2c3c40c8e4618b7b51343105c2e3b41061c45a666b60c4c641c48b7007a35ff",
+      "sourceWemSha256": "072d49190539cad7e0fc6c572eb7956092cbe8b1250dc6449ff1a2e9c55e20b4",
+      "sourceBankDataOffset": 78736,
+      "sourcePackageOffset": 78824,
+      "sourceBytes": 4644,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 59412,
+      "sampleWidthBytes": 2,
+      "duration": 1.6503333333333334
+    },
+    {
+      "mediaId": 586490576,
+      "file": "hou-yi-586490576.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-586490576.wav",
+      "sha256": "54a4a3c8ee398194733c019cde01ff7581a369a13fc84404472243aeb520e419",
+      "sourceWemSha256": "bced1a8a3c50e42a37234b20fc5d28323cba571ef8043cb453f39b1144feca16",
+      "sourceBankDataOffset": 83392,
+      "sourcePackageOffset": 83480,
+      "sourceBytes": 10617,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 128400,
+      "sampleWidthBytes": 2,
+      "duration": 3.566666666666667
+    },
+    {
+      "mediaId": 599649956,
+      "file": "hou-yi-599649956.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-599649956.wav",
+      "sha256": "6a9edf69631520b6b37c9b594afae7f0aacea6779cf7c805e14b957bc6006849",
+      "sourceWemSha256": "55438378466cb79d4b5533b03bcbd331c799f36d6e572ad4795408505f9f7268",
+      "sourceBankDataOffset": 94016,
+      "sourcePackageOffset": 94104,
+      "sourceBytes": 3524,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 38400,
+      "sampleWidthBytes": 2,
+      "duration": 1.0666666666666667
+    },
+    {
+      "mediaId": 602061687,
+      "file": "hou-yi-602061687.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-602061687.wav",
+      "sha256": "5df8a7c9b06ebfcd4c8cb0afc9cc11fd4b9c0531537a25a2b10e7bf527b4e83b",
+      "sourceWemSha256": "87ca114691189ae02ed69603dd3506734796742eba34e5dec8aa6fa5ef499dbd",
+      "sourceBankDataOffset": 97552,
+      "sourcePackageOffset": 97640,
+      "sourceBytes": 4838,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 65736,
+      "sampleWidthBytes": 2,
+      "duration": 1.826
+    },
+    {
+      "mediaId": 757130142,
+      "file": "hou-yi-757130142.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-757130142.wav",
+      "sha256": "5aef063df5e36e25911d3e00d47e9d80557fd19778d970b100cb4a9ad4d5f54d",
+      "sourceWemSha256": "2485fc95d1e4cc8048d4841d6808288465f406ff361fd6061172b272b2cfa727",
+      "sourceBankDataOffset": 102400,
+      "sourcePackageOffset": 102488,
+      "sourceBytes": 13600,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 175200,
+      "sampleWidthBytes": 2,
+      "duration": 4.866666666666666
+    },
+    {
+      "mediaId": 782896750,
+      "file": "hou-yi-782896750.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-782896750.wav",
+      "sha256": "f668a235595d748c4c5d638303a2324e0aaeb779001be644246aac2d2ede6b4c",
+      "sourceWemSha256": "97f877fdf793360aa139e207a3c4ee65245247997899402d738402595c783893",
+      "sourceBankDataOffset": 116000,
+      "sourcePackageOffset": 116088,
+      "sourceBytes": 6946,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 78600,
+      "sampleWidthBytes": 2,
+      "duration": 2.183333333333333
+    },
+    {
+      "mediaId": 851501706,
+      "file": "hou-yi-851501706.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-851501706.wav",
+      "sha256": "ebddbe62ed9887e31809a56ab7f949f612300720474e527b72be62bcac682bba",
+      "sourceWemSha256": "3f024bbf066ec2ccdd8e3046b6c3e03f61e23454f85764c830802a0c4428aeab",
+      "sourceBankDataOffset": 122960,
+      "sourcePackageOffset": 123048,
+      "sourceBytes": 6459,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 76227,
+      "sampleWidthBytes": 2,
+      "duration": 2.1174166666666667
+    },
+    {
+      "mediaId": 995799704,
+      "file": "hou-yi-995799704.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-995799704.wav",
+      "sha256": "bdf3ad7d685f1d860b40d92cc5ffc07f4b87cf4ecef4250c938253b65d894e0f",
+      "sourceWemSha256": "06df7dfa651064b4af61af3d2beab115c324f08a921e81cd769b755b612062d8",
+      "sourceBankDataOffset": 129424,
+      "sourcePackageOffset": 129512,
+      "sourceBytes": 10472,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 114331,
+      "sampleWidthBytes": 2,
+      "duration": 3.1758611111111112
+    },
+    {
+      "mediaId": 1072138513,
+      "file": "hou-yi-1072138513.wav",
+      "url": "/assets/native/audio/voices/hou-yi/hou-yi-1072138513.wav",
+      "sha256": "b592bd4184525d88d860a5275867c5c8f3ccb62b67c9a5ff53d0783311f42788",
+      "sourceWemSha256": "302092469b0ae6930ca173ce41521ea6e1b96268210c4b4691a71863e5e3fdf8",
+      "sourceBankDataOffset": 139904,
+      "sourcePackageOffset": 139992,
+      "sourceBytes": 5378,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 57600,
+      "sampleWidthBytes": 2,
+      "duration": 1.6
+    }
+  ],
+  "externalMediaIds": [
+    0
+  ],
+  "events": [
+    {
+      "name": "Play_HouYi_VO_Dead",
+      "eventId": 3835933703,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "772ae7c4c57ed2a9",
+          "fileSha256": "79beefa16e308cca20058ad47966beb63cbfe84f3d0c5283ff7a368bc71a52ff",
+          "offset": 202,
+          "length": 18
+        }
+      ],
+      "actions": [
+        288770195
+      ],
+      "actionTypes": [
+        {
+          "id": 288770195,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "targets": [
+        1014495247
+      ],
+      "mediaIds": [
+        167971384,
+        586490576
+      ],
+      "playMediaIds": [
+        167971384,
+        586490576
+      ],
+      "externalMediaIds": [],
+      "availableMediaIds": [
+        167971384,
+        586490576
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule."
+    },
+    {
+      "name": "Play_HouYi_VO_Short",
+      "eventId": 215847633,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "9b5b2ef5a9c4f41a",
+          "fileSha256": "c546f93e842505700dd96beaebe23d0d76e3e571870129c6916e4258108daf64",
+          "offset": 1074,
+          "length": 19
+        },
+        {
+          "fileKey": "9e47788b8cff92f7",
+          "fileSha256": "9f91a229cdc9a9f7b4078b7fe5b91aeceddc45f135f91e955ca8be64cc4e491a",
+          "offset": 1782,
+          "length": 19
+        }
+      ],
+      "actions": [
+        239888998
+      ],
+      "actionTypes": [
+        {
+          "id": 239888998,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "targets": [
+        652117468
+      ],
+      "mediaIds": [
+        85678007,
+        141860714,
+        336003495
+      ],
+      "playMediaIds": [
+        85678007,
+        141860714,
+        336003495
+      ],
+      "externalMediaIds": [],
+      "availableMediaIds": [
+        85678007,
+        141860714,
+        336003495
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule."
+    },
+    {
+      "name": "Play_HouYi_VO_Skill_A",
+      "eventId": 2350148300,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "492bc9a83b49dab5",
+          "fileSha256": "19165d052adacc6c49fb40c45e9d790a7fef7d87fd2f0e76f37f3a02580392d0",
+          "offset": 534,
+          "length": 21
+        }
+      ],
+      "actions": [
+        316692236
+      ],
+      "actionTypes": [
+        {
+          "id": 316692236,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "targets": [
+        1069469888
+      ],
+      "mediaIds": [
+        397828160,
+        545512590
+      ],
+      "playMediaIds": [
+        397828160,
+        545512590
+      ],
+      "externalMediaIds": [],
+      "availableMediaIds": [
+        397828160,
+        545512590
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule."
+    },
+    {
+      "name": "Play_HouYi_VO_Skill_B",
+      "eventId": 2350148303,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "4aad28cfd883b183",
+          "fileSha256": "f0bf325fde6c020a7e749ec2073ebc51feb1eb268c9e39219e9bbfe012e9251e",
+          "offset": 1351,
+          "length": 21
+        }
+      ],
+      "actions": [
+        840545555
+      ],
+      "actionTypes": [
+        {
+          "id": 840545555,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "targets": [
+        38423806
+      ],
+      "mediaIds": [
+        188679619,
+        505913907
+      ],
+      "playMediaIds": [
+        188679619,
+        505913907
+      ],
+      "externalMediaIds": [],
+      "availableMediaIds": [
+        188679619,
+        505913907
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule."
+    },
+    {
+      "name": "Play_HouYi_VO_Skill_C",
+      "eventId": 2350148302,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "3204e9a8a0f733bf",
+          "fileSha256": "d55238110cd1c48952dc75872ec69170942d560c711c7709e14529d04e9f602c",
+          "offset": 912,
+          "length": 21
+        },
+        {
+          "fileKey": "0c25157a5e44b981",
+          "fileSha256": "7539788839c6115ce58d99428d815493a6cf2a36d90a87e906dd4c7d38a15069",
+          "offset": 985,
+          "length": 21
+        },
+        {
+          "fileKey": "060beba614ceb55e",
+          "fileSha256": "9309999699de494e9667d0172a1116df09918146a60782cabf5ef5b1ac8d227e",
+          "offset": 985,
+          "length": 21
+        },
+        {
+          "fileKey": "1bf2603d2935467f",
+          "fileSha256": "36f6afb4c00c08842c4efcbb12d71233df50815bcf0c91202bee6f2b826602e2",
+          "offset": 1182,
+          "length": 21
+        },
+        {
+          "fileKey": "0f72e931bd67af13",
+          "fileSha256": "c8f0ea5f9ed4e89042e605dbba5129b609eca6fd059edb3becb8153bcbd6d920",
+          "offset": 1304,
+          "length": 21
+        },
+        {
+          "fileKey": "1067a40302ccb71f",
+          "fileSha256": "36f6afb4c00c08842c4efcbb12d71233df50815bcf0c91202bee6f2b826602e2",
+          "offset": 1182,
+          "length": 21
+        }
+      ],
+      "actions": [
+        873499492
+      ],
+      "actionTypes": [
+        {
+          "id": 873499492,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "targets": [
+        752294058
+      ],
+      "mediaIds": [
+        782896750,
+        851501706
+      ],
+      "playMediaIds": [
+        782896750,
+        851501706
+      ],
+      "externalMediaIds": [],
+      "availableMediaIds": [
+        782896750,
+        851501706
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule."
+    },
+    {
+      "name": "Play_houyi_VO_rizhita_dongzuo",
+      "eventId": 923399413,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "2315be2d114750f1",
+          "fileSha256": "7e3fbffebe73b5c9067d4bfe294f1d9847acd8a5da1b3572f532e15b66c95dbe",
+          "offset": 341,
+          "length": 29
+        },
+        {
+          "fileKey": "2baa850f194b05cc",
+          "fileSha256": "f89795fec9a4f8aef663fb27939e1a7315b5b35818af5dd50168bbf7fa4dbab5",
+          "offset": 341,
+          "length": 29
+        }
+      ],
+      "actions": [
+        859588399
+      ],
+      "actionTypes": [
+        {
+          "id": 859588399,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "targets": [
+        73856261
+      ],
+      "mediaIds": [
+        0
+      ],
+      "playMediaIds": [
+        0
+      ],
+      "externalMediaIds": [
+        0
+      ],
+      "availableMediaIds": [],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule."
+    }
+  ],
+  "unresolvedEventIds": [
+    115654706,
+    528501593,
+    739207346,
+    1011538874,
+    1474379339,
+    1540952832,
+    1741736634,
+    1856233221,
+    3313700107,
+    3522381044,
+    3603771815,
+    3857808190
+  ],
+  "wwiserXmlSha256": "c21529ed9259b2390f019acfea9f579016cc46ed099f0434c44cdd6c790d6c53",
+  "decoder": {
+    "path": "/Users/teodev/Developer/hok-reference/tools/vgmstream-mac/vgmstream-cli",
+    "sha256": "db0a5b4d72d939c72a41b9f21db1ddb7262b21843becfd069c2f2f13411dd0e1"
+  },
+  "limits": [
+    "Decoded PCM media and named HIRC links are source evidence, not full Wwise spatial/volume/random/sequence/RTPC playback implementation.",
+    "Game action-to-event timing and runtime mixing remain unverified.",
+    "Any externalMediaIds are source references without resident samples in this export; do not substitute or assume a complete event.",
+    "Other hero/language packages are separate resources; this export does not substitute their media."
+  ]
+}

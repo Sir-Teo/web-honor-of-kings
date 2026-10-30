@@ -1,0 +1,27 @@
+# Shared Action order for ordinary hurt and knockup contexts
+
+The immutable supplement `arthur-cross-family-order.json`, SHA256 `f7cb4940361e76bdf9508c0e684ba1aff01d960b03fabcb5385f923bd558dd70`, closes the selected shared-manager order independently of Game's component grouping. It preserves earlier proofs.
+
+Ordinary BuffContext activation36ac24c..288 resolves global49afff0→holder→root and loads root+460. Call4b24040=3503c88→4b24030=35034dc creates the Action in this common manager. Neither the call nor manager insertion selects a different list by combine family. Successful fresh registration occurs synchronously inside this activation. It precedes target BuffComponent append36acb8c and optional Action.Update36acce4. Request acceptance, actual fresh creation, failure/reuse/replacement paths and callback mutation remain separate gates; request order alone is insufficient unless these stages are admitted.
+
+Fresh registration350366c increments manager counter78 using unsigned32 arithmetic, searches that key and inserts the Action handle into sorted map80. Actual2685b58 uses unsigned comparison and an upper-bound index. With a valid sorted map, no counter wrap/collision and ordinary fresh success, the new key exceeds all old keys. Different effect families therefore follow successful fresh creation order. Existing contexts retain their own older keys. Never reorder all old hurts behind new knockups based on their types.
+
+CActionManager3502cb8 captures map count9c, clears snapshot58 and copies that fixed map prefix in map order, validating Action generations. It then captures snapshot count74 and traverses that fixed prefix, again checking generation and skipping Action231=true before calling Action.Update. New creation during this pass changes the map, not the existing snapshot. There is no166390/166310 partition at this boundary. Queued-stop draining precedes this snapshot stage, and callback mutations can invalidate or stop later entries.
+
+Six new host fixtures execute original registration, unsigned sorted lookup/insert-index and the complete snapshot-copy/update loop. Bounded POD insertion, snapshot clear/append, assertion/noop and Action.Update recorder are the explicit modeled leaves. Accepted fresh166390→166310 dispatches in that order; reverse creation dispatches166310→166390. Duplicate combine labels receive separate keys (admission/replacement is external). Invalid-generation and Action231 controls are skipped at the documented distinct stages. A counter-wrap control assignsffffffff then0 and actually dispatches the second creation first, proving why an unconditional FIFO claim would be wrong.
+
+## Ordinary startup gate
+
+This BuffContext path checks context60 at36acca4 and getter4b37448=36a6dec, which reads **level+d73**. SpawnBullet's separate common-child path reads+d72. Either context60 or d73true selects immediate Action.Update with the entire current FrameSynchr58 delta. Bothfalse skips initial updating while retaining the already registered Action. Four new original gate fixtures pin all combinations. The gate fixture starts after valid Action preparation and records the update request; it does not emulate all activation callbacks.
+
+For166390/166310 the source row immediate flags are0. Selecting no initial update additionally requires the actual supported level initialization/no later overwrite of d73. The existing child-action-schedule proof's mode1 and0/2 zero-halfword store atd72 clearsd73 too; mode4's word atd71 clears it as well. This is source initialization, not a universal current runtime value. Use `nativeArthurOrdinaryBuffStartupPrepared` to preserve that exact current gate and full-frame delta; do not replace it with a d72 query or infer registration waits until the next update.
+
+## API and scoped browser composition
+
+`nativeArthurSharedFreshActionRegistrationPrepared(counter78,existingKeys,guards)` admits actual same-root ordinary fresh creation, no reuse/reentrancy/map mutation and no wrap/collision. It returns the next key and insertion index, and rejects wrap or inconsistent prior keys.
+
+`nativeArthurSharedActionSnapshotPrepared(records,guards)` requires actual common-map order/snapshot phase, no immediate/extra update and no callback/map mutation during the prepared traversal. Records include explicit token, managerKey, combineId, generation validity at copy and dispatch, and Action231. It returns separate snapshot/update token orders. It does not perform acceptance, replacement, stop-queue draining, callback delivery or HP/physical application. For mutating callbacks, revalidate later entries rather than assuming this static returned list is unconditional execution.
+
+Parent Game may adopt this selected hurt/knockup composition with a shared creation counter and per-action advancement while leaving other families separately scheduled. That is a scoped browser phase policy, not a full native manager port. A minion with fresh accepted166390 then166310 can reach PickFly before the later control under the admitted common snapshot. Existing prior controls, stopped/replaced Actions and unknown physical flags still require the physical helper's normal rejection; this evidence authorizes no control bypass.
+
+Reproduce with `/Users/teodev/Developer/hok-reference/.venv/bin/python tools/extraction/build_native_arthur_cross_family_order.py`. No target calls, writes or UI were used. Focused tests additionally reject counterwrap and unsorted inputs and retain the concrete startup gate. Game is unchanged by this supplement.

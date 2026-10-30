@@ -1,0 +1,335 @@
+{
+  "checkpoint": "Recovered hero XP progression in Game",
+  "createdAt": "2026-10-29T23:52:49.357967+00:00",
+  "status": "Progress toward active full core-gameplay goal; completion remains unfulfilled",
+  "previousGoalTurnClassification": "progress",
+  "productionChange": "Replace180\u00d71.25 estimated XP costs with the current selected source curve, exact signed32 carry and full-bar cap refresh.",
+  "observations": [
+    {
+      "scenario": "carry180",
+      "scalarDelta": 180,
+      "after": {
+        "level": 2,
+        "xp": 20,
+        "xpNext": 298,
+        "hp": 1409,
+        "maxHp": 3523,
+        "mana": 240,
+        "maxMana": 685,
+        "attack": 181,
+        "skillPoints": 1
+      },
+      "levelSetterRequests": [
+        2
+      ]
+    },
+    {
+      "scenario": "exact160",
+      "scalarDelta": 160,
+      "after": {
+        "level": 2,
+        "xp": 0,
+        "xpNext": 298,
+        "hp": 1409,
+        "maxHp": 3523,
+        "mana": 240,
+        "maxMana": 685,
+        "attack": 181,
+        "skillPoints": 1
+      },
+      "levelSetterRequests": [
+        2
+      ]
+    },
+    {
+      "scenario": "level4",
+      "scalarDelta": 904,
+      "after": {
+        "level": 4,
+        "xp": 0,
+        "xpNext": 524,
+        "hp": 1565,
+        "maxHp": 3915,
+        "mana": 272,
+        "maxMana": 777,
+        "attack": 200,
+        "skillPoints": 3
+      },
+      "levelSetterRequests": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "scenario": "cap-overflow",
+      "scalarDelta": 1000000000,
+      "after": {
+        "level": 15,
+        "xp": 2202,
+        "xpNext": 2202,
+        "hp": 2423,
+        "maxHp": 6070,
+        "mana": 448,
+        "maxMana": 1280,
+        "attack": 303,
+        "skillPoints": 14
+      },
+      "levelSetterRequests": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        15
+      ]
+    },
+    {
+      "scenario": "cap-refresh",
+      "scalarDelta": 1,
+      "after": {
+        "level": 15,
+        "xp": 2202,
+        "xpNext": 2202,
+        "hp": 2423,
+        "maxHp": 6070,
+        "mana": 448,
+        "maxMana": 1280,
+        "attack": 303,
+        "skillPoints": 14
+      },
+      "levelSetterRequests": [
+        15
+      ]
+    }
+  ],
+  "combatRegression": {
+    "key": "266023:1",
+    "damage": 592,
+    "appliedHurts": 2,
+    "preparedLevelSource": "nativeHeroXpRequiredForLevel169_4=904"
+  },
+  "nativeProfile": {
+    "namedTable": 158,
+    "recordCount": 465,
+    "recordSize": 48,
+    "currentSelectedGroup": 1,
+    "currentRows": 25,
+    "cap": 15,
+    "rawSelector": 0,
+    "actorRemapFlag": 0,
+    "current169Header": {
+      "level28": 1,
+      "cap2c": 15,
+      "XP30": 0,
+      "threshold34": 160,
+      "priorAggregate38": 0
+    },
+    "currentGrowthPermission": 1,
+    "frame": 428,
+    "logicalMs": 28248
+  },
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2289,
+      "pass": 2289,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": {
+      "path": "/tmp/hok-hero-xp-tests.log",
+      "sha256": "d59df0740b82a7f70cda5ea7a42f980f31b81309bacb550da3bd27278bd5fe76",
+      "bytes": 239845
+    }
+  },
+  "build": {
+    "command": "npm run build",
+    "log": {
+      "path": "/tmp/hok-hero-xp-build.log",
+      "sha256": "b6ff715670f69081eb2990ecbe0163beefb4e95e3c05448d77f547dd3cb0ac2b",
+      "bytes": 2422
+    },
+    "entry": {
+      "path": "dist/assets/index-BbkxDDG5.js",
+      "sha256": "ae6716bc2302cc32f4f2f8b295d31e5bf5e7f945cfb932b019da47c0280967d5",
+      "bytes": 1653818
+    },
+    "chunkSizeWarning": true
+  },
+  "proofs": [
+    {
+      "path": "public/reference/native-entities/hero-xp-progression.json",
+      "sha256": "79fc22e127dcde31d142d9c7950134768f7eab6bc3a76aa52b32c2c1fcb38d2b",
+      "bytes": 239714
+    },
+    {
+      "path": "public/reference/native-entities/hero-xp-integration.json",
+      "sha256": "4ae1c6430be133371eba507dd78675231646ee2214ebcc3c71edc5a100b054fc",
+      "bytes": 38306
+    }
+  ],
+  "implementation": [
+    {
+      "path": "src/game.ts",
+      "sha256": "2b00fd1ec39b05f08934b40fd84efd4f1992cb3488e6f86b42b32162af11d047",
+      "bytes": 279922
+    },
+    {
+      "path": "src/native-hero-xp.ts",
+      "sha256": "cbea88950d2b2bf2214aad88f89fe05150dda129be82fec7a5a059acd7e99825",
+      "bytes": 2327
+    },
+    {
+      "path": "src/native-hero-xp-profile.ts",
+      "sha256": "70ce5d56ad0e06fcb8cffd8ce9ba24fb3c90f7fa2a5a1ab758c9a56dc7a9f199",
+      "bytes": 1215
+    }
+  ],
+  "verificationImplementation": [
+    {
+      "path": "tests/browser-hero-xp.test.mjs",
+      "sha256": "f30e0eb99e3f31e739e90b2475c4241de3558cc1e5a14cb27e2723c6773be1de",
+      "bytes": 3663
+    },
+    {
+      "path": "tests/browser-creep-income.test.mjs",
+      "sha256": "af55a32f46329e88d1d5047959fb83978bd8f3fa131d4e2ee0dd1c4073ccaa39",
+      "bytes": 4938
+    },
+    {
+      "path": "tools/interaction/hero-xp-scene.ts",
+      "sha256": "58dc269743e0d666a3b5ac524bc20d1b464a3252a9d9d91500628557c9d9508a",
+      "bytes": 2931
+    },
+    {
+      "path": "tools/interaction/hero-xp-scene.html",
+      "sha256": "25513e23116a4034bee6dc684db77e9b3ec71380a94765766f9de519b40e1f2d",
+      "bytes": 1518
+    },
+    {
+      "path": "tools/interaction/build-hero-xp-scene.mjs",
+      "sha256": "094595fcb18b20da02b818256c2c251350cd5269d41952b55784619ff54b3a57",
+      "bytes": 518
+    },
+    {
+      "path": "tools/reference/build_browser_hero_xp_checkpoint.py",
+      "sha256": "aafb71728560116e9eb31cf4f60f04a6bf42cfdedbac0f901db9908bdd0ee101",
+      "bytes": 6428
+    }
+  ],
+  "fixtureBundles": [
+    {
+      "path": "dist/dev-fixtures/hero-xp/scene.js",
+      "sha256": "827d60446f5b71f963e60d10e9d1db8ee569e4a738647fe707ed834a76980afd",
+      "bytes": 4362489
+    },
+    {
+      "path": "dist/dev-fixtures/arthur-ultimate/scene.js",
+      "sha256": "a20bd7abb84c7c12102dcc082b6af0b7d0ee4d9835146f71c75cc5d44145c7d3",
+      "bytes": 4374206
+    },
+    {
+      "path": "dist/dev-fixtures/hou-yi-ultimate/scene.js",
+      "sha256": "c27159758fe63154243150fecaf3a4050c3d6c9d00aa9d92132c6d35575749ae",
+      "bytes": 4373665
+    },
+    {
+      "path": "dist/dev-fixtures/jungle-camps/scene.js",
+      "sha256": "7c48deb410b672e538b08af8a683d46d3904d7836c1459a88a387ec3ae3b838e",
+      "bytes": 4374191
+    },
+    {
+      "path": "dist/dev-fixtures/jungle-combat/scene.js",
+      "sha256": "a40e60f96a765962f5029017d18d8ba581428ea8b7b63174f56682ee3a7f9b2f",
+      "bytes": 4382617
+    }
+  ],
+  "browserArtifacts": [
+    {
+      "path": "docs/verification/hero-xp-1029/browser-log.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "docs/verification/hero-xp-1029/cap-overflow.jpg",
+      "sha256": "4fd88f5db2a94c45c852448bc4bb360f9b24d1a3fd1b7b0acd9ad6ed7563e87e",
+      "bytes": 134645
+    },
+    {
+      "path": "docs/verification/hero-xp-1029/cap-overflow.json",
+      "sha256": "0e02dbe5c5783a2bddbdeff76b37f2a280cb5cc1acbd774b19d51aa23803071c",
+      "bytes": 1454
+    },
+    {
+      "path": "docs/verification/hero-xp-1029/cap-refresh.json",
+      "sha256": "507d182f082a3f2cfba25477acf7c29cf1e4a425fd0aa527c0935b069decd78e",
+      "bytes": 1374
+    },
+    {
+      "path": "docs/verification/hero-xp-1029/carry180.jpg",
+      "sha256": "5f90d433b859ca68984873ddca0985bf648024d4be086a78f00f45b178ecc88a",
+      "bytes": 132810
+    },
+    {
+      "path": "docs/verification/hero-xp-1029/carry180.json",
+      "sha256": "a636b8741e7b138deb74a2ff145950ca6f0ed5b0b84bef7a96c25afc5a2b1ea1",
+      "bytes": 1341
+    },
+    {
+      "path": "docs/verification/hero-xp-1029/combat-regression-log.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "docs/verification/hero-xp-1029/combat-regression.jpg",
+      "sha256": "83fa56ddede94fa3b025126730932520dac2e33a186dea3afdaa73b77481b0c5",
+      "bytes": 156764
+    },
+    {
+      "path": "docs/verification/hero-xp-1029/combat-regression.json",
+      "sha256": "f9a2c559426d1897d4e2876d42fd4cc32bbde7978d9daf8d2d151ea3c6aae7de",
+      "bytes": 2109
+    },
+    {
+      "path": "docs/verification/hero-xp-1029/exact160.json",
+      "sha256": "fa3efa35a89b7734c7183b6bb2b4c140e4954f5ba55a108cecd7fe23d6b85507",
+      "bytes": 1337
+    },
+    {
+      "path": "docs/verification/hero-xp-1029/initial.json",
+      "sha256": "7be7fc0a5a0052960a34fa84836f425154a23468cc63642cbc870e1ec5fa5f9c",
+      "bytes": 354
+    },
+    {
+      "path": "docs/verification/hero-xp-1029/level4.jpg",
+      "sha256": "c06fb0fda7b13d355dd824ff8aa9c48bafa40055a8f4267d5ee5f7a7ce49990a",
+      "bytes": 132829
+    },
+    {
+      "path": "docs/verification/hero-xp-1029/level4.json",
+      "sha256": "37b44e6a136df5cd42b7ba3010aa17cedb4cdeb4175a9abcd729263269c83356",
+      "bytes": 1345
+    }
+  ],
+  "qualifications": [
+    "The scalar helper consumes an already prepared XP delta; upstream XP shifts/reductions, outer reward modifiers and full observer delivery remain unfinished.",
+    "The current captured hero is169. Shared selected curve/remap-off and unchanged142/166/169 config/default-cap inputs define the browser profile for all three heroes.",
+    "The captured selector0, selected curve group1 and allocation Soul4 are distinct values. Historical initializer execution and all normal-match mode configurations are not certified.",
+    "Game applies its existing stat delta/proportional HP/MP and skill-point policy on actual level changes; complete native level-wrapper callbacks are not claimed.",
+    "Five browser scenarios use explicit damaged pools and diagnostic scalar XP. Source native XP grants were not invoked.",
+    "The previous2262-test reward checkpoint remains historical; its180-XP outcome has been superseded from2/0 to2/20 by this progression change.",
+    "Prepared ordinary monster box/direct/projectile APIs are separate source progress; their accepted rates, scheduler/AI integration and full combat fidelity remain unfinished."
+  ]
+}

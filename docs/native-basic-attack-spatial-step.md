@@ -1,0 +1,11 @@
+Ordinary ranged basic movement with unequal heights
+
+`src/native-basic-attack-spatial-step.ts` exposes a conditional requested-position stage for ordinary14200/16900 families. Its proof is `/reference/native-combat/basic-attack-spatial-step.json`, reproduced by `tools/extraction/build_native_basic_attack_spatial_step.py`. Ten fixtures execute the original ARM64 vector rescale; three CPU/source tests also verify the immutable dependency hashes and reject missing admissions.
+
+The omitted gravity value is0. At2ef3890, nonnegative gravity selects2ef38a8: the fullXYZ direction is normalized and scaled, then all three components are added. The negative-gravity alternative alone zeroes directionY and invokes the separate fixed-point height calculator. Thus a linear interpolation or that calculator must not be substituted for the ordinary gravity0 path.
+
+Omitted b3DMotion=false makes the arrival predicate useXZ only. Arrival requests the entire destination, includingY. A vertically separated point with identicalXZ therefore satisfies arrival even with minimal travel; this behavior is preserved by the fixtures.
+
+The API requires an already resolved destination. With ordinary omitted bTargetPrecisePosition=false, target refresh invokes2efae94. It starts from the selected target physical point, forms moving−target withY zero, normalizes through4334eb8, scales through434f938, adds that offset, then adds two source fields toY. Target physical position alone does not satisfy the helper's destination admission. The proof retains the raw accesses (targetActorRoot+b0+c0/d8 andActorRoot380) while their typed/current-value admission is investigated separately. The historical normalization-factor proof is retained in angela-s1-direction.json; no current cast was observed.
+
+The result is a logical position request before receiver corrections. Target validity, destination production, runtime modifiers, coordinate tags, rebounce/time-lapse overrides, current target fields, reached dispatch, cancellation, damage and HP application remain separate. The existing flat helper and Game were not changed. The browser's flat-flight/fixed-height policy remains an explicit approximation until the destination and receiver inputs are admitted.

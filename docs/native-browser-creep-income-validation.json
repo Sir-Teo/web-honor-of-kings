@@ -1,0 +1,358 @@
+{
+  "checkpoint": "Source creep reward amounts and ordinary allocation",
+  "createdAt": "2026-10-29T23:05:22.185287+00:00",
+  "status": "Progress toward active full core-gameplay goal; fidelity remains unfulfilled",
+  "previousGoalTurnClassification": "progress",
+  "productionChange": "Configured lane and ordinary jungle kills use source time-dependent getter amounts, separate RANGE/LAST_KILL shares and exact integer stages instead of generic gold/XP.",
+  "observations": [
+    {
+      "scenario": "jungle-solo",
+      "key": "266010:1",
+      "clockMs": 31020,
+      "getterGold": 71,
+      "getterExperience": 150,
+      "awards": [
+        {
+          "heroId": 21,
+          "gold": 106,
+          "experience": 180
+        }
+      ],
+      "levelsAfter": [
+        2
+      ]
+    },
+    {
+      "scenario": "jungle-pair",
+      "key": "266010:1",
+      "clockMs": 31020,
+      "getterGold": 71,
+      "getterExperience": 150,
+      "awards": [
+        {
+          "heroId": 21,
+          "gold": 91,
+          "experience": 105
+        },
+        {
+          "heroId": 71,
+          "gold": 56,
+          "experience": 75
+        }
+      ],
+      "levelsAfter": [
+        1,
+        1
+      ]
+    },
+    {
+      "scenario": "jungle-five",
+      "key": "266010:1",
+      "clockMs": 31020,
+      "getterGold": 71,
+      "getterExperience": 150,
+      "awards": [
+        {
+          "heroId": 21,
+          "gold": 61,
+          "experience": 60
+        },
+        {
+          "heroId": 71,
+          "gold": 26,
+          "experience": 30
+        },
+        {
+          "heroId": 72,
+          "gold": 26,
+          "experience": 30
+        },
+        {
+          "heroId": 73,
+          "gold": 26,
+          "experience": 30
+        },
+        {
+          "heroId": 74,
+          "gold": 26,
+          "experience": 30
+        }
+      ],
+      "levelsAfter": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "scenario": "jungle-far",
+      "key": "266010:1",
+      "clockMs": 31020,
+      "getterGold": 71,
+      "getterExperience": 150,
+      "awards": [
+        {
+          "heroId": 21,
+          "gold": 106,
+          "experience": 180
+        }
+      ],
+      "levelsAfter": [
+        2
+      ]
+    },
+    {
+      "scenario": "lane-solo",
+      "key": "166003:1",
+      "clockMs": 31020,
+      "getterGold": 51,
+      "getterExperience": 83,
+      "awards": [
+        {
+          "heroId": 21,
+          "gold": 76,
+          "experience": 99
+        }
+      ],
+      "levelsAfter": [
+        1
+      ]
+    },
+    {
+      "scenario": "lane-pair",
+      "key": "166003:1",
+      "clockMs": 31020,
+      "getterGold": 51,
+      "getterExperience": 83,
+      "awards": [
+        {
+          "heroId": 21,
+          "gold": 65,
+          "experience": 57
+        },
+        {
+          "heroId": 71,
+          "gold": 40,
+          "experience": 41
+        }
+      ],
+      "levelsAfter": [
+        1,
+        1
+      ]
+    }
+  ],
+  "browserErrors": 0,
+  "sourceCoverage": {
+    "configuredKeys": 47,
+    "laneKeys": 31,
+    "ordinaryJungleKeys": 16
+  },
+  "nativeCurrentAllocation": {
+    "frame": 428,
+    "logicalMs": 28248,
+    "rules": [
+      402,
+      404,
+      419,
+      421
+    ],
+    "soulId": 4,
+    "wholeSourceRowBytes": 392,
+    "qualification": "Four captured default-grid cells and complete matching rows; settings supplier, full mode identity and actual final payout remain separate."
+  },
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2262,
+      "pass": 2262,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": {
+      "path": "/tmp/hok-creep-income-tests.log",
+      "sha256": "e4f01478c28592e80ac627d5ac06fade7bc66b7bd0f266f8a251f24a555a4998",
+      "bytes": 236829
+    }
+  },
+  "build": {
+    "command": "npm run build",
+    "log": {
+      "path": "/tmp/hok-creep-income-build.log",
+      "sha256": "29c98c3de99b6101fc006812ebe5d0008383a52f984b704524135f3b1ca567b1",
+      "bytes": 2422
+    },
+    "entry": {
+      "path": "dist/assets/index-CgfogTL8.js",
+      "sha256": "2717db4e78d4918d2e7907be49af522df2376b142d9b06ec8b0afbafa7c23a53",
+      "bytes": 1652391
+    },
+    "chunkSizeWarning": true
+  },
+  "proofs": [
+    {
+      "path": "public/reference/native-entities/creep-reward-getters.json",
+      "sha256": "da2b5de60ad03b505742f49d67c6f17e08ce6affc0d34a8793f8c4537ebcaf17",
+      "bytes": 296055
+    },
+    {
+      "path": "public/reference/native-entities/income-share-kernel.json",
+      "sha256": "d2aaa5757737ae63ee649cc3dab6f81b66ce7d98dd63fb75e70304626b6e8ff6",
+      "bytes": 14231
+    },
+    {
+      "path": "public/reference/native-entities/creep-reward-recipients.json",
+      "sha256": "c0235fd2c4e2bddbc837477dcbc36c9a02c039f5d2cf18af05fe30c984d007d3",
+      "bytes": 18690
+    },
+    {
+      "path": "public/reference/native-entities/income-current-allocation.json",
+      "sha256": "78201e5c44654ad6e7b1ef72ac01dd9190a8304153b63427f6b72f26bd14efa7",
+      "bytes": 8799
+    },
+    {
+      "path": "public/reference/native-entities/creep-reward-integration.json",
+      "sha256": "3f666b6b7f9ac6aea5dcf3af6be309f0b394c096f75dc65467bc2c3f2104a35f",
+      "bytes": 35063
+    }
+  ],
+  "implementation": [
+    {
+      "path": "src/game.ts",
+      "sha256": "9beac37e0825050bbc7da73c57e7d5255e7cbced9aa17f4fa86f0e8b1627458d",
+      "bytes": 278733
+    },
+    {
+      "path": "src/browser-creep-income.ts",
+      "sha256": "cfe2cfdbade2331f1321afe8b513c5db2bda572fee758458db4f70b5f3eb2157",
+      "bytes": 3100
+    },
+    {
+      "path": "src/browser-creep-income-recipients.ts",
+      "sha256": "d30710cf21f75dde43ea8f1ec597fc0ad93b32c6061db617404b91407a2aedc2",
+      "bytes": 1624
+    },
+    {
+      "path": "src/native-creep-reward-getters.ts",
+      "sha256": "2b5846bfde8232321501d47cb1e6e56f642e12a4342b583505dc985038e25b29",
+      "bytes": 2008
+    },
+    {
+      "path": "src/native-creep-reward-profile.ts",
+      "sha256": "76ef5edf69b60137637c39aa3c6ee0a723340a5295f3a467b3f7b431e7de459a",
+      "bytes": 49561
+    },
+    {
+      "path": "src/native-income-share-kernel.ts",
+      "sha256": "299079509c754efdb088dcf1b9fa77baade574e26ac6d1e97df776cf62f82adf",
+      "bytes": 4669
+    }
+  ],
+  "verificationImplementation": [
+    {
+      "path": "tests/browser-creep-income.test.mjs",
+      "sha256": "b8aa2f4b4cd417ae69d546f49daf1c704fd9bfaf993f817c0fe8e3fe95d3a606",
+      "bytes": 4937
+    },
+    {
+      "path": "tests/browser-creep-income-recipients.test.mjs",
+      "sha256": "a21c7522235b23a22efa59fe272a6725cf9b21b9cab47175e5a865e9d3d5198a",
+      "bytes": 2011
+    },
+    {
+      "path": "tools/interaction/creep-income-scene.ts",
+      "sha256": "2ab5789feeb10b4866c54e9215c18f8674f8d35415e15e997a6f183bcaf8d523",
+      "bytes": 4451
+    },
+    {
+      "path": "tools/interaction/creep-income-scene.html",
+      "sha256": "571198107c5b3b44ff7cf869e81d50716ebd79bbc19837b65026cc02c440a435",
+      "bytes": 1830
+    },
+    {
+      "path": "tools/interaction/build-creep-income-scene.mjs",
+      "sha256": "724f108bfdcb84f4abe4fb2761558cdd73199d79b940c702213572ab28045439",
+      "bytes": 533
+    },
+    {
+      "path": "tools/reference/build_browser_creep_income_checkpoint.py",
+      "sha256": "99bca34bb0ce9ca620f2652d8b210091d93fc9dcfef70b4c0788c766c37014a3",
+      "bytes": 6114
+    }
+  ],
+  "fixtureBundle": {
+    "path": "dist/dev-fixtures/creep-income/scene.js",
+    "sha256": "853905c0bc153984ca45efa8394871b1f7f621ab0ddd19876575a0cc31f5a5b4",
+    "bytes": 4361155
+  },
+  "browserArtifacts": [
+    {
+      "path": "docs/verification/creep-income-1029/browser-log.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "docs/verification/creep-income-1029/jungle-far.json",
+      "sha256": "01b6f9a6c9a582f66b9e3bc9aea0f50654e03b9822ae6061bd1fcdccf03aeecf",
+      "bytes": 2229
+    },
+    {
+      "path": "docs/verification/creep-income-1029/jungle-five.json",
+      "sha256": "ddd39519b24cb91acb1b6d8d380bf2acaa3d574e8a419dd4c51798a6f063dcd2",
+      "bytes": 3108
+    },
+    {
+      "path": "docs/verification/creep-income-1029/jungle-pair.jpg",
+      "sha256": "4eba182686ec319d62546717d9907a95ad9539ab5f68a6ef441e9edf9423a96e",
+      "bytes": 169934
+    },
+    {
+      "path": "docs/verification/creep-income-1029/jungle-pair.json",
+      "sha256": "e18606535c5d4557ca4186b14be466fecc344849e712b8fbb0b1ce3476176e0c",
+      "bytes": 2448
+    },
+    {
+      "path": "docs/verification/creep-income-1029/jungle-solo.jpg",
+      "sha256": "bfebde0458bbdac1dc6d3ca9e4fe293dc7d03c9da9a7547b616a2d7e32f91d99",
+      "bytes": 167430
+    },
+    {
+      "path": "docs/verification/creep-income-1029/jungle-solo.json",
+      "sha256": "2134c1e6a9d5b3333c2ec80f1efef45f4a5dc368907b779cb3a452f81e6943e3",
+      "bytes": 2230
+    },
+    {
+      "path": "docs/verification/creep-income-1029/lane-pair.jpg",
+      "sha256": "8826a557f45d4c6ea318c294f758d18f2091bf5ee51ccc1e634e70ff7c6721b2",
+      "bytes": 125509
+    },
+    {
+      "path": "docs/verification/creep-income-1029/lane-pair.json",
+      "sha256": "5d7f69503ac16ccb8eeed7cde13d65ed55ad040c530e42c5ea6ffb2c068e4d51",
+      "bytes": 2438
+    },
+    {
+      "path": "docs/verification/creep-income-1029/lane-solo.jpg",
+      "sha256": "4fad9b914268899c790615027d44da98176393f8f18e651e015cd3ec2d710067",
+      "bytes": 119834
+    },
+    {
+      "path": "docs/verification/creep-income-1029/lane-solo.json",
+      "sha256": "e52b9b7c16cb06a9ecbaee8ccde532836d2e4359e87d2e7457afe610b8d11d06",
+      "bytes": 2217
+    }
+  ],
+  "qualifications": [
+    "Lethal hurt is a diagnostic input to the actual Game kill path. It does not certify native attack acceptance or final payout events.",
+    "Direct unowned hero credit, Game-alive eligibility and common-coordinate inputs are explicit browser bridges. Native redirected credit and eligibility callbacks remain incomplete.",
+    "The credited hero is pre-appended without a radius check; other eligible heroes use strict victim-centered10000 raw XZ distance.",
+    "The ordinary first two rule members are integrated. Equipment/hunter members, remaining amount/share observers, outer modifiers and native final award setters remain unfinished.",
+    "The browser selects allocation group4; the paused native default cells match that selection, without certifying all normal-match mode configurations.",
+    "Game currency still includes its provisional continuous passive income, and XP uses the existing level progression. These are separate unfinished economy consumers.",
+    "The previous2228-test camp checkpoint and historical integration proofs remain immutable. New Game bytes are authenticated by an additive reward supersession."
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "authority": "Original whole PassiveTimeEvent/base initialization; physical row pointer and callbacks prepared, no native table registration/runtime instance claim.",
+  "source": [
+    {
+      "rva": "0x2f4553c",
+      "length": 100,
+      "bytesHex": "fe57bea9f44f01a9e8dc00d0f30302aaf40301aaf50300aa080d47f900013fd6a8264329aa2640b9bffe19293f010071a8261829aaca00b96c0000540800b012a8c600b9e8dc00f0e10314aae20313aae00315aaf44f41a9039d46f9fe57c2a860001fd6",
+      "sha256": "cc94a7b7d071bbd98d79f8f6d8fb190880c7d0ca782383ed691cdf3b7f25310a"
+    },
+    {
+      "rva": "0x2f37cb4",
+      "length": 684,
+      "bytesHex": "ffc301d1fe6f02a9fa6703a9f85f04a9f65705a9f44f06a9f40300aaf30300aa290040f9f50302aaf60301aa808e45f8880a40b91f0009eb81000054c90a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6c80240f9682e00f9c90640f9693200f9ca0a40f96a3600f9e80000b40a0d40b95f01096b81000054090940b929050011090900b9f60313aa17d900b0c00e47f8200200b4080c40b9697a40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e84243f9e00316aae1031faa00013fd67f7a00b9604640f9a90240f9689240b91f0009eb81000054a90a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6a80240f9684600f9a90640f9694a00f9aa0a40f96a4e00f9e80000b40a0d40b95f01096b81000054090940b929050011090900b9a80240f9095540f9691e00f90a5940f96a2200f90a5d40f96a2600f90a6140f97f1200b968a240b96a2a00f9290540b91f3900727fbe00b9691600b960060054f6031faaf8031faa799202919a0980521b00eed20800001468a240b9180700915ab30091d6620091093940921f0309ebc2040054097d1e53e80319aa49000034280340f9156976f8ffff00a9e84243f9fb0f00f9e0230091e10313aa00013fd66826412908050011e91300b9680a00b9681e40f9a90240f903011a8b283540f9e2230091e00315aae10314aa00013fd6e00740f920fcffb4080c40b9e91340b91f01096ba1fbff54080840b908050071080800b921fbff54080040f9080940f900013fd6d5ffff17680240f9e00313aa083d40f900013fd6f44f46a9f65745a9f85f44a9fa6743a9fe6f42a9ffc30191c0035fd6",
+      "sha256": "357c503847468b676e8dbdcfdec4dc71ab057431ab749f1580b7cc70faabdcb3"
+    },
+    {
+      "rva": "0x2f37c58",
+      "length": 76,
+      "bytesHex": "081c40f9092d40b9091800b9093140b9091c00b9093540b9092000b9093940b9092400b9093d40b9092800b9094140b9092c00b9084540b9083000b9c0035fd668dd009001fd46f920001fd6",
+      "sha256": "8b3d835ac18b96d543d0da75a63bf9669ac74d6efe236f7814d243ddba7a6411"
+    }
+  ],
+  "bindings": {
+    "0x4767428": "0x2f37c98",
+    "0x4ae3df8": "0x2f37c58",
+    "0x4ae3e18": "0x2f37cb4",
+    "0x4ae4d38": "0x2f456c4"
+  },
+  "fixtures": [
+    {
+      "rowParameters": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "baseParameters": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "delayC0": 0,
+      "maxCountC4": 1,
+      "dependencyC8": 0,
+      "countCC": 0,
+      "elapsedD0": 0,
+      "calls": [
+        "derived-post-init"
+      ]
+    },
+    {
+      "rowParameters": [
+        66,
+        0,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "baseParameters": [
+        66,
+        0,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "delayC0": 66,
+      "maxCountC4": 2147483647,
+      "dependencyC8": 4,
+      "countCC": 0,
+      "elapsedD0": 0,
+      "calls": [
+        "derived-post-init"
+      ]
+    },
+    {
+      "rowParameters": [
+        100,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "baseParameters": [
+        100,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "delayC0": 100,
+      "maxCountC4": 2147483647,
+      "dependencyC8": 0,
+      "countCC": 0,
+      "elapsedD0": 0,
+      "calls": [
+        "derived-post-init"
+      ]
+    },
+    {
+      "rowParameters": [
+        0,
+        2,
+        0,
+        17,
+        0,
+        0,
+        0
+      ],
+      "baseParameters": [
+        0,
+        2,
+        0,
+        17,
+        0,
+        0,
+        0
+      ],
+      "delayC0": 0,
+      "maxCountC4": 2,
+      "dependencyC8": 17,
+      "countCC": 0,
+      "elapsedD0": 0,
+      "calls": [
+        "derived-post-init"
+      ]
+    }
+  ],
+  "limits": [
+    "Prepared initialized zero-condition event, null sourceActor handle, valid owning event-context handle. No target function calls.",
+    "Actual native passive table126 loader/row installation remains unclosed. Physical row offsets2c..44 are not by themselves proof of named table identity.",
+    "Original base init sets row38 from actual supplied context+a8, invokes virtual78; current derived vtable routes through real trampoline to parameter copy before TimeEvent C0/C4/C8 installation.",
+    "DependencyC8 is row parameter4, not parameter3. Ordinary50028 all these optional fieldszero.",
+    "Tail post-init endpoint recorded without claiming actual registration/timing/action installation; no scheduler promotion."
+  ]
+}

@@ -1,0 +1,2086 @@
+{
+  "schemaVersion": 1,
+  "authority": "Unchanged original ARM64 selected PickFly Enter physics prefix, actual EventLeave, typed motion-vector append/find/erase, controllercounter dispatcher with actual paired table, Q32 Actor motion and wholephysical fallback sequence. No application calls/hooks/writes.",
+  "table": {
+    "rva": "0x10fa733",
+    "length": 15,
+    "bytesHex": "00b8b8b837b8b8b85b61b8b8b8b867",
+    "sha256": "faef04cf9252dac6c1b61a990a36c6b6ce5e7c5127e1733d20be4bf4618cc335",
+    "pairedSummary": {
+      "schemaVersion": 1,
+      "scope": "Bounded paused outer route selection and installed slot/source evidence; no native calls/hooks/writes/UI.",
+      "pid": 3236,
+      "bias": "0x72faec6000",
+      "root": "0x6ee72ab000",
+      "host": "0x6ee8ac6648",
+      "hostGeneration": 2217,
+      "frame": "0x6ee8e93630",
+      "frameGeneration": 1,
+      "frameVptr": "0x72f98637d0",
+      "context": "0x6ee8e93700",
+      "contextD74": 0,
+      "rawRootMode310": 0,
+      "outerSelection4dc1d08": 2,
+      "pickflyDispatchTableHex": "00b8b8b837b8b8b85b61b8b8b8b867",
+      "rootForward315": 0,
+      "dispatchSlots": {
+        "0x4b6bd38": "0x72fe87a63c",
+        "0x4b83bc8": "0x72fe96031c",
+        "0x4b83b18": "0x72fe95fb64"
+      },
+      "oldPausedActionEqualityRequired": false,
+      "samples": [
+        {
+          "index": 0,
+          "receiptName": "sample-00-frame48-d0",
+          "beforeUtc": "2026-10-29T14:48:55.230241+00:00",
+          "afterUtc": "2026-10-29T14:48:55.316890+00:00",
+          "monotonicBeforeNs": 2470938697734958,
+          "monotonicAfterNs": 2470938784370416,
+          "running48": false,
+          "pending4a": false,
+          "lastDelta4c": 66,
+          "input54": 66,
+          "step58": 66,
+          "completed5c": 272592,
+          "received60": 2147483647,
+          "speed70_78": [
+            1,
+            1
+          ],
+          "logical80": 17991072,
+          "bc": 100,
+          "c0": 4,
+          "deferCD": true,
+          "bytesHex": "0000000042000000f40100004200000042000000d0280400ffffff7f08020000000000000000000001000000000000000100000000000000a08512010000000014000000000000000000000000000000978c0b0900000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+        },
+        {
+          "index": 1,
+          "receiptName": "sample-01-frame48-d0",
+          "beforeUtc": "2026-10-29T14:48:55.317636+00:00",
+          "afterUtc": "2026-10-29T14:48:55.457734+00:00",
+          "monotonicBeforeNs": 2470938785127666,
+          "monotonicAfterNs": 2470938925210958,
+          "running48": false,
+          "pending4a": false,
+          "lastDelta4c": 66,
+          "input54": 66,
+          "step58": 66,
+          "completed5c": 272592,
+          "received60": 2147483647,
+          "speed70_78": [
+            1,
+            1
+          ],
+          "logical80": 17991072,
+          "bc": 100,
+          "c0": 4,
+          "deferCD": true,
+          "bytesHex": "0000000042000000f40100004200000042000000d0280400ffffff7f08020000000000000000000001000000000000000100000000000000a08512010000000014000000000000000000000000000000978c0b0900000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+        }
+      ],
+      "stableUsedBytes": true,
+      "changedRanges": [],
+      "mapsEqual": true,
+      "usedMappingsEqual": true,
+      "receipts": [
+        {
+          "name": "source-0x358ea6c",
+          "address": "0x72fe454a6c",
+          "length": 64,
+          "sha256": "2a59865dcf50f885629e2934eb8246d918f02c0772f326a4a130b6efeda59eb7",
+          "beforeUtc": "2026-10-29T14:48:51.977204+00:00",
+          "afterUtc": "2026-10-29T14:48:52.197867+00:00",
+          "monotonicBeforeNs": 2470935445214583,
+          "monotonicAfterNs": 2470935665425416
+        },
+        {
+          "name": "root-got",
+          "address": "0x72ff875ff0",
+          "length": 8,
+          "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5",
+          "beforeUtc": "2026-10-29T14:48:52.198913+00:00",
+          "afterUtc": "2026-10-29T14:48:52.340727+00:00",
+          "monotonicBeforeNs": 2470935666489291,
+          "monotonicAfterNs": 2470935808280250
+        },
+        {
+          "name": "root-alias",
+          "address": "0x72ffa49a58",
+          "length": 8,
+          "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7",
+          "beforeUtc": "2026-10-29T14:48:52.341946+00:00",
+          "afterUtc": "2026-10-29T14:48:52.463755+00:00",
+          "monotonicBeforeNs": 2470935809514750,
+          "monotonicAfterNs": 2470935931307541
+        },
+        {
+          "name": "root-cell",
+          "address": "0x72ffac6f50",
+          "length": 8,
+          "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+          "beforeUtc": "2026-10-29T14:48:52.464859+00:00",
+          "afterUtc": "2026-10-29T14:48:52.568319+00:00",
+          "monotonicBeforeNs": 2470935932428333,
+          "monotonicAfterNs": 2470936035869208
+        },
+        {
+          "name": "host-context",
+          "address": "0x6ee72ab2c8",
+          "length": 8,
+          "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587",
+          "beforeUtc": "2026-10-29T14:48:52.568892+00:00",
+          "afterUtc": "2026-10-29T14:48:52.693823+00:00",
+          "monotonicBeforeNs": 2470936036451208,
+          "monotonicAfterNs": 2470936161361541
+        },
+        {
+          "name": "host-holder",
+          "address": "0x6ee72e26fc",
+          "length": 8,
+          "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e",
+          "beforeUtc": "2026-10-29T14:48:52.694939+00:00",
+          "afterUtc": "2026-10-29T14:48:52.819390+00:00",
+          "monotonicBeforeNs": 2470936162496000,
+          "monotonicAfterNs": 2470936286933458
+        },
+        {
+          "name": "host-handle",
+          "address": "0x6ee8eaaac8",
+          "length": 16,
+          "sha256": "39e52aacdc8aa0651f269a752fd07f22b39ea9e9282be74b3c078876bcc79480",
+          "beforeUtc": "2026-10-29T14:48:52.819948+00:00",
+          "afterUtc": "2026-10-29T14:48:52.980311+00:00",
+          "monotonicBeforeNs": 2470936287501291,
+          "monotonicAfterNs": 2470936447850541
+        },
+        {
+          "name": "host-generation",
+          "address": "0x6ee8ac6654",
+          "length": 4,
+          "sha256": "68224917c9f340e585b695febac76c4411848c3420998d254ceca4cc0b464998",
+          "beforeUtc": "2026-10-29T14:48:52.980918+00:00",
+          "afterUtc": "2026-10-29T14:48:53.108681+00:00",
+          "monotonicBeforeNs": 2470936448467458,
+          "monotonicAfterNs": 2470936576214791
+        },
+        {
+          "name": "host-cfg",
+          "address": "0x6ee8ac6698",
+          "length": 4,
+          "sha256": "97d9e77242b7286d9cd95210158d544b3ceefc01c7238788d5fd55550041d035",
+          "beforeUtc": "2026-10-29T14:48:53.109658+00:00",
+          "afterUtc": "2026-10-29T14:48:53.207104+00:00",
+          "monotonicBeforeNs": 2470936577204958,
+          "monotonicAfterNs": 2470936674637375
+        },
+        {
+          "name": "host-type",
+          "address": "0x6ee8ac66a0",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T14:48:53.207742+00:00",
+          "afterUtc": "2026-10-29T14:48:53.329559+00:00",
+          "monotonicBeforeNs": 2470936675286458,
+          "monotonicAfterNs": 2470936797088625
+        },
+        {
+          "name": "frame-handle",
+          "address": "0x6ee72ab3a0",
+          "length": 16,
+          "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3",
+          "beforeUtc": "2026-10-29T14:48:53.330321+00:00",
+          "afterUtc": "2026-10-29T14:48:53.471192+00:00",
+          "monotonicBeforeNs": 2470936797862875,
+          "monotonicAfterNs": 2470936938718250
+        },
+        {
+          "name": "frame-generation",
+          "address": "0x6ee8e9363c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T14:48:53.471919+00:00",
+          "afterUtc": "2026-10-29T14:48:53.592471+00:00",
+          "monotonicBeforeNs": 2470936939458458,
+          "monotonicAfterNs": 2470937059992416
+        },
+        {
+          "name": "frame-vptr",
+          "address": "0x6ee8e93630",
+          "length": 8,
+          "sha256": "99a57cc48cdad0995ded39da8326ad1840b91d85e5d65e8f724b9068a63f61cc",
+          "beforeUtc": "2026-10-29T14:48:53.593297+00:00",
+          "afterUtc": "2026-10-29T14:48:53.706793+00:00",
+          "monotonicBeforeNs": 2470937060835000,
+          "monotonicAfterNs": 2470937174311416
+        },
+        {
+          "name": "frame-config54-58",
+          "address": "0x6ee8e93684",
+          "length": 8,
+          "sha256": "cef9f282d1cb32b5f1060d6aa190dde8ffad62f138befff0159134ec85d5fc12",
+          "beforeUtc": "2026-10-29T14:48:53.707533+00:00",
+          "afterUtc": "2026-10-29T14:48:53.826006+00:00",
+          "monotonicBeforeNs": 2470937175064500,
+          "monotonicAfterNs": 2470937293523583
+        },
+        {
+          "name": "frame-rate70-78",
+          "address": "0x6ee8e936a0",
+          "length": 16,
+          "sha256": "814dd7b9784d57c15b9c2972e9b4fd6cf7e164f8162a934bdb2452a413dab1f7",
+          "beforeUtc": "2026-10-29T14:48:53.826698+00:00",
+          "afterUtc": "2026-10-29T14:48:53.928946+00:00",
+          "monotonicBeforeNs": 2470937294226166,
+          "monotonicAfterNs": 2470937396461250
+        },
+        {
+          "name": "frame-constants",
+          "address": "0x72ffac7e80",
+          "length": 24,
+          "sha256": "60f675feb9f4a35885025ec2eb0eef6fd1047aecfcbdafca434f5b5e81b92ebd",
+          "beforeUtc": "2026-10-29T14:48:53.929813+00:00",
+          "afterUtc": "2026-10-29T14:48:54.041375+00:00",
+          "monotonicBeforeNs": 2470937397339250,
+          "monotonicAfterNs": 2470937508885708
+        },
+        {
+          "name": "context-handle",
+          "address": "0x6ee72ab400",
+          "length": 16,
+          "sha256": "ce05897de4f4fedb8728fa241bdad6d45d1fb8eed24df344ecef92c7237d1941",
+          "beforeUtc": "2026-10-29T14:48:54.042312+00:00",
+          "afterUtc": "2026-10-29T14:48:54.162312+00:00",
+          "monotonicBeforeNs": 2470937509838750,
+          "monotonicAfterNs": 2470937629818750
+        },
+        {
+          "name": "context-generation",
+          "address": "0x6ee8e9370c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T14:48:54.163104+00:00",
+          "afterUtc": "2026-10-29T14:48:54.291673+00:00",
+          "monotonicBeforeNs": 2470937630625875,
+          "monotonicAfterNs": 2470937759177791
+        },
+        {
+          "name": "context-d74",
+          "address": "0x6ee8e94474",
+          "length": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "beforeUtc": "2026-10-29T14:48:54.292272+00:00",
+          "afterUtc": "2026-10-29T14:48:54.390801+00:00",
+          "monotonicBeforeNs": 2470937759788291,
+          "monotonicAfterNs": 2470937858301500
+        },
+        {
+          "name": "root-raw-mode310",
+          "address": "0x6ee72ab310",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T14:48:54.391497+00:00",
+          "afterUtc": "2026-10-29T14:48:54.531402+00:00",
+          "monotonicBeforeNs": 2470937859012958,
+          "monotonicAfterNs": 2470937998901125
+        },
+        {
+          "name": "outer-selection4dc1d08",
+          "address": "0x72ffc87d08",
+          "length": 4,
+          "sha256": "26b25d457597a7b0463f9620f666dd10aa2c4373a505967c7c8d70922a2d6ece",
+          "beforeUtc": "2026-10-29T14:48:54.532434+00:00",
+          "afterUtc": "2026-10-29T14:48:54.633678+00:00",
+          "monotonicBeforeNs": 2470937999945541,
+          "monotonicAfterNs": 2470938101175041
+        },
+        {
+          "name": "root-forward315",
+          "address": "0x6ee72ab315",
+          "length": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "beforeUtc": "2026-10-29T14:48:54.634367+00:00",
+          "afterUtc": "2026-10-29T14:48:54.753990+00:00",
+          "monotonicBeforeNs": 2470938101875083,
+          "monotonicAfterNs": 2470938221483541
+        },
+        {
+          "name": "pickfly-dispatch-table10fa733",
+          "address": "0x72fbfc0733",
+          "length": 15,
+          "sha256": "faef04cf9252dac6c1b61a990a36c6b6ce5e7c5127e1733d20be4bf4618cc335",
+          "beforeUtc": "2026-10-29T14:48:54.755072+00:00",
+          "afterUtc": "2026-10-29T14:48:54.900200+00:00",
+          "monotonicBeforeNs": 2470938222579666,
+          "monotonicAfterNs": 2470938367688833
+        },
+        {
+          "name": "dispatch-0x4b6bd38",
+          "address": "0x72ffa31d38",
+          "length": 8,
+          "sha256": "1a1526114a8f8bd9de6b3f182705e00798cf3107b06d3a0247860a6b1f9d93e1",
+          "beforeUtc": "2026-10-29T14:48:54.901618+00:00",
+          "afterUtc": "2026-10-29T14:48:55.027890+00:00",
+          "monotonicBeforeNs": 2470938369130416,
+          "monotonicAfterNs": 2470938495372708
+        },
+        {
+          "name": "dispatch-0x4b83bc8",
+          "address": "0x72ffa49bc8",
+          "length": 8,
+          "sha256": "eec2b4a3f40d87902c2aa1e39cc5610f3f018db3184a97e3d2cae4323d8ec7f2",
+          "beforeUtc": "2026-10-29T14:48:55.029144+00:00",
+          "afterUtc": "2026-10-29T14:48:55.117277+00:00",
+          "monotonicBeforeNs": 2470938496645583,
+          "monotonicAfterNs": 2470938584760791
+        },
+        {
+          "name": "dispatch-0x4b83b18",
+          "address": "0x72ffa49b18",
+          "length": 8,
+          "sha256": "cd2251c1ec8934902280e338be34ddc1c3d95670bbcb12f5a387866edd952ed1",
+          "beforeUtc": "2026-10-29T14:48:55.118385+00:00",
+          "afterUtc": "2026-10-29T14:48:55.229664+00:00",
+          "monotonicBeforeNs": 2470938585880708,
+          "monotonicAfterNs": 2470938697147625
+        },
+        {
+          "name": "sample-00-frame48-d0",
+          "address": "0x6ee8e93678",
+          "length": 136,
+          "sha256": "fe567d46fdc6f3f7d329ebe0a68c5f2ba44e65afcb5c39f486e2090c10ca9596",
+          "beforeUtc": "2026-10-29T14:48:55.230241+00:00",
+          "afterUtc": "2026-10-29T14:48:55.316890+00:00",
+          "monotonicBeforeNs": 2470938697734958,
+          "monotonicAfterNs": 2470938784370416
+        },
+        {
+          "name": "sample-01-frame48-d0",
+          "address": "0x6ee8e93678",
+          "length": 136,
+          "sha256": "fe567d46fdc6f3f7d329ebe0a68c5f2ba44e65afcb5c39f486e2090c10ca9596",
+          "beforeUtc": "2026-10-29T14:48:55.317636+00:00",
+          "afterUtc": "2026-10-29T14:48:55.457734+00:00",
+          "monotonicBeforeNs": 2470938785127666,
+          "monotonicAfterNs": 2470938925210958
+        },
+        {
+          "name": "source-0x358ea6c-end",
+          "address": "0x72fe454a6c",
+          "length": 64,
+          "sha256": "2a59865dcf50f885629e2934eb8246d918f02c0772f326a4a130b6efeda59eb7",
+          "beforeUtc": "2026-10-29T14:48:55.458845+00:00",
+          "afterUtc": "2026-10-29T14:48:55.568028+00:00",
+          "monotonicBeforeNs": 2470938926348416,
+          "monotonicAfterNs": 2470939035503333
+        },
+        {
+          "name": "root-got-end",
+          "address": "0x72ff875ff0",
+          "length": 8,
+          "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5",
+          "beforeUtc": "2026-10-29T14:48:55.569052+00:00",
+          "afterUtc": "2026-10-29T14:48:55.690201+00:00",
+          "monotonicBeforeNs": 2470939036537208,
+          "monotonicAfterNs": 2470939157670250
+        },
+        {
+          "name": "root-alias-end",
+          "address": "0x72ffa49a58",
+          "length": 8,
+          "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7",
+          "beforeUtc": "2026-10-29T14:48:55.691198+00:00",
+          "afterUtc": "2026-10-29T14:48:55.793488+00:00",
+          "monotonicBeforeNs": 2470939158682791,
+          "monotonicAfterNs": 2470939260954500
+        },
+        {
+          "name": "root-cell-end",
+          "address": "0x72ffac6f50",
+          "length": 8,
+          "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+          "beforeUtc": "2026-10-29T14:48:55.794650+00:00",
+          "afterUtc": "2026-10-29T14:48:55.914253+00:00",
+          "monotonicBeforeNs": 2470939262130750,
+          "monotonicAfterNs": 2470939381717958
+        },
+        {
+          "name": "host-context-end",
+          "address": "0x6ee72ab2c8",
+          "length": 8,
+          "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587",
+          "beforeUtc": "2026-10-29T14:48:55.914870+00:00",
+          "afterUtc": "2026-10-29T14:48:56.029454+00:00",
+          "monotonicBeforeNs": 2470939382346916,
+          "monotonicAfterNs": 2470939496914583
+        },
+        {
+          "name": "host-holder-end",
+          "address": "0x6ee72e26fc",
+          "length": 8,
+          "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e",
+          "beforeUtc": "2026-10-29T14:48:56.030134+00:00",
+          "afterUtc": "2026-10-29T14:48:56.143058+00:00",
+          "monotonicBeforeNs": 2470939497607541,
+          "monotonicAfterNs": 2470939610514583
+        },
+        {
+          "name": "host-handle-end",
+          "address": "0x6ee8eaaac8",
+          "length": 16,
+          "sha256": "39e52aacdc8aa0651f269a752fd07f22b39ea9e9282be74b3c078876bcc79480",
+          "beforeUtc": "2026-10-29T14:48:56.145034+00:00",
+          "afterUtc": "2026-10-29T14:48:56.262746+00:00",
+          "monotonicBeforeNs": 2470939612508416,
+          "monotonicAfterNs": 2470939730203000
+        },
+        {
+          "name": "host-generation-end",
+          "address": "0x6ee8ac6654",
+          "length": 4,
+          "sha256": "68224917c9f340e585b695febac76c4411848c3420998d254ceca4cc0b464998",
+          "beforeUtc": "2026-10-29T14:48:56.263319+00:00",
+          "afterUtc": "2026-10-29T14:48:56.358421+00:00",
+          "monotonicBeforeNs": 2470939730786083,
+          "monotonicAfterNs": 2470939825876333
+        },
+        {
+          "name": "host-cfg-end",
+          "address": "0x6ee8ac6698",
+          "length": 4,
+          "sha256": "97d9e77242b7286d9cd95210158d544b3ceefc01c7238788d5fd55550041d035",
+          "beforeUtc": "2026-10-29T14:48:56.359251+00:00",
+          "afterUtc": "2026-10-29T14:48:56.456239+00:00",
+          "monotonicBeforeNs": 2470939826718916,
+          "monotonicAfterNs": 2470939923690666
+        },
+        {
+          "name": "host-type-end",
+          "address": "0x6ee8ac66a0",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T14:48:56.457128+00:00",
+          "afterUtc": "2026-10-29T14:48:56.550782+00:00",
+          "monotonicBeforeNs": 2470939924595333,
+          "monotonicAfterNs": 2470940018230916
+        },
+        {
+          "name": "frame-handle-end",
+          "address": "0x6ee72ab3a0",
+          "length": 16,
+          "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3",
+          "beforeUtc": "2026-10-29T14:48:56.551315+00:00",
+          "afterUtc": "2026-10-29T14:48:56.665181+00:00",
+          "monotonicBeforeNs": 2470940018775291,
+          "monotonicAfterNs": 2470940132623000
+        },
+        {
+          "name": "frame-generation-end",
+          "address": "0x6ee8e9363c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T14:48:56.665860+00:00",
+          "afterUtc": "2026-10-29T14:48:56.757465+00:00",
+          "monotonicBeforeNs": 2470940133318833,
+          "monotonicAfterNs": 2470940224909875
+        },
+        {
+          "name": "frame-vptr-end",
+          "address": "0x6ee8e93630",
+          "length": 8,
+          "sha256": "99a57cc48cdad0995ded39da8326ad1840b91d85e5d65e8f724b9068a63f61cc",
+          "beforeUtc": "2026-10-29T14:48:56.758111+00:00",
+          "afterUtc": "2026-10-29T14:48:56.847179+00:00",
+          "monotonicBeforeNs": 2470940225567125,
+          "monotonicAfterNs": 2470940314621791
+        },
+        {
+          "name": "frame-config54-58-end",
+          "address": "0x6ee8e93684",
+          "length": 8,
+          "sha256": "cef9f282d1cb32b5f1060d6aa190dde8ffad62f138befff0159134ec85d5fc12",
+          "beforeUtc": "2026-10-29T14:48:56.847768+00:00",
+          "afterUtc": "2026-10-29T14:48:56.958592+00:00",
+          "monotonicBeforeNs": 2470940315220750,
+          "monotonicAfterNs": 2470940426031791
+        },
+        {
+          "name": "frame-rate70-78-end",
+          "address": "0x6ee8e936a0",
+          "length": 16,
+          "sha256": "814dd7b9784d57c15b9c2972e9b4fd6cf7e164f8162a934bdb2452a413dab1f7",
+          "beforeUtc": "2026-10-29T14:48:56.959337+00:00",
+          "afterUtc": "2026-10-29T14:48:57.079635+00:00",
+          "monotonicBeforeNs": 2470940426789291,
+          "monotonicAfterNs": 2470940547072916
+        },
+        {
+          "name": "frame-constants-end",
+          "address": "0x72ffac7e80",
+          "length": 24,
+          "sha256": "60f675feb9f4a35885025ec2eb0eef6fd1047aecfcbdafca434f5b5e81b92ebd",
+          "beforeUtc": "2026-10-29T14:48:57.080505+00:00",
+          "afterUtc": "2026-10-29T14:48:57.196996+00:00",
+          "monotonicBeforeNs": 2470940547952666,
+          "monotonicAfterNs": 2470940664429875
+        },
+        {
+          "name": "context-handle-end",
+          "address": "0x6ee72ab400",
+          "length": 16,
+          "sha256": "ce05897de4f4fedb8728fa241bdad6d45d1fb8eed24df344ecef92c7237d1941",
+          "beforeUtc": "2026-10-29T14:48:57.197667+00:00",
+          "afterUtc": "2026-10-29T14:48:57.295907+00:00",
+          "monotonicBeforeNs": 2470940665111958,
+          "monotonicAfterNs": 2470940763338583
+        },
+        {
+          "name": "context-generation-end",
+          "address": "0x6ee8e9370c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T14:48:57.296506+00:00",
+          "afterUtc": "2026-10-29T14:48:57.391646+00:00",
+          "monotonicBeforeNs": 2470940763947583,
+          "monotonicAfterNs": 2470940859073166
+        },
+        {
+          "name": "context-d74-end",
+          "address": "0x6ee8e94474",
+          "length": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "beforeUtc": "2026-10-29T14:48:57.392260+00:00",
+          "afterUtc": "2026-10-29T14:48:57.482346+00:00",
+          "monotonicBeforeNs": 2470940859698833,
+          "monotonicAfterNs": 2470940949773166
+        },
+        {
+          "name": "root-raw-mode310-end",
+          "address": "0x6ee72ab310",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T14:48:57.482934+00:00",
+          "afterUtc": "2026-10-29T14:48:57.591141+00:00",
+          "monotonicBeforeNs": 2470940950370833,
+          "monotonicAfterNs": 2470941058563458
+        },
+        {
+          "name": "outer-selection4dc1d08-end",
+          "address": "0x72ffc87d08",
+          "length": 4,
+          "sha256": "26b25d457597a7b0463f9620f666dd10aa2c4373a505967c7c8d70922a2d6ece",
+          "beforeUtc": "2026-10-29T14:48:57.592308+00:00",
+          "afterUtc": "2026-10-29T14:48:57.693650+00:00",
+          "monotonicBeforeNs": 2470941059750083,
+          "monotonicAfterNs": 2470941161066041
+        },
+        {
+          "name": "root-forward315-end",
+          "address": "0x6ee72ab315",
+          "length": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "beforeUtc": "2026-10-29T14:48:57.694819+00:00",
+          "afterUtc": "2026-10-29T14:48:57.783265+00:00",
+          "monotonicBeforeNs": 2470941162252250,
+          "monotonicAfterNs": 2470941250684416
+        },
+        {
+          "name": "pickfly-dispatch-table10fa733-end",
+          "address": "0x72fbfc0733",
+          "length": 15,
+          "sha256": "faef04cf9252dac6c1b61a990a36c6b6ce5e7c5127e1733d20be4bf4618cc335",
+          "beforeUtc": "2026-10-29T14:48:57.784209+00:00",
+          "afterUtc": "2026-10-29T14:48:57.861688+00:00",
+          "monotonicBeforeNs": 2470941251642791,
+          "monotonicAfterNs": 2470941329102750
+        },
+        {
+          "name": "dispatch-0x4b6bd38-end",
+          "address": "0x72ffa31d38",
+          "length": 8,
+          "sha256": "1a1526114a8f8bd9de6b3f182705e00798cf3107b06d3a0247860a6b1f9d93e1",
+          "beforeUtc": "2026-10-29T14:48:57.862809+00:00",
+          "afterUtc": "2026-10-29T14:48:57.975395+00:00",
+          "monotonicBeforeNs": 2470941330240125,
+          "monotonicAfterNs": 2470941442805208
+        },
+        {
+          "name": "dispatch-0x4b83bc8-end",
+          "address": "0x72ffa49bc8",
+          "length": 8,
+          "sha256": "eec2b4a3f40d87902c2aa1e39cc5610f3f018db3184a97e3d2cae4323d8ec7f2",
+          "beforeUtc": "2026-10-29T14:48:57.976678+00:00",
+          "afterUtc": "2026-10-29T14:48:58.075219+00:00",
+          "monotonicBeforeNs": 2470941444105500,
+          "monotonicAfterNs": 2470941542628208
+        },
+        {
+          "name": "dispatch-0x4b83b18-end",
+          "address": "0x72ffa49b18",
+          "length": 8,
+          "sha256": "cd2251c1ec8934902280e338be34ddc1c3d95670bbcb12f5a387866edd952ed1",
+          "beforeUtc": "2026-10-29T14:48:58.076617+00:00",
+          "afterUtc": "2026-10-29T14:48:58.196178+00:00",
+          "monotonicBeforeNs": 2470941544042333,
+          "monotonicAfterNs": 2470941663585000
+        }
+      ],
+      "limits": [
+        "Read intervals bound observation time, not exact tick instants; sequential136byte snapshots are not atomic.",
+        "Frame progression and58/rate/lastDelta do not by themselves bind incoming wall-versus-drain route arguments.",
+        "UI owner separately records unpause/p retirement/pause restoration; collector performs no input or state mutation.",
+        "No fixed sampling sleep, code execution in target, callback/hook/write or memory scan."
+      ]
+    },
+    "index1Target": "0x358eab4"
+  },
+  "enterFixtures": [
+    {
+      "validController": true,
+      "controllerCounter240": 1,
+      "physicalEa": 1,
+      "physicalF9": 0,
+      "coreBranchReached": true,
+      "ready": true,
+      "oldCount": 0,
+      "calls": [
+        {
+          "operation": "lookupActor",
+          "id": 1
+        },
+        {
+          "operation": "allocatePreparedContext"
+        },
+        {
+          "operation": "lookupActor",
+          "id": 4294967295
+        }
+      ],
+      "afterCount": 1,
+      "floatingF3": true,
+      "installed79": true,
+      "eventGravity": -45,
+      "eventResult78": false,
+      "context40": "0x20b000",
+      "motionGravityQ32": "-193273528320",
+      "motionVelocityQ32": "38654705655"
+    },
+    {
+      "validController": false,
+      "controllerCounter240": 0,
+      "physicalEa": 0,
+      "physicalF9": 0,
+      "coreBranchReached": true,
+      "ready": true,
+      "oldCount": 0,
+      "calls": [
+        {
+          "operation": "lookupActor",
+          "id": 1
+        },
+        {
+          "operation": "allocatePreparedContext"
+        },
+        {
+          "operation": "lookupActor",
+          "id": 4294967295
+        }
+      ],
+      "afterCount": 1,
+      "floatingF3": true,
+      "installed79": true,
+      "eventGravity": -45,
+      "eventResult78": false,
+      "context40": "0x20b000",
+      "motionGravityQ32": "-193273528320",
+      "motionVelocityQ32": "38654705655"
+    },
+    {
+      "validController": true,
+      "controllerCounter240": 1,
+      "physicalEa": 1,
+      "physicalF9": 0,
+      "coreBranchReached": true,
+      "ready": true,
+      "oldCount": 1,
+      "calls": [
+        {
+          "operation": "lookupActor",
+          "id": 1
+        },
+        {
+          "operation": "allocatePreparedContext"
+        },
+        {
+          "operation": "lookupActor",
+          "id": 4294967295
+        }
+      ],
+      "afterCount": 2,
+      "floatingF3": true,
+      "installed79": true,
+      "eventGravity": -27,
+      "eventResult78": false,
+      "context40": "0x20b000",
+      "motionGravityQ32": "-115964116992",
+      "motionVelocityQ32": "23192823393"
+    },
+    {
+      "validController": true,
+      "controllerCounter240": 1,
+      "physicalEa": 1,
+      "physicalF9": 0,
+      "coreBranchReached": true,
+      "ready": true,
+      "oldCount": 2,
+      "calls": [
+        {
+          "operation": "lookupActor",
+          "id": 1
+        },
+        {
+          "operation": "allocatePreparedContext"
+        },
+        {
+          "operation": "lookupActor",
+          "id": 4294967295
+        }
+      ],
+      "afterCount": 3,
+      "floatingF3": true,
+      "installed79": true,
+      "eventGravity": -18,
+      "eventResult78": false,
+      "context40": "0x20b000",
+      "motionGravityQ32": "-77309411328",
+      "motionVelocityQ32": "15461882262"
+    },
+    {
+      "validController": true,
+      "controllerCounter240": 1,
+      "physicalEa": 1,
+      "physicalF9": 0,
+      "coreBranchReached": false,
+      "ready": true,
+      "oldCount": 3,
+      "calls": [
+        {
+          "operation": "lookupActor",
+          "id": 1
+        },
+        {
+          "operation": "allocatePreparedContext"
+        },
+        {
+          "operation": "lookupActor",
+          "id": 4294967295
+        }
+      ],
+      "afterCount": 3,
+      "floatingF3": false,
+      "installed79": false,
+      "eventGravity": -45,
+      "eventResult78": false,
+      "context40": "0x20b000",
+      "motionGravityQ32": "0",
+      "motionVelocityQ32": "0"
+    },
+    {
+      "validController": true,
+      "controllerCounter240": 0,
+      "physicalEa": 0,
+      "physicalF9": 0,
+      "coreBranchReached": false,
+      "ready": false,
+      "oldCount": 0,
+      "calls": [
+        {
+          "operation": "lookupActor",
+          "id": 1
+        }
+      ],
+      "afterCount": 0,
+      "floatingF3": false,
+      "installed79": false,
+      "eventGravity": -45,
+      "eventResult78": true,
+      "context40": "0x0",
+      "motionGravityQ32": "0",
+      "motionVelocityQ32": "0"
+    }
+  ],
+  "controllerCounterFixtures": [
+    {
+      "operation": "enter",
+      "counter240": 1,
+      "physicalEa": 1,
+      "physicalF3": 0,
+      "physicalF9": 0,
+      "returnValue": 1,
+      "notifications": [
+        {
+          "operation": "renderFlagNotification",
+          "flag": 6,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "operation": "leave",
+      "counter240": 0,
+      "physicalEa": 0,
+      "physicalF3": 0,
+      "physicalF9": 0,
+      "returnValue": 0,
+      "notifications": [
+        {
+          "operation": "renderFlagNotification",
+          "flag": 6,
+          "enabled": false
+        }
+      ]
+    }
+  ],
+  "fullSequenceFixtures": [
+    {
+      "validController": true,
+      "actorSteps": 6,
+      "initialYRaw": 0,
+      "samples": [
+        {
+          "stage": "enter-prefix-installed",
+          "physicalY": 0,
+          "motionClock": 0,
+          "curveHeightRaw": 0,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x200000",
+          "commits": []
+        },
+        {
+          "stage": "actor-66",
+          "physicalY": 495,
+          "motionClock": 66,
+          "curveHeightRaw": 495,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 495,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              495,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-132",
+          "physicalY": 795,
+          "motionClock": 132,
+          "curveHeightRaw": 795,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 795,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              795,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-198",
+          "physicalY": 899,
+          "motionClock": 198,
+          "curveHeightRaw": 899,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 899,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              899,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-264",
+          "physicalY": 807,
+          "motionClock": 264,
+          "curveHeightRaw": 807,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 807,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              807,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-330",
+          "physicalY": 519,
+          "motionClock": 330,
+          "curveHeightRaw": 519,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 519,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              519,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-396",
+          "physicalY": 35,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 35,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              35,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "action-leave-after400",
+          "physicalY": 35,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 35,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-1",
+          "physicalY": 0,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              0,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-2",
+          "physicalY": 0,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-3",
+          "physicalY": 0,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-4",
+          "physicalY": 0,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        }
+      ]
+    },
+    {
+      "validController": false,
+      "actorSteps": 6,
+      "initialYRaw": 0,
+      "samples": [
+        {
+          "stage": "enter-prefix-installed",
+          "physicalY": 0,
+          "motionClock": 0,
+          "curveHeightRaw": 0,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x200000",
+          "commits": []
+        },
+        {
+          "stage": "actor-66",
+          "physicalY": 495,
+          "motionClock": 66,
+          "curveHeightRaw": 495,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 495,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              495,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-132",
+          "physicalY": 795,
+          "motionClock": 132,
+          "curveHeightRaw": 795,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 795,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              795,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-198",
+          "physicalY": 899,
+          "motionClock": 198,
+          "curveHeightRaw": 899,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 899,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              899,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-264",
+          "physicalY": 807,
+          "motionClock": 264,
+          "curveHeightRaw": 807,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 807,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              807,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-330",
+          "physicalY": 519,
+          "motionClock": 330,
+          "curveHeightRaw": 519,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 519,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              519,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-396",
+          "physicalY": 35,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 35,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              35,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "action-leave-after400",
+          "physicalY": 35,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 35,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-1",
+          "physicalY": 0,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              0,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-2",
+          "physicalY": 0,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-3",
+          "physicalY": 0,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-4",
+          "physicalY": 0,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        }
+      ]
+    },
+    {
+      "validController": true,
+      "actorSteps": 3,
+      "initialYRaw": 0,
+      "samples": [
+        {
+          "stage": "enter-prefix-installed",
+          "physicalY": 0,
+          "motionClock": 0,
+          "curveHeightRaw": 0,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x200000",
+          "commits": []
+        },
+        {
+          "stage": "actor-66",
+          "physicalY": 495,
+          "motionClock": 66,
+          "curveHeightRaw": 495,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 495,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              495,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-132",
+          "physicalY": 795,
+          "motionClock": 132,
+          "curveHeightRaw": 795,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 795,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              795,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-198",
+          "physicalY": 899,
+          "motionClock": 198,
+          "curveHeightRaw": 899,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 899,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              899,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "action-forced-leave",
+          "physicalY": 899,
+          "motionClock": 198,
+          "curveHeightRaw": 899,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 899,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-1",
+          "physicalY": 686,
+          "motionClock": 198,
+          "curveHeightRaw": 899,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 66,
+          "appliedHeightAccumulator80": 686,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              686,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-2",
+          "physicalY": 46,
+          "motionClock": 198,
+          "curveHeightRaw": 899,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 132,
+          "appliedHeightAccumulator80": 46,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              46,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-3",
+          "physicalY": 0,
+          "motionClock": 198,
+          "curveHeightRaw": 899,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              0,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-4",
+          "physicalY": 0,
+          "motionClock": 198,
+          "curveHeightRaw": 899,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        }
+      ]
+    },
+    {
+      "validController": true,
+      "actorSteps": 6,
+      "initialYRaw": 1000,
+      "samples": [
+        {
+          "stage": "enter-prefix-installed",
+          "physicalY": 1000,
+          "motionClock": 0,
+          "curveHeightRaw": 0,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x200000",
+          "commits": []
+        },
+        {
+          "stage": "actor-66",
+          "physicalY": 1495,
+          "motionClock": 66,
+          "curveHeightRaw": 495,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 495,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              1495,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-132",
+          "physicalY": 1795,
+          "motionClock": 132,
+          "curveHeightRaw": 795,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 795,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              1795,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-198",
+          "physicalY": 1899,
+          "motionClock": 198,
+          "curveHeightRaw": 899,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 899,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              1899,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-264",
+          "physicalY": 1807,
+          "motionClock": 264,
+          "curveHeightRaw": 807,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 807,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              1807,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-330",
+          "physicalY": 1519,
+          "motionClock": 330,
+          "curveHeightRaw": 519,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 519,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              1519,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-396",
+          "physicalY": 1035,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 1,
+          "controllerCounter240": 1,
+          "motionListCount": 1,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 35,
+          "eventMotionHandle": "0x200000",
+          "commits": [
+            [
+              123,
+              1035,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "action-leave-after400",
+          "physicalY": 1035,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 35,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        },
+        {
+          "stage": "actor-after-leave-1",
+          "physicalY": 822,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 66,
+          "appliedHeightAccumulator80": -178,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              822,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-2",
+          "physicalY": 182,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": true,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 132,
+          "appliedHeightAccumulator80": -818,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              182,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-3",
+          "physicalY": 0,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": [
+            [
+              123,
+              0,
+              456
+            ]
+          ]
+        },
+        {
+          "stage": "actor-after-leave-4",
+          "physicalY": 0,
+          "motionClock": 396,
+          "curveHeightRaw": 35,
+          "floatingF3": false,
+          "physicalF9": 0,
+          "physicalEa": 0,
+          "controllerCounter240": 0,
+          "motionListCount": 0,
+          "fallbackClock": 0,
+          "appliedHeightAccumulator80": 0,
+          "eventMotionHandle": "0x0",
+          "commits": []
+        }
+      ]
+    }
+  ],
+  "removalThenFallbackFixture": {
+    "initialY": 0,
+    "groundY": 0,
+    "removeBeforeSample": 6,
+    "samples": [
+      {
+        "deltaMs": 66,
+        "beforeY": 0,
+        "afterRemovalY": 0,
+        "motionListCount": 1,
+        "floatingF3": true,
+        "fallbackClockMs": 0,
+        "motionMs": 66,
+        "curveHeightRaw": 495,
+        "physicalY": 495,
+        "appliedHeightAccumulator80": 495,
+        "commits": [
+          [
+            123,
+            495,
+            456
+          ]
+        ]
+      },
+      {
+        "deltaMs": 66,
+        "beforeY": 495,
+        "afterRemovalY": 495,
+        "motionListCount": 1,
+        "floatingF3": true,
+        "fallbackClockMs": 0,
+        "motionMs": 132,
+        "curveHeightRaw": 795,
+        "physicalY": 795,
+        "appliedHeightAccumulator80": 795,
+        "commits": [
+          [
+            123,
+            795,
+            456
+          ]
+        ]
+      },
+      {
+        "deltaMs": 66,
+        "beforeY": 795,
+        "afterRemovalY": 795,
+        "motionListCount": 1,
+        "floatingF3": true,
+        "fallbackClockMs": 0,
+        "motionMs": 198,
+        "curveHeightRaw": 899,
+        "physicalY": 899,
+        "appliedHeightAccumulator80": 899,
+        "commits": [
+          [
+            123,
+            899,
+            456
+          ]
+        ]
+      },
+      {
+        "deltaMs": 66,
+        "beforeY": 899,
+        "afterRemovalY": 899,
+        "motionListCount": 1,
+        "floatingF3": true,
+        "fallbackClockMs": 0,
+        "motionMs": 264,
+        "curveHeightRaw": 807,
+        "physicalY": 807,
+        "appliedHeightAccumulator80": 807,
+        "commits": [
+          [
+            123,
+            807,
+            456
+          ]
+        ]
+      },
+      {
+        "deltaMs": 66,
+        "beforeY": 807,
+        "afterRemovalY": 807,
+        "motionListCount": 1,
+        "floatingF3": true,
+        "fallbackClockMs": 0,
+        "motionMs": 330,
+        "curveHeightRaw": 519,
+        "physicalY": 519,
+        "appliedHeightAccumulator80": 519,
+        "commits": [
+          [
+            123,
+            519,
+            456
+          ]
+        ]
+      },
+      {
+        "deltaMs": 66,
+        "beforeY": 519,
+        "afterRemovalY": 519,
+        "motionListCount": 1,
+        "floatingF3": true,
+        "fallbackClockMs": 0,
+        "motionMs": 396,
+        "curveHeightRaw": 35,
+        "physicalY": 35,
+        "appliedHeightAccumulator80": 35,
+        "commits": [
+          [
+            123,
+            35,
+            456
+          ]
+        ]
+      },
+      {
+        "deltaMs": 66,
+        "beforeY": 35,
+        "afterRemovalY": 35,
+        "motionListCount": 0,
+        "floatingF3": false,
+        "fallbackClockMs": 0,
+        "motionMs": 396,
+        "curveHeightRaw": 35,
+        "physicalY": 0,
+        "appliedHeightAccumulator80": 0,
+        "commits": [
+          [
+            123,
+            0,
+            456
+          ]
+        ]
+      },
+      {
+        "deltaMs": 66,
+        "beforeY": 0,
+        "afterRemovalY": 0,
+        "motionListCount": 0,
+        "floatingF3": false,
+        "fallbackClockMs": 0,
+        "motionMs": 396,
+        "curveHeightRaw": 35,
+        "physicalY": 0,
+        "appliedHeightAccumulator80": 0,
+        "commits": []
+      },
+      {
+        "deltaMs": 66,
+        "beforeY": 0,
+        "afterRemovalY": 0,
+        "motionListCount": 0,
+        "floatingF3": false,
+        "fallbackClockMs": 0,
+        "motionMs": 396,
+        "curveHeightRaw": 35,
+        "physicalY": 0,
+        "appliedHeightAccumulator80": 0,
+        "commits": []
+      }
+    ]
+  },
+  "code": [
+    {
+      "rva": "0x35ff444",
+      "length": 3684,
+      "bytesHex": "ff8303d1e84300fdfe4700f9fc6f09a9fa670aa9f85f0ba9f6570ca9f44f0da968a200f0f30300aa200080523a0080522022a072f40301aa08e544f93a22a07200013fd6a8a500d0e00313aae10314aa7fe20139083941f900013fd6600a40f9950240f9082c423903400191e8000836a8a400f021008052e20313aa083d44f900013fd6e30300aa9ba600b0610040b9e00315aa68fb41f900013fd6f60300aaf50313aaa00e44f8c90240f9a80a40b91f0009eb81000054c90a40b91f01096b40030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9602200f9c80640f9682600f9c90a40f9692a00f9000100b4090c40b93f01086b01010054080840b908050011080800b9a00240f9c06800b4090c40b9684a40b93f01086b41680054087841f908d1433908040034600a40f90830423903140291e8001036a8a400f041018052e20313aa084544f900013fd6e30300aa999d00906800403939fb47f9c80b003468ab00b0e0031faa7f5a00b9091146f9e803019120013fd6f60313aae02340f9c80e46f8c90a40b91f0100ebc1020054ea4b40b93f010a6b61020054e00308aa29000014080840b908050071080800b981000054080040f9080940f900013fd6c8a200b0e00315aae1031faa084143f900013fd6280080527f4a00b968e2013910030014a80100b40a0d40b95f01096b41010054090940b929050071090900b9c1000054090140f9290940f9e00308aa20013fd6e02340f9e083c43c603200f96082863c000100b4080c40b90900261e1f01096b81000054080840b908050011080800b9800100b4080c40b9e94b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6600a40f9082c423903900191e8003036a8a400f0c1008052e20313aa083d44f900013fd6e30300aa680040b91f050071ab050054600a40f9082c42390390019148053036a8a400f0c1008052e20313aa083d44f900013fd6e30300aa23000014b80240f900af40f920f4ffb4080c40b9096341b91f01096ba1f3ff5448a900f008e142f900013fd60a00eed2692240f9e8030191ff7f04a9ea7f05a9ff2b06a9690000b56a4a40b98a0e00346082c43ce92300f9e083843c290e00b42a0d40b90b00261e5f010b6b810d00542a0940b94a0500112a0900b9e02f40f9e96340b96800001463d2009188a900b0770040b9e1f30091e2e30091e00313aae30314aa08c142f9ff1f00f900013fd6ea234729693e40b9600a40f92801080b693640b94a01170b03300191683e00b95f01096b38c18a1a082c4239970240f9e8000036a8a400f0e1031f2ae20313aa083d44f900013fd6e30300aa610040b9e00317aa68fb41f900013fd6f70300aa080040f9c80500b4080d40b9e90a40b91f01096b41050054a80240f900ad40f9e00400b4090c40b9086141b93f01086b610400540800eed2ff7f02a9e81b00f9e80240f9680100b4090d40b9ea0a40b93f010a6be1000054e082c03ce81300f9e083823c090940b929050011090900b948a900f0086143f9e183009100013fd6e01340f9800100b4080c40b9e92b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6ff7f02a9ff1b00f9a80240f9087941f9005940f9c04b00b4090c40b908b940b93f01086b414b005488aa009008b944f900013fd61f080071ec440054c00b00541f040071210d0054683e40b90805080b08791f535a000014e9031f2ae0031faa8a0240f9166100911f000aeb81000054880a40b93f01086b00030054600100b4080c40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6880240f98082c03ce82f00f9e01b803d080100b4090d40b90a00261e3f010a6b81000054090940b929050011090900b93c0340f9889d00b0eaaa00f0082940f9890340f9170140f920f541f9480143f9e2030191e10317aa00013fd648a900f000af40f908a943f9210080523800805200013fd6e07300b9e9aa00f0f8d30139880340f900f541f9281141f9e2030191e10317aa00013fd6e02f40f9800100b4080c40b9e96340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e02340f9df7e00a9df0a00f960daffb4080c40b9e94b40b91f01096be1d9ff54080840b908050071080800b961d9ff54080040f9080940f900013fd6c7feff17683e40b908751e53097d1e13290100322909090b2801080be9cc8c52c9ccac72087d299b09fd7fd308fd62930801090b683e00b9899d00b0880240f98aa60090293940f900e940f908e28452210140f949bd47f9e81f00b920013fd6899d00b048a200d0e2730091294546f90a0040f9083d45f9210140f9400541f900013fd660010036e01f40b91f0400710b01005488af00d008d141f900013fd6880c8052e01f00b9087f081b180dc01a600a40f93b0340f90830423903100291e8000036a8a400f001018052e20313aa084544f900013fd6e30300aa6800403948030034680340f9890240f908d141f92a2551a9085940b9487d089b3f0100f12ba5899a2a0108ca6bfd41934afd7e934a0140b248210b9b080dc99a68010034690e40f96b2a4629296940b94901094b29010b0beb03094b2a09c81a4a2d081b08010a0b1801090b600a40f908304239031c0291e8002036a8a400f081018052e20313aa084544f900013fd6e30300aa6800403968020034600a40f9793240f90830423903c00191e8002836a8a400f0a1018052e20313aa083d44f900013fd6e30300aa683e40b9290340f9610040b90809080b02791f53285140f91f000014600a40f9083042390320029128013036a8a400f0c1018052e20313aa084544f900013fd6e30300aa600a40f90830423969004039d90240f9a91e003403d00191e8003836a8a400f0e1018052e20313aa083d44f900013fd6e30300aa680040b9693e40b92a0340f921a1181b2809090b02791f53485140f9e00319aa00013fd6600a40f90834423903240291e8000036a8a400f001028052e20313aa084544f900013fd6e30300aa6800403948040034600a40f9793240f90830423903b00191e8000836a8a400f021018052e20313aa083d44f900013fd6e30300aa280340f9e00319aa620040b9e103182a087540f900013fd6600a40f9783240f90834423903e00191e8000836a8a400f021028052e20313aa083d44f900013fd6e30300aa080340f9e00318aa610040b9086940f900013fd6600a40f90830423903180291e8001836a8a400f061018052e20313aa084544f900013fd6e30300aa68004039e8000034880240f929a20090c00240f901410491286d42f900013fd6682240f989aa0090e10316aa087941f9005940f9288944f900013fd688aa0090602240f9210080523600805208b147f900013fd676e601390800eed26a0340f9ff7f04a9e82b00f9e90240f940f541f9690100b42a0d40b9eb0a40b95f010b6be1000054e082c03ce92300f9e083843c2a0940b94a0500112a0900b9aa0240f9e9030191ffff05a9e83700f96a0100b4480d40b96b4a40b91f010b6be10000546082c43cea2f00f9e01b803d480940b908050011480900b9e8aa00f03661009108e947f9e2030191e10315aa00013fd6e02f40f9800100b4080c40b9e96340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e02340f9df7e00a9df0a00f9800100b4080c40b9e94b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd600e4006f603240f9ff3b00f9e08302ade013803d080040f9083d40f900013fd6693e40b9683240f9e0270d29090140f9e00308aa296d40f920013fd6683240f9e06300b9090140f9e00308aa297140f920013fd629a20090683240f9e06700b9297542f9e00308aa20013fd6080040f9e82b00f9080440f9603240f9e82f00f9080040f9086540f900013fd6e80b40f9e07300b9caa200b0690340f90b00ecd2e00300910bed40b3e10313aa484143f9ff0b00b9364d41f9eb0b00f900013fd6682240f909a4009002c10b9128c146f9e1030091e3030191e00316aae4031f2a00013fd668a200d04007001108f544f900013fd6a00d0036880240f9899d009029c941f9080d40f9370140f969af00f0080940f9e00240f901410091281543f900013fd6a80240f9094942b9e9000034083541f9095140b909030034091940f92905407916000014084109911700001403b00191e8000836a8a400d021018052e20313aa083d44f900013fd6e30300aa683e40b9e00319aa290340f9e103182a620040b90809080b03791f53285540f900013fd60cffff17e9031faa080940f90a03805228210a9b89aa00d0000140f928fd41f900013fd6e80300aa09344039f60240f989000034000140f9010940b90500001489af0090e00308aa297d47f920013fd678af00f0e00300f9e10b00b9e1030091e00316aa081f43f900013fd6a80240f9094942b9e9000034083541f9095140b9c9000034091940f929054079040000140841099105000014e9031faa080940f90a03805228210a9b080140f9f60240f90975423989000034004940f9019940b90500001489af009000410291281d46f900013fd6081f43f9e00300f9e10b00b9e1030091e00316aa00013fd6a80240f969af00f0e00240f9013540b928cd42f900013fd668af00f0e00240f9082543f900013fd6600a40f90834423903280291e8001036a8a400d041028052e20313aa084544f900013fd6e30300aa6800403968040034682240f9600a40f9890240f9750e40b9143540b903f0019108344239362141b928011836a8a400d061028052e20313aa086d44f900013fd6e30300aa600a40f908344239680040bd03000291e8002036a8a400d081028052e20313aa086d44f900013fd6e30300aa08ae00b00041201e610040bde003152ae103142ae203162a083d43f900013fd6f44f4da9f6574ca9f85f4ba9fa674aa9fc6f49a9fe4740f9e84340fdff830391c0035fd6",
+      "sha256": "47c18ee7ae143b4c18238a645ddf8b976cc1e3a9bb94d1f99f51406755321d69"
+    },
+    {
+      "rva": "0x3600338",
+      "length": 1496,
+      "bytesHex": "ff0302d1fe6704a9f85f05a9f65706a9f44f07a968a200d0f30300aa60008052770080522022a072f40301aa08e544f93722a07200013fd6689d00f0d8a200900900ecd2e0230091e10313aa08f947f9190140f9280340f9ff1300b9e90f00f9154d41f9084343f900013fd6889d0090e2230091e00315aa01038052081140f9a90240f9030140f9285d40f900013fd6a8a500b0e00313aae10314aa084141f900013fd6682240f9681d00b4080d40b9694a40b91f01096be11c0054600a40f90830423903140291e8001036a8a400d041018052e20313aa084544f900013fd6e30300aa68004039480c00342800805269e6413968e2013929050034682240f9087941f9005940f9a00400b4090c40b908b940b93f01086b210400540900eed2683240f9ffff00a9e90f00f9680100b4090d40b96a6a40b93f010a6be10000546082c63ce80700f9e003813c090940b929050011090900b968aa00f0089144f9e123009100013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f50313aaa00e46f8400300b4080c40b9696a40b91f01096bc1020054080040f9080940f900013fd6a00240f9200200b4080c40b9696a40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6084343f9e00315aae1031faa00013fd67f6a00b968a200d0e006001108f544f900013fd6c00f0036880240f9899d009029c941f9080d40f9350140f969af00f0080940f9a00240f901410091281543f900013fd6682240f9094942b949050034083541f9095140b929050034091940f92905407927000014682240f900ad40f9a0f3ffb4090c40b9086141b93f01086b21f3ff5448a900d02100805208b143f900013fd6f503002a0a00eed2692240f9e8230091ffff00a9eaff01a9ffab02a9690000b56a4a40b96a0d00346082c43ce90700f9e003813c090d00b42a0d40b90b00261e5f010b6b610c00542a0940b94a0500112a0900b9e01340f9e92b40b95f0000140841099105000014e9031faa080940f90a03805228210a9b89aa00d0000140f928fd41f900013fd6e80300aa09344039b40240f989000034000140f9010940b90500001489af0090e00308aa297d47f920013fd676af00f0e00700f9e11300b9e1230091e00314aac81e43f900013fd6682240f9094942b9e9000034083541f9095140b9c9000034091940f929054079040000140841099105000014e9031faa080940f90a03805228210a9b080140f9b40240f90975423989000034004940f9019940b90500001489af009000410291281d46f900013fd6c81e43f9e00700f9e11300b9e1230091e00314aa00013fd6682240f969af00f0a00240f9013540b928cd42f900013fd668af00f0a00240f9082543f900013fd6600a40f90834423903280291e8001036a8a400d041028052e20313aa084544f900013fd6e30300aa68004039a800003408ae00b0600e40b9084143f900013fd6f44f47a9f65746a9f85f45a9fe6744a9ff030291c0035fd6e9031f2ae0031faa8a0240f9166100911f000aeb81000054880a40b93f01086b00030054600100b4080c40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6880240f98082c03ce81300f9e083823c080100b4090d40b90a00261e3f010a6b81000054090940b929050011090900b9889d0090f53b00b9fff30039eaaa00d0082940f9290340f9010140f920f541f9481141f9e223009100013fd6e01340f9800100b4080c40b9e92b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e00740f9df7e00a9df0a00f9a0dcffb4080c40b9e91340b91f01096b21dcff54080840b908050071080800b9a1dbff54080040f9080940f900013fd6d9feff1704000014df7e00a9df0a00f95ba1a797ffff00a9ff0f00f958a1a797f30300aae00316aaceaedb97e023009142b3dc97e00313aa568da797f30300aae0230091d8f3ff97e00313aa518da797",
+      "sha256": "b7d56ad620cac10eb86dfb3f836bab5d2bcc42a10ec1cd59549ab5ba60871c63"
+    },
+    {
+      "rva": "0x38780c0",
+      "length": 196,
+      "bytesHex": "ff0301d1fe1300f9f44f03a9137841f974aa40f961ce0339ffa30039e1a70039b40400b4880e40b9695a41b91f01096b21040054088f00900900eed2ffff00a9084143f9e90f00f9e0230091e10313aa00013fd6680e40b9299b00b080320b91e81300b9292946f9680a40b908050011680a00b9e1a30091e223009120013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f44f43a9fe1340f9ff030191c0035fd6",
+      "sha256": "0067915aa4cd9cc699f553128517a1b96ef05ac88050a5323ca5568410af44bb"
+    },
+    {
+      "rva": "0x386f888",
+      "length": 480,
+      "bytesHex": "ff0302d1fe2b00f9f65706a9f44f07a908104239c80d0035082c40b9f40300aa1f090071480d0054f30301aa953640f90800eed2ff7f00a9e80b00f9750100b4a90e40b98a7240b93f010a6be1000054801ec03df50300f9e083803ca90a40b929050011a90a00b9690240f9ffff01a9e81700f9690100b4280d40b96a0a40b91f010a6be10000546082c03ce90f00f9e00b803d280940b908050011280900b928008052b6aa40f9e8c30039b60400b4c80e40b9a95a41b91f01096b21040054488f00b00900eed2ffff03a9084143f9e92700f9e0e30091e10315aa00013fd6a80e40b9699b00d0c0122191e84300b9294146f9a80a40b908050011a80a00b9e1030091e2e3009120013fd6e01f40f9800100b4080c40b9e94340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e8030091e00f40f915610091800100b4080c40b9e92340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e00340f9bf7e00a9bf0a00f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6889100b080420091e10313aa088543f900013fd6f44f47a9f65746a9fe2b40f9ff030291c0035fd6",
+      "sha256": "8f916925e1d75f71a3884b381cc5352749cc7ec433bfebd50f90f948eeef2845"
+    },
+    {
+      "rva": "0x386fb64",
+      "length": 456,
+      "bytesHex": "ff0302d1fe2b00f9f65706a9f44f07a9f30301aaf40300aa0800eed2153440f9ff7f00a9e80b00f9750100b4a90e40b98a7240b93f010a6be1000054801ec03df50300f9e083803ca90a40b929050011a90a00b9690240f9ffff01a9e81700f9690100b4280d40b96a0a40b91f010a6be10000546082c03ce90f00f9e00b803d280940b908050011280900b9b6aa40f9ffc30039b60400b4c80e40b9a95a41b91f01096b21040054488f00b00900eed2ffff03a9084143f9e92700f9e0e30091e10315aa00013fd6a80e40b9699b00d0c0122191e84300b9294146f9a80a40b908050011a80a00b9e1030091e2e3009120013fd6e01f40f9800100b4080c40b9e94340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e8030091e00f40f915610091800100b4080c40b9e92340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e00340f9bf7e00a9bf0a00f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6889100b080420091e10313aa084d43f900013fd6f44f47a9f65746a9fe2b40f9ff030291c0035fd6",
+      "sha256": "e0427f7a44c16ef1fe8f201585726ca0f91d68a48e4066c18d3830d139c7dccc"
+    },
+    {
+      "rva": "0x28f8150",
+      "length": 160,
+      "bytesHex": "fe57bea9f44f01a9480d0190f30300aa085543f900013fd6751e40b9f403002a1f00156bc2000054480d0190e00313aae103142a084543f900013fd69f02156bf44f41a9e0279f1afe57c2a8c0035fd60b0040f9290040f92a0840b90c1c40b9cc010034e80300aae0031faa6b2100916c815ff86d0140b99f0109eba0014a7ae00000540c1d40b9000400916b6100911f000cebe3feff5400008012c0035fd6",
+      "sha256": "257a0e822482901e403ce094dfc0e6127c9f34f24c26cffff081557226407687"
+    },
+    {
+      "rva": "0x28f81a0",
+      "length": 80,
+      "bytesHex": "0b0040f9290040f92a0840b90c1c40b9cc010034e80300aae0031faa6b2100916c815ff86d0140b99f0109eba0014a7ae00000540c1d40b9000400916b6100911f000cebe3feff5400008012c0035fd6",
+      "sha256": "565ca311cfd9d0090acf05bb321d601a822d52ff76d41953964b636fd50660d2"
+    },
+    {
+      "rva": "0x28f8098",
+      "length": 184,
+      "bytesHex": "fe57bea9f44f01a9080040f909038052f403012af30300aa3520a99ba00240f9e00100b4e903142a0a03805228210a9b090c40b9080940b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6bf7e00a9bf0a00f9681e40b9080500511f01146be1000054681e40b908050051681e00b9f44f41a9fe57c2a8c0035fd6480d019081060011e00313aae203142af44f41a9037d43f9fe57c2a860001fd6bf7e00a9bf0a00f93cc3db97",
+      "sha256": "ee1ee1966045bef999f3bb259fcc34413d2d3dc372275a07e669c406c65d3b9f"
+    },
+    {
+      "rva": "0x28f84dc",
+      "length": 540,
+      "bytesHex": "ff8301d1fe5704a9f44f05a9081c40b9f30300aa091840b9f40301aa1f01096b410d0054692301b029417d3929010034480d0190e00313aae10314aa085d43f900013fd6f503002a681a40b90200001415008012490d019001050011e00313aa287543f900013fd680020036bf060031c00a0054681e40b9bf02086b620a0054680240f92c0901d0691e40b90a0380522b0500116b1e00b91f2003d533210a9b89d143f9c90a00b4a122aa9be00313aa20013fd652000014691a40b9081080524a0080526002c03d3f0102712831881a1500669e1f090071e003803d08818a1a6a0a40f92801080b083d0011086d1c12ea0b00f93f01086bc0020054681a00b9a80500340805080b891301f008711d53e0f30091e10313aa291147f9e83f00b9e883009120013fd6e83f40b9695595524955b572e00bc03d087d099be91b40f96002803d08fd64d3690a00f9681a00b9d50300b4600240f9e10315aa681e40b90805088b02f17dd3b3387194680240f92b0901d0691e40b90c0380522a0500116a1e00b91f2003d533210c9b68d143f9880000b4e00313aae10314aa00013fd6881301f0e0030091081947f900013fd613000014881301f0e00313aa081947f900013fd695fcffb5680240f92b0901d0691e40b90c0380522a0500116a1e00b91f2003d533210c9b68d143f9880000b4e00313aae10314aa00013fd6e00313aaf44f45a9fe5744a9ff830191c0035fd6080b0190090840f90a00ecd2",
+      "sha256": "02ff62f0b5aef986678782a565e7369f3c4f2d4e6b2c013af46c5c0bb44288a5"
+    },
+    {
+      "rva": "0x386ed28",
+      "length": 560,
+      "bytesHex": "ff0301d1fe5702a9f44f03a9e89700d0f30300aae0031faaf40301aa091146f9e823009120013fd6682a40f9e00740f9695a40b91f0100ebc1000054ea1340b93f010a6b61000054e00308aa19000014a80100b40a0d40b95f01096b41010054090940b929050071090900b9c1000054090140f9290940f9e00308aa20013fd6e00740f9e003c13c602a00f96082853c000100b4080c40b90900261e1f01096b81000054080840b908050011080800b9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6602a40f9e1031f2a627a8012080040f9085140f900013fd6753640f9890240f9687240b9bf0209eb81000054890a40b91f01096b60030054950100b4a90e40b93f01086b21010054a80a40b908050071a80a00b9a1000054a80240f9e00315aa080940f900013fd6950240f9753600f9880640f9683a00f9890a40f9693e00f9150100b4a90e40b93f01086ba1000054a80a40b908050011a80a00b9753640f9b4aa40f9bfce0339ff030079b40400b4880e40b9a95a41b91f01096b21040054488f00d00900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a80e40b9699b00f080320b91e81300b9292946f9a80a40b908050011a80a00b9e1030091e223009120013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd67f8200b9f44f43a9fe5742a9ff030191",
+      "sha256": "ba1f57e3153905219305f6b161a79b351f6836e690e307470042a8f1f77b5474"
+    },
+    {
+      "rva": "0x358c608",
+      "length": 168,
+      "bytesHex": "fe4fbfa908a600d0090840f9f30300aa40048052002ca07221d10091080945f900013fd6680a40f900a140f9a00300b4090c40b9084941b93f01086b21030054e8ad00d0085d43f900013fd668a7009008013891694640b96a1640f9080140f93f4900714ac106914981889a280140f9880100b40a0d40b9290940b95f01096b010100541f450239680a40f900a140f9e8ad00d0017543f9fe4fc1a820001fd6fe4fc1a8c0035fd6",
+      "sha256": "86c857120b6ddb60006574e22d1a401efe600929566b98427c8f05d3b305964d"
+    },
+    {
+      "rva": "0x358e244",
+      "length": 216,
+      "bytesHex": "ffc300d1fe5701a9f44f02a908a60090f40300aae0058052f303012ae1330039e1330091083145f9002ca07200013fd695ca338be9ac0090e00314aae103132a22008052a83e42b9290144f908050011a83e02b920013fd6a03e42b9f44f42a9fe5741a9ffc30091c0035fd6ffc300d1fe5701a9f44f02a908a60090f40300aa00068052f303012ae1330039e1330091083145f9002ca07200013fd695ca338be9ac0090e00314aae103132ae2031f2aa83e42b9290144f908050051a83e02b920013fd6a03e42b9f44f42a9fe5741a9ffc30091c0035fd6",
+      "sha256": "b3e33a0f7a6d7e593b136be3f37ffd2c8aec10c035c82cd888efdd789072ae2c"
+    },
+    {
+      "rva": "0x358ea6c",
+      "length": 848,
+      "bytesHex": "ff4301d1fe1300f9f65703a9f44f04a9280400511f3900718818005409c8218bf503022af40300aa56000012333d42b969dbfe9029cd1c918a0000102b6968384a090b8b40011fd67f0600714b0000547500003715020037f301003508a100b08ab100f0c2008052e303162ae4031f2a08f947f9890a40f9080140f9203540b9080140f908d141f9015d40b9484d45f900013fd67f02166b81140054880a40f9137941f968aa4339750c003608050011c920805274aa40f968aa0339e9530079541300b4880e40b9695a41b91f01096bc112005448a600d00900eed2ffff00a9084143f9e90f00f9e0230091e10313aa00013fd6680e40b969b200f080020991e81300b9293146f9680a40b908050011680a00b9e1a30091e223009120013fd6800000147f02166b01100054880a40f9137941f968ae4339b50b003608050011e920805274aa40f968ae0339e9530079d40e00b4880e40b9695a41b91f01096b410e005448a600d00900eed2ffff00a9084143f9e90f00f9e0230091e10313aa00013fd6680e40b969b200f080020991e81300b9293146f9680a40b908050011680a00b9e1a30091e223009120013fd65c0000147f02166b810b005408a100b08ab100f0420180520c0000147f02166bc10a005408a100b08ab100f0a2018052060000147f02166b010a005408a100b08ab100f04200805208f947f9890a40f9454d45f9080140f9203540b9080140f908d141f9015d40b9e303132afe1340f9f44f44a9e4031f2af65743a9ff430191a0001fd608050051c900805274aa40f968aa0339e9530079140700b4880e40b9695a41b91f01096b8106005448a600d00900eed2ffff00a9084143f9e90f00f9e0230091e10313aa00013fd6680e40b969b200f080020991e81300b9293146f9680a40b908050011680a00b9e1a30091e223009120013fd61e00001408050051e900805274aa40f968ae0339e9530079540300b4880e40b9695a41b91f01096bc102005448a600d00900eed2ffff00a9084143f9e90f00f9e0230091e10313aa00013fd6680e40b969b200f080020991e81300b9293146f9680a40b908050011680a00b9e1a30091e223009120013fd6e0230091012d0e94f44f44a9f65743a9fe1340f9ff430191c0035fd6060000140a000014040000140800001402000014",
+      "sha256": "ff82327a395cc6063c50580d53b578ddd49451122ef0204b69984439fe9e5a48"
+    },
+    {
+      "rva": "0x2399cf0",
+      "length": 72,
+      "bytesHex": "0800b492090840f9e8ebcbf24a5f9f52e8ebe1f23f0000f12800088a4a5fbf7208ed40d2290d4492e803889a010000f9280108aa29000a0ae903891a080800f9090c00b9c0035fd6",
+      "sha256": "e58fec91613601d23dabc373296a1f063f53797dd90175a858057fb9ea5c85ec"
+    },
+    {
+      "rva": "0x223b774",
+      "length": 176,
+      "bytesHex": "ff0301d1fe5702a9f44f03a9f403022af30300aab54d01901f1800f9c1020034287c4093097d8052aa7244f9e0430091e1230091e9a300a9e863009140013fd6e80f40f9681600f934020034887e409349018052aa7244f9e0430091e1230091e9a300a9e863009140013fd6e80f40f90b000014e84d01b008010491080140f9080140f9681600f934feff35e84d01b008010491080140f9080140f9681e00f9f44f43a9fe5742a9ff030191c0035fd6",
+      "sha256": "e7e5f6bc8ace0bb99abf22f4df5f657070b7d0428b817ee3d4747e6343d194bf"
+    },
+    {
+      "rva": "0x223b758",
+      "length": 8,
+      "bytesHex": "1f1800f9c0035fd6",
+      "sha256": "b0c1384af85cef14c6edb2ddc322d6d43517531a6627b705bbd8bb8a1cacc966"
+    }
+  ],
+  "relocationSlots": [
+    {
+      "rva": "0x4b4ff60",
+      "target": "0x38780c0"
+    },
+    {
+      "rva": "0x4b4f970",
+      "target": "0x386fea8"
+    },
+    {
+      "rva": "0x4b4f920",
+      "target": "0x386fb64"
+    },
+    {
+      "rva": "0x4aa0698",
+      "target": "0x28f8150"
+    },
+    {
+      "rva": "0x4aa06a8",
+      "target": "0x28f81a0"
+    },
+    {
+      "rva": "0x4aa0688",
+      "target": "0x28f8098"
+    },
+    {
+      "rva": "0x4aa0708",
+      "target": "0x28f84dc"
+    },
+    {
+      "rva": "0x4b2a5c0",
+      "target": "0x358c608"
+    },
+    {
+      "rva": "0x4b2a750",
+      "target": "0x358e244"
+    },
+    {
+      "rva": "0x4b2a760",
+      "target": "0x358e2b0"
+    },
+    {
+      "rva": "0x4b2a800",
+      "target": "0x358ea6c"
+    },
+    {
+      "rva": "0x4a436e8",
+      "target": "0x223b758"
+    },
+    {
+      "rva": "0x4a58680",
+      "target": "0x2399cf0"
+    }
+  ],
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/arthur-knockup.json",
+      "sha256": "f5c1cc09fcdfce75059e72d092904607e3dbce69991daa9bc06608ce5b92681d"
+    },
+    {
+      "url": "/reference/native-combat/arthur-knockup-physical.json",
+      "sha256": "1d15ce47de6dbd85a0b5cf810c6271292206014b85074a6d8712ba72489fb97c"
+    },
+    {
+      "url": "/reference/native-combat/frame-synchr-outer.json",
+      "sha256": "58bd8e28131a1b4ea1fa55e423c857ef1eac8b997a1e339ccb7120da2c5c98ea"
+    }
+  ],
+  "conclusions": {
+    "readiness": "Valid actual targethandle and physical2f0+f4 required. Readyfalseclears eventtarget/noallocation/noinstall. No Hero/category-derived permission boolean.",
+    "count": "386fea8 reads existing physical motion-list count2c, before append. Count0fullgravity\u221245;1reduces\u221227;2reduces\u221218;>2skips physicalinstall. Ordinaryhelperadmitscount0 only.",
+    "enter": "Original prefix obtains preparedallocatedcontext, chooses400/distance0/gravity\u00d710\u2212450, performsnativeQ32setup, appendsvalidhandle, then38780c0writes actorphysicalf3true andevent79true. Prefixstopsbeforeobserver/render tail.",
+    "controller": "Originalindex1counter methods358e244/358e2b0 + authenticdispatcher tablechangecontroller2400\u21921\u21920 and physicalEA0\u21921\u21920. This is not a returned controller permission boolean. f9stays0; f3separatelyset by38780c0.",
+    "leave": "Actual3600338validcontrollerpath decrementscounter/EA, native386fb64+28f8150/find/erase removescontext, clears eventreference. PhysicalY35/f3true preserved, no curve400sample and no Ywrite inLeave.",
+    "landing": "NextactualActor66 withlist0 uses builtincontext initialized velocity0/gravity\u2212980 (Q32acceleration\u221298), floorclamps35\u21920, clearsf3, resetsfallbackclock/height andheightaccumulator80. FollowingActor returnswithoutcommit.",
+    "earlyStop": "Explicit forcedLeave atcurve198/Y899 needs3Actor66 fallsteps:686,46,0. Currentelevated1035afterLeave lands822,182,0. These provegravity/floor progression ratherthaninstantreset."
+  },
+  "preparation": {
+    "actual": [
+      "Enter35ff444prefix through35ffe1c physicalinstallation",
+      "EventLeave3600338full ordinaryselectedpath",
+      "Controller index1counter/dispatcher",
+      "Motionappend/find/erase originals",
+      "Whole386efa0 physical and original curve/fallback setup/update/math"
+    ],
+    "prepared": [
+      "Actorhandlelookup returns explicitvalidgen17target ornullattacker; no parameter/frame/charging/hurt/gravityextras; contextallocation returns an initialized real layout/selectedvtable instance; active rootmotioncomponent140 absent so controller pre-transition helper returnswithoutoptionalFSM mutation.",
+      "Sourceconstructor-bound fallbacksetup0/\u2212980 prepared beforeEnter; canonicalinitialatground onecontext unitfactor/fullcommonframe PHf9/ed/ecfalse. Optional parentgroundtransform absent.",
+      "Opaque event observers/rendernotify/animationtail callbacks record/no-mutate; physical Enter prefix stopsbefore its observer/render tail. SourceFullLeave dispatches originalcontrollercounter/removal; observer/render calls remain no-mutate prepared.",
+      "Handle-vector insertioncopy performs declared24Bcopy; original2399cf0 weakpointertagsetter executes in fullsequence. Retains avoidsourcepooldestruction; releasedcurve isneverusedagain forphysicalupdates.",
+      "Physical pointgetter identity, concrete virtual138 copies/records requestedrawpoint and1b8notifieswithoutmutation. No full Unity/display backend execution."
+    ]
+  },
+  "limits": [
+    "Qualifiednormalflat initialground/counter1zero/EAzero/currentmotioncount0 only. Existingmotions/count1/2scaledgravity, suspended/blockflags, non-groundinitialrequest and othercontrollercountercontributions remainunsupported bynewhelper.",
+    "WholecontrollerFSM/statearbitration, immunity/control resistance/durationmods, otherbody/parent/worldcallbacks and sourceActorRoot140actualruntimebinding are not universally reconstructed. Calleradmits thechosen normalprovider/no-mutation branch explicitly.",
+    "FullSequence joins actual Enterphysics core and actualLeave toActorupdates; it doesnotclaim allopaque Enterobserver/render tails or native currentbattlecast wereobserved.",
+    "No Game/main/renderer changes; raw physicalpositionrequests mustuseexistingqualifieddisplaybridge. Native display interpolation remainsunbound."
+  ]
+}

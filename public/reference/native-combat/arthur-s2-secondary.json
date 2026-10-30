@@ -1,0 +1,3320 @@
+{
+  "schemaVersion": 1,
+  "scope": "Arthur spin secondary isTRIGGERMARK16610, notautomaticanotherHURT/ADDMARK. Candidate/source mapping andsuccessfulnormalmarkdispatch remainconditional.",
+  "dependencies": {
+    "public/reference/native-combat/arthur-s2-combat.json": "417ecd396c0b2d3a79bd160f1cedb2bce3dc75ab0807e3394bcabbac1fa69cdf",
+    "public/reference/native-combat/angela-passive-mark.json": "66a8916f736aeae93ea00c93cc13f0e8b2b92ed9b6cf50bc3c2dca0801f89003",
+    "public/reference/native-combat/angela-passive-target-recipient.json": "c36204221f7c61423d2ab2fd6b99e5bf06ce093c7094fa9cfe01f32fc68f2c1e",
+    "public/reference/native-combat/skill-damage-types.json": "4a4e17910499a5a649caffa48cb4dff9385d831aa31b7f45e96d406dc587d4fe"
+  },
+  "table79": {
+    "key": "d87f9dff4a929959",
+    "sourceSha256": "7c9d730f7404faa8c88a44f9f92863c576bf3883c4d5ed06485c1950091c3052",
+    "rows": [
+      {
+        "id": 166130,
+        "rowIndex": 1278,
+        "sourceByteOffset": 1339496,
+        "rowSha256": "4e4b11444601b2000ec46ea087adc607fce6e4253b99c707b38b50ea959a3635",
+        "row": {
+          "iCfgID": 166130,
+          "bDeadNoExec": 0,
+          "bMaintainDepend": 0,
+          "wChangeDurationProperty": 0,
+          "iDependCfgID": 0,
+          "iNeedCheckDependSkillSlotMask": 0,
+          "iMutexEffectType": -1,
+          "astMutexCfgIDs_bytes": {
+            "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "elementType": "ResDT_IntParamArrayNode",
+            "elements": [
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              }
+            ]
+          },
+          "astOverrideCfgIDs_bytes": {
+            "hex": "00000000000000000000000000000000",
+            "elementType": "ResDT_IntParamArrayNode",
+            "elements": [
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              }
+            ]
+          },
+          "iTriggerRate": 0,
+          "iCroupID": 0,
+          "bClearRule": 0,
+          "bRemoveRuleID": 0,
+          "bOverlayType": 0,
+          "bOverlayRule": 3,
+          "bOverlayMaxGrowType": 0,
+          "iOverlayFadeRate": 0,
+          "iDurationOverlayFadeCD": 0,
+          "iDurationOverlayFadeRate": 0,
+          "iValueReductParam": 0,
+          "iValueReductRate": 0,
+          "iOverlayMax": 1,
+          "bEffectType": 1,
+          "bEffectSubType": 0,
+          "bControlEffectType": 0,
+          "bShowType": 0,
+          "bFloatTextID": 0,
+          "bShowMultiFloatText": 0,
+          "bNotHostOnlyFloatText": 0,
+          "bFellowObjFloatText": 0,
+          "strIdSkillCombineName": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillCombineDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdUnactiveSkillCombineDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdPrefab": {
+            "idHex": "0x36b41300aad3ffb8",
+            "kind": "StaticStringId",
+            "dictionaryOffset": 14340172,
+            "text": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/S1E3",
+            "textHash": "0xa5b8d27d7e79c445"
+          },
+          "iDuration": 0,
+          "iDurationGrow": 0,
+          "iChangeDurationPropertyRate": 0,
+          "iAdditionalCharingDuration": 0,
+          "iAdditionalCharingDurationGrowth": 0,
+          "iDurationMax": 0,
+          "astSkillFuncInfo_bytes": {
+            "hex": "1d00000000000000e24000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "elementType": "ResDT_SkillFunc",
+            "elements": [
+              {
+                "nSkillFuncType": 29,
+                "dwSkillFuncFreq": 0,
+                "astSkillFuncParam_bytes": {
+                  "hex": "e2400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 16610
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncGroup_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncExtraParam_bytes": {
+                  "hex": "00000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "nSkillFuncType": -1,
+                "dwSkillFuncFreq": 0,
+                "astSkillFuncParam_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncGroup_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncExtraParam_bytes": {
+                  "hex": "00000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "nSkillFuncType": -1,
+                "dwSkillFuncFreq": 0,
+                "astSkillFuncParam_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncGroup_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncExtraParam_bytes": {
+                  "hex": "00000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "nSkillFuncType": -1,
+                "dwSkillFuncFreq": 0,
+                "astSkillFuncParam_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncGroup_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncExtraParam_bytes": {
+                  "hex": "00000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "bSrcType": 0,
+          "bIsNotifyCSharp": 0,
+          "bIsShowBuff": 0,
+          "bShowBuffGroup": 0,
+          "bGroupCompactShowIndex": 0,
+          "iGroupCompactShowOffset": 0,
+          "iGrowthByTimeStart": 0,
+          "strIdIconPath": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "strIdUnactiveIconPath": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "bIsOnlyShowHostPlayerOriginateBuff": 0,
+          "bIsGroupBySrc": 0,
+          "bShowBuffPriority": 0,
+          "bGrowthType": 0,
+          "iGrowthBuffID": 0,
+          "iGrowthByTimeEnd": 0,
+          "iGrowthByTimeInterval": 0,
+          "bDynamicUpdateRule": 0,
+          "bIsInheritByKiller": 0,
+          "bEffectiveTargetType": 0,
+          "iLongRangeReduction": 0,
+          "bIsAssistEffect": 1,
+          "bAgeImmeExcute": 0,
+          "bAgeImmeStop": 0,
+          "bNotGetHate": 0,
+          "bIsInheritByHeroChange": 0,
+          "bStatSlotType": 0,
+          "strIdNameReplacement": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "strIdNameReplacementFriend": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "strIdNameReplacementEnemy": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "strIdNameReplacementColor": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "bTakeEffectCountMax": 0,
+          "bIsRecordTakeEffectCountWhenAddBuff": 0,
+          "bUsageType": 0,
+          "iSpecialPropertyShowPriority": 0,
+          "strIdSpecialPropertyShowName": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "bSpecialPropertyType": 0,
+          "bSpecialPropertyShowType": 0,
+          "bOpenFloatDigitIceEffect": 0,
+          "bCancelMergeFloatDigit": 0,
+          "bIsSpecilFloatDigit": 0,
+          "bCampImpKey": 0,
+          "bIconFrameType": 0,
+          "strIdIconFramePath": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "bIconGrayWhenInactive": 0,
+          "bIconGrayWhenActive": 0,
+          "dwTogetherUpdateGroupID": 0,
+          "iShowTime": 0,
+          "iGrowthLevelMax": 0,
+          "bIsShowMultiSameBuff": 0,
+          "bIsNeedRecoverEpEffect": 0,
+          "bBuffMeleeRemoteType": 0,
+          "bIsDisableStopActionWhenOverlayReplace": 0,
+          "bDonotRemoveWhenCallActorStateChange": 0,
+          "bPerformanceFlag": 0,
+          "bHurtCritTypeMask": 0,
+          "iIgnoreImmune": 0,
+          "bSpecialDigitType": 0
+        }
+      },
+      {
+        "id": 166140,
+        "rowIndex": 1279,
+        "sourceByteOffset": 1340544,
+        "rowSha256": "4b58d5eb8f6266b914e9ce6026257e06ffa7e86f38357b57daf5b10fd72693f8",
+        "row": {
+          "iCfgID": 166140,
+          "bDeadNoExec": 0,
+          "bMaintainDepend": 0,
+          "wChangeDurationProperty": 0,
+          "iDependCfgID": 0,
+          "iNeedCheckDependSkillSlotMask": 0,
+          "iMutexEffectType": -1,
+          "astMutexCfgIDs_bytes": {
+            "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "elementType": "ResDT_IntParamArrayNode",
+            "elements": [
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              }
+            ]
+          },
+          "astOverrideCfgIDs_bytes": {
+            "hex": "00000000000000000000000000000000",
+            "elementType": "ResDT_IntParamArrayNode",
+            "elements": [
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              }
+            ]
+          },
+          "iTriggerRate": 0,
+          "iCroupID": 0,
+          "bClearRule": 0,
+          "bRemoveRuleID": 0,
+          "bOverlayType": 0,
+          "bOverlayRule": 3,
+          "bOverlayMaxGrowType": 0,
+          "iOverlayFadeRate": 0,
+          "iDurationOverlayFadeCD": 0,
+          "iDurationOverlayFadeRate": 0,
+          "iValueReductParam": 0,
+          "iValueReductRate": 0,
+          "iOverlayMax": 1,
+          "bEffectType": 2,
+          "bEffectSubType": 0,
+          "bControlEffectType": 0,
+          "bShowType": 0,
+          "bFloatTextID": 0,
+          "bShowMultiFloatText": 0,
+          "bNotHostOnlyFloatText": 0,
+          "bFellowObjFloatText": 0,
+          "strIdSkillCombineName": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillCombineDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdUnactiveSkillCombineDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdPrefab": {
+            "idHex": "0x36b42300aad3ffb8",
+            "kind": "StaticStringId",
+            "dictionaryOffset": 14340236,
+            "text": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/S1E4",
+            "textHash": "0x1c12b5db21247215"
+          },
+          "iDuration": 0,
+          "iDurationGrow": 0,
+          "iChangeDurationPropertyRate": 0,
+          "iAdditionalCharingDuration": 0,
+          "iAdditionalCharingDurationGrowth": 0,
+          "iDurationMax": 0,
+          "astSkillFuncInfo_bytes": {
+            "hex": "ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "elementType": "ResDT_SkillFunc",
+            "elements": [
+              {
+                "nSkillFuncType": -1,
+                "dwSkillFuncFreq": 0,
+                "astSkillFuncParam_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncGroup_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncExtraParam_bytes": {
+                  "hex": "00000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "nSkillFuncType": -1,
+                "dwSkillFuncFreq": 0,
+                "astSkillFuncParam_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncGroup_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncExtraParam_bytes": {
+                  "hex": "00000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "nSkillFuncType": -1,
+                "dwSkillFuncFreq": 0,
+                "astSkillFuncParam_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncGroup_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncExtraParam_bytes": {
+                  "hex": "00000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "nSkillFuncType": -1,
+                "dwSkillFuncFreq": 0,
+                "astSkillFuncParam_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncGroup_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncExtraParam_bytes": {
+                  "hex": "00000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "bSrcType": 0,
+          "bIsNotifyCSharp": 0,
+          "bIsShowBuff": 0,
+          "bShowBuffGroup": 0,
+          "bGroupCompactShowIndex": 0,
+          "iGroupCompactShowOffset": 0,
+          "iGrowthByTimeStart": 0,
+          "strIdIconPath": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "strIdUnactiveIconPath": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "bIsOnlyShowHostPlayerOriginateBuff": 0,
+          "bIsGroupBySrc": 0,
+          "bShowBuffPriority": 0,
+          "bGrowthType": 0,
+          "iGrowthBuffID": 0,
+          "iGrowthByTimeEnd": 0,
+          "iGrowthByTimeInterval": 0,
+          "bDynamicUpdateRule": 0,
+          "bIsInheritByKiller": 0,
+          "bEffectiveTargetType": 0,
+          "iLongRangeReduction": 0,
+          "bIsAssistEffect": 1,
+          "bAgeImmeExcute": 0,
+          "bAgeImmeStop": 0,
+          "bNotGetHate": 0,
+          "bIsInheritByHeroChange": 0,
+          "bStatSlotType": 0,
+          "strIdNameReplacement": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "strIdNameReplacementFriend": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "strIdNameReplacementEnemy": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "strIdNameReplacementColor": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "bTakeEffectCountMax": 0,
+          "bIsRecordTakeEffectCountWhenAddBuff": 0,
+          "bUsageType": 0,
+          "iSpecialPropertyShowPriority": 0,
+          "strIdSpecialPropertyShowName": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "bSpecialPropertyType": 0,
+          "bSpecialPropertyShowType": 0,
+          "bOpenFloatDigitIceEffect": 0,
+          "bCancelMergeFloatDigit": 0,
+          "bIsSpecilFloatDigit": 0,
+          "bCampImpKey": 0,
+          "bIconFrameType": 0,
+          "strIdIconFramePath": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "bIconGrayWhenInactive": 0,
+          "bIconGrayWhenActive": 0,
+          "dwTogetherUpdateGroupID": 0,
+          "iShowTime": 0,
+          "iGrowthLevelMax": 0,
+          "bIsShowMultiSameBuff": 0,
+          "bIsNeedRecoverEpEffect": 0,
+          "bBuffMeleeRemoteType": 0,
+          "bIsDisableStopActionWhenOverlayReplace": 0,
+          "bDonotRemoveWhenCallActorStateChange": 0,
+          "bPerformanceFlag": 0,
+          "bHurtCritTypeMask": 0,
+          "iIgnoreImmune": 0,
+          "bSpecialDigitType": 0
+        }
+      },
+      {
+        "id": 166141,
+        "rowIndex": 1280,
+        "sourceByteOffset": 1341592,
+        "rowSha256": "2a5f32c9a6afa80cd400a45804f3b7af3dd35915306d9007517cf56f71493257",
+        "row": {
+          "iCfgID": 166141,
+          "bDeadNoExec": 0,
+          "bMaintainDepend": 0,
+          "wChangeDurationProperty": 0,
+          "iDependCfgID": 0,
+          "iNeedCheckDependSkillSlotMask": 0,
+          "iMutexEffectType": -1,
+          "astMutexCfgIDs_bytes": {
+            "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "elementType": "ResDT_IntParamArrayNode",
+            "elements": [
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              }
+            ]
+          },
+          "astOverrideCfgIDs_bytes": {
+            "hex": "00000000000000000000000000000000",
+            "elementType": "ResDT_IntParamArrayNode",
+            "elements": [
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              },
+              {
+                "iParam": 0
+              }
+            ]
+          },
+          "iTriggerRate": 0,
+          "iCroupID": 0,
+          "bClearRule": 0,
+          "bRemoveRuleID": 0,
+          "bOverlayType": 0,
+          "bOverlayRule": 3,
+          "bOverlayMaxGrowType": 0,
+          "iOverlayFadeRate": 0,
+          "iDurationOverlayFadeCD": 0,
+          "iDurationOverlayFadeRate": 0,
+          "iValueReductParam": 0,
+          "iValueReductRate": 0,
+          "iOverlayMax": 1,
+          "bEffectType": 1,
+          "bEffectSubType": 0,
+          "bControlEffectType": 0,
+          "bShowType": 0,
+          "bFloatTextID": 0,
+          "bShowMultiFloatText": 0,
+          "bNotHostOnlyFloatText": 0,
+          "bFellowObjFloatText": 0,
+          "strIdSkillCombineName": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillCombineDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdUnactiveSkillCombineDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdPrefab": {
+            "idHex": "0x36b43300aad3ffb8",
+            "kind": "StaticStringId",
+            "dictionaryOffset": 14340300,
+            "text": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/S1E41",
+            "textHash": "0x158049e599645909"
+          },
+          "iDuration": 0,
+          "iDurationGrow": 0,
+          "iChangeDurationPropertyRate": 0,
+          "iAdditionalCharingDuration": 0,
+          "iAdditionalCharingDurationGrowth": 0,
+          "iDurationMax": 0,
+          "astSkillFuncInfo_bytes": {
+            "hex": "0100000000000000010000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "elementType": "ResDT_SkillFunc",
+            "elements": [
+              {
+                "nSkillFuncType": 1,
+                "dwSkillFuncFreq": 0,
+                "astSkillFuncParam_bytes": {
+                  "hex": "01000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 1
+                    },
+                    {
+                      "iParam": 1
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncGroup_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncExtraParam_bytes": {
+                  "hex": "00000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "nSkillFuncType": -1,
+                "dwSkillFuncFreq": 0,
+                "astSkillFuncParam_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncGroup_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncExtraParam_bytes": {
+                  "hex": "00000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "nSkillFuncType": -1,
+                "dwSkillFuncFreq": 0,
+                "astSkillFuncParam_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncGroup_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncExtraParam_bytes": {
+                  "hex": "00000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "nSkillFuncType": -1,
+                "dwSkillFuncFreq": 0,
+                "astSkillFuncParam_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncGroup_bytes": {
+                  "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                },
+                "astSkillFuncExtraParam_bytes": {
+                  "hex": "00000000000000000000000000000000",
+                  "elementType": "ResDT_IntParamArrayNode",
+                  "elements": [
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    },
+                    {
+                      "iParam": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "bSrcType": 0,
+          "bIsNotifyCSharp": 0,
+          "bIsShowBuff": 0,
+          "bShowBuffGroup": 0,
+          "bGroupCompactShowIndex": 0,
+          "iGroupCompactShowOffset": 0,
+          "iGrowthByTimeStart": 0,
+          "strIdIconPath": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "strIdUnactiveIconPath": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "bIsOnlyShowHostPlayerOriginateBuff": 0,
+          "bIsGroupBySrc": 0,
+          "bShowBuffPriority": 0,
+          "bGrowthType": 2,
+          "iGrowthBuffID": 0,
+          "iGrowthByTimeEnd": 0,
+          "iGrowthByTimeInterval": 0,
+          "bDynamicUpdateRule": 0,
+          "bIsInheritByKiller": 0,
+          "bEffectiveTargetType": 0,
+          "iLongRangeReduction": 0,
+          "bIsAssistEffect": 1,
+          "bAgeImmeExcute": 0,
+          "bAgeImmeStop": 0,
+          "bNotGetHate": 0,
+          "bIsInheritByHeroChange": 0,
+          "bStatSlotType": 0,
+          "strIdNameReplacement": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "strIdNameReplacementFriend": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "strIdNameReplacementEnemy": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "strIdNameReplacementColor": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "bTakeEffectCountMax": 0,
+          "bIsRecordTakeEffectCountWhenAddBuff": 0,
+          "bUsageType": 0,
+          "iSpecialPropertyShowPriority": 0,
+          "strIdSpecialPropertyShowName": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "bSpecialPropertyType": 0,
+          "bSpecialPropertyShowType": 0,
+          "bOpenFloatDigitIceEffect": 0,
+          "bCancelMergeFloatDigit": 0,
+          "bIsSpecilFloatDigit": 0,
+          "bCampImpKey": 0,
+          "bIconFrameType": 0,
+          "strIdIconFramePath": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId"
+          },
+          "bIconGrayWhenInactive": 0,
+          "bIconGrayWhenActive": 0,
+          "dwTogetherUpdateGroupID": 0,
+          "iShowTime": 0,
+          "iGrowthLevelMax": 0,
+          "bIsShowMultiSameBuff": 0,
+          "bIsNeedRecoverEpEffect": 0,
+          "bBuffMeleeRemoteType": 0,
+          "bIsDisableStopActionWhenOverlayReplace": 0,
+          "bDonotRemoveWhenCallActorStateChange": 0,
+          "bPerformanceFlag": 0,
+          "bHurtCritTypeMask": 0,
+          "iIgnoreImmune": 0,
+          "bSpecialDigitType": 0
+        }
+      }
+    ]
+  },
+  "secondaryProgram": {
+    "key": "63e67dd7d155398a",
+    "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/S1E3",
+    "canonicalRawPath": "/rawassets/shared/prefab_characters/prefab_hero/166_yasewang/skill/s1e3.bytes",
+    "sourceSha256": "e236e523f45dc21e0c9a083705e4172ab6ae20f51942e523baf10c53085dc04a",
+    "bytes": 141,
+    "declaredDurationMs": 200,
+    "flags": 0,
+    "tracks": [
+      {
+        "index": 0,
+        "typeHash": "0xcf985ff0",
+        "eventClass": "AGE::SkillFuncInstant",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 115,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "SkillFuncType",
+                "value": 29,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 127,
+                "rawHex": "001d000000"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "mark": {
+    "tableId": 129,
+    "sourceKey": "92dd064680cbbc7a",
+    "sourceSha256": "f470a6779de149ed335d6be2e3f243e3b57bfc15a6a5154308695ba9672e8a66",
+    "row": 37,
+    "sourceByteOffset": 10216,
+    "rowSha256": "635c46bebe912dd4322a3105f2f95e5a084c65d4fcd6a8f49ae7a46e09bd866a",
+    "rawHex": "e24000000000000015bb8c9c00d43500000000000000000015bb8c9c00da35000000000001000000000000000000000001000000000000008813000000000000000000000000000015bb8c9c00e93500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "id": 16610,
+    "consumedFields": {
+      "maxLayer": 1,
+      "onlyTriggerLayer": 0,
+      "costLayer": 0,
+      "triggerLayer": 1,
+      "immuneTime": 0,
+      "lastMaxTime": 5000,
+      "cdTime": 0,
+      "layerEffect": 0,
+      "autoTrigger": 0
+    },
+    "logicalAction": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/P5"
+  },
+  "P5": {
+    "key": "b214e862404ce45b",
+    "sourceSha256": "0ee57e18e9559ac9b71d94302e8abff0b9b78e0e8e9577446179bb2b8edbb66e",
+    "rawHex": "e9030000bd0000000000000000000000040000000400000073656c660000000006000000746172676574010000000600000062756c6c6574020000000700000062756c6c6574320300000001000000090000007461726765746469726119f372000000000000000000000000c8000000000100000012483f353c000000000100000000000000000000000001000000000000000000000003000000000500000000000000000e0500000000fc8802000f0500000000fd88020034120000",
+    "parsed": {
+      "format": 1001,
+      "declaredBytes": 189,
+      "headerQwordRaw": "0x0",
+      "parameters": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        },
+        {
+          "name": "bullet2",
+          "value": 3
+        }
+      ],
+      "referenceParameterCount": 1,
+      "offset": 117,
+      "complete": true,
+      "referenceParameters": [
+        {
+          "offset": 79,
+          "name": "targetdir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "durationRaw": 200,
+      "flags": 0,
+      "trackCount": 1,
+      "tracks": [
+        {
+          "index": 0,
+          "byteOffset": 117,
+          "typeHash": "0x353f4812",
+          "bodyBytes": 60,
+          "kind": 0,
+          "enabled": true,
+          "flags": 0,
+          "flag9": 0,
+          "flagsAB": 0,
+          "rawIndex": 0,
+          "conditions": [],
+          "events": [
+            {
+              "index": 0,
+              "byteOffset": 143,
+              "startRaw": 0,
+              "durationRaw": 0,
+              "properties": [
+                {
+                  "byteOffset": 155,
+                  "propertyIndex": 0,
+                  "byteLength": 5,
+                  "rawHex": "0000000000",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": ""
+                },
+                {
+                  "byteOffset": 165,
+                  "propertyIndex": 14,
+                  "byteLength": 5,
+                  "rawHex": "00fc880200",
+                  "isReference": false
+                },
+                {
+                  "byteOffset": 175,
+                  "propertyIndex": 15,
+                  "byteLength": 5,
+                  "rawHex": "00fd880200",
+                  "isReference": false
+                }
+              ]
+            }
+          ],
+          "endByteOffset": 185
+        }
+      ],
+      "footerOffset": 185,
+      "footer": "0x1234"
+    },
+    "targetCombineIds": [
+      166140,
+      166141
+    ],
+    "functionAssociations": {
+      "166140": [
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "166141": [
+        1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    "qualification": "MAGICHURT1 at166141 usesparam0=1, notordinaryflat-countmode0. Itsamount/fullS1interaction notcomputedbyspinbaseline."
+  },
+  "nativeTriggerCode": [
+    {
+      "capture": "addmark-handler",
+      "startRva": "0x3716ca0",
+      "length": 244,
+      "sha256": "00e4c146afbcf2442ea6f4ad41c0e68c754be0ae3828a0aa8a430f640217ac60",
+      "bytesHex": "ff0302d1fe5706a9f44f07a9c8990090f30300aa091041b940009052e1e30091c020a072083145f9e9e3003900013fd6741241b9f40000349f020071f44f47a9e0179f1afe5746a9ff030291c0035fd6680240f928ffffb4090d40b96a0a40b93f010a6ba1feff54c99400d0080141f9293142f90a4540b9081540f9350140f95f190071084102910881959a090140f949fdffb4290d40b9080940b93f01086bc1fcff5428a60090e0430191e10313aa089141f900013fd6e30313aa61620091680443f8080141f9094540b9081540f9e25340b93f190071099d00b008410291e46341390881959a000140f9285943f900013fd6",
+      "instructions": [
+        {
+          "rva": "0x3716ca0",
+          "mnemonic": "sub",
+          "operands": "sp, sp, #0x80"
+        },
+        {
+          "rva": "0x3716ca4",
+          "mnemonic": "stp",
+          "operands": "x30, x21, [sp, #0x60]"
+        },
+        {
+          "rva": "0x3716ca8",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x70]"
+        },
+        {
+          "rva": "0x3716cac",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4a4e000"
+        },
+        {
+          "rva": "0x3716cb0",
+          "mnemonic": "mov",
+          "operands": "x19, x0"
+        },
+        {
+          "rva": "0x3716cb4",
+          "mnemonic": "ldr",
+          "operands": "w9, [x0, #0x110]"
+        },
+        {
+          "rva": "0x3716cb8",
+          "mnemonic": "mov",
+          "operands": "w0, #0x8002"
+        },
+        {
+          "rva": "0x3716cbc",
+          "mnemonic": "add",
+          "operands": "x1, sp, #0x38"
+        },
+        {
+          "rva": "0x3716cc0",
+          "mnemonic": "movk",
+          "operands": "w0, #0x106, lsl #16"
+        },
+        {
+          "rva": "0x3716cc4",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xa60]"
+        },
+        {
+          "rva": "0x3716cc8",
+          "mnemonic": "strb",
+          "operands": "w9, [sp, #0x38]"
+        },
+        {
+          "rva": "0x3716ccc",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x3716cd0",
+          "mnemonic": "ldr",
+          "operands": "w20, [x19, #0x110]"
+        },
+        {
+          "rva": "0x3716cd4",
+          "mnemonic": "cbz",
+          "operands": "w20, #0x3716cf0"
+        },
+        {
+          "rva": "0x3716cd8",
+          "mnemonic": "cmp",
+          "operands": "w20, #0"
+        },
+        {
+          "rva": "0x3716cdc",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x70]"
+        },
+        {
+          "rva": "0x3716ce0",
+          "mnemonic": "cset",
+          "operands": "w0, eq"
+        },
+        {
+          "rva": "0x3716ce4",
+          "mnemonic": "ldp",
+          "operands": "x30, x21, [sp, #0x60]"
+        },
+        {
+          "rva": "0x3716ce8",
+          "mnemonic": "add",
+          "operands": "sp, sp, #0x80"
+        },
+        {
+          "rva": "0x3716cec",
+          "mnemonic": "ret",
+          "operands": ""
+        },
+        {
+          "rva": "0x3716cf0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x19]"
+        },
+        {
+          "rva": "0x3716cf4",
+          "mnemonic": "cbz",
+          "operands": "x8, #0x3716cd8"
+        },
+        {
+          "rva": "0x3716cf8",
+          "mnemonic": "ldr",
+          "operands": "w9, [x8, #0xc]"
+        },
+        {
+          "rva": "0x3716cfc",
+          "mnemonic": "ldr",
+          "operands": "w10, [x19, #8]"
+        },
+        {
+          "rva": "0x3716d00",
+          "mnemonic": "cmp",
+          "operands": "w9, w10"
+        },
+        {
+          "rva": "0x3716d04",
+          "mnemonic": "b.ne",
+          "operands": "#0x3716cd8"
+        },
+        {
+          "rva": "0x3716d08",
+          "mnemonic": "adrp",
+          "operands": "x9, #0x49b0000"
+        },
+        {
+          "rva": "0x3716d0c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x200]"
+        },
+        {
+          "rva": "0x3716d10",
+          "mnemonic": "ldr",
+          "operands": "x9, [x9, #0x460]"
+        },
+        {
+          "rva": "0x3716d14",
+          "mnemonic": "ldr",
+          "operands": "w10, [x8, #0x44]"
+        },
+        {
+          "rva": "0x3716d18",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x28]"
+        },
+        {
+          "rva": "0x3716d1c",
+          "mnemonic": "ldr",
+          "operands": "x21, [x9]"
+        },
+        {
+          "rva": "0x3716d20",
+          "mnemonic": "cmp",
+          "operands": "w10, #6"
+        },
+        {
+          "rva": "0x3716d24",
+          "mnemonic": "add",
+          "operands": "x8, x8, #0x90"
+        },
+        {
+          "rva": "0x3716d28",
+          "mnemonic": "csel",
+          "operands": "x8, x8, x21, hi"
+        },
+        {
+          "rva": "0x3716d2c",
+          "mnemonic": "ldr",
+          "operands": "x9, [x8]"
+        },
+        {
+          "rva": "0x3716d30",
+          "mnemonic": "cbz",
+          "operands": "x9, #0x3716cd8"
+        },
+        {
+          "rva": "0x3716d34",
+          "mnemonic": "ldr",
+          "operands": "w9, [x9, #0xc]"
+        },
+        {
+          "rva": "0x3716d38",
+          "mnemonic": "ldr",
+          "operands": "w8, [x8, #8]"
+        },
+        {
+          "rva": "0x3716d3c",
+          "mnemonic": "cmp",
+          "operands": "w9, w8"
+        },
+        {
+          "rva": "0x3716d40",
+          "mnemonic": "b.ne",
+          "operands": "#0x3716cd8"
+        },
+        {
+          "rva": "0x3716d44",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4bda000"
+        },
+        {
+          "rva": "0x3716d48",
+          "mnemonic": "add",
+          "operands": "x0, sp, #0x50"
+        },
+        {
+          "rva": "0x3716d4c",
+          "mnemonic": "mov",
+          "operands": "x1, x19"
+        },
+        {
+          "rva": "0x3716d50",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x320]"
+        },
+        {
+          "rva": "0x3716d54",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x3716d58",
+          "mnemonic": "mov",
+          "operands": "x3, x19"
+        },
+        {
+          "rva": "0x3716d5c",
+          "mnemonic": "add",
+          "operands": "x1, x19, #0x18"
+        },
+        {
+          "rva": "0x3716d60",
+          "mnemonic": "ldr",
+          "operands": "x8, [x3], #0x30"
+        },
+        {
+          "rva": "0x3716d64",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x200]"
+        },
+        {
+          "rva": "0x3716d68",
+          "mnemonic": "ldr",
+          "operands": "w9, [x8, #0x44]"
+        },
+        {
+          "rva": "0x3716d6c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x28]"
+        },
+        {
+          "rva": "0x3716d70",
+          "mnemonic": "ldr",
+          "operands": "w2, [sp, #0x50]"
+        },
+        {
+          "rva": "0x3716d74",
+          "mnemonic": "cmp",
+          "operands": "w9, #6"
+        },
+        {
+          "rva": "0x3716d78",
+          "mnemonic": "adrp",
+          "operands": "x9, #0x4ab7000"
+        },
+        {
+          "rva": "0x3716d7c",
+          "mnemonic": "add",
+          "operands": "x8, x8, #0x90"
+        },
+        {
+          "rva": "0x3716d80",
+          "mnemonic": "ldrb",
+          "operands": "w4, [sp, #0x58]"
+        },
+        {
+          "rva": "0x3716d84",
+          "mnemonic": "csel",
+          "operands": "x8, x8, x21, hi"
+        },
+        {
+          "rva": "0x3716d88",
+          "mnemonic": "ldr",
+          "operands": "x0, [x8]"
+        },
+        {
+          "rva": "0x3716d8c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x9, #0x6b0]"
+        },
+        {
+          "rva": "0x3716d90",
+          "mnemonic": "blr",
+          "operands": "x8"
+        }
+      ]
+    },
+    {
+      "capture": "mark-trigger-actual",
+      "startRva": "0x2ebb270",
+      "length": 144,
+      "sha256": "770ab9a0670e3269a04a7dff7c26208e3df68a50860da17835c6d096cd3aafa3",
+      "bytesHex": "fe57bea9f44f01a988dc00f0f50300aa20018052f30302aa601ea072f40301aa08e544f900013fd6a96e40f9282940b9e80000341f0500716b020054a97a40b93f01086b000100540f000014aa7a40b9283140b95f01086b6b0100541f0100712d01005408e100f0e10314aae20313aae00315aaf44f41a9037543f9fe57c2a860001fd6f44f41a9fe57c2a8c0035fd6",
+      "instructions": [
+        {
+          "rva": "0x2ebb270",
+          "mnemonic": "stp",
+          "operands": "x30, x21, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0x2ebb274",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2ebb278",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4a4e000"
+        },
+        {
+          "rva": "0x2ebb27c",
+          "mnemonic": "mov",
+          "operands": "x21, x0"
+        },
+        {
+          "rva": "0x2ebb280",
+          "mnemonic": "mov",
+          "operands": "w0, #9"
+        },
+        {
+          "rva": "0x2ebb284",
+          "mnemonic": "mov",
+          "operands": "x19, x2"
+        },
+        {
+          "rva": "0x2ebb288",
+          "mnemonic": "movk",
+          "operands": "w0, #0xf3, lsl #16"
+        },
+        {
+          "rva": "0x2ebb28c",
+          "mnemonic": "mov",
+          "operands": "x20, x1"
+        },
+        {
+          "rva": "0x2ebb290",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x9c8]"
+        },
+        {
+          "rva": "0x2ebb294",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2ebb298",
+          "mnemonic": "ldr",
+          "operands": "x9, [x21, #0xd8]"
+        },
+        {
+          "rva": "0x2ebb29c",
+          "mnemonic": "ldr",
+          "operands": "w8, [x9, #0x28]"
+        },
+        {
+          "rva": "0x2ebb2a0",
+          "mnemonic": "cbz",
+          "operands": "w8, #0x2ebb2bc"
+        },
+        {
+          "rva": "0x2ebb2a4",
+          "mnemonic": "cmp",
+          "operands": "w8, #1"
+        },
+        {
+          "rva": "0x2ebb2a8",
+          "mnemonic": "b.lt",
+          "operands": "#0x2ebb2f4"
+        },
+        {
+          "rva": "0x2ebb2ac",
+          "mnemonic": "ldr",
+          "operands": "w9, [x21, #0x78]"
+        },
+        {
+          "rva": "0x2ebb2b0",
+          "mnemonic": "cmp",
+          "operands": "w9, w8"
+        },
+        {
+          "rva": "0x2ebb2b4",
+          "mnemonic": "b.eq",
+          "operands": "#0x2ebb2d4"
+        },
+        {
+          "rva": "0x2ebb2b8",
+          "mnemonic": "b",
+          "operands": "#0x2ebb2f4"
+        },
+        {
+          "rva": "0x2ebb2bc",
+          "mnemonic": "ldr",
+          "operands": "w10, [x21, #0x78]"
+        },
+        {
+          "rva": "0x2ebb2c0",
+          "mnemonic": "ldr",
+          "operands": "w8, [x9, #0x30]"
+        },
+        {
+          "rva": "0x2ebb2c4",
+          "mnemonic": "cmp",
+          "operands": "w10, w8"
+        },
+        {
+          "rva": "0x2ebb2c8",
+          "mnemonic": "b.lt",
+          "operands": "#0x2ebb2f4"
+        },
+        {
+          "rva": "0x2ebb2cc",
+          "mnemonic": "cmp",
+          "operands": "w8, #0"
+        },
+        {
+          "rva": "0x2ebb2d0",
+          "mnemonic": "b.le",
+          "operands": "#0x2ebb2f4"
+        },
+        {
+          "rva": "0x2ebb2d4",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4ade000"
+        },
+        {
+          "rva": "0x2ebb2d8",
+          "mnemonic": "mov",
+          "operands": "x1, x20"
+        },
+        {
+          "rva": "0x2ebb2dc",
+          "mnemonic": "mov",
+          "operands": "x2, x19"
+        },
+        {
+          "rva": "0x2ebb2e0",
+          "mnemonic": "mov",
+          "operands": "x0, x21"
+        },
+        {
+          "rva": "0x2ebb2e4",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2ebb2e8",
+          "mnemonic": "ldr",
+          "operands": "x3, [x8, #0x6e8]"
+        },
+        {
+          "rva": "0x2ebb2ec",
+          "mnemonic": "ldp",
+          "operands": "x30, x21, [sp], #0x20"
+        },
+        {
+          "rva": "0x2ebb2f0",
+          "mnemonic": "br",
+          "operands": "x3"
+        },
+        {
+          "rva": "0x2ebb2f4",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2ebb2f8",
+          "mnemonic": "ldp",
+          "operands": "x30, x21, [sp], #0x20"
+        },
+        {
+          "rva": "0x2ebb2fc",
+          "mnemonic": "ret",
+          "operands": ""
+        }
+      ]
+    },
+    {
+      "capture": "mark-trigger-exec",
+      "startRva": "0x2ebb0d4",
+      "length": 172,
+      "sha256": "ed288c9ab6f16429c37e2657d5ce95445782e7c588f6bf0e8ebcd39e25a659b2",
+      "bytesHex": "fe0f1df8f65701a9f44f02a988dc00f0f40300aae0008052f30302aa601ea072f50301aa08e544f900013fd6887e40b9a8000034f44f42a9f65741a9fe0743f8c0035fd6886e40f968ffffb40be100f0098140398a7a40b9e00314aa012d40b9684d43f93f05007156019f1a00013fd6886e40f909e100f0e00314aae10315aae20313aae303162a0a3540b9f65741a98a7e00b9246543f9084140b9888e00b9f44f42a9fe0743f880001fd6",
+      "instructions": [
+        {
+          "rva": "0x2ebb0d4",
+          "mnemonic": "str",
+          "operands": "x30, [sp, #-0x30]!"
+        },
+        {
+          "rva": "0x2ebb0d8",
+          "mnemonic": "stp",
+          "operands": "x22, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2ebb0dc",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2ebb0e0",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4a4e000"
+        },
+        {
+          "rva": "0x2ebb0e4",
+          "mnemonic": "mov",
+          "operands": "x20, x0"
+        },
+        {
+          "rva": "0x2ebb0e8",
+          "mnemonic": "mov",
+          "operands": "w0, #7"
+        },
+        {
+          "rva": "0x2ebb0ec",
+          "mnemonic": "mov",
+          "operands": "x19, x2"
+        },
+        {
+          "rva": "0x2ebb0f0",
+          "mnemonic": "movk",
+          "operands": "w0, #0xf3, lsl #16"
+        },
+        {
+          "rva": "0x2ebb0f4",
+          "mnemonic": "mov",
+          "operands": "x21, x1"
+        },
+        {
+          "rva": "0x2ebb0f8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x9c8]"
+        },
+        {
+          "rva": "0x2ebb0fc",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2ebb100",
+          "mnemonic": "ldr",
+          "operands": "w8, [x20, #0x7c]"
+        },
+        {
+          "rva": "0x2ebb104",
+          "mnemonic": "cbz",
+          "operands": "w8, #0x2ebb118"
+        },
+        {
+          "rva": "0x2ebb108",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2ebb10c",
+          "mnemonic": "ldp",
+          "operands": "x22, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2ebb110",
+          "mnemonic": "ldr",
+          "operands": "x30, [sp], #0x30"
+        },
+        {
+          "rva": "0x2ebb114",
+          "mnemonic": "ret",
+          "operands": ""
+        },
+        {
+          "rva": "0x2ebb118",
+          "mnemonic": "ldr",
+          "operands": "x8, [x20, #0xd8]"
+        },
+        {
+          "rva": "0x2ebb11c",
+          "mnemonic": "cbz",
+          "operands": "x8, #0x2ebb108"
+        },
+        {
+          "rva": "0x2ebb120",
+          "mnemonic": "adrp",
+          "operands": "x11, #0x4ade000"
+        },
+        {
+          "rva": "0x2ebb124",
+          "mnemonic": "ldrb",
+          "operands": "w9, [x8, #0x20]"
+        },
+        {
+          "rva": "0x2ebb128",
+          "mnemonic": "ldr",
+          "operands": "w10, [x20, #0x78]"
+        },
+        {
+          "rva": "0x2ebb12c",
+          "mnemonic": "mov",
+          "operands": "x0, x20"
+        },
+        {
+          "rva": "0x2ebb130",
+          "mnemonic": "ldr",
+          "operands": "w1, [x8, #0x2c]"
+        },
+        {
+          "rva": "0x2ebb134",
+          "mnemonic": "ldr",
+          "operands": "x8, [x11, #0x698]"
+        },
+        {
+          "rva": "0x2ebb138",
+          "mnemonic": "cmp",
+          "operands": "w9, #1"
+        },
+        {
+          "rva": "0x2ebb13c",
+          "mnemonic": "csel",
+          "operands": "w22, w10, wzr, eq"
+        },
+        {
+          "rva": "0x2ebb140",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2ebb144",
+          "mnemonic": "ldr",
+          "operands": "x8, [x20, #0xd8]"
+        },
+        {
+          "rva": "0x2ebb148",
+          "mnemonic": "adrp",
+          "operands": "x9, #0x4ade000"
+        },
+        {
+          "rva": "0x2ebb14c",
+          "mnemonic": "mov",
+          "operands": "x0, x20"
+        },
+        {
+          "rva": "0x2ebb150",
+          "mnemonic": "mov",
+          "operands": "x1, x21"
+        },
+        {
+          "rva": "0x2ebb154",
+          "mnemonic": "mov",
+          "operands": "x2, x19"
+        },
+        {
+          "rva": "0x2ebb158",
+          "mnemonic": "mov",
+          "operands": "w3, w22"
+        },
+        {
+          "rva": "0x2ebb15c",
+          "mnemonic": "ldr",
+          "operands": "w10, [x8, #0x34]"
+        },
+        {
+          "rva": "0x2ebb160",
+          "mnemonic": "ldp",
+          "operands": "x22, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2ebb164",
+          "mnemonic": "str",
+          "operands": "w10, [x20, #0x7c]"
+        },
+        {
+          "rva": "0x2ebb168",
+          "mnemonic": "ldr",
+          "operands": "x4, [x9, #0x6c8]"
+        },
+        {
+          "rva": "0x2ebb16c",
+          "mnemonic": "ldr",
+          "operands": "w8, [x8, #0x40]"
+        },
+        {
+          "rva": "0x2ebb170",
+          "mnemonic": "str",
+          "operands": "w8, [x20, #0x8c]"
+        },
+        {
+          "rva": "0x2ebb174",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2ebb178",
+          "mnemonic": "ldr",
+          "operands": "x30, [sp], #0x30"
+        },
+        {
+          "rva": "0x2ebb17c",
+          "mnemonic": "br",
+          "operands": "x4"
+        }
+      ]
+    }
+  ],
+  "absence": {
+    "targetMarkerId": 16610,
+    "claim": "Ordinaryselectedcandidate/originator-mark lookup absent orlayer0cannotreachmarkSpawnAction: generic2ebb270 compareslayerwithpositive triggerLayer1andreturnsbefore2ebb2d4.",
+    "notAddMark": "Function29 doesnotcreateanother16610or14200mark.",
+    "grouping": "Normal param2false retainscandidate-ownedsourceActorID+markIDmap; concrete targetrecipient/inheritedcontext mustbeadmitted assharednormalTargetroute.",
+    "present": "Markmax1,cost0,cd0,immune0 meanscannotassume oneshot consumptionfromfieldname. PresentmarkmayadmitseparateP5 targeteffects onmultipleacceptedspindispatches; cooldown/state/role/HPgates remainseparate.",
+    "clock": "lastMaxTime5000 belongsactor-ownedgenericmarkclock; spin action5000differentclockandmaystartlater."
+  },
+  "limits": [
+    "No Game/target/UI edits.",
+    "No166141damageamount,totalcomboHP orinterleaving parity claim.",
+    "Selected spinbaseline mayomitsecondary onlyunderexplicit actualorpractice absentcandidate/source-grouped16610mark condition."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "resourceVersion": "12.1.1.7",
+  "index": "/Users/teodev/Developer/hok-reference/recovered/audio-runtime/resource-12.1.1.7.iemeta",
+  "indexSha256": "4446e77f67514115630a43133e860b5e93143385b6f658e636fd491bcef05ccb",
+  "indexReport": {
+    "indexSha256": "4446e77f67514115630a43133e860b5e93143385b6f658e636fd491bcef05ccb",
+    "archiveBytes": 41886759931,
+    "fileEntries": 16074,
+    "hetDeclaredOccupied": 16084,
+    "hetSlots": 21445,
+    "nameHash": "MPQ Jenkins64 lowercase/backslash, high bit forced",
+    "layout": "observed NIFS BET320-bit entries with flags/MD5/user64"
+  },
+  "queries": [
+    {
+      "name": "0/0.db",
+      "jenkinsNameHash": "0xe095852eb3603e9c",
+      "listed": false,
+      "entry": null,
+      "networkRequestMade": false
+    },
+    {
+      "name": "0/0_0.db",
+      "jenkinsNameHash": "0xecd1cba0dd6f732e",
+      "listed": false,
+      "entry": null,
+      "networkRequestMade": false
+    }
+  ],
+  "conclusion": "Neither exact0/0.db nor0/0_0.db is listed by the retained verified publisher index. No URL or header acquisition attempted."
+}

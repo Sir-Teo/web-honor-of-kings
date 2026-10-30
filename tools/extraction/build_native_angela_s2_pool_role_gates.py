@@ -1,0 +1,38 @@
+import json,struct
+from pathlib import Path
+from elftools.elf.elffile import ELFFile
+from unicorn import *
+from unicorn.arm64_const import *
+f=open('/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so','rb');e=ELFFile(f);segs=[s for s in e.iter_segments()if s['p_type']=='PT_LOAD']
+def raw(a,n):
+ s=next(s for s in segs if s['p_vaddr']<=a and a+n<=s['p_vaddr']+s['p_filesz']);f.seek(a-s['p_vaddr']+s['p_offset']);return f.read(n)
+old=json.load(open('public/reference/native-combat/angela-s1-hit-filters.json'));table=bytes.fromhex(old['captures']['actor-kind-jump-table']['bytesHex'])
+def run(track,kind,subtype=0,config=0):
+ u=Uc(UC_ARCH_ARM64,UC_MODE_ARM)
+ for a,n in [(0x2f4c000,0x1000),(0x10f9000,0x1000),(0x4a4c000,0x1000),(0x200000,0x10000),(0x300000,0x10000),(0x100000,0x1000)]:u.mem_map(a,n)
+ u.mem_write(0x2f4c2c0,raw(0x2f4c2c0,0x9ac));u.mem_write(0x10f9bf2,table)
+ Q=lambda a,v:u.mem_write(a,struct.pack('<Q',v));W=lambda a,v:u.mem_write(a,struct.pack('<I',v));B=lambda a,v:u.mem_write(a,bytes([v]))
+ C=0x200000;T=0x201000;A=0x202000;CFG=0x203000;RES=0x204000;H=0x205000;RET=0x100000;FALSE=0x100010
+ u.mem_write(RET,bytes.fromhex('c0035fd6'));u.mem_write(FALSE,bytes.fromhex('00008052c0035fd6'))
+ Q(C+0xc8,T);W(C+0xd0,0);Q(H,A);W(A+0x58,kind);W(A+0x50,config);Q(A+0xc8,CFG);B(CFG+0x172,subtype);Q(CFG+0x150,RES)
+ B(T+0x25a,track==18);B(T+0x262,1);B(T+0x264,1);B(T+0x265,1)
+ Q(0x4a4cb40,FALSE);Q(0x4a4cae8,FALSE)
+ u.reg_write(UC_ARM64_REG_SP,0x30fff0);u.reg_write(UC_ARM64_REG_X0,C);u.reg_write(UC_ARM64_REG_X1,H);u.reg_write(UC_ARM64_REG_X2,H);u.reg_write(UC_ARM64_REG_LR,RET);u.emu_start(0x2f4c2c0,RET,count=20000)
+ return bool(u.reg_read(UC_ARM64_REG_W0))
+
+import hashlib
+from capstone import Cs,CS_ARCH_ARM64,CS_MODE_LITTLE_ENDIAN
+root=Path(__file__).resolve().parents[2];out=root/'public/reference/native-combat';sha=lambda b:hashlib.sha256(b).hexdigest();ref=Path('/Users/teodev/Developer/hok-reference')
+fixtures=[{'track':t,'nativeActorType':k,'nativeSubtype':s,'actorField50':cfg,'categoryRejected':run(t,k,s,cfg)}for k,s in[(0,0),(1,1),(1,2),(1,3),(1,6),(1,7)]for cfg in[0,142]for t in[17,18]]
+cs=Cs(CS_ARCH_ARM64,CS_MODE_LITTLE_ENDIAN);code=[]
+for label,a,n in [('Category predicate including subtype/config gates',0x2f4c2c0,0x9ac),('Duration constructor defaults',0x3512b24,0x1dc),('Static monster subtype field join',0x2a1c2a8,0x90),('Filter bool consumer',0x2f4bb18,0x38)]:
+ b=raw(a,n);code.append({'label':label,'rva':hex(a),'length':n,'sha256':sha(b),'instructions':[{'rva':hex(i.address),'mnemonic':i.mnemonic,'operands':i.op_str}for i in cs.disasm(b,a)]})
+g=json.loads((out/'skill-damage-types.json').read_text());program=next(p for p in g['programs']if p['key']=='a6a86f9654e2f1e6');tracks=[t for t in program['tracks']if t['index']in[15,16,17,18]]
+schemaPath=ref/'android-runtime/age-native-schemas/schemas.json';schema=next(x for x in json.loads(schemaPath.read_text())['classes']if x['eventClass']=='AGE::HitTriggerDuration');fields=[x for x in schema['properties']if 0x150<=x['nativeFieldOffset']<=0x158 or 0x254<=x['nativeFieldOffset']<=0x265]
+mp=root/'public/reference/native-entities/minion-stat-profile.json';minions=json.loads(mp.read_text());mr=(ref/'volume-0/03ce4d2871099f4d.bin').read_bytes();assert sha(mr)==minions['source']['sha256'];laneRows=[{'key':k,'cfgId':v['cfgId'],'sourceRow':v['sourceRowIndex'],'sourceByteOffset':152+v['sourceRowIndex']*624+205,'nativeStaticSubtype':mr[152+v['sourceRowIndex']*624+205]}for k,v in minions['units'].items()];assert all(x['nativeStaticSubtype']==1 for x in laneRows)
+cb=json.loads((ref/'recovered/boot-effect-rows.json').read_text())['ResSkillCombineCfgInfo'];cr=(ref/'volume-0/d87f9dff4a929959.bin').read_bytes();assert sha(cr)==cb['sourceSha256'];effects=[]
+for cid in[142101,142200,142290,225416]:
+ i=next(i for i,r in enumerate(cb['rows'])if r['iCfgID']==cid);r=cb['rows'][i];o=152+i*1048;p=next((p for p in g['programs']if p['logicalPath'].lower()==r['strIdPrefab']['text'].lower()),None)
+ effects.append({'id':cid,'sourceRow':i,'sourceByteOffset':o,'rowSha256':sha(cr[o:o+1048]),'row':r,'program':p,'programCoverage':'Retained graph exact match'if p else'Program not covered by selected graph; lifecycle unresolved'})
+proof={'schemaVersion':1,'scope':'Selected ordinary original14200 pool category predicates, not full role eligibility/candidate or effect-order simulation.','source':{'programKey':program['key'],'sourceSha256':program['sourceSha256'],'tracks':tracks},'dependencies':{str(p.relative_to(root)):sha(p.read_bytes())for p in[out/'angela-s1-hit-filters.json',out/'angela-s2-collision-policy.json',out/'angela-s2-passive-mark-gate.json',out/'angela-passive-mark.json',mp]},'schema':{'sha256':sha(schemaPath.read_bytes()),'fields':fields},'code':code,'initializedActorSwitch':old['categoryJumpTable'],'switchCapture':old['captures']['actor-kind-jump-table'],'defaults':{'hero254':False,'monster25aTrack17':False,'monster25aTrack18':True,'specialized25bTo261':False,'filterSoldierType150':0,'filterMonsterConfigId154':0,'special1264':True,'special2265':True,'templatePropertyOverrides':False},'ordinaryRoles':{'hero0':{'track17CategoryPass':True,'track18CategoryPass':True,'disjoint':False},'monster1Subtype1WithField50Nonzero':{'track17CategoryPass':True,'track18CategoryPass':False},'laneSubtypeSource':{'namedTable74':minions['source'],'builder':'2a1c2cc source row bytecd→staticdata byte172 at2a1c2d4','rows':laneRows,'qualification':'Static builder output used unchanged by selected target; full provider/current actor installation not inferred. ActorRoot+50 nonzero cfgID must be separately admitted from create profile; this proof does not initialize an actor.'}},'effectAssociations':effects,'effectInterpretation':{'142101':'Only function28 ADDMARK in source table and ordinary S1E11 SkillFuncDuration; no HURT or TRIGGERMARK.','142200':'Magical HURT1 plus ADDMARK28/TRIGGERMARK29 through separately proved absent225416 gate.','142290':'Only SkillFuncDuration7; no direct HURT/mark function in selected program.','outerGate':'Track15 examines source targetId0 buff225416 layers>=1; true track16 stops18. Absence gives false under retained predicate proof. Not candidate passive14200 mark layers.','ordering':'Outer track iteration17 before18 is retained; synchronous/asynchronous combine activation and resulting mark/225416 lifecycle ordering remain unclosed. No extra damage packet or final mark count inferred.','225416':'Row prefab points to225_PangTong/P1E16, duration−1, no direct table funcs; full program/lifecycle not recovered here.'},'emulation':{'engine':'Host Unicorn ARM64','targetInvocations':0,'fixtures':len(fixtures),'stubs':['22f1c20 special-hero predicate false','22f1338 special monster predicate false'],'templateInitialization':'Zero omitted filter flags/masks and property reference bits; constructor264/265 settrue. Source tracks17/18 overwrite25a/262 as authored.'},'fixtures':fixtures,'limits':['Category-pass is not candidate acceptance, geometry pass, combine execution or damage.','No CALL/special hero/monster-state, shield override, full candidate budget/order or global lane role claim.','Native ActorRoot+50 value/config create join and unchanged static provider installation remain explicit caller admissions.','Hero overlap requires preserving independent track states, not inventing an additional HURT.','This refines shorthand monster-exclusion labels in earlier S2 collision ledger; raw25a flag alone is not full monster rejection.']}
+p=out/'angela-s2-pool-role-gates.json';p.write_text(json.dumps(proof,indent=2)+'\n');print(sha(p.read_bytes()))

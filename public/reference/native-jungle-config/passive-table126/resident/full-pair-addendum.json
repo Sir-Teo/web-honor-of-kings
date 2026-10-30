@@ -1,0 +1,11 @@
+{
+  "summarySha256": "39ec8179941e2faebc9e3cd98f28edaab4d2c6a072f85f5229b1c0551c415c7c",
+  "start": "table126-raw-full.bin",
+  "end": "table126-raw-full-end.bin",
+  "length": 441820,
+  "pairedSourceEqual": true,
+  "sha256": "771a61c90305f1e92ab12754692ba57c37433ab9369411d35b38a5ea85c7d3ec",
+  "chunks": 7,
+  "maxChunkLength": 65536,
+  "qualification": "Full end blob concatenates exactly the seven paired endpoint reads retained by collector; no additional process reads."
+}

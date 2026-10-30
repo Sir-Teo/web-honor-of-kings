@@ -1,0 +1,13 @@
+# Selected jungle BT sequencing kernels
+
+`native-jungle-bt-sequence.ts` models numeric native statuses1/2/3 under explicit prepared child results. It does not choose targets or accept casts. Fresh GL source-literal captures positively bind XML properties DecorateWhenChildEnds, Count and DoneWithinFrame to native loaders. The retained ELF strings are encrypted at these addresses, so source names were not assumed from the expected XML.
+
+The selected Jaguar tree uses infinite Count−1, LoopUntil Untiltrue, DecorateWhenChildEndstrue and outer DoneWithinFramefalse. Original LoopUntilTask decoration2667D60 returns1 for a successful child and3 for a failed child in that infinite true-until branch. A running child stays3 without decoration. Original outer LoopTask update2668754, with its same-frame flagfalse, delegates once to the generic decorator; infinite decoration2668844 returns3. It does not execute the child again within that same outer update.
+
+The SequenceTask kernel26701F4 advances through successful children in the same explicit tree update. It preserves its active index on running/failure and invokes only the remaining child on resume. A valid dynamic end-condition callback at nodeA0 is excluded; the fixture runs its original checker266E91C with a null handle. SequenceTask onenter2669A74 resets index80=0. The original task executor2662A44 calls onenter2662FF8 only when the previous status is not3, and that invokes the task'sB0 reset. Thus a running completion wait resumes; a later fresh entry restarts the prefix.
+
+The proof retains exact source factory/constructor/vtable chains for LoopUntilTask, LoopTask, SequenceTask and SelectorLoopTask. SelectorLoop's full original update266A328 scans preconditions and executes the selected action branch, retaining a running branch index. It is retained as source evidence but is not yet emulated or exported as a complete selector adapter. Precondition changes, branch aborts, priority selection and search results remain explicit boundaries.
+
+243 whole original Sequence executions and18 original decorator executions verify status/index/call counts. The only sequence/decorator callee stub supplies the caller-prepared child result. Successful prefix work can advance within one tree update; an outer infinite loop does not imply a native fixed-millisecond attack period. Skill-use acceptance, cache execution, action-handle release, manager phases and source-selected tree identity must be composed separately.
+
+Proof `ai-bt-sequence.json`; reproduce `hok-reference/.venv/bin/python tools/extraction/build_native_jungle_bt_sequence.py`. Verify `node --test tests/native-jungle-bt-sequence.test.mjs`.

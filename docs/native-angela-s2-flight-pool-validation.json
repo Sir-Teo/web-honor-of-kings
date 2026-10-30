@@ -1,0 +1,174 @@
+{
+  "checkpoint": "S2 conditional source flight and moving-pool Game integration",
+  "createdAt": "2026-10-28T18:07:54.395672+00:00",
+  "status": "CPU validation passed; full fidelity unfulfilled",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "e45057cdb5b0792d6f9070253512bcf54ad074a6a48f8ce94842f95edb51f926",
+      "bytes": 103752
+    },
+    {
+      "path": "src/browser-angela-s2-policy.ts",
+      "sha256": "5de6e318e356251fe178fe8a560e074d75e9544438469ca3130ab71cc90018ae",
+      "bytes": 2111
+    },
+    {
+      "path": "src/native-angela-s2-flight.ts",
+      "sha256": "7eb4f746739d543d0b1b26df52e9eebc694f7e832f3dd57f666591d5abcdd1c8",
+      "bytes": 5898
+    },
+    {
+      "path": "src/native-angela-s2-ordinary-motion.ts",
+      "sha256": "f4b361e6181e67c4dfcaf7275d3e77dac15e86082292ef827affbf1e3162d7fa",
+      "bytes": 4100
+    },
+    {
+      "path": "src/native-angela-s2-conditional-lifecycle.ts",
+      "sha256": "30a7b10f291ff8028dc6533e04e504fe461399f76699b198c68a76b82eecf0ef",
+      "bytes": 4452
+    },
+    {
+      "path": "src/native-angela-s2-pool-motion.ts",
+      "sha256": "ba96f5081685ce50f080540929be177074c56d562d9ea8a0967fd6fd5dda5c7c",
+      "bytes": 5490
+    },
+    {
+      "path": "src/native-angela-s2-pool-entry-policy.ts",
+      "sha256": "8beffaa37c100046494e607f7c66c1c3075db5d5d51ed7546b17e027ee2f830b",
+      "bytes": 2145
+    },
+    {
+      "path": "src/native-angela-s2-collision.ts",
+      "sha256": "53014a3f470417db20261f11b8d71e1faa37b578298eb35cee47f7868bbddf84",
+      "bytes": 5776
+    },
+    {
+      "path": "tests/browser-angela-s2.test.mjs",
+      "sha256": "ef7a77623de5c2df1fa64fd5d438e6ff09525373c5b7fa970ed0838042acacd0",
+      "bytes": 3975
+    },
+    {
+      "path": "tests/game.test.mjs",
+      "sha256": "f8363b750540fb15f7425187bba935ac0f839740ff2b66d5ecabd8162f7d4cc1",
+      "bytes": 58429
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/angela-s2-flight.json",
+      "sha256": "69e2e911748fb075d88cb18a0de5efb65d1f64a7d618427571cca52d75a6c4fc",
+      "bytes": 162725
+    },
+    {
+      "path": "public/reference/native-combat/angela-s2-ordinary-motion.json",
+      "sha256": "061048b3e784663e093c395a936589ea87657783f582df18f8e662364a7b606b",
+      "bytes": 363418
+    },
+    {
+      "path": "public/reference/native-combat/angela-s2-conditional-lifecycle.json",
+      "sha256": "c17a5dfae49c653075c29d2ee3c51db2ce582bf8329923c55dd38c6964aa54cd",
+      "bytes": 253038
+    },
+    {
+      "path": "public/reference/native-combat/angela-s2-pool-motion.json",
+      "sha256": "5583c09ebbe8ec29eda3bc939998cdf923394a1f6d41d8b1ed662fb582f1f60c",
+      "bytes": 474930
+    },
+    {
+      "path": "public/reference/native-combat/angela-s2-pool-entry-policy.json",
+      "sha256": "09bb7261764bf1ea5506f16906444d0b07c9da3439dffbce0e4f1f16546de461",
+      "bytes": 71796
+    },
+    {
+      "path": "public/reference/native-combat/angela-auxiliary-mark.json",
+      "sha256": "41b66ff5f2d088988da8db43980072fcc72fecc46ec1d416cd2dfb893067e48f",
+      "bytes": 125835
+    },
+    {
+      "path": "public/reference/native-combat/angela-s2-collision-policy.json",
+      "sha256": "fac7538a8936fe82c29da64be4647606c9dd052eba4ece121742522d761d6b77",
+      "bytes": 324947
+    },
+    {
+      "path": "public/reference/native-combat/angela-s2-initial-impact.json",
+      "sha256": "81e96bf493a3fb51640ad791137e892bb373092357387da69955f285260fd742",
+      "bytes": 171303
+    },
+    {
+      "path": "public/reference/native-combat/angela-s2-movement-order.json",
+      "sha256": "d556523cd8a93181c73ea974f53f84f830768a7b3c1042e6d02d5274827436e2",
+      "bytes": 58541
+    }
+  ],
+  "validation": {
+    "combinedTests": {
+      "pass": 721,
+      "fail": 0,
+      "durationMs": 8005.55025,
+      "log": {
+        "path": "/tmp/hok-angela-s2-flight-pool-runtime-tests.log",
+        "sha256": "975200f6c7589bc242dffc8b6e4afb7d06f54acf96a0db4175dc42736514eef0",
+        "bytes": 74458
+      }
+    },
+    "build": {
+      "passed": true,
+      "viteSeconds": 4.06,
+      "log": {
+        "path": "/tmp/hok-angela-s2-flight-pool-runtime-build.log",
+        "sha256": "95bf0479b369410cc7c7ec21e8beaa473b27d7270f1f627282ebf21d465575f8",
+        "bytes": 2381
+      }
+    },
+    "focusedIntegrationBeforeFinalDirectionHelperJoin": {
+      "pass": 81,
+      "fail": 0,
+      "durationMs": 2283.25925,
+      "log": {
+        "path": "/tmp/hok-angela-s2-game-focused-2.log",
+        "sha256": "3ba3c0b4c8a99acea515b5e7f5f84fb51c53b7f3994c31113a783603e9dd778b",
+        "bytes": 8505
+      }
+    },
+    "newS2GpuCastObserved": false
+  },
+  "behavior": [
+    "Root waits until integer200ms and child starts with full current frame delta",
+    "Source10000-distance/14500-speed integer two-pass motion; midpoint-only hit callbacks",
+    "Configured missile Box center0/full1500x8000x1500 against known source hero/lane spheres, full3D",
+    "First-immediate/30ms missile query and source attacker-XZ-distance comparator with one accepted target",
+    "Conditional hit/completion creates moving pool at source raw missile position",
+    "Pool uses source1000-speed/3000-distance single-pass movement before hurt and consumes first child delta once",
+    "Unchanged nonzero action direction remains across later source turns",
+    "Initial control has no standalone HURT/14200 packet; pool retains selected hurt/passive pair",
+    "Inclusive3000ms pool endpoint; strict crossing leaves without final forced update"
+  ],
+  "browserPolicies": [
+    "Fresh ordinary14200 start, integer Game frame clock; current parent pose at root dispatch",
+    "Cast input normalized through existing flat affine bridge; unchanged nonzero direction bag",
+    "No effective speed/distance/direction overrides, external stops, reentry or observer mutation",
+    "Successful objects/position receivers; configured installed shape kinds, clear flags and common initialized frame",
+    "Browser candidate enumeration/tie order and unknown-family geometry fallback",
+    "Persistent absent source225416; one common eligible pool query/history and current hurt/passive coupling",
+    "Immediate browser missile visual removal after dependency; native queued actor/render removal not matched"
+  ],
+  "regressionFixtures": [
+    "No immediate projectile before root200; one full child40ms yields580raw displacement",
+    "Midpoint290 catches rear candidate that endpoint580 would reject, while source attacker-distance prioritizes it over closer-to-projectile front target",
+    "Configured target atY10000 rejected by initial direct3D geometry",
+    "No-target flight reaches10000raw and starts pool",
+    "Initial40ms pool consumed once, next40ms yields80ms total",
+    "Caster turn leaves action direction unchanged; pool endpoint strict crossing",
+    "Missing source cancels pending root"
+  ],
+  "unresolved": [
+    "Native startup queue/cadence and actual current controller/input/direction bag",
+    "Complete native candidate/budget/tie selection and dynamic shapes",
+    "Independent pool17/18 role/history/effect ordering and auxiliary14201 state/consumers",
+    "Control duration/remaining initial effect semantics",
+    "Full225416 lifecycle",
+    "Native queued object/particle visual removal timing and source fire visuals",
+    "Native S2 pixel/damage parity"
+  ]
+}

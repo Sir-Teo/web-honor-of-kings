@@ -1,0 +1,253 @@
+{
+  "checkpoint": "Configured monster native-frame health bars",
+  "createdAt": "2026-10-29T22:16:15.390973+00:00",
+  "status": "Progress toward active core-gameplay goal; full fidelity remains unfulfilled",
+  "previousGoalTurnClassification": "progress",
+  "productionChange": "Configured jungle actors select source small/big/conditional boss frames instead of the generic marker HUD.",
+  "battlefield": [
+    {
+      "key": "266023:1",
+      "profile": "7",
+      "receipt": {
+        "path": "docs/verification/monster-overhead-1029/small-impact.json",
+        "sha256": "84fab42b112ae1e624ccbfc41972c3ba8e21e7ea411933b213aa1ccd89d657ce",
+        "bytes": 2540
+      },
+      "image": {
+        "path": "docs/verification/monster-overhead-1029/small-impact.jpg",
+        "sha256": "4e6f764b6d5aa638f5c44ad11a8216e2e9dce23f80c1b74894ca79bf6cfb05c8",
+        "bytes": 156735
+      },
+      "draw": {
+        "cells": 2,
+        "draws": 2,
+        "fill": 0.8341736694677871,
+        "id": 38,
+        "key": "266023:1",
+        "profile": "7",
+        "triangles": 4
+      },
+      "nativeFillFloat32Match": true
+    },
+    {
+      "key": "266010:1",
+      "profile": "8",
+      "receipt": {
+        "path": "docs/verification/monster-overhead-1029/big-impact.json",
+        "sha256": "57ec74d7f3b638e7b2c2e3b41ca95f0cc06be145d06e342fcb7c986908ee7222",
+        "bytes": 2538
+      },
+      "image": {
+        "path": "docs/verification/monster-overhead-1029/big-impact.jpg",
+        "sha256": "4b921dd7e3b8504eeafae143af0c45e63bc6115700c99da9ac887a9b68ad1461",
+        "bytes": 181543
+      },
+      "draw": {
+        "cells": 19,
+        "draws": 19,
+        "fill": 0.906031746031746,
+        "id": 38,
+        "key": "266010:1",
+        "profile": "8",
+        "triangles": 38
+      },
+      "nativeFillFloat32Match": true
+    },
+    {
+      "key": "166012:1",
+      "profile": "4:soulGrow",
+      "receipt": {
+        "path": "docs/verification/monster-overhead-1029/boss-impact.json",
+        "sha256": "083129f779d3314614b57cdf41b3a0872959012600d65bfe79706fd4a4adf950",
+        "bytes": 2544
+      },
+      "image": {
+        "path": "docs/verification/monster-overhead-1029/boss-impact.jpg",
+        "sha256": "73ef2185b7a51a0c36d654669d9049c8c1479ec5186900de6a40115f6f051f16",
+        "bytes": 171399
+      },
+      "draw": {
+        "cells": 3,
+        "draws": 3,
+        "fill": 0.9327731092436976,
+        "id": 38,
+        "key": "166012:1",
+        "profile": "4:soulGrow",
+        "triangles": 6
+      },
+      "nativeFillFloat32Match": true
+    }
+  ],
+  "cleanup": {
+    "path": "docs/verification/monster-overhead-1029/small-cleanup.json",
+    "sha256": "d579ce2fe6c7bfb2317c9ffdab270a9d9b9157aebe38145cb25408dff9777f5e",
+    "bytes": 1910
+  },
+  "gallery": [
+    {
+      "path": "docs/verification/monster-overhead-1029/gallery-75.json",
+      "sha256": "1a37968c365ca0d8193894a9c7a52a57721d42ba0a3d9605406f7f36e23bafc5",
+      "bytes": 1973
+    },
+    {
+      "path": "docs/verification/monster-overhead-1029/gallery-75.jpg",
+      "sha256": "3fd4eb10affef7f7391d17191c73c21d84aa4dce2c1e357a52072a4396e9b539",
+      "bytes": 45738
+    },
+    {
+      "path": "docs/verification/monster-overhead-1029/gallery-zero.json",
+      "sha256": "07b9dc1d142f3448e63506e7b0cb8013f1e5062303fbfe6d45b7659bdbf06225",
+      "bytes": 957
+    },
+    {
+      "path": "docs/verification/monster-overhead-1029/gallery-full.json",
+      "sha256": "fa8ab11e9487688520a1b7f477b88e7d1ed3bc064a7feafdbebe71feb8f06636",
+      "bytes": 957
+    },
+    {
+      "path": "docs/verification/monster-overhead-1029/gallery-log.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "docs/verification/monster-overhead-1029/battlefield-log.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    }
+  ],
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2205,
+      "pass": 2205,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": {
+      "path": "/tmp/hok-monster-overhead-tests.log",
+      "sha256": "5a999663a2885442de414613ba3972851688e12890f42bb53b5579d2b1cdeae0",
+      "bytes": 230562
+    }
+  },
+  "build": {
+    "command": "npm run build",
+    "log": {
+      "path": "/tmp/hok-monster-overhead-build.log",
+      "sha256": "a35746b1fd4b15cc014325140b5efd11b77d46c9fce5ddbc49c00ce0b58c5fbd",
+      "bytes": 2421
+    },
+    "entry": {
+      "path": "dist/assets/index-BOhxhpgr.js",
+      "sha256": "5ec37212bf3ae9d800399706a57a8263a55eceea0567320a34e0caf90771fe50",
+      "bytes": 1570433
+    },
+    "chunkSizeWarning": true
+  },
+  "proofs": [
+    {
+      "path": "public/reference/native-hud-overhead/monster-policy.json",
+      "sha256": "539ae851e6dbcec66afc756e0e4fa45a6518e6b14a381934dc1111cce4eb03b2",
+      "bytes": 377192
+    },
+    {
+      "path": "public/reference/native-hud-overhead/monster-sprite-mesh.json",
+      "sha256": "13f21c3538b81eaa7d2e7d1770cc8ff65e45136832830b5d3a993998a34456cd",
+      "bytes": 369360
+    },
+    {
+      "path": "public/reference/native-hud-overhead/monster-sprite-template-current.json",
+      "sha256": "b6cc0c1f61bb4a86de5c268576c04d781581240b957aca7f5fd4eebca5b4443e",
+      "bytes": 52406
+    },
+    {
+      "path": "public/reference/native-hud-overhead/monster-mode-current.json",
+      "sha256": "5a6b3dffd6cd028f7e547bf466a67a253d8e0084f861a9919092ae343517b5ce",
+      "bytes": 25498
+    },
+    {
+      "path": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "sha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "bytes": 9349
+    }
+  ],
+  "implementation": [
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "4440cb89d091cb60b564a7de8af0e86ad0cc17361833fcae3e4c197b80317270",
+      "bytes": 41135
+    },
+    {
+      "path": "src/native-monster-overhead.ts",
+      "sha256": "c32624abacc2d9c250d0fc7fe9904d59e7a7da49bdd7a7284e40681184c44551",
+      "bytes": 8906
+    },
+    {
+      "path": "src/native-monster-overhead-mode-profile.ts",
+      "sha256": "f04306890abb5d58104b1c85fe2a8a837c21d1369ea0a4909664e27ff2621b2f",
+      "bytes": 523
+    },
+    {
+      "path": "tests/native-monster-overhead-renderer.test.mjs",
+      "sha256": "02bd7e8df5f11649a9bcf33b1d17b7b301def9d7d376cbeb22fef9ecbc3741c4",
+      "bytes": 3096
+    },
+    {
+      "path": "tests/native-monster-overhead-mode.test.mjs",
+      "sha256": "1d6ad3ddea9eb5c8135fee256c6c94971812dc30bc89b3648aa08a6ccf5178db",
+      "bytes": 1795
+    },
+    {
+      "path": "tests/native-monster-overhead-integration.test.mjs",
+      "sha256": "1b6d3d1f0cd88e73590e9fcf68b8b4615936e0c14eb50544d11e96eb62a744c8",
+      "bytes": 4992
+    },
+    {
+      "path": "tools/interaction/jungle-combat-scene.ts",
+      "sha256": "3cf8afde7b7437ad8b13b19ea9e5c7ee278b57d79c52c11e98605eb64ca5090b",
+      "bytes": 7572
+    },
+    {
+      "path": "tools/interaction/monster-overhead-gallery.ts",
+      "sha256": "8d8a908d082a4cf28a2c760151eddda49a2e52c6c23d5bf0d2666586b2a3a5fb",
+      "bytes": 1316
+    },
+    {
+      "path": "tools/reference/build_browser_monster_overhead_checkpoint.py",
+      "sha256": "a8984d6779aa79f8ca91ea8279a08a6fac637ded9944f6b2df67eab2164bacf4",
+      "bytes": 5462
+    }
+  ],
+  "fixtureBuilds": [
+    {
+      "path": "dist/dev-fixtures/jungle-combat/scene.js",
+      "sha256": "742bc8411508ade428990fade9c49c383a71dd03b898d1a6dfd8855feccd1329",
+      "bytes": 4246434
+    },
+    {
+      "path": "dist/dev-fixtures/monster-overhead/scene.js",
+      "sha256": "8ae40de4fe7b7b36de322501683f0a5cac5ee771bea60cd0b92eeab54b829366",
+      "bytes": 25110
+    }
+  ],
+  "separateStartupEvidence": [
+    {
+      "path": "public/reference/native-combat/global-event-storage.json",
+      "sha256": "cc9c5d25e1b92689fd2422d336c6461efc87906530939a9d4510ed37a27f0df6",
+      "bytes": 7463
+    },
+    {
+      "path": "public/reference/native-combat/global-event489-empty.json",
+      "sha256": "277d1ae96c426b6406a0310b3eeb2326758f9141027f4d4f583e269d576ca037",
+      "bytes": 51985
+    }
+  ],
+  "qualifications": [
+    "Battlefield actors are prepared with configured inputs; normal camp scheduling and AI are not installed by this change.",
+    "The source mode predicates interpret captured managed fields. Actual virtual/hotfix dispatch and historic visible-prefab selection were not observed.",
+    "Current/max HP is an explicit single-bar adapter; native multibar/first-bar quantization, shields, endurance, deduction, fade and full visibility remain unfinished.",
+    "Original mesh topology and UVs are preserved; Canvas sampling/compositing is not certified as native GPU pixel parity.",
+    "Native spawn/born action, acceptance/targeting, combat AI, death/respawn and initial actor ordering remain incomplete."
+  ]
+}

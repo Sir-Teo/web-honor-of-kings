@@ -1,0 +1,959 @@
+{
+  "checkpoint": "Arthur16630 core Game action, motion, direct/field hurt, normal CD start and qualified flight lifecycle",
+  "createdAt": "2026-10-29T15:54:50.542835+00:00",
+  "status": "Active core gameplay goal; full fidelity remains unfulfilled",
+  "target": {
+    "version": "12.1.1.6",
+    "revision": 5193994
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "31b5e67c5819bb5d4026a0405e56108a263bc5fdc9d343a20bfd4e0326e58de1",
+      "bytes": 25311
+    },
+    {
+      "path": "docs/fidelity.md",
+      "sha256": "65011732badff6e106d158e96640c54d86020681c3db6a00c19638b024638995",
+      "bytes": 76386
+    },
+    {
+      "path": "docs/native-browser-arthur-ultimate.md",
+      "sha256": "df76fed660157594d3145bdf3b0e68990290d91849ed69e8ee2c7e8bd86a1cee",
+      "bytes": 13685
+    },
+    {
+      "path": "src/browser-arthur-knockup.ts",
+      "sha256": "6ce291671519a70e3a756c02899abe7d6971ba1fa37f299846feb38991278e73",
+      "bytes": 8113
+    },
+    {
+      "path": "src/browser-arthur-prepared-move12.ts",
+      "sha256": "3f09856458f954c2a747aed1d92f01781d7f37217d8203385cdd3186dad0ef35",
+      "bytes": 14657
+    },
+    {
+      "path": "src/browser-arthur-prepared-ultimate-move9.ts",
+      "sha256": "6ff5c70eb415cfb2f0e776faf33c9d4eb93baaffe66aa72698842b1153091911",
+      "bytes": 22448
+    },
+    {
+      "path": "src/browser-arthur-ultimate-hurts.ts",
+      "sha256": "8e98f9a717c7bfdaea4f3cce6a98af8f35cc3bb23df3d1a13ffc4c40b00d3c66",
+      "bytes": 7922
+    },
+    {
+      "path": "src/browser-arthur-ultimate-root.ts",
+      "sha256": "00ca3dabd331e7301361f5286593c9bf9aa3c33ad952dfc023d3820422fb82c0",
+      "bytes": 4404
+    },
+    {
+      "path": "src/browser-arthur-ultimate.ts",
+      "sha256": "fcba7813f59b04511db9cce63ff37c935aa1f8c13e42f3f58fe77c258362608e",
+      "bytes": 15344
+    },
+    {
+      "path": "src/browser-native-frame-clock.ts",
+      "sha256": "ab56a773b914d51c41a6cebc781b679abe809244fabc37e88f1b820f997183ee",
+      "bytes": 3146
+    },
+    {
+      "path": "src/game.ts",
+      "sha256": "b30416f42bc8653c29d8499bfe566c412e345420f5616c8a6133daf80ceb34d0",
+      "bytes": 247729
+    },
+    {
+      "path": "src/native-arthur-16630-profile.ts",
+      "sha256": "81c9669d5be8575dd560760f0b09076813a65a60aa2fc34cc066c9c6c0ba980f",
+      "bytes": 1463
+    },
+    {
+      "path": "src/native-arthur-16630.ts",
+      "sha256": "421982f3e0894c5993ba4dea648dfea562d7f5b1ad8c53b2bedf12612b2bdcef",
+      "bytes": 5241
+    },
+    {
+      "path": "src/native-arthur-cd-start-arithmetic.ts",
+      "sha256": "a3ca899d949f7f6fcdeec8a604dd53bb5f5103b2789fad09fd7cc81a78a62fe4",
+      "bytes": 648
+    },
+    {
+      "path": "src/native-arthur-cross-family-order-profile.ts",
+      "sha256": "c49e32419b2359dbc03000bef2dd003db3a92d5a41d98dcc288fcfa1c3b99ca0",
+      "bytes": 208
+    },
+    {
+      "path": "src/native-arthur-cross-family-order.ts",
+      "sha256": "3728c985baae3d341e1da3bf7a292f2868fbb5b2e73f6fc451a2e1f237a1128b",
+      "bytes": 3674
+    },
+    {
+      "path": "src/native-arthur-knockup-composed-profile.ts",
+      "sha256": "b8dea9101a2ceed109ea7afd4426b4e4ebab646e3af11d262b5ec9f49a0719be",
+      "bytes": 204
+    },
+    {
+      "path": "src/native-arthur-knockup-composed.ts",
+      "sha256": "07883579aa96b98d5411516cea39169e96327bc409a46d000c69ead7f9bce635",
+      "bytes": 9637
+    },
+    {
+      "path": "src/native-arthur-knockup-lifecycle-profile.ts",
+      "sha256": "07b139ed254385b52998eba0627abf618d77355acad88f678563c5ca9ddb49e4",
+      "bytes": 206
+    },
+    {
+      "path": "src/native-arthur-knockup-lifecycle.ts",
+      "sha256": "9bdc7c1356bdfddec37cecb3e081f5e7a9fa57ea64efb0416862aebe43cb69ff",
+      "bytes": 7605
+    },
+    {
+      "path": "src/native-arthur-knockup-physical-profile.ts",
+      "sha256": "db95aa977da5de9142cac94eed599c51683dc27660270ec75e0d41dcaa0c7a82",
+      "bytes": 204
+    },
+    {
+      "path": "src/native-arthur-knockup-physical.ts",
+      "sha256": "07c42eba48156c34bace3cb6c5198bf1169cfcfe7999fc2dd05d1ca6680e52e9",
+      "bytes": 3413
+    },
+    {
+      "path": "src/native-arthur-knockup-profile.ts",
+      "sha256": "4e0522b3dda4132eb178a13d0e2346a9ed5ce748d3d4974648a16d7c955cda57",
+      "bytes": 186
+    },
+    {
+      "path": "src/native-arthur-knockup.ts",
+      "sha256": "bbd1f4caf528f4e4cdb24df8da3c30a50286155d0b71cb7bcf8dfbcdbaf98857",
+      "bytes": 3119
+    },
+    {
+      "path": "src/native-arthur-u1-actual-track-start.ts",
+      "sha256": "1e0a133660c324898b6b235365163657badb3221f35ef46a5682ec726a14f7ac",
+      "bytes": 744
+    },
+    {
+      "path": "src/native-arthur-u1-cd-trigger.ts",
+      "sha256": "56295ccf67ef2e0f8458dadcb1b049b8ff33cd210ac98a55638de308808353bb",
+      "bytes": 927
+    },
+    {
+      "path": "src/native-arthur-u1-selected-rate.ts",
+      "sha256": "6d3ea9533c211bfccc837c8f752874074ef9d067736f3026f6fa6699cc8157c3",
+      "bytes": 906
+    },
+    {
+      "path": "src/native-arthur-ultimate-cd-order.ts",
+      "sha256": "4cb170e303cd1e9da95826c99b7000a96a9f1f289163f3b6d7f69122c4e8d616",
+      "bytes": 1421
+    },
+    {
+      "path": "src/native-arthur-ultimate-direct-profile.ts",
+      "sha256": "1a7def29ec4a2d6147319f183b7e3ada53e08e609f5f28f882854c2267f8a228",
+      "bytes": 202
+    },
+    {
+      "path": "src/native-arthur-ultimate-direct.ts",
+      "sha256": "69cbba41334df769a48df4fdcde1b03f54b8a7877189f80a5070196fb376992d",
+      "bytes": 6130
+    },
+    {
+      "path": "src/native-arthur-ultimate-field-birth-profile.ts",
+      "sha256": "27e55373d88002563354f48504a57cbc2ce507474f6ff4f516f64471c6cccd37",
+      "bytes": 212
+    },
+    {
+      "path": "src/native-arthur-ultimate-field-birth.ts",
+      "sha256": "548bd36e2eba4b49e3920e4d197e5f76f9f683a5c8c87f4c1762af14d1c72881",
+      "bytes": 7123
+    },
+    {
+      "path": "src/native-arthur-ultimate-field-parent-lookup-profile.ts",
+      "sha256": "9e3b3ccbe49b7cf0a37e6159c21d5471480556a9c4dc1f0d0ca64c13066e332f",
+      "bytes": 228
+    },
+    {
+      "path": "src/native-arthur-ultimate-hurts-profile.ts",
+      "sha256": "b29c88c0e19fab58c42e456ae418a533379dfc20ac524fb4d3480a83cb1d6bb1",
+      "bytes": 200
+    },
+    {
+      "path": "src/native-arthur-ultimate-hurts.ts",
+      "sha256": "e297ffba671fdd7c176283b4216366e5929b357ba2104cb2d88e55f1a65bd7a9",
+      "bytes": 2246
+    },
+    {
+      "path": "src/native-arthur-ultimate-initial-recovery.ts",
+      "sha256": "d44aee091f5fc8a7fc932e87ded84ef79d83350d560ae1788c0ae985fba2eb27",
+      "bytes": 3806
+    },
+    {
+      "path": "src/native-arthur-ultimate-move-profile.ts",
+      "sha256": "e33f9a759ae77e768b021260020830298a5b91151d7e3511d88d0b8d0d4b80df",
+      "bytes": 664
+    },
+    {
+      "path": "src/native-arthur-ultimate-move.ts",
+      "sha256": "48da7b048272419bd31ad54cc7ace212eb1e584f08f828da69e8fa2d6da379b8",
+      "bytes": 20380
+    },
+    {
+      "path": "src/native-arthur-ultimate-target-radius-profile.ts",
+      "sha256": "45fb5bcde20a755eac7f4ea0a5a589e175c0f2309589f6d58be1c1ad73a02690",
+      "bytes": 216
+    },
+    {
+      "path": "src/native-arthur-ultimate-target-radius.ts",
+      "sha256": "e52d7607a4d2f3aba4f7796e1b7f9a2e200b798374dc59b131632f6d084d0ddd",
+      "bytes": 2502
+    },
+    {
+      "path": "src/native-arthur-ultimate-targeting-profile.ts",
+      "sha256": "ef53942a0724b92e255d0096fea0b158296836568d827fdef00548dfe9e336a9",
+      "bytes": 208
+    },
+    {
+      "path": "src/native-arthur-ultimate-targeting.ts",
+      "sha256": "61edad2ea3f19bdc1d4093952c55375c0be1903bfb1574c2c05d076e64d35834",
+      "bytes": 6659
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "35f27c72e78ea06594790250bed8997d44bac46fa2e4eb42269291542c5dd27c",
+      "bytes": 34281
+    },
+    {
+      "path": "src/native-skill-rank-cooldown-profile.ts",
+      "sha256": "3fc60595fc4d4a8aefd8dffc9dc69f253f0ecbd5650023e06ab867a5d94c9710",
+      "bytes": 896
+    },
+    {
+      "path": "src/native-skill-rank-cooldown.ts",
+      "sha256": "2d226c728fa65e687bdfcb306a1c9ce66224abc8623171c35ae7ca9dcab80245",
+      "bytes": 1458
+    },
+    {
+      "path": "tests/browser-arthur-knockup.test.mjs",
+      "sha256": "6bd4acdbea1d5b6992edcd1dd652fa2fc4f5639824407ef55e4c95d8f5537bf8",
+      "bytes": 6724
+    },
+    {
+      "path": "tests/browser-arthur-prepared-move12.test.mjs",
+      "sha256": "3776f97721b7b06882985ab5ed4ab349956b85a0bac5a4057d7c2dc3bfa0a4bd",
+      "bytes": 4037
+    },
+    {
+      "path": "tests/browser-arthur-prepared-ultimate-move9.test.mjs",
+      "sha256": "efbf3e11aee0df556d21b57b6f5908bbbf902c31fd75b1236d1901a7d38e5315",
+      "bytes": 9516
+    },
+    {
+      "path": "tests/browser-arthur-ultimate-direct-composition.test.mjs",
+      "sha256": "0a4e05c4e7f832750eee305db5af5d47d1dc7a0ca2595fa96486917eee42a10c",
+      "bytes": 2337
+    },
+    {
+      "path": "tests/browser-arthur-ultimate-game.test.mjs",
+      "sha256": "c8e685e3bfcb9191a879112ef6787f0b660f593107323a5253029449ad4d2753",
+      "bytes": 13286
+    },
+    {
+      "path": "tests/browser-arthur-ultimate-hurts.test.mjs",
+      "sha256": "29ae9c2ad2a6f76aea113b79ad8b2a04fbb9f87251c0ee9065afe570d2ccaf41",
+      "bytes": 6660
+    },
+    {
+      "path": "tests/browser-arthur-ultimate.test.mjs",
+      "sha256": "757087aefd8d7ec69429a85157004d597dbb4966db0dfcf1d7393a002f33dc62",
+      "bytes": 8788
+    },
+    {
+      "path": "tests/browser-skill-rank-cooldown.test.mjs",
+      "sha256": "bb87ee42c75d2684c2d4ae668bff3c5e4f6865858748f849af6530e82ebb243c",
+      "bytes": 2433
+    },
+    {
+      "path": "tests/game.test.mjs",
+      "sha256": "51d26d523b0e8e073409eb8271c2a1ff1e74386ac791a472c0597da3981d5d30",
+      "bytes": 59936
+    },
+    {
+      "path": "tests/native-arthur-cd-start-arithmetic.test.mjs",
+      "sha256": "16031d38d7b51ba35433ff68119bb5818ee22a6713a89e3d2c30066cb9a8a176",
+      "bytes": 506
+    },
+    {
+      "path": "tests/native-arthur-cross-family-order.test.mjs",
+      "sha256": "0d8a2c53a28cb2124a0e374cc720a8c216ad577d11eefd46b992163580cf295a",
+      "bytes": 3569
+    },
+    {
+      "path": "tests/native-arthur-knockup-composed.test.mjs",
+      "sha256": "edb8d68fd2cfbba1dab8f153234e4afe6dbd318ede6b3a36f7ad5575b07481f6",
+      "bytes": 5537
+    },
+    {
+      "path": "tests/native-arthur-knockup-lifecycle.test.mjs",
+      "sha256": "d6443c26c4e96ac3ef6f314b3cf03972a4291496ca64499be98067bae38470b9",
+      "bytes": 5227
+    },
+    {
+      "path": "tests/native-arthur-knockup-physical.test.mjs",
+      "sha256": "cc456a82ed43384bbd23cf3e988ecf5ffea2ce8f275ac064ee71c50559179c15",
+      "bytes": 3189
+    },
+    {
+      "path": "tests/native-arthur-u1-actual-track-start.test.mjs",
+      "sha256": "3cb869356384f0e228119a05e6cc1f3379d98f905fe7f4d52134e3bd7c9f46f8",
+      "bytes": 1127
+    },
+    {
+      "path": "tests/native-arthur-u1-cd-trigger.test.mjs",
+      "sha256": "024cc8b1db3e02aee6ff76e648aac68986e21c194e5b8ec6b8ac874268d29c73",
+      "bytes": 1150
+    },
+    {
+      "path": "tests/native-arthur-u1-selected-rate.test.mjs",
+      "sha256": "59a5d90581f706b9fb35e3ca6432756a6a4797e0f6ddc88269691552170a3d8d",
+      "bytes": 1379
+    },
+    {
+      "path": "tests/native-arthur-ultimate-direct.test.mjs",
+      "sha256": "53df642d4b01318257c3447e0f06f57d0fb12c7daa2bb640e9af53df89b10125",
+      "bytes": 4527
+    },
+    {
+      "path": "tests/native-arthur-ultimate-field-birth.test.mjs",
+      "sha256": "4f27245b402b05393b97d97313587e8026059d285f5145e7d1f41d33fac3fd8a",
+      "bytes": 6806
+    },
+    {
+      "path": "tests/native-arthur-ultimate-target-radius.test.mjs",
+      "sha256": "ff8db691cb3aa34787a6d9223fd17afa27fc9b28eb5d784c5254f3f711d691da",
+      "bytes": 3292
+    },
+    {
+      "path": "tests/native-arthur-ultimate-targeting.test.mjs",
+      "sha256": "62ef3c868538dfb81cd2a0252da19b7e7495d7417037eb37a112b253f52dd7e7",
+      "bytes": 6495
+    },
+    {
+      "path": "tools/interaction/arthur-ultimate-scene.html",
+      "sha256": "6a9b91dc9141cf522356227bb9e40ccdaccc8679360dcc5167c2eea49de6695f",
+      "bytes": 1460
+    },
+    {
+      "path": "tools/interaction/arthur-ultimate-scene.ts",
+      "sha256": "71e15956ea6fc9acad57b5108fe74ec296f0317c81c52acfc38ce1671b555aa4",
+      "bytes": 5920
+    },
+    {
+      "path": "tools/interaction/build-arthur-ultimate-scene.mjs",
+      "sha256": "07fc8740e74eb1990f2ef6f9e0be5f7f2bc2ed32fa6a41da7da2892b530d059a",
+      "bytes": 568
+    },
+    {
+      "path": "tools/reference/build_browser_arthur_ultimate_checkpoint.py",
+      "sha256": "159debe29da17574b2687c315831c71904d566dbf3bf3b749acfd2d19176c309",
+      "bytes": 11259
+    }
+  ],
+  "proofs": [
+    {
+      "path": "public/reference/native-combat/arthur-16630.json",
+      "sha256": "548a64dbe8adef03de0698f16d97f3f349b67eb302f138fe6bbe9dd69bed18f4",
+      "bytes": 304817
+    },
+    {
+      "path": "public/reference/native-combat/arthur-ultimate-move.json",
+      "sha256": "047f40ee875b65b63856b3c0abfb0287000ed0bb5dadc5d430d6a46752182208",
+      "bytes": 200004
+    },
+    {
+      "path": "public/reference/native-combat/arthur-ultimate-move-adapter.json",
+      "sha256": "3557b271b177861975dc3040a6fcc0ace8c55c00f50ad7dec489fa07371f9aad",
+      "bytes": 22367
+    },
+    {
+      "path": "public/reference/native-combat/arthur-ultimate-move-store.json",
+      "sha256": "7eb7163881c5117238b63fc4459283f4c368d8dd65cc7906e3b27bfb6282ee02",
+      "bytes": 11440
+    },
+    {
+      "path": "public/reference/native-combat/arthur-ultimate-direct.json",
+      "sha256": "80698359cb90bd474490794b5a890ed64f390d1f94319bb36871a8bab8fec879",
+      "bytes": 50626
+    },
+    {
+      "path": "public/reference/native-combat/arthur-ultimate-field-birth.json",
+      "sha256": "63b600fe7bed30b7eea6c9398f702d9d025be5cd65c6cd4696a605fc1833a616",
+      "bytes": 36978
+    },
+    {
+      "path": "public/reference/native-combat/arthur-ultimate-field-parent-lookup.json",
+      "sha256": "de1565bf987eb91529ce3b85853e9decd0c70f1ef11917b71f3327655845df13",
+      "bytes": 3993
+    },
+    {
+      "path": "public/reference/native-combat/arthur-ultimate-hurts.json",
+      "sha256": "89050f8bf4b264a5d3cd97f4d6671ffa69bd4ede3fcba9cb23deb23608865aa2",
+      "bytes": 48457
+    },
+    {
+      "path": "public/reference/native-combat/arthur-knockup.json",
+      "sha256": "f5c1cc09fcdfce75059e72d092904607e3dbce69991daa9bc06608ce5b92681d",
+      "bytes": 62406
+    },
+    {
+      "path": "public/reference/native-combat/arthur-knockup-physical.json",
+      "sha256": "1d15ce47de6dbd85a0b5cf810c6271292206014b85074a6d8712ba72489fb97c",
+      "bytes": 19366
+    },
+    {
+      "path": "public/reference/native-combat/arthur-knockup-lifecycle.json",
+      "sha256": "032bc6e1b293e254b9dd5f6c4eaba4d841aab55333dd3ff2c95591998e633384",
+      "bytes": 84725
+    },
+    {
+      "path": "public/reference/native-combat/arthur-ultimate-cd-track-order.json",
+      "sha256": "0ae4f3f035a67ff33aad47ed1fcfe2ce37811b8f6f2205fe506da4189ab4c89c",
+      "bytes": 16693
+    },
+    {
+      "path": "public/reference/native-combat/arthur-knockup-composed.json",
+      "sha256": "30dc028cfc25da4ad173ce4cd44998de1914591829f62d675ee7a9ba72bcadc5",
+      "bytes": 33042
+    },
+    {
+      "path": "public/reference/native-combat/arthur-cross-family-order.json",
+      "sha256": "f7cb4940361e76bdf9508c0e684ba1aff01d960b03fabcb5385f923bd558dd70",
+      "bytes": 10030
+    },
+    {
+      "path": "public/reference/native-combat/arthur-u1-selected-rate.json",
+      "sha256": "99da121298906694040a27af3bd3b2d9b271c38bd45e88ee3324619918e48849",
+      "bytes": 9412
+    },
+    {
+      "path": "public/reference/native-combat/arthur-ultimate-targeting.json",
+      "sha256": "739b000156b810c2b93829d990ecac1bf75671d07c39439b095ac552a522a20a",
+      "bytes": 36163
+    },
+    {
+      "path": "public/reference/native-combat/arthur-ultimate-target-radius.json",
+      "sha256": "8823daa62dc45059053922b4c5c785cb2e4ad935622fe25a9ddafa8ffc552e3d",
+      "bytes": 11523
+    },
+    {
+      "path": "public/reference/native-combat/arthur-ultimate-targeting-current-guards.json",
+      "sha256": "694635ca01a8f4a405081ae69db5691e7f1f3fe9b4a97098f335d17d3726c59c",
+      "bytes": 82665
+    },
+    {
+      "path": "public/reference/native-combat/arthur-ultimate-cd-order-source-join.json",
+      "sha256": "6a33b9f7938eb03164979cc800a852419f2a0081de27918ebfa9e0368f29193d",
+      "bytes": 26805
+    },
+    {
+      "path": "public/reference/native-combat/arthur-cd-start-arithmetic.json",
+      "sha256": "ed8e231cb0864d85099e74e6861415f8da3ca9fa0fd458cebd1bd9e1279c137d",
+      "bytes": 5281
+    },
+    {
+      "path": "public/reference/native-combat/arthur-u1-actual-track-start.json",
+      "sha256": "1c48a012b13777540e7e4fb3afc4996c063d24c0ed28968442ba3392d239ebcc",
+      "bytes": 19635
+    },
+    {
+      "path": "public/reference/native-combat/arthur-u1-cd-trigger.json",
+      "sha256": "b7c2d863976c0aff17964496970edf5b51ab94fd49fc615155b7cb516534c973",
+      "bytes": 10711
+    },
+    {
+      "path": "public/reference/native-combat/arthur-u1-typed-context-lookup.json",
+      "sha256": "641cc5757f67b4d6e3ed3fe88ec92b53c5bd3623451153b0e699308bb8393ab9",
+      "bytes": 7694
+    },
+    {
+      "path": "public/reference/native-combat/arthur-u1-current-cd-event.json",
+      "sha256": "c0035fbb3f63d9c0c3de324b5d79a0098b3a4e9a1c135e97d41366c0afabb867",
+      "bytes": 4656
+    },
+    {
+      "path": "public/reference/native-combat/arthur-u1-native-cooldown-observation.json",
+      "sha256": "2d766cfe22a24bf13f4efe4e659189c77bdbaaceb58ad4c0ff326496f4ef1b40",
+      "bytes": 38953
+    }
+  ],
+  "validation": {
+    "tests": {
+      "tests": 1872,
+      "pass": 1872,
+      "fail": 0,
+      "skipped": 0
+    },
+    "testLog": {
+      "path": "/tmp/hok-ultimate-final-tests.log",
+      "sha256": "a17532ce959eb097bf3713b8a1fec699ce030b306646f5c51cba4d96e6f1e25a",
+      "bytes": 194485
+    },
+    "buildLog": {
+      "path": "/tmp/hok-ultimate-final-build.log",
+      "sha256": "8e7b3dee0508febd786d0a1d39d092f08a701edfa8c9463b786fb1dd47879ca7",
+      "bytes": 2421
+    },
+    "productionEntryBundles": [
+      {
+        "path": "dist/assets/index-DOdyyJYC.js",
+        "sha256": "1f68632504de8ce1cf8927655e4a5a600a8bec71db0b1db9ed3e0c03fbb50828",
+        "bytes": 1397356
+      }
+    ],
+    "sceneBuildLog": {
+      "path": "/tmp/hok-ultimate-final-scene-build.log",
+      "sha256": "360fe75e10baef1c4ba866d0bb2d94608b9a827fdb7cf3bb1a43f02d6a0cd921",
+      "bytes": 88
+    },
+    "sceneFiles": [
+      {
+        "path": "dist/dev-fixtures/arthur-ultimate/index.html",
+        "sha256": "6a9b91dc9141cf522356227bb9e40ccdaccc8679360dcc5167c2eea49de6695f",
+        "bytes": 1460
+      },
+      {
+        "path": "dist/dev-fixtures/arthur-ultimate/scene.js",
+        "sha256": "7512cbfa694bb8dad6ca67c94054de50a0405aefc67536d7ebea00af1886f2e8",
+        "bytes": 3489835
+      },
+      {
+        "path": "dist/dev-fixtures/arthur-ultimate/scene.js.map",
+        "sha256": "89899db6a6862d667c3bdfdc2fd8ee9904528afea1511bd9d2ad1dd5fc5a0335",
+        "bytes": 7027836
+      }
+    ],
+    "existingBuildWarning": "minified chunks over500kB"
+  },
+  "browser": {
+    "artifacts": [
+      {
+        "path": "public/reference/browser-proof/browser-arthur-ultimate-first-flight-1029.png",
+        "sha256": "5a101ee9df83b8d24ebbe834a7abd3b3ead20954f753a27a1e4e66b8dd237bf3",
+        "bytes": 146530
+      },
+      {
+        "path": "public/reference/browser-proof/browser-arthur-ultimate-complete-1029.png",
+        "sha256": "0e00de0d66ac9118e32cad6b9b03b4ed1eae53a6dc8e05a594e86cc0a76ac92a",
+        "bytes": 147224
+      },
+      {
+        "path": "public/reference/browser-proof/browser-arthur-ultimate-scene-1029.json",
+        "sha256": "19dee07e68450b830d339aff65863133963a6d21d01ba4f80981dba48e9562ff",
+        "bytes": 10118
+      },
+      {
+        "path": "public/reference/browser-proof/browser-arthur-ultimate-main-smoke-1029.png",
+        "sha256": "98423e05b5efb79148cb34a1fe4f9bc26580869ec60096681cef9a2e524c8bc0",
+        "bytes": 40251
+      },
+      {
+        "path": "public/reference/browser-proof/browser-arthur-ultimate-main-smoke-1029.json",
+        "sha256": "e13b73b2c029bd8916581b14df7a2449f894cdce388d33ed8beb6decc1af8bf6",
+        "bytes": 4680
+      }
+    ],
+    "observation": {
+      "capturedAt": "2026-10-29T15:50:49.155Z",
+      "url": "http://127.0.0.1:4173/dev-fixtures/arthur-ultimate/index.html",
+      "classification": "Explicit prepared browser gameplay test scene, two heroes and a configured lane minion; not normal progression or paired native capture",
+      "first": {
+        "canvas": {
+          "engine": "three.js r186",
+          "nativeActorFrames": "8",
+          "nativeArthurAuraPercent": "0",
+          "nativeArthurAuraQueries": "0",
+          "nativeArthurBasicHits": "0",
+          "nativeArthurBasicHurts": "0",
+          "nativeArthurBasicQueries": "0",
+          "nativeArthurBasicUnsupported": "0",
+          "nativeArthurChargedAdmitted": "0",
+          "nativeArthurChargedAnimationRequests": "0",
+          "nativeArthurChargedBaseRequests": "0",
+          "nativeArthurChargedBonusRequests": "0",
+          "nativeArthurChargedFallbacks": "0",
+          "nativeArthurChargedQueryRequests": "0",
+          "nativeArthurChargedQueryTargets": "0",
+          "nativeArthurChargedQueryUnsupported": "0",
+          "nativeArthurChargedQueryWorkers": "0",
+          "nativeArthurChargedRejected": "0",
+          "nativeArthurChargedRootCount": "0",
+          "nativeArthurChargedRootMs": "",
+          "nativeArthurDashLeaves": "0",
+          "nativeArthurDashSteps": "0",
+          "nativeArthurDashUnsupported": "0",
+          "nativeArthurDirectPublications": "0",
+          "nativeArthurIndicator": "false",
+          "nativeArthurMarkAdds": "0",
+          "nativeArthurMarkDamageRequests": "0",
+          "nativeArthurMovementMs": "",
+          "nativeArthurMovementPercent": "0",
+          "nativeArthurOptimizedSearches": "0",
+          "nativeArthurP5Requests": "0",
+          "nativeArthurPassiveAppliedHeals": "0",
+          "nativeArthurPassiveAppliedHealth": "0",
+          "nativeArthurPassiveBaseContexts": "1",
+          "nativeArthurPassiveBoostContexts": "0",
+          "nativeArthurPassiveDeadRejected": "0",
+          "nativeArthurPassiveHealRequests": "1",
+          "nativeArthurPassivePrograms": "3",
+          "nativeArthurPassiveUnsupported": "0",
+          "nativeArthurPendingSelfRoots": "0",
+          "nativeArthurPlayerDashUnsupported": "",
+          "nativeArthurPlayerSilenced": "false",
+          "nativeArthurProjectionMisses": "0",
+          "nativeArthurProjectionSuccesses": "0",
+          "nativeArthurSilenceEntries": "0",
+          "nativeArthurSilenceLeaves": "0",
+          "nativeArthurUltimateCdStarts": "1",
+          "nativeArthurUltimateControls": "4",
+          "nativeArthurUltimateCounterContributions": "7",
+          "nativeArthurUltimateDirectRequests": "2",
+          "nativeArthurUltimateFieldBirths": "1",
+          "nativeArthurUltimateFieldHurts": "3",
+          "nativeArthurUltimateFieldQueries": "2",
+          "nativeArthurUltimateFieldUnsupported": "0",
+          "nativeArthurUltimateFields": "1",
+          "nativeArthurUltimateFlightInstalls": "3",
+          "nativeArthurUltimateFlightLandings": "0",
+          "nativeArthurUltimateFlightLeaves": "0",
+          "nativeArthurUltimateFlightUnsupported": "0",
+          "nativeArthurUltimateImpactHurts": "1",
+          "nativeArthurUltimateKnockups": "3",
+          "nativeArthurUltimateMotionLeaves": "1",
+          "nativeArthurUltimateMotionSteps": "3",
+          "nativeArthurUltimateMotionUnsupported": "0",
+          "nativeArthurUltimatePlayerUnsupported": "",
+          "nativeArthurUltimateRootMs": "528",
+          "nativeArthurUltimateRoots": "1",
+          "nativeArthurUltimateUnresolvedCd": "0",
+          "nativeArthurUltimateUnresolvedFlight": "0",
+          "nativeArthurUnsupportedAuras": "0",
+          "nativeBasicClip": "Spell3",
+          "nativeBasicClipSpeed": "1",
+          "nativeLogicDeltaMs": "66",
+          "nativeLogicFrames": "8",
+          "nativeNavigationContact": "false",
+          "nativeNavigationEntry": "",
+          "nativeNavigationReason": "",
+          "nativeNavigationResolved": "0",
+          "nativeNavigationSegmentEntries": "0",
+          "nativeNavigationStatus": "idle",
+          "nativeNavigationUnsupported": "0",
+          "nativePendingActorMs": "",
+          "nativePresentationAlpha": "opaque",
+          "nativeProjectileCards": "0",
+          "nativeProjectileVisual": "source-lod4-fresh-local-cutout",
+          "nativeS1Active": "false",
+          "nativeS1Casts": "0",
+          "nativeS1ExtraChildren": "0",
+          "nativeS1ExtraEmissions": "0",
+          "nativeS1ExtraFanouts": "0",
+          "nativeS1MainChildren": "0",
+          "nativeS1RemainingMs": "0",
+          "nativeSelectedBasicSkill": "16600",
+          "nativeStructureAppliedHurts": "0",
+          "nativeStructureCounterPolicy": "source-kind1-pvp16-true",
+          "nativeStructurePendingHurts": "0",
+          "nativeStructureQueuedHurts": "0",
+          "nativeStructureReleased": "0",
+          "nativeUltimateMainMeshes": "0",
+          "nativeUltimateVisual": "source-lod4-prepared-main"
+        },
+        "controls": {
+          "fieldBirths": "1",
+          "fieldHurts": "3",
+          "fieldUnsupported": "0",
+          "impactHurts": "1",
+          "motionUnsupported": "0",
+          "rootMs": "528",
+          "targetCounters": "2,2,3",
+          "targetHeights": "495,495,495",
+          "targetHp": "8315.462,9915.231,1969"
+        },
+        "readout": "Root 528 ms \u00b7 impact 1 \u00b7 field 3 \u00b7 knockups 3 \u00b7 flights 3/0/0 \u00b7 counters 2,2,3 \u00b7 motion/field unknown 0/0",
+        "scripts": [
+          "http://127.0.0.1:4173/dev-fixtures/arthur-ultimate/scene.js"
+        ],
+        "status": "Paused after the first deferred field-damage pass"
+      },
+      "complete": {
+        "canvas": {
+          "engine": "three.js r186",
+          "nativeActorFrames": "82",
+          "nativeArthurAuraPercent": "0",
+          "nativeArthurAuraQueries": "0",
+          "nativeArthurBasicHits": "0",
+          "nativeArthurBasicHurts": "0",
+          "nativeArthurBasicQueries": "0",
+          "nativeArthurBasicUnsupported": "0",
+          "nativeArthurChargedAdmitted": "0",
+          "nativeArthurChargedAnimationRequests": "0",
+          "nativeArthurChargedBaseRequests": "0",
+          "nativeArthurChargedBonusRequests": "0",
+          "nativeArthurChargedFallbacks": "0",
+          "nativeArthurChargedQueryRequests": "0",
+          "nativeArthurChargedQueryTargets": "0",
+          "nativeArthurChargedQueryUnsupported": "0",
+          "nativeArthurChargedQueryWorkers": "0",
+          "nativeArthurChargedRejected": "0",
+          "nativeArthurChargedRootCount": "0",
+          "nativeArthurChargedRootMs": "",
+          "nativeArthurDashLeaves": "0",
+          "nativeArthurDashSteps": "0",
+          "nativeArthurDashUnsupported": "0",
+          "nativeArthurDirectPublications": "0",
+          "nativeArthurIndicator": "false",
+          "nativeArthurMarkAdds": "0",
+          "nativeArthurMarkDamageRequests": "0",
+          "nativeArthurMovementMs": "",
+          "nativeArthurMovementPercent": "0",
+          "nativeArthurOptimizedSearches": "0",
+          "nativeArthurP5Requests": "0",
+          "nativeArthurPassiveAppliedHeals": "0",
+          "nativeArthurPassiveAppliedHealth": "0",
+          "nativeArthurPassiveBaseContexts": "1",
+          "nativeArthurPassiveBoostContexts": "0",
+          "nativeArthurPassiveDeadRejected": "0",
+          "nativeArthurPassiveHealRequests": "3",
+          "nativeArthurPassivePrograms": "15",
+          "nativeArthurPassiveUnsupported": "0",
+          "nativeArthurPendingSelfRoots": "0",
+          "nativeArthurPlayerDashUnsupported": "",
+          "nativeArthurPlayerSilenced": "false",
+          "nativeArthurProjectionMisses": "0",
+          "nativeArthurProjectionSuccesses": "0",
+          "nativeArthurSilenceEntries": "0",
+          "nativeArthurSilenceLeaves": "0",
+          "nativeArthurUltimateCdStarts": "1",
+          "nativeArthurUltimateControls": "8",
+          "nativeArthurUltimateCounterContributions": "0",
+          "nativeArthurUltimateDirectRequests": "2",
+          "nativeArthurUltimateFieldBirths": "1",
+          "nativeArthurUltimateFieldHurts": "15",
+          "nativeArthurUltimateFieldQueries": "51",
+          "nativeArthurUltimateFieldUnsupported": "0",
+          "nativeArthurUltimateFields": "0",
+          "nativeArthurUltimateFlightInstalls": "3",
+          "nativeArthurUltimateFlightLandings": "3",
+          "nativeArthurUltimateFlightLeaves": "3",
+          "nativeArthurUltimateFlightUnsupported": "0",
+          "nativeArthurUltimateImpactHurts": "1",
+          "nativeArthurUltimateKnockups": "3",
+          "nativeArthurUltimateMotionLeaves": "1",
+          "nativeArthurUltimateMotionSteps": "3",
+          "nativeArthurUltimateMotionUnsupported": "0",
+          "nativeArthurUltimatePlayerUnsupported": "",
+          "nativeArthurUltimateRootMs": "",
+          "nativeArthurUltimateRoots": "0",
+          "nativeArthurUltimateUnresolvedCd": "0",
+          "nativeArthurUltimateUnresolvedFlight": "0",
+          "nativeArthurUnsupportedAuras": "0",
+          "nativeBasicClip": "Spell3",
+          "nativeBasicClipSpeed": "1",
+          "nativeLogicDeltaMs": "66",
+          "nativeLogicFrames": "82",
+          "nativeNavigationContact": "false",
+          "nativeNavigationEntry": "",
+          "nativeNavigationReason": "",
+          "nativeNavigationResolved": "0",
+          "nativeNavigationSegmentEntries": "0",
+          "nativeNavigationStatus": "idle",
+          "nativeNavigationUnsupported": "0",
+          "nativePendingActorMs": "",
+          "nativePresentationAlpha": "opaque",
+          "nativeProjectileCards": "0",
+          "nativeProjectileVisual": "source-lod4-fresh-local-cutout",
+          "nativeS1Active": "false",
+          "nativeS1Casts": "0",
+          "nativeS1ExtraChildren": "0",
+          "nativeS1ExtraEmissions": "0",
+          "nativeS1ExtraFanouts": "0",
+          "nativeS1MainChildren": "0",
+          "nativeS1RemainingMs": "0",
+          "nativeSelectedBasicSkill": "16600",
+          "nativeStructureAppliedHurts": "0",
+          "nativeStructureCounterPolicy": "source-kind1-pvp16-true",
+          "nativeStructurePendingHurts": "0",
+          "nativeStructureQueuedHurts": "0",
+          "nativeStructureReleased": "0",
+          "nativeUltimateMainMeshes": "0",
+          "nativeUltimateVisual": "source-lod4-prepared-main"
+        },
+        "controls": {
+          "fieldBirths": "1",
+          "fieldHurts": "15",
+          "fieldUnsupported": "0",
+          "impactHurts": "1",
+          "motionUnsupported": "0",
+          "rootMs": "",
+          "targetCounters": "0,0,0",
+          "targetHeights": "0,0,0",
+          "targetHp": "7992.555999999982,9592.324999999983,1661"
+        },
+        "readout": "Root ended ms \u00b7 impact 1 \u00b7 field 15 \u00b7 knockups 3 \u00b7 flights 3/3/3 \u00b7 counters 0,0,0 \u00b7 motion/field unknown 0/0",
+        "scripts": [
+          "http://127.0.0.1:4173/dev-fixtures/arthur-ultimate/scene.js"
+        ],
+        "status": "Paused after field completion and flight cleanup"
+      },
+      "logs": []
+    },
+    "mainSmoke": {
+      "capturedAt": "2026-10-29T15:52:52.816Z",
+      "observation": {
+        "canvas": {
+          "engine": "three.js r186",
+          "nativeActorFrames": "690",
+          "nativeArthurAuraPercent": "0",
+          "nativeArthurAuraQueries": "10",
+          "nativeArthurBasicHits": "15",
+          "nativeArthurBasicHurts": "15",
+          "nativeArthurBasicQueries": "15",
+          "nativeArthurBasicUnsupported": "0",
+          "nativeArthurChargedAdmitted": "4",
+          "nativeArthurChargedAnimationRequests": "2",
+          "nativeArthurChargedBaseRequests": "2",
+          "nativeArthurChargedBonusRequests": "2",
+          "nativeArthurChargedFallbacks": "0",
+          "nativeArthurChargedQueryRequests": "6",
+          "nativeArthurChargedQueryTargets": "2",
+          "nativeArthurChargedQueryUnsupported": "0",
+          "nativeArthurChargedQueryWorkers": "2",
+          "nativeArthurChargedRejected": "4",
+          "nativeArthurChargedRootCount": "0",
+          "nativeArthurChargedRootMs": "",
+          "nativeArthurDashLeaves": "2",
+          "nativeArthurDashSteps": "4",
+          "nativeArthurDashUnsupported": "0",
+          "nativeArthurDirectPublications": "6",
+          "nativeArthurIndicator": "false",
+          "nativeArthurMarkAdds": "1",
+          "nativeArthurMarkDamageRequests": "3",
+          "nativeArthurMovementMs": "",
+          "nativeArthurMovementPercent": "0",
+          "nativeArthurOptimizedSearches": "2",
+          "nativeArthurP5Requests": "3",
+          "nativeArthurPassiveAppliedHeals": "18",
+          "nativeArthurPassiveAppliedHealth": "1551.474999999983",
+          "nativeArthurPassiveBaseContexts": "1",
+          "nativeArthurPassiveBoostContexts": "0",
+          "nativeArthurPassiveDeadRejected": "4",
+          "nativeArthurPassiveHealRequests": "69",
+          "nativeArthurPassivePrograms": "314",
+          "nativeArthurPassiveUnsupported": "0",
+          "nativeArthurPendingSelfRoots": "0",
+          "nativeArthurPlayerDashUnsupported": "",
+          "nativeArthurPlayerSilenced": "false",
+          "nativeArthurProjectionMisses": "1",
+          "nativeArthurProjectionSuccesses": "1",
+          "nativeArthurSilenceEntries": "2",
+          "nativeArthurSilenceLeaves": "2",
+          "nativeArthurUltimateCdStarts": "0",
+          "nativeArthurUltimateControls": "0",
+          "nativeArthurUltimateCounterContributions": "0",
+          "nativeArthurUltimateDirectRequests": "0",
+          "nativeArthurUltimateFieldBirths": "0",
+          "nativeArthurUltimateFieldHurts": "0",
+          "nativeArthurUltimateFieldQueries": "0",
+          "nativeArthurUltimateFieldUnsupported": "0",
+          "nativeArthurUltimateFields": "0",
+          "nativeArthurUltimateFlightInstalls": "0",
+          "nativeArthurUltimateFlightLandings": "0",
+          "nativeArthurUltimateFlightLeaves": "0",
+          "nativeArthurUltimateFlightUnsupported": "0",
+          "nativeArthurUltimateImpactHurts": "0",
+          "nativeArthurUltimateKnockups": "0",
+          "nativeArthurUltimateMotionLeaves": "0",
+          "nativeArthurUltimateMotionSteps": "0",
+          "nativeArthurUltimateMotionUnsupported": "0",
+          "nativeArthurUltimatePlayerUnsupported": "",
+          "nativeArthurUltimateRootMs": "",
+          "nativeArthurUltimateRoots": "0",
+          "nativeArthurUltimateUnresolvedCd": "0",
+          "nativeArthurUltimateUnresolvedFlight": "0",
+          "nativeArthurUnsupportedAuras": "0",
+          "nativeBasicClip": "",
+          "nativeBasicClipSpeed": "",
+          "nativeLogicDeltaMs": "66",
+          "nativeLogicFrames": "690",
+          "nativeNavigationContact": "false",
+          "nativeNavigationEntry": "point",
+          "nativeNavigationReason": "",
+          "nativeNavigationResolved": "23",
+          "nativeNavigationSegmentEntries": "0",
+          "nativeNavigationStatus": "resolved",
+          "nativeNavigationUnsupported": "0",
+          "nativePendingActorMs": "",
+          "nativePresentationAlpha": "opaque",
+          "nativeProjectileCards": "0",
+          "nativeProjectileVisual": "source-lod4-fresh-local-cutout",
+          "nativeS1Active": "false",
+          "nativeS1Casts": "0",
+          "nativeS1ExtraChildren": "0",
+          "nativeS1ExtraEmissions": "0",
+          "nativeS1ExtraFanouts": "0",
+          "nativeS1MainChildren": "0",
+          "nativeS1RemainingMs": "0",
+          "nativeSelectedBasicSkill": "16600",
+          "nativeStructureAppliedHurts": "15",
+          "nativeStructureCounterPolicy": "source-kind1-pvp16-true",
+          "nativeStructurePendingHurts": "1",
+          "nativeStructureQueuedHurts": "16",
+          "nativeStructureReleased": "19",
+          "nativeUltimateMainMeshes": "0",
+          "nativeUltimateVisual": "source-lod4-prepared-main"
+        },
+        "clock": "00:45",
+        "scripts": [
+          "http://127.0.0.1:4173/assets/index-DOdyyJYC.js"
+        ]
+      },
+      "logs": [],
+      "classification": "Normal freshly entered practice match;1500ms D input; paused. No unlocked playerultimate or nativepairedclaim; aggregatecombatcounters includeAI."
+    },
+    "classification": "Explicit prepared level4 Arthur, two hero targets and one lane minion, no AI/waves, same Game/clock/native renderer and visible cast controls",
+    "limits": [
+      "Not normal progression or a paired native capture.",
+      "Target HP includes existing provisional browser regeneration.",
+      "Fixture success does not establish complete controller/HP or native pixel/trajectory parity."
+    ]
+  },
+  "closed": [
+    "Replaces the old video-timed leap with selected installed U1 rate1, separately admitted Move9 and Leave-before-distance ordering.",
+    "Retains one-shot conditional result publication and defers child hurt/mark work.",
+    "Independent field resolves source pose at Enter, queries frozen sector and caps five hits per admitted target.",
+    "Impact uses current maxHP/source slot3; field uses its separate rank baseline and magical mitigation.",
+    "Qualified ordinary flight tracks own ForbidMove plus PickFly and overlapping hurt controls; Leave preserves height/heldEA and Actor fallback lands normally or after early cleanup.",
+    "Selected hurt/knockup contexts preserve shared fresh registration order; BuffContext startup explicitly selects d73false.",
+    "Actual normal initializer keeps stop-only18 inactive; root7 positive entry starts slot3 CD with recovered default request/start arithmetic.",
+    "Explicit generation cleanup removes old root/field/hurt/flight bindings and restores spawn height."
+  ],
+  "browserPolicies": [
+    "Configured hero subset uses raw native commit/filter/radius seams; nearest-to-aim acquisition and root0..950 input rejection remain policies.",
+    "Target range selects invalid cached slot3 origin, extension0, requestEefalse, no targetability/alliance overrides and unchanged clean configured Sphere2.",
+    "Frozen ordinary physical/controller/common-frame providers; other branches remain unavailable.",
+    "Configured spheres in Game order; authored damage budget\u22121 uses finite browser budget32.",
+    "Native raw baseline and mitigation feed existing browser HP/control adapters, not full packet hooks.",
+    "Only selected hurt/knockup contexts share this timeline; other families and full native manager/controller callbacks remain separate.",
+    "Frozen guarded native runtime installed rate1 is selected; future auxiliary/rate/context changes are unbound.",
+    "Source-configured CD uses existing browser haste policy and current selected Actor decrement phase.",
+    "Generic field visual, separate native rig animation request and latest completed physical position rendering."
+  ],
+  "remaining": [
+    "Exact target selection, input cache/cancellation, abort/controller/channel cleanup and early-stop refunds.",
+    "Additional maps/providers, control contributors, airborne/dead/special-height cases and runtime pairing.",
+    "Complete damage/heal/resistance/immunity pipeline and ordinary HP regeneration.",
+    "Logical-to-display interpolation, skill effects and complete animation arbitration.",
+    "Normal progression/AI, remaining heroes, objectives, economy and full core gameplay parity."
+  ],
+  "previousCheckpoint": "docs/native-browser-frame-clock-validation.json"
+}

@@ -1,0 +1,3901 @@
+{
+  "schema": 1,
+  "authority": "static packaged text-index and candidate TDR row joins",
+  "languageSource": {
+    "key": "3cd364534e742e9d",
+    "file": "/Users/teodev/Developer/hok-reference/localization/volume-2000000000/3cd364534e742e9d.bin",
+    "sha256": "9e7f905ccddb6fe516c68d0510f85b0d26a55f83772055e6ed39f6c7ad90e363",
+    "bytes": 8112482,
+    "version": 10002,
+    "entries": 170676,
+    "indexStart": 20,
+    "indexStride": 12,
+    "textPoolStart": 2048132,
+    "uniqueTextOffsets": 82427
+  },
+  "heroNameSource": {
+    "key": "4a4e9ecd98a6e614",
+    "file": "/Users/teodev/Developer/hok-reference/volume-0/4a4e9ecd98a6e614.bin",
+    "sha256": "89a38342b1cab88f76fa7dd6a53be44b98182564fd4a1c7297b5a016d417c5c5",
+    "bytes": 17928,
+    "rows": 220,
+    "rowStride": 72,
+    "dictionaryEntries": 80,
+    "declaration": {
+      "type": "ResData.ResHeroNickNameInfo",
+      "metadataSha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+      "typeDefinitionIndex": 15195,
+      "fields": [
+        "dwHeroLabelID",
+        "bLanguageID",
+        "strIdHeroName",
+        "strIdNickName",
+        "strIdPrevNickName",
+        "strIdChangeDescription",
+        "strIdNickNameJapPronounce",
+        "strIdPeevNickNameJapPronounce",
+        "strIdNameJapPronounce",
+        "strIdNickNameChangedTime"
+      ],
+      "offsetAuthority": "candidate packed layout checked against all localization and native string references; exact native field-offset array not recovered"
+    }
+  },
+  "rawTableSource": "/Users/teodev/Developer/hok-reference/recovered/tdr-decoded-candidates.json",
+  "rawTableSha256": "e723df710984ed0728c949f049c403e0e001e610ff39d1391a5307c56bd29ba8",
+  "stats": {
+    "nonzeroReferences": 21493,
+    "resolvedReferences": 20693
+  },
+  "unresolvedIds": {
+    "0x69906da0f045ac53": 1,
+    "0x2a6e75e7bdf25f2e": 1,
+    "0x69906da0f1fa84f2": 1,
+    "0x2a6e8df3b23bd04d": 1,
+    "0x699070badaf2a495": 1,
+    "0x699072280652b5f6": 1,
+    "0x6990722830fbdd7d": 1,
+    "0x699072286796f15d": 1,
+    "0x699072289ac853ff": 1,
+    "0x6990835393799094": 1,
+    "0x5c315e6c20283aef": 1,
+    "0x116c9766f9d47b23": 1,
+    "0x69908353952e6933": 1,
+    "0x5c3176781471ac0e": 1,
+    "0x11c6dc4701862082": 1,
+    "0x6990835396e341d2": 1,
+    "0x5c318e8408bb1d2d": 1,
+    "0x122121270937c5e1": 1,
+    "0x6990835398981a71": 1,
+    "0x5c31a68ffd048e4c": 1,
+    "0x127b660710e96b40": 1,
+    "0x6990cdb6b9cd20f2": 1,
+    "0x7471db81f122fbcb": 2,
+    "0xca3c2fe68de68799": 2,
+    "0x6990cdb6bb81f991": 1,
+    "0x7471f38de56c6cea": 2,
+    "0xd52a87077c698e1a": 2,
+    "0x6990cdb6bd36d230": 1,
+    "0x6990cdb6c2555c0d": 1,
+    "0x747253bdb6923166": 2,
+    "0x00e3e38b3675a81e": 2,
+    "0x6990cdb6c40a34ac": 1,
+    "0x74726bc9aadba285": 2,
+    "0x0bd23aac24f8ae9f": 2,
+    "0x6990cdb6c5bf0d4b": 1,
+    "0x747283d59f2513a4": 2,
+    "0x16c091cd137bb520": 2,
+    "0x6990cdb6c773e5ea": 1,
+    "0x74729be1936e84c3": 2,
+    "0x21aee8ee01febba1": 2,
+    "0x6990cdb78bb13557": 1,
+    "0x747d6940506c55b0": 12,
+    "0x0ac00cb926daa794": 12,
+    "0x6990cdb78d660df6": 1,
+    "0x6990cdb78f1ae695": 1,
+    "0x747d995838ff37ee": 4,
+    "0x209cbafb03e0b496": 4,
+    "0x6990cdb790cfbf34": 1,
+    "0x6990cdb7928497d3": 1,
+    "0x6990cdb794397072": 1,
+    "0x6990cdb795ee4911": 1,
+    "0x6990cdb797a321b0": 1,
+    "0x74892716984891d3": 2,
+    "0x612097cd9cd4d491": 2,
+    "0x7489572e80db7411": 2,
+    "0x76fd460f79dae193": 2,
+    "0x74896f3a7524e530": 2,
+    "0x81eb9d30685de814": 2,
+    "0x74898746696e564f": 2,
+    "0x8cd9f45156e0ee95": 2,
+    "0x74899f525db7c76e": 2,
+    "0x97c84b724563f516": 2,
+    "0x996f46f89a9a52bc": 1,
+    "0xdc0b11f0ad1dda12": 1,
+    "0xdc0b29fca1674b31": 1,
+    "0xf494dfc7a373ea75": 1,
+    "0xdc0b420895b0bc50": 1,
+    "0xf494dfc7a528c314": 1,
+    "0xdc0b5a1489fa2d6f": 1,
+    "0xc87dd5251c1b206d": 1,
+    "0xc87dd52552b6344d": 1,
+    "0xc87dd5258951482d": 1,
+    "0xc87dd525bfec5c0d": 1,
+    "0xc87dd525f6876fed": 1,
+    "0x483108ee17ec7dce": 1,
+    "0x4588d1782a8dfb29": 1,
+    "0x483108ee19a1566d": 1,
+    "0x4588e9841ed76c48": 1,
+    "0xf4390a6754af73f6": 1,
+    "0xeadefb4fc92db7ea": 1,
+    "0x699083529018f22c": 1,
+    "0x5c231753148d1087": 1,
+    "0x699083539a4cf310": 1,
+    "0x5c31be9bf14dff6b": 1,
+    "0x12d5aae7189b109f": 1,
+    "0x699083539c01cbaf": 1,
+    "0x5c31d6a7e597708a": 1,
+    "0x132fefc7204cb5fe": 1,
+    "0x6990840d2d527e50": 1,
+    "0x6990ccdd57b3a054": 1,
+    "0x687a88a615546aaf": 1,
+    "0x47e8d0b6627dfe35": 1,
+    "0xc99056bdd10fe6da": 1,
+    "0xc87ffccabdc99b2b": 1,
+    "0xc87ffccabf7e73ca": 1,
+    "0xc87ffccac1334c69": 1,
+    "0x6990cdc4ca5e8f74": 1,
+    "0xc87fe72027f5e3b0": 1,
+    "0x29fa28a6a9cda00b": 1,
+    "0x483109014f90046b": 1,
+    "0x4697a01841a2eb46": 1,
+    "0xe354402865e4223e": 1,
+    "0x0246f466a9337763": 1,
+    "0x483109015144dd0a": 1,
+    "0x4697b82435ec5c65": 1,
+    "0xee429749546728bf": 1,
+    "0x0246f52d3d77e664": 1,
+    "0x4831090152f9b5a9": 1,
+    "0x4697d0302a35cd84": 1,
+    "0xf930ee6a42ea2f40": 1,
+    "0x0246f5f3d1bc5565": 1,
+    "0x48310901b95a7c6f": 1,
+    "0x48310901b95c7aed": 1,
+    "0x469d72fd6b6c50c8": 1,
+    "0x890d5a22299fb57c": 1,
+    "0x0247247e91c659a1": 1,
+    "0x48310901ee40b7b0": 1,
+    "0x48310901ee42b62e": 1,
+    "0x46a05c7000510389": 1,
+    "0xdbe9e71f0b7d7f1b": 1,
+    "0x02473c8a860fcac0": 1,
+    "0x48310901eff5904f": 1,
+    "0x48310901eff78ecd": 1,
+    "0x46a0747bf49a74a8": 1,
+    "0xe6d83e3ffa00859c": 1,
+    "0x02473d511a5439c1": 1,
+    "0x48310901f1aa68ee": 1,
+    "0x48310901f1ac676c": 1,
+    "0x46a08c87e8e3e5c7": 1,
+    "0x02473e17ae98a8c2": 1,
+    "0x48310901f35f418d": 1,
+    "0x48310901f361400b": 1,
+    "0x46a0a493dd2d56e6": 1,
+    "0x02473ede42dd17c3": 1,
+    "0x483109022326f2f1": 1,
+    "0x483109022328f16f": 1,
+    "0x46a345e29535b64a": 1,
+    "0x2ec6741bed5b48ba": 1,
+    "0x024754967a593bdf": 1,
+    "0x48310907b771314a": 1,
+    "0x46f1e4f8495490a5": 1,
+    "0xec0952c7bfbf8c7f": 1,
+    "0x0249ddd93e182a24": 1,
+    "0x48310907b92609e9": 1,
+    "0x46f1fd043d9e01c4": 1,
+    "0xf6f7a9e8ae429300": 1,
+    "0x0249de9fd25c9925": 1,
+    "0x48310907badae288": 1,
+    "0x46f2151031e772e3": 1,
+    "0x01e601099cc59981": 1,
+    "0x0249df6666a10826": 1,
+    "0x48310907bc8fbb27": 1,
+    "0x46f22d1c2630e402": 1,
+    "0x0cd4582a8b48a002": 1,
+    "0x0249e02cfae57727": 1,
+    "0x48310908213ba94e": 1,
+    "0x4831090822f081ed": 1,
+    "0x4831090822f2806b": 1,
+    "0x46f7cfe967676746": 1,
+    "0x9cb0c3e271fe263e": 1,
+    "0x024a0eb7baef7b63": 1,
+    "0x48310907ec556e0d": 1,
+    "0x48310907ec576c8b": 1,
+    "0x46f4ce6ade394366": 1,
+    "0x3ee5dfc4a19d561e": 1,
+    "0x0249f5e532619b43": 1,
+    "0x483109085621e48f": 1,
+    "0x483109085623e30d": 1,
+    "0x46faa1500802a8e8": 1,
+    "0xe49ef9be6558e95c": 1,
+    "0x024a25fd1af47d81": 1,
+    "0xa102388a6b2004f8": 1,
+    "0xabf08fab59a30b79": 1,
+    "0x4831090e55eb738b": 1,
+    "0x4831090e55ed7209": 1,
+    "0x474f2b56da3459e4": 1,
+    "0x52894984e9fbc6e0": 1,
+    "0x024ce01e5b8abd05": 1,
+    "0xac4ad48b6154b0d8": 1,
+    "0x024cdb9fb80dac2c": 1,
+    "0x024cdb9fb80dafed": 1,
+    "0xb6dee6cc482611fa": 1,
+    "0x4831090e8ad3ad4a": 1,
+    "0x475214c96f190ca5": 1,
+    "0xa565d681cbd9907f": 1,
+    "0x024cf82a4fd42e24": 1,
+    "0xb7392bac4fd7b759": 1,
+    "0xc1cd3ded36a9187b": 1,
+    "0x4831091487318c8a": 1,
+    "0x4831091487338b08": 1,
+    "0x47a66eb858b7db63": 1,
+    "0xfd73780673766101": 1,
+    "0x024fb0be67e18fa6": 1,
+    "0x483109148a9b3dc8": 1,
+    "0x483109148a9d3c46": 1,
+    "0x47a69ed0414abda1": 1,
+    "0x13502648507c6e03": 1,
+    "0x024fb24b906a6da8": 1,
+    "0x483109148c501667": 1,
+    "0x483109148c5214e5": 1,
+    "0x47a6b6dc35942ec0": 1,
+    "0x1e3e7d693eff7484": 1,
+    "0x024fb31224aedca9": 1,
+    "0x483109148e04ef06": 1,
+    "0x483109148e06ed84": 1,
+    "0x47a6cee829dd9fdf": 1,
+    "0x292cd48a2d827b05": 1,
+    "0x024fb3d8b8f34baa": 1,
+    "0x483109148fb9c7a5": 1,
+    "0x483109148fbbc623": 1,
+    "0x47a6e6f41e2710fe": 1,
+    "0x341b2bab1c058186": 1,
+    "0x024fb49f4d37baab": 1,
+    "0x48310914916ea044": 1,
+    "0x4831091491709ec2": 1,
+    "0x47a6ff001270821d": 1,
+    "0x3f0982cc0a888807": 1,
+    "0x024fb565e17c29ac": 1,
+    "0x48310914932378e3": 1,
+    "0x4831091493257761": 1,
+    "0x47a7170c06b9f33c": 1,
+    "0x49f7d9ecf90b8e88": 1,
+    "0x024fb62c75c098ad": 1,
+    "0x4831091494d85182": 1,
+    "0x4831091494da5000": 1,
+    "0x47a72f17fb03645b": 1,
+    "0x54e6310de78e9509": 1,
+    "0x024fb6f30a0507ae": 1,
+    "0x48310914bc17c7cb": 1,
+    "0x48310914bc19c649": 1,
+    "0x47a9582aed9c8e24": 1,
+    "0x5050050355542aa0": 1,
+    "0x024fc8ca5c2b00c5": 1,
+    "0x48310914bdcca06a": 1,
+    "0x48310914bdce9ee8": 1,
+    "0x47a97036e1e5ff43": 1,
+    "0x5b3e5c2443d73121": 1,
+    "0x024fc990f06f6fc6": 1,
+    "0x48310914f0fe030c": 1,
+    "0x48310914f100018a": 1,
+    "0x47ac419d828140e5": 1,
+    "0xa32c92003731f43f": 1,
+    "0x024fe0d6507471e4": 1,
+    "0x48310914f2b2dbab": 1,
+    "0x48310914f2b4da29": 1,
+    "0x47ac59a976cab204": 1,
+    "0xae1ae92125b4fac0": 1,
+    "0x024fe19ce4b8e0e5": 1,
+    "0x4831091525e43e4d": 1,
+    "0x4831091525e63ccb": 1,
+    "0x47af2b101765f3a6": 1,
+    "0xf6091efd190fbdde": 1,
+    "0x024ff8e244bde303": 1,
+    "0xc8945cacaf8ea4b1": 1,
+    "0xc8945cacb1437d50": 1,
+    "0xf4950da66cfe4939": 1,
+    "0xf4950da67067fa77": 1,
+    "0xf4950da6721cd316": 1,
+    "0xf4950ced472ee5b9": 1,
+    "0xf4950ced4a9896f7": 1,
+    "0xf4950ced4c4d6f96": 1,
+    "0xf4950da6a54e35b8": 1,
+    "0xf4950da6a5503436": 1,
+    "0x6273829f58e03d91": 1,
+    "0xf4950da6a7030e57": 1,
+    "0xf4950da6a7050cd5": 1,
+    "0x62739aab4d29aeb0": 1,
+    "0xf4950ced4fb720d4": 1,
+    "0xf4950ced5320d212": 1,
+    "0xf4950ced54d5aab1": 1,
+    "0xf4950d8bcd82a893": 1,
+    "0xf4950d8bd0ec59d1": 1,
+    "0xf4950d8bd2a13270": 1,
+    "0xf4950ced191c0cf4": 1,
+    "0xf4950ced1c85be32": 1,
+    "0xf4950ced1c87bcb0": 1,
+    "0xc87da213c9673be3": 1,
+    "0xbbd62dfe8be50b3d": 1,
+    "0xc6c4851f7a6811be": 1,
+    "0x1b87f5e20fe88c82": 1,
+    "0x26764d02fe6b9303": 1,
+    "0x5d1e00a7a6fab388": 1,
+    "0x5d784587aeac58e7": 1,
+    "0x5dd28a67b65dfe46": 1,
+    "0x5e2ccf47be0fa3a5": 1,
+    "0x5e871427c5c14904": 1,
+    "0x680c57c8957dba09": 1,
+    "0x72faaee98400c08a": 1,
+    "0x7de9060a7283c70b": 1,
+    "0x6e6482def1c65621": 1,
+    "0x7952d9ffe0495ca2": 1,
+    "0x84413120cecc6323": 1,
+    "0x8f2f8841bd4f69a4": 1,
+    "0x1be23ac2179a31e1": 1,
+    "0x1c3c7fa21f4bd740": 1,
+    "0x26d091e3061d3862": 1,
+    "0x272ad6c30dceddc1": 1,
+    "0x68669ca89d2f5f68": 1,
+    "0x68c0e188a4e104c7": 1,
+    "0x6ebec7bef977fb80": 1,
+    "0x6f190c9f0129a0df": 1,
+    "0x9a1ddf62abd27025": 1,
+    "0x9a782442b3841584": 1,
+    "0x9ad26922bb35bae3": 1,
+    "0xa50c36839a5576a6": 1,
+    "0xa5667b63a2071c05": 1,
+    "0xa5c0c043a9b8c164": 1,
+    "0xaffa8da488d87d27": 1,
+    "0xb054d284908a2286": 1,
+    "0xb0af1764983bc7e5": 1,
+    "0xb1095c449fed6d44": 1,
+    "0xb163a124a79f12a3": 1,
+    "0xbae8e4c5775b83a8": 1,
+    "0xbb4329a57f0d2907": 1,
+    "0xbb9d6e8586bece66": 1,
+    "0xbbf7b3658e7073c5": 1,
+    "0xbc51f84596221924": 1,
+    "0xc5d73be665de8a29": 1,
+    "0xc63180c66d902f88": 1,
+    "0xc68bc5a67541d4e7": 1,
+    "0x6990cdb7c40121d6": 1,
+    "0x6990835329ad1a12": 1,
+    "0x5c2b8b86f65ed56d": 1,
+    "0xfb8fe9251cce6e21": 1,
+    "0xd1b2dc4068eb183f": 1,
+    "0x699070bade5c55d3": 1,
+    "0x699070bae0112e72": 1,
+    "0x699070bae1c60711": 1,
+    "0x699070bae52fb84f": 1,
+    "0x72ab2cc9a81fac07": 1,
+    "0x7df3c8ca9e5457e7": 1,
+    "0x8887db0b8525b909": 1,
+    "0x9376322c73a8bf8a": 1,
+    "0xc587b9c689fd75a6": 1,
+    "0xd07610e778807c27": 1,
+    "0xdb646808670382a8": 1,
+    "0xe652bf2955868929": 1,
+    "0x186446c36bdb3f45": 1,
+    "0x6991026fb937fa34": 1,
+    "0x23529de45a5e45c6": 1,
+    "0x2e40f50548e14c47": 1,
+    "0x392f4c26376452c8": 1,
+    "0xaca5196b69065637": 1,
+    "0xb793708c57895cb8": 1,
+    "0xc281c7ad460c6339": 1,
+    "0x45de303ba9593e5f": 1,
+    "0x50cc875c97dc44e0": 1,
+    "0x5bbade7d865f4b61": 1,
+    "0x9915021892e8ad5d": 1,
+    "0xa3a9145979ba0e7f": 1,
+    "0xa45d9e19891d593d": 1,
+    "0xae976b7a683d1500": 1,
+    "0x360172a0252c70a4": 1,
+    "0x365bb7802cde1603": 1,
+    "0xc87fe72022d55b55": 1,
+    "0x6990cdb7c5b5fa75": 1,
+    "0x699070c147f25b51": 1,
+    "0x699070c149a733f0": 1,
+    "0x699070c14b5c0c8f": 1,
+    "0x699070c177ba0cb5": 1,
+    "0x699070c1796ee554": 1,
+    "0x93db805bee893f25": 1,
+    "0x9435c53bf63ae484": 1,
+    "0xb3a5fd48956583fe": 1,
+    "0xc068b277c1c94e85": 1,
+    "0xb062b44fa152d331": 1,
+    "0xb35a1ace00c33bfe": 1,
+    "0xb062b44fd6390e72": 1,
+    "0xb062b4500b1f49b3": 1,
+    "0xb062b45074ebc035": 1,
+    "0xb062cc5b959c4450": 1,
+    "0xc1475c19e25519dd": 1,
+    "0xb062cc5bca827f91": 1,
+    "0xb062cc5bff68bad2": 1,
+    "0xb062cc5c344ef613": 1,
+    "0xd424947feaf46fcb": 1,
+    "0xd424947feca9486a": 1,
+    "0xd424947fee5e2109": 1,
+    "0x5a5fa520f00fbe3e": 1,
+    "0x5a5fa520f1c496dd": 1,
+    "0x5a5fa520f1c6955b": 1,
+    "0xc88c3389edea0e07": 1,
+    "0x78d2fe109791738c": 1,
+    "0x6df0a6405f286c38": 1,
+    "0xf361a4da06cfce5d": 1,
+    "0xc88c338a22d04948": 1,
+    "0x78d5e7832c76264d": 1,
+    "0xc0cd333d410635d7": 1,
+    "0xf361bce5fb193f7c": 1,
+    "0xc88c338a57b68489": 1,
+    "0x13a9c03a22e3ff76": 1,
+    "0xf361d4f1ef62b09b": 1,
+    "0x17ca02a96548c8d0": 1,
+    "0x59b0982bc8d3e074": 1,
+    "0x496d2167790914c4": 1,
+    "0xea7b7fb124459936": 1,
+    "0x21ccb1057a79afc0": 1,
+    "0x21db404262f13146": 1,
+    "0xc888a5b7967ffcb6": 1,
+    "0x63c9d97123f7c611": 1,
+    "0x94d2653a47edc5c5": 1,
+    "0x4b8e6e8e939b77c2": 4,
+    "0xc888a5b7cb6637f7": 1,
+    "0x63ccc2e3b8dc78d2": 1,
+    "0x9fc0bc5b3670cc46": 1,
+    "0x5a48b2bfa0f64ef5": 2,
+    "0x6990fc34a85ff2d1": 1,
+    "0x6990fc34a8625fa5": 1,
+    "0x6990fc34aa14cb70": 1,
+    "0x6990fc34aa173844": 1,
+    "0x6990fc34abc9a40f": 1,
+    "0x6990fc34abcc10e3": 1,
+    "0x6990fc34dd462e12": 1,
+    "0x6990fc34dd489ae6": 1,
+    "0x039c8ee0691078eb": 1,
+    "0x445b8e4cabba7679": 1,
+    "0xdf158c410f3e1045": 1,
+    "0xdf158c410f3e1406": 1,
+    "0x6990fc35122ed627": 1,
+    "0x039f7852fdf52bac": 1,
+    "0x97381b498d984018": 1,
+    "0xdf15a44d03878164": 1,
+    "0x6990fc354712a494": 1,
+    "0x6990fc3547151168": 1,
+    "0x03a261c592d9de6d": 1,
+    "0xea14a8466f7609b7": 1,
+    "0xdf15bc58f7d0f283": 1,
+    "0xdf15bc58f7d0f644": 1,
+    "0xdf15bc58f7d0fa05": 1,
+    "0xdf15bc58f7d0fdc6": 1,
+    "0xdf15bc58f7d10187": 1,
+    "0x6990fc3b10411fb0": 1,
+    "0xdf185da7afd951e7": 1,
+    "0xdf185da7afd955a8": 1,
+    "0xc88e8b26e6b2ee3b": 1,
+    "0x6990fc3b45275af1": 1,
+    "0x6990fc3b4529c7c5": 1,
+    "0x03f6d3c070c21e4a": 1,
+    "0x4d10a0ec0595e0ba": 1,
+    "0xdf1875b3a422c306": 1,
+    "0xdf1875b3a422c6c7": 1,
+    "0x6990fc3b7a0d9632": 1,
+    "0x6990fc3b7a100306": 1,
+    "0x03f9bd3305a6d10b": 1,
+    "0x9fed2de8e773aa59": 1,
+    "0xdf188dbf986c3425": 1,
+    "0xdf188dbf986c3ba7": 1,
+    "0x6990fc3baef3d173": 1,
+    "0x6990fc3baef63e47": 1,
+    "0x03fca6a59a8b83cc": 1,
+    "0xf2c9bae5c95173f8": 1,
+    "0xdf18a5cb8cb5a544": 1,
+    "0xdf18a5cb8cb5a905": 1,
+    "0x6990fc4178224c8f": 1,
+    "0x6990fc417824b963": 1,
+    "0x6990fc4179d7252e": 1,
+    "0x6990fc4179d99202": 1,
+    "0x6990fc417b8bfdcd": 1,
+    "0x6990fc417b8e6aa1": 1,
+    "0x6990fc41ad0887d0": 1,
+    "0x6990fc41ad0af4a4": 1,
+    "0x045118a07873c3a9": 1,
+    "0x55c5b38b5f714afb": 1,
+    "0xdf1b5f26390775c7": 1,
+    "0xdf1b5f2639077988": 1,
+    "0x6990fc41e1eec311": 1,
+    "0x6990fc41e1f12fe5": 1,
+    "0x045402130d58766a": 1,
+    "0xa8a24088414f149a": 1,
+    "0xdf1b77322d50e6e6": 1,
+    "0xdf1b77322d50eaa7": 1,
+    "0x6990fc4216d4fe52": 1,
+    "0x6990fc4216d76b26": 1,
+    "0x0456eb85a23d292b": 1,
+    "0xfb7ecd85232cde39": 1,
+    "0x69912b930156fb0d": 1,
+    "0x9f1bdb794dac5066": 1,
+    "0xa74e42a01f33291e": 1,
+    "0x69912b93363d364e": 1,
+    "0x9f1ec4ebe2910327": 1,
+    "0xfa2acf9d0110f2bd": 1,
+    "0x1c573d6a75e9ddec": 2,
+    "0x08b8e159f22b65d8": 2,
+    "0x69912b8c70817f46": 1,
+    "0x9ebf557a5f18101f": 1,
+    "0x984104ea690f22c5": 1,
+    "0x69912b85fcae660e": 1,
+    "0x69912b85fe633ead": 1,
+    "0x6991328839aa2bb9": 1,
+    "0x012879a6d25f4b12": 1,
+    "0xc1a995a577341ef2": 1,
+    "0x69912b8c6ecca6a7": 1,
+    "0x19a7c7c0a54a96bb": 1,
+    "0x21dc1f37c2f2fdc7": 1,
+    "0x19a7c7c0a6ff6f5a": 1,
+    "0x21dc1f37c3011548": 1,
+    "0x19a7c7c0a8b447f9": 1,
+    "0x19a7c7c0ce3ee5a3": 1,
+    "0x19a7c7c0cff3be42": 1,
+    "0x21dc1f37cb5f09e0": 1,
+    "0x19a7c7c1ac14e661": 1,
+    "0x21dc1f3801fa1dc0": 1,
+    "0x19a7c7c848dc4e81": 1,
+    "0x21dc1f38050f41f8": 1,
+    "0x21dc1f38051d5979": 1,
+    "0x21dc1f38052b70fa": 1,
+    "0x21dc1f382a99dfa2": 1,
+    "0x21dc1f382a835745": 1,
+    "0x21dc1f382a835746": 1,
+    "0x19a7c7cd3434c8df": 1,
+    "0x4ed5091a8b21311d": 1,
+    "0x1b5131d7118c7406": 1,
+    "0x21dc1f382aa7f723": 1,
+    "0x21dc1f382a916ec6": 1,
+    "0x21dc1f382a916ec7": 1,
+    "0x19a7c7cd35e9a17e": 1,
+    "0x4ed50920f3025dfc": 1,
+    "0x1b5131d74672af47": 1,
+    "0x21dc1f385f8e3264": 1,
+    "0x19a7c7d39ae6ea77": 1,
+    "0x19a7c7d38c8f6497": 1,
+    "0x21dc1f385f77aa07": 1,
+    "0x21dc1f385f77aa08": 1,
+    "0x19a7c7d39dcace5d": 1,
+    "0x4ed5212ce74bcf1b": 1,
+    "0x1b51329ddab71e48": 1,
+    "0x4ed52160f93b015f": 1,
+    "0x4ed521769ad6528b": 1,
+    "0x21dc1f385f9c49e5": 1,
+    "0x19a7c7d39c9bc316": 1,
+    "0x19a7c7d38e443d36": 1,
+    "0x21dc1f385f85c188": 1,
+    "0x21dc1f385f85c189": 1,
+    "0x19a7c7d39f7fa6fc": 1,
+    "0x4ed521334f2cfbfa": 1,
+    "0x1b51329e0f9d5989": 1,
+    "0x4ed52167611c2e3e": 1,
+    "0x4ed5217d02b77f6a": 1,
+    "0x1ad79eac2356f0bf": 1,
+    "0xaa402863cf0403ca": 1,
+    "0x9dc4e416117c75a8": 1,
+    "0x1ad79eac250bc95e": 1,
+    "0xaa402863cf047829": 1,
+    "0x9dc4e416118a8d29": 1,
+    "0x401c36d6c4ae0311": 1,
+    "0x8421d0e69ac920df": 1,
+    "0x9dc4e416113f829c": 1,
+    "0x1ad79eac16b0d116": 1,
+    "0xa9e9dbfca8f697f1": 1,
+    "0x401c36d6d254c809": 1,
+    "0xdb9489ee0ee154e7": 1,
+    "0x9dc4e41611432594": 1,
+    "0x1ad79eac17218d1e": 1,
+    "0xa9e9dc2fe7fffee9": 1,
+    "0x1ad79eacb7cc8ec8": 1,
+    "0x4dcd48680f3f4948": 1,
+    "0xaa402863cf2b9013": 1,
+    "0x9dc4e4161646727f": 1,
+    "0x401c36e264b1be41": 1,
+    "0xfbd3613f77656faf": 1,
+    "0x9dc4e416145849cc": 1,
+    "0x1ad79eac76b0efe6": 1,
+    "0x401c36dbc7ea5621": 1,
+    "0xa041c1a33bac3bcf": 1,
+    "0x9353e602a1239eec": 1,
+    "0x9353e602a123a2ad": 1,
+    "0x9dc4e416129559ac": 1,
+    "0x1ad79eac4015dc06": 1,
+    "0xa9e9eecdce6a6701": 1,
+    "0x401c36e862c6749e": 1,
+    "0x9359a0dbd6a3934f": 1,
+    "0x9359a0dbd6a39710": 1,
+    "0x9dc4e41615f0f369": 1,
+    "0x1ad79eaca82d79e9": 1,
+    "0x401c36e897acafdf": 1,
+    "0x9359b8e7caed046e": 1,
+    "0x9359b8e7caed082f": 1,
+    "0x9dc4e41615ff0aea": 1,
+    "0x1ad79eaca9e25288": 1,
+    "0x401c36e8cc92eb20": 1,
+    "0x9359d0f3bf36758d": 1,
+    "0x9359d0f3bf36794e": 1,
+    "0x9dc4e416160d226b": 1,
+    "0x1ad79eacab972b27": 1,
+    "0x401c36e901792661": 1,
+    "0x576500dbb31ea38f": 1,
+    "0x9dc4e416161b39ec": 1,
+    "0x1ad79eacad4c03c6": 1,
+    "0x401c379cef25fb90": 1,
+    "0xec55f838b89f6b80": 1,
+    "0x9dc4e41646098edb": 1,
+    "0x1ad79eb27b284cb7": 1,
+    "0x401c379d8dd8ad53": 1,
+    "0x9dc4e4164633d55e": 1,
+    "0x1ad79eb28046d694": 1,
+    "0x401c37a2ed3ab1ed": 1,
+    "0x4f51f0de4ebf4283": 1,
+    "0x9dc4e41647a23878": 1,
+    "0x1ad79eb2aca4d6ba": 1,
+    "0xa9ecda60e112ffcd": 1,
+    "0x401c3863ed36e113": 1,
+    "0x9406348275a77d2a": 1,
+    "0x9406286f2780d6ba": 1,
+    "0x9dc4e4167b0bf91e": 1,
+    "0x1ad79eb8e6732ad4": 1,
+    "0xa9efaee1d2bffd73": 1,
+    "0x401c386f4aad9c0a": 1,
+    "0x940b5f13f16ecad3": 1,
+    "0x940b5300a3482463": 1,
+    "0x9dc4e4167e1305d5": 1,
+    "0x1ad79eb9444db4fd": 1,
+    "0xa9efd98bad73d6aa": 1,
+    "0x401c38757da88da8": 1,
+    "0x940e307a920a1036": 1,
+    "0x940e246743e36605": 1,
+    "0x9dc4e4167fb9c6f3": 1,
+    "0x1ad79eb9777f179f": 1,
+    "0xa9eff0d10d78d8c8": 1,
+    "0x401c3875b28ec8e9": 1,
+    "0x940e488686537d94": 1,
+    "0x940e3c73382cd724": 1,
+    "0x9dc4e4167fc7de74": 1,
+    "0x1ad79eb97933f03e": 1,
+    "0xa9eff197a1bd47c9": 1,
+    "0x401c3b834184f027": 1,
+    "0x95718f561d742596": 1,
+    "0x95718f561d742957": 1,
+    "0x95718f561d742d18": 1,
+    "0x9dc4e4174ffabd32": 1,
+    "0x1ad79ed2af5ce940": 1,
+    "0xa9fb677d4bc69787": 1,
+    "0x401c3b83766b2b68": 1,
+    "0x9571a76211bd96b5": 1,
+    "0x9571a76211bd9a76": 1,
+    "0x9571a76211bd9e37": 1,
+    "0x9dc4e4175008d4b3": 1,
+    "0x1ad79ed2b111c1df": 1,
+    "0xa9fb6843e00b0688": 1,
+    "0x401c3b77455b836d": 1,
+    "0x956c1ca0c4d08490": 1,
+    "0x956c1ca0c4d08851": 1,
+    "0x956c1ca0c4d08c12": 1,
+    "0x9dc4e4174cc969f8": 1,
+    "0x1ad79ed24c63d53a": 1,
+    "0xa9fb3a7fb445714d": 1,
+    "0x401c3b84151ddd2b": 1,
+    "0x9571ef85ee99ea12": 1,
+    "0x9571ef85ee99edd3": 1,
+    "0x9571ef85ee99f194": 1,
+    "0x9dc4e41750331b36": 1,
+    "0x1ad79ed2b6304bbc": 1,
+    "0xa9fb6a979cd8538b": 1,
+    "0x401c3b77e40e3530": 1,
+    "0x956c64c4a1acd7ed": 1,
+    "0x956c64c4a1acdbae": 1,
+    "0x956c64c4a1acdf6f": 1,
+    "0x9dc4e4174cf3b07b": 1,
+    "0x1ad79ed251825f17": 1,
+    "0xa9fb3cd37112be50": 1,
+    "0x401c3b7818f47071": 1,
+    "0x956c7cd095f6490c": 1,
+    "0x956c7cd095f64ccd": 1,
+    "0x956c7cd095f6508e": 1,
+    "0x9dc4e4174d01c7fc": 1,
+    "0x1ad79ed2533737b6": 1,
+    "0xa9fb3d9a05572d51": 1,
+    "0x1ad79ed42dddeba8": 1,
+    "0xa9fc1576246fee75": 1,
+    "0xc36b3a4485ceb6c8": 1,
+    "0x1ad79ed42f92c447": 1,
+    "0xa9fc163cb8b45d76": 1,
+    "0xc36b3a4aedafe3a7": 1,
+    "0x1ad79ed431479ce6": 1,
+    "0xa9fc17034cf8cc77": 1,
+    "0xc36b3a5155911086": 1,
+    "0x1ad79ed432fc7585": 1,
+    "0xa9fc17c9e13d3b78": 1,
+    "0xc36b3a57bd723d65": 1,
+    "0x401c36dbb88eb88a": 1,
+    "0x401c379be4f1faac": 1,
+    "0x401c3862793669ad": 1,
+    "0x401c36cfbe1a246f": 1,
+    "0x1ad79eac8ed83fe0": 1,
+    "0x1ad79eacb462dd8a": 1,
+    "0x401c36e1fae547bf": 1,
+    "0x1ad79eb95e9a999e": 1,
+    "0x1ad79ebfb8d50185": 1,
+    "0x1ad79ebfba89da24": 1,
+    "0x1ad79ebfbc3eb2c3": 1,
+    "0x1ad79ebfbdf38b62": 1,
+    "0x1ad79ebfbfa86401": 1,
+    "0x1ad79eb8edfac0a0": 1,
+    "0x1ad79eb2861993c1": 1,
+    "0xaa41430689738343": 1,
+    "0xaa402864023fdaf5": 1,
+    "0xaa4143cd1db7f244": 1,
+    "0xaa40286402404f54": 1,
+    "0xaa414493b1fc6145": 1,
+    "0xaa4028640240c3b3": 1,
+    "0xaa41455a4640d046": 1,
+    "0xaa40286402413812": 1,
+    "0xaa414620da853f47": 1,
+    "0xaa4028640241ac71": 1,
+    "0xaa4146e76ec9ae48": 1,
+    "0xaa402864024220d0": 1,
+    "0xaa4147ae030e1d49": 1,
+    "0xaa4028640242952f": 1,
+    "0xaa41487497528c4a": 1,
+    "0xaa4028640243098e": 1,
+    "0xaa415b127dbcf462": 1,
+    "0xaa402864024df276": 1,
+    "0xaa415bd912016363": 1,
+    "0xaa402864024e66d5": 1,
+    "0xaa415c9fa645d264": 1,
+    "0xaa402864024edb34": 1,
+    "0xaa415d663a8a4165": 1,
+    "0xaa402864024f4f93": 1,
+    "0xaa415e2cceceb066": 1,
+    "0xaa402864024fc3f2": 1,
+    "0xaa415ef363131f67": 1,
+    "0xaa40286402503851": 1,
+    "0xaa415fb9f7578e68": 1,
+    "0xaa4028640250acb0": 1,
+    "0x401c36dbbbf869c8": 1,
+    "0x53bd5fbcb6170e48": 1,
+    "0x9353e094934495e5": 1,
+    "0x9dc4e41612922b13": 1,
+    "0x1ad79eac3fb3377f": 1,
+    "0xa9e9eea0f7422ce8": 1,
+    "0x401c386f58546102": 1,
+    "0x940b6548939242db": 1,
+    "0x940b5935456b9c6b": 1,
+    "0x9dc4e4167e16a8cd": 1,
+    "0x1ad79eb944be7105": 1,
+    "0xa9efd9beec7d3da2": 1,
+    "0xaa5b3624cd177912": 1,
+    "0x8f6ace12ae4cbd03": 1,
+    "0x8fefe1ff4f5a4903": 1,
+    "0x8b59b5f526ec551c": 1,
+    "0xb7131278772bf89e": 1,
+    "0xb7131278ac1233df": 1,
+    "0x09ef9f758deffd7e": 1,
+    "0x1fcc4db7360fcf3f": 1,
+    "0x262478cd92586b57": 1
+  },
+  "limitations": [
+    "English-language bytes are observed; runtime language selection and patch precedence are not executed.",
+    "Selector 0 and selector 3 are preserved separately; no language enum meaning is assigned.",
+    "Hero placeholders, grammar markup and numbered parameter slots remain unexpanded.",
+    "Hero-name schema offsets are reconstructed candidates, not recovered native field offsets.",
+    "Raw scalar timing units, formula evaluation, selected equipment/mode and active balance remain unverified."
+  ],
+  "selectedRows": {
+    "ResHeroCfgInfo": {
+      "sourceKey": "02cdbf7c50706834",
+      "sourceSha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+      "typeCRC": "0xacad9af1",
+      "recordCount": 206,
+      "recordSize": 960,
+      "dictionaryCount": 1029,
+      "dictionaryStart": 197912,
+      "dictionaryEndsAtEOF": true,
+      "schemaIdentity": "candidate: metadata-derived layout, exact memory size, validated static string references and cross-table IDs; native named loader association outstanding",
+      "rows": [
+        {
+          "sourceRow": 36,
+          "sourceByteOffset": 34712,
+          "dwCfgID": 142,
+          "strIdName": {
+            "idHex": "0x21dc1f36bf3dd259",
+            "kind": "StaticStringId2",
+            "text": "{Hero_142}",
+            "indexRow": 16932,
+            "indexByteOffset": 203204,
+            "textByteOffset": 2619128
+          },
+          "strIdHeroTitle": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdMainJobSpec": {
+            "idHex": "0x19a7c7a1312b4922",
+            "kind": "StaticStringId2",
+            "text": "Artillery Mage",
+            "indexRow": 12182,
+            "indexByteOffset": 146204,
+            "textByteOffset": 2461602
+          },
+          "strIdStrongPeriod": {
+            "idHex": "0x19a7c7a122d3c342",
+            "kind": "StaticStringId2",
+            "text": "Balanced",
+            "indexRow": 12174,
+            "indexByteOffset": 146108,
+            "textByteOffset": 2461569
+          },
+          "strIdHeroDesc": {
+            "idHex": "0x19a7c7a1340f2d08",
+            "kind": "StaticStringId2",
+            "text": "Knowledge is power! The mysteries of magic exist for me alone.",
+            "indexRow": 12184,
+            "indexByteOffset": 146228,
+            "textByteOffset": 2464109
+          },
+          "strIdAttackRangeDesc": {
+            "idHex": "0x4ed463edfdf32f06",
+            "kind": "StaticStringId2",
+            "text": "Ranged",
+            "indexRow": 46362,
+            "indexByteOffset": 556364,
+            "textByteOffset": 3730786
+          },
+          "strIdHeroTips": {
+            "idHex": "0x1b512c830cfe94fd",
+            "kind": "StaticStringId2",
+            "text": "Make sure {Hero_142}'s skills hit the enemy multiple times in a short period to maximize her Passive's potential and deal tons of damage.",
+            "indexRow": 13850,
+            "indexByteOffset": 166220,
+            "textByteOffset": 2512034
+          },
+          "strIdHeroMianZeDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSimplifySkillComboVideoDesc": {
+            "idHex": "0x4ed46437b17db276",
+            "kind": "StaticStringId2",
+            "text": "{Hero_142}'s most common combo sequence is 2-1-Ult.\nDuring fights, crowd control enemies with Skill 2 and then finish them off with her other skills.",
+            "indexRow": 46372,
+            "indexByteOffset": 556484,
+            "textByteOffset": 3737272
+          },
+          "nameVariants": [
+            {
+              "heroId": 142,
+              "languageSelector": 0,
+              "sourceRow": 113,
+              "sourceByteOffset": 8288,
+              "fields": {
+                "strIdHeroName": {
+                  "idHex": "0xf30a4beb8f339bae",
+                  "kind": "StaticStringId2",
+                  "text": "Angela",
+                  "indexRow": 164587,
+                  "indexByteOffset": 1975064,
+                  "textByteOffset": 3498446
+                },
+                "strIdNickName": {
+                  "idHex": "0xf30a4beb8f3411cc",
+                  "kind": "StaticStringId2",
+                  "text": "Scorchette",
+                  "indexRow": 164588,
+                  "indexByteOffset": 1975076,
+                  "textByteOffset": 7973107
+                },
+                "strIdPrevNickName": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdChangeDescription": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdNickNameJapPronounce": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdPeevNickNameJapPronounce": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdNameJapPronounce": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdNickNameChangedTime": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "sourceRow": 51,
+          "sourceByteOffset": 49112,
+          "dwCfgID": 166,
+          "strIdName": {
+            "idHex": "0x21dc1f36c2dfe19b",
+            "kind": "StaticStringId2",
+            "text": "{Hero_166}",
+            "indexRow": 16973,
+            "indexByteOffset": 203696,
+            "textByteOffset": 2183614
+          },
+          "strIdHeroTitle": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdMainJobSpec": {
+            "idHex": "0x19a7c7a1a1cb2220",
+            "kind": "StaticStringId2",
+            "text": "Charger",
+            "indexRow": 12226,
+            "indexByteOffset": 146732,
+            "textByteOffset": 2463454
+          },
+          "strIdStrongPeriod": {
+            "idHex": "0x19a7c7a193739c40",
+            "kind": "StaticStringId2",
+            "text": "Balanced",
+            "indexRow": 12218,
+            "indexByteOffset": 146636,
+            "textByteOffset": 2461569
+          },
+          "strIdHeroDesc": {
+            "idHex": "0x19a7c7a1a4af0606",
+            "kind": "StaticStringId2",
+            "text": "The king bears the duties of judge, jury, and merciless executioner!",
+            "indexRow": 12228,
+            "indexByteOffset": 146756,
+            "textByteOffset": 2465048
+          },
+          "strIdAttackRangeDesc": {
+            "idHex": "0x4ed46594c600c084",
+            "kind": "StaticStringId2",
+            "text": "Melee",
+            "indexRow": 46407,
+            "indexByteOffset": 556904,
+            "textByteOffset": 3730780
+          },
+          "strIdHeroTips": {
+            "idHex": "0x1b512c90b059dbbf",
+            "kind": "StaticStringId2",
+            "text": "In team fights, {Hero_166} should try to attack enemies from the flanks or from the rear, as head-on assaults aren't his forte.",
+            "indexRow": 13864,
+            "indexByteOffset": 166388,
+            "textByteOffset": 2514748
+          },
+          "strIdHeroMianZeDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSimplifySkillComboVideoDesc": {
+            "idHex": "0x4ed465de798b43f4",
+            "kind": "StaticStringId2",
+            "text": "{Hero_166} is easy to play. His most common skill combo is 2-1-BA-Ult.\nFocus on priority enemy targets in fights. When all skills are on cooldown, leave the fight until they're ready again.",
+            "indexRow": 46419,
+            "indexByteOffset": 557048,
+            "textByteOffset": 3740004
+          },
+          "nameVariants": [
+            {
+              "heroId": 166,
+              "languageSelector": 0,
+              "sourceRow": 126,
+              "sourceByteOffset": 9224,
+              "fields": {
+                "strIdHeroName": {
+                  "idHex": "0xf30a4d9257412d2c",
+                  "kind": "StaticStringId2",
+                  "text": "Arthur",
+                  "indexRow": 164635,
+                  "indexByteOffset": 1975640,
+                  "textByteOffset": 3498453
+                },
+                "strIdNickName": {
+                  "idHex": "0xf30a4d925741a34a",
+                  "kind": "StaticStringId2",
+                  "text": "Paladin",
+                  "indexRow": 164636,
+                  "indexByteOffset": 1975652,
+                  "textByteOffset": 3498733
+                },
+                "strIdPrevNickName": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdChangeDescription": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdNickNameJapPronounce": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdPeevNickNameJapPronounce": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdNameJapPronounce": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdNickNameChangedTime": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "sourceRow": 54,
+          "sourceByteOffset": 51992,
+          "dwCfgID": 169,
+          "strIdName": {
+            "idHex": "0x21dc1f36c30a281e",
+            "kind": "StaticStringId2",
+            "text": "{Hero_169}",
+            "indexRow": 16980,
+            "indexByteOffset": 203780,
+            "textByteOffset": 2284343
+          },
+          "strIdHeroTitle": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdMainJobSpec": {
+            "idHex": "0x19a7c7a1a6e9abfd",
+            "kind": "StaticStringId2",
+            "text": "DPS Marksman",
+            "indexRow": 12231,
+            "indexByteOffset": 146792,
+            "textByteOffset": 2462015
+          },
+          "strIdStrongPeriod": {
+            "idHex": "0x19a7c7a19892261d",
+            "kind": "StaticStringId2",
+            "text": "Late Game",
+            "indexRow": 12221,
+            "indexByteOffset": 146672,
+            "textByteOffset": 2461578
+          },
+          "strIdHeroDesc": {
+            "idHex": "0x19a7c7a1a9cd8fe3",
+            "kind": "StaticStringId2",
+            "text": "Finally, awake! It's time to hunt!",
+            "indexRow": 12233,
+            "indexByteOffset": 146816,
+            "textByteOffset": 2465177
+          },
+          "strIdAttackRangeDesc": {
+            "idHex": "0x4ed465a7fda44721",
+            "kind": "StaticStringId2",
+            "text": "Ranged",
+            "indexRow": 46410,
+            "indexByteOffset": 556940,
+            "textByteOffset": 3730786
+          },
+          "strIdHeroTips": {
+            "idHex": "0x1b512c914f0c8d82",
+            "kind": "StaticStringId2",
+            "text": "{Hero_169} can use his Ultimate to assist allies anywhere on the map. Its long stun duration also makes it extremely useful for initiating team fights.",
+            "indexRow": 13867,
+            "indexByteOffset": 166424,
+            "textByteOffset": 2515432
+          },
+          "strIdHeroMianZeDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSimplifySkillComboVideoDesc": {
+            "idHex": "0x4ed465f1b12eca91",
+            "kind": "StaticStringId2",
+            "text": "{Hero_169} is easy to play. His most common combo is Ult-2-1-BA-BA.\nPay attention to your positioning during fights. When an enemy assassin jumps you, use your Ultimate to counterattack.",
+            "indexRow": 46422,
+            "indexByteOffset": 557084,
+            "textByteOffset": 3740539
+          },
+          "nameVariants": [
+            {
+              "heroId": 169,
+              "languageSelector": 3,
+              "sourceRow": 37,
+              "sourceByteOffset": 2816,
+              "fields": {
+                "strIdHeroName": {
+                  "idHex": "0xf30a4da594033da6",
+                  "kind": "StaticStringId2",
+                  "text": "Hou Yi",
+                  "indexRow": 164645,
+                  "indexByteOffset": 1975760,
+                  "textByteOffset": 3498502
+                },
+                "strIdNickName": {
+                  "idHex": "0xf30a4da59403b3c4",
+                  "kind": "StaticStringId2",
+                  "text": "Solarus",
+                  "indexRow": 164646,
+                  "indexByteOffset": 1975772,
+                  "textByteOffset": 7973358
+                },
+                "strIdPrevNickName": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdChangeDescription": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdNickNameJapPronounce": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdPeevNickNameJapPronounce": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdNameJapPronounce": {
+                  "idHex": "0x00107f0034f1a849",
+                  "kind": "StaticStringId",
+                  "text": "こうげい",
+                  "dictionaryByteOffset": 16892
+                },
+                "strIdNickNameChangedTime": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                }
+              }
+            },
+            {
+              "heroId": 169,
+              "languageSelector": 0,
+              "sourceRow": 128,
+              "sourceByteOffset": 9368,
+              "fields": {
+                "strIdHeroName": {
+                  "idHex": "0xf30a4da58ee4b3c9",
+                  "kind": "StaticStringId2",
+                  "text": "Hou Yi",
+                  "indexRow": 164643,
+                  "indexByteOffset": 1975736,
+                  "textByteOffset": 3498502
+                },
+                "strIdNickName": {
+                  "idHex": "0xf30a4da58ee529e7",
+                  "kind": "StaticStringId2",
+                  "text": "Solarus",
+                  "indexRow": 164644,
+                  "indexByteOffset": 1975748,
+                  "textByteOffset": 7973358
+                },
+                "strIdPrevNickName": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdChangeDescription": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdNickNameJapPronounce": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdPeevNickNameJapPronounce": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdNameJapPronounce": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdNickNameChangedTime": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "ResSkillCfgInfo": {
+      "sourceKey": "d98d347e2b0c0ac5",
+      "sourceSha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+      "typeCRC": "0xafb2dab0",
+      "recordCount": 3422,
+      "recordSize": 1088,
+      "dictionaryCount": 10006,
+      "dictionaryStart": 3723288,
+      "dictionaryEndsAtEOF": true,
+      "schemaIdentity": "candidate: metadata-derived layout, exact memory size, validated static string references and cross-table IDs; native named loader association outstanding",
+      "rows": [
+        {
+          "sourceRow": 333,
+          "sourceByteOffset": 362456,
+          "iCfgID": 14200,
+          "strIdSkillName": {
+            "idHex": "0x69906e471355c5f9",
+            "kind": "StaticStringId2",
+            "text": "Flame Incantation",
+            "indexRow": 61984,
+            "indexByteOffset": 743828,
+            "textByteOffset": 3898859
+          },
+          "strIdSkillLabel": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillDesc": {
+            "idHex": "0x3393a1c35c33c552",
+            "kind": "StaticStringId2",
+            "text": "Every time {Hero_142} deals damage with one of her active skills, she places 1 stack of <color=#2bc6ff>Burning</color> on the target while gaining 1 stack of <color=#6bc872>increased Movement Speed</color> herself. Both max out at {19} stacks and last for {20}s.\nStacks on enemies cause the target to take an extra <color=#f264ff>{1}</color> ({3} <color=#f264ff>+ {4}% {ap}</color>) <color=#f264ff>magical damage</color> from her active skills, while stacks on {Hero_142} <color=#6bc872>increase her Movement Speed</color> by {2}%.",
+            "indexRow": 27028,
+            "indexByteOffset": 324356,
+            "textByteOffset": 3021445
+          },
+          "strIdLobbySkillDesc": {
+            "idHex": "0x3393a1c35c33c552",
+            "kind": "StaticStringId2",
+            "text": "Every time {Hero_142} deals damage with one of her active skills, she places 1 stack of <color=#2bc6ff>Burning</color> on the target while gaining 1 stack of <color=#6bc872>increased Movement Speed</color> herself. Both max out at {19} stacks and last for {20}s.\nStacks on enemies cause the target to take an extra <color=#f264ff>{1}</color> ({3} <color=#f264ff>+ {4}% {ap}</color>) <color=#f264ff>magical damage</color> from her active skills, while stacks on {Hero_142} <color=#6bc872>increase her Movement Speed</color> by {2}%.",
+            "indexRow": 27028,
+            "indexByteOffset": 324356,
+            "textByteOffset": 3021445
+          },
+          "strIdLobbySimplifySkillDesc": {
+            "idHex": "0x059a66b0e4727cb2",
+            "kind": "StaticStringId2",
+            "text": "Hitting enemies with skills increases <color=#6bc872>Movement Speed</color> and <color=#f264ff>damage</color>.",
+            "indexRow": 2266,
+            "indexByteOffset": 27212,
+            "textByteOffset": 2129800
+          },
+          "strIdSimplifySkillDesc": {
+            "idHex": "0x059a66b0e4727cb2",
+            "kind": "StaticStringId2",
+            "text": "Hitting enemies with skills increases <color=#6bc872>Movement Speed</color> and <color=#f264ff>damage</color>.",
+            "indexRow": 2266,
+            "indexByteOffset": 27212,
+            "textByteOffset": 2129800
+          },
+          "strIdSkillDescSingleSkill": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillDesc10V10Addition": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "astSkillPropertyDescInfo_bytes": {
+            "hex": "fe1adc2f8221919e49f8a0f100357a0e49f8a0f1003a7a0e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "elementType": "ResDT_SkillDescription",
+            "elements": [
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9e9121822fdc1afe",
+                  "kind": "StaticStringId2",
+                  "text": "Extra Damage",
+                  "indexRow": 96019,
+                  "indexByteOffset": 1152248,
+                  "textByteOffset": 2615886
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e7a3500f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3795156,
+                  "text": "142900p1q2",
+                  "textHash": "0x7bb52e9e232bd115"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e7a3a00f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3795176,
+                  "text": "0.71428",
+                  "textHash": "0xac1ec53b22c4c52d"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              }
+            ]
+          },
+          "strIdSimplifySkillVideoDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide1Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide2Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide3Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          }
+        },
+        {
+          "sourceRow": 339,
+          "sourceByteOffset": 368984,
+          "iCfgID": 14210,
+          "strIdSkillName": {
+            "idHex": "0x69906e47483c013a",
+            "kind": "StaticStringId2",
+            "text": "Scorching Barrage",
+            "indexRow": 61993,
+            "indexByteOffset": 743936,
+            "textByteOffset": 4296588
+          },
+          "strIdSkillLabel": {
+            "idHex": "0x69906e47483e6e0e",
+            "kind": "StaticStringId2",
+            "text": "Damage",
+            "indexRow": 61994,
+            "indexByteOffset": 743948,
+            "textByteOffset": 2155332
+          },
+          "strIdSkillDesc": {
+            "idHex": "0x33968b35f1187813",
+            "kind": "StaticStringId2",
+            "text": "{Hero_142} unleashes {19} fireballs in the target direction. When a fireball hits an enemy hero, it disappears and deals <color=#f264ff>{1}</color> ({2} <color=#f264ff>+ {3}% {ap}</color>) <color=#f264ff>magical damage</color>. Fireballs deal an <color=#f264ff>equal amount of damage</color> to non-hero units in their path.\n<color=#4f6f95>When multiple fireballs hit the same target, subsequent fireballs only deal</color> <color=#f264ff>{20}% damage</color>.",
+            "indexRow": 27035,
+            "indexByteOffset": 324440,
+            "textByteOffset": 3022077
+          },
+          "strIdLobbySkillDesc": {
+            "idHex": "0x33968b35f1187813",
+            "kind": "StaticStringId2",
+            "text": "{Hero_142} unleashes {19} fireballs in the target direction. When a fireball hits an enemy hero, it disappears and deals <color=#f264ff>{1}</color> ({2} <color=#f264ff>+ {3}% {ap}</color>) <color=#f264ff>magical damage</color>. Fireballs deal an <color=#f264ff>equal amount of damage</color> to non-hero units in their path.\n<color=#4f6f95>When multiple fireballs hit the same target, subsequent fireballs only deal</color> <color=#f264ff>{20}% damage</color>.",
+            "indexRow": 27035,
+            "indexByteOffset": 324440,
+            "textByteOffset": 3022077
+          },
+          "strIdLobbySimplifySkillDesc": {
+            "idHex": "0x5876f3adc6504651",
+            "kind": "StaticStringId2",
+            "text": "Unleashes multiple fireballs, dealing multi-phase <color=#f264ff>damage</color>.",
+            "indexRow": 50475,
+            "indexByteOffset": 605720,
+            "textByteOffset": 3929212
+          },
+          "strIdSimplifySkillDesc": {
+            "idHex": "0x5876f3adc6504651",
+            "kind": "StaticStringId2",
+            "text": "Unleashes multiple fireballs, dealing multi-phase <color=#f264ff>damage</color>.",
+            "indexRow": 50475,
+            "indexByteOffset": 605720,
+            "textByteOffset": 3929212
+          },
+          "strIdSkillDescSingleSkill": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillDesc10V10Addition": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "astSkillPropertyDescInfo_bytes": {
+            "hex": "1d8c25248e39919e49f8a0f10075390e49f8a0f10078390e0000000000000000de8f25248e39919e49f8a0f100d67a0e49f8a0f100db7a0e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "elementType": "ResDT_SkillDescription",
+            "elements": [
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9e91398e24258c1d",
+                  "kind": "StaticStringId2",
+                  "text": "Cooldown",
+                  "indexRow": 96025,
+                  "indexByteOffset": 1152320,
+                  "textByteOffset": 2089699
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e397500f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3728852,
+                  "text": "500",
+                  "textHash": "0x8024716cefc87be4"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e397800f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3728864,
+                  "text": "-20",
+                  "textHash": "0x7c0f2fb8a3fb3bc1"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9e91398e24258fde",
+                  "kind": "StaticStringId2",
+                  "text": "Base Damage",
+                  "indexRow": 96026,
+                  "indexByteOffset": 1152332,
+                  "textByteOffset": 2089687
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e7ad600f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3795800,
+                  "text": "142100p1q2",
+                  "textHash": "0x4b64e6c2e9d11bf5"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e7adb00f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3795820,
+                  "text": "142100p1g2",
+                  "textHash": "0xcbf0f9a5595af390"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              }
+            ]
+          },
+          "strIdSimplifySkillVideoDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide1Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide2Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide3Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          }
+        },
+        {
+          "sourceRow": 340,
+          "sourceByteOffset": 370072,
+          "iCfgID": 14220,
+          "strIdSkillName": {
+            "idHex": "0x69906e477d223c7b",
+            "kind": "StaticStringId2",
+            "text": "Chaos Cinder",
+            "indexRow": 61995,
+            "indexByteOffset": 743960,
+            "textByteOffset": 4296606
+          },
+          "strIdSkillLabel": {
+            "idHex": "0x69906e477d24a94f",
+            "kind": "StaticStringId2",
+            "text": "Crowd Control",
+            "indexRow": 61996,
+            "indexByteOffset": 743972,
+            "textByteOffset": 2473056
+          },
+          "strIdSkillDesc": {
+            "idHex": "0x339974a885fd2ad4",
+            "kind": "StaticStringId2",
+            "text": "{Hero_142} unleashes a fireball in the target direction, which forms a flame vortex upon hitting an enemy or reaching its max range, <color=#2bc6ff>stunning</color> the first enemy hit for {19}s.\nThe vortex deals <color=#f264ff>{1}</color> ({2} <color=#f264ff>+ {3}% {ap}</color>) <color=#f264ff>magical damage</color> to nearby enemies every {20}s and <color=#2bc6ff>slows them by {4}%</color> for {22}s.",
+            "indexRow": 27036,
+            "indexByteOffset": 324452,
+            "textByteOffset": 2941628
+          },
+          "strIdLobbySkillDesc": {
+            "idHex": "0x339974a885fd2ad4",
+            "kind": "StaticStringId2",
+            "text": "{Hero_142} unleashes a fireball in the target direction, which forms a flame vortex upon hitting an enemy or reaching its max range, <color=#2bc6ff>stunning</color> the first enemy hit for {19}s.\nThe vortex deals <color=#f264ff>{1}</color> ({2} <color=#f264ff>+ {3}% {ap}</color>) <color=#f264ff>magical damage</color> to nearby enemies every {20}s and <color=#2bc6ff>slows them by {4}%</color> for {22}s.",
+            "indexRow": 27036,
+            "indexByteOffset": 324452,
+            "textByteOffset": 2941628
+          },
+          "strIdLobbySimplifySkillDesc": {
+            "idHex": "0xab5380aaa82e0ff0",
+            "kind": "StaticStringId2",
+            "text": "Fires a large fireball in the target direction, dealing <color=#f264ff>damage</color> and inflicting <color=#2bc6ff>stun</color> and <color=#2bc6ff>slow</color>.",
+            "indexRow": 104334,
+            "indexByteOffset": 1252028,
+            "textByteOffset": 5402846
+          },
+          "strIdSimplifySkillDesc": {
+            "idHex": "0xab5380aaa82e0ff0",
+            "kind": "StaticStringId2",
+            "text": "Fires a large fireball in the target direction, dealing <color=#f264ff>damage</color> and inflicting <color=#2bc6ff>stun</color> and <color=#2bc6ff>slow</color>.",
+            "indexRow": 104334,
+            "indexByteOffset": 1252028,
+            "textByteOffset": 5402846
+          },
+          "strIdSkillDescSingleSkill": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillDesc10V10Addition": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "astSkillPropertyDescInfo_bytes": {
+            "hex": "3cfd6e189a51919e49f8a0f1003b360e49f8a0f1003f360e0000000000000000fd006f189a51919e49f8a0f100177b0e49f8a0f1001c7b0e0000000000000000be046f189a51919e49f8a0f100217b0e49f8a0f100277b0e01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "elementType": "ResDT_SkillDescription",
+            "elements": [
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9e91519a186efd3c",
+                  "kind": "StaticStringId2",
+                  "text": "Cooldown",
+                  "indexRow": 96027,
+                  "indexByteOffset": 1152344,
+                  "textByteOffset": 2089699
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e363b00f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3725548,
+                  "text": "1000",
+                  "textHash": "0x5444df17e6a2ec32"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e363f00f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3725564,
+                  "text": "-40",
+                  "textHash": "0x0d06091d8a5ee786"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9e91519a186f00fd",
+                  "kind": "StaticStringId2",
+                  "text": "Base Damage",
+                  "indexRow": 96028,
+                  "indexByteOffset": 1152356,
+                  "textByteOffset": 2089687
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e7b1700f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3796060,
+                  "text": "142200p1q2",
+                  "textHash": "0x89c6230cbe3223af"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e7b1c00f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3796080,
+                  "text": "142200p1g2",
+                  "textHash": "0x570cbbdf28a58a48"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9e91519a186f04be",
+                  "kind": "StaticStringId2",
+                  "text": "Slow",
+                  "indexRow": 96029,
+                  "indexByteOffset": 1152368,
+                  "textByteOffset": 2187834
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e7b2100f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3796100,
+                  "text": "142290p1q2/100",
+                  "textHash": "0x1ad37d7fa677efa5"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e7b2700f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3796124,
+                  "text": "142290p1g2/100",
+                  "textHash": "0xd90afc50e9e5c303"
+                },
+                "dwSkillDescValueType": 1
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              }
+            ]
+          },
+          "strIdSimplifySkillVideoDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide1Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide2Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide3Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          }
+        },
+        {
+          "sourceRow": 341,
+          "sourceByteOffset": 371160,
+          "iCfgID": 14230,
+          "strIdSkillName": {
+            "idHex": "0x69906e47b20877bc",
+            "kind": "StaticStringId2",
+            "text": "Blazing Brilliance",
+            "indexRow": 61997,
+            "indexByteOffset": 743984,
+            "textByteOffset": 4296619
+          },
+          "strIdSkillLabel": {
+            "idHex": "0x69906e47b20ae490",
+            "kind": "StaticStringId2",
+            "text": "Damage",
+            "indexRow": 61998,
+            "indexByteOffset": 743996,
+            "textByteOffset": 2155332
+          },
+          "strIdSkillDesc": {
+            "idHex": "0x339c5e1b1ae1dd95",
+            "kind": "StaticStringId2",
+            "text": "{Hero_142} channels a blazing beam in the target direction, dealing up to {19} strikes of <color=#f264ff>{1}</color> ({3} <color=#f264ff>+ {4}% {ap}</color>) <color=#f264ff>magical damage</color> to enemies in its way. {Hero_142} can adjust the direction of the beam while channeling.\nWhile channeling the beam, {Hero_142} gains a <color=#6bc872>shield</color> that grants <color=#ffc834>crowd control immunity</color> and <color=#6bc872>negates {2}</color> ({5} <color=#f264ff>+ {6}% {ap}</color>) damage.\n<color=#4f6f95>Use the skill again after {20}s to cancel the channeling.</color>",
+            "indexRow": 27038,
+            "indexByteOffset": 324476,
+            "textByteOffset": 2942595
+          },
+          "strIdLobbySkillDesc": {
+            "idHex": "0x339c5e1b1ae1dd95",
+            "kind": "StaticStringId2",
+            "text": "{Hero_142} channels a blazing beam in the target direction, dealing up to {19} strikes of <color=#f264ff>{1}</color> ({3} <color=#f264ff>+ {4}% {ap}</color>) <color=#f264ff>magical damage</color> to enemies in its way. {Hero_142} can adjust the direction of the beam while channeling.\nWhile channeling the beam, {Hero_142} gains a <color=#6bc872>shield</color> that grants <color=#ffc834>crowd control immunity</color> and <color=#6bc872>negates {2}</color> ({5} <color=#f264ff>+ {6}% {ap}</color>) damage.\n<color=#4f6f95>Use the skill again after {20}s to cancel the channeling.</color>",
+            "indexRow": 27038,
+            "indexByteOffset": 324476,
+            "textByteOffset": 2942595
+          },
+          "strIdLobbySimplifySkillDesc": {
+            "idHex": "0xfe300da78a0bd98f",
+            "kind": "StaticStringId2",
+            "text": "Channels a blazing beam in the target direction, dealing <color=#f264ff>damage</color> over time.\nAlso gains a <color=#6bc872>shield</color> and <color=#ffc834>crowd control immunity</color>.",
+            "indexRow": 170155,
+            "indexByteOffset": 2041880,
+            "textByteOffset": 8097530
+          },
+          "strIdSimplifySkillDesc": {
+            "idHex": "0xfe300da78a0bd98f",
+            "kind": "StaticStringId2",
+            "text": "Channels a blazing beam in the target direction, dealing <color=#f264ff>damage</color> over time.\nAlso gains a <color=#6bc872>shield</color> and <color=#ffc834>crowd control immunity</color>.",
+            "indexRow": 170155,
+            "indexByteOffset": 2041880,
+            "textByteOffset": 8097530
+          },
+          "strIdSkillDescSingleSkill": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillDesc10V10Addition": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "astSkillPropertyDescInfo_bytes": {
+            "hex": "5b6eb80ca669919e49f8a0f100d1420e49f8a0f100485c0e00000000000000001c72b80ca669919e49f8a0f100737b0e49f8a0f100787b0e0000000000000000dd75b80ca669919e49f8a0f1007d7b0e49f8a0f100827b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "elementType": "ResDT_SkillDescription",
+            "elements": [
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9e9169a60cb86e5b",
+                  "kind": "StaticStringId2",
+                  "text": "Cooldown",
+                  "indexRow": 96030,
+                  "indexByteOffset": 1152380,
+                  "textByteOffset": 2089699
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e42d100f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3738436,
+                  "text": "2500",
+                  "textHash": "0x6074af96199905c2"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e5c4800f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3764512,
+                  "text": "-250",
+                  "textHash": "0xcb6c6709b235caa3"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9e9169a60cb8721c",
+                  "kind": "StaticStringId2",
+                  "text": "Base Damage",
+                  "indexRow": 96031,
+                  "indexByteOffset": 1152392,
+                  "textByteOffset": 2089687
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e7b7300f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3796428,
+                  "text": "142300p1q2",
+                  "textHash": "0x04880d31aaf88314"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e7b7800f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3796448,
+                  "text": "142300p1g2",
+                  "textHash": "0x547a65a07df1dd11"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9e9169a60cb875dd",
+                  "kind": "StaticStringId2",
+                  "text": "Grants a Shield",
+                  "indexRow": 96032,
+                  "indexByteOffset": 1152404,
+                  "textByteOffset": 3977271
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e7b7d00f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3796468,
+                  "text": "142310p1q2",
+                  "textHash": "0x0dff18833c15c942"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e7b8200f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3796488,
+                  "text": "142310p1g2",
+                  "textHash": "0x99a82f2ce4236cb7"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              }
+            ]
+          },
+          "strIdSimplifySkillVideoDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide1Desc": {
+            "idHex": "0xc87d5aae7dd697af",
+            "kind": "StaticStringId2",
+            "text": "<color=#f3b74a>Tapping the Ultimate again</color> while channeling will cancel it.",
+            "indexRow": 136183,
+            "indexByteOffset": 1634216,
+            "textByteOffset": 6974081
+          },
+          "strIdSkillUseGuide2Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide3Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          }
+        },
+        {
+          "sourceRow": 472,
+          "sourceByteOffset": 513688,
+          "iCfgID": 16600,
+          "strIdSkillName": {
+            "idHex": "0x69906feddb635777",
+            "kind": "StaticStringId2",
+            "text": "Holy Vanguard",
+            "indexRow": 62219,
+            "indexByteOffset": 746648,
+            "textByteOffset": 3770001
+          },
+          "strIdSkillLabel": {
+            "idHex": "0x69906feddb65c44b",
+            "kind": "StaticStringId2",
+            "text": "Recovery",
+            "indexRow": 62220,
+            "indexByteOffset": 746660,
+            "textByteOffset": 2105606
+          },
+          "strIdSkillDesc": {
+            "idHex": "0x4ad96385580067d0",
+            "kind": "StaticStringId2",
+            "text": "{Hero_166} invokes the Holy Vanguard to <color=#6bc872>recover {1}</color> ({2} <color=#6bc872>+ {3}% extra {hp}) Health</color> every {19}s. If his Movement Speed is impaired, he <color=#6bc872>recovers an extra {4}</color> ({5} <color=#6bc872>+ {6}% extra {hp}</color>) <color=#6bc872>Health</color> every {21}s.",
+            "indexRow": 43400,
+            "indexByteOffset": 520820,
+            "textByteOffset": 3636985
+          },
+          "strIdLobbySkillDesc": {
+            "idHex": "0x4ad96385580067d0",
+            "kind": "StaticStringId2",
+            "text": "{Hero_166} invokes the Holy Vanguard to <color=#6bc872>recover {1}</color> ({2} <color=#6bc872>+ {3}% extra {hp}) Health</color> every {19}s. If his Movement Speed is impaired, he <color=#6bc872>recovers an extra {4}</color> ({5} <color=#6bc872>+ {6}% extra {hp}</color>) <color=#6bc872>Health</color> every {21}s.",
+            "indexRow": 43400,
+            "indexByteOffset": 520820,
+            "textByteOffset": 3636985
+          },
+          "strIdLobbySimplifySkillDesc": {
+            "idHex": "0x444933c60f03e174",
+            "kind": "StaticStringId2",
+            "text": "<color=#6fc075>Recovers</color> Health every second. Health recovered is increased if his Movement Speed has been reduced.",
+            "indexRow": 38367,
+            "indexByteOffset": 460424,
+            "textByteOffset": 3528914
+          },
+          "strIdSimplifySkillDesc": {
+            "idHex": "0x444933c60f03e174",
+            "kind": "StaticStringId2",
+            "text": "<color=#6fc075>Recovers</color> Health every second. Health recovered is increased if his Movement Speed has been reduced.",
+            "indexRow": 38367,
+            "indexByteOffset": 460424,
+            "textByteOffset": 3528914
+          },
+          "strIdSkillDescSingleSkill": {
+            "idHex": "0x4ad96385580067d0",
+            "kind": "StaticStringId2",
+            "text": "{Hero_166} invokes the Holy Vanguard to <color=#6bc872>recover {1}</color> ({2} <color=#6bc872>+ {3}% extra {hp}) Health</color> every {19}s. If his Movement Speed is impaired, he <color=#6bc872>recovers an extra {4}</color> ({5} <color=#6bc872>+ {6}% extra {hp}</color>) <color=#6bc872>Health</color> every {21}s.",
+            "indexRow": 43400,
+            "indexByteOffset": 520820,
+            "textByteOffset": 3636985
+          },
+          "strIdSkillDesc10V10Addition": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "astSkillPropertyDescInfo_bytes": {
+            "hex": "c030d2920c51519f49f8a0f1001b960e49f8a0f10020960e00000000000000008134d2920c51519f49f8a0f10027960e49f8a0f1002c960e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "elementType": "ResDT_SkillDescription",
+            "elements": [
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9f51510c92d230c0",
+                  "kind": "StaticStringId2",
+                  "text": "Health Recovery",
+                  "indexRow": 96484,
+                  "indexByteOffset": 1157828,
+                  "textByteOffset": 2191934
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e961b00f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3823724,
+                  "text": "166900p1q2",
+                  "textHash": "0x2451c9f153255c62"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e962000f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3823744,
+                  "text": "166900p1q2*0.1/1.4",
+                  "textHash": "0x98887958a0e084ff"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9f51510c92d23481",
+                  "kind": "StaticStringId2",
+                  "text": "Extra Recovery",
+                  "indexRow": 96485,
+                  "indexByteOffset": 1157840,
+                  "textByteOffset": 5192656
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e962700f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3823772,
+                  "text": "166920p1q2",
+                  "textHash": "0xac68488f2113cd70"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e962c00f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3823792,
+                  "text": "166920p1q2*0.1/1.4",
+                  "textHash": "0x0095c88009fe2a9e"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              }
+            ]
+          },
+          "strIdSimplifySkillVideoDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide1Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide2Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide3Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          }
+        },
+        {
+          "sourceRow": 476,
+          "sourceByteOffset": 518040,
+          "iCfgID": 16610,
+          "strIdSkillName": {
+            "idHex": "0x69906fee104992b8",
+            "kind": "StaticStringId2",
+            "text": "Valiant Charge",
+            "indexRow": 62226,
+            "indexByteOffset": 746732,
+            "textByteOffset": 4298483
+          },
+          "strIdSkillLabel": {
+            "idHex": "0x69906fee104bff8c",
+            "kind": "StaticStringId2",
+            "text": "Crowd Control",
+            "indexRow": 62227,
+            "indexByteOffset": 746744,
+            "textByteOffset": 2473056
+          },
+          "strIdSkillDesc": {
+            "idHex": "0x4adc4cf7ece51a91",
+            "kind": "StaticStringId2",
+            "text": "{Hero_166} <color=#6bc872>gains {1}% Movement Speed</color> for {19}s and <color=#6bc872>enhances</color> his next Basic Attack, where he <color=#6bc872>dashes</color> forward to deal <color=#fa863a>{2}</color> ({3} <color=#fa863a>+ {4}% extra {ad}</color>) <color=#fa863a>physical damage</color> and <color=#2bc6ff>silence</color> the target for {20}s.\nThe enhanced Basic Attack also <color=#ffc834>marks</color> the target enemy hero for {21}s. His Basic Attacks and skills deal extra <color=#f264ff>magical damage</color> to <color=#ffc834>marked</color> enemies equal to {22}% of their {hp}.\nAllies near <color=#ffc834>marked</color> enemies <color=#6bc872>gain {23}% Movement Speed</color>.",
+            "indexRow": 43403,
+            "indexByteOffset": 520856,
+            "textByteOffset": 3637353
+          },
+          "strIdLobbySkillDesc": {
+            "idHex": "0x4adc4cf7ece51a91",
+            "kind": "StaticStringId2",
+            "text": "{Hero_166} <color=#6bc872>gains {1}% Movement Speed</color> for {19}s and <color=#6bc872>enhances</color> his next Basic Attack, where he <color=#6bc872>dashes</color> forward to deal <color=#fa863a>{2}</color> ({3} <color=#fa863a>+ {4}% extra {ad}</color>) <color=#fa863a>physical damage</color> and <color=#2bc6ff>silence</color> the target for {20}s.\nThe enhanced Basic Attack also <color=#ffc834>marks</color> the target enemy hero for {21}s. His Basic Attacks and skills deal extra <color=#f264ff>magical damage</color> to <color=#ffc834>marked</color> enemies equal to {22}% of their {hp}.\nAllies near <color=#ffc834>marked</color> enemies <color=#6bc872>gain {23}% Movement Speed</color>.",
+            "indexRow": 43403,
+            "indexByteOffset": 520856,
+            "textByteOffset": 3637353
+          },
+          "strIdLobbySimplifySkillDesc": {
+            "idHex": "0x9725c0c2f0e1ab13",
+            "kind": "StaticStringId2",
+            "text": "Gains <color=#6fc075>Movement Speed</color> and enhances his next Basic Attack to dash to the enemy in front, then <color=#50c1eb>damage</color> and <color=#fa863a>silence</color> them.",
+            "indexRow": 91839,
+            "indexByteOffset": 1102088,
+            "textByteOffset": 5151303
+          },
+          "strIdSimplifySkillDesc": {
+            "idHex": "0x9725c0c2f0e1ab13",
+            "kind": "StaticStringId2",
+            "text": "Gains <color=#6fc075>Movement Speed</color> and enhances his next Basic Attack to dash to the enemy in front, then <color=#50c1eb>damage</color> and <color=#fa863a>silence</color> them.",
+            "indexRow": 91839,
+            "indexByteOffset": 1102088,
+            "textByteOffset": 5151303
+          },
+          "strIdSkillDescSingleSkill": {
+            "idHex": "0x4adc4cf7ece51a91",
+            "kind": "StaticStringId2",
+            "text": "{Hero_166} <color=#6bc872>gains {1}% Movement Speed</color> for {19}s and <color=#6bc872>enhances</color> his next Basic Attack, where he <color=#6bc872>dashes</color> forward to deal <color=#fa863a>{2}</color> ({3} <color=#fa863a>+ {4}% extra {ad}</color>) <color=#fa863a>physical damage</color> and <color=#2bc6ff>silence</color> the target for {20}s.\nThe enhanced Basic Attack also <color=#ffc834>marks</color> the target enemy hero for {21}s. His Basic Attacks and skills deal extra <color=#f264ff>magical damage</color> to <color=#ffc834>marked</color> enemies equal to {22}% of their {hp}.\nAllies near <color=#ffc834>marked</color> enemies <color=#6bc872>gain {23}% Movement Speed</color>.",
+            "indexRow": 43403,
+            "indexByteOffset": 520856,
+            "textByteOffset": 3637353
+          },
+          "strIdSkillDesc10V10Addition": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "astSkillPropertyDescInfo_bytes": {
+            "hex": "dfa11b871869519f49f8a0f10004970e49f8a0f10009970e0000000000000000a0a51b871869519f49f8a0f100a33a0e49f8a0f100bf440e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "elementType": "ResDT_SkillDescription",
+            "elements": [
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9f516918871ba1df",
+                  "kind": "StaticStringId2",
+                  "text": "Base Damage",
+                  "indexRow": 96492,
+                  "indexByteOffset": 1157924,
+                  "textByteOffset": 2089687
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e970400f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3824656,
+                  "text": "166101p1q2",
+                  "textHash": "0x5aa1a46be8a152c2"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e970900f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3824676,
+                  "text": "166101p1g2",
+                  "textHash": "0xe5b2e156583d43f6"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9f516918871ba5a0",
+                  "kind": "StaticStringId2",
+                  "text": "Cooldown",
+                  "indexRow": 96493,
+                  "indexByteOffset": 1157936,
+                  "textByteOffset": 2089699
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e3aa300f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3730060,
+                  "text": "800",
+                  "textHash": "0x785ae5cf654fdcf4"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e44bf00f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3740412,
+                  "text": "-60",
+                  "textHash": "0x76e11483ad514e98"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              }
+            ]
+          },
+          "strIdSimplifySkillVideoDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide1Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide2Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide3Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          }
+        },
+        {
+          "sourceRow": 477,
+          "sourceByteOffset": 519128,
+          "iCfgID": 16620,
+          "strIdSkillName": {
+            "idHex": "0x69906fee452fcdf9",
+            "kind": "StaticStringId2",
+            "text": "Whirling Strike",
+            "indexRow": 62228,
+            "indexByteOffset": 746756,
+            "textByteOffset": 3510147
+          },
+          "strIdSkillLabel": {
+            "idHex": "0x69906fee45323acd",
+            "kind": "StaticStringId2",
+            "text": "Damage",
+            "indexRow": 62229,
+            "indexByteOffset": 746768,
+            "textByteOffset": 2155332
+          },
+          "strIdSkillDesc": {
+            "idHex": "0x4adf366a81c9cd52",
+            "kind": "StaticStringId2",
+            "text": "{Hero_166} summons holy shields that orbit him for {19}s, dealing <color=#fa863a>{1}</color> ({2} <color=#fa863a>+ {3}% {ad}</color>) <color=#fa863a>physical damage</color> every second to nearby enemies.",
+            "indexRow": 43404,
+            "indexByteOffset": 520868,
+            "textByteOffset": 3638049
+          },
+          "strIdLobbySkillDesc": {
+            "idHex": "0x4adf366a81c9cd52",
+            "kind": "StaticStringId2",
+            "text": "{Hero_166} summons holy shields that orbit him for {19}s, dealing <color=#fa863a>{1}</color> ({2} <color=#fa863a>+ {3}% {ad}</color>) <color=#fa863a>physical damage</color> every second to nearby enemies.",
+            "indexRow": 43404,
+            "indexByteOffset": 520868,
+            "textByteOffset": 3638049
+          },
+          "strIdLobbySimplifySkillDesc": {
+            "idHex": "0xea024dbfd2bf74b2",
+            "kind": "StaticStringId2",
+            "text": "Deals <color=#fa863a>damage</color> every second to enemies within range.",
+            "indexRow": 153909,
+            "indexByteOffset": 1846928,
+            "textByteOffset": 7783964
+          },
+          "strIdSimplifySkillDesc": {
+            "idHex": "0xea024dbfd2bf74b2",
+            "kind": "StaticStringId2",
+            "text": "Deals <color=#fa863a>damage</color> every second to enemies within range.",
+            "indexRow": 153909,
+            "indexByteOffset": 1846928,
+            "textByteOffset": 7783964
+          },
+          "strIdSkillDescSingleSkill": {
+            "idHex": "0x4adf366a81c9cd52",
+            "kind": "StaticStringId2",
+            "text": "{Hero_166} summons holy shields that orbit him for {19}s, dealing <color=#fa863a>{1}</color> ({2} <color=#fa863a>+ {3}% {ad}</color>) <color=#fa863a>physical damage</color> every second to nearby enemies.",
+            "indexRow": 43404,
+            "indexByteOffset": 520868,
+            "textByteOffset": 3638049
+          },
+          "strIdSkillDesc10V10Addition": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "astSkillPropertyDescInfo_bytes": {
+            "hex": "fe12657b2481519f49f8a0f1005e970e49f8a0f10063970e0000000000000000bf16657b2481519f49f8a0f100bb440e49f8a0f100bf440e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "elementType": "ResDT_SkillDescription",
+            "elements": [
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9f5181247b6512fe",
+                  "kind": "StaticStringId2",
+                  "text": "Base Damage",
+                  "indexRow": 96494,
+                  "indexByteOffset": 1157948,
+                  "textByteOffset": 2089687
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e975e00f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3825016,
+                  "text": "166200p1q2",
+                  "textHash": "0x59e09685c0490294"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e976300f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3825036,
+                  "text": "166200p1g2",
+                  "textHash": "0x1c796c4ef98426f8"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9f5181247b6516bf",
+                  "kind": "StaticStringId2",
+                  "text": "Cooldown",
+                  "indexRow": 96495,
+                  "indexByteOffset": 1157960,
+                  "textByteOffset": 2089699
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e44bb00f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3740396,
+                  "text": "1200",
+                  "textHash": "0x15c463d01dfc3ec2"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e44bf00f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3740412,
+                  "text": "-60",
+                  "textHash": "0x76e11483ad514e98"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              }
+            ]
+          },
+          "strIdSimplifySkillVideoDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide1Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide2Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide3Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          }
+        },
+        {
+          "sourceRow": 478,
+          "sourceByteOffset": 520216,
+          "iCfgID": 16630,
+          "strIdSkillName": {
+            "idHex": "0x69906fee7a16093a",
+            "kind": "StaticStringId2",
+            "text": "Might of Excalibur",
+            "indexRow": 62230,
+            "indexByteOffset": 746780,
+            "textByteOffset": 4298498
+          },
+          "strIdSkillLabel": {
+            "idHex": "0x69906fee7a18760e",
+            "kind": "StaticStringId2",
+            "text": "Crowd Control",
+            "indexRow": 62231,
+            "indexByteOffset": 746792,
+            "textByteOffset": 2473056
+          },
+          "strIdSkillDesc": {
+            "idHex": "0x4ae21fdd16ae8013",
+            "kind": "StaticStringId2",
+            "text": "{Hero_166} raises Excalibur and <color=#6bc872>leaps</color> at the target enemy hero, dealing <color=#f264ff>magical damage</color> equal to <color=#6bc872>{1}% of their max {hp}</color> and leaving behind a <color=#ffc834>holy seal</color>. Enemies within range of the <color=#ffc834>seal</color> are <color=#2bc6ff>launched</color> for {19}s.\nThe <color=#ffc834>seal</color> lasts {20}s and deals <color=#f264ff>{2} magical damage</color> to enemies within range every second.",
+            "indexRow": 43432,
+            "indexByteOffset": 521204,
+            "textByteOffset": 3638623
+          },
+          "strIdLobbySkillDesc": {
+            "idHex": "0x4ae21fdd16ae8013",
+            "kind": "StaticStringId2",
+            "text": "{Hero_166} raises Excalibur and <color=#6bc872>leaps</color> at the target enemy hero, dealing <color=#f264ff>magical damage</color> equal to <color=#6bc872>{1}% of their max {hp}</color> and leaving behind a <color=#ffc834>holy seal</color>. Enemies within range of the <color=#ffc834>seal</color> are <color=#2bc6ff>launched</color> for {19}s.\nThe <color=#ffc834>seal</color> lasts {20}s and deals <color=#f264ff>{2} magical damage</color> to enemies within range every second.",
+            "indexRow": 43432,
+            "indexByteOffset": 521204,
+            "textByteOffset": 3638623
+          },
+          "strIdLobbySimplifySkillDesc": {
+            "idHex": "0x3cdedabcb49d3e51",
+            "kind": "StaticStringId2",
+            "text": "Leaps to the target, <color=#db70d0>damaging</color> and <color=#50c1eb>launching</color> them.",
+            "indexRow": 33141,
+            "indexByteOffset": 397712,
+            "textByteOffset": 3142290
+          },
+          "strIdSimplifySkillDesc": {
+            "idHex": "0x3cdedabcb49d3e51",
+            "kind": "StaticStringId2",
+            "text": "Leaps to the target, <color=#db70d0>damaging</color> and <color=#50c1eb>launching</color> them.",
+            "indexRow": 33141,
+            "indexByteOffset": 397712,
+            "textByteOffset": 3142290
+          },
+          "strIdSkillDescSingleSkill": {
+            "idHex": "0x4ae21fdd16ae8013",
+            "kind": "StaticStringId2",
+            "text": "{Hero_166} raises Excalibur and <color=#6bc872>leaps</color> at the target enemy hero, dealing <color=#f264ff>magical damage</color> equal to <color=#6bc872>{1}% of their max {hp}</color> and leaving behind a <color=#ffc834>holy seal</color>. Enemies within range of the <color=#ffc834>seal</color> are <color=#2bc6ff>launched</color> for {19}s.\nThe <color=#ffc834>seal</color> lasts {20}s and deals <color=#f264ff>{2} magical damage</color> to enemies within range every second.",
+            "indexRow": 43432,
+            "indexByteOffset": 521204,
+            "textByteOffset": 3638623
+          },
+          "strIdSkillDesc10V10Addition": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "astSkillPropertyDescInfo_bytes": {
+            "hex": "1d84ae6f3099519f49f8a0f1009f970e49f8a0f100a4970e0000000000000000de87ae6f3099519f49f8a0f100885e0e49f8a0f1001b4a0e01000000000000009f8bae6f3099519f49f8a0f10095550e49f8a0f10099550e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "elementType": "ResDT_SkillDescription",
+            "elements": [
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9f5199306fae841d",
+                  "kind": "StaticStringId2",
+                  "text": "Burning Damage",
+                  "indexRow": 96496,
+                  "indexByteOffset": 1157972,
+                  "textByteOffset": 5213248
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e979f00f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3825276,
+                  "text": "166310p1q2",
+                  "textHash": "0x8420df45ea2e2746"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e97a400f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3825296,
+                  "text": "166310p1g2",
+                  "textHash": "0x4f1c35c7b7541b0a"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9f5199306fae87de",
+                  "kind": "StaticStringId2",
+                  "text": "Damage %",
+                  "indexRow": 96497,
+                  "indexByteOffset": 1157984,
+                  "textByteOffset": 5227537
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e5e8800f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3766816,
+                  "text": "1600",
+                  "textHash": "0x501b8448e4842758"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e4a1b00f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3745900,
+                  "text": "400",
+                  "textHash": "0xfe76d9904af7201e"
+                },
+                "dwSkillDescValueType": 1
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9f5199306fae8b9f",
+                  "kind": "StaticStringId2",
+                  "text": "Cooldown",
+                  "indexRow": 96498,
+                  "indexByteOffset": 1157996,
+                  "textByteOffset": 2089699
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e559500f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3757652,
+                  "text": "4200",
+                  "textHash": "0x93f4763564e2abbe"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e559900f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3757668,
+                  "text": "-700",
+                  "textHash": "0xf2b4072d85e198ad"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              }
+            ]
+          },
+          "strIdSimplifySkillVideoDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide1Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide2Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide3Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          }
+        },
+        {
+          "sourceRow": 494,
+          "sourceByteOffset": 537624,
+          "iCfgID": 16900,
+          "strIdSkillName": {
+            "idHex": "0x699070011306de14",
+            "kind": "StaticStringId2",
+            "text": "Chastising Shot",
+            "indexRow": 62262,
+            "indexByteOffset": 747164,
+            "textByteOffset": 4297829
+          },
+          "strIdSkillLabel": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillDesc": {
+            "idHex": "0x4be832256f1557ed",
+            "kind": "StaticStringId2",
+            "text": "{Hero_169} gains {19} stack[Grm:Qty S=\"\" P=\"s\" Idx=\"19\" ] of Chastising Shot every time he hits an enemy with his Basic Attack, for up to {20} stack[Grm:Qty S=\"\" P=\"s\" Idx=\"20\" ]. Each stack <color=#6bc872>increases his Attack Speed by {21}–{27}%</color> for {24}s.\nAt max stacks, he becomes <color=#6bc872>enhanced</color> for {25}s. While enhanced, his Basic Attacks shoot {26} arrow[Grm:Qty S=\"\" P=\"s\" Idx=\"26\" ] <color=#4f6f95>(counts as 1 Basic Attack)</color>, dealing a total of <color=#ff6600>{22}% of a normal Basic Attack's physical damage</color>.",
+            "indexRow": 43711,
+            "indexByteOffset": 524552,
+            "textByteOffset": 3654009
+          },
+          "strIdLobbySkillDesc": {
+            "idHex": "0x4be832256f1557ed",
+            "kind": "StaticStringId2",
+            "text": "{Hero_169} gains {19} stack[Grm:Qty S=\"\" P=\"s\" Idx=\"19\" ] of Chastising Shot every time he hits an enemy with his Basic Attack, for up to {20} stack[Grm:Qty S=\"\" P=\"s\" Idx=\"20\" ]. Each stack <color=#6bc872>increases his Attack Speed by {21}–{27}%</color> for {24}s.\nAt max stacks, he becomes <color=#6bc872>enhanced</color> for {25}s. While enhanced, his Basic Attacks shoot {26} arrow[Grm:Qty S=\"\" P=\"s\" Idx=\"26\" ] <color=#4f6f95>(counts as 1 Basic Attack)</color>, dealing a total of <color=#ff6600>{22}% of a normal Basic Attack's physical damage</color>.",
+            "indexRow": 43711,
+            "indexByteOffset": 524552,
+            "textByteOffset": 3654009
+          },
+          "strIdLobbySimplifySkillDesc": {
+            "idHex": "0x5e686ba41c962037",
+            "kind": "StaticStringId2",
+            "text": "Each Basic Attack hit increases <color=#6bc872>Attack Speed</color>. When the effect is fully stacked, he shoots <color=#6bc872>several shots</color> with each Basic Attack.",
+            "indexRow": 54869,
+            "indexByteOffset": 658448,
+            "textByteOffset": 4011594
+          },
+          "strIdSimplifySkillDesc": {
+            "idHex": "0x5e686ba41c962037",
+            "kind": "StaticStringId2",
+            "text": "Each Basic Attack hit increases <color=#6bc872>Attack Speed</color>. When the effect is fully stacked, he shoots <color=#6bc872>several shots</color> with each Basic Attack.",
+            "indexRow": 54869,
+            "indexByteOffset": 658448,
+            "textByteOffset": 4011594
+          },
+          "strIdSkillDescSingleSkill": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillDesc10V10Addition": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "astSkillPropertyDescInfo_bytes": {
+            "hex": "03498051640d5a9f49f8a0f10007490e49f8a0f1009b9b0e0100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "elementType": "ResDT_SkillDescription",
+            "elements": [
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9f5a0d6451804903",
+                  "kind": "StaticStringId2",
+                  "text": "Attack Speed",
+                  "indexRow": 96563,
+                  "indexByteOffset": 1158776,
+                  "textByteOffset": 2151908
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e490700f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3744796,
+                  "text": "200",
+                  "textHash": "0x57cfc6415dbd9fab"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e9b9b00f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3829356,
+                  "text": "0.14286",
+                  "textHash": "0xf384317d288ffb9e"
+                },
+                "dwSkillDescValueType": 1
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              }
+            ]
+          },
+          "strIdSimplifySkillVideoDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide1Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide2Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide3Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          }
+        },
+        {
+          "sourceRow": 500,
+          "sourceByteOffset": 544152,
+          "iCfgID": 16910,
+          "strIdSkillName": {
+            "idHex": "0x6990700147ed1955",
+            "kind": "StaticStringId2",
+            "text": "Arrow Volley",
+            "indexRow": 62268,
+            "indexByteOffset": 747236,
+            "textByteOffset": 4298619
+          },
+          "strIdSkillLabel": {
+            "idHex": "0x6990700147ef8629",
+            "kind": "StaticStringId2",
+            "text": "Enhance",
+            "indexRow": 62269,
+            "indexByteOffset": 747248,
+            "textByteOffset": 3393522
+          },
+          "strIdSkillDesc": {
+            "idHex": "0x4beb1b9803fa0aae",
+            "kind": "StaticStringId2",
+            "text": "{Hero_169} <color=#6bc872>enhances</color> his Basic Attacks to deal <color=#ff6600>{1}</color> ({2} <color=#ff6600>+ {3}% {ad}</color>) <color=#ff6600>physical damage</color>. While the Passive's enhancement is in effect, using Skill 1 will cause the {19} arrow[Grm:Qty S=\"\" P=\"s\" Idx=\"19\" ] to deal a total of <color=#ff6600>{20}% of a normal Basic Attack's physical damage</color> <color=#4f6f95>plus {23}% damage to {22} more enem[Grm:Qty S=\"y\" P=\"ies\" Idx=\"22\" ] or structure[Grm:Qty S=\"\" P=\"s\" Idx=\"22\" ] in front of him within range (without on-hit effects). This effect lasts {24}s.</color>",
+            "indexRow": 43712,
+            "indexByteOffset": 524564,
+            "textByteOffset": 3654570
+          },
+          "strIdLobbySkillDesc": {
+            "idHex": "0x4beb1b9803fa0aae",
+            "kind": "StaticStringId2",
+            "text": "{Hero_169} <color=#6bc872>enhances</color> his Basic Attacks to deal <color=#ff6600>{1}</color> ({2} <color=#ff6600>+ {3}% {ad}</color>) <color=#ff6600>physical damage</color>. While the Passive's enhancement is in effect, using Skill 1 will cause the {19} arrow[Grm:Qty S=\"\" P=\"s\" Idx=\"19\" ] to deal a total of <color=#ff6600>{20}% of a normal Basic Attack's physical damage</color> <color=#4f6f95>plus {23}% damage to {22} more enem[Grm:Qty S=\"y\" P=\"ies\" Idx=\"22\" ] or structure[Grm:Qty S=\"\" P=\"s\" Idx=\"22\" ] in front of him within range (without on-hit effects). This effect lasts {24}s.</color>",
+            "indexRow": 43712,
+            "indexByteOffset": 524564,
+            "textByteOffset": 3654570
+          },
+          "strIdLobbySimplifySkillDesc": {
+            "idHex": "0xb144f8a0fe73e9d6",
+            "kind": "StaticStringId2",
+            "text": "Increases Basic Attack damage and shoots <color=#6bc872>extra arrows</color> to hit multiple enemies.",
+            "indexRow": 127737,
+            "indexByteOffset": 1532864,
+            "textByteOffset": 6977947
+          },
+          "strIdSimplifySkillDesc": {
+            "idHex": "0xb144f8a0fe73e9d6",
+            "kind": "StaticStringId2",
+            "text": "Increases Basic Attack damage and shoots <color=#6bc872>extra arrows</color> to hit multiple enemies.",
+            "indexRow": 127737,
+            "indexByteOffset": 1532864,
+            "textByteOffset": 6977947
+          },
+          "strIdSkillDescSingleSkill": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillDesc10V10Addition": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "astSkillPropertyDescInfo_bytes": {
+            "hex": "22bac94570255a9f49f8a0f100009c0e49f8a0f100059c0e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "elementType": "ResDT_SkillDescription",
+            "elements": [
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9f5a257045c9ba22",
+                  "kind": "StaticStringId2",
+                  "text": "Base Damage",
+                  "indexRow": 96569,
+                  "indexByteOffset": 1158848,
+                  "textByteOffset": 2089687
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e9c0000f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3829760,
+                  "text": "169020p1q2",
+                  "textHash": "0x4bc90d479155d210"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e9c0500f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3829780,
+                  "text": "169020p1g2",
+                  "textHash": "0xb4a3b7a98c554155"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              }
+            ]
+          },
+          "strIdSimplifySkillVideoDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide1Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide2Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide3Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          }
+        },
+        {
+          "sourceRow": 501,
+          "sourceByteOffset": 545240,
+          "iCfgID": 16920,
+          "strIdSkillName": {
+            "idHex": "0x699070017cd35496",
+            "kind": "StaticStringId2",
+            "text": "Afterglow",
+            "indexRow": 62270,
+            "indexByteOffset": 747260,
+            "textByteOffset": 4298632
+          },
+          "strIdSkillLabel": {
+            "idHex": "0x699070017cd5c16a",
+            "kind": "StaticStringId2",
+            "text": "Damage",
+            "indexRow": 62271,
+            "indexByteOffset": 747272,
+            "textByteOffset": 2155332
+          },
+          "strIdSkillDesc": {
+            "idHex": "0x4bee050a98debd6f",
+            "kind": "StaticStringId2",
+            "text": "{Hero_169} orders the Sun Tower to attack the target area, gaining <color=#ffc834>vision</color> of the area.\nAfter a short delay, he deals <color=#f264ff>{1}</color> ({2} <color=#ff6600>+ {3}% extra {ad}</color>) <color=#f264ff>magical damage</color> to enemies within range and <color=#2bc6ff>reduces their Movement Speed by 25–50%</color> for {20}s. Damage and slow effects are halved against enemies on the edge of the skill's range.",
+            "indexRow": 43713,
+            "indexByteOffset": 524576,
+            "textByteOffset": 3655169
+          },
+          "strIdLobbySkillDesc": {
+            "idHex": "0x4bee050a98debd6f",
+            "kind": "StaticStringId2",
+            "text": "{Hero_169} orders the Sun Tower to attack the target area, gaining <color=#ffc834>vision</color> of the area.\nAfter a short delay, he deals <color=#f264ff>{1}</color> ({2} <color=#ff6600>+ {3}% extra {ad}</color>) <color=#f264ff>magical damage</color> to enemies within range and <color=#2bc6ff>reduces their Movement Speed by 25–50%</color> for {20}s. Damage and slow effects are halved against enemies on the edge of the skill's range.",
+            "indexRow": 43713,
+            "indexByteOffset": 524576,
+            "textByteOffset": 3655169
+          },
+          "strIdLobbySimplifySkillDesc": {
+            "idHex": "0x0421859de051b375",
+            "kind": "StaticStringId2",
+            "text": "Inflicts <color=#f264ff>area damage</color> and <color=#2bc6ff>slow</color>.",
+            "indexRow": 1754,
+            "indexByteOffset": 21068,
+            "textByteOffset": 2114440
+          },
+          "strIdSimplifySkillDesc": {
+            "idHex": "0x0421859de051b375",
+            "kind": "StaticStringId2",
+            "text": "Inflicts <color=#f264ff>area damage</color> and <color=#2bc6ff>slow</color>.",
+            "indexRow": 1754,
+            "indexByteOffset": 21068,
+            "textByteOffset": 2114440
+          },
+          "strIdSkillDescSingleSkill": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillDesc10V10Addition": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "astSkillPropertyDescInfo_bytes": {
+            "hex": "412b133a7c3d5a9f49f8a0f1006a3c0e49f8a0f100a63a0e0000000000000000022f133a7c3d5a9f49f8a0f100419c0e49f8a0f100479c0e0000000000000000c332133a7c3d5a9f49f8a0f100d1420e49f8a0f10075390e01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "elementType": "ResDT_SkillDescription",
+            "elements": [
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9f5a3d7c3a132b41",
+                  "kind": "StaticStringId2",
+                  "text": "Cooldown",
+                  "indexRow": 96570,
+                  "indexByteOffset": 1158860,
+                  "textByteOffset": 2089699
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e3c6a00f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3731880,
+                  "text": "700",
+                  "textHash": "0x2acd62b3d9ad6710"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e3aa600f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3730072,
+                  "text": "-30",
+                  "textHash": "0x6b50be8629225f8a"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9f5a3d7c3a132f02",
+                  "kind": "StaticStringId2",
+                  "text": "Base Damage",
+                  "indexRow": 96571,
+                  "indexByteOffset": 1158872,
+                  "textByteOffset": 2089687
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e9c4100f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3830020,
+                  "text": "169200p1q2*2",
+                  "textHash": "0x28c2057773e4819a"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e9c4700f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3830044,
+                  "text": "169200p1g2*2",
+                  "textHash": "0xd8720ece577e686a"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9f5a3d7c3a1332c3",
+                  "kind": "StaticStringId2",
+                  "text": "Slow",
+                  "indexRow": 96572,
+                  "indexByteOffset": 1158884,
+                  "textByteOffset": 2187834
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e42d100f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3738436,
+                  "text": "2500",
+                  "textHash": "0x6074af96199905c2"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e397500f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3728852,
+                  "text": "500",
+                  "textHash": "0x8024716cefc87be4"
+                },
+                "dwSkillDescValueType": 1
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              }
+            ]
+          },
+          "strIdSimplifySkillVideoDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide1Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide2Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide3Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          }
+        },
+        {
+          "sourceRow": 502,
+          "sourceByteOffset": 546328,
+          "iCfgID": 16930,
+          "strIdSkillName": {
+            "idHex": "0x69907001b1b98fd7",
+            "kind": "StaticStringId2",
+            "text": "Burning Sun Arrow",
+            "indexRow": 62272,
+            "indexByteOffset": 747284,
+            "textByteOffset": 4298642
+          },
+          "strIdSkillLabel": {
+            "idHex": "0x69907001b1bbfcab",
+            "kind": "StaticStringId2",
+            "text": "Crowd Control",
+            "indexRow": 62273,
+            "indexByteOffset": 747296,
+            "textByteOffset": 2473056
+          },
+          "strIdSkillDesc": {
+            "idHex": "0x4bf0ee7d2dc37030",
+            "kind": "StaticStringId2",
+            "text": "{Hero_169} shoots a flaming arrow in the target direction, which explodes upon hitting an enemy hero. The explosion deals <color=#ff6600>{1}</color> ({2} <color=#ff6600>+ {3}% extra {ad}</color>) <color=#ff6600>physical damage</color> to enemies within range.\nThe arrow <color=#2dc6ff>stuns</color> the first enemy hero hit for {19}–{20}s (depending on how far it has flown), while <color=#2dc6ff>slowing</color> enemies in the explosion's range by {4}% for {22}s.",
+            "indexRow": 43715,
+            "indexByteOffset": 524600,
+            "textByteOffset": 3655609
+          },
+          "strIdLobbySkillDesc": {
+            "idHex": "0x4bf0ee7d2dc37030",
+            "kind": "StaticStringId2",
+            "text": "{Hero_169} shoots a flaming arrow in the target direction, which explodes upon hitting an enemy hero. The explosion deals <color=#ff6600>{1}</color> ({2} <color=#ff6600>+ {3}% extra {ad}</color>) <color=#ff6600>physical damage</color> to enemies within range.\nThe arrow <color=#2dc6ff>stuns</color> the first enemy hero hit for {19}–{20}s (depending on how far it has flown), while <color=#2dc6ff>slowing</color> enemies in the explosion's range by {4}% for {22}s.",
+            "indexRow": 43715,
+            "indexByteOffset": 524600,
+            "textByteOffset": 3655609
+          },
+          "strIdLobbySimplifySkillDesc": {
+            "idHex": "0x56fe129ac22f7d14",
+            "kind": "StaticStringId2",
+            "text": "Shoots a long-range explosive arrow that <color=#2dc6ff>stuns</color> the target on hit, dealing <color=#ff6600>area damage</color> and inflicting <color=#2dc6ff>slow</color>.",
+            "indexRow": 50158,
+            "indexByteOffset": 601916,
+            "textByteOffset": 3915737
+          },
+          "strIdSimplifySkillDesc": {
+            "idHex": "0x56fe129ac22f7d14",
+            "kind": "StaticStringId2",
+            "text": "Shoots a long-range explosive arrow that <color=#2dc6ff>stuns</color> the target on hit, dealing <color=#ff6600>area damage</color> and inflicting <color=#2dc6ff>slow</color>.",
+            "indexRow": 50158,
+            "indexByteOffset": 601916,
+            "textByteOffset": 3915737
+          },
+          "strIdSkillDescSingleSkill": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillDesc10V10Addition": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "astSkillPropertyDescInfo_bytes": {
+            "hex": "609c5c2e88555a9f49f8a0f10084490e49f8a0f10075370e000000000000000021a05c2e88555a9f49f8a0f100879c0e49f8a0f1008c9c0e0000000000000000e2a35c2e88555a9f49f8a0f10086370e49f8a0f100fc360e01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "elementType": "ResDT_SkillDescription",
+            "elements": [
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9f5a55882e5c9c60",
+                  "kind": "StaticStringId2",
+                  "text": "Cooldown",
+                  "indexRow": 96573,
+                  "indexByteOffset": 1158896,
+                  "textByteOffset": 2089699
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e498400f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3745296,
+                  "text": "4500",
+                  "textHash": "0x36cb418b927c842b"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e377500f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3726804,
+                  "text": "-500",
+                  "textHash": "0x74cfac573395d3de"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9f5a55882e5ca021",
+                  "kind": "StaticStringId2",
+                  "text": "Base Damage",
+                  "indexRow": 96574,
+                  "indexByteOffset": 1158908,
+                  "textByteOffset": 2089687
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e9c8700f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3830300,
+                  "text": "169300p1q2",
+                  "textHash": "0x002be0ebaac35c47"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e9c8c00f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3830320,
+                  "text": "169300p1g2",
+                  "textHash": "0x800a51ded0b65dbb"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x9f5a55882e5ca3e2",
+                  "kind": "StaticStringId2",
+                  "text": "Slow",
+                  "indexRow": 96575,
+                  "indexByteOffset": 1158920,
+                  "textByteOffset": 2187834
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0e378600f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3726872,
+                  "text": "3000",
+                  "textHash": "0xc46941377f28f7d8"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0e36fc00f1a0f849",
+                  "kind": "StaticStringId",
+                  "dictionaryOffset": 3726320,
+                  "text": "1500",
+                  "textHash": "0xf093722b5901d3a2"
+                },
+                "dwSkillDescValueType": 1
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              },
+              {
+                "strIdSkillDescType": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId2"
+                },
+                "strIdSkillDescBaseValue": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "strIdSkillDescGrowth": {
+                  "idHex": "0x0000000000000000",
+                  "kind": "StaticStringId"
+                },
+                "dwSkillDescValueType": 0
+              }
+            ]
+          },
+          "strIdSimplifySkillVideoDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide1Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide2Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdSkillUseGuide3Desc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          }
+        }
+      ]
+    },
+    "ResEquipInBattle": {
+      "sourceKey": "664a018b345c3281",
+      "sourceSha256": "480fdbc1b2a945adcc4fde29f007c813c20cfdd4069146c83842ddf60ce41d03",
+      "typeCRC": "0x39f452d3",
+      "recordCount": 660,
+      "recordSize": 584,
+      "dictionaryCount": 544,
+      "dictionaryStart": 385592,
+      "dictionaryEndsAtEOF": true,
+      "schemaIdentity": "candidate: metadata-derived layout, exact memory size, validated static string references and cross-table IDs; native named loader association outstanding",
+      "rows": [
+        {
+          "sourceRow": 0,
+          "sourceByteOffset": 152,
+          "wID": 1111,
+          "strIdName": {
+            "idHex": "0x1ad79eac17650466",
+            "kind": "StaticStringId2",
+            "text": "Iron Sword",
+            "indexRow": 13097,
+            "indexByteOffset": 157184,
+            "textByteOffset": 2485646
+          },
+          "strIdDesc": {
+            "idHex": "0xaa402863cf00d531",
+            "kind": "StaticStringId2",
+            "text": "PATK +20",
+            "indexRow": 103499,
+            "indexByteOffset": 1242008,
+            "textByteOffset": 5193364
+          },
+          "strIdDesc2": {
+            "idHex": "0x9dc4e4161119d121",
+            "kind": "StaticStringId2",
+            "text": "PATK +20",
+            "indexRow": 94789,
+            "indexByteOffset": 1137488,
+            "textByteOffset": 5193364
+          },
+          "strIdAdditionDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdDescLabel": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdNarrativeDescription": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          }
+        },
+        {
+          "sourceRow": 3,
+          "sourceByteOffset": 1904,
+          "wID": 1112,
+          "strIdName": {
+            "idHex": "0x1ad79eac1919dd05",
+            "kind": "StaticStringId2",
+            "text": "Dagger",
+            "indexRow": 13099,
+            "indexByteOffset": 157208,
+            "textByteOffset": 2485693
+          },
+          "strIdDesc": {
+            "idHex": "0xaa402863cf014990",
+            "kind": "StaticStringId2",
+            "text": "ASPD +10%",
+            "indexRow": 103500,
+            "indexByteOffset": 1242020,
+            "textByteOffset": 5193373
+          },
+          "strIdDesc2": {
+            "idHex": "0x9dc4e4161127e8a2",
+            "kind": "StaticStringId2",
+            "text": "ASPD +10%",
+            "indexRow": 94790,
+            "indexByteOffset": 1137500,
+            "textByteOffset": 5193373
+          },
+          "strIdAdditionDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdDescLabel": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdNarrativeDescription": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          }
+        },
+        {
+          "sourceRow": 4,
+          "sourceByteOffset": 2488,
+          "wID": 1113,
+          "strIdName": {
+            "idHex": "0x1ad79eac1aceb5a4",
+            "kind": "StaticStringId2",
+            "text": "Pugilist's Gauntlet",
+            "indexRow": 13100,
+            "indexByteOffset": 157220,
+            "textByteOffset": 2485700
+          },
+          "strIdDesc": {
+            "idHex": "0xaa402863cf01bdef",
+            "kind": "StaticStringId2",
+            "text": "Crit Rate +8%",
+            "indexRow": 103501,
+            "indexByteOffset": 1242032,
+            "textByteOffset": 5193422
+          },
+          "strIdDesc2": {
+            "idHex": "0x9dc4e41611360023",
+            "kind": "StaticStringId2",
+            "text": "Crit Rate +8%",
+            "indexRow": 94792,
+            "indexByteOffset": 1137524,
+            "textByteOffset": 5193422
+          },
+          "strIdAdditionDesc": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdDescLabel": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          },
+          "strIdNarrativeDescription": {
+            "idHex": "0x0000000000000000",
+            "kind": "StaticStringId2"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "controls": {
+    "jungleKey": "16411:1",
+    "monsterHp": "5000",
+    "monsterId": "38",
+    "monsterMaxHp": "5000",
+    "monsterPointPolicy": "matched-native-map-source-point",
+    "monsterSourcePoint": "{\"x\":-52.61,\"z\":52.64}",
+    "running": "false",
+    "targetHp": "10000",
+    "ultimate": "{\"rootsCreated\":0,\"releases\":0,\"cooldownStarts\":0,\"births\":0,\"motionSteps\":0,\"flightQueries\":0,\"burstQueries\":0,\"flightRequests\":0,\"burstRequests\":0,\"appliedHurts\":0,\"controlEntries\":0,\"controlLeaves\":0,\"slowEntries\":0,\"slowLeaves\":0,\"cameraRequests\":0,\"visibilityRequests\":0,\"secondaryAdds\":0,\"secondaryRemoves\":0,\"particleEnters\":0,\"particleLeaves\":0,\"removalRequests\":0,\"removals\":0,\"actionStops\":0,\"unsupportedChildren\":0,\"unsupportedReceivers\":0,\"rootPolicyRequests\":0,\"casts\":0,\"actionEntries\":0,\"receivers\":{\"pendingActions\":0,\"activeContexts\":0,\"activeControls\":0,\"activeSlowContributions\":0},\"snapshots\":[],\"candidateSubset\":\"known-heroes-configured-lane-and-jungle\",\"configuredJungleKeys\":[{\"id\":38,\"key\":\"16411:1\"}],\"outsideCandidateSubsetIds\":[],\"auxiliaryActions\":0,\"slowContributions\":[],\"visionContributions\":[],\"profile\":\"frozen-observed-rate1-configured-spheres-Game-order-all-visible\"}"
+  },
+  "status": "Ready · Clash Lane River Sprite · exact 16411:1",
+  "visuals": [
+    {
+      "battleScale": 1,
+      "id": 38,
+      "materialPolicy": "unlit-source-main-texture",
+      "modelId": "jungle-5ea179e60c0f8e5e-n1737764465920037714",
+      "pieces": 2,
+      "unresolvedPropertyClips": 5
+    }
+  ]
+}

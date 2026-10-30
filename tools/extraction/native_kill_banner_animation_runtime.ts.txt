@@ -1,0 +1,100 @@
+type NativePropertyAttribute = 'm_IsActive' | 'm_Alpha';
+export interface NativeKillBannerUnsupported {
+  path: string;
+  attribute: string;
+  reason: string;
+  bracket?: {previousTime: number; nextTime: number; previousValues: number[]; nextValues: number[]};
+}
+export interface NativeKillBannerAnimationSample {
+  clipTimeSeconds: number;
+  withinClip: boolean;
+  properties: Array<{path: string; attribute: NativePropertyAttribute; value: number}>;
+  transforms: Array<{path: string; attribute: 'scale'; values: number[]}>;
+  unsupported: NativeKillBannerUnsupported[];
+  composition: Array<{
+    path: string;
+    animatedAncestorsAllowVisible: boolean;
+    canvasGroupAlphaProduct: number | null;
+    imageColorAlpha: number | null;
+    effectiveImageAlpha: number | null;
+    canonicalPngOpacity: number | null;
+  }>;
+}
+export const nativeKillBannerAnimationProof = {
+  url: '/reference/native-kill-notify/animation-curves.json',
+  sha256: '__PROOF_SHA__',
+  denseInterpolation: 'native modff frame selection and linear decoded-endpoint interpolation',
+  denseEvaluatorUrl: '/reference/native-kill-notify/dense-evaluator.json',
+  denseEvaluatorSha256: '__DENSE_PROOF_SHA__',
+  queueLifetimeApplied: false,
+} as const;
+const source = __DATA__;
+const descendants = (path: string) => path ? ['', ...path.split('/').map((_, i, parts) => parts.slice(0, i + 1).join('/'))] : [''];
+
+/** Pure retained clip sampler. Queue stop, runtime branch visibility and outer-group transforms remain caller-owned. */
+export function sampleNativeKillBannerAnimation(elapsedSeconds: number): NativeKillBannerAnimationSample {
+  const time = Math.fround(elapsedSeconds);
+  const result: NativeKillBannerAnimationSample = {clipTimeSeconds: time, withinClip: false, properties: [], transforms: [], unsupported: [], composition: []};
+  if (!Number.isFinite(elapsedSeconds) || elapsedSeconds < source.start || elapsedSeconds > source.stop) {
+    result.unsupported.push({path: '', attribute: 'clipTime', reason: 'Outside retained clip interval; native Default wrap behavior is unbound.'});
+    return result;
+  }
+  result.withinClip = true;
+  const denseValue = (frame: number, scalar: number) => {
+    const local = scalar - source.dense.scalarStart, q = source.dense.quantization[local];
+    return Math.fround(q.minimum + q.scale * source.dense.samples[frame * source.dense.count + local]);
+  };
+  for (const binding of source.bindings) {
+    const values: number[] = [];
+    for (let component = 0; component < binding.width; component++) {
+      const index = binding.scalarStart + component;
+      if (index < source.streamCurves.length) {
+        const keys = source.streamCurves[index];
+        let at = 0;
+        for (let i = 1; i < keys.length && keys[i].time <= time; i++) at = i;
+        const key = keys[at], [a, b, c, d] = key.polynomial;
+        const dt = key.time < -1e20 ? 0 : time - key.time;
+        values.push(((a * dt + b) * dt + c) * dt + d);
+      } else if (index >= source.constantScalarStart) {
+        values.push(source.constants[index - source.constantScalarStart]);
+      } else {
+        // Native0x141db0c/0x141c8c4: FMUL -> modff -> FCVTZS; clamped neighboring frames.
+        const position = Math.fround(Math.fround(time - source.dense.begin) * source.dense.sampleRate);
+        const integral = Math.trunc(position), fraction = Math.fround(position - integral);
+        const lower = Math.min(Math.max(integral, 0), source.dense.frameCount - 1);
+        const upper = Math.min(Math.max(integral + 1, 0), source.dense.frameCount - 1);
+        const previous = denseValue(lower, index), next = denseValue(upper, index);
+        // Native FSUB then FMLA. Round after fused expression, not after the product.
+        values.push(Math.fround(previous + fraction * Math.fround(next - previous)));
+      }
+    }
+    if (binding.attribute === 'scale') result.transforms.push({path: binding.path, attribute: 'scale', values});
+    else if (binding.attribute === 'm_IsActive' || binding.attribute === 'm_Alpha') {
+      if (binding.attribute === 'm_IsActive' && values[0] !== 0 && values[0] !== 1) {
+        result.unsupported.push({path: binding.path, attribute: binding.attribute, reason: 'Non-binary GameObject active value; conversion rule is unbound.'});
+      } else result.properties.push({path: binding.path, attribute: binding.attribute, value: values[0]});
+    } else result.unsupported.push({path: binding.path, attribute: binding.attribute, reason: 'Unsupported source attribute.'});
+  }
+  const property = (path: string, attribute: string) => result.properties.find(p => p.path === path && p.attribute === attribute)?.value;
+  for (const node of source.nodes) {
+    const ancestors = descendants(node.path);
+    const active = ancestors.every(path => property(path, 'm_IsActive') !== 0);
+    let groupAlpha: number | null = 1;
+    for (const path of ancestors) {
+      const descriptor = source.nodes.find(n => n.path === path);
+      const group = descriptor?.canvasGroup;
+      if (group?.ignoreParentGroups) {
+        result.unsupported.push({path, attribute: 'ignoreParentGroups', reason: 'Enabled parent-group override semantics are unbound.'});
+        groupAlpha = null; break;
+      }
+      if (!group?.enabled) continue;
+      if (result.unsupported.some(u => u.path === path && u.attribute === 'm_Alpha')) {groupAlpha = null; break;}
+      groupAlpha *= property(path, 'm_Alpha') ?? group.alpha;
+    }
+    const opacity = active ? groupAlpha : 0;
+    result.composition.push({path: node.path, animatedAncestorsAllowVisible: active, canvasGroupAlphaProduct: groupAlpha,
+      imageColorAlpha: node.imageColorAlpha, effectiveImageAlpha: node.imageColorAlpha === null || opacity === null ? null : opacity * node.imageColorAlpha,
+      canonicalPngOpacity: opacity});
+  }
+  return result;
+}

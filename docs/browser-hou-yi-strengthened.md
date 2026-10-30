@@ -1,0 +1,9 @@
+# Prepared browser strengthened flight
+
+`createBrowserHouYiStrengthenedFlight(childIndex,targetId,positionRaw)` creates mutable state for an explicitly selected ordinary A1B11/12/13 child. Game owns the actual source-resolved birth, source destination on every update and nested snapshot scheduling. The adapter chooses an independent1/1 child clock, zero child auxiliary150, ordinary movement flags and a common raw coordinate cell as a declared browser reconstruction policy; it does not observe those native inputs.
+
+`advanceBrowserHouYiStrengthenedFlight(state,deltaMs,resolvedDestinationRaw|null,browserRecipientAdmitted)` mutates that state and returns one nullable request plan. It uses the source movement clock and accelerated XYZ step. On accepted arrival the plan names physical169010(main) or169012(side), secondary magic169011, Param15 raw10 and passive producer`strengthened-main` or`strengthened-side`. The adapter computes no amount and writes no HP.
+
+A reached one-shot Tick is consumed even if the recipient gate denies the combines. Subsequent calls return no duplicate plan. Browser removal at consumption and termination on a missing destination are explicit bridge policies, consistent with the ordinary flight adapter; residual native child effects/cleanup and the target-invalid engine branch remain separately qualified. Crossing the authored object endpoint ends the browser flight before further motion. Movement can already have left before that endpoint; it never catches up a movement-end overshoot or invents an impact on expiry.
+
+Six tests cover zero first entry,132/133 boundaries, exact mutable accelerated stepping, main/side plans, recipient denial, object/movement lifetimes, no duplicates and invalid inputs. No Game or UI source is owned by this adapter change.

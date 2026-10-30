@@ -1,0 +1,74 @@
+{
+  "inputSha256": "5322b9e679fa0214cde883228764a5ac64e85eb4537d5707e88e3c3606c25e64",
+  "outputSha256": "c34087f441628050aff2161456aea418ff04a32d957dafb20f162fd5c9889f65",
+  "heroes": [
+    {
+      "hero": "hou-yi",
+      "oldNodes": 44,
+      "fullNodes": 49,
+      "newNodes": [
+        {
+          "id": "-5732680489444987444",
+          "name": "Bone36"
+        },
+        {
+          "id": "-8421281816792630443",
+          "name": "Bone039"
+        },
+        {
+          "id": "-1952476349837458823",
+          "name": "Bone038"
+        },
+        {
+          "id": "637763934902496480",
+          "name": "Shadow_2"
+        },
+        {
+          "id": "3909341395245026854",
+          "name": "Plane002"
+        }
+      ]
+    },
+    {
+      "hero": "angela",
+      "oldNodes": 38,
+      "fullNodes": 42,
+      "newNodes": [
+        {
+          "id": "-4289773024927665966",
+          "name": "Bip001 R Toe0"
+        },
+        {
+          "id": "7049093576786565526",
+          "name": "Bip001 L Toe0"
+        },
+        {
+          "id": "4899951013992934114",
+          "name": "Shadow_2"
+        },
+        {
+          "id": "-7181631647858637621",
+          "name": "Plane002"
+        }
+      ]
+    },
+    {
+      "hero": "arthur",
+      "oldNodes": 40,
+      "fullNodes": 42,
+      "newNodes": [
+        {
+          "id": "-8743107374019642519",
+          "name": "Shadow_2"
+        },
+        {
+          "id": "-4477307306363597637",
+          "name": "Plane002"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Recovering helper transforms does not prove the correct animation LOD or clip binding."
+  ]
+}

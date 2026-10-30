@@ -1,0 +1,972 @@
+{
+  "schemaVersion": 1,
+  "authority": "historical publisher-recorded gameplay reference",
+  "recordedBuild": "unknown",
+  "apkVersionMatch": "unverified against downloaded global 12.1.1.6",
+  "frameConvention": "zero-based encoded frame indices; ffprobe best_effort_timestamp_time, not rounded n/30",
+  "uncertainty": "All videos nominally 30 fps. Each transition lies between adjacent sampled frames; subtracting two transition times gives up to about \u00b11 frame (33.4 ms) uncertainty. Rendering, VFX, HUD delay and editorial processing introduce unbounded additional error relative to logical engine events. No input log or live native session.",
+  "cooldownPolicy": "Displayed numbers describe this recording only; no skill rank, cooldown reduction, base cooldown, or APK-version parity inferred. null means unavailable.",
+  "sources": {
+    "angela-0": {
+      "index": 0,
+      "source": "https://res.sgameglobal.com/Global/EN/Video/HeroSkill/142/14200.mp4",
+      "path": "/Users/teodev/Developer/hok-reference/hero-videos/angela-0.mp4",
+      "bytes": 3405102,
+      "sha256": "852aa7e16119dd849175573c2720d30f0e724a7ac7e4996f2ccd7a2cfc368584",
+      "probe": {
+        "width": 3840,
+        "height": 2160,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "duration": "10.433333",
+        "nb_frames": "313"
+      },
+      "integrityVerified": true
+    },
+    "angela-1": {
+      "index": 1,
+      "source": "https://res.sgameglobal.com/Global/EN/Video/HeroSkill/142/14210.mp4",
+      "path": "/Users/teodev/Developer/hok-reference/hero-videos/angela-1.mp4",
+      "bytes": 1441620,
+      "sha256": "954adea169f8451166a4cdb78021b62b3683500752e1c68d6ec17e85e8804612",
+      "probe": {
+        "width": 3840,
+        "height": 2160,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "duration": "4.533333",
+        "nb_frames": "136"
+      },
+      "integrityVerified": true
+    },
+    "angela-2": {
+      "index": 2,
+      "source": "https://res.sgameglobal.com/Global/EN/Video/HeroSkill/142/14220.mp4",
+      "path": "/Users/teodev/Developer/hok-reference/hero-videos/angela-2.mp4",
+      "bytes": 795470,
+      "sha256": "6672bd80539c163c7d22835949a982f5e81d0b60f2f1d48fa80a5bfc14b52da9",
+      "probe": {
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "duration": "6.933333",
+        "nb_frames": "208"
+      },
+      "integrityVerified": true
+    },
+    "angela-3": {
+      "index": 3,
+      "source": "https://res.sgameglobal.com/Global/EN/Video/HeroSkill/142/14230.mp4",
+      "path": "/Users/teodev/Developer/hok-reference/hero-videos/angela-3.mp4",
+      "bytes": 805394,
+      "sha256": "b3a4819ad9647543578f33e7939da45522ae9ef6ea90088f10b85584e8e230a4",
+      "probe": {
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "duration": "7.200000",
+        "nb_frames": "216"
+      },
+      "integrityVerified": true
+    },
+    "arthur-0": {
+      "index": 0,
+      "source": "https://res.sgameglobal.com/Global/EN/Video/HeroSkill/166/16600.mp4",
+      "path": "/Users/teodev/Developer/hok-reference/hero-videos/arthur-0.mp4",
+      "bytes": 565653,
+      "sha256": "a6812e355e09603f32ed937dc630e710fc8f8e372d6863086d5f4b9812422ebd",
+      "probe": {
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "duration": "5.433333",
+        "nb_frames": "163"
+      },
+      "integrityVerified": true
+    },
+    "arthur-1": {
+      "index": 1,
+      "source": "https://res.sgameglobal.com/Global/EN/Video/HeroSkill/166/16610.mp4",
+      "path": "/Users/teodev/Developer/hok-reference/hero-videos/arthur-1.mp4",
+      "bytes": 2462445,
+      "sha256": "f6e9f5c43ea07306f4ac30189beb6dbc1b925b9428fdaa2d272a0139b0958fdd",
+      "probe": {
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "4320000/143999",
+        "duration": "4.799967",
+        "nb_frames": "144"
+      },
+      "integrityVerified": true
+    },
+    "arthur-2": {
+      "index": 2,
+      "source": "https://res.sgameglobal.com/Global/EN/Video/HeroSkill/166/16620.mp4",
+      "path": "/Users/teodev/Developer/hok-reference/hero-videos/arthur-2.mp4",
+      "bytes": 651029,
+      "sha256": "303f61dcd70fe200dbd07980d628e225ff9f414384a23b8d07144ba287adac85",
+      "probe": {
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "duration": "6.266667",
+        "nb_frames": "188"
+      },
+      "integrityVerified": true
+    },
+    "arthur-3": {
+      "index": 3,
+      "source": "https://res.sgameglobal.com/Global/EN/Video/HeroSkill/166/16630.mp4",
+      "path": "/Users/teodev/Developer/hok-reference/hero-videos/arthur-3.mp4",
+      "bytes": 684506,
+      "sha256": "5a02f572c55d032e07ee60bdd83f13abc92bf4a04970ac446ebdd0a5b5347eba",
+      "probe": {
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "duration": "6.400000",
+        "nb_frames": "192"
+      },
+      "integrityVerified": true
+    },
+    "hou-yi-0": {
+      "index": 0,
+      "source": "https://res.sgameglobal.com/Global/EN/Video/HeroSkill/169/16900.mp4",
+      "path": "/Users/teodev/Developer/hok-reference/hero-videos/hou-yi-0.mp4",
+      "bytes": 477830,
+      "sha256": "40aaf224c08d41c4a13a46d62484a242f5765bec1d062e88e5ce169c3adc962d",
+      "probe": {
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "duration": "4.566667",
+        "nb_frames": "137"
+      },
+      "integrityVerified": true
+    },
+    "hou-yi-1": {
+      "index": 1,
+      "source": "https://res.sgameglobal.com/Global/EN/Video/HeroSkill/169/16910.mp4",
+      "path": "/Users/teodev/Developer/hok-reference/hero-videos/hou-yi-1.mp4",
+      "bytes": 639579,
+      "sha256": "6c7ae0f5f671b9eb67188747342b6f7aa3922a5badc595b2f6716f23695718da",
+      "probe": {
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "duration": "6.100000",
+        "nb_frames": "183"
+      },
+      "integrityVerified": true
+    },
+    "hou-yi-2": {
+      "index": 2,
+      "source": "https://res.sgameglobal.com/Global/EN/Video/HeroSkill/169/16920.mp4",
+      "path": "/Users/teodev/Developer/hok-reference/hero-videos/hou-yi-2.mp4",
+      "bytes": 466749,
+      "sha256": "394491ba353747ae15bce01abc54b64751daca3af35e8ccebc8eac56ce011765",
+      "probe": {
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "duration": "4.566667",
+        "nb_frames": "137"
+      },
+      "integrityVerified": true
+    },
+    "hou-yi-3": {
+      "index": 3,
+      "source": "https://res.sgameglobal.com/Global/EN/Video/HeroSkill/169/16930.mp4",
+      "path": "/Users/teodev/Developer/hok-reference/hero-videos/hou-yi-3.mp4",
+      "bytes": 257409,
+      "sha256": "92d333ef3f85d7eab74b25193e2b74f6033f745959d155195e846a0d01f2dd96",
+      "probe": {
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "duration": "2.600000",
+        "nb_frames": "78"
+      },
+      "integrityVerified": true
+    }
+  },
+  "skills": {
+    "arthur-1": {
+      "sourceKey": "arthur-1",
+      "casterLevel": 15,
+      "displayedCooldown": 5,
+      "events": [
+        {
+          "name": "cast proxy: cooldown mask starts",
+          "boundaryFrames": [
+            30,
+            31
+          ],
+          "boundaryPtsSeconds": [
+            1.003,
+            1.0363
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "30": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-1-crop-490-80-430-450/frame-0030.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-1-crop-900-565-140-140/frame-0030.png"
+            ],
+            "31": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-1-crop-900-565-140-140/frame-0031.png"
+            ]
+          }
+        },
+        {
+          "name": "enhanced attack damage and silence marker begin",
+          "boundaryFrames": [
+            75,
+            76
+          ],
+          "boundaryPtsSeconds": [
+            2.503,
+            2.5363
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "75": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-1-crop-490-80-430-450/frame-0075.png"
+            ],
+            "76": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-1-crop-490-80-430-450/frame-0076.png"
+            ]
+          }
+        },
+        {
+          "name": "silence marker ends",
+          "boundaryFrames": [
+            109,
+            110
+          ],
+          "boundaryPtsSeconds": [
+            3.6363,
+            3.669633
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "Visual marker span approximately 1.13 s; animation timing does not prove logical silence duration.",
+          "retainedFrames": {
+            "109": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-1-crop-490-80-430-450/frame-0109.png"
+            ],
+            "110": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-1-crop-490-80-430-450/frame-0110.png"
+            ]
+          }
+        }
+      ],
+      "notes": [
+        "Skill rank and cooldown reduction unknown. Cooldown overlay is cast proxy, not input timestamp.",
+        "No MP bar. Attack activation is player-dependent after speed buff; cast-to-hit is not an intrinsic fixed delay."
+      ]
+    },
+    "arthur-2": {
+      "sourceKey": "arthur-2",
+      "casterLevel": 15,
+      "displayedCooldown": 8,
+      "events": [
+        {
+          "name": "cast proxy: cooldown mask starts",
+          "boundaryFrames": [
+            13,
+            14
+          ],
+          "boundaryPtsSeconds": [
+            0.433333,
+            0.466667
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "13": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-2-crop-500-150-350-350/frame-0013.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-2-crop-950-470-230-170/frame-0013.png"
+            ],
+            "14": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-2-crop-500-150-350-350/frame-0014.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-2-crop-950-470-230-170/frame-0014.png"
+            ]
+          }
+        },
+        {
+          "name": "first orbit object visible",
+          "boundaryFrames": [
+            20,
+            21
+          ],
+          "boundaryPtsSeconds": [
+            0.666667,
+            0.7
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "20": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-2-crop-500-150-350-350/frame-0020.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-2-crop-950-470-230-170/frame-0020.png"
+            ],
+            "21": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-2-crop-500-150-350-350/frame-0021.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-2-crop-500-200-350-300/frame-0021.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-2-crop-950-470-230-170/frame-0021.png"
+            ]
+          }
+        },
+        {
+          "name": "last orbit object disappears",
+          "boundaryFrames": [
+            166,
+            167
+          ],
+          "boundaryPtsSeconds": [
+            5.533333,
+            5.566667
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "166": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-2-crop-500-150-350-350/frame-0166.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-2-crop-950-470-230-170/frame-0166.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-2-full/frame-0166.png"
+            ],
+            "167": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-2-crop-500-150-350-350/frame-0167.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-2-crop-950-470-230-170/frame-0167.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-2-full/frame-0167.png"
+            ]
+          }
+        }
+      ],
+      "notes": [
+        "Orbit effect follows caster. Visible orbit span approximately 4.87 s; cast proxy to effect end approximately 5.10 s.",
+        "Health changes and floating damage numbers overlap basic attacks and target Arthur healing; isolated first skill damage and exact tick schedule not established."
+      ]
+    },
+    "arthur-3": {
+      "sourceKey": "arthur-3",
+      "casterLevel": 4,
+      "displayedCooldown": 26,
+      "events": [
+        {
+          "name": "cast proxy: cooldown mask starts",
+          "boundaryFrames": [
+            20,
+            21
+          ],
+          "boundaryPtsSeconds": [
+            0.666667,
+            0.7
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "20": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-3-crop-1100-340-160-160/frame-0020.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-3-crop-500-80-480-480/frame-0020.png"
+            ],
+            "21": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-3-crop-1100-340-160-160/frame-0021.png"
+            ]
+          }
+        },
+        {
+          "name": "Launched marker begins",
+          "boundaryFrames": [
+            32,
+            33
+          ],
+          "boundaryPtsSeconds": [
+            1.066667,
+            1.1
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "32": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-3-crop-500-80-480-480/frame-0032.png"
+            ],
+            "33": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-3-crop-500-80-480-480/frame-0033.png"
+            ]
+          }
+        },
+        {
+          "name": "first damage flash/number",
+          "boundaryFrames": [
+            35,
+            36
+          ],
+          "boundaryPtsSeconds": [
+            1.166667,
+            1.2
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "35": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-3-crop-500-80-480-480/frame-0035.png"
+            ],
+            "36": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-3-crop-500-80-480-480/frame-0036.png"
+            ]
+          }
+        },
+        {
+          "name": "Launched marker ends",
+          "boundaryFrames": [
+            50,
+            51
+          ],
+          "boundaryPtsSeconds": [
+            1.666667,
+            1.7
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "Marker-visible span approximately 0.60 s; logical airborne duration unverified.",
+          "retainedFrames": {
+            "50": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-3-crop-500-80-480-480/frame-0050.png"
+            ],
+            "51": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/arthur-3-crop-500-80-480-480/frame-0051.png"
+            ]
+          }
+        }
+      ],
+      "notes": [
+        "Target level 1. Initial cooldown is 26, changes to 25 at frame 26.",
+        "Cast proxy to first damage flash approximately 0.50 s. Ground-zone VFX alone does not prove continuing damage."
+      ]
+    },
+    "angela-1": {
+      "sourceKey": "angela-1",
+      "casterLevel": 15,
+      "displayedCooldown": 4,
+      "events": [
+        {
+          "name": "cast proxy: cooldown mask starts and MP decreases",
+          "boundaryFrames": [
+            42,
+            43
+          ],
+          "boundaryPtsSeconds": [
+            1.4,
+            1.433333
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "42": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-520-210-460-300/frame-0042.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-900-565-140-140/frame-0042.png"
+            ],
+            "43": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-500-260-450-300/frame-0043.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-520-210-460-300/frame-0043.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-900-565-140-140/frame-0043.png"
+            ]
+          }
+        },
+        {
+          "name": "first orb visible",
+          "boundaryFrames": [
+            44,
+            45
+          ],
+          "boundaryPtsSeconds": [
+            1.466667,
+            1.5
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "44": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-480-230-550-330/frame-0044.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-520-210-460-300/frame-0044.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-900-565-140-140/frame-0044.png"
+            ],
+            "45": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-480-230-550-330/frame-0045.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-520-210-460-300/frame-0045.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-900-565-140-140/frame-0045.png"
+            ]
+          }
+        },
+        {
+          "name": "all five flame trails begin",
+          "boundaryFrames": [
+            50,
+            51
+          ],
+          "boundaryPtsSeconds": [
+            1.666667,
+            1.7
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "50": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-480-230-550-330/frame-0050.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-520-210-460-300/frame-0050.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-900-565-140-140/frame-0050.png"
+            ],
+            "51": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-480-230-550-330/frame-0051.png"
+            ]
+          }
+        },
+        {
+          "name": "first enemy impact/damage flash",
+          "boundaryFrames": [
+            63,
+            64
+          ],
+          "boundaryPtsSeconds": [
+            2.1,
+            2.133333
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "63": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-480-230-550-330/frame-0063.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-520-210-460-300/frame-0063.png"
+            ],
+            "64": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-480-230-550-330/frame-0064.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-500-260-450-300/frame-0064.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-1-crop-520-210-460-300/frame-0064.png"
+            ]
+          }
+        }
+      ],
+      "notes": [
+        "Five distinct orbs visible together at frames 46 and 49; all five flame trails begin together at frame 51. No support for staggered emission.",
+        "Orbs form behind caster and converge toward chosen aim point, unlike an immediate divergent straight fan.",
+        "Cast proxy to trail onset approximately 0.267 s (0.233\u20130.300 s bounds); to first target impact approximately 0.700 s (0.667\u20130.733 s bounds) at this scene distance."
+      ]
+    },
+    "angela-2": {
+      "sourceKey": "angela-2",
+      "casterLevel": 15,
+      "displayedCooldown": null,
+      "events": [
+        {
+          "name": "aim release proxy: last green aim to absent aim",
+          "boundaryFrames": [
+            74,
+            75
+          ],
+          "boundaryPtsSeconds": [
+            2.466667,
+            2.5
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "74": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-2-crop-520-70-460-440/frame-0074.png"
+            ],
+            "75": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-2-crop-520-70-460-440/frame-0075.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-2-full/frame-0075.png"
+            ]
+          }
+        },
+        {
+          "name": "first projectile visible",
+          "boundaryFrames": [
+            78,
+            79
+          ],
+          "boundaryPtsSeconds": [
+            2.6,
+            2.633333
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "78": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-2-crop-520-70-460-440/frame-0078.png"
+            ],
+            "79": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-2-crop-520-70-460-440/frame-0079.png"
+            ]
+          }
+        },
+        {
+          "name": "first impact flash and stun spiral",
+          "boundaryFrames": [
+            88,
+            89
+          ],
+          "boundaryPtsSeconds": [
+            2.933333,
+            2.966667
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "88": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-2-crop-520-70-460-440/frame-0088.png"
+            ],
+            "89": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-2-crop-520-70-460-440/frame-0089.png"
+            ]
+          }
+        },
+        {
+          "name": "first damage number visible",
+          "boundaryFrames": [
+            89,
+            90
+          ],
+          "boundaryPtsSeconds": [
+            2.966667,
+            3.0
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "89": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-2-crop-520-70-460-440/frame-0089.png"
+            ],
+            "90": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-2-crop-520-70-460-440/frame-0090.png"
+            ]
+          }
+        }
+      ],
+      "notes": [
+        "No persistent cooldown overlay is shown; training/free-cooldown state unknown, not zero cooldown.",
+        "Aim disappears at frame 75; this is a release proxy only. Orb appears at frame 79, not 80.",
+        "One projectile strikes and leaves lingering fire/marker VFX. Pool duration, slow duration and exact logical stun end unmeasured."
+      ]
+    },
+    "angela-3": {
+      "sourceKey": "angela-3",
+      "casterLevel": 15,
+      "displayedCooldown": null,
+      "events": [
+        {
+          "name": "cast proxy: control-immunity marker and MP decrease",
+          "boundaryFrames": [
+            56,
+            57
+          ],
+          "boundaryPtsSeconds": [
+            1.866667,
+            1.9
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "56": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-3-crop-510-210-420-350/frame-0056.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-3-crop-575-8-180-30/frame-0056.png"
+            ],
+            "57": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-3-crop-510-210-420-350/frame-0057.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-3-crop-575-8-180-30/frame-0057.png"
+            ]
+          }
+        },
+        {
+          "name": "shield first visible",
+          "boundaryFrames": [
+            59,
+            60
+          ],
+          "boundaryPtsSeconds": [
+            1.966667,
+            2.0
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "59": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-3-crop-510-210-420-350/frame-0059.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-3-crop-575-8-180-30/frame-0059.png"
+            ],
+            "60": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-3-crop-510-210-420-350/frame-0060.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-3-crop-575-8-180-30/frame-0060.png"
+            ]
+          }
+        },
+        {
+          "name": "beam first visible",
+          "boundaryFrames": [
+            63,
+            64
+          ],
+          "boundaryPtsSeconds": [
+            2.1,
+            2.133333
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "63": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-3-crop-510-210-420-350/frame-0063.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-3-crop-575-8-180-30/frame-0063.png"
+            ],
+            "64": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-3-crop-510-210-420-350/frame-0064.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-3-crop-575-8-180-30/frame-0064.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-3-crop-600-10-150-23/frame-0064.png"
+            ]
+          }
+        },
+        {
+          "name": "beam and shield disappear",
+          "boundaryFrames": [
+            155,
+            156
+          ],
+          "boundaryPtsSeconds": [
+            5.166667,
+            5.2
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "155": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-3-crop-510-210-420-350/frame-0155.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-3-crop-575-8-180-30/frame-0155.png"
+            ],
+            "156": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-3-crop-510-210-420-350/frame-0156.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-3-crop-575-8-180-30/frame-0156.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/angela-3-crop-600-10-150-23/frame-0156.png"
+            ]
+          }
+        }
+      ],
+      "notes": [
+        "No persistent cooldown overlay shown; not evidence of zero cooldown.",
+        "Caster remains at same position during this recorded channel, but movement input is unavailable: movement lock and rotation speed not proven.",
+        "Beam-visible duration approximately 3.067 s (3.033\u20133.100 s sampling interval); cast proxy to beam onset approximately 0.233 s.",
+        "Target health has an upward step (7625 at frame 72 to 7815 at frame 75), so healing confounds damage formula inference. Selected HP reads manually validated."
+      ],
+      "selectedTargetHP": {
+        "64": 7836,
+        "72": 7625,
+        "75": 7815,
+        "80": 7588,
+        "88": 7345,
+        "96": 7086,
+        "102": 6811,
+        "110": 6520,
+        "118": 6213,
+        "126": 5891,
+        "134": 5554,
+        "139": 5218,
+        "148": 4884,
+        "156": 4884
+      }
+    },
+    "hou-yi-1": {
+      "sourceKey": "hou-yi-1",
+      "casterLevel": 15,
+      "displayedCooldown": 8,
+      "events": [],
+      "notes": [
+        "Left-censored: skill already on cooldown 8 in first encoded frame. Actual activation time and initial cooldown unknown.",
+        "Glowing/enhanced attacks and multiple target lines visible, but this clip alone does not establish total buff duration, projectile count per target, or exact attack cadence."
+      ]
+    },
+    "hou-yi-2": {
+      "sourceKey": "hou-yi-2",
+      "casterLevel": 15,
+      "displayedCooldown": 4,
+      "events": [
+        {
+          "name": "cast proxy: cooldown mask starts",
+          "boundaryFrames": [
+            14,
+            15
+          ],
+          "boundaryPtsSeconds": [
+            0.466667,
+            0.5
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "14": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/hou-yi-2-crop-950-430-150-140/frame-0014.png"
+            ],
+            "15": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/hou-yi-2-crop-520-80-480-400/frame-0015.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/hou-yi-2-crop-950-430-150-140/frame-0015.png"
+            ]
+          }
+        },
+        {
+          "name": "first impact flash and damage number",
+          "boundaryFrames": [
+            37,
+            38
+          ],
+          "boundaryPtsSeconds": [
+            1.233333,
+            1.266667
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "37": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/hou-yi-2-crop-630-100-330-330/frame-0037.png"
+            ],
+            "38": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/hou-yi-2-crop-630-100-330-330/frame-0038.png"
+            ]
+          }
+        }
+      ],
+      "notes": [
+        "Cast proxy to first impact approximately 0.767 s (0.733\u20130.800 s bounds). Target level 15.",
+        "First upward-arrow effect at approximately frame 21; ground marker around frame 24. Movement commands unavailable, so slow duration not established."
+      ]
+    },
+    "hou-yi-3": {
+      "sourceKey": "hou-yi-3",
+      "casterLevel": 15,
+      "displayedCooldown": 28,
+      "events": [
+        {
+          "name": "cast proxy: cooldown mask starts",
+          "boundaryFrames": [
+            3,
+            4
+          ],
+          "boundaryPtsSeconds": [
+            0.1,
+            0.133333
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "3": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/hou-yi-3-crop-1100-340-160-160/frame-0003.png"
+            ],
+            "4": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/hou-yi-3-crop-1100-340-160-160/frame-0004.png"
+            ]
+          }
+        },
+        {
+          "name": "first projectile/bow glow",
+          "boundaryFrames": [
+            12,
+            13
+          ],
+          "boundaryPtsSeconds": [
+            0.4,
+            0.433333
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "12": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/hou-yi-3-crop-1100-340-160-160/frame-0012.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/hou-yi-3-crop-510-70-540-450/frame-0012.png"
+            ],
+            "13": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/hou-yi-3-crop-1100-340-160-160/frame-0013.png",
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/hou-yi-3-crop-510-70-540-450/frame-0013.png"
+            ]
+          }
+        },
+        {
+          "name": "first target stun spiral",
+          "boundaryFrames": [
+            21,
+            22
+          ],
+          "boundaryPtsSeconds": [
+            0.7,
+            0.733333
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "21": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/hou-yi-3-crop-510-70-540-450/frame-0021.png"
+            ],
+            "22": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/hou-yi-3-crop-510-70-540-450/frame-0022.png"
+            ]
+          }
+        },
+        {
+          "name": "first target impact flash/damage number",
+          "boundaryFrames": [
+            23,
+            24
+          ],
+          "boundaryPtsSeconds": [
+            0.766667,
+            0.8
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "23": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/hou-yi-3-crop-510-70-540-450/frame-0023.png"
+            ],
+            "24": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/hou-yi-3-crop-510-70-540-450/frame-0024.png"
+            ]
+          }
+        },
+        {
+          "name": "stun spiral disappears",
+          "boundaryFrames": [
+            50,
+            51
+          ],
+          "boundaryPtsSeconds": [
+            1.666667,
+            1.7
+          ],
+          "eventWindow": "(first boundary, second boundary]",
+          "comment": "",
+          "retainedFrames": {
+            "50": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/hou-yi-3-crop-510-70-540-450/frame-0050.png"
+            ],
+            "51": [
+              "/Users/teodev/Developer/hok-reference/hero-videos/measurements/hou-yi-3-crop-510-70-540-450/frame-0051.png"
+            ]
+          }
+        }
+      ],
+      "notes": [
+        "Target level 15. First projectile glow follows cast proxy by approximately 0.300 s, then travels.",
+        "Stun marker begins approximately 0.600 s after cast proxy; damage flash follows approximately 0.667 s after cast proxy.",
+        "Marker-visible span approximately 0.967 s at this one scene distance. Cannot recover world speed, minimum stun, or distance-to-stun formula."
+      ]
+    }
+  },
+  "reproductionTool": "tools/reference/inspect_skill_videos.py",
+  "selectedFramesRoot": "/Users/teodev/Developer/hok-reference/hero-videos/measurements"
+}

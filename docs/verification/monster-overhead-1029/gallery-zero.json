@@ -1,0 +1,37 @@
+{
+  "fill": "0",
+  "profiles": [
+    {
+      "cells": 1,
+      "compositingPolicy": "source-order-then-local-z-affine-cells",
+      "draws": 1,
+      "fillAdapter": "ordinary-single-bar-current-over-maximum",
+      "profile": "7",
+      "triangles": 2
+    },
+    {
+      "cells": 18,
+      "compositingPolicy": "source-order-then-local-z-affine-cells",
+      "draws": 18,
+      "fillAdapter": "ordinary-single-bar-current-over-maximum",
+      "profile": "8",
+      "triangles": 36
+    },
+    {
+      "cells": 2,
+      "compositingPolicy": "source-order-then-local-z-affine-cells",
+      "draws": 2,
+      "fillAdapter": "ordinary-single-bar-current-over-maximum",
+      "profile": "4:soulGrow",
+      "triangles": 4
+    },
+    {
+      "cells": 18,
+      "compositingPolicy": "source-order-then-local-z-affine-cells",
+      "draws": 18,
+      "fillAdapter": "ordinary-single-bar-current-over-maximum",
+      "profile": "4",
+      "triangles": 36
+    }
+  ]
+}

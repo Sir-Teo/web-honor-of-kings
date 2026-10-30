@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Join shipped metadata, registered method pointers and native Sprite accessors."""
+import argparse,hashlib,json,sqlite3,struct,subprocess,sys
+from pathlib import Path
+from elftools.elf.elffile import ELFFile
+from capstone import Cs,CS_ARCH_ARM64,CS_MODE_LITTLE_ENDIAN
+p=argparse.ArgumentParser();p.add_argument('--capture',action='store_true',help='Read only exact listed code ranges from existing authorized process');a=p.parse_args();root=Path(__file__).resolve().parents[2];ref=Path('/Users/teodev/Developer/hok-reference');recovered=ref/'recovered';outdir=recovered/'ui-quad-proof';outdir.mkdir(exist_ok=True);b=(recovered/'global-metadata-o0.dat').read_bytes();so,sl=struct.unpack_from('<II',b,24);to,tl=struct.unpack_from('<II',b,160);mo,ml=struct.unpack_from('<II',b,48)
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def string(i):p=so+i;return b[p:b.index(0,p)].decode()
+def typeinfo(i):
+ r=struct.unpack_from('<8I8i8H2I',b,to+i*88);methods=[]
+ for mi in range(r[9],r[9]+r[16]):
+  m=struct.unpack_from('<6I4H',b,mo+mi*32);methods.append({'index':mi,'name':string(m[0]),'flags':m[6],'virtualSlot':m[8]})
+ return {'index':i,'name':string(r[0]),'namespace':string(r[1]),'byvalTypeIndex':r[2],'parentTypeIndex':r[4],'methods':methods}
+child=typeinfo(30334);image=typeinfo(54466);graphic=typeinfo(54453);assert child['parentTypeIndex']==image['byvalTypeIndex'];assert not any(m['name']in ['OnPopulateMesh','GenerateSimpleSprite']for m in child['methods']);assert next(m for m in graphic['methods']if m['name']=='get_color')['virtualSlot']==22
+class Binary:
+ def __init__(self,path):
+  self.path=path;self.raw=path.read_bytes()
+  with path.open('rb')as f:
+   e=ELFFile(f);self.segments=[dict(s.header)for s in e.iter_segments()if s['p_type']=='PT_LOAD'];self.reloc={r['r_offset']:r['r_addend']for r in e.get_section_by_name('.rela.dyn').iter_relocations()}
+ def read(self,va,n):
+  s=next(s for s in self.segments if s['p_vaddr']<=va and va+n<=s['p_vaddr']+s['p_filesz']);o=s['p_offset']+va-s['p_vaddr'];return self.raw[o:o+n]
+il=Binary(recovered/'libil2cpp-valid.so');unity=Binary(recovered/'libunity-valid.so');md=Cs(CS_ARCH_ARM64,CS_MODE_LITTLE_ENDIAN);ui=sqlite3.connect(recovered/'native-ui-method-map.sqlite');prior=sqlite3.connect(recovered/'native-method-map-expanded.sqlite');slots=sqlite3.connect(recovered/'runtime-pointer-slots.sqlite')
+ranges=[('Image.OnPopulateMesh',il,0xbfdc718,0x154,0x714e820000),('Image.GenerateSimpleSprite',il,0xbfdcd94,0x350,0x714e820000),('Image.GetDrawingDimensions',il,0xbfdc1fc,0x2e8,0x714e820000),('Graphic.get_color',il,0xbfd3940,12,0x714e820000),('Image.get_type',il,0xbfdae00,8,0x714e820000),('Image.get_useSpriteMesh',il,0xbfdb314,8,0x714e820000),('Sprite.GetOuterUVs.tail',unity,0x9cb430,0x38,0x7176451000),('Sprite.GetPadding',unity,0x9cb470,0x30,0x7176451000),('Sprite.GetTextureRect',unity,0x9caf34,0x20,0x7176451000),('Sprite.GetTextureRectOffset',unity,0x9caf5c,0x20,0x7176451000),('Sprite.get_rect',unity,0x9cc064,0x20,0x7176451000)]
+evidence=[]
+for name,bin,rva,size,bias in ranges:
+ target=outdir/(name+'.bin')
+ if a.capture:
+  subprocess.run([sys.executable,str(Path(__file__).with_name('read_android_process_bytes.py')),'--adb',str(ref/'android-runtime/sdk/platform-tools/adb'),'--serial','emulator-5554','--package','com.levelinfinite.sgameGlobal.midaspay','--pid','3236','--address',hex(bias+rva),'--length',str(size),'--output',str(target)],check=True,stdout=subprocess.DEVNULL)
+ receipt=json.loads(target.with_suffix('.bin.json').read_text());assert sha(target)==receipt['sha256'];assert target.read_bytes()==bin.read(rva,size),(name,'runtime differs from retained source')
+ evidence.append({'name':name,'rva':hex(rva),'size':size,'sourceLibrary':bin.path.name,'sourceCodeSha256':hashlib.sha256(bin.read(rva,size)).hexdigest(),'runtimeReceipt':str(target.with_suffix('.bin.json')),'runtimeMatchesSource':True,'instructions':[{'rva':hex(i.address),'op':i.mnemonic+' '+i.op_str}for i in md.disasm(bin.read(rva,size),rva)]})
+slotproof=[]
+for slot in [0xec42398,0xec424b0,0xec424f0,0xec424f8,0xec34ff0,0xec34ff8,0xec42200,0xec57158,0xec57168,0xec34e38,0xec34e40,0xec34f98,0xec34fa0]:
+ target=slots.execute('select target_rva from slots where slot_rva=?',(slot,)).fetchone()[0];names=ui.execute('select type_name,name from methods where rva=?',(target,)).fetchall()+prior.execute('select type_name,name from methods where rva=?',(target,)).fetchall();slotproof.append({'slotRva':hex(slot),'targetRva':hex(target),'registeredNames':names})
+# libunity arrays pair by a constant displacement; three cached targets independently agree.
+registration=[]
+for name,namecell,functioncell,func in [('GetTextureRect_Injected',0x1c08cc0,0x1c10510,0x9caf34),('GetTextureRectOffset_Injected',0x1c08cc8,0x1c10518,0x9caf5c),('GetOuterUVs_Injected',0x1c08cd8,0x1c10528,0x9cb20c),('GetPadding_Injected',0x1c08ce0,0x1c10530,0x9cb470),('get_rect_Injected',0x1c08d00,0x1c10550,0x9cc064)]:
+ assert functioncell-namecell==0x7850 and unity.reloc[functioncell]==func;nativeName=unity.read(unity.reloc[namecell],150).split(b'\0')[0].decode();assert nativeName=='UnityEngine.Sprite::'+name;registration.append({'name':nativeName,'nameArrayCell':hex(namecell),'functionArrayCell':hex(functioncell),'targetRva':hex(func)})
+proof={'schemaVersion':1,'staticArtifactApkSha256':'1704febca36a0540b23780a7cf76bba5af9fff37f846444b4f8b55be11387e6f','staticArtifactVersion':'12.1.1.6','authority':'shipped artifact metadata/static instructions plus bounded passive registered pointers and code-byte comparisons; no target calls/mutations','metadataSha256':hashlib.sha256(b).hexdigest(),'libraryHashes':{x.path.name:sha(x.path)for x in [il,unity]},'cuiImage':child,'baseImage':image,'graphicColor':next(m for m in graphic['methods']if m['name']=='get_color'),'registeredMethodManifest':{'path':str(ref/'android-runtime/registered-ui-methods/manifest.json'),'sha256':sha(ref/'android-runtime/registered-ui-methods/manifest.json')},'callSlots':slotproof,'nativeSpriteRegistration':registration,'code':evidence,'conclusions':{'override':'CUIImage inherits Image and has no mesh population/generation override. Its declared methods include loading and dirty-flag overrides only.','simpleDispatch':'Image m_Type0 and m_UseSpriteMesh0 select GenerateSimpleSprite; field offsets0xe8 and0x105 verified by named getter bodies.','quad':'GenerateSimpleSprite calls GetDrawingDimensions and DataUtility.GetOuterUV, appends four vertices in bottom-left/top-left/top-right/bottom-right order, then triangles[0,1,2],[2,3,0].','tint':'Graphic.get_color virtual slot22 returns RGBA floats at+0x20..0x2c; GenerateSimpleSprite converts it to Color32 for every vertex. CUIImage declares no color getter override.','nativeFields':'Native Sprite.get_rect returns16bytes at+0x38; GetTextureRect returns16bytes at+0x90; GetTextureRectOffset returns8bytes at+0xa0. Binding array identities prove these labels.','padding':'GetPadding returns offsetXY at+0xa0 and sourceRect.size at+0x40 minus (textureRect.size at+0x98 +offsetXY). This matches exported trim padding exactly.','uv':'GetOuterUV returns textureRect.xy and textureRect.xy+size multiplied by texture texel-size and Sprite.downscaleMultiplier. All selected serialized sprites have downscaleMultiplier1.','dimension':'GetDrawingDimensions divides padding by rounded sourceSprite rect width/height and applies those fractions to GetPixelAdjustedRect. PreserveAspect conditional is false in selected sources.'},'limits':['Active gameplay pixel-adjusted rectangles, safe areas and runtime tint/material overrides remain unobserved.','CPU PNG bilinear sampling and fractional edge coverage are derivatives; native GPU color space/filter/rasterization parity is not claimed.','Material/shader/CanvasGroup effects remain distinct from quad geometry and per-vertex color.']}
+(root/'public/reference/native-hud-layout/native-image-quad-proof.json').write_text(json.dumps(proof,indent=2)+'\n');print('verified static/runtime code ranges',len(evidence),'registered call slots',len(slotproof))

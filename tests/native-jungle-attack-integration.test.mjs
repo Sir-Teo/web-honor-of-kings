@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+import {assertImplementationSupersessions} from './helpers/integration-chain.mjs';
+const path='public/reference/native-jungle-combat/jungle-attack-integration.json';
+const raw=await readFile(path),p=JSON.parse(raw),sha=b=>createHash('sha256').update(b).digest('hex');
+const DIGEST='cd05b5f4a55fef165cfa6919ef9011e5ee2f09a69e41ef837a9139f7eaaa1a6d';
+const stage={proofPath:path,proofSha256:DIGEST},load=async path=>JSON.parse(await readFile(path));
+const check=async row=>assert.equal(sha(await readFile(row.path)),row.sha256,row.path);
+
+test('attack seal authenticates twelve source proofs, twenty helper/profile roles and nine profile edges',async()=>{
+ assert.equal(sha(raw),DIGEST);assert.equal(p.dependencies.length,13);assert.equal(p.implementation.length,22);assert.equal(p.profileBindings.length,9);
+ for(const row of [...p.dependencies,...p.implementation,...p.sourceArtifactsUnchanged,...p.sourceDependenciesUnchanged])await check(row);
+ assert.deepEqual(p.implementation.filter(r=>['game','loader','gameplay','slow','slowProfile'].includes(r.role)).map(r=>[r.role,r.sha256]),[
+  ['game','5f2c74d58f9a984b4254a7716624a88a6c3998eb403205b8f35425ac70b16f03'],
+  ['loader','0fa9887bffff87a466de3a48ebd2d528072a3ed0febda89f74bec6eadc8cc766'],
+  ['gameplay','4164af6b34cb650ef7da1ef7d990b973a51927d0f0a68d33e7e34617c365c1af'],
+  ['slow','b08fb5e3a1d90a590eed0cc3469ac87ca99ad276f1b1d50eb5bfc1f0278c2b13'],
+  ['slowProfile','cfeef079179750914e1dbcb47ba3b55885da73b2b63922aac3e2bdb70dea5672']]);
+ for(const row of p.profileBindings){
+  await check(row);const match=(await readFile(row.path,'utf8')).match(new RegExp('export const '+row.constant+'\\s*=\\s*(.*?) as const;','s'));
+  assert.ok(match);assert.deepEqual(JSON.parse(match[1]),row.source);
+  let target=row.source.url??row.source.path;if(target.startsWith('/'))target='public'+target;
+  assert.ok([...p.dependencies,...p.sourceDependenciesUnchanged].some(r=>r.path===target&&r.sha256===row.source.sha256));
+ }
+ assert.equal(p.dependencies.find(r=>r.name==='projectile-slow').sha256,'67f7baeb9a8ddd830be425572a15a190dc59408fa9d564b52ccdc1e24e052b24');
+ assert.equal(p.dependencies.find(r=>r.name==='projectile-slow-auxiliary').sha256,'bd14ae70d66b55f89e1220d30da3478508fb7bd57f4381b45d8fd3a8366b105a');
+});
+
+test('Game and loader have exact explicit predecessors while all historical aliases remain authenticated',async()=>{
+ assert.equal(p.supersessions.length,2);
+ const game=p.supersessions.find(r=>r.path==='src/game.ts');assert.deepEqual(game.historical,[{proofPath:'public/reference/native-entities/passive-battle-gold-integration.json',proofSha256:'176fb628ec8e4063e8812bf2b457eb0d31280d76f949d15578f9349e0e365b1b',collection:'implementation',role:'game',sha256:'f6ca91ea66c91165804784d59fd5ea674634adefd485b65b3335e1ce49a974db'}]);
+ const loader=p.supersessions.find(r=>r.path==='src/native-jungle.ts');assert.deepEqual(loader.historical.map(r=>[r.proofPath,r.collection,r.role,r.sha256]),[
+  ['public/reference/native-entities/jungle-alternate-integration.json','implementation','loader','b1edc88e2248bfa8f16471798163e21a64f669418411fcbf1b2cd67e324aa0d5'],
+  ['public/reference/native-hud-overhead/monster-overhead-integration.json','historicalConsumersUnchanged','loader','b1edc88e2248bfa8f16471798163e21a64f669418411fcbf1b2cd67e324aa0d5']]);
+ for(const chain of p.supersessions)for(const h of chain.historical){const old=await load(h.proofPath),row=old[h.collection].find(r=>r.path===chain.path);assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:[stage]}),chain.current);}
+ const gold=await load(p.dependencies[0].path);assert.deepEqual(p.preservedHistoricalBindings,gold.preservedHistoricalBindings);assert.equal(p.preservedHistoricalBindings.length,29);
+ for(const b of p.preservedHistoricalBindings){await check({path:b.proofPath,sha256:b.proofSha256});assert.deepEqual((await load(b.proofPath))[b.collection].filter(r=>r.path===b.historical.path),[b.historical]);
+  if(b.terminal.path==='src/native-jungle.ts')assert.deepEqual(await assertImplementationSupersessions({proofPath:b.proofPath,proofSha256:b.proofSha256,collection:b.collection,row:b.historical,stages:[stage]}),loader.current);else await check(b.terminal);
+ }
+ for(const key of ['xpImplementationsUnchanged','rewardImplementationsUnchanged','previousCampImplementationsUnchanged','xpFixtureHelpersUnchanged','historicalCheckpointsUnchanged']){assert.deepEqual(p[key],gold[key]);for(const row of p[key])await check(row);}
+ assert.deepEqual(p.goldImplementationsUnchanged,gold.implementation.filter(r=>r.path!=='src/game.ts'));for(const row of p.goldImplementationsUnchanged)await check(row);
+ assert.deepEqual(p.sourceCampBindingsUnchanged,gold.sourceCampBindingsUnchanged);for(const rows of Object.values(p.sourceCampBindingsUnchanged))for(const row of rows)await check(row);
+ assert.equal(sha(await readFile('src/main.ts')),'59968ef566588b3e7c1dcb395ec4c8aecdbe339706ceda4ccdc80fb1ec9ae197');assert.equal(sha(await readFile('src/native-battlefield.ts')),'4440cb89d091cb60b564a7de8af0e86ad0cc17361833fcae3e4c197b80317270');
+});
+
+test('GOLD2319 and earlier checkpoints remain historical without claiming complete native scheduling or delivery',async()=>{
+ const h=p.historicalGoldValidation;assert.equal(h.sha256,'fe16192b3c04a85be37371e7283d70cd7dc3635da1e17c1fd71e61763b6bd2b9');await check(h);const gold=await load(h.path);
+ const recorded=['proofs','implementation','verificationImplementation','fixtureSourceBindings','browserArtifacts'].flatMap(collection=>gold[collection].map(r=>({collection,...r})));recorded.push({collection:'fixtureBundle',...gold.fixtureBundle});
+ assert.deepEqual(h.recordedBindings,recorded);assert.equal(recorded.length,30);assert.deepEqual(h.counts,{tests:2319,pass:2319});assert.equal(gold.tests.counts.tests,gold.tests.counts.pass);
+ assert.equal(recorded.find(r=>r.path==='src/game.ts').sha256,'f6ca91ea66c91165804784d59fd5ea674634adefd485b65b3335e1ce49a974db');assert.match(h.scope,/recorded versions/);
+ assert.deepEqual(h.browserArtifactsUnchanged,gold.browserArtifacts);for(const row of h.browserArtifactsUnchanged)await check(row);
+ await check(p.historicalXpValidation);for(const row of p.historicalXpValidation.browserArtifactsUnchanged)await check(row);
+ for(const row of [...p.goldDependenciesUnchanged,...p.historicalDependenciesUnchanged])await check(row);
+ assert.equal(p.admission.selectedOrdinaryRoots,14);assert.equal(p.admission.configuredOrdinaryCampMembers,20);assert.equal(p.admission.historicalProofsRewritten,false);
+ for(const key of ['fullNativeAiSchedulerInstalled','observedNativeAcceptedRootRateInstalled','fullNativeHurtPipelineInstalled','nativeProjectileRenderingParity'])assert.equal(p.admission[key],false);
+});
+
+test('frozen generator regenerates the same seal and refuses an absent production freeze',async()=>{
+ await check(p.generator);await check(p.testChainVerifier);assert.equal(p.testChainVerifier.sha256,'561bb028481fdbfd788cd4d0d7eda3319539194a92361e4c61e720b4daa271f1');
+ const args=[p.generator.path,'--source-frozen','--game-sha256',p.implementation.find(r=>r.role==='game').sha256,'--loader-sha256',p.implementation.find(r=>r.role==='loader').sha256];
+ for(const row of p.dependencies.filter(r=>r.name!=='historicalGold'))args.push('--attack-proof',`${row.name}=${row.path}=${row.sha256}`);
+ for(const row of p.implementation.filter(r=>!['game','loader'].includes(r.role)))args.push('--helper',`${row.role}=${row.path}`,'--helper-sha256',`${row.role}=${row.sha256}`);
+ for(const row of p.profileBindings)args.push('--profile-binding',`${p.implementation.find(r=>r.path===row.path).role}=${row.constant}`);
+ const rejected=spawnSync('python3',args.filter(r=>r!=='--source-frozen'),{encoding:'utf8'});assert.notEqual(rejected.status,0);assert.match(rejected.stderr,/Explicit parent production source freeze is required/);
+ const replay=spawnSync('python3',args,{encoding:'utf8'});assert.equal(replay.status,0,replay.stderr);assert.equal(JSON.parse(replay.stdout).sha256,DIGEST);assert.equal(sha(await readFile(path)),DIGEST);
+});

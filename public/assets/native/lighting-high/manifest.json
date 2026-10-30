@@ -1,0 +1,6364 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "fileKey": "61e622bd938c15ee",
+    "pathId": "-8830888297929178839",
+    "sha256": "c0c500e5b6319c110a8e119807b5827b94528c754fe9c65003bc9b184446b5ae",
+    "name": "ART_Valley_01_High"
+  },
+  "highSceneManifestSha256": "61427d44aa8ae41b3f07528333c4a68361e9c56e3f67adbff3b19163e04f9473",
+  "referenceProof": {
+    "path": "/reference/native-lighting/artist-reference-proof.json",
+    "sha256": "134f80dc0d7db2b5d779a8057972039bf8ec09f52154c33b708983f6194839aa",
+    "status": "verified",
+    "ordinal": 5
+  },
+  "textures": {
+    "9aa6647ac875717f:-8322784623742815953": {
+      "file": "ART_Valley_01_V94_Edit_Normalmap_00_High-9aa6647ac875717f.png",
+      "sha256": "77f701d36979a0899a72cbc9c2b2d9893aeee21465b89041dc50a051c11153fb",
+      "source": {
+        "fileKey": "9aa6647ac875717f",
+        "pathId": "-8322784623742815953",
+        "sha256": "aaf4da80deac4d214ba84625e8db2af69cb6f34a43dec9bc2ae01e6b11014093"
+      },
+      "streamKey": "9d94b544afe1d57d",
+      "streamSha256": "a60ad375a738c5c69102b4a20bbde2313488e65faeed4b6e378db9c5a5a48ab3",
+      "name": "ART_Valley_01_V94_Edit_Normalmap_00_High",
+      "width": 1024,
+      "height": 1024,
+      "m_ColorSpace": 1,
+      "m_LightmapFormat": 0,
+      "m_TextureFormat": 50,
+      "textureSettings": {
+        "m_FilterMode": 1,
+        "m_Aniso": 1,
+        "m_MipBias": 0.0,
+        "m_WrapU": 1,
+        "m_WrapV": 1,
+        "m_WrapW": 1
+      }
+    },
+    "2d38dc08df5561df:-6349208327008852146": {
+      "file": "ART_Valley_01_V94_Edit_Normalmap_01_High-2d38dc08df5561df.png",
+      "sha256": "2fa2f32cd34a183826670af1b5c2188e39df3ef11e601d4a252322294e7c770b",
+      "source": {
+        "fileKey": "2d38dc08df5561df",
+        "pathId": "-6349208327008852146",
+        "sha256": "5b17a09baeca0ab806b9b75c2814afb41737dde28682d1e5733d967939189f54"
+      },
+      "streamKey": "2ca75edc3e6de6e0",
+      "streamSha256": "2039c6aa9692c8d82db411e8921f08044e0328b6e2e4f36fa049af7526d5801d",
+      "name": "ART_Valley_01_V94_Edit_Normalmap_01_High",
+      "width": 1024,
+      "height": 1024,
+      "m_ColorSpace": 1,
+      "m_LightmapFormat": 0,
+      "m_TextureFormat": 51,
+      "textureSettings": {
+        "m_FilterMode": 1,
+        "m_Aniso": 1,
+        "m_MipBias": 0.0,
+        "m_WrapU": 1,
+        "m_WrapV": 1,
+        "m_WrapW": 1
+      }
+    },
+    "240206a436bba143:1124709082409885957": {
+      "file": "ART_Valley_01_V94_Edit_Normalmap_02_High-240206a436bba143.png",
+      "sha256": "83976946359422d563596873d14501a2878e59e3d0c63f4a6720e8a8964aa86f",
+      "source": {
+        "fileKey": "240206a436bba143",
+        "pathId": "1124709082409885957",
+        "sha256": "2bd5281603bd2dfc17ed297d3a70cee80d3c1dd7f07fe8294574c6f48d43cda1"
+      },
+      "streamKey": "11ec131a239370c9",
+      "streamSha256": "3e9538c7bac786b9344c319b87538e8a17c8681b6697d860e4b11841970222e3",
+      "name": "ART_Valley_01_V94_Edit_Normalmap_02_High",
+      "width": 1024,
+      "height": 1024,
+      "m_ColorSpace": 1,
+      "m_LightmapFormat": 0,
+      "m_TextureFormat": 51,
+      "textureSettings": {
+        "m_FilterMode": 1,
+        "m_Aniso": 1,
+        "m_MipBias": 0.0,
+        "m_WrapU": 1,
+        "m_WrapV": 1,
+        "m_WrapW": 1
+      }
+    },
+    "e1bcf39913b3c039:-6939789402400530977": {
+      "file": "ART_Valley_01_V94_Edit_Normalmap_03_High-e1bcf39913b3c039.png",
+      "sha256": "3bbad62f2144e1cf26ad0f549fcd9e46617cf90411f3ae73936f925619f9f198",
+      "source": {
+        "fileKey": "e1bcf39913b3c039",
+        "pathId": "-6939789402400530977",
+        "sha256": "aaa2fc2a994191c48fb37b6b0726dbe2e894d587d2a96a4d35b17e5516f842f0"
+      },
+      "streamKey": "00ae7f7cd2007406",
+      "streamSha256": "20b1e8eb9370247f7bc01ba2770910f817226f1cff5b90725410be75b8320826",
+      "name": "ART_Valley_01_V94_Edit_Normalmap_03_High",
+      "width": 1024,
+      "height": 1024,
+      "m_ColorSpace": 1,
+      "m_LightmapFormat": 0,
+      "m_TextureFormat": 51,
+      "textureSettings": {
+        "m_FilterMode": 1,
+        "m_Aniso": 1,
+        "m_MipBias": 0.0,
+        "m_WrapU": 1,
+        "m_WrapV": 1,
+        "m_WrapW": 1
+      }
+    },
+    "7821900daaf15cbc:803491418172184231": {
+      "file": "ART_Valley_01_V94_Edit_Normalmap_04_High-7821900daaf15cbc.png",
+      "sha256": "a570557c09f2e444cbc8a45730b24424b16b7de06aa7371238eb8750a3495a53",
+      "source": {
+        "fileKey": "7821900daaf15cbc",
+        "pathId": "803491418172184231",
+        "sha256": "97e6f86ddc58cf9cc3bd9c23aa86f69f67062f2659638e195c7cbbed9854b9c4"
+      },
+      "streamKey": "862a3b25941a8507",
+      "streamSha256": "f9e7b16fdc9d892da9519351d90588da8519a8709c48de5bb59bc970a9a069ce",
+      "name": "ART_Valley_01_V94_Edit_Normalmap_04_High",
+      "width": 1024,
+      "height": 1024,
+      "m_ColorSpace": 1,
+      "m_LightmapFormat": 0,
+      "m_TextureFormat": 51,
+      "textureSettings": {
+        "m_FilterMode": 1,
+        "m_Aniso": 1,
+        "m_MipBias": 0.0,
+        "m_WrapU": 1,
+        "m_WrapV": 1,
+        "m_WrapW": 1
+      }
+    },
+    "941e6d7bc668c937:-236631422067330364": {
+      "file": "ART_Valley_01_V94_Edit_Normalmap_05_High-941e6d7bc668c937.png",
+      "sha256": "1de68ab3638f3e09f4f0ca17c4855e2311c25118a37bfd0b8ff6749371fe098f",
+      "source": {
+        "fileKey": "941e6d7bc668c937",
+        "pathId": "-236631422067330364",
+        "sha256": "0291dabf528489780ff5d2fd73fde0bb0e1906db035d8730b022ada43e5eaf48"
+      },
+      "streamKey": "88e95e585a90ba27",
+      "streamSha256": "a3cc534b2fdf628ee088297733ae61ed890ae9cd1b2053f69ebe86bca192ff4e",
+      "name": "ART_Valley_01_V94_Edit_Normalmap_05_High",
+      "width": 1024,
+      "height": 1024,
+      "m_ColorSpace": 1,
+      "m_LightmapFormat": 0,
+      "m_TextureFormat": 51,
+      "textureSettings": {
+        "m_FilterMode": 1,
+        "m_Aniso": 1,
+        "m_MipBias": 0.0,
+        "m_WrapU": 1,
+        "m_WrapV": 1,
+        "m_WrapW": 1
+      }
+    },
+    "80b8ce5b92154947:706018578510210954": {
+      "file": "ART_Valley_01_V94_Edit_Normalmap_06_High-80b8ce5b92154947.png",
+      "sha256": "6d172ea436c3addad07f7164034e66ac72c3d683189b3f867c36e6bd747a977c",
+      "source": {
+        "fileKey": "80b8ce5b92154947",
+        "pathId": "706018578510210954",
+        "sha256": "bf0d8bbad16ad29f38a3e5457ccc72e4fc9d5c34328cab7b8221fdf3b6907992"
+      },
+      "streamKey": "567571c7447ad802",
+      "streamSha256": "56592867b0125995373243075b337b55c294799d1644251f051138172b2e75a7",
+      "name": "ART_Valley_01_V94_Edit_Normalmap_06_High",
+      "width": 1024,
+      "height": 1024,
+      "m_ColorSpace": 1,
+      "m_LightmapFormat": 0,
+      "m_TextureFormat": 51,
+      "textureSettings": {
+        "m_FilterMode": 1,
+        "m_Aniso": 1,
+        "m_MipBias": 0.0,
+        "m_WrapU": 1,
+        "m_WrapV": 1,
+        "m_WrapW": 1
+      }
+    },
+    "62b8374e7053b73e:7431659558082013674": {
+      "file": "ART_Valley_01_V94_Edit_Normalmap_07_High-62b8374e7053b73e.png",
+      "sha256": "71a18166b686a607515e7f13b7d6c9c3d1d6caa7864ff0317011137f5a183a39",
+      "source": {
+        "fileKey": "62b8374e7053b73e",
+        "pathId": "7431659558082013674",
+        "sha256": "5771ae84fb40ef1424d68e25a414cdc06edce19f1bbe092fe554d877c82cba21"
+      },
+      "streamKey": "df4973de2da70674",
+      "streamSha256": "2ee115fe1d616ced1cdc028183692ffa6181e476f6f94ea02d5adc76a22218e1",
+      "name": "ART_Valley_01_V94_Edit_Normalmap_07_High",
+      "width": 1024,
+      "height": 1024,
+      "m_ColorSpace": 1,
+      "m_LightmapFormat": 0,
+      "m_TextureFormat": 51,
+      "textureSettings": {
+        "m_FilterMode": 1,
+        "m_Aniso": 1,
+        "m_MipBias": 0.0,
+        "m_WrapU": 1,
+        "m_WrapV": 1,
+        "m_WrapW": 1
+      }
+    },
+    "0963ee453b10734e:2268338239163938521": {
+      "file": "ART_Valley_01_V94_Edit_Normalmap_08_High-0963ee453b10734e.png",
+      "sha256": "1bdaec51ea0bfe4b3d223bd13d893298c3283a39070c99d2f74d34fb9b0cba5c",
+      "source": {
+        "fileKey": "0963ee453b10734e",
+        "pathId": "2268338239163938521",
+        "sha256": "d4dab378a073469f50cbfc62042d5625b4d40870c2acabc6b4f5d235340de9c9"
+      },
+      "streamKey": "bd1181dacf1336dd",
+      "streamSha256": "09d0515c8b8fa7df4507a25ccbe27fd5a8d5c6737bb2276b2871567b42067b41",
+      "name": "ART_Valley_01_V94_Edit_Normalmap_08_High",
+      "width": 1024,
+      "height": 1024,
+      "m_ColorSpace": 1,
+      "m_LightmapFormat": 0,
+      "m_TextureFormat": 51,
+      "textureSettings": {
+        "m_FilterMode": 1,
+        "m_Aniso": 1,
+        "m_MipBias": 0.0,
+        "m_WrapU": 1,
+        "m_WrapV": 1,
+        "m_WrapW": 1
+      }
+    },
+    "131dedbae130ca0d:6774830273234206603": {
+      "file": "ART_Valley_01_V94_Edit_Normalmap_09_High-131dedbae130ca0d.png",
+      "sha256": "1be8a10f314a144b2f7db9e278027da63b057b3f0ed4f5b7a5e3ed1057f4cabf",
+      "source": {
+        "fileKey": "131dedbae130ca0d",
+        "pathId": "6774830273234206603",
+        "sha256": "64886a74aa5e42764ce70583a72086323f433c0255c2a6ff6b0c2dfe68468d64"
+      },
+      "streamKey": "9d3ed708af25b20b",
+      "streamSha256": "5ad9cce538765b9dbb90a01d0fa541f17383e441c99c05d67f473f6b18c847fd",
+      "name": "ART_Valley_01_V94_Edit_Normalmap_09_High",
+      "width": 1024,
+      "height": 1024,
+      "m_ColorSpace": 1,
+      "m_LightmapFormat": 0,
+      "m_TextureFormat": 51,
+      "textureSettings": {
+        "m_FilterMode": 1,
+        "m_Aniso": 1,
+        "m_MipBias": 0.0,
+        "m_WrapU": 1,
+        "m_WrapV": 1,
+        "m_WrapW": 1
+      }
+    },
+    "5424931346e796c7:-8435083086190771086": {
+      "file": "ART_Valley_01_V94_Edit_Normalmap_10_High-5424931346e796c7.png",
+      "sha256": "ef2431322894dad22b855c635c6fd2c85852af8447c2d8d5dd0beb7bdd7d8381",
+      "source": {
+        "fileKey": "5424931346e796c7",
+        "pathId": "-8435083086190771086",
+        "sha256": "7f792977e5dc40e5681a316a21473b5a69df9b6ae8832a5452b58a95ae024495"
+      },
+      "streamKey": "f645a8bda48eaf4a",
+      "streamSha256": "3cad9ea769eef97b3eba0f4752044aac27acc7d03c18ce07f258f30ea395a97f",
+      "name": "ART_Valley_01_V94_Edit_Normalmap_10_High",
+      "width": 1024,
+      "height": 1024,
+      "m_ColorSpace": 1,
+      "m_LightmapFormat": 0,
+      "m_TextureFormat": 51,
+      "textureSettings": {
+        "m_FilterMode": 1,
+        "m_Aniso": 1,
+        "m_MipBias": 0.0,
+        "m_WrapU": 1,
+        "m_WrapV": 1,
+        "m_WrapW": 1
+      }
+    }
+  },
+  "entries": [
+    {
+      "objectName": "PGD_M_MYHDJianJiaTree_01_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.751953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 125,
+          "filterPathId": "-4455713508127854555",
+          "instanceName": "PGD_M_MYHDJianJiaTree_01_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDJianJiaTree_01_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.814453125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 289,
+          "filterPathId": "-4455713508127854555",
+          "instanceName": "PGD_M_MYHDJianJiaTree_01_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYWildBossATree_01",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.251953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 142,
+          "filterPathId": "-7084955990090119383",
+          "instanceName": "PGD_M_MYWildBossATree_01"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDBossBTree_02_35",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.501953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 257,
+          "filterPathId": "4394512933665954792",
+          "instanceName": "PGD_M_MYHDBossBTree_02_35"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPropsRedtTree_10_7",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.939453125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 258,
+          "filterPathId": "-1571665107057270549",
+          "instanceName": "PGD_M_MYHDPropsRedtTree_10_7"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPropsRedTree_07_50",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.876953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 98,
+          "filterPathId": "3101859145411211595",
+          "instanceName": "PGD_M_MYHDPropsRedTree_07_50"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDLairTree_01_22",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.626953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 109,
+          "filterPathId": "7869074145514292952",
+          "instanceName": "PGD_M_MYHDLairTree_01_22"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDBlueBuffTree_01_15_[0]",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.251953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 317,
+          "filterPathId": "-3046771506615645503",
+          "instanceName": "PGD_M_MYHDBlueBuffTree_01_15_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPropsRedtTree_09_46",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.001953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 180,
+          "filterPathId": "-4165233945420886178",
+          "instanceName": "PGD_M_MYHDPropsRedtTree_09_46"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDLairTree_02A_53",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.751953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 8,
+          "filterPathId": "-8803919531241819373",
+          "instanceName": "PGD_M_MYHDLairTree_02A_53"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPropsBlueTree_07_59",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.876953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 241,
+          "filterPathId": "-3448827614965561736",
+          "instanceName": "PGD_M_MYHDPropsBlueTree_07_59"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDBirdNestRockTree_01_13_[0]",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.001953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 102,
+          "filterPathId": "-1363168339518788943",
+          "instanceName": "PGD_M_MYHDBirdNestRockTree_01_13_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDBirdNestRockTree_01_13_[1]",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.126953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 232,
+          "filterPathId": "-1363168339518788943",
+          "instanceName": "PGD_M_MYHDBirdNestRockTree_01_13_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDRockATree_06",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.126953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 239,
+          "filterPathId": "6673317923701236340",
+          "instanceName": "PGD_M_MYHDRockATree_06"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDBlueBuffTree_01_15_[1]",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.376953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 236,
+          "filterPathId": "-3046771506615645503",
+          "instanceName": "PGD_M_MYHDBlueBuffTree_01_15_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTree_03",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.814453125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 202,
+          "filterPathId": "7436879032860457218",
+          "instanceName": "PGD_M_MYHDTree_03"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTree_03A",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.845703125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 359,
+          "filterPathId": "-5149641102464944484",
+          "instanceName": "PGD_M_MYHDTree_03A"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeRedBase_01_03_3",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.376953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 206,
+          "filterPathId": "-8783651163230586678",
+          "instanceName": "PGD_M_MYHDTreeRedBase_01_03_3"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_RockTree_01",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.376953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 187,
+          "filterPathId": "-6700790247990073083",
+          "instanceName": "PGD_M_RockTree_01"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_RockTree_01a",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.501953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 5,
+          "filterPathId": "-8868626758843965635",
+          "instanceName": "PGD_M_RockTree_01a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_RockTree_01b",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.626953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 320,
+          "filterPathId": "3213835116225323992",
+          "instanceName": "PGD_M_RockTree_01b"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueBaseGroup_02",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.251953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 179,
+          "filterPathId": "1601004933297247061",
+          "instanceName": "PGD_M_MYHDTreeBlueBaseGroup_02"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueBaseGroup_01",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.001953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 133,
+          "filterPathId": "-8493564320227230249",
+          "instanceName": "PGD_M_MYHDTreeBlueBaseGroup_01"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeRedBase_01_03_5_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.439453125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 76,
+          "filterPathId": "-8783651163230586678",
+          "instanceName": "PGD_M_MYHDTreeRedBase_01_03_5_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeRedBase_01_03_5_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.501953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 335,
+          "filterPathId": "-8783651163230586678",
+          "instanceName": "PGD_M_MYHDTreeRedBase_01_03_5_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeRedBase_01_03_5_[2]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.564453125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 345,
+          "filterPathId": "-8783651163230586678",
+          "instanceName": "PGD_M_MYHDTreeRedBase_01_03_5_[2]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeRedBase_01_05_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.689453125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 144,
+          "filterPathId": "527343787172938899",
+          "instanceName": "PGD_M_MYHDTreeRedBase_01_05_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueBase_01_01_22_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.751953125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 81,
+          "filterPathId": "-8955103579425305779",
+          "instanceName": "PGD_M_MYHDTreeBlueBase_01_01_22_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueBase_01_01_22_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.814453125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 341,
+          "filterPathId": "-8955103579425305779",
+          "instanceName": "PGD_M_MYHDTreeBlueBase_01_01_22_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeRedBaseGroup_02",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.751953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 280,
+          "filterPathId": "-75037362928044874",
+          "instanceName": "PGD_M_MYHDTreeRedBaseGroup_02"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeRedBase_01_03_1",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.251953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 364,
+          "filterPathId": "-8783651163230586678",
+          "instanceName": "PGD_M_MYHDTreeRedBase_01_03_1"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeRedBase_01_05_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.751953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 309,
+          "filterPathId": "527343787172938899",
+          "instanceName": "PGD_M_MYHDTreeRedBase_01_05_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeRedBase_01_03_2",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.314453125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 121,
+          "filterPathId": "-8783651163230586678",
+          "instanceName": "PGD_M_MYHDTreeRedBase_01_03_2"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeRedBase_01_03_9",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.626953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 11,
+          "filterPathId": "-8783651163230586678",
+          "instanceName": "PGD_M_MYHDTreeRedBase_01_03_9"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueBase_01_01_22_[2]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.876953125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 68,
+          "filterPathId": "-8955103579425305779",
+          "instanceName": "PGD_M_MYHDTreeBlueBase_01_01_22_[2]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeRedBaseGroup_01",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.501953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 115,
+          "filterPathId": "8343403865090297151",
+          "instanceName": "PGD_M_MYHDTreeRedBaseGroup_01"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeRedBaseGroup_03",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.126953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 101,
+          "filterPathId": "-2090949255316386513",
+          "instanceName": "PGD_M_MYHDTreeRedBaseGroup_03"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeRedBaseGroup_04",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.189453125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 240,
+          "filterPathId": "8947700712094344356",
+          "instanceName": "PGD_M_MYHDTreeRedBaseGroup_04"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueBase_01_01_22_[3]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.939453125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 10,
+          "filterPathId": "-8955103579425305779",
+          "instanceName": "PGD_M_MYHDTreeBlueBase_01_01_22_[3]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueBase_01_01_22_[4]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.001953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 57,
+          "filterPathId": "-8955103579425305779",
+          "instanceName": "PGD_M_MYHDTreeBlueBase_01_01_22_[4]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueBase_01_01_22_[5]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.064453125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "9aa6647ac875717f:-8322784623742815953",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 165,
+          "filterPathId": "-8955103579425305779",
+          "instanceName": "PGD_M_MYHDTreeBlueBase_01_01_22_[5]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingRedGroup_01_02 ",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.501953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "2d38dc08df5561df:-6349208327008852146",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 219,
+          "filterPathId": "4105278044470539323",
+          "instanceName": "PGD_buildingRedGroup_01_02 "
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_01_07",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.001953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "2d38dc08df5561df:-6349208327008852146",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 228,
+          "filterPathId": "-4706083242727434372",
+          "instanceName": "PGD_buildingBlueGroup_01_07"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_BuffRed_01_04",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.001953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "2d38dc08df5561df:-6349208327008852146",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 316,
+          "filterPathId": "688459304462111396",
+          "instanceName": "PGD_BuffRed_01_04"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_BuffRed_01_04a",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.501953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "2d38dc08df5561df:-6349208327008852146",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 54,
+          "filterPathId": "-5734789202927493500",
+          "instanceName": "PGD_BuffRed_01_04a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_fengniao_01",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.001953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "240206a436bba143:1124709082409885957",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 145,
+          "filterPathId": "3340716642286597506",
+          "instanceName": "PGD_M_fengniao_01"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingRedGroup_01_04",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.001953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "240206a436bba143:1124709082409885957",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 204,
+          "filterPathId": "-276025765696658747",
+          "instanceName": "PGD_buildingRedGroup_01_04"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingRedGroup_01_04a",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.501953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "240206a436bba143:1124709082409885957",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 267,
+          "filterPathId": "4166542260702465939",
+          "instanceName": "PGD_buildingRedGroup_01_04a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDBirdNestRock_01_[0]",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.501953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "240206a436bba143:1124709082409885957",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 394,
+          "filterPathId": "500432732298956584",
+          "instanceName": "PGD_M_MYHDBirdNestRock_01_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDLair_01_[0]",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.501953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "e1bcf39913b3c039:-6939789402400530977",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 167,
+          "filterPathId": "6958748228358023555",
+          "instanceName": "PGD_M_MYHDLair_01_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDBuffBlue_01_[0]",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.501953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "e1bcf39913b3c039:-6939789402400530977",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 243,
+          "filterPathId": "7382543933532267111",
+          "instanceName": "PGD_M_MYHDBuffBlue_01_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDBuffBlue_01_[1]",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.001953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "e1bcf39913b3c039:-6939789402400530977",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 51,
+          "filterPathId": "7382543933532267111",
+          "instanceName": "PGD_M_MYHDBuffBlue_01_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDBirdNestRock_01_[1]",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.001953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "e1bcf39913b3c039:-6939789402400530977",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 164,
+          "filterPathId": "500432732298956584",
+          "instanceName": "PGD_M_MYHDBirdNestRock_01_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDLair_01_[1]",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.001953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "7821900daaf15cbc:803491418172184231",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 36,
+          "filterPathId": "6958748228358023555",
+          "instanceName": "PGD_M_MYHDLair_01_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRed_01_03",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.501953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "7821900daaf15cbc:803491418172184231",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 18,
+          "filterPathId": "2256537710977219860",
+          "instanceName": "PGD_PropsRed_01_03"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPropsRed_09",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.501953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "7821900daaf15cbc:803491418172184231",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 42,
+          "filterPathId": "3094129051638602705",
+          "instanceName": "PGD_M_MYHDPropsRed_09"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDRockA_06",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.001953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "7821900daaf15cbc:803491418172184231",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 358,
+          "filterPathId": "8066243195632444995",
+          "instanceName": "PGD_M_MYHDRockA_06"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01a",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.501953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "941e6d7bc668c937:-236631422067330364",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 135,
+          "filterPathId": "5972685973231083232",
+          "instanceName": "PGD_PropsRockGroup_01a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01a_DM",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.001953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "941e6d7bc668c937:-236631422067330364",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 92,
+          "filterPathId": "-7370672092856175085",
+          "instanceName": "PGD_PropsRockGroup_01a_DM"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRed_01_04",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.001953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "941e6d7bc668c937:-236631422067330364",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 352,
+          "filterPathId": "-972095941527966571",
+          "instanceName": "PGD_PropsRed_01_04"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_railRed_01_03",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.501953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "941e6d7bc668c937:-236631422067330364",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 223,
+          "filterPathId": "-5303296370962117672",
+          "instanceName": "PGD_railRed_01_03"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_01_01",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.501953125,
+        "w": 0.751953125
+      },
+      "textureIdentity": "80b8ce5b92154947:706018578510210954",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 259,
+          "filterPathId": "-901450457012422168",
+          "instanceName": "PGD_buildingBlueGroup_01_01"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_01_01a",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.751953125,
+        "w": 0.751953125
+      },
+      "textureIdentity": "80b8ce5b92154947:706018578510210954",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 395,
+          "filterPathId": "5745869626335505601",
+          "instanceName": "PGD_buildingBlueGroup_01_01a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_SculptureRed_02",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.001953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "80b8ce5b92154947:706018578510210954",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 337,
+          "filterPathId": "6255185948987758068",
+          "instanceName": "PGD_SculptureRed_02"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_BuffBlue_01_03",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.501953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "80b8ce5b92154947:706018578510210954",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 231,
+          "filterPathId": "6628560199572678004",
+          "instanceName": "PGD_BuffBlue_01_03"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_BuffBlue_01_03a",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.751953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "80b8ce5b92154947:706018578510210954",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 137,
+          "filterPathId": "3862885303138671401",
+          "instanceName": "PGD_BuffBlue_01_03a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_WildBossA_01_01",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.501953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "80b8ce5b92154947:706018578510210954",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 136,
+          "filterPathId": "-7428458150843179762",
+          "instanceName": "PGD_WildBossA_01_01"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_WildBossA_01_04",
+      "lightmapST": {
+        "x": 0.49609375,
+        "y": 0.49609375,
+        "z": 0.001953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "80b8ce5b92154947:706018578510210954",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 127,
+          "filterPathId": "-4831045353893715244",
+          "instanceName": "PGD_WildBossA_01_04"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_01_02",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.001953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "62b8374e7053b73e:7431659558082013674",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 287,
+          "filterPathId": "8708253702729280393",
+          "instanceName": "PGD_buildingBlueGroup_01_02"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_01_02a",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.251953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "62b8374e7053b73e:7431659558082013674",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 30,
+          "filterPathId": "-7558145480744629999",
+          "instanceName": "PGD_buildingBlueGroup_01_02a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_01_02b",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.501953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "62b8374e7053b73e:7431659558082013674",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 375,
+          "filterPathId": "5495498477142299595",
+          "instanceName": "PGD_buildingBlueGroup_01_02b"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_01_02c",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.751953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "62b8374e7053b73e:7431659558082013674",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 71,
+          "filterPathId": "3675796047780740008",
+          "instanceName": "PGD_buildingBlueGroup_01_02c"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_02_01",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.001953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "62b8374e7053b73e:7431659558082013674",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 391,
+          "filterPathId": "-1230113958136585335",
+          "instanceName": "PGD_buildingBlueGroup_02_01"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_02_02",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.251953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "62b8374e7053b73e:7431659558082013674",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 134,
+          "filterPathId": "-2148471613748461376",
+          "instanceName": "PGD_buildingBlueGroup_02_02"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_02_05",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.501953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "62b8374e7053b73e:7431659558082013674",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 201,
+          "filterPathId": "-3511404086965805811",
+          "instanceName": "PGD_buildingBlueGroup_02_05"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_02_05a",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.751953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "62b8374e7053b73e:7431659558082013674",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 321,
+          "filterPathId": "644695926858723650",
+          "instanceName": "PGD_buildingBlueGroup_02_05a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_02_06_[0]",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.251953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "62b8374e7053b73e:7431659558082013674",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 108,
+          "filterPathId": "-5040654373369654438",
+          "instanceName": "PGD_buildingBlueGroup_02_06_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_02_06a",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.001953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "62b8374e7053b73e:7431659558082013674",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 78,
+          "filterPathId": "-8633178073500189493",
+          "instanceName": "PGD_buildingBlueGroup_02_06a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingRedGroup_01_01",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.001953125,
+        "w": 0.751953125
+      },
+      "textureIdentity": "62b8374e7053b73e:7431659558082013674",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 205,
+          "filterPathId": "6355615010461949283",
+          "instanceName": "PGD_buildingRedGroup_01_01"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingRedGroup_01_03",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.251953125,
+        "w": 0.751953125
+      },
+      "textureIdentity": "62b8374e7053b73e:7431659558082013674",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 2,
+          "filterPathId": "1639390976692421349",
+          "instanceName": "PGD_buildingRedGroup_01_03"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingRedGroup_01_03a",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.501953125,
+        "w": 0.751953125
+      },
+      "textureIdentity": "62b8374e7053b73e:7431659558082013674",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 245,
+          "filterPathId": "-390566115418591138",
+          "instanceName": "PGD_buildingRedGroup_01_03a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingRedGroup_01_05",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.751953125,
+        "w": 0.751953125
+      },
+      "textureIdentity": "62b8374e7053b73e:7431659558082013674",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 273,
+          "filterPathId": "-1288687671475153854",
+          "instanceName": "PGD_buildingRedGroup_01_05"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_02_06_[1]",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.501953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "62b8374e7053b73e:7431659558082013674",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 248,
+          "filterPathId": "-5040654373369654438",
+          "instanceName": "PGD_buildingBlueGroup_02_06_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_02_06_[2]",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.751953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "62b8374e7053b73e:7431659558082013674",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 190,
+          "filterPathId": "-5040654373369654438",
+          "instanceName": "PGD_buildingBlueGroup_02_06_[2]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01b",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.501953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "0963ee453b10734e:2268338239163938521",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 185,
+          "filterPathId": "-4111440828011004486",
+          "instanceName": "PGD_PropsRockGroup_01b"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingRedGroup_01_05a",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.001953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "0963ee453b10734e:2268338239163938521",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 192,
+          "filterPathId": "-7579292327474630353",
+          "instanceName": "PGD_buildingRedGroup_01_05a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_railRed_01_01",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.751953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "0963ee453b10734e:2268338239163938521",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 123,
+          "filterPathId": "462309601785149281",
+          "instanceName": "PGD_railRed_01_01"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_railRed_01_01a",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.001953125,
+        "w": 0.751953125
+      },
+      "textureIdentity": "0963ee453b10734e:2268338239163938521",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 384,
+          "filterPathId": "8098330192205750852",
+          "instanceName": "PGD_railRed_01_01a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRed_01_02",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.251953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "0963ee453b10734e:2268338239163938521",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 14,
+          "filterPathId": "-1277063715727151765",
+          "instanceName": "PGD_PropsRed_01_02"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_railRed_01_02",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.251953125,
+        "w": 0.751953125
+      },
+      "textureIdentity": "0963ee453b10734e:2268338239163938521",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 58,
+          "filterPathId": "-8112591617072584838",
+          "instanceName": "PGD_railRed_01_02"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_WildBossA_01_02",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.751953125,
+        "w": 0.751953125
+      },
+      "textureIdentity": "0963ee453b10734e:2268338239163938521",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 154,
+          "filterPathId": "-3794498334831813277",
+          "instanceName": "PGD_WildBossA_01_02"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDRockA_Group_04_[0]",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.751953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "0963ee453b10734e:2268338239163938521",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 21,
+          "filterPathId": "7364564075699358741",
+          "instanceName": "PGD_M_MYHDRockA_Group_04_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDWolfNest_01_[0]",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.251953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "0963ee453b10734e:2268338239163938521",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 16,
+          "filterPathId": "-9196228973161692898",
+          "instanceName": "PGD_M_MYHDWolfNest_01_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDWolfNest_01_[1]",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.501953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "0963ee453b10734e:2268338239163938521",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 361,
+          "filterPathId": "-9196228973161692898",
+          "instanceName": "PGD_M_MYHDWolfNest_01_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYRailing_01a",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.001953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "0963ee453b10734e:2268338239163938521",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 28,
+          "filterPathId": "4934786652727187287",
+          "instanceName": "PGD_M_MYRailing_01a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYRailing_01",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.751953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "0963ee453b10734e:2268338239163938521",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 315,
+          "filterPathId": "6362538755256959209",
+          "instanceName": "PGD_M_MYRailing_01"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDRockA_Group_04_[1]",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.001953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "0963ee453b10734e:2268338239163938521",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 224,
+          "filterPathId": "7364564075699358741",
+          "instanceName": "PGD_M_MYHDRockA_Group_04_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_railRed_01_04",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.501953125,
+        "w": 0.751953125
+      },
+      "textureIdentity": "0963ee453b10734e:2268338239163938521",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 292,
+          "filterPathId": "1630790997309495021",
+          "instanceName": "PGD_railRed_01_04"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingRedGroup_01_05b",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.251953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "0963ee453b10734e:2268338239163938521",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 149,
+          "filterPathId": "-6748765047252439882",
+          "instanceName": "PGD_buildingRedGroup_01_05b"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingRedGroup_01_05c",
+      "lightmapST": {
+        "x": 0.24609375,
+        "y": 0.24609375,
+        "z": 0.501953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "0963ee453b10734e:2268338239163938521",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 331,
+          "filterPathId": "-7915228558543550422",
+          "instanceName": "PGD_buildingRedGroup_01_05c"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_01_08f",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.8828125,
+        "w": 0.939453125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 372,
+          "filterPathId": "-3417697431255406945",
+          "instanceName": "PGD_buildingBlueGroup_01_08f"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_b",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.376953125,
+        "w": 0.876953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 279,
+          "filterPathId": "6105101016137136701",
+          "instanceName": "PGD_PropsRockGroup_01_b"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_01_08d_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.8203125,
+        "w": 0.876953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 158,
+          "filterPathId": "842942883503947090",
+          "instanceName": "PGD_buildingBlueGroup_01_08d_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_01_08d_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.8828125,
+        "w": 0.876953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 253,
+          "filterPathId": "842942883503947090",
+          "instanceName": "PGD_buildingBlueGroup_01_08d_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_01_08e_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.7578125,
+        "w": 0.939453125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 196,
+          "filterPathId": "4298902739985423561",
+          "instanceName": "PGD_buildingBlueGroup_01_08e_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_01_08e_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.8203125,
+        "w": 0.939453125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 100,
+          "filterPathId": "4298902739985423561",
+          "instanceName": "PGD_buildingBlueGroup_01_08e_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_01_08h",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.376953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 285,
+          "filterPathId": "2933456204781273312",
+          "instanceName": "PGD_buildingBlueGroup_01_08h"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_01_08c",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.251953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 377,
+          "filterPathId": "6681403569743182396",
+          "instanceName": "PGD_buildingBlueGroup_01_08c"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_02_04",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.501953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 170,
+          "filterPathId": "6797929203292687748",
+          "instanceName": "PGD_buildingBlueGroup_02_04"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDSideWallA_01",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.626953125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 55,
+          "filterPathId": "-9015768536547630321",
+          "instanceName": "PGD_M_MYHDSideWallA_01"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_02",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.001953125,
+        "w": 0.751953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 213,
+          "filterPathId": "7402237825999204480",
+          "instanceName": "PGD_PropsRockGroup_01_02"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_02a",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.126953125,
+        "w": 0.751953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 13,
+          "filterPathId": "632391661886179482",
+          "instanceName": "PGD_PropsRockGroup_01_02a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_02c",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.251953125,
+        "w": 0.751953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 189,
+          "filterPathId": "2781278967562397302",
+          "instanceName": "PGD_PropsRockGroup_01_02c"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_02d",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.376953125,
+        "w": 0.751953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 385,
+          "filterPathId": "3104572423225723496",
+          "instanceName": "PGD_PropsRockGroup_01_02d"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_09",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.751953125,
+        "w": 0.751953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 178,
+          "filterPathId": "7751777439396428677",
+          "instanceName": "PGD_PropsRockGroup_01_09"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_10",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.876953125,
+        "w": 0.751953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 350,
+          "filterPathId": "3768741734015233961",
+          "instanceName": "PGD_PropsRockGroup_01_10"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_16",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.001953125,
+        "w": 0.876953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 256,
+          "filterPathId": "2455504785594692321",
+          "instanceName": "PGD_PropsRockGroup_01_16"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_17",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.126953125,
+        "w": 0.876953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 295,
+          "filterPathId": "-4563758037648991211",
+          "instanceName": "PGD_PropsRockGroup_01_17"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_BuffRed_01_02",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.7578125,
+        "w": 0.876953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 116,
+          "filterPathId": "8308079543505304432",
+          "instanceName": "PGD_BuffRed_01_02"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRed_xiyi_01",
+      "lightmapST": {
+        "x": 0.0615234375,
+        "y": 0.0615234375,
+        "z": 0.626953125,
+        "w": 0.876953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 3,
+          "filterPathId": "9163244335619209480",
+          "instanceName": "PGD_PropsRed_xiyi_01"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_WildBossA_xiyi_01",
+      "lightmapST": {
+        "x": 0.0615234375,
+        "y": 0.0615234375,
+        "z": 0.6923828125,
+        "w": 0.876953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 333,
+          "filterPathId": "-2944255768055815817",
+          "instanceName": "PGD_WildBossA_xiyi_01"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_06",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.501953125,
+        "w": 0.751953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 299,
+          "filterPathId": "-7308456267579465628",
+          "instanceName": "PGD_PropsRockGroup_01_06"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_07",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.626953125,
+        "w": 0.751953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 330,
+          "filterPathId": "-2460372952369143656",
+          "instanceName": "PGD_PropsRockGroup_01_07"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_20",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.251953125,
+        "w": 0.876953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 387,
+          "filterPathId": "202554860317550844",
+          "instanceName": "PGD_PropsRockGroup_01_20"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDBossBTree_01_9",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.876953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 183,
+          "filterPathId": "-1121689438721031109",
+          "instanceName": "PGD_M_MYHDBossBTree_01_9"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_32",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.751953125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 162,
+          "filterPathId": "2515557184793254561",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_32"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_RockTree_03",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.876953125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 25,
+          "filterPathId": "188826208797620380",
+          "instanceName": "PGD_M_RockTree_03"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_BuffRed_01_05",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.001953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 56,
+          "filterPathId": "-395997751148997328",
+          "instanceName": "PGD_BuffRed_01_05"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_BuffRed_01_05a",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.126953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 339,
+          "filterPathId": "3077814497620966154",
+          "instanceName": "PGD_BuffRed_01_05a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingRedGroup_01_06",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.626953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 353,
+          "filterPathId": "8717999294945555558",
+          "instanceName": "PGD_buildingRedGroup_01_06"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_WildBossA_02",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.501953125,
+        "w": 0.876953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 86,
+          "filterPathId": "-3240348186757232668",
+          "instanceName": "PGD_WildBossA_02"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDBuffBlueFlower_01_[0]",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.001953125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 62,
+          "filterPathId": "678286711821443177",
+          "instanceName": "PGD_M_MYHDBuffBlueFlower_01_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDBuffBlueFlower_01_[1]",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.126953125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 383,
+          "filterPathId": "678286711821443177",
+          "instanceName": "PGD_M_MYHDBuffBlueFlower_01_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_01",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.751953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 382,
+          "filterPathId": "7804886300867667737",
+          "instanceName": "PGD_JungleRiverGrass_01"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_02",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.876953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 90,
+          "filterPathId": "-4290590331580782149",
+          "instanceName": "PGD_JungleRiverGrass_02"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_03",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.001953125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 88,
+          "filterPathId": "-4591276338587451065",
+          "instanceName": "PGD_JungleRiverGrass_03"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_04",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.126953125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 348,
+          "filterPathId": "-7458243527027883531",
+          "instanceName": "PGD_JungleRiverGrass_04"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_05",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.251953125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 75,
+          "filterPathId": "-3475167203733685689",
+          "instanceName": "PGD_JungleRiverGrass_05"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_06",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.376953125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 307,
+          "filterPathId": "-5372264157211496193",
+          "instanceName": "PGD_JungleRiverGrass_06"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_07",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.501953125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 53,
+          "filterPathId": "751966831707674132",
+          "instanceName": "PGD_JungleRiverGrass_07"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_08",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.626953125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 200,
+          "filterPathId": "8160722184444110195",
+          "instanceName": "PGD_JungleRiverGrass_08"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_09",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.751953125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 302,
+          "filterPathId": "4313425130596378810",
+          "instanceName": "PGD_JungleRiverGrass_09"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_10",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.876953125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 150,
+          "filterPathId": "8397308172768820670",
+          "instanceName": "PGD_JungleRiverGrass_10"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_12",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.001953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 41,
+          "filterPathId": "8090881605645187631",
+          "instanceName": "PGD_JungleRiverGrass_12"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_13",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.126953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 177,
+          "filterPathId": "2457259752112146966",
+          "instanceName": "PGD_JungleRiverGrass_13"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_15",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.251953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 363,
+          "filterPathId": "5140671522028569480",
+          "instanceName": "PGD_JungleRiverGrass_15"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_16_[0]",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.376953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 139,
+          "filterPathId": "4381374259037253246",
+          "instanceName": "PGD_JungleRiverGrass_16_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_17",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.626953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 308,
+          "filterPathId": "-1649388522870895702",
+          "instanceName": "PGD_JungleRiverGrass_17"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_18",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.751953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 168,
+          "filterPathId": "-3496071661288713801",
+          "instanceName": "PGD_JungleRiverGrass_18"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_20",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.876953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 119,
+          "filterPathId": "-6373451162443659873",
+          "instanceName": "PGD_JungleRiverGrass_20"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_21",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.001953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 43,
+          "filterPathId": "-4754035365976409826",
+          "instanceName": "PGD_JungleRiverGrass_21"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_23",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.126953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 328,
+          "filterPathId": "2596990219974027518",
+          "instanceName": "PGD_JungleRiverGrass_23"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_24",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.251953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 281,
+          "filterPathId": "8305958365978512591",
+          "instanceName": "PGD_JungleRiverGrass_24"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_25",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.376953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 173,
+          "filterPathId": "-477085248782761473",
+          "instanceName": "PGD_JungleRiverGrass_25"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_26",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.501953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 226,
+          "filterPathId": "-5833645296343187973",
+          "instanceName": "PGD_JungleRiverGrass_26"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_27",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.626953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 77,
+          "filterPathId": "-7009289993998193686",
+          "instanceName": "PGD_JungleRiverGrass_27"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_28",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.751953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 329,
+          "filterPathId": "1389368155121024773",
+          "instanceName": "PGD_JungleRiverGrass_28"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_29",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.876953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 52,
+          "filterPathId": "-7417567351014429242",
+          "instanceName": "PGD_JungleRiverGrass_29"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_30",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.001953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 288,
+          "filterPathId": "2936455084922331305",
+          "instanceName": "PGD_JungleRiverGrass_30"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_31",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.126953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 82,
+          "filterPathId": "2619571808362735665",
+          "instanceName": "PGD_JungleRiverGrass_31"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_32",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.251953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 80,
+          "filterPathId": "8519131660002984558",
+          "instanceName": "PGD_JungleRiverGrass_32"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_33",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.376953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 60,
+          "filterPathId": "-4344044953646561892",
+          "instanceName": "PGD_JungleRiverGrass_33"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_34",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.501953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 49,
+          "filterPathId": "6966721481736292813",
+          "instanceName": "PGD_JungleRiverGrass_34"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDJungleLandGrassG1_09",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.501953125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 214,
+          "filterPathId": "5899277458580446233",
+          "instanceName": "PGD_M_MYHDJungleLandGrassG1_09"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDJungleLandGrassG1_02_[0]",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.251953125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 332,
+          "filterPathId": "-1544732588075534092",
+          "instanceName": "PGD_M_MYHDJungleLandGrassG1_02_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDJungleLandGrassG1_02_[1]",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.376953125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 64,
+          "filterPathId": "-1544732588075534092",
+          "instanceName": "PGD_M_MYHDJungleLandGrassG1_02_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_16_[1]",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.501953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 34,
+          "filterPathId": "4381374259037253246",
+          "instanceName": "PGD_JungleRiverGrass_16_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_35_[0]",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.626953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 91,
+          "filterPathId": "-255023090946905261",
+          "instanceName": "PGD_JungleRiverGrass_35_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_JungleRiverGrass_35_[1]",
+      "lightmapST": {
+        "x": 0.12109375,
+        "y": 0.12109375,
+        "z": 0.751953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "131dedbae130ca0d:6774830273234206603",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 26,
+          "filterPathId": "-255023090946905261",
+          "instanceName": "PGD_JungleRiverGrass_35_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01e_DM",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.876953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 83,
+          "filterPathId": "4942399154317315666",
+          "instanceName": "PGD_PropsRockGroup_01e_DM"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01c_DM",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.814453125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 73,
+          "filterPathId": "-7507254964462746412",
+          "instanceName": "PGD_PropsRockGroup_01c_DM"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01d_DM_[0]",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.876953125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 374,
+          "filterPathId": "3176749310812405602",
+          "instanceName": "PGD_PropsRockGroup_01d_DM_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01d_DM_[1]",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.908203125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 39,
+          "filterPathId": "3176749310812405602",
+          "instanceName": "PGD_PropsRockGroup_01d_DM_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01d_DM_[2]",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.939453125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 250,
+          "filterPathId": "3176749310812405602",
+          "instanceName": "PGD_PropsRockGroup_01d_DM_[2]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01b_DM",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.751953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 249,
+          "filterPathId": "5077272791336661246",
+          "instanceName": "PGD_PropsRockGroup_01b_DM"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_01_08g",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.001953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 389,
+          "filterPathId": "8902709046330823666",
+          "instanceName": "PGD_buildingBlueGroup_01_08g"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_02_03",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.251953125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 322,
+          "filterPathId": "-411006389429459696",
+          "instanceName": "PGD_buildingBlueGroup_02_03"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_02_07",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.283203125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 197,
+          "filterPathId": "-3225469988773139420",
+          "instanceName": "PGD_buildingBlueGroup_02_07"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingBlueGroup_02_07a",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.314453125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 355,
+          "filterPathId": "1407585885558373252",
+          "instanceName": "PGD_buildingBlueGroup_02_07a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingRedGroup_01_01a",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.064453125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 63,
+          "filterPathId": "5145575105414007540",
+          "instanceName": "PGD_buildingRedGroup_01_01a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_buildingRedGroup_01_01b",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.126953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 264,
+          "filterPathId": "-7815226309084230637",
+          "instanceName": "PGD_buildingRedGroup_01_01b"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_02_[0]",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.376953125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 159,
+          "filterPathId": "1176468403433660811",
+          "instanceName": "PGD_M_MYHDStone_02_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[0]",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.345703125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 9,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_02_[1]",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.408203125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 138,
+          "filterPathId": "1176468403433660811",
+          "instanceName": "PGD_M_MYHDStone_02_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRed_01_06",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.689453125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 166,
+          "filterPathId": "-8115726281453973119",
+          "instanceName": "PGD_PropsRed_01_06"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_02b",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.939453125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 143,
+          "filterPathId": "-4971857297631354913",
+          "instanceName": "PGD_PropsRockGroup_01_02b"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_02e",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.001953125,
+        "w": 0.564453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 290,
+          "filterPathId": "-5781402832565806958",
+          "instanceName": "PGD_PropsRockGroup_01_02e"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_11",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.439453125,
+        "w": 0.564453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 17,
+          "filterPathId": "8189643107811182210",
+          "instanceName": "PGD_PropsRockGroup_01_11"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_12",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.501953125,
+        "w": 0.564453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 275,
+          "filterPathId": "960893647978061260",
+          "instanceName": "PGD_PropsRockGroup_01_12"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_12a",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.564453125,
+        "w": 0.564453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 373,
+          "filterPathId": "3747572489240456070",
+          "instanceName": "PGD_PropsRockGroup_01_12a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_13",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.626953125,
+        "w": 0.564453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 103,
+          "filterPathId": "-3399205973788342889",
+          "instanceName": "PGD_PropsRockGroup_01_13"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_20a",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.689453125,
+        "w": 0.564453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 344,
+          "filterPathId": "5350417680691384758",
+          "instanceName": "PGD_PropsRockGroup_01_20a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_21",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.751953125,
+        "w": 0.564453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 251,
+          "filterPathId": "-4319127169533172656",
+          "instanceName": "PGD_PropsRockGroup_01_21"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_22",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.814453125,
+        "w": 0.564453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 182,
+          "filterPathId": "998090445026409356",
+          "instanceName": "PGD_PropsRockGroup_01_22"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_29",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.189453125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 274,
+          "filterPathId": "6403549408308276235",
+          "instanceName": "PGD_PropsRockGroup_01_29"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_23",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.876953125,
+        "w": 0.564453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 227,
+          "filterPathId": "1492773835120757364",
+          "instanceName": "PGD_PropsRockGroup_01_23"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRed_01_05",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.626953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 346,
+          "filterPathId": "-6396660966972921649",
+          "instanceName": "PGD_PropsRed_01_05"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_03",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.064453125,
+        "w": 0.564453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 225,
+          "filterPathId": "492230613974651270",
+          "instanceName": "PGD_PropsRockGroup_01_03"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_03a",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.126953125,
+        "w": 0.564453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 45,
+          "filterPathId": "7886982497303205811",
+          "instanceName": "PGD_PropsRockGroup_01_03a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_04",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.189453125,
+        "w": 0.564453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 172,
+          "filterPathId": "-6887800294393530628",
+          "instanceName": "PGD_PropsRockGroup_01_04"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_05",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.251953125,
+        "w": 0.564453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 191,
+          "filterPathId": "2778359510268272263",
+          "instanceName": "PGD_PropsRockGroup_01_05"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_05a",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.314453125,
+        "w": 0.564453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 129,
+          "filterPathId": "-6607904520647735129",
+          "instanceName": "PGD_PropsRockGroup_01_05a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_08",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.376953125,
+        "w": 0.564453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 67,
+          "filterPathId": "2275631308533963594",
+          "instanceName": "PGD_PropsRockGroup_01_08"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_01_26",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.626953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 4,
+          "filterPathId": "7037784209131832229",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_01_26"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_01_51",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.876953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 369,
+          "filterPathId": "7037784209131832229",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_01_51"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_01_5",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.814453125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 310,
+          "filterPathId": "7037784209131832229",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_01_5"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_05_31",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.439453125,
+        "w": 0.314453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 19,
+          "filterPathId": "3085578353424544631",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_05_31"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_05_20",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.376953125,
+        "w": 0.314453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 93,
+          "filterPathId": "3085578353424544631",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_05_20"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_05_34_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.501953125,
+        "w": 0.314453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 313,
+          "filterPathId": "3085578353424544631",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_05_34_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_05_34_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.564453125,
+        "w": 0.314453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 303,
+          "filterPathId": "3085578353424544631",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_05_34_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_05_34_[2]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.626953125,
+        "w": 0.314453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 342,
+          "filterPathId": "3085578353424544631",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_05_34_[2]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_05_60",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.001953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 198,
+          "filterPathId": "3085578353424544631",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_05_60"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_06_1",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.064453125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 105,
+          "filterPathId": "8872294895387065329",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_06_1"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_06_11_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.126953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 94,
+          "filterPathId": "8872294895387065329",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_06_11_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_06_43_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.564453125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 117,
+          "filterPathId": "8872294895387065329",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_06_43_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_06_48",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.814453125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 380,
+          "filterPathId": "8872294895387065329",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_06_48"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_06_61",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.939453125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 37,
+          "filterPathId": "8872294895387065329",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_06_61"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_06_40_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.376953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 216,
+          "filterPathId": "8872294895387065329",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_06_40_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_06_25_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.251953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 211,
+          "filterPathId": "8872294895387065329",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_06_25_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_06_64",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.001953125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 230,
+          "filterPathId": "8872294895387065329",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_06_64"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupRed_04_52",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.376953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 70,
+          "filterPathId": "-8094620762639722930",
+          "instanceName": "PGD_M_MYHDTreeGroupRed_04_52"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_03_23",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.501953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 89,
+          "filterPathId": "3871814980727239989",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_03_23"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDBuffRedTree_01_18_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.189453125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 304,
+          "filterPathId": "-5012998172140492269",
+          "instanceName": "PGD_M_MYHDBuffRedTree_01_18_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDBuffRedTree_01_18_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.251953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 244,
+          "filterPathId": "-5012998172140492269",
+          "instanceName": "PGD_M_MYHDBuffRedTree_01_18_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_04_29_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.001953125,
+        "w": 0.314453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 215,
+          "filterPathId": "568358938815821819",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_04_29_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_05_45_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.689453125,
+        "w": 0.314453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 151,
+          "filterPathId": "3085578353424544631",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_05_45_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_06_11_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.189453125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 268,
+          "filterPathId": "8872294895387065329",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_06_11_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_06_57",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.876953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 306,
+          "filterPathId": "8872294895387065329",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_06_57"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_05_12",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.314453125,
+        "w": 0.314453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 141,
+          "filterPathId": "3085578353424544631",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_05_12"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_04_49",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.189453125,
+        "w": 0.314453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 356,
+          "filterPathId": "568358938815821819",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_04_49"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_01_28",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.689453125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 40,
+          "filterPathId": "7037784209131832229",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_01_28"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_01_67",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.939453125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 366,
+          "filterPathId": "7037784209131832229",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_01_67"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_05_58",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.939453125,
+        "w": 0.314453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 118,
+          "filterPathId": "3085578353424544631",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_05_58"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_01_0",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.564453125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 104,
+          "filterPathId": "7037784209131832229",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_01_0"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_04_29_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.064453125,
+        "w": 0.314453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 79,
+          "filterPathId": "568358938815821819",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_04_29_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_06_42",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.501953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 112,
+          "filterPathId": "8872294895387065329",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_06_42"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_01_3",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.751953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 360,
+          "filterPathId": "7037784209131832229",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_01_3"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_04_29_[2]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.126953125,
+        "w": 0.314453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 120,
+          "filterPathId": "568358938815821819",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_04_29_[2]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_06_43_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.626953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 174,
+          "filterPathId": "8872294895387065329",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_06_43_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_06_40_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.439453125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 50,
+          "filterPathId": "8872294895387065329",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_06_40_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_05_45_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.751953125,
+        "w": 0.314453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 247,
+          "filterPathId": "3085578353424544631",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_05_45_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_05_45_[2]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.814453125,
+        "w": 0.314453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 229,
+          "filterPathId": "3085578353424544631",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_05_45_[2]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_06_43_[2]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.689453125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 155,
+          "filterPathId": "8872294895387065329",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_06_43_[2]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_06_43_[3]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.751953125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 246,
+          "filterPathId": "8872294895387065329",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_06_43_[3]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_05_45_[3]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.876953125,
+        "w": 0.314453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 318,
+          "filterPathId": "3085578353424544631",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_05_45_[3]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_06_25_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.314453125,
+        "w": 0.376953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 199,
+          "filterPathId": "8872294895387065329",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_06_25_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_08A_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.126953125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 388,
+          "filterPathId": "917877706623362213",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_08A_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupRed_02_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.626953125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 222,
+          "filterPathId": "-7635132417622834907",
+          "instanceName": "PGD_M_MYHDTreeGroupRed_02_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupRed_02_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.814453125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 371,
+          "filterPathId": "-7635132417622834907",
+          "instanceName": "PGD_M_MYHDTreeGroupRed_02_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_25",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.939453125,
+        "w": 0.564453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 340,
+          "filterPathId": "5141378661804744770",
+          "instanceName": "PGD_PropsRockGroup_01_25"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_26",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.001953125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 294,
+          "filterPathId": "6910586133017374539",
+          "instanceName": "PGD_PropsRockGroup_01_26"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_27",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.064453125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 96,
+          "filterPathId": "-1173119340389227400",
+          "instanceName": "PGD_PropsRockGroup_01_27"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_PropsRockGroup_01_28",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.126953125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 46,
+          "filterPathId": "7394507312015593642",
+          "instanceName": "PGD_PropsRockGroup_01_28"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_02_[2]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.751953125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 271,
+          "filterPathId": "1176468403433660811",
+          "instanceName": "PGD_M_MYHDStone_02_[2]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupRed_02_[2]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.876953125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 12,
+          "filterPathId": "-7635132417622834907",
+          "instanceName": "PGD_M_MYHDTreeGroupRed_02_[2]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupRed_02_[3]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.939453125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 24,
+          "filterPathId": "-7635132417622834907",
+          "instanceName": "PGD_M_MYHDTreeGroupRed_02_[3]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupRed_02_[4]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.001953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 153,
+          "filterPathId": "-7635132417622834907",
+          "instanceName": "PGD_M_MYHDTreeGroupRed_02_[4]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupRed_02_[5]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.064453125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 157,
+          "filterPathId": "-7635132417622834907",
+          "instanceName": "PGD_M_MYHDTreeGroupRed_02_[5]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupRed_02_[6]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.126953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 0,
+          "filterPathId": "-7635132417622834907",
+          "instanceName": "PGD_M_MYHDTreeGroupRed_02_[6]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDvineRiver_02_19",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.720703125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 113,
+          "filterPathId": "5141302169810890923",
+          "instanceName": "PGD_M_MYHDvineRiver_02_19"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDvineRiver_02_1_[0]",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.751953125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 233,
+          "filterPathId": "5141302169810890923",
+          "instanceName": "PGD_M_MYHDvineRiver_02_1_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDvineRiver_02_7",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.845703125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 277,
+          "filterPathId": "5141302169810890923",
+          "instanceName": "PGD_M_MYHDvineRiver_02_7"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDvineRiver_02_11",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.658203125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 184,
+          "filterPathId": "5141302169810890923",
+          "instanceName": "PGD_M_MYHDvineRiver_02_11"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDvineRiver_02_6",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.814453125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 132,
+          "filterPathId": "5141302169810890923",
+          "instanceName": "PGD_M_MYHDvineRiver_02_6"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDvineRiver_02_13",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.689453125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 291,
+          "filterPathId": "5141302169810890923",
+          "instanceName": "PGD_M_MYHDvineRiver_02_13"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDvineRiver_01_[0]",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.439453125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 324,
+          "filterPathId": "-5274785559002424375",
+          "instanceName": "PGD_M_MYHDvineRiver_01_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDvineRiver_01_[1]",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.470703125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 362,
+          "filterPathId": "-5274785559002424375",
+          "instanceName": "PGD_M_MYHDvineRiver_01_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDvineRiver_01_[2]",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.501953125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 59,
+          "filterPathId": "-5274785559002424375",
+          "instanceName": "PGD_M_MYHDvineRiver_01_[2]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupRed_02_[7]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.189453125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 326,
+          "filterPathId": "-7635132417622834907",
+          "instanceName": "PGD_M_MYHDTreeGroupRed_02_[7]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDRockB_Group_02_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.189453125,
+        "w": 0.064453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 140,
+          "filterPathId": "-7713026446188289856",
+          "instanceName": "PGD_M_MYHDRockB_Group_02_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPropsRockGroupTree_02A_01",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.939453125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 110,
+          "filterPathId": "1627966995558483731",
+          "instanceName": "PGD_M_MYHDPropsRockGroupTree_02A_01"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPropsRockGroupTree_02A_03",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.001953125,
+        "w": 0.064453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 298,
+          "filterPathId": "-688498190685213446",
+          "instanceName": "PGD_M_MYHDPropsRockGroupTree_02A_03"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPropsRockGroupTree_02A_04",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.064453125,
+        "w": 0.064453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 343,
+          "filterPathId": "7082486155848730344",
+          "instanceName": "PGD_M_MYHDPropsRockGroupTree_02A_04"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPropsRockGroupTree_02B2",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.126953125,
+        "w": 0.064453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 33,
+          "filterPathId": "-4211689885357315411",
+          "instanceName": "PGD_M_MYHDPropsRockGroupTree_02B2"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_01_4",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.376953125,
+        "w": 0.189453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 69,
+          "filterPathId": "121822269473230836",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_01_4"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_01_7_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.439453125,
+        "w": 0.189453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 195,
+          "filterPathId": "121822269473230836",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_01_7_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_01_7_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.501953125,
+        "w": 0.189453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 35,
+          "filterPathId": "121822269473230836",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_01_7_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_01_7_[2]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.564453125,
+        "w": 0.189453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 293,
+          "filterPathId": "121822269473230836",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_01_7_[2]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_01_15",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.314453125,
+        "w": 0.189453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 354,
+          "filterPathId": "121822269473230836",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_01_15"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_05_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.689453125,
+        "w": 0.189453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 386,
+          "filterPathId": "-812261775873227716",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_05_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_01_11",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.251953125,
+        "w": 0.189453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 260,
+          "filterPathId": "121822269473230836",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_01_11"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_08A_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.189453125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 263,
+          "filterPathId": "917877706623362213",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_08A_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_08A_[2]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.251953125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 84,
+          "filterPathId": "917877706623362213",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_08A_[2]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_08A_[3]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.314453125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 336,
+          "filterPathId": "917877706623362213",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_08A_[3]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_05_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.814453125,
+        "w": 0.189453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 171,
+          "filterPathId": "-812261775873227716",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_05_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_05_[2]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.876953125,
+        "w": 0.189453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 156,
+          "filterPathId": "-812261775873227716",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_05_[2]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_05_[3]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.939453125,
+        "w": 0.189453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 87,
+          "filterPathId": "-812261775873227716",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_05_[3]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_08A_[4]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.376953125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 269,
+          "filterPathId": "917877706623362213",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_08A_[4]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_08A_[5]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.439453125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 22,
+          "filterPathId": "917877706623362213",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_08A_[5]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_08A_[6]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.501953125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 378,
+          "filterPathId": "917877706623362213",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_08A_[6]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_01_9",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.626953125,
+        "w": 0.189453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 152,
+          "filterPathId": "121822269473230836",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_01_9"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_08A_[7]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.564453125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 122,
+          "filterPathId": "917877706623362213",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_08A_[7]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_07_05",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.251953125,
+        "w": 0.314453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 261,
+          "filterPathId": "3085578353424544631",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_07_05"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupRed_02_[8]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.251953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 286,
+          "filterPathId": "-7635132417622834907",
+          "instanceName": "PGD_M_MYHDTreeGroupRed_02_[8]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupRed_02_[9]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.314453125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 212,
+          "filterPathId": "-7635132417622834907",
+          "instanceName": "PGD_M_MYHDTreeGroupRed_02_[9]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDRockB_Group_02_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.251953125,
+        "w": 0.064453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 186,
+          "filterPathId": "-7713026446188289856",
+          "instanceName": "PGD_M_MYHDRockB_Group_02_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPhase2HKTree_01_[0]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.314453125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 147,
+          "filterPathId": "-3257655473383348919",
+          "instanceName": "PGD_M_MYHDPhase2HKTree_01_[0]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPhase2HKTree_01_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.376953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 305,
+          "filterPathId": "-3257655473383348919",
+          "instanceName": "PGD_M_MYHDPhase2HKTree_01_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPhase2HKTree_01_[2]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.439453125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 29,
+          "filterPathId": "-3257655473383348919",
+          "instanceName": "PGD_M_MYHDPhase2HKTree_01_[2]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPhase2HKTree_01_[3]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.501953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 188,
+          "filterPathId": "-3257655473383348919",
+          "instanceName": "PGD_M_MYHDPhase2HKTree_01_[3]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPhase2HKTree_01_[4]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.564453125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 297,
+          "filterPathId": "-3257655473383348919",
+          "instanceName": "PGD_M_MYHDPhase2HKTree_01_[4]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[1]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.939453125,
+        "w": 0.064453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 48,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPhase2HKTree_01_[5]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.626953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 349,
+          "filterPathId": "-3257655473383348919",
+          "instanceName": "PGD_M_MYHDPhase2HKTree_01_[5]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_02_[3]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.814453125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 124,
+          "filterPathId": "1176468403433660811",
+          "instanceName": "PGD_M_MYHDStone_02_[3]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[2]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.064453125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 111,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[2]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_02_[4]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.876953125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 38,
+          "filterPathId": "1176468403433660811",
+          "instanceName": "PGD_M_MYHDStone_02_[4]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[3]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.126953125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 169,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[3]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPhase2HKTree_01_[6]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.689453125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 338,
+          "filterPathId": "-3257655473383348919",
+          "instanceName": "PGD_M_MYHDPhase2HKTree_01_[6]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[4]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.189453125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 323,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[4]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[5]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.251953125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 220,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[5]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[6]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.314453125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 163,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[6]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_02_[5]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.939453125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 265,
+          "filterPathId": "1176468403433660811",
+          "instanceName": "PGD_M_MYHDStone_02_[5]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPhase2HKTree_01_[7]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.751953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 396,
+          "filterPathId": "-3257655473383348919",
+          "instanceName": "PGD_M_MYHDPhase2HKTree_01_[7]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_02_[6]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.001953125,
+        "w": 0.189453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 381,
+          "filterPathId": "1176468403433660811",
+          "instanceName": "PGD_M_MYHDStone_02_[6]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[7]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.376953125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 255,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[7]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_02_[7]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.064453125,
+        "w": 0.189453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 47,
+          "filterPathId": "1176468403433660811",
+          "instanceName": "PGD_M_MYHDStone_02_[7]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[8]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.439453125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 85,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[8]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[9]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.501953125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 44,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[9]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_02_[8]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.126953125,
+        "w": 0.189453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 278,
+          "filterPathId": "1176468403433660811",
+          "instanceName": "PGD_M_MYHDStone_02_[8]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[10]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.314453125,
+        "w": 0.064453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 351,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[10]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[11]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.376953125,
+        "w": 0.064453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 193,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[11]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_02_[9]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.189453125,
+        "w": 0.189453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 327,
+          "filterPathId": "1176468403433660811",
+          "instanceName": "PGD_M_MYHDStone_02_[9]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_02_[10]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.564453125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 221,
+          "filterPathId": "1176468403433660811",
+          "instanceName": "PGD_M_MYHDStone_02_[10]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[12]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.439453125,
+        "w": 0.064453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 357,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[12]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[13]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.501953125,
+        "w": 0.064453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 23,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[13]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[14]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.564453125,
+        "w": 0.064453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 106,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[14]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_02_[11]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.626953125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 210,
+          "filterPathId": "1176468403433660811",
+          "instanceName": "PGD_M_MYHDStone_02_[11]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[15]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.626953125,
+        "w": 0.064453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 66,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[15]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPhase2HKTree_01_[8]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.814453125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 1,
+          "filterPathId": "-3257655473383348919",
+          "instanceName": "PGD_M_MYHDPhase2HKTree_01_[8]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_02_[12]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.689453125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 379,
+          "filterPathId": "1176468403433660811",
+          "instanceName": "PGD_M_MYHDStone_02_[12]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[16]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.689453125,
+        "w": 0.064453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 252,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[16]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDPhase2HKTree_01_[9]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.876953125,
+        "w": 0.001953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 367,
+          "filterPathId": "-3257655473383348919",
+          "instanceName": "PGD_M_MYHDPhase2HKTree_01_[9]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[17]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.751953125,
+        "w": 0.064453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 6,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[17]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDvineRiver_02_1_[1]",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.783203125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 376,
+          "filterPathId": "5141302169810890923",
+          "instanceName": "PGD_M_MYHDvineRiver_02_1_[1]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDvineRiver_01_[3]",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.533203125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 7,
+          "filterPathId": "-5274785559002424375",
+          "instanceName": "PGD_M_MYHDvineRiver_01_[3]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDvineRiver_01_[4]",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.564453125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 296,
+          "filterPathId": "-5274785559002424375",
+          "instanceName": "PGD_M_MYHDvineRiver_01_[4]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDvineRiver_01_[5]",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.595703125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 282,
+          "filterPathId": "-5274785559002424375",
+          "instanceName": "PGD_M_MYHDvineRiver_01_[5]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDvineRiver_01_[6]",
+      "lightmapST": {
+        "x": 0.02734375,
+        "y": 0.02734375,
+        "z": 0.626953125,
+        "w": 0.626953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 203,
+          "filterPathId": "-5274785559002424375",
+          "instanceName": "PGD_M_MYHDvineRiver_01_[6]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupRed_02_[10]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.689453125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 347,
+          "filterPathId": "-7635132417622834907",
+          "instanceName": "PGD_M_MYHDTreeGroupRed_02_[10]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_05_[4]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.001953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 312,
+          "filterPathId": "-812261775873227716",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_05_[4]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[18]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.814453125,
+        "w": 0.064453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 390,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[18]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[19]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.876953125,
+        "w": 0.064453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 238,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[19]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDStone_01_[20]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.001953125,
+        "w": 0.126953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 160,
+          "filterPathId": "-8817790909091778284",
+          "instanceName": "PGD_M_MYHDStone_01_[20]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupRed_02_[11]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.751953125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 31,
+          "filterPathId": "-7635132417622834907",
+          "instanceName": "PGD_M_MYHDTreeGroupRed_02_[11]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_06_3",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.376953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 218,
+          "filterPathId": "-8927765240849330841",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_06_3"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_05_[5]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.064453125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 237,
+          "filterPathId": "-812261775873227716",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_05_[5]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeGroupBlue_08A_15",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.064453125,
+        "w": 0.439453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 234,
+          "filterPathId": "917877706623362213",
+          "instanceName": "PGD_M_MYHDTreeGroupBlue_08A_15"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_07",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.439453125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 311,
+          "filterPathId": "-8334526835243301593",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_07"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_05_[6]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.126953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 148,
+          "filterPathId": "-812261775873227716",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_05_[6]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_05_[7]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.189453125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 368,
+          "filterPathId": "-812261775873227716",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_05_[7]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_05_[8]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.251953125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 393,
+          "filterPathId": "-812261775873227716",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_05_[8]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_05_[9]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.314453125,
+        "w": 0.251953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 209,
+          "filterPathId": "-812261775873227716",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_05_[9]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeBlueGroup_05_[10]",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.751953125,
+        "w": 0.189453125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 181,
+          "filterPathId": "-812261775873227716",
+          "instanceName": "PGD_M_MYHDTreeBlueGroup_05_[10]"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeRedBaseGroup_01a",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.439453125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 283,
+          "filterPathId": "-7407699302277842243",
+          "instanceName": "PGD_M_MYHDTreeRedBaseGroup_01a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeRedBaseGroup_02a",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.501953125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 207,
+          "filterPathId": "5240844666565994959",
+          "instanceName": "PGD_M_MYHDTreeRedBaseGroup_02a"
+        }
+      ]
+    },
+    {
+      "objectName": "PGD_M_MYHDTreeRedBaseGroup_03a",
+      "lightmapST": {
+        "x": 0.05859375,
+        "y": 0.05859375,
+        "z": 0.564453125,
+        "w": 0.501953125
+      },
+      "textureIdentity": "5424931346e796c7:-8435083086190771086",
+      "exactHighSceneNameMatches": [
+        {
+          "objectIndex": 128,
+          "filterPathId": "8110288542513196651",
+          "instanceName": "PGD_M_MYHDTreeRedBaseGroup_03a"
+        }
+      ]
+    }
+  ],
+  "capturedFoliageShader": {
+    "fileKey": "4aa0b50cd831e118",
+    "source": "public/assets/native/map-high/shaders/4aa0b50cd831e118-9.glsl.txt",
+    "sha256": "4ae37b059c156475c188a5524d280812169e61552db80e4a8862a1b635297466",
+    "uv": "nativeUV1*LightmapST.xy+LightmapST.zw",
+    "rgb": "albedo+(sample*2-1)",
+    "limits": [
+      "The filename Normalmap is not interpreted as tangent-space normals. This captured shader uses signed additive RGB correction.",
+      "Other materials and runtime transfer/fog state are separate; no generic lightmap multiplication is justified."
+    ]
+  },
+  "limits": [
+    "Actual named HIGH lightmap asset retained by ART_Valley_01_High_Artist_ref_2 second object. DOM lightmapLiteAssetHigh PrefabAssets5 resolves to this exact object through the source-verified flat ordinal loader.",
+    "Exact object-name matches only; duplicates/missing names remain explicit. No LOW scene association or renderer mutation.",
+    "PNG retains encoded texture channel values; native lightmap decode/shader behavior must be followed before lighting integration.",
+    "This is 2D baked lighting; it does not establish runtime _VLM_Texture 3D data or its generation."
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "checkpoint": "Arthur16603 scaled root, positive Spell1 entry, external self-removal clock and walking restriction Game integration",
+  "createdAt": "2026-10-29T05:56:01.749387+00:00",
+  "status": "Core gameplay fidelity remains unfulfilled",
+  "scope": "Charged root timing and presentation; native dash and query integration remain incomplete",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "3dc93e678de34dff1ffab64daa0478e5b918619a8065f58672d0a25226bb4a76",
+      "bytes": 203387
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "abde276c97ffe34d803969f7252c6623c544ff4176368319fabbcbd14df8d08c",
+      "bytes": 28659
+    },
+    {
+      "path": "src/browser-arthur-charged-root.ts",
+      "sha256": "91809587bc0743672357153b0558a6b0a21b6b921f3bbc710dcc12dabb1027c1",
+      "bytes": 3419
+    },
+    {
+      "path": "src/browser-arthur-s1-self.ts",
+      "sha256": "7aa5193ff7304dee72eb05916c702404849d08de1dce2137bb1d84f255059c6f",
+      "bytes": 8449
+    },
+    {
+      "path": "src/native-arthur-charged-action-rate.ts",
+      "sha256": "f049c1ee0c936190f2a8a9cb1d0e37fc4840a3e84de1fd1d8343604b1d8a5368",
+      "bytes": 3857
+    },
+    {
+      "path": "src/native-arthur-charged-action-rate-profile.ts",
+      "sha256": "24c7ed61e52e919f529de623ad4cb04ba8f85229903d9c897eb67f7c530a6fda",
+      "bytes": 558
+    },
+    {
+      "path": "tests/browser-arthur-charged-root.test.mjs",
+      "sha256": "08a278887c484fafd499f1aebbd26197ba3319bc607c8be999233804817f23fa",
+      "bytes": 9446
+    },
+    {
+      "path": "tests/browser-arthur-s1-external-root.test.mjs",
+      "sha256": "8c697af1ac1b2dc37cee561a7dc0efc664b69a81d88b1abe1ae297b483daa920",
+      "bytes": 8466
+    },
+    {
+      "path": "tests/browser-arthur-s1-self.test.mjs",
+      "sha256": "557c32ec123ce39f592c6a307a8c725df622d661658f12fb18a1a4a1a72b9bd9",
+      "bytes": 6634
+    },
+    {
+      "path": "tests/browser-arthur-charged-primary-game.test.mjs",
+      "sha256": "324ea48687fbde2c7fafdf32a2d8848029e3b364c29b085c51fa5db98aec7edb",
+      "bytes": 7317
+    },
+    {
+      "path": "tests/browser-arthur-marks-game.test.mjs",
+      "sha256": "1d3bcc441305627ffb9476242869154239dd0da5792634ea77f3ec805e3b1cec",
+      "bytes": 7207
+    },
+    {
+      "path": "tests/browser-basic-cooldown.test.mjs",
+      "sha256": "c2cb1f0aecfc7f90e34f55662b1aa7c029db73113c7021d1d2803e2612e2473a",
+      "bytes": 5377
+    },
+    {
+      "path": "tests/game.test.mjs",
+      "sha256": "e227fe2f17e15d11c60cfa1647242baf30d3115ec4dd287e534cb2b6a4bc9770",
+      "bytes": 59488
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/arthur-charged-action-rate.json",
+      "sha256": "c43e3511bf598c20df039ee02bb78b9ea47101ad2f8c3e6fcf5184556027be80",
+      "bytes": 9164
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-lifecycle.json",
+      "sha256": "ec13b12be91402568b47bb11eb951c5bfefab235dd5813b412b2ea500da9914a",
+      "bytes": 43647
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-combat.json",
+      "sha256": "567ddca63ba823cf2e5322b89956dbd88092b19ef412f336a7ac9f51de4eaf48",
+      "bytes": 803512
+    },
+    {
+      "path": "public/reference/native-combat/arthur-a4-query.json",
+      "sha256": "80024c5ea13a51f0c825aae59a44b6e0a6a2bcc1f89b8556f2f6bbf27d0ed070",
+      "bytes": 43435
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-clock75-addendum.json",
+      "sha256": "587b15182b05f7c7dbdcb136cd496efb0575078d456868f6b3038148819a700e",
+      "bytes": 18794
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-commit-branch-addendum.json",
+      "sha256": "a91535f8175a17cc4e079eeac717aabb264bec86544333c03fd040a21472119a",
+      "bytes": 67760
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-installed-receivers.json",
+      "sha256": "7bc015e6acb6560db50caec4b23af84b4b4a73fe8fc7da23d8ce377298d12d27",
+      "bytes": 32875
+    },
+    {
+      "path": "public/reference/native-combat/world-point-provider-loops.json",
+      "sha256": "2c171726a40a0bedc1d37439ce17ff18b34fe50c944c34f036b0cd955cd2a2c1",
+      "bytes": 53061
+    }
+  ],
+  "validation": {
+    "rootGameAndRenderer": {
+      "passed": 12,
+      "failed": 0,
+      "durationMs": 248.905,
+      "log": {
+        "path": "/tmp/hok-arthur-charged-root-game.log",
+        "sha256": "d22e6ccbcb9db846cee3d0ba12dabec7ef64f63801b0a62172039a6254b2c439",
+        "bytes": 1397
+      }
+    },
+    "focused": {
+      "passed": 144,
+      "failed": 0,
+      "durationMs": 8336.625584,
+      "log": {
+        "path": "/tmp/hok-arthur-charged-root-focused.log",
+        "sha256": "5d5470c95c297f30ef1e574e44644e305d5026b0fabb8f1e0ff67fb2651c1c58",
+        "bytes": 15078
+      }
+    },
+    "separateSourceHelpers": {
+      "passed": 9,
+      "failed": 0,
+      "durationMs": 166.315,
+      "log": {
+        "path": "/tmp/hok-arthur-charged-root-source.log",
+        "sha256": "1da627067f3dec08c138a4c46452eebba0f14ea05df64995d031c630209b8646",
+        "bytes": 1016
+      }
+    },
+    "full": {
+      "passed": 1466,
+      "failed": 0,
+      "durationMs": 14516.639792,
+      "log": {
+        "path": "/tmp/hok-arthur-charged-root-all-tests.log",
+        "sha256": "7fcf4226ec52b886866822c1131e00cf892ab44744437cce3f81040975655473",
+        "bytes": 151432
+      }
+    },
+    "build": {
+      "success": true,
+      "viteSeconds": 5.71,
+      "log": {
+        "path": "/tmp/hok-arthur-charged-root-build.log",
+        "sha256": "ff651357bc6963e9f8e3845914c5753b01af5c0156af4a2e84b51822407374d4",
+        "bytes": 2421
+      }
+    },
+    "browser": {
+      "url": "http://127.0.0.1:4173/",
+      "trace": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-charged-root-1029.json",
+        "sha256": "cbc30fb97f397fac2b577a8ddca75914b5cd9cd0157662ae2c5016f411b14e8b",
+        "bytes": 6310
+      },
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-charged-root-1029.png",
+        "sha256": "a5a1af75f279b5b2f800d3b8c1cf391dd457f0ebacdfeb7640f1e10c29f5921d",
+        "bytes": 156665
+      },
+      "productionBundle": {
+        "path": "dist/assets/index-DYmiL5Ea.js",
+        "sha256": "a550d28b83416a2318e63f37b32dc6f10b5a6d208b9e73130eeb1297b5f67ab9",
+        "bytes": 1169542
+      },
+      "observedPlayerEntry": {
+        "nativeArthurChargedRootMs": "300",
+        "nativeArthurChargedRootCount": "1",
+        "nativeBasicClip": "Spell1",
+        "nativeBasicClipSpeed": "1.0099999904632568",
+        "nativeArthurMovementPercent": "0",
+        "nativeArthurIndicator": "false",
+        "nativeArthurAuraPercent": "1000",
+        "nativeArthurChargedAnimationRequests": "4",
+        "nativeArthurChargedBaseRequests": "4",
+        "nativeArthurChargedBonusRequests": "4"
+      },
+      "observedCleanup": {
+        "nativeArthurChargedRootMs": "",
+        "nativeArthurChargedRootCount": "0",
+        "nativeArthurChargedAnimationRequests": "9",
+        "nativeArthurMovementPercent": "0",
+        "nativeArthurIndicator": "false",
+        "nativeArthurAuraPercent": "0"
+      },
+      "warningsErrors": [],
+      "qualification": "Selected attributes transcribed from completed read-only DOM tool results before a later 30-second UI call timed out and reset REPL bindings. The timed-out movement sequence was not replayed. Current screenshot is later combat/respawn, not the earlier300ms animation sample. Aggregate counters include AI actors; rootMs/clip/speed/self/aura attributes select the player. No paired native trajectory, HP or pixel comparison.",
+      "reviewState": "Paused after input release; screenshot retained from the preceding unobstructed match view."
+    }
+  },
+  "integrated": [
+    "16603 has an independently admitted source-rate helper. Game snapshots its prepared effective AS with zero other rate channels, no slot override, ordinary c8zero, auxiliary150zero and minimum100/1000.",
+    "Each chosen manager pass advances root time with signed integer rational arithmetic, discarding fractional milliseconds per pass. Root declared1200 remains alive at equality and ends on strictcrossing.",
+    "Accepted charged attacks no longer teleport or start Atk1 at time0. First positive root entry requests source Spell1 once, applies the prepared Float32 nonlegacy speed, and starts the explicitly provisional contact producer.",
+    "Actual sampled Arthur Spell1 export is joined to its source binary digest and decoded JSON digest. CPU renderer test loads the actual rig/clip and verifies installed clip, speed and elapsed animation time. Full source curve/controller/pixel equivalence remains open.",
+    "Game owns opaque external charged-root tokens. The same scaled root age drives strict>0 indicator removal and strict>250 movement removal; BrowserArthurS1Self.advance does not age those external roots again.",
+    "Self effects retain their independent unit-rate3000ms clocks. Removal children use the full positive frame delta, not scaled root delta. Cancellation/release removes token ownership without inventing reverse buffs or unexecuted removals.",
+    "Walking restriction samples the exact adjoining source0..330/330..500 tracks. Positive root time through500 blocks ordinary movement, strictcrossing releases it independently of speed-buff cleanup.",
+    "Root production precedes the selected mark/primary manager passes. New166120 remains non-immediate and waits a later pass;166101/166100 immediate startup still receives the full frame once. Zero-time acceptance creates no physical hurt context.",
+    "After first entry, victim death does not cancel unconditional self-removal ticks. Source death or invalid/dead pre-entry victim cancels the root under explicit browser policy. Respawn removes old root ownership; pause freezes root/effect clocks."
+  ],
+  "browserPolicies": [
+    "The first-positive contact producer still teleports toward the target. Native Move12 requested movement, world/area navigation/projection, completion and physical position commit are unintegrated; no arrival is inferred from root age.",
+    "Actual source root startup/ActionManager insertion phase is not reproduced: Game chooses one updateProjectiles pass after unit loops, including a full first frame for a fresh root. Old independent self effects update in unit loops before the external root pass.",
+    "Root self-removal sampling precedes the provisional contact producer as a combined browser stage. Full interleaving of native tracks10/12/32/33/34/35 and callbacks is not established.",
+    "Accepted charged slot recovery still uses the earlier accepted-entry adapter. Source ChangeSkill timing, slot/controller arbitration and cross-action abort/cache handling remain incomplete.",
+    "Only explicit forbidMove is integrated. Serialized forbidSkillAbort/delaySkillAbort/filterSkill flags, omitted defaults, rotation/controller/ordinary attack interruption and action replacement remain unported. Root instances otherwise run independently to natural end.",
+    "Pre-entry dead-target cancellation is a chosen browser policy, not CheckTargetIsNullTick: that source predicate tests pointer/generation validity only. Native null/stale target Move11 fallback remains missing.",
+    "Charged silence still uses1.2-second legacy control; source1661901250ms lifecycle/resistance/replacement is not integrated. Unknown families retain counted legacy physical fallback.",
+    "Native A4 query300..600, actor2 geometry and request166100/101/130 route are separately recovered but not integrated. Current physical actor2/target shapes, broadphase, enumeration and query/direct interactions remain unresolved.",
+    "Nonlegacy animation still consumes the retained sampled browser export and existing ordinary renderer. Native skin/current controller selection, blending, abort/leave, complete property tracks, current pose and pixel pairing remain open.",
+    "Live player attributes show root300ms,Spell1speed1.01,self removal and separate+1000aura. The later UI timeout reset REPL bindings; selected completed readings were transparently transcribed, uncertain held inputs were released and not replayed. Saved screenshot is later match view, not the earlier charged pose. No native paired timing/HP/trajectory/pixels is claimed."
+  ],
+  "separateSourceRecovery": [
+    {
+      "name": "A4 query/null target",
+      "files": [
+        {
+          "path": "src/native-arthur-a4-query.ts",
+          "sha256": "4df1f40607073ba92caa245608891468fdc0445d5a1ef39923aca60dca63faee",
+          "bytes": 5553
+        },
+        {
+          "path": "src/native-arthur-a4-query-profile.ts",
+          "sha256": "4a8eae93bf2fc92795edfb80ec66fc092d213686c2b67d858ce3ba131a8e83d3",
+          "bytes": 1091
+        },
+        {
+          "path": "tests/native-arthur-a4-query.test.mjs",
+          "sha256": "1482a0c813148200d26450f34a792c46fb6d8c3ccf2b4f39ddd89506241b4ba7",
+          "bytes": 5002
+        },
+        {
+          "path": "docs/native-arthur-a4-query.md",
+          "sha256": "af99944634b440938eac0988e43321df7d3892f22df7580a5563bb0e3c420b47",
+          "bytes": 4891
+        }
+      ],
+      "findings": "Source null predicate uses pointer/generation with invert defaultfalse. Valid/null branches select exact300..800 actor2 birth Boxes; query300..600 has fixed1000 cadence, target history and166100/101/130 order. Original complete runner fixtures preserve strict start/equality/crossing. Current geometry/enumeration remains caller-owned; no Game integration."
+    },
+    {
+      "name": "Installed position receivers and world providers",
+      "files": [
+        {
+          "path": "docs/native-arthur-installed-receivers.md",
+          "sha256": "acd265f3cde33ea122858315389827b9288717ce145c28728a7fa53365defd48",
+          "bytes": 3663
+        },
+        {
+          "path": "src/native-world-point-providers.ts",
+          "sha256": "e2dcbe21d8d346f69d6ba30db66cc3b4d49f77c0ced9253c79457b76aa9592fd",
+          "bytes": 4654
+        },
+        {
+          "path": "tests/native-world-point-providers.test.mjs",
+          "sha256": "9d4976d6a1f42561ea247b013942c786d7da15beced6a12464c2f638e5d531a6",
+          "bytes": 3414
+        },
+        {
+          "path": "docs/native-world-point-providers.md",
+          "sha256": "b0e66fd6521502586f1e8bb0d0b65aa0015ae1fde748c8b772b4b69b075a5949",
+          "bytes": 4102
+        }
+      ],
+      "findings": "Fresh guarded reads bind actual indexed transform virtual138 to389a7e4 and both source fallback worldservice implementation pairs to validator2a12a40/projector2a11d60. Actual TLS selection remains unknown. Candidate-dependent radius1000 refresh precedes provider conjunction;15original ARM fixtures preserve invalid-handle skip, shortcircuit, projection filtering/ties/failure/current-copy. Actual provider discovery/geometry/projection/grounding and Leave remain unresolved; no Game integration."
+    }
+  ]
+}

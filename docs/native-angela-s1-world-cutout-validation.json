@@ -1,0 +1,67 @@
+{
+  "recordedAt": "2026-10-28T17:21:54.319170+00:00",
+  "authority": "Source CPU geometry over explicit prepared particle/camera inputs, integration tests and browser GPU cast. Full fidelity active and unfulfilled.",
+  "checks": [
+    {
+      "command": "npm test",
+      "log": "/tmp/hok-angela-world-cutout-runtime-tests.log",
+      "sha256": "a94915c25b1d88240bbbda2d9fe2b3864d9e8ad2347252ef66f43714c1ce4928",
+      "passed": 679,
+      "failed": 0,
+      "durationMs": 12249.02425
+    },
+    {
+      "command": "npm run build",
+      "log": "/tmp/hok-angela-world-cutout-runtime-build.log",
+      "sha256": "85bdf2d11e0dee0af45c15d5db98102898d4e7347bc5cf967208b24cc1496a92",
+      "result": "passed",
+      "viteSeconds": 5.5
+    }
+  ],
+  "change": "Replaces prepared square S1 cards with exact source mode1 stretched/cutout CPU positions,12vertices/18indices/defaultUV0, source clipping and native normalized packed byte colors. World positions use identityObjectToWorld and one worldreflection inVP.",
+  "sourceInputs": [
+    "FixedLOD4 source authored PS localoffset[0,0,-.21699999272823334], size.8500000238, speed-.0099999998 and renderer min/max sizes0/1.",
+    "Source stretch/FRSQRTE/camera inverse/FMA/cutout/index/UV arithmetic from19 full native-writer fixtures, including active clipping, near/zero/behind-camera and zero velocity."
+  ],
+  "integrationFixtures": [
+    "Authored input/hash bindings and source head placement after chosen emitteryaw.",
+    "Near/zero/behind camera remain finite and retain12sourcevertices.",
+    "All5actualchild motions create source geometry during200..900msflywindow, retain normalizedRGBA204/204/204/155, reuse GPUgeometry and dispose all5afterwindow."
+  ],
+  "browser": {
+    "url": "http://127.0.0.1:5173/",
+    "cast": "NormalUIselectionAngela, confirm, pressQ; no browser app-state injection.",
+    "observedCutouts": 5,
+    "postFlightCount": 0,
+    "sampledFps": 60,
+    "fpsScope": "One UI smoothed FPS observation, not a performance benchmark.",
+    "warningErrorLogs": [],
+    "image": "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-s1-world-cutouts.png",
+    "imageSha256": "df38498586de4b42c73e14bc0a778e42813a29402e7366932928f46165543e0a",
+    "endState": "Practicepaused/tabretained."
+  },
+  "preparedPolicies": [
+    "Currentchild position/forward supply an explicit browser emitterpose and authored PS offset; native current attachment/cache construction remains unobserved.",
+    "Prepared particle position0 and localZ velocityaxis using authored scalar speed; no birth/emission/aging/reset simulation.",
+    "Current browser perspective view/projection and far-width derivation; active native camera/viewport/effective/base-view selection remains separate.",
+    "FixedLOD4, shaderTime/UVTime0 and retained textureflip/encodedRGB policies; native terminal resource/poolavailability remain unobserved.",
+    "No new isolated native damage or pixel differential admitted."
+  ],
+  "sourceSha256": {
+    "src/native-projectile-visual-layer.ts": "8703762dc9b52a877f178fb45b24fbc1f49118c774d577886abcbc493ef95309",
+    "src/browser-angela-s1-cutout.ts": "18da1123499079a4e8a0cc36c91e65d176af4c54a0aa5c75044384a23183fdb8",
+    "src/browser-angela-s1-visual-profile.ts": "f53aa4b8cb239d3191edd87b9048ad6d88e690a2bbb7a8fee59fdca4a3d08e5d",
+    "src/native-angela-s1-world-geometry.ts": "86b1047352e7ef70ed47426d776adca43463ec4b262f295ff11f4746cd885907",
+    "src/native-angela-s1-world-geometry-profile.ts": "a7a67d8d2f8e2913b6c12570cc10a4cfae27321f1e011155ddd2680fc2aa7a79",
+    "src/native-angela-s1-stretched-geometry.ts": "6b0523bc1c92aca581b733616db92473c1645a3d3f59bd5a45eb2c6a6071c0a7",
+    "src/native-particle-camera-frame.ts": "3f0dca5089d2d46e96f923511425721c1837856fc98fddbb159662ec52bfe01e",
+    "src/native-particle-mode1-size-clip.ts": "18631293121605117cc364270f51d933b9ab9098f95025d3594016c68aaa6ef0",
+    "src/native-particle-float32.ts": "4279a10e0ecfd8f851bf44cf5b43f830fc6dc85db108a14d70f79d7370e3e4f0",
+    "src/native-battlefield.ts": "e50bf9528606c6c41e8d19063c75477f57fea9db334625db16d1583e854649f3",
+    "tests/browser-angela-s1-cutout.test.mjs": "173926f37950927fd787d7413fe4ed8b937fe23789e8dff5513534af99a594d0",
+    "tests/native-angela-s1-world-geometry.test.mjs": "8dfb3fe3e5f806036acff12e2da4ec139056df0bcf801c501628ae80c1e46139",
+    "tools/reference/build_browser_angela_s1_visual_policy.py": "81f272decb5613d406038823dda06033c65f9282ec1af21710da32da6efaa303",
+    "public/reference/native-projectiles/angela-s1-world-geometry.json": "821ef2b35a4724d6defccfecd28ec1a75a01ed517275b48ab5e2af542ac9ac12",
+    "public/reference/native-projectiles/angela-s1-particle-stage.json": "142f5839db20668866f17b5a256044e9ca00c479c73aacabb61775404bafe3fd"
+  }
+}

@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 1,
+  "scope": "Conditional selected slow action duration, not full reapplication/immunity/exit lifecycle",
+  "codeVersion": "12.1.1.6",
+  "dependencies": {
+    "hou-yi-s2.json": {
+      "path": "public/reference/native-combat/hou-yi-s2.json",
+      "sha256": "850a5938b4a87110da50a1353045b081630f5ac978b9c8f731478be2546caa88"
+    },
+    "hou-yi-s2-slow.json": {
+      "path": "public/reference/native-combat/hou-yi-s2-slow.json",
+      "sha256": "fac2ee28b8ebbc0ab80b6e3e70ac9aabba84820e4e5890ad486ef639dd386b5e"
+    },
+    "angela-s1-repeat-completion.json": {
+      "path": "public/reference/native-combat/angela-s1-repeat-completion.json",
+      "sha256": "2cb5ebd5d4a7767047848f8084134ade223aa8af6796dda863ff3a5e17dcbff8"
+    }
+  },
+  "rows": [
+    {
+      "iCfgID": 169290,
+      "iDuration": 2000,
+      "iDurationGrow": 0,
+      "wChangeDurationProperty": 0,
+      "iChangeDurationPropertyRate": 0,
+      "iAdditionalCharingDuration": 0,
+      "iAdditionalCharingDurationGrowth": 0,
+      "iDurationOverlayFadeRate": 0,
+      "iDurationMax": 0,
+      "iLongRangeReduction": 0,
+      "bEffectType": 2,
+      "bEffectSubType": 0,
+      "bClearRule": 0
+    },
+    {
+      "iCfgID": 169291,
+      "iDuration": 2000,
+      "iDurationGrow": 0,
+      "wChangeDurationProperty": 0,
+      "iChangeDurationPropertyRate": 0,
+      "iAdditionalCharingDuration": 0,
+      "iAdditionalCharingDurationGrowth": 0,
+      "iDurationOverlayFadeRate": 0,
+      "iDurationMax": 0,
+      "iLongRangeReduction": 0,
+      "bEffectType": 2,
+      "bEffectSubType": 0,
+      "bClearRule": 0
+    }
+  ],
+  "captures": {
+    "duration-adjuster-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:31:11.587182+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9fe050",
+        "length": 8,
+        "sha256": "c594be04271aaf3ebcc0024ed72fe5949157eabebd65c62fba5ad90c8dd29825",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/duration-adjuster-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "005657fe72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:31:11.819862+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9fe050",
+        "length": 8,
+        "sha256": "c594be04271aaf3ebcc0024ed72fe5949157eabebd65c62fba5ad90c8dd29825",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/duration-adjuster-slot-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "duration-postmodifier-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:31:56.402401+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9fde88",
+        "length": 8,
+        "sha256": "1e54266fe0578add42d3abdc46c80403fa3d200d3097f282b3b97a4c67144249",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/duration-postmodifier-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "c43257fe72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:31:56.758557+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9fde88",
+        "length": 8,
+        "sha256": "1e54266fe0578add42d3abdc46c80403fa3d200d3097f282b3b97a4c67144249",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/duration-postmodifier-slot-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "duration-modifier-three-slots": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:32:09.368221+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9fde08",
+        "length": 40,
+        "sha256": "6947c77ab993202ea42baaa0924d6c7c43c2c4e85b396c7ad9bd1190e007856a",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/duration-modifier-three-slots.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "8c1857fe720000000000000000000000881b57fe720000000000000000000000b01c57fe72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:32:09.561414+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9fde08",
+        "length": 40,
+        "sha256": "6947c77ab993202ea42baaa0924d6c7c43c2c4e85b396c7ad9bd1190e007856a",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/duration-modifier-three-slots-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    }
+  },
+  "code": [
+    {
+      "name": "compute selected duration",
+      "rva": "0x36af39c",
+      "byteLength": 612,
+      "bytesHex": "ff0301d1fe5702a9f44f03a9f30300aa157840b975000035685a40f915a140b9697e40b9682640f92a0500515f0d0071480900540a9940f9ca0600b44b0d40b9083941b97f01086b4106005448b940f9080600b40b0d40b94a7941b97f010a6b810500540a038052080103912a210a9b400140f9600000b54a0940b9aa0400340a038052e00700f91f2003d529210a9b280540f9e80b00f9290940f9e90f00f9800300b4090c40b93f01086ba1000054080840b908050011080800b9e81340b9090c40b93f01086b0101005408904239080b003408cc43f8080940f900013fd6f403002a54000014090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6e9031f2a6a5a40f9682640f94ca540b90ba941b99555091b7f0500716b0100544ca955294931091baa7591526a1bad72297d0b1b297d2a9b2afd7fd329fd6c9329010a0b3501150b099940f9a90500b42a0d40b9083941b95f01086b21050054685a40f90a0d40794b0500517fc900718802005428c540f9090680524821099ba9a000b0009140f9289545f900013fd6685a40f9aa7591526a1bad7209a940b9297d001b297d2a9b6a2640f92bfd7fd329fd6c9329010b0b3501150b499940f92a5940b9ea010035296540f929dd40b93f0900716101005408ad43b91f0500710b010054087d151ba9759152691bad72087d299b09fd7fd308fd6c931501090b68ba4439693241b9f44f43a91f010071a002891afe5742a9ff030191c0035fd6141040b9e0230091c75ed6979f06007188c69f1a09050051b3ffff1715e6a497f30300aae0230091bf5ed697e00313aa15d2a497",
+      "sha256": "16c5bb82cbe0dc59ce8ba644e520d1f7a79a78b369c75f23e52d2d788a08f7e2"
+    },
+    {
+      "name": "external source observers",
+      "rva": "0x36af600",
+      "byteLength": 216,
+      "bytesHex": "fe67bca9f85f01a9f65702a9f44f03a90a2440f9350040b9499940f9e803152ae90400b42b0d40b94a3941b97f010a6b61040054360d41f9360400b4ca0e40b9292142b95f01096ba1030054c94a40b93f39007240030054085840f9f30301aaf7031faaf8031faad9320191140140b90d0000140001178be10313aae203142a080040f9080940f900013fd6c94a40b918070091f7b20191283940921f0308ebc2000054297d1e53e80319aa49feff34280340f9f0ffff17680240b9bf02086bf44f43a9e0079f1af65742a9f85f41a9fe67c4a8c0035fd6",
+      "sha256": "2c57fa22e1cd4256f0bcfa951c504122c712f565338ff78c4b30e2047e2c481e"
+    },
+    {
+      "name": "install and then postmodify action length",
+      "rva": "0x36ad01c",
+      "byteLength": 248,
+      "bytesHex": "fe0f1ef8f44f01a9f30300aa01a040b94101003408a100f0601640f9f44f41a9e2031f2ae3031f2a053142f9e4031f2afe0742f8a0001fd648a400f0e00313aa082140f900013fd648a400f0e00f00b9e1330091e00313aa082940f900013fd608000012e10f40b968ba043940000036613201b914a100f0601640f9e2031f2ae3031f2ae4031f2a883242f900013fd6681640f949a400d0e1330091e00313aa082141b9294547f9e80f00b920013fd6e10f40b9601640f941010034082041b93f00086b60010054883242f9e2031f2ae3031f2ae4031f2a00013fd60500001408a100f0e2031f2a08b941f900013fd6f44f41a9fe0742f8",
+      "sha256": "d6e545a24244ede1d4338a468437c61ef17d7c9353aa9d9096666969eff16ccb"
+    },
+    {
+      "name": "postmodifier owner",
+      "rva": "0x36ad2c4",
+      "byteLength": 592,
+      "bytesHex": "ffc302d1fe4300f9f65709a9f44f0aa948a400d0092440f9f40301aa350040b9e20314aaf30300aa21c10491080547f900013fd6682640f949a400d0e00313aae20314aa960240b901610491280d47f900013fd6880240b91601166b40070054682640f9099940f9e90600b42a0d40b90b3941b95f010b6b61060054295940b929060035e99c00f000c1049101610491282145f900013fd660050036089800d00b9800f00c00eed208f947f9090140f9682640f92a0140f96b2940f9ff7f00a9098d40f9ec0b00f940f541f9610140f9690100b42a0d40b90b2141b95f010b6be10000540049c03de90300f9e083803c280940b908050011280900b968a500d0f61b00b9088946f9e203009100013fd6e00340f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd648a400d0e00313aae10314aa081547f900013fd6685a40f909b540b9880240b93f050071ab0000541f01096b6d000054e803092a890200b915060034bf02086bc005005409e28452087d091b080dd51ae88f00b928050034682640f909ccfe90ea0300910b00f8d253a1009155010191140541f9a8a600d0203dc23dffc302f8ff4302f8086947f9ff3700b9ff7f04a9eb1f00f9e017803de00313aae1031faa00013fd6c8a600900900f4d2ff7f06a9ff7b00b9088d43f9e93b00f9e0030091e133029100013fd6089800f0084546f9890240f9010140f9283540f9e2030091e00314aa00013fd6c8a6009008ed42f9e003009100013fd6f44f4aa9f65749a9fe4340f9ffc30291c0035fd6",
+      "sha256": "c59ef93a515ba3f8f7197d4e6a8f63dd1c4ea0fa7fc6bfaad8d42de0d0af133a"
+    },
+    {
+      "name": "source type148 observer effects",
+      "rva": "0x36ab88c",
+      "byteLength": 764,
+      "bytesHex": "ff0302d1fd7b02a9fc6f03a9fa6704a9f85f05a9f65706a9f44f07a9290040f9091400b4280d40b92a0840b91f010a6b81130054280141f9481300b40a0d40b9290942b95f01096bc1120054095840f9f40300aa2a5141395f0d00712012005429d541393f410071c0110054499f0090f30302aa0a00eed2004540f9ffff00a9289941f9ea0f00f9e22300918112805200013fd6e00740f9401000b4080c40b9e91340b91f01096ba10e00540a2c40b96a0e0034f9031faafa031faa1ba100907ca400907da4009007000014e00740f95a07009139630091082c40b95f0308eba20c0054080840f9006979f868a340f900013fd6f50300aa000040f980feffb4080c40b9a90a40b91f01096b01feff54887f47f98112805200013fd6f603002a60fdff37a00240f9a8a747f9e103162a42008052e3031f2a2400805200013fd6f803002aa00240f9a8a747f9e103162a62008052e3031f2a2400805200013fd6f703002aa00240f9a8a747f9e103162a82008052e3031f2a2400805200013fd61f070071cb000054885a40f908d141390827c81a080100120200001428008052ff060071ab000054895a40f929dd4139e926c91a2801080a1f040071eb000054895a40f929d541390924c91a0801090ae8f7073602000014a8f7ff34a00240f9a8a747f9e103162ae2031f2ae3031f2a2400805200013fd6f703002aa00240f9a8a747f9e103162a22008052e3031f2a2400805200013fd6ff060071c000005437020035680240b90801000b680200b90e000014680240b909e284520900090b087d091ba9759152691bad72087d299b09fd7fd308fd6c930801090b680200b902000014680240b928f3ff367f0200b997ffff17080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f44f47a9f65746a9f85f45a9fa6744a9fc6f43a9fd7b42a9ff030291c0035fd6ffff00a9ff0f00f9baf4a49707000014060000140500001404000014030000140200001401000014f30300aae0230091125cbe97e00313aab3e0a497",
+      "sha256": "3a9d5a68ba468752b0492a9daa0234d2e8a9bb3927541571efc9a120af8e1673"
+    },
+    {
+      "name": "recipient reduction",
+      "rva": "0x36abb88",
+      "byteLength": 296,
+      "bytesHex": "fe5fbda9f65701a9f44f02a9085840f909d141393f09007101080054095141393f0d0071a007005408d541391f41007140070054089d00f040009052201da072f30302aaf40301aa08e544f900013fd6880240f9d6a000b021008052e2031f2a08c540f9003143f9c8a645f900013fd6289800906aa900f0f503002a08f947f9890240f9080140f929c540f9080140f920d1029117ad41f948d946f900013fd6e89643f909a146292955001b2801082ba000005409e28452a97e091b350dc81a02000014f5031f2a880240f921008052e2031f2a08c540f9002942f9c8a645f900013fd60800152b80010054690240b90ae284524801084b287d081ba9759152691bad72087d299b09fd7fd308fd6c930801090b680200b9f44f42a9f65741a9fe5fc3a8c0035fd6",
+      "sha256": "3298051efb1612a19b4760f02a62bcbf3815fd0aa954c4d2a6d8fe0b729a85e0"
+    },
+    {
+      "name": "conditional overlay duration fade",
+      "rva": "0x36abcb0",
+      "byteLength": 152,
+      "bytesHex": "fe0f1ef8f44f01a9f30301aa015840f9286440b908050051087d04531fc1097168030054092440f9f40300aa288d40f9e80200b40a0d40b9292141b95f01096b6102005409a200b0000141f9286141f900013fd6c0010036885a40f9690240b9086540b9087d091ba9759152691bad72087d299b899a40b90afd7fd308fd6c9308010a0b0801090b680200b9f44f41a9fe0742f8c0035fd6",
+      "sha256": "5f3ac64ac90cdc081ec1e7bb986aa6c2f4dc013e303d0b91bebb6a297e93a297"
+    },
+    {
+      "name": "action length setter",
+      "rva": "0x2d27844",
+      "byteLength": 36,
+      "bytesHex": "ff0302d1fd7b02a9fc6f03a9fa6704a9f85f05a9f65706a9f44f07a9e20700b921160034",
+      "sha256": "3c0552dd03e6db14f677a2dff637a476045de48466ce384f246e2bdf0cbd8c14"
+    }
+  ],
+  "initialDurationFixtures": [
+    {
+      "resolvedSlotLevel": 0,
+      "originalRowDurationResult": 2000
+    },
+    {
+      "resolvedSlotLevel": 1,
+      "originalRowDurationResult": 2000
+    },
+    {
+      "resolvedSlotLevel": 2,
+      "originalRowDurationResult": 2000
+    },
+    {
+      "resolvedSlotLevel": 6,
+      "originalRowDurationResult": 2000
+    }
+  ],
+  "recipientModifierFixtures": [
+    {
+      "initialDuration": 2000,
+      "recipientProperty28": 0,
+      "recipientProperty17": 0,
+      "preparedCoefficient": 0,
+      "preparedBase": 0,
+      "preparedLevel": 1,
+      "result": 2000
+    },
+    {
+      "initialDuration": 2000,
+      "recipientProperty28": 0,
+      "recipientProperty17": 0,
+      "preparedCoefficient": 0,
+      "preparedBase": 600,
+      "preparedLevel": 1,
+      "result": 2000
+    },
+    {
+      "initialDuration": 2000,
+      "recipientProperty28": 0,
+      "recipientProperty17": 0,
+      "preparedCoefficient": 1,
+      "preparedBase": 600,
+      "preparedLevel": 1,
+      "result": 2000
+    },
+    {
+      "initialDuration": 2000,
+      "recipientProperty28": 300,
+      "recipientProperty17": 0,
+      "preparedCoefficient": 0,
+      "preparedBase": 600,
+      "preparedLevel": 1,
+      "result": 1333
+    },
+    {
+      "initialDuration": 2000,
+      "recipientProperty28": 0,
+      "recipientProperty17": 2500,
+      "preparedCoefficient": 0,
+      "preparedBase": 600,
+      "preparedLevel": 1,
+      "result": 1500
+    }
+  ],
+  "conditionalResult": {
+    "durationMs": 2000,
+    "authoredAgeTrackMs": 5000,
+    "sourceActionLengthReplaced": true,
+    "conditions": [
+      "unchanged original row and no explicit duration override",
+      "no source duration-change observers inActorRoot218",
+      "no source function148 duration effects",
+      "recipient effectiveproperty28 TENACITY=0 and17 CTRLREDUCE=0",
+      "selected zero iDurationOverlayFadeRate andiDurationMax",
+      "no other externally supplied duration/cancellation hook"
+    ]
+  },
+  "sourceChain": [
+    "36af39c uses context78 override ifnonzero, otherwise rowa0; selected duration growth/additional/property/range adjustment fields arezero, so ordinary result2000 independently ofresolvedlevel.",
+    "36ad01c calls that getter then36af600 sourceActor218 observer list; its modified result isinstalled through2d27844. Zero isignored, nonzero2000 replaces authored5000.",
+    "36ad2c4 then invokes source function148 duration adjustments36ab88c, recipient36abb88 andoverlay-duration-fade36abcb0; selected max-duration0 doesnotcap.",
+    "Recipient effectType2 passes36abb88, which reads effectiveproperty28 and17; zero inputs leave2000. Prepared nonzero controls intentionally demonstrate1333/1500 results rather than implyinguniversal2s.",
+    "Existing ordinary AGE action clock proof stops onstrict length crossing, dispatchesfinalclampedtick andnormalcompletion; these clock units areactionlocal simulationms, notwall time."
+  ],
+  "fixtureContract": {
+    "engine": "Original ARM64 isolated functions inhostUnicorn",
+    "durationGetterCleanup": "Reference-handle destructor stubbed; no reference lifecycle parity claimed.",
+    "recipientGetters": "Explicit prepared property28/17 andlevel returnvalues; actual actors/root/config notsampled.",
+    "preparedCoefficientsNotSelectedConfigClaims": true,
+    "targetCalls": 0
+  },
+  "remaining": [
+    "Controller slow immunity/arbitration snapshot, accepted BuffContext overlayRule3 reapplication andactualstate selection areunclosed.",
+    "Full normal SkillFuncDuration leave\u2192type7 snapshot restore andeffectinstance removal requiretheirownproof.",
+    "No selected live2s timer observed. Root/candidate/clock ownership remainscalleradmitted."
+  ]
+}

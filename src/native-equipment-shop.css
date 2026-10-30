@@ -1,0 +1,54 @@
+.native-equipment-shop{position:absolute;inset:0;z-index:80;overflow:hidden;color:#e5e9ef;background:transparent;font-family:"Native HOK Text","Microsoft YaHei",sans-serif;touch-action:manipulation;isolation:isolate}
+.native-equip-stage{position:absolute;transform-origin:0 0;user-select:none}
+.native-equip-stage>div,.native-equip-stage>button,.native-equip-stage>nav{position:absolute;box-sizing:border-box}
+.native-equip-stage button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.native-equip-stage button:focus-visible{outline:2px solid #ffe5a0;outline-offset:-3px}
+.native-equip-background{background:#111d31;background-size:100% 100%;pointer-events:none}
+.native-equip-frame{border:1px solid #435675;pointer-events:none;background-size:100% 100%}
+.native-equip-close{border:0;background:#273d5c;background-size:100% 100%;font-size:20px!important;z-index:3}
+.native-equip-gold-icon{background:#b69447;border-radius:50%;background-size:100% 100%;pointer-events:none}
+.native-equip-gold{color:#e8d49a;display:flex;align-items:center;font-size:23px;white-space:nowrap}
+.native-equip-tabs{display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin}
+.native-equip-category{flex:0 0 72px;width:138px;border:0;border-bottom:1px solid #35465e;background:transparent;font-size:20px!important;text-align:center}
+.native-equip-category[aria-pressed=true]{background:linear-gradient(90deg,#405b7c,#263a55);color:#ffe5a0;box-shadow:inset 3px 0 #c8ac6f}
+.native-equip-viewport{overflow:auto;scrollbar-width:thin;scrollbar-color:#64748b #142035}
+.native-equip-category-title{position:absolute;left:36px;top:0;width:130px;margin:0;padding-top:8px;font-size:20px;font-weight:400;overflow-wrap:anywhere}
+.native-equip-grid{display:grid;grid-template-columns:repeat(7,94px);grid-auto-rows:92px;column-gap:0;padding:0 0 12px;align-content:start}
+.native-equip-card{position:relative;width:94px;height:92px;padding:0;border:1px solid transparent;background:transparent;display:flex;align-items:center;flex-direction:column}
+.native-equip-card .native-equip-icon{width:62px;height:62px;margin-top:1px}
+.native-equip-icon{object-fit:contain;pointer-events:none;filter:none;border-radius:0}
+.native-equip-price{color:#ead6a4;font-size:17px;line-height:25px;white-space:nowrap}
+.native-equip-card[aria-pressed=true]{border-color:#e3c780;box-shadow:inset 0 0 12px #c8ad6f44;background:#53688433}
+.native-equip-info{display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:0}
+.native-equip-name{font-size:22px;font-weight:400;color:#efdeaf;line-height:1.25;margin:0;flex-shrink:0;overflow-wrap:anywhere}
+.native-equip-description{font-size:18px;line-height:1.5;white-space:pre-wrap;overflow-y:auto;scrollbar-width:thin;min-height:0;flex:1;color:#d0d9e6}
+.native-equip-recipe{display:flex;flex-wrap:wrap;gap:6px;max-height:170px;overflow-y:auto;flex-shrink:0}
+.native-equip-recipe-title{flex-basis:100%;font-size:16px;color:#8ea4bd;margin:0;font-weight:400}
+.native-equip-component{width:66px;background:transparent;border:0;font-size:11px!important;padding:0;overflow-wrap:anywhere}
+.native-equip-component .native-equip-icon{width:40px;height:40px;display:block;margin:auto}
+.native-equip-buy,.native-equip-sell{background:#a18a59;border:1px solid #e5d5a4;font-size:21px!important;color:#fff5d8!important;background-size:100% 100%}
+.native-equip-buy:disabled,.native-equip-sell:disabled{filter:grayscale(.85);opacity:.55;cursor:default}
+.native-equip-bag{display:flex;gap:18px;align-items:stretch;padding-left:7px}
+.native-equip-slot{position:relative;flex:0 0 86px;height:100%;border:1px solid #536b89;background:#0c1524;padding:0;display:flex;align-items:center;justify-content:center}
+.native-equip-slot .native-equip-icon{width:64px;height:64px}
+.native-equip-slot[aria-pressed=true]{border-color:#e4c785;box-shadow:inset 0 0 8px #e4c78555}
+.native-equip-slot:disabled{cursor:default;border-color:#34455c}
+.native-equip-stage [hidden]{display:none!important}
+.native-equip-chrome{position:absolute;inset:0;z-index:-1;pointer-events:none;box-sizing:border-box;background-size:100% 100%;background-repeat:no-repeat}
+.native-equip-has-chrome{isolation:isolate;background:none!important;border-color:transparent}
+.native-equip-bottom-background,.native-equip-close-background{pointer-events:none;z-index:1}
+.native-equip-close{background:transparent;border:0}
+.native-equip-category[aria-pressed=true]{background-image:var(--native-equip-tab-selected);background-size:100% 100%;background-color:transparent;box-shadow:none}
+.native-equip-slot{background-size:80px 80px;background-position:center;background-repeat:no-repeat}
+.native-equip-card .native-equip-icon{width:76px;height:76px;margin-top:2px}
+.native-equip-card .native-equip-price{position:absolute;bottom:0;line-height:18px;font-size:16px;text-shadow:0 1px 3px #000}
+.native-equip-slot .native-equip-icon{width:78px;height:78px}
+.native-equip-gold-icon{border-radius:0}
+.native-equip-card{width:100%;height:100%}
+
+.native-equip-source-backdrop{position:absolute;pointer-events:none}
+
+.native-equip-tier-content{position:relative;transform-origin:0 0}
+.native-equip-tier{position:absolute}
+.native-equip-tier .native-equip-grid{position:absolute;left:0;top:0;padding:0}
+.native-equip-tier-title{position:absolute;display:flex;align-items:center;margin:0;font-size:20px;font-weight:400;line-height:1.2}

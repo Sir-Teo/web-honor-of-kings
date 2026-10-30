@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Prepared ordinary Action ratio/clock/animation stages, offline source fixtures only."""
+from pathlib import Path
+import sys,json,hashlib,struct
+from capstone import Cs,CS_ARCH_ARM64,CS_MODE_ARM
+from elftools.elf.elffile import ELFFile
+from unicorn import Uc,UC_ARCH_ARM64,UC_MODE_ARM
+from unicorn.arm64_const import *
+ROOT=Path(__file__).resolve().parents[2];R=Path('/Users/teodev/Developer/hok-reference/recovered');sys.path.insert(0,str(R));from angela_death_static import read,e
+sha=lambda b:hashlib.sha256(b).hexdigest();f32=lambda n:struct.unpack('<f',struct.pack('<f',n))[0];s32=lambda x:(x+2**31)%2**32-2**31
+cs=Cs(CS_ARCH_ARM64,CS_MODE_ARM);rel={r['r_offset']:r['r_addend']for s in e.iter_sections()if s.name=='.rela.dyn'for r in s.iter_relocations()}
+links={0x4ad0740:0x2d2b6fc,0x4ad0750:0x2d2b9f4,0x4ad0820:0x2d2c7a8,0x473c840:0x2d2c7c4,0x4ad0500:0x2d28540,0x4befcc0:0x432750c,0x4bb1038:0x3d75198}
+for a,v in links.items():assert rel[a]==v
+u=Uc(UC_ARCH_ARM64,UC_MODE_ARM);pages=set()
+def put(a,b):
+ for p in range(a&~4095,(a+len(b)+4095)&~4095,4096):
+  if p not in pages:u.mem_map(p,4096);pages.add(p)
+ u.mem_write(a,b)
+for a,l in [(0x2d2b8f0,0x24),(0x432750c,0x38),(0x2d26784,0x38),(0x2ae23bc,0x28)]:put(a,read(a,l))
+for a in [0x600000,0x610000,0x620000,0x630000]:put(a,bytes(4096))
+fixtures={'normalized27':[],'rationalLess':[],'clock':[],'animationPacket':[],'managedSpeed':[]}
+for p27,b4,coefficient,base in [(0,14,100,500),(2500,14,100,500),(100,0,0,-100),(2147483647,2,2147483647,1),(-500,10,100,0)]:
+ put(0x600014,struct.pack('<2i',coefficient,base));u.reg_write(UC_ARM64_REG_X8,0x600000);u.reg_write(UC_ARM64_REG_W0,b4&0xffffffff);u.reg_write(UC_ARM64_REG_W21,p27&0xffffffff);u.emu_start(0x2d2b8f0,0x2d2b914,count=20);actual=s32(u.reg_read(UC_ARM64_REG_W21));den=s32(s32(coefficient*b4+p27)+base);num=s32(p27*10000);expected=0 if den==0 else s32(abs(num)//abs(den)*(-1 if (num<0)!=(den<0)else 1));assert actual==expected;fixtures['normalized27'].append(dict(property27=p27,decodedB4=b4,coefficient14=coefficient,base18=base,result=actual))
+for n,d,mn,md in [(10500,10000,1,100),(1,10000,1,100),(100,100,1,1),(15000,10000,2,1)]:
+ put(0x600000,struct.pack('<2q',n,d));put(0x610000,struct.pack('<2q',mn,md));u.reg_write(UC_ARM64_REG_X0,0x600000);u.reg_write(UC_ARM64_REG_X1,0x610000);u.emu_start(0x432750c,0x4327540,count=20);actual=u.reg_read(UC_ARM64_REG_W0);assert actual==int(n*md<mn*d);fixtures['rationalLess'].append(dict(numerator=n,denominator=d,minimumNumerator=mn,minimumDenominator=md,result=bool(actual)))
+for n,d,delta,current in [(10500,10000,66,0),(14300,10000,66,188),(3,2,1,0),(1,1,66,2147483640),(3,2,-1,0)]:
+ put(0x600110,struct.pack('<2q',n,d));put(0x600148,struct.pack('<i',current));u.reg_write(UC_ARM64_REG_X19,0x600000);u.reg_write(UC_ARM64_REG_SP,0x630000);u.reg_write(UC_ARM64_REG_W20,delta&0xffffffff);u.emu_start(0x2d26784,0x2d267b0,count=30);actual=s32(u.reg_read(UC_ARM64_REG_W1));expected=s32(current+int(n*delta/d));assert actual==expected;fixtures['clock'].append(dict(numerator=n,denominator=d,deltaMs=delta,currentMs=current,result=actual))
+for n,d,play in [(10500,10000,1),(14300,10000,1),(1,3,.7),(9007199254740993,9007199254740992,1)]:
+ put(0x600000,struct.pack('<Q',0x610000));put(0x610110,struct.pack('<2q',n,d));put(0x620000,struct.pack('<f',play));u.reg_write(UC_ARM64_REG_X19,0x600000);u.reg_write(UC_ARM64_REG_X3,0x620000);u.reg_write(UC_ARM64_REG_X0,0x630000);u.reg_write(UC_ARM64_REG_SP,0x630000);u.emu_start(0x2ae23bc,0x2ae23e4,count=20);actual=struct.unpack('<f',u.mem_read(0x6300ac,4))[0];assert actual==f32(f32(n/d)*f32(play));fixtures['animationPacket'].append(dict(numerator=str(n),denominator=str(d),playSpeed=play,result=actual))
+# Complete original managed calculator and both actual getter callees; no call stubs.
+image=R/'libil2cpp-valid.so'
+f=image.open('rb');elf=ELFFile(f)
+def managed(a,l):
+ s=next(s for s in elf.iter_segments()if s['p_type']=='PT_LOAD'and s['p_vaddr']<=a and a+l<=s['p_vaddr']+s['p_filesz']);f.seek(s['p_offset']+a-s['p_vaddr']);return f.read(l)
+for a,l in [(0x5c5cc40,0xe0),(0x4ec1df4,0x10),(0x4ec1d14,0x10)]:put(a,managed(a,l))
+for a,v in [(0xe971f18,0x4ec1df4),(0xe971e98,0x4ec1d14)]:put(a,struct.pack('<Q',v))
+put(0x640000,bytes(65536));put(0x650000,bytes(4096))
+cycle=json.loads((ROOT/'public/reference/native-combat/basic-attack-cycle.json').read_text())
+for step in cycle['steps']:
+ assert step['skillCfg']['bNoInfluenceAnim']==0
+ for animation in step['animations']:
+  assert animation['applyActionSpeed']is True and animation['loop']is False
+  clip=animation['retainedSourceClip'];length=f32(clip['stop']-clip['start']);duration=animation['durationMs'];event=f32(f32(duration)*f32(.001));candidate=f32(1.43);b=bytearray(256);struct.pack_into('<5f',b,0x64,0,length,event,1,candidate);b[0x80]=1;put(0x600000,bytes(b));u.reg_write(UC_ARM64_REG_SP,0x64fff0);u.reg_write(UC_ARM64_REG_X30,0x650000);u.reg_write(UC_ARM64_REG_X0,0x600000);u.reg_write(UC_ARM64_REG_W1,int(clip['legacy']));u.emu_start(0x5c5cc40,0x650000,count=300);actual=struct.unpack('<f',struct.pack('<I',u.reg_read(UC_ARM64_REG_S0)))[0];expected=f32(candidate*f32(length/event))if clip['legacy'] else candidate;assert actual==expected;fixtures['managedSpeed'].append(dict(skillId=step['skillId'],clipName=animation['clipName'],legacy=clip['legacy'],clipLengthSeconds=length,eventDurationMs=duration,actionRateCandidate=candidate,result=actual))
+def code(n,a,l):
+ b=read(a,l);return dict(name=n,rva=hex(a),length=l,sha256=sha(b),instructions=[dict(rva=hex(i.address),operation=i.mnemonic+' '+i.op_str)for i in cs.disasm(b,a)])
+regions=[('SkillUseContext reset slot selector',0x2f905e8,0x18),('SkillUseContext initializer selector',0x2f909f8,0x84),('execution selector copy',0x2f8edb4,0x24),('common start virtuala8',0x2d2a304,0x60),('ordinary rate dispatch',0x2d2c7a8,0x28),('ordinary base producer',0x2d2b6fc,0x2f8),('alternate producer',0x2d2b9f4,0x198),('auxiliary150 filtered buff enumeration',0x3d75198,0x21c),('Action setter',0x2d28540,0xc8),('rational less',0x432750c,0x38),('Action pause resume saved ratio',0x2d2600c,0x5c),('Action delta',0x2d26784,0x3c),('native animation packet rate',0x2ae23bc,0x28),('animation rate update event',0x2ae2b40,0xd0)]
+helper=ROOT/'src/native-basic-attack-action-speed.ts'
+proof=dict(schemaVersion=1,authority='Retained native source and independent original ARM64 host fixtures; prepared conditional arithmetic, not observed attack execution.',sourceIdentity=dict(gameCoreSha256=sha((R/'gamecore-live-executable/libGameCore-live-code.so').read_bytes()),il2cppSha256=sha(image.read_bytes())),pointerFixups={hex(k):hex(v)for k,v in links.items()},code=[code(*r)for r in regions],fixtures=fixtures,selectedRoots=[s['skillId']for s in cycle['steps']],contract=dict(entry='Commonstart2d2a324..338 calls ordinary config virtuala8.473c840→2d2c7c4→4ad0820=2d2c7a8; executionContext+c8==0 selects2d2b6fc. Nonzero uses alternate2d2b9f4 and is rejected by helper.',override='Selected SkillComponent current slot head+120 nonzero takes Action+120/slot+120 and then clears slot+120. Origin/default and current selected override remain unadmitted.',ordinary='P27 normalizes as signed32(P27*10000)/signed32(P27+coefficient14*decodedB4+base18), denominator0 gives0. P18+normalized27 suppressed only if row158==1; all selected basic rows have0. Add filtered auxiliary150 return and10000, signed32 then sign extend to ratio numerator; denominator10000.',auxiliary='3d75198 enumerates valid buff contexts for function150, filtered by source skillType mask and parameter gates. No-buff/return0 is caller admission, not a universal ordinary default.',setter='2d28540 copies ratio110/118; nonzero numerator is raised to global4c02570 if rational-less. Global value is not inferred. Numerator0 takes distinct absolute-evaluation/pause branch outside helper. No upper cap appears in this setter; property18 cap remains separate.',pause='2d26038 saves110/118 to50/58 and passes separate global49b0010 pair;2d2600c restores saved pair through same setter. Default global/pause consequences are not guessed.',clock='Action.Update multiplies signed64 numerator by signed32 delta, signed-divides denominator, takes W32 and adds to current148. Equal numerator/denominator skips division. Fractions discarded per update.',animation='2ae23bc converts installed signed64 ratio to doubles, divides, convertsFloat32, multipliesFloat32 playSpeed into packet+4c. Named managed speedType0 applyActionSpeed multiplies packet candidate by speedRatio; only nonloop legacy branch additionally multiplies clamped clip window / eventSeconds. Arthur nonlegacy path must not inherit legacy duration normalization.',period='66ms is caller-selected native logic period, not root or animation speed; release threshold200 is measured in integer scaled Action local time.'),admission=dict(preparedOrdinaryRatioStage=True,originalIntegerClockStage=True,conditionalManagedAnimationStage=True,selectedCurrentExecutionContextC8=False,selectedSlot120Producer=False,initializedGlobalMinimumValue=False,selectedProperty27AndAuxiliaryReturn=False,actualControllerAndCallbackInstallation=False,wholeAttackCadence=False),emulation=dict(calleeStubs=0,nativeTargetCalls=0,isolatedNativeArithmetic=True,completeManagedCalculator=True),helper=dict(path=str(helper.relative_to(ROOT)),sha256=sha(helper.read_bytes())),dependencies={},limits=['Helper requires prepared effective property18/27 getters and auxiliary150 result. Raw base growth, CD ratio or browser cooldown must not substitute.','No source default0 for context+c8, slot120, property27 or auxiliary150 is invented.','No runtime actor/action, current speed ratio, current installed controller or successful release observed.','Alternate scaled producer, zero/negative rate, other config classes, action reuse or external rate changes are excluded.','After a setter, each track is notified; exact full callback ordering and interruption/reset lifecycle remain separate.'])
+capture=R/'current-tutorial/action-speed-lower-bound-1028-a';snapshot=json.loads((capture/'snapshot.json').read_text());assert snapshot['allUsedAnchorsStable'] and snapshot['rawInt64Pair']==[100,1000]
+for entry in snapshot['reads']:
+ name=entry['name'];blob=(capture/(name+'.bin')).read_bytes();assert sha(blob)==entry['sha256'] and len(blob)==entry['bytes']
+ if entry['rva']!='0x4c02570':assert blob==read(int(entry['rva'],16),len(blob))
+assert (capture/'source-lower-bound.bin').read_bytes()==(capture/'source-lower-bound-end.bin').read_bytes()==struct.pack('<2q',100,1000)
+proof['observedLowerBound']={'snapshotPath':str(capture/'snapshot.json'),'snapshotSha256':sha((capture/'snapshot.json').read_bytes()),'int64Pair':[100,1000],'ratio':0.1,'codeAndUsedGlobalEndStable':True,'reads':snapshot['reads'],'limits':snapshot['limits']}
+proof['admission']['initializedGlobalMinimumValue']=True
+proof['contract']['entry']+=' ExecutionContext+c8 copies SkillUseContext+54 at2f8edcc..dd4; shared reset2f905f8 zeros it and retained initializer families2f909f8/2f90a28/2f90a50 store incomingw1. Upstream selected ordinary slot0 caller input remains separate.'
+proof['contract']['setter']+=' Parent-owned guarded passive global capture observes signed64 pair100/1000, stable across end reread, and both source code guards match. No selected actor/action/mode admission follows.'
+for name in ['basic-attack-cycle','basic-attack-speed','basic-attack-cooldown','angela-s1-animation','child-action-schedule']:
+ path=ROOT/f'public/reference/native-combat/{name}.json';proof['dependencies'][name]=dict(url=f'/reference/native-combat/{name}.json',sha256=sha(path.read_bytes()))
+out=ROOT/'public/reference/native-combat/basic-attack-action-speed.json';out.write_text(json.dumps(proof,indent=2)+'\n');digest=sha(out.read_bytes());(ROOT/'src/native-basic-attack-action-speed-profile.ts').write_text('// Generated by build_native_basic_attack_action_speed.py\nexport const NATIVE_BASIC_ACTION_SPEED_SOURCE = '+json.dumps(dict(url='/reference/native-combat/basic-attack-action-speed.json',sha256=digest),indent=2)+' as const;\n');print(digest)

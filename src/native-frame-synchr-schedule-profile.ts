@@ -1,0 +1,1 @@
+export const NATIVE_FRAME_SYNCHR_SCHEDULE_SOURCE={"url":"/reference/native-combat/frame-synchr-schedule.json","sha256":"105510133df208c1d4f1ff999946c33bb9eb85d1174de9e7f5fe48353b269b9e","pausedObservedStepMs":66,"pausedObservedSpeed":[1,1],"activeCadenceEstablished":false,"renderInterpolationBound":false} as const;

@@ -1,0 +1,1642 @@
+{
+  "schema": 1,
+  "authority": "Fresh bounded passive typed-current-Moba-camera receipts and exact retained source byte equality; no target invocation/write/hook/UI",
+  "context": {
+    "package": "com.levelinfinite.sgameGlobal.midaspay",
+    "pid": 3236,
+    "processImages": {
+      "pid": 3236,
+      "gamecoreBias": "0x72faec6000",
+      "il2cppBias": "0x714e820000",
+      "unityBias": "0x7176451000",
+      "imageSelection": "Caller-selected offset-zero image bases, mapped before/after and guarded by exact source-code byte equality; other partial mappings not traversed."
+    },
+    "hostActor": "0x6ec753e470",
+    "hostGeneration": 13,
+    "cameraCaptureReceiptTimeUtc": "2026-10-28T22:09:51.739469+00:00",
+    "atomic": false,
+    "mapsGuardsPassed": true,
+    "currentMobaCameraIdentityEstablished": true,
+    "activeRenderSubmissionCameraEstablished": false,
+    "currentInputCameraEstablished": false
+  },
+  "observed": {
+    "camera": {
+      "object": "0x6eecd821f0",
+      "class": "0x7373873e50",
+      "name": "Camera",
+      "namespace": "UnityEngine"
+    },
+    "nativeCamera": "0x712207cad0",
+    "pipeline": {
+      "object": "0x72f3523d20",
+      "class": "0x7403878680",
+      "name": "YARenderPipeline",
+      "namespace": "Yarp"
+    },
+    "gameObject": "0x71225efbd0",
+    "transform": "0x71225efc80",
+    "transformChain": [
+      {
+        "index": 1511,
+        "parent": 1510,
+        "rawHex": "0000000000000000000000000000803f0000000000000000000000000000803f0000803f0000803f0000803f00000000",
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "index": 1510,
+        "parent": 1509,
+        "rawHex": "0000000099be4041801056c100000000037cb73e000000800000008020ff6e3f0000803f0000803f0000803f1098c890",
+        "position": [
+          0.0,
+          12.04653263092041,
+          -13.3790283203125
+        ],
+        "quaternion": [
+          0.35836800932884216,
+          -0.0,
+          -0.0,
+          0.9335803985595703
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "index": 1509,
+        "parent": 0,
+        "rawHex": "a2454e400000803fcba1d9c0000000800000008000000080000000800000803f0000803f0000803f0000803f40133130",
+        "position": [
+          3.2230000495910645,
+          1.0,
+          -6.801000118255615
+        ],
+        "quaternion": [
+          -0.0,
+          -0.0,
+          -0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "index": 0,
+        "parent": -1,
+        "rawHex": "0000000000000000000000000000803f0000000000000000000000000000803f0000803f0000803f0000803f004d1e91",
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ],
+    "lens": {
+      "fov": 30.0,
+      "near": 0.30000001192092896,
+      "far": 1000.0,
+      "aspect": 1.7799443006515503,
+      "orthographic": false,
+      "viewport": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ]
+    },
+    "matrixState": {
+      "viewFloatColumnMajor": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.7431447505950928,
+        0.6691306829452515,
+        0.0,
+        0.0,
+        0.6691306829452515,
+        -0.7431447505950928,
+        0.0,
+        -3.2230000495910645,
+        3.807614326477051,
+        -23.726516723632812,
+        1.0
+      ],
+      "projectionFloatColumnMajor": [
+        2.0967233180999756,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        3.732050657272339,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -1.0006000995635986,
+        -1.0,
+        0.0,
+        0.0,
+        -0.6001800298690796,
+        0.0
+      ],
+      "projectionDirty": 0,
+      "viewUsesTransform": 1,
+      "projectionMode": 1,
+      "xrGlobal": "0x0",
+      "viewCacheStable": true,
+      "projectionCacheStable": true,
+      "lensFlagsStable": true
+    }
+  },
+  "sourceEdges": {
+    "currentMobaCamera": "IL4808134\u2192globalf1a9d78\u2192class+b8\u2192static+0. Static value is UnityEngine.Camera, not Moba_Camera controller.",
+    "pipeline": "ILbf01a28\u2192globalf1acc78\u2192class+b8\u2192static+18. Current type Yarp.YARenderPipeline.",
+    "view": "Unity947710\u2192managedCamera+8 native pointer\u2192c9d6f4. If byte512=0 returnnative+80 directly; if nonzero derive flipZ\u00d7TransformWorldToLocal then return+80. Current512=1 requires transform path, so passive+80 remains a geometrically corroborated cache.",
+    "projection": "Unity94777c\u2192c9b4a0. If byte510=0 returnnative+C0; current0 admits captured matrix directly. Dirty path clears510 atc9b69c; mode1 perspective usesFOV180,near464,far468,aspect4f0 unlessXRsourcebranch. CurrentXRglobalnull.",
+    "transform": "c9d6f4 finds Transform by native type interval1c81440 in finite GameObject components. f8b6e4 reads transform+38 hierarchy, transform+40 index, hierarchy+18 TRS array stride48, hierarchy+20 parent array stride4. No heap scan."
+  },
+  "comparison": {
+    "chosenBrowserProfile": {
+      "fov": 30,
+      "pitch": 42,
+      "zoom": 18
+    },
+    "observedPivotPitchDegrees": 42.0000075429546,
+    "observedPivotLength": 18.003259350005326,
+    "observedAnchorHeight": 1.0,
+    "observedWorldPosition": [
+      3.2230000495910645,
+      13.04653263092041,
+      -20.180028438568115
+    ],
+    "fovMatchesChosen": true,
+    "pitchDifferenceDegrees": 7.54295459870491e-06,
+    "pivotLengthMinusChosenZoom": 0.003259350005325956,
+    "projectionGeometricCorroborationMaxAbsError": 1.5029653877007831e-07,
+    "viewGeometricCorroborationMaxAbsError": 7.77414204122806e-07,
+    "qualification": "Host double-precision conventional geometry corroboration only; not a bit-exact replay of Unity SIMD transform/math instructions. Actual pivot length differs from controller zoom18 and does not independently read current controller zoom."
+  },
+  "nearestBlockers": [
+    {
+      "claim": "Actual render submission uses this camera",
+      "missing": "Current YARenderPipeline m_rendererBundleDict\u2192selected Camera/CameraData association and render submission consumer; static currentMobaCamera alone is not that edge.",
+      "knownMetadata": "Yarp.YARenderPipeline type46171 field345630 m_rendererBundleDict; registered field offsets/selected dictionary consumer not captured by this collector."
+    },
+    {
+      "claim": "Actual touch/ray input uses this current camera",
+      "missing": "Current input consumer camera receiver identity plus matching render target/pixel rectangle. Unity ScreenPointToRay registration9481d8 alone is a method, not an invocation/receiver observation."
+    },
+    {
+      "claim": "Final GPU view/projection equals these caches",
+      "missing": "Render-context effective matrix preparation, optional jitter/custom/overlay adjustments, and final viewport/submission association. No active GPU camera observation."
+    }
+  ],
+  "sourceCode": [
+    {
+      "name": "current-moba-getter",
+      "binary": "/Users/teodev/Developer/hok-reference/recovered/libil2cpp-valid.so",
+      "binarySha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86",
+      "rva": "0x4808134",
+      "fileOffset": "0x4804134",
+      "length": 92,
+      "sha256": "7cc41e609c11eca4526172318a7af427bd966fd5c72a54a4fa8f1609e70c59cb",
+      "bytesHex": "fd7bbea9f44f01a9fd030091737705b068a24639e8000035004d05b02100805200e03591340080522f9eb19574a20639134d05b060be46f908e040b9680000351a9eb19560be46f9085c40f9f44f41a9000140f9fd7bc2a8c0035fd6",
+      "assembly": [
+        "4808134: stp x29, x30, [sp, #-0x20]!",
+        "4808138: stp x20, x19, [sp, #0x10]",
+        "480813c: mov x29, sp",
+        "4808140: adrp x19, #0xf6f5000",
+        "4808144: ldrb w8, [x19, #0x1a8]",
+        "4808148: cbnz w8, #0x4808164",
+        "480814c: adrp x0, #0xf1a9000",
+        "4808150: mov w1, #1",
+        "4808154: add x0, x0, #0xd78",
+        "4808158: mov w20, #1",
+        "480815c: bl #0xb46fa18",
+        "4808160: strb w20, [x19, #0x1a8]",
+        "4808164: adrp x19, #0xf1a9000",
+        "4808168: ldr x0, [x19, #0xd78]",
+        "480816c: ldr w8, [x0, #0xe0]",
+        "4808170: cbnz w8, #0x480817c",
+        "4808174: bl #0xb46f9dc",
+        "4808178: ldr x0, [x19, #0xd78]",
+        "480817c: ldr x8, [x0, #0xb8]",
+        "4808180: ldp x20, x19, [sp, #0x10]",
+        "4808184: ldr x0, [x8]",
+        "4808188: ldp x29, x30, [sp], #0x20",
+        "480818c: ret "
+      ]
+    },
+    {
+      "name": "pipeline-getter",
+      "binary": "/Users/teodev/Developer/hok-reference/recovered/libil2cpp-valid.so",
+      "binarySha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86",
+      "rva": "0xbf01a28",
+      "fileOffset": "0xbefda28",
+      "length": 112,
+      "sha256": "35e04d705dc7d2c387808d3484fb24143187296cd0ca9b6bf17b433e8cbaea60",
+      "bytesHex": "fd7bbea9f44f01a9fd03009153c501d068324b39e8000035409501f02100805200e0319134008052e9f29f9474320b39539501f0603e46f908e040b968000035a696a094603e46f9085c40f9f44f41a9000d40f9fd7bc2a8c0035fd6fd7bbda9f50b00f9fd030091f44f02a954c501d0",
+      "assembly": [
+        "bf01a28: stp x29, x30, [sp, #-0x20]!",
+        "bf01a2c: stp x20, x19, [sp, #0x10]",
+        "bf01a30: mov x29, sp",
+        "bf01a34: adrp x19, #0xf7ab000",
+        "bf01a38: ldrb w8, [x19, #0x2cc]",
+        "bf01a3c: cbnz w8, #0xbf01a58",
+        "bf01a40: adrp x0, #0xf1ac000",
+        "bf01a44: mov w1, #1",
+        "bf01a48: add x0, x0, #0xc78",
+        "bf01a4c: mov w20, #1",
+        "bf01a50: bl #0xe6fe5f4",
+        "bf01a54: strb w20, [x19, #0x2cc]",
+        "bf01a58: adrp x19, #0xf1ac000",
+        "bf01a5c: ldr x0, [x19, #0xc78]",
+        "bf01a60: ldr w8, [x0, #0xe0]",
+        "bf01a64: cbnz w8, #0xbf01a70",
+        "bf01a68: bl #0xe727500",
+        "bf01a6c: ldr x0, [x19, #0xc78]",
+        "bf01a70: ldr x8, [x0, #0xb8]",
+        "bf01a74: ldp x20, x19, [sp, #0x10]",
+        "bf01a78: ldr x0, [x8, #0x18]",
+        "bf01a7c: ldp x29, x30, [sp], #0x20",
+        "bf01a80: ret ",
+        "bf01a84: stp x29, x30, [sp, #-0x30]!",
+        "bf01a88: str x21, [sp, #0x10]",
+        "bf01a8c: mov x29, sp",
+        "bf01a90: stp x20, x19, [sp, #0x20]",
+        "bf01a94: adrp x20, #0xf7ab000"
+      ]
+    },
+    {
+      "name": "view-wrapper",
+      "binary": "/Users/teodev/Developer/hok-reference/recovered/libunity-valid.so",
+      "binarySha256": "85e7f264d19b79e356666b431e51d0f8a541062c7579d7baa53bd9d10fe39a31",
+      "rva": "0x947710",
+      "fileOffset": "0x943710",
+      "length": 56,
+      "sha256": "ff368f43ed54c2ac2cb40e49d013dc1a6f186a915350fd69d7364a702c759d66",
+      "bytesHex": "fe4fbfa9600100b4000440f9200100b4f30301aaf4570d94010041ad020c40ad610201ad620e00adfe4fc1a8c0035fd6be761d9495731d94",
+      "assembly": [
+        "947710: stp x30, x19, [sp, #-0x10]!",
+        "947714: cbz x0, #0x947740",
+        "947718: ldr x0, [x0, #8]",
+        "94771c: cbz x0, #0x947740",
+        "947720: mov x19, x1",
+        "947724: bl #0xc9d6f4",
+        "947728: ldp q1, q0, [x0, #0x20]",
+        "94772c: ldp q2, q3, [x0]",
+        "947730: stp q1, q0, [x19, #0x20]",
+        "947734: stp q2, q3, [x19]",
+        "947738: ldp x30, x19, [sp], #0x10",
+        "94773c: ret ",
+        "947740: bl #0x10a5238",
+        "947744: bl #0x10a4598"
+      ]
+    },
+    {
+      "name": "view-body",
+      "binary": "/Users/teodev/Developer/hok-reference/recovered/libunity-valid.so",
+      "binarySha256": "85e7f264d19b79e356666b431e51d0f8a541062c7579d7baa53bd9d10fe39a31",
+      "rva": "0xc9d6f4",
+      "fileOffset": "0xc996f4",
+      "length": 200,
+      "sha256": "5eda398b25aec63fb06eee4e05f535188b24310334eaae1624c821ee6b35218e",
+      "bytesHex": "ff8302d1fe4300f9f44f09a9f30300aa0848543908050034a8a5fff0c9a5ffb08aa5ffb0f40313aa00f9c03de8a5ffb0212dc33d297f0090427dc03d29011191800684ad00f543fd820a803d88025bf89f1a00f9801e00fd0a1940f90b2140f9282540294a2100916bed7cd34c815fb86b4100d18c01084b9f01096b630000544a410091faffff17410140f9e0030091d8b70b94e1030091e2030191e00314aa372a3d94e00742ade20f43ad800600ad820e01ad60020291fe4340f9f44f49a9ff830291c0035fd6",
+      "assembly": [
+        "c9d6f4: sub sp, sp, #0xa0",
+        "c9d6f8: str x30, [sp, #0x80]",
+        "c9d6fc: stp x20, x19, [sp, #0x90]",
+        "c9d700: mov x19, x0",
+        "c9d704: ldrb w8, [x0, #0x512]",
+        "c9d708: cbz w8, #0xc9d7a8",
+        "c9d70c: adrp x8, #0x154000",
+        "c9d710: adrp x9, #0x156000",
+        "c9d714: adrp x10, #0x14e000",
+        "c9d718: mov x20, x19",
+        "c9d71c: ldr q0, [x8, #0x3e0]",
+        "c9d720: adrp x8, #0x15a000",
+        "c9d724: ldr q1, [x9, #0xcb0]",
+        "c9d728: adrp x9, #0x1c81000",
+        "c9d72c: ldr q2, [x10, #0x1f0]",
+        "c9d730: add x9, x9, #0x440",
+        "c9d734: stp q0, q1, [x20, #0x80]!",
+        "c9d738: ldr d0, [x8, #0x7e8]",
+        "c9d73c: str q2, [x20, #0x20]",
+        "c9d740: ldur x8, [x20, #-0x50]",
+        "c9d744: str xzr, [x20, #0x30]",
+        "c9d748: str d0, [x20, #0x38]",
+        "c9d74c: ldr x10, [x8, #0x30]",
+        "c9d750: ldr x11, [x8, #0x40]",
+        "c9d754: ldp w8, w9, [x9]",
+        "c9d758: add x10, x10, #8",
+        "c9d75c: lsl x11, x11, #4",
+        "c9d760: ldur w12, [x10, #-8]",
+        "c9d764: sub x11, x11, #0x10",
+        "c9d768: sub w12, w12, w8",
+        "c9d76c: cmp w12, w9",
+        "c9d770: b.lo #0xc9d77c",
+        "c9d774: add x10, x10, #0x10",
+        "c9d778: b #0xc9d760",
+        "c9d77c: ldr x1, [x10]",
+        "c9d780: mov x0, sp",
+        "c9d784: bl #0xf8b6e4",
+        "c9d788: mov x1, sp",
+        "c9d78c: add x2, sp, #0x40",
+        "c9d790: mov x0, x20",
+        "c9d794: bl #0x1be8070",
+        "c9d798: ldp q0, q1, [sp, #0x40]",
+        "c9d79c: ldp q2, q3, [sp, #0x60]",
+        "c9d7a0: stp q0, q1, [x20]",
+        "c9d7a4: stp q2, q3, [x20, #0x20]",
+        "c9d7a8: add x0, x19, #0x80",
+        "c9d7ac: ldr x30, [sp, #0x80]",
+        "c9d7b0: ldp x20, x19, [sp, #0x90]",
+        "c9d7b4: add sp, sp, #0xa0",
+        "c9d7b8: ret "
+      ]
+    },
+    {
+      "name": "projection-wrapper",
+      "binary": "/Users/teodev/Developer/hok-reference/recovered/libunity-valid.so",
+      "binarySha256": "85e7f264d19b79e356666b431e51d0f8a541062c7579d7baa53bd9d10fe39a31",
+      "rva": "0x94777c",
+      "fileOffset": "0x94377c",
+      "length": 56,
+      "sha256": "1c1b586f7b5db5ba61e7ea3a1362d373a787742ed65dbe0cedf233855b7e7004",
+      "bytesHex": "fe4fbfa9600100b4000440f9200100b4f30301aa444f0d94010041ad020c40ad610201ad620e00adfe4fc1a8c0035fd6a3761d947a731d94",
+      "assembly": [
+        "94777c: stp x30, x19, [sp, #-0x10]!",
+        "947780: cbz x0, #0x9477ac",
+        "947784: ldr x0, [x0, #8]",
+        "947788: cbz x0, #0x9477ac",
+        "94778c: mov x19, x1",
+        "947790: bl #0xc9b4a0",
+        "947794: ldp q1, q0, [x0, #0x20]",
+        "947798: ldp q2, q3, [x0]",
+        "94779c: stp q1, q0, [x19, #0x20]",
+        "9477a0: stp q2, q3, [x19]",
+        "9477a4: ldp x30, x19, [sp], #0x10",
+        "9477a8: ret ",
+        "9477ac: bl #0x10a5238",
+        "9477b0: bl #0x10a4598"
+      ]
+    },
+    {
+      "name": "projection-body",
+      "binary": "/Users/teodev/Developer/hok-reference/recovered/libunity-valid.so",
+      "binarySha256": "85e7f264d19b79e356666b431e51d0f8a541062c7579d7baa53bd9d10fe39a31",
+      "rva": "0xc9b4a0",
+      "fileOffset": "0xc974a0",
+      "length": 536,
+      "sha256": "20c73f1eac770ee004ce22aa17572cbf3406a16083fc0f206ba9d189a026895d",
+      "bytesHex": "ff0301d1ea0b00fde9a3016dfe1700f9f44f03a9f30300aa08405439280f0034681645b91f090071400500541f050071610e0054688e543948060034603242fd68a2119162f244bd0410201e0710301e7fee00b90140211e4390805f4108211e6238211e2128231e031ca04e2140211e8518221e0391400d08f0a75268fe00b92118221e62d4200e63d4a00e00d4a00e65c200bd40240c6e66040c5e00f8a02e8418221e62240c6e61f200bde618261e64d600bd00fc222e02e4006f66ea00bd62428c3c62828d3c60420ffc4c000014610a4d2d605240bd60020391663a40fde1230091636644bd646a44bd65f244bde60700fd627a40b9ba00009440000014348500b0801a46f9e00200b4080040f9081541f900013fd660020036e00313aae1031f2a3e000094e0010036683a45b91f210071600000541f05007141010054801a46f9080040f9081941f900013fd6618241bd2020201e40000054618601bd608201bd608241bd01102c1e8876a852e0130091e103009168f244bd0008211e696644bd0101271e68fb81522809a8726a6a44bd0018211e0101271e0028201e0008211ef3393d94e103402d2429291e22392a1e23292a1e08a6ff907ff600b92018201e7ffe00b984082a1e6318221e60d600bd0118281e00e4006f63ea00bd60428c3c60828d3c8218221e61c200bd01d540fd61c20efc62fa00bd7f42143960020391fe1740f9f44f43a9e9a3416dea0b40fdff030191",
+      "assembly": [
+        "c9b4a0: sub sp, sp, #0x40",
+        "c9b4a4: str d10, [sp, #0x10]",
+        "c9b4a8: stp d9, d8, [sp, #0x18]",
+        "c9b4ac: str x30, [sp, #0x28]",
+        "c9b4b0: stp x20, x19, [sp, #0x30]",
+        "c9b4b4: mov x19, x0",
+        "c9b4b8: ldrb w8, [x0, #0x510]",
+        "c9b4bc: cbz w8, #0xc9b6a0",
+        "c9b4c0: ldr w8, [x19, #0x514]",
+        "c9b4c4: cmp w8, #2",
+        "c9b4c8: b.eq #0xc9b570",
+        "c9b4cc: cmp w8, #1",
+        "c9b4d0: b.ne #0xc9b69c",
+        "c9b4d4: ldrb w8, [x19, #0x523]",
+        "c9b4d8: cbz w8, #0xc9b5a0",
+        "c9b4dc: ldr d0, [x19, #0x460]",
+        "c9b4e0: add x8, x19, #0x468",
+        "c9b4e4: ldr s2, [x19, #0x4f0]",
+        "c9b4e8: fmov s4, #2.00000000",
+        "c9b4ec: fmov s7, #-2.00000000",
+        "c9b4f0: str wzr, [x19, #0xec]",
+        "c9b4f4: fneg s1, s0",
+        "c9b4f8: fmul s3, s2, v0.s[0]",
+        "c9b4fc: fmul s1, s2, s1",
+        "c9b500: fsub s2, s3, s1",
+        "c9b504: fadd s1, s1, s3",
+        "c9b508: mov v3.16b, v0.16b",
+        "c9b50c: fneg s1, s1",
+        "c9b510: fdiv s5, s4, s2",
+        "c9b514: ld1 {v3.s}[1], [x8]",
+        "c9b518: mov w8, #0x3f800000",
+        "c9b51c: str w8, [x19, #0xfc]",
+        "c9b520: fdiv s1, s1, s2",
+        "c9b524: fadd v2.2s, v3.2s, v0.2s",
+        "c9b528: fsub v3.2s, v3.2s, v0.2s",
+        "c9b52c: fsub v0.2s, v0.2s, v0.2s",
+        "c9b530: str s5, [x19, #0xc0]",
+        "c9b534: mov v0.s[1], v2.s[1]",
+        "c9b538: mov s6, v3.s[1]",
+        "c9b53c: fneg v0.2s, v0.2s",
+        "c9b540: fdiv s4, s4, s2",
+        "c9b544: mov v2.s[1], v3.s[1]",
+        "c9b548: str s1, [x19, #0xf0]",
+        "c9b54c: fdiv s6, s7, s6",
+        "c9b550: str s4, [x19, #0xd4]",
+        "c9b554: fdiv v0.2s, v0.2s, v2.2s",
+        "c9b558: movi v2.2d, #0000000000000000",
+        "c9b55c: str s6, [x19, #0xe8]",
+        "c9b560: stur q2, [x19, #0xc4]",
+        "c9b564: stur q2, [x19, #0xd8]",
+        "c9b568: stur d0, [x19, #0xf4]",
+        "c9b56c: b #0xc9b69c",
+        "c9b570: ldp s1, s2, [x19, #0x68]",
+        "c9b574: ldr s0, [x19, #0x50]",
+        "c9b578: add x0, x19, #0xc0",
+        "c9b57c: ldr d6, [x19, #0x70]",
+        "c9b580: add x1, sp, #8",
+        "c9b584: ldr s3, [x19, #0x464]",
+        "c9b588: ldr s4, [x19, #0x468]",
+        "c9b58c: ldr s5, [x19, #0x4f0]",
+        "c9b590: str d6, [sp, #8]",
+        "c9b594: ldr w2, [x19, #0x78]",
+        "c9b598: bl #0xc9b880",
+        "c9b59c: b #0xc9b69c",
+        "c9b5a0: adrp x20, #0x1d40000",
+        "c9b5a4: ldr x0, [x20, #0xc30]",
+        "c9b5a8: cbz x0, #0xc9b604",
+        "c9b5ac: ldr x8, [x0]",
+        "c9b5b0: ldr x8, [x8, #0x228]",
+        "c9b5b4: blr x8",
+        "c9b5b8: tbz w0, #0, #0xc9b604",
+        "c9b5bc: mov x0, x19",
+        "c9b5c0: mov w1, wzr",
+        "c9b5c4: bl #0xc9b6bc",
+        "c9b5c8: tbz w0, #0, #0xc9b604",
+        "c9b5cc: ldr w8, [x19, #0x538]",
+        "c9b5d0: cmp w8, #8",
+        "c9b5d4: b.eq #0xc9b5e0",
+        "c9b5d8: cmp w8, #1",
+        "c9b5dc: b.ne #0xc9b604",
+        "c9b5e0: ldr x0, [x20, #0xc30]",
+        "c9b5e4: ldr x8, [x0]",
+        "c9b5e8: ldr x8, [x8, #0x230]",
+        "c9b5ec: blr x8",
+        "c9b5f0: ldr s1, [x19, #0x180]",
+        "c9b5f4: fcmp s1, s0",
+        "c9b5f8: b.eq #0xc9b600",
+        "c9b5fc: str s1, [x19, #0x184]",
+        "c9b600: str s0, [x19, #0x180]",
+        "c9b604: ldr s0, [x19, #0x180]",
+        "c9b608: fmov s1, #0.50000000",
+        "c9b60c: mov w8, #0x43b40000",
+        "c9b610: add x0, sp, #4",
+        "c9b614: mov x1, sp",
+        "c9b618: ldr s8, [x19, #0x4f0]",
+        "c9b61c: fmul s0, s0, s1",
+        "c9b620: ldr s9, [x19, #0x464]",
+        "c9b624: fmov s1, w8",
+        "c9b628: mov w8, #0xfdb",
+        "c9b62c: movk w8, #0x4049, lsl #16",
+        "c9b630: ldr s10, [x19, #0x468]",
+        "c9b634: fdiv s0, s0, s1",
+        "c9b638: fmov s1, w8",
+        "c9b63c: fadd s0, s0, s0",
+        "c9b640: fmul s0, s0, s1",
+        "c9b644: bl #0x1be9e10",
+        "c9b648: ldp s1, s0, [sp]",
+        "c9b64c: fadd s4, s9, s9",
+        "c9b650: fsub s2, s9, s10",
+        "c9b654: fadd s3, s9, s10",
+        "c9b658: adrp x8, #0x15b000",
+        "c9b65c: str wzr, [x19, #0xf4]",
+        "c9b660: fdiv s0, s1, s0",
+        "c9b664: str wzr, [x19, #0xfc]",
+        "c9b668: fmul s4, s4, s10",
+        "c9b66c: fdiv s3, s3, s2",
+        "c9b670: str s0, [x19, #0xd4]",
+        "c9b674: fdiv s1, s0, s8",
+        "c9b678: movi v0.2d, #0000000000000000",
+        "c9b67c: str s3, [x19, #0xe8]",
+        "c9b680: stur q0, [x19, #0xc4]",
+        "c9b684: stur q0, [x19, #0xd8]",
+        "c9b688: fdiv s2, s4, s2",
+        "c9b68c: str s1, [x19, #0xc0]",
+        "c9b690: ldr d1, [x8, #0x1a8]",
+        "c9b694: stur d1, [x19, #0xec]",
+        "c9b698: str s2, [x19, #0xf8]",
+        "c9b69c: strb wzr, [x19, #0x510]",
+        "c9b6a0: add x0, x19, #0xc0",
+        "c9b6a4: ldr x30, [sp, #0x28]",
+        "c9b6a8: ldp x20, x19, [sp, #0x30]",
+        "c9b6ac: ldp d9, d8, [sp, #0x18]",
+        "c9b6b0: ldr d10, [sp, #0x10]",
+        "c9b6b4: add sp, sp, #0x40"
+      ]
+    },
+    {
+      "name": "transform-source",
+      "binary": "/Users/teodev/Developer/hok-reference/recovered/libunity-valid.so",
+      "binarySha256": "85e7f264d19b79e356666b431e51d0f8a541062c7579d7baa53bd9d10fe39a31",
+      "rva": "0xf8b6e4",
+      "fileOffset": "0xf876e4",
+      "length": 112,
+      "sha256": "e3a948bedbcb8a1f4841958f60155d54cba47c925a98d6cbda28c32c249c4c70",
+      "bytesHex": "fe57bea9f44f01a9351c40f9f40301aaf30300aaa10240f9410100b4a86d00d0a20640f9e3031f2a08e140f9001940f9c7c6fb97bf0a00b9bf0200f9951e40f9aec241a90f0680524d8efff0884240b90c8efff06b8eff906a8eff9009390f9b117a68b8688eff90200540ad498eff90",
+      "assembly": [
+        "f8b6e4: stp x30, x21, [sp, #-0x20]!",
+        "f8b6e8: stp x20, x19, [sp, #0x10]",
+        "f8b6ec: ldr x21, [x1, #0x38]",
+        "f8b6f0: mov x20, x1",
+        "f8b6f4: mov x19, x0",
+        "f8b6f8: ldr x1, [x21]",
+        "f8b6fc: cbz x1, #0xf8b724",
+        "f8b700: adrp x8, #0x1d41000",
+        "f8b704: ldr x2, [x21, #8]",
+        "f8b708: mov w3, wzr",
+        "f8b70c: ldr x8, [x8, #0x1c0]",
+        "f8b710: ldr x0, [x8, #0x30]",
+        "f8b714: bl #0xe7d230",
+        "f8b718: str wzr, [x21, #8]",
+        "f8b71c: str xzr, [x21]",
+        "f8b720: ldr x21, [x20, #0x38]",
+        "f8b724: ldp x14, x16, [x21, #0x18]",
+        "f8b728: mov w15, #0x30",
+        "f8b72c: adrp x13, #0x156000",
+        "f8b730: ldr w8, [x20, #0x40]",
+        "f8b734: adrp x12, #0x14e000",
+        "f8b738: adrp x11, #0x157000",
+        "f8b73c: adrp x10, #0x157000",
+        "f8b740: madd x9, x8, x15, x14",
+        "f8b744: ldr w17, [x16, x8, lsl #2]",
+        "f8b748: adrp x8, #0x157000",
+        "f8b74c: ldp q0, q1, [x9]",
+        "f8b750: adrp x9, #0x153000"
+      ]
+    }
+  ],
+  "captures": {
+    "root-cell-before": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:48.855736+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffac6f50",
+        "length": 8,
+        "sha256": "eaaf49a44817693495f573bbf455e514830169617da90457022d998193603a10",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-root-cell-before.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "0050b6c56e0000b4"
+    },
+    "root-context-before": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:49.016104+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ec5b652c8",
+        "length": 8,
+        "sha256": "43ac481b53660c9b770cb70470ab16f8b082745cbbcabe891fd24a4402e61a62",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-root-context-before.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "54c6b9c56e0000b4"
+    },
+    "host-player-cell-before": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:49.174408+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ec5b9c6fc",
+        "length": 8,
+        "sha256": "12a3e584b861915580730d923c2217e4b8069379ba3a0f19ca6591abf7dce39b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-host-player-cell-before.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "e84976c76e0000b4"
+    },
+    "host-handle-before": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:49.337947+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ec7764ac8",
+        "length": 16,
+        "sha256": "d82b2da92f107078392a4031b898a02f2db39f352d9e29fccb7b0ba0c51a5c52",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-host-handle-before.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "70e453c76e0000b40d00000070e052c2"
+    },
+    "host-before": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:49.491058+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ec753e470",
+        "length": 96,
+        "sha256": "2d90ed0c54e92b49fa21191394618bc26b069bf6ef25155b397a8084daf60452",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-host-before.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "406486f9720000b4b50300000d000000000000000000000000000000000000000000000000000060000000000000000076040000080000000000000000000000000000000000000000000000000000008e000000000000000000000001000000"
+    },
+    "current-moba-getter": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:49.652065+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7153028134",
+        "length": 92,
+        "sha256": "7cc41e609c11eca4526172318a7af427bd966fd5c72a54a4fa8f1609e70c59cb",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-current-moba-getter.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "fd7bbea9f44f01a9fd030091737705b068a24639e8000035004d05b02100805200e03591340080522f9eb19574a20639134d05b060be46f908e040b9680000351a9eb19560be46f9085c40f9f44f41a9000140f9fd7bc2a8c0035fd6"
+    },
+    "pipeline-getter": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:49.788206+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715a721a28",
+        "length": 112,
+        "sha256": "35e04d705dc7d2c387808d3484fb24143187296cd0ca9b6bf17b433e8cbaea60",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-pipeline-getter.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "fd7bbea9f44f01a9fd03009153c501d068324b39e8000035409501f02100805200e0319134008052e9f29f9474320b39539501f0603e46f908e040b968000035a696a094603e46f9085c40f9f44f41a9000d40f9fd7bc2a8c0035fd6fd7bbda9f50b00f9fd030091f44f02a954c501d0"
+    },
+    "view-wrapper": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:49.939669+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7176d98710",
+        "length": 56,
+        "sha256": "ff368f43ed54c2ac2cb40e49d013dc1a6f186a915350fd69d7364a702c759d66",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-view-wrapper.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "fe4fbfa9600100b4000440f9200100b4f30301aaf4570d94010041ad020c40ad610201ad620e00adfe4fc1a8c0035fd6be761d9495731d94"
+    },
+    "view-body": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:50.079060+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71770ee6f4",
+        "length": 200,
+        "sha256": "5eda398b25aec63fb06eee4e05f535188b24310334eaae1624c821ee6b35218e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-view-body.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "ff8302d1fe4300f9f44f09a9f30300aa0848543908050034a8a5fff0c9a5ffb08aa5ffb0f40313aa00f9c03de8a5ffb0212dc33d297f0090427dc03d29011191800684ad00f543fd820a803d88025bf89f1a00f9801e00fd0a1940f90b2140f9282540294a2100916bed7cd34c815fb86b4100d18c01084b9f01096b630000544a410091faffff17410140f9e0030091d8b70b94e1030091e2030191e00314aa372a3d94e00742ade20f43ad800600ad820e01ad60020291fe4340f9f44f49a9ff830291c0035fd6"
+    },
+    "projection-wrapper": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:50.247338+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7176d9877c",
+        "length": 56,
+        "sha256": "1c1b586f7b5db5ba61e7ea3a1362d373a787742ed65dbe0cedf233855b7e7004",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-projection-wrapper.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "fe4fbfa9600100b4000440f9200100b4f30301aa444f0d94010041ad020c40ad610201ad620e00adfe4fc1a8c0035fd6a3761d947a731d94"
+    },
+    "projection-body": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:50.399746+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71770ec4a0",
+        "length": 536,
+        "sha256": "20c73f1eac770ee004ce22aa17572cbf3406a16083fc0f206ba9d189a026895d",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-projection-body.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "ff0301d1ea0b00fde9a3016dfe1700f9f44f03a9f30300aa08405439280f0034681645b91f090071400500541f050071610e0054688e543948060034603242fd68a2119162f244bd0410201e0710301e7fee00b90140211e4390805f4108211e6238211e2128231e031ca04e2140211e8518221e0391400d08f0a75268fe00b92118221e62d4200e63d4a00e00d4a00e65c200bd40240c6e66040c5e00f8a02e8418221e62240c6e61f200bde618261e64d600bd00fc222e02e4006f66ea00bd62428c3c62828d3c60420ffc4c000014610a4d2d605240bd60020391663a40fde1230091636644bd646a44bd65f244bde60700fd627a40b9ba00009440000014348500b0801a46f9e00200b4080040f9081541f900013fd660020036e00313aae1031f2a3e000094e0010036683a45b91f210071600000541f05007141010054801a46f9080040f9081941f900013fd6618241bd2020201e40000054618601bd608201bd608241bd01102c1e8876a852e0130091e103009168f244bd0008211e696644bd0101271e68fb81522809a8726a6a44bd0018211e0101271e0028201e0008211ef3393d94e103402d2429291e22392a1e23292a1e08a6ff907ff600b92018201e7ffe00b984082a1e6318221e60d600bd0118281e00e4006f63ea00bd60428c3c60828d3c8218221e61c200bd01d540fd61c20efc62fa00bd7f42143960020391fe1740f9f44f43a9e9a3416dea0b40fdff030191"
+    },
+    "transform-source": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:50.536353+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71773dc6e4",
+        "length": 112,
+        "sha256": "e3a948bedbcb8a1f4841958f60155d54cba47c925a98d6cbda28c32c249c4c70",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-transform-source.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "fe57bea9f44f01a9351c40f9f40301aaf30300aaa10240f9410100b4a86d00d0a20640f9e3031f2a08e140f9001940f9c7c6fb97bf0a00b9bf0200f9951e40f9aec241a90f0680524d8efff0884240b90c8efff06b8eff906a8eff9009390f9b117a68b8688eff90200540ad498eff90"
+    },
+    "moba-class-cell": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:50.679461+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d9c9d78",
+        "length": 8,
+        "sha256": "3d4028d093cb2eaeabfcaec587974faf538ea8b9912ca17e89ab42399637a1ee",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-moba-class-cell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "10fc9773730000b4"
+    },
+    "moba-static-cell": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:50.798257+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x737397fcc8",
+        "length": 8,
+        "sha256": "39b70eb90370707efdcdcc9edfc059ba15bcc515b0b7890fbe719c10f05f6244",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-moba-static-cell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "c061393a70000000"
+    },
+    "current-camera-cell": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:50.939931+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x703a3961c0",
+        "length": 8,
+        "sha256": "c82bc8954c38d9609c1814d318568f35618a6b653b239defb08e02f6f5ca8128",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-current-camera-cell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "f021d8ec6e000000"
+    },
+    "camera-object-head": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:51.070989+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6eecd821f0",
+        "length": 24,
+        "sha256": "07b37a25951c45b5d5fc0f60f67bd9c4eb02d720f5c76a29e753c95bc78b53a7",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-camera-object-head.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "503e8773730000b4d0ca072271000000504a8b73730000b4"
+    },
+    "camera-class": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:51.203723+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7373873e50",
+        "length": 192,
+        "sha256": "639f1172f08dc6397346a9701799ff529a78b2fd0489e0df37fe93e1fd4a7521",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-camera-class.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "d0428063730000b400000000000000007a6d844b710000008f6c994b7100000058833b4e71000000000012000000000058833b4e710000000000122000000000503e8773730000b4503e8773730000b4000000000000000090fc8173730000b4000000000000000058833b4e710000000000000000000000503e8773730000b400970154740000b400000000000000000000000000000000f025da53740000b408980154740000b4d09dfe5d710000000000000000000000d04b0ab175000000"
+    },
+    "camera-class-name": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:51.336777+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x714b846d7a",
+        "length": 96,
+        "sha256": "7ba36ab5db976a39d6711110d104fb4f4ae4bbf8ee6ce15c440a9d012dd834bb",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-camera-class-name.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "43616d6572610043616d70526f6f740052656c6174696f6e526f6f7400656e5363656e6543616d704e6f6465004865726f4c697374004e616d65526f6f74004c696e65526f6f74004e616d65496d6167650042674e6f64650043616d65726150"
+    },
+    "camera-class-namespace": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:51.483412+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x714b996c8f",
+        "length": 128,
+        "sha256": "e668fb96e9b2cb03daa8ca51ee584ec7ec6b47cb848f7bba164d6766b9339946",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-camera-class-namespace.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "556e697479456e67696e650050726566616273496e666f0047616d65536372697074732e506c7567696e732e5368617265642e436f6d6d6f6e004c4f444c6576656c0052656e6465726572436f756e74005061727469636c654d6178436f756e74005061727469636c654475726174696f6e436f756e74005061727469636c65"
+    },
+    "native-pointer": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:51.613716+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6eecd821f8",
+        "length": 8,
+        "sha256": "4deca07abcd9325da853c1f9f4036645cd704d1e6e71e7b7fbba091f2e12c73d",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-native-pointer.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "d0ca072271000000"
+    },
+    "native-camera-state": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:51.739469+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x712207cad0",
+        "length": 1344,
+        "sha256": "eb24398ef3b2a02a634e792bec79866df1fd1be962a7b4ced49a7528d3357c9a",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-native-camera-state.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "709f077871000000901af2ff3900600200000000000000001ca40000000000000200000000000000f021d8ec6e000000d0fb5e22710000000101493fdb0f493fc80000000ad7a33b0000804100002041000048420500000000000040000030410000803e00000000000010420000c041000000000000000002000000000000000000803f00000000000000000000000000000000bc3e3e3f264c2b3f0000000000000000264c2b3fbc3e3ebf00000000a2454ec0f4af7340e8cfbdc10000803fb730064000000000000000000000000000000000ebd96e4000000000000000000000000000000000aa1380bf000080bf000000000000000066a519bf00000000b7300640000000000000000000000000000000004580314077662bbf264c2bbf000000009cd21f40f65b3e3fbc3e3e3f673fd8c0055d6341e61fb941e8cfbd410000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f0000f041000000000000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f0000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f0000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f0000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f000000000000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f0000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803fb7300640000000000000000000000000000000004580314077662bbf264c2bbf000000009cd21f40f65b3e3fbc3e3e3f673fd8c0055d6341e61fb941e8cfbd41000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000aaaa3eabaaaa3e58ce072271000000230000000000000018cd07227100000001cf07224a00000002000000986e523fb5c8563f4a0c623f0000803f00000000000000000000803f0000803fdf7fe87effffffff000080bf000000000000000000000000a2454e4099be5041b370a1c10000a0409a99993e00007a44ffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000037d5e33f000000000000000000000000000000000000803f0100000000000000000101000100000001000000000000000101010001000000000000005839b43c00002041000000000100000000000000"
+    },
+    "gameobject": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:51.870831+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71225efbd0",
+        "length": 72,
+        "sha256": "ce3095ae0d31d5629a35723827507f9e9919a4ec3cd7d280c40aecb749752c8e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-gameobject.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "309a077871000000941af2ff3900e00f0000000000000000cca50000000000000200000071000000b06ad5ec6e000000406a6a217100000039000000000000000800000000000000"
+    },
+    "components": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:52.013106+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71216a6a40",
+        "length": 128,
+        "sha256": "fb7098593cd6b2b9546fc0c2016d310ba02c165374b67ce5efc52a5105ced203",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-components.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "7c0000007100000080fc5e22710000001300000071000000d0ca072271000000270000000073706cd0d63230710000004200000070000000001af521710000004200000071000000801bf52171000000420000005c8fc2bd001df521710000004200000019000000a0f1682471000000420000001d00000080fdc32471000000"
+    },
+    "transform-type-interval": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:52.193377+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71780d2440",
+        "length": 8,
+        "sha256": "d3ca87ab549a9c8c8b15f371440b8222b51a5895eb9d222bfeaee76893a98f36",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-transform-type-interval.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "7c00000002000000"
+    },
+    "transform": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:52.337198+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71225efc80",
+        "length": 72,
+        "sha256": "77ce61a319cb37801b437abfa1b6dce7060f829daf61eb41f4c4548d2bb9cd7b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-transform.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "6017087871000000921af2ff3900800f0000000000000000dca50000000000000200000071000000d0f9d4ec6e000000d0fb5e227100000020809c2571000000e705000000000000"
+    },
+    "hierarchy": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:52.462999+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71259c8020",
+        "length": 48,
+        "sha256": "f08a555c043b693b93e7731ee2d5c5b5d436d6cf107b7e029a9fffa07816709e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-hierarchy.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "000000000000000000000000740000b4060c000004060000b0809c2571000000d0c19e2571000000e8f19e2571000000"
+    },
+    "transform-record-1511": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:52.616702+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71259d9c00",
+        "length": 48,
+        "sha256": "d33311c2ce6862b7bfedba74a033987b3b2b76bc270c9f45176419a25483252b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-transform-record-1511.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "0000000000000000000000000000803f0000000000000000000000000000803f0000803f0000803f0000803f00000000"
+    },
+    "transform-parent-1511": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:52.761973+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71259ed96c",
+        "length": 4,
+        "sha256": "b1c2e081dbcaea41293605230b323a7dc7a46bd704d36cea405c7fb1d9656c99",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-transform-parent-1511.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "e6050000"
+    },
+    "transform-record-1510": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:52.901299+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71259d9bd0",
+        "length": 48,
+        "sha256": "2ed4c31056c4893ddda429ba6bfd7485dd299b9dfe378fee13acc472153c2f6a",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-transform-record-1510.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "0000000099be4041801056c100000000037cb73e000000800000008020ff6e3f0000803f0000803f0000803f1098c890"
+    },
+    "transform-parent-1510": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:53.044432+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71259ed968",
+        "length": 4,
+        "sha256": "caaab963ee2e13d66c44f79117a5cf41d137b4ebc74883a2fbc64f410b3cc0fd",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-transform-parent-1510.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "e5050000"
+    },
+    "transform-record-1509": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:53.179119+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71259d9ba0",
+        "length": 48,
+        "sha256": "8f018d3711d9d65a5bcc0ae5d8b52552de7fe247102a12e4a0af34658f0ae00c",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-transform-record-1509.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "a2454e400000803fcba1d9c0000000800000008000000080000000800000803f0000803f0000803f0000803f40133130"
+    },
+    "transform-parent-1509": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:53.313608+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71259ed964",
+        "length": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-transform-parent-1509.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "00000000"
+    },
+    "transform-record-0": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:53.457920+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71259c80b0",
+        "length": 48,
+        "sha256": "65e28ad2470b389995a1986e9bd224a0e78d7c607a8a99e22a6075d19418e2b5",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-transform-record-0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "0000000000000000000000000000803f0000000000000000000000000000803f0000803f0000803f0000803f004d1e91"
+    },
+    "transform-parent-0": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:53.593686+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71259ec1d0",
+        "length": 4,
+        "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-transform-parent-0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "ffffffff"
+    },
+    "pipeline-class-cell": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:53.727111+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d9ccc78",
+        "length": 8,
+        "sha256": "3b859cb4ad0d2f83511f392c48ab4673c10ef16f5331bde07dc2c19e061e90a7",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-pipeline-class-cell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "90aa8b73730000b4"
+    },
+    "pipeline-static-cell": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:53.864279+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x73738bab48",
+        "length": 8,
+        "sha256": "ba1f106d70110caa0d43687ee8f5df9b00b5544c4702c38bf98499137764db20",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-pipeline-static-cell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "b0acb4e671000000"
+    },
+    "pipeline-cell": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:54.000043+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71e6b4acc8",
+        "length": 8,
+        "sha256": "d1b7f46fbbe451d186e09b5c0b18e63067d58182a36de934101d729ff12187af",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-pipeline-cell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "203d52f372000000"
+    },
+    "pipeline-object-head": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:54.137532+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72f3523d20",
+        "length": 24,
+        "sha256": "13b1276dea73eb625bdcb61bbbef033ca14cb8b703dba706b6b4ef4e54d7aba0",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-pipeline-object-head.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "80868703740000b40000000001000000569b280001000000"
+    },
+    "pipeline-class": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:54.270732+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7403878680",
+        "length": 192,
+        "sha256": "bb6ce7a882b371255240075729e337663b9ff7155d1261c862b52292a8ee096e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-pipeline-class.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "b0418063730000b4e10b000000000080fd57f34b71000000368cca4b710000003849374e7100000000001200000000003849374e71000000000012200000000080868703740000b480868703740000b4000000000000000080338403740000b400000000000000003849374e71000000000000000000000080868703740000b4102a9b54740000b400000000000000000000000000000000982e9b54740000b4502c9b54740000b4d09dfe5d71000000000000000000000040480ab175000000"
+    },
+    "pipeline-class-name": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:54.397764+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x714bf357fd",
+        "length": 96,
+        "sha256": "942fbc29701ab896b1f1ac6bff186f43ad173b1af48649e617f8e805845f0bac",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-pipeline-class-name.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "594152656e646572506970656c696e65006765745f497352656e646572696e674f6e4261636b427566666572007365745f497352656e646572696e674f6e4261636b4275666665720063616d6572617300507265706172654844520055736548"
+    },
+    "pipeline-class-namespace": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:54.527316+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x714bca8c36",
+        "length": 128,
+        "sha256": "3f5c0bf936ac2210896505018f9c2e81ff815efcccd80373bb26abb6ade3a52d",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-pipeline-class-namespace.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "59617270006765745f4c69676874006765745f726573756c74436f6c6c6964657200426567696e5472616e7300557064617465546172676574416e64466163746f720046756c6c426f647900466163746f72006d5f746172676574436f6c6c69646572006d5f7374617274506f73006d5f7374617274526164697573006d5f72"
+    },
+    "xr-global": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:54.655806+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7178191c30",
+        "length": 8,
+        "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-xr-global.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "0000000000000000"
+    },
+    "transform-end-1511": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:54.788686+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71259d9c00",
+        "length": 48,
+        "sha256": "d33311c2ce6862b7bfedba74a033987b3b2b76bc270c9f45176419a25483252b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-transform-end-1511.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "0000000000000000000000000000803f0000000000000000000000000000803f0000803f0000803f0000803f00000000"
+    },
+    "transform-end-1510": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:54.925505+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71259d9bd0",
+        "length": 48,
+        "sha256": "2ed4c31056c4893ddda429ba6bfd7485dd299b9dfe378fee13acc472153c2f6a",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-transform-end-1510.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "0000000099be4041801056c100000000037cb73e000000800000008020ff6e3f0000803f0000803f0000803f1098c890"
+    },
+    "transform-end-1509": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:55.060409+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71259d9ba0",
+        "length": 48,
+        "sha256": "8f018d3711d9d65a5bcc0ae5d8b52552de7fe247102a12e4a0af34658f0ae00c",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-transform-end-1509.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "a2454e400000803fcba1d9c0000000800000008000000080000000800000803f0000803f0000803f0000803f40133130"
+    },
+    "transform-end-0": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:55.201990+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71259c80b0",
+        "length": 48,
+        "sha256": "65e28ad2470b389995a1986e9bd224a0e78d7c607a8a99e22a6075d19418e2b5",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-transform-end-0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "0000000000000000000000000000803f0000000000000000000000000000803f0000803f0000803f0000803f004d1e91"
+    },
+    "native-camera-end": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:55.345384+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x712207cad0",
+        "length": 1344,
+        "sha256": "eb24398ef3b2a02a634e792bec79866df1fd1be962a7b4ced49a7528d3357c9a",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-native-camera-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "709f077871000000901af2ff3900600200000000000000001ca40000000000000200000000000000f021d8ec6e000000d0fb5e22710000000101493fdb0f493fc80000000ad7a33b0000804100002041000048420500000000000040000030410000803e00000000000010420000c041000000000000000002000000000000000000803f00000000000000000000000000000000bc3e3e3f264c2b3f0000000000000000264c2b3fbc3e3ebf00000000a2454ec0f4af7340e8cfbdc10000803fb730064000000000000000000000000000000000ebd96e4000000000000000000000000000000000aa1380bf000080bf000000000000000066a519bf00000000b7300640000000000000000000000000000000004580314077662bbf264c2bbf000000009cd21f40f65b3e3fbc3e3e3f673fd8c0055d6341e61fb941e8cfbd410000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f0000f041000000000000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f0000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f0000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f0000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f000000000000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f0000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803f000000000000000000000000000000000000803fb7300640000000000000000000000000000000004580314077662bbf264c2bbf000000009cd21f40f65b3e3fbc3e3e3f673fd8c0055d6341e61fb941e8cfbd41000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000aaaa3eabaaaa3e58ce072271000000230000000000000018cd07227100000001cf07224a00000002000000986e523fb5c8563f4a0c623f0000803f00000000000000000000803f0000803fdf7fe87effffffff000080bf000000000000000000000000a2454e4099be5041b370a1c10000a0409a99993e00007a44ffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000037d5e33f000000000000000000000000000000000000803f0100000000000000000101000100000001000000000000000101010001000000000000005839b43c00002041000000000100000000000000"
+    },
+    "current-camera-cell-end": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:55.500457+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x703a3961c0",
+        "length": 8,
+        "sha256": "c82bc8954c38d9609c1814d318568f35618a6b653b239defb08e02f6f5ca8128",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-current-camera-cell-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "f021d8ec6e000000"
+    },
+    "native-pointer-end": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:55.627753+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6eecd821f8",
+        "length": 8,
+        "sha256": "4deca07abcd9325da853c1f9f4036645cd704d1e6e71e7b7fbba091f2e12c73d",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-native-pointer-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "d0ca072271000000"
+    },
+    "root-cell-after": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:55.762697+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffac6f50",
+        "length": 8,
+        "sha256": "eaaf49a44817693495f573bbf455e514830169617da90457022d998193603a10",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-root-cell-after.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "0050b6c56e0000b4"
+    },
+    "root-context-after": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:55.903776+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ec5b652c8",
+        "length": 8,
+        "sha256": "43ac481b53660c9b770cb70470ab16f8b082745cbbcabe891fd24a4402e61a62",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-root-context-after.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "54c6b9c56e0000b4"
+    },
+    "host-player-cell-after": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:56.036694+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ec5b9c6fc",
+        "length": 8,
+        "sha256": "12a3e584b861915580730d923c2217e4b8069379ba3a0f19ca6591abf7dce39b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-host-player-cell-after.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "e84976c76e0000b4"
+    },
+    "host-handle-after": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:56.168145+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ec7764ac8",
+        "length": 16,
+        "sha256": "d82b2da92f107078392a4031b898a02f2db39f352d9e29fccb7b0ba0c51a5c52",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-host-handle-after.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "70e453c76e0000b40d00000070e052c2"
+    },
+    "host-after": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:09:56.298308+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ec753e470",
+        "length": 96,
+        "sha256": "2d90ed0c54e92b49fa21191394618bc26b069bf6ef25155b397a8084daf60452",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-host-after.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "406486f9720000b4b50300000d000000000000000000000000000000000000000000000000000060000000000000000076040000080000000000000000000000000000000000000000000000000000008e000000000000000000000001000000"
+    }
+  },
+  "captureSummary": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/core-match-camera-1028-e-loaded-summary.json",
+    "sha256": "222040f85d4951e860752722d0740f459e1281bb707fb8a5b457e161d9e077bc"
+  },
+  "limits": [
+    "Current FOV/pitch/profile corroboration does not establish arbitrary screenshot/pixel parity or native camera input mapping.",
+    "Only parent-chain records and selected native lens/matrices have equal end reads; no frame-atomicity claim.",
+    "View dirty/transform flag1 explicitly prevents treating passive cache as unconditional getter result.",
+    "This proof changes no Game/native/UI setting and is independent of particle LOD selection."
+  ]
+}

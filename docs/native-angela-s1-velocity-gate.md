@@ -1,0 +1,13 @@
+# Angela S1 ordinary velocity branch admission
+
+When the valid queried Action actor0 has no matching valid buff contexts585510,585511 or585512, all three FilterTargetType results are false. Every selected child therefore admits the13000 velocity branch and rejects17000. This closes ordinary absent-buff admission independently of the earlier scalar integration proof.
+
+S1's predicates are **FilterTargetType ticks**. Their factory, vtable, template layout and result publication differ from S2's FilterTargetDuration and are traced separately. Each source predicate explicitly sets bFilterBufferLayers=true, its buffID and buffLayers=1, while omitting operatorType. The native constructor loads captured initialized quad(3,0,−1,2) and stores it at templatec4, establishing omitted operator3: signed equality. The selected S2 predicate explicitly uses operator5, greater-or-equal; its wrapper/default must not be substituted here.
+
+The genuinely shared helper is actual4a4a9b8→22cc51c. It validates the queried actor, obtains BuffComponent and invokes2fd9f08. No matching valid buff context returns0. Comparator22cd330 with operator3 therefore evaluates0==1 as false. FilterTargetType's own buff-layer stage2c56eb8 clears component result2e when that query returns false.
+
+The false remains false through the subsequent aggregate tail. The later HeroMainProperty stage could overwrite the result, but its omitted fielde0 is constructor-default0 and its `<1` guard skips the assignment. Other retained tail writes only clear the result. Tick resultvirtualc8 reads wrapper66, the same component2e byte; TickBase publishes its low bit to the Action track result. Native AND conditions require the three false results for13000, while the17000 track's OR conditions require a true result.
+
+This is an explicit absence-state proof, not a current tutorial buff measurement. It does not prove that every buff-present state selects17000: optional predicates, invalid references and overrides can affect the aggregate result. The query counts ordinary buff-context layers, not passive mark14200. No player-facing meaning or lifetime of the585510-series buffs is inferred.
+
+[angela-s1-velocity-gate.json](../public/reference/native-combat/angela-s1-velocity-gate.json) retains all15 exact predicate records, constructor data, Tick-specific native chain and reused helper boundaries. Regenerate with `tools/extraction/build_native_angela_velocity_gate.py`; validate with `node --test tests/native-angela-velocity-gate.test.mjs`. Finalized trajectory/integration hashes remain unchanged; no app/native input or writes occurred.

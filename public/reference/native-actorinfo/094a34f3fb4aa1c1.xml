@@ -1,0 +1,655 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Root Type="Assets.Scripts.GameLogic.CActorInfo">
+  <AovSkinPrefab Type="Assets.Scripts.GameLogic.SkinElement[]" />
+  <LobbyOffsetY>0</LobbyOffsetY>
+  <ActorName>PVE  yeguai_bear</ActorName>
+  <eventIDs Type="System.Int32[]" />
+  <useMecanim>0</useMecanim>
+  <DoubleJoystick>0</DoubleJoystick>
+  <animSubType>0</animSubType>
+  <CloseActorShadow>0</CloseActorShadow>
+  <ArtPrefabLOD Type="System.String[]">
+    <Item Type="System.String">Prefab_Characters/Prefab_Soldier/2024_New_SuperSoldier1/Mst_SuperCannonSoldier1_LOD1</Item>
+    <Item Type="System.String">Prefab_Characters/Prefab_Soldier/2024_New_SuperSoldier1/Mst_SuperCannonSoldier1_LOD1</Item>
+    <Item Type="System.String">Prefab_Characters/Prefab_Soldier/2024_New_SuperSoldier1/Mst_SuperCannonSoldier1_LOD1</Item>
+    <Item Type="System.String">Prefab_Characters/Prefab_Soldier/2024_New_SuperSoldier1/Mst_SuperCannonSoldier1_LOD2</Item>
+    <Item Type="System.String">Prefab_Characters/Prefab_Soldier/2024_New_SuperSoldier1/Mst_SuperCannonSoldier1_LOD3</Item>
+    <Item Type="System.String"></Item>
+  </ArtPrefabLOD>
+  <SkillEffectPath></SkillEffectPath>
+  <enemyCampUseDifferentArtPrefab>0</enemyCampUseDifferentArtPrefab>
+  <ArtLobbyShowLOD Type="System.String[]">
+    <Item Type="System.String">Prefab_Characters/Prefab_Monster/WildMonster9_Bear/Mst_09_Bear_LOD1</Item>
+    <Item Type="System.String">Prefab_Characters/Prefab_Monster/WildMonster9_Bear/Mst_09_Bear_LOD2</Item>
+  </ArtLobbyShowLOD>
+  <ArtLobbyShowInfoSetPaths Type="System.String[]">
+    <Item Type="System.String"></Item>
+    <Item Type="System.String"></Item>
+  </ArtLobbyShowInfoSetPaths>
+  <SoundBanks Type="System.String[]" />
+  <SkinPrefab Type="Assets.Scripts.GameLogic.SkinElement[]">
+    <Item Type="Assets.Scripts.GameLogic.SkinElement">
+      <LobbyScale>-1</LobbyScale>
+      <BattleScale>-1</BattleScale>
+      <LobbyOffsetY>0</LobbyOffsetY>
+      <ArtSkinPrefabLOD Type="System.String[]">
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Mst_BingXian_Red_SuperSoldier_Holiday_01_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Mst_BingXian_Red_SuperSoldier_Holiday_01_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Mst_BingXian_Red_SuperSoldier_Holiday_01_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Mst_BingXian_Red_SuperSoldier_Holiday_01_LOD2</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Mst_BingXian_Red_SuperSoldier_Holiday_01_LOD3</Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinPrefabLOD>
+      <enemyCampUseDifferentArtSkinPrefab>0</enemyCampUseDifferentArtSkinPrefab>
+      <isAlternativeSkillEffectSkin>0</isAlternativeSkillEffectSkin>
+      <defaultAnimType>1</defaultAnimType>
+      <isUseMecanimType>0</isUseMecanimType>
+      <animSubType>0</animSubType>
+      <BackForward Type="VInt3">
+        <x>0</x>
+        <y>0</y>
+        <z>0</z>
+      </BackForward>
+      <skinFeatureType>0</skinFeatureType>
+      <shadowType>0</shadowType>
+      <ArtSkinLobbyShowLOD Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinLobbyShowLOD>
+      <ArtLobbyShowInfoSetPaths Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtLobbyShowInfoSetPaths>
+      <SkillEffectSlots Type="System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]" />
+      <inscribeHighlightNotifyTextType>0</inscribeHighlightNotifyTextType>
+      <AdvanceSkin Type="Assets.Scripts.GameLogic.AdvanceSkinElement[]" />
+    </Item>
+    <Item Type="Assets.Scripts.GameLogic.SkinElement">
+      <LobbyScale>-1</LobbyScale>
+      <BattleScale>-1</BattleScale>
+      <LobbyOffsetY>0</LobbyOffsetY>
+      <ArtSkinPrefabLOD Type="System.String[]">
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/2024_A/Mst_SuperSoldier2_2024_A_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/2024_A/Mst_SuperSoldier2_2024_A_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/2024_A/Mst_SuperSoldier2_2024_A_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/2024_A/Mst_SuperSoldier2_2024_A_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/2024_A/Mst_SuperSoldier2_2024_A_LOD1</Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinPrefabLOD>
+      <enemyCampUseDifferentArtSkinPrefab>0</enemyCampUseDifferentArtSkinPrefab>
+      <isAlternativeSkillEffectSkin>0</isAlternativeSkillEffectSkin>
+      <defaultAnimType>1</defaultAnimType>
+      <isUseMecanimType>0</isUseMecanimType>
+      <animSubType>0</animSubType>
+      <BackForward Type="VInt3">
+        <x>0</x>
+        <y>0</y>
+        <z>0</z>
+      </BackForward>
+      <skinFeatureType>0</skinFeatureType>
+      <shadowType>0</shadowType>
+      <ArtSkinLobbyShowLOD Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinLobbyShowLOD>
+      <ArtLobbyShowInfoSetPaths Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtLobbyShowInfoSetPaths>
+      <SkillEffectSlots Type="System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]" />
+      <inscribeHighlightNotifyTextType>0</inscribeHighlightNotifyTextType>
+      <AdvanceSkin Type="Assets.Scripts.GameLogic.AdvanceSkinElement[]" />
+    </Item>
+    <Item Type="Assets.Scripts.GameLogic.SkinElement">
+      <LobbyScale>-1</LobbyScale>
+      <BattleScale>-1</BattleScale>
+      <LobbyOffsetY>0</LobbyOffsetY>
+      <ArtSkinPrefabLOD Type="System.String[]">
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/2024_HelloKitty/Mst_SuperSoldier1_HelloKT_Lod1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/2024_HelloKitty/Mst_SuperSoldier1_HelloKT_Lod1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/2024_HelloKitty/Mst_SuperSoldier1_HelloKT_Lod1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/2024_HelloKitty/Mst_SuperSoldier1_HelloKT_Lod2</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/2024_HelloKitty/Mst_SuperSoldier1_HelloKT_Lod3</Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinPrefabLOD>
+      <enemyCampUseDifferentArtSkinPrefab>0</enemyCampUseDifferentArtSkinPrefab>
+      <isAlternativeSkillEffectSkin>0</isAlternativeSkillEffectSkin>
+      <defaultAnimType>1</defaultAnimType>
+      <isUseMecanimType>0</isUseMecanimType>
+      <animSubType>0</animSubType>
+      <BackForward Type="VInt3">
+        <x>0</x>
+        <y>0</y>
+        <z>0</z>
+      </BackForward>
+      <skinFeatureType>0</skinFeatureType>
+      <shadowType>0</shadowType>
+      <ArtSkinLobbyShowLOD Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinLobbyShowLOD>
+      <ArtLobbyShowInfoSetPaths Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtLobbyShowInfoSetPaths>
+      <SkillEffectSlots Type="System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]" />
+      <inscribeHighlightNotifyTextType>0</inscribeHighlightNotifyTextType>
+      <AdvanceSkin Type="Assets.Scripts.GameLogic.AdvanceSkinElement[]" />
+    </Item>
+    <Item Type="Assets.Scripts.GameLogic.SkinElement">
+      <LobbyScale>-1</LobbyScale>
+      <BattleScale>-1</BattleScale>
+      <LobbyOffsetY>0</LobbyOffsetY>
+      <ArtSkinPrefabLOD Type="System.String[]">
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_7th/Mst_SuperSoldier1_7th_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_7th/Mst_SuperSoldier1_7th_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_7th/Mst_SuperSoldier1_7th_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_7th/Mst_SuperSoldier1_7th_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_7th/Mst_SuperSoldier1_7th_LOD1</Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinPrefabLOD>
+      <enemyCampUseDifferentArtSkinPrefab>0</enemyCampUseDifferentArtSkinPrefab>
+      <isAlternativeSkillEffectSkin>0</isAlternativeSkillEffectSkin>
+      <defaultAnimType>1</defaultAnimType>
+      <isUseMecanimType>0</isUseMecanimType>
+      <animSubType>0</animSubType>
+      <BackForward Type="VInt3">
+        <x>0</x>
+        <y>0</y>
+        <z>0</z>
+      </BackForward>
+      <skinFeatureType>0</skinFeatureType>
+      <shadowType>0</shadowType>
+      <ArtSkinLobbyShowLOD Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinLobbyShowLOD>
+      <ArtLobbyShowInfoSetPaths Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtLobbyShowInfoSetPaths>
+      <SkillEffectSlots Type="System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]" />
+      <inscribeHighlightNotifyTextType>0</inscribeHighlightNotifyTextType>
+      <AdvanceSkin Type="Assets.Scripts.GameLogic.AdvanceSkinElement[]" />
+    </Item>
+    <Item Type="Assets.Scripts.GameLogic.SkinElement">
+      <LobbyScale>-1</LobbyScale>
+      <BattleScale>-1</BattleScale>
+      <LobbyOffsetY>0</LobbyOffsetY>
+      <ArtSkinPrefabLOD Type="System.String[]">
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_55/Mst_SuperSoldier01_202255_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_55/Mst_SuperSoldier01_202255_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_55/Mst_SuperSoldier01_202255_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_55/Mst_SuperSoldier01_202255_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_55/Mst_SuperSoldier01_202255_LOD1</Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinPrefabLOD>
+      <enemyCampUseDifferentArtSkinPrefab>0</enemyCampUseDifferentArtSkinPrefab>
+      <isAlternativeSkillEffectSkin>0</isAlternativeSkillEffectSkin>
+      <defaultAnimType>1</defaultAnimType>
+      <isUseMecanimType>0</isUseMecanimType>
+      <animSubType>0</animSubType>
+      <BackForward Type="VInt3">
+        <x>0</x>
+        <y>0</y>
+        <z>0</z>
+      </BackForward>
+      <skinFeatureType>0</skinFeatureType>
+      <shadowType>0</shadowType>
+      <ArtSkinLobbyShowLOD Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinLobbyShowLOD>
+      <ArtLobbyShowInfoSetPaths Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtLobbyShowInfoSetPaths>
+      <SkillEffectSlots Type="System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]" />
+      <inscribeHighlightNotifyTextType>0</inscribeHighlightNotifyTextType>
+      <AdvanceSkin Type="Assets.Scripts.GameLogic.AdvanceSkinElement[]" />
+    </Item>
+    <Item Type="Assets.Scripts.GameLogic.SkinElement">
+      <LobbyScale>-1</LobbyScale>
+      <BattleScale>-1</BattleScale>
+      <LobbyOffsetY>0</LobbyOffsetY>
+      <ArtSkinPrefabLOD Type="System.String[]">
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_NewYear/Mst_SuperSoldier1_Holiday_03_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_NewYear/Mst_SuperSoldier1_Holiday_03_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_NewYear/Mst_SuperSoldier1_Holiday_03_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_NewYear/Mst_SuperSoldier1_Holiday_03_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_NewYear/Mst_SuperSoldier1_Holiday_03_LOD1</Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinPrefabLOD>
+      <enemyCampUseDifferentArtSkinPrefab>0</enemyCampUseDifferentArtSkinPrefab>
+      <isAlternativeSkillEffectSkin>0</isAlternativeSkillEffectSkin>
+      <defaultAnimType>1</defaultAnimType>
+      <isUseMecanimType>0</isUseMecanimType>
+      <animSubType>0</animSubType>
+      <BackForward Type="VInt3">
+        <x>0</x>
+        <y>0</y>
+        <z>0</z>
+      </BackForward>
+      <skinFeatureType>0</skinFeatureType>
+      <shadowType>0</shadowType>
+      <ArtSkinLobbyShowLOD Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinLobbyShowLOD>
+      <ArtLobbyShowInfoSetPaths Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtLobbyShowInfoSetPaths>
+      <SkillEffectSlots Type="System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]" />
+      <inscribeHighlightNotifyTextType>0</inscribeHighlightNotifyTextType>
+      <AdvanceSkin Type="Assets.Scripts.GameLogic.AdvanceSkinElement[]" />
+    </Item>
+    <Item Type="Assets.Scripts.GameLogic.SkinElement">
+      <LobbyScale>-1</LobbyScale>
+      <BattleScale>-1</BattleScale>
+      <LobbyOffsetY>0</LobbyOffsetY>
+      <ArtSkinPrefabLOD Type="System.String[]">
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2023_55/Mst_SuperSoldier1_2023_55_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2023_55/Mst_SuperSoldier1_2023_55_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2023_55/Mst_SuperSoldier1_2023_55_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2023_55/Mst_SuperSoldier1_2023_55_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2023_55/Mst_SuperSoldier1_2023_55_LOD1</Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinPrefabLOD>
+      <enemyCampUseDifferentArtSkinPrefab>0</enemyCampUseDifferentArtSkinPrefab>
+      <isAlternativeSkillEffectSkin>0</isAlternativeSkillEffectSkin>
+      <defaultAnimType>1</defaultAnimType>
+      <isUseMecanimType>0</isUseMecanimType>
+      <animSubType>0</animSubType>
+      <BackForward Type="VInt3">
+        <x>0</x>
+        <y>0</y>
+        <z>0</z>
+      </BackForward>
+      <skinFeatureType>0</skinFeatureType>
+      <shadowType>0</shadowType>
+      <ArtSkinLobbyShowLOD Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinLobbyShowLOD>
+      <ArtLobbyShowInfoSetPaths Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtLobbyShowInfoSetPaths>
+      <SkillEffectSlots Type="System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]" />
+      <inscribeHighlightNotifyTextType>0</inscribeHighlightNotifyTextType>
+      <AdvanceSkin Type="Assets.Scripts.GameLogic.AdvanceSkinElement[]" />
+    </Item>
+    <Item Type="Assets.Scripts.GameLogic.SkinElement">
+      <LobbyScale>-1</LobbyScale>
+      <BattleScale>-1</BattleScale>
+      <LobbyOffsetY>0</LobbyOffsetY>
+      <ArtSkinPrefabLOD Type="System.String[]">
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2023_NewYear/Mst_SuperSoldier1_2023NY_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2023_NewYear/Mst_SuperSoldier1_2023NY_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2023_NewYear/Mst_SuperSoldier1_2023NY_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2023_NewYear/Mst_SuperSoldier1_2023NY_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2023_NewYear/Mst_SuperSoldier1_2023NY_LOD1</Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinPrefabLOD>
+      <enemyCampUseDifferentArtSkinPrefab>0</enemyCampUseDifferentArtSkinPrefab>
+      <isAlternativeSkillEffectSkin>0</isAlternativeSkillEffectSkin>
+      <defaultAnimType>1</defaultAnimType>
+      <isUseMecanimType>0</isUseMecanimType>
+      <animSubType>0</animSubType>
+      <BackForward Type="VInt3">
+        <x>0</x>
+        <y>0</y>
+        <z>0</z>
+      </BackForward>
+      <skinFeatureType>0</skinFeatureType>
+      <shadowType>0</shadowType>
+      <ArtSkinLobbyShowLOD Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinLobbyShowLOD>
+      <ArtLobbyShowInfoSetPaths Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtLobbyShowInfoSetPaths>
+      <SkillEffectSlots Type="System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]" />
+      <inscribeHighlightNotifyTextType>0</inscribeHighlightNotifyTextType>
+      <AdvanceSkin Type="Assets.Scripts.GameLogic.AdvanceSkinElement[]" />
+    </Item>
+    <Item Type="Assets.Scripts.GameLogic.SkinElement">
+      <LobbyScale>-1</LobbyScale>
+      <BattleScale>-1</BattleScale>
+      <LobbyOffsetY>0</LobbyOffsetY>
+      <ArtSkinPrefabLOD Type="System.String[]">
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_7th/Mst_SuperSoldier1_7th_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_7th/Mst_SuperSoldier1_7th_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_7th/Mst_SuperSoldier1_7th_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_7th/Mst_SuperSoldier1_7th_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/2022_7th/Mst_SuperSoldier1_7th_LOD1</Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinPrefabLOD>
+      <enemyCampUseDifferentArtSkinPrefab>0</enemyCampUseDifferentArtSkinPrefab>
+      <isAlternativeSkillEffectSkin>0</isAlternativeSkillEffectSkin>
+      <defaultAnimType>1</defaultAnimType>
+      <isUseMecanimType>0</isUseMecanimType>
+      <animSubType>0</animSubType>
+      <BackForward Type="VInt3">
+        <x>0</x>
+        <y>0</y>
+        <z>0</z>
+      </BackForward>
+      <skinFeatureType>0</skinFeatureType>
+      <shadowType>0</shadowType>
+      <ArtSkinLobbyShowLOD Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinLobbyShowLOD>
+      <ArtLobbyShowInfoSetPaths Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtLobbyShowInfoSetPaths>
+      <SkillEffectSlots Type="System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]" />
+      <inscribeHighlightNotifyTextType>0</inscribeHighlightNotifyTextType>
+      <AdvanceSkin Type="Assets.Scripts.GameLogic.AdvanceSkinElement[]" />
+    </Item>
+    <Item Type="Assets.Scripts.GameLogic.SkinElement">
+      <LobbyScale>-1</LobbyScale>
+      <BattleScale>-1</BattleScale>
+      <LobbyOffsetY>0</LobbyOffsetY>
+      <ArtSkinPrefabLOD Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinPrefabLOD>
+      <enemyCampUseDifferentArtSkinPrefab>0</enemyCampUseDifferentArtSkinPrefab>
+      <isAlternativeSkillEffectSkin>0</isAlternativeSkillEffectSkin>
+      <defaultAnimType>1</defaultAnimType>
+      <isUseMecanimType>0</isUseMecanimType>
+      <animSubType>0</animSubType>
+      <BackForward Type="VInt3">
+        <x>0</x>
+        <y>0</y>
+        <z>0</z>
+      </BackForward>
+      <skinFeatureType>0</skinFeatureType>
+      <shadowType>0</shadowType>
+      <ArtSkinLobbyShowLOD Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinLobbyShowLOD>
+      <ArtLobbyShowInfoSetPaths Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtLobbyShowInfoSetPaths>
+      <SkillEffectSlots Type="System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]" />
+      <inscribeHighlightNotifyTextType>0</inscribeHighlightNotifyTextType>
+      <AdvanceSkin Type="Assets.Scripts.GameLogic.AdvanceSkinElement[]" />
+    </Item>
+    <Item Type="Assets.Scripts.GameLogic.SkinElement">
+      <LobbyScale>-1</LobbyScale>
+      <BattleScale>-1</BattleScale>
+      <LobbyOffsetY>0</LobbyOffsetY>
+      <ArtSkinPrefabLOD Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinPrefabLOD>
+      <enemyCampUseDifferentArtSkinPrefab>0</enemyCampUseDifferentArtSkinPrefab>
+      <isAlternativeSkillEffectSkin>0</isAlternativeSkillEffectSkin>
+      <defaultAnimType>1</defaultAnimType>
+      <isUseMecanimType>0</isUseMecanimType>
+      <animSubType>0</animSubType>
+      <BackForward Type="VInt3">
+        <x>0</x>
+        <y>0</y>
+        <z>0</z>
+      </BackForward>
+      <skinFeatureType>0</skinFeatureType>
+      <shadowType>0</shadowType>
+      <ArtSkinLobbyShowLOD Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinLobbyShowLOD>
+      <ArtLobbyShowInfoSetPaths Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtLobbyShowInfoSetPaths>
+      <SkillEffectSlots Type="System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]" />
+      <inscribeHighlightNotifyTextType>0</inscribeHighlightNotifyTextType>
+      <AdvanceSkin Type="Assets.Scripts.GameLogic.AdvanceSkinElement[]" />
+    </Item>
+    <Item Type="Assets.Scripts.GameLogic.SkinElement">
+      <LobbyScale>-1</LobbyScale>
+      <BattleScale>-1</BattleScale>
+      <LobbyOffsetY>0</LobbyOffsetY>
+      <ArtSkinPrefabLOD Type="System.String[]">
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/12_XiaoHuangYa/16_SuperCannonSoldier/160012_SuperCannonSoldier_Common_XiaoHuangYa_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/12_XiaoHuangYa/16_SuperCannonSoldier/160012_SuperCannonSoldier_Common_XiaoHuangYa_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/12_XiaoHuangYa/16_SuperCannonSoldier/160012_SuperCannonSoldier_Common_XiaoHuangYa_LOD3</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/12_XiaoHuangYa/16_SuperCannonSoldier/160012_SuperCannonSoldier_Common_XiaoHuangYa_LOD4</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/12_XiaoHuangYa/16_SuperCannonSoldier/160012_SuperCannonSoldier_Common_XiaoHuangYa_LOD4</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/12_XiaoHuangYa/16_SuperCannonSoldier/160012_SuperCannonSoldier_Common_XiaoHuangYa_LOD_hdd</Item>
+      </ArtSkinPrefabLOD>
+      <enemyCampUseDifferentArtSkinPrefab>0</enemyCampUseDifferentArtSkinPrefab>
+      <isAlternativeSkillEffectSkin>0</isAlternativeSkillEffectSkin>
+      <defaultAnimType>1</defaultAnimType>
+      <isUseMecanimType>0</isUseMecanimType>
+      <animSubType>0</animSubType>
+      <BackForward Type="VInt3">
+        <x>0</x>
+        <y>0</y>
+        <z>0</z>
+      </BackForward>
+      <skinFeatureType>0</skinFeatureType>
+      <shadowType>0</shadowType>
+      <ArtSkinLobbyShowLOD Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinLobbyShowLOD>
+      <ArtLobbyShowInfoSetPaths Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtLobbyShowInfoSetPaths>
+      <SkillEffectSlots Type="System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]" />
+      <inscribeHighlightNotifyTextType>0</inscribeHighlightNotifyTextType>
+      <AdvanceSkin Type="Assets.Scripts.GameLogic.AdvanceSkinElement[]" />
+    </Item>
+    <Item Type="Assets.Scripts.GameLogic.SkinElement">
+      <LobbyScale>-1</LobbyScale>
+      <BattleScale>-1</BattleScale>
+      <LobbyOffsetY>0</LobbyOffsetY>
+      <ArtSkinPrefabLOD Type="System.String[]">
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/13_DaErGou/16_SuperCannonSoldier/160013_SuperCannonSoldier_Common_DaErGou_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/13_DaErGou/16_SuperCannonSoldier/160013_SuperCannonSoldier_Common_DaErGou_LOD1</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/13_DaErGou/16_SuperCannonSoldier/160013_SuperCannonSoldier_Common_DaErGou_LOD3</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/13_DaErGou/16_SuperCannonSoldier/160013_SuperCannonSoldier_Common_DaErGou_LOD4</Item>
+        <Item Type="System.String">Prefab_Characters/Prefab_Soldier/Skin/Business/13_DaErGou/16_SuperCannonSoldier/160013_SuperCannonSoldier_Common_DaErGou_LOD4</Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinPrefabLOD>
+      <enemyCampUseDifferentArtSkinPrefab>0</enemyCampUseDifferentArtSkinPrefab>
+      <isAlternativeSkillEffectSkin>0</isAlternativeSkillEffectSkin>
+      <defaultAnimType>1</defaultAnimType>
+      <isUseMecanimType>0</isUseMecanimType>
+      <animSubType>0</animSubType>
+      <BackForward Type="VInt3">
+        <x>0</x>
+        <y>0</y>
+        <z>0</z>
+      </BackForward>
+      <skinFeatureType>0</skinFeatureType>
+      <shadowType>0</shadowType>
+      <ArtSkinLobbyShowLOD Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtSkinLobbyShowLOD>
+      <ArtLobbyShowInfoSetPaths Type="System.String[]">
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+        <Item Type="System.String"></Item>
+      </ArtLobbyShowInfoSetPaths>
+      <SkillEffectPath></SkillEffectPath>
+      <SkillEffectSlots Type="System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]" />
+      <inscribeHighlightNotifyTextType>0</inscribeHighlightNotifyTextType>
+      <AdvanceSkin Type="Assets.Scripts.GameLogic.AdvanceSkinElement[]" />
+    </Item>
+  </SkinPrefab>
+  <UseNewAnimaSoundType>0</UseNewAnimaSoundType>
+  <shadowHeight>2.023299</shadowHeight>
+  <AnimaSound Type="Assets.Scripts.GameLogic.AnimaSoundElement[]" />
+  <TransConfigs Type="Assets.Scripts.GameLogic.TransformConfig[]">
+    <Item Type="Assets.Scripts.GameLogic.TransformConfig">
+      <Offset Type="UnityEngine.Vector3">
+        <x>0</x>
+        <y>0</y>
+        <z>0</z>
+      </Offset>
+      <Scale>1</Scale>
+    </Item>
+    <Item Type="Assets.Scripts.GameLogic.TransformConfig">
+      <Offset Type="UnityEngine.Vector3">
+        <x>0</x>
+        <y>0</y>
+        <z>0</z>
+      </Offset>
+      <Scale>1</Scale>
+    </Item>
+  </TransConfigs>
+  <InteractiveAnimaVfx Type="Assets.Scripts.GameLogic.InteractiveAnimaVfxElement[]" />
+  <LobbySoundBanks Type="System.String[]" />
+  <LobbyScale>1</LobbyScale>
+  <LobbyScale2>1</LobbyScale2>
+  <collisionType>2</collisionType>
+  <BackForward Type="VInt3">
+    <x>0</x>
+    <y>0</y>
+    <z>0</z>
+  </BackForward>
+  <iCollisionCenter Type="VInt3">
+    <x>0</x>
+    <y>200</y>
+    <z>0</z>
+  </iCollisionCenter>
+  <iCollisionSize Type="VInt3">
+    <x>400</x>
+    <y>400</y>
+    <z>400</z>
+  </iCollisionSize>
+  <iBulletHeight>1600</iBulletHeight>
+  <iAttackLineHeight>4500</iAttackLineHeight>
+  <fowVolume>0</fowVolume>
+  <fowVolumeIncludeGrass>0</fowVolumeIncludeGrass>
+  <fowUpdateFrameCnt>0</fowUpdateFrameCnt>
+  <BtResourcePath>WrapperAI/Soldier/BTSoldierNormal</BtResourcePath>
+  <deadAgePath>Prefab_Characters/Prefab_Monster/Mst_12_Fatrobot/skill/DEAD</deadAgePath>
+  <ActSounds Type="Assets.Scripts.GameLogic.ActSound[]" />
+  <callMonsterConfigID>0</callMonsterConfigID>
+  <vibrationFiles Type="System.String[]" />
+  <hudHeight>2200</hudHeight>
+  <hudScale Type="VInt3">
+    <x>1600</x>
+    <y>1000</y>
+    <z>1000</z>
+  </hudScale>
+  <actorVolume>0</actorVolume>
+  <actorHeight>0</actorHeight>
+  <selectionEffectRadius>0</selectionEffectRadius>
+  <HudType>1</HudType>
+  <UseSideSkillBtn>0</UseSideSkillBtn>
+</Root>

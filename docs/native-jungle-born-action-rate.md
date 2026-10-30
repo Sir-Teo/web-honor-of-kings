@@ -1,0 +1,7 @@
+The selected standard PassiveContext rate supplement is `jungle-born-action-rate.json`, SHA256 `ee94c55c50b0171b6df66be64a9ebc754135524fe0388e6b7e975ebdc3e54102`.
+
+Original constructor2F46E00 installs vtable4767620. Its virtualA8 rate callback resolves through slot47676C8→2D2AA50→4AD0668 to the actual **RET at2D2AA4C**. The nearby RET2D2AA5C is not that slot's target. Common startup passes execution-contextC8 and owner64, but this selected callback ignores both and reads neither attack speed nor auxiliary150.
+
+The shared AGE Action reset installs its fraction from global49B0028. The existing dedicated shared-reset proof supplies historical paired source/global evidence for `[1,1]`. Under an explicit **actual fresh reset with pair1/1** and no other writer, this passive callback preserves1/1. The new original ARM fixture includes a negative control: skipping reset leaves14300/10000 unchanged, proving the callback itself does not force unit rate.
+
+`nativeJungleBornPassiveActionRatePrepared` requires the actual standard50028 context selection, fresh unit reset and absence of rate mutation, including start observers. Its clock helper reuses generic AGE Action arithmetic only; it does not alias any hero skill. This is not a universal unit-rate claim or an observation of a live50028 Action. Successful program construction, Tick0 dispatch, self-buff activation and buff lifetime remain separate.

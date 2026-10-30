@@ -1,0 +1,14 @@
+{
+  "policySha256": "ada7b2ad0fe9a598d4a2f1a4534214799bacdd448d2c2f665440eb17cf269626",
+  "matchingExactSceneMapRows": 27,
+  "uniqueSelectedMapIdEstablished": false,
+  "entireResidentTableEquality": "passed:75120+10016bytes",
+  "registeredOffsets": "passed:152common+7level+153switch fields",
+  "switchIDs": [
+    6,
+    0,
+    30
+  ],
+  "allMatchingCameraFieldsZero": true,
+  "absentSwitch0Fallback": "nativezero-filled0x118byte row"
+}

@@ -1,0 +1,93 @@
+{
+  "recordedAt": "2026-10-28T06:13:28.798798+00:00",
+  "authority": "Scoped source-to-implementation consistency and browser presentation; no full-fidelity or observed native hit/HP parity claim",
+  "checks": [
+    {
+      "command": "npm test",
+      "passed": 425,
+      "failed": 0,
+      "durationMs": 4870.201625,
+      "log": "/tmp/hok-angela-health-runtime-tests.log",
+      "sha256": "1c1cce31303059e152b3b7a9014dbcfa31dfce784d2ba322bd41b30fe55adf05"
+    },
+    {
+      "command": "npm run build",
+      "result": "passed",
+      "viteSeconds": 3.68,
+      "log": "/tmp/hok-angela-health-runtime-build.log",
+      "sha256": "4ce9e054bc3a9d19954938773e4e1f008b477c98863e0f2ba3f360e4f0c3d97e",
+      "warning": "Existing chunk-size advisory"
+    }
+  ],
+  "changes": {
+    "combat": "Selected Angela S1/pool/beam per-hurt rank/AP coefficients, integer magical armor and source post-armor factors; ordinary target marks and independent S1 repeat contexts.",
+    "healthTicks": "Exact ordinary1000/5000 intervals, float32 repeat space/count/quad edges and cropped partial UVs. Matches42 retained source-native arithmetic fixtures.",
+    "projectileHelper": "Conditional no-cap raw integer acceleration/direction candidate implemented/tested separately; Game motion remains unchanged pending selected spawn/prepared-direction/geometry admission."
+  },
+  "browser": {
+    "url": "http://127.0.0.1:5173/",
+    "hero": "Angela",
+    "observed": "Colored native rig and terrain; green self HP bar with source black ticks; ordinary HUD/MP and ability controls visible; paused after settled capture",
+    "capturedWarningErrorLogs": [],
+    "limits": "Browser presentation only; no native damage or global scheduling measurement."
+  },
+  "scopePolicies": [
+    "Practice chooses immediate passive child dispatch, timer-before-impact integer clock and browser death/respawn cleanup; native relative phases/reentrancy remain unproved.",
+    "S2/S3 active helper requires positive unchanged learned slot and effective parameter overlay1; no native rank cap inferred.",
+    "HP tick caller admits ordinary single bar with zero browser shield and no modeled fake/preheal/recovery/block pools. Shield/multibar arbitration remains separate.",
+    "Earlier SELF-branch passive forwarding claim is withdrawn. Corrected Target1+84 proof establishes ordinary marked-target/count forwarding; complete final HP routing remains unproved."
+  ],
+  "remaining": [
+    "Selected S1 child spawn-context override and prepared direction; collision/world-parent handling and full native timing",
+    "Upstream Cinder impact/control/pool geometry/lifetime/cadence and full active cast behavior",
+    "Complete damage/output/crit/shield/death hooks and observed native comparisons",
+    "HUD shielding/deduction/XP/name variants and actual selected live HUD component",
+    "Independent movement142901 buff stack/lifecycle and remaining gameplay/UI/audio/network/roster/rendering parity"
+  ],
+  "sourceSha256": {
+    "src/game.ts": "9e49dda350d78a47ca34c1a1252d854838f2f6e0879e24a76c49bc0e0d20ff40",
+    "src/native-angela-damage.ts": "782dda084fcf2a4d0803eb7c142bd5ff17c6bc1a8cb34e6d515cc61144912991",
+    "src/native-angela-damage-profile.ts": "064720eabca2ba2f3f0d72ed66e5daaab95fb81f01d34199ad05bdf1f7637b50",
+    "src/native-angela-repeat.ts": "82107d1c8e9890371507ae3a462ddc6cfe36f4ded01c8556e2b32944d3e54c09",
+    "src/native-angela-passive.ts": "5592a4983d12dfc646983ea32d32040dcfa2b6ede423cbbf5da906f68a1645f3",
+    "src/native-angela-passive-profile.ts": "c6bf13db7d1e51dac22b2c06a48ddcefe8a62a0144d01a098fdf1b3ed520a35a",
+    "src/native-angela-s23.ts": "2f46021fa1d25d4dd5e904c482db924148e8b637142d228976afdd821fcc4d5a",
+    "src/native-angela-s23-profile.ts": "58b2202b749c1ef679c2b9a6534316037f9a0501d78c207705084a69d652474b",
+    "src/native-mitigation.ts": "ca77d8ab688e327cd3b051fde1c36479df6d6e512b1443929021f597135e4c01",
+    "src/native-health-ticks.ts": "c0f43df3d99073d6e80017d8824b7df0313095f540566e32e8795bfed0a748fe",
+    "src/native-health-tick-profile.ts": "fadd82b19deb9db3c4a259aaa23686dd5f9ae5526ac9d148adf8ed843dc36800",
+    "src/native-overhead.ts": "1429c0dbe09c05d734718cb2e5a2add862804ced53e98355f41363bfe31bc7ce",
+    "src/native-overhead-profile.ts": "97b1d46bd5a42136bf3e4f795f42a9f335bc14bda23bdb4c24c6d59822ab95a2",
+    "src/native-battlefield.ts": "0329945e8334cce4bfcf145ede952bc4d29bec08567f2d23a980af669e8630d7",
+    "src/native-presentation-renderer.ts": "ab63647441cbf0b1b0e3307b4ea3d5e6e5d8153f72b46acec88c407e0988e211",
+    "src/native-projectile-kinematics.ts": "6462809a43f8fd729fd6a59d2295df93c842fec68d252d32265fca9238894818",
+    "src/native-movement.ts": "8e0b410ca939db1aa4b5ed922a55d497a2ee2bbe652cd3fce03938bd538a0951",
+    "tools/reference/build_native_angela_passive_profile.py": "6f726e4ba1e57b7538120a445c2a706d16085c4a8a32a054809903b6bdc9f3a3",
+    "tools/reference/build_native_angela_s23_profile.py": "cd521aed9fb16fa9fed7b4d6cbd0e4e36016327bafc0b45123544ce03987e121",
+    "tools/reference/build_native_health_tick_profile.py": "2cd3995a50fe18d8c34419cc490364d25445b9825e2c7ac2f10a67115241b1c9",
+    "tests/game.test.mjs": "0c185ff22589e6b0b04f65f79e965199ecf5636f0e4c9ce4df680fa1716def42",
+    "tests/native-angela-s23-runtime.test.mjs": "f2eb0a979d990647f95b63f22ae25c653250b7423bf17da5225c8e2e48ea1e4e",
+    "tests/native-health-tick-renderer.test.mjs": "01ab11b358eeacea257e6ffdc914d164343f09d179ea5afce17b5306fff1cd43",
+    "tests/native-projectile-kinematics.test.mjs": "efb92bc0d685cebb13c5adfb3063003f0779f91b17ff7bdf2ab06e1127014f60",
+    "public/reference/native-combat/angela-passive-mark.json": "66a8916f736aeae93ea00c93cc13f0e8b2b92ed9b6cf50bc3c2dca0801f89003",
+    "public/reference/native-combat/angela-passive-layer-amount.json": "398f097acca6fecf2671aa0f22cd2f673dbbc2ec58b5e3f9e43d192c0451fe7d",
+    "public/reference/native-combat/angela-passive-mark-clock.json": "2c3d403de244b016bf805d4a66a15107645cb9af6f33c6f3d9a1b7f580484a86",
+    "public/reference/native-combat/angela-passive-target-recipient.json": "c36204221f7c61423d2ab2fd6b99e5bf06ce093c7094fa9cfe01f32fc68f2c1e",
+    "public/reference/native-combat/angela-passive-parent-defaults.json": "f46c50854052ca102badf140e732d58857c02edb58cad5e0120cb629e85622f1",
+    "public/reference/native-combat/skill-actor-roles.json": "8bd78425cd791c2a1ea41b9f28176177a0ac3f5cd8631bce9927155fa8a5022f",
+    "public/reference/native-combat/age-track-order.json": "ebb0c36b89f2af2ac2f50cbeb3acca041c4cbc9efb19e121b704314a44ed6cc7",
+    "public/reference/native-combat/angela-s1-bullet-stop.json": "dfe4eaf154a48d54f249b2d79cb881b6080f05d359d1eb3dadac441ab30ed189",
+    "public/reference/native-combat/angela-s1-hit-filters.json": "ad1b7d05e7458163b5abd79d57702af97ebf55bb0cfb27162ecbe37c7b0af73b",
+    "public/reference/native-combat/angela-s23-eligibility.json": "4cffb82dfba0ed2b58f5ecedb919fe7e546a208d5d2a99bd3814077d91904ca6",
+    "public/reference/native-combat/angela-s2-passive-mark-gate.json": "5e4eff754106ece79bb2c9d1a96e2430ab50b4765cf6e204639f6a4e7523294d",
+    "public/reference/native-combat/angela-passive-skill-coverage.json": "af2c01492625f0f64d2ce4db34e763cd92f27936c5bbd18e356e806457733fd7",
+    "public/reference/native-combat/angela-s23-amount.json": "d05065d6009185ea869182b17e1183d3314e0a41fb2f05bf7c039d9c91d16c61",
+    "public/reference/native-combat/angela-s1-trajectory.json": "c60ace737a148aa28a99a188185cc2cd6494de2739c2bf8ca23642ba81a4a489",
+    "public/reference/native-combat/projectile-integration.json": "54222cdfaafac67910bd66620bc31a800cb0932510ee7a6457e2fc8375c0144b",
+    "public/reference/native-combat/angela-s1-spawn-space.json": "cb07cae26ac1717d94c203fc04cef70048531e6c60eebe79998913467eaa349f",
+    "public/reference/native-hud-overhead/health-ticks.json": "b0df9621f3f084c16c2063ad6a77d8cc2dd442ab9706be8e67f19c225db33d48"
+  },
+  "proofImages": {
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-health-combat-runtime.png": "06bd5fe465368b10f5643a16bcf83029bf613992e9fd8e7f09bde5b664602cb0"
+  }
+}

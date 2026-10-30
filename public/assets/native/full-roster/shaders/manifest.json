@@ -1,0 +1,72 @@
+{
+  "shaders": [
+    {
+      "file_key": "90c06b5002568f3e",
+      "path_id": "6525344282585980407",
+      "source_sha256": "0da4d29b9361e9256b3e4a1aa0cdcad350eb7a384977882ab2a789116d96bd29",
+      "shader_name": "S_Game_SceneCommon/Alpha_Multiply",
+      "materials": [
+        "source-static"
+      ],
+      "properties": {
+        "m_Props": [
+          {
+            "m_Name": "_MainTex",
+            "m_Description": "Particle Texture",
+            "m_Attributes": [],
+            "m_Type": 4,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "white",
+              "m_TexDim": 2
+            }
+          },
+          {
+            "m_Name": "_AlphaTex",
+            "m_Description": "\u5343\u4e07\u4e0d\u8981\u586b\uff0c\u7cfb\u7edf\u7528\u7684",
+            "m_Attributes": [],
+            "m_Type": 4,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "white",
+              "m_TexDim": 2
+            }
+          },
+          {
+            "m_Name": "_GroundLevel",
+            "m_Description": "Ground Level",
+            "m_Attributes": [],
+            "m_Type": 2,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.10000000149011612,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          }
+        ]
+      },
+      "programs": [
+        {
+          "platform": 9,
+          "file": "90c06b5002568f3e-9.glsl.txt",
+          "decoded_bytes": 2664,
+          "decoded_sha256": "4829e75e0f80fea97d10f8522cc1261b217d22bad8b73dd9883694831239d226",
+          "text_sha256": "6307df850b4746e39e295745b88d1f0155726efd158910ac6eb2beee30268d18"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,4561 @@
+{
+  "schemaVersion": 1,
+  "apkVersion": "12.1.1.6",
+  "authority": "Bounded shipped source plus passive code/field/pointer/literal reads; no target calls.",
+  "sourceLibraries": {
+    "libil2cpp-valid.so": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/libil2cpp-valid.so",
+      "sha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86"
+    },
+    "libunity-valid.so": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/libunity-valid.so",
+      "sha256": "85e7f264d19b79e356666b431e51d0f8a541062c7579d7baa53bd9d10fe39a31"
+    }
+  },
+  "metadataSha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+  "yarpMethodMap": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/shader-global-methods/methods.sqlite",
+    "sha256": "0c7dbcaaae51f222f2b28f7682b0c7c01d8848ffcc2116c6832a4c3ccbbc4702",
+    "moduleMethodCount": 4666
+  },
+  "bodyPolicy": {
+    "url": "/reference/native-roster/practice-body-shader-policy.json",
+    "sha256": "627e13024ad1877bfab1e55b3f4d089f2747eba142311ac2e411e55fa0f984fd"
+  },
+  "registeredFields": [
+    {
+      "typeDefinitionIndex": 46320,
+      "name": "CommonUtils",
+      "namespace": "Yarp",
+      "fields": [
+        {
+          "fieldIndex": 346409,
+          "name": "s_lstMaterialsProxy",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 346410,
+          "name": "m_allCameras",
+          "offset": 8
+        },
+        {
+          "fieldIndex": 346411,
+          "name": "m_allCamerasCount",
+          "offset": 16
+        },
+        {
+          "fieldIndex": 346412,
+          "name": "CubemapForwardVectors",
+          "offset": 24
+        },
+        {
+          "fieldIndex": 346413,
+          "name": "CubemapUpVectors",
+          "offset": 32
+        },
+        {
+          "fieldIndex": 346414,
+          "name": "s_ShaderTagId_Meta",
+          "offset": 40
+        },
+        {
+          "fieldIndex": 346415,
+          "name": "s_ShaderTagId_ShadowCaster",
+          "offset": 44
+        },
+        {
+          "fieldIndex": 346416,
+          "name": "s_ShaderTagId_MotionVectors",
+          "offset": 48
+        },
+        {
+          "fieldIndex": 346417,
+          "name": "s_ShaderTagId_ForwardGBuffer",
+          "offset": 52
+        },
+        {
+          "fieldIndex": 346418,
+          "name": "s_ShaderTagId_ForwardBase",
+          "offset": 56
+        },
+        {
+          "fieldIndex": 346419,
+          "name": "s_ShaderTagId_Outline",
+          "offset": 60
+        },
+        {
+          "fieldIndex": 346420,
+          "name": "s_ShaderTagId_Reflection",
+          "offset": 64
+        },
+        {
+          "fieldIndex": 346421,
+          "name": "s_ShaderTagId_TransparentDepthPostpass",
+          "offset": 68
+        },
+        {
+          "fieldIndex": 346422,
+          "name": "s_ShaderTagId_TransparentDepthPrepass",
+          "offset": 72
+        },
+        {
+          "fieldIndex": 346423,
+          "name": "s_ShaderTagId_RayTracingGBuffer",
+          "offset": 76
+        },
+        {
+          "fieldIndex": 346424,
+          "name": "s_ShaderTagId_PathTracingDXR",
+          "offset": 80
+        },
+        {
+          "fieldIndex": 346425,
+          "name": "s_ShaderTagId_Vertex",
+          "offset": 84
+        },
+        {
+          "fieldIndex": 346426,
+          "name": "s_ShaderTagId_TransparentMotion",
+          "offset": 88
+        },
+        {
+          "fieldIndex": 346427,
+          "name": "s_ShaderTagId_PreZMotionVectors",
+          "offset": 92
+        },
+        {
+          "fieldIndex": 346428,
+          "name": "s_ShaderTagId_Subsurface",
+          "offset": 96
+        },
+        {
+          "fieldIndex": 346429,
+          "name": "s_ShaderTagId_ScreenSpaceShadow",
+          "offset": 100
+        },
+        {
+          "fieldIndex": 346430,
+          "name": "s_ShaderTagId_SRPDefaultUnlit",
+          "offset": 104
+        },
+        {
+          "fieldIndex": 346431,
+          "name": "s_ShaderTagId_ForwardBase_SRPDefaultUnlit",
+          "offset": 112
+        },
+        {
+          "fieldIndex": 346432,
+          "name": "s_renderTargetBindings",
+          "offset": 120
+        },
+        {
+          "fieldIndex": 346433,
+          "name": "s_placeholderGraphicsBuffer",
+          "offset": 128
+        },
+        {
+          "fieldIndex": 346434,
+          "name": "s_placeholderComputeBuffer",
+          "offset": 136
+        },
+        {
+          "fieldIndex": 346435,
+          "name": "s_unitSphereMesh",
+          "offset": 144
+        }
+      ],
+      "reads": [
+        {
+          "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/common-fieldptr.bin",
+          "sha256": "42a2ed79f5c09d5670d9a4d18f763a6af38717a20ab36c3dfba8228f900740ed",
+          "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/common-fieldptr.bin.json",
+          "receiptSha256": "4c23434cacbb1df0d32d7a3b2fd43e2e445f88387abaf1c6a0ce329e107a1615",
+          "address": "0x717271e088",
+          "bytes": 8,
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T02:26:39.689047+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x717271e088",
+            "length": 8,
+            "sha256": "42a2ed79f5c09d5670d9a4d18f763a6af38717a20ab36c3dfba8228f900740ed",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/common-fieldptr.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/common-fieldoffsets.bin",
+          "sha256": "2cdb631e35b9d323eaa49d4d0613f6c4f8cd92063f4323e66743890bce1fb668",
+          "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/common-fieldoffsets.bin.json",
+          "receiptSha256": "1b2feb5de372253e4ba4e161c5e9ccbeb5eba8be1d3f78b812e1245e7cfac189",
+          "address": "0x715d6d9640",
+          "bytes": 108,
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T02:26:40.002946+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x715d6d9640",
+            "length": 108,
+            "sha256": "2cdb631e35b9d323eaa49d4d0613f6c4f8cd92063f4323e66743890bce1fb668",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/common-fieldoffsets.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "typeDefinitionIndex": 45756,
+      "name": "RuntimeConfig",
+      "namespace": "MessyLight",
+      "fields": [
+        {
+          "fieldIndex": 342613,
+          "name": "LIGHTMAP_RESOURCE_DIR",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342614,
+          "name": "SHADER_PROP_GI_TYPE",
+          "offset": 8
+        },
+        {
+          "fieldIndex": 342615,
+          "name": "SMALL_THRESHOLD",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342616,
+          "name": "ENABLE_INSTANCE_KEYWORD",
+          "offset": 12
+        },
+        {
+          "fieldIndex": 342617,
+          "name": "ENABLE_LOG",
+          "offset": 13
+        },
+        {
+          "fieldIndex": 342618,
+          "name": "KEYWORD_USE_UNIFORM_LIGHTMAP",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342619,
+          "name": "KEYWORD_USE_DIRECTIONAL_LIGHTMAP",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342620,
+          "name": "KEYWORD_USE_LIGHTMAP_ENCODING",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342621,
+          "name": "KEYWORD_YARP_EDITOR",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342622,
+          "name": "KEYWORD_USE_UNIFORM_LIGHTMAP_GLOBAL_KEYWORD",
+          "offset": 16
+        },
+        {
+          "fieldIndex": 342623,
+          "name": "KEYWORD_USE_DIRECTIONAL_LIGHTMAP_GLOBAL_KEYWORD",
+          "offset": 32
+        },
+        {
+          "fieldIndex": 342624,
+          "name": "PROP_USE_VLM_ENCODING",
+          "offset": 48
+        },
+        {
+          "fieldIndex": 342625,
+          "name": "PROP_YARP_LIGHTMAP",
+          "offset": 52
+        },
+        {
+          "fieldIndex": 342626,
+          "name": "PROP_YARP_LIGHTMAP_DIRECTION",
+          "offset": 56
+        },
+        {
+          "fieldIndex": 342627,
+          "name": "PROP_YARP_LIGHTMAP_ENCODE_SCALE",
+          "offset": 60
+        },
+        {
+          "fieldIndex": 342628,
+          "name": "PROP_YARP_LIGHTMAP_ENCODE_ADD_AND_USE_ENCODING",
+          "offset": 64
+        },
+        {
+          "fieldIndex": 342629,
+          "name": "PROP_YARP_LIGHTMAP_SCALE_AND_OFFSET",
+          "offset": 68
+        },
+        {
+          "fieldIndex": 342630,
+          "name": "KEYWORD_USE_VOLUMETRIC_LIGHTMAP",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342631,
+          "name": "KEYWORD_USE_VLM_VLM_BLEND",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342632,
+          "name": "KEYWORD_USE_VLM_IBL_BLEND",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342633,
+          "name": "PROP_VLM_TEXTURE",
+          "offset": 72
+        },
+        {
+          "fieldIndex": 342634,
+          "name": "PROP_VLM_BOUNDING_BOX_MIN",
+          "offset": 76
+        },
+        {
+          "fieldIndex": 342635,
+          "name": "PROP_VLM_INV_GRID_SIZE",
+          "offset": 80
+        },
+        {
+          "fieldIndex": 342636,
+          "name": "PROP_VLM_LOCAL_TO_WORLD_MATRIX",
+          "offset": 84
+        },
+        {
+          "fieldIndex": 342637,
+          "name": "PROP_VLM_WORLD_TO_LOCAL_MATRIX",
+          "offset": 88
+        },
+        {
+          "fieldIndex": 342638,
+          "name": "PROP_VLM_SCALE",
+          "offset": 92
+        },
+        {
+          "fieldIndex": 342639,
+          "name": "PROP_VLM_ADD",
+          "offset": 96
+        },
+        {
+          "fieldIndex": 342640,
+          "name": "PROP_VLM_MIN_LUM",
+          "offset": 100
+        },
+        {
+          "fieldIndex": 342641,
+          "name": "PROP_VLM_MAX_LUM",
+          "offset": 104
+        },
+        {
+          "fieldIndex": 342642,
+          "name": "PROP_VLM_TEXTURE_B",
+          "offset": 108
+        },
+        {
+          "fieldIndex": 342643,
+          "name": "PROP_VLM_BOUNDING_BOX_MIN_B",
+          "offset": 112
+        },
+        {
+          "fieldIndex": 342644,
+          "name": "PROP_VLM_INV_GRID_SIZE_B",
+          "offset": 116
+        },
+        {
+          "fieldIndex": 342645,
+          "name": "PROP_VLM_LOCAL_TO_WORLD_MATRIX_B",
+          "offset": 120
+        },
+        {
+          "fieldIndex": 342646,
+          "name": "PROP_VLM_WORLD_TO_LOCAL_MATRIX_B",
+          "offset": 124
+        },
+        {
+          "fieldIndex": 342647,
+          "name": "PROP_VLM_BLEND_WEIGHT",
+          "offset": 128
+        },
+        {
+          "fieldIndex": 342648,
+          "name": "KEYWORD_USE_VOLUMETRIC_LIGHTMAP_GLOBAL_KEYWORD",
+          "offset": 136
+        },
+        {
+          "fieldIndex": 342649,
+          "name": "KEYWORD_USE_LIGHT_PROBE",
+          "offset": 152
+        },
+        {
+          "fieldIndex": 342650,
+          "name": "PROP_PROBE_AMBIENT_CUBE_COEFFS",
+          "offset": 160
+        },
+        {
+          "fieldIndex": 342651,
+          "name": "PROP_PROBE_LOCAL_TO_WORLD",
+          "offset": 164
+        },
+        {
+          "fieldIndex": 342652,
+          "name": "KEYWORD_USE_LIGHT_PROBE_GLOBAL_KEYWORD",
+          "offset": 168
+        },
+        {
+          "fieldIndex": 342653,
+          "name": "_USE_SCREEN_SPACE_IRRADIANCE",
+          "offset": 184
+        },
+        {
+          "fieldIndex": 342654,
+          "name": "KEYWORD_USE_SCREEN_SPACE_IRRADIANCE",
+          "offset": 192
+        },
+        {
+          "fieldIndex": 342655,
+          "name": "RECEIVER_OFFSETS_START",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342656,
+          "name": "PROP_RECEIVER_OFFSETS_START",
+          "offset": 208
+        },
+        {
+          "fieldIndex": 342657,
+          "name": "RECEIVER_OFFSETS_NUM",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342658,
+          "name": "PROP_RECEIVER_OFFSETS_NUM",
+          "offset": 212
+        },
+        {
+          "fieldIndex": 342659,
+          "name": "LIGHT_INTENSITY_DIFF",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342660,
+          "name": "PROP_LIGHT_INTENSITY_DIFF",
+          "offset": 216
+        },
+        {
+          "fieldIndex": 342661,
+          "name": "RECEIVERS",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342662,
+          "name": "PROP_RECEIVERS",
+          "offset": 220
+        },
+        {
+          "fieldIndex": 342663,
+          "name": "AHD_RECEIVERS",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342664,
+          "name": "PROP_AHD_RECEIVERS",
+          "offset": 224
+        },
+        {
+          "fieldIndex": 342665,
+          "name": "LM_SRC_IRRADIANCE",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342666,
+          "name": "PROP_LM_SRC_IRRADIANCE",
+          "offset": 228
+        },
+        {
+          "fieldIndex": 342667,
+          "name": "LM_DST_IRRADIANCE",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342668,
+          "name": "PROP_LM_DST_IRRADIANCE",
+          "offset": 232
+        },
+        {
+          "fieldIndex": 342669,
+          "name": "LM_SRC_DIRECTION_AND_WEIGHT",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342670,
+          "name": "PROP_LM_SRC_DIRECTION_AND_WEIGHT",
+          "offset": 236
+        },
+        {
+          "fieldIndex": 342671,
+          "name": "LM_DST_DIRECTION_AND_WEIGHT",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342672,
+          "name": "PROP_LM_DST_DIRECTION_AND_WEIGHT",
+          "offset": 240
+        },
+        {
+          "fieldIndex": 342673,
+          "name": "VLM_SRC_VLM",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342674,
+          "name": "PROP_VLM_SRC_VLM",
+          "offset": 244
+        },
+        {
+          "fieldIndex": 342675,
+          "name": "VLM_DST_VLM",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342676,
+          "name": "PROP_VLM_DST_VLM",
+          "offset": 248
+        },
+        {
+          "fieldIndex": 342677,
+          "name": "VLM_WIDTH",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342678,
+          "name": "PROP_VLM_WIDTH",
+          "offset": 252
+        },
+        {
+          "fieldIndex": 342679,
+          "name": "DYNAMIC_LIGHTING_SCALE",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342680,
+          "name": "PROP_DYNAMIC_LIGHTING_SCALE",
+          "offset": 256
+        },
+        {
+          "fieldIndex": 342681,
+          "name": "DYNAMIC_LIGHTING_ADD",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342682,
+          "name": "PROP_DYNAMIC_LIGHTING_ADD",
+          "offset": 260
+        },
+        {
+          "fieldIndex": 342683,
+          "name": "DYNAMIC_LIGHTING_LM_ENCODING",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342684,
+          "name": "PROP_DYNAMIC_LIGHTING_LM_ENCODING",
+          "offset": 264
+        },
+        {
+          "fieldIndex": 342685,
+          "name": "DYNAMIC_LIGHTING_LM_MUL_COEFF",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342686,
+          "name": "PROP_DYNAMIC_LIGHTING_LM_MUL_COEFF",
+          "offset": 268
+        },
+        {
+          "fieldIndex": 342687,
+          "name": "DYNAMIC_LIGHTING_LM_ADD_COEFF",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342688,
+          "name": "PROP_DYNAMIC_LIGHTING_LM_ADD_COEFF",
+          "offset": 272
+        },
+        {
+          "fieldIndex": 342689,
+          "name": "DYNAMIC_LIGHTING_LM_SCALE",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342690,
+          "name": "PROP_DYNAMIC_LIGHTING_LM_SCALE",
+          "offset": 276
+        },
+        {
+          "fieldIndex": 342691,
+          "name": "DYNAMIC_LIGHTING_LM_ADD",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342692,
+          "name": "PROP_DYNAMIC_LIGHTING_LM_ADD",
+          "offset": 280
+        },
+        {
+          "fieldIndex": 342693,
+          "name": "KEYWORD_USE_SHADOWMASK",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342694,
+          "name": "USE_SHADOWMASK",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342695,
+          "name": "PROP_USE_SHADOWMASK",
+          "offset": 284
+        },
+        {
+          "fieldIndex": 342696,
+          "name": "GI_VOLUME_VERSION_ORIGIN",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342697,
+          "name": "GI_VOLUME_VERSION_1",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342698,
+          "name": "GI_VOLUME_VERSION_2",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342699,
+          "name": "GI_VOLUME_VERSION_LATEST",
+          "offset": 0
+        },
+        {
+          "fieldIndex": 342700,
+          "name": "version",
+          "offset": 288
+        }
+      ],
+      "reads": [
+        {
+          "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/runtimeconfig-fieldptr.bin",
+          "sha256": "f3386157bc8d04d6b3af31060c68d144f78cdbc5ecbad9e9e561aa490a55df79",
+          "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/runtimeconfig-fieldptr.bin.json",
+          "receiptSha256": "c1086af0683b669d5ebeb74e99adde94538c621ecab2702689812938d0773400",
+          "address": "0x717271cee8",
+          "bytes": 8,
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T02:29:18.878268+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x717271cee8",
+            "length": 8,
+            "sha256": "f3386157bc8d04d6b3af31060c68d144f78cdbc5ecbad9e9e561aa490a55df79",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/runtimeconfig-fieldptr.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/runtimeconfig-fieldoffsets.bin",
+          "sha256": "3400fc76ca5b495effd47672ac4b7937fb6382e0154197bffcfdd09307cac281",
+          "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/runtimeconfig-fieldoffsets.bin.json",
+          "receiptSha256": "a1afe5afceeb22e375930dbade91ff4a02ed41ef59dd351475eea29f01956807",
+          "address": "0x715d6d5af4",
+          "bytes": 352,
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T02:29:19.071507+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x715d6d5af4",
+            "length": 352,
+            "sha256": "3400fc76ca5b495effd47672ac4b7937fb6382e0154197bffcfdd09307cac281",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/runtimeconfig-fieldoffsets.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "metadataEnums": [
+    {
+      "typeDefinitionIndex": 46149,
+      "name": "ShaderPass",
+      "fields": [
+        {
+          "fieldIndex": 345477,
+          "name": "Meta",
+          "value": 1,
+          "valueOffset": 31621913,
+          "encodedHex": "02"
+        },
+        {
+          "fieldIndex": 345478,
+          "name": "ShadowCaster",
+          "value": 2,
+          "valueOffset": 31621914,
+          "encodedHex": "04"
+        },
+        {
+          "fieldIndex": 345479,
+          "name": "MotionVectors",
+          "value": 4,
+          "valueOffset": 31621915,
+          "encodedHex": "08"
+        },
+        {
+          "fieldIndex": 345480,
+          "name": "ForwardGBuffer",
+          "value": 16,
+          "valueOffset": 31621916,
+          "encodedHex": "20"
+        },
+        {
+          "fieldIndex": 345481,
+          "name": "ForwardBase",
+          "value": 32,
+          "valueOffset": 31621917,
+          "encodedHex": "40"
+        },
+        {
+          "fieldIndex": 345482,
+          "name": "GlitchEffectVectors",
+          "value": 64,
+          "valueOffset": 31621918,
+          "encodedHex": "8080"
+        },
+        {
+          "fieldIndex": 345483,
+          "name": "Outline",
+          "value": 128,
+          "valueOffset": 31621920,
+          "encodedHex": "8100"
+        },
+        {
+          "fieldIndex": 345484,
+          "name": "OPT",
+          "value": 256,
+          "valueOffset": 31621922,
+          "encodedHex": "8200"
+        },
+        {
+          "fieldIndex": 345485,
+          "name": "Reflection",
+          "value": 512,
+          "valueOffset": 31621924,
+          "encodedHex": "8400"
+        },
+        {
+          "fieldIndex": 345486,
+          "name": "Impostor",
+          "value": 1024,
+          "valueOffset": 31621926,
+          "encodedHex": "8800"
+        },
+        {
+          "fieldIndex": 345487,
+          "name": "TransparentDepthPrepass",
+          "value": 2048,
+          "valueOffset": 31621928,
+          "encodedHex": "9000"
+        },
+        {
+          "fieldIndex": 345488,
+          "name": "TransparentDepthPostpass",
+          "value": 4096,
+          "valueOffset": 31621930,
+          "encodedHex": "a000"
+        },
+        {
+          "fieldIndex": 345489,
+          "name": "ProjectorShadow",
+          "value": 8192,
+          "valueOffset": 31621932,
+          "encodedHex": "c0004000"
+        },
+        {
+          "fieldIndex": 345490,
+          "name": "TransparentMotion",
+          "value": 16384,
+          "valueOffset": 31621936,
+          "encodedHex": "c0008000"
+        },
+        {
+          "fieldIndex": 345491,
+          "name": "PreZMotionVectors",
+          "value": 131072,
+          "valueOffset": 31621940,
+          "encodedHex": "c0040000"
+        },
+        {
+          "fieldIndex": 345492,
+          "name": "Subsurface",
+          "value": 262144,
+          "valueOffset": 31621944,
+          "encodedHex": "c0080000"
+        },
+        {
+          "fieldIndex": 345493,
+          "name": "ScreenSpaceShadow",
+          "value": 524288,
+          "valueOffset": 31621948,
+          "encodedHex": "c0100000"
+        },
+        {
+          "fieldIndex": 345494,
+          "name": "RayTracingGBuffer",
+          "value": 16777216,
+          "valueOffset": 31621952,
+          "encodedHex": "c2000000"
+        },
+        {
+          "fieldIndex": 345495,
+          "name": "PathTracingDXR",
+          "value": 33554432,
+          "valueOffset": 31621956,
+          "encodedHex": "c4000000"
+        }
+      ]
+    },
+    {
+      "typeDefinitionIndex": 46154,
+      "name": "ShaderLOD",
+      "fields": [
+        {
+          "fieldIndex": 345517,
+          "name": "LOD100",
+          "value": 1,
+          "valueOffset": 31621978,
+          "encodedHex": "02"
+        },
+        {
+          "fieldIndex": 345518,
+          "name": "LOD500",
+          "value": 64,
+          "valueOffset": 31621979,
+          "encodedHex": "8080"
+        },
+        {
+          "fieldIndex": 345519,
+          "name": "LOD600",
+          "value": 128,
+          "valueOffset": 31621981,
+          "encodedHex": "8100"
+        }
+      ]
+    }
+  ],
+  "metadataParameters": [
+    {
+      "method": "ApplyVLMPropertiesToBlock",
+      "methodIndex": 263029,
+      "parameters": [
+        {
+          "index": 0,
+          "name": "propBlock"
+        },
+        {
+          "index": 1,
+          "name": "primaryValid"
+        },
+        {
+          "index": 2,
+          "name": "primaryTex"
+        },
+        {
+          "index": 3,
+          "name": "primaryResult"
+        },
+        {
+          "index": 4,
+          "name": "primaryVolume"
+        },
+        {
+          "index": 5,
+          "name": "secondValid"
+        },
+        {
+          "index": 6,
+          "name": "secondTex"
+        },
+        {
+          "index": 7,
+          "name": "secondResult"
+        },
+        {
+          "index": 8,
+          "name": "secondVolume"
+        },
+        {
+          "index": 9,
+          "name": "renderer"
+        },
+        {
+          "index": 10,
+          "name": "blendWeight"
+        },
+        {
+          "index": 11,
+          "name": "isInTransition"
+        }
+      ]
+    },
+    {
+      "method": "SetStaticVLMProperties",
+      "methodIndex": 263032,
+      "parameters": [
+        {
+          "index": 0,
+          "name": "propBlock"
+        },
+        {
+          "index": 1,
+          "name": "primaryTex"
+        },
+        {
+          "index": 2,
+          "name": "primaryResult"
+        },
+        {
+          "index": 3,
+          "name": "primaryVolume"
+        },
+        {
+          "index": 4,
+          "name": "renderer"
+        }
+      ]
+    },
+    {
+      "method": "GetShaderLodMaxNum",
+      "methodIndex": 265294,
+      "parameters": [
+        {
+          "index": 0,
+          "name": "LOD"
+        }
+      ]
+    }
+  ],
+  "literalBindings": [
+    {
+      "slotRva": "0xf29cd28",
+      "text": "ForwardBase",
+      "reads": [
+        {
+          "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-f29cd28.bin",
+          "sha256": "36c011ec17a0e023926a30da42420484ab6bd779fb9e84e914f4c07de86a9544",
+          "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-f29cd28.bin.json",
+          "receiptSha256": "fc8deed2435e1d8554155165bf372690d0c429c893d5d8e1b2274d42d89a8dfb",
+          "address": "0x715dabcd28",
+          "bytes": 8,
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T02:26:25.827023+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x715dabcd28",
+            "length": 8,
+            "sha256": "36c011ec17a0e023926a30da42420484ab6bd779fb9e84e914f4c07de86a9544",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-f29cd28.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-head-f29cd28.bin",
+          "sha256": "3aacd257b47791d2977864045d21575ace18ac171ed317c46daefa4d57f6057f",
+          "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-head-f29cd28.bin.json",
+          "receiptSha256": "3f22b0aa6d7361b8599e5305142570b4772841544ae593a507a49e2bdf12ce15",
+          "address": "0x72f3534c90",
+          "bytes": 16,
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T02:26:26.109924+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72f3534c90",
+            "length": 16,
+            "sha256": "3aacd257b47791d2977864045d21575ace18ac171ed317c46daefa4d57f6057f",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-head-f29cd28.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-text-f29cd28.bin",
+          "sha256": "6403fa3f35306fcbf692b159082be8e188915d56bada4fa70d4bf8da659d938d",
+          "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-text-f29cd28.bin.json",
+          "receiptSha256": "f2a3cced30c77bb6c5f20e7387768f02dc73cd379a8dae8493daccf718e5c77f",
+          "address": "0x72f3534c9c",
+          "bytes": 22,
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T02:26:26.491086+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72f3534c9c",
+            "length": 22,
+            "sha256": "6403fa3f35306fcbf692b159082be8e188915d56bada4fa70d4bf8da659d938d",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-text-f29cd28.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slotRva": "0xf2c8618",
+      "text": "SRPDEFAULTUNLIT",
+      "reads": [
+        {
+          "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-f2c8618.bin",
+          "sha256": "c472fcda18a5d07e271cec57839c4f6e1de30ffff5b0d48288be4cf494077bc5",
+          "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-f2c8618.bin.json",
+          "receiptSha256": "7431bffb9e44a4ee2dad0dbe09d2cd72921ec1cae5a1dd76d846a9e563997a9b",
+          "address": "0x715dae8618",
+          "bytes": 8,
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T02:26:38.116346+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x715dae8618",
+            "length": 8,
+            "sha256": "c472fcda18a5d07e271cec57839c4f6e1de30ffff5b0d48288be4cf494077bc5",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-f2c8618.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-head-f2c8618.bin",
+          "sha256": "a50f59a64cbbc7261190dbfdf1b48195b3700c8ff1009581f92488f67d056852",
+          "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-head-f2c8618.bin.json",
+          "receiptSha256": "35471c66f0038d578411634c16ba00b2308ca5c9001ba5d7f740d4aa16c2a353",
+          "address": "0x72f3534d50",
+          "bytes": 16,
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T02:26:38.402739+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72f3534d50",
+            "length": 16,
+            "sha256": "a50f59a64cbbc7261190dbfdf1b48195b3700c8ff1009581f92488f67d056852",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-head-f2c8618.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-text-f2c8618.bin",
+          "sha256": "4549c626110f86c6a48a49b315fa87fbe4e7254971e98873adac8a594616dccc",
+          "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-text-f2c8618.bin.json",
+          "receiptSha256": "a28188a6a003c8b1946b382484ee32a3e2879351ad6cc485c6ab1768d11213e5",
+          "address": "0x72f3534d5c",
+          "bytes": 30,
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T02:26:38.682272+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72f3534d5c",
+            "length": 30,
+            "sha256": "4549c626110f86c6a48a49b315fa87fbe4e7254971e98873adac8a594616dccc",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-text-f2c8618.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slotRva": "0xf2e0230",
+      "text": "Vertex",
+      "reads": [
+        {
+          "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-f2e0230.bin",
+          "sha256": "2374d900aac45a760a73610bdf575919d6e4ff1b34a5d57ba3ed958fe20d0a18",
+          "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-f2e0230.bin.json",
+          "receiptSha256": "a682a3d0d258882dc3cb4dc2733c2179b268b01b9c9f4f24ac8a1261fb6ee37a",
+          "address": "0x715db00230",
+          "bytes": 8,
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T02:26:38.930654+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x715db00230",
+            "length": 8,
+            "sha256": "2374d900aac45a760a73610bdf575919d6e4ff1b34a5d57ba3ed958fe20d0a18",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-f2e0230.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-head-f2e0230.bin",
+          "sha256": "8124bd48c62116de99234b5742cd04d4f45f051d9473562b89f1f7da64600134",
+          "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-head-f2e0230.bin.json",
+          "receiptSha256": "66282ae3e866919f45c8282f6e457ba63637cb34ca1e536d297a8f8723fe18a5",
+          "address": "0x730b78a040",
+          "bytes": 16,
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T02:26:39.172146+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x730b78a040",
+            "length": 16,
+            "sha256": "8124bd48c62116de99234b5742cd04d4f45f051d9473562b89f1f7da64600134",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-head-f2e0230.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-text-f2e0230.bin",
+          "sha256": "6818c81667c52b54a37867dbbffe526beeda1c06f13a4f552265d25cde22c9f0",
+          "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-text-f2e0230.bin.json",
+          "receiptSha256": "98234ab306956868781417a5f689da2b4a836c4dc042447197a026290281bd28",
+          "address": "0x730b78a04c",
+          "bytes": 12,
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T02:26:39.463090+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x730b78a04c",
+            "length": 12,
+            "sha256": "6818c81667c52b54a37867dbbffe526beeda1c06f13a4f552265d25cde22c9f0",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-text-f2e0230.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slotRva": "0xf2f3738",
+      "text": "_EFFECT_TEX_ON",
+      "reads": [
+        {
+          "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-f2f3738.bin",
+          "sha256": "a1dd882121a35afd75f065bce861cbd4ab0448d217cd73dea2b85ab886405bd4",
+          "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-f2f3738.bin.json",
+          "receiptSha256": "7c366d0eda29414734d74cd7a905277f90b48fe281f0b00a0274f7ffed81f3a9",
+          "address": "0x715db13738",
+          "bytes": 8,
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T02:29:18.686898+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x715db13738",
+            "length": 8,
+            "sha256": "a1dd882121a35afd75f065bce861cbd4ab0448d217cd73dea2b85ab886405bd4",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-f2f3738.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        }
+      ],
+      "encodedUsage": "0xa0020dd9",
+      "literalIndex": 67308
+    },
+    {
+      "slotRva": "0xf2f5680",
+      "text": "_USE_VOLUMETRIC_LIGHTMAP",
+      "reads": [
+        {
+          "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-f2f5680.bin",
+          "sha256": "bae31f80ef1cd3dbadf0bfa83e6b24f443edc439a49e04fde051d13661fd07f9",
+          "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-f2f5680.bin.json",
+          "receiptSha256": "4c2844d76aaebd7135dc0738332922b2b389c08df5c937435c64e1d1ee8cf915",
+          "address": "0x715db15680",
+          "bytes": 8,
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T02:29:17.535476+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x715db15680",
+            "length": 8,
+            "sha256": "bae31f80ef1cd3dbadf0bfa83e6b24f443edc439a49e04fde051d13661fd07f9",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-f2f5680.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-head-f2f5680.bin",
+          "sha256": "dd5728da1677b39b9d31b3cc35b6fc40fea3995bda60feb71b8cee768e62d09f",
+          "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-head-f2f5680.bin.json",
+          "receiptSha256": "5994e3c7e219d75089be13a43eb171ee38fcbf3f50892135010d260fd2640cb9",
+          "address": "0x75b10c3dc0",
+          "bytes": 16,
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T02:29:17.726227+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x75b10c3dc0",
+            "length": 16,
+            "sha256": "dd5728da1677b39b9d31b3cc35b6fc40fea3995bda60feb71b8cee768e62d09f",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-head-f2f5680.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-text-f2f5680.bin",
+          "sha256": "a2fed0176b37f5b7dad3479c4154762bdae2120f8ff46d4180f2ab1094f5372c",
+          "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-text-f2f5680.bin.json",
+          "receiptSha256": "fd634916a62b76c35e856af653dbf65d59df19e2a0b5e8d4318a589de7ee0e1c",
+          "address": "0x75b10c3dcc",
+          "bytes": 48,
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T02:29:17.917476+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x75b10c3dcc",
+            "length": 48,
+            "sha256": "a2fed0176b37f5b7dad3479c4154762bdae2120f8ff46d4180f2ab1094f5372c",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/literal-text-f2f5680.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "pointerCallBindings": [
+    {
+      "slotRva": "0xec71500",
+      "targetRva": "0xc576b80",
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec71500.bin",
+        "sha256": "dd8bfd6bae9e9203966f71a95290c26e4847d235eb4144e9084a05518a7d84a6",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec71500.bin.json",
+        "receiptSha256": "b7907050f66f0fa0b7390c61919da9af2218597e0cf95eaecbb9d9e7299a55cd",
+        "address": "0x715d491500",
+        "bytes": 8,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:12.492543+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715d491500",
+          "length": 8,
+          "sha256": "dd8bfd6bae9e9203966f71a95290c26e4847d235eb4144e9084a05518a7d84a6",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec71500.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      }
+    },
+    {
+      "slotRva": "0xec71520",
+      "targetRva": "0xc577260",
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec71520.bin",
+        "sha256": "09fcb4e5910e8cf75cdf3eccabe4be389ca1d6d2166d2e3fb12581469680b756",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec71520.bin.json",
+        "receiptSha256": "125c3b593654f2b863babf6debb010a4f08a8727b5318e05d7bd8a590e5a3899",
+        "address": "0x715d491520",
+        "bytes": 8,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:12.675957+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715d491520",
+          "length": 8,
+          "sha256": "09fcb4e5910e8cf75cdf3eccabe4be389ca1d6d2166d2e3fb12581469680b756",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec71520.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      }
+    },
+    {
+      "slotRva": "0xec71528",
+      "targetRva": "0xc5774b4",
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec71528.bin",
+        "sha256": "512f45f297ef7797cab31ca0d3b8eaad9ec421b5cfcff74a7ad59a03b91b7865",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec71528.bin.json",
+        "receiptSha256": "6898d139b8fff06e7b3b76f52568a5427602bae13466e095e31e8d8e892d2260",
+        "address": "0x715d491528",
+        "bytes": 8,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:12.862018+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715d491528",
+          "length": 8,
+          "sha256": "512f45f297ef7797cab31ca0d3b8eaad9ec421b5cfcff74a7ad59a03b91b7865",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec71528.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      }
+    },
+    {
+      "slotRva": "0xec70ea8",
+      "targetRva": "0xc56bd54",
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec70ea8.bin",
+        "sha256": "42351d5bf5d60f7adf52c0d63e1a3355a679e3643ac91d7879b59f59e0f91f62",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec70ea8.bin.json",
+        "receiptSha256": "c7931e353bd58f025fbd9e472b86a351735d428ac32e9152d7bc0eff5beaefd2",
+        "address": "0x715d490ea8",
+        "bytes": 8,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:13.041843+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715d490ea8",
+          "length": 8,
+          "sha256": "42351d5bf5d60f7adf52c0d63e1a3355a679e3643ac91d7879b59f59e0f91f62",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec70ea8.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      }
+    },
+    {
+      "slotRva": "0xec36438",
+      "targetRva": "0xbef5890",
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec36438.bin",
+        "sha256": "c1ccfc3f8dcd479e7328ce9053379a088ebe853b8e387a37f332be03055e708c",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec36438.bin.json",
+        "receiptSha256": "8ffc0011e4ff84834e305641f936e99403e2949fc915c22a2e62895c6f6a1a8b",
+        "address": "0x715d456438",
+        "bytes": 8,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:13.228386+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715d456438",
+          "length": 8,
+          "sha256": "c1ccfc3f8dcd479e7328ce9053379a088ebe853b8e387a37f332be03055e708c",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec36438.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      }
+    },
+    {
+      "slotRva": "0xec33890",
+      "targetRva": "0xbed1590",
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec33890.bin",
+        "sha256": "c5c2ee0ae5db34f62dc86c7fc9d27f731db3bfab9a4493541d3a4eb17fba178d",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec33890.bin.json",
+        "receiptSha256": "4d71fd7bbfcbcca6ad5eb4f34a8e63c494f05ee3f382056e6883cb460e0939d6",
+        "address": "0x715d453890",
+        "bytes": 8,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:13.438510+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715d453890",
+          "length": 8,
+          "sha256": "c5c2ee0ae5db34f62dc86c7fc9d27f731db3bfab9a4493541d3a4eb17fba178d",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec33890.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      }
+    },
+    {
+      "slotRva": "0xec338a0",
+      "targetRva": "0xbed15f4",
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec338a0.bin",
+        "sha256": "169be4de12bb37686bc2ec0d938a775b808be0c06da0c47ea187780332a9235e",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec338a0.bin.json",
+        "receiptSha256": "041e1675aa7ff78d9046af76934d959fb83be74b878c7834096874fde1d75b60",
+        "address": "0x715d4538a0",
+        "bytes": 8,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:13.626585+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715d4538a0",
+          "length": 8,
+          "sha256": "169be4de12bb37686bc2ec0d938a775b808be0c06da0c47ea187780332a9235e",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec338a0.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      }
+    },
+    {
+      "slotRva": "0xec2e660",
+      "targetRva": "0xbe8d41c",
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec2e660.bin",
+        "sha256": "d2ad2b60159e9b86bb0e313d5e3b9ad3c5b9d8f69e44081731ba496672688876",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec2e660.bin.json",
+        "receiptSha256": "38d374ea573c21024f2f591b648b549b5285694c51e77dffa6afae38d0cb8160",
+        "address": "0x715d44e660",
+        "bytes": 8,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:13.810183+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715d44e660",
+          "length": 8,
+          "sha256": "d2ad2b60159e9b86bb0e313d5e3b9ad3c5b9d8f69e44081731ba496672688876",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec2e660.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      }
+    },
+    {
+      "slotRva": "0xec2e668",
+      "targetRva": "0xbe8d484",
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec2e668.bin",
+        "sha256": "403b64c175ae71c55d3ee0dac451f981ab1a7cd935985f6a70b59816b8051ca2",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec2e668.bin.json",
+        "receiptSha256": "655feda04f9c56f3174a4f5ca9611534c44472aabb741590c69c7f8e1fc9b4be",
+        "address": "0x715d44e668",
+        "bytes": 8,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:14.004604+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715d44e668",
+          "length": 8,
+          "sha256": "403b64c175ae71c55d3ee0dac451f981ab1a7cd935985f6a70b59816b8051ca2",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-slot-ec2e668.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      }
+    }
+  ],
+  "code": [
+    {
+      "label": "JuNei-opaque-desc",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0xc62f398",
+      "endExclusiveRva": "0xc62f3b8",
+      "sourceSha256": "3a44ef365108b079bcab24276e440ff8e115ee3c30b45aebff757d00720970cf",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-JuNei-opaque-desc.bin",
+        "sha256": "3a44ef365108b079bcab24276e440ff8e115ee3c30b45aebff757d00720970cf",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-JuNei-opaque-desc.bin.json",
+        "receiptSha256": "a3b1387677ed5ca52c2da2206f49b3961b2c35a87e721997259df34c709b7b40",
+        "address": "0x715ae4f398",
+        "bytes": 32,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:07.514072+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715ae4f398",
+          "length": 32,
+          "sha256": "3a44ef365108b079bcab24276e440ff8e115ee3c30b45aebff757d00720970cf",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-JuNei-opaque-desc.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0xc62f398",
+          "mnemonic": "adrp",
+          "operands": "x8, #0xec71000"
+        },
+        {
+          "rva": "0xc62f39c",
+          "mnemonic": "ldr",
+          "operands": "x9, [x8, #0x500]"
+        },
+        {
+          "rva": "0xc62f3a0",
+          "mnemonic": "add",
+          "operands": "x8, sp, #0x390"
+        },
+        {
+          "rva": "0xc62f3a4",
+          "mnemonic": "mov",
+          "operands": "x0, x20"
+        },
+        {
+          "rva": "0xc62f3a8",
+          "mnemonic": "mov",
+          "operands": "x1, x24"
+        },
+        {
+          "rva": "0xc62f3ac",
+          "mnemonic": "mov",
+          "operands": "w2, #1"
+        },
+        {
+          "rva": "0xc62f3b0",
+          "mnemonic": "mov",
+          "operands": "x3, xzr"
+        },
+        {
+          "rva": "0xc62f3b4",
+          "mnemonic": "blr",
+          "operands": "x9"
+        }
+      ]
+    },
+    {
+      "label": "JuNei-opaque-draw",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0xc62f4d0",
+      "endExclusiveRva": "0xc62f538",
+      "sourceSha256": "ce1518676d299dd2d492711820e4db68cd602d860aee86f1cce5fc1cec32ce0f",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-JuNei-opaque-draw.bin",
+        "sha256": "ce1518676d299dd2d492711820e4db68cd602d860aee86f1cce5fc1cec32ce0f",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-JuNei-opaque-draw.bin.json",
+        "receiptSha256": "a8ba7c1f7713249e0447a69a3c10ac23c102c5588fc69d53ce36b95b2704454d",
+        "address": "0x715ae4f4d0",
+        "bytes": 104,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:07.900901+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715ae4f4d0",
+          "length": 104,
+          "sha256": "ce1518676d299dd2d492711820e4db68cd602d860aee86f1cce5fc1cec32ce0f",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-JuNei-opaque-draw.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0xc62f4d0",
+          "mnemonic": "adrp",
+          "operands": "x8, #0xec70000"
+        },
+        {
+          "rva": "0xc62f4d4",
+          "mnemonic": "ldr",
+          "operands": "x9, [x8, #0xea8]"
+        },
+        {
+          "rva": "0xc62f4d8",
+          "mnemonic": "add",
+          "operands": "x8, sp, #0x58"
+        },
+        {
+          "rva": "0xc62f4dc",
+          "mnemonic": "sub",
+          "operands": "x0, x29, #0x38"
+        },
+        {
+          "rva": "0xc62f4e0",
+          "mnemonic": "add",
+          "operands": "x1, sp, #0x2a8"
+        },
+        {
+          "rva": "0xc62f4e4",
+          "mnemonic": "mov",
+          "operands": "x2, xzr"
+        },
+        {
+          "rva": "0xc62f4e8",
+          "mnemonic": "blr",
+          "operands": "x9"
+        },
+        {
+          "rva": "0xc62f4ec",
+          "mnemonic": "ldr",
+          "operands": "x0, [x28, #0x8c8]"
+        },
+        {
+          "rva": "0xc62f4f0",
+          "mnemonic": "ldur",
+          "operands": "q0, [sp, #0x58]"
+        },
+        {
+          "rva": "0xc62f4f4",
+          "mnemonic": "ldr",
+          "operands": "x8, [sp, #0x68]"
+        },
+        {
+          "rva": "0xc62f4f8",
+          "mnemonic": "ldr",
+          "operands": "w9, [x0, #0xe0]"
+        },
+        {
+          "rva": "0xc62f4fc",
+          "mnemonic": "str",
+          "operands": "q0, [sp, #0x390]"
+        },
+        {
+          "rva": "0xc62f500",
+          "mnemonic": "str",
+          "operands": "x8, [sp, #0x3a0]"
+        },
+        {
+          "rva": "0xc62f504",
+          "mnemonic": "cbnz",
+          "operands": "w9, #0xc62f50c"
+        },
+        {
+          "rva": "0xc62f508",
+          "mnemonic": "bl",
+          "operands": "#0xe727500"
+        },
+        {
+          "rva": "0xc62f50c",
+          "mnemonic": "adrp",
+          "operands": "x9, #0xec71000"
+        },
+        {
+          "rva": "0xc62f510",
+          "mnemonic": "ldr",
+          "operands": "q0, [sp, #0x390]"
+        },
+        {
+          "rva": "0xc62f514",
+          "mnemonic": "ldr",
+          "operands": "x8, [sp, #0x3a0]"
+        },
+        {
+          "rva": "0xc62f518",
+          "mnemonic": "ldr",
+          "operands": "x9, [x9, #0x528]"
+        },
+        {
+          "rva": "0xc62f51c",
+          "mnemonic": "str",
+          "operands": "q0, [sp, #0x290]"
+        },
+        {
+          "rva": "0xc62f520",
+          "mnemonic": "str",
+          "operands": "x8, [sp, #0x2a0]"
+        },
+        {
+          "rva": "0xc62f524",
+          "mnemonic": "add",
+          "operands": "x2, sp, #0x290"
+        },
+        {
+          "rva": "0xc62f528",
+          "mnemonic": "mov",
+          "operands": "x0, x20"
+        },
+        {
+          "rva": "0xc62f52c",
+          "mnemonic": "mov",
+          "operands": "x1, x19"
+        },
+        {
+          "rva": "0xc62f530",
+          "mnemonic": "mov",
+          "operands": "x3, xzr"
+        },
+        {
+          "rva": "0xc62f534",
+          "mnemonic": "blr",
+          "operands": "x9"
+        }
+      ]
+    },
+    {
+      "label": "JuNei-vertex-desc",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0xc62f590",
+      "endExclusiveRva": "0xc62f5b8",
+      "sourceSha256": "eb43b1352d428e9124691f4257b8448e900c2364ad0ece10f12535d6b6c73ae2",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-JuNei-vertex-desc.bin",
+        "sha256": "eb43b1352d428e9124691f4257b8448e900c2364ad0ece10f12535d6b6c73ae2",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-JuNei-vertex-desc.bin.json",
+        "receiptSha256": "90e730dbb08bea8b66afb0f3a4775ec089db303b10f36da731a2b8be2ddd3dc1",
+        "address": "0x715ae4f590",
+        "bytes": 40,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:08.104838+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715ae4f590",
+          "length": 40,
+          "sha256": "eb43b1352d428e9124691f4257b8448e900c2364ad0ece10f12535d6b6c73ae2",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-JuNei-vertex-desc.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0xc62f590",
+          "mnemonic": "cbnz",
+          "operands": "w8, #0xc62f598"
+        },
+        {
+          "rva": "0xc62f594",
+          "mnemonic": "bl",
+          "operands": "#0xe727500"
+        },
+        {
+          "rva": "0xc62f598",
+          "mnemonic": "adrp",
+          "operands": "x8, #0xec71000"
+        },
+        {
+          "rva": "0xc62f59c",
+          "mnemonic": "ldr",
+          "operands": "x9, [x8, #0x520]"
+        },
+        {
+          "rva": "0xc62f5a0",
+          "mnemonic": "add",
+          "operands": "x8, sp, #0x390"
+        },
+        {
+          "rva": "0xc62f5a4",
+          "mnemonic": "mov",
+          "operands": "x0, x20"
+        },
+        {
+          "rva": "0xc62f5a8",
+          "mnemonic": "mov",
+          "operands": "x1, x24"
+        },
+        {
+          "rva": "0xc62f5ac",
+          "mnemonic": "mov",
+          "operands": "w2, #1"
+        },
+        {
+          "rva": "0xc62f5b0",
+          "mnemonic": "mov",
+          "operands": "x3, xzr"
+        },
+        {
+          "rva": "0xc62f5b4",
+          "mnemonic": "blr",
+          "operands": "x9"
+        }
+      ]
+    },
+    {
+      "label": "JuNei-vertex-draw",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0xc62f6a0",
+      "endExclusiveRva": "0xc62f6dc",
+      "sourceSha256": "bb7e1e93c4446c8f47c3f527fdaaa25e956b8783d75ad9f43ef4633276946c53",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-JuNei-vertex-draw.bin",
+        "sha256": "bb7e1e93c4446c8f47c3f527fdaaa25e956b8783d75ad9f43ef4633276946c53",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-JuNei-vertex-draw.bin.json",
+        "receiptSha256": "6a111e419425b057373d9dc2805a5ccc4cf47a60fe226f57935f120b48dd01df",
+        "address": "0x715ae4f6a0",
+        "bytes": 60,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:08.300666+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715ae4f6a0",
+          "length": 60,
+          "sha256": "bb7e1e93c4446c8f47c3f527fdaaa25e956b8783d75ad9f43ef4633276946c53",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-JuNei-vertex-draw.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0xc62f6a0",
+          "mnemonic": "sub",
+          "operands": "x0, x29, #0x38"
+        },
+        {
+          "rva": "0xc62f6a4",
+          "mnemonic": "add",
+          "operands": "x1, sp, #0x1a0"
+        },
+        {
+          "rva": "0xc62f6a8",
+          "mnemonic": "mov",
+          "operands": "x2, xzr"
+        },
+        {
+          "rva": "0xc62f6ac",
+          "mnemonic": "blr",
+          "operands": "x9"
+        },
+        {
+          "rva": "0xc62f6b0",
+          "mnemonic": "adrp",
+          "operands": "x9, #0xec71000"
+        },
+        {
+          "rva": "0xc62f6b4",
+          "mnemonic": "ldr",
+          "operands": "q0, [sp, #0x390]"
+        },
+        {
+          "rva": "0xc62f6b8",
+          "mnemonic": "ldr",
+          "operands": "x8, [sp, #0x3a0]"
+        },
+        {
+          "rva": "0xc62f6bc",
+          "mnemonic": "ldr",
+          "operands": "x9, [x9, #0x528]"
+        },
+        {
+          "rva": "0xc62f6c0",
+          "mnemonic": "str",
+          "operands": "q0, [sp, #0x180]"
+        },
+        {
+          "rva": "0xc62f6c4",
+          "mnemonic": "str",
+          "operands": "x8, [sp, #0x190]"
+        },
+        {
+          "rva": "0xc62f6c8",
+          "mnemonic": "add",
+          "operands": "x2, sp, #0x180"
+        },
+        {
+          "rva": "0xc62f6cc",
+          "mnemonic": "mov",
+          "operands": "x0, x20"
+        },
+        {
+          "rva": "0xc62f6d0",
+          "mnemonic": "mov",
+          "operands": "x1, x19"
+        },
+        {
+          "rva": "0xc62f6d4",
+          "mnemonic": "mov",
+          "operands": "x3, xzr"
+        },
+        {
+          "rva": "0xc62f6d8",
+          "mnemonic": "blr",
+          "operands": "x9"
+        }
+      ]
+    },
+    {
+      "label": "Opaque-tag-array",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0xc576be0",
+      "endExclusiveRva": "0xc576c24",
+      "sourceSha256": "57d40f6ba11565a484f5e359dc75327d0198aee01028e82d69f7307aef4f8494",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Opaque-tag-array.bin",
+        "sha256": "57d40f6ba11565a484f5e359dc75327d0198aee01028e82d69f7307aef4f8494",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Opaque-tag-array.bin.json",
+        "receiptSha256": "e59256728fb3f742d6f52c6e031dbda0a034d5be018a62494764bd6cd4ef9b4b",
+        "address": "0x715ad96be0",
+        "bytes": 68,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:08.493384+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715ad96be0",
+          "length": 68,
+          "sha256": "57d40f6ba11565a484f5e359dc75327d0198aee01028e82d69f7307aef4f8494",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Opaque-tag-array.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0xc576be0",
+          "mnemonic": "adrp",
+          "operands": "x24, #0xf1a2000"
+        },
+        {
+          "rva": "0xc576be4",
+          "mnemonic": "sub",
+          "operands": "x23, x29, #0xe0"
+        },
+        {
+          "rva": "0xc576be8",
+          "mnemonic": "ldr",
+          "operands": "x0, [x24, #0x8c8]"
+        },
+        {
+          "rva": "0xc576bec",
+          "mnemonic": "ldr",
+          "operands": "w8, [x0, #0xe0]"
+        },
+        {
+          "rva": "0xc576bf0",
+          "mnemonic": "cbnz",
+          "operands": "w8, #0xc576bfc"
+        },
+        {
+          "rva": "0xc576bf4",
+          "mnemonic": "bl",
+          "operands": "#0xe727500"
+        },
+        {
+          "rva": "0xc576bf8",
+          "mnemonic": "ldr",
+          "operands": "x0, [x24, #0x8c8]"
+        },
+        {
+          "rva": "0xc576bfc",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0, #0xb8]"
+        },
+        {
+          "rva": "0xc576c00",
+          "mnemonic": "adrp",
+          "operands": "x9, #0xec71000"
+        },
+        {
+          "rva": "0xc576c04",
+          "mnemonic": "mov",
+          "operands": "x0, x22"
+        },
+        {
+          "rva": "0xc576c08",
+          "mnemonic": "mov",
+          "operands": "x1, x21"
+        },
+        {
+          "rva": "0xc576c0c",
+          "mnemonic": "mov",
+          "operands": "w3, wzr"
+        },
+        {
+          "rva": "0xc576c10",
+          "mnemonic": "mov",
+          "operands": "x4, xzr"
+        },
+        {
+          "rva": "0xc576c14",
+          "mnemonic": "ldr",
+          "operands": "x2, [x8, #0x70]"
+        },
+        {
+          "rva": "0xc576c18",
+          "mnemonic": "add",
+          "operands": "x8, sp, #8"
+        },
+        {
+          "rva": "0xc576c1c",
+          "mnemonic": "ldr",
+          "operands": "x9, [x9, #0x4e8]"
+        },
+        {
+          "rva": "0xc576c20",
+          "mnemonic": "blr",
+          "operands": "x9"
+        }
+      ]
+    },
+    {
+      "label": "Vertex-tag",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0xc577320",
+      "endExclusiveRva": "0xc577350",
+      "sourceSha256": "2ea7ddae4fe2c80d2c2009a1c51c3a36af9a6ee4502bccbfa41d00921a565bee",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Vertex-tag.bin",
+        "sha256": "2ea7ddae4fe2c80d2c2009a1c51c3a36af9a6ee4502bccbfa41d00921a565bee",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Vertex-tag.bin.json",
+        "receiptSha256": "716df92498dfa81cdf258579be09a673755da848fe3b9118f6fd0580b903c0d6",
+        "address": "0x715ad97320",
+        "bytes": 48,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:08.679077+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715ad97320",
+          "length": 48,
+          "sha256": "2ea7ddae4fe2c80d2c2009a1c51c3a36af9a6ee4502bccbfa41d00921a565bee",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Vertex-tag.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0xc577320",
+          "mnemonic": "adrp",
+          "operands": "x26, #0xf1a2000"
+        },
+        {
+          "rva": "0xc577324",
+          "mnemonic": "mov",
+          "operands": "x22, x0"
+        },
+        {
+          "rva": "0xc577328",
+          "mnemonic": "ldr",
+          "operands": "x8, [x26, #0x8c8]"
+        },
+        {
+          "rva": "0xc57732c",
+          "mnemonic": "ldr",
+          "operands": "w9, [x8, #0xe0]"
+        },
+        {
+          "rva": "0xc577330",
+          "mnemonic": "cbnz",
+          "operands": "w9, #0xc577340"
+        },
+        {
+          "rva": "0xc577334",
+          "mnemonic": "mov",
+          "operands": "x0, x8"
+        },
+        {
+          "rva": "0xc577338",
+          "mnemonic": "bl",
+          "operands": "#0xe727500"
+        },
+        {
+          "rva": "0xc57733c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x26, #0x8c8]"
+        },
+        {
+          "rva": "0xc577340",
+          "mnemonic": "adrp",
+          "operands": "x9, #0xf1a5000"
+        },
+        {
+          "rva": "0xc577344",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc577348",
+          "mnemonic": "ldr",
+          "operands": "x0, [x9, #0x6d0]"
+        },
+        {
+          "rva": "0xc57734c",
+          "mnemonic": "ldr",
+          "operands": "w23, [x8, #0x54]"
+        }
+      ]
+    },
+    {
+      "label": "ForwardBase-tag-construction",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0xc5798b0",
+      "endExclusiveRva": "0xc579904",
+      "sourceSha256": "949fa7c5f27f8128891583aac8f72ee97b6ba498aeae4f65ca39eed1963ac4d0",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-ForwardBase-tag-construction.bin",
+        "sha256": "949fa7c5f27f8128891583aac8f72ee97b6ba498aeae4f65ca39eed1963ac4d0",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-ForwardBase-tag-construction.bin.json",
+        "receiptSha256": "0b6e5d89251430821e9d0e42c4729ff17d7d20898fffd8567638eeac6e3c3d50",
+        "address": "0x715ad998b0",
+        "bytes": 84,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:08.880666+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715ad998b0",
+          "length": 84,
+          "sha256": "949fa7c5f27f8128891583aac8f72ee97b6ba498aeae4f65ca39eed1963ac4d0",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-ForwardBase-tag-construction.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0xc5798b0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x20, #0x8c8]"
+        },
+        {
+          "rva": "0xc5798b4",
+          "mnemonic": "mov",
+          "operands": "w0, #0x20"
+        },
+        {
+          "rva": "0xc5798b8",
+          "mnemonic": "ldur",
+          "operands": "w9, [x29, #-0x28]"
+        },
+        {
+          "rva": "0xc5798bc",
+          "mnemonic": "mov",
+          "operands": "x1, xzr"
+        },
+        {
+          "rva": "0xc5798c0",
+          "mnemonic": "ldr",
+          "operands": "x10, [x21, #0x4b0]"
+        },
+        {
+          "rva": "0xc5798c4",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc5798c8",
+          "mnemonic": "str",
+          "operands": "w9, [x8, #0x34]"
+        },
+        {
+          "rva": "0xc5798cc",
+          "mnemonic": "blr",
+          "operands": "x10"
+        },
+        {
+          "rva": "0xc5798d0",
+          "mnemonic": "mov",
+          "operands": "x1, x0"
+        },
+        {
+          "rva": "0xc5798d4",
+          "mnemonic": "ldr",
+          "operands": "x8, [x19, #0x570]"
+        },
+        {
+          "rva": "0xc5798d8",
+          "mnemonic": "sub",
+          "operands": "x0, x29, #0x30"
+        },
+        {
+          "rva": "0xc5798dc",
+          "mnemonic": "mov",
+          "operands": "x2, xzr"
+        },
+        {
+          "rva": "0xc5798e0",
+          "mnemonic": "stur",
+          "operands": "wzr, [x29, #-0x30]"
+        },
+        {
+          "rva": "0xc5798e4",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0xc5798e8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x20, #0x8c8]"
+        },
+        {
+          "rva": "0xc5798ec",
+          "mnemonic": "mov",
+          "operands": "w0, #0x80"
+        },
+        {
+          "rva": "0xc5798f0",
+          "mnemonic": "ldur",
+          "operands": "w9, [x29, #-0x30]"
+        },
+        {
+          "rva": "0xc5798f4",
+          "mnemonic": "mov",
+          "operands": "x1, xzr"
+        },
+        {
+          "rva": "0xc5798f8",
+          "mnemonic": "ldr",
+          "operands": "x10, [x21, #0x4b0]"
+        },
+        {
+          "rva": "0xc5798fc",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc579900",
+          "mnemonic": "str",
+          "operands": "w9, [x8, #0x38]"
+        }
+      ]
+    },
+    {
+      "label": "Vertex-tag-construction",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0xc579a38",
+      "endExclusiveRva": "0xc579a80",
+      "sourceSha256": "4bf5b97b583a765a088ba522c4592eef91c861e6082e8c4f84b4cffd92f4a434",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Vertex-tag-construction.bin",
+        "sha256": "4bf5b97b583a765a088ba522c4592eef91c861e6082e8c4f84b4cffd92f4a434",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Vertex-tag-construction.bin.json",
+        "receiptSha256": "f552659d77ca30dd78f6a6b2b0bde6ee62ad2c7a17f8bcb9c43c3fc374fe3521",
+        "address": "0x715ad99a38",
+        "bytes": 72,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:09.075806+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715ad99a38",
+          "length": 72,
+          "sha256": "4bf5b97b583a765a088ba522c4592eef91c861e6082e8c4f84b4cffd92f4a434",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Vertex-tag-construction.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0xc579a38",
+          "mnemonic": "ldr",
+          "operands": "x8, [x20, #0x8c8]"
+        },
+        {
+          "rva": "0xc579a3c",
+          "mnemonic": "adrp",
+          "operands": "x10, #0xf2e0000"
+        },
+        {
+          "rva": "0xc579a40",
+          "mnemonic": "ldr",
+          "operands": "w9, [sp, #0x38]"
+        },
+        {
+          "rva": "0xc579a44",
+          "mnemonic": "add",
+          "operands": "x0, sp, #0x30"
+        },
+        {
+          "rva": "0xc579a48",
+          "mnemonic": "mov",
+          "operands": "x2, xzr"
+        },
+        {
+          "rva": "0xc579a4c",
+          "mnemonic": "str",
+          "operands": "wzr, [sp, #0x30]"
+        },
+        {
+          "rva": "0xc579a50",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc579a54",
+          "mnemonic": "str",
+          "operands": "w9, [x8, #0x50]"
+        },
+        {
+          "rva": "0xc579a58",
+          "mnemonic": "ldr",
+          "operands": "x8, [x19, #0x570]"
+        },
+        {
+          "rva": "0xc579a5c",
+          "mnemonic": "ldr",
+          "operands": "x1, [x10, #0x230]"
+        },
+        {
+          "rva": "0xc579a60",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0xc579a64",
+          "mnemonic": "ldr",
+          "operands": "x8, [x20, #0x8c8]"
+        },
+        {
+          "rva": "0xc579a68",
+          "mnemonic": "mov",
+          "operands": "w0, #0x4000"
+        },
+        {
+          "rva": "0xc579a6c",
+          "mnemonic": "ldr",
+          "operands": "w9, [sp, #0x30]"
+        },
+        {
+          "rva": "0xc579a70",
+          "mnemonic": "mov",
+          "operands": "x1, xzr"
+        },
+        {
+          "rva": "0xc579a74",
+          "mnemonic": "ldr",
+          "operands": "x10, [x21, #0x4b0]"
+        },
+        {
+          "rva": "0xc579a78",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc579a7c",
+          "mnemonic": "str",
+          "operands": "w9, [x8, #0x54]"
+        }
+      ]
+    },
+    {
+      "label": "SRP-and-tag-array-construction",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0xc579b44",
+      "endExclusiveRva": "0xc579bdc",
+      "sourceSha256": "ec32a7acd915ac9f380b36a1101e17fd0c71d42e5ccb8fe140a407465eb1c74a",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-SRP-and-tag-array-construction.bin",
+        "sha256": "ec32a7acd915ac9f380b36a1101e17fd0c71d42e5ccb8fe140a407465eb1c74a",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-SRP-and-tag-array-construction.bin.json",
+        "receiptSha256": "3a60fedf1c304537eb3c3560c6369706800db382c1f61c261224afe4a7ef1451",
+        "address": "0x715ad99b44",
+        "bytes": 152,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:09.308942+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715ad99b44",
+          "length": 152,
+          "sha256": "ec32a7acd915ac9f380b36a1101e17fd0c71d42e5ccb8fe140a407465eb1c74a",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-SRP-and-tag-array-construction.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0xc579b44",
+          "mnemonic": "ldr",
+          "operands": "x8, [x20, #0x8c8]"
+        },
+        {
+          "rva": "0xc579b48",
+          "mnemonic": "adrp",
+          "operands": "x10, #0xf2c8000"
+        },
+        {
+          "rva": "0xc579b4c",
+          "mnemonic": "ldr",
+          "operands": "w9, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc579b50",
+          "mnemonic": "add",
+          "operands": "x0, sp, #8"
+        },
+        {
+          "rva": "0xc579b54",
+          "mnemonic": "mov",
+          "operands": "x2, xzr"
+        },
+        {
+          "rva": "0xc579b58",
+          "mnemonic": "str",
+          "operands": "wzr, [sp, #8]"
+        },
+        {
+          "rva": "0xc579b5c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc579b60",
+          "mnemonic": "str",
+          "operands": "w9, [x8, #0x64]"
+        },
+        {
+          "rva": "0xc579b64",
+          "mnemonic": "ldr",
+          "operands": "x8, [x19, #0x570]"
+        },
+        {
+          "rva": "0xc579b68",
+          "mnemonic": "ldr",
+          "operands": "x1, [x10, #0x618]"
+        },
+        {
+          "rva": "0xc579b6c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0xc579b70",
+          "mnemonic": "ldr",
+          "operands": "x8, [x20, #0x8c8]"
+        },
+        {
+          "rva": "0xc579b74",
+          "mnemonic": "adrp",
+          "operands": "x10, #0xf18b000"
+        },
+        {
+          "rva": "0xc579b78",
+          "mnemonic": "ldr",
+          "operands": "w9, [sp, #8]"
+        },
+        {
+          "rva": "0xc579b7c",
+          "mnemonic": "mov",
+          "operands": "w1, #2"
+        },
+        {
+          "rva": "0xc579b80",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc579b84",
+          "mnemonic": "str",
+          "operands": "w9, [x8, #0x68]"
+        },
+        {
+          "rva": "0xc579b88",
+          "mnemonic": "ldr",
+          "operands": "x0, [x10, #0x898]"
+        },
+        {
+          "rva": "0xc579b8c",
+          "mnemonic": "bl",
+          "operands": "#0xe6ef444"
+        },
+        {
+          "rva": "0xc579b90",
+          "mnemonic": "cbz",
+          "operands": "x0, #0xc579c28"
+        },
+        {
+          "rva": "0xc579b94",
+          "mnemonic": "ldr",
+          "operands": "w8, [x0, #0x10]"
+        },
+        {
+          "rva": "0xc579b98",
+          "mnemonic": "cbz",
+          "operands": "w8, #0xc579c0c"
+        },
+        {
+          "rva": "0xc579b9c",
+          "mnemonic": "ldr",
+          "operands": "x9, [x20, #0x8c8]"
+        },
+        {
+          "rva": "0xc579ba0",
+          "mnemonic": "cmp",
+          "operands": "w8, #1"
+        },
+        {
+          "rva": "0xc579ba4",
+          "mnemonic": "ldr",
+          "operands": "x9, [x9, #0xb8]"
+        },
+        {
+          "rva": "0xc579ba8",
+          "mnemonic": "ldr",
+          "operands": "w9, [x9, #0x38]"
+        },
+        {
+          "rva": "0xc579bac",
+          "mnemonic": "str",
+          "operands": "w9, [x0, #0x18]"
+        },
+        {
+          "rva": "0xc579bb0",
+          "mnemonic": "b.eq",
+          "operands": "#0xc579c0c"
+        },
+        {
+          "rva": "0xc579bb4",
+          "mnemonic": "ldr",
+          "operands": "x8, [x20, #0x8c8]"
+        },
+        {
+          "rva": "0xc579bb8",
+          "mnemonic": "ldp",
+          "operands": "x29, x30, [sp, #0x98]"
+        },
+        {
+          "rva": "0xc579bbc",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc579bc0",
+          "mnemonic": "ldr",
+          "operands": "x21, [sp, #0xa8]"
+        },
+        {
+          "rva": "0xc579bc4",
+          "mnemonic": "ldr",
+          "operands": "d8, [sp, #0x90]"
+        },
+        {
+          "rva": "0xc579bc8",
+          "mnemonic": "ldr",
+          "operands": "w8, [x8, #0x68]"
+        },
+        {
+          "rva": "0xc579bcc",
+          "mnemonic": "str",
+          "operands": "w8, [x0, #0x1c]"
+        },
+        {
+          "rva": "0xc579bd0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x20, #0x8c8]"
+        },
+        {
+          "rva": "0xc579bd4",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc579bd8",
+          "mnemonic": "str",
+          "operands": "x0, [x8, #0x70]"
+        }
+      ]
+    },
+    {
+      "label": "ShaderPassName-ForwardBase",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0xc576028",
+      "endExclusiveRva": "0xc576050",
+      "sourceSha256": "2bde4828d30c371cfffcee21b559afe70bd538bd5e3ba926693c6a40c16f5fc4",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-ShaderPassName-ForwardBase.bin",
+        "sha256": "2bde4828d30c371cfffcee21b559afe70bd538bd5e3ba926693c6a40c16f5fc4",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-ShaderPassName-ForwardBase.bin.json",
+        "receiptSha256": "5ebaf7a67ef52e6db4f21f6ef928c467ee9255d1c7a98fdf665a428de3829799",
+        "address": "0x715ad96028",
+        "bytes": 40,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:09.555359+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715ad96028",
+          "length": 40,
+          "sha256": "2bde4828d30c371cfffcee21b559afe70bd538bd5e3ba926693c6a40c16f5fc4",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-ShaderPassName-ForwardBase.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0xc576028",
+          "mnemonic": "adrp",
+          "operands": "x8, #0xf29c000"
+        },
+        {
+          "rva": "0xc57602c",
+          "mnemonic": "add",
+          "operands": "x8, x8, #0xd28"
+        },
+        {
+          "rva": "0xc576030",
+          "mnemonic": "b",
+          "operands": "#0xc57603c"
+        },
+        {
+          "rva": "0xc576034",
+          "mnemonic": "adrp",
+          "operands": "x8, #0xf2d1000"
+        },
+        {
+          "rva": "0xc576038",
+          "mnemonic": "add",
+          "operands": "x8, x8, #0x460"
+        },
+        {
+          "rva": "0xc57603c",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0xc576040",
+          "mnemonic": "ldp",
+          "operands": "x22, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0xc576044",
+          "mnemonic": "ldr",
+          "operands": "x0, [x8]"
+        },
+        {
+          "rva": "0xc576048",
+          "mnemonic": "ldr",
+          "operands": "x23, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc57604c",
+          "mnemonic": "ldp",
+          "operands": "x29, x30, [sp], #0x40"
+        }
+      ]
+    },
+    {
+      "label": "Effect-keyword-field-install",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0x5b53f64",
+      "endExclusiveRva": "0x5b53f98",
+      "sourceSha256": "16bbf83d624d984412ee8363086e7abeb03bce1d56a55fe9f413803574c24365",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Effect-keyword-field-install.bin",
+        "sha256": "16bbf83d624d984412ee8363086e7abeb03bce1d56a55fe9f413803574c24365",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Effect-keyword-field-install.bin.json",
+        "receiptSha256": "8535403cb257d988fc8219e5647bfa74317dae8e5efe04978268851f9a7cd28b",
+        "address": "0x7154373f64",
+        "bytes": 52,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:09.760187+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x7154373f64",
+          "length": 52,
+          "sha256": "16bbf83d624d984412ee8363086e7abeb03bce1d56a55fe9f413803574c24365",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Effect-keyword-field-install.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0x5b53f64",
+          "mnemonic": "adrp",
+          "operands": "x9, #0xf2f3000"
+        },
+        {
+          "rva": "0x5b53f68",
+          "mnemonic": "add",
+          "operands": "x9, x9, #0x738"
+        },
+        {
+          "rva": "0x5b53f6c",
+          "mnemonic": "mov",
+          "operands": "w11, #0xd70a"
+        },
+        {
+          "rva": "0x5b53f70",
+          "mnemonic": "mov",
+          "operands": "w10, #0x101"
+        },
+        {
+          "rva": "0x5b53f74",
+          "mnemonic": "movk",
+          "operands": "w11, #0x3da3, lsl #16"
+        },
+        {
+          "rva": "0x5b53f78",
+          "mnemonic": "ldr",
+          "operands": "w8, [x8, #0x1a8]"
+        },
+        {
+          "rva": "0x5b53f7c",
+          "mnemonic": "mov",
+          "operands": "x1, xzr"
+        },
+        {
+          "rva": "0x5b53f80",
+          "mnemonic": "str",
+          "operands": "w8, [x20, #0x58]"
+        },
+        {
+          "rva": "0x5b53f84",
+          "mnemonic": "ldr",
+          "operands": "x8, [x9]"
+        },
+        {
+          "rva": "0x5b53f88",
+          "mnemonic": "sturh",
+          "operands": "w10, [x20, #0x7d]"
+        },
+        {
+          "rva": "0x5b53f8c",
+          "mnemonic": "str",
+          "operands": "w11, [x20, #0x84]"
+        },
+        {
+          "rva": "0x5b53f90",
+          "mnemonic": "adrp",
+          "operands": "x10, #0xec2d000"
+        },
+        {
+          "rva": "0x5b53f94",
+          "mnemonic": "str",
+          "operands": "x8, [x20, #0x28]"
+        }
+      ]
+    },
+    {
+      "label": "Effect-Play-enables",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0x6a38ea0",
+      "endExclusiveRva": "0x6a38ed8",
+      "sourceSha256": "6fd19f0f8313a632321720038ca560210770295c36e593610b1d0579a2485c7b",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Effect-Play-enables.bin",
+        "sha256": "6fd19f0f8313a632321720038ca560210770295c36e593610b1d0579a2485c7b",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Effect-Play-enables.bin.json",
+        "receiptSha256": "940e5de2e6740e82a8a4d61bc8fd4da26160d0f0ae70eb2810bd432c2f4e4c52",
+        "address": "0x7155258ea0",
+        "bytes": 56,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:09.970906+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x7155258ea0",
+          "length": 56,
+          "sha256": "6fd19f0f8313a632321720038ca560210770295c36e593610b1d0579a2485c7b",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Effect-Play-enables.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0x6a38ea0",
+          "mnemonic": "ldr",
+          "operands": "x0, [x0, #0x28]"
+        },
+        {
+          "rva": "0x6a38ea4",
+          "mnemonic": "mov",
+          "operands": "x1, xzr"
+        },
+        {
+          "rva": "0x6a38ea8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x680]"
+        },
+        {
+          "rva": "0x6a38eac",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x6a38eb0",
+          "mnemonic": "tbnz",
+          "operands": "w0, #0, #0x6a38ed8"
+        },
+        {
+          "rva": "0x6a38eb4",
+          "mnemonic": "ldr",
+          "operands": "x8, [x19, #0x30]"
+        },
+        {
+          "rva": "0x6a38eb8",
+          "mnemonic": "cbz",
+          "operands": "x8, #0x6a38f0c"
+        },
+        {
+          "rva": "0x6a38ebc",
+          "mnemonic": "adrp",
+          "operands": "x9, #0xea1b000"
+        },
+        {
+          "rva": "0x6a38ec0",
+          "mnemonic": "ldr",
+          "operands": "x0, [x8, #0x60]"
+        },
+        {
+          "rva": "0x6a38ec4",
+          "mnemonic": "ldr",
+          "operands": "x1, [x19, #0x28]"
+        },
+        {
+          "rva": "0x6a38ec8",
+          "mnemonic": "mov",
+          "operands": "w2, #1"
+        },
+        {
+          "rva": "0x6a38ecc",
+          "mnemonic": "mov",
+          "operands": "x3, xzr"
+        },
+        {
+          "rva": "0x6a38ed0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x9, #0x490]"
+        },
+        {
+          "rva": "0x6a38ed4",
+          "mnemonic": "blr",
+          "operands": "x8"
+        }
+      ]
+    },
+    {
+      "label": "Effect-Stop-disables",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0x6a38e0c",
+      "endExclusiveRva": "0x6a38e48",
+      "sourceSha256": "076ded5b1078b9cdb38c1ef21536b3e55b950473c430bf9a9c56e880716c9209",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Effect-Stop-disables.bin",
+        "sha256": "076ded5b1078b9cdb38c1ef21536b3e55b950473c430bf9a9c56e880716c9209",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Effect-Stop-disables.bin.json",
+        "receiptSha256": "69b5a119c27477e7f041a78be3750f50970003b601cd82d4813c3b545f280125",
+        "address": "0x7155258e0c",
+        "bytes": 60,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:10.167277+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x7155258e0c",
+          "length": 60,
+          "sha256": "076ded5b1078b9cdb38c1ef21536b3e55b950473c430bf9a9c56e880716c9209",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Effect-Stop-disables.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0x6a38e0c",
+          "mnemonic": "adrp",
+          "operands": "x8, #0xec9b000"
+        },
+        {
+          "rva": "0x6a38e10",
+          "mnemonic": "ldr",
+          "operands": "x0, [x19, #0x28]"
+        },
+        {
+          "rva": "0x6a38e14",
+          "mnemonic": "mov",
+          "operands": "x1, xzr"
+        },
+        {
+          "rva": "0x6a38e18",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x680]"
+        },
+        {
+          "rva": "0x6a38e1c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x6a38e20",
+          "mnemonic": "tbnz",
+          "operands": "w0, #0, #0x6a38e48"
+        },
+        {
+          "rva": "0x6a38e24",
+          "mnemonic": "ldr",
+          "operands": "x8, [x19, #0x30]"
+        },
+        {
+          "rva": "0x6a38e28",
+          "mnemonic": "cbz",
+          "operands": "x8, #0x6a38e80"
+        },
+        {
+          "rva": "0x6a38e2c",
+          "mnemonic": "adrp",
+          "operands": "x9, #0xea1b000"
+        },
+        {
+          "rva": "0x6a38e30",
+          "mnemonic": "ldr",
+          "operands": "x0, [x8, #0x60]"
+        },
+        {
+          "rva": "0x6a38e34",
+          "mnemonic": "ldr",
+          "operands": "x1, [x19, #0x28]"
+        },
+        {
+          "rva": "0x6a38e38",
+          "mnemonic": "mov",
+          "operands": "w2, wzr"
+        },
+        {
+          "rva": "0x6a38e3c",
+          "mnemonic": "mov",
+          "operands": "x3, xzr"
+        },
+        {
+          "rva": "0x6a38e40",
+          "mnemonic": "ldr",
+          "operands": "x8, [x9, #0x490]"
+        },
+        {
+          "rva": "0x6a38e44",
+          "mnemonic": "blr",
+          "operands": "x8"
+        }
+      ]
+    },
+    {
+      "label": "Material-enable-keyword",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0x6a38c70",
+      "endExclusiveRva": "0x6a38cb0",
+      "sourceSha256": "33647d0a383a5a1c57789525cd55b1595a3ae2a98ff45014a45e4787c4d1f51c",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Material-enable-keyword.bin",
+        "sha256": "33647d0a383a5a1c57789525cd55b1595a3ae2a98ff45014a45e4787c4d1f51c",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Material-enable-keyword.bin.json",
+        "receiptSha256": "bda7d92f0a9801d64b6fb0f02e5d2fddd4ea26a59cf67cb132ad736137e7ea98",
+        "address": "0x7155258c70",
+        "bytes": 64,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:10.372940+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x7155258c70",
+          "length": 64,
+          "sha256": "33647d0a383a5a1c57789525cd55b1595a3ae2a98ff45014a45e4787c4d1f51c",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Material-enable-keyword.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0x6a38c70",
+          "mnemonic": "cbnz",
+          "operands": "w9, #0x6a38c7c"
+        },
+        {
+          "rva": "0x6a38c74",
+          "mnemonic": "mov",
+          "operands": "x0, x8"
+        },
+        {
+          "rva": "0x6a38c78",
+          "mnemonic": "bl",
+          "operands": "#0xe727500"
+        },
+        {
+          "rva": "0x6a38c7c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x26, #0x5b8]"
+        },
+        {
+          "rva": "0x6a38c80",
+          "mnemonic": "mov",
+          "operands": "x0, x22"
+        },
+        {
+          "rva": "0x6a38c84",
+          "mnemonic": "mov",
+          "operands": "x1, xzr"
+        },
+        {
+          "rva": "0x6a38c88",
+          "mnemonic": "mov",
+          "operands": "x2, xzr"
+        },
+        {
+          "rva": "0x6a38c8c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x6a38c90",
+          "mnemonic": "tbz",
+          "operands": "w0, #0, #0x6a38c3c"
+        },
+        {
+          "rva": "0x6a38c94",
+          "mnemonic": "cbz",
+          "operands": "x22, #0x6a38d78"
+        },
+        {
+          "rva": "0x6a38c98",
+          "mnemonic": "ldr",
+          "operands": "x8, [x27, #0x660]"
+        },
+        {
+          "rva": "0x6a38c9c",
+          "mnemonic": "mov",
+          "operands": "x0, x22"
+        },
+        {
+          "rva": "0x6a38ca0",
+          "mnemonic": "mov",
+          "operands": "x1, x19"
+        },
+        {
+          "rva": "0x6a38ca4",
+          "mnemonic": "mov",
+          "operands": "x2, xzr"
+        },
+        {
+          "rva": "0x6a38ca8",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x6a38cac",
+          "mnemonic": "b",
+          "operands": "#0x6a38c3c"
+        }
+      ]
+    },
+    {
+      "label": "Material-disable-keyword",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0x6a38d00",
+      "endExclusiveRva": "0x6a38d44",
+      "sourceSha256": "5465d54d372e49038a122b8bfac0bba638e319dbdcc83f7960fc3b3a8018bb4e",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Material-disable-keyword.bin",
+        "sha256": "5465d54d372e49038a122b8bfac0bba638e319dbdcc83f7960fc3b3a8018bb4e",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Material-disable-keyword.bin.json",
+        "receiptSha256": "d92cb5d73dafb01aa174169175f8f1a81bd842de29648c341f829c2f7314d12c",
+        "address": "0x7155258d00",
+        "bytes": 68,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:10.610401+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x7155258d00",
+          "length": 68,
+          "sha256": "5465d54d372e49038a122b8bfac0bba638e319dbdcc83f7960fc3b3a8018bb4e",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Material-disable-keyword.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0x6a38d00",
+          "mnemonic": "ldr",
+          "operands": "w9, [x8, #0xe0]"
+        },
+        {
+          "rva": "0x6a38d04",
+          "mnemonic": "cbnz",
+          "operands": "w9, #0x6a38d10"
+        },
+        {
+          "rva": "0x6a38d08",
+          "mnemonic": "mov",
+          "operands": "x0, x8"
+        },
+        {
+          "rva": "0x6a38d0c",
+          "mnemonic": "bl",
+          "operands": "#0xe727500"
+        },
+        {
+          "rva": "0x6a38d10",
+          "mnemonic": "ldr",
+          "operands": "x8, [x26, #0x5b8]"
+        },
+        {
+          "rva": "0x6a38d14",
+          "mnemonic": "mov",
+          "operands": "x0, x22"
+        },
+        {
+          "rva": "0x6a38d18",
+          "mnemonic": "mov",
+          "operands": "x1, xzr"
+        },
+        {
+          "rva": "0x6a38d1c",
+          "mnemonic": "mov",
+          "operands": "x2, xzr"
+        },
+        {
+          "rva": "0x6a38d20",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x6a38d24",
+          "mnemonic": "tbz",
+          "operands": "w0, #0, #0x6a38cd0"
+        },
+        {
+          "rva": "0x6a38d28",
+          "mnemonic": "cbz",
+          "operands": "x22, #0x6a38d84"
+        },
+        {
+          "rva": "0x6a38d2c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x27, #0x668]"
+        },
+        {
+          "rva": "0x6a38d30",
+          "mnemonic": "mov",
+          "operands": "x0, x22"
+        },
+        {
+          "rva": "0x6a38d34",
+          "mnemonic": "mov",
+          "operands": "x1, x19"
+        },
+        {
+          "rva": "0x6a38d38",
+          "mnemonic": "mov",
+          "operands": "x2, xzr"
+        },
+        {
+          "rva": "0x6a38d3c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x6a38d40",
+          "mnemonic": "b",
+          "operands": "#0x6a38cd0"
+        }
+      ]
+    },
+    {
+      "label": "VLM-keyword-create",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0xc5d18d4",
+      "endExclusiveRva": "0xc5d18ec",
+      "sourceSha256": "345e450e16b32b0ca5107ef22aee50e84b205c5fc82a5a89ef7d6133d404592a",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-VLM-keyword-create.bin",
+        "sha256": "345e450e16b32b0ca5107ef22aee50e84b205c5fc82a5a89ef7d6133d404592a",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-VLM-keyword-create.bin.json",
+        "receiptSha256": "98ff638d96683341f6c96c797b4004f842d44d3f49eb09fff550499d3f373afb",
+        "address": "0x715adf18d4",
+        "bytes": 24,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:10.833046+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715adf18d4",
+          "length": 24,
+          "sha256": "345e450e16b32b0ca5107ef22aee50e84b205c5fc82a5a89ef7d6133d404592a",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-VLM-keyword-create.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0xc5d18d4",
+          "mnemonic": "ldr",
+          "operands": "x8, [x25, #0xa60]"
+        },
+        {
+          "rva": "0xc5d18d8",
+          "mnemonic": "ldr",
+          "operands": "x0, [x19, #0x4c0]"
+        },
+        {
+          "rva": "0xc5d18dc",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0xc5d18e0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x23, #0x810]"
+        },
+        {
+          "rva": "0xc5d18e4",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc5d18e8",
+          "mnemonic": "stp",
+          "operands": "x0, x1, [x8, #0x88]"
+        }
+      ]
+    },
+    {
+      "label": "VLM-keyword-disable-first",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0xc60cd50",
+      "endExclusiveRva": "0xc60cd90",
+      "sourceSha256": "046a26b684ed178553bf061fac33f507cfe513040bae0d55b24efddfc444062b",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-VLM-keyword-disable-first.bin",
+        "sha256": "046a26b684ed178553bf061fac33f507cfe513040bae0d55b24efddfc444062b",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-VLM-keyword-disable-first.bin.json",
+        "receiptSha256": "ea188bce02b527f3758c4f58a6d1352ea6fa4e16aa935c35167d34d7339324d0",
+        "address": "0x715ae2cd50",
+        "bytes": 64,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:11.042518+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715ae2cd50",
+          "length": 64,
+          "sha256": "046a26b684ed178553bf061fac33f507cfe513040bae0d55b24efddfc444062b",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-VLM-keyword-disable-first.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0xc60cd50",
+          "mnemonic": "adrp",
+          "operands": "x26, #0xec33000"
+        },
+        {
+          "rva": "0xc60cd54",
+          "mnemonic": "ldr",
+          "operands": "x1, [x21, #0x10]"
+        },
+        {
+          "rva": "0xc60cd58",
+          "mnemonic": "mov",
+          "operands": "x0, x20"
+        },
+        {
+          "rva": "0xc60cd5c",
+          "mnemonic": "mov",
+          "operands": "x2, xzr"
+        },
+        {
+          "rva": "0xc60cd60",
+          "mnemonic": "ldr",
+          "operands": "x8, [x26, #0x8a0]"
+        },
+        {
+          "rva": "0xc60cd64",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0xc60cd68",
+          "mnemonic": "ldr",
+          "operands": "x1, [x21, #8]"
+        },
+        {
+          "rva": "0xc60cd6c",
+          "mnemonic": "mov",
+          "operands": "x0, x20"
+        },
+        {
+          "rva": "0xc60cd70",
+          "mnemonic": "ldr",
+          "operands": "x8, [x26, #0x8a0]"
+        },
+        {
+          "rva": "0xc60cd74",
+          "mnemonic": "mov",
+          "operands": "x2, xzr"
+        },
+        {
+          "rva": "0xc60cd78",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0xc60cd7c",
+          "mnemonic": "ldr",
+          "operands": "x1, [x21]"
+        },
+        {
+          "rva": "0xc60cd80",
+          "mnemonic": "mov",
+          "operands": "x0, x20"
+        },
+        {
+          "rva": "0xc60cd84",
+          "mnemonic": "ldr",
+          "operands": "x8, [x26, #0x8a0]"
+        },
+        {
+          "rva": "0xc60cd88",
+          "mnemonic": "mov",
+          "operands": "x2, xzr"
+        },
+        {
+          "rva": "0xc60cd8c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        }
+      ]
+    },
+    {
+      "label": "VLM-primary-second-valid-branches",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0xc60cd90",
+      "endExclusiveRva": "0xc60ceec",
+      "sourceSha256": "e55905cab6e7bf7ac6ff11b17c543399557d0d7184d62f2109be8d21b970b3c1",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-VLM-primary-second-valid-branches.bin",
+        "sha256": "e55905cab6e7bf7ac6ff11b17c543399557d0d7184d62f2109be8d21b970b3c1",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-VLM-primary-second-valid-branches.bin.json",
+        "receiptSha256": "581522992714359192c9cc7c2e4bc0732e21f9466ecb2695dac1708577d3322f",
+        "address": "0x715ae2cd90",
+        "bytes": 348,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:11.260010+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715ae2cd90",
+          "length": 348,
+          "sha256": "e55905cab6e7bf7ac6ff11b17c543399557d0d7184d62f2109be8d21b970b3c1",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-VLM-primary-second-valid-branches.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0xc60cd90",
+          "mnemonic": "tbz",
+          "operands": "w24, #0, #0xc60cde8"
+        },
+        {
+          "rva": "0xc60cd94",
+          "mnemonic": "tbz",
+          "operands": "w28, #0, #0xc60cde8"
+        },
+        {
+          "rva": "0xc60cd98",
+          "mnemonic": "adrp",
+          "operands": "x8, #0xec75000"
+        },
+        {
+          "rva": "0xc60cd9c",
+          "mnemonic": "mov",
+          "operands": "x0, x23"
+        },
+        {
+          "rva": "0xc60cda0",
+          "mnemonic": "ldp",
+          "operands": "x7, x5, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc60cda4",
+          "mnemonic": "mov",
+          "operands": "x1, x20"
+        },
+        {
+          "rva": "0xc60cda8",
+          "mnemonic": "mov",
+          "operands": "x2, x25"
+        },
+        {
+          "rva": "0xc60cdac",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x4a8]"
+        },
+        {
+          "rva": "0xc60cdb0",
+          "mnemonic": "stp",
+          "operands": "x19, xzr, [x29, #0x60]"
+        },
+        {
+          "rva": "0xc60cdb4",
+          "mnemonic": "mov",
+          "operands": "x3, x22"
+        },
+        {
+          "rva": "0xc60cdb8",
+          "mnemonic": "ldur",
+          "operands": "x4, [x29, #-8]"
+        },
+        {
+          "rva": "0xc60cdbc",
+          "mnemonic": "mov",
+          "operands": "x6, x27"
+        },
+        {
+          "rva": "0xc60cdc0",
+          "mnemonic": "fmov",
+          "operands": "s0, s8"
+        },
+        {
+          "rva": "0xc60cdc4",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x80]"
+        },
+        {
+          "rva": "0xc60cdc8",
+          "mnemonic": "ldp",
+          "operands": "x22, x21, [sp, #0x70]"
+        },
+        {
+          "rva": "0xc60cdcc",
+          "mnemonic": "ldp",
+          "operands": "x24, x23, [sp, #0x60]"
+        },
+        {
+          "rva": "0xc60cdd0",
+          "mnemonic": "ldp",
+          "operands": "x26, x25, [sp, #0x50]"
+        },
+        {
+          "rva": "0xc60cdd4",
+          "mnemonic": "ldp",
+          "operands": "x28, x27, [sp, #0x40]"
+        },
+        {
+          "rva": "0xc60cdd8",
+          "mnemonic": "ldp",
+          "operands": "x29, x30, [sp, #0x30]"
+        },
+        {
+          "rva": "0xc60cddc",
+          "mnemonic": "ldr",
+          "operands": "d8, [sp, #0x20]"
+        },
+        {
+          "rva": "0xc60cde0",
+          "mnemonic": "add",
+          "operands": "sp, sp, #0x90"
+        },
+        {
+          "rva": "0xc60cde4",
+          "mnemonic": "br",
+          "operands": "x8"
+        },
+        {
+          "rva": "0xc60cde8",
+          "mnemonic": "eor",
+          "operands": "w8, w24, #1"
+        },
+        {
+          "rva": "0xc60cdec",
+          "mnemonic": "tbnz",
+          "operands": "w8, #0, #0xc60ce1c"
+        },
+        {
+          "rva": "0xc60cdf0",
+          "mnemonic": "tbnz",
+          "operands": "w28, #0, #0xc60ce1c"
+        },
+        {
+          "rva": "0xc60cdf4",
+          "mnemonic": "ldr",
+          "operands": "w8, [sp, #0xc]"
+        },
+        {
+          "rva": "0xc60cdf8",
+          "mnemonic": "tbz",
+          "operands": "w8, #0, #0xc60cea4"
+        },
+        {
+          "rva": "0xc60cdfc",
+          "mnemonic": "adrp",
+          "operands": "x8, #0xec75000"
+        },
+        {
+          "rva": "0xc60ce00",
+          "mnemonic": "mov",
+          "operands": "x0, x23"
+        },
+        {
+          "rva": "0xc60ce04",
+          "mnemonic": "mov",
+          "operands": "x1, x20"
+        },
+        {
+          "rva": "0xc60ce08",
+          "mnemonic": "mov",
+          "operands": "x2, x25"
+        },
+        {
+          "rva": "0xc60ce0c",
+          "mnemonic": "mov",
+          "operands": "x3, x22"
+        },
+        {
+          "rva": "0xc60ce10",
+          "mnemonic": "ldur",
+          "operands": "x4, [x29, #-8]"
+        },
+        {
+          "rva": "0xc60ce14",
+          "mnemonic": "ldr",
+          "operands": "x7, [x8, #0x4b0]"
+        },
+        {
+          "rva": "0xc60ce18",
+          "mnemonic": "b",
+          "operands": "#0xc60ce3c"
+        },
+        {
+          "rva": "0xc60ce1c",
+          "mnemonic": "and",
+          "operands": "w8, w8, w28"
+        },
+        {
+          "rva": "0xc60ce20",
+          "mnemonic": "tbz",
+          "operands": "w8, #0, #0xc60ce6c"
+        },
+        {
+          "rva": "0xc60ce24",
+          "mnemonic": "adrp",
+          "operands": "x8, #0xec75000"
+        },
+        {
+          "rva": "0xc60ce28",
+          "mnemonic": "mov",
+          "operands": "x0, x23"
+        },
+        {
+          "rva": "0xc60ce2c",
+          "mnemonic": "ldp",
+          "operands": "x4, x2, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc60ce30",
+          "mnemonic": "mov",
+          "operands": "x1, x20"
+        },
+        {
+          "rva": "0xc60ce34",
+          "mnemonic": "mov",
+          "operands": "x3, x27"
+        },
+        {
+          "rva": "0xc60ce38",
+          "mnemonic": "ldr",
+          "operands": "x7, [x8, #0x4c0]"
+        },
+        {
+          "rva": "0xc60ce3c",
+          "mnemonic": "mov",
+          "operands": "x5, x19"
+        },
+        {
+          "rva": "0xc60ce40",
+          "mnemonic": "fmov",
+          "operands": "s0, s8"
+        },
+        {
+          "rva": "0xc60ce44",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x80]"
+        },
+        {
+          "rva": "0xc60ce48",
+          "mnemonic": "mov",
+          "operands": "x6, xzr"
+        },
+        {
+          "rva": "0xc60ce4c",
+          "mnemonic": "ldp",
+          "operands": "x22, x21, [sp, #0x70]"
+        },
+        {
+          "rva": "0xc60ce50",
+          "mnemonic": "ldp",
+          "operands": "x24, x23, [sp, #0x60]"
+        },
+        {
+          "rva": "0xc60ce54",
+          "mnemonic": "ldp",
+          "operands": "x26, x25, [sp, #0x50]"
+        },
+        {
+          "rva": "0xc60ce58",
+          "mnemonic": "ldp",
+          "operands": "x28, x27, [sp, #0x40]"
+        },
+        {
+          "rva": "0xc60ce5c",
+          "mnemonic": "ldp",
+          "operands": "x29, x30, [sp, #0x30]"
+        },
+        {
+          "rva": "0xc60ce60",
+          "mnemonic": "ldr",
+          "operands": "d8, [sp, #0x20]"
+        },
+        {
+          "rva": "0xc60ce64",
+          "mnemonic": "add",
+          "operands": "sp, sp, #0x90"
+        },
+        {
+          "rva": "0xc60ce68",
+          "mnemonic": "br",
+          "operands": "x7"
+        },
+        {
+          "rva": "0xc60ce6c",
+          "mnemonic": "adrp",
+          "operands": "x8, #0xec75000"
+        },
+        {
+          "rva": "0xc60ce70",
+          "mnemonic": "mov",
+          "operands": "x0, x23"
+        },
+        {
+          "rva": "0xc60ce74",
+          "mnemonic": "mov",
+          "operands": "x1, x20"
+        },
+        {
+          "rva": "0xc60ce78",
+          "mnemonic": "ldr",
+          "operands": "d8, [sp, #0x20]"
+        },
+        {
+          "rva": "0xc60ce7c",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x80]"
+        },
+        {
+          "rva": "0xc60ce80",
+          "mnemonic": "mov",
+          "operands": "x2, xzr"
+        },
+        {
+          "rva": "0xc60ce84",
+          "mnemonic": "ldp",
+          "operands": "x22, x21, [sp, #0x70]"
+        },
+        {
+          "rva": "0xc60ce88",
+          "mnemonic": "ldp",
+          "operands": "x24, x23, [sp, #0x60]"
+        },
+        {
+          "rva": "0xc60ce8c",
+          "mnemonic": "ldp",
+          "operands": "x26, x25, [sp, #0x50]"
+        },
+        {
+          "rva": "0xc60ce90",
+          "mnemonic": "ldp",
+          "operands": "x28, x27, [sp, #0x40]"
+        },
+        {
+          "rva": "0xc60ce94",
+          "mnemonic": "ldp",
+          "operands": "x29, x30, [sp, #0x30]"
+        },
+        {
+          "rva": "0xc60ce98",
+          "mnemonic": "ldr",
+          "operands": "x3, [x8, #0x4c8]"
+        },
+        {
+          "rva": "0xc60ce9c",
+          "mnemonic": "add",
+          "operands": "sp, sp, #0x90"
+        },
+        {
+          "rva": "0xc60cea0",
+          "mnemonic": "br",
+          "operands": "x3"
+        },
+        {
+          "rva": "0xc60cea4",
+          "mnemonic": "adrp",
+          "operands": "x8, #0xec75000"
+        },
+        {
+          "rva": "0xc60cea8",
+          "mnemonic": "mov",
+          "operands": "x0, x23"
+        },
+        {
+          "rva": "0xc60ceac",
+          "mnemonic": "mov",
+          "operands": "x1, x20"
+        },
+        {
+          "rva": "0xc60ceb0",
+          "mnemonic": "mov",
+          "operands": "x2, x25"
+        },
+        {
+          "rva": "0xc60ceb4",
+          "mnemonic": "mov",
+          "operands": "x3, x22"
+        },
+        {
+          "rva": "0xc60ceb8",
+          "mnemonic": "ldur",
+          "operands": "x4, [x29, #-8]"
+        },
+        {
+          "rva": "0xc60cebc",
+          "mnemonic": "mov",
+          "operands": "x5, x19"
+        },
+        {
+          "rva": "0xc60cec0",
+          "mnemonic": "ldr",
+          "operands": "x7, [x8, #0x4b8]"
+        },
+        {
+          "rva": "0xc60cec4",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x80]"
+        },
+        {
+          "rva": "0xc60cec8",
+          "mnemonic": "mov",
+          "operands": "x6, xzr"
+        },
+        {
+          "rva": "0xc60cecc",
+          "mnemonic": "ldp",
+          "operands": "x22, x21, [sp, #0x70]"
+        },
+        {
+          "rva": "0xc60ced0",
+          "mnemonic": "ldp",
+          "operands": "x24, x23, [sp, #0x60]"
+        },
+        {
+          "rva": "0xc60ced4",
+          "mnemonic": "ldp",
+          "operands": "x26, x25, [sp, #0x50]"
+        },
+        {
+          "rva": "0xc60ced8",
+          "mnemonic": "ldp",
+          "operands": "x28, x27, [sp, #0x40]"
+        },
+        {
+          "rva": "0xc60cedc",
+          "mnemonic": "ldp",
+          "operands": "x29, x30, [sp, #0x30]"
+        },
+        {
+          "rva": "0xc60cee0",
+          "mnemonic": "ldr",
+          "operands": "d8, [sp, #0x20]"
+        },
+        {
+          "rva": "0xc60cee4",
+          "mnemonic": "add",
+          "operands": "sp, sp, #0x90"
+        },
+        {
+          "rva": "0xc60cee8",
+          "mnemonic": "br",
+          "operands": "x7"
+        }
+      ]
+    },
+    {
+      "label": "VLM-static-enable",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0xc60d350",
+      "endExclusiveRva": "0xc60d370",
+      "sourceSha256": "a2a43a28a49bb58983826c3035faa8a18e2c099573003c605118a3ce7e595b0e",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-VLM-static-enable.bin",
+        "sha256": "a2a43a28a49bb58983826c3035faa8a18e2c099573003c605118a3ce7e595b0e",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-VLM-static-enable.bin.json",
+        "receiptSha256": "14b55116bbf3dda2a263c6f33d7cbe164feb8f2e826bfb4d0de8a1d043913375",
+        "address": "0x715ae2d350",
+        "bytes": 32,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:11.454723+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715ae2d350",
+          "length": 32,
+          "sha256": "a2a43a28a49bb58983826c3035faa8a18e2c099573003c605118a3ce7e595b0e",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-VLM-static-enable.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0xc60d350",
+          "mnemonic": "cbz",
+          "operands": "x23, #0xc60d3f4"
+        },
+        {
+          "rva": "0xc60d354",
+          "mnemonic": "adrp",
+          "operands": "x8, #0xf2f5000"
+        },
+        {
+          "rva": "0xc60d358",
+          "mnemonic": "adrp",
+          "operands": "x9, #0xec33000"
+        },
+        {
+          "rva": "0xc60d35c",
+          "mnemonic": "mov",
+          "operands": "x0, x23"
+        },
+        {
+          "rva": "0xc60d360",
+          "mnemonic": "mov",
+          "operands": "x2, xzr"
+        },
+        {
+          "rva": "0xc60d364",
+          "mnemonic": "ldr",
+          "operands": "x1, [x8, #0x680]"
+        },
+        {
+          "rva": "0xc60d368",
+          "mnemonic": "ldr",
+          "operands": "x8, [x9, #0x890]"
+        },
+        {
+          "rva": "0xc60d36c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        }
+      ]
+    },
+    {
+      "label": "ShaderLOD-max-helper",
+      "library": "libil2cpp-valid.so",
+      "startRva": "0xc577798",
+      "endExclusiveRva": "0xc5777b8",
+      "sourceSha256": "f9bc98d998e1ba9ae2ace21458c205c262b1dea339a8943a3bb788ecc55aeb7c",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-ShaderLOD-max-helper.bin",
+        "sha256": "f9bc98d998e1ba9ae2ace21458c205c262b1dea339a8943a3bb788ecc55aeb7c",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-ShaderLOD-max-helper.bin.json",
+        "receiptSha256": "de11f1ddc0972a93ce3e11c2e6446ff0a37abc98985a7c35e69622fdcdb15a33",
+        "address": "0x715ad97798",
+        "bytes": 32,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:11.659967+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x715ad97798",
+          "length": 32,
+          "sha256": "f9bc98d998e1ba9ae2ace21458c205c262b1dea339a8943a3bb788ecc55aeb7c",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-ShaderLOD-max-helper.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0xc577798",
+          "mnemonic": "mov",
+          "operands": "w8, #0x1f4"
+        },
+        {
+          "rva": "0xc57779c",
+          "mnemonic": "mov",
+          "operands": "w9, #0x64"
+        },
+        {
+          "rva": "0xc5777a0",
+          "mnemonic": "tst",
+          "operands": "w0, #0x40"
+        },
+        {
+          "rva": "0xc5777a4",
+          "mnemonic": "csel",
+          "operands": "w8, w9, w8, eq"
+        },
+        {
+          "rva": "0xc5777a8",
+          "mnemonic": "tst",
+          "operands": "w0, #0x80"
+        },
+        {
+          "rva": "0xc5777ac",
+          "mnemonic": "mov",
+          "operands": "w9, #0x258"
+        },
+        {
+          "rva": "0xc5777b0",
+          "mnemonic": "csel",
+          "operands": "w0, w8, w9, eq"
+        },
+        {
+          "rva": "0xc5777b4",
+          "mnemonic": "ret",
+          "operands": ""
+        }
+      ]
+    },
+    {
+      "label": "Engine-LIGHTMODE-name",
+      "library": "libunity-valid.so",
+      "startRva": "0xf74720",
+      "endExclusiveRva": "0xf74744",
+      "sourceSha256": "4c2e9047491d7694f38cab0cfe01b087a1978ded980f676b7895fdc99b33ae73",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Engine-LIGHTMODE-name.bin",
+        "sha256": "4c2e9047491d7694f38cab0cfe01b087a1978ded980f676b7895fdc99b33ae73",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Engine-LIGHTMODE-name.bin.json",
+        "receiptSha256": "9f2090d3749bdf724fc9bdc4e3dce6e0f7c545b55cc73e5dbdb7c86241f302f2",
+        "address": "0x71773c5720",
+        "bytes": 36,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:11.901847+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x71773c5720",
+          "length": 36,
+          "sha256": "4c2e9047491d7694f38cab0cfe01b087a1978ded980f676b7895fdc99b33ae73",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Engine-LIGHTMODE-name.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0xf74720",
+          "mnemonic": "adrp",
+          "operands": "x0, #0x27d000"
+        },
+        {
+          "rva": "0xf74724",
+          "mnemonic": "mov",
+          "operands": "w1, #9"
+        },
+        {
+          "rva": "0xf74728",
+          "mnemonic": "add",
+          "operands": "x0, x0, #0x8a5"
+        },
+        {
+          "rva": "0xf7472c",
+          "mnemonic": "bl",
+          "operands": "#0xf51dfc"
+        },
+        {
+          "rva": "0xf74730",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x1d7a000"
+        },
+        {
+          "rva": "0xf74734",
+          "mnemonic": "adrp",
+          "operands": "x19, #0x1eb000"
+        },
+        {
+          "rva": "0xf74738",
+          "mnemonic": "add",
+          "operands": "x19, x19, #0x4d2"
+        },
+        {
+          "rva": "0xf7473c",
+          "mnemonic": "mov",
+          "operands": "w1, #0xc"
+        },
+        {
+          "rva": "0xf74740",
+          "mnemonic": "str",
+          "operands": "w0, [x8, #0xfc8]"
+        }
+      ]
+    },
+    {
+      "label": "Engine-SRP-default-name",
+      "library": "libunity-valid.so",
+      "startRva": "0xf74a04",
+      "endExclusiveRva": "0xf74a18",
+      "sourceSha256": "4613ab64d5c0d846330434754d6d39d1c55bcd910aff45dc952998465a6a4ec7",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Engine-SRP-default-name.bin",
+        "sha256": "4613ab64d5c0d846330434754d6d39d1c55bcd910aff45dc952998465a6a4ec7",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Engine-SRP-default-name.bin.json",
+        "receiptSha256": "64bbec925cdcc2e3f276e192582fe8eb42c97eacfebea62e05949ac89556f130",
+        "address": "0x71773c5a04",
+        "bytes": 20,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:12.100878+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x71773c5a04",
+          "length": 20,
+          "sha256": "4613ab64d5c0d846330434754d6d39d1c55bcd910aff45dc952998465a6a4ec7",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Engine-SRP-default-name.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0xf74a04",
+          "mnemonic": "adrp",
+          "operands": "x0, #0x1bd000"
+        },
+        {
+          "rva": "0xf74a08",
+          "mnemonic": "add",
+          "operands": "x0, x0, #0xdce"
+        },
+        {
+          "rva": "0xf74a0c",
+          "mnemonic": "mov",
+          "operands": "w1, #-1"
+        },
+        {
+          "rva": "0xf74a10",
+          "mnemonic": "bl",
+          "operands": "#0xf51dfc"
+        },
+        {
+          "rva": "0xf74a14",
+          "mnemonic": "str",
+          "operands": "w0, [x21, #0x38]"
+        }
+      ]
+    },
+    {
+      "label": "Engine-missing-LightMode-fallback",
+      "library": "libunity-valid.so",
+      "startRva": "0xf4d12c",
+      "endExclusiveRva": "0xf4d1c4",
+      "sourceSha256": "27fdf7c3dc83bd1a5e5fb9cd0fdd1872a5a46deb414f5adf0819123777e1e776",
+      "passiveCodeEqual": true,
+      "read": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Engine-missing-LightMode-fallback.bin",
+        "sha256": "27fdf7c3dc83bd1a5e5fb9cd0fdd1872a5a46deb414f5adf0819123777e1e776",
+        "receiptPath": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Engine-missing-LightMode-fallback.bin.json",
+        "receiptSha256": "336824582b34855bcbfe12d3ee183d78d725d05b616ae0cc9765a5309013ec04",
+        "address": "0x717739e12c",
+        "bytes": 152,
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T02:37:12.308488+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x717739e12c",
+          "length": 152,
+          "sha256": "27fdf7c3dc83bd1a5e5fb9cd0fdd1872a5a46deb414f5adf0819123777e1e776",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/verified-Engine-missing-LightMode-fallback.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0xf4d12c",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x1d7c000"
+        },
+        {
+          "rva": "0xf4d130",
+          "mnemonic": "adrp",
+          "operands": "x29, #0x1d7a000"
+        },
+        {
+          "rva": "0xf4d134",
+          "mnemonic": "add",
+          "operands": "x11, x23, #0x3d8"
+        },
+        {
+          "rva": "0xf4d138",
+          "mnemonic": "ldr",
+          "operands": "x9, [x23, #0x3b8]"
+        },
+        {
+          "rva": "0xf4d13c",
+          "mnemonic": "mov",
+          "operands": "x10, xzr"
+        },
+        {
+          "rva": "0xf4d140",
+          "mnemonic": "ldr",
+          "operands": "w25, [x8, #0x938]"
+        },
+        {
+          "rva": "0xf4d144",
+          "mnemonic": "add",
+          "operands": "x8, x23, #0x418"
+        },
+        {
+          "rva": "0xf4d148",
+          "mnemonic": "stp",
+          "operands": "x11, x8, [sp, #0x60]"
+        },
+        {
+          "rva": "0xf4d14c",
+          "mnemonic": "ldr",
+          "operands": "w8, [x29, #0xfc8]"
+        },
+        {
+          "rva": "0xf4d150",
+          "mnemonic": "lsl",
+          "operands": "x11, x10, #4"
+        },
+        {
+          "rva": "0xf4d154",
+          "mnemonic": "ldr",
+          "operands": "x11, [x9, x11]"
+        },
+        {
+          "rva": "0xf4d158",
+          "mnemonic": "ldr",
+          "operands": "x13, [x11, #0x660]"
+        },
+        {
+          "rva": "0xf4d15c",
+          "mnemonic": "ldr",
+          "operands": "x12, [x11, #0x670]"
+        },
+        {
+          "rva": "0xf4d160",
+          "mnemonic": "mov",
+          "operands": "x11, x13"
+        },
+        {
+          "rva": "0xf4d164",
+          "mnemonic": "cbz",
+          "operands": "x12, #0xf4d190"
+        },
+        {
+          "rva": "0xf4d168",
+          "mnemonic": "mov",
+          "operands": "x14, x12"
+        },
+        {
+          "rva": "0xf4d16c",
+          "mnemonic": "lsr",
+          "operands": "x15, x14, #1"
+        },
+        {
+          "rva": "0xf4d170",
+          "mnemonic": "mvn",
+          "operands": "x16, x15"
+        },
+        {
+          "rva": "0xf4d174",
+          "mnemonic": "add",
+          "operands": "x17, x11, x15, lsl #3"
+        },
+        {
+          "rva": "0xf4d178",
+          "mnemonic": "add",
+          "operands": "x14, x14, x16"
+        },
+        {
+          "rva": "0xf4d17c",
+          "mnemonic": "ldr",
+          "operands": "w0, [x17], #8"
+        },
+        {
+          "rva": "0xf4d180",
+          "mnemonic": "cmp",
+          "operands": "w0, w8"
+        },
+        {
+          "rva": "0xf4d184",
+          "mnemonic": "csel",
+          "operands": "x14, x14, x15, lt"
+        },
+        {
+          "rva": "0xf4d188",
+          "mnemonic": "csel",
+          "operands": "x11, x17, x11, lt"
+        },
+        {
+          "rva": "0xf4d18c",
+          "mnemonic": "cbnz",
+          "operands": "x14, #0xf4d16c"
+        },
+        {
+          "rva": "0xf4d190",
+          "mnemonic": "add",
+          "operands": "x13, x13, x12, lsl #3"
+        },
+        {
+          "rva": "0xf4d194",
+          "mnemonic": "mov",
+          "operands": "w12, w25"
+        },
+        {
+          "rva": "0xf4d198",
+          "mnemonic": "cmp",
+          "operands": "x11, x13"
+        },
+        {
+          "rva": "0xf4d19c",
+          "mnemonic": "b.eq",
+          "operands": "#0xf4d1bc"
+        },
+        {
+          "rva": "0xf4d1a0",
+          "mnemonic": "ldr",
+          "operands": "w12, [x11]"
+        },
+        {
+          "rva": "0xf4d1a4",
+          "mnemonic": "cmp",
+          "operands": "w8, w12"
+        },
+        {
+          "rva": "0xf4d1a8",
+          "mnemonic": "mov",
+          "operands": "w12, w25"
+        },
+        {
+          "rva": "0xf4d1ac",
+          "mnemonic": "csel",
+          "operands": "x11, x13, x11, lt"
+        },
+        {
+          "rva": "0xf4d1b0",
+          "mnemonic": "cmp",
+          "operands": "x11, x13"
+        },
+        {
+          "rva": "0xf4d1b4",
+          "mnemonic": "b.eq",
+          "operands": "#0xf4d1bc"
+        },
+        {
+          "rva": "0xf4d1b8",
+          "mnemonic": "ldr",
+          "operands": "w12, [x11, #4]"
+        },
+        {
+          "rva": "0xf4d1bc",
+          "mnemonic": "cmp",
+          "operands": "w12, #1"
+        },
+        {
+          "rva": "0xf4d1c0",
+          "mnemonic": "b.ge",
+          "operands": "#0xf4d204"
+        }
+      ]
+    }
+  ],
+  "JuNeiPassRequests": {
+    "opaque": {
+      "order": 0,
+      "tagArray": [
+        "ForwardBase",
+        "SRPDEFAULTUNLIT"
+      ],
+      "helper": "CommonUtils.GetOpaqueRendererListDesc c576b80",
+      "drawCall": "c62f534",
+      "sourceBodyPass": 1
+    },
+    "vertex": {
+      "order": 1,
+      "tag": "Vertex",
+      "helper": "CommonUtils.GetVertexRendererListDesc c577260",
+      "drawCall": "c62f6d8",
+      "sourceMatchingPass": 0,
+      "sourcePassName": "GEOOUTLINE"
+    },
+    "engineUntaggedPass": "Engine scanf4d14c..1bc looks up LIGHTMODE nameID1d7afc8; absent key usesSRPDEFAULTUNLIT ID1d7c938 initializedfromliteral1bddce. This establishes source default-tag classification for the untagged body pass.",
+    "scope": "JuNei implementation requests both lists; actual camera culling/layers/material pass-enabled state, active shader/quality and selected renderer installation remain independent. No active battle draw observed."
+  },
+  "keywordWriters": {
+    "effectTex": {
+      "name": "_EFFECT_TEX_ON",
+      "scope": "material-local effect, not merely a global keyword",
+      "install": "MaterialHurtEffect.PlayTexEffect5b53f94 writes exactkeyword intoeffect+28.",
+      "play": "SMaterialEffect_Base.Play6a38ec4→enableMatsKeyword6a38b98 withtrue→Material.EnableKeyword6a38ca8.",
+      "stop": "SMaterialEffect_Base.Stop6a38e34→enableMatsKeyword withfalse→Material.DisableKeyword6a38d3c.",
+      "selectedHeroEffectStateBound": false
+    },
+    "vlm": {
+      "name": "_USE_VOLUMETRIC_LIGHTMAP",
+      "scope": "per-renderer BatchPerDrawPropertyBlock as well as registeredGlobalKeyword identity",
+      "identity": "RuntimeConfigcctorc5d18d8 passesexactliteral toGlobalKeyword.Create thenstores16Bstatics+88, registeredKEYWORD_USE_VOLUMETRIC_LIGHTMAP_GLOBAL_KEYWORD.",
+      "apply": "ApplyVLMPropertiesToBlock firstdisablesexactkeyword atc60cd64. PrimaryValid/secondValid/isInTransition select subsequentpaths.",
+      "plainIBLCondition": "primaryValid=false and secondValid=false→SetIBLOnlyProperties; initialdisable remains.",
+      "staticVLMCondition": "primaryValid=true,secondValid=false,isInTransition=false→SetStaticVLMProperties→EnableKeyword c60d36c.",
+      "transitionBranches": "Bothvalid→SetVLMToVLMProperties;primaryonly+transition→SetIBLToVLMBlendProperties;secondonly→SetVLMToIBLBlendProperties. Their complete secondary keyword/data semantics remain separate.",
+      "selectedHeroValidityStateBound": false
+    }
+  },
+  "quality": {
+    "shaderLodEnum": {
+      "LOD100": 1,
+      "LOD500": 64,
+      "LOD600": 128
+    },
+    "helper": "GetShaderLodMaxNum returns600 whenbit0x80set; otherwise500 whenbit0x40set; otherwise100.",
+    "bodySubshaderLod": 200,
+    "fallback": "Hidden/YARPErrorShader",
+    "installedEffectiveMaximumLodBound": false,
+    "ShaderRepace": "Serialized tag ShaderRepace=GeoOutline retained; no exact replacement consumer/selected replacement route has been bound."
+  },
+  "admission": {
+    "activePracticeDrawProved": false,
+    "activeBodyVariantProved": false,
+    "sourceJuNeiRequestsBodyAndVertexLists": true
+  },
+  "limits": [
+    "Source JuNei route is conditional; selected battle renderer/camera/quality has not been observed.",
+    "RendererList membership depends on culling, queue/layers, active material, pass enablement and native engine state.",
+    "Empty serialized material keywords do not establish absence of effect/renderer-keyword mutations.",
+    "No claim that every possible keyword writer or shader replacement path has been enumerated.",
+    "No app, viewer, renderer, body policy or material factory changed by this routing proof."
+  ]
+}

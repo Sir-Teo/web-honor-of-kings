@@ -1,0 +1,827 @@
+{
+  "schemaVersion": 1,
+  "authority": "Fresh actual constructor/image vtable/thunk/cell joins plus offline original whole StartUp and actual D8 body; external typed recording boundaries remain explicit.",
+  "supersedes": [
+    {
+      "url": "/reference/native-entities/jungle-runtime-edges.json",
+      "sha256": "d0efda3dc8f39213b66337312d7730f98335b02b543a6b36d7bc21d1ae0365ec"
+    },
+    {
+      "url": "/reference/native-entities/jungle-startup-vtable-audit.json",
+      "sha256": "7ee2b1af354f71bbdcfa189d022e5395e4e01360e0a2328e4e222066c51e24cd"
+    }
+  ],
+  "correctedClaims": [
+    "StartUp is C8, not E8.",
+    "D8 thunk36b8a74 loads actual cell4b38590\u219236b8498; adjacent36b8a80 is a different body.",
+    "E8 thunk36b80d4 loads actual cell4b38550\u219236b8078; adjacent36b80e0 is the separately called readiness predicate.",
+    "E0 thunk36b6e8c loads4b38440\u2192spawn wrapper36b6e60; direct Map timer uses4b38450\u219236b6e98.",
+    "Startup D8(flag0) produces state notification before map registration. It does not execute a zero-delta timer."
+  ],
+  "constructorInstalledVtable": "0x48bedd8",
+  "slots": [
+    {
+      "virtualOffset": "0xc8",
+      "thunkRva": "0x36b7904",
+      "cellRva": "0x4b38470",
+      "bodyRva": "0x36b77d0"
+    },
+    {
+      "virtualOffset": "0xd8",
+      "thunkRva": "0x36b8a74",
+      "cellRva": "0x4b38590",
+      "bodyRva": "0x36b8498"
+    },
+    {
+      "virtualOffset": "0xe0",
+      "thunkRva": "0x36b6e8c",
+      "cellRva": "0x4b38440",
+      "bodyRva": "0x36b6e60"
+    },
+    {
+      "virtualOffset": "0xe8",
+      "thunkRva": "0x36b80d4",
+      "cellRva": "0x4b38550",
+      "bodyRva": "0x36b8078"
+    }
+  ],
+  "captureSummary": {
+    "url": "/reference/native-entities/jungle-startup-dispatch/summary.json",
+    "length": 23827,
+    "sha256": "3d26c3df0b47a087cb99f1e2507f7fc677cdce19704b98120c54c2deba9cd05d"
+  },
+  "captureArtifacts": {
+    "frame-generation-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/frame-generation-end.bin",
+      "length": 4,
+      "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450"
+    },
+    "frame-generation.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/frame-generation.bin",
+      "length": 4,
+      "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450"
+    },
+    "frame-paused-body48-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/frame-paused-body48-end.bin",
+      "length": 64,
+      "sha256": "d65c003116974f972be7ddf32588e253e572e1c82d9a6535ef387a1bc2fda970"
+    },
+    "frame-paused-body48.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/frame-paused-body48.bin",
+      "length": 64,
+      "sha256": "d65c003116974f972be7ddf32588e253e572e1c82d9a6535ef387a1bc2fda970"
+    },
+    "frame-pointer-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/frame-pointer-end.bin",
+      "length": 16,
+      "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3"
+    },
+    "frame-pointer.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/frame-pointer.bin",
+      "length": 16,
+      "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3"
+    },
+    "host-cfg-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/host-cfg-end.bin",
+      "length": 4,
+      "sha256": "234f3db4e7f169f0a5e5f0f1f227f564549474dae6748451d5a3359d73e036bc"
+    },
+    "host-cfg.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/host-cfg.bin",
+      "length": 4,
+      "sha256": "234f3db4e7f169f0a5e5f0f1f227f564549474dae6748451d5a3359d73e036bc"
+    },
+    "host-context-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/host-context-end.bin",
+      "length": 8,
+      "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587"
+    },
+    "host-context.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/host-context.bin",
+      "length": 8,
+      "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587"
+    },
+    "host-generation-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/host-generation-end.bin",
+      "length": 4,
+      "sha256": "f9927170cd601e42a3d5e504b3cff17a35625dcb76a42f7cd14904687de6338c"
+    },
+    "host-generation.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/host-generation.bin",
+      "length": 4,
+      "sha256": "f9927170cd601e42a3d5e504b3cff17a35625dcb76a42f7cd14904687de6338c"
+    },
+    "host-handle-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/host-handle-end.bin",
+      "length": 16,
+      "sha256": "373cb66883d1247c98d4c57c4893b29a62c5da367cd21f666c8ac3abb8d521ea"
+    },
+    "host-handle.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/host-handle.bin",
+      "length": 16,
+      "sha256": "373cb66883d1247c98d4c57c4893b29a62c5da367cd21f666c8ac3abb8d521ea"
+    },
+    "host-holder-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/host-holder-end.bin",
+      "length": 8,
+      "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e"
+    },
+    "host-holder.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/host-holder.bin",
+      "length": 8,
+      "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e"
+    },
+    "host-skill-generation-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/host-skill-generation-end.bin",
+      "length": 4,
+      "sha256": "29374cfdd45d8433713bb3252954e48841401c4ee254a651cfffd2287f5360de"
+    },
+    "host-skill-generation.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/host-skill-generation.bin",
+      "length": 4,
+      "sha256": "29374cfdd45d8433713bb3252954e48841401c4ee254a651cfffd2287f5360de"
+    },
+    "host-skill-handle-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/host-skill-handle-end.bin",
+      "length": 16,
+      "sha256": "827676b9bdc8a9d9c9ee66294addc82d03148845f1efc5956f8b59f966063273"
+    },
+    "host-skill-handle.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/host-skill-handle.bin",
+      "length": 16,
+      "sha256": "827676b9bdc8a9d9c9ee66294addc82d03148845f1efc5956f8b59f966063273"
+    },
+    "maps-end.txt": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/maps-end.txt",
+      "length": 546163,
+      "sha256": "4780caddfea42d6426ed668b9565f3ab107fe42f30a946a752fccb59927d66df"
+    },
+    "maps-start.txt": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/maps-start.txt",
+      "length": 546163,
+      "sha256": "4780caddfea42d6426ed668b9565f3ab107fe42f30a946a752fccb59927d66df"
+    },
+    "module-vtable48bedd8-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/module-vtable48bedd8-end.bin",
+      "length": 248,
+      "sha256": "cb990e6651aeb32901f4987c7dea75fb277d5d9a05d48c0eed5d4869d0c3dcd0"
+    },
+    "module-vtable48bedd8.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/module-vtable48bedd8.bin",
+      "length": 248,
+      "sha256": "cb990e6651aeb32901f4987c7dea75fb277d5d9a05d48c0eed5d4869d0c3dcd0"
+    },
+    "pt-load-addendum.json": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/pt-load-addendum.json",
+      "length": 14640,
+      "sha256": "9b2f01b920fefbadce23e9b8596ae4b6d4de0773d3644329297e2bd194d81d83"
+    },
+    "root-alias-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/root-alias-end.bin",
+      "length": 8,
+      "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7"
+    },
+    "root-alias.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/root-alias.bin",
+      "length": 8,
+      "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7"
+    },
+    "root-cell-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/root-cell-end.bin",
+      "length": 8,
+      "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08"
+    },
+    "root-cell.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/root-cell.bin",
+      "length": 8,
+      "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08"
+    },
+    "root-got-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/root-got-end.bin",
+      "length": 8,
+      "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5"
+    },
+    "root-got.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/root-got.bin",
+      "length": 8,
+      "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5"
+    },
+    "selected-slot-0xc8-source-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/selected-slot-0xc8-source-end.bin",
+      "length": 32,
+      "sha256": "d308e6cf62f7189b354316c694649bfe765ba461b1ccd8ab97baf8c31ca148ce"
+    },
+    "selected-slot-0xc8-source.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/selected-slot-0xc8-source.bin",
+      "length": 32,
+      "sha256": "d308e6cf62f7189b354316c694649bfe765ba461b1ccd8ab97baf8c31ca148ce"
+    },
+    "selected-slot-0xd8-source-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/selected-slot-0xd8-source-end.bin",
+      "length": 32,
+      "sha256": "3b93ef65e9ed7686a112606afeb41b58be8bf9cf06993c63382324fca0d3cb10"
+    },
+    "selected-slot-0xd8-source.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/selected-slot-0xd8-source.bin",
+      "length": 32,
+      "sha256": "3b93ef65e9ed7686a112606afeb41b58be8bf9cf06993c63382324fca0d3cb10"
+    },
+    "selected-slot-0xe0-source-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/selected-slot-0xe0-source-end.bin",
+      "length": 32,
+      "sha256": "f7ceb3fcf48fd7079f1231d6404957266873b7f02b7f06e5c352b158f73ecbaf"
+    },
+    "selected-slot-0xe0-source.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/selected-slot-0xe0-source.bin",
+      "length": 32,
+      "sha256": "f7ceb3fcf48fd7079f1231d6404957266873b7f02b7f06e5c352b158f73ecbaf"
+    },
+    "selected-slot-0xe8-source-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/selected-slot-0xe8-source-end.bin",
+      "length": 32,
+      "sha256": "97b2c6f6e53ebebb0871a3f988083d15f8ba11fe75468e9523e891d332b3b7c9"
+    },
+    "selected-slot-0xe8-source.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/selected-slot-0xe8-source.bin",
+      "length": 32,
+      "sha256": "97b2c6f6e53ebebb0871a3f988083d15f8ba11fe75468e9523e891d332b3b7c9"
+    },
+    "slot3-generation-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/slot3-generation-end.bin",
+      "length": 4,
+      "sha256": "f7a05e4e8e6b7f0ab2df7b03ad73ed894377c31b90bfbc5a88f3b5cadd3a760c"
+    },
+    "slot3-generation.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/slot3-generation.bin",
+      "length": 4,
+      "sha256": "f7a05e4e8e6b7f0ab2df7b03ad73ed894377c31b90bfbc5a88f3b5cadd3a760c"
+    },
+    "slot3-handle-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/slot3-handle-end.bin",
+      "length": 16,
+      "sha256": "6c5a9bdc5ed7f270829c241bba4dacb7ffd602fec15cdef3042ac677577630de"
+    },
+    "slot3-handle.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/slot3-handle.bin",
+      "length": 16,
+      "sha256": "6c5a9bdc5ed7f270829c241bba4dacb7ffd602fec15cdef3042ac677577630de"
+    },
+    "source-0x2c48d6c-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/source-0x2c48d6c-end.bin",
+      "length": 64,
+      "sha256": "b9ee1df1ce61586edb8eca6764d7df08bba00313db3452a6fece15b7d9e3a9c2"
+    },
+    "source-0x2c48d6c.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/source-0x2c48d6c.bin",
+      "length": 64,
+      "sha256": "b9ee1df1ce61586edb8eca6764d7df08bba00313db3452a6fece15b7d9e3a9c2"
+    },
+    "source-0x2c48f88-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/source-0x2c48f88-end.bin",
+      "length": 32,
+      "sha256": "26f9bf97dd00da3273523b6e8f420ab9b8315b4f0778fc22a147d86acab6f2a6"
+    },
+    "source-0x2c48f88.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/source-0x2c48f88.bin",
+      "length": 32,
+      "sha256": "26f9bf97dd00da3273523b6e8f420ab9b8315b4f0778fc22a147d86acab6f2a6"
+    },
+    "source-0x2c4971c-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/source-0x2c4971c-end.bin",
+      "length": 64,
+      "sha256": "dd798a400aaddabc3242e3b2f1646fdbeb1f8bb33752aee78c2f5d9c46600700"
+    },
+    "source-0x2c4971c.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/source-0x2c4971c.bin",
+      "length": 64,
+      "sha256": "dd798a400aaddabc3242e3b2f1646fdbeb1f8bb33752aee78c2f5d9c46600700"
+    },
+    "source-0x2d272a8-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/source-0x2d272a8-end.bin",
+      "length": 32,
+      "sha256": "a4dce1b173b128c59c3b596cd76c2ad4b829574fe996e7a6aca23bda2a955e8d"
+    },
+    "source-0x2d272a8.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/source-0x2d272a8.bin",
+      "length": 32,
+      "sha256": "a4dce1b173b128c59c3b596cd76c2ad4b829574fe996e7a6aca23bda2a955e8d"
+    },
+    "source-constructor36b9e68-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/source-constructor36b9e68-end.bin",
+      "length": 64,
+      "sha256": "79e9a54b0c0518dafae48c301c210d46fd52846fbeba70a07fb65c5464d40891"
+    },
+    "source-constructor36b9e68.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/source-constructor36b9e68.bin",
+      "length": 64,
+      "sha256": "79e9a54b0c0518dafae48c301c210d46fd52846fbeba70a07fb65c5464d40891"
+    },
+    "startup-thunk-cell-0x4b38440-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/startup-thunk-cell-0x4b38440-end.bin",
+      "length": 8,
+      "sha256": "58539e1bcafac6547d5678ee49585b159234ad398e3e26613e62fa0cf02dc43d"
+    },
+    "startup-thunk-cell-0x4b38440.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/startup-thunk-cell-0x4b38440.bin",
+      "length": 8,
+      "sha256": "58539e1bcafac6547d5678ee49585b159234ad398e3e26613e62fa0cf02dc43d"
+    },
+    "startup-thunk-cell-0x4b38470-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/startup-thunk-cell-0x4b38470-end.bin",
+      "length": 8,
+      "sha256": "b691a268b97325dda5b29150059ccc00805a1416df8e2cbdcdec5f3d0f0ee14c"
+    },
+    "startup-thunk-cell-0x4b38470.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/startup-thunk-cell-0x4b38470.bin",
+      "length": 8,
+      "sha256": "b691a268b97325dda5b29150059ccc00805a1416df8e2cbdcdec5f3d0f0ee14c"
+    },
+    "startup-thunk-cell-0x4b38550-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/startup-thunk-cell-0x4b38550-end.bin",
+      "length": 8,
+      "sha256": "6ca6d2e8e42ef96769bb60db8cd5c945ce01087cd03f9ee14f06f205b735304d"
+    },
+    "startup-thunk-cell-0x4b38550.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/startup-thunk-cell-0x4b38550.bin",
+      "length": 8,
+      "sha256": "6ca6d2e8e42ef96769bb60db8cd5c945ce01087cd03f9ee14f06f205b735304d"
+    },
+    "startup-thunk-cell-0x4b38590-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/startup-thunk-cell-0x4b38590-end.bin",
+      "length": 8,
+      "sha256": "130f7322f78abe81407ceb069c9d0972dbffbdd7dfa055f1fe007ec654b572f9"
+    },
+    "startup-thunk-cell-0x4b38590.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/startup-thunk-cell-0x4b38590.bin",
+      "length": 8,
+      "sha256": "130f7322f78abe81407ceb069c9d0972dbffbdd7dfa055f1fe007ec654b572f9"
+    },
+    "startup-thunk-cell-target-0x4b38440-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/startup-thunk-cell-target-0x4b38440-end.bin",
+      "length": 64,
+      "sha256": "d4710d2b1b29ef1d2add15986f0d65c18b2f1fe081fa2d835b864a619c62f744"
+    },
+    "startup-thunk-cell-target-0x4b38440.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/startup-thunk-cell-target-0x4b38440.bin",
+      "length": 64,
+      "sha256": "d4710d2b1b29ef1d2add15986f0d65c18b2f1fe081fa2d835b864a619c62f744"
+    },
+    "startup-thunk-cell-target-0x4b38470-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/startup-thunk-cell-target-0x4b38470-end.bin",
+      "length": 64,
+      "sha256": "6f68975f59676b9c201ec05986851112a69797beadbd529917a205a7f69e0249"
+    },
+    "startup-thunk-cell-target-0x4b38470.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/startup-thunk-cell-target-0x4b38470.bin",
+      "length": 64,
+      "sha256": "6f68975f59676b9c201ec05986851112a69797beadbd529917a205a7f69e0249"
+    },
+    "startup-thunk-cell-target-0x4b38550-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/startup-thunk-cell-target-0x4b38550-end.bin",
+      "length": 64,
+      "sha256": "c0602783a27c10ee196fbde567b55804df91e028d6ee335a8f3f03224dc7acfb"
+    },
+    "startup-thunk-cell-target-0x4b38550.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/startup-thunk-cell-target-0x4b38550.bin",
+      "length": 64,
+      "sha256": "c0602783a27c10ee196fbde567b55804df91e028d6ee335a8f3f03224dc7acfb"
+    },
+    "startup-thunk-cell-target-0x4b38590-end.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/startup-thunk-cell-target-0x4b38590-end.bin",
+      "length": 64,
+      "sha256": "75226c1a476a97fed372723cbb9edc68afa035aafb762a030c93a0d4c2d7d5f2"
+    },
+    "startup-thunk-cell-target-0x4b38590.bin": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/startup-thunk-cell-target-0x4b38590.bin",
+      "length": 64,
+      "sha256": "75226c1a476a97fed372723cbb9edc68afa035aafb762a030c93a0d4c2d7d5f2"
+    },
+    "summary.json": {
+      "url": "/reference/native-entities/jungle-startup-dispatch/summary.json",
+      "length": 23827,
+      "sha256": "3d26c3df0b47a087cb99f1e2507f7fc677cdce19704b98120c54c2deba9cd05d"
+    }
+  },
+  "source": [
+    {
+      "rva": "0x36b9e68",
+      "length": 52,
+      "bytesHex": "fe57bea9f44f01a9f30300aa2df0ff97289000b00900ecd200e4006f08613791744208917f2a02b9691201f9680200f96086803d",
+      "sha256": "01c071bd61a2c1158f3c95ac5e09e6112bf649143d0f35b71152bb75932d5ec3"
+    },
+    {
+      "rva": "0x36b7904",
+      "length": 12,
+      "bytesHex": "08a400b0013942f920001fd6",
+      "sha256": "60d4585073b40bd5ca27e1a50ef73cf1fe578404788d713b8d960d8bccb6a612"
+    },
+    {
+      "rva": "0x36b8a74",
+      "length": 12,
+      "bytesHex": "08a4009002c942f940001fd6",
+      "sha256": "dec2835b3acd0d9db8627c55346bba537cf7358439456635574854d23b7eee09"
+    },
+    {
+      "rva": "0x36b6e8c",
+      "length": 12,
+      "bytesHex": "08a400d0022142f940001fd6",
+      "sha256": "e0d0772b6ba3703492824280ea70271c11b2ce18a426beb1b2722fbe374f7dd8"
+    },
+    {
+      "rva": "0x36b80d4",
+      "length": 12,
+      "bytesHex": "08a4009001a942f920001fd6",
+      "sha256": "754b2054427c9d1f752aba542e5cf00450372636e5397adf69413de72a6e0ae7"
+    },
+    {
+      "rva": "0x36b77d0",
+      "length": 308,
+      "bytesHex": "fe0f1ef8f44f01a908a400b0f30300aa08b142f900013fd680080036a89c00f06000905261c20091e01ba07208e144f900013fd608a400b0e00313aa087d41f900013fd668824a390807003568d24039c806003568e241b934aa00b069de41b91f050071694202b9eb00005400050011881a42f900013fd6684242b90821200b684202b968f241b969ee41b91f050071694602b9eb00005400050011881a42f900013fd6684642b90821200b684602b908a400b069fe41b9e00313aa2100805234008052086942f9695202b900013fd608a400b0615642b9e00313aa087541f900013fd6680240f974d20039e00313aae1031f2a086d40f900013fd6c8970090c9a700b0e10313aa08f947f9080140f9080140f908dd41f9004540f928dd43f900013fd67f9e02b9f44f41a9fe0742f8c0035fd6",
+      "sha256": "a8f5867733553f4774f92604ae984af9bc099f80dbbb80a1e0cf6c999772ff85"
+    },
+    {
+      "rva": "0x36b8498",
+      "length": 1680,
+      "bytesHex": "ff8304d1fd7b0ca9fc6f0da9fa670ea9f85f0fa9f65710a9f44f11a948a800b009d04039f603012ae1830032f50300aa003040b9211d78b3082146f900013fd6df06007161000054a8d240392821003408a40090e00315aab33240b9089942f900013fd648a800b0e103002ae003132a08bd46f900013fd61a9d00901300eed2ff7f00a9484343f9f30b00f9e0030091e10315aa00013fd6a82a4129a94242b9ff7f05a9abc641b9f33300f9e00340f90c050011a83240b96901090bab624939ea0b00b9ac0a00b9400100b40c0c40b99f010a6be1000054e083c03ce02b00f9e083853c0a0840b94a0500110a0800b9ffa30d290800ecd2eba30139ffa70139e9ff0e29ff7f08a9e84b00f9ff9b00b9ff9f00b9ff7f0aa9e85b00f9ffbb00b9ffbf00b9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd608a40090086142f9e00315aa00013fd6dba30090f343019174420191b7020291e07b00b9682f43f9e00314aae10317aa00013fd673c20091b8820291682f43f9e00313aae10318aa00013fd6a89700f0df0a0071e9179f1a08f947f9e9a701390900eed21c0140f9880340f9ff7f00a9e90b00f919f541f9484343f9e0030091e10315aa00013fd6a82a412969a500b008050011296943f9ea0b00b9a80a00b9e1030091e2430191e00319aa20013fd6e00340f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e8a7413968040034890340f90a00eed2a83240b9ff7f00a939f541f9ea0b00f9e84b00b9484343f9e0030091e10315aa00013fd6a82a412969a500b008050011297943f9ea0b00b9a80a00b9e1030091e2230191e00319aa20013fd6e00340f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd699a500f0df060071e1070054a87a40b91f0500710b01005448a800b0a03240b9a14242b908b546f92200805200013fd6350000140800ecd2ffff00a9ff2300b9f6030091e80f00f9ff2700b9ffff02a9e81f00f9ff4300b9ff4700b9a83240b9d5220091692f43f9e80300b9e00315aae10318aa20013fd6d6a20091682f43f9e00316aae10317aa00013fd648a800b008b946f9e003009100013fd608008012e94740b9080500111f01096ba3ffff54ff4700b9e84340b9a8000034281b47f9ff4300b9e00316aa00013fd608008012df7e00a9df0a00f9e92740b9080500111f01096ba3ffff54ff2700b9e82340b9a8000034281b47f9ff2300b9e00315aa00013fd608008012e9bf40b9080500111f01096ba3ffff54ffbf00b9e8bb40b9a8000034281b47f9ffbb00b9e00314aa00013fd6080080129f7e00a99f0a00f9e99f40b9080500111f01096ba3ffff54ff9f00b9e89b40b9a8000034281b47f9ff9b00b9e00313aa00013fd6e02b40f97f7e00a97f0a00f9800100b4080c40b9e95b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f44f51a9f65750a9f85f4fa9fa674ea9fc6f4da9fd7b4ca9ff830491c0035fd60b000014ff7f05a9ff3300f942c1a497bf7e00a9bf0a00f93fc1a497df7e00a9df0a00f93cc1a49701000014ff7f00a9ff0b00f938c1a497f30300aae00300911a000094150000147f7e00a97f0a00f931c1a4979f7e00a99f0a00f92ec1a4970200001405000014f30300aae0030091e30dd79709000014f30300aaff7f00a9ff0b00f905000014ff7f00a9ff0b00f926ada497f30300aae043019141fbff97e00313aa21ada497fe57bea9f44f01a9f30300aa08008012694640b9080500111f01096ba3ffff547f4600b974a20091684240b995a500f0a8000034a81a47f97f4200b9e00314aa00013fd6080080129f7e00a99f0a00f9692640b9080500111f01096ba3ffff547f2600b974220091682240b9a8000034a81a47f97f2200b9e00314aa00013fd69f7e00a99f0a00f9f44f41a9fe57c2a8c0035fd6010000149f7e00a99f0a00f9f3c0a49708a4009002c942f940001fd6ff0302d1fd7b02a9fc6f03a9fa6704a9f85f05a9f65706a9f44f07a9a89c00d0f30301aaf40300aa01c00091e000905208e144f9e01ba07200013fd6750240f9151000b4a80e40b9690a40b91f01096b810f0054a85a40b91f050071210f0054a86640f908c945391f090071a10e0054680e40f9680e00b4090d40b96a2240b93f010a6be10d0054095940b929011e323f110071610d0054a9ae40f9290d00b42a0d40b9ab6241b9",
+      "sha256": "22a52e775cbf0db8cf84a53fabd822abe098efb4fce991059dd31b1608137c33"
+    },
+    {
+      "rva": "0x36b8078",
+      "length": 92,
+      "bytesHex": "fe4fbfa908a40090f30300aa08b142f900013fd6e001003668f241b9e0031f2a69ee41b91f01007120d9407a4d010054684642b91f010071ec00005408a40090e00313aa011d41f9fe4fc1a820001fd620008052fe4fc1a8c0035fd6",
+      "sha256": "1caadfe4490f19ec0ee44765117b4bd041cdf10d802998e369ab495708e1ef45"
+    },
+    {
+      "rva": "0x36b80e0",
+      "length": 144,
+      "bytesHex": "fe57bea9f44f01a9b59700f0083442b9f30300aaf4a300f0b5fa47f91f0500714b010054a80240f9080140f9000142f9887e40f900013fd6683642b9094c40b93f01086bab010054683a42b91f0500718b010054a80240f9080140f9000142f9887e40f900013fd6683a42b9094c40b93f01086b6d000054e0031f2a0200001420008052f44f41a9fe57c2a8c0035fd6",
+      "sha256": "89b360a1ecb2a83616f03e8ed47353ec0979cca26784f3fc7d9cd94c286b5579"
+    },
+    {
+      "rva": "0x36b7fb0",
+      "length": 104,
+      "bytesHex": "08f441b91f0500714b01005409e047394901003469a6009029612991290140f9290140f929d141f92a0102910900001400008012c0035fd6c99700900af0089129f947f9290140f9290140f929d141f94a0140b9298140b908010a4b087da80a0001090bc0035fd6",
+      "sha256": "322e425c29a6d89d18e2290c3cda575dbae1cd253579d30a5ece333f59fb2180"
+    },
+    {
+      "rva": "0x36b7b5c",
+      "length": 100,
+      "bytesHex": "e80300aa007440b90a1d40f9095540b93f0500716b020054e9031faa4a210091080000146b7540b90c5580b96001000b290500914a6100913f010ceb2a0100544b815ff82bffffb46c0d40b94d0140b99f010d6b80feff54eb031f2af3ffff17c0035fd6",
+      "sha256": "ed3f1007c3ed0c5b52982a53d4daea75c37a1d52c8bb5385abeb95b7c4653133"
+    },
+    {
+      "rva": "0x36a53d0",
+      "length": 8,
+      "bytesHex": "00400091c0035fd6",
+      "sha256": "d60c548e22f29b67a32d78da1ca68084585d4bea1d736e16b6ce6a98526be6c7"
+    },
+    {
+      "rva": "0x3d68fb4",
+      "length": 160,
+      "bytesHex": "0800ecd2ff0b01f9ff0701f974020591ff2302b9e80f01f9ff2702b9685e41b91f050071eb0300540805088bf5031faa18f17dd3996e00901a6b009008000014006975f8080040f9086540f900013fd6b56200911f0315eb40020054880240f9006975f860ffffb40801158b090c40b9080940b93f01086bc1feff5428a342f900013fd6880240f9c0fd07370101158b489346f9e023089100013fd6edffff17",
+      "sha256": "b3231ee83d630c7006cc0e07ed6583405da94ad789319119a7bb27d6ce65519b"
+    }
+  ],
+  "fixtureProgram": {
+    "path": "/Users/teodev/Developer/web-honor-of-kings/tools/extraction/native_jungle_startup_dispatch_fixture.py",
+    "sha256": "fa104da667be2c2b17ad05b30ca68d52fe6f8b93a772636c009fd38c9a151a27"
+  },
+  "fixtures": [
+    {
+      "delayMs": 0,
+      "displayDelayMs": 0,
+      "activeBefore": false,
+      "trigger": false,
+      "minimum": 0,
+      "maximum": 0,
+      "difficulty": 1,
+      "activeAfter": true,
+      "countdownAfter": 0,
+      "finiteCountAfter": 0,
+      "spawnCountAfter": 0,
+      "countdownEnabledAfter": true,
+      "calls": [
+        "debug",
+        "base-member-reset",
+        "countdown-gate",
+        "member-selection",
+        "actual-D8-body",
+        "presentation-active",
+        "presentation-invalid-time",
+        "handle-init",
+        "empty-vector-copy",
+        "empty-vector-copy",
+        "handle-init",
+        "state-notification",
+        "map-registration"
+      ],
+      "notifications": [
+        {
+          "rawHex": "00000000000000000000000000000000000000000000007001000000000000003d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "countdownEnabled": 1,
+          "flagEqualsTwo": 0,
+          "groupId": 61,
+          "delayPlusDisplayMs": 0,
+          "selectedMemberCount": 0
+        }
+      ]
+    },
+    {
+      "delayMs": 0,
+      "displayDelayMs": 2000,
+      "activeBefore": false,
+      "trigger": false,
+      "minimum": 0,
+      "maximum": 0,
+      "difficulty": 1,
+      "activeAfter": true,
+      "countdownAfter": 0,
+      "finiteCountAfter": 0,
+      "spawnCountAfter": 0,
+      "countdownEnabledAfter": true,
+      "calls": [
+        "debug",
+        "base-member-reset",
+        "countdown-gate",
+        "member-selection",
+        "actual-D8-body",
+        "presentation-active",
+        "presentation-invalid-time",
+        "handle-init",
+        "empty-vector-copy",
+        "empty-vector-copy",
+        "handle-init",
+        "state-notification",
+        "map-registration"
+      ],
+      "notifications": [
+        {
+          "rawHex": "00000000000000000000000000000000000000000000007001000000000000003d000000d0070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "countdownEnabled": 1,
+          "flagEqualsTwo": 0,
+          "groupId": 61,
+          "delayPlusDisplayMs": 2000,
+          "selectedMemberCount": 0
+        }
+      ]
+    },
+    {
+      "delayMs": 1,
+      "displayDelayMs": 2000,
+      "activeBefore": false,
+      "trigger": false,
+      "minimum": 0,
+      "maximum": 0,
+      "difficulty": 1,
+      "activeAfter": true,
+      "countdownAfter": 1,
+      "finiteCountAfter": 0,
+      "spawnCountAfter": 0,
+      "countdownEnabledAfter": true,
+      "calls": [
+        "debug",
+        "base-member-reset",
+        "countdown-gate",
+        "member-selection",
+        "actual-D8-body",
+        "presentation-active",
+        "presentation-invalid-time",
+        "handle-init",
+        "empty-vector-copy",
+        "empty-vector-copy",
+        "handle-init",
+        "state-notification",
+        "map-registration"
+      ],
+      "notifications": [
+        {
+          "rawHex": "00000000000000000000000000000000000000000000007001000000000000003d000000d1070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "countdownEnabled": 1,
+          "flagEqualsTwo": 0,
+          "groupId": 61,
+          "delayPlusDisplayMs": 2001,
+          "selectedMemberCount": 0
+        }
+      ]
+    },
+    {
+      "delayMs": 28067,
+      "displayDelayMs": 2000,
+      "activeBefore": false,
+      "trigger": false,
+      "minimum": 0,
+      "maximum": 0,
+      "difficulty": 1,
+      "activeAfter": true,
+      "countdownAfter": 28067,
+      "finiteCountAfter": 0,
+      "spawnCountAfter": 0,
+      "countdownEnabledAfter": true,
+      "calls": [
+        "debug",
+        "base-member-reset",
+        "countdown-gate",
+        "member-selection",
+        "actual-D8-body",
+        "presentation-active",
+        "presentation-invalid-time",
+        "handle-init",
+        "empty-vector-copy",
+        "empty-vector-copy",
+        "handle-init",
+        "state-notification",
+        "map-registration"
+      ],
+      "notifications": [
+        {
+          "rawHex": "00000000000000000000000000000000000000000000007001000000000000003d00000073750000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "countdownEnabled": 1,
+          "flagEqualsTwo": 0,
+          "groupId": 61,
+          "delayPlusDisplayMs": 30067,
+          "selectedMemberCount": 0
+        }
+      ]
+    },
+    {
+      "delayMs": 30000,
+      "displayDelayMs": 0,
+      "activeBefore": false,
+      "trigger": false,
+      "minimum": 0,
+      "maximum": 0,
+      "difficulty": 1,
+      "activeAfter": true,
+      "countdownAfter": 30000,
+      "finiteCountAfter": 0,
+      "spawnCountAfter": 0,
+      "countdownEnabledAfter": true,
+      "calls": [
+        "debug",
+        "base-member-reset",
+        "countdown-gate",
+        "member-selection",
+        "actual-D8-body",
+        "presentation-active",
+        "presentation-invalid-time",
+        "handle-init",
+        "empty-vector-copy",
+        "empty-vector-copy",
+        "handle-init",
+        "state-notification",
+        "map-registration"
+      ],
+      "notifications": [
+        {
+          "rawHex": "00000000000000000000000000000000000000000000007001000000000000003d00000030750000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "countdownEnabled": 1,
+          "flagEqualsTwo": 0,
+          "groupId": 61,
+          "delayPlusDisplayMs": 30000,
+          "selectedMemberCount": 0
+        }
+      ]
+    },
+    {
+      "delayMs": 28067,
+      "displayDelayMs": 2000,
+      "activeBefore": true,
+      "trigger": false,
+      "minimum": 0,
+      "maximum": 0,
+      "difficulty": 1,
+      "activeAfter": true,
+      "countdownAfter": 0,
+      "finiteCountAfter": 0,
+      "spawnCountAfter": 0,
+      "countdownEnabledAfter": false,
+      "calls": [
+        "debug",
+        "base-member-reset"
+      ],
+      "notifications": []
+    },
+    {
+      "delayMs": 28067,
+      "displayDelayMs": 2000,
+      "activeBefore": false,
+      "trigger": true,
+      "minimum": 0,
+      "maximum": 0,
+      "difficulty": 1,
+      "activeAfter": false,
+      "countdownAfter": 0,
+      "finiteCountAfter": 0,
+      "spawnCountAfter": 0,
+      "countdownEnabledAfter": false,
+      "calls": [
+        "debug",
+        "base-member-reset"
+      ],
+      "notifications": []
+    },
+    {
+      "delayMs": 28067,
+      "displayDelayMs": 2000,
+      "activeBefore": false,
+      "trigger": false,
+      "minimum": 2,
+      "maximum": 0,
+      "difficulty": 1,
+      "activeAfter": false,
+      "countdownAfter": 0,
+      "finiteCountAfter": 0,
+      "spawnCountAfter": 0,
+      "countdownEnabledAfter": false,
+      "calls": [],
+      "notifications": []
+    },
+    {
+      "delayMs": 28067,
+      "displayDelayMs": 2000,
+      "activeBefore": false,
+      "trigger": false,
+      "minimum": 1,
+      "maximum": 3,
+      "difficulty": 3,
+      "activeAfter": true,
+      "countdownAfter": 28067,
+      "finiteCountAfter": 0,
+      "spawnCountAfter": 0,
+      "countdownEnabledAfter": true,
+      "calls": [
+        "debug",
+        "base-member-reset",
+        "countdown-gate",
+        "member-selection",
+        "actual-D8-body",
+        "presentation-active",
+        "presentation-invalid-time",
+        "handle-init",
+        "empty-vector-copy",
+        "empty-vector-copy",
+        "handle-init",
+        "state-notification",
+        "map-registration"
+      ],
+      "notifications": [
+        {
+          "rawHex": "00000000000000000000000000000000000000000000007001000000000000003d00000073750000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "countdownEnabled": 1,
+          "flagEqualsTwo": 0,
+          "groupId": 61,
+          "delayPlusDisplayMs": 30067,
+          "selectedMemberCount": 0
+        }
+      ]
+    },
+    {
+      "delayMs": 28067,
+      "displayDelayMs": 2000,
+      "activeBefore": false,
+      "trigger": false,
+      "minimum": 1,
+      "maximum": 3,
+      "difficulty": 4,
+      "activeAfter": false,
+      "countdownAfter": 0,
+      "finiteCountAfter": 0,
+      "spawnCountAfter": 0,
+      "countdownEnabledAfter": false,
+      "calls": [],
+      "notifications": []
+    }
+  ],
+  "notificationFields": {
+    "countdownEnabledOffset": 24,
+    "flagEqualsTwoOffset": 25,
+    "groupIdOffset": 32,
+    "delayPlusDisplayMsOffset": 36,
+    "selectedMemberCountOffset": 40
+  },
+  "fixtureContract": {
+    "originalWholeStartUp": true,
+    "actualCtorSelectedD8Body": true,
+    "targetCalls": 0,
+    "ordinaryUnlimitedNoRandomZeroPreDisplay": true,
+    "recordingBoundaries": [
+      "base reset",
+      "member selection",
+      "countdown gate side effect",
+      "handle initialization",
+      "empty vector copy",
+      "presentation callbacks",
+      "state notification receiver",
+      "map registration receiver"
+    ],
+    "externalCallbacksNonreentrant": true,
+    "currentOwnedGroupObserved": false
+  },
+  "limits": [
+    "Actual scene lifecycle invocation and absolute match-clock origin remain unclosed.",
+    "MapWrapper source slice3d68fb4..69054 uses a valid-handle/chance-gated C8 startup loop over140; this is static caller evidence, not full scene execution or registration-order proof.",
+    "Notification packages countdown240 plus DisplayDelay1c4 without changing timer countdown; its downstream presentation/activation effect remains separate.",
+    "No actor birth, current monster installation, availability, death/recycle, objective switches or normal Game scheduler admitted.",
+    "Earlier proofs remain unchanged. Their timer/difficulty source observations are separate; their synthetic zero-delta Startup result is superseded."
+  ]
+}

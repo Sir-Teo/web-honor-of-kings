@@ -1,0 +1,169 @@
+#ifdef VERTEX
+#version 300 es
+
+#define HLSLCC_ENABLE_UNIFORM_BUFFERS 1
+#if HLSLCC_ENABLE_UNIFORM_BUFFERS
+#define UNITY_UNIFORM
+#else
+#define UNITY_UNIFORM uniform
+#endif
+#define UNITY_SUPPORTS_UNIFORM_LOCATION 1
+#if UNITY_SUPPORTS_UNIFORM_LOCATION
+#define UNITY_LOCATION(x) layout(location = x)
+#define UNITY_BINDING(x) layout(binding = x, std140)
+#else
+#define UNITY_LOCATION(x)
+#define UNITY_BINDING(x) layout(std140)
+#endif
+uniform 	vec3 _WorldSpaceCameraPos;
+uniform 	vec4 hlslcc_mtx4x4unity_ObjectToWorld[4];
+uniform 	vec4 hlslcc_mtx4x4unity_MatrixVP[4];
+uniform 	vec4 _FogParam;
+uniform 	vec4 _InvSceneSize;
+uniform 	vec4 _FogOfWarParam;
+uniform 	mediump vec4 _FogOfWarColor;
+uniform 	mediump float _FogOfWarAlphaMultiplier;
+uniform 	vec4 _AlbedoMap_ST;
+in highp vec4 in_POSITION0;
+in highp vec4 in_TEXCOORD0;
+out highp vec2 vs_TEXCOORD0;
+out mediump float vs_TEXCOORD1;
+out mediump vec3 vs_TEXCOORD2;
+out highp vec3 vs_TEXCOORD3;
+vec4 u_xlat0;
+vec4 u_xlat1;
+vec4 u_xlat2;
+mediump float u_xlat16_3;
+mediump float u_xlat16_7;
+float u_xlat12;
+void main()
+{
+    u_xlat0 = in_POSITION0.yyyy * hlslcc_mtx4x4unity_ObjectToWorld[1];
+    u_xlat0 = hlslcc_mtx4x4unity_ObjectToWorld[0] * in_POSITION0.xxxx + u_xlat0;
+    u_xlat0 = hlslcc_mtx4x4unity_ObjectToWorld[2] * in_POSITION0.zzzz + u_xlat0;
+    u_xlat1 = u_xlat0 + hlslcc_mtx4x4unity_ObjectToWorld[3];
+    u_xlat0.xyz = hlslcc_mtx4x4unity_ObjectToWorld[3].xyz * in_POSITION0.www + u_xlat0.xyz;
+    u_xlat2 = u_xlat1.yyyy * hlslcc_mtx4x4unity_MatrixVP[1];
+    u_xlat2 = hlslcc_mtx4x4unity_MatrixVP[0] * u_xlat1.xxxx + u_xlat2;
+    u_xlat2 = hlslcc_mtx4x4unity_MatrixVP[2] * u_xlat1.zzzz + u_xlat2;
+    gl_Position = hlslcc_mtx4x4unity_MatrixVP[3] * u_xlat1.wwww + u_xlat2;
+    vs_TEXCOORD0.xy = in_TEXCOORD0.xy * _AlbedoMap_ST.xy + _AlbedoMap_ST.zw;
+    u_xlat1.xyz = (-u_xlat0.xyz) + _WorldSpaceCameraPos.xyz;
+    u_xlat12 = dot(u_xlat1.xyz, u_xlat1.xyz);
+    u_xlat0.w = sqrt(u_xlat12);
+    u_xlat1.xy = u_xlat0.wy + (-_FogParam.xz);
+    u_xlat12 = u_xlat0.w + (-_FogOfWarParam.x);
+    u_xlat12 = u_xlat12 / _FogOfWarParam.y;
+    u_xlat12 = clamp(u_xlat12, 0.0, 1.0);
+    u_xlat1.xy = u_xlat1.xy / _FogParam.yw;
+    u_xlat1.xy = clamp(u_xlat1.xy, 0.0, 1.0);
+    u_xlat16_3 = u_xlat1.y + u_xlat1.x;
+    vs_TEXCOORD1 = min(u_xlat16_3, 1.0);
+    u_xlat1.x = u_xlat0.y + (-_FogOfWarParam.z);
+    u_xlat1.x = u_xlat1.x / _FogOfWarParam.w;
+    u_xlat1.x = clamp(u_xlat1.x, 0.0, 1.0);
+    u_xlat16_3 = u_xlat12 + u_xlat1.x;
+    u_xlat16_3 = min(u_xlat16_3, 1.0);
+    u_xlat16_7 = _FogOfWarColor.w * _FogOfWarAlphaMultiplier;
+    u_xlat16_7 = clamp(u_xlat16_7, 0.0, 1.0);
+    vs_TEXCOORD2.z = u_xlat16_7 * u_xlat16_3;
+    u_xlat1.xy = u_xlat0.xz + (-_InvSceneSize.zw);
+    vs_TEXCOORD3.xyz = u_xlat0.xyz;
+    u_xlat0.xy = u_xlat1.xy * _InvSceneSize.xy + vec2(0.5, 0.5);
+    vs_TEXCOORD2.xy = u_xlat0.xy;
+    return;
+}
+
+#endif
+#ifdef FRAGMENT
+#version 300 es
+
+precision highp float;
+precision highp int;
+#define HLSLCC_ENABLE_UNIFORM_BUFFERS 1
+#if HLSLCC_ENABLE_UNIFORM_BUFFERS
+#define UNITY_UNIFORM
+#else
+#define UNITY_UNIFORM uniform
+#endif
+#define UNITY_SUPPORTS_UNIFORM_LOCATION 1
+#if UNITY_SUPPORTS_UNIFORM_LOCATION
+#define UNITY_LOCATION(x) layout(location = x)
+#define UNITY_BINDING(x) layout(binding = x, std140)
+#else
+#define UNITY_LOCATION(x)
+#define UNITY_BINDING(x) layout(std140)
+#endif
+uniform 	mediump vec4 _FogColor;
+uniform 	vec4 _Global_PartitionedFogWorldPositionParams;
+uniform 	mediump vec4 _FogOfWarColor;
+uniform 	mediump float _FogOfWarAlphaMultiplier;
+uniform 	mediump vec4 _FogOfWarSceneColor;
+uniform 	mediump vec3 _ExposureColor;
+uniform 	mediump vec4 g_ExposureScale;
+uniform 	mediump vec4 hlslcc_mtx4x4g_ColorMatrix[4];
+UNITY_LOCATION(0) uniform mediump sampler2D _AlbedoMap;
+UNITY_LOCATION(1) uniform mediump sampler2D _Global_PartitionedFogTexture;
+UNITY_LOCATION(2) uniform mediump sampler2D _FogOfWar;
+in highp vec2 vs_TEXCOORD0;
+in mediump float vs_TEXCOORD1;
+in mediump vec3 vs_TEXCOORD2;
+in highp vec3 vs_TEXCOORD3;
+layout(location = 0) out mediump vec4 SV_Target0;
+mediump vec4 u_xlat16_0;
+bool u_xlatb0;
+vec2 u_xlat1;
+mediump vec4 u_xlat16_1;
+mediump vec3 u_xlat16_2;
+mediump vec3 u_xlat16_3;
+mediump vec3 u_xlat16_4;
+mediump vec3 u_xlat16_5;
+bool u_xlatb6;
+mediump vec3 u_xlat16_8;
+mediump float u_xlat16_19;
+mediump float u_xlat16_20;
+void main()
+{
+    u_xlat16_0 = texture(_AlbedoMap, vs_TEXCOORD0.xy);
+    u_xlat1.xy = vs_TEXCOORD3.xz + _Global_PartitionedFogWorldPositionParams.zw;
+    u_xlat1.xy = u_xlat1.xy * _Global_PartitionedFogWorldPositionParams.xy;
+    u_xlat16_1 = texture(_Global_PartitionedFogTexture, u_xlat1.xy);
+    u_xlat16_2.x = u_xlat16_1.w * vs_TEXCOORD1;
+    u_xlat16_8.xyz = u_xlat16_1.xyz * _FogColor.xyz + (-u_xlat16_0.xyz);
+    u_xlat16_2.xyz = u_xlat16_2.xxx * u_xlat16_8.xyz + u_xlat16_0.xyz;
+    u_xlat16_0.x = texture(_FogOfWar, vs_TEXCOORD2.xy).y;
+    u_xlat16_20 = _FogOfWarColor.w * _FogOfWarAlphaMultiplier;
+    u_xlat16_20 = clamp(u_xlat16_20, 0.0, 1.0);
+    u_xlat16_20 = u_xlat16_0.x * u_xlat16_20;
+    u_xlat16_3.xyz = u_xlat16_2.xyz * _FogOfWarSceneColor.xyz + (-u_xlat16_2.xyz);
+    u_xlat16_2.xyz = vec3(u_xlat16_20) * u_xlat16_3.xyz + u_xlat16_2.xyz;
+    u_xlat16_20 = u_xlat16_0.x * vs_TEXCOORD2.z;
+    u_xlat16_3.xyz = (-u_xlat16_2.xyz) + _FogOfWarColor.xyz;
+    u_xlat16_2.xyz = vec3(u_xlat16_20) * u_xlat16_3.xyz + u_xlat16_2.xyz;
+    u_xlat16_2.xyz = u_xlat16_2.xyz * _ExposureColor.xyz;
+    u_xlatb0 = 0.0<hlslcc_mtx4x4g_ColorMatrix[3].w;
+    u_xlat16_3.xyz = u_xlat16_2.xyz * vec3(0.305306017, 0.305306017, 0.305306017) + vec3(0.682171106, 0.682171106, 0.682171106);
+    u_xlat16_3.xyz = u_xlat16_2.xyz * u_xlat16_3.xyz + vec3(0.0125228781, 0.0125228781, 0.0125228781);
+    u_xlat16_3.xyz = u_xlat16_2.xyz * u_xlat16_3.xyz;
+    u_xlat16_4.xyz = g_ExposureScale.xyz + vec3(1.0, 1.0, 1.0);
+    u_xlat16_3.xyz = u_xlat16_3.xyz * u_xlat16_4.xyz;
+    u_xlat16_3.xyz = u_xlat16_3.xyz * _ExposureColor.xyz;
+    if(u_xlatb0){
+        u_xlat16_4.xyz = u_xlat16_3.xyz * vec3(0.5, 0.5, 0.5);
+        u_xlatb6 = 1.0>=g_ExposureScale.w;
+        u_xlat16_1.xyz = (bool(u_xlatb6)) ? u_xlat16_3.xyz : u_xlat16_4.xyz;
+        u_xlat16_19 = u_xlat16_0.w * u_xlat16_0.w;
+    } else {
+        u_xlat16_4.xyz = u_xlat16_3.xyz * vec3(0.532999992, 0.532999992, 0.532999992) + vec3(0.150999993, 0.150999993, 0.150999993);
+        u_xlat16_4.xyz = u_xlat16_3.xyz * u_xlat16_4.xyz;
+        u_xlat16_5.xyz = u_xlat16_3.xyz * vec3(0.526000023, 0.526000023, 0.526000023) + vec3(0.200000003, 0.200000003, 0.200000003);
+        u_xlat16_3.xyz = u_xlat16_3.xyz * u_xlat16_5.xyz + vec3(0.0270000007, 0.0270000007, 0.0270000007);
+        u_xlat16_1.xyz = u_xlat16_4.xyz / u_xlat16_3.xyz;
+        u_xlat16_19 = u_xlat16_0.w;
+    }
+    SV_Target0.xyz = (bool(u_xlatb0)) ? u_xlat16_1.xyz : u_xlat16_2.xyz;
+    SV_Target0.w = (u_xlatb0) ? u_xlat16_19 : u_xlat16_0.w;
+    return;
+}
+
+#endif

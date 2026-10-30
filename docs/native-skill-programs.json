@@ -1,0 +1,4537 @@
+{
+  "authority": "Shipped TDR references, native namespace/suffix rule, exact file-key joins and original AGE binary parser",
+  "version": {
+    "apkVersion": "12.1.1.6",
+    "runtimeEffectiveAssets": "Startup log records automatic 12.1.1.6\u219212.1.1.7 patch merge; active asset version not assumed identical to APK.",
+    "librarySha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86",
+    "metadataSha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+    "activeFilesMatchRetainedLibraryAndMetadata": true
+  },
+  "roots": [
+    {
+      "skillId": 14210,
+      "logicalPath": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/S1",
+      "fileKey": "b6dce0f3c45d047d"
+    },
+    {
+      "skillId": 14220,
+      "logicalPath": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/S2",
+      "fileKey": "358860a2070bc182"
+    },
+    {
+      "skillId": 14230,
+      "logicalPath": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/U1",
+      "fileKey": "f095c06a024f39f9"
+    },
+    {
+      "skillId": 16610,
+      "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/S1",
+      "fileKey": "d543aa2927487ae5"
+    },
+    {
+      "skillId": 16620,
+      "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/S2",
+      "fileKey": "d6c50950a43e303e"
+    },
+    {
+      "skillId": 16630,
+      "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/U1",
+      "fileKey": "93e986ef6115390c"
+    },
+    {
+      "skillId": 16910,
+      "logicalPath": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/S1",
+      "fileKey": "492bc9a83b49dab5"
+    },
+    {
+      "skillId": 16920,
+      "logicalPath": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/S2",
+      "fileKey": "4aad28cfd883b183"
+    },
+    {
+      "skillId": 16930,
+      "logicalPath": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/U1",
+      "fileKey": "0f72e931bd67af13"
+    }
+  ],
+  "counts": {
+    "programs": 20,
+    "tracks": 506,
+    "events": 532,
+    "programsWithExactEOFAndFooter1234": 20
+  },
+  "programs": [
+    {
+      "fileKey": "b6dce0f3c45d047d",
+      "logicalPath": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/S1",
+      "resolvedRawPath": "/RawAssets/Shared/Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/S1.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/b6dce0f3c45d047d.bin",
+      "bytes": 2027,
+      "sha256": "4b888ff9a45983216ee47173f5b469a3c668f7a99f4ce08d063642c5a4b8d759",
+      "declaredLengthMs": 1066,
+      "flags": 2,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        },
+        {
+          "name": "bullet2",
+          "value": 3
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 79,
+          "name": "targetdir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 21,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 7,
+          "nativeType": "AGE.SpawnBulletTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 641,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 663,
+                  "propertyIndex": 3,
+                  "byteLength": 58,
+                  "rawHex": "00350000007072656661625f636861726163746572732f7072656661625f6865726f2f3134325f63616977656e6a692f736b696c6c2f73316231",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 8,
+          "nativeType": "AGE.SpawnBulletTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 759,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 781,
+                  "propertyIndex": 3,
+                  "byteLength": 58,
+                  "rawHex": "00350000007072656661625f636861726163746572732f7072656661625f6865726f2f3134325f63616977656e6a692f736b696c6c2f73316232",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 9,
+          "nativeType": "AGE.SpawnBulletTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 877,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 899,
+                  "propertyIndex": 3,
+                  "byteLength": 58,
+                  "rawHex": "00350000007072656661625f636861726163746572732f7072656661625f6865726f2f3134325f63616977656e6a692f736b696c6c2f73316233",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 10,
+          "nativeType": "AGE.SpawnBulletTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 995,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 1017,
+                  "propertyIndex": 3,
+                  "byteLength": 58,
+                  "rawHex": "00350000007072656661625f636861726163746572732f7072656661625f6865726f2f3134325f63616977656e6a692f736b696c6c2f73316234",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b4"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 11,
+          "nativeType": "AGE.SpawnBulletTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1113,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 1135,
+                  "propertyIndex": 3,
+                  "byteLength": 58,
+                  "rawHex": "00350000007072656661625f636861726163746572732f7072656661625f6865726f2f3134325f63616977656e6a692f736b696c6c2f73316235",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b5"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 14,
+          "nativeType": "AGE.PlayHeroSoundTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1327,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 1349,
+                  "propertyIndex": 1,
+                  "byteLength": 24,
+                  "rawHex": "0013000000506c61795f4d65694c696e5f536b696c6c5f41",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Play_MeiLin_Skill_A"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fileKey": "358860a2070bc182",
+      "logicalPath": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/S2",
+      "resolvedRawPath": "/RawAssets/Shared/Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/S2.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/358860a2070bc182.bin",
+      "bytes": 1937,
+      "sha256": "9db7596a56f6ebdfe59bc6ca82f1ff63dfff792f866bf2711a8098c47ad86ff0",
+      "declaredLengthMs": 1000,
+      "flags": 2,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 64,
+          "name": "targetdir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 20,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 7,
+          "nativeType": "AGE.SpawnBulletTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 613,
+              "startMs": 200,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 635,
+                  "propertyIndex": 3,
+                  "byteLength": 58,
+                  "rawHex": "00350000007072656661625f636861726163746572732f7072656661625f6865726f2f3134325f63616977656e6a692f736b696c6c2f73326231",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_characters/prefab_hero/142_caiwenji/skill/s2b1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 10,
+          "nativeType": "AGE.PlayHeroSoundTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 834,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 856,
+                  "propertyIndex": 1,
+                  "byteLength": 27,
+                  "rawHex": "0016000000506c61795f4d65694c696e5f564f5f536b696c6c5f42",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Play_MeiLin_VO_Skill_B"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 12,
+          "nativeType": "AGE.PlayHeroSoundTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 962,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 984,
+                  "propertyIndex": 1,
+                  "byteLength": 26,
+                  "rawHex": "0015000000506c61795f4d65694c696e5f536b696c6c5f425f31",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Play_MeiLin_Skill_B_1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 13,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1041,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 14,
+          "nativeType": "AGE.TriggerParticleTick",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 13,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1115,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 1144,
+                  "propertyIndex": 6,
+                  "byteLength": 81,
+                  "rawHex": "004c0000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f4d65694c696e5f61747461636b5f7370656c6c30315f61",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/142_caiwenji/MeiLin_attack_spell01_a"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fileKey": "f095c06a024f39f9",
+      "logicalPath": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/U1",
+      "resolvedRawPath": "/RawAssets/Shared/Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/U1.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/f095c06a024f39f9.bin",
+      "bytes": 11523,
+      "sha256": "0d75f5969bc74da9543568519d0368f392f3903b89db9d2662413dbd1c06bf3f",
+      "declaredLengthMs": 3750,
+      "flags": 2,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        },
+        {
+          "name": "particle",
+          "value": 3
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 80,
+          "name": "targetdir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        },
+        {
+          "offset": 109,
+          "name": "_BulletDir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 87,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 5,
+          "nativeType": "AGE.HitTriggerTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 568,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 19,
+          "nativeType": "AGE.SpawnObjectDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1995,
+              "startMs": 300,
+              "durationMs": 3000,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 21,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 2170,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 22,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 2245,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 23,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 2320,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 28,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 2801,
+              "startMs": 300,
+              "durationMs": 3000,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 29,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 2886,
+              "startMs": 300,
+              "durationMs": 3000,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 34,
+          "nativeType": "AGE.PlayHeroSoundTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 3794,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 3816,
+                  "propertyIndex": 1,
+                  "byteLength": 27,
+                  "rawHex": "0016000000506c61795f4d65694c696e5f564f5f536b696c6c5f43",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Play_MeiLin_VO_Skill_C"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 61,
+          "nativeType": "AGE.FilterTargetDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 6895,
+              "startMs": 0,
+              "durationMs": 3311,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 62,
+          "nativeType": "AGE.SimpleSpawnBuffTick",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 61,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 6975,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fileKey": "d543aa2927487ae5",
+      "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/S1",
+      "resolvedRawPath": "/RawAssets/Shared/Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/S1.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/d543aa2927487ae5.bin",
+      "bytes": 608,
+      "sha256": "2f123f8bb0cdb4d48650895b6c3ec12e792e87f700567c181f58ce24b2fbbfd5",
+      "declaredLengthMs": 100,
+      "flags": 0,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        },
+        {
+          "name": "bullet2",
+          "value": 3
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 79,
+          "name": "targetdir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 7,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 1,
+          "nativeType": "AGE.HitTriggerTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 235,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 2,
+          "nativeType": "AGE.HitTriggerTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 313,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 4,
+          "nativeType": "AGE.PlayHeroSoundTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 419,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 441,
+                  "propertyIndex": 1,
+                  "byteLength": 28,
+                  "rawHex": "0017000000506c61795f5961536557616e675f536b696c6c5f415f31",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Play_YaSeWang_Skill_A_1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 5,
+          "nativeType": "AGE.PlayHeroSoundTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 500,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 522,
+                  "propertyIndex": 1,
+                  "byteLength": 29,
+                  "rawHex": "0018000000506c61795f5961536557616e675f564f5f536b696c6c5f41",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Play_YaSeWang_VO_Skill_A"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fileKey": "d6c50950a43e303e",
+      "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/S2",
+      "resolvedRawPath": "/RawAssets/Shared/Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/S2.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/d6c50950a43e303e.bin",
+      "bytes": 444,
+      "sha256": "5a2edc84bc7e397eac5c2170f7f95d77c306bf995fe1a59cef393286e4ea1f07",
+      "declaredLengthMs": 30,
+      "flags": 0,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 64,
+          "name": "_BulletDir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 4,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 1,
+          "nativeType": "AGE.SpawnBulletTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 177,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 199,
+                  "propertyIndex": 3,
+                  "byteLength": 58,
+                  "rawHex": "00350000007072656661625f636861726163746572732f7072656661625f6865726f2f3136365f7961736577616e672f736b696c6c2f73326230",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_characters/prefab_hero/166_yasewang/skill/s2b0"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 2,
+          "nativeType": "AGE.PlayHeroSoundTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 305,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 327,
+                  "propertyIndex": 1,
+                  "byteLength": 26,
+                  "rawHex": "0015000000506c61795f5961536557616e675f536b696c6c5f42",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Play_YaSeWang_Skill_B"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 3,
+          "nativeType": "AGE.PlayHeroSoundTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 384,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 406,
+                  "propertyIndex": 1,
+                  "byteLength": 29,
+                  "rawHex": "0018000000506c61795f5961536557616e675f564f5f536b696c6c5f42",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Play_YaSeWang_VO_Skill_B"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fileKey": "93e986ef6115390c",
+      "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/U1",
+      "resolvedRawPath": "/RawAssets/Shared/Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/U1.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/93e986ef6115390c.bin",
+      "bytes": 1660,
+      "sha256": "d0d381df4986895a83c6c98a94a84f37c61e1c1bd265fe79e4ddc7d9b139aa7d",
+      "declaredLengthMs": 2000,
+      "flags": 0,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 64,
+          "name": "_targetDir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 19,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 5,
+          "nativeType": "AGE.PlayAnimDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 478,
+              "startMs": 0,
+              "durationMs": 2000,
+              "properties": [
+                {
+                  "byteOffset": 500,
+                  "propertyIndex": 1,
+                  "byteLength": 11,
+                  "rawHex": "00060000005370656c6c33",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Spell3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 9,
+          "nativeType": "AGE.MoveActorDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 700,
+              "startMs": 150,
+              "durationMs": 200,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 13,
+          "nativeType": "AGE.PlayHeroSoundTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1117,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 1139,
+                  "propertyIndex": 1,
+                  "byteLength": 26,
+                  "rawHex": "0015000000506c61795f5961536557616e675f536b696c6c5f43",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Play_YaSeWang_Skill_C"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 14,
+          "nativeType": "AGE.HitTriggerTick",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 10,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1201,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 15,
+          "nativeType": "AGE.PlayHeroSoundTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1269,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 1291,
+                  "propertyIndex": 1,
+                  "byteLength": 29,
+                  "rawHex": "0018000000506c61795f5961536557616e675f564f5f536b696c6c5f43",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Play_YaSeWang_VO_Skill_C"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 16,
+          "nativeType": "AGE.TriggerParticleTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1351,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 1373,
+                  "propertyIndex": 6,
+                  "byteLength": 82,
+                  "rawHex": "004d0000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3136365f7961736577616e672f7869616e6779755f61747461636b30325f7370656c6c3033",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/166_yasewang/xiangyu_attack02_spell03"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 17,
+          "nativeType": "AGE.SpawnBulletTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1503,
+              "startMs": 350,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 1525,
+                  "propertyIndex": 3,
+                  "byteLength": 58,
+                  "rawHex": "00350000007072656661625f636861726163746572732f7072656661625f6865726f2f3136365f7961736577616e672f736b696c6c2f75316231",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_characters/prefab_hero/166_yasewang/skill/u1b1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 18,
+          "nativeType": "AGE.HitTriggerTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1614,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fileKey": "492bc9a83b49dab5",
+      "logicalPath": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/S1",
+      "resolvedRawPath": "/RawAssets/Shared/Prefab_Characters/Prefab_Hero/169_HouYi/skill/S1.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/492bc9a83b49dab5.bin",
+      "bytes": 703,
+      "sha256": "19165d052adacc6c49fb40c45e9d790a7fef7d87fd2f0e76f37f3a02580392d0",
+      "declaredLengthMs": 30,
+      "flags": 0,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        },
+        {
+          "name": "\u653b\u51fb\u8005",
+          "value": 3
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 81,
+          "name": "targetdir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 6,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 1,
+          "nativeType": "AGE.PlayHeroSoundTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 193,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 215,
+                  "propertyIndex": 1,
+                  "byteLength": 28,
+                  "rawHex": "0017000000506c61795f486f7559695f536b696c6c5f415f62756666",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Play_HouYi_Skill_A_buff"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 2,
+          "nativeType": "AGE.HitTriggerTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 274,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 3,
+          "nativeType": "AGE.TriggerParticleTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 332,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 364,
+                  "propertyIndex": 6,
+                  "byteLength": 76,
+                  "rawHex": "00470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3136395f486f7559692f686f7579695f61747461636b5f7370656c6c303164",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/169_HouYi/houyi_attack_spell01d"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fileKey": "4aad28cfd883b183",
+      "logicalPath": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/S2",
+      "resolvedRawPath": "/RawAssets/Shared/Prefab_Characters/Prefab_Hero/169_HouYi/skill/S2.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/4aad28cfd883b183.bin",
+      "bytes": 1556,
+      "sha256": "f0bf325fde6c020a7e749ec2073ebc51feb1eb268c9e39219e9bbfe012e9251e",
+      "declaredLengthMs": 1500,
+      "flags": 0,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        }
+      ],
+      "referenceParameters": [],
+      "trackCount": 18,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 7,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 557,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 8,
+          "nativeType": "AGE.PlayAnimDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 0,
+              "value": false
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 641,
+              "startMs": 0,
+              "durationMs": 1500,
+              "properties": [
+                {
+                  "byteOffset": 663,
+                  "propertyIndex": 1,
+                  "byteLength": 11,
+                  "rawHex": "00060000005370656c6c32",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Spell2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 9,
+          "nativeType": "AGE.PlayAnimDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 0,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 717,
+              "startMs": 0,
+              "durationMs": 1500,
+              "properties": [
+                {
+                  "byteOffset": 739,
+                  "propertyIndex": 1,
+                  "byteLength": 11,
+                  "rawHex": "00060000005370656c6c32",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Spell2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 11,
+          "nativeType": "AGE.TriggerParticleTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 870,
+              "startMs": 200,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 892,
+                  "propertyIndex": 6,
+                  "byteLength": 77,
+                  "rawHex": "00480000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3136395f486f7559692f686f7579695f61747461636b30315f7370656c6c3032",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/169_HouYi/houyi_attack01_spell02"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 14,
+          "nativeType": "AGE.SpawnBulletTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1111,
+              "startMs": 250,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 1133,
+                  "propertyIndex": 3,
+                  "byteLength": 55,
+                  "rawHex": "00320000007072656661625f636861726163746572732f7072656661625f6865726f2f3136395f486f7559692f736b696c6c2f73326231",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_characters/prefab_hero/169_HouYi/skill/s2b1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 15,
+          "nativeType": "AGE.PlayHeroSoundTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1219,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 1241,
+                  "propertyIndex": 1,
+                  "byteLength": 23,
+                  "rawHex": "0012000000506c61795f486f7559695f536b696c6c5f42",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Play_HouYi_Skill_B"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fileKey": "0f72e931bd67af13",
+      "logicalPath": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/U1",
+      "resolvedRawPath": "/RawAssets/Shared/Prefab_Characters/Prefab_Hero/169_HouYi/skill/U1.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/0f72e931bd67af13.bin",
+      "bytes": 1642,
+      "sha256": "c8f0ea5f9ed4e89042e605dbba5129b609eca6fd059edb3becb8153bcbd6d920",
+      "declaredLengthMs": 1200,
+      "flags": 0,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        },
+        {
+          "name": "bullet2",
+          "value": 3
+        },
+        {
+          "name": "\u653b\u51fb\u8005",
+          "value": 4
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 96,
+          "name": "targetdir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 20,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 6,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 546,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 8,
+          "nativeType": "AGE.PlayAnimDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 6,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 724,
+              "startMs": 0,
+              "durationMs": 1200,
+              "properties": [
+                {
+                  "byteOffset": 746,
+                  "propertyIndex": 1,
+                  "byteLength": 11,
+                  "rawHex": "00060000005370656c6c33",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Spell3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 12,
+          "nativeType": "AGE.SpawnBulletTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 970,
+              "startMs": 300,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 992,
+                  "propertyIndex": 3,
+                  "byteLength": 55,
+                  "rawHex": "00320000007072656661625f636861726163746572732f7072656661625f6865726f2f3136395f486f7559692f736b696c6c2f75316231",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_characters/prefab_hero/169_HouYi/skill/u1b1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 15,
+          "nativeType": "AGE.PlayHeroSoundTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1196,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 1218,
+                  "propertyIndex": 1,
+                  "byteLength": 23,
+                  "rawHex": "0012000000506c61795f486f7559695f536b696c6c5f43",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Play_HouYi_Skill_C"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 16,
+          "nativeType": "AGE.PlayHeroSoundTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1272,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 1294,
+                  "propertyIndex": 1,
+                  "byteLength": 26,
+                  "rawHex": "0015000000506c61795f486f7559695f564f5f536b696c6c5f43",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Play_HouYi_VO_Skill_C"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 17,
+          "nativeType": "AGE.TriggerParticleTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1351,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 1380,
+                  "propertyIndex": 6,
+                  "byteLength": 79,
+                  "rawHex": "004a0000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3136395f486f7559692f686f7579695f61747461636b5f7370656c6c30335f303032",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/169_HouYi/houyi_attack_spell03_002"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 18,
+          "nativeType": "AGE.HitTriggerTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1497,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fileKey": "a5b800ab978faeec",
+      "logicalPath": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b1",
+      "resolvedRawPath": "/RawAssets/Shared/prefab_characters/prefab_hero/142_caiwenji/skill/s1b1.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/a5b800ab978faeec.bin",
+      "bytes": 4298,
+      "sha256": "0be1604aa131c7c349b88968fa675382288cd8ab2c3aeed9acc2b4e7d46fafb8",
+      "declaredLengthMs": 1000,
+      "flags": 2,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        },
+        {
+          "name": "bullet1",
+          "value": 3
+        },
+        {
+          "name": "bullet2",
+          "value": 4
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 94,
+          "name": "_TargetDir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        },
+        {
+          "offset": 124,
+          "name": "_TargetPos",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 41,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 0,
+          "nativeType": "AGE.SpawnObjectDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 189,
+              "startMs": 0,
+              "durationMs": 1000,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 6,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 965,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 7,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1040,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 8,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1115,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 9,
+          "nativeType": "AGE.MoveBulletDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 6,
+              "value": false
+            },
+            {
+              "id": 7,
+              "value": false
+            },
+            {
+              "id": 8,
+              "value": false
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1205,
+              "startMs": 200,
+              "durationMs": 658,
+              "properties": [
+                {
+                  "byteOffset": 1227,
+                  "propertyIndex": 3,
+                  "byteLength": 15,
+                  "rawHex": "010a0000005f546172676574506f73",
+                  "isReference": true,
+                  "referenceName": "_TargetPos"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 10,
+          "nativeType": "AGE.MoveBulletDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 6,
+              "value": true
+            },
+            {
+              "id": 7,
+              "value": true
+            },
+            {
+              "id": 8,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1332,
+              "startMs": 200,
+              "durationMs": 658,
+              "properties": [
+                {
+                  "byteOffset": 1354,
+                  "propertyIndex": 3,
+                  "byteLength": 15,
+                  "rawHex": "010a0000005f546172676574506f73",
+                  "isReference": true,
+                  "referenceName": "_TargetPos"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 11,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1444,
+              "startMs": 196,
+              "durationMs": 700,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 12,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1553,
+              "startMs": 200,
+              "durationMs": 700,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 19,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1987,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 21,
+          "nativeType": "AGE.TriggerParticleTick",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 19,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 2221,
+              "startMs": 900,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 2250,
+                  "propertyIndex": 6,
+                  "byteLength": 76,
+                  "rawHex": "00470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f666c795f687572745f3031",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_fly_hurt_01"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fileKey": "260d81fcd49d9f05",
+      "logicalPath": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b2",
+      "resolvedRawPath": "/RawAssets/Shared/prefab_characters/prefab_hero/142_caiwenji/skill/s1b2.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/260d81fcd49d9f05.bin",
+      "bytes": 4257,
+      "sha256": "b2fa33079f54eaf4e621c39a027c210a755a87ea94cb3d801155b0b91fd2c34f",
+      "declaredLengthMs": 1000,
+      "flags": 2,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        },
+        {
+          "name": "bullet1",
+          "value": 3
+        },
+        {
+          "name": "bullet2",
+          "value": 4
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 94,
+          "name": "_TargetDir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        },
+        {
+          "offset": 124,
+          "name": "_TargetPos",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 40,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 0,
+          "nativeType": "AGE.SpawnObjectDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 189,
+              "startMs": 0,
+              "durationMs": 1000,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 3,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 495,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 4,
+          "nativeType": "AGE.TriggerParticle",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 3,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 573,
+              "startMs": 0,
+              "durationMs": 200,
+              "properties": [
+                {
+                  "byteOffset": 595,
+                  "propertyIndex": 8,
+                  "byteLength": 83,
+                  "rawHex": "004e0000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f61747461636b30315f7370656c6c30315f61",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_attack01_spell01_a"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 5,
+          "nativeType": "AGE.TriggerParticle",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 3,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 721,
+              "startMs": 200,
+              "durationMs": 700,
+              "properties": [
+                {
+                  "byteOffset": 743,
+                  "propertyIndex": 8,
+                  "byteLength": 78,
+                  "rawHex": "00490000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f666c795f7370656c6c30315f61",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_fly_spell01_a"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 9,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1339,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 10,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1414,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 11,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1489,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 12,
+          "nativeType": "AGE.MoveBulletDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 9,
+              "value": false
+            },
+            {
+              "id": 10,
+              "value": false
+            },
+            {
+              "id": 11,
+              "value": false
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1579,
+              "startMs": 200,
+              "durationMs": 658,
+              "properties": [
+                {
+                  "byteOffset": 1601,
+                  "propertyIndex": 3,
+                  "byteLength": 15,
+                  "rawHex": "010a0000005f546172676574506f73",
+                  "isReference": true,
+                  "referenceName": "_TargetPos"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 13,
+          "nativeType": "AGE.MoveBulletDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 9,
+              "value": true
+            },
+            {
+              "id": 10,
+              "value": true
+            },
+            {
+              "id": 11,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1706,
+              "startMs": 200,
+              "durationMs": 658,
+              "properties": [
+                {
+                  "byteOffset": 1728,
+                  "propertyIndex": 3,
+                  "byteLength": 15,
+                  "rawHex": "010a0000005f546172676574506f73",
+                  "isReference": true,
+                  "referenceName": "_TargetPos"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 14,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1818,
+              "startMs": 200,
+              "durationMs": 700,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 15,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1927,
+              "startMs": 200,
+              "durationMs": 700,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 23,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 2419,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 25,
+          "nativeType": "AGE.TriggerParticleTick",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 23,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 2653,
+              "startMs": 900,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 2682,
+                  "propertyIndex": 6,
+                  "byteLength": 76,
+                  "rawHex": "00470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f666c795f687572745f3031",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_fly_hurt_01"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fileKey": "a7c05e1a15f0a5a0",
+      "logicalPath": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b3",
+      "resolvedRawPath": "/RawAssets/Shared/prefab_characters/prefab_hero/142_caiwenji/skill/s1b3.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/a7c05e1a15f0a5a0.bin",
+      "bytes": 4264,
+      "sha256": "adeb506f1255d400cab13432b661ceb56d118b20a7e1aa3e449a029f71fbaf3c",
+      "declaredLengthMs": 1000,
+      "flags": 2,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        },
+        {
+          "name": "bullet1",
+          "value": 3
+        },
+        {
+          "name": "bullet2",
+          "value": 4
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 94,
+          "name": "_TargetDir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        },
+        {
+          "offset": 124,
+          "name": "_TargetPos",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 40,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 0,
+          "nativeType": "AGE.SpawnObjectDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 189,
+              "startMs": 0,
+              "durationMs": 1000,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 2,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 390,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 3,
+          "nativeType": "AGE.TriggerParticle",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 2,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 468,
+              "startMs": 0,
+              "durationMs": 200,
+              "properties": [
+                {
+                  "byteOffset": 490,
+                  "propertyIndex": 8,
+                  "byteLength": 83,
+                  "rawHex": "004e0000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f61747461636b30315f7370656c6c30315f62",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_attack01_spell01_b"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 4,
+          "nativeType": "AGE.TriggerParticle",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 2,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 616,
+              "startMs": 200,
+              "durationMs": 700,
+              "properties": [
+                {
+                  "byteOffset": 638,
+                  "propertyIndex": 8,
+                  "byteLength": 78,
+                  "rawHex": "00490000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f666c795f7370656c6c30315f62",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_fly_spell01_b"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 8,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1234,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 9,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1309,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 10,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1384,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 11,
+          "nativeType": "AGE.MoveBulletDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 8,
+              "value": false
+            },
+            {
+              "id": 9,
+              "value": false
+            },
+            {
+              "id": 10,
+              "value": false
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1474,
+              "startMs": 200,
+              "durationMs": 658,
+              "properties": [
+                {
+                  "byteOffset": 1496,
+                  "propertyIndex": 3,
+                  "byteLength": 15,
+                  "rawHex": "010a0000005f546172676574506f73",
+                  "isReference": true,
+                  "referenceName": "_TargetPos"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 12,
+          "nativeType": "AGE.MoveBulletDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 8,
+              "value": true
+            },
+            {
+              "id": 9,
+              "value": true
+            },
+            {
+              "id": 10,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1601,
+              "startMs": 200,
+              "durationMs": 658,
+              "properties": [
+                {
+                  "byteOffset": 1623,
+                  "propertyIndex": 3,
+                  "byteLength": 15,
+                  "rawHex": "010a0000005f546172676574506f73",
+                  "isReference": true,
+                  "referenceName": "_TargetPos"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 13,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1713,
+              "startMs": 200,
+              "durationMs": 700,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 14,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1822,
+              "startMs": 196,
+              "durationMs": 700,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 22,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 2314,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 24,
+          "nativeType": "AGE.TriggerParticleTick",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 22,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 2548,
+              "startMs": 900,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 2577,
+                  "propertyIndex": 6,
+                  "byteLength": 76,
+                  "rawHex": "00470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f666c795f687572745f3031",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_fly_hurt_01"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fileKey": "2056efae521b5b0a",
+      "logicalPath": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b4",
+      "resolvedRawPath": "/RawAssets/Shared/prefab_characters/prefab_hero/142_caiwenji/skill/s1b4.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/2056efae521b5b0a.bin",
+      "bytes": 4268,
+      "sha256": "3e54c3a9520f8f843a714f135f8f10059eb398c61faf898eaf0c82352dde4666",
+      "declaredLengthMs": 1000,
+      "flags": 2,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        },
+        {
+          "name": "bullet1",
+          "value": 3
+        },
+        {
+          "name": "bullet2",
+          "value": 4
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 94,
+          "name": "_TargetDir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        },
+        {
+          "offset": 124,
+          "name": "_TargetPos",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 40,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 0,
+          "nativeType": "AGE.SpawnObjectDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 189,
+              "startMs": 0,
+              "durationMs": 1000,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 3,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 495,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 4,
+          "nativeType": "AGE.TriggerParticle",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 3,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 573,
+              "startMs": 0,
+              "durationMs": 200,
+              "properties": [
+                {
+                  "byteOffset": 595,
+                  "propertyIndex": 8,
+                  "byteLength": 83,
+                  "rawHex": "004e0000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f61747461636b30315f7370656c6c30315f63",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_attack01_spell01_c"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 5,
+          "nativeType": "AGE.TriggerParticle",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 3,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 721,
+              "startMs": 200,
+              "durationMs": 700,
+              "properties": [
+                {
+                  "byteOffset": 743,
+                  "propertyIndex": 8,
+                  "byteLength": 78,
+                  "rawHex": "00490000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f666c795f7370656c6c30315f63",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_fly_spell01_c"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 9,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1339,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 10,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1414,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 11,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1489,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 12,
+          "nativeType": "AGE.MoveBulletDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 9,
+              "value": false
+            },
+            {
+              "id": 10,
+              "value": false
+            },
+            {
+              "id": 11,
+              "value": false
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1579,
+              "startMs": 200,
+              "durationMs": 658,
+              "properties": [
+                {
+                  "byteOffset": 1601,
+                  "propertyIndex": 3,
+                  "byteLength": 15,
+                  "rawHex": "010a0000005f546172676574506f73",
+                  "isReference": true,
+                  "referenceName": "_TargetPos"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 13,
+          "nativeType": "AGE.MoveBulletDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 9,
+              "value": true
+            },
+            {
+              "id": 10,
+              "value": true
+            },
+            {
+              "id": 11,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1706,
+              "startMs": 200,
+              "durationMs": 658,
+              "properties": [
+                {
+                  "byteOffset": 1728,
+                  "propertyIndex": 3,
+                  "byteLength": 15,
+                  "rawHex": "010a0000005f546172676574506f73",
+                  "isReference": true,
+                  "referenceName": "_TargetPos"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 14,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1818,
+              "startMs": 200,
+              "durationMs": 700,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 15,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1927,
+              "startMs": 200,
+              "durationMs": 700,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 23,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 2419,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 25,
+          "nativeType": "AGE.TriggerParticleTick",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 23,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 2653,
+              "startMs": 900,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 2682,
+                  "propertyIndex": 6,
+                  "byteLength": 76,
+                  "rawHex": "00470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f666c795f687572745f3031",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_fly_hurt_01"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fileKey": "a18740cc93c05468",
+      "logicalPath": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b5",
+      "resolvedRawPath": "/RawAssets/Shared/prefab_characters/prefab_hero/142_caiwenji/skill/s1b5.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/a18740cc93c05468.bin",
+      "bytes": 4262,
+      "sha256": "5807197ea4c722c4d9821c1e0483b8427210d7736361be66301db3486280eadf",
+      "declaredLengthMs": 1000,
+      "flags": 2,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        },
+        {
+          "name": "bullet1",
+          "value": 3
+        },
+        {
+          "name": "bullet2",
+          "value": 4
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 94,
+          "name": "_TargetDir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        },
+        {
+          "offset": 124,
+          "name": "_TargetPos",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 40,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 0,
+          "nativeType": "AGE.SpawnObjectDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 189,
+              "startMs": 0,
+              "durationMs": 1000,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 3,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 495,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 4,
+          "nativeType": "AGE.TriggerParticle",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 3,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 573,
+              "startMs": 0,
+              "durationMs": 200,
+              "properties": [
+                {
+                  "byteOffset": 595,
+                  "propertyIndex": 8,
+                  "byteLength": 83,
+                  "rawHex": "004e0000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f61747461636b30315f7370656c6c30315f64",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_attack01_spell01_d"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 5,
+          "nativeType": "AGE.TriggerParticle",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 3,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 721,
+              "startMs": 200,
+              "durationMs": 700,
+              "properties": [
+                {
+                  "byteOffset": 743,
+                  "propertyIndex": 8,
+                  "byteLength": 78,
+                  "rawHex": "00490000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f666c795f7370656c6c30315f64",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_fly_spell01_d"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 9,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1339,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 10,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1414,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 11,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1489,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 12,
+          "nativeType": "AGE.MoveBulletDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 9,
+              "value": false
+            },
+            {
+              "id": 10,
+              "value": false
+            },
+            {
+              "id": 11,
+              "value": false
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1579,
+              "startMs": 200,
+              "durationMs": 658,
+              "properties": [
+                {
+                  "byteOffset": 1601,
+                  "propertyIndex": 3,
+                  "byteLength": 15,
+                  "rawHex": "010a0000005f546172676574506f73",
+                  "isReference": true,
+                  "referenceName": "_TargetPos"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 13,
+          "nativeType": "AGE.MoveBulletDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 9,
+              "value": true
+            },
+            {
+              "id": 10,
+              "value": true
+            },
+            {
+              "id": 11,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1706,
+              "startMs": 200,
+              "durationMs": 658,
+              "properties": [
+                {
+                  "byteOffset": 1728,
+                  "propertyIndex": 3,
+                  "byteLength": 15,
+                  "rawHex": "010a0000005f546172676574506f73",
+                  "isReference": true,
+                  "referenceName": "_TargetPos"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 14,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1818,
+              "startMs": 200,
+              "durationMs": 700,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 15,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1927,
+              "startMs": 200,
+              "durationMs": 700,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 23,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 2419,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 25,
+          "nativeType": "AGE.TriggerParticleTick",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 23,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 2653,
+              "startMs": 900,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 2682,
+                  "propertyIndex": 6,
+                  "byteLength": 76,
+                  "rawHex": "00470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f666c795f687572745f3031",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_fly_hurt_01"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fileKey": "a6a86f9654e2f1e6",
+      "logicalPath": "prefab_characters/prefab_hero/142_caiwenji/skill/s2b1",
+      "resolvedRawPath": "/RawAssets/Shared/prefab_characters/prefab_hero/142_caiwenji/skill/s2b1.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/a6a86f9654e2f1e6.bin",
+      "bytes": 4529,
+      "sha256": "4acfd7f6263e319e6d489cb8ab30034956c76143dec40bb82ac08a81a47cd387",
+      "declaredLengthMs": 4358,
+      "flags": 2,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        },
+        {
+          "name": "bullet1",
+          "value": 3
+        },
+        {
+          "name": "normal_object_0",
+          "value": 4
+        },
+        {
+          "name": "\u4e9a\u745f16605",
+          "value": 5
+        },
+        {
+          "name": "\u4e9a\u745f16605_\u654c\u65b9",
+          "value": 6
+        },
+        {
+          "name": "bullet_skin",
+          "value": 7
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 166,
+          "name": "BulletPrefab",
+          "typeHash": "0x7a7225b8",
+          "value": "",
+          "type": "System.String"
+        },
+        {
+          "offset": 190,
+          "name": "_TargetPos",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        },
+        {
+          "offset": 220,
+          "name": "_TargetDir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        },
+        {
+          "offset": 250,
+          "name": "_BulletUseDir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 41,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 0,
+          "nativeType": "AGE.FilterTargetTypeClient",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 318,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 1,
+          "nativeType": "AGE.FilterTargetTypeClient",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 373,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 2,
+          "nativeType": "AGE.SpawnObjectDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 428,
+              "startMs": 0,
+              "durationMs": 900,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 4,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 594,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 7,
+          "nativeType": "AGE.TriggerParticle",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 4,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 979,
+              "startMs": 0,
+              "durationMs": 1900,
+              "properties": [
+                {
+                  "byteOffset": 1008,
+                  "propertyIndex": 8,
+                  "byteLength": 79,
+                  "rawHex": "004a0000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f4d65694c696e5f61747461636b5f7370656c6c3032",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/142_caiwenji/MeiLin_attack_spell02"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 10,
+          "nativeType": "AGE.SpawnObjectDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 8,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1394,
+              "startMs": 0,
+              "durationMs": 3000,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 14,
+          "nativeType": "AGE.MoveBulletDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 8,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1936,
+              "startMs": 0,
+              "durationMs": 3000,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 15,
+          "nativeType": "AGE.FilterTargetDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 2021,
+              "startMs": 0,
+              "durationMs": 3000,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 17,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 8,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 2164,
+              "startMs": 0,
+              "durationMs": 3000,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 18,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 8,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 2281,
+              "startMs": 0,
+              "durationMs": 3000,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 24,
+          "nativeType": "AGE.PlayHeroSoundTick",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 4,
+              "value": true
+            },
+            {
+              "id": 8,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 2673,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 2695,
+                  "propertyIndex": 1,
+                  "byteLength": 30,
+                  "rawHex": "0019000000506c61795f4d65694c696e5f536b696c6c5f425f4869745f31",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Play_MeiLin_Skill_B_Hit_1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 25,
+          "nativeType": "AGE.PlayHeroSoundTick",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 4,
+              "value": false
+            },
+            {
+              "id": 8,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 2766,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 2788,
+                  "propertyIndex": 1,
+                  "byteLength": 26,
+                  "rawHex": "0015000000506c61795f4d65694c696e5f536b696c6c5f425f32",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "Play_MeiLin_Skill_B_2"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fileKey": "356370e5c727eb7b",
+      "logicalPath": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/S2_Skin.xml",
+      "resolvedRawPath": "/RawAssets/Shared/Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/S2_Skin.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/356370e5c727eb7b.bin",
+      "bytes": 226,
+      "sha256": "95c9197f9178820b8f7f7e25de67a8d39bc60787c7e1b6d727137cf7d6740a03",
+      "declaredLengthMs": 3000,
+      "flags": 2,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 64,
+          "name": "targetdir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        },
+        {
+          "offset": 93,
+          "name": "_BulletPos",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 1,
+      "knownCommonTrackTimelines": []
+    },
+    {
+      "fileKey": "c4cf981a365cbfcf",
+      "logicalPath": "prefab_characters/prefab_hero/166_yasewang/skill/s2b0",
+      "resolvedRawPath": "/RawAssets/Shared/prefab_characters/prefab_hero/166_yasewang/skill/s2b0.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/c4cf981a365cbfcf.bin",
+      "bytes": 642,
+      "sha256": "18b7cf518f09a70e9aca8fa09b0a71fb761112cedabe072b8b1da54331e05c13",
+      "declaredLengthMs": 1000,
+      "flags": 0,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 64,
+          "name": "targetdir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        },
+        {
+          "offset": 93,
+          "name": "_BulletPos",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 6,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 2,
+          "nativeType": "AGE.HitTriggerTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 313,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fileKey": "008286f9f25d48a3",
+      "logicalPath": "prefab_characters/prefab_hero/166_yasewang/skill/u1b1",
+      "resolvedRawPath": "/RawAssets/Shared/prefab_characters/prefab_hero/166_yasewang/skill/u1b1.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/008286f9f25d48a3.bin",
+      "bytes": 1990,
+      "sha256": "c6a31be57ed8f16c387a1ba942e49c8b62311fac31a58a926d8853bd8ad8d4a2",
+      "declaredLengthMs": 5000,
+      "flags": 0,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        },
+        {
+          "name": "bullet1",
+          "value": 3
+        },
+        {
+          "name": "bullet2",
+          "value": 4
+        },
+        {
+          "name": "\u5b89\u742a\u62c914206",
+          "value": 5
+        },
+        {
+          "name": "\u5b89\u742a\u62c914206_\u654c\u65b9",
+          "value": 6
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 145,
+          "name": "BulletPrefab",
+          "typeHash": "0x7a7225b8",
+          "value": "",
+          "type": "System.String"
+        },
+        {
+          "offset": 169,
+          "name": "_TargetPos",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        },
+        {
+          "offset": 199,
+          "name": "_TargetDir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 13,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 0,
+          "nativeType": "AGE.FilterTargetTypeClient",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 264,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 1,
+          "nativeType": "AGE.FilterTargetTypeClient",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 319,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 2,
+          "nativeType": "AGE.SpawnObjectDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 374,
+              "startMs": 0,
+              "durationMs": 5000,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 4,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 590,
+              "startMs": 0,
+              "durationMs": 500,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 5,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 712,
+              "startMs": 0,
+              "durationMs": 5000,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 6,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 827,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 7,
+          "nativeType": "AGE.TriggerParticleTick",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": -1,
+              "value": false
+            },
+            {
+              "id": 6,
+              "value": true
+            },
+            {
+              "id": 0,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 911,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 933,
+                  "propertyIndex": 6,
+                  "byteLength": 80,
+                  "rawHex": "004b0000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3136365f7961736577616e672f7869616e6779755f61747461636b5f7370656c6c3033",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/166_yasewang/xiangyu_attack_spell03"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 8,
+          "nativeType": "AGE.TriggerParticleTick",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": -1,
+              "value": false
+            },
+            {
+              "id": 6,
+              "value": true
+            },
+            {
+              "id": 1,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1094,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 1116,
+                  "propertyIndex": 6,
+                  "byteLength": 82,
+                  "rawHex": "004d0000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3136365f7961736577616e672f7869616e6779755f61747461636b5f7370656c6c30335f65",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/166_yasewang/xiangyu_attack_spell03_e"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fileKey": "59820797ab9fa604",
+      "logicalPath": "prefab_characters/prefab_hero/169_HouYi/skill/s2b1",
+      "resolvedRawPath": "/RawAssets/Shared/prefab_characters/prefab_hero/169_HouYi/skill/s2b1.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/59820797ab9fa604.bin",
+      "bytes": 2044,
+      "sha256": "46aadb83662fc61748106b848634035642fad9c0f1892271838a8c21220ee7f2",
+      "declaredLengthMs": 1000,
+      "flags": 0,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "b1",
+          "value": 2
+        },
+        {
+          "name": "b2",
+          "value": 3
+        },
+        {
+          "name": "b3",
+          "value": 4
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 80,
+          "name": "_TargetPos",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 18,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 0,
+          "nativeType": "AGE.FilterTargetTypeClient",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 145,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 1,
+          "nativeType": "AGE.FilterTargetTypeClient",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 200,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 2,
+          "nativeType": "AGE.SpawnObjectDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 255,
+              "startMs": 0,
+              "durationMs": 1000,
+              "properties": [
+                {
+                  "byteOffset": 284,
+                  "propertyIndex": 9,
+                  "byteLength": 15,
+                  "rawHex": "010a0000005f546172676574506f73",
+                  "isReference": true,
+                  "referenceName": "_TargetPos"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 4,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 438,
+              "startMs": 500,
+              "durationMs": 200,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 5,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 560,
+              "startMs": 0,
+              "durationMs": 700,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 6,
+          "nativeType": "AGE.TriggerParticleTick",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 0,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 677,
+              "startMs": 500,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 699,
+                  "propertyIndex": 6,
+                  "byteLength": 75,
+                  "rawHex": "00460000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3136395f486f7559692f686f7579695f61747461636b5f7370656c6c3032",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/169_HouYi/houyi_attack_spell02"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 7,
+          "nativeType": "AGE.TriggerParticleTick",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 1,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 827,
+              "startMs": 500,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 849,
+                  "propertyIndex": 6,
+                  "byteLength": 75,
+                  "rawHex": "00460000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3136395f486f7559692f686f7579695f61747461636b5f7370656c6c3032",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/169_HouYi/houyi_attack_spell02"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 8,
+          "nativeType": "AGE.SpawnObjectDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 972,
+              "startMs": 0,
+              "durationMs": 1000,
+              "properties": [
+                {
+                  "byteOffset": 1001,
+                  "propertyIndex": 9,
+                  "byteLength": 15,
+                  "rawHex": "010a0000005f546172676574506f73",
+                  "isReference": true,
+                  "referenceName": "_TargetPos"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 10,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1145,
+              "startMs": 500,
+              "durationMs": 200,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 12,
+          "nativeType": "AGE.TriggerParticleTick",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 1,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1432,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 1464,
+                  "propertyIndex": 6,
+                  "byteLength": 79,
+                  "rawHex": "004a0000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3136395f486f7559692f486f7559695f61747461636b30325f7370656c6c30325f45",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/169_HouYi/HouYi_attack02_spell02_E"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 14,
+          "nativeType": "AGE.TriggerParticleTick",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1674,
+              "startMs": 500,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "byteOffset": 1696,
+                  "propertyIndex": 6,
+                  "byteLength": 76,
+                  "rawHex": "00470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3136395f486f7559692f486f7559695f61747461636b5f7370656c6c303262",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/169_HouYi/HouYi_attack_spell02b"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fileKey": "9cef8032ce9a85d0",
+      "logicalPath": "prefab_characters/prefab_hero/169_HouYi/skill/u1b1",
+      "resolvedRawPath": "/RawAssets/Shared/prefab_characters/prefab_hero/169_HouYi/skill/u1b1.bytes",
+      "source": "/Users/teodev/Developer/hok-reference/volume-0/9cef8032ce9a85d0.bin",
+      "bytes": 2732,
+      "sha256": "4b37819b660b2c4453f1f12661a6aa6f69292a2ec3d0f30a8cc42acd497bc95d",
+      "declaredLengthMs": 12500,
+      "flags": 0,
+      "parameterIndices": [
+        {
+          "name": "self",
+          "value": 0
+        },
+        {
+          "name": "target",
+          "value": 1
+        },
+        {
+          "name": "bullet",
+          "value": 2
+        },
+        {
+          "name": "bullet1",
+          "value": 3
+        },
+        {
+          "name": "b1",
+          "value": 4
+        }
+      ],
+      "referenceParameters": [
+        {
+          "offset": 89,
+          "name": "BulletPrefab",
+          "typeHash": "0x7a7225b8",
+          "value": "",
+          "type": "System.String"
+        },
+        {
+          "offset": 113,
+          "name": "_TargetPos",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        },
+        {
+          "offset": 143,
+          "name": "_TargetDir",
+          "typeHash": "0x72f31961",
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "type": "VInt3"
+        }
+      ],
+      "trackCount": 24,
+      "knownCommonTrackTimelines": [
+        {
+          "trackIndex": 0,
+          "nativeType": "AGE.FilterTargetType",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 208,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 1,
+          "nativeType": "AGE.SpawnObjectDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 287,
+              "startMs": 0,
+              "durationMs": 12000,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 3,
+          "nativeType": "AGE.MoveBulletDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 495,
+              "startMs": 0,
+              "durationMs": 11946,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 4,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 573,
+              "startMs": 0,
+              "durationMs": 250,
+              "properties": []
+            },
+            {
+              "byteOffset": 666,
+              "startMs": 250,
+              "durationMs": 250,
+              "properties": []
+            },
+            {
+              "byteOffset": 759,
+              "startMs": 500,
+              "durationMs": 250,
+              "properties": []
+            },
+            {
+              "byteOffset": 852,
+              "startMs": 750,
+              "durationMs": 250,
+              "properties": []
+            },
+            {
+              "byteOffset": 945,
+              "startMs": 1000,
+              "durationMs": 250,
+              "properties": []
+            },
+            {
+              "byteOffset": 1038,
+              "startMs": 1250,
+              "durationMs": 250,
+              "properties": []
+            },
+            {
+              "byteOffset": 1131,
+              "startMs": 1500,
+              "durationMs": 10500,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 5,
+          "nativeType": "AGE.TriggerParticle",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1250,
+              "startMs": 0,
+              "durationMs": 12000,
+              "properties": [
+                {
+                  "byteOffset": 1282,
+                  "propertyIndex": 8,
+                  "byteLength": 79,
+                  "rawHex": "004a0000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3136395f486f7559692f686f7579695f61747461636b5f7370656c6c30335f303031",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/169_HouYi/houyi_attack_spell03_001"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 6,
+          "nativeType": "AGE.TriggerParticle",
+          "enabled": true,
+          "conditions": [],
+          "events": [
+            {
+              "byteOffset": 1417,
+              "startMs": 0,
+              "durationMs": 12000,
+              "properties": [
+                {
+                  "byteOffset": 1449,
+                  "propertyIndex": 8,
+                  "byteLength": 80,
+                  "rawHex": "004b0000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3136395f486f7559692f486f7559695f61747461636b5f7370656c6c30335f30303162",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/169_HouYi/HouYi_attack_spell03_001b"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 8,
+          "nativeType": "AGE.SpawnObjectDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 4,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1653,
+              "startMs": 0,
+              "durationMs": 2500,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "trackIndex": 10,
+          "nativeType": "AGE.TriggerParticle",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 4,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1811,
+              "startMs": 4,
+              "durationMs": 2500,
+              "properties": [
+                {
+                  "byteOffset": 1843,
+                  "propertyIndex": 8,
+                  "byteLength": 74,
+                  "rawHex": "00450000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3136395f486f7559692f686f7579695f687572745f7370656c6c303362",
+                  "isReference": false,
+                  "lengthPrefixedUtf8Candidate": "prefab_skill_effects/hero_skill_effects/169_HouYi/houyi_hurt_spell03b"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trackIndex": 11,
+          "nativeType": "AGE.HitTriggerDuration",
+          "enabled": true,
+          "conditions": [
+            {
+              "id": 4,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "byteOffset": 1967,
+              "startMs": 0,
+              "durationMs": 500,
+              "properties": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "sourceKey": "b6dce0f3c45d047d",
+      "track": 7,
+      "event": 0,
+      "propertyIndex": 3,
+      "text": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b1",
+      "targetKey": "a5b800ab978faeec",
+      "packagedAgeProgramExists": true,
+      "semantics": "Exact length-prefixed payload string and full64 file join; property name not inferred."
+    },
+    {
+      "sourceKey": "b6dce0f3c45d047d",
+      "track": 8,
+      "event": 0,
+      "propertyIndex": 3,
+      "text": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b2",
+      "targetKey": "260d81fcd49d9f05",
+      "packagedAgeProgramExists": true,
+      "semantics": "Exact length-prefixed payload string and full64 file join; property name not inferred."
+    },
+    {
+      "sourceKey": "b6dce0f3c45d047d",
+      "track": 9,
+      "event": 0,
+      "propertyIndex": 3,
+      "text": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b3",
+      "targetKey": "a7c05e1a15f0a5a0",
+      "packagedAgeProgramExists": true,
+      "semantics": "Exact length-prefixed payload string and full64 file join; property name not inferred."
+    },
+    {
+      "sourceKey": "b6dce0f3c45d047d",
+      "track": 10,
+      "event": 0,
+      "propertyIndex": 3,
+      "text": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b4",
+      "targetKey": "2056efae521b5b0a",
+      "packagedAgeProgramExists": true,
+      "semantics": "Exact length-prefixed payload string and full64 file join; property name not inferred."
+    },
+    {
+      "sourceKey": "b6dce0f3c45d047d",
+      "track": 11,
+      "event": 0,
+      "propertyIndex": 3,
+      "text": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b5",
+      "targetKey": "a18740cc93c05468",
+      "packagedAgeProgramExists": true,
+      "semantics": "Exact length-prefixed payload string and full64 file join; property name not inferred."
+    },
+    {
+      "sourceKey": "358860a2070bc182",
+      "track": 7,
+      "event": 0,
+      "propertyIndex": 3,
+      "text": "prefab_characters/prefab_hero/142_caiwenji/skill/s2b1",
+      "targetKey": "a6a86f9654e2f1e6",
+      "packagedAgeProgramExists": true,
+      "semantics": "Exact length-prefixed payload string and full64 file join; property name not inferred."
+    },
+    {
+      "sourceKey": "f095c06a024f39f9",
+      "track": 42,
+      "event": 0,
+      "propertyIndex": 109,
+      "text": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/S2_Skin.xml",
+      "targetKey": "356370e5c727eb7b",
+      "packagedAgeProgramExists": true,
+      "semantics": "Exact length-prefixed payload string and full64 file join; property name not inferred."
+    },
+    {
+      "sourceKey": "d6c50950a43e303e",
+      "track": 1,
+      "event": 0,
+      "propertyIndex": 3,
+      "text": "prefab_characters/prefab_hero/166_yasewang/skill/s2b0",
+      "targetKey": "c4cf981a365cbfcf",
+      "packagedAgeProgramExists": true,
+      "semantics": "Exact length-prefixed payload string and full64 file join; property name not inferred."
+    },
+    {
+      "sourceKey": "93e986ef6115390c",
+      "track": 17,
+      "event": 0,
+      "propertyIndex": 3,
+      "text": "prefab_characters/prefab_hero/166_yasewang/skill/u1b1",
+      "targetKey": "008286f9f25d48a3",
+      "packagedAgeProgramExists": true,
+      "semantics": "Exact length-prefixed payload string and full64 file join; property name not inferred."
+    },
+    {
+      "sourceKey": "4aad28cfd883b183",
+      "track": 14,
+      "event": 0,
+      "propertyIndex": 3,
+      "text": "prefab_characters/prefab_hero/169_HouYi/skill/s2b1",
+      "targetKey": "59820797ab9fa604",
+      "packagedAgeProgramExists": true,
+      "semantics": "Exact length-prefixed payload string and full64 file join; property name not inferred."
+    },
+    {
+      "sourceKey": "0f72e931bd67af13",
+      "track": 12,
+      "event": 0,
+      "propertyIndex": 3,
+      "text": "prefab_characters/prefab_hero/169_HouYi/skill/u1b1",
+      "targetKey": "9cef8032ce9a85d0",
+      "packagedAgeProgramExists": true,
+      "semantics": "Exact length-prefixed payload string and full64 file join; property name not inferred."
+    }
+  ],
+  "limits": [
+    "No active battle program execution observed. APK6 code and metadata matched runtime, whose assets auto-merged a7diff.",
+    "Length-prefixed string candidates become exact resource references only when their full64 key resolves to a valid packaged AGE program."
+  ],
+  "evidenceArtifacts": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/selected-skill-program-graph.json",
+      "bytes": 996514,
+      "sha256": "aebf584962094e0f367bbfb410216d0abf6e79b286069cecd76661e76f5be148"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/age-loader-instructions.json",
+      "bytes": 17284,
+      "sha256": "72cd29daf16f5a88af47d7f241c7f9c1d5305c08feb2ab22656a9fdc7d5aa0b2"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/age-action-deserialize-instructions.json",
+      "bytes": 39703,
+      "sha256": "6af9e540603b32dbc64b538527f00d74c9d3b72ead9d56daf536b375f8078a5d"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/age-property-hash-instructions.json",
+      "bytes": 19379,
+      "sha256": "42e3ae77e16a8c6b4996484d3a33fca18fc90ee2fe1abe1a15e83ee3e70f27a0"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/age-class-registry-instructions.json",
+      "bytes": 29443,
+      "sha256": "9d38e39a29c0fdc8f45e1254bc592ef2347c9a80ca86d87f0312b84b093798d2"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/age-reproduced-type-map.json",
+      "bytes": 6798,
+      "sha256": "fb2bd3de92aec2401e7707b091465cc2cc4ff194a350cc3a42ff76e80430948e"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/age-vint-codec-instructions.json",
+      "bytes": 12369,
+      "sha256": "dd5cab72a9c1e47f7e7110ed2af293d7b57b8a762d5addfa68b76e7dfb6fdb53"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/age-skin-track-predicate.json",
+      "bytes": 4539,
+      "sha256": "e0fa5fbe8c11a629e52456e3f461e5e057686c40b2d6188dced1eeba12a9063d"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/age-time-property-adapter-instructions.json",
+      "bytes": 17719,
+      "sha256": "dd72b5d716f07eebab1a6941bec39d001b4cbb849036344298ca70b273872d79"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/age-time-conversion-instructions.json",
+      "bytes": 4602,
+      "sha256": "8a734786ef6119886ff4be555003e8d4a67379a61e724831a21fb9b90a78199f"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-path-suffix-source.bin",
+      "bytes": 8,
+      "sha256": "3125ae235ec234c8c095327f77dd86186fae6c368d86f87e4fd6dd6b8da7abdf"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-path-suffix-target-string.bin",
+      "bytes": 64,
+      "sha256": "c9ca16ede0cb9207e48d3c02263c7c7ecb9fb718f058077d214ef6a20b88b994"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-registered-types/0x11e40d76-type.bin",
+      "bytes": 16,
+      "sha256": "c9880cdae8099f87f7a0badb61fd2306a10f27ab39e1ed82d91c3fd884629671"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-registered-types/0x330e4f53-type.bin",
+      "bytes": 16,
+      "sha256": "ff86c66e628e40e14688e5ed7494084df657129dcf0b8df6834390bf36a03f94"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-registered-types/0x353f4812-type.bin",
+      "bytes": 16,
+      "sha256": "f5191e34034b4b86faf51af3cf23abd119d92da4b25addbd532e47ff5b76bf5c"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-registered-types/0x66a7cf0d-type.bin",
+      "bytes": 16,
+      "sha256": "43d7e5048081615df1a29472a5ebf83ef459e7bd6607cfe6baccfec0c7f83b92"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-registered-types/0x6da996a2-type.bin",
+      "bytes": 16,
+      "sha256": "44f74c8d440b784a9e3f24b769eda222b9844ccc23760e6fe3ceed8c780db009"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-registered-types/0x6f3713b9-type.bin",
+      "bytes": 16,
+      "sha256": "8650a4629fec7d9abb4daa4b813afc52548df26318095be425b3929bcbfb568c"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-registered-types/0x75032941-type.bin",
+      "bytes": 16,
+      "sha256": "6cf255d09fdbda426a86fc3236c3ffbc8b13a85bbfda9b952daff639ebeb97af"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-registered-types/0x7a7225b8-type.bin",
+      "bytes": 16,
+      "sha256": "4e2b23ade5f00c0e5ce71c8888e65b65b6e52e55113fea6633b44f8efdc79068"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-registered-types/0x9ff39e9b-type.bin",
+      "bytes": 16,
+      "sha256": "51fee21d154500b917993d17676025fd8702072df2e239d29a3eb6ad3cef0aec"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-registered-types/0xb0bf3fe9-type.bin",
+      "bytes": 16,
+      "sha256": "df6984674063ad93ca48e4acdd238660461dd5037280bdac7873d45356def48f"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-registered-types/0xb3b63503-type.bin",
+      "bytes": 16,
+      "sha256": "7052688754ba2736201d2e9360cb7109b7d8e4ede03b595a84415e8241460d77"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-registered-types/0xd7ed222f-type.bin",
+      "bytes": 16,
+      "sha256": "9e0d0a6434699fd706f7177b063f49bd3593fd86e9a4abe05bcc419dabe3fcb1"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-registered-types/0xe8c0442-type.bin",
+      "bytes": 16,
+      "sha256": "2f4848a8fab7dcc0e344f493073125bf0f05d0a4d209bc75e7640c2b10a9bc49"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-registered-types/0x3d7f12f6-type.bin",
+      "bytes": 16,
+      "sha256": "78ded424f99aa3cc5e94d5c92f662a22674d5a18202c5184c59892d1442a6795"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-registered-types/0x4c0048d2-type.bin",
+      "bytes": 16,
+      "sha256": "4a8b2c968457f17e1b92c5b96a971d8f5dc9885ab5757ea04e2953e7ec41d075"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-registered-types/0xce33a4b8-type.bin",
+      "bytes": 16,
+      "sha256": "6d8839575e693a60a6f86bd67e5adabeecff5aea9f93d91c3e8a23c6181ee582"
+    }
+  ],
+  "currentStage": "Initial raw/managed-type archive; all42native classes and1949properties nowresolved in native-age-properties.json and public/reference/native-skills/actions.json.",
+  "currentNamedReference": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-skills/actions.json"
+}

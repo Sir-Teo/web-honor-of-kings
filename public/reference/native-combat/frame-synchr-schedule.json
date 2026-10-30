@@ -1,0 +1,1542 @@
+{
+  "schemaVersion": 1,
+  "scope": "Conditional native FrameSynchr scheduler/phase boundaries plus paused selectedSoloPVP16 fields. No fixed rAF66 policy or renderinterpolation reconstruction.",
+  "sourceVersion": "12.1.1.6",
+  "observation": {
+    "privateDirectory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/frame-synchr-1029-bf",
+    "summarySha256": "4ae704c2a59169c5330176bebb5167e74291d5f3da8708065e36752bf2cb3e45",
+    "frameGeneration": 1,
+    "rootHandleGeneration": 1,
+    "hostCfgId": 166,
+    "pausedSelectedContext": true,
+    "values": {
+      "running48": false,
+      "pending4a": false,
+      "lastDelta4c": 66,
+      "limit50": 500,
+      "input54": 66,
+      "step58": 66,
+      "completed5c": 272084,
+      "received60": 2147483647,
+      "logical80": 17957544,
+      "skipCount84": 0,
+      "bc": 100,
+      "c0": 4,
+      "c8": 0,
+      "deferCD": true,
+      "speed70_78": [
+        1,
+        1
+      ],
+      "contextD74": 0,
+      "contextConfigB20Null": true,
+      "snapshot1Hex": "0000000042000000f40100004200000042000000d4260400ffffff7f08020000000000000000000001000000000000000100000000000000a802120100000000140000000000000000000000000000007d4fd70600000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000",
+      "snapshot2Hex": "0000000042000000f40100004200000042000000d4260400ffffff7f08020000000000000000000001000000000000000100000000000000a802120100000000140000000000000000000000000000007d4fd70600000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000",
+      "snapshotsEqual": true,
+      "constantsWords": [
+        2147483647,
+        30,
+        100,
+        300,
+        15,
+        8
+      ]
+    },
+    "receipts": [
+      {
+        "name": "root-frame-reference",
+        "length": 16,
+        "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3",
+        "timeUtc": "2026-10-29T13:15:52.739772+00:00"
+      },
+      {
+        "name": "frame-synchr-header",
+        "length": 32,
+        "sha256": "201cb2ccbb1159a941950b1681459159506538546dc4b0ea9a8c088f3e7d3298",
+        "timeUtc": "2026-10-29T13:15:52.771806+00:00"
+      },
+      {
+        "name": "frame-synchr-snapshot1-fields48-d0",
+        "length": 136,
+        "sha256": "cfdad396cb26b7143264cdd562dd1a5b6f7eb76d4a1901872372f5645a717a6a",
+        "timeUtc": "2026-10-29T13:15:52.805079+00:00"
+      },
+      {
+        "name": "frame-synchr-bounded-constants",
+        "length": 24,
+        "sha256": "60f675feb9f4a35885025ec2eb0eef6fd1047aecfcbdafca434f5b5e81b92ebd",
+        "timeUtc": "2026-10-29T13:15:52.835690+00:00"
+      },
+      {
+        "name": "root-context-reference400",
+        "length": 16,
+        "sha256": "ce05897de4f4fedb8728fa241bdad6d45d1fb8eed24df344ecef92c7237d1941",
+        "timeUtc": "2026-10-29T13:15:52.867049+00:00"
+      },
+      {
+        "name": "root-context-header",
+        "length": 32,
+        "sha256": "ef54faa0381ae6bb59517082c6d0658bcad1a0dc987778fc2d8fb3d96391b7f0",
+        "timeUtc": "2026-10-29T13:15:52.901526+00:00"
+      },
+      {
+        "name": "root-context-config-b20",
+        "length": 8,
+        "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "timeUtc": "2026-10-29T13:15:52.932557+00:00"
+      },
+      {
+        "name": "root-context-skipActionManager-d74",
+        "length": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "timeUtc": "2026-10-29T13:15:52.963106+00:00"
+      },
+      {
+        "name": "frame-source-0x3543984",
+        "length": 64,
+        "sha256": "8a8fa996260de2501122086462edfa434c56d0a0d86baef5545189b14aa13310",
+        "timeUtc": "2026-10-29T13:15:52.996376+00:00"
+      },
+      {
+        "name": "frame-source-0x3543dd0",
+        "length": 64,
+        "sha256": "6d5f62200a602ae3885def5927a9b15e4ceeb351ec37241e332c02a2d2d6b03c",
+        "timeUtc": "2026-10-29T13:15:53.026110+00:00"
+      },
+      {
+        "name": "frame-synchr-snapshot2-fields48-d0",
+        "length": 136,
+        "sha256": "cfdad396cb26b7143264cdd562dd1a5b6f7eb76d4a1901872372f5645a717a6a",
+        "timeUtc": "2026-10-29T13:15:53.055966+00:00"
+      },
+      {
+        "name": "root-frame-reference-end",
+        "length": 16,
+        "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3",
+        "timeUtc": "2026-10-29T13:15:53.480203+00:00"
+      },
+      {
+        "name": "frame-synchr-header-end",
+        "length": 32,
+        "sha256": "201cb2ccbb1159a941950b1681459159506538546dc4b0ea9a8c088f3e7d3298",
+        "timeUtc": "2026-10-29T13:15:53.510823+00:00"
+      },
+      {
+        "name": "frame-synchr-bounded-constants-end",
+        "length": 24,
+        "sha256": "60f675feb9f4a35885025ec2eb0eef6fd1047aecfcbdafca434f5b5e81b92ebd",
+        "timeUtc": "2026-10-29T13:15:53.540709+00:00"
+      },
+      {
+        "name": "root-context-reference400-end",
+        "length": 16,
+        "sha256": "ce05897de4f4fedb8728fa241bdad6d45d1fb8eed24df344ecef92c7237d1941",
+        "timeUtc": "2026-10-29T13:15:53.571000+00:00"
+      },
+      {
+        "name": "root-context-header-end",
+        "length": 32,
+        "sha256": "ef54faa0381ae6bb59517082c6d0658bcad1a0dc987778fc2d8fb3d96391b7f0",
+        "timeUtc": "2026-10-29T13:15:53.602220+00:00"
+      },
+      {
+        "name": "root-context-config-b20-end",
+        "length": 8,
+        "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "timeUtc": "2026-10-29T13:15:53.633827+00:00"
+      },
+      {
+        "name": "root-context-skipActionManager-d74-end",
+        "length": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "timeUtc": "2026-10-29T13:15:53.664802+00:00"
+      },
+      {
+        "name": "frame-source-0x3543984-end",
+        "length": 64,
+        "sha256": "8a8fa996260de2501122086462edfa434c56d0a0d86baef5545189b14aa13310",
+        "timeUtc": "2026-10-29T13:15:53.696376+00:00"
+      },
+      {
+        "name": "frame-source-0x3543dd0-end",
+        "length": 64,
+        "sha256": "6d5f62200a602ae3885def5927a9b15e4ceeb351ec37241e332c02a2d2d6b03c",
+        "timeUtc": "2026-10-29T13:15:53.727350+00:00"
+      }
+    ],
+    "qualification": "Sequential paused snapshots, stable root/context/source/constants/maps; mutable body not required to stayequal. No active wall cadence sampling, no universal/futuretime scale claim."
+  },
+  "sourceCode": [
+    {
+      "label": "Configure54/58writer",
+      "rva": "0x3543984",
+      "length": 164,
+      "sha256": "2a4de739fe9cf715ea73fc37690507fd341b2e0ca37f9162fff3912b09bd68c4",
+      "bytesHex": "fe0f1ef8f44f01a969a300903f00007148088052f30300aa0801811a5f00007129f947f90201821a038800b941088052046400b9340140f908880a2989b400f0880240f908d141f9085940b91f090171e8079f1aa820c81a085000b9880240f908ad41f900b1119128f146f900013fd6e8b3009060864a29088944f900013fd6880240f9615a40b9628a40b9004d41f9f44f41a9080040f9034540f9fe0742f860001fd6"
+    },
+    {
+      "label": "Wall-paced scheduler",
+      "rva": "0x3543dd0",
+      "length": 580,
+      "sha256": "75ee3084a2c36c397f825c704c914853404afcb2eb45c7d1c9b91e88d61b961f",
+      "bytesHex": "fe6fbba9fa6701a9f85f02a9f65703a9f44f04a928af0090f403022af603012af30300aa085941f900013fd668224139f503002aa80f0034e9b500d0686240b929814eb91f01096b81000054685e40b9190500110500001469aa4a29287d081b1909ca1a685e40b96aa657292803084bccb400f00b09c91a7f010a6b4a818b1a3f01086b88b147f957959f1a00013fd669a249a91a0009cb080100b4695640f9690000b4280108eb02000014080008ebe833889ae80308cb6a2656296b6240b908011a8be00313aa29010a6bea032baae933891a6b5640b94901098b2aaf009038210b9b483141f9e10318aa00013fd6e8b3009060ca40b9e103182a089144f900013fd636010036685e40b929af0090e00313aae203172a2103084b286141f900013fd6f703002a682647a9ea03172a0b7d0a9b3f0100f12a010bca2ca5899a4dfd7e938afd4193ac0140b26d2241391f2003d58b2d0a9b6cbe40b96b0dc99a9f010b6b8c318b1a7f0100718b159f1a7f010071a419407a80050054087d1a9b7705005138af00903aaf00902c0108ca8cfd7e938c0140b288210a9b160dc99a69224b292a7d081bdb020acb7f0309ebcb0300541f01196b22030054083b41f9e00313aa7f8600b900013fd6e2031f2a615a40b93401003768364339e2031f2ac8000034b700003568071b8b2908010b1f0109ebe2a79f1a484341f9e00313aa00013fd6f706007135008052e30000546822413968fcff3504000014688640b908050011688600b9a0020012f44f44a9f65743a9f85f42a9fa6741a9fe6fc5a8c0035fd6"
+    },
+    {
+      "label": "Received-frame drain scheduler",
+      "rva": "0x3544014",
+      "length": 200,
+      "sha256": "0d066bd1aafb481c11b46bcba043444d89a206ba7afb860b75bb6354db2bcf25",
+      "bytesHex": "fe5fbda9f65701a9f44f02a908af00f0f30300aa085941f900013fd668224139a804003468ae4a296aa64b29087d091b0809cb1a5f01086be203005414af00f015af00f016af00f0f7b500b0883a41f9e00313aa00013fd6615a40b9e00313aaa84a41f900013fd6615a40b9e00313aac85241f900013fd6686240b920008052e9824eb91f01096b80010054692241394901003469aa4a29287d081b695e40b90809ca1a3f01086b23fdff542000805202000014e0031f2af44f42a9f65741a9fe5fc3a8c0035fd6"
+    },
+    {
+      "label": "Microcontrol not58writer",
+      "rva": "0x35441c4",
+      "length": 108,
+      "sha256": "ae41f4fad2e5091d63a0685ddb3657bb70d099d4a0e251ee2cdf095134c647fa",
+      "bytesHex": "68af00900a5840b92904010b0b9941f948791f536a0140395f010071ea079f1a1f01096be9379f1a4901090a3f05007109340339e10000540909c11a3f110071e90000548800805208c000b9c0035fd62800805208c000b9c0035fd61f01016b28259f1a08c000b9c0035fd6"
+    },
+    {
+      "label": "Fixedcounter/commandqueue stage",
+      "rva": "0x3544390",
+      "length": 916,
+      "sha256": "1233df88dbfa9f1d43cee125f65bdb16f03109ac0e412c0d5944ca0e091fb0f2",
+      "bytesHex": "ff0302d1fd7b02a9fc6f03a9fa6704a9f85f05a9f65706a9f44f07a9f40300aac8b300f0f30300aa89ce45b88ac25fb88b2640b920050011089544f969010a0b800200b9892600b900013fd648a300f008f947f9810240b91a0140f9480340f9004d41f9080040f9084940f900013fd6e8b100f0400340f9810240b9080546f900013fd62800805289c25bf888d21e3829a143291f01096bc016005468a300905ba800d01c00eed21d03805255b500f056a800d008c941f978b300d0170140f905000014680e40f908a543293f01086b0015005460008052680b45f94032a072e10314aa00013fd6680e40f909294329080140f9ffff00a9fc0f00f92905005129010a8a28211d9b000140f9e00700f9090540f9e90b00f9080940f9e80f00f9080840b9091040b908050011080800b96b224b296a5640b9497d091b6829081b3f01086b021000546a0e40f9492d4329480140f92905005129010b0a6b0500113921bd9b4b1d00b9200340f9a00100b428211d9b090c40b9080940b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd63f7f00a93f0b00f9e00240f9a82642f92100805200013fd6880240b9690b45f9e80700b980018052e11300914032a07220013fd6680e40f908a543292801084bc90e45f9e80300b980008052e10300914032a07220013fd6480340f9086541f9005540f9088b46f900013fd6a0040037681a40f909a943295f01096b200400540a1940b92b0500114a0500514901098a0a0140f9597969b80b1d00b9681a40f9690e40f908a9432929ad43294801084b6901094b1f01096b68b500b0e3179f1a084d43f900dcfed0e1d8feb0c2d9feb064dcfe9000e4379121dc03914274049184bc199100013fd6e80740f9011140b9e8b300b0084147f9e003192a00013fd6480340f9086d42f9002d40f9400100b4090c40b9086140b93f01086bc1000054080040f9089140f9e123009100013fd6c0000036e00740f9080040f9083540f9e123009100013fd6e00240f9a82642f94100805200013fd6680b45f9a0018052e11300914032a07200013fd6e00740f9a0edffb4080c40b9e91340b91f01096b21edff54080840b908050071080800b9a1ecff54080040f9080940f900013fd661ffff17080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd67f260139f44f47a9f65746a9f85f45a9fa6744a9fc6f43a9fd7b42a9ff030291c0035fd6"
+    },
+    {
+      "label": "Postlogic/defer forwarding",
+      "rva": "0x3544764",
+      "length": 140,
+      "sha256": "792bdafa339f1b1c1f09bb451dcf0accc40f3efdeeb5ac3d7e47c938768a26f1",
+      "bytesHex": "fe57bea9f44f01a90928413968b500b0f403022af503012af30300aa00dcfed03f01007101dafe90c2d9feb064dcfe90e3179f1a084d43f900e4379121a439914274049184bc199100013fd608af00f0e00313aae103152a084941f900013fd628008052754e00b9682a0139b400003708af00f0e00313aa085941f900013fd6f44f41a9fe57c2a8c0035fd6"
+    },
+    {
+      "label": "Logicphase",
+      "rva": "0x35447f0",
+      "length": 476,
+      "sha256": "21a62ee734080bb1d5d9ab3c409c2307f040b2c10562e9189e219e7544ae9994",
+      "bytesHex": "ff4301d1fe6701a9f85f02a9f65703a9f44f04a948a300f029008052f30300aab7008052f403012a5732a07208f947f909400039180140f9080340f9005941f9080040f9083140f900013fd648af00b0000040f9e103142a088d43f900013fd6b9a9009095d9fef0b5de2691e00315aa284f41f900013fd6f60300aa284f41f9e00315aa00013fd6080040f9085140f900013fd6c80240f901040011e00316aa084d40f900013fd6284f41f9e00315aa00013fd6080040f9618240b9084540f900013fd668a3009056b500f02100805208c941f9150140f9c82642f9a00240f900013fd659a800d0a0008052685e40b9e13300914032a072290b45f9e80f00b920013fd6e8a700f0084545f900013fd6a8af00f008c146f900013fd648af0090000040f908f945f900013fd6080340f989af00f0000142f9282d42f900013fd6e0000037080340f9e9ae00f0e103142a003142f928e947f900013fd6080340f9005941f9080040f9083140f900013fd6e8aa0090090040f9e103142a201540f908ad42f900013fd6080340f9a9b300b0e103142a00dd41f9287d46f900013fd6a00240f941008052c82642f900013fd6280b45f9e0260011e133009100013fd67f420039f44f44a9f65743a9f85f42a9fe6741a9ff430191c0035fd6"
+    },
+    {
+      "label": "Microphase",
+      "rva": "0x35449cc",
+      "length": 528,
+      "sha256": "97448877e6a45bd1b79e09fc33d81e9d77dd098032992aae120055a1905a7de1",
+      "bytesHex": "ff0301d1fe5f01a9f65702a9f44f03a968a300902900805256b500f0f303012af40300aa2100805208c941f909400039150140f9c82642f9a00240f900013fd648a800d0c00080524032a07208e544f900013fd648a300f089b300f0e103132a08f947f9170140f9e80240f900c541f9282145f900013fd6e80240f989af00f0000142f9282d42f900013fd6e0000036e80240f9e9ae00f0e103132a003142f928e947f900013fd6e80240f989aa00b0e103132a006142f9288545f900013fd6e80240f9e9aa00b0e103132a002542f9288945f900013fd6e80240f9e103132a00d942f9080040f9083940f900013fd6e80240f9005941f9080040f9083140f900013fd648af00b0000040f9e103132a089d43f900013fd6e80240f929ad0090e103132a00cd42f9283143f900013fd6e00240f9087842f9680100b4090d40b90af844b93f010a6be1000054c9b500b0e00308aae103132a291940f920013fd6e00240f9e8b100f0e103132a08b545f900013fd6e80240f9000943f9000100b4090c40b9081946b93f01086b8100005428a900d0085541f900013fd6e8b100f09f420039e00240f9815e40b9080d46f900013fd6a00240f941008052c82642f900013fd6e80240f9f30b00b908a141f9011140b94101003468a3009029b300d0e32300918200805208bd41f9080140f9000140f928e147f900013fd6f44f43a9f65742a9fe5f41a9ff030191c0035fd6"
+    },
+    {
+      "label": "Deferredphaseflush",
+      "rva": "0x3544bdc",
+      "length": 48,
+      "sha256": "9e0d08507d4208dc771e67b49723d6e469d02407749981de4aa09ff73808bc02",
+      "bytesHex": "fe4fbfa913284139d300003408af00f0014c40b91f280139085141f900013fd67f020071e0079f1afe4fc1a8c0035fd6"
+    },
+    {
+      "label": "Catchuprawselector",
+      "rva": "0x3544c0c",
+      "length": 96,
+      "sha256": "faf31526d85cfc1bf32a1d076ea3c4c01487ffd0dcd0aec2f91607cdd3dfa73a",
+      "bytesHex": "48a300f0e9b500b0e003022a08f947f9298d4eb9080140f9080140f908dd41f908454e391f0100712801417a8b010054e8b500b008914eb91f01016b6a00005480008052c0035fd6e8b500b008954eb91f01016b4800805200b1801ac0035fd6"
+    },
+    {
+      "label": "Lag smoothing",
+      "rva": "0x3544360",
+      "length": 48,
+      "sha256": "cf9b44d2ec52f2e575821637e1ef56c6f40c0677444542c40f93af8e93015d06",
+      "bytesHex": "3f0000f1eab500b029c09f1a0bc840b9e80300aa09c400b94a854eb94c05005189250b1b2009ca1a00c900b9c0035fd6"
+    },
+    {
+      "label": "Root source route selector",
+      "rva": "0x3a99b6c",
+      "length": 308,
+      "sha256": "db49176b3ec220d2fc1580ec897b86c47dd088a12269fbee94ac8b1ee779ac05",
+      "bytesHex": "f65702a9f44f03a908a041f9b87800f0f403022af503012af30300aa968800b0011140b918bf41f901010034080340f9438b009063f0179142008052000140f9c8e247f900013fd6b77800d0688a4c39f7fa47f948020034e80240f9080140f909854c39c9010034087d41f9880100b4093140b949010034084141391f010071e2179f1a60d241f915010037688400d008d140f900013fd608000014e2031f2a60d241f955ff0736688400d08102001208c940f900013fd668a241f914000052011140b941020034150340f9438b0090c8e247f963f01791a2008052a00240f900013fd668a241f9011140b988020012e8230039c1000034a00240f9e3230091c8e247f96200805200013fd6e80240f9c98800b0080140f9086541f9005540f9288146f900013fd60800142a68000037688a4c39"
+    },
+    {
+      "label": "Contextd74getter",
+      "rva": "0x36a6df4",
+      "length": 8,
+      "sha256": "db643002017b471d243f8d5282d88de2b8648d352a6346e55a44b9b9e686518b",
+      "bytesHex": "00d07539c0035fd6"
+    },
+    {
+      "label": "ActionManager normal tick",
+      "rva": "0x3502c18",
+      "length": 488,
+      "sha256": "8eae6fcc06870c5095128efa25ba54fba280604649ffe98618e6c676671c56e7",
+      "bytesHex": "fe0f1bf8fa6701a9f85f02a9f65703a9f44f04a9084c4839680e0034f30300aaf503012a1f8c41b914c00591088c41b977ae00d0c8020034f6031faaf8031faa06000014688e41b918070091d66200911f0308ebc2010054880240f9006976f820ffffb40801168b090c40b9080940b93f01086b81feff54e8ba41f921008052e2031f2a00013fd6efffff17f8ab0090e00314aa080743f900013fd676620191799e40b9080743f9e00316aa00013fd6b9020034f8031faa39eb7bd3faab009004000014188300913f0318ebc0010054684240f90801188be10308aa298c40f829ffffb4290d40b9081140b93f01086ba1feff54487f43f9e00316aa00013fd6f1ffff17687640b9e80200340805088bf8031faa19f17dd37aae00d004000014186300913f0318ebe0010054c80240f9006978f860ffffb40801188b090c40b9080940b93f01086bc1feff5408c4483988feff3548c341f9e103152a00013fd6f0ffff17688e41b9c8020034f5031faaf6031faa06000014688e41b9d6060091b5620091df0208ebc2010054880240f9006975f820ffffb40801158b090c40b9080940b93f01086b81feff54e8ba41f921008052e2031f2a00013fd6efffff17e8ab0090e00314aaf44f44a9f65743a9f85f42a9fa6741a901fd42f9fe0745f820001fd6f44f44a9"
+    },
+    {
+      "label": "ActorManager virtual90 dispatch",
+      "rva": "0x3dd3da0",
+      "length": 492,
+      "sha256": "adcd4f3b3631005f34f90e0f15de49dd52eb15f439e2b5cdeb6516d770eb37fa",
+      "bytesHex": "ff8301d1fe1300f9f85f03a9f65704a9f44f05a9097040b9880d8052f30300aaf403012ae14300913f010071890980522801889ac96300f0086868b820009052290d45f9c031a072e81300b920013fd6886d009008612991080140f9080140f908dd41f909294e3969000035082d4e39e80b0034687240b9890980521f010071880d80522801889a696a68b8e8179f1a69030034f5031faa16038052970d80529809805213000014682a40f9087975b80801150b087db69b691a40f9e103142a206968f8080040f9084940f900013fd6687240b9b50600911f0100710803979a696a68b8e8179f1abf0209eb82000054c8fd0736e803152aefffff17c86600b009e085527502098be00315aa09b941f9e843009120013fd6e81b40b91f05003120050054366f0090d76600b0586700d013000014e803082ae00313aa2811088b010940b9c88a46f900013fd6e9ca41f9e8030091e1430091e00315aa20013fd608e743f9e0430091e103009100013fd6e81b40b91f05003160020054e90b40f9290140f92a51288b4b0d40b96b01144b7f0100714b0d00b9edfcff54e81b40b91f05003100010054e90b40f9290140f92811088b080540b9e81b00b91f050031e1fdff54286f0090e00313aa08a946f900013fd6487100d0083940f900013fd6e86700f008dd43f900013fd6"
+    },
+    {
+      "label": "ActorRoot90thunk",
+      "rva": "0x3877304",
+      "length": 12,
+      "sha256": "587e5cf74624431a28270063a4e2e457120d012a090d95e8bc7f51b28b6ac1ca",
+      "bytesHex": "c8960090026147f940001fd6"
+    },
+    {
+      "label": "ActorRoot physicalmovement/markdelta bridge",
+      "rva": "0x38770c4",
+      "length": 448,
+      "sha256": "5b50661975a87499c6976dab9bc38fca41d61c3fb8e71f6fd426b51888adb21f",
+      "bytesHex": "fe0f1ef8f44f01a9a88e00f0f303012af40300aa01d00091a0019052080945f9402da07200013fd688164e3948100034800e41f9200100b4080c40b9892242b91f01096ba1000054080040f9e103132a084940f900013fd680ae40f9200100b4080c40b9896241b91f01096ba1000054080040f9e103132a084940f900013fd680c640f9200100b4080c40b9899241b91f01096ba1000054080040f9e103132a084940f900013fd680de40f9200100b4080c40b989c241b91f01096ba1000054080040f9e103132a084940f900013fd680d240f9200100b4080c40b989aa41b91f01096ba1000054080040f9e103132a084940f900013fd6806641f9200100b4080c40b989d242b91f01096ba1000054080040f9e103132a084940f900013fd680a240f9600100b4080c40b9894a41b91f01096be1000054882e4e39a8000035080040f9e103132a084940f900013fd680ba40f9200100b4080c40b9897a41b91f01096ba1000054080040f9e103132a084940f900013fd6800241f9200100b4080c40b9890a42b91f01096ba1000054080040f9e103132a084940f900013fd6804241f9200100b4080c40b9898a42b91f01096ba1000054080040f9e103132a"
+    }
+  ],
+  "slots": {
+    "0x4b27190": "0x3543dd0",
+    "0x4b271a0": "0x3544014",
+    "0x4b27260": "0x3544360",
+    "0x4b27270": "0x3544390",
+    "0x4b27280": "0x3544764",
+    "0x4b27290": "0x35447f0",
+    "0x4b272a0": "0x35449cc",
+    "0x4b272b0": "0x3544bdc",
+    "0x4b272c0": "0x3544c0c",
+    "0x4b23fd0": "0x3502c18",
+    "0x4b37458": "0x36a6df4",
+    "0x4bb7a40": "0x3dd3da0",
+    "0x4bb9cf8": "0x3e065d4",
+    "0x48f29a0": "0x3877304"
+  },
+  "configureFixtures": [
+    {
+      "arg1": 0,
+      "arg2": 0,
+      "input54": 66,
+      "step58": 66
+    },
+    {
+      "arg1": 66,
+      "arg2": 0,
+      "input54": 66,
+      "step58": 66
+    },
+    {
+      "arg1": 66,
+      "arg2": 33,
+      "input54": 66,
+      "step58": 33
+    },
+    {
+      "arg1": 33,
+      "arg2": 0,
+      "input54": 33,
+      "step58": 33
+    },
+    {
+      "arg1": 33,
+      "arg2": 16,
+      "input54": 33,
+      "step58": 16
+    }
+  ],
+  "counterFixtures": [
+    {
+      "completed": 0,
+      "logical": 0,
+      "step": 66,
+      "completedAfter": 1,
+      "logicalAfter": 66
+    },
+    {
+      "completed": 12,
+      "logical": 100,
+      "step": 66,
+      "completedAfter": 13,
+      "logicalAfter": 166
+    },
+    {
+      "completed": 272084,
+      "logical": 17957544,
+      "step": 66,
+      "completedAfter": 272085,
+      "logicalAfter": 17957610
+    },
+    {
+      "completed": 0,
+      "logical": 0,
+      "step": 33,
+      "completedAfter": 1,
+      "logicalAfter": 33
+    }
+  ],
+  "microControlFixtures": [
+    {
+      "step": 66,
+      "rawInput": 16,
+      "enabled": true,
+      "stepAfter": 66,
+      "deferEnabled": true,
+      "divisorAfter": 4
+    },
+    {
+      "step": 66,
+      "rawInput": 33,
+      "enabled": true,
+      "stepAfter": 66,
+      "deferEnabled": true,
+      "divisorAfter": 4
+    },
+    {
+      "step": 66,
+      "rawInput": 44,
+      "enabled": true,
+      "stepAfter": 66,
+      "deferEnabled": true,
+      "divisorAfter": 3
+    },
+    {
+      "step": 66,
+      "rawInput": 45,
+      "enabled": true,
+      "stepAfter": 66,
+      "deferEnabled": false,
+      "divisorAfter": 1
+    },
+    {
+      "step": 66,
+      "rawInput": 66,
+      "enabled": true,
+      "stepAfter": 66,
+      "deferEnabled": false,
+      "divisorAfter": 1
+    },
+    {
+      "step": 66,
+      "rawInput": 16,
+      "enabled": false,
+      "stepAfter": 66,
+      "deferEnabled": false,
+      "divisorAfter": 1
+    },
+    {
+      "step": 33,
+      "rawInput": 16,
+      "enabled": true,
+      "stepAfter": 33,
+      "deferEnabled": true,
+      "divisorAfter": 4
+    }
+  ],
+  "scheduleFixtures": [
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 2147483647,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 0,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [],
+      "completedAfter": 0,
+      "logicalAfter": 0,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": false
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 2147483647,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 16,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [],
+      "completedAfter": 0,
+      "logicalAfter": 0,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": false
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 2147483647,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 65,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [],
+      "completedAfter": 0,
+      "logicalAfter": 0,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": false
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 2147483647,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 66,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [
+        {
+          "kind": "counter",
+          "completed": 1
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        }
+      ],
+      "completedAfter": 1,
+      "logicalAfter": 66,
+      "pendingAfter": true,
+      "lastDeltaAfter": 66,
+      "returnBit": true
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 2147483647,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 109,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [
+        {
+          "kind": "counter",
+          "completed": 1
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        }
+      ],
+      "completedAfter": 1,
+      "logicalAfter": 66,
+      "pendingAfter": true,
+      "lastDeltaAfter": 66,
+      "returnBit": true
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 2147483647,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 110,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [
+        {
+          "kind": "counter",
+          "completed": 1
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        }
+      ],
+      "completedAfter": 1,
+      "logicalAfter": 66,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": true
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 2147483647,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 132,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [
+        {
+          "kind": "counter",
+          "completed": 1
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        }
+      ],
+      "completedAfter": 1,
+      "logicalAfter": 66,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": true
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 2147483647,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 10000,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [
+        {
+          "kind": "counter",
+          "completed": 1
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        }
+      ],
+      "completedAfter": 1,
+      "logicalAfter": 66,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": true
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 1,
+        "received": 2147483647,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 83,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": true,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [
+        {
+          "kind": "micro",
+          "delta": 66
+        }
+      ],
+      "completedAfter": 1,
+      "logicalAfter": 66,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": true
+    },
+    {
+      "input": {
+        "running": false,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 2147483647,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 66,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [],
+      "completedAfter": 0,
+      "logicalAfter": 0,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": false
+    },
+    {
+      "input": {
+        "running": false,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 2147483647,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 66,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": true,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [
+        {
+          "kind": "micro",
+          "delta": 66
+        }
+      ],
+      "completedAfter": 0,
+      "logicalAfter": 0,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": true
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 2147483647,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 66,
+        "adjust": false,
+        "forceImmediate": true,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [
+        {
+          "kind": "counter",
+          "completed": 1
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        }
+      ],
+      "completedAfter": 1,
+      "logicalAfter": 66,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": true
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 2147483647,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 66,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": false,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [
+        {
+          "kind": "counter",
+          "completed": 1
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        }
+      ],
+      "completedAfter": 1,
+      "logicalAfter": 66,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": true
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 12,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 1000,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [
+        {
+          "kind": "counter",
+          "completed": 1
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        },
+        {
+          "kind": "counter",
+          "completed": 2
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        },
+        {
+          "kind": "counter",
+          "completed": 3
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        }
+      ],
+      "completedAfter": 3,
+      "logicalAfter": 198,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": true
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 12,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 1000,
+        "adjust": true,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [
+        {
+          "kind": "counter",
+          "completed": 1
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        },
+        {
+          "kind": "counter",
+          "completed": 2
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        }
+      ],
+      "completedAfter": 2,
+      "logicalAfter": 132,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": true
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 32,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 10000,
+        "adjust": true,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [
+        {
+          "kind": "counter",
+          "completed": 1
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        },
+        {
+          "kind": "counter",
+          "completed": 2
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        },
+        {
+          "kind": "counter",
+          "completed": 3
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        },
+        {
+          "kind": "counter",
+          "completed": 4
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        }
+      ],
+      "completedAfter": 4,
+      "logicalAfter": 264,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": true
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 12,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 1000,
+        "adjust": true,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": true
+      },
+      "events": [
+        {
+          "kind": "counter",
+          "completed": 1
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        },
+        {
+          "kind": "counter",
+          "completed": 2
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        },
+        {
+          "kind": "counter",
+          "completed": 3
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        }
+      ],
+      "completedAfter": 3,
+      "logicalAfter": 198,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": true
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 12,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 2,
+        "speedD": 1,
+        "elapsed": 1000,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [
+        {
+          "kind": "counter",
+          "completed": 1
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        },
+        {
+          "kind": "counter",
+          "completed": 2
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        },
+        {
+          "kind": "counter",
+          "completed": 3
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        },
+        {
+          "kind": "counter",
+          "completed": 4
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        },
+        {
+          "kind": "counter",
+          "completed": 5
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        },
+        {
+          "kind": "counter",
+          "completed": 6
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        }
+      ],
+      "completedAfter": 6,
+      "logicalAfter": 396,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": true
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 12,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 2,
+        "elapsed": 1000,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [
+        {
+          "kind": "counter",
+          "completed": 1
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        },
+        {
+          "kind": "counter",
+          "completed": 2
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        }
+      ],
+      "completedAfter": 2,
+      "logicalAfter": 132,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": true
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 33,
+        "completed": 0,
+        "received": 3,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 200,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false
+      },
+      "events": [
+        {
+          "kind": "counter",
+          "completed": 1
+        },
+        {
+          "kind": "logic",
+          "delta": 33
+        },
+        {
+          "kind": "micro",
+          "delta": 33
+        }
+      ],
+      "completedAfter": 1,
+      "logicalAfter": 33,
+      "pendingAfter": false,
+      "lastDeltaAfter": 33,
+      "returnBit": true
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 3,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 0,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false,
+        "route": "drain-received"
+      },
+      "events": [
+        {
+          "kind": "counter",
+          "completed": 1
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        },
+        {
+          "kind": "counter",
+          "completed": 2
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        },
+        {
+          "kind": "counter",
+          "completed": 3
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        }
+      ],
+      "completedAfter": 3,
+      "logicalAfter": 198,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": true
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 0,
+        "received": 2147483647,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 0,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": false,
+        "lastDelta": 66,
+        "battle391": false,
+        "route": "drain-received"
+      },
+      "events": [
+        {
+          "kind": "counter",
+          "completed": 1
+        },
+        {
+          "kind": "logic",
+          "delta": 66
+        },
+        {
+          "kind": "micro",
+          "delta": 66
+        }
+      ],
+      "completedAfter": 1,
+      "logicalAfter": 66,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": true
+    },
+    {
+      "input": {
+        "running": true,
+        "inputStep": 66,
+        "step": 66,
+        "completed": 2,
+        "received": 2,
+        "limit": 100,
+        "divisor": 4,
+        "speedN": 1,
+        "speedD": 1,
+        "elapsed": 0,
+        "adjust": false,
+        "forceImmediate": false,
+        "deferEnabled": true,
+        "pending": true,
+        "lastDelta": 66,
+        "battle391": false,
+        "route": "drain-received"
+      },
+      "events": [
+        {
+          "kind": "micro",
+          "delta": 66
+        }
+      ],
+      "completedAfter": 2,
+      "logicalAfter": 132,
+      "pendingAfter": false,
+      "lastDeltaAfter": 66,
+      "returnBit": false
+    }
+  ],
+  "phaseFixtures": [
+    {
+      "d74": 0,
+      "phase": "logic",
+      "delta": 66,
+      "events": [
+        {
+          "kind": "actions",
+          "delta": 66
+        },
+        {
+          "kind": "battle",
+          "delta": 66
+        }
+      ]
+    },
+    {
+      "d74": 0,
+      "phase": "micro",
+      "delta": 66,
+      "events": [
+        {
+          "kind": "actors",
+          "delta": 66
+        }
+      ]
+    },
+    {
+      "d74": 1,
+      "phase": "logic",
+      "delta": 66,
+      "events": [
+        {
+          "kind": "battle",
+          "delta": 66
+        }
+      ]
+    },
+    {
+      "d74": 1,
+      "phase": "micro",
+      "delta": 66,
+      "events": [
+        {
+          "kind": "actors",
+          "delta": 66
+        },
+        {
+          "kind": "actions",
+          "delta": 66
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/fixed-clock.json",
+      "sha256": "b6981bbdf0402b633f2cc709026698e4446683a3dae56c46d3650b2f2ef1af65"
+    },
+    {
+      "url": "/reference/native-combat/child-action-schedule.json",
+      "sha256": "501e4d9e89598fef50ec7b7d9d56bf21a000bada93d1a729d9ccb40a9f876080"
+    },
+    {
+      "url": "/reference/native-combat/child-action-gate-observation.json",
+      "sha256": "05b3764d6d504ebee2c11b3675e0efb7bc16877a342d5682a88e516d86acd301"
+    },
+    {
+      "url": "/reference/native-combat/angela-passive-mark-clock.json",
+      "sha256": "2c3d403de244b016bf805d4a66a15107645cb9af6f33c6f3d9a1b7f580484a86"
+    },
+    {
+      "url": "/reference/native-combat/current-target-selection.json",
+      "sha256": "4aec7dba2f0c4535408f77cde5f7cbb0b3a3c0fae1941ee21c1b2bf24b17b608"
+    },
+    {
+      "url": "/reference/native-combat/basic-attack-action-speed.json",
+      "sha256": "10179e4025b7ac8f482060e337dc74f931093ca737241d4968c69622c70e2151"
+    },
+    {
+      "url": "/reference/native-combat/arthur-s1-clock75-addendum.json",
+      "sha256": "587b15182b05f7c7dbdcb136cd496efb0575078d456868f6b3038148819a700e"
+    }
+  ],
+  "extraDependency": {
+    "path": "docs/native-movement-property-bridge.json",
+    "sha256": "f94b9fbebc9c2a318d0fce138aee8ded48578dd50ba24045bf3bf86c9275a0e4"
+  },
+  "emulation": {
+    "targetCalls": 0,
+    "engine": "Offline original ARM64 Unicorn",
+    "scheduler": "Whole3543dd0/3544014 plusactual3544764/3544bdc/catchupselector/smoothing; time getterexplicit. CommandqueueFixedStepstub onlyincrementsexacttwofieldscorroboratedbyseparateoriginal35443b8..d8 fixture. Logic/micro callbacksrecorddelta; no actor/Action execution or source callbackmutation.",
+    "phases": "Whole35447f0/35449cc andoriginald74getter; downstreamactor/action/battle callbacksrecordonly, world/service/profiler providersprepared valid/nonmutating. Nativecomponentlogicnotexecuted.",
+    "microControls": "Original35441c4 provingCD/C0 changeswith+58unchanged; rawinputproducer/unit deliberatelyunbound."
+  },
+  "limits": [
+    "CurrentpausedFrame58=66 andspeed1/1 do not establishactivecadence,futurechangesorallmodeinputs. ContextB20null leavescurrent228/22c configselectionunobserved.",
+    "Sourceinput54andstep58separate. Constructor66replaceablebySetSynchrConfigure; NtfFrameRate/microcontrol doesnotrewrite58. Do notset58=1000/FPS.",
+    "RawGameRootfirstargument selects3543dd0wallpacedversus3544014receiveddrain. Actualcurrentcallerarguments/replay/configclass notobserved; rawrootflags321/322/2f8maychangeforceImmediate.",
+    "OriginalINTMAXreceived branchceil=completed+1 givesatmostonewallpacedstepperoutercall; finite received modecanbatchwithC0/BC/rate/catchupthresholds. Drainrouteignoreswalltimeanddrainsreceivedframes, sentinelbreaksafterone.",
+    "Deferredmicrophase4a isflushedbeforepaused/run48test. Finalwallpacedbudgetpasscanholdmicrophaseuntilnextoutercall; do notmergeactor/actionphasesintooneunconditionalpass.",
+    "Contextd74false logicphasecallsActionManagerbeforeBattleLogic; microphaseActorManagerupdatesActorRootphysicalmovement/markclocks. d74true movesActionManagerafterActorManagerinmicrophase. Context/running/validactor gatesstillapply.",
+    "No renderalpha/UnityAnimatorinterpolation/viewphysicalposeconsumer or completednativeRenderTickSchedule closed. Microphaseisnot merelyrendering. No Game/rAFstep changeauthorizedbythisproof.",
+    "Helperexcludesuintbacklogwrap,zero/negative speed,unboundeddrain,callbackconfigurationchanges andnetworkcommandsideeffects; timestamporigin/rebase/pausetimes remainactualsourceinputs.",
+    "No native target calls/hooks/writes or UIinput; passive fields collected bynative_arthur owneronly."
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "checkpoint": "Hou Yi Afterglow core gameplay integration",
+  "createdAt": "2026-10-28T20:21:38.290392+00:00",
+  "status": "Scoped integration validated; full core gameplay fidelity remains unfulfilled",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "1ca4e7805510a557619178a4a7b18b89497a905a490a5e368a2482064d32995e",
+      "bytes": 117763
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "1fe53f9d21c2b06ffb4f41ab845de53e13dd8c848c6a66019fd20b7d63e9fa9b",
+      "bytes": 24434
+    },
+    {
+      "path": "src/browser-hou-yi-s2.ts",
+      "sha256": "b1554f69174c6bcd6a625366efc938ea3c7fb301e06931fde71e5b82c3399446",
+      "bytes": 2453
+    },
+    {
+      "path": "tests/browser-hou-yi-s2.test.mjs",
+      "sha256": "9f56226af2bc4881340ce87fa06208f6a4570d208032e4c021369835da441c82",
+      "bytes": 6376
+    },
+    {
+      "path": "tests/game.test.mjs",
+      "sha256": "857579163cbde1a4957f64619164c383b9301b7021d1f57140c3b8e9ebe4d72c",
+      "bytes": 58551
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/hou-yi-s2.json",
+      "sha256": "850a5938b4a87110da50a1353045b081630f5ac978b9c8f731478be2546caa88",
+      "bytes": 274674
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s2-sector.json",
+      "sha256": "e66e575766d968e17b0b54e297880807a9844e4b6e7674d457cd68ae61bb80bb",
+      "bytes": 236769
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s2-hit-policy.json",
+      "sha256": "1e21c654f0980152110f46e5e02e63fdbc5b26836a0e64fe05e9183758baa675",
+      "bytes": 61651
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s2-spawn.json",
+      "sha256": "9c3b2029ba758fc4bccc275807ebc09c5f80c6f887dcc59647e2d3861c879ec7",
+      "bytes": 30847
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s2-slow.json",
+      "sha256": "fac2ee28b8ebbc0ab80b6e3e70ac9aabba84820e4e5890ad486ef639dd386b5e",
+      "bytes": 24373
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s2-slow-state.json",
+      "sha256": "6aa8d1345c0a5e7decf38dc8adda16112b0727e5aeb2601fd5d417274e465d0a",
+      "bytes": 9728
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s2-slow-replacement.json",
+      "sha256": "29d681de37175d4a6b377bdafb3bf341175d83a488288ef2ec7470da0af7896d",
+      "bytes": 17706
+    },
+    {
+      "path": "public/reference/native-combat/child-action-schedule.json",
+      "sha256": "501e4d9e89598fef50ec7b7d9d56bf21a000bada93d1a729d9ccb40a9f876080",
+      "bytes": 115133
+    },
+    {
+      "path": "public/reference/native-combat/child-action-gate-observation.json",
+      "sha256": "05b3764d6d504ebee2c11b3675e0efb7bc16877a342d5682a88e516d86acd301",
+      "bytes": 7185
+    }
+  ],
+  "implemented": [
+    "Root250ms child spawn with independent outer/inner clocks and histories; selected snapshot-manager policy starts child on next Game update",
+    "Child hit window500..700 inclusive; immediate first eligible worker, later66ms, no forced final crossing query; whole action1000ms distinct",
+    "Source-configured Sector360/Sphere3D, radii3000/1500, height10000, native rear wedge and strict tangency behavior for known hero/lane shapes",
+    "Each track source amount240+48*(rank-1)+trunc(bonus physical attack*.55), followed by selected integer magical armor stage",
+    "Ordinary organs excluded; separate per-track accepted target limit1 and chosen32 geometric candidate budget",
+    "Independent slow IDs169291/169290 stack; same-ID target-owned replacement restores old saved amount first; rank amount1250+250*(rank-1)",
+    "Selected slow property15 percent contribution restores saved amount after strict crossing2000ms; pause freezes Game clocks",
+    "10-world-unit input clamp/guide and 3/1.5-world-unit concentric previews/effect rings"
+  ],
+  "browserPolicies": [
+    "Flat primary physical transform/common frame, source-configured rather than currently observed installed collision shapes; clear flags",
+    "Target packet frozen by browser at cast, source physical forward sampled independently at child spawn",
+    "Prepared ordinary no-immediate-init context under one non-reentrant snapshot manager pass; child first normal update is the next Game update. Source scheduler proof is conditional; actual native PvP mode/dispatcher cadence remains unclaimed.",
+    "Candidate order is existing browser unit order, budget applied before repeat rejection; unknown actor families retain legacy proxy geometry",
+    "Bonus attack computed against current browser native hero-level baseline; full native property context is not observed",
+    "Prepared ordinary slow mode/resistance44=0/overlay1/clear suppression state; target TENACITY/CTRLREDUCE0 and no observers or duration overrides",
+    "Existing shield/death/global effect ordering, immunity and dead source cancellation are browser policies"
+  ],
+  "remaining": [
+    "Full runtime input/controller, primary source state and initial child scheduling mode admission",
+    "Original pre-impact reveal and vision system",
+    "Native collision installation/current numeric ratio and complete candidate/filter/budget ordering",
+    "Native property context, all damage hooks/shields/death ordering and complete slow action arbitration",
+    "Authored visual effects/controller animation and paired native/browser match scenarios"
+  ],
+  "validation": {
+    "tests": {
+      "passed": 835,
+      "failed": 0,
+      "durationMs": 8617.184875,
+      "log": {
+        "path": "/tmp/hok-hou-yi-afterglow-snapshot-runtime-tests.log",
+        "sha256": "13a7ddd2c1293f3880e001440084ad449773538343e0b8890d7655a35a81ffde",
+        "bytes": 86350
+      }
+    },
+    "build": {
+      "passed": true,
+      "viteSeconds": 4.32,
+      "log": {
+        "path": "/tmp/hok-hou-yi-afterglow-snapshot-runtime-build.log",
+        "sha256": "207300dc07d8ab3515fb661e88b83c4ba98156f669b54ba18175a430fd6bc11f",
+        "bytes": 2381
+      }
+    },
+    "browser": {
+      "route": "http://127.0.0.1:5173/",
+      "interaction": "Normal Hou Yi selection, WASD to lane, earned levels and learned Afterglow, keyboard E cast, pause/resume to inspect rings",
+      "observedConcentricRings": true,
+      "observedCleanup": true,
+      "warningsOrErrors": [],
+      "rings": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-hou-yi-source-afterglow-rings.png",
+        "sha256": "ed1d0269d4805e48698db4349678a28895f3dc43cbbd012f17162a8f0b246039",
+        "bytes": 169739
+      },
+      "cleanup": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-hou-yi-source-afterglow-cleanup.png",
+        "sha256": "c7363fb5d8a3b384cdb2816962065b11884db757294481467bd8c61cc7381ccb",
+        "bytes": 164398
+      },
+      "qualification": "GPU rings and cleanup checked before changing only fresh-child first-update timing. No native pixel comparison or isolated native HP measurement claimed."
+    }
+  },
+  "sourceObservationAddendum": "Fresh guided5v5 context sampled raw mode0 and immediate override0 with stable source/host/context endpoints across five frames. This does not establish universal PvP mode, a cast-atomic observation or actual input-to-impact latency."
+}

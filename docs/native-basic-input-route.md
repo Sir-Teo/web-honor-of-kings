@@ -1,0 +1,11 @@
+# Bounded basic-command input route
+
+The named managed `SGW.PushUseCommonAttackCmd` writes opcode60 and four parameters. Fresh passive dispatch-table/slot reads bind opcode60 to decoder3eb6f00, then3eaa714. Three original ARM64 writer/fast-decoder fixtures preserve every parameter's bit pattern. Padding beyond the written fields is not claimed initialized by the native producer.
+
+The native body creates a32-byte frame object, writes kind132, the two integer fields, mode byte and final integer, then submits it to FrameSynchr at root3a0. The factory's actual placement callback uses49fc360→constructor2279f14→vtable457d2d8. Adjacent49fc370 is a different callback and was excluded. This frame object's virtual68 resolves to2279e38, which obtains a player using its+14 field, validates the player's actor handle and calls that actor's controller3589c5c. Exact FrameSynchr queue/play scheduling is not reconstructed here.
+
+Controller3589c5c handles mode4/5 specially. Other modes pass state/command gates and reach a valid SkillComponent258 object's virtual70 for nonzero mode or virtual78 for mode0. The retained body does not directly invoke the20-percent/radius request gate358f274. Component258 owner initialization is located, including separate Hero/ActorType4 and other-actor factories, but the derived object and its downstream request selection remain unjoined.
+
+The ordinary UI producer is also separate. `CSkillButtonManager.SendUseCommonAttack` constructs a frame-command parameter/event route; its exact callback connection to SGW60 is not established here. `SGW.OnClickNormalAttackBtn` writes different opcode232, so its name cannot substitute for that missing gameplay route. Mode-byte semantic enum values and the first two parameter names are not guessed from register usage.
+
+This positive ingress evidence does not justify applying20-percent allowance or target radius to the search helper. Search, command intent, movement-to-attack, request acceptance and actual hit reach remain distinct. Proof `/reference/native-combat/basic-input-route.json`; rebuild with `tools/extraction/build_native_basic_input_route.py`. No Game/UI source, target function or process state was modified.

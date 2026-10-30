@@ -1,0 +1,78 @@
+{
+  "recordedAt": "2026-10-28T05:58:23.957553+00:00",
+  "authority": "Scoped source-to-implementation validation and ordinary browser rendering; no native successful-hit/HP observation or full-fidelity claim",
+  "checks": [
+    {
+      "command": "npm test",
+      "passed": 397,
+      "failed": 0,
+      "durationMs": 4531.124667,
+      "log": "/tmp/hok-angela-combat-runtime-tests.log",
+      "logSha256": "6054187e8b6de2c5e909bf9dd9368d2029fcd303587d226e239f18c538c3995b"
+    },
+    {
+      "command": "npm run build",
+      "result": "passed",
+      "viteSeconds": 3.72,
+      "log": "/tmp/hok-angela-combat-runtime-build.log",
+      "logSha256": "8db000d86ffbd081bebb3947b18c3e05b223ad592a68b0e9e22b75775d3ce190",
+      "warning": "Existing chunk-size advisory"
+    }
+  ],
+  "implementation": {
+    "s1": "Source rank/AP baseline, integer armor then duration/repeat stages; target-owned independent3000ms contexts and explicit browser departure cleanup. Nonhero piercing, per-projectile target dedup and hero stop.",
+    "passive": "Selected ordinary marked-target/caster-stat path; post-add count1..10, pre-division coefficient multiplication, independent integer armor/factors, per-source keys, cap refresh, inclusive3000ms layer-zeroing without deletion.",
+    "selectedMarks": "S1 accepted hurt and selected S2 pool/S3 beam practice events. S2 ordinary buff225416-absent branch only; upstream Cinder impact does not invent mark dispatch.",
+    "browserPolicies": "Immediate child damage after active hurt; existing timer-before-impact integer clock; ordinary unmodified source/target contexts; skip dead candidates; clear hero marks on browser respawn. These policies are not observed native scheduling/lifecycle parity.",
+    "movement": "Existing self-speed buff proxy retained independently of target marks."
+  },
+  "auditCorrection": {
+    "withdrawnClaim": "Earlier producer forwarding followed SelfSkillCombine68/6c/70. Actual Target1 is84;78 is Self1Probability.",
+    "historicalCheckpoint": "362-test native-angela-presentation-runtime-validation.json retains historical hashes and its producer claim is superseded by the corrected selected Target proof.",
+    "positiveEvidence": "Corrected ordinary Target1 candidate/child/SSF0 marked-target recipient and captured-count forwarding, qualified by parent reset and unchanged-context conditions."
+  },
+  "browser": {
+    "url": "http://127.0.0.1:5173/",
+    "hero": "Angela",
+    "cast": "Scorching Barrage activated via UI; colored native rig and scene visible",
+    "presentationAlpha": "opaque",
+    "capturedWarningErrorLogs": [],
+    "limits": "No native damage comparison; screenshot verifies presentation and UI cast operation only"
+  },
+  "remaining": [
+    "Native frame/action scheduling and cross-action ordering; death reentrancy/remapping/context overrides",
+    "Source projectile velocity integrator, spawn world transform, collision geometry and visual cleanup",
+    "S2/S3 active source amounts, full damage/output/crit/shield hooks and numerical HUD",
+    "Independent142901 movement-buff lifecycle/count integration",
+    "Active native GPU/global/postprocess parity and remaining roster/gameplay/UI/audio/network features"
+  ],
+  "sourceSha256": {
+    "src/game.ts": "69f279e6d58bd7c8b8781f07333e428d2a0c8348e61c212bd9a1d1fd86f31c65",
+    "src/native-angela-damage.ts": "782dda084fcf2a4d0803eb7c142bd5ff17c6bc1a8cb34e6d515cc61144912991",
+    "src/native-angela-damage-profile.ts": "064720eabca2ba2f3f0d72ed66e5daaab95fb81f01d34199ad05bdf1f7637b50",
+    "src/native-angela-repeat.ts": "82107d1c8e9890371507ae3a462ddc6cfe36f4ded01c8556e2b32944d3e54c09",
+    "src/native-angela-passive.ts": "5592a4983d12dfc646983ea32d32040dcfa2b6ede423cbbf5da906f68a1645f3",
+    "src/native-angela-passive-profile.ts": "c6bf13db7d1e51dac22b2c06a48ddcefe8a62a0144d01a098fdf1b3ed520a35a",
+    "src/native-mitigation.ts": "ca77d8ab688e327cd3b051fde1c36479df6d6e512b1443929021f597135e4c01",
+    "src/native-presentation-renderer.ts": "ab63647441cbf0b1b0e3307b4ea3d5e6e5d8153f72b46acec88c407e0988e211",
+    "tools/reference/build_native_angela_passive_profile.py": "6f726e4ba1e57b7538120a445c2a706d16085c4a8a32a054809903b6bdc9f3a3",
+    "tests/game.test.mjs": "77fe592cfeca68278c77c87bcdc09531ad3fdb8a34aff262a5ca5db7fe58f8f0",
+    "tests/native-angela-passive.test.mjs": "6a9b82e65b0844d997c33db42aa44b4660ceedd6d8e64b07519d22d47f13b9c3",
+    "public/reference/native-combat/angela-passive-mark.json": "66a8916f736aeae93ea00c93cc13f0e8b2b92ed9b6cf50bc3c2dca0801f89003",
+    "public/reference/native-combat/angela-passive-layer-amount.json": "398f097acca6fecf2671aa0f22cd2f673dbbc2ec58b5e3f9e43d192c0451fe7d",
+    "public/reference/native-combat/angela-passive-mark-clock.json": "2c3d403de244b016bf805d4a66a15107645cb9af6f33c6f3d9a1b7f580484a86",
+    "public/reference/native-combat/angela-passive-target-recipient.json": "c36204221f7c61423d2ab2fd6b99e5bf06ce093c7094fa9cfe01f32fc68f2c1e",
+    "public/reference/native-combat/angela-passive-parent-defaults.json": "f46c50854052ca102badf140e732d58857c02edb58cad5e0120cb629e85622f1",
+    "public/reference/native-combat/skill-actor-roles.json": "8bd78425cd791c2a1ea41b9f28176177a0ac3f5cd8631bce9927155fa8a5022f",
+    "public/reference/native-combat/age-track-order.json": "ebb0c36b89f2af2ac2f50cbeb3acca041c4cbc9efb19e121b704314a44ed6cc7",
+    "public/reference/native-combat/angela-s1-bullet-stop.json": "dfe4eaf154a48d54f249b2d79cb881b6080f05d359d1eb3dadac441ab30ed189",
+    "public/reference/native-combat/angela-s1-hit-filters.json": "ad1b7d05e7458163b5abd79d57702af97ebf55bb0cfb27162ecbe37c7b0af73b",
+    "public/reference/native-combat/angela-s23-eligibility.json": "4cffb82dfba0ed2b58f5ecedb919fe7e546a208d5d2a99bd3814077d91904ca6",
+    "public/reference/native-combat/angela-s2-passive-mark-gate.json": "5e4eff754106ece79bb2c9d1a96e2430ab50b4765cf6e204639f6a4e7523294d",
+    "public/reference/native-combat/angela-passive-skill-coverage.json": "af2c01492625f0f64d2ce4db34e763cd92f27936c5bbd18e356e806457733fd7",
+    "public/reference/native-combat/angela-s1-trajectory.json": "c60ace737a148aa28a99a188185cc2cd6494de2739c2bf8ca23642ba81a4a489"
+  },
+  "proofImages": {
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-combat-runtime.png": "ca514892eed4c34dafca7e87b32a10107ed9d0f46f8c7f8508f9f5ebf98d0b57"
+  }
+}

@@ -1,0 +1,1 @@
+export const NATIVE_HOU_YI_16930_OBSERVATION_SOURCE = {"url": "/reference/native-combat/hou-yi-16930-native-observation.json", "sha256": "78a0384cb650b723ced9da4ec8b3bd6bd3a743dff33fd19d1538b98741269f67"} as const;

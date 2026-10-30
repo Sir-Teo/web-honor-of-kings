@@ -1,0 +1,19 @@
+from pathlib import Path
+import json,struct,hashlib,sys
+from unicorn import Uc,UC_ARCH_ARM64,UC_MODE_ARM,UC_HOOK_CODE
+from unicorn.arm64_const import *
+ROOT=Path(__file__).resolve().parents[2];REF=Path('/Users/teodev/Developer/hok-reference');sys.path.insert(0,str(REF/'recovered/angela-s3-particle-transform'));from core_code import data
+sha=lambda b:hashlib.sha256(b).hexdigest();roster=json.loads((ROOT/'public/reference/native-roster/roster.json').read_bytes());raw=(REF/'volume-0/02cdbf7c50706834.bin').read_bytes();assert sha(raw)==roster['sources']['hero']['sourceSha256'];rows=[]
+for id in[142,166,169]:
+ h=next(x for x in roster['heroes']if x['id']==id);src=h['source'];row=raw[src['byteOffset']:src['byteOffset']+src['stride']];assert struct.unpack_from('<I',row)[0]==id;base,growth=struct.unpack_from('<ii',row,0x60);rows.append(dict(heroId=id,source=src,rowSha256=sha(row),bytesHex=row.hex(),property16Base=base,growthRaw=growth,flat58Policy=0,amounts=[dict(level=l,amount=base+int(growth*(l-1)/10000))for l in[1,4,15]]))
+def fixture(current,desired,maximum):
+ u=Uc(UC_ARCH_ARM64,UC_MODE_ARM)
+ for a in[0x2fd1000,0x40d4000,0x4bda000,0x4a4e000,0x600000,0x620000,0x630000]:u.mem_map(a,4096)
+ u.mem_write(0x2fd18cc,data(0x2fd18cc,0x68));u.mem_write(0x40d46cc,data(0x40d46cc,12));u.mem_write(0x620000,bytes.fromhex('c0035fd6'));Q=lambda a,v:u.mem_write(a,struct.pack('<Q',v));W=lambda a,v:u.mem_write(a,struct.pack('<I',v&0xffffffff));Q(0x4bdadb0,0x40d46cc);Q(0x4a4e9c0,0x620000);W(0x630f00+0x4c,maximum);W(0x600000+0xb8,((current>>19)|(current<<13))&0xffffffff);unchanged=[]
+ def hook(c,a,n,_):
+  if a==0x2fd1aec:unchanged.append(True);c.emu_stop()
+ u.hook_add(UC_HOOK_CODE,hook)
+ for r,v in[(UC_ARM64_REG_X19,0x600000),(UC_ARM64_REG_W20,desired&0xffffffff),(UC_ARM64_REG_W23,0),(UC_ARM64_REG_X25,0x4a4e000),(UC_ARM64_REG_W24,0),(UC_ARM64_REG_SP,0x630f00)]:u.reg_write(r,v)
+ u.emu_start(0x2fd18cc,0x2fd1934,count=200);encoded=struct.unpack('<I',u.mem_read(0x600000+0xb8,4))[0];decoded=((encoded>>13)|(encoded<<19))&0xffffffff;assert decoded==min(maximum,max(0,desired));return dict(input=dict(currentHP=current,desiredHP=desired,maximumHP=maximum),storedHP=decoded,unchangedEarlyReturn=bool(unchanged),encoded=encoded)
+fixtures=[fixture(*x)for x in[(100,155,1000),(950,1005,1000),(1000,1055,1000),(0,55,1000),(100,-5,1000),(100,100,1000),(0,2147483647,2147483647)]]
+p=dict(helperSha256=sha((ROOT/'src/native-hero-regeneration.ts').read_bytes()),schemaVersion=1,scope='All three selected sourceHero regen rows, explicit flat0 browser input policy, and ordinary integerHP setter core. Notfountain/fullpermission closure.',rows=rows,setterFixtures=fixtures,code=[dict(rva=hex(a),length=n,bytesHex=data(a,n).hex(),sha256=sha(data(a,n)))for a,n in[(0x2a1c638,0x18),(0x2fd0fe4,0x24),(0x2fcc214,0x54),(0x2fcc2dc,0x2c),(0x2fd18cc,0x68),(0x40d46cc,12)]],admissions=['BaseValueProperty virtual90/100 selected; property16 simplefunction4 validrolelevel andallothertermsneutral exceptexplicitflat58','PositiveHPdelta permission2fcc5c4/eventEBresolved; wrapperF0absent/inactive; noexternalsetterhook mutation; dynamicmaximumHPprovidedinteger','CurrentHP integercount (notlegacyfractionalbrowserHP) andpositiveordinarymax resolved; directsettertype0'],limits=['Sourceflat58=0 isbrowserpreparedpolicy; capturedArthurhad+5 withunattributedproducer.','RawHero row alone doesnotestablishcadence; separatehero-regeneration proofbinds5000Actorclock.','Originalsettercore fixturesexecuteclamp/decoder/store andunchangedbranch; logcallbackinert, fullpermissions/publicationnotexecuted.','No additionalscaleinordinaryHPsetter; RORrepresentationonly. Explicit conversionfrombrowserfractionalHPisproductpolicy, notnativefloatHP.','Fountain15%persecond remainsunvalidated.']);out=ROOT/'public/reference/native-combat/hero-regeneration-rows-setter.json';out.write_text(json.dumps(p,indent=2)+'\n');print(sha(out.read_bytes()))

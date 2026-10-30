@@ -1,0 +1,108 @@
+{
+  "checkpoint": "Configured basic search, calculated cooldown and Arthur S1 rearm",
+  "createdAt": "2026-10-28T23:55:05.650647+00:00",
+  "status": "Core gameplay parity remains unfulfilled",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "1f0cad51f39322f4c7fff473c3e47aa0205ffd7b2134c31624081d3cb65238b8",
+      "bytes": 134870
+    },
+    {
+      "path": "tests/browser-basic-search.test.mjs",
+      "sha256": "edfcf1320df9e4133e9a777ee6c4eccef718d602ac30b06061effe5f6414fd1d",
+      "bytes": 4666
+    },
+    {
+      "path": "tests/browser-basic-cooldown.test.mjs",
+      "sha256": "a48f7d94f0d0e4a73d2f4bad49f2bd34444ce472f5341635e689f0ca280a0d16",
+      "bytes": 5114
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/attack-search-reach.json",
+      "sha256": "0c07aae6b169d6194dc68d05f4787d31f3aae1534fb9d9cc457b889456048746",
+      "bytes": 55831
+    },
+    {
+      "path": "public/reference/native-combat/cycle-search-config.json",
+      "sha256": "5729a0dd0d612007c7e4f4fae219433334d562e14bcf42f30a605e9fe8265dd9",
+      "bytes": 21538
+    },
+    {
+      "path": "public/reference/native-combat/arthur-charge-search-config.json",
+      "sha256": "dfbd3923d49de415bf9198d96403d8bcd4a588da74f2f761e92f17fb8be09cb9",
+      "bytes": 3232
+    },
+    {
+      "path": "public/reference/native-combat/cycle-cooldown-config.json",
+      "sha256": "d1ee5fe515e080b8ad46e05b9855995e60e1049e10826d16d65517db19d821ec",
+      "bytes": 22335
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-speed.json",
+      "sha256": "c99a5cc3ae35c1ad409199d2e0eab552343f193116e42b2a31bdf5b437fb9c6a",
+      "bytes": 37291
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-cd-state.json",
+      "sha256": "c7125e36b936b703047e8c460bb08a13d921d9368dee7a5882845b28030669cb",
+      "bytes": 36787
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-basic-cd.json",
+      "sha256": "8890043e939ccc2d17da9986e5131bd8db8622d6d9628713418117fa89c5dd72",
+      "bytes": 19587
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-passive.json",
+      "sha256": "9505bd3d80a8151e0335f143cd6210c0559c51f6f1f71298877f5e7142577262",
+      "bytes": 88307
+    }
+  ],
+  "implemented": [
+    "Inclusive raw XZ center search with selected cycle ranges and separate Arthur charged range",
+    "Source prepared property18 with level growth, additive equipment extra54, selected caps and 200raw per supplied Hou Yi layer",
+    "Calculated per-root cooldown, integer remaining/total/cache/ready state and strict countdown semantics",
+    "Arthur S1 subtracts1000 from active basic CD; strictnegative readies, exactzero waits for countdown"
+  ],
+  "browserPolicies": [
+    "Nearest center ranking and current targetMode filters; no range extensions or dynamic overrides",
+    "Source search is not full attack-start acceptance; no unconditional20percent or target-radius admission",
+    "Cap policy0, lower enabled, no inheritance/override/posttransform; all other prepared stat inputs explicitly zero",
+    "Hou Yi layer count/lifecycle is still the existing browser adapter",
+    "Calculated cooldown uses66ms frame interval; Game variable integer logical passes are not native whole cadence",
+    "Arthur dash/mark/silence and strengthened shots, unknown-unit attacks and full damage/controller hooks remain incomplete"
+  ],
+  "validation": {
+    "full": {
+      "passed": 942,
+      "failed": 0,
+      "durationMs": 14300.278542,
+      "log": {
+        "path": "/tmp/hok-basic-search-cd-final-tests.log",
+        "sha256": "c8af2fa5f455e87464b8a80751ee502a4fbf9aa954868219220376e396bc254a",
+        "bytes": 97436
+      }
+    },
+    "build": {
+      "passed": true,
+      "seconds": 5.26,
+      "log": {
+        "path": "/tmp/hok-basic-search-cd-final-build.log",
+        "sha256": "97a09384ffac082a79b3001f43c35b91e97a704a119c8227607b1fe2bece1a33",
+        "bytes": 2381
+      }
+    },
+    "browser": {
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-source-search-cd-1028.png",
+        "sha256": "00b112662bc80ba233d9f201ba351d52afdc0045c14f1e265dfe69796b7de7bf",
+        "bytes": 183685
+      },
+      "warningsOrErrors": [],
+      "qualification": "Normal selection, movement and Arthur Q were rendered. Isolated rearm timing/HP and native pose parity were not established by this image."
+    }
+  }
+}

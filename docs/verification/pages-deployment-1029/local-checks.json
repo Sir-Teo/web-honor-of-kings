@@ -1,0 +1,78 @@
+{
+  "scope": "Local CI and repository-subpath Pages verification before commit/push",
+  "createdAt": "2026-10-30T01:43:06.940498+00:00",
+  "commands": [
+    "npm ci",
+    "npm test",
+    "npm run build:pages",
+    "node scripts/verify-pages-build.mjs"
+  ],
+  "tests": {
+    "tests": 2368,
+    "pass": 2368,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "pagesOutput": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-C7B3_NNL.js",
+    "files": 4971,
+    "bytes": 744683351,
+    "verified": true
+  },
+  "browser": {
+    "url": "http://127.0.0.1:4174/web-honor-of-kings/",
+    "inspectedImages": 60,
+    "failedImages": 0,
+    "consoleWarningsOrErrors": 0,
+    "checks": [
+      "Hero selection",
+      "Loaded battlefield and HUD",
+      "Equipment icons and chrome"
+    ]
+  },
+  "implementation": [
+    {
+      "path": ".github/workflows/pages.yml",
+      "sha256": "099ce226d90bd9d5e275ec470a338820e30a878786a3c256f001df6a207ea434"
+    },
+    {
+      "path": "vite.config.ts",
+      "sha256": "b3c9c52f508a5f0838b31cda3756a9230d610e7f57f3a9c82acf426b90b5d9d1"
+    },
+    {
+      "path": "src/bootstrap.ts",
+      "sha256": "c5aac653feb45a964b3d3a9425e141123baff0b08393105fa747b1bcec37dcd4"
+    },
+    {
+      "path": "src/deployment-urls.ts",
+      "sha256": "8e48944e3cbf6e7b06332a8e4734cb4b1f1ed0e1978b24d9b51245a1423f2b15"
+    },
+    {
+      "path": "scripts/pages-assets-transform.mjs",
+      "sha256": "2e6264326dbe0c992cebc0719ff66dc574ea27c4885235b97cc7532ec6e2582f"
+    },
+    {
+      "path": "scripts/reference-fixtures.mjs",
+      "sha256": "6d0e77ae7f0739f79d5298ccd21d4a556a4c80a07a0f72adb3203f97dff5d73b"
+    },
+    {
+      "path": "scripts/verify-pages-build.mjs",
+      "sha256": "87cd8e41199434dd69a319a3b9d513ffd1f36fca3d3304a0db0353b00efd4b2e"
+    },
+    {
+      "path": "test-fixtures/native-reference/manifest.json",
+      "sha256": "7b5405410d41d7db43374c83b906dca1172e44a065821bd68d66b7ad155db3a5"
+    },
+    {
+      "path": "package.json",
+      "sha256": "f06cf91c14c3966c7b958b4f9e3ffdd726cb75c1609a37b613cf86dedd478346"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "ee3ca0ba8188105427b61191f8ae567ca7b5aa3242880525b1a00e5775676ce5"
+    }
+  ]
+}

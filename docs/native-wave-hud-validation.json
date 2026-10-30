@@ -1,0 +1,27 @@
+{
+  "build": "browser native wave/HUD integration",
+  "tests": {
+    "suitePassed": 77,
+    "buildPassed": true,
+    "publisherImageHashes": 27,
+    "nativeSceneInstances": 696,
+    "nativeFileHashes": 1138,
+    "decodedClips": 237
+  },
+  "browser": {
+    "url": "http://127.0.0.1:5173/",
+    "errors": [],
+    "floatingJoystickReleaseRestored": true
+  },
+  "screenshot": {
+    "path": "/Users/teodev/Developer/hok-reference/browser-proof/native-wave-hud.png",
+    "sha256": "0c37f03f04b5dba6719fe35feef8738af9fd30804ea3e7cfcfad50bdf7fa735c"
+  },
+  "limits": [
+    "No native gameplay was entered past the legal gate.",
+    "This checkpoint does not establish100percent fidelity; full goal remains active.",
+    "Renderer camera distance, navigation/combat/statistics and backend remain provisional or unimplemented.",
+    "Wave scheduler applies source baseline without unresolved same-frame route filter and dynamic overrides.",
+    "Source resource provenance remainsAPK12.1.1.6; emulator resources auto-patched12.1.1.7."
+  ]
+}

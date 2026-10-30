@@ -1,0 +1,116 @@
+{
+  "checkpoint": "Arthur charged-slot replacement and exact expiry",
+  "createdAt": "2026-10-29T00:14:56.674656+00:00",
+  "status": "Full core gameplay fidelity remains unfulfilled",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "6176a598d5cddb2c92a654102eceea649664de1ce865a31c1b85f727566f577a",
+      "bytes": 139773
+    },
+    {
+      "path": "src/native-arthur-s1-runtime.ts",
+      "sha256": "392f4a6545fe3a1a04cb1c45737247b592ba41895ce5da5342bf0d7dc353e85f",
+      "bytes": 5049
+    },
+    {
+      "path": "tests/browser-arthur-charge-state.test.mjs",
+      "sha256": "4e7a6c79400665336db4d63df5186f29abc6757c3383da9c202781b5d0953679",
+      "bytes": 4288
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/arthur-s1-runtime.json",
+      "sha256": "d782766b835fad9445f96cdde9fe7df1546a3f7770a115834450e5375c10cf0a",
+      "bytes": 116452
+    },
+    {
+      "path": "public/reference/native-combat/arthur-charge-search-config.json",
+      "sha256": "dfbd3923d49de415bf9198d96403d8bcd4a588da74f2f761e92f17fb8be09cb9",
+      "bytes": 3232
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-cycle.json",
+      "sha256": "5cce9131f2a369e22b7afd1ebbedd9bfd0182070ef6c60c87f92e185f6ccb5c9",
+      "bytes": 425928
+    }
+  ],
+  "implemented": [
+    "Accepted S1 overwrites ordinary cycle with16603 and native3000ms replacement/combo clocks",
+    "Charged selection and6000raw range remain at exactzero; strictnegative expiry recovers16600 independently of old movement boost float",
+    "Accepted charged A4 changes selectedslot to16600 for65ms and preserves priorcombo clock",
+    "Later accepted ordinary cycle overwrites charge/A4 slot state; rejected attack preserves it",
+    "Pause freezes slot state; chosen browser respawn clears it"
+  ],
+  "browserPolicies": [
+    "Chosen successful sourceactor0/slot0/event/unit/config admission, unchanged fields/mapping, no priority override or callback mutation",
+    "Replacement clock uses Game integer logicaldelta, separate from current native command cadence",
+    "Combo event ordering is retained in source helper; actual notification callback effects are excluded",
+    "Old movement speed/lifetime, immediate dash/hit amount/silence/mark and charged animation fallback remain provisional",
+    "Native arrival is a completion flag; no200ms arrival or universal instantaneous teleport claim",
+    "Manually constructed testunits may retain legacy charge signal only when no source slot state was installed"
+  ],
+  "validation": {
+    "focused": {
+      "passed": 32,
+      "failed": 0,
+      "log": {
+        "path": "/tmp/hok-arthur-charge-state-focused.log",
+        "sha256": "dab1794b119d8487a5722cde905d174136a99f6de17733fc2126d4edbb1950e8",
+        "bytes": 3459
+      }
+    },
+    "full": {
+      "passed": 996,
+      "failed": 0,
+      "durationMs": 23644.964875,
+      "log": {
+        "path": "/tmp/hok-arthur-charge-state-final-tests.log",
+        "sha256": "dddb2b83265f2359c99db12b69419e3dd2070c64782c825d877ad59594279465",
+        "bytes": 102955
+      }
+    },
+    "build": {
+      "passed": true,
+      "seconds": 7.21,
+      "log": {
+        "path": "/tmp/hok-arthur-charge-state-final-build.log",
+        "sha256": "e1993c1afcd9bf7cccf7976fd8c9c198a73c9ddf6b7436bc8e9961c9dcf2b4cc",
+        "bytes": 2381
+      }
+    },
+    "browser": {
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-source-charge-selection-1028.png",
+        "sha256": "8020b92089bad239db3cebbf66af86da25be67aafa0081e6fc6b2d81cac4851c",
+        "bytes": 182000
+      },
+      "warningsOrErrors": [],
+      "qualification": "Normal Arthur selection/Q produced a visible pose and cooldown8. Exact slot boundaries/overwrites were verified in Game integration tests, not isolated by this screenshot."
+    }
+  },
+  "sourceCoherencyRepair": {
+    "initialFullRun": {
+      "passed": 981,
+      "failed": 1,
+      "tests": 982,
+      "log": {
+        "path": "/tmp/hok-arthur-charge-state-all-tests.log",
+        "sha256": "6a36ebb027b8548c29640ae9c4fa65f168c140a91729b9943393d889c564d9cd",
+        "bytes": 102573
+      }
+    },
+    "explanation": "Navigation cut attribution still pinned the earlier geometry report after source indexing qualification. Its generator refreshed dependency identities without changing original byte-attribution assertions. Final full suite above passes.",
+    "geometry": {
+      "path": "public/reference/native-navigation/solo-geometry-comparison.json",
+      "sha256": "50a7d99cac10a05cf73ec4a6742a50edcd2bc12a7afb914fc92a0efe34e996bf",
+      "bytes": 380114
+    },
+    "cutAttribution": {
+      "path": "public/reference/native-navigation/solo-cut-attribution.json",
+      "sha256": "dc09c33f756efe0b8aa6385d0310587db3aa9946c48d0642d56058e17c6554d0",
+      "bytes": 182970
+    }
+  }
+}

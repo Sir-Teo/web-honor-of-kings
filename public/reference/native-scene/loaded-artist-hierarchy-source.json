@@ -1,0 +1,474 @@
+{
+  "schemaVersion": 1,
+  "authority": "Exact original native Unity internal-call registry and bounded accessor instructions; no target calls, scans or scene identity assertion.",
+  "source": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/libunity-valid.so",
+    "sha256": "85e7f264d19b79e356666b431e51d0f8a541062c7579d7baa53bd9d10fe39a31"
+  },
+  "bindings": [
+    {
+      "name": "UnityEngine.Component::get_transform",
+      "internalCallIndex": 2437,
+      "namePointerSlotRva": "0x1c07cf0",
+      "functionPointerSlotRva": "0x1c0f540",
+      "rva": "0x9b06f0",
+      "length": 36,
+      "sha256": "8b79b6fd5d402a7da254dfd15fe2e32f8709c7aa7ea1370a61062fb73a7c0cc7",
+      "instructions": [
+        {
+          "rva": "0x9b06f0",
+          "mnemonic": "stp",
+          "operands": "x30, x19, [sp, #-0x10]!"
+        },
+        {
+          "rva": "0x9b06f4",
+          "mnemonic": "cbz",
+          "operands": "x0, #0x9b07a8"
+        },
+        {
+          "rva": "0x9b06f8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0, #8]"
+        },
+        {
+          "rva": "0x9b06fc",
+          "mnemonic": "cbz",
+          "operands": "x8, #0x9b07a8"
+        },
+        {
+          "rva": "0x9b0700",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x30]"
+        },
+        {
+          "rva": "0x9b0704",
+          "mnemonic": "cbz",
+          "operands": "x8, #0x9b0728"
+        },
+        {
+          "rva": "0x9b0708",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x30]"
+        },
+        {
+          "rva": "0x9b070c",
+          "mnemonic": "ldr",
+          "operands": "x19, [x8, #8]"
+        },
+        {
+          "rva": "0x9b0710",
+          "mnemonic": "ldr",
+          "operands": "w8, [x19, #0x20]"
+        }
+      ]
+    },
+    {
+      "name": "UnityEngine.Component::get_gameObject",
+      "internalCallIndex": 2438,
+      "namePointerSlotRva": "0x1c07cf8",
+      "functionPointerSlotRva": "0x1c0f548",
+      "rva": "0x9b07b8",
+      "length": 24,
+      "sha256": "b0bb186257aa73d74dfb5e464baf75b12fe694f11b1be57b434eec23445d0ce5",
+      "instructions": [
+        {
+          "rva": "0x9b07b8",
+          "mnemonic": "str",
+          "operands": "x30, [sp, #-0x10]!"
+        },
+        {
+          "rva": "0x9b07bc",
+          "mnemonic": "cbz",
+          "operands": "x0, #0x9b07ec"
+        },
+        {
+          "rva": "0x9b07c0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0, #8]"
+        },
+        {
+          "rva": "0x9b07c4",
+          "mnemonic": "cbz",
+          "operands": "x8, #0x9b07ec"
+        },
+        {
+          "rva": "0x9b07c8",
+          "mnemonic": "ldr",
+          "operands": "x0, [x8, #0x30]"
+        },
+        {
+          "rva": "0x9b07cc",
+          "mnemonic": "bl",
+          "operands": "#0x10975e0"
+        }
+      ]
+    },
+    {
+      "name": "UnityEngine.Transform::GetParent",
+      "internalCallIndex": 2857,
+      "namePointerSlotRva": "0x1c08a10",
+      "functionPointerSlotRva": "0x1c10260",
+      "rva": "0x9c7c14",
+      "length": 32,
+      "sha256": "518fbb4312776c3bd0556284bba615760e76066620fe04833e8918307105b2ad",
+      "instructions": [
+        {
+          "rva": "0x9c7c14",
+          "mnemonic": "str",
+          "operands": "x30, [sp, #-0x10]!"
+        },
+        {
+          "rva": "0x9c7c18",
+          "mnemonic": "cbz",
+          "operands": "x0, #0x9c7c38"
+        },
+        {
+          "rva": "0x9c7c1c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0, #8]"
+        },
+        {
+          "rva": "0x9c7c20",
+          "mnemonic": "cbz",
+          "operands": "x8, #0x9c7c38"
+        },
+        {
+          "rva": "0x9c7c24",
+          "mnemonic": "ldr",
+          "operands": "x0, [x8, #0x90]"
+        },
+        {
+          "rva": "0x9c7c28",
+          "mnemonic": "cbz",
+          "operands": "x0, #0x9c7c30"
+        },
+        {
+          "rva": "0x9c7c2c",
+          "mnemonic": "bl",
+          "operands": "#0x10975e0"
+        },
+        {
+          "rva": "0x9c7c30",
+          "mnemonic": "ldr",
+          "operands": "x30, [sp], #0x10"
+        }
+      ]
+    },
+    {
+      "name": "UnityEngine.Transform::get_childCount",
+      "internalCallIndex": 2881,
+      "namePointerSlotRva": "0x1c08ad0",
+      "functionPointerSlotRva": "0x1c10320",
+      "rva": "0x9c9150",
+      "length": 28,
+      "sha256": "9fc74b6d5d618c549ac2c87175361d95a1a50976e696d5745fdf082d86565bd4",
+      "instructions": [
+        {
+          "rva": "0x9c9150",
+          "mnemonic": "str",
+          "operands": "x30, [sp, #-0x10]!"
+        },
+        {
+          "rva": "0x9c9154",
+          "mnemonic": "cbz",
+          "operands": "x0, #0x9c916c"
+        },
+        {
+          "rva": "0x9c9158",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0, #8]"
+        },
+        {
+          "rva": "0x9c915c",
+          "mnemonic": "cbz",
+          "operands": "x8, #0x9c916c"
+        },
+        {
+          "rva": "0x9c9160",
+          "mnemonic": "ldr",
+          "operands": "w0, [x8, #0x80]"
+        },
+        {
+          "rva": "0x9c9164",
+          "mnemonic": "ldr",
+          "operands": "x30, [sp], #0x10"
+        },
+        {
+          "rva": "0x9c9168",
+          "mnemonic": "ret",
+          "operands": ""
+        }
+      ]
+    },
+    {
+      "name": "UnityEngine.Transform::GetChild",
+      "internalCallIndex": 2896,
+      "namePointerSlotRva": "0x1c08b48",
+      "functionPointerSlotRva": "0x1c10398",
+      "rva": "0x9c99d8",
+      "length": 48,
+      "sha256": "2ba0e9caeb9de4771ac2245e1c93219b3044079d868a2157bfd6d86e64c27eeb",
+      "instructions": [
+        {
+          "rva": "0x9c99d8",
+          "mnemonic": "str",
+          "operands": "x30, [sp, #-0x10]!"
+        },
+        {
+          "rva": "0x9c99dc",
+          "mnemonic": "cbz",
+          "operands": "x0, #0x9c9a30"
+        },
+        {
+          "rva": "0x9c99e0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0, #8]"
+        },
+        {
+          "rva": "0x9c99e4",
+          "mnemonic": "cbz",
+          "operands": "x8, #0x9c9a30"
+        },
+        {
+          "rva": "0x9c99e8",
+          "mnemonic": "tbnz",
+          "operands": "w1, #0x1f, #0x9c9a10"
+        },
+        {
+          "rva": "0x9c99ec",
+          "mnemonic": "ldr",
+          "operands": "w9, [x8, #0x80]"
+        },
+        {
+          "rva": "0x9c99f0",
+          "mnemonic": "cmp",
+          "operands": "w9, w1"
+        },
+        {
+          "rva": "0x9c99f4",
+          "mnemonic": "b.le",
+          "operands": "#0x9c9a10"
+        },
+        {
+          "rva": "0x9c99f8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x70]"
+        },
+        {
+          "rva": "0x9c99fc",
+          "mnemonic": "ldr",
+          "operands": "x0, [x8, w1, uxtw #3]"
+        },
+        {
+          "rva": "0x9c9a00",
+          "mnemonic": "cbz",
+          "operands": "x0, #0x9c9a28"
+        },
+        {
+          "rva": "0x9c9a04",
+          "mnemonic": "bl",
+          "operands": "#0x10975e0"
+        }
+      ]
+    },
+    {
+      "name": "UnityEngine.MeshFilter::get_sharedMesh",
+      "internalCallIndex": 1772,
+      "namePointerSlotRva": "0x1c06828",
+      "functionPointerSlotRva": "0x1c0e078",
+      "rva": "0x981f3c",
+      "length": 24,
+      "sha256": "eeae6bf6d05b5e03c5049332e9c13c8101bebd2933e0d0ec65b77d0f1677fd0b",
+      "instructions": [
+        {
+          "rva": "0x981f3c",
+          "mnemonic": "stp",
+          "operands": "x30, x19, [sp, #-0x10]!"
+        },
+        {
+          "rva": "0x981f40",
+          "mnemonic": "cbz",
+          "operands": "x0, #0x982070"
+        },
+        {
+          "rva": "0x981f44",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0, #8]"
+        },
+        {
+          "rva": "0x981f48",
+          "mnemonic": "cbz",
+          "operands": "x8, #0x982070"
+        },
+        {
+          "rva": "0x981f4c",
+          "mnemonic": "ldrsw",
+          "operands": "x19, [x8, #0x38]"
+        },
+        {
+          "rva": "0x981f50",
+          "mnemonic": "cbz",
+          "operands": "w19, #0x982064"
+        }
+      ]
+    },
+    {
+      "name": "UnityEngine.Object::GetName",
+      "internalCallIndex": 2531,
+      "namePointerSlotRva": "0x1c07fe0",
+      "functionPointerSlotRva": "0x1c0f830",
+      "rva": "0x9b9028",
+      "length": 32,
+      "sha256": "01455b18718287a3a3c0a841f9858542bfdf42c08a2120f7506f08c07f6e3cf2",
+      "instructions": [
+        {
+          "rva": "0x9b9028",
+          "mnemonic": "stp",
+          "operands": "x30, x19, [sp, #-0x10]!"
+        },
+        {
+          "rva": "0x9b902c",
+          "mnemonic": "cbz",
+          "operands": "x0, #0x9b9074"
+        },
+        {
+          "rva": "0x9b9030",
+          "mnemonic": "ldr",
+          "operands": "x0, [x0, #8]"
+        },
+        {
+          "rva": "0x9b9034",
+          "mnemonic": "cbz",
+          "operands": "x0, #0x9b9074"
+        },
+        {
+          "rva": "0x9b9038",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0]"
+        },
+        {
+          "rva": "0x9b903c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x50]"
+        },
+        {
+          "rva": "0x9b9040",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x9b9044",
+          "mnemonic": "mov",
+          "operands": "x19, x0"
+        }
+      ]
+    }
+  ],
+  "route": [
+    "Managed CustomLighting.get_instance c28b294 uses classcell f1a2ed8\u2192staticFields+b8\u2192firstQ. Its cached native component is managed+8.",
+    "Native Component owner GameObject is component+30. Component.get_transform uses GameObject component vector+30, first entry pointer+8.",
+    "Native Transform parent pointer+90, direct child count+80 and child pointer array+70 are separate fields. GetChild bounds the index before reading one child.",
+    "Object.GetName dispatches native vtable+50; initial collector captures actual getter code without assigning guessed storage fields.",
+    "MeshFilter.sharedMesh getter reads signed instanceID from native MeshFilter+38, then exact Unity instance-ID resolution is required before any mesh identity claim."
+  ],
+  "collector": "tools/extraction/capture_loaded_artist_hierarchy.py",
+  "limits": [
+    "Initial collector follows only at most4 direct parents from a newly resolved lighting singleton. It does not enumerate children or scan objects.",
+    "Lighting settings, configured artist paths and quality do not substitute for an instantiated terrain identity.",
+    "Fresh current module biases, unchanged runtime accessor bytes and bracketed pointer/code endpoints are required. Historical heap pointers are excluded.",
+    "Future exact SceneMesh traversal must establish native names, typed MeshFilter component and sharedMesh identity; none is inferred here."
+  ],
+  "nativeGameObjectNameGetter": {
+    "rva": "0xc4a61c",
+    "length": 8,
+    "sha256": "dc0647a8f63aacbe9d6b7a7bf9b54950de74e29f82066e71731415b61d501071",
+    "semantics": "ldr x0,[nativeGameObject,#60];ret returns native null-terminated char pointer. Actual virtual target must match before reading that field.",
+    "collectorFlag": "--native-names reads only already selected parent-chain names, max256UTF8bytes each; no child arrays."
+  },
+  "loadedLightingParentObservation": {
+    "capture": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/loaded-artist-hierarchy-1028-a/loaded-artist-hierarchy.json",
+    "captureSha256": "a9294ed4c8f4a8c9cac47ef8a3388df400d67ab0d624a3dfc3376fae0346041f",
+    "timeBracketUtc": [
+      "2026-10-28T16:36:37.007295+00:00",
+      "2026-10-28T16:36:54.594202+00:00"
+    ],
+    "allUsedAnchorsStable": true,
+    "lighting": {
+      "classPointer": "0x7403866320",
+      "managedInstance": "0x70398b9c80",
+      "nativeComponent": "0x7124593170",
+      "nativeGameObject": "0x7124591730",
+      "nativeTransform": "0x71245917e0"
+    },
+    "nodes": [
+      {
+        "depth": 0,
+        "nativeTransform": "0x71245917e0",
+        "nativeGameObject": "0x7124591730",
+        "nativeGameObjectVtable": "0x7178079a30",
+        "nameGetterRva": "0xc4a61c",
+        "nameGetterCodeSha256": "dc046ecf35254586e692082ac0c3b398283fcf8070bb6d36ba26ec874129a17a",
+        "parentTransform": "0x7121aa9a80",
+        "childPointer": "0x712246e650",
+        "childCount": 1,
+        "childrenRead": false
+      },
+      {
+        "depth": 1,
+        "nativeTransform": "0x7121aa9a80",
+        "nativeGameObject": "0x7121aa99d0",
+        "nativeGameObjectVtable": "0x7178079a30",
+        "nameGetterRva": "0xc4a61c",
+        "nameGetterCodeSha256": "dc046ecf35254586e692082ac0c3b398283fcf8070bb6d36ba26ec874129a17a",
+        "parentTransform": "0x0",
+        "childPointer": "0x71245a2be0",
+        "childCount": 18,
+        "childrenRead": false
+      }
+    ],
+    "qualification": "Loaded lighting parent chain only. Native names were not read in this snapshot. Parent/root childcount18 is not a terrain identity or license for unbounded traversal."
+  },
+  "authoredSingleChildCandidate": {
+    "dom": "/Users/teodev/Developer/hok-reference/recovered/terrain-selected-source/lowest-dom.json",
+    "domJsonSha256": "e11dbce9489c413909cb13e0eec75a0c78b69c643fab1e8782c9d6dbbcc424e4",
+    "sourceDomPayloadSha256": "79197af46dccd53a4b0bddc0c39404737657f957ec5b7fef91917e0ec91edf51",
+    "rootName": "Artist",
+    "rootAuthoredChildCount": 18,
+    "lightOrdinal": 0,
+    "lightName": "Directional Light",
+    "candidateOrdinal": 17,
+    "candidateName": "SceneMesh",
+    "candidateDomByteOffset": 24228,
+    "candidatePrefabReference": "PrefabAssets4",
+    "collectorFlag": "--scene-mesh-candidate --native-names",
+    "admission": "Current chain must first have exact rootArtist/lightDirectionalLight names and valid root bounds; read ONLY child index17, validate exact SceneMesh name and parent. Wrong name stops, no sibling alternatives.",
+    "qualification": "This is a finite source-derived ordinal hypothesis, not proof that runtime creation preserves authored order. Successful name/parent checks validate that one loaded edge only, not variant or mesh identity."
+  },
+  "loadedNamedSceneMeshObservation": {
+    "capture": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/loaded-artist-hierarchy-1028-b/loaded-artist-hierarchy.json",
+    "captureSha256": "5edbcaa2b433af0d06a889c8058c1c3bb546e67062ac0af65184df1d7362efd0",
+    "timeBracketUtc": [
+      "2026-10-28T16:51:57.641295+00:00",
+      "2026-10-28T16:52:12.070170+00:00"
+    ],
+    "allUsedAnchorsStable": true,
+    "namesChildToRoot": [
+      "Directional Light",
+      "Artist"
+    ],
+    "sceneMesh": {
+      "authoredRootChildIndex": 17,
+      "sourceDomByteOffset": 24228,
+      "nativeTransform": "0x7124e10f90",
+      "nativeGameObject": "0x71245a2ab0",
+      "nativeName": "SceneMesh",
+      "qualification": "Single authored ordinal tested and exact name validated; runtime ordering not assumed. No sibling scan or mesh identity inferred.",
+      "parentTransform": "0x7121aa9a80",
+      "childPointer": "0x7121a69c80",
+      "childCount": 15,
+      "childrenRead": false,
+      "sharedMeshObserved": false
+    },
+    "qualification": "Actual named loaded Artist\u2192SceneMesh edge is admitted by pointer/name/parent checks. Its15 childcount is observed, but source file/profile/sharedMesh identity remains separate."
+  }
+}

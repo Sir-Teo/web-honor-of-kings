@@ -1,0 +1,372 @@
+{
+  "schemaVersion": 1,
+  "authority": "Whole unchanged original floating physical component386efa0 composed with original selected Q32 motion contextvirtual70, complete curve math and delta-factor consumer in offline ARM64. No application calls/hooks/writes.",
+  "fixtures": [
+    {
+      "initialY": 0,
+      "groundY": 0,
+      "samples": [
+        {
+          "deltaMs": 0,
+          "motionMs": 0,
+          "curveHeightRaw": 0,
+          "physicalY": 0,
+          "appliedHeightAccumulator80": 0,
+          "commits": [
+            [
+              123,
+              0,
+              456
+            ]
+          ]
+        },
+        {
+          "deltaMs": 66,
+          "motionMs": 66,
+          "curveHeightRaw": 495,
+          "physicalY": 495,
+          "appliedHeightAccumulator80": 495,
+          "commits": [
+            [
+              123,
+              495,
+              456
+            ]
+          ]
+        },
+        {
+          "deltaMs": 66,
+          "motionMs": 132,
+          "curveHeightRaw": 795,
+          "physicalY": 795,
+          "appliedHeightAccumulator80": 795,
+          "commits": [
+            [
+              123,
+              795,
+              456
+            ]
+          ]
+        },
+        {
+          "deltaMs": 66,
+          "motionMs": 198,
+          "curveHeightRaw": 899,
+          "physicalY": 899,
+          "appliedHeightAccumulator80": 899,
+          "commits": [
+            [
+              123,
+              899,
+              456
+            ]
+          ]
+        },
+        {
+          "deltaMs": 66,
+          "motionMs": 264,
+          "curveHeightRaw": 807,
+          "physicalY": 807,
+          "appliedHeightAccumulator80": 807,
+          "commits": [
+            [
+              123,
+              807,
+              456
+            ]
+          ]
+        },
+        {
+          "deltaMs": 66,
+          "motionMs": 330,
+          "curveHeightRaw": 519,
+          "physicalY": 519,
+          "appliedHeightAccumulator80": 519,
+          "commits": [
+            [
+              123,
+              519,
+              456
+            ]
+          ]
+        },
+        {
+          "deltaMs": 66,
+          "motionMs": 396,
+          "curveHeightRaw": 35,
+          "physicalY": 35,
+          "appliedHeightAccumulator80": 35,
+          "commits": [
+            [
+              123,
+              35,
+              456
+            ]
+          ]
+        },
+        {
+          "deltaMs": 4,
+          "motionMs": 400,
+          "curveHeightRaw": 0,
+          "physicalY": 0,
+          "appliedHeightAccumulator80": 0,
+          "commits": [
+            [
+              123,
+              0,
+              456
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "initialY": 1000,
+      "groundY": 0,
+      "samples": [
+        {
+          "deltaMs": 66,
+          "motionMs": 66,
+          "curveHeightRaw": 495,
+          "physicalY": 1495,
+          "appliedHeightAccumulator80": 495,
+          "commits": [
+            [
+              123,
+              1495,
+              456
+            ]
+          ]
+        },
+        {
+          "deltaMs": 134,
+          "motionMs": 200,
+          "curveHeightRaw": 899,
+          "physicalY": 1899,
+          "appliedHeightAccumulator80": 899,
+          "commits": [
+            [
+              123,
+              1899,
+              456
+            ]
+          ]
+        },
+        {
+          "deltaMs": 200,
+          "motionMs": 400,
+          "curveHeightRaw": 0,
+          "physicalY": 1000,
+          "appliedHeightAccumulator80": 0,
+          "commits": [
+            [
+              123,
+              1000,
+              456
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "initialY": 1000,
+      "groundY": 1000,
+      "samples": [
+        {
+          "deltaMs": 66,
+          "motionMs": 66,
+          "curveHeightRaw": 495,
+          "physicalY": 1495,
+          "appliedHeightAccumulator80": 495,
+          "commits": [
+            [
+              123,
+              1495,
+              456
+            ]
+          ]
+        },
+        {
+          "deltaMs": 134,
+          "motionMs": 200,
+          "curveHeightRaw": 899,
+          "physicalY": 1899,
+          "appliedHeightAccumulator80": 899,
+          "commits": [
+            [
+              123,
+              1899,
+              456
+            ]
+          ]
+        },
+        {
+          "deltaMs": 200,
+          "motionMs": 400,
+          "curveHeightRaw": 0,
+          "physicalY": 1000,
+          "appliedHeightAccumulator80": 0,
+          "commits": [
+            [
+              123,
+              1000,
+              456
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "initialY": -1000,
+      "groundY": 0,
+      "samples": [
+        {
+          "deltaMs": 66,
+          "motionMs": 66,
+          "curveHeightRaw": 495,
+          "physicalY": 0,
+          "appliedHeightAccumulator80": 1000,
+          "commits": [
+            [
+              123,
+              0,
+              456
+            ]
+          ]
+        },
+        {
+          "deltaMs": 134,
+          "motionMs": 200,
+          "curveHeightRaw": 899,
+          "physicalY": 404,
+          "appliedHeightAccumulator80": 1404,
+          "commits": [
+            [
+              123,
+              404,
+              456
+            ]
+          ]
+        },
+        {
+          "deltaMs": 200,
+          "motionMs": 400,
+          "curveHeightRaw": 0,
+          "physicalY": 0,
+          "appliedHeightAccumulator80": 1000,
+          "commits": [
+            [
+              123,
+              0,
+              456
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceRoute": {
+    "ActorRoot": "38771e4..7210 passes sameActorDelta to valid component140 virtual90 when38bfalse; exact selected receiver route must be admitted",
+    "component": "38023c0..2544 updates current movement context and then generation-valid Actor2f0 physicalcomponentB0 through4b4f900=386efa0 with sameW20delta",
+    "physical": "386f368..3a4 iterates actualgeneration-valid motion handles forward; originalvirtual70=223c278 adds actualdelta tocontext30 and returns curve(new)-curve(old)",
+    "commit": "386f680 adds summedmotiondelta to currentphysicalY. Default ecfalse branch clamps below actual ownerB0+B4 groundbase (parenttransformgetter whenpresent separate).386f7d8 calls pointowner virtual138 with modifiedpacket andtrue;386f80c..844 reads committedY, accumulatesactualapplieddelta atcomponent80 and notifiespointowner virtual1b8",
+    "leave": "PickFly Leave3600490..49c requests removal via4b4f920=386fb64. It releases context and followscontrollerexit/defaultanimation paths. No directY=ground store established; final landing can require fallbackgravity aftercurve removal."
+  },
+  "code": [
+    {
+      "rva": "0x386efa0",
+      "length": 2248,
+      "bytesHex": "ffc302d1fd7b05a9fc6f06a9fa6707a9f85f08a9f65709a9f44f0aa9088f0090f30300aa20009052e12f00b9e1b300918031a072080945f900013fd6f50313aaa88e46f8092940b9e9000034092540f92a5140b9ca0000342a1940f94a054079040000141ac1009105000014ea031faa290940f90b0380525a250b9b694e40b91b9700f029040034400340f968ff41f900013fd608970090e10300aae00313aa08a144f900013fd6540340f9f603002a881640f9680100b4090d40b98a3240b93f010a6be1000054090140f9e00308aa81b240b9295540f920013fd60200001480b240b989b640b9a80240f92901000bdf02096b0acd4339fcd79f1a6a010034fc0000360c00001409cd433969020034f6031f2afc031f2afc00003708e54339c801003504000014df02096b6d0100543c008052400340f968ff41f900013fd60000c03de007803de8774039a8000034f41740b9080000147f8200b9d3010014089c00b0e0430091089547f900013fd6f403002a08970090e00313aa08e144f900013fd600020036a80240f908b54339a8070034570340f9e01640f9800600b4080c40b9e93240b91f01096b01060054080040f9e1b240b9085540f900013fd62c000014dc020034a88e0090e00315aa083d42f900013fd640090036e81740b91f01166bed060054602a40f9e12f40b9080040f9083940f900013fd6e81740b90801000be81700b91f01166beb0500541f01166ba00600543a000014602a40f9e12f40b9080040f9083940f900013fd6e81740b90801000be81700b9560340f9c01640f9c00200b4080c40b9c93240b91f01096b41020054080040f9c1b240b9085540f900013fd60e000014e0b240b9e8b640b9e97740390101000ba9060034e11700b91c070034e81740b91f01166baa060054f61700b933000014c0b240b9c8b640b9e97740391601000b890c0034e01740b9df02006bec0c00547d0000141f01166b6afaff54a88e0090602a40f9f61700b9087543f900013fd6e81740b91f01166be1000054a00240f908cc433988000034e1031f2ae2031f2aa5dfa697400340f9080040f908d140f900013fd60000c03de143009122008052e00f803d400340f9080040f9089d40f900013fd6e81740b9e1c30091e83700b9400340f9080040f908cd40f900013fd641010014089c00b0e0430091088d47f900013fd65cf9ff3508970090e1c30091e00313aaff3300b908d944f900013fd660020036e83340b9e91740b91801096b45050054602a40f9e12f40b9080040f9083940f900013fd6f703002a1f00186baa190054a88e0090602a40f9087543f900013fd6f703182ac7000014782e40b9580300340807188bf9031faaf7031f2a1df17dd3680a40f9e12f40b9006979f8080040f9083940f900013fd6396300911700170bbf0319ebe1feff541f070071a9160054a80240f9092940b9290d0034082540f9095140b9090d0034091940f92905407966000014f7031f2aaa000014089c00b0e0430091089547f900013fd6df02006b0d030054560340f9c01640f9400100b4080c40b9c93240b91f01096bc1000054080040f9c1b240b9085540f900013fd602000014c0b240b9c8b640b9e97740390101000b69000034e11700b905000014089c00b0e0430091088d47f900013fd6560340f9c01640f9400100b4080c40b9c93240b91f01096bc1000054080040f9c1b240b9085540f900013fd602000014c0b240b9c8b640b9e97740391601000b69000034e01740b905000014089c00b0e0430091089547f900013fd6df02006bf6179f1a61040054b50240f9b7aa40f9bfce0339ff130079570300b4e80e40b9a95a41b91f01096bc1020054488f00b00900eed2ff7f03a9084143f9e92300f9e0c30091e10315aa00013fd6a80e40b9699b00d0e0320b91e83b00b9292946f9a80a40b908050011a80a00b9e1230091e2c3009120013fd6e0c300911aab0294a88e0090602a40f9087543f900013fd6400340f9e143009122008052080040f9089d40f900013fd6a700001408c1009105000014e9031faa080940f90a03805228210a9b000140f968ff41f900013fd60834403968000034180440b905000014089c00b0089547f900013fd6f803002aa80240f9092940b9e9000034082540f9095140b9c9000034091940f9290540790400001408c1009105000014e9031faa080940f90a03805228210a9b190140f9201740f9400100b4080c40b9293340b91f01096bc1000054080040f921b340b9085540f900013fd60200001420b340b928b740b9b98e0090ff0b00b90800080b1803084b284745f900013fd67d960090a8cb46f900013fd6284745f9090040f939a1009100013fd6a8cb46f900013fd6289b00f0090040f9e4230091e00319aae203182ae303172a21210191086d44f900013fd6e80b40b91f0000721711971ae81740b90801170b1f01166be9a79f1a9f03096ac812881ae81700b9a80240f9550340f908b14339a01640f988020034400100b4080c40b9a93240b91f01096bc1000054080040f9a1b240b9085540f900013fd602000014a0b240b9a8b640b9e97740391501000b09030034e01740b9bf02006b2a07005421000014400100b4080c40b9a93240b91f01096bc1000054080040f9a1b240b9085540f900013fd602000014a0b240b9a8b640b9e97740391501000b89010034e01740b9bf02006bec01005425000014089c00b0e0430091089547f900013fd6bf02006bea03005407000014089c00b0e0430091089547f900013fd6bf02006b0d030054550340f9a01640f9400100b4080c40b9a93240b91f01096bc1000054080040f9a1b240b9085540f900013fd602000014a0b240b9a8b640b9e97740390101000b69000034e11700b905000014089c00b0e0430091088d47f900013fd6400340f9e143009122008052080040f9089d40f900013fd6f6031f2a400340f968ff41f900013fd60834403968000034000440b904000014089c00b0089547f900013fd6688240b90100144bdf020071220080520801010be813881a688200b9400340f9080040f908dd40f900013fd6f44f4aa9f65749a9f85f48a9fa6747a9fc6f46a9fd7b45a9ffc30291c0035fd6",
+      "sha256": "bb725493282037d9198cc36bc3d83f937f5117ebf0b3fa7d27c2f809e3aaadce"
+    },
+    {
+      "rva": "0x3870064",
+      "length": 92,
+      "bytesHex": "090840f9082c40b968020034e8031faa29210091060000140a2c40b908050091296100911f010aeb620100542a815ff84affffb44b0d40b92c0140b97f010c6bc1feff544a3141398afeff3520008052c0035fd6e0031f2ac0035fd6",
+      "sha256": "18b28453bac7cdc3041920478046fff2c32747db4beddbdcff3fc80a7cc9cd20"
+    },
+    {
+      "rva": "0x386ffd8",
+      "length": 140,
+      "bytesHex": "fe0f1df8f65701a9f44f02a9ff0f00b93f0000b9082c40b9a8020034f30301aaf40300aaf5031faaf6031faa880a40f9e1330091006975f8080040f9086140f900013fd680010036e80f40b9d6060091690240b9b56200912801080b680200b9882e40b9df0208eb23feff542000805203000014e0031f2a7f0200b9f44f42a9f65741a9fe0743f8c0035fd6",
+      "sha256": "0a9ad003d3da08c7aa0b934b7816e5e23b990805fc724f46025657b703d3e97e"
+    },
+    {
+      "rva": "0x223c278",
+      "length": 132,
+      "bytesHex": "ff8300d1fe4f01a9284001f0e10f00b9e1330091f30300aa086542f900013fd668324139e90f40b96a3240b91f010071684240b929019f1a4101090b1f050071613200b9ab0000543f00086b6b000054684640b906000014680240f9e00313aa083540f900013fd6e803002a693640b9683600b9fe4f41a90001094bff830091c0035fd6",
+      "sha256": "aa42b8c4200d921136817a8111455083b199b7eb5029085341dac76afd7aa6ea"
+    },
+    {
+      "rva": "0x223836c",
+      "length": 84,
+      "bytesHex": "084e0190084105910a0140f909a041a94a2d40a90a7d0a9b6b7d099b7f010aeb800100542a0080b91f0100f10ba5889a6bfd4193297d0a9b2a0108ca4afd7e934a0140b249250b9b280dc89a280000b9c0035fd6",
+      "sha256": "d558afe6c219f3af3b69b995707f9d0581be04db8acf366d6bd9db8524d4bb3f"
+    },
+    {
+      "rva": "0x223c1c0",
+      "length": 72,
+      "bytesHex": "084840b9c8010034094040b93f0500716b0100540a3040b95f01096b0b010054093440b90a4440b93f010a6b8100005420008052280000b9c0035fd6e0031f2a3f0000b9c0035fd6",
+      "sha256": "4c65c8923c295743d2babfa4e04538f92d26dd68e1dd1f4bd24428e4fe219a47"
+    },
+    {
+      "rva": "0x38023c0",
+      "length": 392,
+      "bytesHex": "fe0f1df8f65701a9f44f02a9f30300aa004840f9f403012ae00300b4080c40b9699a40b91f01096b61030054489a0090e103142a082d46f900013fd6689f00d0f50300aa08bd41f900013fd640020037689a00d0600a40f9081140f900013fd6a0010036680a40f9087941f9086540f90881443908010034489a0090e00313aae10315aae2031f2ae3031f2a081d43f900013fd67592009060018052610a0491c031a07276018052a82645f9d631a07200013fd661fa0391a82645f9c006001100013fd6489a0090e00313aa08c543f900013fd66000003768fa433948010034489900f0602640f908f546f900013fd6000040f9e103142a080040f9084d40f900013fd6489a0090e00313aa08cd43f900013fd640010036489900f0603e40f908f546f900013fd6000040f9e103142a080040f9085540f900013fd6680a40f9087941f9005940f9200100b4090c40b908b940b93f01086ba1000054689a00b0e103142a088144f900013fd6c89300d0608640f9f44f42a9f65741a901e547f9fe0743f820001fd6",
+      "sha256": "d99395c4f99e795e90322b94d488aaf79dc3c7a55bc6e009ebc2172a7f6bc489"
+    },
+    {
+      "rva": "0x38770c4",
+      "length": 568,
+      "bytesHex": "fe0f1ef8f44f01a9a88e00f0f303012af40300aa01d00091a0019052080945f9402da07200013fd688164e3948100034800e41f9200100b4080c40b9892242b91f01096ba1000054080040f9e103132a084940f900013fd680ae40f9200100b4080c40b9896241b91f01096ba1000054080040f9e103132a084940f900013fd680c640f9200100b4080c40b9899241b91f01096ba1000054080040f9e103132a084940f900013fd680de40f9200100b4080c40b989c241b91f01096ba1000054080040f9e103132a084940f900013fd680d240f9200100b4080c40b989aa41b91f01096ba1000054080040f9e103132a084940f900013fd6806641f9200100b4080c40b989d242b91f01096ba1000054080040f9e103132a084940f900013fd680a240f9600100b4080c40b9894a41b91f01096be1000054882e4e39a8000035080040f9e103132a084940f900013fd680ba40f9200100b4080c40b9897a41b91f01096ba1000054080040f9e103132a084940f900013fd6800241f9200100b4080c40b9890a42b91f01096ba1000054080040f9e103132a084940f900013fd6804241f9200100b4080c40b9898a42b91f01096ba1000054080040f9e103132a084940f900013fd6801a41f9200100b4080c40b9893a42b91f01096ba1000054080040f9e103132a084940f900013fd608920090e00314aae103132a086941f900013fd6813240b9f30b00b941010034c88900b0899900f0e32300914201805208bd41f9080140f9000140f928e147f900013fd6f44f41a9",
+      "sha256": "543cf8ec3bfbbea31584892e28f0c5dae62480e6b1e7f8060afe0a119d1dbd3d"
+    },
+    {
+      "rva": "0x392cb28",
+      "length": 108,
+      "bytesHex": "095140b989000034091940f92905407902000014e9031faa080940f90a03805238210a9b000340f9e2020012a3020012e103132a080040f9088540f900013fd6089100f0805a40f9e103132af44f45a9f65744a9f85f43a9fa6742a9fc6f41a9028144f9fd7bc6a840001fd6",
+      "sha256": "5094d8764531f828e212e5b79d83effcb5fe52c916a64e44fe5719b1ff2f18e5"
+    },
+    {
+      "rva": "0x386fb64",
+      "length": 480,
+      "bytesHex": "ff0302d1fe2b00f9f65706a9f44f07a9f30301aaf40300aa0800eed2153440f9ff7f00a9e80b00f9750100b4a90e40b98a7240b93f010a6be1000054801ec03df50300f9e083803ca90a40b929050011a90a00b9690240f9ffff01a9e81700f9690100b4280d40b96a0a40b91f010a6be10000546082c03ce90f00f9e00b803d280940b908050011280900b9b6aa40f9ffc30039b60400b4c80e40b9a95a41b91f01096b21040054488f00b00900eed2ffff03a9084143f9e92700f9e0e30091e10315aa00013fd6a80e40b9699b00d0c0122191e84300b9294146f9a80a40b908050011a80a00b9e1030091e2e3009120013fd6e01f40f9800100b4080c40b9e94340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e8030091e00f40f915610091800100b4080c40b9e92340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e00340f9bf7e00a9bf0a00f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6889100b080420091e10313aa084d43f900013fd6f44f47a9f65746a9fe2b40f9ff030291c0035fd6ffff03a9ff2700f942e49d97ff7f00a9ff0b00f93fe49d97",
+      "sha256": "fb5db7e7bc0392be19a9b9264fdc22c321723b1decb84108bec23171f3aa74bb"
+    }
+  ],
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/arthur-knockup.json",
+      "sha256": "f5c1cc09fcdfce75059e72d092904607e3dbce69991daa9bc06608ce5b92681d"
+    },
+    {
+      "url": "/reference/native-combat/arthur-passive-delivery.json",
+      "sha256": "f5a8558a7daaca9e7d7120142ff6c3adb43fe396ac5917aed385c880cefdc20d"
+    },
+    {
+      "url": "/reference/native-combat/frame-synchr-outer.json",
+      "sha256": "58bd8e28131a1b4ea1fa55e423c857ef1eac8b997a1e339ccb7120da2c5c98ea"
+    }
+  ],
+  "emulation": {
+    "actual": [
+      "Whole386efa0",
+      "Motion223c278",
+      "Factor223836c at1/1",
+      "Wholeoriginal400/distance0/gravity\u2212450 setup andheightmath",
+      "Nativevalidmotionlist scan3870064 andhangquery386ffd8/223c1c0"
+    ],
+    "prepared": [
+      "Onevalidcontext, component4c0, entityf3true/f9false/edfalse/ecfalse, nohang, noextras, directpointcommonflag1, parentnull and explicitgroundB0/B4",
+      "Loggernoop, physicalpointgetterreturnsactualpreparedpacket, virtual138recordsandcopiesrequestedpacket, virtual1b8record-only. Actual concrete receiverimplementation/worldcallbacks notexecuted.",
+      "SourceActorRoot/componentcallerorder pinnedstatically; a completeActorRootv90 andoriginaltargetcontrollerinstallation are notexecuted."
+    ]
+  },
+  "limits": [
+    "Actualcontrollerstate transition/context acquisition, floatingflags installation, selectedActorRoot140receiver/currentbranch and exactlyonceActorphase must be admitted beforeusinghelper. A Q32 height alone doesnotadmitflight.",
+    "OnlyactualphysicalActor motiondelta/unitfactor, onevalidunpausedcontext, nohang/othermotion/transform, originalmode0gravity anddirectinitializedcommonframe. Parent/ground/frameconversion/specialceiling modes remainunsupported.",
+    "Originalheight isincrementaladdedtocurrentY, notreplacementwithground+curve. Elevatedinitial1000 ends1000 aftercompletecurve400; floorfixture provespostadditionclamp.",
+    "Helper refusesrequestedmotionclock>400. IfActorlastsample396 andActionLeaveoccursnext, do not inventsample400orresetY; fallbackgravity/contextremovalandcontrollerexitneedtheiractualdriver.",
+    "No renderer nativeElevation conversion orvisualinterpolation claim. Positionrequest is qualifiedphysicalpacket output beforeactualworldreceiver."
+  ]
+}

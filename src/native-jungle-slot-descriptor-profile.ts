@@ -1,0 +1,1 @@
+export const NATIVE_JUNGLE_SLOT_DESCRIPTOR_SOURCE = {"url": "/reference/native-entities/jungle-slot-descriptor.json", "sha256": "81d3f5a1200ebd335b914028f79e06b1cfc2635a8d9ab2b39caacc5d0f8b5370"} as const;

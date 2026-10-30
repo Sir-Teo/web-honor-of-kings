@@ -1,0 +1,11 @@
+# Exact native attack search center predicate
+
+`nativeAttackSearchReachRaw` is the guarded ordinary subset of source3728c50. It accepts prepared raw native origin/candidate points, an already-resolved effective slot range and an explicit common-frame admission. It compares X/Z centers inclusively and does not add collision radius or inspect Y. Passing this test is not attack-start or hit admission.
+
+The machine subtracts X/Z in32-bit W registers, wrapping each delta to signed32, then squares them with signed64 SMULL/SMADDL. It squares signed32 range the same way and compares unsigned `range² >= dx²+dz²`. Each delta square is at most2^62 and the sum at most2^63, so this predicate has no64-bit sum overflow. Raw coordinate subtraction can wrap and alias extreme positions. The exact low-level `nativeAttackSearchCenterPredicateS32` reproduces that behavior and negative-range squaring; the ordinary wrapper rejects delta wrap and negative ranges. Both use BigInt internally to preserve all squared integer bits.
+
+The existing source profile pins configured slot0 base inputs Angela6500, Arthur2800, Hou Yi8250 and all31 minions. Effective range can additionally reflect a valid replacement config and per-slot extensions. The helper accepts the effective range as caller input; it does not silently select configured values. Browser use of configured ranges/no extensions/common flat coordinates is an explicit reconstruction policy.
+
+The proof retains118 complete original ARM64 predicate fixtures: all six configured range families, exact tangencies, diagonal controls, ignored Y, negative-range controls, full signed32 random vectors, extreme wrapped deltas and squared values above JavaScript's exact Number range. Transform virtual90 returns an explicitly prepared position pointer in these host fixtures; no native actor getter or target function was invoked.
+
+Proof `/reference/native-combat/attack-search-reach.json`; generator `tools/extraction/build_native_attack_search_reach.py`; tests `tests/native-attack-search-reach.test.mjs`. Team/state/visibility/type/LOS filters, joystick/request policy, movement-to-attack padding, actual cast-start gate and downstream hit geometry remain separate. No Game/UI source or target state was changed.

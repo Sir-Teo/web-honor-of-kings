@@ -1,0 +1,3294 @@
+{
+  "schemaVersion": 1,
+  "authority": "Original native base registration, named whole-table equality, registered relative field offsets and bounded passive native instructions",
+  "codeVersion": "12.1.1.6",
+  "ranges": [
+    {
+      "capture": "skill-growth-hero-datamgr-install",
+      "start": "0x26c1da4",
+      "endExclusive": "0x26c1dc4",
+      "instructions": [
+        {
+          "rva": "0x26c1da4",
+          "mnemonic": "adrp",
+          "operands": "x9, #0x49b1000"
+        },
+        {
+          "rva": "0x26c1da8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x19, #0x190]"
+        },
+        {
+          "rva": "0x26c1dac",
+          "mnemonic": "adrp",
+          "operands": "x10, #0x4bd5000"
+        },
+        {
+          "rva": "0x26c1db0",
+          "mnemonic": "ldr",
+          "operands": "x9, [x9, #0x1c8]"
+        },
+        {
+          "rva": "0x26c1db4",
+          "mnemonic": "ldr",
+          "operands": "x0, [x8, #0x48]"
+        },
+        {
+          "rva": "0x26c1db8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x10, #0xdb8]"
+        },
+        {
+          "rva": "0x26c1dbc",
+          "mnemonic": "ldr",
+          "operands": "x1, [x9]"
+        },
+        {
+          "rva": "0x26c1dc0",
+          "mnemonic": "blr",
+          "operands": "x8"
+        }
+      ]
+    },
+    {
+      "capture": "skill-growth-hero-datamgr-setter",
+      "start": "0x409aef8",
+      "endExclusive": "0x409af34",
+      "instructions": [
+        {
+          "rva": "0x409aef8",
+          "mnemonic": "cbz",
+          "operands": "x1, #0x409af30"
+        },
+        {
+          "rva": "0x409aefc",
+          "mnemonic": "ldr",
+          "operands": "w8, [x1, #0x20]"
+        },
+        {
+          "rva": "0x409af00",
+          "mnemonic": "str",
+          "operands": "x1, [x0, #8]"
+        },
+        {
+          "rva": "0x409af04",
+          "mnemonic": "tbnz",
+          "operands": "w8, #0x1f, #0x409af2c"
+        },
+        {
+          "rva": "0x409af08",
+          "mnemonic": "adrp",
+          "operands": "x9, #0x4dc2000"
+        },
+        {
+          "rva": "0x409af0c",
+          "mnemonic": "ldr",
+          "operands": "w9, [x9, #0x530]"
+        },
+        {
+          "rva": "0x409af10",
+          "mnemonic": "cmp",
+          "operands": "w8, w9"
+        },
+        {
+          "rva": "0x409af14",
+          "mnemonic": "b.ge",
+          "operands": "#0x409af2c"
+        },
+        {
+          "rva": "0x409af18",
+          "mnemonic": "adrp",
+          "operands": "x9, #0x4aa3000"
+        },
+        {
+          "rva": "0x409af1c",
+          "mnemonic": "add",
+          "operands": "x9, x9, #0x3b8"
+        },
+        {
+          "rva": "0x409af20",
+          "mnemonic": "ldr",
+          "operands": "x9, [x9]"
+        },
+        {
+          "rva": "0x409af24",
+          "mnemonic": "ldr",
+          "operands": "x9, [x9]"
+        },
+        {
+          "rva": "0x409af28",
+          "mnemonic": "str",
+          "operands": "x0, [x9, x8, lsl #3]"
+        },
+        {
+          "rva": "0x409af2c",
+          "mnemonic": "ret",
+          "operands": ""
+        },
+        {
+          "rva": "0x409af30",
+          "mnemonic": "str",
+          "operands": "xzr, [x0, #8]"
+        }
+      ]
+    },
+    {
+      "capture": "skill-growth-hero-row-lookup",
+      "start": "0x409af4c",
+      "endExclusive": "0x409afac",
+      "instructions": [
+        {
+          "rva": "0x409af4c",
+          "mnemonic": "str",
+          "operands": "x30, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0x409af50",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x409af54",
+          "mnemonic": "mov",
+          "operands": "x20, x0"
+        },
+        {
+          "rva": "0x409af58",
+          "mnemonic": "ldr",
+          "operands": "x0, [x0, #0x10]"
+        },
+        {
+          "rva": "0x409af5c",
+          "mnemonic": "mov",
+          "operands": "x19, x1"
+        },
+        {
+          "rva": "0x409af60",
+          "mnemonic": "cbz",
+          "operands": "x0, #0x409af74"
+        },
+        {
+          "rva": "0x409af64",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4aa8000"
+        },
+        {
+          "rva": "0x409af68",
+          "mnemonic": "mov",
+          "operands": "x1, x19"
+        },
+        {
+          "rva": "0x409af6c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x238]"
+        },
+        {
+          "rva": "0x409af70",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x409af74",
+          "mnemonic": "cbnz",
+          "operands": "x0, #0x409afa0"
+        },
+        {
+          "rva": "0x409af78",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x20, #0x18]"
+        },
+        {
+          "rva": "0x409af7c",
+          "mnemonic": "cbnz",
+          "operands": "w8, #0x409afa0"
+        },
+        {
+          "rva": "0x409af80",
+          "mnemonic": "ldr",
+          "operands": "x0, [x20, #8]"
+        },
+        {
+          "rva": "0x409af84",
+          "mnemonic": "cbz",
+          "operands": "x0, #0x409afa0"
+        },
+        {
+          "rva": "0x409af88",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4aa8000"
+        },
+        {
+          "rva": "0x409af8c",
+          "mnemonic": "mov",
+          "operands": "x1, x19"
+        },
+        {
+          "rva": "0x409af90",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x409af94",
+          "mnemonic": "ldr",
+          "operands": "x2, [x8, #0x238]"
+        },
+        {
+          "rva": "0x409af98",
+          "mnemonic": "ldr",
+          "operands": "x30, [sp], #0x20"
+        },
+        {
+          "rva": "0x409af9c",
+          "mnemonic": "br",
+          "operands": "x2"
+        },
+        {
+          "rva": "0x409afa0",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x409afa4",
+          "mnemonic": "ldr",
+          "operands": "x30, [sp], #0x20"
+        },
+        {
+          "rva": "0x409afa8",
+          "mnemonic": "ret",
+          "operands": ""
+        }
+      ]
+    },
+    {
+      "capture": "skill-growth-provider-register-A",
+      "start": "0x26c051c",
+      "endExclusive": "0x26c05ac",
+      "instructions": [
+        {
+          "rva": "0x26c051c",
+          "mnemonic": "sub",
+          "operands": "sp, sp, #0x60"
+        },
+        {
+          "rva": "0x26c0520",
+          "mnemonic": "str",
+          "operands": "x30, [sp, #0x30]"
+        },
+        {
+          "rva": "0x26c0524",
+          "mnemonic": "stp",
+          "operands": "x22, x21, [sp, #0x40]"
+        },
+        {
+          "rva": "0x26c0528",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x50]"
+        },
+        {
+          "rva": "0x26c052c",
+          "mnemonic": "adrp",
+          "operands": "x9, #0x49af000"
+        },
+        {
+          "rva": "0x26c0530",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4b6c000"
+        },
+        {
+          "rva": "0x26c0534",
+          "mnemonic": "mov",
+          "operands": "x19, x0"
+        },
+        {
+          "rva": "0x26c0538",
+          "mnemonic": "mov",
+          "operands": "x0, xzr"
+        },
+        {
+          "rva": "0x26c053c",
+          "mnemonic": "ldr",
+          "operands": "x9, [x9, #0xff0]"
+        },
+        {
+          "rva": "0x26c0540",
+          "mnemonic": "ldr",
+          "operands": "x10, [x8, #0x870]"
+        },
+        {
+          "rva": "0x26c0544",
+          "mnemonic": "ldr",
+          "operands": "x21, [x9]"
+        },
+        {
+          "rva": "0x26c0548",
+          "mnemonic": "ldr",
+          "operands": "x8, [x21]"
+        },
+        {
+          "rva": "0x26c054c",
+          "mnemonic": "ldr",
+          "operands": "x20, [x8, #0x430]"
+        },
+        {
+          "rva": "0x26c0550",
+          "mnemonic": "mov",
+          "operands": "x8, sp"
+        },
+        {
+          "rva": "0x26c0554",
+          "mnemonic": "blr",
+          "operands": "x10"
+        },
+        {
+          "rva": "0x26c0558",
+          "mnemonic": "mov",
+          "operands": "x9, #0x7000000000000000"
+        },
+        {
+          "rva": "0x26c055c",
+          "mnemonic": "ldr",
+          "operands": "x8, [sp]"
+        },
+        {
+          "rva": "0x26c0560",
+          "mnemonic": "stp",
+          "operands": "xzr, xzr, [sp, #0x18]"
+        },
+        {
+          "rva": "0x26c0564",
+          "mnemonic": "str",
+          "operands": "x9, [sp, #0x28]"
+        },
+        {
+          "rva": "0x26c0568",
+          "mnemonic": "cbz",
+          "operands": "x8, #0x26c0594"
+        },
+        {
+          "rva": "0x26c056c",
+          "mnemonic": "ldr",
+          "operands": "w9, [x8, #0xc]"
+        },
+        {
+          "rva": "0x26c0570",
+          "mnemonic": "ldr",
+          "operands": "w10, [sp, #8]"
+        },
+        {
+          "rva": "0x26c0574",
+          "mnemonic": "cmp",
+          "operands": "w9, w10"
+        },
+        {
+          "rva": "0x26c0578",
+          "mnemonic": "b.ne",
+          "operands": "#0x26c0594"
+        },
+        {
+          "rva": "0x26c057c",
+          "mnemonic": "ldur",
+          "operands": "q0, [sp, #8]"
+        },
+        {
+          "rva": "0x26c0580",
+          "mnemonic": "str",
+          "operands": "x8, [sp, #0x18]"
+        },
+        {
+          "rva": "0x26c0584",
+          "mnemonic": "stur",
+          "operands": "q0, [sp, #0x20]"
+        },
+        {
+          "rva": "0x26c0588",
+          "mnemonic": "ldr",
+          "operands": "w9, [x8, #8]"
+        },
+        {
+          "rva": "0x26c058c",
+          "mnemonic": "add",
+          "operands": "w9, w9, #1"
+        },
+        {
+          "rva": "0x26c0590",
+          "mnemonic": "str",
+          "operands": "w9, [x8, #8]"
+        },
+        {
+          "rva": "0x26c0594",
+          "mnemonic": "adrp",
+          "operands": "x22, #0x4a78000"
+        },
+        {
+          "rva": "0x26c0598",
+          "mnemonic": "ldr",
+          "operands": "x8, [x22, #0x28]"
+        },
+        {
+          "rva": "0x26c059c",
+          "mnemonic": "add",
+          "operands": "x2, sp, #0x18"
+        },
+        {
+          "rva": "0x26c05a0",
+          "mnemonic": "mov",
+          "operands": "x0, x20"
+        },
+        {
+          "rva": "0x26c05a4",
+          "mnemonic": "mov",
+          "operands": "w1, #2"
+        },
+        {
+          "rva": "0x26c05a8",
+          "mnemonic": "blr",
+          "operands": "x8"
+        }
+      ]
+    },
+    {
+      "capture": "skill-growth-static-provider-factory",
+      "start": "0x39c4614",
+      "endExclusive": "0x39c4674",
+      "instructions": [
+        {
+          "rva": "0x39c4614",
+          "mnemonic": "stp",
+          "operands": "x30, x23, [sp, #-0x30]!"
+        },
+        {
+          "rva": "0x39c4618",
+          "mnemonic": "stp",
+          "operands": "x22, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0x39c461c",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x39c4620",
+          "mnemonic": "mov",
+          "operands": "x19, x8"
+        },
+        {
+          "rva": "0x39c4624",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4b6b000"
+        },
+        {
+          "rva": "0x39c4628",
+          "mnemonic": "mov",
+          "operands": "x20, x0"
+        },
+        {
+          "rva": "0x39c462c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xc30]"
+        },
+        {
+          "rva": "0x39c4630",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x39c4634",
+          "mnemonic": "adrp",
+          "operands": "x9, #0x49e2000"
+        },
+        {
+          "rva": "0x39c4638",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4aab000"
+        },
+        {
+          "rva": "0x39c463c",
+          "mnemonic": "add",
+          "operands": "x9, x9, #0xdf0"
+        },
+        {
+          "rva": "0x39c4640",
+          "mnemonic": "mov",
+          "operands": "x21, x0"
+        },
+        {
+          "rva": "0x39c4644",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x4a0]"
+        },
+        {
+          "rva": "0x39c4648",
+          "mnemonic": "ldp",
+          "operands": "x22, x23, [x9]"
+        },
+        {
+          "rva": "0x39c464c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x39c4650",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4b6b000"
+        },
+        {
+          "rva": "0x39c4654",
+          "mnemonic": "mov",
+          "operands": "x4, x0"
+        },
+        {
+          "rva": "0x39c4658",
+          "mnemonic": "mov",
+          "operands": "x0, x21"
+        },
+        {
+          "rva": "0x39c465c",
+          "mnemonic": "mov",
+          "operands": "x1, x20"
+        },
+        {
+          "rva": "0x39c4660",
+          "mnemonic": "mov",
+          "operands": "x2, x22"
+        },
+        {
+          "rva": "0x39c4664",
+          "mnemonic": "mov",
+          "operands": "x3, x23"
+        },
+        {
+          "rva": "0x39c4668",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xdd8]"
+        },
+        {
+          "rva": "0x39c466c",
+          "mnemonic": "mov",
+          "operands": "w5, #0x30"
+        },
+        {
+          "rva": "0x39c4670",
+          "mnemonic": "blr",
+          "operands": "x8"
+        }
+      ]
+    },
+    {
+      "capture": "skill-growth-static-provider-pool-actual",
+      "start": "0x3a6cad4",
+      "endExclusive": "0x3a6cae4",
+      "instructions": [
+        {
+          "rva": "0x3a6cad4",
+          "mnemonic": "mov",
+          "operands": "x0, x1"
+        },
+        {
+          "rva": "0x3a6cad8",
+          "mnemonic": "adrp",
+          "operands": "x1, #0x49fc000"
+        },
+        {
+          "rva": "0x3a6cadc",
+          "mnemonic": "add",
+          "operands": "x1, x1, #0xc30"
+        },
+        {
+          "rva": "0x3a6cae0",
+          "mnemonic": "b",
+          "operands": "#0x1f6beec"
+        }
+      ]
+    },
+    {
+      "capture": "skill-growth-static-provider-constructor",
+      "start": "0x2a1b85c",
+      "endExclusive": "0x2a1b8dc",
+      "instructions": [
+        {
+          "rva": "0x2a1b85c",
+          "mnemonic": "str",
+          "operands": "x30, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0x2a1b860",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2a1b864",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x49a7000"
+        },
+        {
+          "rva": "0x2a1b868",
+          "mnemonic": "mov",
+          "operands": "x19, x0"
+        },
+        {
+          "rva": "0x2a1b86c",
+          "mnemonic": "add",
+          "operands": "x8, x8, #0xf28"
+        },
+        {
+          "rva": "0x2a1b870",
+          "mnemonic": "str",
+          "operands": "wzr, [x0, #8]"
+        },
+        {
+          "rva": "0x2a1b874",
+          "mnemonic": "str",
+          "operands": "x8, [x0]"
+        },
+        {
+          "rva": "0x2a1b878",
+          "mnemonic": "bl",
+          "operands": "#0x1f6be8c"
+        },
+        {
+          "rva": "0x2a1b87c",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x49a8000"
+        },
+        {
+          "rva": "0x2a1b880",
+          "mnemonic": "str",
+          "operands": "wzr, [x19, #0xc]"
+        },
+        {
+          "rva": "0x2a1b884",
+          "mnemonic": "add",
+          "operands": "x8, x8, #0xb0"
+        },
+        {
+          "rva": "0x2a1b888",
+          "mnemonic": "str",
+          "operands": "x8, [x19]"
+        },
+        {
+          "rva": "0x2a1b88c",
+          "mnemonic": "mov",
+          "operands": "x0, x19"
+        },
+        {
+          "rva": "0x2a1b890",
+          "mnemonic": "bl",
+          "operands": "#0x1f6be8c"
+        },
+        {
+          "rva": "0x2a1b894",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4583000"
+        },
+        {
+          "rva": "0x2a1b898",
+          "mnemonic": "add",
+          "operands": "x8, x8, #0xdb0"
+        },
+        {
+          "rva": "0x2a1b89c",
+          "mnemonic": "str",
+          "operands": "x8, [x19]"
+        },
+        {
+          "rva": "0x2a1b8a0",
+          "mnemonic": "mov",
+          "operands": "x0, x19"
+        },
+        {
+          "rva": "0x2a1b8a4",
+          "mnemonic": "bl",
+          "operands": "#0x1f6be8c"
+        },
+        {
+          "rva": "0x2a1b8a8",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x46d9000"
+        },
+        {
+          "rva": "0x2a1b8ac",
+          "mnemonic": "mov",
+          "operands": "x20, x19"
+        },
+        {
+          "rva": "0x2a1b8b0",
+          "mnemonic": "add",
+          "operands": "x8, x8, #0x90"
+        },
+        {
+          "rva": "0x2a1b8b4",
+          "mnemonic": "str",
+          "operands": "wzr, [x19, #0x28]"
+        },
+        {
+          "rva": "0x2a1b8b8",
+          "mnemonic": "str",
+          "operands": "xzr, [x20, #0x10]!"
+        },
+        {
+          "rva": "0x2a1b8bc",
+          "mnemonic": "str",
+          "operands": "x8, [x19]"
+        },
+        {
+          "rva": "0x2a1b8c0",
+          "mnemonic": "mov",
+          "operands": "x8, #0x6000000000000000"
+        },
+        {
+          "rva": "0x2a1b8c4",
+          "mnemonic": "stp",
+          "operands": "xzr, x8, [x19, #0x18]"
+        },
+        {
+          "rva": "0x2a1b8c8",
+          "mnemonic": "str",
+          "operands": "wzr, [x19, #0x2c]"
+        },
+        {
+          "rva": "0x2a1b8cc",
+          "mnemonic": "mov",
+          "operands": "x0, x19"
+        },
+        {
+          "rva": "0x2a1b8d0",
+          "mnemonic": "bl",
+          "operands": "#0x1f6be8c"
+        },
+        {
+          "rva": "0x2a1b8d4",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2a1b8d8",
+          "mnemonic": "ldr",
+          "operands": "x30, [sp], #0x20"
+        }
+      ]
+    },
+    {
+      "capture": "skill-growth-provider-manager-get",
+      "start": "0x264a620",
+      "endExclusive": "0x264a684",
+      "instructions": [
+        {
+          "rva": "0x264a620",
+          "mnemonic": "sub",
+          "operands": "sp, sp, #0x20"
+        },
+        {
+          "rva": "0x264a624",
+          "mnemonic": "stp",
+          "operands": "x30, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x264a628",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4a77000"
+        },
+        {
+          "rva": "0x264a62c",
+          "mnemonic": "mov",
+          "operands": "x19, x0"
+        },
+        {
+          "rva": "0x264a630",
+          "mnemonic": "add",
+          "operands": "x0, x0, #0x10"
+        },
+        {
+          "rva": "0x264a634",
+          "mnemonic": "str",
+          "operands": "w1, [sp, #4]"
+        },
+        {
+          "rva": "0x264a638",
+          "mnemonic": "add",
+          "operands": "x1, sp, #4"
+        },
+        {
+          "rva": "0x264a63c",
+          "mnemonic": "add",
+          "operands": "x2, sp, #8"
+        },
+        {
+          "rva": "0x264a640",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xfb0]"
+        },
+        {
+          "rva": "0x264a644",
+          "mnemonic": "add",
+          "operands": "x3, sp, #0xc"
+        },
+        {
+          "rva": "0x264a648",
+          "mnemonic": "str",
+          "operands": "wzr, [sp, #0xc]"
+        },
+        {
+          "rva": "0x264a64c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x264a650",
+          "mnemonic": "ldr",
+          "operands": "w8, [sp, #0xc]"
+        },
+        {
+          "rva": "0x264a654",
+          "mnemonic": "tst",
+          "operands": "w0, #1"
+        },
+        {
+          "rva": "0x264a658",
+          "mnemonic": "ldr",
+          "operands": "x9, [x19, #0x10]"
+        },
+        {
+          "rva": "0x264a65c",
+          "mnemonic": "adrp",
+          "operands": "x10, #0x4d6c000"
+        },
+        {
+          "rva": "0x264a660",
+          "mnemonic": "ldp",
+          "operands": "x30, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x264a664",
+          "mnemonic": "csinv",
+          "operands": "w8, w8, wzr, ne"
+        },
+        {
+          "rva": "0x264a668",
+          "mnemonic": "add",
+          "operands": "x10, x10, #0xda8"
+        },
+        {
+          "rva": "0x264a66c",
+          "mnemonic": "cmn",
+          "operands": "w8, #1"
+        },
+        {
+          "rva": "0x264a670",
+          "mnemonic": "add",
+          "operands": "x9, x9, x8, lsl #5"
+        },
+        {
+          "rva": "0x264a674",
+          "mnemonic": "add",
+          "operands": "x9, x9, #8"
+        },
+        {
+          "rva": "0x264a678",
+          "mnemonic": "csel",
+          "operands": "x0, x10, x9, eq"
+        },
+        {
+          "rva": "0x264a67c",
+          "mnemonic": "add",
+          "operands": "sp, sp, #0x20"
+        },
+        {
+          "rva": "0x264a680",
+          "mnemonic": "ret",
+          "operands": ""
+        }
+      ]
+    },
+    {
+      "capture": "skill-growth-provider-map-register",
+      "start": "0x264a7d4",
+      "endExclusive": "0x264a848",
+      "instructions": [
+        {
+          "rva": "0x264a7d4",
+          "mnemonic": "sub",
+          "operands": "sp, sp, #0x40"
+        },
+        {
+          "rva": "0x264a7d8",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0x264a7dc",
+          "mnemonic": "mov",
+          "operands": "x19, x2"
+        },
+        {
+          "rva": "0x264a7e0",
+          "mnemonic": "mov",
+          "operands": "x8, sp"
+        },
+        {
+          "rva": "0x264a7e4",
+          "mnemonic": "mov",
+          "operands": "x10, #0x7000000000000000"
+        },
+        {
+          "rva": "0x264a7e8",
+          "mnemonic": "ldr",
+          "operands": "w11, [x0, #0x2c]"
+        },
+        {
+          "rva": "0x264a7ec",
+          "mnemonic": "ldr",
+          "operands": "x9, [x2]"
+        },
+        {
+          "rva": "0x264a7f0",
+          "mnemonic": "add",
+          "operands": "x0, x0, #0x10"
+        },
+        {
+          "rva": "0x264a7f4",
+          "mnemonic": "str",
+          "operands": "w1, [sp]"
+        },
+        {
+          "rva": "0x264a7f8",
+          "mnemonic": "stp",
+          "operands": "xzr, xzr, [sp, #8]"
+        },
+        {
+          "rva": "0x264a7fc",
+          "mnemonic": "str",
+          "operands": "w11, [sp, #0x2c]"
+        },
+        {
+          "rva": "0x264a800",
+          "mnemonic": "stp",
+          "operands": "x10, x30, [sp, #0x18]"
+        },
+        {
+          "rva": "0x264a804",
+          "mnemonic": "cbz",
+          "operands": "x9, #0x264a830"
+        },
+        {
+          "rva": "0x264a808",
+          "mnemonic": "ldr",
+          "operands": "w10, [x9, #0xc]"
+        },
+        {
+          "rva": "0x264a80c",
+          "mnemonic": "ldr",
+          "operands": "w11, [x19, #8]"
+        },
+        {
+          "rva": "0x264a810",
+          "mnemonic": "cmp",
+          "operands": "w10, w11"
+        },
+        {
+          "rva": "0x264a814",
+          "mnemonic": "b.ne",
+          "operands": "#0x264a830"
+        },
+        {
+          "rva": "0x264a818",
+          "mnemonic": "ldur",
+          "operands": "q0, [x19, #8]"
+        },
+        {
+          "rva": "0x264a81c",
+          "mnemonic": "str",
+          "operands": "x9, [sp, #8]"
+        },
+        {
+          "rva": "0x264a820",
+          "mnemonic": "str",
+          "operands": "q0, [sp, #0x10]"
+        },
+        {
+          "rva": "0x264a824",
+          "mnemonic": "ldr",
+          "operands": "w10, [x9, #8]"
+        },
+        {
+          "rva": "0x264a828",
+          "mnemonic": "add",
+          "operands": "w10, w10, #1"
+        },
+        {
+          "rva": "0x264a82c",
+          "mnemonic": "str",
+          "operands": "w10, [x9, #8]"
+        },
+        {
+          "rva": "0x264a830",
+          "mnemonic": "adrp",
+          "operands": "x9, #0x4a77000"
+        },
+        {
+          "rva": "0x264a834",
+          "mnemonic": "add",
+          "operands": "x20, x8, #8"
+        },
+        {
+          "rva": "0x264a838",
+          "mnemonic": "ldr",
+          "operands": "x8, [x9, #0xf60]"
+        },
+        {
+          "rva": "0x264a83c",
+          "mnemonic": "mov",
+          "operands": "x1, sp"
+        },
+        {
+          "rva": "0x264a840",
+          "mnemonic": "add",
+          "operands": "x2, sp, #0x2c"
+        },
+        {
+          "rva": "0x264a844",
+          "mnemonic": "blr",
+          "operands": "x8"
+        }
+      ]
+    },
+    {
+      "capture": "skill-growth-component-provider-select",
+      "start": "0x3683eec",
+      "endExclusive": "0x3683f8c",
+      "instructions": [
+        {
+          "rva": "0x3683eec",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x49af000"
+        },
+        {
+          "rva": "0x3683ef0",
+          "mnemonic": "adrp",
+          "operands": "x24, #0x4a77000"
+        },
+        {
+          "rva": "0x3683ef4",
+          "mnemonic": "mov",
+          "operands": "w1, #2"
+        },
+        {
+          "rva": "0x3683ef8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xff0]"
+        },
+        {
+          "rva": "0x3683efc",
+          "mnemonic": "ldr",
+          "operands": "x23, [x8]"
+        },
+        {
+          "rva": "0x3683f00",
+          "mnemonic": "ldr",
+          "operands": "x8, [x23]"
+        },
+        {
+          "rva": "0x3683f04",
+          "mnemonic": "ldr",
+          "operands": "x0, [x8, #0x430]"
+        },
+        {
+          "rva": "0x3683f08",
+          "mnemonic": "ldr",
+          "operands": "x8, [x24, #0xfe8]"
+        },
+        {
+          "rva": "0x3683f0c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x3683f10",
+          "mnemonic": "movi",
+          "operands": "v0.2d, #0000000000000000"
+        },
+        {
+          "rva": "0x3683f14",
+          "mnemonic": "add",
+          "operands": "x8, x19, #0x412"
+        },
+        {
+          "rva": "0x3683f18",
+          "mnemonic": "add",
+          "operands": "x10, x19, #0x43c"
+        },
+        {
+          "rva": "0x3683f1c",
+          "mnemonic": "ldr",
+          "operands": "x9, [x23]"
+        },
+        {
+          "rva": "0x3683f20",
+          "mnemonic": "mov",
+          "operands": "x20, x0"
+        },
+        {
+          "rva": "0x3683f24",
+          "mnemonic": "add",
+          "operands": "x2, sp, #0x2c"
+        },
+        {
+          "rva": "0x3683f28",
+          "mnemonic": "str",
+          "operands": "wzr, [x8, #0x20]"
+        },
+        {
+          "rva": "0x3683f2c",
+          "mnemonic": "mov",
+          "operands": "x0, x19"
+        },
+        {
+          "rva": "0x3683f30",
+          "mnemonic": "stp",
+          "operands": "q0, q0, [x8]"
+        },
+        {
+          "rva": "0x3683f34",
+          "mnemonic": "ldr",
+          "operands": "x8, [x19]"
+        },
+        {
+          "rva": "0x3683f38",
+          "mnemonic": "stp",
+          "operands": "q0, q0, [x10]"
+        },
+        {
+          "rva": "0x3683f3c",
+          "mnemonic": "mov",
+          "operands": "x1, x20"
+        },
+        {
+          "rva": "0x3683f40",
+          "mnemonic": "stp",
+          "operands": "q0, q0, [x10, #0x20]"
+        },
+        {
+          "rva": "0x3683f44",
+          "mnemonic": "add",
+          "operands": "x21, x9, #0x400"
+        },
+        {
+          "rva": "0x3683f48",
+          "mnemonic": "stp",
+          "operands": "q0, q0, [x10, #0x40]"
+        },
+        {
+          "rva": "0x3683f4c",
+          "mnemonic": "stp",
+          "operands": "q0, q0, [x10, #0x60]"
+        },
+        {
+          "rva": "0x3683f50",
+          "mnemonic": "stp",
+          "operands": "q0, q0, [x10, #0x80]"
+        },
+        {
+          "rva": "0x3683f54",
+          "mnemonic": "stp",
+          "operands": "q0, q0, [x10, #0xa0]"
+        },
+        {
+          "rva": "0x3683f58",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x98]"
+        },
+        {
+          "rva": "0x3683f5c",
+          "mnemonic": "str",
+          "operands": "wzr, [sp, #0x2c]"
+        },
+        {
+          "rva": "0x3683f60",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x3683f64",
+          "mnemonic": "ldr",
+          "operands": "w8, [sp, #0x2c]"
+        },
+        {
+          "rva": "0x3683f68",
+          "mnemonic": "adrp",
+          "operands": "x9, #0x4b35000"
+        },
+        {
+          "rva": "0x3683f6c",
+          "mnemonic": "mov",
+          "operands": "x0, x19"
+        },
+        {
+          "rva": "0x3683f70",
+          "mnemonic": "mov",
+          "operands": "x1, x20"
+        },
+        {
+          "rva": "0x3683f74",
+          "mnemonic": "mov",
+          "operands": "x2, x21"
+        },
+        {
+          "rva": "0x3683f78",
+          "mnemonic": "cmp",
+          "operands": "w8, #4"
+        },
+        {
+          "rva": "0x3683f7c",
+          "mnemonic": "ldr",
+          "operands": "x9, [x9, #0x978]"
+        },
+        {
+          "rva": "0x3683f80",
+          "mnemonic": "cset",
+          "operands": "w8, eq"
+        },
+        {
+          "rva": "0x3683f84",
+          "mnemonic": "strb",
+          "operands": "w8, [x19, #0x411]"
+        },
+        {
+          "rva": "0x3683f88",
+          "mnemonic": "blr",
+          "operands": "x9"
+        }
+      ]
+    },
+    {
+      "capture": "skill-growth-component-initial-slots",
+      "start": "0x3685000",
+      "endExclusive": "0x3685040",
+      "instructions": [
+        {
+          "rva": "0x3685000",
+          "mnemonic": "ldr",
+          "operands": "x0, [x21]"
+        },
+        {
+          "rva": "0x3685004",
+          "mnemonic": "add",
+          "operands": "x3, sp, #8"
+        },
+        {
+          "rva": "0x3685008",
+          "mnemonic": "ldr",
+          "operands": "x8, [x20, #0x10]"
+        },
+        {
+          "rva": "0x368500c",
+          "mnemonic": "mov",
+          "operands": "w2, #1"
+        },
+        {
+          "rva": "0x3685010",
+          "mnemonic": "ldr",
+          "operands": "x9, [x0]"
+        },
+        {
+          "rva": "0x3685014",
+          "mnemonic": "add",
+          "operands": "x1, x8, #0x50"
+        },
+        {
+          "rva": "0x3685018",
+          "mnemonic": "ldr",
+          "operands": "x8, [x9, #0x78]"
+        },
+        {
+          "rva": "0x368501c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x3685020",
+          "mnemonic": "tbz",
+          "operands": "w0, #0, #0x3685040"
+        },
+        {
+          "rva": "0x3685024",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4ae8000"
+        },
+        {
+          "rva": "0x3685028",
+          "mnemonic": "ldr",
+          "operands": "x0, [x20, #0x60]"
+        },
+        {
+          "rva": "0x368502c",
+          "mnemonic": "add",
+          "operands": "x2, sp, #8"
+        },
+        {
+          "rva": "0x3685030",
+          "mnemonic": "mov",
+          "operands": "w1, #1"
+        },
+        {
+          "rva": "0x3685034",
+          "mnemonic": "mov",
+          "operands": "x3, x19"
+        },
+        {
+          "rva": "0x3685038",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x270]"
+        },
+        {
+          "rva": "0x368503c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        }
+      ]
+    },
+    {
+      "capture": "skill-growth-provider-virtual78-actual",
+      "start": "0x2a1baf4",
+      "endExclusive": "0x2a1bb34",
+      "instructions": [
+        {
+          "rva": "0x2a1baf4",
+          "mnemonic": "ldr",
+          "operands": "w8, [x1, #8]"
+        },
+        {
+          "rva": "0x2a1baf8",
+          "mnemonic": "cmp",
+          "operands": "w8, #4"
+        },
+        {
+          "rva": "0x2a1bafc",
+          "mnemonic": "b.hi",
+          "operands": "#0x2a1bb30"
+        },
+        {
+          "rva": "0x2a1bb00",
+          "mnemonic": "adrp",
+          "operands": "x9, #0x10f8000"
+        },
+        {
+          "rva": "0x2a1bb04",
+          "mnemonic": "add",
+          "operands": "x9, x9, #0xe9e"
+        },
+        {
+          "rva": "0x2a1bb08",
+          "mnemonic": "adr",
+          "operands": "x10, #0x2a1bb18"
+        },
+        {
+          "rva": "0x2a1bb0c",
+          "mnemonic": "ldrb",
+          "operands": "w11, [x9, x8]"
+        },
+        {
+          "rva": "0x2a1bb10",
+          "mnemonic": "add",
+          "operands": "x10, x10, x11, lsl #2"
+        },
+        {
+          "rva": "0x2a1bb14",
+          "mnemonic": "br",
+          "operands": "x10"
+        },
+        {
+          "rva": "0x2a1bb18",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0]"
+        },
+        {
+          "rva": "0x2a1bb1c",
+          "mnemonic": "ldr",
+          "operands": "x4, [x8, #0x100]"
+        },
+        {
+          "rva": "0x2a1bb20",
+          "mnemonic": "br",
+          "operands": "x4"
+        },
+        {
+          "rva": "0x2a1bb24",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4aab000"
+        },
+        {
+          "rva": "0x2a1bb28",
+          "mnemonic": "ldr",
+          "operands": "x4, [x8, #0x638]"
+        },
+        {
+          "rva": "0x2a1bb2c",
+          "mnemonic": "br",
+          "operands": "x4"
+        },
+        {
+          "rva": "0x2a1bb30",
+          "mnemonic": "mov",
+          "operands": "w0, wzr"
+        }
+      ]
+    },
+    {
+      "capture": "skill-growth-hero-provider-actual",
+      "start": "0x2a1cd80",
+      "endExclusive": "0x2a1ce18",
+      "instructions": [
+        {
+          "rva": "0x2a1cd80",
+          "mnemonic": "str",
+          "operands": "x30, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0x2a1cd84",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2a1cd88",
+          "mnemonic": "adrp",
+          "operands": "x9, #0x49b0000"
+        },
+        {
+          "rva": "0x2a1cd8c",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4bd5000"
+        },
+        {
+          "rva": "0x2a1cd90",
+          "mnemonic": "mov",
+          "operands": "x19, x3"
+        },
+        {
+          "rva": "0x2a1cd94",
+          "mnemonic": "mov",
+          "operands": "w20, w2"
+        },
+        {
+          "rva": "0x2a1cd98",
+          "mnemonic": "ldr",
+          "operands": "x9, [x9, #8]"
+        },
+        {
+          "rva": "0x2a1cd9c",
+          "mnemonic": "stp",
+          "operands": "xzr, xzr, [x3]"
+        },
+        {
+          "rva": "0x2a1cda0",
+          "mnemonic": "str",
+          "operands": "wzr, [x3, #0x10]"
+        },
+        {
+          "rva": "0x2a1cda4",
+          "mnemonic": "ldr",
+          "operands": "w10, [x1]"
+        },
+        {
+          "rva": "0x2a1cda8",
+          "mnemonic": "add",
+          "operands": "x1, sp, #0xc"
+        },
+        {
+          "rva": "0x2a1cdac",
+          "mnemonic": "ldr",
+          "operands": "x9, [x9]"
+        },
+        {
+          "rva": "0x2a1cdb0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xde8]"
+        },
+        {
+          "rva": "0x2a1cdb4",
+          "mnemonic": "str",
+          "operands": "w10, [sp, #0xc]"
+        },
+        {
+          "rva": "0x2a1cdb8",
+          "mnemonic": "ldr",
+          "operands": "x0, [x9, #0x48]"
+        },
+        {
+          "rva": "0x2a1cdbc",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2a1cdc0",
+          "mnemonic": "cmp",
+          "operands": "w20, #5"
+        },
+        {
+          "rva": "0x2a1cdc4",
+          "mnemonic": "b.gt",
+          "operands": "#0x2a1ce00"
+        },
+        {
+          "rva": "0x2a1cdc8",
+          "mnemonic": "cbz",
+          "operands": "x0, #0x2a1ce00"
+        },
+        {
+          "rva": "0x2a1cdcc",
+          "mnemonic": "mov",
+          "operands": "w8, #0x14"
+        },
+        {
+          "rva": "0x2a1cdd0",
+          "mnemonic": "umaddl",
+          "operands": "x9, w20, w8, x0"
+        },
+        {
+          "rva": "0x2a1cdd4",
+          "mnemonic": "ldr",
+          "operands": "w8, [x9, #0xcc]"
+        },
+        {
+          "rva": "0x2a1cdd8",
+          "mnemonic": "str",
+          "operands": "w8, [x19, #0xc]"
+        },
+        {
+          "rva": "0x2a1cddc",
+          "mnemonic": "ldr",
+          "operands": "w8, [x9, #0xc8]"
+        },
+        {
+          "rva": "0x2a1cde0",
+          "mnemonic": "str",
+          "operands": "w8, [x19, #8]"
+        },
+        {
+          "rva": "0x2a1cde4",
+          "mnemonic": "ldrb",
+          "operands": "w10, [x9, #0xd2]"
+        },
+        {
+          "rva": "0x2a1cde8",
+          "mnemonic": "str",
+          "operands": "w10, [x19, #4]"
+        },
+        {
+          "rva": "0x2a1cdec",
+          "mnemonic": "ldrb",
+          "operands": "w9, [x9, #0xd3]"
+        },
+        {
+          "rva": "0x2a1cdf0",
+          "mnemonic": "cmp",
+          "operands": "w9, #0"
+        },
+        {
+          "rva": "0x2a1cdf4",
+          "mnemonic": "cset",
+          "operands": "w9, ne"
+        },
+        {
+          "rva": "0x2a1cdf8",
+          "mnemonic": "strb",
+          "operands": "w9, [x19, #0x10]"
+        },
+        {
+          "rva": "0x2a1cdfc",
+          "mnemonic": "b",
+          "operands": "#0x2a1ce04"
+        },
+        {
+          "rva": "0x2a1ce00",
+          "mnemonic": "ldr",
+          "operands": "w8, [x19, #8]"
+        },
+        {
+          "rva": "0x2a1ce04",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2a1ce08",
+          "mnemonic": "cmp",
+          "operands": "w8, #0"
+        },
+        {
+          "rva": "0x2a1ce0c",
+          "mnemonic": "cset",
+          "operands": "w0, gt"
+        },
+        {
+          "rva": "0x2a1ce10",
+          "mnemonic": "ldr",
+          "operands": "x30, [sp], #0x20"
+        },
+        {
+          "rva": "0x2a1ce14",
+          "mnemonic": "ret",
+          "operands": ""
+        }
+      ]
+    },
+    {
+      "capture": "skill-growth-slot-descriptor-consumer",
+      "start": "0x2f82cfc",
+      "endExclusive": "0x2f82d48",
+      "instructions": [
+        {
+          "rva": "0x2f82cfc",
+          "mnemonic": "stp",
+          "operands": "x30, x21, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0x2f82d00",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2f82d04",
+          "mnemonic": "ldp",
+          "operands": "w10, w8, [x2, #4]"
+        },
+        {
+          "rva": "0x2f82d08",
+          "mnemonic": "ldrb",
+          "operands": "w11, [x2, #0x10]"
+        },
+        {
+          "rva": "0x2f82d0c",
+          "mnemonic": "mov",
+          "operands": "w9, #0x10"
+        },
+        {
+          "rva": "0x2f82d10",
+          "mnemonic": "cmp",
+          "operands": "w1, #0"
+        },
+        {
+          "rva": "0x2f82d14",
+          "mnemonic": "adrp",
+          "operands": "x12, #0x4ae8000"
+        },
+        {
+          "rva": "0x2f82d18",
+          "mnemonic": "mov",
+          "operands": "x21, x3"
+        },
+        {
+          "rva": "0x2f82d1c",
+          "mnemonic": "ldr",
+          "operands": "w3, [x2, #0xc]"
+        },
+        {
+          "rva": "0x2f82d20",
+          "mnemonic": "csel",
+          "operands": "w4, w9, w10, eq"
+        },
+        {
+          "rva": "0x2f82d24",
+          "mnemonic": "cset",
+          "operands": "w9, ne"
+        },
+        {
+          "rva": "0x2f82d28",
+          "mnemonic": "cmp",
+          "operands": "w11, #0"
+        },
+        {
+          "rva": "0x2f82d2c",
+          "mnemonic": "mov",
+          "operands": "w2, w8"
+        },
+        {
+          "rva": "0x2f82d30",
+          "mnemonic": "cset",
+          "operands": "w10, ne"
+        },
+        {
+          "rva": "0x2f82d34",
+          "mnemonic": "mov",
+          "operands": "w19, w1"
+        },
+        {
+          "rva": "0x2f82d38",
+          "mnemonic": "and",
+          "operands": "w5, w9, w10"
+        },
+        {
+          "rva": "0x2f82d3c",
+          "mnemonic": "ldr",
+          "operands": "x9, [x12, #0x220]"
+        },
+        {
+          "rva": "0x2f82d40",
+          "mnemonic": "mov",
+          "operands": "x20, x0"
+        },
+        {
+          "rva": "0x2f82d44",
+          "mnemonic": "blr",
+          "operands": "x9"
+        }
+      ]
+    },
+    {
+      "capture": "attack-skillslot-creation-install",
+      "start": "0x2f823fc",
+      "endExclusive": "0x2f82428",
+      "instructions": [
+        {
+          "rva": "0x2f823fc",
+          "mnemonic": "sub",
+          "operands": "sp, sp, #0xb0"
+        },
+        {
+          "rva": "0x2f82400",
+          "mnemonic": "stp",
+          "operands": "x30, x25, [sp, #0x70]"
+        },
+        {
+          "rva": "0x2f82404",
+          "mnemonic": "stp",
+          "operands": "x24, x23, [sp, #0x80]"
+        },
+        {
+          "rva": "0x2f82408",
+          "mnemonic": "stp",
+          "operands": "x22, x21, [sp, #0x90]"
+        },
+        {
+          "rva": "0x2f8240c",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0xa0]"
+        },
+        {
+          "rva": "0x2f82410",
+          "mnemonic": "mov",
+          "operands": "x21, x0"
+        },
+        {
+          "rva": "0x2f82414",
+          "mnemonic": "mov",
+          "operands": "w19, w5"
+        },
+        {
+          "rva": "0x2f82418",
+          "mnemonic": "mov",
+          "operands": "w22, w4"
+        },
+        {
+          "rva": "0x2f8241c",
+          "mnemonic": "mov",
+          "operands": "x23, x0"
+        },
+        {
+          "rva": "0x2f82420",
+          "mnemonic": "mov",
+          "operands": "w24, w3"
+        },
+        {
+          "rva": "0x2f82424",
+          "mnemonic": "mov",
+          "operands": "w25, w2"
+        }
+      ]
+    },
+    {
+      "capture": "attack-skillslot-creation-install",
+      "start": "0x2f825fc",
+      "endExclusive": "0x2f82624",
+      "instructions": [
+        {
+          "rva": "0x2f825fc",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4ae9000"
+        },
+        {
+          "rva": "0x2f82600",
+          "mnemonic": "ldr",
+          "operands": "x0, [sp, #8]"
+        },
+        {
+          "rva": "0x2f82604",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xa28]"
+        },
+        {
+          "rva": "0x2f82608",
+          "mnemonic": "and",
+          "operands": "w6, w19, #1"
+        },
+        {
+          "rva": "0x2f8260c",
+          "mnemonic": "add",
+          "operands": "x3, sp, #0x58"
+        },
+        {
+          "rva": "0x2f82610",
+          "mnemonic": "add",
+          "operands": "x4, sp, #0x38"
+        },
+        {
+          "rva": "0x2f82614",
+          "mnemonic": "mov",
+          "operands": "w1, w20"
+        },
+        {
+          "rva": "0x2f82618",
+          "mnemonic": "mov",
+          "operands": "x2, x21"
+        },
+        {
+          "rva": "0x2f8261c",
+          "mnemonic": "mov",
+          "operands": "w5, w22"
+        },
+        {
+          "rva": "0x2f82620",
+          "mnemonic": "blr",
+          "operands": "x8"
+        }
+      ]
+    },
+    {
+      "capture": "attack-skillslot-method-region",
+      "start": "0x2fa68b4",
+      "endExclusive": "0x2fa68fc",
+      "instructions": [
+        {
+          "rva": "0x2fa68b4",
+          "mnemonic": "sub",
+          "operands": "sp, sp, #0x70"
+        },
+        {
+          "rva": "0x2fa68b8",
+          "mnemonic": "stp",
+          "operands": "x30, x25, [sp, #0x30]"
+        },
+        {
+          "rva": "0x2fa68bc",
+          "mnemonic": "stp",
+          "operands": "x24, x23, [sp, #0x40]"
+        },
+        {
+          "rva": "0x2fa68c0",
+          "mnemonic": "stp",
+          "operands": "x22, x21, [sp, #0x50]"
+        },
+        {
+          "rva": "0x2fa68c4",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x60]"
+        },
+        {
+          "rva": "0x2fa68c8",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4a4e000"
+        },
+        {
+          "rva": "0x2fa68cc",
+          "mnemonic": "mov",
+          "operands": "x19, x0"
+        },
+        {
+          "rva": "0x2fa68d0",
+          "mnemonic": "mov",
+          "operands": "w0, #0x8001"
+        },
+        {
+          "rva": "0x2fa68d4",
+          "mnemonic": "mov",
+          "operands": "w23, w6"
+        },
+        {
+          "rva": "0x2fa68d8",
+          "mnemonic": "movk",
+          "operands": "w0, #0xee, lsl #16"
+        },
+        {
+          "rva": "0x2fa68dc",
+          "mnemonic": "mov",
+          "operands": "w21, w5"
+        },
+        {
+          "rva": "0x2fa68e0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x9c8]"
+        },
+        {
+          "rva": "0x2fa68e4",
+          "mnemonic": "mov",
+          "operands": "x20, x4"
+        },
+        {
+          "rva": "0x2fa68e8",
+          "mnemonic": "mov",
+          "operands": "x22, x3"
+        },
+        {
+          "rva": "0x2fa68ec",
+          "mnemonic": "mov",
+          "operands": "x24, x2"
+        },
+        {
+          "rva": "0x2fa68f0",
+          "mnemonic": "mov",
+          "operands": "w25, w1"
+        },
+        {
+          "rva": "0x2fa68f4",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2fa68f8",
+          "mnemonic": "str",
+          "operands": "w25, [x19, #0xa8]"
+        }
+      ]
+    },
+    {
+      "capture": "attack-skillslot-method-region",
+      "start": "0x2fa6a04",
+      "endExclusive": "0x2fa6a0c",
+      "instructions": [
+        {
+          "rva": "0x2fa6a04",
+          "mnemonic": "ldr",
+          "operands": "x0, [x19, #0xc8]"
+        },
+        {
+          "rva": "0x2fa6a08",
+          "mnemonic": "and",
+          "operands": "w24, w23, #1"
+        }
+      ]
+    },
+    {
+      "capture": "attack-skillslot-method-region",
+      "start": "0x2fa6ad8",
+      "endExclusive": "0x2fa6af8",
+      "instructions": [
+        {
+          "rva": "0x2fa6ad8",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4ac6000"
+        },
+        {
+          "rva": "0x2fa6adc",
+          "mnemonic": "add",
+          "operands": "x22, x19, #0x128"
+        },
+        {
+          "rva": "0x2fa6ae0",
+          "mnemonic": "mov",
+          "operands": "x0, x22"
+        },
+        {
+          "rva": "0x2fa6ae4",
+          "mnemonic": "mov",
+          "operands": "x1, x20"
+        },
+        {
+          "rva": "0x2fa6ae8",
+          "mnemonic": "str",
+          "operands": "w21, [x19, #0xac]"
+        },
+        {
+          "rva": "0x2fa6aec",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x788]"
+        },
+        {
+          "rva": "0x2fa6af0",
+          "mnemonic": "strb",
+          "operands": "w24, [x19, #0x36]"
+        },
+        {
+          "rva": "0x2fa6af4",
+          "mnemonic": "blr",
+          "operands": "x8"
+        }
+      ]
+    },
+    {
+      "capture": "attack-skillslot-constructor-body",
+      "start": "0x2fac4e0",
+      "endExclusive": "0x2fac4fc",
+      "instructions": [
+        {
+          "rva": "0x2fac4e0",
+          "mnemonic": "mov",
+          "operands": "x10, #0x6000000000000000"
+        },
+        {
+          "rva": "0x2fac4e4",
+          "mnemonic": "add",
+          "operands": "x25, x19, #0x128"
+        },
+        {
+          "rva": "0x2fac4e8",
+          "mnemonic": "add",
+          "operands": "x9, x19, #0x3c"
+        },
+        {
+          "rva": "0x2fac4ec",
+          "mnemonic": "stp",
+          "operands": "xzr, x8, [x19, #0x20]"
+        },
+        {
+          "rva": "0x2fac4f0",
+          "mnemonic": "str",
+          "operands": "xzr, [x21, #0x18]!"
+        },
+        {
+          "rva": "0x2fac4f4",
+          "mnemonic": "strb",
+          "operands": "wzr, [x19, #0xa4]"
+        },
+        {
+          "rva": "0x2fac4f8",
+          "mnemonic": "add",
+          "operands": "x27, x19, #0x1b8"
+        }
+      ]
+    },
+    {
+      "capture": "skill-amount-growth-level-complete",
+      "start": "0x2eac8b8",
+      "endExclusive": "0x2eac90c",
+      "instructions": [
+        {
+          "rva": "0x2eac8b8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x22]"
+        },
+        {
+          "rva": "0x2eac8bc",
+          "mnemonic": "ldr",
+          "operands": "w1, [x8, #0xc8]"
+        },
+        {
+          "rva": "0x2eac8c0",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4b35000"
+        },
+        {
+          "rva": "0x2eac8c4",
+          "mnemonic": "ldr",
+          "operands": "x9, [x8, #0xb08]"
+        },
+        {
+          "rva": "0x2eac8c8",
+          "mnemonic": "mov",
+          "operands": "x8, sp"
+        },
+        {
+          "rva": "0x2eac8cc",
+          "mnemonic": "blr",
+          "operands": "x9"
+        },
+        {
+          "rva": "0x2eac8d0",
+          "mnemonic": "ldr",
+          "operands": "x8, [sp]"
+        },
+        {
+          "rva": "0x2eac8d4",
+          "mnemonic": "cbz",
+          "operands": "x8, #0x2eaca00"
+        },
+        {
+          "rva": "0x2eac8d8",
+          "mnemonic": "ldr",
+          "operands": "w9, [x8, #0xc]"
+        },
+        {
+          "rva": "0x2eac8dc",
+          "mnemonic": "ldr",
+          "operands": "w10, [sp, #8]"
+        },
+        {
+          "rva": "0x2eac8e0",
+          "mnemonic": "cmp",
+          "operands": "w9, w10"
+        },
+        {
+          "rva": "0x2eac8e4",
+          "mnemonic": "b.ne",
+          "operands": "#0x2eaca00"
+        },
+        {
+          "rva": "0x2eac8e8",
+          "mnemonic": "ldrb",
+          "operands": "w10, [x8, #0x36]"
+        },
+        {
+          "rva": "0x2eac8ec",
+          "mnemonic": "add",
+          "operands": "x0, x8, #0x3c"
+        },
+        {
+          "rva": "0x2eac8f0",
+          "mnemonic": "ldrb",
+          "operands": "w9, [x8, #0xa4]"
+        },
+        {
+          "rva": "0x2eac8f4",
+          "mnemonic": "cbz",
+          "operands": "w10, #0x2eacac4"
+        },
+        {
+          "rva": "0x2eac8f8",
+          "mnemonic": "cbz",
+          "operands": "w9, #0x2eacadc"
+        },
+        {
+          "rva": "0x2eac8fc",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0]"
+        },
+        {
+          "rva": "0x2eac900",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x10]"
+        },
+        {
+          "rva": "0x2eac904",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2eac908",
+          "mnemonic": "b",
+          "operands": "#0x2eacae0"
+        }
+      ]
+    },
+    {
+      "capture": "skill-amount-growth-level-complete",
+      "start": "0x2eacac4",
+      "endExclusive": "0x2eacb00",
+      "instructions": [
+        {
+          "rva": "0x2eacac4",
+          "mnemonic": "cbz",
+          "operands": "w9, #0x2eacaf8"
+        },
+        {
+          "rva": "0x2eacac8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0]"
+        },
+        {
+          "rva": "0x2eacacc",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x10]"
+        },
+        {
+          "rva": "0x2eacad0",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2eacad4",
+          "mnemonic": "mov",
+          "operands": "w19, w0"
+        },
+        {
+          "rva": "0x2eacad8",
+          "mnemonic": "b",
+          "operands": "#0x2eacae4"
+        },
+        {
+          "rva": "0x2eacadc",
+          "mnemonic": "ldr",
+          "operands": "w0, [x8, #0x10]"
+        },
+        {
+          "rva": "0x2eacae0",
+          "mnemonic": "add",
+          "operands": "w19, w0, #1"
+        },
+        {
+          "rva": "0x2eacae4",
+          "mnemonic": "mov",
+          "operands": "x0, sp"
+        },
+        {
+          "rva": "0x2eacae8",
+          "mnemonic": "bl",
+          "operands": "#0x2c470f0"
+        },
+        {
+          "rva": "0x2eacaec",
+          "mnemonic": "add",
+          "operands": "x0, sp, #0x18"
+        },
+        {
+          "rva": "0x2eacaf0",
+          "mnemonic": "bl",
+          "operands": "#0x2d2d5f8"
+        },
+        {
+          "rva": "0x2eacaf4",
+          "mnemonic": "b",
+          "operands": "#0x2eaca8c"
+        },
+        {
+          "rva": "0x2eacaf8",
+          "mnemonic": "ldr",
+          "operands": "w19, [x8, #0x10]"
+        },
+        {
+          "rva": "0x2eacafc",
+          "mnemonic": "b",
+          "operands": "#0x2eacae4"
+        }
+      ]
+    },
+    {
+      "capture": "movement-native-hero-static-copy",
+      "start": "0x2a1c5c0",
+      "endExclusive": "0x2a1c5d8",
+      "instructions": [
+        {
+          "rva": "0x2a1c5c0",
+          "mnemonic": "ldr",
+          "operands": "w8, [x1, #0x6c]"
+        },
+        {
+          "rva": "0x2a1c5c4",
+          "mnemonic": "ldr",
+          "operands": "x9, [x2]"
+        },
+        {
+          "rva": "0x2a1c5c8",
+          "mnemonic": "str",
+          "operands": "w8, [x9, #0x58]"
+        },
+        {
+          "rva": "0x2a1c5cc",
+          "mnemonic": "ldr",
+          "operands": "w8, [x1, #0x98]"
+        },
+        {
+          "rva": "0x2a1c5d0",
+          "mnemonic": "ldr",
+          "operands": "x9, [x2]"
+        },
+        {
+          "rva": "0x2a1c5d4",
+          "mnemonic": "str",
+          "operands": "w8, [x9, #0x5c]"
+        }
+      ]
+    },
+    {
+      "capture": "skill-amount-value-property-init-region",
+      "start": "0x2fd0dcc",
+      "endExclusive": "0x2fd0df0",
+      "instructions": [
+        {
+          "rva": "0x2fd0dcc",
+          "mnemonic": "ldp",
+          "operands": "w3, w4, [x22, #0x58]"
+        },
+        {
+          "rva": "0x2fd0dd0",
+          "mnemonic": "mov",
+          "operands": "x0, x19"
+        },
+        {
+          "rva": "0x2fd0dd4",
+          "mnemonic": "mov",
+          "operands": "w2, #2"
+        },
+        {
+          "rva": "0x2fd0dd8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x108]"
+        },
+        {
+          "rva": "0x2fd0ddc",
+          "mnemonic": "mov",
+          "operands": "w5, #1"
+        },
+        {
+          "rva": "0x2fd0de0",
+          "mnemonic": "mov",
+          "operands": "w6, w20"
+        },
+        {
+          "rva": "0x2fd0de4",
+          "mnemonic": "mov",
+          "operands": "w7, #1"
+        },
+        {
+          "rva": "0x2fd0de8",
+          "mnemonic": "strb",
+          "operands": "wzr, [sp]"
+        },
+        {
+          "rva": "0x2fd0dec",
+          "mnemonic": "blr",
+          "operands": "x8"
+        }
+      ]
+    },
+    {
+      "capture": "combat-attacker-stat-snapshot",
+      "start": "0x2c7ac30",
+      "endExclusive": "0x2c7ac6c",
+      "instructions": [
+        {
+          "rva": "0x2c7ac30",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x188]"
+        },
+        {
+          "rva": "0x2c7ac34",
+          "mnemonic": "adrp",
+          "operands": "x26, #0x4bda000"
+        },
+        {
+          "rva": "0x2c7ac38",
+          "mnemonic": "mov",
+          "operands": "w20, w3"
+        },
+        {
+          "rva": "0x2c7ac3c",
+          "mnemonic": "add",
+          "operands": "x0, x8, #0xb4"
+        },
+        {
+          "rva": "0x2c7ac40",
+          "mnemonic": "ldr",
+          "operands": "x8, [x26, #0xdb0]"
+        },
+        {
+          "rva": "0x2c7ac44",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2c7ac48",
+          "mnemonic": "str",
+          "operands": "w0, [x22]"
+        },
+        {
+          "rva": "0x2c7ac4c",
+          "mnemonic": "adrp",
+          "operands": "x24, #0x4ac4000"
+        },
+        {
+          "rva": "0x2c7ac50",
+          "mnemonic": "ldr",
+          "operands": "x8, [x21]"
+        },
+        {
+          "rva": "0x2c7ac54",
+          "mnemonic": "mov",
+          "operands": "w1, #1"
+        },
+        {
+          "rva": "0x2c7ac58",
+          "mnemonic": "mov",
+          "operands": "w2, wzr"
+        },
+        {
+          "rva": "0x2c7ac5c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x188]"
+        },
+        {
+          "rva": "0x2c7ac60",
+          "mnemonic": "ldr",
+          "operands": "x0, [x8, #0x180]"
+        },
+        {
+          "rva": "0x2c7ac64",
+          "mnemonic": "ldr",
+          "operands": "x8, [x24, #0xb48]"
+        },
+        {
+          "rva": "0x2c7ac68",
+          "mnemonic": "blr",
+          "operands": "x8"
+        }
+      ]
+    }
+  ],
+  "captures": {
+    "skill-growth-hero-datamgr-install": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T01:57:18.103490+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd587da4",
+        "length": 32,
+        "sha256": "902403dd33652887aca28d6635d36107db874a8bc264b642b93546e222a01d0e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-hero-datamgr-install.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-hero-datamgr-setter": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T01:57:19.488540+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fef60ef8",
+        "length": 64,
+        "sha256": "3d2ef18f835cb7fef2aee3d1668ce5d92287ad766d5e87a47063a8ac05d316bb",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-hero-datamgr-setter.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-hero-row-lookup": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T02:01:47.483898+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fef60f4c",
+        "length": 160,
+        "sha256": "62467248b8ef1260bfa6b7b36a8d7248f18f7f8d2636d3b1037ee91a7dee91ca",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-hero-row-lookup.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-provider-register-A": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T01:59:46.091356+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd586500",
+        "length": 192,
+        "sha256": "8a912ef54e0c0cf83cee7799c325c5872b2cae8bf0b123c7be76a233e7224812",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-provider-register-A.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-static-provider-factory": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T02:00:03.229307+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fe88a614",
+        "length": 192,
+        "sha256": "63b3ade825fa7d2bf59dbf88cb749b951ce7d971ee9bd1db7a8957ca72efa126",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-static-provider-factory.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-static-provider-pool-actual": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T02:00:16.047972+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fe932ad4",
+        "length": 16,
+        "sha256": "fdb4913c81431ff2f4c29b95f4c3c6c3a8f6ad7da6692a706c4e4eef4be013ff",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-static-provider-pool-actual.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-static-provider-constructor": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T02:00:16.542135+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd8e185c",
+        "length": 128,
+        "sha256": "b423863852bb04b3e483b0a032ee51c7e75adb311342dcafcba5c8e8280cb173",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-static-provider-constructor.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-provider-manager-get": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T01:57:50.276800+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd510620",
+        "length": 256,
+        "sha256": "5c04bb04b241fdb6c4be2645737a4123f23d33b999024cbad5d295808274a985",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-provider-manager-get.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-provider-map-register": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T02:01:46.968913+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd5107d4",
+        "length": 204,
+        "sha256": "eca511a6683bf364418e90589fa447e6ad2b5cfa87ac0b9b8958f4f7ce4a56f6",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-provider-map-register.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-component-provider-select": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T02:01:46.232701+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fe549eec",
+        "length": 164,
+        "sha256": "b2cdf50e801488da84cffd8d78247a6f895f224b72664210462ea77f23f5ef31",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-component-provider-select.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-component-initial-slots": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T02:01:46.479753+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fe54afa4",
+        "length": 284,
+        "sha256": "8382a0540f6336afc060544ee8e9e844a4f8236a96eec69eab3a313ed62dd51b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-component-initial-slots.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-provider-virtual78-actual": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T01:56:41.882281+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd8e1af4",
+        "length": 768,
+        "sha256": "2e0a7d6cf7e5a0b094701373145dc99fc040d3dd3b15282f95e433bf261992ba",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-provider-virtual78-actual.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-hero-provider-actual": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T01:56:54.940872+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd8e2d80",
+        "length": 512,
+        "sha256": "f8f6991986adff66820f80175a79dca9f3ff3541ca0c5e0eb40e95e216b6232b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-hero-provider-actual.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-slot-descriptor-consumer": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T02:01:46.727585+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fde48cfc",
+        "length": 80,
+        "sha256": "b355c1ec96c3f95c7ce1c774b46b650cead408da62e9a1a2bf98b33829d3d920",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-slot-descriptor-consumer.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "attack-skillslot-creation-install": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:10:10.602001+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fde48300",
+        "length": 1920,
+        "sha256": "bd5a2b3d45596edb3ad49d1b022a99bd84fc4f20916e8ea0a0bb2a851fe21eb6",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/attack-skillslot-creation-install.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "attack-skillslot-method-region": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:09:48.236383+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fde6c000",
+        "length": 25856,
+        "sha256": "0c57452c37d90da6565dd635cc751ea4ed80bea1c0fa41e0b7af3cf6d98917c0",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/attack-skillslot-method-region.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "attack-skillslot-constructor-body": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:09:40.351372+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fde72468",
+        "length": 476,
+        "sha256": "edc5e261802856cc7918a3aa87aa44abd589ad583d16091d6d45106827c44f4e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/attack-skillslot-constructor-body.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-amount-growth-level-complete": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:01:02.954504+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fdd725f0",
+        "length": 1372,
+        "sha256": "312ca37edb6d565253e3249664f3c38841bf3977744052c7fceeb918fd476625",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-amount-growth-level-complete.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "movement-native-hero-static-copy": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T22:19:27.612126+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd8e2514",
+        "length": 2200,
+        "sha256": "f598b325abac60a51900bed31ee0d01ebfb8608cd096dd523b405c01a4369648",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-native-hero-static-copy.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-amount-value-property-init-region": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:05:41.724216+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fde96c8c",
+        "length": 1024,
+        "sha256": "01dc24280c07f08164a553c7518566e26d4781a97c48fb75bc295d2c2efb543a",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-amount-value-property-init-region.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "combat-attacker-stat-snapshot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T22:51:31.515455+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fdb40bf4",
+        "length": 8192,
+        "sha256": "6cf7d49dcdcb46efdca9170b5dba27f7a2867d53ac249a3062f1c5121e5e54d7",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/combat-attacker-stat-snapshot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-hero-static-table-global": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T01:57:18.369991+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff8771c8",
+        "length": 8,
+        "sha256": "c821874c3cf7f0987cbb8629f45a3a5b0a0ab46baeed7e4826742ff4fd371cf3",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-hero-static-table-global.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "f8609fff72000000"
+    },
+    "skill-growth-hero-static-table-cell": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T01:57:18.653993+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9f60f8",
+        "length": 8,
+        "sha256": "fd086e942b6573b2dfa90681fe938c827bc4bf8974b0feb55a433a2ad3deeeb4",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-hero-static-table-cell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-hero-static-table-object": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T01:57:18.888691+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffbca9b8",
+        "length": 64,
+        "sha256": "16caa5d4e278fe163d4b185ef09b58d1c3e21d10c098c66cbf827ed15e811ef6",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-hero-static-table-object.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "movement-hero-table22-pointer": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T22:51:39.312310+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x73237fa750",
+        "length": 8,
+        "sha256": "fd086e942b6573b2dfa90681fe938c827bc4bf8974b0feb55a433a2ad3deeeb4",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-hero-table22-pointer.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "movement-hero-table22-object": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T22:51:39.572686+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffbca9b8",
+        "length": 160,
+        "sha256": "68bbd006efc63e5a0eba2bce18a9f3e06300a9fa4c480f1b57727968010d3620",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-hero-table22-object.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-static-provider-pool": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T02:00:10.108488+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff8a8df0",
+        "length": 16,
+        "sha256": "419ff2d8ca82844e6f6c11e570b9fe6c3b9f8c39350ef73bfdbb74d8920a9a5d",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-static-provider-pool.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-static-provider-placement-data": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T02:00:16.299710+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff8c2c30",
+        "length": 16,
+        "sha256": "0139d878689e29e5dea2e0cdc5a16eb4cc4348eed1cebf1cd46f73c07aeaead1",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-static-provider-placement-data.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "movement-static-provider-vtable": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T22:18:45.343572+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff59f090",
+        "length": 288,
+        "sha256": "32297dac10cf501fd0f87fb5599b022d47affa2bed4da595bda1612a0733b446",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-static-provider-vtable.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-provider-jumptable": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T01:56:50.635525+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fbfbee9e",
+        "length": 5,
+        "sha256": "e7fb0cb0100d23d8ded09f71e156f3a8260109168326f8dd22f21daf02f57ef0",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-provider-jumptable.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-skillinfo-field-offset-pointer": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T02:01:01.566962+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71726dd658",
+        "length": 8,
+        "sha256": "304715489deca41b7c07cd9530e2a26a2c258d5ed7da825313065068f0a970db",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-skillinfo-field-offset-pointer.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "40aa5c5d71000000"
+    },
+    "skill-growth-skillinfo-field-offsets": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T02:01:01.874132+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d5caa40",
+        "length": 28,
+        "sha256": "5863bf1c6d0bfc53b9a101fe0aa8367f413bae5778a931e4684ef877b87fe568",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-skillinfo-field-offsets.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "skill-growth-hero-datamgr-setter-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T01:57:19.204550+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffa9bdb8",
+        "length": 8,
+        "sha256": "a5ac90953265849cb7ffb8e4dd50f4c8942472c47c142df5752b03998a619199",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-hero-datamgr-setter-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "f80ef6fe72000000"
+    },
+    "skill-growth-hero-row-lookup-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T02:01:47.229814+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffa9bde8",
+        "length": 8,
+        "sha256": "f06332c4572c3cc6736eb953e53b752d1dc3e12e25c4c86c40e3e38cb208b55e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-hero-row-lookup-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "4c0ff6fe72000000"
+    },
+    "skill-growth-static-provider-factory-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T02:00:02.962031+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffa32870",
+        "length": 8,
+        "sha256": "04445e9444e8187e7318f6d77cbf0d53f8ff6b3469f649e3c3977858d425fdad",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-static-provider-factory-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "14a688fe72000000"
+    },
+    "skill-growth-static-provider-pool-callback-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T02:00:15.795809+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffa3b928",
+        "length": 8,
+        "sha256": "755828733e69e30d5f9e5f15da807da64e17efd8d96015c466851a970a097786",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-static-provider-pool-callback-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "d42a93fe72000000"
+    },
+    "skill-growth-provider-manager-get-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T01:57:49.966043+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff93dfe8",
+        "length": 8,
+        "sha256": "ab0beb080661dcdc10ebc2880a2bb466e8de93f1805380ce82adbdc74c4694f9",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-provider-manager-get-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "200651fd72000000"
+    },
+    "skill-growth-provider-virtual78-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T01:56:41.574955+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9714d8",
+        "length": 8,
+        "sha256": "ef8b8c03dce65b42fb9ecb0ecb8d9cbb10d9c2fc8c0ee0d1f70fda7bd7991ef7",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-provider-virtual78-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "f41a8efd72000000"
+    },
+    "skill-growth-hero-provider-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T01:56:54.676353+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff971648",
+        "length": 8,
+        "sha256": "605b022d83219c94562f8dd3c9cda0ff4551f85b8f1df3c0baea20c8ba6d1986",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-growth-hero-provider-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "802d8efd72000000"
+    },
+    "movement-hero-table22-resident": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T22:51:40.430837+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x706805f30c",
+        "length": 248164,
+        "sha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-hero-table22-resident.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    }
+  },
+  "source": {
+    "nativeTableId": 22,
+    "key": "02cdbf7c50706834",
+    "sha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+    "fullResidentEquality": true,
+    "rosterSha256": "5cbb1b2b1b33f3e41e14b399b6f5e88b80f034ccb36b280c96159e415bd6feee",
+    "selectedHeroSlots": [
+      {
+        "slot": 1,
+        "skillId": 14210,
+        "rowByteOffset": 34712,
+        "nestedElementByteOffset": 34932,
+        "usableZeroLevelByteOffset": 34943,
+        "bIsUsableZeroLevel": 0
+      },
+      {
+        "slot": 2,
+        "skillId": 14220,
+        "rowByteOffset": 34712,
+        "nestedElementByteOffset": 34952,
+        "usableZeroLevelByteOffset": 34963,
+        "bIsUsableZeroLevel": 0
+      },
+      {
+        "slot": 3,
+        "skillId": 14230,
+        "rowByteOffset": 34712,
+        "nestedElementByteOffset": 34972,
+        "usableZeroLevelByteOffset": 34983,
+        "bIsUsableZeroLevel": 0
+      }
+    ],
+    "nestedLayout": {
+      "name": "ResDT_SkillInfo",
+      "namespace": "ResData",
+      "typeDefinitionIndex": 13226,
+      "byvalTypeIndex": 83187,
+      "token": "0x20004cf",
+      "metadataBitfield": "0x4111",
+      "packing": 8,
+      "managedLayoutFlags": "0x10",
+      "offsetAuthority": "candidate native-layout reconstruction, not recovered explicit field offsets",
+      "fields": [
+        {
+          "name": "iSkillID",
+          "metadataFieldIndex": 69166,
+          "metadataTypeIndex": 72048,
+          "provisionalResolvedType": "System.Int32",
+          "offset": 0,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "iPassiveSkillID",
+          "metadataFieldIndex": 69167,
+          "metadataTypeIndex": 72048,
+          "provisionalResolvedType": "System.Int32",
+          "offset": 4,
+          "size": 4,
+          "alignment": 4
+        },
+        {
+          "name": "wUnlockStar",
+          "metadataFieldIndex": 69168,
+          "metadataTypeIndex": 92909,
+          "provisionalResolvedType": "System.UInt16",
+          "offset": 8,
+          "size": 2,
+          "alignment": 2
+        },
+        {
+          "name": "bLinkedSkill",
+          "metadataFieldIndex": 69169,
+          "metadataTypeIndex": 39679,
+          "provisionalResolvedType": "System.Byte",
+          "offset": 10,
+          "size": 1,
+          "alignment": 1
+        },
+        {
+          "name": "bIsUsableZeroLevel",
+          "metadataFieldIndex": 69170,
+          "metadataTypeIndex": 39679,
+          "provisionalResolvedType": "System.Byte",
+          "offset": 11,
+          "size": 1,
+          "alignment": 1
+        },
+        {
+          "name": "bForbidLevelUp",
+          "metadataFieldIndex": 69171,
+          "metadataTypeIndex": 39679,
+          "provisionalResolvedType": "System.Byte",
+          "offset": 12,
+          "size": 1,
+          "alignment": 1
+        },
+        {
+          "name": "dwSkillBeanID",
+          "metadataFieldIndex": 69172,
+          "metadataTypeIndex": 92931,
+          "provisionalResolvedType": "System.UInt32",
+          "offset": 16,
+          "size": 4,
+          "alignment": 4
+        }
+      ],
+      "constants": {},
+      "alignment": 4,
+      "size": 20
+    },
+    "registeredOffsetBias": 8
+  },
+  "ordinarySourceMapping": {
+    "providerRegistration": "26c051c registers concrete ActorStaticDataProvider handle at root+430 manager key2. Constructor2a1b85c writesvtable46d9090; SkillComponent requestskey2 thenvirtual78; Hero actorType0 selects virtual100\u21922a1cd80.",
+    "tableInstall": "26c1da4 installs static table22 intoDataMgr+48 basewrapper through409aef8. Raw lookup409af4c may prioritize override beforebase; selected source mapping assumes no override.",
+    "flagTransfer": "HeroSkill row+c8+20*slot+11\u2192descriptor+10\u2192w5=(slot!=0)&&flag\u2192creationw6\u2192SkillSlot+36. Selected14210/20/30 sourceflag0.",
+    "growthLevel": "For source bGrowthType0 and a valid originating slot: ifSlot+a4==0, resolvedGrowthLevel=Slot+10 + (Slot+36!=0 ? 1 : 0). If+a4!=0, use wrappedlevelgetter instead, withsame+36 adjustment. Constructor explicitlyzeroes+a4.",
+    "ordinarySelectedS1": "Thus under original base-provider construction, unchanged source/slot state and no later wrapped override, source14210 resolvedGrowthLevel equals originating Slot+10 exactly. Browser skillRanks1..6 may represent that native learned-slot integer without a +1 adjustment; they must not represent hero soul level.",
+    "displayQualification": "No native UI output notification proving every rendered rank label is joined here. No active skill slot exists at legal gate."
+  },
+  "apCountBasis": {
+    "sourceCopy": "Raw HeroCfg iBaseINT+6c\u2192ActorStaticData+58 unchanged; ordinary initializer passes thatinteger asproperty2 base.",
+    "snapshot": "Standard property2 entry108+48*2+18=180; snapshotgetter reads thatinteger unscaled\u2192snapshot10\u2192damagepayload80.",
+    "equipmentSource": {
+      "ledger": "public/reference/native-equipment/stat-application.json",
+      "sha256": "dd0e79ce849b87d29c761b5ed2c92dfb536918b88620f368109c9f9480fbf424",
+      "propertyId": 2,
+      "nativeField": "dwMagicAttack",
+      "ordinaryDefaultMeaning": "At effectiveRatio10000, raw dwMagicAttack contributes the sameinteger toproperty2 extra54; default extraRatio60=10000 preserves count. Native AP coefficient3000 is dividedby10000 in damage calculator. No extra /1000 conversion is indicated."
+    },
+    "qualification": "Input must be the effective property2 integer after native modifiers. A browser AP total has parity only for the stat-aggregation subset it actually reproduces."
+  },
+  "limits": [
+    "This proves original ordinary base-provider construction and exact integer mapping, not selected active-mode registration at the legal gate. Other mode routines register alternate providers, and override table rows may take priority.",
+    "Replacement skills, buffs, dynamic linked/wrapped slot levels and later writes toSlot+36/+a4 can change the result.",
+    "Source bGrowthType0 applies to combine142100; do not generalize to other growth modes.",
+    "Ordinary source amount remains before downstream modifiers; no full damage parity or successful-hit count is asserted.",
+    "Original code/metadata12.1.1.6; runtime startup may merge12.1.1.7 resources. Entire selected table22 resident bytes match retained source exactly.",
+    "No Game source changed, no active battle observed and no target function invoked."
+  ]
+}

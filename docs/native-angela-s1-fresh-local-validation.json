@@ -1,0 +1,105 @@
+{
+  "checkpoint": "S1 fresh local source integration before S2 Game port",
+  "status": "scoped-validation-passed; full fidelity unfulfilled",
+  "files": [
+    {
+      "path": "src/native-angela-s1-local-particle.ts",
+      "sha256": "5011a237471695b0de3e3c72920210a153ec179567badd8bac40213c9a292596",
+      "bytes": 3932
+    },
+    {
+      "path": "src/browser-angela-s1-cutout.ts",
+      "sha256": "0149a3bc82ca0b417ebb2e2e50f20efcc514466537c5c1bfad53bd1e63543aee",
+      "bytes": 2076
+    },
+    {
+      "path": "src/browser-angela-s1-visual-profile.ts",
+      "sha256": "ca266d394b6ade2c7f472053ddee4cb7491c998a6733fe8fd00a77260c946a4c",
+      "bytes": 978
+    },
+    {
+      "path": "src/native-projectile-visual-layer.ts",
+      "sha256": "e67452611fce80687b6895e67c1ca9a605831e9bc87ee9dffdf052eaf71ec242",
+      "bytes": 7613
+    },
+    {
+      "path": "tests/browser-angela-s1-cutout.test.mjs",
+      "sha256": "95eb597f40b4d28a5411a445016577e7954efcd8e425934110b3313a410ccfbf",
+      "bytes": 7336
+    },
+    {
+      "path": "tests/native-angela-s1-local-particle.test.mjs",
+      "sha256": "257d8a481cdb02afdec62780a6dfda9122a6b5238dc1508c95283b180ee17457",
+      "bytes": 3952
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "7b851e6fe9557c9e1cfc42a457684b9298ef12ab3449e83ef65884ca5c46df8f",
+      "bytes": 23906
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-projectiles/angela-s1-local-particle.json",
+      "sha256": "8b619e5d9b62dbb1f63945ed17df48ea8e8543817305ea8c6cef234a944be14a",
+      "bytes": 90243
+    },
+    {
+      "path": "public/reference/native-projectiles/angela-s1-particle-stage.json",
+      "sha256": "142f5839db20668866f17b5a256044e9ca00c479c73aacabb61775404bafe3fd",
+      "bytes": 34922
+    }
+  ],
+  "validation": {
+    "tests": {
+      "pass": 707,
+      "fail": 0,
+      "durationMs": 10595.44075,
+      "log": {
+        "path": "/tmp/hok-angela-fresh-local-runtime-tests.log",
+        "sha256": "2153ecdd5247f0aaf368bb7c413d53c11cdad43202f155c68125042a08669e71",
+        "bytes": 73004
+      }
+    },
+    "build": {
+      "passed": true,
+      "viteSeconds": 5.9,
+      "log": {
+        "path": "/tmp/hok-angela-fresh-local-runtime-build.log",
+        "sha256": "95ed8dfafa0a1b5dcb8d049dbca54b5daa52494626da33302b1b38d495d79c84",
+        "bytes": 2381
+      }
+    },
+    "browser": {
+      "hero": "Angela",
+      "input": "ordinary Q via browser UI",
+      "visibleCutouts": 5,
+      "cleanupCount": 0,
+      "capturedWarningsAndErrors": [],
+      "screenshot": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-s1-fresh-local-cutouts.png",
+        "sha256": "bdbf339199525f769ef75432b6d73217b44d06eab74c9eeac4c46b6fc1792f6d",
+        "bytes": 179633
+      }
+    }
+  },
+  "admitted": [
+    "Conditional fresh source shape5 zero-scale birth, negative local Z start velocity, full first-frame local integration",
+    "Source Float32 local movement and age arithmetic over positive browser render deltas",
+    "Existing source world cutout geometry consumes current local particle position/velocity/age",
+    "Zero render delta neither births nor ages; per-flight identity owns state and cleanup"
+  ],
+  "browserPolicies": [
+    "Fresh ordinary system on first eligible positive render frame; no pooled/preexisting particles",
+    "Render delta capped .1 seconds; actual native scheduler/cadence unobserved",
+    "Current child pose/camera, fixed LOD4, unchanged scalar modules, zero globals",
+    "Fly event cleanup separate from native particle lifetime retirement"
+  ],
+  "unresolved": [
+    "Native scheduler and active cast instance",
+    "AGE/pool fly-root attachment/cache producer",
+    "Current native camera/LOD/globals",
+    "Particle retirement/reset/reuse and other visual components",
+    "Native pixel/damage parity"
+  ]
+}

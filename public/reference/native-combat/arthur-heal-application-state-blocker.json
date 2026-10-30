@@ -1,0 +1,30 @@
+{
+  "scope": "Exact remaining control blocker in ordinary HP application; static source only.",
+  "slot": "0x4b2a3f0",
+  "target": "0x358af54",
+  "sourceSha256": "92489a2ca39e5c42b03e3218ea23017d2851e905879eeac00d988bf058187a5f",
+  "instructions": [
+    {
+      "rva": "0x358af54",
+      "mnemonic": "ldr",
+      "operands": "w8, [x0, #0x50]"
+    },
+    {
+      "rva": "0x358af58",
+      "mnemonic": "cmp",
+      "operands": "w8, #0x1c"
+    },
+    {
+      "rva": "0x358af5c",
+      "mnemonic": "cset",
+      "operands": "w0, eq"
+    },
+    {
+      "rva": "0x358af60",
+      "mnemonic": "ret",
+      "operands": ""
+    }
+  ],
+  "finding": "358af54 returns control50==28.35962b8 invokes it only forpositiveamount. Currentcapturedcontrolstate4 therefore false; earlier actualtype3E0 rejectsstate28 regardlessamount. This closes the previously opaque blocker semantics, notpacketamount/eventpermission.",
+  "priorBridgeSha256": "01654bbf79cf5959a192f6065c5d102e5f3d2278cf189c6c6187b2cdcd471cdf"
+}

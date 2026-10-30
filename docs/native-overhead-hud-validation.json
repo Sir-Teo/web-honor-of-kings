@@ -1,0 +1,31 @@
+{
+  "profileSha256": "44a5e2e752c7c051a5bb0443a4ba5538a603eab997e5e9de9aacab62d17c3d41",
+  "profiles": 6,
+  "nodes": 166,
+  "exactUvPngHashesAndDimensions": "passed",
+  "pngs": [
+    "/assets/native/overhead/Battle_bgHp.png",
+    "/assets/native/overhead/Battle_blueHp.png",
+    "/assets/native/overhead/Battle_Experience.png",
+    "/assets/native/overhead/Battle_greenHp.png",
+    "/assets/native/overhead/Battle_greenHp_deduction.png",
+    "/assets/native/overhead/bl_organ_self.png",
+    "/assets/native/overhead/bl_soldier_empty.png",
+    "/assets/native/overhead/bl_soldier_self.png",
+    "/assets/native/overhead/bl_surpersoldier_self.png"
+  ],
+  "excludedProfileError": [
+    {
+      "key": "c2dadbff90de0594",
+      "errorType": "FileNotFoundError",
+      "error": "Source serialized file absent from retained APK volumes: c2dadbff90de0594"
+    }
+  ],
+  "projectionPolicy": {
+    "sha256": "bebd9a0b8a417de579ca5988414d47f9ed9b4f1897ad35d838c664d61031ea5e",
+    "mappedMethods": 30,
+    "generatorTypeIdentityAndOffsetAssertions": "passed",
+    "sourceDefaultProjectionExamples": "passed",
+    "languageBranchLiteralCount": 5
+  }
+}

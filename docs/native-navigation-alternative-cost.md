@@ -1,0 +1,13 @@
+# Request34true prepared prefix cost
+
+`nativeAlternativePreparedPathCost` in `src/native-navigation-alternative-cost.ts` ports the actual slot4bddd50 consumer40fb558. Supply the pinned mesh, the actual parent+8 chain in root→current order, candidate node identity and exact request start/target positions. It returns an unsigned32 cost or an explicit unsupported input/domain result. It does not choose the search mode or identify an active bot request.
+
+This consumer recomputes the whole prepared prefix funnel score. It does not add the candidate edge cost to parent.g. It walks current's parent chain first: a candidate matching a tested ancestor returnsFFFFFFFF. The nearest1021 ancestors are tested; a1022nd nonnull ancestor triggers the source diagnostic and returnsFFFFFFFF. The ordinary caller already excludes the current record itself.
+
+When current has no parent, the result is the direct integer XZ distance from request.start to request.target, regardless of candidate. Otherwise source builds a root→current→candidate corridor, replaces the first center with request.start and the appended endpoint with request.target, builds the same native portals and invokes3df3a50. A false funnel result falls back to direct start-target XZ distance. A successful funnel sums each segment's floor integer XZ distance, with32-bit wrap. Y contributes to neither distance branch.
+
+706 whole native consumer fixtures match:96 no-parent results,211 funnel sums,393 ancestor rejections, one diagnostic depth guard and five deliberate failed-funnel controls. The controls establish the leaf fallback, without asserting those inconsistent prepared endpoints are selected by a current query. The successful reconstruction helper admits2..511 unique parent IDs plus candidate; longer non-rejected prefixes remain unsupported. Sentinel and no-parent branches precede that portal bound.
+
+40fc9c4 obtains scratch storage through223e8e8, provider address+128, its callback, returned reference object+f0 and that pointer+60. The current callback/TLS phase is not observed here. Crucially,3dfbed0 clears/resizes all used ID/center/portal/output arrays before consumption. The host oracle supplies scratch allocation/storage and a no-op diagnostic sink; original40fb558 and portal/funnel instructions execute in isolated Unicorn memory. No target function, process write, hook, UI action or Game edit occurred.
+
+The caller's true-mode search updates and recursive propagation remain a separate integration dependency. Regenerate with `tools/extraction/build_native_navigation_alternative_cost.py --replay`; validate with `node --test tests/native-navigation-alternative-cost.test.mjs`. Historical false-mode and funnel proofs remain unchanged.

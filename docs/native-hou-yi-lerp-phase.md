@@ -1,0 +1,15 @@
+# Hou Yi bullet display-world phase boundary
+
+The separate [phase proof](../public/reference/native-projectiles/hou-yi-lerp-phase.json) retains the original GameCore ranges and 20 host ARM64 fixtures. It leaves the typed LogicWorld/display LerpWorld bridge (`e7a32001…`) unchanged. Reproduce with `tools/extraction/build_hou_yi_lerp_phase.py`; the generator performs no target operations.
+
+`3546958` selects the display world through adapter virtual `68`, enters its read context, updates the selected World using the supplied delta, and only then invokes the display-packet callback. The World step invokes virtual `68`, periodic work, then virtual `118`. LerpWorld's last stage processes a receiver at `+2f8`, then two Entity lists. The `+298` list runs two passes each step; the `+2b8` list accumulates delta at `+310` until its threshold. These offsets alone do not establish which list contains ordinary type-5 bullets.
+
+The first Entity pass updates components, aggregates their flags, then calls the primary Transform virtual `108`. LerpTransform's implementation `389d040` conditionally updates position and quaternion, followed by offset state. The fixtures execute that complete source dispatcher with only its three called arithmetic stages stubbed. They prove call order, receiver offsets, delta forwarding, and independent suppression for five deltas including zero. They do **not** validate the suppressed stages' arithmetic or identify current bullet component flags.
+
+Position update `389d89c` compares the current base point against the target through `+140`, has a snap threshold and context predicate, and advances using signed speed/delta arithmetic. Its Y behavior also depends on owner state. The displayed getter additionally composes the offset state at `+c0`. Thus raw logical position is insufficient as a prepared display packet.
+
+Forward setter `389cca4` converts raw integers to scaled floats, invokes the native quaternion producer and stores target quaternion `+168`. Rotation update `389dcf8` processes pending forward, an optional interpolator, or its fallback rate path before committing cached `+178`; the packet reads that cache. This is not a direct heading-to-quaternion admission.
+
+The next bounded producer is adapter frame initializer `3710338` → `3713960` → each World virtual `120` → `35ca3f4` → recorder methods `2b10d40`/`2b10dfc`. The exact replay operation matching logical Entity ID/generation to display Entity and assigning position/forward targets remains open. `SyncLogicPosition` is retained only as a rejected name-based shortcut: its receiver stores a vector in a different object's `+68` after handle validation; no positive display-transform installer was established.
+
+No new browser pose helper is admitted. Required inputs still include the matching display Entity, its list/phase/delta, replay target assignment, component suppression, interpolation state and final actor virtual-ID-to-managed-root association. This result makes no live pose, GPU draw, or whole particle-cache fidelity claim.

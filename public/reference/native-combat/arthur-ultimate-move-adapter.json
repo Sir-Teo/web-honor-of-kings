@@ -1,0 +1,652 @@
+{
+  "schemaVersion": 1,
+  "scope": "Prepared isolated U1Move9 adapter source composition, rate supplied, no Game/liveactor claim",
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/arthur-ultimate-move.json",
+      "sha256": "047f40ee875b65b63856b3c0abfb0287000ed0bb5dadc5d430d6a46752182208"
+    },
+    {
+      "url": "/reference/native-combat/arthur-move12-initial-recovery.json",
+      "sha256": "00682f259bece4eb52051de0e9f7151b2179ffb4e138acaf46911a3f9bdfec2c"
+    },
+    {
+      "url": "/reference/native-combat/arthur-five-map-core.json",
+      "sha256": "f5f8fb3f10f28c3c07e4d91b58da58e2844e535648f9b096a04a0af915643947"
+    },
+    {
+      "url": "/reference/native-combat/arthur-prepared-ground.json",
+      "sha256": "735806bb25eb2d91d63b0c5793d15a900369a5e6e18cc49163bcdbf4716202f1"
+    },
+    {
+      "url": "/reference/native-combat/arthur-optimized-destination-caller.json",
+      "sha256": "1f8a2e295da27ccf82c42710158432b66d9beeac663c32933a65ce23f4882b58"
+    },
+    {
+      "url": "/reference/native-combat/arthur-move12-poststep-gate.json",
+      "sha256": "75266064354bbaa601b040fc6b5e326194d3c6f64cd4fdec1b43be3aaf2f79ee"
+    },
+    {
+      "url": "/reference/native-combat/arthur-indexed-position-store.json",
+      "sha256": "e564c9f1a2f2a79c8fec9ee63a6b07fbdfef7fd89c45243a3de531a0e1a49022"
+    },
+    {
+      "url": "/reference/native-combat/arthur-s1-leave-position.json",
+      "sha256": "6074f659ef83ecca753bf04d928a5b1899b47523f636145fa12fecbcc7497efd"
+    },
+    {
+      "url": "/reference/native-combat/arthur-move12-zero-leave.json",
+      "sha256": "6b401e168ccd0828b0453cab7e3d55e8f661d5f208666c48757ef102fa6e083c"
+    },
+    {
+      "url": "/reference/native-combat/world-region-empty-query.json",
+      "sha256": "d43833d5a2f30c2c8cd47fccfa052095384b9af03a68106b07fccbc6abddd404"
+    }
+  ],
+  "sourceTrack": {
+    "index": 9,
+    "typeHash": "0xd7ed222f",
+    "eventClass": "AGE::MoveActorDuration",
+    "enabled": true,
+    "kind": 0,
+    "skinOrAvatarIds": null,
+    "conditions": [],
+    "flags": 0,
+    "eventFlags9": 0,
+    "eventFlagsAB": 0,
+    "events": [
+      {
+        "index": 0,
+        "sourceByteOffset": 700,
+        "startMs": 150,
+        "durationMs": 200,
+        "properties": [
+          {
+            "name": "actorId",
+            "value": 0,
+            "propertyIndex": 0,
+            "nativeType": "int32",
+            "nativeFieldOffset": 160,
+            "sourceByteOffset": 712,
+            "rawHex": "0000000000"
+          },
+          {
+            "name": "destId",
+            "value": 1,
+            "propertyIndex": 7,
+            "nativeType": "int32",
+            "nativeFieldOffset": 172,
+            "sourceByteOffset": 722,
+            "rawHex": "0001000000"
+          },
+          {
+            "name": "bMoveToRealTimePosition",
+            "value": true,
+            "propertyIndex": 8,
+            "nativeType": "bool",
+            "nativeFieldOffset": 328,
+            "sourceByteOffset": 732,
+            "rawHex": "0001"
+          },
+          {
+            "name": "moveDistance",
+            "value": -1000,
+            "propertyIndex": 9,
+            "nativeType": "int32",
+            "nativeFieldOffset": 176,
+            "sourceByteOffset": 739,
+            "rawHex": "0018fcffff"
+          },
+          {
+            "name": "realTargetEnableDistance",
+            "value": -1000,
+            "propertyIndex": 10,
+            "nativeType": "int32",
+            "nativeFieldOffset": 180,
+            "sourceByteOffset": 749,
+            "rawHex": "0018fcffff"
+          },
+          {
+            "name": "maxMoveDistance",
+            "value": 16000,
+            "propertyIndex": 12,
+            "nativeType": "int32",
+            "nativeFieldOffset": 188,
+            "sourceByteOffset": 759,
+            "rawHex": "00803e0000"
+          },
+          {
+            "name": "realTimeMoveProtectTime",
+            "value": 66,
+            "propertyIndex": 14,
+            "nativeType": "int32",
+            "nativeFieldOffset": 192,
+            "sourceByteOffset": 769,
+            "rawHex": "0042000000"
+          },
+          {
+            "name": "forceMoveProjectPos",
+            "value": true,
+            "propertyIndex": 15,
+            "nativeType": "bool",
+            "nativeFieldOffset": 330,
+            "sourceByteOffset": 779,
+            "rawHex": "0001"
+          },
+          {
+            "name": "realTimeMoveProtectDis",
+            "value": 10000,
+            "propertyIndex": 16,
+            "nativeType": "int32",
+            "nativeFieldOffset": 196,
+            "sourceByteOffset": 786,
+            "rawHex": "0010270000"
+          },
+          {
+            "name": "moveSpeed",
+            "value": 25000,
+            "propertyIndex": 20,
+            "nativeType": "int32",
+            "nativeFieldOffset": 212,
+            "sourceByteOffset": 796,
+            "rawHex": "00a8610000"
+          },
+          {
+            "name": "bNoYRot",
+            "value": true,
+            "propertyIndex": 30,
+            "nativeType": "bool",
+            "nativeFieldOffset": 333,
+            "sourceByteOffset": 806,
+            "rawHex": "0001"
+          },
+          {
+            "name": "useLCCD",
+            "value": true,
+            "propertyIndex": 35,
+            "nativeType": "bool",
+            "nativeFieldOffset": 337,
+            "sourceByteOffset": 813,
+            "rawHex": "0001"
+          },
+          {
+            "name": "IgnoreCollision",
+            "value": true,
+            "propertyIndex": 37,
+            "nativeType": "bool",
+            "nativeFieldOffset": 339,
+            "sourceByteOffset": 820,
+            "rawHex": "0001"
+          },
+          {
+            "name": "bContinuousFowDetection",
+            "value": true,
+            "propertyIndex": 49,
+            "nativeType": "bool",
+            "nativeFieldOffset": 349,
+            "sourceByteOffset": 827,
+            "rawHex": "0001"
+          },
+          {
+            "name": "bUseFlushMoveOptimization",
+            "value": true,
+            "propertyIndex": 81,
+            "nativeType": "bool",
+            "nativeFieldOffset": 362,
+            "sourceByteOffset": 834,
+            "rawHex": "0001"
+          },
+          {
+            "name": "optSearchRaidus",
+            "value": 1000,
+            "propertyIndex": 82,
+            "nativeType": "int32",
+            "nativeFieldOffset": 312,
+            "sourceByteOffset": 841,
+            "rawHex": "00e8030000"
+          },
+          {
+            "name": "bIgnoreYDir",
+            "value": true,
+            "propertyIndex": 88,
+            "nativeType": "bool",
+            "nativeFieldOffset": 366,
+            "sourceByteOffset": 851,
+            "rawHex": "0001"
+          }
+        ]
+      }
+    ]
+  },
+  "templateGuards": {
+    "type0": true,
+    "trajectory0": true,
+    "template170False": true,
+    "forceForwardTarget14fFalse": true,
+    "ignoreAreaLimit15cFalse": true,
+    "ignoreCollision153True": true,
+    "ignoreY16eTrue": true,
+    "flushOptimization16aTrue": true,
+    "sourceU1TemplateObserved": false,
+    "sourceTemplateSha256": "0e91ed873990f3f5674b183224cf27f7431dc9f61e7703a89f76788130b8f2cd"
+  },
+  "initialRecoveryFixtures": [
+    {
+      "input": {
+        "searchSuccess": true,
+        "projected": [
+          -17000,
+          0,
+          -20000
+        ],
+        "groundHeight": 37,
+        "source": [
+          -20000,
+          0,
+          -20000
+        ],
+        "initialDirection": [
+          6000,
+          0,
+          0
+        ],
+        "initialDestination": [
+          -15000,
+          0,
+          -20000
+        ],
+        "initialLength": 5000
+      },
+      "calls": [
+        {
+          "kind": "search",
+          "requested": [
+            -15000,
+            0,
+            -20000
+          ],
+          "center": [
+            -20000,
+            0,
+            -20000
+          ]
+        },
+        {
+          "kind": "ground",
+          "point": [
+            -17000,
+            0,
+            -20000
+          ]
+        },
+        {
+          "kind": "world",
+          "arg2": 0,
+          "arg3": 0
+        }
+      ],
+      "state": {
+        "destination94": [
+          -17000,
+          37,
+          -20000
+        ],
+        "direction58": [
+          3000,
+          37,
+          0
+        ],
+        "distance38": 3000,
+        "max194": 16000,
+        "remaining19c": 120,
+        "initial1a0": 120,
+        "C5": true,
+        "special1ac": false,
+        "skip1a5": false,
+        "CC": true
+      }
+    },
+    {
+      "input": {
+        "searchSuccess": true,
+        "projected": [
+          -17000,
+          0,
+          -16000
+        ],
+        "groundHeight": 0,
+        "source": [
+          -20000,
+          0,
+          -20000
+        ],
+        "initialDirection": [
+          6000,
+          0,
+          0
+        ],
+        "initialDestination": [
+          -15000,
+          0,
+          -20000
+        ],
+        "initialLength": 5000
+      },
+      "calls": [
+        {
+          "kind": "search",
+          "requested": [
+            -15000,
+            0,
+            -20000
+          ],
+          "center": [
+            -20000,
+            0,
+            -20000
+          ]
+        },
+        {
+          "kind": "ground",
+          "point": [
+            -17000,
+            0,
+            -16000
+          ]
+        },
+        {
+          "kind": "world",
+          "arg2": 0,
+          "arg3": 0
+        }
+      ],
+      "state": {
+        "destination94": [
+          -17000,
+          0,
+          -16000
+        ],
+        "direction58": [
+          3000,
+          0,
+          4000
+        ],
+        "distance38": 5000,
+        "max194": 16000,
+        "remaining19c": 200,
+        "initial1a0": 200,
+        "C5": true,
+        "special1ac": false,
+        "skip1a5": false,
+        "CC": true
+      }
+    },
+    {
+      "input": {
+        "searchSuccess": false,
+        "projected": [
+          123,
+          0,
+          456
+        ],
+        "groundHeight": 0,
+        "source": [
+          -20000,
+          0,
+          -20000
+        ],
+        "initialDirection": [
+          6000,
+          0,
+          0
+        ],
+        "initialDestination": [
+          -15000,
+          0,
+          -20000
+        ],
+        "initialLength": 5000
+      },
+      "calls": [
+        {
+          "kind": "search",
+          "requested": [
+            -15000,
+            0,
+            -20000
+          ],
+          "center": [
+            -20000,
+            0,
+            -20000
+          ]
+        },
+        {
+          "kind": "world",
+          "arg2": 0,
+          "arg3": 0
+        }
+      ],
+      "state": {
+        "destination94": [
+          -15000,
+          0,
+          -20000
+        ],
+        "direction58": [
+          6000,
+          0,
+          0
+        ],
+        "distance38": 5000,
+        "max194": 16000,
+        "remaining19c": 200,
+        "initial1a0": 200,
+        "C5": false,
+        "special1ac": false,
+        "skip1a5": false,
+        "CC": true
+      }
+    },
+    {
+      "input": {
+        "searchSuccess": true,
+        "projected": [
+          -20000,
+          0,
+          -20000
+        ],
+        "groundHeight": 0,
+        "source": [
+          -20000,
+          0,
+          -20000
+        ],
+        "initialDirection": [
+          6000,
+          0,
+          0
+        ],
+        "initialDestination": [
+          -15000,
+          0,
+          -20000
+        ],
+        "initialLength": 5000
+      },
+      "calls": [
+        {
+          "kind": "search",
+          "requested": [
+            -15000,
+            0,
+            -20000
+          ],
+          "center": [
+            -20000,
+            0,
+            -20000
+          ]
+        },
+        {
+          "kind": "ground",
+          "point": [
+            -20000,
+            0,
+            -20000
+          ]
+        },
+        {
+          "kind": "world",
+          "arg2": 0,
+          "arg3": 0
+        }
+      ],
+      "state": {
+        "destination94": [
+          -20000,
+          0,
+          -20000
+        ],
+        "direction58": [
+          0,
+          0,
+          0
+        ],
+        "distance38": 0,
+        "max194": 16000,
+        "remaining19c": 1,
+        "initial1a0": 1,
+        "C5": true,
+        "special1ac": false,
+        "skip1a5": false,
+        "CC": true
+      }
+    },
+    {
+      "input": {
+        "searchSuccess": true,
+        "projected": [
+          -1200,
+          0,
+          -20000
+        ],
+        "groundHeight": 0,
+        "source": [
+          -20000,
+          0,
+          -20000
+        ],
+        "initialDirection": [
+          50000,
+          0,
+          0
+        ],
+        "initialDestination": [
+          -4000,
+          0,
+          -20000
+        ],
+        "initialLength": 16000
+      },
+      "calls": [
+        {
+          "kind": "search",
+          "requested": [
+            -4000,
+            0,
+            -20000
+          ],
+          "center": [
+            -20000,
+            0,
+            -20000
+          ]
+        },
+        {
+          "kind": "ground",
+          "point": [
+            -1200,
+            0,
+            -20000
+          ]
+        },
+        {
+          "kind": "world",
+          "arg2": 0,
+          "arg3": 0
+        }
+      ],
+      "state": {
+        "destination94": [
+          -1200,
+          0,
+          -20000
+        ],
+        "direction58": [
+          18800,
+          0,
+          0
+        ],
+        "distance38": 18800,
+        "max194": 16000,
+        "remaining19c": 752,
+        "initial1a0": 752,
+        "C5": true,
+        "special1ac": false,
+        "skip1a5": false,
+        "CC": true
+      }
+    }
+  ],
+  "code": [
+    {
+      "name": "Initial projection/recovery caller",
+      "rva": "0x381603c",
+      "length": 1792,
+      "bytesHex": "a8990090087547f9e00313aa00013fd620160037880340b91f050071c0250054a8240035600240f908cc45392823103700a002911d01001408940090620a40f903700591084544f90106805200013fd6080040391f010071e2079f1a289e00f0e0c20b91082547f9e10316aae3031f2a00013fd6a00a0037c88c00d029008052081d40f9ffd300f8970240f9ff0700f9e9570039080140f9e94a42b90a0940b9080140f9ea1300b9e80700f9e9000034e83641f9095140b9c9000034091940f92905407904000014e842099105000014e9031faa080940f90a03805228210a9b000140f968ff41f900013fd6289e00f0e1c20b910900eed2e20300aaff7f02a9088947f9e91b00f9e0230091e7830091e30316aae4031f2ae5031f2ae6031f2a00013fd6f703002ae01340f9800100b4080c40b9e92b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd65703003628008052e92b4079ea0740f9eb1340b968b2063969420179ca0200f9cb0a00b9e00313aabbdbff971f080071e0010054800240f9c7b1a897e10300aae00316aa2259a897087c209bc99e00f02a7c219b4001088b28d141f900013fd6603a00b9020000147f160339681a4339691e43390801092a08080035880240f9087941f9089d433988070034689100b0084545f900013fd6289900b008c146f900013fd6080040f9e90308aa2a0d44f8ea0000b44a0d40b90b4940b9084100915f010b6b2801889a0200001408410091170140f9370500b4e90e40b9080940b93f01086ba1040054800240f99ab1a897e10300aa880240f9a99800d00a00eed2ffff00a9087941f9291d43f9ea0f00f903e141b9e8830091e6230091e00317aae20316aae4031f2ae5031f2a20013fd6e02300910abbff97e81340f9082d40b988010035800240f983b1a89708304039688202390834403968860239080840b9090040f97f3a00b9c80a00b9c90200f9e08300915966c397e02f40f9800100b4080c40b9e96340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e02340f9bf7e00a9bf0a00f9800100b4080c40b9e94b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6340080528601001468224179618e40b9604248f8013d60b328fc60d329fc68d3604209f8619e00b96882023969860239607640f96a34da9768464239090040f90a0840b9e91300f9ea2b00b988000034604248f8618e40b905000014c89e00d0e00316aa087d47f900013fd6e04b00f9e00313aae19b00b9d7020094989100f0e20300aae0430291e1830091e3031f2a081344f900013fd6e00700f9e0030191e11300b9e12300914cce2c94e89b407977520291e92340f9ea4b40b96b86423968220179c90200f9ca0a00b98b000034604249f8619e40b905000014c89e00d0e00317aa087d47f900013fd6e04b00f9e00313aae19b00b9c9020094e20300aa081344f9e0430291e1830091e3031f2a00013fd6e00700f9e0030191e11300b9e12300912dce2c94e89b4079e92340f9ea4b40b968420179e90200f9ea0a00b9681e433928bcff3511feff1708940090620a40f903a00291083d44f94100805200013fd6080040b91f09007121010054e00313aa1ce1ff9740040036a8990090086d47f9e00313aa00013fd6b3feff17c88c00d029008052081d40f9ff430239ff5302f8ff1300f9080140f9e9b70039090940b9080140f9e92b00b9e81300f9e00313aa08e1ff97970240f940020036e00317aae6b0a897a89900b0e30300aa08a540f9e1830091e00313aae20316aa00013fd608000012e84302391c000014a8990090086547f9e00313aa00013fd692feff17e00317aad5b0a897c88c00d0e99100d0e20300aae0c20b91086140f9080140f9040140b928b145f9e3430291e10316aae5031f2ae6031f2a00013fd629fc60d32afc68d3e8434239e01300f9e12b00b9e9b30039eab70039c8020034880240f9ff0b00b9007941f9289a00b017e041b9089141f900013fd6e89100d0e303002a081146f9e0830091e1230091e203172ae4031f2a00013fd6e8b74039e10b40b9c800003428008052e12700b9080000147f16033964feff17c89e00d0088d47f9e083009100013fd6e8b74039e9b3403968860239ea1340f9e82b40b969820239ca0200f9c80a00b9e00313aaaff8ff9780000036e00313aa88daff97e0020034800240f995b0a897e10300aae00316aaf057a89728fc60d3602e00f9607640f9616200b968ca00798cb0a897e10300aae00316aae757a897087c209bc99e00f02a7c219b4001088b28d141f900013fd6603a00b93cfeff17603640f920fdffb4080c40b9697240b91f01096ba1fcff547ab0a897e10316aad657a897e6ffff17a89900b0e00313aa2100805208b540f900013fd6880340b9e860ff35b2faff1708940090620a40f9",
+      "sha256": "668aff1ea38eb88545baacdd5e7c2869ba329a4d47c1921e3bda97fe12885e28"
+    },
+    {
+      "name": "Exact ordinary MoveActor leave gate",
+      "rva": "0x380ebc0",
+      "length": 112,
+      "bytesHex": "ff8304d1fd7b0da9fa670ea9f85f0fa9f65710a9f44f11a908920090f40300aaa0009052f60301aa6008a07208e544f900013fd6f30314aa688e4ef8685f00b4090d40b98af240b93f010a6be15e005489964639a95e003509ad40f9695e00b4290d40b9086141b93f01086be15d0054",
+      "sha256": "cedd37bf06a0866b7da0a455992a717e19095d6a21c0968e2a63aae5d6e36cd3"
+    },
+    {
+      "name": "Leave correction source",
+      "rva": "0x381221c",
+      "length": 568,
+      "bytesHex": "ff0302d1fe2300f9f85f05a9f65706a9f44f07a9e8910090f30300aa000190526008a07208e544f900013fd66842463948040034889100b0084545f900013fd6489900b008c146f900013fd6c89800d0000040f96182423974520291083146f900013fd6080040f9a80000b4080d40b9090840b91f01096b00050054c89900b0e00313aa560080527f420639d622a072087540f900013fd6e891009069824239c00a0011e1230091757640f9080545f9e9230039220000146846463948010034e891009049008052c922a0726a82423920090011e1230091080545f97452029115000014889100b0084545f900013fd6489900b008c146f900013fd6c89800d0000040f9618242397452029108a146f900013fd6600a0036e891009049008052c922a0726a82423920090011e1230091080545f9757640f9ea23003900013fd6a84a42b9e8000034a83641f9095140b9c9000034091940f92905407904000014a842099105000014e9031faa080940f90a03805228210a9b000140f9e12340398169a897e891009040008052c022a072757640f908f544f900013fd6e0020036e88c00d0e99e00b008c941f961824239160140f928fd42f9c00240f900013fd6e89e00b0c00240f9e10314aa081d43f900013fd6e89e00b0c00240f9e1031f2a080543f900013fd6e89e00b0c00240f9082543f900013fd6a84a42b9e8000034a83641f9095140b9c9000034091940f92905407904000014a842099105000014e9031faa080940f90a03805228210a9b000140f9e10314aa",
+      "sha256": "16e1e1a0ae94238feeacbe2321ddd5d0d99d670f548f64b95fe1fd011fc4a1b8"
+    },
+    {
+      "name": "Poststep C5 and1ac gate",
+      "rva": "0x380dd18",
+      "length": 420,
+      "bytesHex": "681643394807003469b2463909070034e81b80b9e92380b9087d089b3a21099b1a0600b479520291e10318aae00319aa477aa897e00705a9e0430191e16300915f7aa897087d8052087c089b1a0dda9a5f0300f148579ada1fa50ff16a0400545f0700f1eb030054e00240f9e10319aae2031f2a87c5b597ea274329087d8052eb2340b908011a4bec934039ed974039e0430191297d081b017d80524a7d081b687d081b0b9f00f0881d60b32a7d60b3a81d58b3695d41f9ea2305a920013fd6e8774139e00f00f9e9734139e12300b9085d58d3281d60b308fd60d3e84b00797f1603390300001468164339a8050035e80240f9299200f0e2630091e3530091e4c30091e10318aa00c10b9128f145f900013fd6e80240f9087941f908814339880000342800805268a606391d000014e89900b0e00313aa085547f900013fd600030036692e40f9e00313aa687640f9e96f00a97b3240f91ac10b91fd020094f9031caafc03002ae00313aa0e030094289200f0e2031baae16f40a9e403002a67a6069108ed45f9e5630091e6c30091e0031aaae3031c2afc0319aa00013fd609334039",
+      "sha256": "fa3b67164e3d90954146ef937fc8c1779fd88c52352527fa5c3b69fcf5b8c1eb"
+    }
+  ],
+  "contract": {
+    "clock": "Adapter takes actual unscaled U1rootlocaltime and mandatoryinstalledpositiveActionfraction; eventrelative=root-150,normalwindow>150..350. Callback/actor/rootclocksarecallerinputs,notwalltime.",
+    "initialRecovery": "NeworiginalcallerfixturesuseU1preparedtemplate,speed25000,max16000; postprojectiontimeuses25000independentlyofA4. FULLXYZ58, XZ38, C5falseonsearchfail,1acfalseunderworldaccepted, assharedsourcecaller.",
+    "provider": "Actualfrozenfive-mapreductionandorderedU1radius1000search; acceptedemptyworldandgroundoutputseparate. Physicalcommonreceiver/entitymode1/lockYfalse/frame0 isexplicitpreparedselection.",
+    "leave": "SharedsameAGEclass/U1literaltype0/trajectory0/170falsewithselectedcontext1901911a8CdC4zero reaches381221c afterordinaryouterLeave; destinationheightquery,finalpointacceptance,ground/outputstorageandnonmutatingcallbacks arestillrequired. ZeroearlyEnter1a5 skipscontextcorrectionbutrepublishesstoredcompletion.",
+    "boundaries": "InitialsearchfailC5falsepoststepnav,positive1acprojectedsteps,nonflatlockeddirection,worldnonemptyorunresolved,heightunresolved,dimension/ref/controlleroverride,missingtargetandfreshwholewindowskipareexplicitunsupported,notidentitymovement."
+  },
+  "fixtureContract": {
+    "targetCalls": 0,
+    "newOriginalInitialRecoveryCallerFixtures": true,
+    "preparedU1TemplateFromImmutableProof": true,
+    "oldSourceProofsNotRewritten": true,
+    "providerOutputsExplicit": true
+  },
+  "limits": [
+    "No current native U1 actor/controller/Action/template observation; isolatedpreparedmodel only.",
+    "Caller mustcancel/stop adapter foractual death,channel interruption,replacement,rate mutation oractor-generationchanges.",
+    "Completion publication isstoredvalue/valid only; no automatic distance10 activation,Tick14,damage,controlorultimatezone.",
+    "OuterLeave/controllercallbacks maymutate pose/flags; thisadapterrequiresselectedordinarynonmutatingpath."
+  ]
+}

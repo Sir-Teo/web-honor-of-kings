@@ -1,0 +1,5 @@
+The source proof `jungle-born-time-update.json` (SHA256 `5ad0877cb44e41dd6476a159e44c8af848bc981b647a1475fb03aaac8d68cf25`) composes original time-event/base initialization with original update, empty-condition predicate and condition reset. Debug calls are no-ops and virtual70 records the Action request. It does not install or advance that Action.
+
+For the prepared physical parameters `[0,1,0,0,0,0,0]`, cooldown0, no conditions/dependency/sharing group, initialization leaves count0/elapsed0. The first delivered update requests the Action even when delta is0. Count becomes1, preventing another request; later deltas do not accumulate elapsed after the count is exhausted. This does not imply that R0's HitTriggerTick at0 has fired. AGE Tick startup, actual Action rate, full-frame immediate execution and successful self-buff900032 installation remain separate.
+
+`nativeJungleBornTimeStepPrepared` exposes only this selected branch. Its caller must provide an actual installed matching event and actual controller update, without reentrant callbacks or resets. It is not a scheduler or an absolute spawn-time calculation. No Game or existing immutable proof changed.

@@ -1,0 +1,132 @@
+{
+  "checkpoint": "Arthur Whirling Strike core gameplay integration",
+  "createdAt": "2026-10-28T19:24:15.137084+00:00",
+  "status": "Scoped integration validated; core gameplay fidelity remains unfulfilled",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "370a82f3df2ce97a58ea422a72b0b03984056c99dfa3b309f875bac99c4181eb",
+      "bytes": 109125
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "1cedaf6fc2a1e13c5ccd2ae4da8f3006b8579033e48b60a36e2bd8b5b4b418d5",
+      "bytes": 24022
+    },
+    {
+      "path": "src/native-arthur-s2-combat.ts",
+      "sha256": "6850b4cd6b46dd7e40f7dc3618967fc4ba047a286405bef5540d6f8af604271a",
+      "bytes": 7078
+    },
+    {
+      "path": "src/native-arthur-s2-secondary.ts",
+      "sha256": "17b9b1caf012b20c65d45c1856cc2af4cb4130acebf23e952f2bdaaf535416f0",
+      "bytes": 1007
+    },
+    {
+      "path": "tests/browser-arthur-s2.test.mjs",
+      "sha256": "faf4691d3f027b2ada3f3cb29c9dc784b19dadfc27e68e9cb8aca1d1ea65568e",
+      "bytes": 4512
+    },
+    {
+      "path": "tests/game.test.mjs",
+      "sha256": "c0b02ac5010e51a3d469c3050f4bde502fd4388a80fbb0a7810718fd7c735727",
+      "bytes": 58472
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/arthur-s2-combat.json",
+      "sha256": "417ecd396c0b2d3a79bd160f1cedb2bce3dc75ab0807e3394bcabbac1fa69cdf",
+      "bytes": 388904
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s2-secondary.json",
+      "sha256": "21ddb7628b50388218e22add3f0bdbc6ec4ddede3e828583fe8f1abe971dea1c",
+      "bytes": 101445
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s2-endpoint.json",
+      "sha256": "5def968682e3ec63f51e04303d716fea9192beca3219417021a7364b7db04dc2",
+      "bytes": 126829
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s2-lifecycle.json",
+      "sha256": "a2c008fe90fa4baf30bd5da0c53dc3287bca28185f12e29890ea4e45ef9c46cf",
+      "bytes": 315220
+    }
+  ],
+  "validation": {
+    "tests": {
+      "passed": 792,
+      "failed": 0,
+      "durationMs": 6905.865333,
+      "log": {
+        "path": "/tmp/hok-arthur-spin-endpoint-runtime-tests.log",
+        "sha256": "7a10d14c0ff06040200074c807506026a13754a951bf6d2a3530dcc357fa354e",
+        "bytes": 81833
+      }
+    },
+    "build": {
+      "passed": true,
+      "viteSeconds": 4.78,
+      "log": {
+        "path": "/tmp/hok-arthur-spin-endpoint-runtime-build.log",
+        "sha256": "23561bac58ac8be8a3fea41afb99abc09582e4d3c8bdcba9e0f682b6264197af",
+        "bytes": 2381
+      }
+    },
+    "earlierFocusedIntegration": {
+      "passed": 93,
+      "failed": 0,
+      "durationMs": 2119.029708,
+      "log": {
+        "path": "/tmp/hok-arthur-spin-focused-2.log",
+        "sha256": "70eac1785842526c388614bd63c5147d74d7d83d5d5401fb530a5d6ecac084a7",
+        "bytes": 9616
+      }
+    },
+    "browser": {
+      "route": "http://127.0.0.1:5173/",
+      "interaction": "Normal Arthur selection, WASD to middle lane, earned levels, learned Whirling Strike, E cast with held D movement",
+      "observedMovingRing": true,
+      "observedCleanup": true,
+      "capturedWarningsOrErrors": [],
+      "movingImage": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-source-spin-moving.png",
+        "sha256": "30078f7c44d64fd696d6bb27a86b07f46b29dbee56b0b6c6d799407ff4f0c724",
+        "bytes": 174441
+      },
+      "cleanupImage": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-source-spin-cleanup.png",
+        "sha256": "32931883b8decdd97dc5aea3cde67e0738ec973c866816441345fbece2765fab",
+        "bytes": 166547
+      },
+      "qualification": "GPU draw checked before final descriptive area.damage initializer and added zero-delta endpoint regression; draw code and positive per-hit behavior were unchanged. No native pixel or isolated HP comparison claimed."
+    }
+  },
+  "implemented": [
+    "Physical baseline145+18*(rank-1)+trunc(AD*.8), then selected integer physical armor stage; removed generic half multiplier",
+    "One fresh effect-local query/history; first eligible immediate,100ms later query clock, strict per-target>900ms and limit32",
+    "Configured unchanged Sphere3500 direct3D against known source hero/lane spheres including target-centerY",
+    "Normal organs excluded; chosen browser overlapping-candidate order and32-candidate budget",
+    "Own effect action remains live at5000; crossing updates clamped5000 before ending, including legal zero-delta backlog query",
+    "Self-centered3.5-world radius preview and moving ring; self cast preserves facing",
+    "Per-hit current browser rank/attack inputs; explicit absent candidate/originator mark16610 secondary admission"
+  ],
+  "browserPolicies": [
+    "Fresh self effect starts at cast; existing integer Game frame and timer phase",
+    "Current caster pose/flat common frame; configured installed shapes and clear flags",
+    "Existing unit order and budget application before history; unknown families keep legacy geometry",
+    "No source duration/clock/override/reentry mutation",
+    "No modeled16610 mark or P5 effect, rather than invented extra166130 damage",
+    "Existing native clip export/controller policy and immediate visual removal remain qualified"
+  ],
+  "remaining": [
+    "Source self-effect startup/frame phase and actual parent/shape/current-state installation",
+    "16610 marker/P5 interaction with Valiant Charge",
+    "Native complete candidate/state/visibility/budget ordering",
+    "Native Animator/controller transitions, animation clocks and interruption arbitration",
+    "Full damage hooks, crit/output/shields/death interaction and core match parity"
+  ]
+}

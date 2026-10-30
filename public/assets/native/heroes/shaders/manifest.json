@@ -1,0 +1,460 @@
+{
+  "shaders": [
+    {
+      "file_key": "6da128789fa09866",
+      "path_id": "8511883054250907143",
+      "source_sha256": "9f5d9a6c41bd1b119336cee7354db8ddbefe9c4c9eed4a532fb29cd8a5774a4f",
+      "shader_name": "S_Game_Hero/Hero_Battle_LOD2",
+      "materials": [
+        "1691_HouYi_Low-87e5bf55f554a8f1",
+        "1421_CaiWenJi_Low-0a97ee4918532d4b",
+        "1661_YaSeWang_Low-d7c1fb5c6567025a"
+      ],
+      "properties": {
+        "m_Props": [
+          {
+            "m_Name": "_BaseColor",
+            "m_Description": "baseColr",
+            "m_Attributes": [],
+            "m_Type": 0,
+            "m_Flags": 0,
+            "m_DefValue[0]": 1.0,
+            "m_DefValue[1]": 1.0,
+            "m_DefValue[2]": 1.0,
+            "m_DefValue[3]": 1.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_MainTex",
+            "m_Description": "Diffuse (RGB)",
+            "m_Attributes": [],
+            "m_Type": 4,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "grey",
+              "m_TexDim": 2
+            }
+          },
+          {
+            "m_Name": "_LightTex",
+            "m_Description": "LightTex (RGB)",
+            "m_Attributes": [],
+            "m_Type": 4,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "white",
+              "m_TexDim": 2
+            }
+          },
+          {
+            "m_Name": "_Metalness",
+            "m_Description": "\u91d1\u5c5e\u5ea6",
+            "m_Attributes": [],
+            "m_Type": 3,
+            "m_Flags": 0,
+            "m_DefValue[0]": 1.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 1.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_Glossiness",
+            "m_Description": "\u7c97\u7cd9\u5ea6",
+            "m_Attributes": [],
+            "m_Type": 3,
+            "m_Flags": 0,
+            "m_DefValue[0]": 1.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 1.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_FresnelColor",
+            "m_Description": "[HDR]FresnelColor-\u83f2\u6d85\u5c14\u989c\u8272\u5f3a\u5ea6",
+            "m_Attributes": [
+              "Header(Fresnel)"
+            ],
+            "m_Type": 0,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_FresnelPow",
+            "m_Description": "FresnelPow-\u83f2\u6d85\u5c14\u8303\u56f4",
+            "m_Attributes": [],
+            "m_Type": 3,
+            "m_Flags": 0,
+            "m_DefValue[0]": 2.0,
+            "m_DefValue[1]": 0.10000000149011612,
+            "m_DefValue[2]": 10.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_FresnelIntension",
+            "m_Description": "FresnelIntension-\u83f2\u6d85\u5c14\u5f3a\u5ea6",
+            "m_Attributes": [],
+            "m_Type": 3,
+            "m_Flags": 0,
+            "m_DefValue[0]": 1.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 10.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_GlowColor",
+            "m_Description": "GlowColor-\u81ea\u53d1\u5149",
+            "m_Attributes": [
+              "Header(Emissive)"
+            ],
+            "m_Type": 0,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_GlowIntension",
+            "m_Description": "GlowIntension-\u81ea\u53d1\u5149\u5f3a\u5ea6",
+            "m_Attributes": [],
+            "m_Type": 3,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 50.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_NOISE_TEX",
+            "m_Description": "NOISE \u5f00\u5173",
+            "m_Attributes": [
+              "Header(Emissive_Noise)",
+              "Toggle"
+            ],
+            "m_Type": 2,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_NoiseFlow",
+            "m_Description": "UV\u5750\u6807(RG),B=mask ",
+            "m_Attributes": [],
+            "m_Type": 4,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "white",
+              "m_TexDim": 2
+            }
+          },
+          {
+            "m_Name": "_NoiseTex",
+            "m_Description": "NoiseTex (RGB)",
+            "m_Attributes": [],
+            "m_Type": 4,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "black",
+              "m_TexDim": 2
+            }
+          },
+          {
+            "m_Name": "_NoiseColor",
+            "m_Description": "_NoiseColor",
+            "m_Attributes": [],
+            "m_Type": 0,
+            "m_Flags": 16,
+            "m_DefValue[0]": 0.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 1.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_NoiseTime",
+            "m_Description": "NoiseTime:xy; z=uvX,w=uvY",
+            "m_Attributes": [],
+            "m_Type": 1,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_HightOffset",
+            "m_Description": "\u9876\u5e95\u6e10\u53d8 X=\u8fc7\u6e21/Y=\u9ad8\u5ea6/Z=\u73af\u5883\u5149\u538b\u6697/W=\u5e73\u884c\u5149\u538b\u6697",
+            "m_Attributes": [
+              "Header(HightOffset)"
+            ],
+            "m_Type": 1,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.25,
+            "m_DefValue[1]": 0.75,
+            "m_DefValue[2]": 0.5,
+            "m_DefValue[3]": 0.5,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_MulColor",
+            "m_Description": "Mul Color",
+            "m_Attributes": [
+              "Header(System)"
+            ],
+            "m_Type": 2,
+            "m_Flags": 0,
+            "m_DefValue[0]": 1.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_EffectTex",
+            "m_Description": "EffectTex (RGB)",
+            "m_Attributes": [],
+            "m_Type": 4,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "white",
+              "m_TexDim": 2
+            }
+          },
+          {
+            "m_Name": "_EffectFactor",
+            "m_Description": "EffectFactor",
+            "m_Attributes": [],
+            "m_Type": 2,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.8500000238418579,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_EffectTexScale",
+            "m_Description": "EffectTexScale",
+            "m_Attributes": [],
+            "m_Type": 2,
+            "m_Flags": 0,
+            "m_DefValue[0]": 1.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_RimColor",
+            "m_Description": "Rim Color",
+            "m_Attributes": [],
+            "m_Type": 1,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_HurtColor",
+            "m_Description": "Hurt Color",
+            "m_Attributes": [],
+            "m_Type": 1,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_PlayerId",
+            "m_Description": "Player ID",
+            "m_Attributes": [],
+            "m_Type": 2,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_TriggerLevelOffset",
+            "m_Description": "Trigger Level Offset",
+            "m_Attributes": [],
+            "m_Type": 2,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_ShadowMapCtrler",
+            "m_Description": "xy\u4f4d\u79fbz\u7f29\u653e\u4e0d\u8981\u52a8w\u4eae\u5ea6",
+            "m_Attributes": [],
+            "m_Type": 1,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 100.0,
+            "m_DefValue[3]": 1.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_OutlineColor",
+            "m_Description": "Outline Color",
+            "m_Attributes": [],
+            "m_Type": 1,
+            "m_Flags": 0,
+            "m_DefValue[0]": 0.11999999731779099,
+            "m_DefValue[1]": 0.10000000149011612,
+            "m_DefValue[2]": 0.10000000149011612,
+            "m_DefValue[3]": 0.5,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_OutlineSize",
+            "m_Description": "Outline Size",
+            "m_Attributes": [],
+            "m_Type": 2,
+            "m_Flags": 0,
+            "m_DefValue[0]": 1.0,
+            "m_DefValue[1]": 0.0,
+            "m_DefValue[2]": 0.0,
+            "m_DefValue[3]": 0.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          },
+          {
+            "m_Name": "_ConstCloudShadowColor",
+            "m_Description": "Const Cloud Shadow Color",
+            "m_Attributes": [],
+            "m_Type": 0,
+            "m_Flags": 0,
+            "m_DefValue[0]": 1.0,
+            "m_DefValue[1]": 1.0,
+            "m_DefValue[2]": 1.0,
+            "m_DefValue[3]": 1.0,
+            "m_DefTexture": {
+              "m_DefaultName": "",
+              "m_TexDim": 1
+            }
+          }
+        ]
+      },
+      "programs": [
+        {
+          "platform": 9,
+          "file": "6da128789fa09866-9.glsl.txt",
+          "decoded_bytes": 15496,
+          "decoded_sha256": "bef9d07bddbd93999fc42300d7aa31e48f9b1300a203400dd40e8f777ccaced4",
+          "text_sha256": "3ba856bbfbbb15d1e013edf574afbda63911a5b87b6daf3bb1b491753899a0b8"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

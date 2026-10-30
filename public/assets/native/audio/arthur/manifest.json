@@ -1,0 +1,701 @@
+{
+  "schema": 1,
+  "apkVersion": "12.1.1.6",
+  "apkSha256": "1704febca36a0540b23780a7cf76bba5af9fff37f846444b4f8b55be11387e6f",
+  "hero": "arthur",
+  "resourceVersion": "12.1.1.7",
+  "logicalPackagePath": "RawAssets/HOK/Common/Sound/Android_LOD3_PCK/Hero_YaSeWang_SFX.pck",
+  "packageKey": "bd39ccaf4f0358d7",
+  "packageSha256": "bbdcef8c3c9d1354823f1b217a0dac30b5b2dd45311c0b3d3580d9c2c5a4ee36",
+  "bankId": 2859571911,
+  "bankSha256": "f336b11f82cab5ab2ff0431bb96f77428ec17b1d80492b857edcd63f8a9a46f8",
+  "bankVersion": 135,
+  "registry": {
+    "sourceKey": "52cbb8a240b51faf",
+    "sha256": "1fc4f8e1d6649c2448585096d90266c4a4392883bebcbb93525d409734b7b5fc",
+    "entries": 41932,
+    "consumed": 1950360
+  },
+  "media": [
+    {
+      "mediaId": 23716941,
+      "file": "arthur-23716941.wav",
+      "url": "/assets/native/audio/arthur/arthur-23716941.wav",
+      "sha256": "d233015a73cf752e0022b76f14d93fdb467d2bb0d839d6249cd38618a6ffbc6c",
+      "sourceWemSha256": "61e1fe869c33d8b1f544fa67712dfd6e76569cb3b775f140971c1b510b97aa25",
+      "sourceBankDataOffset": 272,
+      "sourcePackageOffset": 348,
+      "sourceBytes": 2719,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 23744,
+      "sampleWidthBytes": 2,
+      "duration": 0.5384126984126985
+    },
+    {
+      "mediaId": 24398132,
+      "file": "arthur-24398132.wav",
+      "url": "/assets/native/audio/arthur/arthur-24398132.wav",
+      "sha256": "b8f1a2cf56f6ca41b312b363066f9a9120a15e4c4cb2b9c8d9bcc6f9345dcd1b",
+      "sourceWemSha256": "3c8f22d5adfcb717d0f5cedfc49b6d3132038c70e29480bae96b507f526d1c82",
+      "sourceBankDataOffset": 2992,
+      "sourcePackageOffset": 3068,
+      "sourceBytes": 4734,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 53249,
+      "sampleWidthBytes": 2,
+      "duration": 1.2074603174603176
+    },
+    {
+      "mediaId": 79716277,
+      "file": "arthur-79716277.wav",
+      "url": "/assets/native/audio/arthur/arthur-79716277.wav",
+      "sha256": "2a1f7e97d02710c30c681f543fc8a0bc77dbf16083cd0f3612fe5c9136ef5c4d",
+      "sourceWemSha256": "19a1fe5ec5565f23e670423ac6df6e29998fa65dba94c22cd8a0ae59008b0d63",
+      "sourceBankDataOffset": 7728,
+      "sourcePackageOffset": 7804,
+      "sourceBytes": 3008,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 26486,
+      "sampleWidthBytes": 2,
+      "duration": 0.6005895691609977
+    },
+    {
+      "mediaId": 116793460,
+      "file": "arthur-116793460.wav",
+      "url": "/assets/native/audio/arthur/arthur-116793460.wav",
+      "sha256": "d8f2e4f6942aa30e90ae6d110ba3e01eba4c722c3a77d4b8bcef76712441d887",
+      "sourceWemSha256": "5477aa6c5d2deea11d0fe44e6b3b0e39c01d1d4bec7dcee027232bb96d84bb51",
+      "sourceBankDataOffset": 10736,
+      "sourcePackageOffset": 10812,
+      "sourceBytes": 4354,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 55860,
+      "sampleWidthBytes": 2,
+      "duration": 1.2666666666666666
+    },
+    {
+      "mediaId": 142667218,
+      "file": "arthur-142667218.wav",
+      "url": "/assets/native/audio/arthur/arthur-142667218.wav",
+      "sha256": "1255a4fd308093edd0ee2b97ddaa9cf0fad5083aed701ac0576bc52ac4695a0d",
+      "sourceWemSha256": "7507ecf51c7f63d7a6c163dfea6b7216bd58597724595454ffe13e8d1cab4fbf",
+      "sourceBankDataOffset": 15104,
+      "sourcePackageOffset": 15180,
+      "sourceBytes": 5294,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 55374,
+      "sampleWidthBytes": 2,
+      "duration": 1.2556462585034014
+    },
+    {
+      "mediaId": 142948049,
+      "file": "arthur-142948049.wav",
+      "url": "/assets/native/audio/arthur/arthur-142948049.wav",
+      "sha256": "6a8bc6802a1d1829232dfb2dad52c2a6e01c362b4686b56565aecea1e2e6f85c",
+      "sourceWemSha256": "7e01499877a11e6ee823d682bc9e6e740eb60614ea4c92fa5d37c96a8175433f",
+      "sourceBankDataOffset": 20400,
+      "sourcePackageOffset": 20476,
+      "sourceBytes": 6790,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 88201,
+      "sampleWidthBytes": 2,
+      "duration": 2.0000226757369615
+    },
+    {
+      "mediaId": 153720006,
+      "file": "arthur-153720006.wav",
+      "url": "/assets/native/audio/arthur/arthur-153720006.wav",
+      "sha256": "d7fe546dce663748b7f04a1e79563b118de119f81621cde0b34d5c3745a4adf4",
+      "sourceWemSha256": "50e70c213e9db9b05e543e214cd65c2d8c703b3488e0737a3bc5dfdf05000fa1",
+      "sourceBankDataOffset": 27200,
+      "sourcePackageOffset": 27276,
+      "sourceBytes": 4649,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 53249,
+      "sampleWidthBytes": 2,
+      "duration": 1.2074603174603176
+    },
+    {
+      "mediaId": 183478039,
+      "file": "arthur-183478039.wav",
+      "url": "/assets/native/audio/arthur/arthur-183478039.wav",
+      "sha256": "3e2eda007047e46a1378f5f9f2d8920ee7230ffdb291725890f039fba1b504b0",
+      "sourceWemSha256": "44d42a0fa26c9972bf2e88dcf57ebe23ddd816389f2ed372081394036f299775",
+      "sourceBankDataOffset": 31856,
+      "sourcePackageOffset": 31932,
+      "sourceBytes": 21340,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 221536,
+      "sampleWidthBytes": 2,
+      "duration": 5.023492063492063
+    },
+    {
+      "mediaId": 227676550,
+      "file": "arthur-227676550.wav",
+      "url": "/assets/native/audio/arthur/arthur-227676550.wav",
+      "sha256": "179d73821c761f18eac78de2cfc253ff095b10e1db473bb486f5365bcb015ef5",
+      "sourceWemSha256": "18e0d3d7272575e22b156d1fd6d6e3ceb81d917cf3642f6e53442de865de5386",
+      "sourceBankDataOffset": 53200,
+      "sourcePackageOffset": 53276,
+      "sourceBytes": 4239,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 53685,
+      "sampleWidthBytes": 2,
+      "duration": 1.2173469387755103
+    },
+    {
+      "mediaId": 280099751,
+      "file": "arthur-280099751.wav",
+      "url": "/assets/native/audio/arthur/arthur-280099751.wav",
+      "sha256": "0ed4b1a110ad74a8108ecf6d0e7249a2ecf76502c6e9c25876085bd30b014a68",
+      "sourceWemSha256": "c4511a84ce5fec8f1af635b1fe2b120928a6074b28f8de97dd41bfab400dabd5",
+      "sourceBankDataOffset": 57440,
+      "sourcePackageOffset": 57516,
+      "sourceBytes": 4497,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 61740,
+      "sampleWidthBytes": 2,
+      "duration": 1.4
+    },
+    {
+      "mediaId": 352821784,
+      "file": "arthur-352821784.wav",
+      "url": "/assets/native/audio/arthur/arthur-352821784.wav",
+      "sha256": "865ac36b4049bbf830784ef92badc16cf98634eda1e2168fd9de93f553ab2cd5",
+      "sourceWemSha256": "dfdc9361bd9136d5c224dd64cb9d8db06bf51d1517039507a18f3274ad73c2d1",
+      "sourceBankDataOffset": 61952,
+      "sourcePackageOffset": 62028,
+      "sourceBytes": 4567,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 51713,
+      "sampleWidthBytes": 2,
+      "duration": 1.1726303854875284
+    },
+    {
+      "mediaId": 397366759,
+      "file": "arthur-397366759.wav",
+      "url": "/assets/native/audio/arthur/arthur-397366759.wav",
+      "sha256": "9066d94b0703c9b0f76488501f710751ede5406c85a4fd114855bd051170a735",
+      "sourceWemSha256": "015d6be42bb9e70e6361bc2ae5506d6ed7e8a987fe83ab837b5ed9baa7c02e87",
+      "sourceBankDataOffset": 66528,
+      "sourcePackageOffset": 66604,
+      "sourceBytes": 6835,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 78051,
+      "sampleWidthBytes": 2,
+      "duration": 1.7698639455782312
+    },
+    {
+      "mediaId": 408226383,
+      "file": "arthur-408226383.wav",
+      "url": "/assets/native/audio/arthur/arthur-408226383.wav",
+      "sha256": "c14005371046c0bc07552b0d2972760d9dcdb3090d636a0e57fc7da73f481fe5",
+      "sourceWemSha256": "c3e985c871f1f6a1f05dff2c708a89bffd658126f40fe6c1509a39dcb71a6232",
+      "sourceBankDataOffset": 73376,
+      "sourcePackageOffset": 73452,
+      "sourceBytes": 21945,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 240331,
+      "sampleWidthBytes": 2,
+      "duration": 5.44968253968254
+    },
+    {
+      "mediaId": 428757384,
+      "file": "arthur-428757384.wav",
+      "url": "/assets/native/audio/arthur/arthur-428757384.wav",
+      "sha256": "645229f957a3e6bb62be7acfcf0680d95a93a29ac1d184159e3ae1c7ab928390",
+      "sourceWemSha256": "7094722fb19c7ef3a720c3be70252326286e48e4af7444c32690df40d9da0315",
+      "sourceBankDataOffset": 95328,
+      "sourcePackageOffset": 95404,
+      "sourceBytes": 3013,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 26418,
+      "sampleWidthBytes": 2,
+      "duration": 0.599047619047619
+    },
+    {
+      "mediaId": 460917368,
+      "file": "arthur-460917368.wav",
+      "url": "/assets/native/audio/arthur/arthur-460917368.wav",
+      "sha256": "f390c59ae30b6c5413c52ed3cfdd03375c20e414c64a2f872e88e6a66801f681",
+      "sourceWemSha256": "358fd1c1427f6e4b0a36cc5fa8d05385cc931021761e2abf490b4cc204998136",
+      "sourceBankDataOffset": 98352,
+      "sourcePackageOffset": 98428,
+      "sourceBytes": 3243,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 30673,
+      "sampleWidthBytes": 2,
+      "duration": 0.6955328798185941
+    },
+    {
+      "mediaId": 503190516,
+      "file": "arthur-503190516.wav",
+      "url": "/assets/native/audio/arthur/arthur-503190516.wav",
+      "sha256": "0a7e496cafd25fdd2362b52572a6765c871dd8b8656d93a2174c32b9062f85ec",
+      "sourceWemSha256": "d0f321a0eeba0c1497e828591cedb861cb04148a8fd9a1a099319f2143558ea5",
+      "sourceBankDataOffset": 101600,
+      "sourcePackageOffset": 101676,
+      "sourceBytes": 2700,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 24310,
+      "sampleWidthBytes": 2,
+      "duration": 0.5512471655328798
+    },
+    {
+      "mediaId": 561533375,
+      "file": "arthur-561533375.wav",
+      "url": "/assets/native/audio/arthur/arthur-561533375.wav",
+      "sha256": "2e5770f35e822cfc74c942757a1109f1fc88684f1f4928fe6645dda9b24796da",
+      "sourceWemSha256": "59836704d73cdf6d89ab2f9d164cf700c53432dbf5934f9a0ee95a818aefdcc0",
+      "sourceBankDataOffset": 104304,
+      "sourcePackageOffset": 104380,
+      "sourceBytes": 4073,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 44032,
+      "sampleWidthBytes": 2,
+      "duration": 0.9984580498866213
+    },
+    {
+      "mediaId": 693798372,
+      "file": "arthur-693798372.wav",
+      "url": "/assets/native/audio/arthur/arthur-693798372.wav",
+      "sha256": "c14005371046c0bc07552b0d2972760d9dcdb3090d636a0e57fc7da73f481fe5",
+      "sourceWemSha256": "c6b062b810362437bb857e6a7c7a36f02091b6fd37561b87a313f78af1c0ef4d",
+      "sourceBankDataOffset": 108384,
+      "sourcePackageOffset": 108460,
+      "sourceBytes": 21879,
+      "sampleRate": 44100,
+      "channels": 2,
+      "samples": 240331,
+      "sampleWidthBytes": 2,
+      "duration": 5.44968253968254
+    }
+  ],
+  "events": [
+    {
+      "name": "Play_YaSeWang_Attack1",
+      "eventId": 3741791089,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "05f8e3bc7745e023",
+          "fileSha256": "0dd620d1baae5e33a6f71f8a82544a6bbd00e4eec514ee754073ba72bbab697f",
+          "offset": 939,
+          "length": 21
+        },
+        {
+          "fileKey": "04b36d74f6c1d041",
+          "fileSha256": "9f1074e9d3e80521ce5604ffaed3aea22c849a022237521d50a9bef702a2c24b",
+          "offset": 1122,
+          "length": 21
+        },
+        {
+          "fileKey": "0700422cf501f8d6",
+          "fileSha256": "6682c93b26e3448691c3aed5b71f2205811741ced9a89277d487f4b233d612b4",
+          "offset": 1122,
+          "length": 21
+        }
+      ],
+      "actions": [
+        575812328
+      ],
+      "targets": [
+        557232106
+      ],
+      "mediaIds": [
+        227676550,
+        280099751
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 575812328,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "playMediaIds": [
+        227676550,
+        280099751
+      ]
+    },
+    {
+      "name": "Play_YaSeWang_Attack_Hit",
+      "eventId": 4132547222,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "3187ffce03885a2f",
+          "fileSha256": "7a3f356132c1c81820768641d0d6c90f6ca0e30772304b03311478e7c9c0afee",
+          "offset": 612,
+          "length": 24
+        },
+        {
+          "fileKey": "f651c0568474cf39",
+          "fileSha256": "7a3f356132c1c81820768641d0d6c90f6ca0e30772304b03311478e7c9c0afee",
+          "offset": 612,
+          "length": 24
+        },
+        {
+          "fileKey": "f000f09202d55eac",
+          "fileSha256": "7a3f356132c1c81820768641d0d6c90f6ca0e30772304b03311478e7c9c0afee",
+          "offset": 612,
+          "length": 24
+        },
+        {
+          "fileKey": "33974310816dcd1a",
+          "fileSha256": "fae3c9d062988af55cbc21ddda2438416001c7c65562fc4ca73ec8afc6488e8c",
+          "offset": 888,
+          "length": 24
+        }
+      ],
+      "actions": [
+        815407273
+      ],
+      "targets": [
+        718399188
+      ],
+      "mediaIds": [
+        23716941,
+        79716277,
+        428757384
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 815407273,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "playMediaIds": [
+        23716941,
+        79716277,
+        428757384
+      ]
+    },
+    {
+      "name": "Play_YaSeWang_Skill_A_1",
+      "eventId": 3478671027,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "d543aa2927487ae5",
+          "fileSha256": "2f123f8bb0cdb4d48650895b6c3ec12e792e87f700567c181f58ce24b2fbbfd5",
+          "offset": 451,
+          "length": 23
+        }
+      ],
+      "actions": [
+        989089524
+      ],
+      "targets": [
+        708456538
+      ],
+      "mediaIds": [
+        397366759
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 989089524,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "playMediaIds": [
+        397366759
+      ]
+    },
+    {
+      "name": "Play_YaSeWang_Skill_A_2",
+      "eventId": 3478671024,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "028a0b0570c683ff",
+          "fileSha256": "c0448eb0327d8c61be2107d5fb86b08059371ae78b2226cce37cf4e284801119",
+          "offset": 2280,
+          "length": 23
+        }
+      ],
+      "actions": [
+        327018470
+      ],
+      "targets": [
+        628525011
+      ],
+      "mediaIds": [
+        142948049
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 327018470,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "playMediaIds": [
+        142948049
+      ]
+    },
+    {
+      "name": "Play_YaSeWang_Skill_A_Hit",
+      "eventId": 1403495649,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "6160ac68d3b099a2",
+          "fileSha256": "ddd6cac3718a76e9cff52b2a49ab953f556e914c83903719f575bc6652aa6c06",
+          "offset": 669,
+          "length": 25
+        }
+      ],
+      "actions": [
+        46399430
+      ],
+      "targets": [
+        242630082
+      ],
+      "mediaIds": [
+        503190516
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 46399430,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "playMediaIds": [
+        503190516
+      ]
+    },
+    {
+      "name": "Play_YaSeWang_Skill_B",
+      "eventId": 3406962960,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "d6c50950a43e303e",
+          "fileSha256": "5a2edc84bc7e397eac5c2170f7f95d77c306bf995fe1a59cef393286e4ea1f07",
+          "offset": 337,
+          "length": 21
+        }
+      ],
+      "actions": [
+        644897869
+      ],
+      "targets": [
+        913889149
+      ],
+      "mediaIds": [
+        183478039
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 644897869,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "playMediaIds": [
+        183478039
+      ]
+    },
+    {
+      "name": "Play_YaSeWang_Skill_B_Hit",
+      "eventId": 2199419558,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "24a5aa94d6630988",
+          "fileSha256": "06daa387d74b77aa8c79d58d70a0cd8bd6dbb6d1d2c8fc4cbc95e6b3542054af",
+          "offset": 876,
+          "length": 25
+        },
+        {
+          "fileKey": "cb85a86df97f2b9a",
+          "fileSha256": "158f33a1110240de9fe47f08921b8e932df629a4f032d5689dc5a602e0187b4d",
+          "offset": 678,
+          "length": 25
+        },
+        {
+          "fileKey": "22056719d050c9bb",
+          "fileSha256": "aa8a46d7af29d143d7cf3d66ef853cb03669840093ed2a59350d101710a16474",
+          "offset": 667,
+          "length": 25
+        }
+      ],
+      "actions": [
+        638878455
+      ],
+      "targets": [
+        196814409
+      ],
+      "mediaIds": [
+        24398132,
+        153720006,
+        352821784,
+        460917368,
+        561533375
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 638878455,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "playMediaIds": [
+        24398132,
+        153720006,
+        352821784,
+        460917368,
+        561533375
+      ]
+    },
+    {
+      "name": "Play_YaSeWang_Skill_B_Stop",
+      "eventId": 579002079,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "263627f8d4de5a1d",
+          "fileSha256": "c2434cbfe9aa7009836a141e38746ac7f5c6b887c146da03eb105ae1ce8d976d",
+          "offset": 635,
+          "length": 26
+        }
+      ],
+      "actions": [
+        660863475
+      ],
+      "targets": [
+        913889149
+      ],
+      "mediaIds": [
+        183478039
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 660863475,
+          "type": "CAkActionStop",
+          "code": 259
+        }
+      ],
+      "playMediaIds": []
+    },
+    {
+      "name": "Play_YaSeWang_Skill_C",
+      "eventId": 3406962961,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "93e986ef6115390c",
+          "fileSha256": "d0d381df4986895a83c6c98a94a84f37c61e1c1bd265fe79e4ddc7d9b139aa7d",
+          "offset": 1149,
+          "length": 21
+        }
+      ],
+      "actions": [
+        714911488
+      ],
+      "targets": [
+        655178260
+      ],
+      "mediaIds": [
+        408226383
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 714911488,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "playMediaIds": [
+        408226383
+      ]
+    },
+    {
+      "name": "Play_YaSeWang_Skill_C_Hit",
+      "eventId": 4129295251,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "a7de5921155a8ce5",
+          "fileSha256": "35ac0fe3f61cc6508de5b5d61e675f05ab7a2a2888d42d26a9f5588b4d368475",
+          "offset": 1081,
+          "length": 25
+        }
+      ],
+      "actions": [
+        298579394
+      ],
+      "targets": [
+        811273843
+      ],
+      "mediaIds": [
+        142667218
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule.",
+      "actionTypes": [
+        {
+          "id": 298579394,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "playMediaIds": [
+        142667218
+      ]
+    }
+  ],
+  "unresolvedEventIds": [
+    736577834,
+    2065850333,
+    2178553086,
+    2288689520,
+    2325158655,
+    2716288094,
+    3186780977,
+    3378957087,
+    3741791090,
+    4111533664,
+    4178763840,
+    4220396033
+  ],
+  "wwiserXmlSha256": "5a880277d9ded156abd81b94c95f7c869bd865be68c4ddcc7decc658a03180ca",
+  "decoder": {
+    "path": "/Users/teodev/Developer/hok-reference/tools/vgmstream-mac/vgmstream-cli",
+    "sha256": "db0a5b4d72d939c72a41b9f21db1ddb7262b21843becfd069c2f2f13411dd0e1"
+  },
+  "limits": [
+    "Decoded PCM media and named HIRC links are source evidence, not full Wwise spatial/volume/random/sequence/RTPC playback implementation.",
+    "Game action-to-event timing and runtime mixing remain unverified.",
+    "Other hero/language packages are separate resources; this export does not substitute their media."
+  ]
+}

@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_ULTIMATE_FIELD_BIRTH_SOURCE={"url": "/reference/native-combat/arthur-ultimate-field-birth.json", "sha256": "63b600fe7bed30b7eea6c9398f702d9d025be5cd65c6cd4696a605fc1833a616"} as const;

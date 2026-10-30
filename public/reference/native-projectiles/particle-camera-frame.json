@@ -1,0 +1,983 @@
+{
+  "schemaVersion": 1,
+  "authority": "Original retained12.1.1.6 Unity source, host-only ARM64 FPCR0 prepared-matrix fixtures. No target operations.",
+  "unitySha256": "85e7f264d19b79e356666b431e51d0f8a541062c7579d7baa53bd9d10fe39a31",
+  "dependencies": {
+    "typedCameraParams": {
+      "url": "/reference/native-projectiles/particle-mode1-size-clip.json",
+      "sha256": "f0533be7999a411a2f2120e2596efac285777e8ced599a3155a4cb401a9f1aab"
+    }
+  },
+  "source": {
+    "preparerRva": "0x15e93a4",
+    "inputViewMatrix": "particleCameraParams+4",
+    "renderDataViewMatrix": "0..30",
+    "renderDataNormalizedInverse": "40..70",
+    "mode1ReinverseRange": "0x1a7eb4c..0x1a7ed48",
+    "scaleAverageLiteralBits": "0x3eaaaa9f",
+    "estimateBiasBits": "0x3f804020",
+    "determinantThresholdBits": "0x358637bd",
+    "matrixFourthLanes": "SIMD storage lanes are not an affine bottom row: identity input produces inverse lane3=1 and translation lane15=-2 for this fixture. Only XYZ columns and translation are admitted.",
+    "inverseRule": "Normalize basis by source average squared scale using exact FRSQRTE and bias; source cofactor FMA/determinant; inverse-normalized basis times original normalization; translation via separate negative product then two FMLS."
+  },
+  "fixtures": [
+    {
+      "inputWorldToCamera": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.0,
+        1.0,
+        0.0,
+        2.0,
+        3.0,
+        -18.0,
+        1.0
+      ],
+      "inverseStorage16": [
+        1.0,
+        -0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        -0.0,
+        -0.0,
+        0.0,
+        1.0,
+        -0.0,
+        -2.0,
+        -3.0,
+        18.0,
+        -2.0
+      ],
+      "inverseColumnsXYZ": [
+        [
+          1.0,
+          -0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "inverseTranslationXYZ": [
+        -2.0,
+        -3.0,
+        18.0
+      ],
+      "mode1ReinverseColumnsXYZ": [
+        [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "inputWorldToCamera": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.7431448101997375,
+        0.6691306233406067,
+        0.0,
+        0.0,
+        -0.6691306233406067,
+        0.7431448101997375,
+        0.0,
+        2.0,
+        3.0,
+        -18.0,
+        1.0
+      ],
+      "inverseStorage16": [
+        1.0,
+        -0.0,
+        0.0,
+        0.7431448698043823,
+        0.0,
+        0.7431448698043823,
+        -0.6691306829452515,
+        -0.0,
+        -0.0,
+        0.6691306829452515,
+        0.7431448698043823,
+        -0.0,
+        -2.0,
+        9.81491756439209,
+        15.383999824523926,
+        -1.4862897396087646
+      ],
+      "inverseColumnsXYZ": [
+        [
+          1.0,
+          -0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.7431448698043823,
+          -0.6691306829452515
+        ],
+        [
+          -0.0,
+          0.6691306829452515,
+          0.7431448698043823
+        ]
+      ],
+      "inverseTranslationXYZ": [
+        -2.0,
+        9.81491756439209,
+        15.383999824523926
+      ],
+      "mode1ReinverseColumnsXYZ": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.7431447505950928,
+          0.6691305637359619
+        ],
+        [
+          0.0,
+          -0.6691305637359619,
+          0.7431447505950928
+        ]
+      ]
+    },
+    {
+      "inputWorldToCamera": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.9455185532569885,
+        0.32556816935539246,
+        0.0,
+        0.0,
+        -0.32556816935539246,
+        0.9455185532569885,
+        0.0,
+        2.0,
+        3.0,
+        -18.0,
+        1.0
+      ],
+      "inverseStorage16": [
+        1.0,
+        -0.0,
+        0.0,
+        0.9455186128616333,
+        0.0,
+        0.9455186128616333,
+        -0.32556816935539246,
+        -0.0,
+        -0.0,
+        0.32556816935539246,
+        0.9455186128616333,
+        -0.0,
+        -2.0,
+        3.0236711502075195,
+        17.99603843688965,
+        -1.8910372257232666
+      ],
+      "inverseColumnsXYZ": [
+        [
+          1.0,
+          -0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.9455186128616333,
+          -0.32556816935539246
+        ],
+        [
+          -0.0,
+          0.32556816935539246,
+          0.9455186128616333
+        ]
+      ],
+      "inverseTranslationXYZ": [
+        -2.0,
+        3.0236711502075195,
+        17.99603843688965
+      ],
+      "mode1ReinverseColumnsXYZ": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.9455185532569885,
+          0.32556813955307007
+        ],
+        [
+          0.0,
+          -0.32556813955307007,
+          0.9455185532569885
+        ]
+      ]
+    },
+    {
+      "inputWorldToCamera": [
+        2.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.486289620399475,
+        1.3382612466812134,
+        0.0,
+        0.0,
+        -1.3382612466812134,
+        1.486289620399475,
+        0.0,
+        2.0,
+        3.0,
+        -18.0,
+        1.0
+      ],
+      "inverseStorage16": [
+        0.5,
+        -0.0,
+        0.0,
+        0.37157243490219116,
+        0.0,
+        0.37157243490219116,
+        -0.33456534147262573,
+        -0.0,
+        -0.0,
+        0.33456534147262573,
+        0.37157243490219116,
+        -0.0,
+        -1.0,
+        4.907458782196045,
+        7.691999912261963,
+        -0.7431448698043823
+      ],
+      "inverseColumnsXYZ": [
+        [
+          0.5,
+          -0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.37157243490219116,
+          -0.33456534147262573
+        ],
+        [
+          -0.0,
+          0.33456534147262573,
+          0.37157243490219116
+        ]
+      ],
+      "inverseTranslationXYZ": [
+        -1.0,
+        4.907458782196045,
+        7.691999912261963
+      ],
+      "mode1ReinverseColumnsXYZ": [
+        [
+          2.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.4862895011901855,
+          1.3382611274719238
+        ],
+        [
+          0.0,
+          -1.3382611274719238,
+          1.4862895011901855
+        ]
+      ]
+    },
+    {
+      "inputWorldToCamera": [
+        0.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.419335275888443,
+        -0.2723195254802704,
+        0.0,
+        0.0,
+        0.2723195254802704,
+        0.419335275888443,
+        0.0,
+        2.0,
+        3.0,
+        -18.0,
+        1.0
+      ],
+      "inverseStorage16": [
+        2.0,
+        0.0,
+        -0.0,
+        1.677341103553772,
+        -0.0,
+        1.677341103553772,
+        1.0892783403396606,
+        0.0,
+        0.0,
+        -1.0892783403396606,
+        1.677341103553772,
+        0.0,
+        -4.0,
+        -24.6390323638916,
+        26.924304962158203,
+        -3.354682207107544
+      ],
+      "inverseColumnsXYZ": [
+        [
+          2.0,
+          0.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          1.677341103553772,
+          1.0892783403396606
+        ],
+        [
+          0.0,
+          -1.0892783403396606,
+          1.677341103553772
+        ]
+      ],
+      "inverseTranslationXYZ": [
+        -4.0,
+        -24.6390323638916,
+        26.924304962158203
+      ],
+      "mode1ReinverseColumnsXYZ": [
+        [
+          0.5,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.4193352162837982,
+          -0.27231958508491516
+        ],
+        [
+          0.0,
+          0.27231958508491516,
+          0.4193352162837982
+        ]
+      ]
+    },
+    {
+      "inputWorldToCamera": [
+        1.0,
+        0.20000000298023224,
+        -0.10000000149011612,
+        0.0,
+        0.30000001192092896,
+        0.8999999761581421,
+        0.4000000059604645,
+        0.0,
+        -0.20000000298023224,
+        0.10000000149011612,
+        1.2000000476837158,
+        0.0,
+        2.0,
+        -3.0,
+        8.0,
+        1.0
+      ],
+      "inverseStorage16": [
+        1.117078423500061,
+        -0.26852846145629883,
+        0.18259935081005096,
+        1.2674543857574463,
+        -0.4726101756095886,
+        1.2674543857574463,
+        -0.4618689715862274,
+        -0.26852846145629883,
+        0.2255639135837555,
+        -0.15037594735622406,
+        0.902255654335022,
+        -0.26852846145629883,
+        -5.456498622894287,
+        5.5424275398254395,
+        -8.968851089477539,
+        -1.1922664642333984
+      ],
+      "inverseColumnsXYZ": [
+        [
+          1.117078423500061,
+          -0.26852846145629883,
+          0.18259935081005096
+        ],
+        [
+          -0.4726101756095886,
+          1.2674543857574463,
+          -0.4618689715862274
+        ],
+        [
+          0.2255639135837555,
+          -0.15037594735622406,
+          0.902255654335022
+        ]
+      ],
+      "inverseTranslationXYZ": [
+        -5.456498622894287,
+        5.5424275398254395,
+        -8.968851089477539
+      ],
+      "mode1ReinverseColumnsXYZ": [
+        [
+          0.9999999403953552,
+          0.19999998807907104,
+          -0.09999998658895493
+        ],
+        [
+          0.30000007152557373,
+          0.8999999761581421,
+          0.3999999463558197
+        ],
+        [
+          -0.19999997317790985,
+          0.09999998658895493,
+          1.1999998092651367
+        ]
+      ]
+    },
+    {
+      "inputWorldToCamera": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -1.0,
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        1.0
+      ],
+      "inverseStorage16": [
+        1.0,
+        -0.0,
+        -0.0,
+        1.0,
+        -0.0,
+        1.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -1.0,
+        -0.0,
+        -1.0,
+        -2.0,
+        3.0,
+        -1.0
+      ],
+      "inverseColumnsXYZ": [
+        [
+          1.0,
+          -0.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          -0.0,
+          -1.0
+        ]
+      ],
+      "inverseTranslationXYZ": [
+        -1.0,
+        -2.0,
+        3.0
+      ],
+      "mode1ReinverseColumnsXYZ": [
+        [
+          1.0,
+          -0.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          -0.0,
+          -1.0
+        ]
+      ]
+    },
+    {
+      "inputWorldToCamera": [
+        0.6000000238418579,
+        0.800000011920929,
+        0.0,
+        0.0,
+        -0.800000011920929,
+        0.6000000238418579,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        -5.0,
+        3.0,
+        -17.0,
+        1.0
+      ],
+      "inverseStorage16": [
+        0.6000000238418579,
+        -0.7999999523162842,
+        0.0,
+        0.6000000238418579,
+        0.7999999523162842,
+        0.6000000238418579,
+        -0.0,
+        -0.7999999523162842,
+        -0.0,
+        0.0,
+        1.0,
+        -0.7999999523162842,
+        0.600000262260437,
+        -5.799999713897705,
+        17.0,
+        -8.199999809265137
+      ],
+      "inverseColumnsXYZ": [
+        [
+          0.6000000238418579,
+          -0.7999999523162842,
+          0.0
+        ],
+        [
+          0.7999999523162842,
+          0.6000000238418579,
+          -0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "inverseTranslationXYZ": [
+        0.600000262260437,
+        -5.799999713897705,
+        17.0
+      ],
+      "mode1ReinverseColumnsXYZ": [
+        [
+          0.6000000834465027,
+          0.800000011920929,
+          0.0
+        ],
+        [
+          -0.800000011920929,
+          0.6000000834465027,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "code": [
+    {
+      "name": "source particle camera frame preparation",
+      "rva": "0x15e93a4",
+      "length": 596,
+      "sha256": "99ee4e7ef6ff17f257ff26d8621fe329470bdb4d4b803eda55c4749307eaac57",
+      "bytesHex": "ff0302d1fe4f07a92108406de8539552f30300aa2414416d48d5a7722318426d271ca14e34dc212e911ca44e2040436d721ca34e4704186eb104186e0006186ed204186ef0dc276e074400ad33de316e87dc242e55de326e120001adf01f1c4ef31f1c4e72dc232ef51f1c4e1042106e7142136eb342156e5500c03d90d6302ee7d4312e1530803d51d6332e10d6302ee7d4272e7454406d31d6312e724c436d07d6270e7058416db406186e7760426de7d4310e110d044e084c8852d006186e48b4a1727206186ee704186e1707186e144004adf0dc316e1101271e174805ad07e4006f9200c03d0022311e1234803d6408005407daa16e0804885208f0a772a404186ec304186e100d044ea8f786524104186ec8b0a6721101271ef3dc306e8490b34f6598934f2290934f8660046ee51b803de21302adc340046ea660056e70f8a06ec740056ea6dc306ee6cc244ed060066e0142066e46dc216ed01ca64ef01f1c4e1042106ec6d4302ec6d4262ed0c0201e0022311ee8d79f1a6d0400545060026e11102e1ee7f8a06e261a261e110d020e1042026e47dc276e12faa06e07ce254e25a6102f84dc326ef060076e64cc224ec604044ea2543f4f0542076e03f6034f8760046e42a8a04e3038854ee440046e2768854e2578854ec31ca26e9004146e8724146e8544146e01de236ee2dc236ea3dc236e0b00001401e4006f02e4006f0b000014e0430091e1030191f303803d1ecb0d94f30740ade20f41ad600ec03d2190934f4790b34f6298934f03f8a06e611e02ad4398834fe350a04f2350804f620e03adfe4f47a9ff030291c0035fd6",
+      "assembly": [
+        "15e93a4: sub sp, sp, #0x80",
+        "15e93a8: stp x30, x19, [sp, #0x70]",
+        "15e93ac: ldp d1, d2, [x1]",
+        "15e93b0: mov w8, #0xaa9f",
+        "15e93b4: mov x19, x0",
+        "15e93b8: ldp d4, d5, [x1, #0x10]",
+        "15e93bc: movk w8, #0x3eaa, lsl #16",
+        "15e93c0: ldp d3, d6, [x1, #0x20]",
+        "15e93c4: mov v7.16b, v1.16b",
+        "15e93c8: fmul v20.2s, v1.2s, v1.2s",
+        "15e93cc: mov v17.16b, v4.16b",
+        "15e93d0: ldp d0, d16, [x1, #0x30]",
+        "15e93d4: mov v18.16b, v3.16b",
+        "15e93d8: mov v7.d[1], v2.d[0]",
+        "15e93dc: mov v17.d[1], v5.d[0]",
+        "15e93e0: mov v0.d[1], v16.d[0]",
+        "15e93e4: mov v18.d[1], v6.d[0]",
+        "15e93e8: fmul v16.4s, v7.4s, v7.4s",
+        "15e93ec: stp q7, q17, [x0]",
+        "15e93f0: fmul v19.4s, v17.4s, v17.4s",
+        "15e93f4: fmul v7.2s, v4.2s, v4.2s",
+        "15e93f8: fmul v21.4s, v18.4s, v18.4s",
+        "15e93fc: stp q18, q0, [x0, #0x20]",
+        "15e9400: mov v16.s[3], wzr",
+        "15e9404: mov v19.s[3], wzr",
+        "15e9408: fmul v18.2s, v3.2s, v3.2s",
+        "15e940c: mov v21.s[3], wzr",
+        "15e9410: ext v16.16b, v16.16b, v16.16b, #8",
+        "15e9414: ext v17.16b, v19.16b, v19.16b, #8",
+        "15e9418: ext v19.16b, v21.16b, v21.16b, #8",
+        "15e941c: ldr q21, [x2]",
+        "15e9420: faddp v16.2s, v20.2s, v16.2s",
+        "15e9424: faddp v7.2s, v7.2s, v17.2s",
+        "15e9428: str q21, [x0, #0xc0]",
+        "15e942c: faddp v17.2s, v18.2s, v19.2s",
+        "15e9430: faddp v16.2s, v16.2s, v16.2s",
+        "15e9434: faddp v7.2s, v7.2s, v7.2s",
+        "15e9438: ldp d20, d21, [x3]",
+        "15e943c: faddp v17.2s, v17.2s, v17.2s",
+        "15e9440: ldp d18, d19, [x3, #0x30]",
+        "15e9444: fadd v7.2s, v16.2s, v7.2s",
+        "15e9448: ldp d16, d22, [x3, #0x10]",
+        "15e944c: mov v20.d[1], v21.d[0]",
+        "15e9450: ldp d23, d24, [x3, #0x20]",
+        "15e9454: fadd v7.2s, v7.2s, v17.2s",
+        "15e9458: dup v17.4s, w8",
+        "15e945c: mov w8, #0x4260",
+        "15e9460: mov v16.d[1], v22.d[0]",
+        "15e9464: movk w8, #0xda2, lsl #16",
+        "15e9468: mov v18.d[1], v19.d[0]",
+        "15e946c: mov v7.d[1], v7.d[0]",
+        "15e9470: mov v23.d[1], v24.d[0]",
+        "15e9474: stp q20, q16, [x0, #0x80]",
+        "15e9478: fmul v16.4s, v7.4s, v17.4s",
+        "15e947c: fmov s17, w8",
+        "15e9480: stp q23, q18, [x0, #0xa0]",
+        "15e9484: movi v7.2d, #0000000000000000",
+        "15e9488: ldr q18, [x4]",
+        "15e948c: fcmp s16, s17",
+        "15e9490: str q18, [x0, #0xd0]",
+        "15e9494: b.mi #0x15e95a0",
+        "15e9498: frsqrte v7.4s, v16.4s",
+        "15e949c: mov w8, #0x4020",
+        "15e94a0: movk w8, #0x3f80, lsl #16",
+        "15e94a4: mov v4.d[1], v5.d[0]",
+        "15e94a8: mov v3.d[1], v6.d[0]",
+        "15e94ac: dup v16.4s, w8",
+        "15e94b0: mov w8, #0x37bd",
+        "15e94b4: mov v1.d[1], v2.d[0]",
+        "15e94b8: movk w8, #0x3586, lsl #16",
+        "15e94bc: fmov s17, w8",
+        "15e94c0: fmul v19.4s, v7.4s, v16.4s",
+        "15e94c4: fmul v4.4s, v4.4s, v19.s[1]",
+        "15e94c8: fmul v5.4s, v3.4s, v19.s[2]",
+        "15e94cc: fmul v2.4s, v1.4s, v19.s[0]",
+        "15e94d0: ext v6.16b, v4.16b, v4.16b, #0xc",
+        "15e94d4: str q5, [sp, #0x60]",
+        "15e94d8: stp q2, q4, [sp, #0x40]",
+        "15e94dc: ext v3.16b, v6.16b, v4.16b, #8",
+        "15e94e0: ext v6.16b, v5.16b, v5.16b, #0xc",
+        "15e94e4: fneg v16.4s, v3.4s",
+        "15e94e8: ext v7.16b, v6.16b, v5.16b, #8",
+        "15e94ec: fmul v6.4s, v5.4s, v16.4s",
+        "15e94f0: fmla v6.4s, v7.4s, v4.4s",
+        "15e94f4: ext v16.16b, v6.16b, v6.16b, #0xc",
+        "15e94f8: ext v1.16b, v16.16b, v6.16b, #8",
+        "15e94fc: fmul v6.4s, v2.4s, v1.4s",
+        "15e9500: mov v16.16b, v6.16b",
+        "15e9504: mov v16.s[3], wzr",
+        "15e9508: ext v16.16b, v16.16b, v16.16b, #8",
+        "15e950c: faddp v6.2s, v6.2s, v16.2s",
+        "15e9510: faddp v6.2s, v6.2s, v6.2s",
+        "15e9514: fabs s16, s6",
+        "15e9518: fcmp s16, s17",
+        "15e951c: cset w8, gt",
+        "15e9520: b.le #0x15e95ac",
+        "15e9524: ext v16.16b, v2.16b, v2.16b, #0xc",
+        "15e9528: fmov s17, #1.00000000",
+        "15e952c: fneg v7.4s, v7.4s",
+        "15e9530: fdiv s6, s17, s6",
+        "15e9534: dup v17.4h, w8",
+        "15e9538: ext v16.16b, v16.16b, v2.16b, #8",
+        "15e953c: fmul v7.4s, v2.4s, v7.4s",
+        "15e9540: fneg v18.4s, v16.4s",
+        "15e9544: fmla v7.4s, v16.4s, v5.4s",
+        "15e9548: ushll v5.4s, v17.4h, #0",
+        "15e954c: fmul v4.4s, v4.4s, v18.4s",
+        "15e9550: ext v16.16b, v7.16b, v7.16b, #0xc",
+        "15e9554: fmla v4.4s, v3.4s, v2.4s",
+        "15e9558: dup v6.4s, v6.s[0]",
+        "15e955c: shl v2.4s, v5.4s, #0x1f",
+        "15e9560: ext v5.16b, v16.16b, v7.16b, #8",
+        "15e9564: fmov v3.4s, #1.00000000",
+        "15e9568: ext v7.16b, v4.16b, v4.16b, #0xc",
+        "15e956c: cmlt v2.4s, v2.4s, #0",
+        "15e9570: zip1 v16.4s, v1.4s, v5.4s",
+        "15e9574: ext v4.16b, v7.16b, v4.16b, #8",
+        "15e9578: trn2 v7.4s, v1.4s, v5.4s",
+        "15e957c: zip2 v5.4s, v1.4s, v5.4s",
+        "15e9580: bit v3.16b, v6.16b, v2.16b",
+        "15e9584: mov v16.s[2], v4.s[0]",
+        "15e9588: mov v7.s[2], v4.s[1]",
+        "15e958c: mov v5.s[2], v4.s[2]",
+        "15e9590: fmul v1.4s, v16.4s, v3.4s",
+        "15e9594: fmul v2.4s, v7.4s, v3.4s",
+        "15e9598: fmul v3.4s, v5.4s, v3.4s",
+        "15e959c: b #0x15e95c8",
+        "15e95a0: movi v1.2d, #0000000000000000",
+        "15e95a4: movi v2.2d, #0000000000000000",
+        "15e95a8: b #0x15e95d4",
+        "15e95ac: add x0, sp, #0x10",
+        "15e95b0: add x1, sp, #0x40",
+        "15e95b4: str q19, [sp]",
+        "15e95b8: bl #0x195c230",
+        "15e95bc: ldp q19, q1, [sp]",
+        "15e95c0: ldp q2, q3, [sp, #0x20]",
+        "15e95c4: ldr q0, [x19, #0x30]",
+        "15e95c8: fmul v1.4s, v1.4s, v19.s[0]",
+        "15e95cc: fmul v7.4s, v2.4s, v19.s[1]",
+        "15e95d0: fmul v2.4s, v3.4s, v19.s[2]",
+        "15e95d4: fneg v3.4s, v0.4s",
+        "15e95d8: stp q1, q7, [x19, #0x40]",
+        "15e95dc: fmul v3.4s, v2.4s, v3.s[2]",
+        "15e95e0: fmls v3.4s, v7.4s, v0.s[1]",
+        "15e95e4: fmls v3.4s, v1.4s, v0.s[0]",
+        "15e95e8: stp q2, q3, [x19, #0x60]",
+        "15e95ec: ldp x30, x19, [sp, #0x70]",
+        "15e95f0: add sp, sp, #0x80",
+        "15e95f4: ret "
+      ]
+    },
+    {
+      "name": "selected mode1 inverse frame preparation",
+      "rva": "0x1a7eb4c",
+      "length": 512,
+      "sha256": "c73843c3416282da10edbc84d4e21206e2d00237f3150645306bb65ff63524bb",
+      "bytesHex": "e80316aae953955249d5a772e90e40bd1be4006f00cd4ffc0141d53c1641d63c60ca803d0041d43c6132813d0641d73c21dc216e7636813d602a813d00dc206ec2de366e241ca14e1ce4006f031ca04e451ca24ee41f1c4ee31f1c4ee51f1c4e8440046e6340036ea540056e21d4242e00d4232e42d4252e21d4212e00d4202e42d4222e00d4210e210d044e094c885249b4a17200d4220e020540fd660a17ad02415ffc0004186e00dc216e2101271e0020211e01c15ffc610a18ad040a005400d8a16e0804885208f0a772010d044ea8f78652c8b0a6721001271e12dc216e6032c13d0090b24fc29a924f0160006e605e813d4360026e6262813d2140006e6640026e24f8a06e43dc246e642ac13d8490924fc3cc204e645a813d6560036ea340036e85dc236ea71ca54ee71f1c4ee740076ea5d4272ea5d4252ea7c0201ee020301ee8d79f1a0d0400548760046e10102e1ec6f8a06e051a251e100d020ee740046e86dc266ef1f8a06ee6cc224e02a6102f00dc316ec760066e20cc244ea504044e41543f4fe240066e0460006e21a8a04e6638824e8040006e6468824e6278824e632ec13d0604146ea31ca16e0424146e0244146ec0dc236e81dc236e42dc236e0a00001460022291618215917226813d4475fb977226c13d7636c13d6022c23d6126c23d622ac23d1b90924f2090b24f5c98924f6026813d01e4006f",
+      "assembly": [
+        "1a7eb4c: mov x8, x22",
+        "1a7eb50: mov w9, #0xaa9f",
+        "1a7eb54: movk w9, #0x3eaa, lsl #16",
+        "1a7eb58: ldr s9, [x23, #0xc]",
+        "1a7eb5c: movi v27.2d, #0000000000000000",
+        "1a7eb60: ldr d0, [x8, #0xfc]!",
+        "1a7eb64: ldur q1, [x8, #-0xac]",
+        "1a7eb68: ldur q22, [x8, #-0x9c]",
+        "1a7eb6c: str q0, [x19, #0x320]",
+        "1a7eb70: ldur q0, [x8, #-0xbc]",
+        "1a7eb74: str q1, [x19, #0x4c0]",
+        "1a7eb78: ldur q6, [x8, #-0x8c]",
+        "1a7eb7c: fmul v1.4s, v1.4s, v1.4s",
+        "1a7eb80: str q22, [x19, #0x4d0]",
+        "1a7eb84: str q0, [x19, #0x4a0]",
+        "1a7eb88: fmul v0.4s, v0.4s, v0.4s",
+        "1a7eb8c: fmul v2.4s, v22.4s, v22.4s",
+        "1a7eb90: mov v4.16b, v1.16b",
+        "1a7eb94: movi v28.2d, #0000000000000000",
+        "1a7eb98: mov v3.16b, v0.16b",
+        "1a7eb9c: mov v5.16b, v2.16b",
+        "1a7eba0: mov v4.s[3], wzr",
+        "1a7eba4: mov v3.s[3], wzr",
+        "1a7eba8: mov v5.s[3], wzr",
+        "1a7ebac: ext v4.16b, v4.16b, v4.16b, #8",
+        "1a7ebb0: ext v3.16b, v3.16b, v3.16b, #8",
+        "1a7ebb4: ext v5.16b, v5.16b, v5.16b, #8",
+        "1a7ebb8: faddp v1.2s, v1.2s, v4.2s",
+        "1a7ebbc: faddp v0.2s, v0.2s, v3.2s",
+        "1a7ebc0: faddp v2.2s, v2.2s, v5.2s",
+        "1a7ebc4: faddp v1.2s, v1.2s, v1.2s",
+        "1a7ebc8: faddp v0.2s, v0.2s, v0.2s",
+        "1a7ebcc: faddp v2.2s, v2.2s, v2.2s",
+        "1a7ebd0: fadd v0.2s, v0.2s, v1.2s",
+        "1a7ebd4: dup v1.4s, w9",
+        "1a7ebd8: mov w9, #0x4260",
+        "1a7ebdc: movk w9, #0xda2, lsl #16",
+        "1a7ebe0: fadd v0.2s, v0.2s, v2.2s",
+        "1a7ebe4: ldr d2, [x8, #8]",
+        "1a7ebe8: stp q6, q2, [x19, #0x2e0]",
+        "1a7ebec: ldur d2, [x8, #-0xc]",
+        "1a7ebf0: mov v0.d[1], v0.d[0]",
+        "1a7ebf4: fmul v0.4s, v0.4s, v1.4s",
+        "1a7ebf8: fmov s1, w9",
+        "1a7ebfc: fcmp s0, s1",
+        "1a7ec00: ldur d1, [x8, #-4]",
+        "1a7ec04: stp q1, q2, [x19, #0x300]",
+        "1a7ec08: b.mi #0x1a7ed48",
+        "1a7ec0c: frsqrte v0.4s, v0.4s",
+        "1a7ec10: mov w8, #0x4020",
+        "1a7ec14: movk w8, #0x3f80, lsl #16",
+        "1a7ec18: dup v1.4s, w8",
+        "1a7ec1c: mov w8, #0x37bd",
+        "1a7ec20: movk w8, #0x3586, lsl #16",
+        "1a7ec24: fmov s16, w8",
+        "1a7ec28: fmul v18.4s, v0.4s, v1.4s",
+        "1a7ec2c: ldr q0, [x19, #0x4c0]",
+        "1a7ec30: fmul v0.4s, v0.4s, v18.s[1]",
+        "1a7ec34: fmul v2.4s, v22.4s, v18.s[2]",
+        "1a7ec38: ext v1.16b, v0.16b, v0.16b, #0xc",
+        "1a7ec3c: str q0, [x19, #0x570]",
+        "1a7ec40: ext v3.16b, v2.16b, v2.16b, #0xc",
+        "1a7ec44: str q2, [x19, #0x580]",
+        "1a7ec48: ext v1.16b, v1.16b, v0.16b, #8",
+        "1a7ec4c: ext v6.16b, v3.16b, v2.16b, #8",
+        "1a7ec50: fneg v4.4s, v1.4s",
+        "1a7ec54: fmul v3.4s, v2.4s, v4.4s",
+        "1a7ec58: ldr q4, [x19, #0x4a0]",
+        "1a7ec5c: fmul v4.4s, v4.4s, v18.s[0]",
+        "1a7ec60: fmla v3.4s, v6.4s, v0.4s",
+        "1a7ec64: str q4, [x19, #0x560]",
+        "1a7ec68: ext v5.16b, v3.16b, v3.16b, #0xc",
+        "1a7ec6c: ext v3.16b, v5.16b, v3.16b, #8",
+        "1a7ec70: fmul v5.4s, v4.4s, v3.4s",
+        "1a7ec74: mov v7.16b, v5.16b",
+        "1a7ec78: mov v7.s[3], wzr",
+        "1a7ec7c: ext v7.16b, v7.16b, v7.16b, #8",
+        "1a7ec80: faddp v5.2s, v5.2s, v7.2s",
+        "1a7ec84: faddp v5.2s, v5.2s, v5.2s",
+        "1a7ec88: fabs s7, s5",
+        "1a7ec8c: fcmp s7, s16",
+        "1a7ec90: cset w8, gt",
+        "1a7ec94: b.le #0x1a7ed14",
+        "1a7ec98: ext v7.16b, v4.16b, v4.16b, #0xc",
+        "1a7ec9c: fmov s16, #1.00000000",
+        "1a7eca0: fneg v6.4s, v6.4s",
+        "1a7eca4: fdiv s5, s16, s5",
+        "1a7eca8: dup v16.4h, w8",
+        "1a7ecac: ext v7.16b, v7.16b, v4.16b, #8",
+        "1a7ecb0: fmul v6.4s, v4.4s, v6.4s",
+        "1a7ecb4: fneg v17.4s, v7.4s",
+        "1a7ecb8: fmla v6.4s, v7.4s, v2.4s",
+        "1a7ecbc: ushll v2.4s, v16.4h, #0",
+        "1a7ecc0: fmul v0.4s, v0.4s, v17.4s",
+        "1a7ecc4: ext v7.16b, v6.16b, v6.16b, #0xc",
+        "1a7ecc8: fmla v0.4s, v1.4s, v4.4s",
+        "1a7eccc: dup v5.4s, v5.s[0]",
+        "1a7ecd0: shl v1.4s, v2.4s, #0x1f",
+        "1a7ecd4: ext v2.16b, v7.16b, v6.16b, #8",
+        "1a7ecd8: ext v4.16b, v0.16b, v0.16b, #0xc",
+        "1a7ecdc: cmlt v1.4s, v1.4s, #0",
+        "1a7ece0: zip1 v6.4s, v3.4s, v2.4s",
+        "1a7ece4: ext v0.16b, v4.16b, v0.16b, #8",
+        "1a7ece8: trn2 v4.4s, v3.4s, v2.4s",
+        "1a7ecec: zip2 v2.4s, v3.4s, v2.4s",
+        "1a7ecf0: ldr q3, [x19, #0x4b0]",
+        "1a7ecf4: mov v6.s[2], v0.s[0]",
+        "1a7ecf8: bit v3.16b, v5.16b, v1.16b",
+        "1a7ecfc: mov v4.s[2], v0.s[1]",
+        "1a7ed00: mov v2.s[2], v0.s[2]",
+        "1a7ed04: fmul v0.4s, v6.4s, v3.4s",
+        "1a7ed08: fmul v1.4s, v4.4s, v3.4s",
+        "1a7ed0c: fmul v2.4s, v2.4s, v3.4s",
+        "1a7ed10: b #0x1a7ed38",
+        "1a7ed14: add x0, x19, #0x880",
+        "1a7ed18: add x1, x19, #0x560",
+        "1a7ed1c: str q18, [x19, #0x490]",
+        "1a7ed20: bl #0x195c230",
+        "1a7ed24: ldr q18, [x19, #0x490]",
+        "1a7ed28: ldr q22, [x19, #0x4d0]",
+        "1a7ed2c: ldr q0, [x19, #0x880]",
+        "1a7ed30: ldr q1, [x19, #0x890]",
+        "1a7ed34: ldr q2, [x19, #0x8a0]",
+        "1a7ed38: fmul v27.4s, v0.4s, v18.s[0]",
+        "1a7ed3c: fmul v0.4s, v1.4s, v18.s[1]",
+        "1a7ed40: fmul v28.4s, v2.4s, v18.s[2]",
+        "1a7ed44: str q0, [x19, #0x490]",
+        "1a7ed48: movi v1.2d, #0000000000000000"
+      ]
+    },
+    {
+      "name": "source view supplied by ordinary camera getter",
+      "rva": "0xc7226c",
+      "length": 28,
+      "sha256": "c44d799ddcc3b6e84b5d19c85dc7bb0d924b76d155649e55e96e15f64a261079",
+      "bytesHex": "f60300aa21ad0094e20300aae0230091e10316aae3031f2a5d7d0194",
+      "assembly": [
+        "c7226c: mov x22, x0",
+        "c72270: bl #0xc9d6f4",
+        "c72274: mov x2, x0",
+        "c72278: add x0, sp, #8",
+        "c7227c: mov x1, x22",
+        "c72280: mov w3, wzr",
+        "c72284: bl #0xcd17f8"
+      ]
+    },
+    {
+      "name": "source view supplied by camera render context",
+      "rva": "0xca6a9c",
+      "length": 32,
+      "sha256": "117e2e1bea1798a8cdc2f7f4881597286fdcd4f2993d56e22474438755e85913",
+      "bytesHex": "88b2109182020291e0230291e10314aae3031f2ae82f00f9e22700f950ab0094",
+      "assembly": [
+        "ca6a9c: add x8, x20, #0x42c",
+        "ca6aa0: add x2, x20, #0x80",
+        "ca6aa4: add x0, sp, #0x88",
+        "ca6aa8: mov x1, x20",
+        "ca6aac: mov w3, wzr",
+        "ca6ab0: str x8, [sp, #0x58]",
+        "ca6ab4: str x2, [sp, #0x48]",
+        "ca6ab8: bl #0xcd17f8"
+      ]
+    }
+  ],
+  "admitted": {
+    "normalizedInverseXYZ": true,
+    "mode1BasisRoundTripXYZ": true,
+    "opaqueFourthLanes": false,
+    "fullWorldGeometry": false,
+    "selectedActiveCamera": false
+  },
+  "limits": [
+    "Exact declared nondegenerate source inverse branch only; fallback195c230 is rejected, not approximated.",
+    "Prepared native view-matrix inputs are explicit; browser construction and active native camera remain separate.",
+    "Full mode1 camera/emitter precomposition and particle endpoint/width world mapping are the next separate edge."
+  ]
+}

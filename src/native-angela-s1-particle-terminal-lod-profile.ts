@@ -1,0 +1,2 @@
+// Generated ordinary source terminal policy; not active pool identity.
+export const NATIVE_ANGELA_S1_PARTICLE_TERMINAL_LOD = {"proofSha256":"15f2a8bc71dbecafffbaa937d88ead42dc99c4fd0e26ea25c3a30491e179fcd8","capturedParticleQuality":4,"capturedDeviceDefaultLevel":4,"selectedSourceEnum":5,"primarySuffix":"_LOD4","alternateSuffix":"_low","qualityCacheBypassed":false,"ordinaryTerminalSelectionEstablished":true,"activeFinalPoolResourceObserved":false} as const;

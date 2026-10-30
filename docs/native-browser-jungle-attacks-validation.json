@@ -1,0 +1,963 @@
+{
+  "checkpoint": "Timed ordinary jungle attacks in Game",
+  "createdAt": "2026-10-30T01:15:24.355913+00:00",
+  "status": "Progress toward active full core-gameplay goal; completion remains unfulfilled",
+  "previousGoalTurnClassification": "progress",
+  "productionChange": "Connect all20 ordinary camp members to14 source action roots with separate query/release/flight/hurt clocks, slot cycles, controls, slow and11002 cleanup; remove normal-camp instant hit/1300ms fallback.",
+  "observations": [
+    {
+      "scenario": "initial",
+      "logicalMs": 0,
+      "heroHp": 100000,
+      "monsterAttack": 135,
+      "roots": [],
+      "damageClocks": [],
+      "projectiles": [],
+      "slows": []
+    },
+    {
+      "scenario": "accepted",
+      "logicalMs": 0,
+      "heroHp": 100000,
+      "monsterAttack": 135,
+      "roots": [
+        {
+          "rootId": "jungle-root:1",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20630,
+          "localMs": 0
+        }
+      ],
+      "damageClocks": [],
+      "projectiles": [],
+      "slows": []
+    },
+    {
+      "scenario": "query",
+      "logicalMs": 264,
+      "heroHp": 100000,
+      "monsterAttack": 135,
+      "roots": [
+        {
+          "rootId": "jungle-root:1",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20630,
+          "localMs": 264
+        }
+      ],
+      "damageClocks": [
+        {
+          "childId": "jungle-damage:2",
+          "rootId": "jungle-root:1",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20630,
+          "combineId": 20630,
+          "localMs": 0,
+          "durationMs": 1200,
+          "selectedFunctionIndex": null
+        }
+      ],
+      "projectiles": [],
+      "slows": []
+    },
+    {
+      "scenario": "hurt",
+      "logicalMs": 330,
+      "heroHp": 99865,
+      "monsterAttack": 135,
+      "roots": [
+        {
+          "rootId": "jungle-root:1",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20630,
+          "localMs": 330
+        }
+      ],
+      "damageClocks": [
+        {
+          "childId": "jungle-damage:2",
+          "rootId": "jungle-root:1",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20630,
+          "combineId": 20630,
+          "localMs": 66,
+          "durationMs": 1200,
+          "selectedFunctionIndex": 0
+        }
+      ],
+      "projectiles": [],
+      "slows": []
+    },
+    {
+      "scenario": "root-end",
+      "logicalMs": 1518,
+      "heroHp": 99865,
+      "monsterAttack": 135,
+      "roots": [],
+      "damageClocks": [],
+      "projectiles": [],
+      "slows": []
+    },
+    {
+      "scenario": "followup-clocks",
+      "logicalMs": 2772,
+      "heroHp": 99730,
+      "monsterAttack": 135,
+      "roots": [
+        {
+          "rootId": "jungle-root:3",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20631,
+          "localMs": 1254
+        }
+      ],
+      "damageClocks": [
+        {
+          "childId": "jungle-damage:4",
+          "rootId": "jungle-root:3",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20631,
+          "combineId": 20630,
+          "localMs": 792,
+          "durationMs": 1200,
+          "selectedFunctionIndex": 0
+        }
+      ],
+      "projectiles": [],
+      "slows": []
+    },
+    {
+      "scenario": "paused",
+      "logicalMs": 2772,
+      "heroHp": 99730,
+      "monsterAttack": 135,
+      "roots": [
+        {
+          "rootId": "jungle-root:3",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20631,
+          "localMs": 1254
+        }
+      ],
+      "damageClocks": [
+        {
+          "childId": "jungle-damage:4",
+          "rootId": "jungle-root:3",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20631,
+          "combineId": 20630,
+          "localMs": 792,
+          "durationMs": 1200,
+          "selectedFunctionIndex": 0
+        }
+      ],
+      "projectiles": [],
+      "slows": []
+    },
+    {
+      "scenario": "box-miss",
+      "logicalMs": 528,
+      "heroHp": 100000,
+      "monsterAttack": 135,
+      "roots": [
+        {
+          "rootId": "jungle-root:1",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20630,
+          "localMs": 528
+        }
+      ],
+      "damageClocks": [],
+      "projectiles": [],
+      "slows": []
+    },
+    {
+      "scenario": "projectile-release",
+      "logicalMs": 462,
+      "heroHp": 100000,
+      "monsterAttack": 100,
+      "roots": [
+        {
+          "rootId": "jungle-root:1",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20621,
+          "localMs": 462
+        }
+      ],
+      "damageClocks": [],
+      "projectiles": [
+        {
+          "childId": "jungle-projectile:2",
+          "skillId": 20621,
+          "positionRaw": {
+            "x": -2300,
+            "y": 1000,
+            "z": -17000
+          },
+          "childLocalMs": 0
+        }
+      ],
+      "slows": []
+    },
+    {
+      "scenario": "projectile-flight",
+      "logicalMs": 528,
+      "heroHp": 100000,
+      "monsterAttack": 100,
+      "roots": [
+        {
+          "rootId": "jungle-root:1",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20621,
+          "localMs": 528
+        }
+      ],
+      "damageClocks": [],
+      "projectiles": [
+        {
+          "childId": "jungle-projectile:2",
+          "skillId": 20621,
+          "positionRaw": {
+            "x": -2300,
+            "y": 1056,
+            "z": -16012
+          },
+          "childLocalMs": 66
+        }
+      ],
+      "slows": []
+    },
+    {
+      "scenario": "projectile-arrival",
+      "logicalMs": 726,
+      "heroHp": 100000,
+      "monsterAttack": 100,
+      "roots": [
+        {
+          "rootId": "jungle-root:1",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20621,
+          "localMs": 726
+        }
+      ],
+      "damageClocks": [
+        {
+          "childId": "jungle-damage:3",
+          "rootId": "jungle-root:1",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20621,
+          "combineId": 20621,
+          "localMs": 0,
+          "durationMs": 1200,
+          "selectedFunctionIndex": null
+        }
+      ],
+      "projectiles": [],
+      "slows": [
+        {
+          "targetLifeId": "21@1",
+          "sourceLifeId": "31@1",
+          "layers": 1,
+          "localMs": 0,
+          "durationMs": 2000,
+          "appliedPercentRaw": 0
+        }
+      ]
+    },
+    {
+      "scenario": "projectile-hurt-slow",
+      "logicalMs": 792,
+      "heroHp": 99900,
+      "monsterAttack": 100,
+      "roots": [
+        {
+          "rootId": "jungle-root:1",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20621,
+          "localMs": 792
+        }
+      ],
+      "damageClocks": [
+        {
+          "childId": "jungle-damage:3",
+          "rootId": "jungle-root:1",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20621,
+          "combineId": 20621,
+          "localMs": 66,
+          "durationMs": 1200,
+          "selectedFunctionIndex": 0
+        }
+      ],
+      "projectiles": [],
+      "slows": [
+        {
+          "targetLifeId": "21@1",
+          "sourceLifeId": "31@1",
+          "layers": 1,
+          "localMs": 66,
+          "durationMs": 2000,
+          "appliedPercentRaw": 500
+        }
+      ]
+    },
+    {
+      "scenario": "projectile-cleanup",
+      "logicalMs": 2772,
+      "heroHp": 99900,
+      "monsterAttack": 100,
+      "roots": [],
+      "damageClocks": [],
+      "projectiles": [],
+      "slows": []
+    },
+    {
+      "scenario": "golem-first",
+      "logicalMs": 0,
+      "heroHp": 100000,
+      "monsterAttack": 190,
+      "roots": [
+        {
+          "rootId": "jungle-root:1",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20660,
+          "localMs": 0
+        }
+      ],
+      "damageClocks": [],
+      "projectiles": [],
+      "slows": []
+    },
+    {
+      "scenario": "golem-second",
+      "logicalMs": 1518,
+      "heroHp": 99810,
+      "monsterAttack": 190,
+      "roots": [
+        {
+          "rootId": "jungle-root:3",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20661,
+          "localMs": 0
+        }
+      ],
+      "damageClocks": [
+        {
+          "childId": "jungle-damage:2",
+          "rootId": "jungle-root:1",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20660,
+          "combineId": 20660,
+          "localMs": 1188,
+          "durationMs": 1200,
+          "selectedFunctionIndex": 0
+        }
+      ],
+      "projectiles": [],
+      "slows": []
+    },
+    {
+      "scenario": "golem-third-enter",
+      "logicalMs": 3102,
+      "heroHp": 99620,
+      "monsterAttack": 190,
+      "roots": [
+        {
+          "rootId": "jungle-root:5",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20664,
+          "localMs": 66
+        }
+      ],
+      "damageClocks": [],
+      "projectiles": [],
+      "slows": []
+    },
+    {
+      "scenario": "golem-third-hurt",
+      "logicalMs": 3828,
+      "heroHp": 99240,
+      "monsterAttack": 190,
+      "roots": [
+        {
+          "rootId": "jungle-root:5",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20664,
+          "localMs": 792
+        }
+      ],
+      "damageClocks": [
+        {
+          "childId": "jungle-damage:6",
+          "rootId": "jungle-root:5",
+          "sourceLifeId": "31@1",
+          "targetLifeId": "21@1",
+          "skillId": 20664,
+          "combineId": 20730,
+          "localMs": 66,
+          "durationMs": 2400,
+          "selectedFunctionIndex": 0
+        }
+      ],
+      "projectiles": [],
+      "slows": []
+    }
+  ],
+  "normalCampCombat": {
+    "logicalBefore": 31020,
+    "logicalAfter": 36564,
+    "heroHpBefore": 4578.0,
+    "heroHpAfter": 4245.0,
+    "selectedMembers": [
+      {
+        "id": 33,
+        "key": "266008:1",
+        "spawnId": "1cd66375ce632345:-2498821152624150328/1/-2498821152624150328:0",
+        "campId": "1cd66375ce632345:-2498821152624150328",
+        "hp": 1368,
+        "maxHp": 2772,
+        "pos": {
+          "x": 495.82758054160684,
+          "y": 944.3835573085547
+        },
+        "elevation": 0,
+        "aggressorId": 21
+      },
+      {
+        "id": 34,
+        "key": "2660081:1",
+        "spawnId": "1cd66375ce632345:-2498821152624150328/1/5807785928997207083:0",
+        "campId": "1cd66375ce632345:-2498821152624150328",
+        "hp": 444,
+        "maxHp": 1848,
+        "pos": {
+          "x": 504.5278656195554,
+          "y": 956.0992604792953
+        },
+        "elevation": 0,
+        "aggressorId": 21
+      }
+    ]
+  },
+  "nativeClockCompatibility": {
+    "rootSkill": 20631,
+    "rootRateRaw": [
+      10000,
+      10000
+    ],
+    "rootCurrentMs": 1254,
+    "sourceCompatibleA1E1RateRaw": [
+      1,
+      1
+    ],
+    "candidateCurrentMs": 792,
+    "storedTrack1Word": "03000100",
+    "storedTrack1LowBit": 0,
+    "track8ProcessedMarker": 1,
+    "track9ProcessedMarker": 0,
+    "currentConditionArraysRead": false,
+    "allRequiredStoredKeysRead": false,
+    "nativeBranchOrHpRequestProved": false,
+    "nativeParentageOrHpRequestProved": false,
+    "records": [
+      {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/monster-attack-current-root-handoff-1029-iy.json",
+        "sha256": "d771a0ab9df6a50e467ad711948338911f1dd3bfee8eae4529922a7ab32199d4",
+        "bytes": 13728
+      },
+      {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/monster-candidate67-resource-clock-1029-jd/candidate67-handoff.json",
+        "sha256": "09bc62fbafdbf9cedbe16884c5ef0e4798ab8ece88fdc9a342637996e7c82ea4",
+        "bytes": 4226
+      },
+      {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/monster-candidate67-track-ids-1029-jf/track-ids-handoff.json",
+        "sha256": "2ca4da0cfb8cb8c5abc276654fe209feb28fed16249b2927a266b8dcbde3429c",
+        "bytes": 9157
+      },
+      {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/monster-selected-track-templates-1029-jg/selected-template-handoff.json",
+        "sha256": "22047db4c2696e324823307789253085c6339c15f46ce099860c68270a69df28",
+        "bytes": 5040
+      },
+      {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/monster-selected-track-flags-1029-jh/runtime-flags-handoff.json",
+        "sha256": "266632bb2881bf611c7c2c452ed44b62cb406aff0986dd067930b73bd2df3819",
+        "bytes": 3374
+      },
+      {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/monster-stored-result-header-1029-ji/stored-result-header-handoff.json",
+        "sha256": "da88f1e97cc8eb96a2be6bb42a3ed96ea964d41a106ea4ef8be561b2bc6b6dea",
+        "bytes": 2589
+      },
+      {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/monster-stored-result-key1-1029-jj/key1-handoff.json",
+        "sha256": "7fccaeafdc15989c2479bb05ba0d65959c85bfd0a548cb2107a8561a7b791779",
+        "bytes": 2713
+      }
+    ]
+  },
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2363,
+      "pass": 2363,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": {
+      "path": "/tmp/hok-jungle-attacks-tests.log",
+      "sha256": "7898167e08c0dcef968b0ae08d12dfcc121f4ba312e2044e56ed5f6ae819d159",
+      "bytes": 248041
+    }
+  },
+  "build": {
+    "command": "npm run build",
+    "log": {
+      "path": "/tmp/hok-jungle-attacks-build.log",
+      "sha256": "f48636d5c78a75f075cc8fa73ae0e130a23454350a9af27a674e2c124dce1311",
+      "bytes": 2421
+    },
+    "entry": {
+      "path": "dist/assets/index-D5jK31Q-.js",
+      "sha256": "d66a24b0dd68cb11c80c6aa51550b32ff0118af022e6d34016359c2ace0a7cf9",
+      "bytes": 1743137
+    },
+    "chunkSizeWarning": true
+  },
+  "proofs": [
+    {
+      "path": "public/reference/native-jungle-combat/jungle-attack-integration.json",
+      "sha256": "cd05b5f4a55fef165cfa6919ef9011e5ee2f09a69e41ef837a9139f7eaaa1a6d",
+      "bytes": 93806
+    },
+    {
+      "path": "public/reference/native-jungle-combat/ordinary-actions.json",
+      "sha256": "5a1263812cc277023671c0264a47670fa9cc7e48c961a7a170e8a63ad92a132a",
+      "bytes": 888355
+    },
+    {
+      "path": "public/reference/native-jungle-combat/box-attacks.json",
+      "sha256": "eb7983b1b502404e8e37601576b06b6c083ecf97b2c70ce9cd41b034b5eee3ed",
+      "bytes": 105940
+    },
+    {
+      "path": "public/reference/native-jungle-combat/direct-attacks.json",
+      "sha256": "2c31f983a88e5a31fea5b5ed5f2452062fd742b83f1935190703645853279a28",
+      "bytes": 35881
+    },
+    {
+      "path": "public/reference/native-jungle-combat/projectile-attacks.json",
+      "sha256": "98eca192f763c42e5f1177f4b2099b27cdd6493ef3bff2a9a63ddb6330fd76f9",
+      "bytes": 22566
+    },
+    {
+      "path": "public/reference/native-jungle-combat/browser-attack-runtime.json",
+      "sha256": "4a4e85f226a5f8787e2d71bdcc6dd065802037eb4905162f166039ff778dbe3a",
+      "bytes": 4561
+    },
+    {
+      "path": "public/reference/native-jungle-combat/function-selector.json",
+      "sha256": "a76cd59342d6c12c98c9b2c5c9e0e4efdce1c80ae468375d2be255ae7b5643e5",
+      "bytes": 171376
+    },
+    {
+      "path": "public/reference/native-jungle-combat/change-skill.json",
+      "sha256": "6e9789c18270537c08ea0231635666aac1a9bb4b75bcd5d3c64a930ab8e7a0a7",
+      "bytes": 53719
+    },
+    {
+      "path": "public/reference/native-jungle-combat/projectile-slow.json",
+      "sha256": "67f7baeb9a8ddd830be425572a15a190dc59408fa9d564b52ccdc1e24e052b24",
+      "bytes": 67594
+    },
+    {
+      "path": "public/reference/native-jungle-combat/projectile-slow-auxiliary.json",
+      "sha256": "bd14ae70d66b55f89e1220d30da3478508fb7bd57f4381b45d8fd3a8366b105a",
+      "bytes": 11307
+    }
+  ],
+  "implementation": [
+    {
+      "path": "src/game.ts",
+      "sha256": "5f2c74d58f9a984b4254a7716624a88a6c3998eb403205b8f35425ac70b16f03",
+      "bytes": 301179
+    },
+    {
+      "path": "src/native-jungle.ts",
+      "sha256": "0fa9887bffff87a466de3a48ebd2d528072a3ed0febda89f74bec6eadc8cc766",
+      "bytes": 17169
+    },
+    {
+      "path": "src/browser-jungle-gameplay.ts",
+      "sha256": "4164af6b34cb650ef7da1ef7d990b973a51927d0f0a68d33e7e34617c365c1af",
+      "bytes": 17067
+    },
+    {
+      "path": "src/browser-jungle-attack-runtime.ts",
+      "sha256": "73959da2b06caf26f5c248a920c41ccc251bf158b069d45704dc19f86375621d",
+      "bytes": 14809
+    },
+    {
+      "path": "src/browser-jungle-attack-runtime-profile.ts",
+      "sha256": "f207727124ca7ee288a6bc0819595ed9bbd2ef7eff4f30bd97d0ce6584fab565",
+      "bytes": 14456
+    },
+    {
+      "path": "src/native-jungle-box-attack.ts",
+      "sha256": "c62ddc204cceaee520ad3d31aa54befeb0885b815875d09a3cb82eb3b93650f5",
+      "bytes": 12093
+    },
+    {
+      "path": "src/native-jungle-box-attack-profile.ts",
+      "sha256": "8410c529759f617fd11539bd0bc1a81cda8ed9f73c4a59709d372784772b4a7c",
+      "bytes": 6628
+    },
+    {
+      "path": "src/native-jungle-direct-attack.ts",
+      "sha256": "d394b44c77c9e036ec1b547ebdbb5f4c2baee450f2c04a8b5d77fb6911b49363",
+      "bytes": 3632
+    },
+    {
+      "path": "src/native-jungle-direct-attack-profile.ts",
+      "sha256": "1ed5c07aca15391eb0caae2935a8b99893686ab608fd8b1db48bd46d5e42be44",
+      "bytes": 8060
+    },
+    {
+      "path": "src/native-jungle-projectile-attack.ts",
+      "sha256": "44c288d5c84fd3944ca96a9358fc0e2609c929f6f5a21266e7572d15b16ffe75",
+      "bytes": 5847
+    },
+    {
+      "path": "src/native-jungle-projectile-attack-profile.ts",
+      "sha256": "7588365edbbfe0c6900329039e17ff41c046cb92367e53a39ea86a81f6d78dcf",
+      "bytes": 8900
+    },
+    {
+      "path": "src/native-jungle-function-selector.ts",
+      "sha256": "f53d584095b59816db1ff8873b8f3a3c39e217c6f80325ef25904bafb9089867",
+      "bytes": 2935
+    },
+    {
+      "path": "src/native-jungle-function-selector-profile.ts",
+      "sha256": "1e6f0297cfe02f026163388ca24df6ddda4cd39f0b1f866fc922acdb9e103801",
+      "bytes": 6337
+    },
+    {
+      "path": "src/native-jungle-change-skill.ts",
+      "sha256": "3d89625c03690c77e64f4346dcc4dcecc0a2b4f68d789021c19e79ff8a7c311a",
+      "bytes": 4787
+    },
+    {
+      "path": "src/native-jungle-change-skill-profile.ts",
+      "sha256": "316fd301e3ba689b012b564896b7413d96a6b5dfcb66e5a27767e66ca6f3f3ae",
+      "bytes": 2416
+    },
+    {
+      "path": "src/native-jungle-basic-metrics.ts",
+      "sha256": "e556bf69fc9b17d1a4c8fe6dfa5d0f4209d0725f5bb72ca71524374ddcd109f0",
+      "bytes": 606
+    },
+    {
+      "path": "src/native-jungle-basic-metrics-profile.ts",
+      "sha256": "bf5b918d70508cd5e1c6c95dad69fa5bf21127ad8b8a3784867f584cd0abe748",
+      "bytes": 7006
+    },
+    {
+      "path": "src/native-basic-attack-action-speed.ts",
+      "sha256": "a8583ab585dc7b23ca2cfd5b1830d1b666f10be4e507529dabf1c7ffe66e4afc",
+      "bytes": 5569
+    },
+    {
+      "path": "src/native-jungle-projectile-slow.ts",
+      "sha256": "b08fb5e3a1d90a590eed0cc3469ac87ca99ad276f1b1d50eb5bfc1f0278c2b13",
+      "bytes": 4463
+    },
+    {
+      "path": "src/native-jungle-projectile-slow-profile.ts",
+      "sha256": "cfeef079179750914e1dbcb47ba3b55885da73b2b63922aac3e2bdb70dea5672",
+      "bytes": 254
+    },
+    {
+      "path": "src/native-hou-yi-16930-secondary-effects.ts",
+      "sha256": "6e2f8136b9cfdcda9542dacfcbfeb07e4f133e071d9a4b43a6c906b798820da7",
+      "bytes": 9359
+    },
+    {
+      "path": "src/native-hou-yi-16930-secondary-effects-profile.ts",
+      "sha256": "dd31f5e0f4d33733fdd7d8cdeee4bf056e15f05e29b8a47b77d949030ad1f21a",
+      "bytes": 218
+    }
+  ],
+  "fixtureSourceBindings": [
+    {
+      "path": "src/game.ts",
+      "sha256": "5f2c74d58f9a984b4254a7716624a88a6c3998eb403205b8f35425ac70b16f03",
+      "bytes": 301179
+    },
+    {
+      "path": "src/native-jungle.ts",
+      "sha256": "0fa9887bffff87a466de3a48ebd2d528072a3ed0febda89f74bec6eadc8cc766",
+      "bytes": 17169
+    },
+    {
+      "path": "src/browser-jungle-gameplay.ts",
+      "sha256": "4164af6b34cb650ef7da1ef7d990b973a51927d0f0a68d33e7e34617c365c1af",
+      "bytes": 17067
+    },
+    {
+      "path": "src/native-jungle-projectile-slow.ts",
+      "sha256": "b08fb5e3a1d90a590eed0cc3469ac87ca99ad276f1b1d50eb5bfc1f0278c2b13",
+      "bytes": 4463
+    }
+  ],
+  "fixtureBundle": {
+    "path": "dist/dev-fixtures/jungle-attacks/scene.js",
+    "sha256": "1e45874d5ad4cafe25d257a8df0d550c65d08c3d416f0361baf6cfeb63960d77",
+    "bytes": 4493943
+  },
+  "verificationImplementation": [
+    {
+      "path": "tests/browser-jungle-game-integration.test.mjs",
+      "sha256": "d7a2066bcd22c4e9bb88e350c3501208d62a1af6d2d83382f2644e862f5935d4",
+      "bytes": 11552
+    },
+    {
+      "path": "tests/browser-jungle-camps.test.mjs",
+      "sha256": "9aff9f7c6d26b55c690b29cb10382e402983d222ed3bf75e1d383782b37d75fd",
+      "bytes": 6298
+    },
+    {
+      "path": "tests/native-jungle.test.mjs",
+      "sha256": "81473339e9e558b4ee24528f7f33fc8880033bcd4fdb040c0bdfd50af98120db",
+      "bytes": 15079
+    },
+    {
+      "path": "tests/browser-jungle-gameplay.test.mjs",
+      "sha256": "dd789deaba2c2c3a0939dc92ac3e2d3911457f2833adb0152a22662e835e46e1",
+      "bytes": 14140
+    },
+    {
+      "path": "tools/interaction/jungle-attacks-scene.ts",
+      "sha256": "648181324d80725582761735ebde7c33da77422f5d881b31d5066823f6f62d0c",
+      "bytes": 6194
+    },
+    {
+      "path": "tools/interaction/jungle-attacks-scene.html",
+      "sha256": "b9b16ada629a4127bf13c942ecde8f17235cad6dd62e7f439e10a09f5ffedb18",
+      "bytes": 1961
+    },
+    {
+      "path": "tools/interaction/build-jungle-attacks-scene.mjs",
+      "sha256": "fbd24b3f1d41256f8d4a3ec806aac3a7a6a0e42a3f03b705145d5999b7b395ee",
+      "bytes": 539
+    },
+    {
+      "path": "tools/reference/build_browser_jungle_attacks_checkpoint.py",
+      "sha256": "65e771b5e8aac36dacebfeb3372bc24f32490a9df9573db8cfaed4954417aad8",
+      "bytes": 11978
+    }
+  ],
+  "browserArtifacts": [
+    {
+      "path": "docs/verification/jungle-attacks-1029/accepted.json",
+      "sha256": "5881f75941101caab6641f3c9780f06c110baa49562bdd1339d13818043cbcaf",
+      "bytes": 2398
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/box-miss.jpg",
+      "sha256": "93db9574be4f2957b45e9f377da3352a09d6091fdfa570c796d5ae0cf70c0bc4",
+      "bytes": 168721
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/box-miss.json",
+      "sha256": "f67c040b8862e9ec080fd1445034d07f0395c5df9c97c187d8eaec867e5d272d",
+      "bytes": 2411
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/followup-clocks.jpg",
+      "sha256": "ba536b48a5d854b7a6ba8f0a8f1e2e2f8b5d778c5c3f5c02d382f26a902e57b7",
+      "bytes": 166188
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/followup-clocks.json",
+      "sha256": "38d7102d52cb10165e1faa0fe8b050dd2ab3260061e39c75c179d60fa80cbfa8",
+      "bytes": 2857
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/golem-first.json",
+      "sha256": "1f18e0be3925335b30ad0fed9c5a1c437b85a1cc83cb9e7ad8b39661e0d39025",
+      "bytes": 2398
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/golem-log.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/golem-second.json",
+      "sha256": "4d329fcbed3bf69ddd8f951de249c8d94b9e9e8b315f1dbda0dde6bfb52bb654",
+      "bytes": 2847
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/golem-third-enter.json",
+      "sha256": "bee8cdb56cb8e9e2f0e836552adc49852cdc1c69b9fab9e15b0d4f6affcff0d4",
+      "bytes": 2648
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/golem-third-hurt.jpg",
+      "sha256": "ee751bdbeabf45d3fce6e0efdd570c719655616742b8da66c13a7a18804ba07d",
+      "bytes": 168076
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/golem-third-hurt.json",
+      "sha256": "e4d5010ae5cf368790eea7e3c89d1adbfb5072d0a1a03b58bbef0ce89a8548ca",
+      "bytes": 2856
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/hurt.jpg",
+      "sha256": "7ff7dedd67f497cebd819d68d83ae81549fc91d792fb13f84334a1395c4dde7a",
+      "bytes": 166103
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/hurt.json",
+      "sha256": "68e3ef97f80167cbe9616caa47b4e93ad71042d624b006d1b00032e1d72cab13",
+      "bytes": 2849
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/initial.json",
+      "sha256": "4fb67e4932de388929f94e5ab39f010bf839de643663af9a2d4e4a8c782c3425",
+      "bytes": 2198
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/jaguar-log.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/miss-log.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/normal-camps-after.jpg",
+      "sha256": "0d8febdc09c697cd3ed0d8c9641a82438349a8c6f8198bd986de9cf4fff80a11",
+      "bytes": 160562
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/normal-camps-after.json",
+      "sha256": "48cd40461cf846503f0d61aec1465f4e7a0906d053d5920e02c057f5e12b7a9f",
+      "bytes": 8095
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/normal-camps-before.json",
+      "sha256": "fedfe177e0395ffbf3c0848a19c204db47143c91dbf68625f9eadd332fb81a4b",
+      "bytes": 8058
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/normal-camps-log.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/paused.json",
+      "sha256": "38d7102d52cb10165e1faa0fe8b050dd2ab3260061e39c75c179d60fa80cbfa8",
+      "bytes": 2857
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/projectile-arrival.json",
+      "sha256": "d2d8897f02c4f8c6cb05d6000dc74cd8e2114ccd56e3eccde04fee4f0f9a1d7b",
+      "bytes": 2727
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/projectile-cleanup.json",
+      "sha256": "069f8319f5ec488d4b89fa6d454bd0789ccf3f39483c2631149cfa2c4aa2aac9",
+      "bytes": 2520
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/projectile-flight.jpg",
+      "sha256": "57f805f4cb5d060cd09897025cbda9d4a32785f4d687fac482a2bc240955e24d",
+      "bytes": 163712
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/projectile-flight.json",
+      "sha256": "5007d8d950bd09bd0c1a873b75fb709a03d0b1f7c5e61b2df07bdfde1887662b",
+      "bytes": 2542
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/projectile-hurt-slow.jpg",
+      "sha256": "ab227a15d67254a38d59f2d151c349ab4119d8b795f8d20d132369698c1d5f1c",
+      "bytes": 163908
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/projectile-hurt-slow.json",
+      "sha256": "9755e20d5e6118306ae56eac0ba972d7d3521ed522cd5f208c094168ba59e91f",
+      "bytes": 2962
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/projectile-log.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/projectile-release.jpg",
+      "sha256": "fd77504618dc6abbfdea4db4dd12a590506561b0b150b3eef9a917c041083f2c",
+      "bytes": 163690
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/projectile-release.json",
+      "sha256": "becfa48cbc7db5c28fbcf6ea23f4e6057a211e5693e266ad1eb4af4e414bb7bf",
+      "bytes": 2541
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/query.jpg",
+      "sha256": "c47155ec6ab326a2a49f6955c0b7876f344a4b93c6a91b6b3d4212a59c02c571",
+      "bytes": 165810
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/query.json",
+      "sha256": "0e6219588f5e0658ccb4f42ce9cd1168940b86356530262ab6750d83cd3173b8",
+      "bytes": 2617
+    },
+    {
+      "path": "docs/verification/jungle-attacks-1029/root-end.json",
+      "sha256": "9392ad4c1a44660165073f931263efa7bec93dbbce46a507658937f50c9e24c3",
+      "bytes": 2520
+    }
+  ],
+  "qualifications": [
+    "Browserunitrate1/1 is explicit for all roots/children. Only the frozen native20631 root and source-name-compatible A1E1 candidate have these observed rates; other native attack rates/cadence are not certified.",
+    "Native candidate67 matches Jaguar/hero roles and the original20630 A1E1 resource-name hash/length/track count. Historical parentage, current combine context, complete program bytes and HP-request delivery remain unproved.",
+    "Current native Track1 stored result03000100 is reproduced by the original host-only getter after three signed-key comparisons. Track8 has its processed marker and Track9 does not. Other required keys/current condition arrays and event/SSF dispatch remain unobserved; this is not a complete conditional-branch or HP proof.",
+    "Root1254/child792 browser clocks are compatible with the two frozen native clocks; matching clocks do not establish full timing or HP parity. Native update-depth144 is not an ancestry field.",
+    "Game uses its existing retaliation/group-help and pursuit/leash rules with current-root wait. Full native readiness, eligible BT phases, hard-control interruption and AI remain unfinished.",
+    "Accepted quantized ray, unit-scale birth, flat/cell0 initialized shapes, configured hero spheres, Game-order enumeration, absent hunter/mode buffs, root-time AD snapshots and direct requested physical commits are explicit browser inputs.",
+    "Bluebird206001 uses source500 basis=5percent/layer, rule3 replacement1\u21922\u21923\u21921, saved restoration and nominal2000 strict-crossing cleanup. Game immune suppression, resistance0, synchronous completed old leave and deferred new entry are selected policies; full duration/stop modifiers remain open.",
+    "Shared11002 helpers preserve separate target-list admission and deferred clocks. Its source particle/resource receiver, other projectile effects and full native rendering remain unfinished; flights use the existing browser marker.",
+    "Lizard separate206001 query remains an explicit unsupported diagnostic. Nonhero query categories, native targeting/visibility, geometry/providers, final HP/shield/hooks and complete gameplay fidelity remain unfinished.",
+    "Prepared isolated attack scenes disable AI/waves/regen/camp births. The normal-camp scene uses real Game scheduler/AI with one prepared level4Arthur, not a paired full5v5 native match."
+  ]
+}

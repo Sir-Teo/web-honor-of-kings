@@ -1,0 +1,95 @@
+{
+  "checkpoint": "Ordinary basic attack clip sequence integration",
+  "createdAt": "2026-10-28T22:15:50.275740+00:00",
+  "status": "Source sequence subset integrated; whole attack/match fidelity remains unfulfilled",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "f4a4a5750a4a93808fe0412d8261ede06c6f898d4020d574ec9724d3efce209a",
+      "bytes": 119588
+    },
+    {
+      "path": "src/native-basic-attack-cycle.ts",
+      "sha256": "a84b5e53849e8f2dcab11d32dd5ff0f644a0d06dcc441a4e2b7f9a81676bc09a",
+      "bytes": 3843
+    },
+    {
+      "path": "src/native-basic-attack-cycle-profile.ts",
+      "sha256": "76f9546465951d3f028046794a3fd5553e84556b464db1fe2416bfcd3434b8d7",
+      "bytes": 18921
+    },
+    {
+      "path": "tests/browser-basic-attack-cycle.test.mjs",
+      "sha256": "bfef0d561ae9f60b61693d004b7bf4e1b33458104ed74b2c7cef9b66a23e1d66",
+      "bytes": 3085
+    }
+  ],
+  "sourceProof": {
+    "path": "public/reference/native-combat/basic-attack-cycle.json",
+    "sha256": "5cce9131f2a369e22b7afd1ebbedd9bfd0182070ef6c60c87f92e185f6ccb5c9",
+    "bytes": 425928
+  },
+  "implemented": [
+    "Angela14200\u219214201\u219214202\u219214200 selects Atk1/Atk2/Atk3",
+    "Arthur16600\u219416601 and HouYi16900\u219416901 select Atk1/Atk2",
+    "Accepted browser attack entry refreshes selected replacement immediately, independent of eventual projectile hit",
+    "Game integer clock recovers only when remaining time becomes negative, preserving equality at5000/10000ms",
+    "Rejected stun/channel/leap calls preserve current selection and animation sequence; pause freezes Game clock",
+    "Chosen browser respawn policy clears sequence state; strengthened/replaced/nonhero attacks retain existing fallback"
+  ],
+  "browserPolicies": [
+    "Browser admits successful ordinary actor0/slot0/config entry under unchanged base programs",
+    "Initial selected slot is official heroID*100; current native slot observation and override writers are not inferred",
+    "HouYi ordinary animation condition0=false selected only outside current volley/stacked fallback branches",
+    "Source replacement clock follows browser logical milliseconds; native scheduling and action-speed policy remain qualified",
+    "Presentation consumes source clip name through existing animator. Exact native layer/crossfade/speed/controller arbitration remains incomplete"
+  ],
+  "remaining": [
+    "Ordinary ranged release200ms, source raw-coordinate travel/homing and one-shot victim dispatch integration",
+    "Strengthened HouYi projectile, conditional clip and attack-state/passive/volley behavior",
+    "Arthur charged slot/dash, precise normal melee hit window and geometry",
+    "Effective attack-speed/cooldown/request range and abort arbitration",
+    "Full property snapshots, amount/modifiers and HP/effect ordering",
+    "Paired native/browser attack pose and state traces"
+  ],
+  "validation": {
+    "focused": {
+      "passed": 85,
+      "failed": 0,
+      "log": {
+        "path": "/tmp/hok-browser-basic-cycle-focused.log",
+        "sha256": "cef42ae2f9c41e117c8634b60cd0b9a5866fbe4161e3e5096e36aa54b8661376",
+        "bytes": 8875
+      }
+    },
+    "full": {
+      "passed": 849,
+      "failed": 0,
+      "durationMs": 10868.354917,
+      "log": {
+        "path": "/tmp/hok-core-gameplay-afterglow-cycle-tests.log",
+        "sha256": "c2f44d30de3b1f8485379c18586a8a795335c013cd9c1bbdbbadceaf19ca1f16",
+        "bytes": 87858
+      }
+    },
+    "build": {
+      "passed": true,
+      "viteSeconds": 6.43,
+      "log": {
+        "path": "/tmp/hok-core-gameplay-afterglow-cycle-build.log",
+        "sha256": "081c72c172e828e3af263e35a4ef26498c872a5fe9300d861fdcb6769e47204e",
+        "bytes": 2381
+      }
+    },
+    "browser": {
+      "interaction": "Normal Angela selection and WASD to lane; held Space; combat and later death/respawn UI rendered",
+      "warningsOrErrors": [],
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-angela-basic-cycle-combat-1028.png",
+        "sha256": "d8c5300304c830f4425e266f6c59c340d879f64bd1afc554caed8806e4ba9325",
+        "bytes": 123056
+      },
+      "qualification": "No per-frame isolated three-clip GPU sequence or native pose parity claim. Sequence identity and reset endpoints were verified in Game integration tests."
+    }
+  }
+}

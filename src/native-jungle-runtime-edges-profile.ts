@@ -1,0 +1,1 @@
+export const NATIVE_JUNGLE_RUNTIME_EDGES_SOURCE={"url": "/reference/native-entities/jungle-runtime-edges.json", "sha256": "d0efda3dc8f39213b66337312d7730f98335b02b543a6b36d7bc21d1ae0365ec", "runtimeSpawnAdmitted": false} as const;

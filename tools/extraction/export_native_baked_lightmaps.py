@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+"""Export exact retained HIGH lightmap textures and native per-object ST records."""
+import hashlib,json,re
+from pathlib import Path
+import UnityPy
+from UnityPy.export.Texture2DConverter import parse_image_data
+from inventory_unity_volume import enable_volume_variant,load_packaged_type_trees,attach_packaged_type_trees
+from export_native_heroes import hash_bytes,guid_key,browser_safe
+root=Path(__file__).resolve().parents[2];v=Path('/Users/teodev/Developer/hok-reference/volume-0');out=root/'public/assets/native/lighting-high';out.mkdir(exist_ok=True,parents=True);enable_volume_variant();trees=load_packaged_type_trees(v/'7e9a5d098c1ae3fa.bin');cache={}
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def load(k):
+ if k not in cache:
+  e=UnityPy.load(str(v/(k+'.bin')));attach_packaged_type_trees(e,trees);cache[k]=next(iter(e.files.values()))
+ return cache[k]
+f=load('61e622bd938c15ee');o=f.objects[-8830888297929178839];d=o.read_typetree();images={};scenePath=root/'public/assets/native/map-high/manifest.json';scene=json.loads(scenePath.read_text());entries=[]
+for item in d['m_lightmapInfos']:
+ r=item['lightmap'];k=guid_key(f.externals[r['m_FileID']-1].guid)if r['m_FileID']else'61e622bd938c15ee';identity=k+':'+str(r['m_PathID'])
+ if identity not in images:
+  to=load(k).objects[r['m_PathID']];td=to.read_typetree();s=td['m_StreamData'];sk=hash_bytes(('/'+s['path'].replace('\\','/').lower()).encode());raw=(v/(sk+'.bin')).read_bytes();assert s['offset']+s['size']<=len(raw);im=parse_image_data(raw[s['offset']:s['offset']+s['size']],td['m_Width'],td['m_Height'],td['m_TextureFormat'],(2022,3,0,0),13,None,True);name=re.sub('[^A-Za-z0-9_.-]','_',td['m_Name'])+'-'+k+'.png';im.save(out/name);images[identity]={'file':name,'sha256':sha(out/name),'source':{'fileKey':k,'pathId':str(to.path_id),'sha256':sha(v/(k+'.bin'))},'streamKey':sk,'streamSha256':hashlib.sha256(raw).hexdigest(),'name':td['m_Name'],'width':im.width,'height':im.height,'m_ColorSpace':td['m_ColorSpace'],'m_LightmapFormat':td['m_LightmapFormat'],'m_TextureFormat':td['m_TextureFormat'],'textureSettings':td['m_TextureSettings']}
+ matches=[{'objectIndex':i,'filterPathId':s['filter_path_id']if'filter_path_id'in s else s.get('source',{}).get('path_id'),'instanceName':s['instance_name']}for i,s in enumerate(scene['objects'])if s['instance_name']==item['objectName']];entries.append({'objectName':item['objectName'],'lightmapST':item['lightmapST'],'textureIdentity':identity,'exactHighSceneNameMatches':matches})
+report={'schemaVersion':1,'source':{'fileKey':'61e622bd938c15ee','pathId':str(o.path_id),'sha256':sha(v/'61e622bd938c15ee.bin'),'name':d['m_Name']},'highSceneManifestSha256':sha(scenePath),'referenceProof':{'path':'/reference/native-lighting/artist-reference-proof.json','sha256':sha(root/'public/reference/native-lighting/artist-reference-proof.json'),'status':'verified','ordinal':5},'textures':images,'entries':entries,'capturedFoliageShader':{'fileKey':'4aa0b50cd831e118','source':'public/assets/native/map-high/shaders/4aa0b50cd831e118-9.glsl.txt','sha256':sha(root/'public/assets/native/map-high/shaders/4aa0b50cd831e118-9.glsl.txt'),'uv':'nativeUV1*LightmapST.xy+LightmapST.zw','rgb':'albedo+(sample*2-1)','limits':['The filename Normalmap is not interpreted as tangent-space normals. This captured shader uses signed additive RGB correction.','Other materials and runtime transfer/fog state are separate; no generic lightmap multiplication is justified.']},'limits':['Actual named HIGH lightmap asset retained by ART_Valley_01_High_Artist_ref_2 second object. DOM lightmapLiteAssetHigh PrefabAssets5 resolves to this exact object through the source-verified flat ordinal loader.','Exact object-name matches only; duplicates/missing names remain explicit. No LOW scene association or renderer mutation.','PNG retains encoded texture channel values; native lightmap decode/shader behavior must be followed before lighting integration.','This is 2D baked lighting; it does not establish runtime _VLM_Texture 3D data or its generation.']};(out/'manifest.json').write_text(json.dumps(browser_safe(report),indent=2)+'\n');print('textures',len(images),'entries',len(entries),'exactUniqueSceneMatches',sum(len(e['exactHighSceneNameMatches'])==1 for e in entries))

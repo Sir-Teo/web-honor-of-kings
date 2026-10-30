@@ -1,0 +1,26 @@
+{
+  "controls": {
+    "jungleKey": "266023:1",
+    "monsterHp": "2978",
+    "monsterId": "38",
+    "monsterMaxHp": "3570",
+    "monsterPointPolicy": "matched-native-map-source-point",
+    "monsterSourcePoint": "{\"x\":-38.6,\"z\":3.9}",
+    "running": "false",
+    "targetHp": "9200",
+    "ultimate": "{\"rootsCreated\":1,\"releases\":1,\"cooldownStarts\":1,\"births\":2,\"motionSteps\":4,\"flightQueries\":4,\"burstQueries\":1,\"flightRequests\":2,\"burstRequests\":4,\"appliedHurts\":2,\"controlEntries\":1,\"controlLeaves\":0,\"slowEntries\":0,\"slowLeaves\":0,\"cameraRequests\":1,\"visibilityRequests\":6,\"secondaryAdds\":0,\"secondaryRemoves\":0,\"particleEnters\":0,\"particleLeaves\":0,\"removalRequests\":1,\"removals\":1,\"actionStops\":0,\"unsupportedChildren\":0,\"unsupportedReceivers\":0,\"rootPolicyRequests\":4,\"casts\":1,\"actionEntries\":8,\"receivers\":{\"pendingActions\":6,\"activeContexts\":6,\"activeControls\":1,\"activeSlowContributions\":0},\"snapshots\":[{\"castId\":1,\"sourceId\":21,\"rootMs\":594,\"rootEnded\":false,\"unsupported\":null,\"status\":\"ok\",\"diagnostics\":[],\"dispatches\":[],\"actors\":[{\"positionRaw\":{\"x\":-38480,\"y\":0,\"z\":3400},\"forwardRaw\":{\"x\":1000,\"y\":0,\"z\":0},\"identity\":\"sun:1:2\",\"actorId\":2,\"removed\":true,\"removalRequested\":true},{\"positionRaw\":{\"x\":-38480,\"y\":1200,\"z\":3400},\"forwardRaw\":{\"x\":1000,\"y\":0,\"z\":0},\"identity\":\"sun:1:3\",\"actorId\":3,\"removed\":false,\"removalRequested\":false}],\"childMs\":264,\"remainingChildMs\":12236,\"burstLocalMs\":66,\"childEnded\":false,\"actionStopRequested\":false}],\"candidateSubset\":\"known-heroes-configured-lane-and-jungle\",\"configuredJungleKeys\":[{\"id\":38,\"key\":\"266023:1\"}],\"outsideCandidateSubsetIds\":[],\"auxiliaryActions\":0,\"slowContributions\":[],\"visionContributions\":[{\"targetId\":37,\"camp1Kind1\":1,\"camp2Kind1\":0,\"instances\":1},{\"targetId\":38,\"camp1Kind1\":1,\"camp2Kind1\":0,\"instances\":1}],\"profile\":\"frozen-observed-rate1-configured-spheres-Game-order-all-visible\"}"
+  },
+  "readout": "Hero HP 9200 · Monster 266023 HP 2978/3570 · burst hits 2 · control 1/0 · slow 0/0 · removed 1 · pending 1/6/0",
+  "status": "Paused after hero impact and jungle burst",
+  "terrainVisible": false,
+  "visuals": [
+    {
+      "battleScale": 1,
+      "id": 38,
+      "materialPolicy": "unlit-source-main-texture",
+      "modelId": "jungle-9bf22a13e91a173a-4008965366582414806",
+      "pieces": 1,
+      "unresolvedPropertyClips": 0
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "recordedAt": "2026-10-28T15:58:09.919711+00:00",
+  "authority": "Scoped source/CPU integration plus browser cast observation; full fidelity remains active and unfulfilled.",
+  "checks": [
+    {
+      "command": "npm test",
+      "passed": 607,
+      "failed": 0,
+      "durationMs": 9340.501166,
+      "log": "/tmp/hok-angela-crossfade-runtime-tests.log",
+      "sha256": "60ccd4f606ce89e7f8fd2f222a2c2e0324fe422b1932b40cf9514f246994e939"
+    },
+    {
+      "command": "npm run build",
+      "result": "passed",
+      "viteSeconds": 4.51,
+      "log": "/tmp/hok-angela-crossfade-runtime-build.log",
+      "warning": "Existing chunk-size advisory",
+      "sha256": "dd16a6f2f10384462e5dc1ab7cbbceea9ff03527763a09f0f13e74a78fd31b31"
+    }
+  ],
+  "change": "Game Angela Idle\u2192Spell1 chooses conditional ordinary same-layer CrossFadeQueued entry, source adjusted fade duration and exact binary32 weight/FMA/channel accumulation. Seven Idle-only source-present channels preserve last local values after contributor deselection.",
+  "integrationFixtures": [
+    "Early blend writes114 local channels; after Idle falls below contribution threshold107 channels write and7 preserve.",
+    "Source bone-local results agree with authenticated two-state sampler across early fade, strict overshoot and later Spell1 playback.",
+    "Publicplay resets entry; Run/other predecessor cases retain prior single-clip policy; public inspector playback remains unscaled."
+  ],
+  "browser": {
+    "url": "http://127.0.0.1:5173/",
+    "observed": "Angela live cast; DOM source-card count5; screenshot shows cast pose before visible source fly window. No native differential claim.",
+    "warningErrorLogs": [],
+    "image": "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-s1-crossfade-cast.png",
+    "imageSha256": "516b744c8cb4bc74daf3680cbb97519ac37457e3c888fda0011d3cd19d163f4b"
+  },
+  "practicePolicies": [
+    "Eligible sole ordinary originalIdle atweight1/noactivefade only; browser explicitly chooses Unitylayer0 for both states, ordinary14200/event1066 and accepted controller path.",
+    "Browser mixer double clock drives source fade deltas; Idle wraps under existing browser loop policy. Native current controller/layers/absolute clocks remain unobserved.",
+    "No AGEleave/interruption/priority stack port; automatic Idle/Run recovery remains browser policy.",
+    "No native pose/clock differential admitted while Mac locked."
+  ],
+  "sourceSha256": {
+    "src/native-animation.ts": "ec2600d0855a2c214cec30dd06db7e1780a9e4687171fb7e80d06018007c499c",
+    "src/native-legacy-pose-player.ts": "57d39517c524d45bd0547c21b3d9a746a0084099c005ebd8ae47a0414f5d149c",
+    "src/native-legacy-crossfade.ts": "75856e3b848b2029e5007af1e4d170e9b35a52e3fb3d7a107dc4c2d14ab27521",
+    "src/native-legacy-pose.ts": "f0aef3bce289aa6c0920510dc05726ed12975834911ce54931d2e359d7133567",
+    "src/native-legacy-pose-profile.ts": "3b3332b6b8e27595700adac2f687dca8e3e745b3082f5b96ac9820b360322ded",
+    "src/native-angela-s1-animation.ts": "aaa0657eb02e2e3cd5b274394a7bd27f57b90640427bacf4f709ecc773b7e004",
+    "src/native-angela-s1-animation-profile.ts": "d4b6552b21056f31bfae2985b66889227db70f72625cfbaa545423f90d5edcc4",
+    "src/native-angela-s1-animation-entry.ts": "e0d641ea92d4758da0c3707cadbcfe05ca964c745795cab8326ce63585815d4f",
+    "tests/native-source-animator.test.mjs": "36a4bd705a11139888674229deea1e509b325ac2ca0d9607ab94b0f3ad647004",
+    "tests/native-legacy-crossfade.test.mjs": "1a8f7c2f3e8fccb520a3da7908e935ed74c587637c4333d6b7216b0fef765038",
+    "tests/native-angela-s1-animation-entry.test.mjs": "b6a498e91a80af754d43a6d403acf2cf821a616946183192dd44c0c3723c5205",
+    "public/reference/native-hero-animation/legacy-crossfade.json": "8c1aa5650d6686b9fbb0352da03e1e32b215a02d755c216aae04fdb9a1937e04",
+    "public/reference/native-combat/angela-s1-animation.json": "91bf999c28c7fef79b04b9d680130787f58a6a6a15a7162e493fb13d53da130d"
+  }
+}

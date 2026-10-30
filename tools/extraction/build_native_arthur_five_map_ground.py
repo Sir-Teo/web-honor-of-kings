@@ -1,0 +1,19 @@
+"""Whole actual-five-map ground callback, including null point local outputs."""
+from pathlib import Path
+import json,hashlib,struct
+ROOT=Path(__file__).resolve().parents[2];D=ROOT/'tools/extraction';g={'__file__':str(D/'build_native_arthur_prepared_ground.py')};s=Path(g['__file__']).read_text();exec(compile(s[:s.index('verts=list')],g['__file__'],'exec'),g)
+from unicorn.arm64_const import *
+from capstone import *
+u=g['u'];P=g['POINT'];H=g['HEIGHT'];META=g['META'];execute=g['execute'];W=g['W'];B=g['B'];Q=g['Q'];q=g['q'];INST=g['INST'];W(INST+0x2c,5);sha=lambda b:hashlib.sha256(b).hexdigest()
+# Restore actual five-map current conversion metadata (same source headers).
+CAP=Path('/Users/teodev/Developer/hok-reference/recovered/arthur-solo/five-map-admission-1029-an');cap=json.loads((CAP/'summary.json').read_text())
+for j,row in enumerate(cap['values']['rows']):
+ if row['key']in[5,6]:
+  mm=q(q(INST+0x10)+j*32+8);tt=q(mm+0x228);vt=q(tt);u.mem_write(tt,(CAP/('map-'+str(row['key'])+'-transform.bin')).read_bytes());Q(tt,vt)
+points=[f['positionRaw']for f in json.loads((ROOT/'public/reference/native-combat/arthur-single-map-point.json').read_text())['emulation']['fixtures']];points+=[[-9000,37,-20000],[-9000,-37,-20000],[-10000,37,-17000],[-10000,-37,-17000],[-16119,-37,-15768]];fixtures=[]
+for p in points:
+ u.mem_write(P,struct.pack('<3iBB',*p,0,1));W(H,23);u.mem_write(META,b'\x1b');execute(0x2385180,[P,H,META,129,0]);ok=bool(u.reg_read(UC_ARM64_REG_W0)&1);height=struct.unpack('<i',u.mem_read(H,4))[0];meta=u.mem_read(META,1)[0];fixtures.append({'positionRaw':p,'seedLocalHeight':23,'seedLocalMetadata':27,'callbackAccepted':ok,'localHeightAfter':height,'localMetadataAfter':meta,'pointUnchanged':list(struct.unpack('<3i',u.mem_read(P,12)))})
+assert any(f['callbackAccepted']for f in fixtures)and any(not f['callbackAccepted']for f in fixtures)
+m=Cs(CS_ARCH_ARM64,CS_MODE_ARM);ranges=[('Whole ground callback and local outputs',0x2385180,0x194),('Whole five-map point selection',0x35b3e24,0x498),('Original barycentric height',0x2388848,0x18c)]
+p={'schemaVersion':1,'scope':'Actual five-map core ground callback true/false, chosen retained primary geometry and current cached world-height0. No caller output seed assumptions.','dependencies':{str(p.relative_to(ROOT)):sha(p.read_bytes())for p in[ROOT/'public/reference/native-combat/arthur-five-map-core.json',ROOT/'public/reference/native-combat/arthur-prepared-ground.json']},'contract':['Whole2385180 initializes its local outHeight to pointY before querying; this occurs even when eventual boolfalse.','Null node returnsfalse, leaving metadata output untouched; localheight is pointY, not fabricated0.','Caller40fe714/40fe684 false-result handling decides whetherlocaloutputsarecopied tophysicalcallerargs. This helpermarksfalseoutputsUNUSABLE; itdoesnotinventcallerheight/meta.','Positive point uses source2388848 andactualinstalledA8/cachedworldY0, thenmetadata=mapframe0.','Actualfive-map core exclusions asboundbyarthur-five-map-core; farpoints/differentmasks/changedmaps remainunsupported.'],'emulation':{'engine':'Unicorn ARM64 host-only','targetInvocations':0,'registryMapCount':5,'groundOutputStubs':0,'actual':'Whole2385180→35b3e24→barycentric2388848→installedA8','fixtures':fixtures,'adapters':['Five actual metadatarecords; current5/6conversionheaders relocated','Chosen fullprimary geometry/grid and currentheightreceiverworld0; originalcodeoutputs are notstubbed','Syntheticstorage/refcounts/profiling adapters fromretainedoracle']},'code':[dict(label=l,rva=hex(a),length=n,sha256=sha(g['data'](a,n)),instructions=[dict(rva=hex(i.address),mnemonic=i.mnemonic,operands=i.op_str)for i in m.disasm(g['data'](a,n),a)])for l,a,n in ranges]}
+out=ROOT/'public/reference/native-combat/arthur-five-map-ground.json';out.write_text(json.dumps(p,indent=2)+'\n');print(sha(out.read_bytes()),len(fixtures),sum(f['callbackAccepted']for f in fixtures))

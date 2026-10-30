@@ -1,0 +1,20 @@
+# Hou Yi S1 extra-arrow Bezier kernel
+
+The eight retained A4B11/A4B12 programs contain nine motion leaves: A4B12s3 has separately gated ordinary and skin objects. The new `hou-yi-s1-bezier.json` decodes original AGE property bytes by their registered types. It fixes the earlier untyped empty scalar/vector parsing. A4B12s1 is authored at **14000**; every other retained extra leaf is **16000**. Signed controls are ±3000, ±2000 and ±1000. Normal leaves run to9966ms within10000ms objects; strengthened leaves run to3000ms. These windows do not guarantee a collision or lifetime independent of StopTrack/target validity.
+
+Fresh guarded registry capture `hou-yi-s1-bezier-1028-d` identifies AGE event factory39e2024 and template factory287b458. Event construction reaches2f05a00, installs47614c8 and embeds the shared context at+38. Its concrete enter/process methods reach2effc9c and2f019b8. The template constructor287b490 zeros controlY/Z, InMoveDir controls and bools, including acceleration, useMoveDistanceScale, fixEnd, parabola, explicit points and path rotation. Source events replace moveRotate withtrue and supply target/dest/speed/controlX. Sequential stable reads do not establish atomicity or current execution of this class.
+
+For the selected ordinary cubic branch, CBezier coefficient construction223a098..223a0ec and evaluator223a6cc..223adc8 are reproduced in `native-hou-yi-bezier.ts`. X/Z sampling reduces the squared fraction by GCD and applies rounded signed rational products in stages, including an intermediate int32 narrowing. Y interpolates linearly. The helper preserves native integer widths rather than using floating-point polynomial interpolation. The generator executes original ARM64 instructions in host Unicorn for138 fixtures, including non-axis paths, positive/negative controls, tiny fractions and exact endpoints; it never invokes the target. Another72 original native duration/strict-crossing fixtures validate the prepared no-acceleration clock.
+
+`prepareNativeBezierCubic` accepts already-resolved controls and common-cell positions. It does not establish their gameplay provenance. The ordinary source constructor normalizes the horizontal start→end chord, rotates that normalized direction by90 through the native rational angle table, and constructs first control=start+lateral*controlX/1000; the second control=end when the remaining controls arezero. This is a cubic curve, not a quadratic midpoint bulge. The fresh angle source maps90 to index1024 with initialized sin/cos entries10000/0 and denominators10000. `prepareNativeHouYiExtraBezier` now reproduces both native normalization stages, the exact quarter-turn and signed32 offset division. Another138 whole original-constructor fixtures cover all six controls and axis/non-axis/shifted inputs. Coordinate-cell and actor routing remain caller-owned.
+
+With positive speed and no acceleration/adjustSpeed, initial duration is trunc(initial integer horizontal chord length*1000/speed), not arc length. Process uses the event requested local time. Exact endpoint time is sampled without setting its parameter-exhaustion flag; strictly greater time sets it. Zero duration/distance can set arrival during entry and must not be passed to the fraction sampler. Other post-update checks or lifecycle cancellation can terminate earlier. With default fixEnd=false, a changed destination can update endpoint/height and rebuild coefficients from the original start; this does not itself recompute the original duration in the selected no-acceleration/no-distance-scale branch.
+
+The helper admits prepared common-cell ordinary control construction and cubic arithmetic, not full native extra-arrow motion. Actor and generation selection, precise target height/position mode, world-cell conversion, initialized-table version qualification, heading writes, endpoint/block checks, successful-hit callbacks, skin admission and scheduling are separate. No Game/view consumer was changed.
+
+Reproduce offline:
+
+```sh
+/Users/teodev/Developer/hok-reference/.venv/bin/python tools/extraction/build_native_hou_yi_bezier.py
+node --test tests/native-hou-yi-bezier.test.mjs
+```

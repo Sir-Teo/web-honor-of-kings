@@ -1,0 +1,2 @@
+// Generated conditional ordinary S1 resource request, not active pool identity.
+export const NATIVE_ANGELA_S1_PARTICLE_LOD_ADMISSION = {"proofSha256":"7cfb84fc8d5799ed65ec8bdcf06d2579bf65075bd2e6e6cb043878d0d465861e","ordinaryKind":2,"ordinaryMasksWithSkin":7,"ordinaryMasksWithoutSkin":6,"templateForceLod3":false,"capturedSourceActorForceLod":0,"ordinaryUpstreamLodArgument":5,"terminalPrimarySuffix":null,"qualityCacheBypassed":false,"terminalSelectionEstablished":false,"activeFinalPoolResourceObserved":false} as const;

@@ -1,0 +1,26 @@
+{
+  "apkVersion": "12.1.1.6",
+  "apkSha256": "1704febca36a0540b23780a7cf76bba5af9fff37f846444b4f8b55be11387e6f",
+  "manifestSha256": "a1eeb4385ad72c5450c68821093b677f95f2c99a3502c32da6f0cd5e50172632",
+  "sourceFilesVerified": {
+    "938473a1e1d9f090": "4b106f323bcbffd6f0eafbdfb3bc32da317e3cb3220128e616ddd47d7d00270c",
+    "c57c7453f7552dc8": "c9aca68917ae688852b26f94cfefb28878a60c98373f254af5856411b7587c6e",
+    "b907a5c24be2c609": "f9c8403fe0328453117196a6bf38a0898907ee984e61f4dcfc302988ba332336",
+    "b7730d1f8595c05c": "8c96f54d7d22782184d81b95b15dc010f2d63b4803afa95fa28424bef5976c62",
+    "30052bc9225d775e": "b76c7cd9f213787397b8e9f755900721e229db068ed36eae67dfbf5862f2290f",
+    "315a9a8343f4d09a": "6d440e6ce4c4f34bdc5897331593a383e601b949be8d2e10190b924817e2efec"
+  },
+  "streamFilesVerified": {
+    "680ca7a37a862c40": "3d6721e25f934eb292511e722319618fc6bc819823bbe0cfae18ceb3ca78372d",
+    "9710f473e5bbbdfd": "c95ea885a51c29d89921b74e2be3c5fd916bb87a50447c235dd5ad6379328ce5",
+    "0fdddf52fd153534": "34c1a3ad6c9dd6f19b7def35d61d1badb667496e0ef5ec984ebb281732bbd13c"
+  },
+  "pngsVerified": {
+    "/assets/native/utility-icons/HEAL1.png": "e9140b1ad14cc457374fd42418f0ad769e15495d85cb930d493c380c473e6380",
+    "/assets/native/utility-icons/900050.png": "c547f609b53ef7aacb06f00c0aac3b5a1401ded2485feb8afca439c1a57bb0ce",
+    "/assets/native/utility-icons/flash.png": "d66d67b0d375d2e49ad7c6df04b746b6aba7ec9642ab52f4ba1d11511ffb8e7c"
+  },
+  "uniqueRegistryPaths": 3,
+  "fullTextureExtentVerified": true,
+  "errors": []
+}

@@ -1,0 +1,390 @@
+{
+  "authority": "Shipped original ARM64 method bodies, exact metadata/native pointer joins, passive runtime receipts. No battle execution trace.",
+  "version": {
+    "apkVersion": "12.1.1.6",
+    "runtimeEffectiveAssets": "Startup log records automatic 12.1.1.6\u219212.1.1.7 patch merge; active asset version not assumed identical to APK.",
+    "librarySha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86",
+    "metadataSha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+    "activeFilesMatchRetainedLibraryAndMetadata": true
+  },
+  "proved": {
+    "rawHpAttackCountPreservingValueArray": true,
+    "rawEnergyCountPreservingActorStaticCopy": true,
+    "cooldownRawUnitForNativeUI": "milliseconds",
+    "originalPropertyUIBaseGrowth": "base + truncTowardZero(grow*(s_soulLevel-1)/10000)"
+  },
+  "unproved": [
+    "Active battle final HP/ATT/energy initialization including mode/hotfix overrides",
+    "Energy growth formula",
+    "Cooldown per-rank growth application, rank indexing, reduction order",
+    "Physical defense damage denominator602"
+  ],
+  "selectedHeroRows": [
+    {
+      "heroId": 142,
+      "rawBaseHP": 3328,
+      "rawBaseATT": 172,
+      "rawHpGrowth": 1959000,
+      "rawAtkGrowth": 94000,
+      "rawEnergy": 640,
+      "rawEnergyGrowth": 457143,
+      "computedOriginalPropertyUI": [
+        {
+          "soulLevel": 1,
+          "hp": 3328,
+          "attack": 172
+        },
+        {
+          "soulLevel": 2,
+          "hp": 3523,
+          "attack": 181
+        },
+        {
+          "soulLevel": 3,
+          "hp": 3719,
+          "attack": 190
+        },
+        {
+          "soulLevel": 4,
+          "hp": 3915,
+          "attack": 200
+        },
+        {
+          "soulLevel": 5,
+          "hp": 4111,
+          "attack": 209
+        },
+        {
+          "soulLevel": 6,
+          "hp": 4307,
+          "attack": 219
+        },
+        {
+          "soulLevel": 7,
+          "hp": 4503,
+          "attack": 228
+        },
+        {
+          "soulLevel": 8,
+          "hp": 4699,
+          "attack": 237
+        },
+        {
+          "soulLevel": 9,
+          "hp": 4895,
+          "attack": 247
+        },
+        {
+          "soulLevel": 10,
+          "hp": 5091,
+          "attack": 256
+        },
+        {
+          "soulLevel": 11,
+          "hp": 5287,
+          "attack": 266
+        },
+        {
+          "soulLevel": 12,
+          "hp": 5482,
+          "attack": 275
+        },
+        {
+          "soulLevel": 13,
+          "hp": 5678,
+          "attack": 284
+        },
+        {
+          "soulLevel": 14,
+          "hp": 5874,
+          "attack": 294
+        },
+        {
+          "soulLevel": 15,
+          "hp": 6070,
+          "attack": 303
+        }
+      ]
+    },
+    {
+      "heroId": 166,
+      "rawBaseHP": 3628,
+      "rawBaseATT": 175,
+      "rawHpGrowth": 3169000,
+      "rawAtkGrowth": 132000,
+      "rawEnergy": 0,
+      "rawEnergyGrowth": 0,
+      "computedOriginalPropertyUI": [
+        {
+          "soulLevel": 1,
+          "hp": 3628,
+          "attack": 175
+        },
+        {
+          "soulLevel": 2,
+          "hp": 3944,
+          "attack": 188
+        },
+        {
+          "soulLevel": 3,
+          "hp": 4261,
+          "attack": 201
+        },
+        {
+          "soulLevel": 4,
+          "hp": 4578,
+          "attack": 214
+        },
+        {
+          "soulLevel": 5,
+          "hp": 4895,
+          "attack": 227
+        },
+        {
+          "soulLevel": 6,
+          "hp": 5212,
+          "attack": 241
+        },
+        {
+          "soulLevel": 7,
+          "hp": 5529,
+          "attack": 254
+        },
+        {
+          "soulLevel": 8,
+          "hp": 5846,
+          "attack": 267
+        },
+        {
+          "soulLevel": 9,
+          "hp": 6163,
+          "attack": 280
+        },
+        {
+          "soulLevel": 10,
+          "hp": 6480,
+          "attack": 293
+        },
+        {
+          "soulLevel": 11,
+          "hp": 6797,
+          "attack": 307
+        },
+        {
+          "soulLevel": 12,
+          "hp": 7113,
+          "attack": 320
+        },
+        {
+          "soulLevel": 13,
+          "hp": 7430,
+          "attack": 333
+        },
+        {
+          "soulLevel": 14,
+          "hp": 7747,
+          "attack": 346
+        },
+        {
+          "soulLevel": 15,
+          "hp": 8064,
+          "attack": 359
+        }
+      ]
+    },
+    {
+      "heroId": 169,
+      "rawBaseHP": 3362,
+      "rawBaseATT": 166,
+      "rawHpGrowth": 2267000,
+      "rawAtkGrowth": 137000,
+      "rawEnergy": 600,
+      "rawEnergyGrowth": 428572,
+      "computedOriginalPropertyUI": [
+        {
+          "soulLevel": 1,
+          "hp": 3362,
+          "attack": 166
+        },
+        {
+          "soulLevel": 2,
+          "hp": 3588,
+          "attack": 179
+        },
+        {
+          "soulLevel": 3,
+          "hp": 3815,
+          "attack": 193
+        },
+        {
+          "soulLevel": 4,
+          "hp": 4042,
+          "attack": 207
+        },
+        {
+          "soulLevel": 5,
+          "hp": 4268,
+          "attack": 220
+        },
+        {
+          "soulLevel": 6,
+          "hp": 4495,
+          "attack": 234
+        },
+        {
+          "soulLevel": 7,
+          "hp": 4722,
+          "attack": 248
+        },
+        {
+          "soulLevel": 8,
+          "hp": 4948,
+          "attack": 261
+        },
+        {
+          "soulLevel": 9,
+          "hp": 5175,
+          "attack": 275
+        },
+        {
+          "soulLevel": 10,
+          "hp": 5402,
+          "attack": 289
+        },
+        {
+          "soulLevel": 11,
+          "hp": 5629,
+          "attack": 303
+        },
+        {
+          "soulLevel": 12,
+          "hp": 5855,
+          "attack": 316
+        },
+        {
+          "soulLevel": 13,
+          "hp": 6082,
+          "attack": 330
+        },
+        {
+          "soulLevel": 14,
+          "hp": 6309,
+          "attack": 344
+        },
+        {
+          "soulLevel": 15,
+          "hp": 6535,
+          "attack": 357
+        }
+      ]
+    }
+  ],
+  "cooldownExample": {
+    "skillId": 16610,
+    "rawBase": 8000,
+    "provedBaseDisplaySeconds": 8,
+    "rawGrowth": -600,
+    "rawGrowthWithLevel": 0,
+    "rankFormula": null
+  },
+  "evidenceArtifacts": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/skill-display-unit-instructions.json",
+      "bytes": 59870,
+      "sha256": "972b0d70927404d6aef81b3aee1a843858c35a0848b4873bff1807c4f36164eb"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/skill-display-unit-calls.json",
+      "bytes": 68820,
+      "sha256": "51c27420aab16728ce599850aa02a37f4983441dd4d7cb25cdd05d5ddebf9564"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/hero-skill-arithmetic-instructions.json",
+      "bytes": 87706,
+      "sha256": "71075808df6a600a8110ea119c1fc1b4c0117dbbb059f53fb8a9bfb5fd3f3004"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/hero-property-display-instructions.json",
+      "bytes": 124969,
+      "sha256": "2d875ffaa10f0e0642c493c8e4e16339451d4248332edeffcf8b60e0f2c80e5b"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/hero-value-population-instructions.json",
+      "bytes": 61946,
+      "sha256": "27d4c68346357a55b4617b793e07d5fb0a214ea85ce0de3f7d2f4e9ba05a71f7"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/hero-growth-instructions.json",
+      "bytes": 25316,
+      "sha256": "3d1d172246902c6d6336d36fadb8770fa8acc532fc741fb483597f85e84f6fdb"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/actor-static-builder-instructions.json",
+      "bytes": 41744,
+      "sha256": "4c3a4485c946f2c53b6fdc6fc65795296d7b9c4f796c99308de1bad75b352acb"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/actor-field-copy-instructions.json",
+      "bytes": 37198,
+      "sha256": "dc95792661006f5441f51b6ff36726c22804af72a6500c6948ec5bca5180a2f8"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/actor-field-copy-joined.json",
+      "bytes": 22890,
+      "sha256": "276f8958d548d6b72bfd7a1ebe48a79d322d5b8ac2089c67ee292856c58d2c76"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/hero-display-calculator-instructions.json",
+      "bytes": 18890,
+      "sha256": "6f49f4ccf329b0103f7cd96eca49668869ff1a0572758b9f8bbf9699c013a86f"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/value-data-init-instructions.json",
+      "bytes": 5933,
+      "sha256": "5b2fadc312e5fb14b73aabf32d794f0c48e135c7343fb6652afd7f4e4933ed34"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/value-setters-instructions.json",
+      "bytes": 2403,
+      "sha256": "bf819b6cf2352c98cdf0548162fdfea4d3b535f755bb5cebea6d17fed9dadbd8"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/cooldown-display-callers.json",
+      "bytes": 69947,
+      "sha256": "d2d6bd5f6556580ef93db99f1a76d5d7a15e0d4d95683671ea405d919a679836"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/cooldown-display-calls.json",
+      "bytes": 84688,
+      "sha256": "6284f212c5f89e92e7430f22d86d61b7304dfa802c98359b6ca1671386bc356b"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/cooldown-convert-slot-references.json",
+      "bytes": 4083,
+      "sha256": "39a04575426e3a4dd902d819617d5f492c94e5f9622dfc9fb53312d76878e779"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/native-method-map-expanded.sqlite",
+      "bytes": 48566272,
+      "sha256": "1b1ce784b17a2e47fc5b9385020c6aca11487c920af832ff38891a7c76873427"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/property-helper-fieldoffsets.bin",
+      "bytes": 8,
+      "sha256": "7b742c398b1a841a160d67298c4e11857acc1db71c3f90509722ca74733cb814",
+      "receipt": "/Users/teodev/Developer/hok-reference/android-runtime/property-helper-fieldoffsets.bin.json"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/hero-property-calculator-delegates.bin",
+      "bytes": 40,
+      "sha256": "6684642695747bf9a6722ca77d7970491749265736597749b90307cf897617a1",
+      "receipt": "/Users/teodev/Developer/hok-reference/android-runtime/hero-property-calculator-delegates.bin.json"
+    }
+  ],
+  "limits": [
+    "Code and metadata hashes match retainedAPK12.1.1.6; runtime startup merged12.1.1.7 assetdiff.",
+    "Original methods can be bypassed by hotfix guards.",
+    "Conditional computed UI results are not observed battle values.",
+    "Metadata virtual-slot joins are static dispatch correspondences; no dynamic instance invoked."
+  ]
+}

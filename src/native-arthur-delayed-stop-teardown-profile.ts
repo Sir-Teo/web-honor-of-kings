@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_DELAYED_STOP_TEARDOWN_SOURCE={"url": "/reference/native-combat/arthur-delayed-stop-teardown.json", "sha256": "fe035119fe07c281a043838c81d3c12ddfee1a1f88661453bf93ac58cbb15b3b"} as const;

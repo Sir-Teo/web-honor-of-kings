@@ -1,0 +1,28 @@
+{
+  "recordedAt": "2026-10-28T16:01:21.301245+00:00",
+  "scope": "Correct public default same-clip playback to clear conditional Game S1 entry/speed and one-shot policy. Earlier crossfade checkpoint remains historical.",
+  "checks": [
+    {
+      "command": "npm test",
+      "log": "/tmp/hok-angela-crossfade-public-runtime-tests.log",
+      "sha256": "171516d7fe8cbb54b29070bfa6f0af4f3fee23c2bfc32640fbf1eddf9a018ea7",
+      "passed": 608,
+      "failed": 0,
+      "durationMs": 7981.910209
+    },
+    {
+      "command": "npm run build",
+      "log": "/tmp/hok-angela-crossfade-public-runtime-build.log",
+      "sha256": "06e9167d8e13ee8043d72a0df9390d8ad8e60f54709409691b5d8cc50ef80daa",
+      "result": "passed",
+      "viteSeconds": 4.32
+    }
+  ],
+  "review": "Independent read-only source review reproduced public play(Spell1) shortcut issue; fix verified. No further defect found within declared browser clock/no-write policy.",
+  "sourceSha256": {
+    "src/native-animation.ts": "65af5a91fbf13ccad8398e243004816559d424c2233b4df5fe1c6341d4941e8b",
+    "src/native-legacy-pose-player.ts": "57d39517c524d45bd0547c21b3d9a746a0084099c005ebd8ae47a0414f5d149c",
+    "tests/native-source-animator.test.mjs": "de5e0fc95324558edc03927003872abc4a9d502086d6479a538ca682e6ae0d6f"
+  },
+  "nativeComparison": "Native window locked; no new native pose comparison. Full fidelity remains active."
+}

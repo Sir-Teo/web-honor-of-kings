@@ -1,0 +1,723 @@
+{
+  "schemaVersion": 1,
+  "scope": "Passive live tutorial169 MainTex CPU graphics-format and color-space getter inputs; GPU image format/binding not captured",
+  "context": {
+    "package": "com.levelinfinite.sgameGlobal.midaspay",
+    "pid": 3236,
+    "nativeUnityLoadBias": "0x7176451000",
+    "nativeMaterial": "0x7123eabe80",
+    "texturePropertyId": 5,
+    "texturePropertyName": "_MainTex",
+    "textureInstanceId": 68906,
+    "nativeTexture": "0x709048fb10",
+    "textureData": "0x709048a4d0",
+    "captureNonAtomic": true
+  },
+  "engine": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/libunity-valid.so",
+    "sha256": "85e7f264d19b79e356666b431e51d0f8a541062c7579d7baa53bd9d10fe39a31"
+  },
+  "metadata": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/global-metadata-o0.dat",
+    "sha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+    "GraphicsFormatTypeDefinition": 50085,
+    "enumDefaults": [
+      {
+        "name": "RGB_ETC2_SRGB",
+        "value": 119,
+        "fieldIndex": 362569,
+        "defaultDataFileOffset": 31781159,
+        "encodedBytesHex": "80ee"
+      },
+      {
+        "name": "RGB_ETC2_UNorm",
+        "value": 120,
+        "fieldIndex": 362570,
+        "defaultDataFileOffset": 31781161,
+        "encodedBytesHex": "80f0"
+      }
+    ]
+  },
+  "sourceCodeChecks": [
+    {
+      "name": "texture-material-getter",
+      "rva": "0x97babc",
+      "length": 40,
+      "liveEqualsSource": true,
+      "sha256": "a86c50ce7188667a9425fa5ca9b6cd3a6e1eb5b535307adbc3229e58414ef75b",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:02:34.799359+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7176dccabc",
+        "length": 40,
+        "sha256": "a86c50ce7188667a9425fa5ca9b6cd3a6e1eb5b535307adbc3229e58414ef75b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-material-getter.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "texture-material-tree-consumer",
+      "rva": "0xf358ec",
+      "length": 148,
+      "liveEqualsSource": true,
+      "sha256": "14562a9f1dada43cd109abcd81cbf083e33b427d6d0c35bc90302440a1c99efe",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:02:34.926200+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71773868ec",
+        "length": 148,
+        "sha256": "14562a9f1dada43cd109abcd81cbf083e33b427d6d0c35bc90302440a1c99efe",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-material-tree-consumer.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "texture-material-ID-consumer",
+      "rva": "0xf35b5c",
+      "length": 200,
+      "liveEqualsSource": true,
+      "sha256": "8b34c013d669e6c6edd19c5707a11cbfa6d7132aa438dad4e44967cdc5d21ff6",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:02:35.076060+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7177386b5c",
+        "length": 200,
+        "sha256": "8b34c013d669e6c6edd19c5707a11cbfa6d7132aa438dad4e44967cdc5d21ff6",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-material-ID-consumer.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "texture-format-getter",
+      "rva": "0x994604",
+      "length": 84,
+      "liveEqualsSource": true,
+      "sha256": "c9c4961aafa48771ab5345344d0acf6e80a0642c459b999dd0850012389e4bab",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:02:35.193830+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7176de5604",
+        "length": 84,
+        "sha256": "c9c4961aafa48771ab5345344d0acf6e80a0642c459b999dd0850012389e4bab",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-format-getter.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "texture-data-format-vfunction",
+      "rva": "0xd77664",
+      "length": 44,
+      "liveEqualsSource": true,
+      "sha256": "a27101bbdc52331823c356b94a3a9056084168ee2f8bc1ed7cb8edd42bac3ede",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:02:35.307841+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71771c8664",
+        "length": 44,
+        "sha256": "a27101bbdc52331823c356b94a3a9056084168ee2f8bc1ed7cb8edd42bac3ede",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-data-format-vfunction.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "texture-colorspace-getters",
+      "rva": "0x9936f0",
+      "length": 108,
+      "liveEqualsSource": true,
+      "sha256": "919197193dd20a6ec3cbebe5f7d4dbe88ea474d88ac47007459f96bd7ac796b9",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:02:35.424608+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7176de46f0",
+        "length": 108,
+        "sha256": "919197193dd20a6ec3cbebe5f7d4dbe88ea474d88ac47007459f96bd7ac796b9",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-colorspace-getters.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    }
+  ],
+  "observation": {
+    "rows": [
+      {
+        "address": "0x73b3ac8580",
+        "propertyId": 5,
+        "subId": 0,
+        "textureId": 68906,
+        "name": "_MainTex"
+      },
+      {
+        "address": "0x73b3ac8760",
+        "propertyId": 431,
+        "subId": 0,
+        "textureId": 0,
+        "name": "_EffectTex"
+      },
+      {
+        "address": "0x73b3ac8c10",
+        "propertyId": 557,
+        "subId": 0,
+        "textureId": 68904,
+        "name": "_LightTex"
+      },
+      {
+        "address": "0x73b3ac8440",
+        "propertyId": 1279,
+        "subId": 0,
+        "textureId": 0,
+        "name": "_NoiseFlow"
+      },
+      {
+        "address": "0x73b3ac8170",
+        "propertyId": 1280,
+        "subId": 0,
+        "textureId": 0,
+        "name": "_NoiseTex"
+      }
+    ],
+    "mainTex": {
+      "address": "0x73b3ac8580",
+      "propertyId": 5,
+      "subId": 0,
+      "textureId": 68906,
+      "name": "_MainTex"
+    },
+    "nativeTexture": "0x709048fb10",
+    "textureData": "0x709048a4d0",
+    "textureDataVtable": "0x717807c350",
+    "formatVfunction": "0x71771c8664",
+    "storedColorSpace": 1,
+    "textureSubtype": 0,
+    "objectMap": {
+      "table": "0x7130003d10",
+      "base": "0x71f67aeff0",
+      "mask": 262143,
+      "shift": 46
+    },
+    "receipts": [
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-material-anchor.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-tree-node-73b3ac8760.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-tree-node-73b3ac8580.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-tree-node-73b3ac8440.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-tree-node-73b3ac8c10.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-tree-node-73b3ac8170.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-property-name-5.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-property-name-431.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-property-name-557.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-property-name-1279.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-property-name-1280.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/unity-native-object-table-pointer.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/unity-native-object-table.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-object-map-bucket-0.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/main-texture-native.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/main-texture-data.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/main-texture-data-vtable.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-format-vfunction.bin.json"
+    ]
+  },
+  "nativeGetterPrediction": {
+    "graphicsFormatVirtualResult": {
+      "authority": "Source native getter computation from passive values, not invoked",
+      "dataVtableSlot": "0x70",
+      "targetRva": "0xd77664",
+      "backendPointerOffset": "0x40",
+      "backendPointer": "0x0",
+      "fallbackGraphicsFormatOffset": "0x68",
+      "graphicsFormat": 120,
+      "graphicsFormatName": "RGB_ETC2_UNorm",
+      "sRgbEnumAlternative": 119,
+      "textureSubtype": 0,
+      "texture2DFormatFinalGetterLegacyValue": 45,
+      "legacyMapping": "Texture2D.format maps virtual GraphicsFormat through native table1d3b1e0+format*80+24; legacy result45 is distinct from GraphicsFormat120."
+    },
+    "storedTextureColorSpace": {
+      "getterRva": "0x99373c",
+      "dataOffset": "0x4c",
+      "rawValue": 1
+    },
+    "activeTextureColorSpace": {
+      "getterRva": "0x9936f0",
+      "engineSingletonGlobalRva": "0x1cea0f0",
+      "engineSingleton": "0x7100043a30",
+      "engineColorSpaceOffset": "0x208",
+      "engineColorSpaceRaw": 0,
+      "getterResult": 0,
+      "sourceBranch": "If engine field is1, return stored texture field; otherwise return0."
+    }
+  },
+  "materialProof": {
+    "url": "/reference/native-lighting/tutorial-hero-material.json",
+    "sha256": "cdd9e42119a105e136bb88f0a468f1b6a5a3f11f60f1d539e6e22f3a2323beb4"
+  },
+  "captures": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-material-anchor.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:26.851549+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7123eabe80",
+        "length": 264,
+        "sha256": "ce6da48808e6af537fd84358339caf1f29c79a2a706b2040d121ef447bcf8673",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-material-anchor.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "a0f809787100000040a9feff3900e0110000000000000000149e050000000000020000000000000010a79d6f7000000058c3ea2371000000540901000208000002ecfeff000000008085acb3730000b46087acb3730000b4050000000000000090b3e3d3730000b49001e4d3730000b40c0000000000000000bfea237100000000000000000000000000000000000000d08aacb3730000b48080acb3730000b40b00000000000000efbeaddeefbeadde0000000000000000390000000000000000000000000000000100000000000000000000000000000039000000000000000000000000000000010000000000000000000000040000000101000000000000e0bfea2371000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-tree-node-73b3ac8760.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:26.987029+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x73b3ac8760",
+        "length": 56,
+        "sha256": "fb15069bc4965bab08942b1e5b7c21b221011d85424fbea2e8283b310e440969",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-tree-node-73b3ac8760.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "8085acb3730000b44084acb3730000b4d0beea237100000001000000af010000000000000000803f0000803f000000000000000000000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-tree-node-73b3ac8580.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:27.100501+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x73b3ac8580",
+        "length": 56,
+        "sha256": "62cb85232a865850391988ff12ec26d3076a55b4287c0986e59aa7ed5c40a89f",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-tree-node-73b3ac8580.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "000000000000000000000000000000006087acb3730000b401794d6105000000000000000000803f0000803f00000000000000002a0d0100"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-tree-node-73b3ac8440.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:27.212778+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x73b3ac8440",
+        "length": 56,
+        "sha256": "dfea62a6b0c9e391ea6207c53e8275f59816432839130931a215d341a9e7efc6",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-tree-node-73b3ac8440.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "108cacb3730000b47081acb3730000b46087acb3730000b4016e742fff040000000000000000803f0000803f000000000000000000000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-tree-node-73b3ac8c10.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:27.334456+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x73b3ac8c10",
+        "length": 56,
+        "sha256": "425898df6110be4ee1854d6e986cb5006338a1cc719583ec8c034fce5f80605a",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-tree-node-73b3ac8c10.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "000000000000000000000000000000004084acb3730000b4006e742f2d020000000000000000803f0000803f0000000000000000280d0100"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-tree-node-73b3ac8170.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:27.452977+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x73b3ac8170",
+        "length": 56,
+        "sha256": "172ac4b33dce8c8d598892f7ee44111789a4e4702aaa1741a3c2f6096fcf954e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-tree-node-73b3ac8170.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "000000000000000000000000000000004084acb3730000b4006e742f00050000000000000000803f0000803f000000000000000000000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-property-name-5.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:27.571151+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7130013c80",
+        "length": 80,
+        "sha256": "d9e8d2bec1a9273b7b62334b101ad4f143693be32e5a7b97e10367c8c8d37d90",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-property-name-5.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "5f4d61696e54657800000000000000005f466c697000000000000000000000005f466c69705f534700000000000000005f52656e6465726572436f6c6f720000003c0130710000000000000000000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-property-name-431.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:27.687784+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7130010340",
+        "length": 80,
+        "sha256": "05512c204e8257a7d8573a7339808f39ccca2463a6cb667896954136ef92360d",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-property-name-431.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "5f4566666563745465780000000000005f4564676557696474680000000000005f456467654d61736b546578000000005f456467654c69676874436f6c6f72005f45646765436f6c6f72000000000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-property-name-557.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:27.800389+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7130313e70",
+        "length": 80,
+        "sha256": "8694c26178cba07b2336075361bc29152999a4d9e3dadad6507d4ef7d1e595e6",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-property-name-557.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "5f4c69676874546578000000000000005f4c696768744d6170537461747573005f4c696768746d6170535400000000005f4c696768746d61705363616c6500005f4c696768746d617044697241646400"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-property-name-1279.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:27.939338+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x70d01fb270",
+        "length": 80,
+        "sha256": "9b568ba575d5e489814db459c8c5a325ca91cb5035bccb30abda10c8d9aaf537",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-property-name-1279.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "5f4e6f697365466c6f7700d07000000028b31fd07000000070008a93740000b460b21fd07000000090000000000000004269703030312f4269703030312050656c7669732f426970303031205370696e"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-property-name-1280.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:28.065948+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x70d01fbaa0",
+        "length": 80,
+        "sha256": "0927afe4dcd464e2a62014da2f91711bf23db26d4d69c287ed5f62b1607a0abb",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-property-name-1280.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "5f4e6f697365546578001fd07000000018bc1fd070000000000000000000000090ba1fd07000000090000000000000004269703030312f4269703030312050656c7669732f426970303031205370696e"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/unity-native-object-table-pointer.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:28.184099+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71781d78a0",
+        "length": 8,
+        "sha256": "a7e89bccb361fe348780517095e788d58d806be201385ecb281431cd0f4abcf5",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/unity-native-object-table-pointer.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "103d003071000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/unity-native-object-table.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:28.317300+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7130003d10",
+        "length": 24,
+        "sha256": "92a6fd9d387f70639d112a8be031e7c1fedcd6b9b8a40286596a8dc313cfa543",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/unity-native-object-table.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "f0ef7af6710000b4ffff0300000000002e0000000000703f"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-object-map-bucket-0.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:28.435416+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71f68beff0",
+        "length": 136,
+        "sha256": "22734a375923fc0e1b4da5cd7ffe26db03697a6b7e6d82bcf3681c0b3e82ed00",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-object-map-bucket-0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "ff00ffff00000000000000000000000000000000000000002878ffff00000000608db921710000006a77020000000000d0673202710000000000000000000000000000000000000008c3feff00000000b0d13623710000004ac20100000000007084a70171000000e80dfeff0000000000f42324710000002a0d01000000000010fb489070000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/main-texture-native.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:28.555254+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x709048fb10",
+        "length": 264,
+        "sha256": "04530306d2ec14c123b095496daa7622c2e68fb9253f94f40a05ed5364f6b358",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/main-texture-native.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "f0c10778710000002a0d01002b009016000000000000000000000000000000000000000000000000000000000000000098583a3071000000d0a44890700000000000000004000000000101000000000000000000000000000080000000000000a05486d070000000100400000000000021000000000000001800000000000000000000004a0000000000000000000000000000000000000000000000000000000000000000000000006024d0700000000400000000000000000100000000000000000000000000004c00000000000000000000000000000001000000000000000000000000000000d0a4489070000000000000000000000000800000000000000100000000000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/main-texture-data.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:28.682883+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x709048a4d0",
+        "length": 144,
+        "sha256": "b785afaaf9bb83c01e962ae96cb9c61afcb5eeeaabe1ae97b3b5218193d9e318",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/main-texture-data.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "50c30778710000002b00000001000000f55670767100000010fb489070000000010000000100000000000000000000000000000000000000cc01000000000000000000000000000000000000010000000000803b0000803b010000000200000000010000000100007800000071000000c8f94890700000000000000000000000c0a4489070000000c000000000000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/main-texture-data-vtable.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:28.799492+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x717807c350",
+        "length": 144,
+        "sha256": "0e44f20a7bd5f3375b2b74116653fb886b47e96db2240c733f0443ac576fab71",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/main-texture-data-vtable.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "ac841c777100000080851c777100000024411f7771000000bcc41b7771000000ccc41b7771000000d4c41b77710000004c5a0877710000004c5a08777100000024c41e77710000004c5a0877710000004c5a0877710000004c5a087771000000e4c41b77710000005c861c777100000064861c777100000010c51b7771000000dcc41b77710000004c5a087771000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-format-vfunction.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:28.921878+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71771c8664",
+        "length": 32,
+        "sha256": "1723ead51d0ee85949bb38ae1f01b8f6cbc3a9d292041814a2ce65ff1156ff39",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/texture-format-vfunction.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "e80300aa002040f9800000b4080040f9011140f920001fd6086940b9090b8052"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/unity-colorspace-setting-pointer.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:50.072156+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x717813b0f0",
+        "length": 8,
+        "sha256": "0c0894e2200da4ba9d370e40ba883d491192d7ec1c8970347ab39dfffa1c66bc",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/unity-colorspace-setting-pointer.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "303a040071000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/unity-colorspace-setting-value.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:00:50.203185+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7100043c38",
+        "length": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/unity-colorspace-setting-value.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "00000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/graphics-format-120-row.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:02:50.114599+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x717818e760",
+        "length": 80,
+        "sha256": "7ebb4417486331aecb0cda8dac4fa52aba6f849a4ca50bd45ca7c73b90e10846",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/graphics-format-120-row.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "0804040100000000010000000200000005000000080000007c00000078000000770000002d0000001d000000030000006026677671000000190000000000000000000000000000000000000000000000"
+    }
+  ],
+  "limits": [
+    "This is a native getter/source-format prediction from observed CPU state, not a captured GPU image/internalformat, texture sampling or bound draw.",
+    "UNorm120 rather thanSRGB119 supports preserving stored texels and the source shader manual decode; it does not independently prove driver sampling lacks every conversion.",
+    "StoredColorSpace1 and activeGetterResult0 are distinct fields/results; enum names alone are not used to infer GPU decoding.",
+    "MainTexID68906 association is exact material-tree/name-registry/native-object-map evidence, not a filename match.",
+    "No native/GL getter invocation, injection, interception, GPU state change or process freeze occurred.",
+    "One non-atomic tutorial snapshot does not establish normal-PvP or all-frame texture policy."
+  ]
+}

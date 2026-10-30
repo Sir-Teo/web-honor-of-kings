@@ -1,0 +1,472 @@
+{
+  "schemaVersion": 1,
+  "scope": "Conditional ordinary source SpawnObject2/3 input construction; target-request admission, active transforms and cells remain caller-owned",
+  "codeVersion": "12.1.1.6",
+  "dependencies": {
+    "hou-yi-s2.json": {
+      "path": "public/reference/native-combat/hou-yi-s2.json",
+      "sha256": "850a5938b4a87110da50a1353045b081630f5ac978b9c8f731478be2546caa88"
+    },
+    "angela-s1-spawn-space.json": {
+      "path": "public/reference/native-combat/angela-s1-spawn-space.json",
+      "sha256": "cb07cae26ac1717d94c203fc04cef70048531e6c60eebe79998913467eaa349f"
+    },
+    "angela-s1-spawn-context.json": {
+      "path": "public/reference/native-combat/angela-s1-spawn-context.json",
+      "sha256": "0dea71cdd73bf0637a159717a32486ffa2a7cd60f4df76f88976fadacde360af"
+    },
+    "skill-damage-types.json": {
+      "path": "public/reference/native-combat/skill-damage-types.json",
+      "sha256": "4a4e17910499a5a649caffa48cb4dff9385d831aa31b7f45e96d406dc587d4fe"
+    }
+  },
+  "source": {
+    "childKey": "59820797ab9fa604",
+    "sha256": "46aadb83662fc61748106b848634035642fad9c0f1892271838a8c21220ee7f2",
+    "tracks": [
+      {
+        "index": 2,
+        "typeHash": "0xb0bf3fe9",
+        "eventClass": "AGE::SpawnObjectDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 255,
+            "startMs": 0,
+            "durationMs": 1000,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 2,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 196,
+                "sourceByteOffset": 267,
+                "rawHex": "0002000000"
+              },
+              {
+                "name": "bTargetPosition",
+                "value": true,
+                "propertyIndex": 8,
+                "nativeType": "bool",
+                "nativeFieldOffset": 325,
+                "sourceByteOffset": 277,
+                "rawHex": "0001"
+              },
+              {
+                "name": "targetPosition",
+                "value": {
+                  "reference": "_TargetPos"
+                },
+                "propertyIndex": 9,
+                "nativeType": "VInt3",
+                "nativeFieldOffset": 76,
+                "sourceByteOffset": 284,
+                "rawHex": "010a0000005f546172676574506f73"
+              },
+              {
+                "name": "sightRadius",
+                "value": 3000,
+                "propertyIndex": 44,
+                "nativeType": "int32",
+                "nativeFieldOffset": 228,
+                "sourceByteOffset": 304,
+                "rawHex": "00b80b0000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 8,
+        "typeHash": "0xb0bf3fe9",
+        "eventClass": "AGE::SpawnObjectDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 972,
+            "startMs": 0,
+            "durationMs": 1000,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 3,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 196,
+                "sourceByteOffset": 984,
+                "rawHex": "0003000000"
+              },
+              {
+                "name": "bTargetPosition",
+                "value": true,
+                "propertyIndex": 8,
+                "nativeType": "bool",
+                "nativeFieldOffset": 325,
+                "sourceByteOffset": 994,
+                "rawHex": "0001"
+              },
+              {
+                "name": "targetPosition",
+                "value": {
+                  "reference": "_TargetPos"
+                },
+                "propertyIndex": 9,
+                "nativeType": "VInt3",
+                "nativeFieldOffset": 76,
+                "sourceByteOffset": 1001,
+                "rawHex": "010a0000005f546172676574506f73"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "defaults": {
+    "objectSpaceId": -1,
+    "translation": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "modifyDirection": true,
+    "bTargetPosition": true,
+    "contextOverride1ea": false
+  },
+  "position": {
+    "snapshot": "2dfdf74..fe0 resolves targetPosition property9 into component38 once on event enter. It does not independently freeze at button/cast time.",
+    "invalidParentBranch": "Default objectSpaceId\u22121 selects invalid action-actor handle.2e01b3c..ce0 withbTargetPosition145true adds component38 target to component48 zero translation using ordinary same-cell tagged arithmetic.",
+    "result": "resolved _TargetPos unchanged"
+  },
+  "forward": {
+    "initial": "Worker2dfeeac..f08 initializes direction from **[49b00b0]=(0,0,1000), with integer cell0 tags.",
+    "ordinaryValidSource": "2e01ce0..d3c defaultmodifyDirection156true validates executioncontextd0 andsource actor130. For actor248false(primaryphysicaltransform),2e022c8..d8 copies source250 Transform+90 tagged forward to output.",
+    "result": "Source physical forward at object spawn, not inherently normalized cast aim, target direction or render yaw.",
+    "invalidSourceControl": "Invalid source leaves initialized(0,0,1000); valid unchanged source is required by the public helper.",
+    "laterDefaults": "Remaining relevant authored modifiers/rotation/direction overrides are omitted/false; the full retained helper is executed in fixtures with those exact zero/default flags. Nondefault eye/block/rotation/context/cell branches excluded."
+  },
+  "nativeHandoff": {
+    "dependency": "angela-s1-spawn-space.json",
+    "chain": "2dff73c\u21923dd6d20 forwards computedposition/direction to ActorRoot init38761c0\u2192387771c. This does not establish a selected live collision component or render interpolation."
+  },
+  "fixtures": [
+    {
+      "resolvedTargetRaw": [
+        12345,
+        0,
+        -6789
+      ],
+      "sourcePhysicalForwardRaw": [
+        0,
+        0,
+        1000
+      ],
+      "validSource": true,
+      "outputPosition": [
+        12345,
+        0,
+        -6789,
+        0,
+        1
+      ],
+      "outputForward": [
+        0,
+        0,
+        1000,
+        0,
+        1
+      ]
+    },
+    {
+      "resolvedTargetRaw": [
+        12345,
+        0,
+        -6789
+      ],
+      "sourcePhysicalForwardRaw": [
+        1000,
+        0,
+        0
+      ],
+      "validSource": true,
+      "outputPosition": [
+        12345,
+        0,
+        -6789,
+        0,
+        1
+      ],
+      "outputForward": [
+        1000,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "resolvedTargetRaw": [
+        12345,
+        0,
+        -6789
+      ],
+      "sourcePhysicalForwardRaw": [
+        600,
+        0,
+        800
+      ],
+      "validSource": true,
+      "outputPosition": [
+        12345,
+        0,
+        -6789,
+        0,
+        1
+      ],
+      "outputForward": [
+        600,
+        0,
+        800,
+        0,
+        1
+      ]
+    },
+    {
+      "resolvedTargetRaw": [
+        12345,
+        0,
+        -6789
+      ],
+      "sourcePhysicalForwardRaw": [
+        -600,
+        0,
+        800
+      ],
+      "validSource": true,
+      "outputPosition": [
+        12345,
+        0,
+        -6789,
+        0,
+        1
+      ],
+      "outputForward": [
+        -600,
+        0,
+        800,
+        0,
+        1
+      ]
+    },
+    {
+      "resolvedTargetRaw": [
+        12345,
+        0,
+        -6789
+      ],
+      "sourcePhysicalForwardRaw": [
+        999,
+        0,
+        1
+      ],
+      "validSource": false,
+      "outputPosition": [
+        12345,
+        0,
+        -6789,
+        0,
+        1
+      ],
+      "outputForward": [
+        0,
+        0,
+        1000,
+        0,
+        1
+      ]
+    }
+  ],
+  "hostFixture": {
+    "engine": "Unicorn ARM64",
+    "originalFunction": "2e019f0, complete ordinary helper through first return2e0345c",
+    "stubs": [],
+    "explicitInputs": [
+      "resolved target vector; source physical forward",
+      "same cell0 integer tagged coordinates",
+      "no object-space parent; valid ordinary source unless invalid-source control",
+      "zero unused/default reference/motion/eye/block modifier fields"
+    ],
+    "targetInvocations": 0
+  },
+  "code": [
+    {
+      "name": "template defaults",
+      "rva": "0x28921d0",
+      "bytesHex": "0af0a752293540f90b008092680200f9280140f960c2843c60c2853cc93cffd060c2863c6082873c0101c03d6182883c0101c03d6182893c0101c03d625e00fd22cdc23dc83cfff0c93cfff06ac200b961828a3c6a32049162c28e3c0245c23dc83cffb06bd600b96bc20cf862c28f3c22f5c13d0111c33d686e0591292080526b420cf8cb3cffd05fb104b8420500ad090100792900c0d268f204912900e0f261d5c23d7fea00b97ffe0da9090900f9691205911f0100f9280080524109803d0a2080523f0100f9697a0591685a053968760539689205917faa02793f0100b92a090079000100ad",
+      "sha256": "45abd9bfe129e19a0a99b6fbf09ef4a505f08166294dc817ecc92e22a230b256",
+      "byteLength": 232
+    },
+    {
+      "name": "enter snapshots target/rotation/translation",
+      "rva": "0x2dfdf74",
+      "bytesHex": "800a40f995e20091d6e400b008fc453903300191c8000836c87e44f921018052e20314aa00013fd6e30300aa68a440296a0040f997ef00f01f010071a90a00b90855885aaa0200f9021d0972c0000054e80246f9e00315aae10303aa00013fd60300001408208052888a0079800a40f9956201910808463903c00191c8000836c87e44f921048052e20314aa00013fd6e30300aa68a440296a0040f91f010071a90a00b90855885aaa0200f9021d0972c0000054e80246f9e00315aae10303aa00013fd6030000140820805288ca0079800a40f9952201910804463903600191c8001036c87e44f941038052e20314aa00013fd6e30300aa68a440296a0040f91f010071a90a00b90855885aaa0200f9021d0972c0000054e80246f9e00315aae10303aa00013fd6030000140820805288aa0079",
+      "sha256": "3af8e762ef89e8a7fbd927c56ccf9a5a1eab373c62d0f0a85f451629838cc1f2",
+      "byteLength": 308
+    },
+    {
+      "name": "enter resolves objectSpaceId",
+      "rva": "0x2dfe14c",
+      "bytesHex": "800a40f9d6e40090750240f908f8453903300391c8002836c83e44f9a1008052e20314aa00013fd6e30300aa97e600d0610040b9e00315aae8fa41f900013fd6f50300aa",
+      "sha256": "09089dbcb0307523dce4c83cb2a33d479a50649996d38997bdbb59d91dbe9ffb",
+      "byteLength": 68
+    },
+    {
+      "name": "spawn worker initializes output and calls helper",
+      "rva": "0x2dfeeac",
+      "bytesHex": "88dd00d029008052081d40f9ffd208f8ff8700f9160140f988dd00d0085940f9e9570439c90a40b9ca0240f9080140f9000340f9e91301b9ea8700f9950240f9090940b90a208052080140f9032003910bf84539e90301b9e87f00f9ea0b0279eb000836c8e4009021008052e20313aa083d44f900013fd6e30300aa99e600d0610040b9e00315aa28fb41f900013fd60800eed2ff7f0ea9e87b00f9080040f9680100b4090d40b90a0840b93f010a6be10000540080c03ce87300f9e082863c090940b929050011090900b9c8e600d008fd46f9e1230491e2e30391e00313aae30314aa00013fd6",
+      "sha256": "5ecc96db339118253dc336b9b4d64111a3a6d342d978a9a79aa71a1f70db67d0",
+      "byteLength": 232
+    },
+    {
+      "name": "full conditional position/forward helper",
+      "rva": "0x2e019f0",
+      "bytesHex": "ff0303d1fe3300f9fc6f07a9fa6708a9f85f09a9f6570aa9f44f0ba9f60303aaf30302aaf50300aa086840f9f40301aaa80200b4090d40b9aada40b93f010a6b2102005409a94739e901003409d141398932003909d5413989360039097140b9083540f9890a00b9880200f9a86a40f909e147f8083d40f9696200f8680200f903030014a85240f9280600b4080d40b9a9aa40b91f01096ba1050054a00a40f90800c63903440591680df83768004039280e003468dd00f06add00f0e2430191081d40f9c90240f94a0146f9080140f920e940f969e600d0410140f90a0940b9080140f929fd47f9ea5b00b9e82b00f920013fd6e9ab4a2908208052eb2b40f93f010071e82b00792955895aeb0700f9221d0972ea1300b9a018005468ef00f0e0230091e1430191080146f900013fd6e8574039e817003568ef00f0e0230091087d47f900013fd6bc000014a00a40f908fc453903140591e8000036a8e400b001018052e20315aa084544f900013fd6e30300aa6800403968020034a8124139a95241391f01096ba0000054a816413948090034a856413908090034a9224729ab364929aa2240f9ac5240b96001090ba801080b89010a0b4a7d6092410109aa44000014a00a40f908fc453903180591e8001036a8e400b041018052e20315aa084544f900013fd6e30300aa68004039080c0034a86a40f9a85400b4090d40b9aada40b93f010a6b2154005409514239aa5241393f010a6ba00000540955423909280034a9564139c92700340a255129ab364929084940f9ac5240b960010a0b0b7d60928a01080ba801090b61010aaa3a010014a8e400b0e1028052e20315aa084544f900013fd6e30300aa6800403928f2ff35a00a40f90804463903480591e8000036a8e400b001038052e20315aa084544f900013fd6e30300aa68004039c8460034a856413988160034a02640f9a15240b9b500001468ef00f0a0e20091a122019108c547f900013fd608fc60d3ea03002a29fc60d32bfc68d30a7d60b3810a00b9893200398b3600398a0200f9a00a40f90808463903580591e8000036a8e400b001048052e20315aa084544f900013fd6e30300aa68004039884b0034a86a40f9484b00b4090d40b9aada40b93f010a6bc14a0054099940f9894a00b42a0d40b9083941b95f01086b014a0054284942b9282c0034283541f9095140b969230034091940f92905407919010014a00a40f90804463903480591e8000036a8e400b001038052e20315aa084544f900013fd6e30300aa6800403928010034a852413988320039a856413988360039a85240b9a92640f9880a00b9890200f9a00a40f90808463903580591e8000036a8e400b001048052e20315aa084544f900013fd6e30300aa6800403908450034e80315aa098d45b8a9440034090540b969440034096140f86aef00f0080140f9e00313aa017d8052696200f8680200f9488d41f900013fd619020014e82b0079e00740f9e11340b9a85240f9e02300f9e14b00b9094942b969010034093541f9285140b968010034281940f92a0940f909038052080140b908fd50d30929099b07000014002941f9e80300aa08000014290940f9e8031faaea0309aa0b038052087d0b9b406968f8280140f9090040f917410291284d40f900013fd669dd00f068ef00f0f80300aae10317aa291d42f9086541f9390140f9e00319aa00013fd668ef00f0e01b00f9e13b00b9e0030191e1c30091e20319aa087d41f9e30317aae40318aa00013fd6a85240f9f70300aaf80301aa094942b9e9000034083541f9095140b9c9000034091940f929054079040000140841099105000014e9031faa080940f90a03805228210a9b89ea00b0000140f928fd41f900013fd68832403901304039970200f9980a00b91f01016bc030005468ef00f0e00314aa08f545f900013fd68101001468ef00f0a0220191087d47f900013fd6a85240f9e01b00f9e13b00b9094942b969010034093541f9285140b968010034281940f92a0940f909038052080140b908fd50d30929099b07000014002941f9e80300aa08000014290940f9e8031faaea0309aa0b038052087d0b9b406968f8280140f9090040f918410291284d40f900013fd668dd00f07aef00f0f90300aae10318aa081d42f9496741f9170140f9e00317aa20013fd67bef00d0e00700f9e11300b9e0c30091e1230091e20317aa687f41f9e30318aae40319aa00013fd6a85240f9f80300aaf90301aa094942b9e9000034083541f9095140b9c9000034091940f929054079040000140841099105000014e9031faa080940f90a03805228210a9b9cea0090000140f988ff41f900013fd68832403901304039980200f9990a00b91f01016ba000005468ef00d0e00314aa08f545f900013fd6a00a40f90804463903500591e8001836a8e4009061038052e20315aa084544f900013fd6e30300aa68004039080a0034a85240f9094942b9e9000034083541f9095140b9c9060034091940f92905407934000014084109913500001469ef00d000210291a122019128c547f900013fd608fc60d3ea03002a29fc60d32bfc68d30a7d60b3810a00b9893200398b3600398a0200f9a00a40f908fc4539031c0591e8001836a8e4009061018052e20315aa084544f900013fd6e30300aa68004039a96a40f9c800003428e149f8294d40f9686200f8690200f93c010014289940f9482700b40a0d40b9293941b95f01096bc1260054094942b929a50034083541f9095140b9e9dcff35e9031faa080940f90a03805228210a9b40000014e9031faa080940f90a03805228210a9b000140f988ff41f900013fd6a85240f989e200d0e10314aa087941f902e141b9288946f900013fd628fc60d329fc68d3800200f9810a00b98832003989360039a00a40f90804463903540591e8002036a8e4009081038052e20315aa084544f900013fd6e30300aa68004039e8180034a00a40f9d80240f90804463903500391e8002836a8e40090a1038052e20315aa083d44f900013fd6e30300aa68e600d0610040b9e00318aa08f941f900013fd6080040f9a81600b4090d40b90a0840b93f010a6b21160054094942b989010034083541f9095140b969010034091940f9290540790900001428410991080140f9096149f8084940f9e4fdff170841099105000014e9031faa080940f90a03805228210a9b000140f988ff41f900013fd6a85240f9f80300aa094942b9e9000034083541f9095140b9c9000034091940f929054079040000140841099105000014e9031faa080940f90a03805228210a9b000140f988ff41f900013fd609334039e10300aa083040393f01086b61000054293440390500001409374039c901003429344039890100340a2f40292cb840290d0b40b92f0040b96b010c4ba1010e4b40010f4b011d60b3211d58b3607d60b30500001468ef00d0e00318aa08d547f900013fd6a80a40f9e08700a9090546390361039109013036a9e40090e00308aac1038052e20315aa293d44f920013fd6e30300aa68ef00d0610040b9e0230091089541f900013fd6e85340392a7c4092e95740398b3240390a1d60b32a1d58b37f01086be02b03a9800000548a364039aa0100348901003409fc60d34800003488320039882a40298b0a40b90801000b4901090b6a01010b882600298a0a00b90600001468ef00d0e1c30091e00314aa08ad47f900013fd668ef00d0e0230091017d8052088d41f900013fd6a00a40f90804c63903900191e800f836a8e40090e1038052e20315aa087d44f900013fd6e30300aa680040f9690840b9ea574039e82300f9e94b00b98a000034e00740f9e11340b90500001468ef00d0e0230091081d46f900013fd668dd00d0081d40f9e01300f9e12b00b9e1830091e00317aa180140f9486741f900013fd6687f41f9e02b00f9e15b00b9e0030191e1430191e3830091e20317aae40318aa00013fd688364039e02b00f9e15b00b948010034882640298a0a40b90bfc60d30801000b29010b0b4a01010b882600298a0a00b90600001468ef00d0e1430191e00314aa08a547f900013fd6a00a40f90808463903580591e8000036a8e4009001048052e20315aa084544f900013fd6e30300aa68004039a8020034a85240f9094942b9e9000034083541f9095140b9c9000034091940f929054079040000140841099105000014e9031faa080940f90a03805228210a9b080140f9096149f8084940f9696200f8680200f9a00a40f90828463903f40591e8002036a8e40090810c8052e20315aa084544f900013fd6e30300aa6800403948030034a85240f9095940f9090100b42a0d40b90bb940b95f010b6b6100005429d940b902000014e9031f2a088143b9ff1300b90801090b89364039ff230129a9000034890640b92801080b880600b90600001468ef00d0e1230091e00314aa08a547f900013fd6fb0315aa600f41f808084639035c0591e8001036a8e4009041048052e20315aa084544f900013fd6e30300aa680040397cef00d028020034600340f90808463903700391e8001836a8e4009061048052e20315aa083d44f900013fd6e30300aa610040b9e00313aa88a741f900013fd6600200f9610a00b9600340f90824463903e00591e8002036a8e40090810b8052e20315aa084544f900013fd6e30300aa680040398802003468dd00d0600340f9085940f903c0049109244639170140f9e9002836a8e40090a10b8052e20315aa083d44f900013fd6e30300aa610040b9e00317aa88a741f900013fd6600200f9610a00b9600340f908fc453903200591e8002036a8e4009081018052e20315aa084544f900013fd6e30300aa6800403968030034600340f90808463903580591e8000036a8e4009001048052e20315aa084544f900013fd6e30300aa68004039e8010034e80315aa098d45b80a0940b929010a2a49010034096140f86aef00d0080140f9e00313aa017d8052696200f8680200f9488d41f900013fd6600340f908fc453903240591e8002836a8e40090a1018052e20315aa084544f900013fd6e30300aa68004039e8060034a86a40f9a80600b4090d40b9aada40b93f010a6b21060054099940f9e90500b42a0d40b90b3941b95f010b6b6105005420b940f9200500b40a0c40b9297941b95f01096ba104005489e900f002c940b9e10314aa2300805224008052288d47f900013fd6a0030037a86a40f9089940f9094942b9e9000034083541f9095140b9c9000034091940f929054079040000140841099105000014e9031faa080940f90a03805228210a9b89ea0090000140f928fd41f900013fd608304039883200390834403988360039080840b9090040f9880a00b9890200f9600340f908fc453903280591e8003036a8e40090c1018052e20315aa084544f900013fd6e30300aa68004039a8050034a86a40f9680500b4090d40b9aada40b93f010a6be10400540900eed2009940f9ffff00a9e90f00f9400400b4090c40b90a3941b93f010a6bc103005408e10491e00700f90001c03de003813c0824412908050011080800b9e81340b93f01086b2101005428e700d0a06a40f908fd44f9e2230091e10313aa00013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6600340f908fcc539032c0591e800f836a8e40090e1018052e20315aa084544f900013fd6e30300aa68004039e8020034a86a40f9a80200b4090d40b9aada40b93f010a6b21020054099940f9e90100b42a0d40b9083941b95f01086b6101005420b940f9200100b4080c40b9297941b91f01096ba100005488e900f0e10313aa089547f900013fd6600340f908f8c53903100591e800f836a8e40090e1008052e20315aa084544f900013fd6e30300aa6800403948100034a86a40f9081000b4080d40b9a9da40b91f01096b810f0054600340f908fc453903180591e8001036a8e4009041018052e20315aa084544f900013fd6e30300aa6800403908010034a86a40f96936403917a1019109030034600240f9610a40b919000014a85240f9e80c00b4090d40b9aaaa40b93f010a6b610c0054a96a40f90a4942b937a10191ea500034093541f9285140b9e8500034281940f92a0940f909038052080140b908fd50d30929099b8302001468ef00d0e00313aa081d46f900013fd688364039e02b00f9e15b00b988000034800240f9810a40b90500001468ef00d0e00314aa087d47f900013fd668dd00d069ef00d0081d42f9e02300f9e14b00b9e1430191180140f9286541f9e00318aa00013fd668ef00d0e00700f9e11300b9e1230091e3430191e4030191087d41f9e00317aae20318aa00013fd668dd00d029008052e2230091e3ff9f52081d40f9e957003989e200d0ff0700f9e01b00f9e0c30091080140f9ffd300f8e13b00b9292946f9e18300910a0940b9080140f9ff830039ea1300b9e80700f920013fd6a0000037e81b40f9e93b40b9e80700f9e91300b9e93340b9ea0b40b9e88340393f010a6be853003941010054e93b40b9ea1340b93f010a6bc1000054e93740b9ea0f40b93f010a6be9179f1a02000014e9031f2aea0740f988320039e81340b9e9570039893600398a0200f9880a00b9600340f90820463903c80591e8001036a8e40090410a8052e20315aa084544f900013fd6e30300aa68004039c80c0034600340f90820463903a00491e8002036a8e40090810a8052e20315aa083d44f900013fd6e30300aa680040b9d9ef00d017791f53281b42f9e003172a00013fd6f803002a281b42f9e003172a00013fd6f703002a600340f90820463903a0049128012036a8e40090810a8052e20315aa083d44f900013fd6e30300aaa00a40f908204639183f0012790040b903a0049128012036a8e40090810a8052e20315aa083d44f900013fd6e30300aaa00a40f9082046391903194b780040b90390049128011836a8e40090610a8052e20315aa083d44f900013fd6e30300aaa00a40f908204639690040b9f73e001203a00491397d191be8002036a8e40090810a8052e20315aa083d44f900013fd6e30300aa680040b9f702184b890240b9280fc81a2801080b880200b9600340f9082046390390049128011836a8e40090610a8052e20315aa083d44f900013fd6e30300aaa00a40f908204639690040b903a00491377d171be8002036a8e40090810a8052e20315aa083d44f900013fd6e30300aa680040b9890a40b9e80ec81a2801080b880a00b9600340f90820463903cc0591e8002836a8e40090a10a8052e20315aa084544f900013fd6e30300aa68004039a8030034a86a40f9680300b4090d40b9aada40b93f010a6be1020054099940f9a90200b42a0d40b90b3941b95f010b6b2102005420b940f9e00100b40a0c40b9297941b95f01096b6101005489e900f001c940b9280d47f900013fd6880240b9890a40b90801000b2901010b880200b9890a00b9600340f908144639039c059108011836a8e4009061078052e20315aa084544f900013fd6e30300aaa00a40f968004039280200340814463903a00591e8002036a8e4009081078052e20315aa084544f900013fd6e30300aa68004039b7ee00b06804003468dd00b008f947f9180140f9330000140810463903840591e8001836a8e4009061068052e20315aa084544f900013fd6e30300aa6800403908060035600340f90818463903a80591e8001036a8e4009041088052e20315aa084544f900013fd6e30300aa6800403988040034a8e600d0e00315aae10314aae20316aa080547f900013fd61d0000148836403988000034800240f9810a40b90500001468ef00b0e00314aa087d47f900013fd668dd009008f947f9e01b00f9e13b00b9180140f9080340f908ad41f900510c91e8f640f900013fd600150034ff1b00f9ff3b00b9080340f908ad41f900510c91e8f640f900013fd620070034600340f90820463903c40591e800003688e400f0010a8052e20315aa084544f900013fd6e30300aa6800403968020034a85e40f9280200b4090d40b9aac240b93f010a6ba101005409b940f9690100b42a0d40b9087941b95f01086be100005468ed00d0202540f9820e40a92100805208dd42f900013fd6600340f90828463903ec0591e800003688e400f0010c8052e20315aa084544f900013fd6e30300aa68004039e8040034680640b9a8040034680240b9690a40b90801092a6803003568dd00b0080140f9080140f9096140f8080140f9696200f8680200f919000014080340f949e5009081324039005542f928d141f900013fd6080040f928f8ffb4090d40b90a0840b93f010a6ba1f7ff5489364039171140f9e9160034800240f9810a40b9b800001468ef00b07f0600b9e00313aa017d8052088d41f900013fd6600340f90828463903f00591e800083688e400f0210c8052e20315aa084544f900013fd6e30300aa680040394803003469dd00b0c80240f96ae60090e2230091294d46f900e940f948e547f9210140f900013fd600020036e80b40b91f090071a1010054880240b9e00313aa890a40b981168052e803084b880200b9e803094b89a741f9880a00b920013fd6600200f9610a00b9600340f90800463903300591e800003688e400f001028052e20315aa084544f900013fd6e30300aa68004039a80e0034600340f9d60240f90800463903400391e800083688e400f021028052e20315aa083d44f900013fd6e30300aa68e600b0610040b9e00316aa08f941f900013fd6080040f9680c00b4090d40b90a0840b93f010a6be10b0054094942b929060034083541f9095140b909060034091940f9290540792e000014a86a40f908ebffb4080d40b9a9da40b91f01096b81eaff54080340f949e5009081324039005542f928d141f900013fd6080040f988e9ffb4090d40b90a0840b93f010a6b01e9ff54091140f9c9e8ffb42a0d40b9082940b95f01086b41e8ff54a86a40f9aae90090202940f9e1c3009102c1049148dd45f900013fd6a0170036e0230091e1c300917a1a5594e82b4079e90740f9ea1340b9881a0079890200f98a0a00b930ffff170841099105000014e9031faa080940f90a03805228210a9b69ea00f0000140f928fd41f900013fd688324039093040393f01086b61000054893640390500001409344039c901003489364039890100340a2c40298cba40290d0840b98f0240b96b010c4ba1010e4b40010f4b011d60b3211d58b3607d60b30500001468ef00b0e10314aa08d547f900013fd668ef00b0600200f97f86002929fc60d3e00313aa017d8052088d41f9691a007900013fd6f44f4ba9f6574aa9f85f49a9fa6748a9fc6f47a9fe3340f9ff030391c0035fd6",
+      "sha256": "284bb0d68968da16fa98c32091443e400cfaaf3bd2a7d19f7047c687bd8e593b",
+      "byteLength": 6768
+    }
+  ],
+  "captures": {
+    "spawn-initial-direction-cell": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:27:15.628113+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff8760b0",
+        "length": 8,
+        "sha256": "5c1209ff19463426b4f65ca77e26d1454e323fcd45f766c4fc48001de639b3a9",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/spawn-initial-direction-cell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "08e1abff72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:27:17.545361+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff8760b0",
+        "length": 8,
+        "sha256": "5c1209ff19463426b4f65ca77e26d1454e323fcd45f766c4fc48001de639b3a9",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/spawn-initial-direction-cell-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "spawn-initial-direction-pointer": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:27:16.062674+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffabe108",
+        "length": 8,
+        "sha256": "c0bfb67668bc8ae6015e3678aaf2ba60e70d300c7f67fa819c5e46663c857296",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/spawn-initial-direction-pointer.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "1071acff72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:27:17.139406+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffabe108",
+        "length": 8,
+        "sha256": "c0bfb67668bc8ae6015e3678aaf2ba60e70d300c7f67fa819c5e46663c857296",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/spawn-initial-direction-pointer-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "spawn-initial-direction-value": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:27:16.352688+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffac7110",
+        "length": 12,
+        "sha256": "2503ba7f2cdfb5823b3b969d19c48d7b753d53d807a0982cd89e749233c2b55d",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/spawn-initial-direction-value.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "0000000000000000e8030000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:27:16.659306+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffac7110",
+        "length": 12,
+        "sha256": "2503ba7f2cdfb5823b3b969d19c48d7b753d53d807a0982cd89e749233c2b55d",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/spawn-initial-direction-value-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    }
+  },
+  "limits": [
+    "No claim currentTargetPos request is legally targetable or the same as cast-time click; root request-kind mapping remains independent.",
+    "Actor2 andactor3 events snapshot separately when they enter; same-time ordering and caster motion between them remain explicit.",
+    "Caller must supply unchanged source context130 and physical forward, not derive it from UI/render yaw without a declared browser policy.",
+    "Physicalshape/commonframe installation, nonzero cells/float tags and overridden execution1ea require separate branches.",
+    "No active cast/quality sampled and no Game/target/UI edits."
+  ]
+}

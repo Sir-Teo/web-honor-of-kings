@@ -1,0 +1,749 @@
+{
+  "schemaVersion": 1,
+  "scope": "Passive stationary onboarding tutorial hero169; not a normal PvP spawn/facing policy",
+  "context": {
+    "package": "com.levelinfinite.sgameGlobal.midaspay",
+    "pid": 3236,
+    "gameRoot": "0x718ec47000",
+    "actorRoot": "0x719067ea48",
+    "actorGeneration": 9,
+    "actorLinker": "0x706f9e0000",
+    "nativeUnityLoadBias": "0x7176451000",
+    "captureNonAtomic": true,
+    "tutorialPublisherPatch": "7; retained model source originally APK6"
+  },
+  "engine": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/libunity-valid.so",
+    "sha256": "85e7f264d19b79e356666b431e51d0f8a541062c7579d7baa53bd9d10fe39a31"
+  },
+  "observation": {
+    "rootHolder": "0x718ec47000",
+    "gameObject": "0x71227cdd60",
+    "componentArray": "0x71302e3c90",
+    "nativeTransform": "0x71227cde10",
+    "hierarchy": "0x7124dd2ff0",
+    "recordTable": "0x7124dd3080",
+    "parentTable": "0x7124dd5de0",
+    "chainChildToRoot": [
+      {
+        "index": 1,
+        "parent": 0,
+        "rawHex": "000000000000000000000000000000000000000000000000000000000000803f0000803f0000803f0000803f00000000",
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "index": 0,
+        "parent": -1,
+        "rawHex": "b91e57c200000000a57057c20000000000000000c8f0c63e0000000086e26b3fffff7f3f0000803f0000803f00000000",
+        "position": [
+          -53.78000259399414,
+          0.0,
+          -53.86000442504883
+        ],
+        "quaternion": [
+          0.0,
+          0.38855576515197754,
+          0.0,
+          0.9214252233505249
+        ],
+        "scale": [
+          0.9999999403953552,
+          1.0,
+          1.0
+        ]
+      }
+    ],
+    "renderer": {
+      "address": "0x71227ce460",
+      "gameObject": "0x71227ce2c0",
+      "transform": "0x71227ce370",
+      "index": 2,
+      "parent": 1,
+      "rawHex": "0000008000000000000000000000803ff40435bf0000000000000080f404353f0000803f0000803f0000803f00000000",
+      "position": [
+        -0.0,
+        0.0,
+        0.0
+      ],
+      "quaternion": [
+        -0.7071068286895752,
+        0.0,
+        -0.0,
+        0.7071068286895752
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "receipts": [
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/root-holder.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/model-gameobject.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/model-components.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/model-transform.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/model-hierarchy.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/transform-record-1.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/transform-parent-1.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/transform-record-0.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/transform-parent-0.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/body-renderer.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/body-gameobject.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/body-components.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/body-transform.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/body-transform-record.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/body-transform-parent.bin.json"
+    ]
+  },
+  "captures": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/root-holder.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:55:11.450148+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffac6f50",
+        "length": 8,
+        "sha256": "0788907c7939f8692ac0a2b0aeb490bbe082a2ea4a9f2f71a2bc8af4c3b84505",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/root-holder.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "0070c48e710000b4"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/model-gameobject.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:55:11.574191+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71227cdd60",
+        "length": 128,
+        "sha256": "680da4a2fdacd135caa7fd8f258014385ecb76e6c76626d1943b0543790abf6f",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/model-gameobject.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "309a0778710000000cecfeff3900e00f0000000000000000848f0400000000000200000071000000f0dc28d371000000903c2e30710000003900000071000000020000000000000004000000000000000a00000000000101000000000000000018c93b3071000000b8e87c227100000018cfea237100000060dd7c2271000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/model-components.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:55:11.690929+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71302e3c90",
+        "length": 64,
+        "sha256": "0095d8fc01b2185b451efe75402615c5523502e45e7405e5d58e596132830252",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/model-components.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "7c0000007100000010de7c2271000000040000003120507200df7c227100000042617365204c617965722e4c7642755f666c795f7370656c6c30320000000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/model-transform.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:55:11.809092+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71227cde10",
+        "length": 152,
+        "sha256": "605596bd7726c28ce64cd8bc22b3d444b4b97d35936a08e172efe129f952b1ee",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/model-transform.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "60170878710000000aecfeff3900800f00000000000000008c8f0400000000000200000000000000e0dc28d37100000060dd7c2271000000f02fdd2471000000010000000000000094fda83c0000803f060000bff4ffff3ef4ffff3e0600003f0000803f0000803f0000803fa0f63030502e373071000000390000000000803f03000000000000000600000000000000e02edf2171000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/model-hierarchy.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:55:11.923162+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7124dd2ff0",
+        "length": 48,
+        "sha256": "f0f17760029fbb9294b05b2d78bb7e85afff37e97da47017f07b796ae90929c4",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/model-hierarchy.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "000000000000000000000000740000b4f20000006b0000008030dd2471000000e05ddd2471000000a861dd2471000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/transform-record-1.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:55:12.039716+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7124dd30b0",
+        "length": 48,
+        "sha256": "558e8ded110babbc5b49b9e3f7e29887dd623a36fbfd2de7488a29294d60d73e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/transform-record-1.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "000000000000000000000000000000000000000000000000000000000000803f0000803f0000803f0000803f00000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/transform-parent-1.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:55:12.163977+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7124dd5de4",
+        "length": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/transform-parent-1.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "00000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/transform-record-0.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:55:12.286257+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7124dd3080",
+        "length": 48,
+        "sha256": "3282034405b88564fadff03f99d0b4224e90278fc0408a5daf71029e93ed5491",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/transform-record-0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "b91e57c200000000a57057c20000000000000000c8f0c63e0000000086e26b3fffff7f3f0000803f0000803f00000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/transform-parent-0.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:55:12.405274+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7124dd5de0",
+        "length": 4,
+        "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/transform-parent-0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "ffffffff"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/body-renderer.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:55:12.520235+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71227ce460",
+        "length": 592,
+        "sha256": "86e9e7ca37053fe1bf37c883894da8b9f23d9787e53bee79efcfa46a815fd3c0",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/body-renderer.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "48dd07787100000002ecfeff3900200e50cc672271000000ac8f0400000000000200000029ac383ca0dc28d371000000c0e27c2271000000c0de0778710000007014a03e3f2873bfb30903bc000000007d446f3fdc469e3e94f633be000000007a772d3eb072423dd9017c3f00000000acd456c2f3ca903f477557c20000803f803b5ebcf4f37fbf4b3b5ebc000000004efc343f80249dbc8efc343f00000000150535bf20823eb1d204353f00000000985f5fc2d56a963fc1bb5dc20000803fbc6a57c2a1c8823fd25c55c2e42ba33f1965cd3f625ad13fc0f75c3dca9686be80acf83e12e5b43ff7a51c3f9637c53f0000000000e6ffff000000000080008000f0ffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000803f000000000000803fd0ea6d900000000000000000000000000000803ff40435bf0000000000000080f404353f0000803f000000000000803f00000000ffffffff00000000000000000200000003000000040000000500000006000000070000000000803f0000803f00000000000000000000803f0000803f0000000000000000ffffffff42b52c0001000000000000001000000000000000000000000000000000000000000000001a00000070a57d2271000000390000001e000000010000000000000002000000000000004f000000020000000000000000000000390000002800000000000000000000000100000000000000000000000000000039000000020000000000000000000000010000000000000000000000ffffffff"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/body-gameobject.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:55:12.644479+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71227ce2c0",
+        "length": 128,
+        "sha256": "e3800e955e363e4d49593765dc5aa22ff96588663baab2732dcfa820aa2d056b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/body-gameobject.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "309a07787100000006ecfeff3900e00f0000000000000000049b05000000000002000000f4f27d3330ad9d6f70000000900438307100000039000000c06c2790020000000000000004000000000000000a000000234e01010000000000000000380f2c307100000060beea237100000058277f2271000000c0e27c2271000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/body-components.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:55:12.763952+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7130380490",
+        "length": 32,
+        "sha256": "d54212f462caf53559bb0d429d3cd0539517e653e8f2dcf40f196437681fce1c",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/body-components.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "7c0000007100000070e37c2271000000710000000000000060e47c2271000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/body-transform.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:55:12.879859+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71227ce370",
+        "length": 152,
+        "sha256": "6ef1e54b3635b26b07a619a5515d15bf82e74fb7d54526811e8b926258a99707",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/body-transform.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "601708787100000004ecfeff3900800f0000000000000000fc9a050000000000020000000ad7a33240ad9d6f70000000c0e27c2271000000f02fdd247100000002000000000000000000803f002e2990bd6477be00000000000000000000803f6c0ac23137763eb3485c013ef5f27d3f000000000000000039000000003429900000000000000000010000000000000010de7c2271000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/body-transform-record.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:55:12.991912+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7124dd30e0",
+        "length": 48,
+        "sha256": "4f799ab093ef8978a5e3a41242447f62ee2209797e1fc5cf956dac43870a11c9",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/body-transform-record.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "0000008000000000000000000000803ff40435bf0000000000000080f404353f0000803f0000803f0000803f00000000"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/body-transform-parent.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:55:13.109623+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7124dd5de8",
+        "length": 4,
+        "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/body-transform-parent.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "01000000"
+    }
+  ],
+  "sourceCodeChecks": [
+    {
+      "name": "position-math",
+      "rva": "0x9c74bc",
+      "length": 188,
+      "sha256": "9b3efa308d1fd318a90beda1d09b1fe02b7073b1c49c727153a95ed7a6f7ec96",
+      "liveEqualsSource": true,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:56:40.388944+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7176e184bc",
+        "length": 188,
+        "sha256": "9b3efa308d1fd318a90beda1d09b1fe02b7073b1c49c727153a95ed7a6f7ec96",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/position-math.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "rotation-math",
+      "rva": "0x9c79dc",
+      "length": 192,
+      "sha256": "1f0d74b6330b7df32beb2a9f91b67dc788dd0f3b679f6f8445c922a172d2afcf",
+      "liveEqualsSource": true,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:56:40.525112+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7176e189dc",
+        "length": 192,
+        "sha256": "1f0d74b6330b7df32beb2a9f91b67dc788dd0f3b679f6f8445c922a172d2afcf",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/rotation-math.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "matrix-math",
+      "rva": "0xf8bb9c",
+      "length": 384,
+      "sha256": "28157dc1ee1a9a883e38156eb54ecf3cd41f01ec06cd6d716dffa9f9471a48b7",
+      "liveEqualsSource": true,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:56:40.659778+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71773dcb9c",
+        "length": 384,
+        "sha256": "28157dc1ee1a9a883e38156eb54ecf3cd41f01ec06cd6d716dffa9f9471a48b7",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/matrix-math.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "matrix-getter",
+      "rva": "0x9c7d48",
+      "length": 60,
+      "sha256": "de50f57c4aa61fea4df23cd21d9a041e612b4c7c94c235c7995f19eeea29e87b",
+      "liveEqualsSource": true,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:56:40.778347+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7176e18d48",
+        "length": 60,
+        "sha256": "de50f57c4aa61fea4df23cd21d9a041e612b4c7c94c235c7995f19eeea29e87b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/matrix-getter.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "renderer-bones-getter",
+      "rva": "0x982f18",
+      "length": 96,
+      "sha256": "3a13ac5655095da4813c28fa02bfcefcb3484dc9b8fe282e56d79c8716917d39",
+      "liveEqualsSource": true,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:56:40.891884+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7176dd3f18",
+        "length": 96,
+        "sha256": "3a13ac5655095da4813c28fa02bfcefcb3484dc9b8fe282e56d79c8716917d39",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/renderer-bones-getter.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "component-transform-getter",
+      "rva": "0x9b06f0",
+      "length": 136,
+      "sha256": "dfb755db120d96f7c9dad882f9a8b723ea4c6ef4ff09429b588581adc18fb957",
+      "liveEqualsSource": true,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T04:56:41.008715+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7176e016f0",
+        "length": 136,
+        "sha256": "dfb755db120d96f7c9dad882f9a8b723ea4c6ef4ff09429b588581adc18fb957",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/tutorial-hero-pose/component-transform-getter.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    }
+  ],
+  "derivedNativeGetterOutputs": {
+    "authority": "Host-only Unicorn execution of retained native ARM64 getter math on captured hierarchy records; FPCR0 is an explicit host fixture choice",
+    "matrixConvention": "column-major Unity localToWorld",
+    "poses": {
+      "model": {
+        "position": {
+          "values": [
+            -53.78000259399414,
+            0.0,
+            -53.86000442504883,
+            0.0
+          ],
+          "bits": [
+            3260489401,
+            0,
+            3260510373,
+            0
+          ]
+        },
+        "quaternion": {
+          "values": [
+            -0.0,
+            0.38855576515197754,
+            -0.0,
+            0.9214252233505249
+          ],
+          "bits": [
+            2147483648,
+            1053225160,
+            2147483648,
+            1064034950
+          ]
+        },
+        "matrix": {
+          "values": [
+            0.6980487704277039,
+            0.0,
+            -0.7160500884056091,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.7160501480102539,
+            0.0,
+            0.6980488300323486,
+            0.0,
+            -53.78000259399414,
+            0.0,
+            -53.86000442504883,
+            1.0
+          ],
+          "bits": [
+            1060287315,
+            0,
+            3208072975,
+            0,
+            0,
+            1065353216,
+            0,
+            0,
+            1060589328,
+            0,
+            1060287316,
+            0,
+            3260489401,
+            0,
+            3260510373,
+            1065353216
+          ]
+        },
+        "quaternionNorm": 1.0000000124297017,
+        "unityYawRadians": 0.7981273522254357,
+        "unityYawDegrees": 45.72932879646876,
+        "xReflectedBrowserYawRadians": -0.7981273522254357
+      },
+      "renderer": {
+        "position": {
+          "values": [
+            -53.78000259399414,
+            0.0,
+            -53.86000442504883,
+            0.0
+          ],
+          "bits": [
+            3260489401,
+            0,
+            3260510373,
+            0
+          ]
+        },
+        "quaternion": {
+          "values": [
+            -0.651546061038971,
+            0.2747504413127899,
+            0.2747504413127899,
+            0.651546061038971
+          ],
+          "bits": [
+            3206990777,
+            1049406487,
+            1049406487,
+            1059507129
+          ]
+        },
+        "matrix": {
+          "values": [
+            0.6980487704277039,
+            0.0,
+            -0.7160500884056091,
+            0.0,
+            -0.7160502076148987,
+            -1.1920928955078125e-07,
+            -0.6980488896369934,
+            0.0,
+            -8.535982942703413e-08,
+            1.0000001192092896,
+            -8.321390509991033e-08,
+            0.0,
+            -53.78000259399414,
+            0.0,
+            -53.86000442504883,
+            1.0
+          ],
+          "bits": [
+            1060287315,
+            0,
+            3208072975,
+            0,
+            3208072977,
+            3019898880,
+            3207770965,
+            0,
+            3015134992,
+            1065353217,
+            3014832980,
+            0,
+            3260489401,
+            0,
+            3260510373,
+            1065353216
+          ]
+        },
+        "quaternionNorm": 1.0000000746569684
+      }
+    }
+  },
+  "browserComparison": {
+    "modelRootSourceLocalIdentity": true,
+    "meshImportQuaternion": [
+      -0.7071068286895752,
+      0.0,
+      -0.0,
+      0.7071068286895752
+    ],
+    "retainedRigMeshNode": {
+      "id": "5378655363269627182",
+      "fileKey": "398fadbacb2a6733",
+      "name": "1691_HouYi_Low",
+      "gameObjectId": "7069900276666057716",
+      "parent": 1,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quaternion": [
+        -0.7071068286895752,
+        -0.0,
+        0.0,
+        0.7071068286895752
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "retainedRigUrl": "/assets/native/heroes/hou-yi.rig.json",
+    "retainedRigSha256": "d0fffcb12c38a50087a87631e6f107e7af94e1131dfb6875dfc287a8ef338091",
+    "retainedBindPoseCount": 41,
+    "retainedBoneCount": 41,
+    "unityYawDegrees": 45.72932879646876,
+    "xReflectedYawDegrees": -45.72932879646876,
+    "claim": "Compare native Unity world with browser world only after X reflection. nativeBridgeYaw also includes affine ground anisotropy; heading \u2212pi/4 alone does not assert the resulting Three yaw is exactly \u221245deg."
+  },
+  "limits": [
+    "Observed hierarchy and getter math are not a captured GPU ObjectToWorld/palette buffer. Renderer optimizations, interpolation and GPU skinning remain separate.",
+    "Current source bind poses are retained asset data, not yet independently compared to the live shared Mesh bindposes.",
+    "Host source getter emulation does not invoke the target process and uses FPCR0 rather than claiming captured target FPCR.",
+    "The transform parent-chain records were read separately while the tutorial was stationary; no freeze or atomic snapshot is claimed.",
+    "Tutorial root orientation/position are not a normal-PvP or default-browser spawn policy.",
+    "Material instance floats/colors and current animated bone matrices are not established by this pose fixture."
+  ]
+}

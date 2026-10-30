@@ -1,0 +1,1 @@
+export const NATIVE_JUNGLE_SLOT_PASSIVE_UPDATE_SOURCE = {"url": "/reference/native-entities/jungle-slot-passive-update.json", "sha256": "e49956c2ff452a3a0d91f6617778d2d62c532b9fdda401f604cb72331fe6553c"} as const;

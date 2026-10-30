@@ -1,0 +1,392 @@
+{
+  "checkpoint": "Ordinary hero Property16 regeneration from Actor time and integer direct setter",
+  "createdAt": "2026-10-29T16:06:20.527938+00:00",
+  "status": "Active core gameplay goal; full fidelity remains unfulfilled",
+  "target": {
+    "version": "12.1.1.6",
+    "revision": 5193994
+  },
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "2384059c8c8337f934a88c87ac7d1f382de820ee92f569424ed50b19048482ee",
+      "bytes": 250197
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "cd84ffafe2d5a9759d3f61a9e5b09d866aa95c741dc89c7153c2bf7b7b2c628d",
+      "bytes": 34580
+    },
+    {
+      "path": "src/native-hero-regeneration.ts",
+      "sha256": "cd256554f0184543df3c81b71bbb11bf484ee3fc9aeb9c090a8d2d1e6ac00c17",
+      "bytes": 2535
+    },
+    {
+      "path": "src/browser-hero-regeneration-profile.ts",
+      "sha256": "5c461f00a5b29df448f0c7b7cb925df9392a08404182cc12bb0cba514d72d8b9",
+      "bytes": 713
+    },
+    {
+      "path": "src/browser-native-frame-clock.ts",
+      "sha256": "ab56a773b914d51c41a6cebc781b679abe809244fabc37e88f1b820f997183ee",
+      "bytes": 3146
+    },
+    {
+      "path": "tests/native-hero-regeneration.test.mjs",
+      "sha256": "45ac8d48400c490801f0f4b7b32a7f063101be99db3a96963778e4fec5f2f959",
+      "bytes": 2946
+    },
+    {
+      "path": "tests/browser-hero-regeneration-game.test.mjs",
+      "sha256": "1c0a9b9e1ce730c88fd92d967927ac1ba3c93c17941ea46324aa3ceef806021c",
+      "bytes": 4126
+    },
+    {
+      "path": "tests/browser-arthur-passive-game.test.mjs",
+      "sha256": "80a6f04373b5b7871308b12f5c57824e0e430f317738389cc6ca5794dcaf3c95",
+      "bytes": 3596
+    },
+    {
+      "path": "tools/reference/build_hero_regeneration_profile.py",
+      "sha256": "9bd89af1bebf54830dac3e205467ca9afa979e97cee47c746a83835582cc42e0",
+      "bytes": 1222
+    },
+    {
+      "path": "tools/reference/build_browser_hero_regeneration_checkpoint.py",
+      "sha256": "513236a068a1de38114964245665887ded679037d92558c6f720baaad61a7350",
+      "bytes": 5462
+    },
+    {
+      "path": "docs/native-browser-hero-regeneration.md",
+      "sha256": "c3799a529efc98f325574316bfa4131e297548aad0d73b1b84f0ba675c71895e",
+      "bytes": 3801
+    },
+    {
+      "path": "docs/native-hero-regeneration.md",
+      "sha256": "86a958a348f21e76211bfe750b1142ec765e20b38b43226ff64def88a4c659ee",
+      "bytes": 4097
+    },
+    {
+      "path": "docs/fidelity.md",
+      "sha256": "99f4606d08959b99dbdbcbf247efc3dbc1c289fc626e739d4566a231988883f1",
+      "bytes": 77231
+    },
+    {
+      "path": "README.md",
+      "sha256": "85b9ae94c52c31eea47c2570ed9337f636a9dced4df0109609b08cc4089b293e",
+      "bytes": 25897
+    }
+  ],
+  "proofs": [
+    {
+      "path": "public/reference/native-combat/hero-regeneration.json",
+      "sha256": "95baff884915a44cc7e8d571cb09e19f866b8e0e4f3e69266b52da36166b2a83",
+      "bytes": 8537
+    },
+    {
+      "path": "public/reference/native-combat/hero-regeneration-stat.json",
+      "sha256": "6df9163822794b07743f958c17ec61c0c18a217bd060f60aa95e5718f538715c",
+      "bytes": 8515
+    },
+    {
+      "path": "public/reference/native-combat/hero-regeneration-rows-setter.json",
+      "sha256": "d3389f477e6978a1b83c5a8c2e2819f2b0d302e7a9a134622951b0dac717cfbc",
+      "bytes": 12083
+    }
+  ],
+  "validation": {
+    "tests": {
+      "tests": 1888,
+      "pass": 1888,
+      "fail": 0,
+      "skipped": 0
+    },
+    "testLog": {
+      "path": "/tmp/hok-hero-regen-final-tests.log",
+      "sha256": "fe647e7fd403d897a7cc0fc3b611404d0602f105cf783a08410207c5857a4e0f",
+      "bytes": 196163
+    },
+    "buildLog": {
+      "path": "/tmp/hok-hero-regen-final-build.log",
+      "sha256": "cb842926d9c024a47c82f3ba56bd2fde5b6e5fa3234e1c88ebbcf05facffce31",
+      "bytes": 2421
+    },
+    "productionEntryBundles": [
+      {
+        "path": "dist/assets/index-Di19BdBT.js",
+        "sha256": "902d716602973b9d312a016cb862cd32df11396e65dde2e04cc95632542ab843",
+        "bytes": 1399937
+      }
+    ],
+    "existingBuildWarning": "minified chunks over500kB"
+  },
+  "browser": {
+    "artifacts": [
+      {
+        "path": "public/reference/browser-proof/browser-hero-regeneration-1029.json",
+        "sha256": "438a5f3c20aa9746a80ca2f6196e58d8826e0d870c5b39fd8fa6a5fe85b59390",
+        "bytes": 9464
+      },
+      {
+        "path": "public/reference/browser-proof/browser-hero-regeneration-1029.png",
+        "sha256": "4221e3231f9bc88a1010e2ed9f991a2c64251e98d9bd0cf850c549e08e18c93c",
+        "bytes": 181632
+      }
+    ],
+    "observation": {
+      "capturedAt": "2026-10-29T16:05:18.310Z",
+      "active": {
+        "canvas": {
+          "engine": "three.js r186",
+          "nativeActorFrames": "2435",
+          "nativeArthurAuraPercent": "0",
+          "nativeArthurAuraQueries": "20",
+          "nativeArthurBasicHits": "56",
+          "nativeArthurBasicHurts": "56",
+          "nativeArthurBasicQueries": "59",
+          "nativeArthurBasicUnsupported": "0",
+          "nativeArthurChargedAdmitted": "36",
+          "nativeArthurChargedAnimationRequests": "9",
+          "nativeArthurChargedBaseRequests": "17",
+          "nativeArthurChargedBonusRequests": "19",
+          "nativeArthurChargedFallbacks": "0",
+          "nativeArthurChargedQueryRequests": "51",
+          "nativeArthurChargedQueryTargets": "17",
+          "nativeArthurChargedQueryUnsupported": "0",
+          "nativeArthurChargedQueryWorkers": "9",
+          "nativeArthurChargedRejected": "12",
+          "nativeArthurChargedRootCount": "0",
+          "nativeArthurChargedRootMs": "",
+          "nativeArthurDashLeaves": "8",
+          "nativeArthurDashSteps": "18",
+          "nativeArthurDashUnsupported": "1",
+          "nativeArthurDirectPublications": "24",
+          "nativeArthurIndicator": "false",
+          "nativeArthurMarkAdds": "2",
+          "nativeArthurMarkDamageRequests": "3",
+          "nativeArthurMovementMs": "",
+          "nativeArthurMovementPercent": "0",
+          "nativeArthurOptimizedSearches": "2",
+          "nativeArthurP5Requests": "3",
+          "nativeArthurPassiveAppliedHeals": "76",
+          "nativeArthurPassiveAppliedHealth": "7098.359799999999",
+          "nativeArthurPassiveBaseContexts": "1",
+          "nativeArthurPassiveBoostContexts": "0",
+          "nativeArthurPassiveDeadRejected": "20",
+          "nativeArthurPassiveHealRequests": "239",
+          "nativeArthurPassivePrograms": "1057",
+          "nativeArthurPassiveUnsupported": "0",
+          "nativeArthurPendingSelfRoots": "0",
+          "nativeArthurPlayerDashUnsupported": "",
+          "nativeArthurPlayerSilenced": "false",
+          "nativeArthurProjectionMisses": "1",
+          "nativeArthurProjectionSuccesses": "1",
+          "nativeArthurSilenceEntries": "8",
+          "nativeArthurSilenceLeaves": "8",
+          "nativeArthurUltimateCdStarts": "0",
+          "nativeArthurUltimateControls": "0",
+          "nativeArthurUltimateCounterContributions": "0",
+          "nativeArthurUltimateDirectRequests": "0",
+          "nativeArthurUltimateFieldBirths": "0",
+          "nativeArthurUltimateFieldHurts": "0",
+          "nativeArthurUltimateFieldQueries": "0",
+          "nativeArthurUltimateFieldUnsupported": "0",
+          "nativeArthurUltimateFields": "0",
+          "nativeArthurUltimateFlightInstalls": "0",
+          "nativeArthurUltimateFlightLandings": "0",
+          "nativeArthurUltimateFlightLeaves": "0",
+          "nativeArthurUltimateFlightUnsupported": "0",
+          "nativeArthurUltimateImpactHurts": "0",
+          "nativeArthurUltimateKnockups": "0",
+          "nativeArthurUltimateMotionLeaves": "0",
+          "nativeArthurUltimateMotionSteps": "0",
+          "nativeArthurUltimateMotionUnsupported": "0",
+          "nativeArthurUltimatePlayerUnsupported": "",
+          "nativeArthurUltimateRootMs": "",
+          "nativeArthurUltimateRoots": "0",
+          "nativeArthurUltimateUnresolvedCd": "0",
+          "nativeArthurUltimateUnresolvedFlight": "0",
+          "nativeArthurUnsupportedAuras": "0",
+          "nativeBasicClip": "",
+          "nativeBasicClipSpeed": "",
+          "nativeHeroRegenAppliedHealth": "8829.515399999997",
+          "nativeHeroRegenPlayerAccumulatorMs": "710",
+          "nativeHeroRegenRequests": "293",
+          "nativeLogicDeltaMs": "66",
+          "nativeLogicFrames": "2435",
+          "nativeNavigationContact": "false",
+          "nativeNavigationEntry": "",
+          "nativeNavigationReason": "",
+          "nativeNavigationResolved": "0",
+          "nativeNavigationSegmentEntries": "0",
+          "nativeNavigationStatus": "idle",
+          "nativeNavigationUnsupported": "0",
+          "nativePendingActorMs": "",
+          "nativePresentationAlpha": "opaque",
+          "nativeProjectileCards": "5",
+          "nativeProjectileVisual": "source-lod4-fresh-local-cutout",
+          "nativeS1Active": "false",
+          "nativeS1Casts": "0",
+          "nativeS1ExtraChildren": "0",
+          "nativeS1ExtraEmissions": "0",
+          "nativeS1ExtraFanouts": "0",
+          "nativeS1MainChildren": "0",
+          "nativeS1RemainingMs": "0",
+          "nativeSelectedBasicSkill": "16600",
+          "nativeStructureAppliedHurts": "137",
+          "nativeStructureCounterPolicy": "source-kind1-pvp16-true",
+          "nativeStructurePendingHurts": "0",
+          "nativeStructureQueuedHurts": "138",
+          "nativeStructureReleased": "149",
+          "nativeUltimateMainMeshes": "0",
+          "nativeUltimateVisual": "source-lod4-prepared-main"
+        },
+        "clock": "02:40",
+        "scripts": [
+          "http://127.0.0.1:4173/assets/index-Di19BdBT.js"
+        ]
+      },
+      "paused": {
+        "canvas": {
+          "engine": "three.js r186",
+          "nativeActorFrames": "2647",
+          "nativeArthurAuraPercent": "0",
+          "nativeArthurAuraQueries": "20",
+          "nativeArthurBasicHits": "71",
+          "nativeArthurBasicHurts": "71",
+          "nativeArthurBasicQueries": "75",
+          "nativeArthurBasicUnsupported": "0",
+          "nativeArthurChargedAdmitted": "40",
+          "nativeArthurChargedAnimationRequests": "10",
+          "nativeArthurChargedBaseRequests": "19",
+          "nativeArthurChargedBonusRequests": "21",
+          "nativeArthurChargedFallbacks": "0",
+          "nativeArthurChargedQueryRequests": "57",
+          "nativeArthurChargedQueryTargets": "19",
+          "nativeArthurChargedQueryUnsupported": "0",
+          "nativeArthurChargedQueryWorkers": "10",
+          "nativeArthurChargedRejected": "14",
+          "nativeArthurChargedRootCount": "0",
+          "nativeArthurChargedRootMs": "",
+          "nativeArthurDashLeaves": "9",
+          "nativeArthurDashSteps": "19",
+          "nativeArthurDashUnsupported": "1",
+          "nativeArthurDirectPublications": "27",
+          "nativeArthurIndicator": "false",
+          "nativeArthurMarkAdds": "2",
+          "nativeArthurMarkDamageRequests": "3",
+          "nativeArthurMovementMs": "",
+          "nativeArthurMovementPercent": "0",
+          "nativeArthurOptimizedSearches": "2",
+          "nativeArthurP5Requests": "3",
+          "nativeArthurPassiveAppliedHeals": "84",
+          "nativeArthurPassiveAppliedHealth": "7898.359799999999",
+          "nativeArthurPassiveBaseContexts": "1",
+          "nativeArthurPassiveBoostContexts": "0",
+          "nativeArthurPassiveDeadRejected": "24",
+          "nativeArthurPassiveHealRequests": "260",
+          "nativeArthurPassivePrograms": "1137",
+          "nativeArthurPassiveUnsupported": "0",
+          "nativeArthurPendingSelfRoots": "0",
+          "nativeArthurPlayerDashUnsupported": "",
+          "nativeArthurPlayerSilenced": "false",
+          "nativeArthurProjectionMisses": "1",
+          "nativeArthurProjectionSuccesses": "1",
+          "nativeArthurSilenceEntries": "9",
+          "nativeArthurSilenceLeaves": "9",
+          "nativeArthurUltimateCdStarts": "0",
+          "nativeArthurUltimateControls": "0",
+          "nativeArthurUltimateCounterContributions": "0",
+          "nativeArthurUltimateDirectRequests": "0",
+          "nativeArthurUltimateFieldBirths": "0",
+          "nativeArthurUltimateFieldHurts": "0",
+          "nativeArthurUltimateFieldQueries": "0",
+          "nativeArthurUltimateFieldUnsupported": "0",
+          "nativeArthurUltimateFields": "0",
+          "nativeArthurUltimateFlightInstalls": "0",
+          "nativeArthurUltimateFlightLandings": "0",
+          "nativeArthurUltimateFlightLeaves": "0",
+          "nativeArthurUltimateFlightUnsupported": "0",
+          "nativeArthurUltimateImpactHurts": "0",
+          "nativeArthurUltimateKnockups": "0",
+          "nativeArthurUltimateMotionLeaves": "0",
+          "nativeArthurUltimateMotionSteps": "0",
+          "nativeArthurUltimateMotionUnsupported": "0",
+          "nativeArthurUltimatePlayerUnsupported": "",
+          "nativeArthurUltimateRootMs": "",
+          "nativeArthurUltimateRoots": "0",
+          "nativeArthurUltimateUnresolvedCd": "0",
+          "nativeArthurUltimateUnresolvedFlight": "0",
+          "nativeArthurUnsupportedAuras": "0",
+          "nativeBasicClip": "",
+          "nativeBasicClipSpeed": "",
+          "nativeHeroRegenAppliedHealth": "9751.256700000002",
+          "nativeHeroRegenPlayerAccumulatorMs": "4702",
+          "nativeHeroRegenRequests": "314",
+          "nativeLogicDeltaMs": "66",
+          "nativeLogicFrames": "2647",
+          "nativeNavigationContact": "false",
+          "nativeNavigationEntry": "",
+          "nativeNavigationReason": "",
+          "nativeNavigationResolved": "0",
+          "nativeNavigationSegmentEntries": "0",
+          "nativeNavigationStatus": "idle",
+          "nativeNavigationUnsupported": "0",
+          "nativePendingActorMs": "",
+          "nativePresentationAlpha": "opaque",
+          "nativeProjectileCards": "0",
+          "nativeProjectileVisual": "source-lod4-fresh-local-cutout",
+          "nativeS1Active": "false",
+          "nativeS1Casts": "0",
+          "nativeS1ExtraChildren": "0",
+          "nativeS1ExtraEmissions": "0",
+          "nativeS1ExtraFanouts": "0",
+          "nativeS1MainChildren": "0",
+          "nativeS1RemainingMs": "0",
+          "nativeSelectedBasicSkill": "16600",
+          "nativeStructureAppliedHurts": "151",
+          "nativeStructureCounterPolicy": "source-kind1-pvp16-true",
+          "nativeStructurePendingHurts": "0",
+          "nativeStructureQueuedHurts": "153",
+          "nativeStructureReleased": "165",
+          "nativeUltimateMainMeshes": "1",
+          "nativeUltimateVisual": "source-lod4-prepared-main"
+        },
+        "clock": "02:54",
+        "scripts": [
+          "http://127.0.0.1:4173/assets/index-Di19BdBT.js"
+        ]
+      },
+      "logs": [],
+      "classification": "Normal practice match. Player stays alive at base; aggregate request/health counters include AI; screenshot and DOM snapshots are sequential, not a paired native HP capture."
+    },
+    "limits": [
+      "Normal browser match, not paired native capture.",
+      "Request/applied-health counts aggregate AI and player.",
+      "Exact isolated HP/threshold assertions come from CPU Game fixtures and original ARM oracles."
+    ]
+  },
+  "closed": [
+    "Ordinary wrapper receives unchanged Actor delta and pulses Property16 once at5000 with retained backlog/remainder.",
+    "All three source Hero base/growth rows feed the selected simple function4.",
+    "Game replaces guessed continuous3.5HP/s with discrete ordinary regeneration, separate from Arthur passive.",
+    "Death-state update clears partial accumulator; pause retains it; role level is sampled at pulse.",
+    "Selected ordinary direct setter clamps integer HP without an additional scale."
+  ],
+  "browserPolicies": [
+    "Fresh accumulator0; dead maps tocontrol1 and ordinary alive to4.",
+    "Flat58=0; captured nativeextra5 producer remains unattributed.",
+    "Truncate existing fractional current/max HP at this native setter bridge.",
+    "Select ordinary positive-delta permission, no override or hook mutation.",
+    "Current Game Actor component placement; full native component order remains unbound.",
+    "Keep provisional fountain15%maximumHP/s and mana regeneration separate."
+  ],
+  "remaining": [
+    "Complete Property16 modifiers/ratios/caps/parents and source of the captured extra5.",
+    "Fountain, mana, Recovery, final heal/damage packets and complete integer HP pipeline.",
+    "Full controller/input/Action integration, Hou Yi ultimate and remaining core systems/roster.",
+    "Paired native/browser gameplay validation and full core fidelity."
+  ],
+  "previousCheckpoint": "docs/native-browser-arthur-ultimate-validation.json"
+}

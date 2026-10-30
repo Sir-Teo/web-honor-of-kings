@@ -1,0 +1,736 @@
+{
+  "schemaVersion": 1,
+  "sourceVersion": "Official Android12.1.1.6/revision5193994",
+  "authority": "Whole retained original ARM64 MapStartUp and chance predicate under declared prepared nonreentrant providers. No native process execution.",
+  "source": [
+    {
+      "rva": "0x3d68cd0",
+      "length": 2944,
+      "sha256": "e47dd7748138ec4d8d09d2592e4b3e75fa3e790a7ec4a1b4288475eee8d8ed32",
+      "bytesHex": "fd7bbaa9fc6f01a9fa6702a9f85f03a9f65704a9f44f05a9ff430ad1366700d0f30300aa2000905237009052401ca072571ca072c8e644f900013fd6e86500b035008052082144f975020e39e80000b4496400b0e023089129012c91e10313aa220d40a900013fd66842533974a21191f5c3093928010034683642f9e00314aa080140f900013fd6e8c349396842133988000035100000142800805268421339e80741f9081540f9e0230891e2230891e10314aa030d805200013fd6e8c34939a8000034e80741f9e0230891080140f900013fd648720090e00313aa089543f900013fd6612e40b941010034487200d0097200d0c37400b08200805263f01791085544f9000140f928e147f900013fd6683e43b974820c91880200340805088bf5031faa18f17dd3196b00b004000014b56200911f0315eb80010054880240f9006975f860ffffb40801158b090c40b9080940b93f01086bc1feff54281b47f900013fd6f3ffff17a8680090e00314aa089140f900013fd6687e42b91f050071cb0300540805088bf8031faa74020a9119f17dd31a6b00b09b6800f004000014186300913f0318eb800200547c3241f99503188ba00240f940ffffb4080c40b9a90a40b91f01096bc1feff54484747f900013fd660fe0736886b78f80831413908feff34681b47f9e00314aae10315aa00013fd6ebffff17286200f008f947f91c0140f9880340f908ad41f91f3904b9880340f908ad41f91f3d04b9683e41b91f0500718b0200540805088bf4031faa15f17dd30400001494620091bf0214eba0010054689240f9006974f860ffffb40801148b090c40b9080940b93f01086bc1feff54080040f9086540f900013fd6f2ffff17685e42b91f0500718b0100540805088bf4031faa15f17dd3682241f9006974f8080040f9086540f900013fd694620091bf0214eb21ffff54681e43b91f0500718b0100540805088bf4031faa15f17dd3688241f9006974f8080040f9086540f900013fd694620091bf0214eb21ffff540800ecd2ff0b01f9ff0701f974020591ff2302b9e80f01f9ff2702b9685e41b91f050071eb0300540805088bf5031faa18f17dd3996e00901a6b009008000014006975f8080040f9086540f900013fd6b56200911f0315eb40020054880240f9006975f860ffffb40801158b090c40b9080940b93f01086bc1feff5428a342f900013fd6880240f9c0fd07370101158b489346f9e023089100013fd6edffff17687e41b91f0500718b0200540805088bf5031faa18f17dd304000014b56200911f0315eba001005468b240f9006975f860ffffb40801158b090c40b9080940b93f01086bc1feff54080040f9086540f900013fd6f2ffff17e82742b91f0500714b0700540805088bf5031faaf86a00f019f17dd31a00eed21b6700d006000014ff7f1fa9ff0301f9b56200913f0315ebc0050054e80741f90101158b084b46f9e00314aa00013fd6e90741f9286975f8c8feffb42901158b0a0d40b9290940b95f01096b21feff54ffeb1fa9090940f9fffb00f9890100b42a0d40b90b1940b95f010b6b010100540081c13ce8e70391e9fb00f900f18f3c280940b908050011280900b9688f44f9e0c3079100013fd6e0fb40f960fbffb4080c40b9e9fb41b91f01096be1faff54080840b908050071080800b961faff54080040f9080940f900013fd6cfffff17e86a00f0086946f9e023089100013fd6ff2702b9e82342b9c8000034087000d0ff2302b9081947f9e023089100013fd6fc0b00f968be42b9080200340805088bf5031faa18f17dd3f4060011c8e644f9e003142a00013fd6685241f9006975f8080040f9086540f900013fd6b56200911f0315ebc1feff547abe41b9ffef01b95f070071cb0d0054496200903498fe90359bfe909699fef0b798fe90e8031f2a291944f91b03805294561b91586700d0b5160b915c7400903d0140f9d6363d91f776049105000014080500111f011a6be8ef01b94a0b0054097dbb9b6ad240f9496969f8090100b4e803082a0a291b9b280d40b9e903082a4a0940b91f010a6ba0060054e87200b0ff0b01f9ff0701f9081945f9e0230891e2b30791e10314aa00013fd6b90340f9ff4301f9082f45f9ff3f01f9e0e30991e10315aa00013fd6082f45f9ffff1da9e0630791e10316aa00013fd6e1e30991e2630791e423089180008052e3031f2a20033fd6e8734739a8000037486700d0081d44f9e063079100013fd6e8f34939a8000037486700d0081d44f9e0e3099100013fd6e8334839a8000037486700d0081d44f9e023089100013fd6e8ef41b969d240f90a7d1b9b2a696af8ea0000b408251b9b490d40b9080940b93f01086be3179f1a02000014e3031f2a887f43f9e5b30791e00315aae10316aae20317aae40314aa00013fd6e8ef41b969d240f90a7dbb9b20696af8c0f5ffb409251b9b0a0c40b9290940b95f01096b21f5ff54080040f9086540f900013fd6e8ef41b9a4ffff1768de41b9f80b40f91f0500718b0200540805088bf4031faa15f17dd30400001494620091bf0214eba001005468e240f9006974f860ffffb40801148b090c40b9080940b93f01086bc1feff54080040f9086540f900013fd6f2ffff17287200f0e00313aa087543f900013fd6080340f9696e00d0000142f9285d42f900013fd6f7650090d6690090c0050036080340f9696e00d0000142f9287d40f900013fd6082c4939e8040035080340f9696e00d0000142f9288540f900013fd6088440b968d203b9088840b968d603b9088c40b968da03b9e82a44f9090340f9342542f9e80000b449640090e0a3059129c12991e10313aa220d40a900013fd628008052c99245f9e8430739e3a30591e00314aa813e8052220080522400805220013fd6e843473960ea03b9a8000034e8b740f9e0a30591080140f900013fd6ff43073974d243b99f0600718b030054090340f9e82a44f9352542f9e80000b449640090e0e3039129012a91e10313aa220d40a900013fd628008052c99245f9e8830539e3e30391e00315aae103142a220080522400805220013fd6e883453960de03b9a8000034e87f40f9e0e30391080140f900013fd6ff83053974d643b99f0600718b030054090340f9e82a44f9352542f9e80000b449640090e023029129412a91e10313aa220d40a900013fd628008052c99245f9e8c30339e3230291e00315aae103142a220080522400805220013fd6e8c3433960e203b9a8000034e84740f9e0230291080140f900013fd6ffc3033974da43b99f0600718b030054090340f9e82a44f9352542f9e80000b449640090e063009129812a91e10313aa220d40a900013fd628008052c99245f9e8030239e3630091e00315aae103142a220080522400805220013fd6e803423960e603b9a8000034e80f40f9e0630091080140f900013fd6ff030239090340f90800eed26a6700f0ff0b01f9ff0701f934f541f9e80f01f9e81b01f9e83301f9e84701f9e82701f9484143f9ff1301f9ff1701f9ff2301f9ff1f01f9ff2f01f9ff2b01f9ff4301f9ff3f01f9e0e30991e10313aa00013fd6682a4129e96f00900805001129a943f9ea8302b9680a00b9e1e30991e2230891e00314aa20013fd6e03f41f9800100b4080c40b9e98342b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f3230891e02b41f975220191800100b4080c40b9e95b42b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e01f41f974c20091bf7e00a9bf0a00f9800100b4080c40b9e94342b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e01341f9736200919f7e00a99f0a00f9800100b4080c40b9e92b42b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e00741f97f7e00a97f0a00f9800100b4080c40b9e91342b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6ff430a91f44f45a9f65744a9f85f43a9fa6742a9fc6f41a9fd7bc6a8c0035fd6"
+    },
+    {
+      "rva": "0x36b8018",
+      "length": 96,
+      "sha256": "6b949a074e3bdb79d0332837d5f7c9b8f4d9452860b1837e2a207d7388869695",
+      "bytesHex": "fe4fbfa948a600f008612991080140f9080140f908dd41f908294e39c8010034083042b9f30300aa1f0500714b01005428aa009000e28452081942f900013fd6683242b91f21206be0b79f1afe4fc1a8c0035fd620008052fe4fc1a8c0035fd6"
+    }
+  ],
+  "dependencies": [
+    {
+      "url": "/reference/native-entities/jungle-fresh-clock.json",
+      "sha256": "385c5529fc06c92db94e3392ebba90e09f34b99a4a6bf3720a42c991cb34d590"
+    },
+    {
+      "url": "/reference/native-entities/jungle-startup-dispatch.json",
+      "sha256": "189686ca661f6bb6223d1dd2acc98d584b911133d55f022bd343d5df882909cd"
+    },
+    {
+      "url": "/reference/native-jungle-config/current-map-selection.json",
+      "sha256": "97c3bb74206318899a7a12799d0ee73827d7389dc27f347a3be3cc12aff486c3"
+    }
+  ],
+  "fixtureProgram": {
+    "path": "tools/extraction/native_jungle_map_startup_fixture.py",
+    "sha256": "30caf855246fa0c7337de0b9826e71d1e12db19798f0b65ada774532a10e99d6"
+  },
+  "helper": {
+    "path": "src/native-jungle-map-startup.ts",
+    "sha256": "38645f204d030fcdc252000e42eabe9f154c64af58c6202232b02d26689d3419"
+  },
+  "fixtures": [
+    {
+      "vectors": {},
+      "battleStarted": true,
+      "suppliedRolls": [],
+      "requests": [],
+      "rng": [],
+      "externalCalls": [
+        "debug",
+        "delegate-init",
+        "delegate-noop",
+        "delegate-noop",
+        "observer-init",
+        "empty-vector-clear",
+        "temporary-vector-clear",
+        "post-group-setup",
+        "mode-predicate",
+        "handle-init",
+        "final-observer"
+      ],
+      "mapStarted380": true,
+      "priorResetFields": [
+        987,
+        654
+      ],
+      "resetFields": [
+        0,
+        0
+      ]
+    },
+    {
+      "vectors": {
+        "0x140": [
+          {
+            "id": "zero"
+          },
+          {
+            "id": "negative",
+            "probability": -1
+          }
+        ]
+      },
+      "battleStarted": true,
+      "suppliedRolls": [],
+      "requests": [
+        {
+          "kind": "startup-request",
+          "vectorOffset": "0x140",
+          "identity": "zero"
+        },
+        {
+          "kind": "startup-request",
+          "vectorOffset": "0x140",
+          "identity": "negative"
+        }
+      ],
+      "rng": [],
+      "externalCalls": [
+        "debug",
+        "delegate-init",
+        "delegate-noop",
+        "delegate-noop",
+        "observer-init",
+        "empty-vector-clear",
+        "C8",
+        "C8",
+        "temporary-vector-clear",
+        "post-group-setup",
+        "mode-predicate",
+        "handle-init",
+        "final-observer"
+      ],
+      "mapStarted380": true,
+      "priorResetFields": [
+        987,
+        654
+      ],
+      "resetFields": [
+        0,
+        0
+      ]
+    },
+    {
+      "vectors": {
+        "0x140": [
+          {
+            "id": "equal",
+            "probability": 50
+          },
+          {
+            "id": "fail",
+            "probability": 50
+          },
+          {
+            "id": "pass",
+            "probability": 50
+          }
+        ]
+      },
+      "battleStarted": true,
+      "suppliedRolls": [
+        50,
+        51,
+        49
+      ],
+      "requests": [
+        {
+          "kind": "startup-request",
+          "vectorOffset": "0x140",
+          "identity": "equal"
+        },
+        {
+          "kind": "startup-request",
+          "vectorOffset": "0x140",
+          "identity": "pass"
+        },
+        {
+          "kind": "deferred-remove-request",
+          "vectorOffset": "0x140",
+          "identity": "fail"
+        }
+      ],
+      "rng": [
+        {
+          "rangeArgument": 10000,
+          "suppliedInt32": 50,
+          "comparedUnsigned16": 50
+        },
+        {
+          "rangeArgument": 10000,
+          "suppliedInt32": 51,
+          "comparedUnsigned16": 51
+        },
+        {
+          "rangeArgument": 10000,
+          "suppliedInt32": 49,
+          "comparedUnsigned16": 49
+        }
+      ],
+      "externalCalls": [
+        "debug",
+        "delegate-init",
+        "delegate-noop",
+        "delegate-noop",
+        "observer-init",
+        "empty-vector-clear",
+        "rng",
+        "C8",
+        "rng",
+        "deferred-remove-append",
+        "rng",
+        "C8",
+        "deferred-remove",
+        "object-observer",
+        "temporary-vector-clear",
+        "temporary-storage-release",
+        "post-group-setup",
+        "mode-predicate",
+        "handle-init",
+        "final-observer"
+      ],
+      "mapStarted380": true,
+      "priorResetFields": [
+        987,
+        654
+      ],
+      "resetFields": [
+        0,
+        0
+      ]
+    },
+    {
+      "vectors": {
+        "0x140": [
+          {
+            "id": "chance",
+            "probability": 1
+          }
+        ]
+      },
+      "battleStarted": false,
+      "suppliedRolls": [],
+      "requests": [
+        {
+          "kind": "startup-request",
+          "vectorOffset": "0x140",
+          "identity": "chance"
+        }
+      ],
+      "rng": [],
+      "externalCalls": [
+        "debug",
+        "delegate-init",
+        "delegate-noop",
+        "delegate-noop",
+        "observer-init",
+        "empty-vector-clear",
+        "C8",
+        "temporary-vector-clear",
+        "post-group-setup",
+        "mode-predicate",
+        "handle-init",
+        "final-observer"
+      ],
+      "mapStarted380": true,
+      "priorResetFields": [
+        987,
+        654
+      ],
+      "resetFields": [
+        0,
+        0
+      ]
+    },
+    {
+      "vectors": {
+        "0x140": [
+          {
+            "id": "null",
+            "null": true
+          },
+          {
+            "id": "stale",
+            "generation": 8
+          },
+          {
+            "id": "valid",
+            "probability": 1
+          }
+        ]
+      },
+      "battleStarted": true,
+      "suppliedRolls": [
+        1
+      ],
+      "requests": [
+        {
+          "kind": "startup-request",
+          "vectorOffset": "0x140",
+          "identity": "valid"
+        }
+      ],
+      "rng": [
+        {
+          "rangeArgument": 10000,
+          "suppliedInt32": 1,
+          "comparedUnsigned16": 1
+        }
+      ],
+      "externalCalls": [
+        "debug",
+        "delegate-init",
+        "delegate-noop",
+        "delegate-noop",
+        "observer-init",
+        "empty-vector-clear",
+        "rng",
+        "C8",
+        "temporary-vector-clear",
+        "post-group-setup",
+        "mode-predicate",
+        "handle-init",
+        "final-observer"
+      ],
+      "mapStarted380": true,
+      "priorResetFields": [
+        987,
+        654
+      ],
+      "resetFields": [
+        0,
+        0
+      ]
+    },
+    {
+      "vectors": {
+        "0x140": [
+          {
+            "id": "wrapped",
+            "probability": 2
+          }
+        ]
+      },
+      "battleStarted": true,
+      "suppliedRolls": [
+        65538
+      ],
+      "requests": [
+        {
+          "kind": "startup-request",
+          "vectorOffset": "0x140",
+          "identity": "wrapped"
+        }
+      ],
+      "rng": [
+        {
+          "rangeArgument": 10000,
+          "suppliedInt32": 65538,
+          "comparedUnsigned16": 2
+        }
+      ],
+      "externalCalls": [
+        "debug",
+        "delegate-init",
+        "delegate-noop",
+        "delegate-noop",
+        "observer-init",
+        "empty-vector-clear",
+        "rng",
+        "C8",
+        "temporary-vector-clear",
+        "post-group-setup",
+        "mode-predicate",
+        "handle-init",
+        "final-observer"
+      ],
+      "mapStarted380": true,
+      "priorResetFields": [
+        987,
+        654
+      ],
+      "resetFields": [
+        0,
+        0
+      ]
+    },
+    {
+      "vectors": {
+        "0x120": [
+          {
+            "id": "pre"
+          },
+          {
+            "id": "pre-stale",
+            "handleGeneration": 9
+          }
+        ],
+        "0x240": [
+          {
+            "id": "unchecked-a",
+            "handleGeneration": 9
+          }
+        ],
+        "0x300": [
+          {
+            "id": "unchecked-b"
+          }
+        ],
+        "0x140": [
+          {
+            "id": "removed-a",
+            "probability": 1
+          },
+          {
+            "id": "kept"
+          },
+          {
+            "id": "removed-b",
+            "probability": 1
+          }
+        ],
+        "0x160": [
+          {
+            "id": "after"
+          }
+        ],
+        "0x2a0": [
+          {
+            "id": "late-unchecked"
+          }
+        ],
+        "0x1c0": [
+          {
+            "id": "late"
+          }
+        ]
+      },
+      "battleStarted": true,
+      "suppliedRolls": [
+        2,
+        3
+      ],
+      "requests": [
+        {
+          "kind": "startup-request",
+          "vectorOffset": "0x120",
+          "identity": "pre"
+        },
+        {
+          "kind": "startup-request",
+          "vectorOffset": "0x240",
+          "identity": "unchecked-a"
+        },
+        {
+          "kind": "startup-request",
+          "vectorOffset": "0x300",
+          "identity": "unchecked-b"
+        },
+        {
+          "kind": "startup-request",
+          "vectorOffset": "0x140",
+          "identity": "kept"
+        },
+        {
+          "kind": "startup-request",
+          "vectorOffset": "0x160",
+          "identity": "after"
+        },
+        {
+          "kind": "deferred-remove-request",
+          "vectorOffset": "0x140",
+          "identity": "removed-a"
+        },
+        {
+          "kind": "deferred-remove-request",
+          "vectorOffset": "0x140",
+          "identity": "removed-b"
+        },
+        {
+          "kind": "startup-request",
+          "vectorOffset": "0x2a0",
+          "identity": "late-unchecked"
+        },
+        {
+          "kind": "startup-request",
+          "vectorOffset": "0x1c0",
+          "identity": "late"
+        }
+      ],
+      "rng": [
+        {
+          "rangeArgument": 10000,
+          "suppliedInt32": 2,
+          "comparedUnsigned16": 2
+        },
+        {
+          "rangeArgument": 10000,
+          "suppliedInt32": 3,
+          "comparedUnsigned16": 3
+        }
+      ],
+      "externalCalls": [
+        "debug",
+        "delegate-init",
+        "delegate-noop",
+        "delegate-noop",
+        "observer-init",
+        "empty-vector-clear",
+        "C8",
+        "C8",
+        "C8",
+        "rng",
+        "deferred-remove-append",
+        "C8",
+        "rng",
+        "deferred-remove-append",
+        "C8",
+        "deferred-remove",
+        "object-observer",
+        "deferred-remove",
+        "object-observer",
+        "temporary-vector-clear",
+        "temporary-storage-release",
+        "debug",
+        "C8",
+        "C8",
+        "post-group-setup",
+        "mode-predicate",
+        "handle-init",
+        "final-observer"
+      ],
+      "mapStarted380": true,
+      "priorResetFields": [
+        987,
+        654
+      ],
+      "resetFields": [
+        0,
+        0
+      ]
+    },
+    {
+      "vectors": {
+        "0x140": [
+          {
+            "id": "unsigned-wrap",
+            "generation": 4294967295,
+            "handleGeneration": 4294967295
+          },
+          {
+            "id": "stale-zero",
+            "generation": 0
+          }
+        ]
+      },
+      "battleStarted": true,
+      "suppliedRolls": [],
+      "requests": [
+        {
+          "kind": "startup-request",
+          "vectorOffset": "0x140",
+          "identity": "unsigned-wrap"
+        }
+      ],
+      "rng": [],
+      "externalCalls": [
+        "debug",
+        "delegate-init",
+        "delegate-noop",
+        "delegate-noop",
+        "observer-init",
+        "empty-vector-clear",
+        "C8",
+        "temporary-vector-clear",
+        "post-group-setup",
+        "mode-predicate",
+        "handle-init",
+        "final-observer"
+      ],
+      "mapStarted380": true,
+      "priorResetFields": [
+        987,
+        654
+      ],
+      "resetFields": [
+        0,
+        0
+      ]
+    },
+    {
+      "vectors": {
+        "0x140": [
+          {
+            "id": "max",
+            "probability": 2147483647
+          }
+        ]
+      },
+      "battleStarted": true,
+      "suppliedRolls": [
+        65535
+      ],
+      "requests": [
+        {
+          "kind": "startup-request",
+          "vectorOffset": "0x140",
+          "identity": "max"
+        }
+      ],
+      "rng": [
+        {
+          "rangeArgument": 10000,
+          "suppliedInt32": 65535,
+          "comparedUnsigned16": 65535
+        }
+      ],
+      "externalCalls": [
+        "debug",
+        "delegate-init",
+        "delegate-noop",
+        "delegate-noop",
+        "observer-init",
+        "empty-vector-clear",
+        "rng",
+        "C8",
+        "temporary-vector-clear",
+        "post-group-setup",
+        "mode-predicate",
+        "handle-init",
+        "final-observer"
+      ],
+      "mapStarted380": true,
+      "priorResetFields": [
+        987,
+        654
+      ],
+      "resetFields": [
+        0,
+        0
+      ]
+    },
+    {
+      "vectors": {
+        "0x140": [
+          {
+            "id": "signed-roll",
+            "probability": 1
+          }
+        ]
+      },
+      "battleStarted": true,
+      "suppliedRolls": [
+        -65535
+      ],
+      "requests": [
+        {
+          "kind": "startup-request",
+          "vectorOffset": "0x140",
+          "identity": "signed-roll"
+        }
+      ],
+      "rng": [
+        {
+          "rangeArgument": 10000,
+          "suppliedInt32": -65535,
+          "comparedUnsigned16": 1
+        }
+      ],
+      "externalCalls": [
+        "debug",
+        "delegate-init",
+        "delegate-noop",
+        "delegate-noop",
+        "observer-init",
+        "empty-vector-clear",
+        "rng",
+        "C8",
+        "temporary-vector-clear",
+        "post-group-setup",
+        "mode-predicate",
+        "handle-init",
+        "final-observer"
+      ],
+      "mapStarted380": true,
+      "priorResetFields": [
+        987,
+        654
+      ],
+      "resetFields": [
+        0,
+        0
+      ]
+    }
+  ],
+  "findings": [
+    "Map source marks380 started and zeroes shared config438/43c before the selected ordinary group phase.",
+    "Prepared source vector C8 request order is120,240,300,140,160,then deferred140 removals,then2a0,1c0 with1a0 empty.",
+    "The140 phase checks nonnull/generation before chance. BattleLogic38A false or nonpositive signed EnableProb230 bypasses RNG.",
+    "Positive probability requests RNG with10000 and compares signed probability against unsigned low16 result; equality passes.",
+    "Rejected140 entries are queued and removed only after160 callbacks, preserving rejection order.",
+    "240/300/2a0 source loops have no null/generation guards; this prepared domain requires nonnull objects.120/140/160/1c0 reject stale handles."
+  ],
+  "contract": {
+    "wholeOriginalMap": true,
+    "wholeOriginalChance": true,
+    "targetCalls": 0,
+    "mapLogging2cZero": true,
+    "mapDelegate4d0InitiallyFalse": true,
+    "emptyLists": [
+      "320 pending cleanup",
+      "260 actor selection",
+      "1a0 assertion-bearing phase"
+    ],
+    "zeroFields": [
+      "3d0",
+      "3d4",
+      "3d8"
+    ],
+    "modePredicateFalse": true,
+    "recordingBoundaries": [
+      "C8 callback bodies",
+      "delegate init/copy/destruction",
+      "observer init/final dispatch",
+      "container clear/temporary append/remove",
+      "object observer",
+      "RNG provider"
+    ],
+    "callbacksNonreentrant": true,
+    "providersHaveOnlyDeclaredFixtureEffects": true,
+    "preservedAcrossProviders": [
+      "source vectors and counts",
+      "object generations",
+      "EnableProb fields",
+      "shared config438/43c after source reset"
+    ],
+    "declaredProviderEffects": [
+      "delegate-init sets prepared local vtable only",
+      "temporary append stores24-byte handles/count/positive capacity for deferred removal and original storage-release branch traversal",
+      "mode predicate returnsfalse",
+      "handle-init returns0 and leaves initially empty local handle empty",
+      "RNG returns explicit integer without changing fields",
+      "all remaining providers record only"
+    ],
+    "uniquePreparedIdentities": true,
+    "nativeContainerAlgorithmsExecuted": false,
+    "currentVectorConstructionAdmitted": false
+  },
+  "limits": [
+    "Current paused140 vector is not its historical initial vector or an observed order of startup requests.",
+    "Prepared C8 records do not execute group startup, member creation, registration or availability callbacks.",
+    "Nonreentrancy alone is insufficient: providers must preserve vectors, generations and probabilities except declared temporary-list effects. Prepared IDs are unique; aliased entries are outside this fixture.",
+    "The setup320/260/1a0 branches, nonzero map timer settings and true mode predicate require separate execution contracts.",
+    "RNG output distribution/seed and callback reentrancy remain external; supplied rolls are explicit fixture inputs.",
+    "This adds no normal Game scheduler or native activation claim."
+  ]
+}

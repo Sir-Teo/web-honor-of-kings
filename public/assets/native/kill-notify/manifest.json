@@ -1,0 +1,1910 @@
+{
+  "schemaVersion": 1,
+  "sourceLayoutSha256": "1249eb631e745b655917a4bb3bc84159ddd30ff7b9198565ca09a5ccacd90ba3",
+  "images": [
+    {
+      "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillerHead_Frame",
+      "png": "/assets/native/kill-notify/canonical-KillerHead_Frame.png",
+      "sha256": "e8c26b57c95e2c23e2cded6f9cc35f424516db76be0a0bfc088b8b65cd916ea6",
+      "dimensions": [
+        62,
+        62
+      ],
+      "source": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-2785746915573390943",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+      },
+      "sourceImage": {
+        "fileKey": "f81463b9aa4bc24d",
+        "pathId": "-5285909886976267691",
+        "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+      },
+      "sourceSpriteSha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb",
+      "atlas": "/assets/native/kill-notify/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+      "atlasSha256": "79491ce7fed72aef52437434c7d8b6bf08d693a11d5f89d9ab2f7264c9835ef5",
+      "rect": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-7942325860382444998"
+        },
+        "m_LocalRotation": {
+          "x": -0.0,
+          "y": -0.0,
+          "z": -0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 0.9999890327453613,
+          "y": 0.9999890327453613,
+          "z": 0.9999890327453613
+        },
+        "m_Children": [],
+        "m_Father": {
+          "m_FileID": 2,
+          "m_PathID": "-1932371440616578087"
+        },
+        "m_AnchorMin": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchorMax": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchoredPosition": {
+          "x": -198.0,
+          "y": 0.0
+        },
+        "m_SizeDelta": {
+          "x": 62.0,
+          "y": 62.0
+        },
+        "m_Pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "referenceBounds": {
+        "coordinateSystem": "bottom-left form logical units",
+        "unscaledLocalSize": {
+          "x": 62.0,
+          "y": 62.0
+        },
+        "corners": [
+          {
+            "x": 329.0003399848938,
+            "y": 464.0003399848938
+          },
+          {
+            "x": 390.9996600151062,
+            "y": 464.0003399848938
+          },
+          {
+            "x": 390.9996600151062,
+            "y": 525.9996600151062
+          },
+          {
+            "x": 329.0003399848938,
+            "y": 525.9996600151062
+          }
+        ],
+        "bounds": {
+          "x": 329.0003399848938,
+          "y": 464.0003399848938,
+          "width": 61.9993200302124,
+          "height": 61.9993200302124
+        },
+        "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+      },
+      "activeChain": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "color": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      },
+      "material": {
+        "m_FileID": 0,
+        "m_PathID": "0"
+      },
+      "effectsInComponentOrder": [],
+      "geometry": {
+        "paddingLeftBottomRightTop": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "adjustedBorderLeftBottomRightTop": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "effectivePixelsPerUnit": 1.0,
+        "fallback": "Simple"
+      },
+      "quads": [
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "target": [
+            0.0,
+            0.0,
+            62.0,
+            62.0
+          ],
+          "atlasBottomLeft": [
+            0.0,
+            658.0,
+            63.0,
+            63.0
+          ]
+        }
+      ],
+      "sourceImageType": 0,
+      "fullFilledQuad": false,
+      "fillAmount": 1.0,
+      "fillMethod": 4,
+      "includesCanvasGroupAlpha": false,
+      "includesMaterialShader": false
+    },
+    {
+      "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg_Red",
+      "png": "/assets/native/kill-notify/canonical-KillNotify_Bg_Red.png",
+      "sha256": "18884dc3cd6c4c23ac77f7c2bc29c179f88ed71630c53ed51003eeda903fb082",
+      "dimensions": [
+        400,
+        52
+      ],
+      "source": {
+        "fileKey": "71287e5183990455",
+        "pathId": "-2451340382960131816",
+        "sha256": "a5d2018e66dd17129b8640cb9339cfff0ac6571dadabd8c7fe3da0e64b189b7d"
+      },
+      "sourceImage": {
+        "fileKey": "f81463b9aa4bc24d",
+        "pathId": "2284991486498224602",
+        "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+      },
+      "sourceSpriteSha256": "a5d2018e66dd17129b8640cb9339cfff0ac6571dadabd8c7fe3da0e64b189b7d",
+      "atlas": "/assets/native/kill-notify/RedBg1-71287e5183990455.png",
+      "atlasSha256": "e1f94dcb935ab9f183125fea60345a1a99dc306459b4bdc3847ef7c3c98926b2",
+      "rect": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "5772045257997251190"
+        },
+        "m_LocalRotation": {
+          "x": -0.0,
+          "y": -0.0,
+          "z": -0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": [],
+        "m_Father": {
+          "m_FileID": 2,
+          "m_PathID": "-1932371440616578087"
+        },
+        "m_AnchorMin": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchorMax": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchoredPosition": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_SizeDelta": {
+          "x": 400.0,
+          "y": 52.0
+        },
+        "m_Pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "referenceBounds": {
+        "coordinateSystem": "bottom-left form logical units",
+        "unscaledLocalSize": {
+          "x": 400.0,
+          "y": 52.0
+        },
+        "corners": [
+          {
+            "x": 358.0,
+            "y": 469.0
+          },
+          {
+            "x": 758.0,
+            "y": 469.0
+          },
+          {
+            "x": 758.0,
+            "y": 521.0
+          },
+          {
+            "x": 358.0,
+            "y": 521.0
+          }
+        ],
+        "bounds": {
+          "x": 358.0,
+          "y": 469.0,
+          "width": 400.0,
+          "height": 52.0
+        },
+        "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+      },
+      "activeChain": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "color": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      },
+      "material": {
+        "m_FileID": 0,
+        "m_PathID": "0"
+      },
+      "effectsInComponentOrder": [],
+      "geometry": {
+        "paddingLeftBottomRightTop": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "adjustedBorderLeftBottomRightTop": [
+          100.0,
+          20.0,
+          100.0,
+          20.0
+        ],
+        "effectivePixelsPerUnit": 1.0,
+        "sourceBorderLeftBottomRightTop": [
+          100.0,
+          20.0,
+          100.0,
+          20.0
+        ],
+        "targetBandsX": [
+          0.0,
+          100.0,
+          300.0,
+          400.0
+        ],
+        "targetBandsY": [
+          0.0,
+          20.0,
+          32.0,
+          52.0
+        ],
+        "atlasBandsX": [
+          0.0,
+          100.0,
+          156.0,
+          256.0
+        ],
+        "atlasBandsY": [
+          0.0,
+          20.0,
+          28.0,
+          48.0
+        ]
+      },
+      "quads": [
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "target": [
+            0.0,
+            32.0,
+            100.0,
+            20.0
+          ],
+          "atlasBottomLeft": [
+            0.0,
+            0.0,
+            100.0,
+            20.0
+          ]
+        },
+        {
+          "cell": [
+            0,
+            1
+          ],
+          "target": [
+            0.0,
+            20.0,
+            100.0,
+            12.0
+          ],
+          "atlasBottomLeft": [
+            0.0,
+            20.0,
+            100.0,
+            8.0
+          ]
+        },
+        {
+          "cell": [
+            0,
+            2
+          ],
+          "target": [
+            0.0,
+            0.0,
+            100.0,
+            20.0
+          ],
+          "atlasBottomLeft": [
+            0.0,
+            28.0,
+            100.0,
+            20.0
+          ]
+        },
+        {
+          "cell": [
+            1,
+            0
+          ],
+          "target": [
+            100.0,
+            32.0,
+            200.0,
+            20.0
+          ],
+          "atlasBottomLeft": [
+            100.0,
+            0.0,
+            56.0,
+            20.0
+          ]
+        },
+        {
+          "cell": [
+            1,
+            1
+          ],
+          "target": [
+            100.0,
+            20.0,
+            200.0,
+            12.0
+          ],
+          "atlasBottomLeft": [
+            100.0,
+            20.0,
+            56.0,
+            8.0
+          ]
+        },
+        {
+          "cell": [
+            1,
+            2
+          ],
+          "target": [
+            100.0,
+            0.0,
+            200.0,
+            20.0
+          ],
+          "atlasBottomLeft": [
+            100.0,
+            28.0,
+            56.0,
+            20.0
+          ]
+        },
+        {
+          "cell": [
+            2,
+            0
+          ],
+          "target": [
+            300.0,
+            32.0,
+            100.0,
+            20.0
+          ],
+          "atlasBottomLeft": [
+            156.0,
+            0.0,
+            100.0,
+            20.0
+          ]
+        },
+        {
+          "cell": [
+            2,
+            1
+          ],
+          "target": [
+            300.0,
+            20.0,
+            100.0,
+            12.0
+          ],
+          "atlasBottomLeft": [
+            156.0,
+            20.0,
+            100.0,
+            8.0
+          ]
+        },
+        {
+          "cell": [
+            2,
+            2
+          ],
+          "target": [
+            300.0,
+            0.0,
+            100.0,
+            20.0
+          ],
+          "atlasBottomLeft": [
+            156.0,
+            28.0,
+            100.0,
+            20.0
+          ]
+        }
+      ],
+      "sourceImageType": 1,
+      "fullFilledQuad": false,
+      "fillAmount": 1.0,
+      "fillMethod": 4,
+      "includesCanvasGroupAlpha": false,
+      "includesMaterialShader": false
+    },
+    {
+      "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg",
+      "png": "/assets/native/kill-notify/canonical-KillNotify_Bg.png",
+      "sha256": "a731dce34a92aed67f40b95938abcefec418cbf4fef917225daaef552dc35f5d",
+      "dimensions": [
+        400,
+        52
+      ],
+      "source": {
+        "fileKey": "2b7d1f521993e57f",
+        "pathId": "-1553709250226120206",
+        "sha256": "4bd6010b7b6b9b447ea4ddf24098a6a712b098149e6e37c145bb1a088601bb2e"
+      },
+      "sourceImage": {
+        "fileKey": "f81463b9aa4bc24d",
+        "pathId": "3649213736423293732",
+        "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+      },
+      "sourceSpriteSha256": "4bd6010b7b6b9b447ea4ddf24098a6a712b098149e6e37c145bb1a088601bb2e",
+      "atlas": "/assets/native/kill-notify/Bg1-2b7d1f521993e57f.png",
+      "atlasSha256": "6c7c947533a5d225076ca6291b0b3f0e9cd32dcbe34c9de7ff63da9bf733f762",
+      "rect": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "3488297203951025521"
+        },
+        "m_LocalRotation": {
+          "x": -0.0,
+          "y": -0.0,
+          "z": -0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 0.9999980330467224,
+          "y": 0.9999980330467224,
+          "z": 0.9999980330467224
+        },
+        "m_Children": [],
+        "m_Father": {
+          "m_FileID": 2,
+          "m_PathID": "-1932371440616578087"
+        },
+        "m_AnchorMin": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchorMax": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchoredPosition": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_SizeDelta": {
+          "x": 400.0,
+          "y": 52.0
+        },
+        "m_Pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "referenceBounds": {
+        "coordinateSystem": "bottom-left form logical units",
+        "unscaledLocalSize": {
+          "x": 400.0,
+          "y": 52.0
+        },
+        "corners": [
+          {
+            "x": 358.0003933906555,
+            "y": 469.0000511407852
+          },
+          {
+            "x": 757.9996066093445,
+            "y": 469.0000511407852
+          },
+          {
+            "x": 757.9996066093445,
+            "y": 520.9999488592148
+          },
+          {
+            "x": 358.0003933906555,
+            "y": 520.9999488592148
+          }
+        ],
+        "bounds": {
+          "x": 358.0003933906555,
+          "y": 469.0000511407852,
+          "width": 399.99921321868896,
+          "height": 51.999897718429565
+        },
+        "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+      },
+      "activeChain": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "color": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      },
+      "material": {
+        "m_FileID": 0,
+        "m_PathID": "0"
+      },
+      "effectsInComponentOrder": [],
+      "geometry": {
+        "paddingLeftBottomRightTop": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "adjustedBorderLeftBottomRightTop": [
+          100.0,
+          20.0,
+          100.0,
+          20.0
+        ],
+        "effectivePixelsPerUnit": 1.0,
+        "sourceBorderLeftBottomRightTop": [
+          100.0,
+          20.0,
+          100.0,
+          20.0
+        ],
+        "targetBandsX": [
+          0.0,
+          100.0,
+          300.0,
+          400.0
+        ],
+        "targetBandsY": [
+          0.0,
+          20.0,
+          32.0,
+          52.0
+        ],
+        "atlasBandsX": [
+          0.0,
+          100.0,
+          156.0,
+          256.0
+        ],
+        "atlasBandsY": [
+          0.0,
+          20.0,
+          28.0,
+          48.0
+        ]
+      },
+      "quads": [
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "target": [
+            0.0,
+            32.0,
+            100.0,
+            20.0
+          ],
+          "atlasBottomLeft": [
+            0.0,
+            0.0,
+            100.0,
+            20.0
+          ]
+        },
+        {
+          "cell": [
+            0,
+            1
+          ],
+          "target": [
+            0.0,
+            20.0,
+            100.0,
+            12.0
+          ],
+          "atlasBottomLeft": [
+            0.0,
+            20.0,
+            100.0,
+            8.0
+          ]
+        },
+        {
+          "cell": [
+            0,
+            2
+          ],
+          "target": [
+            0.0,
+            0.0,
+            100.0,
+            20.0
+          ],
+          "atlasBottomLeft": [
+            0.0,
+            28.0,
+            100.0,
+            20.0
+          ]
+        },
+        {
+          "cell": [
+            1,
+            0
+          ],
+          "target": [
+            100.0,
+            32.0,
+            200.0,
+            20.0
+          ],
+          "atlasBottomLeft": [
+            100.0,
+            0.0,
+            56.0,
+            20.0
+          ]
+        },
+        {
+          "cell": [
+            1,
+            1
+          ],
+          "target": [
+            100.0,
+            20.0,
+            200.0,
+            12.0
+          ],
+          "atlasBottomLeft": [
+            100.0,
+            20.0,
+            56.0,
+            8.0
+          ]
+        },
+        {
+          "cell": [
+            1,
+            2
+          ],
+          "target": [
+            100.0,
+            0.0,
+            200.0,
+            20.0
+          ],
+          "atlasBottomLeft": [
+            100.0,
+            28.0,
+            56.0,
+            20.0
+          ]
+        },
+        {
+          "cell": [
+            2,
+            0
+          ],
+          "target": [
+            300.0,
+            32.0,
+            100.0,
+            20.0
+          ],
+          "atlasBottomLeft": [
+            156.0,
+            0.0,
+            100.0,
+            20.0
+          ]
+        },
+        {
+          "cell": [
+            2,
+            1
+          ],
+          "target": [
+            300.0,
+            20.0,
+            100.0,
+            12.0
+          ],
+          "atlasBottomLeft": [
+            156.0,
+            20.0,
+            100.0,
+            8.0
+          ]
+        },
+        {
+          "cell": [
+            2,
+            2
+          ],
+          "target": [
+            300.0,
+            0.0,
+            100.0,
+            20.0
+          ],
+          "atlasBottomLeft": [
+            156.0,
+            28.0,
+            100.0,
+            20.0
+          ]
+        }
+      ],
+      "sourceImageType": 1,
+      "fullFilledQuad": false,
+      "fillAmount": 1.0,
+      "fillMethod": 4,
+      "includesCanvasGroupAlpha": false,
+      "includesMaterialShader": false
+    },
+    {
+      "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg_Blue",
+      "png": "/assets/native/kill-notify/canonical-KillNotify_Bg_Blue.png",
+      "sha256": "a731dce34a92aed67f40b95938abcefec418cbf4fef917225daaef552dc35f5d",
+      "dimensions": [
+        400,
+        52
+      ],
+      "source": {
+        "fileKey": "2b7d1f521993e57f",
+        "pathId": "-1553709250226120206",
+        "sha256": "4bd6010b7b6b9b447ea4ddf24098a6a712b098149e6e37c145bb1a088601bb2e"
+      },
+      "sourceImage": {
+        "fileKey": "f81463b9aa4bc24d",
+        "pathId": "4918336399841060934",
+        "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+      },
+      "sourceSpriteSha256": "4bd6010b7b6b9b447ea4ddf24098a6a712b098149e6e37c145bb1a088601bb2e",
+      "atlas": "/assets/native/kill-notify/Bg1-2b7d1f521993e57f.png",
+      "atlasSha256": "6c7c947533a5d225076ca6291b0b3f0e9cd32dcbe34c9de7ff63da9bf733f762",
+      "rect": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-8020638018571225747"
+        },
+        "m_LocalRotation": {
+          "x": -0.0,
+          "y": -0.0,
+          "z": -0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": [],
+        "m_Father": {
+          "m_FileID": 2,
+          "m_PathID": "-1932371440616578087"
+        },
+        "m_AnchorMin": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchorMax": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchoredPosition": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_SizeDelta": {
+          "x": 400.0,
+          "y": 52.0
+        },
+        "m_Pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "referenceBounds": {
+        "coordinateSystem": "bottom-left form logical units",
+        "unscaledLocalSize": {
+          "x": 400.0,
+          "y": 52.0
+        },
+        "corners": [
+          {
+            "x": 358.0,
+            "y": 469.0
+          },
+          {
+            "x": 758.0,
+            "y": 469.0
+          },
+          {
+            "x": 758.0,
+            "y": 521.0
+          },
+          {
+            "x": 358.0,
+            "y": 521.0
+          }
+        ],
+        "bounds": {
+          "x": 358.0,
+          "y": 469.0,
+          "width": 400.0,
+          "height": 52.0
+        },
+        "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+      },
+      "activeChain": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "color": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      },
+      "material": {
+        "m_FileID": 0,
+        "m_PathID": "0"
+      },
+      "effectsInComponentOrder": [],
+      "geometry": {
+        "paddingLeftBottomRightTop": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "adjustedBorderLeftBottomRightTop": [
+          100.0,
+          20.0,
+          100.0,
+          20.0
+        ],
+        "effectivePixelsPerUnit": 1.0,
+        "sourceBorderLeftBottomRightTop": [
+          100.0,
+          20.0,
+          100.0,
+          20.0
+        ],
+        "targetBandsX": [
+          0.0,
+          100.0,
+          300.0,
+          400.0
+        ],
+        "targetBandsY": [
+          0.0,
+          20.0,
+          32.0,
+          52.0
+        ],
+        "atlasBandsX": [
+          0.0,
+          100.0,
+          156.0,
+          256.0
+        ],
+        "atlasBandsY": [
+          0.0,
+          20.0,
+          28.0,
+          48.0
+        ]
+      },
+      "quads": [
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "target": [
+            0.0,
+            32.0,
+            100.0,
+            20.0
+          ],
+          "atlasBottomLeft": [
+            0.0,
+            0.0,
+            100.0,
+            20.0
+          ]
+        },
+        {
+          "cell": [
+            0,
+            1
+          ],
+          "target": [
+            0.0,
+            20.0,
+            100.0,
+            12.0
+          ],
+          "atlasBottomLeft": [
+            0.0,
+            20.0,
+            100.0,
+            8.0
+          ]
+        },
+        {
+          "cell": [
+            0,
+            2
+          ],
+          "target": [
+            0.0,
+            0.0,
+            100.0,
+            20.0
+          ],
+          "atlasBottomLeft": [
+            0.0,
+            28.0,
+            100.0,
+            20.0
+          ]
+        },
+        {
+          "cell": [
+            1,
+            0
+          ],
+          "target": [
+            100.0,
+            32.0,
+            200.0,
+            20.0
+          ],
+          "atlasBottomLeft": [
+            100.0,
+            0.0,
+            56.0,
+            20.0
+          ]
+        },
+        {
+          "cell": [
+            1,
+            1
+          ],
+          "target": [
+            100.0,
+            20.0,
+            200.0,
+            12.0
+          ],
+          "atlasBottomLeft": [
+            100.0,
+            20.0,
+            56.0,
+            8.0
+          ]
+        },
+        {
+          "cell": [
+            1,
+            2
+          ],
+          "target": [
+            100.0,
+            0.0,
+            200.0,
+            20.0
+          ],
+          "atlasBottomLeft": [
+            100.0,
+            28.0,
+            56.0,
+            20.0
+          ]
+        },
+        {
+          "cell": [
+            2,
+            0
+          ],
+          "target": [
+            300.0,
+            32.0,
+            100.0,
+            20.0
+          ],
+          "atlasBottomLeft": [
+            156.0,
+            0.0,
+            100.0,
+            20.0
+          ]
+        },
+        {
+          "cell": [
+            2,
+            1
+          ],
+          "target": [
+            300.0,
+            20.0,
+            100.0,
+            12.0
+          ],
+          "atlasBottomLeft": [
+            156.0,
+            20.0,
+            100.0,
+            8.0
+          ]
+        },
+        {
+          "cell": [
+            2,
+            2
+          ],
+          "target": [
+            300.0,
+            0.0,
+            100.0,
+            20.0
+          ],
+          "atlasBottomLeft": [
+            156.0,
+            28.0,
+            100.0,
+            20.0
+          ]
+        }
+      ],
+      "sourceImageType": 1,
+      "fullFilledQuad": false,
+      "fillAmount": 1.0,
+      "fillMethod": 4,
+      "includesCanvasGroupAlpha": false,
+      "includesMaterialShader": false
+    },
+    {
+      "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg2",
+      "png": "/assets/native/kill-notify/canonical-KillNotify_Bg2.png",
+      "sha256": "28c35553476a2a593fa833e4fb874135727b699108c093beda895b1037bf5914",
+      "dimensions": [
+        262,
+        120
+      ],
+      "source": {
+        "fileKey": "aa3e91bc78ddd8f7",
+        "pathId": "-4871816091698653746",
+        "sha256": "e23cd45e90233873be8428f09b194fb84c2641507608a403d466d6ab3d5a265b"
+      },
+      "sourceImage": {
+        "fileKey": "f81463b9aa4bc24d",
+        "pathId": "-3297603081615596545",
+        "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+      },
+      "sourceSpriteSha256": "e23cd45e90233873be8428f09b194fb84c2641507608a403d466d6ab3d5a265b",
+      "atlas": "/assets/native/kill-notify/BlueBg4-aa3e91bc78ddd8f7.png",
+      "atlasSha256": "d6ac28a75139dcbd82aebd504b1b2611bbfa430376b0cbcf36a60449cc685f32",
+      "rect": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-5853120374440843499"
+        },
+        "m_LocalRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": [
+          {
+            "m_FileID": 2,
+            "m_PathID": "8081779243010036434"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "7943490593044991968"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "6347424910734627103"
+          }
+        ],
+        "m_Father": {
+          "m_FileID": 2,
+          "m_PathID": "-1932371440616578087"
+        },
+        "m_AnchorMin": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchorMax": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchoredPosition": {
+          "x": 0.0,
+          "y": 10.0
+        },
+        "m_SizeDelta": {
+          "x": 400.0,
+          "y": 120.0
+        },
+        "m_Pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "referenceBounds": {
+        "coordinateSystem": "bottom-left form logical units",
+        "unscaledLocalSize": {
+          "x": 400.0,
+          "y": 120.0
+        },
+        "corners": [
+          {
+            "x": 358.0,
+            "y": 445.0
+          },
+          {
+            "x": 758.0,
+            "y": 445.0
+          },
+          {
+            "x": 758.0,
+            "y": 565.0
+          },
+          {
+            "x": 358.0,
+            "y": 565.0
+          }
+        ],
+        "bounds": {
+          "x": 358.0,
+          "y": 445.0,
+          "width": 400.0,
+          "height": 120.0
+        },
+        "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+      },
+      "activeChain": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "color": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      },
+      "material": {
+        "m_FileID": 0,
+        "m_PathID": "0"
+      },
+      "effectsInComponentOrder": [],
+      "geometry": {
+        "paddingLeftBottomRightTop": [
+          5.012912750244141,
+          0.0,
+          5.012905120849609,
+          1.012908935546875
+        ],
+        "adjustedBorderLeftBottomRightTop": [
+          0.0,
+          28.0,
+          0.0,
+          46.0
+        ],
+        "effectivePixelsPerUnit": 1.0,
+        "sourceBorderLeftBottomRightTop": [
+          0.0,
+          28.0,
+          0.0,
+          46.0
+        ],
+        "targetBandsX": [
+          5.012912750244141,
+          0.0,
+          262.0,
+          256.9870948791504
+        ],
+        "targetBandsY": [
+          0.0,
+          28.0,
+          74.0,
+          118.98709106445312
+        ],
+        "atlasBandsX": [
+          5.012912750244141,
+          0.0,
+          256.0,
+          250.9870948791504
+        ],
+        "atlasBandsY": [
+          0.0,
+          28.0,
+          30.0,
+          74.98709106445312
+        ]
+      },
+      "quads": [
+        {
+          "cell": [
+            1,
+            0
+          ],
+          "target": [
+            0.0,
+            92.0,
+            262.0,
+            28.0
+          ],
+          "atlasBottomLeft": [
+            0.0,
+            0.0,
+            256.0,
+            28.0
+          ]
+        },
+        {
+          "cell": [
+            1,
+            1
+          ],
+          "target": [
+            0.0,
+            46.0,
+            262.0,
+            46.0
+          ],
+          "atlasBottomLeft": [
+            0.0,
+            28.0,
+            256.0,
+            2.0
+          ]
+        },
+        {
+          "cell": [
+            1,
+            2
+          ],
+          "target": [
+            0.0,
+            1.012908935546875,
+            262.0,
+            44.987091064453125
+          ],
+          "atlasBottomLeft": [
+            0.0,
+            30.0,
+            256.0,
+            44.987091064453125
+          ]
+        }
+      ],
+      "sourceImageType": 1,
+      "fullFilledQuad": false,
+      "fillAmount": 1.0,
+      "fillMethod": 4,
+      "includesCanvasGroupAlpha": false,
+      "includesMaterialShader": false
+    },
+    {
+      "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg2/Img_MaskBg",
+      "png": "/assets/native/kill-notify/canonical-Img_MaskBg.png",
+      "sha256": "8ba32f929228e0955afdccc047e52fd7c33734e2c8c04f0e976c2e1fbeaeece0",
+      "dimensions": [
+        262,
+        52
+      ],
+      "source": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-8770031955570528628",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+      },
+      "sourceImage": {
+        "fileKey": "f81463b9aa4bc24d",
+        "pathId": "-623395443333301816",
+        "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+      },
+      "sourceSpriteSha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb",
+      "atlas": "/assets/native/kill-notify/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+      "atlasSha256": "79491ce7fed72aef52437434c7d8b6bf08d693a11d5f89d9ab2f7264c9835ef5",
+      "rect": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-5263560178398259262"
+        },
+        "m_LocalRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": [],
+        "m_Father": {
+          "m_FileID": 2,
+          "m_PathID": "-6154873936007480549"
+        },
+        "m_AnchorMin": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchorMax": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchoredPosition": {
+          "x": 0.0,
+          "y": -10.0
+        },
+        "m_SizeDelta": {
+          "x": 400.0,
+          "y": 52.0
+        },
+        "m_Pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "referenceBounds": {
+        "coordinateSystem": "bottom-left form logical units",
+        "unscaledLocalSize": {
+          "x": 400.0,
+          "y": 52.0
+        },
+        "corners": [
+          {
+            "x": 358.0,
+            "y": 469.0
+          },
+          {
+            "x": 758.0,
+            "y": 469.0
+          },
+          {
+            "x": 758.0,
+            "y": 521.0
+          },
+          {
+            "x": 358.0,
+            "y": 521.0
+          }
+        ],
+        "bounds": {
+          "x": 358.0,
+          "y": 469.0,
+          "width": 400.0,
+          "height": 52.0
+        },
+        "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+      },
+      "activeChain": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        true
+      ],
+      "color": {
+        "r": 0.0,
+        "g": 0.0,
+        "b": 0.0,
+        "a": 0.501960813999176
+      },
+      "material": {
+        "m_FileID": 0,
+        "m_PathID": "0"
+      },
+      "effectsInComponentOrder": [
+        {
+          "source": {
+            "fileKey": "f81463b9aa4bc24d",
+            "pathId": "-1931492637517256028",
+            "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+          },
+          "script": "CUIMirror",
+          "data": {
+            "m_Enabled": 1,
+            "m_isSpecialMirror": 0,
+            "m_MirrorType": 0
+          }
+        }
+      ],
+      "geometry": {
+        "paddingLeftBottomRightTop": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "adjustedBorderLeftBottomRightTop": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "effectivePixelsPerUnit": 1.0,
+        "fallback": "Simple"
+      },
+      "quads": [
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "target": [
+            0.0,
+            0.0,
+            262.0,
+            52.0
+          ],
+          "atlasBottomLeft": [
+            393.0,
+            899.0,
+            65.0,
+            12.0
+          ]
+        }
+      ],
+      "sourceImageType": 0,
+      "fullFilledQuad": false,
+      "fillAmount": 1.0,
+      "fillMethod": 4,
+      "includesCanvasGroupAlpha": false,
+      "includesMaterialShader": false
+    },
+    {
+      "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/Red_Trail",
+      "png": "/assets/native/kill-notify/canonical-Red_Trail.png",
+      "sha256": "78bab8025494cd9369f7384d3082f358e1f6701ddb416b23495007b3666bdf55",
+      "dimensions": [
+        16,
+        86
+      ],
+      "source": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-6878732306199357585",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+      },
+      "sourceImage": {
+        "fileKey": "f81463b9aa4bc24d",
+        "pathId": "1976119070651911858",
+        "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+      },
+      "sourceSpriteSha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb",
+      "atlas": "/assets/native/kill-notify/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+      "atlasSha256": "79491ce7fed72aef52437434c7d8b6bf08d693a11d5f89d9ab2f7264c9835ef5",
+      "rect": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "6738814843811959484"
+        },
+        "m_LocalRotation": {
+          "x": -0.0,
+          "y": -0.0,
+          "z": 0.3732306957244873,
+          "w": 0.927738606929779
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": [],
+        "m_Father": {
+          "m_FileID": 2,
+          "m_PathID": "-1932371440616578087"
+        },
+        "m_AnchorMin": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchorMax": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchoredPosition": {
+          "x": 199.0,
+          "y": -6.0
+        },
+        "m_SizeDelta": {
+          "x": 16.0,
+          "y": 86.0
+        },
+        "m_Pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "referenceBounds": {
+        "coordinateSystem": "bottom-left form logical units",
+        "unscaledLocalSize": {
+          "x": 16.0,
+          "y": 86.0
+        },
+        "corners": [
+          {
+            "x": 781.007221246025,
+            "y": 452.4397301973247
+          },
+          {
+            "x": 792.5495847090408,
+            "y": 463.5200661889649
+          },
+          {
+            "x": 732.992778753975,
+            "y": 525.5602698026753
+          },
+          {
+            "x": 721.4504152909592,
+            "y": 514.4799338110352
+          }
+        ],
+        "bounds": {
+          "x": 721.4504152909592,
+          "y": 452.4397301973247,
+          "width": 71.0991694180816,
+          "height": 73.12053960535059
+        },
+        "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+      },
+      "activeChain": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "color": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      },
+      "material": {
+        "m_FileID": 0,
+        "m_PathID": "0"
+      },
+      "effectsInComponentOrder": [],
+      "geometry": {
+        "paddingLeftBottomRightTop": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "adjustedBorderLeftBottomRightTop": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "effectivePixelsPerUnit": 1.0,
+        "fallback": "Simple"
+      },
+      "quads": [
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "target": [
+            0.0,
+            0.0,
+            16.0,
+            86.0
+          ],
+          "atlasBottomLeft": [
+            683.0,
+            676.0,
+            13.0,
+            74.0
+          ]
+        }
+      ],
+      "sourceImageType": 3,
+      "fullFilledQuad": true,
+      "fillAmount": 1.0,
+      "fillMethod": 1,
+      "includesCanvasGroupAlpha": false,
+      "includesMaterialShader": false
+    },
+    {
+      "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/VictimHead_Frame",
+      "png": "/assets/native/kill-notify/canonical-VictimHead_Frame.png",
+      "sha256": "6e9df0a2c3e7cf72357d62931c0c268f9651ca1e8c1048d583bb77ffa7146d47",
+      "dimensions": [
+        62,
+        62
+      ],
+      "source": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-4659049539946888583",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+      },
+      "sourceImage": {
+        "fileKey": "f81463b9aa4bc24d",
+        "pathId": "-4599823104471691608",
+        "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+      },
+      "sourceSpriteSha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb",
+      "atlas": "/assets/native/kill-notify/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+      "atlasSha256": "79491ce7fed72aef52437434c7d8b6bf08d693a11d5f89d9ab2f7264c9835ef5",
+      "rect": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-617276075379675531"
+        },
+        "m_LocalRotation": {
+          "x": -0.0,
+          "y": -0.0,
+          "z": -0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 0.9999890327453613,
+          "y": 0.9999890327453613,
+          "z": 0.9999890327453613
+        },
+        "m_Children": [],
+        "m_Father": {
+          "m_FileID": 2,
+          "m_PathID": "-1932371440616578087"
+        },
+        "m_AnchorMin": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchorMax": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchoredPosition": {
+          "x": 198.0,
+          "y": 0.0
+        },
+        "m_SizeDelta": {
+          "x": 62.0,
+          "y": 62.0
+        },
+        "m_Pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "referenceBounds": {
+        "coordinateSystem": "bottom-left form logical units",
+        "unscaledLocalSize": {
+          "x": 62.0,
+          "y": 62.0
+        },
+        "corners": [
+          {
+            "x": 725.0003399848938,
+            "y": 464.0003399848938
+          },
+          {
+            "x": 786.9996600151062,
+            "y": 464.0003399848938
+          },
+          {
+            "x": 786.9996600151062,
+            "y": 525.9996600151062
+          },
+          {
+            "x": 725.0003399848938,
+            "y": 525.9996600151062
+          }
+        ],
+        "bounds": {
+          "x": 725.0003399848938,
+          "y": 464.0003399848938,
+          "width": 61.9993200302124,
+          "height": 61.9993200302124
+        },
+        "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+      },
+      "activeChain": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "color": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      },
+      "material": {
+        "m_FileID": 0,
+        "m_PathID": "0"
+      },
+      "effectsInComponentOrder": [],
+      "geometry": {
+        "paddingLeftBottomRightTop": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "adjustedBorderLeftBottomRightTop": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "effectivePixelsPerUnit": 1.0,
+        "fallback": "Simple"
+      },
+      "quads": [
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "target": [
+            0.0,
+            0.0,
+            62.0,
+            62.0
+          ],
+          "atlasBottomLeft": [
+            553.0,
+            676.0,
+            63.0,
+            63.0
+          ]
+        }
+      ],
+      "sourceImageType": 0,
+      "fullFilledQuad": false,
+      "fillAmount": 1.0,
+      "fillMethod": 4,
+      "includesCanvasGroupAlpha": false,
+      "includesMaterialShader": false
+    }
+  ],
+  "unresolved": [],
+  "limits": [
+    "Authored canonical Image geometry/tint/selected mesh effects only. Parent CanvasGroup, runtime animation, background selection and material shader remain separate. No arbitrary atlas crop."
+  ]
+}

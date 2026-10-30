@@ -1,0 +1,11 @@
+Configured native destination inputs
+
+`src/native-basic-attack-target-profile.ts` contains configured ActorInfo destination coefficients for3heroes,31lane cfg+difficulty identities, and12structure cfg IDs covering all20placed towers/crystals in the retained BattlePVP16 design scene. Structure access is `NATIVE_BASIC_TARGET_INPUTS.structures[String(cfgId)]`. Springs, jungle proxies and unknown cfg IDs remain absent.
+
+Reproduce with `python3 tools/reference/build_native_basic_target_inputs.py`. The generator validates each placed ActorConfig's ActorType2, ConfigID, camp and GameObject/Transform ancestry against the existing structure profile and entity binding. It joins cfg+difficulty to the original table78 row, verifies registered offsets0/4/16, decodes the original strIdCharacterInfo dictionary reference, computes the full64 Shared raw ActorInfo path hash, and requires exact XML byte equality with the retained package and served reference. Duplicate placements sharing a cfg ID must agree on every identity and destination field.
+
+Both tower ActorInfo resources yield iCollisionSize.x450 and iBulletHeight1140. Both crystal resources yield2400 and400. Twelve configured records retain twenty individual placement identities and their parent chains; the four source ActorInfo resources are not substituted by render geometry or team-color proxies.
+
+A separate `basic-target-member-types.json` dependency records a narrow metadata-only passive capture with matching byte endpoints. Registered native CActorInfo members positively bind iCollisionSize to VInt3 at+c0 and iBulletHeight to int32 at+d8. The native layout is distinct from the managed CActorInfo layout. These reads resolve metadata types only; no host/game fields, actions or target methods were accessed.
+
+These are configured source fields, not observed current per-actor values. The browser policy explicitly assumes unchanged ActorInfo and ActorRoot380=0; later field overrides or vertical effects are separate. Physical position, accepted receiver, current actor identity, destination adjustment, movement and damage admission remain independent. No jungle model/template mapping or collision-radius interpretation is inferred from iCollisionSize.x.

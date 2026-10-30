@@ -1,0 +1,22 @@
+"""206001 join to existing shared function7 auxiliary11002 contract; offline only."""
+import ast,json
+from build_native_hou_yi_s2_slow import ROOT,data,sha
+def selected_function(file,name):
+ text=(ROOT/'tools/extraction'/file).read_text();tree=ast.parse(text)
+ return next(ast.get_source_segment(text,n)for n in tree.body if isinstance(n,ast.FunctionDef)and n.name==name)
+from native_hou_yi_16930_auxiliary_fixtures import auxiliary
+from native_hou_yi_16930_cleanup_fixtures import Fixture
+from unicorn.arm64_const import *
+from unicorn import *
+ns=dict(globals());exec('import struct',ns)
+s=selected_function('build_native_hou_yi_passive.py','parameter').replace('W(c+0x6c,200)','W(c+0x90,11002)').replace('(UC_ARM64_REG_W1,1)','(UC_ARM64_REG_W1,10)').replace("'sourceParameter1':200","'sourceParameter10':11002")
+exec(s,ns);parameters=[ns['parameter'](n,0)for n in[1,2,3]];assert all(p['resultRaw']==11002 for p in parameters)
+aux=[auxiliary(ph,s,e,c)for ph in[0,2]for s in[False,True]for e,c in[(True,True),(False,True),(True,False)]]
+s=selected_function('native_hou_yi_16930_cleanup_fixtures.py','action_end').replace('12500','2000');exec(s,globals());ends=[action_end(1980,n)for n in[1999,2000,2001]]
+assert not any(e[0]=='stop'for e in ends[1]['trace']);assert ends[2]['trace'][0]==['forward',2000,20]and ends[2]['trace'][1][0]=='stop'
+deps=[]
+for name in['native-jungle-combat/projectile-slow.json','native-combat/hou-yi-16930-secondary-effects.json','native-combat/hou-yi-16930-receivers.json','native-combat/projectile-event-boundary.json','native-combat/angela-s1-repeat-completion.json']:
+ p=ROOT/'public/reference'/name;deps.append(dict(path=str(p.relative_to(ROOT)),sha256=sha(p.read_bytes())))
+ranges=[(0x430fd38,0x174),(0x2eaccdc,0x100),(0x2fdb66c,0x88),(0x2fddad0,0xd4),(0x2d267d0,0x1c8)]
+proof=dict(schemaVersion=1,scope='206001 ordinary sharedfunction7→11002 delivery and2000 endpoint qualification; existing helper reuse, no Game/native access.',dependencies=deps,parameterFixtures=parameters,auxiliaryFixtures=aux,actionEndFixtures=ends,code=[dict(rva=hex(a),length=n,sha256=sha(data(a,n)),bytesHex=data(a,n).hex())for a,n in ranges],facts=['Same registeredfunction7 tail isindependentofoutercombineID:206001param10literal11002 withmode0 excludesownoverlay/growth multiplication. Runtime nonzero parameter override array stilltakespriority andmustbeexcluded.','Tail requiresvalidcurrentBuffContext168/gen170, validSSF0target andordinaryActorRoot58zero/controller158gen160 oractualsupportedcontrollerresolution. Itdoesnotrequireunsuppressedpropertymutation.','Enterstate0 requiresvalidcurrentexecutionhandlefrom2d2a760. CallsTargetwrapper4aec300→2fdb66c withx0=targetBuffComponent200,x1=SSF0handle,x2=currentexecutionhandle,w3=11002,w4=0,w5=0. Commonconstructorcopiesparentexecution preserving130source,andsets118=recipientSSF0. Noexplicitduration/parameteroverride suppliedbythiswrapper.','Leavestate2 removesexact11002 usingtargetBuffComponent withlayers1,emptyoriginator/receiverfilters,w2/3/4/6zero,stopbypassfalse. Currentexecutionmayalreadybeinvalid; currentcontext/target/controllergatesstillapply. Otherstatesdonotadd/remove.','ExistingnativeHouYi16930Auxiliary11002Prepared/readmission/clock are reusable because theiradmissions describeactualsharedtail,not16930stats/rank/camp.11002hasnopreparedcoreSkillFunc records; sourceparticleonlycallbacksremainqualified.','11002ownrowduration−1/actionlength1073741823andparticle357913941areunchanged;donotinherit206001duration2000oroverlay3. Same-ID11002replacement/removalcaninteractacrossslowfamilies/casters.','206001ordinaryActionrequestedtime2000forwardsandremainslive.2001forwardsclamped2000thenStop; finalDurationleaveisstopdelivery,notindependent>=timer. Sharedsingle-eventdurationendisinclusive. Browser>=2000cleanupmustremainexplicitapproximation.'],reuse=dict(module='src/native-hou-yi-16930-secondary-effects.ts',helper='nativeHouYi16930Auxiliary11002Prepared',admittedUnderExistingGuards=True,extra206001Guard='unchangedactualparam10/no runtimeoverride; valid same-effectenter/leaveownership; successfulselectedcandidate'),limits=['Noactual11002allocation,particleinstantiationorcallbackexecutionobserved.','ActualContextD73/immediatedispatch,globalmanagerorder,stopveto/depth/reentrancyandalltargetlistmembershipremaincalleradmitted.','NoGamepolicyoverrideornewnativecompletionclaim.'])
+p=ROOT/'public/reference/native-jungle-combat/projectile-slow-auxiliary.json';p.write_text(json.dumps(proof,indent=2)+'\n');print(sha(p.read_bytes()))

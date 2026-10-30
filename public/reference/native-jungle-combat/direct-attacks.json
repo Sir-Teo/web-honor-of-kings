@@ -1,0 +1,1335 @@
+{
+  "schemaVersion": 1,
+  "authority": "Normal SGSkill::Skill target snapshot\u2192shared direct HitTriggerTick Target1 route; six configured direct roots, prepared target/conditions/clock only.",
+  "dependencies": [
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-jungle-combat/ordinary-actions.json",
+      "sha256": "5a1263812cc277023671c0264a47670fa9cc7e48c961a7a170e8a63ad92a132a"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-combat/angela-passive-target-recipient.json",
+      "sha256": "c36204221f7c61423d2ab2fd6b99e5bf06ce093c7094fa9cfe01f32fc68f2c1e"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-combat/angela-passive-parent-defaults.json",
+      "sha256": "f46c50854052ca102badf140e732d58857c02edb58cad5e0120cb629e85622f1"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-jungle-combat/ai-use-route.json",
+      "sha256": "3e920083c2cc7bffd159be8f1ca741209204878f11e5d0fd0dbc3362820f57f6"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-jungle-combat/box-attacks.json",
+      "sha256": "eb7983b1b502404e8e37601576b06b6c083ecf97b2c70ce9cd41b034b5eee3ed"
+    }
+  ],
+  "implementation": [
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/src/native-jungle-direct-attack.ts",
+      "sha256": "d394b44c77c9e036ec1b547ebdbb5f4c2baee450f2c04a8b5d77fb6911b49363"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/tests/native-jungle-direct-attack.test.mjs",
+      "sha256": "ada03c5a99f4b947b786bb55506ef54e11a0238134178c32cf8f716eedbc6268"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/tools/extraction/build_native_jungle_direct_attack.py",
+      "sha256": "48e6c363e64a302f9bb6902d10fd23b67963a36b35fe113657e51b7bdc951731"
+    }
+  ],
+  "profiles": {
+    "20660": {
+      "skillId": 20660,
+      "programKey": "63a902d3d1bebe33",
+      "sourceSha256": "a2f4c9009d4ee0898fe77646f27bf6a3fc9754988b509dd4b8780f6394e159be",
+      "declaredDurationMs": 1500,
+      "hitTrack": 4,
+      "hitTickMs": 300,
+      "combineId": 20660,
+      "combineProgramKey": "6b7dea6ed9200685",
+      "combineDeclaredDurationMs": 1200,
+      "combineImmediateRaw": 0,
+      "physicalCoefficients": {
+        "0": 10000,
+        "1": 7500
+      },
+      "events": [
+        {
+          "track": 2,
+          "event": 0,
+          "eventClass": "AGE::PlayAnimDuration",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 0,
+          "durationMs": 1500,
+          "properties": {
+            "targetId": 0,
+            "clipName": "Atk1",
+            "overrideWaitingtime": 500
+          }
+        },
+        {
+          "track": 3,
+          "event": 0,
+          "eventClass": "AGE::ForbidAbilityDuration",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 0,
+          "durationMs": 500,
+          "properties": {
+            "attackerId": 0,
+            "forbidMove": true,
+            "forbidSkillAbort": true
+          }
+        },
+        {
+          "track": 4,
+          "event": 0,
+          "eventClass": "AGE::HitTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 300,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0,
+            "TargetSkillCombine_1": 20660
+          }
+        },
+        {
+          "track": 5,
+          "event": 0,
+          "eventClass": "AGE::ChangeSkillTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 1233,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0,
+            "effectTime": 10000,
+            "changeSkillID": 20661,
+            "recoverSkillID": 20660
+          }
+        }
+      ]
+    },
+    "20662": {
+      "skillId": 20662,
+      "programKey": "4e65239b5c628950",
+      "sourceSha256": "a559a1682e2cfcc7824e9e911fda0678b61d76635cf9d6f0118b4451cb0fe5e9",
+      "declaredDurationMs": 1500,
+      "hitTrack": 4,
+      "hitTickMs": 300,
+      "combineId": 20662,
+      "combineProgramKey": "46913bff54f70440",
+      "combineDeclaredDurationMs": 1200,
+      "combineImmediateRaw": 0,
+      "physicalCoefficients": {
+        "0": 10000,
+        "1": 7500
+      },
+      "events": [
+        {
+          "track": 2,
+          "event": 0,
+          "eventClass": "AGE::PlayAnimDuration",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 0,
+          "durationMs": 1500,
+          "properties": {
+            "targetId": 0,
+            "clipName": "Atk1",
+            "overrideWaitingtime": 500
+          }
+        },
+        {
+          "track": 3,
+          "event": 0,
+          "eventClass": "AGE::ForbidAbilityDuration",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 0,
+          "durationMs": 500,
+          "properties": {
+            "attackerId": 0,
+            "forbidMove": true,
+            "forbidSkillAbort": true
+          }
+        },
+        {
+          "track": 4,
+          "event": 0,
+          "eventClass": "AGE::HitTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 300,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0,
+            "TargetSkillCombine_1": 20662
+          }
+        },
+        {
+          "track": 5,
+          "event": 0,
+          "eventClass": "AGE::ChangeSkillTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 1233,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0,
+            "effectTime": 10000,
+            "changeSkillID": 20663,
+            "recoverSkillID": 20662
+          }
+        }
+      ]
+    },
+    "20661": {
+      "skillId": 20661,
+      "programKey": "e02e4f46920c06e4",
+      "sourceSha256": "d902896118621e0d20795f4976d8a74f06264491b110fd0178661f3ee70d3f6a",
+      "declaredDurationMs": 1500,
+      "hitTrack": 4,
+      "hitTickMs": 300,
+      "combineId": 20660,
+      "combineProgramKey": "6b7dea6ed9200685",
+      "combineDeclaredDurationMs": 1200,
+      "combineImmediateRaw": 0,
+      "physicalCoefficients": {
+        "0": 10000,
+        "1": 7500
+      },
+      "events": [
+        {
+          "track": 2,
+          "event": 0,
+          "eventClass": "AGE::PlayAnimDuration",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 0,
+          "durationMs": 1500,
+          "properties": {
+            "targetId": 0,
+            "clipName": "Atk2"
+          }
+        },
+        {
+          "track": 3,
+          "event": 0,
+          "eventClass": "AGE::ForbidAbilityDuration",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 0,
+          "durationMs": 500,
+          "properties": {
+            "attackerId": 0,
+            "forbidMove": true,
+            "forbidSkill": true,
+            "forbidSkillAbort": true
+          }
+        },
+        {
+          "track": 4,
+          "event": 0,
+          "eventClass": "AGE::HitTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 300,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0,
+            "TargetSkillCombine_1": 20660
+          }
+        },
+        {
+          "track": 7,
+          "event": 0,
+          "eventClass": "AGE::ChangeSkillTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 1223,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0,
+            "effectTime": 10000,
+            "changeSkillID": 20664,
+            "recoverSkillID": 20660
+          }
+        }
+      ]
+    },
+    "20663": {
+      "skillId": 20663,
+      "programKey": "4de3c374bf802ab4",
+      "sourceSha256": "8981f5afdc3f5ccf101d427efa83fff88298c36d8630d68c606e6fdffc8e4f5e",
+      "declaredDurationMs": 1500,
+      "hitTrack": 4,
+      "hitTickMs": 300,
+      "combineId": 20662,
+      "combineProgramKey": "46913bff54f70440",
+      "combineDeclaredDurationMs": 1200,
+      "combineImmediateRaw": 0,
+      "physicalCoefficients": {
+        "0": 10000,
+        "1": 7500
+      },
+      "events": [
+        {
+          "track": 2,
+          "event": 0,
+          "eventClass": "AGE::PlayAnimDuration",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 0,
+          "durationMs": 1500,
+          "properties": {
+            "targetId": 0,
+            "clipName": "Atk2"
+          }
+        },
+        {
+          "track": 3,
+          "event": 0,
+          "eventClass": "AGE::ForbidAbilityDuration",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 0,
+          "durationMs": 500,
+          "properties": {
+            "attackerId": 0,
+            "forbidMove": true,
+            "forbidSkill": true,
+            "forbidSkillAbort": true
+          }
+        },
+        {
+          "track": 4,
+          "event": 0,
+          "eventClass": "AGE::HitTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 300,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0,
+            "TargetSkillCombine_1": 20662
+          }
+        },
+        {
+          "track": 7,
+          "event": 0,
+          "eventClass": "AGE::ChangeSkillTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 1223,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0,
+            "effectTime": 10000,
+            "changeSkillID": 20665,
+            "recoverSkillID": 20662
+          }
+        }
+      ]
+    },
+    "20664": {
+      "skillId": 20664,
+      "programKey": "316b52be03436a42",
+      "sourceSha256": "387ccfb25447fb842cb2432614c3328d9626790d8a9db3bc8d3426b3dab08155",
+      "declaredDurationMs": 2310,
+      "hitTrack": 7,
+      "hitTickMs": 660,
+      "combineId": 20730,
+      "combineProgramKey": "b97793148b8cdb1e",
+      "combineDeclaredDurationMs": 2400,
+      "combineImmediateRaw": 0,
+      "physicalCoefficients": {
+        "0": 20000
+      },
+      "events": [
+        {
+          "track": 2,
+          "event": 0,
+          "eventClass": "AGE::ForbidAbilityDuration",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 0,
+          "durationMs": 1400,
+          "properties": {
+            "attackerId": 0,
+            "forbidMove": true,
+            "forbidSkillAbort": true,
+            "forbidMoveRotate": true
+          }
+        },
+        {
+          "track": 3,
+          "event": 0,
+          "eventClass": "AGE::PlayAnimDuration",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 0,
+          "durationMs": 2310,
+          "properties": {
+            "targetId": 0,
+            "clipName": "Spell1"
+          }
+        },
+        {
+          "track": 5,
+          "event": 0,
+          "eventClass": "AGE::SpawnObjectDuration",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 0,
+          "durationMs": 1200,
+          "properties": {
+            "targetId": 2,
+            "parentId": 0,
+            "objectSpaceId": 0,
+            "bOnGround": true
+          }
+        },
+        {
+          "track": 7,
+          "event": 0,
+          "eventClass": "AGE::HitTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 660,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0,
+            "TargetSkillCombine_1": 20730
+          }
+        },
+        {
+          "track": 11,
+          "event": 0,
+          "eventClass": "AGE::ChangeSkillTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 0,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0,
+            "effectTime": 2500,
+            "changeSkillID": 20660,
+            "recoverSkillID": 20660
+          }
+        }
+      ]
+    },
+    "20665": {
+      "skillId": 20665,
+      "programKey": "1c2773864eaead47",
+      "sourceSha256": "1f298ea71701693e5994586ce9e6609403394c82448dcf131a2878d772dac36b",
+      "declaredDurationMs": 2310,
+      "hitTrack": 7,
+      "hitTickMs": 660,
+      "combineId": 20730,
+      "combineProgramKey": "b97793148b8cdb1e",
+      "combineDeclaredDurationMs": 2400,
+      "combineImmediateRaw": 0,
+      "physicalCoefficients": {
+        "0": 20000
+      },
+      "events": [
+        {
+          "track": 2,
+          "event": 0,
+          "eventClass": "AGE::ForbidAbilityDuration",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 0,
+          "durationMs": 2310,
+          "properties": {
+            "attackerId": 0,
+            "forbidMove": true,
+            "forbidSkillAbort": true,
+            "forbidMoveRotate": true
+          }
+        },
+        {
+          "track": 3,
+          "event": 0,
+          "eventClass": "AGE::PlayAnimDuration",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 0,
+          "durationMs": 2310,
+          "properties": {
+            "targetId": 0,
+            "clipName": "Atk3"
+          }
+        },
+        {
+          "track": 5,
+          "event": 0,
+          "eventClass": "AGE::SpawnObjectDuration",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 660,
+          "durationMs": 1200,
+          "properties": {
+            "targetId": 2,
+            "parentId": 0,
+            "objectSpaceId": 0,
+            "bOnGround": true
+          }
+        },
+        {
+          "track": 7,
+          "event": 0,
+          "eventClass": "AGE::HitTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 660,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0,
+            "TargetSkillCombine_1": 20730
+          }
+        },
+        {
+          "track": 11,
+          "event": 0,
+          "eventClass": "AGE::ChangeSkillTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 1400,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0,
+            "effectTime": 10000,
+            "changeSkillID": 20662,
+            "recoverSkillID": 20662
+          }
+        }
+      ]
+    }
+  },
+  "code": [
+    {
+      "label": "normal-context-target-copy",
+      "rva": "0x2f8eeb4",
+      "bytesHex": "882241b9750240f9a93240f91f0009eb81000054a96a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6a83240f9888e00f9a93640f9899200f9aa3a40f98a9600f9e80000b40a0d40b95f01096b81000054090940b929050011090900b9",
+      "sha256": "9869977186182a3d55e11aacf3b2cb35c7654a8d8251b80e3688978ab3d350cb",
+      "instructions": [
+        {
+          "rva": "0x2f8eeb4",
+          "op": "ldr",
+          "args": "w8, [x20, #0x120]"
+        },
+        {
+          "rva": "0x2f8eeb8",
+          "op": "ldr",
+          "args": "x21, [x19]"
+        },
+        {
+          "rva": "0x2f8eebc",
+          "op": "ldr",
+          "args": "x9, [x21, #0x60]"
+        },
+        {
+          "rva": "0x2f8eec0",
+          "op": "cmp",
+          "args": "x0, x9"
+        },
+        {
+          "rva": "0x2f8eec4",
+          "op": "b.ne",
+          "args": "#0x2f8eed4"
+        },
+        {
+          "rva": "0x2f8eec8",
+          "op": "ldr",
+          "args": "w9, [x21, #0x68]"
+        },
+        {
+          "rva": "0x2f8eecc",
+          "op": "cmp",
+          "args": "w8, w9"
+        },
+        {
+          "rva": "0x2f8eed0",
+          "op": "b.eq",
+          "args": "#0x2f8ef34"
+        },
+        {
+          "rva": "0x2f8eed4",
+          "op": "cbz",
+          "args": "x0, #0x2f8ef00"
+        },
+        {
+          "rva": "0x2f8eed8",
+          "op": "ldr",
+          "args": "w9, [x0, #0xc]"
+        },
+        {
+          "rva": "0x2f8eedc",
+          "op": "cmp",
+          "args": "w9, w8"
+        },
+        {
+          "rva": "0x2f8eee0",
+          "op": "b.ne",
+          "args": "#0x2f8ef00"
+        },
+        {
+          "rva": "0x2f8eee4",
+          "op": "ldr",
+          "args": "w8, [x0, #8]"
+        },
+        {
+          "rva": "0x2f8eee8",
+          "op": "subs",
+          "args": "w8, w8, #1"
+        },
+        {
+          "rva": "0x2f8eeec",
+          "op": "str",
+          "args": "w8, [x0, #8]"
+        },
+        {
+          "rva": "0x2f8eef0",
+          "op": "b.ne",
+          "args": "#0x2f8ef00"
+        },
+        {
+          "rva": "0x2f8eef4",
+          "op": "ldr",
+          "args": "x8, [x0]"
+        },
+        {
+          "rva": "0x2f8eef8",
+          "op": "ldr",
+          "args": "x8, [x8, #0x10]"
+        },
+        {
+          "rva": "0x2f8eefc",
+          "op": "blr",
+          "args": "x8"
+        },
+        {
+          "rva": "0x2f8ef00",
+          "op": "ldr",
+          "args": "x8, [x21, #0x60]"
+        },
+        {
+          "rva": "0x2f8ef04",
+          "op": "str",
+          "args": "x8, [x20, #0x118]"
+        },
+        {
+          "rva": "0x2f8ef08",
+          "op": "ldr",
+          "args": "x9, [x21, #0x68]"
+        },
+        {
+          "rva": "0x2f8ef0c",
+          "op": "str",
+          "args": "x9, [x20, #0x120]"
+        },
+        {
+          "rva": "0x2f8ef10",
+          "op": "ldr",
+          "args": "x10, [x21, #0x70]"
+        },
+        {
+          "rva": "0x2f8ef14",
+          "op": "str",
+          "args": "x10, [x20, #0x128]"
+        },
+        {
+          "rva": "0x2f8ef18",
+          "op": "cbz",
+          "args": "x8, #0x2f8ef34"
+        },
+        {
+          "rva": "0x2f8ef1c",
+          "op": "ldr",
+          "args": "w10, [x8, #0xc]"
+        },
+        {
+          "rva": "0x2f8ef20",
+          "op": "cmp",
+          "args": "w10, w9"
+        },
+        {
+          "rva": "0x2f8ef24",
+          "op": "b.ne",
+          "args": "#0x2f8ef34"
+        },
+        {
+          "rva": "0x2f8ef28",
+          "op": "ldr",
+          "args": "w9, [x8, #8]"
+        },
+        {
+          "rva": "0x2f8ef2c",
+          "op": "add",
+          "args": "w9, w9, #1"
+        },
+        {
+          "rva": "0x2f8ef30",
+          "op": "str",
+          "args": "w9, [x8, #8]"
+        }
+      ]
+    },
+    {
+      "label": "base-virtual80",
+      "rva": "0x2d2a670",
+      "bytesHex": "fe0f1ff828ed00d0081543f900013fd6080040f9080100b4090d40b90a0840b93f010a6b8100005400610491fe0741f8c0035fd628ed00d000a144f9fe0741f8c0035fd6",
+      "sha256": "23cf5e3e4fd4c5af6d0b90a9e162b2826752c7066baf0219e7151f2a5337cc82",
+      "instructions": [
+        {
+          "rva": "0x2d2a670",
+          "op": "str",
+          "args": "x30, [sp, #-0x10]!"
+        },
+        {
+          "rva": "0x2d2a674",
+          "op": "adrp",
+          "args": "x8, #0x4ad0000"
+        },
+        {
+          "rva": "0x2d2a678",
+          "op": "ldr",
+          "args": "x8, [x8, #0x628]"
+        },
+        {
+          "rva": "0x2d2a67c",
+          "op": "blr",
+          "args": "x8"
+        },
+        {
+          "rva": "0x2d2a680",
+          "op": "ldr",
+          "args": "x8, [x0]"
+        },
+        {
+          "rva": "0x2d2a684",
+          "op": "cbz",
+          "args": "x8, #0x2d2a6a4"
+        },
+        {
+          "rva": "0x2d2a688",
+          "op": "ldr",
+          "args": "w9, [x8, #0xc]"
+        },
+        {
+          "rva": "0x2d2a68c",
+          "op": "ldr",
+          "args": "w10, [x0, #8]"
+        },
+        {
+          "rva": "0x2d2a690",
+          "op": "cmp",
+          "args": "w9, w10"
+        },
+        {
+          "rva": "0x2d2a694",
+          "op": "b.ne",
+          "args": "#0x2d2a6a4"
+        },
+        {
+          "rva": "0x2d2a698",
+          "op": "add",
+          "args": "x0, x8, #0x118"
+        },
+        {
+          "rva": "0x2d2a69c",
+          "op": "ldr",
+          "args": "x30, [sp], #0x10"
+        },
+        {
+          "rva": "0x2d2a6a0",
+          "op": "ret",
+          "args": ""
+        },
+        {
+          "rva": "0x2d2a6a4",
+          "op": "adrp",
+          "args": "x8, #0x4ad0000"
+        },
+        {
+          "rva": "0x2d2a6a8",
+          "op": "ldr",
+          "args": "x0, [x8, #0x940]"
+        },
+        {
+          "rva": "0x2d2a6ac",
+          "op": "ldr",
+          "args": "x30, [sp], #0x10"
+        },
+        {
+          "rva": "0x2d2a6b0",
+          "op": "ret",
+          "args": ""
+        }
+      ]
+    },
+    {
+      "label": "action-context-getter",
+      "rva": "0x2d2a760",
+      "bytesHex": "081440f9880100b4090d40b90a3040b93f010a6b0101005469e900d02961149100e940f928ed00b0210140f902bd47f940001fd688ec00b008e12a91000140f9c0035fd6",
+      "sha256": "913fd0da91117529858307a191b63b63720a1cb13bc57fe996626e99115ed66e",
+      "instructions": [
+        {
+          "rva": "0x2d2a760",
+          "op": "ldr",
+          "args": "x8, [x0, #0x28]"
+        },
+        {
+          "rva": "0x2d2a764",
+          "op": "cbz",
+          "args": "x8, #0x2d2a794"
+        },
+        {
+          "rva": "0x2d2a768",
+          "op": "ldr",
+          "args": "w9, [x8, #0xc]"
+        },
+        {
+          "rva": "0x2d2a76c",
+          "op": "ldr",
+          "args": "w10, [x0, #0x30]"
+        },
+        {
+          "rva": "0x2d2a770",
+          "op": "cmp",
+          "args": "w9, w10"
+        },
+        {
+          "rva": "0x2d2a774",
+          "op": "b.ne",
+          "args": "#0x2d2a794"
+        },
+        {
+          "rva": "0x2d2a778",
+          "op": "adrp",
+          "args": "x9, #0x4a58000"
+        },
+        {
+          "rva": "0x2d2a77c",
+          "op": "add",
+          "args": "x9, x9, #0x518"
+        },
+        {
+          "rva": "0x2d2a780",
+          "op": "ldr",
+          "args": "x0, [x8, #0x1d0]"
+        },
+        {
+          "rva": "0x2d2a784",
+          "op": "adrp",
+          "args": "x8, #0x4acf000"
+        },
+        {
+          "rva": "0x2d2a788",
+          "op": "ldr",
+          "args": "x1, [x9]"
+        },
+        {
+          "rva": "0x2d2a78c",
+          "op": "ldr",
+          "args": "x2, [x8, #0xf78]"
+        },
+        {
+          "rva": "0x2d2a790",
+          "op": "br",
+          "args": "x2"
+        },
+        {
+          "rva": "0x2d2a794",
+          "op": "adrp",
+          "args": "x8, #0x4abb000"
+        },
+        {
+          "rva": "0x2d2a798",
+          "op": "add",
+          "args": "x8, x8, #0xab8"
+        },
+        {
+          "rva": "0x2d2a79c",
+          "op": "ldr",
+          "args": "x0, [x8]"
+        },
+        {
+          "rva": "0x2d2a7a0",
+          "op": "ret",
+          "args": ""
+        }
+      ]
+    },
+    {
+      "label": "normal-start-context-copy",
+      "rva": "0x2d2a980",
+      "bytesHex": "fe5fbda9f65701a9f44f02a937e90090f50300aac0008052d6008052201da072f30302aae8e644f9f40301aa361da07200013fd6880240f9a80300b4080d40b9890a40b91f01096b21030054a02640f9e00200b4080c40b9a95240b91f01096b61020054a80e40f9280200b4e8ed00d0e10313aa08dd44f900013fd6e8e644f9c006001100013fd6",
+      "sha256": "be54d39f2d3a603b74b50f2cdc338c5ef308d4c2d0a8fce5bfd6ceee320a1cdb",
+      "instructions": [
+        {
+          "rva": "0x2d2a980",
+          "op": "stp",
+          "args": "x30, x23, [sp, #-0x30]!"
+        },
+        {
+          "rva": "0x2d2a984",
+          "op": "stp",
+          "args": "x22, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2d2a988",
+          "op": "stp",
+          "args": "x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2d2a98c",
+          "op": "adrp",
+          "args": "x23, #0x4a4e000"
+        },
+        {
+          "rva": "0x2d2a990",
+          "op": "mov",
+          "args": "x21, x0"
+        },
+        {
+          "rva": "0x2d2a994",
+          "op": "mov",
+          "args": "w0, #6"
+        },
+        {
+          "rva": "0x2d2a998",
+          "op": "mov",
+          "args": "w22, #6"
+        },
+        {
+          "rva": "0x2d2a99c",
+          "op": "movk",
+          "args": "w0, #0xe9, lsl #16"
+        },
+        {
+          "rva": "0x2d2a9a0",
+          "op": "mov",
+          "args": "x19, x2"
+        },
+        {
+          "rva": "0x2d2a9a4",
+          "op": "ldr",
+          "args": "x8, [x23, #0x9c8]"
+        },
+        {
+          "rva": "0x2d2a9a8",
+          "op": "mov",
+          "args": "x20, x1"
+        },
+        {
+          "rva": "0x2d2a9ac",
+          "op": "movk",
+          "args": "w22, #0xe9, lsl #16"
+        },
+        {
+          "rva": "0x2d2a9b0",
+          "op": "blr",
+          "args": "x8"
+        },
+        {
+          "rva": "0x2d2a9b4",
+          "op": "ldr",
+          "args": "x8, [x20]"
+        },
+        {
+          "rva": "0x2d2a9b8",
+          "op": "cbz",
+          "args": "x8, #0x2d2aa2c"
+        },
+        {
+          "rva": "0x2d2a9bc",
+          "op": "ldr",
+          "args": "w8, [x8, #0xc]"
+        },
+        {
+          "rva": "0x2d2a9c0",
+          "op": "ldr",
+          "args": "w9, [x20, #8]"
+        },
+        {
+          "rva": "0x2d2a9c4",
+          "op": "cmp",
+          "args": "w8, w9"
+        },
+        {
+          "rva": "0x2d2a9c8",
+          "op": "b.ne",
+          "args": "#0x2d2aa2c"
+        },
+        {
+          "rva": "0x2d2a9cc",
+          "op": "ldr",
+          "args": "x0, [x21, #0x48]"
+        },
+        {
+          "rva": "0x2d2a9d0",
+          "op": "cbz",
+          "args": "x0, #0x2d2aa2c"
+        },
+        {
+          "rva": "0x2d2a9d4",
+          "op": "ldr",
+          "args": "w8, [x0, #0xc]"
+        },
+        {
+          "rva": "0x2d2a9d8",
+          "op": "ldr",
+          "args": "w9, [x21, #0x50]"
+        },
+        {
+          "rva": "0x2d2a9dc",
+          "op": "cmp",
+          "args": "w8, w9"
+        },
+        {
+          "rva": "0x2d2a9e0",
+          "op": "b.ne",
+          "args": "#0x2d2aa2c"
+        },
+        {
+          "rva": "0x2d2a9e4",
+          "op": "ldr",
+          "args": "x8, [x21, #0x18]"
+        },
+        {
+          "rva": "0x2d2a9e8",
+          "op": "cbz",
+          "args": "x8, #0x2d2aa2c"
+        },
+        {
+          "rva": "0x2d2a9ec",
+          "op": "adrp",
+          "args": "x8, #0x4ae8000"
+        },
+        {
+          "rva": "0x2d2a9f0",
+          "op": "mov",
+          "args": "x1, x19"
+        },
+        {
+          "rva": "0x2d2a9f4",
+          "op": "ldr",
+          "args": "x8, [x8, #0x9b8]"
+        },
+        {
+          "rva": "0x2d2a9f8",
+          "op": "blr",
+          "args": "x8"
+        },
+        {
+          "rva": "0x2d2a9fc",
+          "op": "ldr",
+          "args": "x8, [x23, #0x9c8]"
+        },
+        {
+          "rva": "0x2d2aa00",
+          "op": "add",
+          "args": "w0, w22, #1"
+        },
+        {
+          "rva": "0x2d2aa04",
+          "op": "blr",
+          "args": "x8"
+        }
+      ]
+    }
+  ],
+  "slots": {
+    "0x473c818": {
+      "scope": "Offline exact source thunk chain only; current runtime selection remains separate.",
+      "entryRva": "0x2d2a6b4",
+      "steps": [
+        {
+          "thunkRva": "0x2d2a6b4",
+          "bytesHex": "28ed00d001fd42f920001fd6",
+          "sha256": "100a6e09e2f35ef6b6b858a04c8dd0e14feecdf603fda66b539b035ed2a62472",
+          "cellRva": "0x4ad05f8",
+          "relocationType": 1027,
+          "selectedSourceTargetRva": "0x2d2a670"
+        }
+      ],
+      "leafRva": "0x2d2a670",
+      "leafBytesHex": "fe0f1ff828ed00d0081543f900013fd6080040f9080100b4090d40b90a0840b93f010a6b8100005400610491fe0741f8c0035fd628ed00d000a144f9fe0741f8",
+      "leafSha256": "71874c101a990fd19abf85ef48ca1fb88c86b3ab467d9212ab2dcddf2e902a8a"
+    },
+    "0x4ad05f8": {
+      "scope": "Offline exact source thunk chain only; current runtime selection remains separate.",
+      "entryRva": "0x2d2a670",
+      "steps": [],
+      "leafRva": "0x2d2a670",
+      "leafBytesHex": "fe0f1ff828ed00d0081543f900013fd6080040f9080100b4090d40b90a0840b93f010a6b8100005400610491fe0741f8c0035fd628ed00d000a144f9fe0741f8",
+      "leafSha256": "71874c101a990fd19abf85ef48ca1fb88c86b3ab467d9212ab2dcddf2e902a8a"
+    },
+    "0x4ad0628": {
+      "scope": "Offline exact source thunk chain only; current runtime selection remains separate.",
+      "entryRva": "0x2d2a760",
+      "steps": [],
+      "leafRva": "0x2d2a760",
+      "leafBytesHex": "081440f9880100b4090d40b90a3040b93f010a6b0101005469e900d02961149100e940f928ed00b0210140f902bd47f940001fd688ec00b008e12a91000140f9",
+      "leafSha256": "5b681fda307215c54f174c36436dde5378f86acc6ef0c9a167be5efde1c3b5a7"
+    },
+    "0x4ae89b8": {
+      "scope": "Offline exact source thunk chain only; current runtime selection remains separate.",
+      "entryRva": "0x2f8edb4",
+      "steps": [],
+      "leafRva": "0x2f8edb4",
+      "leafBytesHex": "fe57bea9f44f01a9290040f9e8d800d0f30301aaf40300aa295540b9088540f909c800b9290040f9295d40b9091001b9290040f9295940b909cc00b9290040f9",
+      "leafSha256": "f05ecfdfdc1ccd76b6b3bdea882aace8d7b605104e88a8a61184eee507170d25"
+    }
+  },
+  "targetFixtures": [
+    {
+      "kind": "valid",
+      "sourceTargetPointerPresent": true,
+      "sourceTargetGeneration": 7,
+      "copiedPointerPresent": true,
+      "copiedGeneration": 7,
+      "copiedTag": 2748,
+      "virtual80ReturnsCopiedTargetHandle": true,
+      "targetValidityCheckedLater": true
+    },
+    {
+      "kind": "stale",
+      "sourceTargetPointerPresent": true,
+      "sourceTargetGeneration": 7,
+      "copiedPointerPresent": true,
+      "copiedGeneration": 7,
+      "copiedTag": 2748,
+      "virtual80ReturnsCopiedTargetHandle": true,
+      "targetValidityCheckedLater": true
+    },
+    {
+      "kind": "null",
+      "sourceTargetPointerPresent": false,
+      "sourceTargetGeneration": 7,
+      "copiedPointerPresent": false,
+      "copiedGeneration": 7,
+      "copiedTag": 2748,
+      "virtual80ReturnsCopiedTargetHandle": true,
+      "targetValidityCheckedLater": true
+    }
+  ],
+  "amountFixtures": [
+    {
+      "physicalAttackSnapshot": 0,
+      "coefficient": 10000,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 0
+    },
+    {
+      "physicalAttackSnapshot": 0,
+      "coefficient": 7500,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 0
+    },
+    {
+      "physicalAttackSnapshot": 0,
+      "coefficient": 20000,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 0
+    },
+    {
+      "physicalAttackSnapshot": 1,
+      "coefficient": 10000,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 1
+    },
+    {
+      "physicalAttackSnapshot": 1,
+      "coefficient": 7500,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 0
+    },
+    {
+      "physicalAttackSnapshot": 1,
+      "coefficient": 20000,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 2
+    },
+    {
+      "physicalAttackSnapshot": 333,
+      "coefficient": 10000,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 333
+    },
+    {
+      "physicalAttackSnapshot": 333,
+      "coefficient": 7500,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 249
+    },
+    {
+      "physicalAttackSnapshot": 333,
+      "coefficient": 20000,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 666
+    },
+    {
+      "physicalAttackSnapshot": 1000000,
+      "coefficient": 10000,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 1000000
+    },
+    {
+      "physicalAttackSnapshot": 1000000,
+      "coefficient": 7500,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 750000
+    },
+    {
+      "physicalAttackSnapshot": 1000000,
+      "coefficient": 20000,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 2000000
+    }
+  ],
+  "route": "NormalSkill473c798 virtual80\u21922d2a670 obtains Action executioncontext from4ad0628 and returns118 handle. Common2f8edb4 target-copy2f8eeb4 installs that handle from accepted SkillUseContext60/68/70. It is the accepted target snapshot, not current nearest target. Shared typed HitTriggerTick defaultobjId\u22121/TargetFromActionDatafalse candidate builder uses ownercontext virtual80; live/alive candidate and target filters/overrides remain caller admissions. Shared Target1 dispatcher gives candidate tochild118, Action1\u2192SSF0 recipient.",
+  "admission": {
+    "preparedNormalTargetSnapshot": true,
+    "originalTargetCopyAndGetterFixtures": true,
+    "fullHitDispatch": false,
+    "fullThirdSkillOptionalFunctions": false,
+    "nativeRepeatCadence": false
+  },
+  "limits": [
+    "Source bStatSlotType0/no custom action remap/pool reuse/replacement is required. No live actor target or event execution is observed.",
+    "Target-copy fixtures execute original complete handle-copy region and base virtual80 getter; contextbag lookup is prepared, no reentrant mutation/destruction.",
+    "Physical function0/1 coefficients10000/7500 apply ordinary first/two golem stages; third20730 has only physicalfunction0 coefficient20000. Its condition2true explicitindex2 mismatches type\u22121 and cannot be silently assigned7500. Other type29 instant remains separate/unimplemented.",
+    "Directroot Tick fires onlyonactual normal trackclock>authoredstart. Itrequests child startup, not same-passHP. Selected conditional child own track0/3 and manager startup remain separate."
+  ]
+}

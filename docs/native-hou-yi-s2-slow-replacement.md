@@ -1,0 +1,11 @@
+# Afterglow ordinary slow replacement
+
+For an admitted ordinary effective maximum1, reapplying the same slow combine stops its prior eligible context and admits a new overlay1 context. The native path does not merely refresh the old timer, add another same-ID percentage, or select a strongest cross-combine slow.
+
+The exact passively read jump table at10f905e maps overlayRule3 to2b2f89c. Both selected rows have `bIsDisableStopActionWhenOverlayReplace=false`, selecting2b2fbb8. That branch invokes4aec160→2fd8178 with the incoming combineID, one layer removal, no originator/receiver filters and false stop-bypass flags. Only after that call returns does it set the incoming overlay1 and return success. Ordinary activation appends and starts the admitted context afterward, through the independently retained context lifecycle.
+
+The bulk remover walks the target's context list backward, matches exact combineID and ignores already-stopped76. Existing overlay1 reaches context virtual78(0,0). Registered BuffContext virtual78→36aebbc→36ae8b0 forwards to base stop→ActionStop, under the retained valid-action/no-veto conditions. Active Duration leave and its saved slow contribution restoration occur on that stop path. Two original bulk-remover fixtures show that outer169291 removes only eligible169291 contexts, while inner169290 remains independent; the reciprocal control stops only169290. The supplied selector has no caster filter.
+
+`nativeHouYiS2PreparedSlowReplacement` returns stop indices in source reverse-list order and incoming overlay1. It performs no effects itself. The caller must own valid target contexts, stop each admitted old instance and restore its contribution before installing the new one. Effective max1, ordinary existing overlay1, original source rows and no callback/reentrancy overrides remain explicit conditions. The source default reset clears76; an already-stopped or externally modified context must retain its actual state.
+
+Proof `/reference/native-combat/hou-yi-s2-slow-replacement.json`; generator `tools/extraction/build_native_hou_yi_s2_slow_replacement.py`. Original ARM64 fixtures record calls and gates; they do not execute native target functions, emulate all object ownership, or observe a live reapplication.

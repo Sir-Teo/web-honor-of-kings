@@ -1,0 +1,217 @@
+{
+  "checkpoint": "Alternate configured jungle combat and model loading",
+  "createdAt": "2026-10-29T20:32:21.202532+00:00",
+  "status": "Active core-gameplay reconstruction; full fidelity remains unfulfilled",
+  "scope": "Core gameplay only",
+  "browser": {
+    "impact": {
+      "path": "docs/verification/jungle-alternate-1029/lizard-impact.json",
+      "sha256": "128a8e1ca22d2368040a49c3999a3e37af9d6fafc16180c763643f4aa19f7b9b",
+      "bytes": 2530
+    },
+    "impactImage": {
+      "path": "docs/verification/jungle-alternate-1029/lizard-impact.jpg",
+      "sha256": "c0f3666738db62816b465a5d22ffa16fbb99c95d9125aff490e5a191b19b6c33",
+      "bytes": 88455
+    },
+    "cleanup": {
+      "path": "docs/verification/jungle-alternate-1029/lizard-cleanup.json",
+      "sha256": "7a2fbb456477537cef111b7826d974f75cb294234ade3c3616fc6828df0765a5",
+      "bytes": 1630
+    },
+    "gallery": [
+      {
+        "key": "164101:1",
+        "receipt": {
+          "path": "docs/verification/jungle-alternate-1029/bluebird-ready.json",
+          "sha256": "4418669681f59120346dbe80654cc68c3a243e72e0171996d298e4a13e380853",
+          "bytes": 1611
+        },
+        "image": {
+          "path": "docs/verification/jungle-alternate-1029/bluebird-ready.jpg",
+          "sha256": "de0fd1ebaa3a4a2949efeac8d70e18752e5035d83da25785bdaae7bcbf36f349",
+          "bytes": 77834
+        },
+        "visuals": [
+          {
+            "battleScale": 1,
+            "id": 38,
+            "materialPolicy": "unlit-source-main-texture",
+            "modelId": "jungle-fec94daf6cbfaf41-n8688684613683148560",
+            "pieces": 2,
+            "unresolvedPropertyClips": 7
+          }
+        ]
+      },
+      {
+        "key": "266060:1",
+        "receipt": {
+          "path": "docs/verification/jungle-alternate-1029/hulumonkey-ready.json",
+          "sha256": "b8dd7970ad76da9adf5a572a5160dc8035d8b7832a55d11691afca3590475506",
+          "bytes": 1625
+        },
+        "image": {
+          "path": "docs/verification/jungle-alternate-1029/hulumonkey-ready.jpg",
+          "sha256": "982106c549f4122c68076d49d9d339498edc541ca39ab12b8efe9afe8af1ae59",
+          "bytes": 79467
+        },
+        "visuals": [
+          {
+            "battleScale": 0.8999999761581421,
+            "id": 38,
+            "materialPolicy": "unlit-source-main-texture",
+            "modelId": "jungle-f34b5f66c1ed7156-n2044814845921302518",
+            "pieces": 1,
+            "unresolvedPropertyClips": 0
+          }
+        ]
+      },
+      {
+        "key": "16411:1",
+        "receipt": {
+          "path": "docs/verification/jungle-alternate-1029/river-sprite-ready.json",
+          "sha256": "3695450de300b86cf12393fb5745dd612c37bf331aff67933d1c0f91f98c7ee5",
+          "bytes": 1617
+        },
+        "image": {
+          "path": "docs/verification/jungle-alternate-1029/river-sprite-ready.jpg",
+          "sha256": "1314dd4c09f5d176219b19296e91e93a95189ef76da5273e6bb64c78c4a034dd",
+          "bytes": 81180
+        },
+        "visuals": [
+          {
+            "battleScale": 1,
+            "id": 38,
+            "materialPolicy": "unlit-source-main-texture",
+            "modelId": "jungle-5ea179e60c0f8e5e-n1737764465920037714",
+            "pieces": 2,
+            "unresolvedPropertyClips": 5
+          }
+        ]
+      }
+    ],
+    "warningsAndErrors": {
+      "path": "docs/verification/jungle-alternate-1029/browser-log.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    }
+  },
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2128,
+      "pass": 2128,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": {
+      "path": "/tmp/hok-core-alternate-jungle-tests.log",
+      "sha256": "18d58805d58f71559a0f15f8da0b8254eca2e90dd4f94bda0328a9760efcf508",
+      "bytes": 222128
+    }
+  },
+  "build": {
+    "command": "npm run build",
+    "log": {
+      "path": "/tmp/hok-core-alternate-jungle-build.log",
+      "sha256": "91bbd84fb2fc466e7dd50a83199618a14e6c8b57f51819f13719ad4edde56088",
+      "bytes": 2421
+    },
+    "entry": {
+      "path": "dist/assets/index-C7Q-KDIS.js",
+      "sha256": "21f79cb2bcbef2da3f87e090652a1e9593355e11451d93fe933582678ee0d782",
+      "bytes": 1570433
+    },
+    "chunkSizeWarning": true
+  },
+  "proofs": [
+    {
+      "path": "public/reference/native-entities/jungle-alternate-integration.json",
+      "sha256": "0da78eb448cda8ffa415c76e1b93420b56d1b46f649077deaeb8953db22f1826",
+      "bytes": 8268
+    },
+    {
+      "path": "public/reference/native-entities/jungle-alternate-assets.json",
+      "sha256": "dacde46f32ff2d18ed19c5b83ed79667a0a3eb91a5f391fcc8c7593ac20f6f57",
+      "bytes": 708247
+    },
+    {
+      "path": "public/reference/native-jungle-config/alternate/configured-actors.json",
+      "sha256": "c7dab32be7e89a496c7be545262054fb3d0c08f47080b0214ee8c007b4854ba8",
+      "bytes": 71166
+    },
+    {
+      "path": "public/reference/native-jungle-config/current-map-selection.json",
+      "sha256": "97c3bb74206318899a7a12799d0ee73827d7389dc27f347a3be3cc12aff486c3",
+      "bytes": 329952
+    },
+    {
+      "path": "public/reference/native-entities/jungle-born-slot-frame.json",
+      "sha256": "656db0585c568c6e9e78bd4f4169792413c1b9bb41717ba52b7fddc3e4d430ee",
+      "bytes": 334533
+    },
+    {
+      "path": "public/reference/native-combat/monster-actorinfo-shape-stage.json",
+      "sha256": "e9a7bf7fe0ae3de94ebd731715ca98321a5a5e9e40833272ca08b89889f354a6",
+      "bytes": 47865
+    }
+  ],
+  "fixture": [
+    {
+      "path": "tools/interaction/jungle-combat-scene.ts",
+      "sha256": "af839e98e4232ecafbe1b3b5a5b44d7d028eac4aacc83dc7d24a9950d18dfd1f",
+      "bytes": 7323
+    },
+    {
+      "path": "tools/interaction/jungle-combat-scene.html",
+      "sha256": "99a6d29febc2ec4fb6a340466ac0206bd45d4da01ae9be90a91ab60c41dd5673",
+      "bytes": 1604
+    },
+    {
+      "path": "dist/dev-fixtures/jungle-combat/scene.js",
+      "sha256": "5cde461d6e612f5dd3bc78475b16aa2054f898e55660e690f2c543e8c3891be7",
+      "bytes": 3932988
+    }
+  ],
+  "validationSources": [
+    {
+      "path": "tests/native-jungle-alternate-game.test.mjs",
+      "sha256": "95b08d443e8f0a9029b06d0e55a7e005b9824c123f9bcbe34505857f6521f9c3",
+      "bytes": 7412
+    },
+    {
+      "path": "tests/native-jungle-alternate-integration.test.mjs",
+      "sha256": "56f079c63634f4a8c6f30fb2c793a105c9a1e266dcbb09f6dd9a8edf6341d105",
+      "bytes": 3423
+    },
+    {
+      "path": "tests/native-jungle.test.mjs",
+      "sha256": "e145a81907838bee138c5d58bc4387d9c4b0ed9b3d955e397a5796ff224dd603",
+      "bytes": 13648
+    },
+    {
+      "path": "tools/reference/build_browser_alternate_jungle_checkpoint.py",
+      "sha256": "69e1daf840b98d9bf622f79291e2b4a053a31e35b8d2e91d8bc576a8e723ac2a",
+      "bytes": 5559
+    },
+    {
+      "path": "docs/native-browser-alternate-jungle.md",
+      "sha256": "45c0356b3ef5649211a725796831f70948f857e95975b60bdc775b1d8a43ee60",
+      "bytes": 2192
+    }
+  ],
+  "qualification": [
+    "Prepared actors exercise production loaders, configured stats and combat receivers; normal camp spawning is not installed.",
+    "Camp X/Z uses the matched current native design. This fixture flattens source altitude and does not reproduce native facing or startup history.",
+    "Terrain was hidden through a development control for mesh inspection. Native foliage fading is unfinished.",
+    "Source textures and mesh animations render, but property animation, particles, material and native camera parity remain incomplete.",
+    "No paired native/browser capture or comprehensive core-gameplay fidelity audit is claimed."
+  ],
+  "remainingGameplay": [
+    "Normal camp activation and born action installation",
+    "Monster AI and attack scheduling",
+    "Rewards, leash, respawn and objective transitions"
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "authority": "Same APK6 retained source catalog/pathID + exact unique MonoScript properties hash + assembly/type metadata; virtual-context loader and runtime instance still separate.",
+  "component": {
+    "fileKey": "3b588b958961f619",
+    "pathId": "-2528505673978110860",
+    "fileSha256": "78c6f2a19033b58d36fe1dc72c7c123db8d7fec5f508637e7e8d420decb31649",
+    "typeId": 3,
+    "classId": 114,
+    "scriptTypeIndex": 0,
+    "scriptId": "b21f733056b4e86ed75f89870cf21257",
+    "oldTypeHash": "997888da25f51c48c3bc3f0980c151fa",
+    "typeDependencies": [],
+    "refTypeCount": 0,
+    "typeEmbeddedClassName": null,
+    "typeEmbeddedNamespace": null,
+    "typeEmbeddedAssemblyName": null,
+    "scriptPPtr": {
+      "m_FileID": 1,
+      "m_PathID": "-4742906455831237235"
+    }
+  },
+  "virtualExternal": {
+    "fileId": 1,
+    "path": "unity_buildin_payload/resourcesvolumecontext.asset",
+    "guidHex": "00000000000000000001000000000000",
+    "type": 0,
+    "scriptTypesEntry": {
+      "localSerializedFileIndex": 1,
+      "localIdentifierInFile": "-4742906455831237235"
+    },
+    "genericGuidHashResult": "d4365a58860092e5",
+    "correction": "This is a virtual resourcesvolumecontext external, not proof that an ordinary script package file d436... is absent. No substitute external/file rewrite is applied.",
+    "engineVirtualContextRoutingProved": false
+  },
+  "retainedScript": {
+    "identity": {
+      "fileKey": "852a4b0a375f5cbc",
+      "pathId": "-4742906455831237235",
+      "className": "NcUvAnimation",
+      "namespace": "",
+      "assemblyName": "Scripts.Plugins.dll"
+    },
+    "data": {
+      "m_Name": "NcUvAnimation",
+      "m_ExecutionOrder": 0,
+      "m_PropertiesHash": {
+        "bytes[0]": 153,
+        "bytes[1]": 120,
+        "bytes[2]": 136,
+        "bytes[3]": 218,
+        "bytes[4]": 37,
+        "bytes[5]": 245,
+        "bytes[6]": 28,
+        "bytes[7]": 72,
+        "bytes[8]": 195,
+        "bytes[9]": 188,
+        "bytes[10]": 63,
+        "bytes[11]": 9,
+        "bytes[12]": 128,
+        "bytes[13]": 193,
+        "bytes[14]": 81,
+        "bytes[15]": 250
+      },
+      "m_ClassName": "NcUvAnimation",
+      "m_Namespace": "",
+      "m_AssemblyName": "Scripts.Plugins.dll"
+    },
+    "objectByteStart": 288680,
+    "objectByteSize": 88,
+    "objectSha256": "4f9a68fb72f8ecb3ccd282e7057c010c61df1aa86fc5f93d2c28ec384603a3e0",
+    "fileSha256": "49aafd2680288f87b8deb869164ccd2becd81809dcc64ce29704657e30fe9b42",
+    "catalogSamePathIdMatches": 1,
+    "catalogMonoScriptCount": 5419,
+    "samePropertiesHashMatches": [
+      {
+        "fileKey": "852a4b0a375f5cbc",
+        "pathId": "-4742906455831237235",
+        "className": "NcUvAnimation",
+        "namespace": "",
+        "assemblyName": "Scripts.Plugins.dll"
+      }
+    ],
+    "samePropertiesHashUnique": true
+  },
+  "metadataClass": {
+    "typeDefinitionIndex": 12519,
+    "name": "NcUvAnimation",
+    "namespace": "",
+    "owningImages": [
+      {
+        "imageIndex": 1,
+        "name": "Scripts.Plugins.dll",
+        "assemblyIndex": 1,
+        "typeStart": 11996,
+        "typeCount": 15778
+      }
+    ],
+    "metadataSha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204"
+  },
+  "scriptIdNeedleScans": [
+    {
+      "artifact": "/Users/teodev/Developer/hok-reference/recovered/global-metadata-o0.dat",
+      "sha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+      "scriptIdExactByteOffsets": []
+    },
+    {
+      "artifact": "/Users/teodev/Developer/hok-reference/recovered/libil2cpp-valid.so",
+      "sha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86",
+      "scriptIdExactByteOffsets": []
+    },
+    {
+      "artifact": "/Users/teodev/Developer/hok-reference/recovered/libunity-valid.so",
+      "sha256": "85e7f264d19b79e356666b431e51d0f8a541062c7579d7baa53bd9d10fe39a31",
+      "scriptIdExactByteOffsets": []
+    }
+  ],
+  "admission": {
+    "retainedSourceScriptAssociationProved": true,
+    "basis": "Exact virtual-context pathID uniquely identifies retained MonoScript, exact propertiesHash equals source serialized type hash, exact class/namespace/assembly matches metadata.",
+    "nativeVirtualContextRemapProved": false,
+    "actualLiveEffectComponentProved": false,
+    "crossVersionSubstitution": false,
+    "ordinaryMissingFileSubstitution": false
+  },
+  "passiveLiveObligation": {
+    "startingPoint": "A source-bound native instance of this exact beam prefab/root, obtained from the ordinary14200 AGE resource loader/cached prefab identity, not a heap name scan.",
+    "requiredEdges": [
+      "Root/child Transform→exact Particle System GameObject component list→MonoBehaviour native component with managed wrapper.",
+      "Managed wrapper class pointer→registered class name/namespace/image equal NcUvAnimation / empty / Scripts.Plugins.dll.",
+      "Read registered scalar fields5c..77 and inherited timer/material handles; retain canonical native/managed pointer receipts and parent resource identity.",
+      "Alternatively capture the native resourcesvolumecontext resolver dispatch mapping this virtual external/pathID to retained MonoScript object; do not assume generic external GUID hashing."
+    ],
+    "knownRequiredNativeWrapperFieldOffset": null,
+    "liveComponentPointer": null,
+    "reason": "No source-bound active S3 effect instance captured; native virtual-context loader not traced."
+  },
+  "correctionsToEarlierProfiles": [
+    "angela-s3-visual manifest and angela-s3-lod4-inputs preserve the generic unresolved d436... edge as historical exporter output; this ledger refines its virtual-context interpretation without rewriting those immutable profiles.",
+    "angela-s3-uv-scroll proof initially described the virtual target as missing MonoScript file. This ledger supersedes that interpretation: retained source MonoScript is identified; engine remap and live instance remain unproved."
+  ],
+  "limits": [
+    "Serialized scriptID is retained raw; it is not equated with old_type_hash or MonoScript propertiesHash, and no undocumented hash algorithm is invented.",
+    "Unique retained pathID plus exact properties hash/class/assembly establishes a source association, not a sampled engine remap or current native effect.",
+    "No asset bytes are copied to d436..., no APK6↔publisher7 fallback, Game changes, native calls or broad heap scans."
+  ]
+}

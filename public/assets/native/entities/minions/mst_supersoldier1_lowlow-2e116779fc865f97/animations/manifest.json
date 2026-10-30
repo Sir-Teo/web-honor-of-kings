@@ -1,0 +1,222 @@
+{
+  "schema": 1,
+  "clips": [
+    {
+      "name": "Idle",
+      "source": {
+        "file_key": "5a614326085bb7a6",
+        "path_id": "4914015238474008254",
+        "sha256": "d0ddeeb04bbaabddc58a040db62c709a4ebf28756ca8986c6ed7c2744e250180"
+      },
+      "file": "mst_supersoldier1_lowlow-2e116779fc865f97-Idle-5a614326085bb7a6.json",
+      "duration": 1.6666667461395264,
+      "track_count": 48,
+      "validation": {
+        "streamed_scalar_curves": 15,
+        "dense_scalar_curves": 97,
+        "constant_scalar_curves": 48,
+        "bindings": 48,
+        "resolved_tracks": 48,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 45,
+        "max_streamed_endpoint_error": 2.1756306756159915e-09,
+        "max_quaternion_norm_error": 0.0008594854700965104,
+        "quantized_dense_samples": 5044
+      }
+    },
+    {
+      "name": "Stun",
+      "source": {
+        "file_key": "84c3b1045671dff5",
+        "path_id": "-1946218030908996454",
+        "sha256": "691ba3859792e56f48844816ff005e83db8c864a43cb07b4656f77d0d303bb28"
+      },
+      "file": "mst_supersoldier1_lowlow-2e116779fc865f97-Stun-84c3b1045671dff5.json",
+      "duration": 1.3333333730697632,
+      "track_count": 48,
+      "validation": {
+        "streamed_scalar_curves": 0,
+        "dense_scalar_curves": 98,
+        "constant_scalar_curves": 62,
+        "bindings": 48,
+        "resolved_tracks": 48,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 0.0009555561686357406,
+        "quantized_dense_samples": 4116
+      }
+    },
+    {
+      "name": "Run",
+      "source": {
+        "file_key": "889bd83e9a05b65a",
+        "path_id": "554841086472731211",
+        "sha256": "f1faa18e65f69fe29391cd9e2acc554ae4a14b9ecd91830faaacd1a9130c54dd"
+      },
+      "file": "mst_supersoldier1_lowlow-2e116779fc865f97-Run-889bd83e9a05b65a.json",
+      "duration": 0.8000000715255737,
+      "track_count": 48,
+      "validation": {
+        "streamed_scalar_curves": 0,
+        "dense_scalar_curves": 112,
+        "constant_scalar_curves": 48,
+        "bindings": 48,
+        "resolved_tracks": 48,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 0.0008936892372618521,
+        "quantized_dense_samples": 2912
+      }
+    },
+    {
+      "name": "Atk1",
+      "source": {
+        "file_key": "02399fac1061a627",
+        "path_id": "-6394839229572706629",
+        "sha256": "6872895916282c145fa2145fcd211e15e88d8f4d9d7fbea27f460d4314aa66aa"
+      },
+      "file": "mst_supersoldier1_lowlow-2e116779fc865f97-Atk1-02399fac1061a627.json",
+      "duration": 1.3333333730697632,
+      "track_count": 48,
+      "validation": {
+        "streamed_scalar_curves": 0,
+        "dense_scalar_curves": 105,
+        "constant_scalar_curves": 55,
+        "bindings": 48,
+        "resolved_tracks": 48,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 0.0009664447277701882,
+        "quantized_dense_samples": 4410
+      }
+    },
+    {
+      "name": "Hit",
+      "source": {
+        "file_key": "a8efa989fa9f13c0",
+        "path_id": "-4373127992526834376",
+        "sha256": "81d0572e44a2ff018931ce74fd10fd1b6b00e0791b3ca3c84445dd9bdbf9b6f2"
+      },
+      "file": "mst_supersoldier1_lowlow-2e116779fc865f97-Hit-a8efa989fa9f13c0.json",
+      "duration": 0.5,
+      "track_count": 48,
+      "validation": {
+        "streamed_scalar_curves": 0,
+        "dense_scalar_curves": 112,
+        "constant_scalar_curves": 48,
+        "bindings": 48,
+        "resolved_tracks": 48,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 0.0007747397261250732,
+        "quantized_dense_samples": 1904
+      }
+    },
+    {
+      "name": "Dead",
+      "source": {
+        "file_key": "f3d513edc13bd72f",
+        "path_id": "-5690157810677384547",
+        "sha256": "5e8bc9a2a8d46852043b1f30660f8a9c20764f8c8c26209aa8cab37893f94cec"
+      },
+      "file": "mst_supersoldier1_lowlow-2e116779fc865f97-Dead-f3d513edc13bd72f.json",
+      "duration": 2.0,
+      "track_count": 48,
+      "validation": {
+        "streamed_scalar_curves": 0,
+        "dense_scalar_curves": 112,
+        "constant_scalar_curves": 48,
+        "bindings": 48,
+        "resolved_tracks": 48,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 0.0009875911600426557,
+        "quantized_dense_samples": 6944
+      }
+    },
+    {
+      "name": "Atk2",
+      "source": {
+        "file_key": "d5748e1ce7f98733",
+        "path_id": "5527819992615330157",
+        "sha256": "a9e267f8ad977a231eb4d555729989f4d4e47d806cf4972ae2bb6f652aedea75"
+      },
+      "file": "mst_supersoldier1_lowlow-2e116779fc865f97-Atk2-d5748e1ce7f98733.json",
+      "duration": 1.3333333730697632,
+      "track_count": 48,
+      "validation": {
+        "streamed_scalar_curves": 0,
+        "dense_scalar_curves": 101,
+        "constant_scalar_curves": 59,
+        "bindings": 48,
+        "resolved_tracks": 48,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 0.0009483090794044635,
+        "quantized_dense_samples": 4242
+      }
+    },
+    {
+      "name": "Swoon",
+      "source": {
+        "file_key": "c028c61bd2e43765",
+        "path_id": "4370568851489235750",
+        "sha256": "03f59f9a0a1f146d990889081827fb6e895b028aa765817b42ab6cca6ce9ff6d"
+      },
+      "file": "mst_supersoldier1_lowlow-2e116779fc865f97-Swoon-c028c61bd2e43765.json",
+      "duration": 1.3333333730697632,
+      "track_count": 48,
+      "validation": {
+        "streamed_scalar_curves": 0,
+        "dense_scalar_curves": 98,
+        "constant_scalar_curves": 62,
+        "bindings": 48,
+        "resolved_tracks": 48,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 0.0009555561686357406,
+        "quantized_dense_samples": 4116
+      }
+    },
+    {
+      "name": "Run2",
+      "source": {
+        "file_key": "19eb65752bd786ec",
+        "path_id": "5942823517142293761",
+        "sha256": "4bffac0175a622d48c9ee92bf2f92828f91a50d2d94e79ef1606f91532418554"
+      },
+      "file": "mst_supersoldier1_lowlow-2e116779fc865f97-Run2-19eb65752bd786ec.json",
+      "duration": 0.6000000238418579,
+      "track_count": 48,
+      "validation": {
+        "streamed_scalar_curves": 0,
+        "dense_scalar_curves": 112,
+        "constant_scalar_curves": 48,
+        "bindings": 48,
+        "resolved_tracks": 48,
+        "property_tracks": 0,
+        "unresolved_tracks": 0,
+        "streamed_endpoint_checks": 0,
+        "max_streamed_endpoint_error": 0,
+        "max_quaternion_norm_error": 0.0009246222280097083,
+        "quantized_dense_samples": 2240
+      }
+    }
+  ],
+  "errors": []
+}

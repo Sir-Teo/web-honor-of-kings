@@ -1,0 +1,161 @@
+{
+  "checkpoint": "Hou Yi S1 lifetime, actual16903 action and selected main flights",
+  "createdAt": "2026-10-29T02:15:17.037074+00:00",
+  "status": "Core gameplay fidelity remains unfulfilled",
+  "scope": "Core match gameplay only; no lobby/accounts/social/onboarding/result replication",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "6e01e57e4760d1f3091f1a7df9d64a653275b6326204cf6dbbceb01c15482dea",
+      "bytes": 160115
+    },
+    {
+      "path": "src/browser-basic-action.ts",
+      "sha256": "2e70c9477e83cff449eaa87cd73f189429a1e1259cca623d64e9a53ba211bbef",
+      "bytes": 1833
+    },
+    {
+      "path": "src/browser-hou-yi-s1.ts",
+      "sha256": "f05b2f752df4590af9b3491ae8353a83a379d6f81a8b7b1573cc3da2569a8191",
+      "bytes": 2874
+    },
+    {
+      "path": "src/browser-hou-yi-s1-flight.ts",
+      "sha256": "63e4f5e2507c6a8ab6d04c96e2f25462653f4f4416c25d3f093177d3e8278890",
+      "bytes": 2802
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "d811392633aa67323d90b377826311a7f0a87498dd3c29ceae6e70e23c2c7ab0",
+      "bytes": 25350
+    },
+    {
+      "path": "src/native-hou-yi-s1.ts",
+      "sha256": "430e19d3276b505ba218639c7c67b4a7bae8191a7ae4a1baa4963bccba52351b",
+      "bytes": 7539
+    },
+    {
+      "path": "src/native-hou-yi-s1-lifetime.ts",
+      "sha256": "790e9cab9b3a23d73f2f7aba50927e399dbef306cdb8a8f64d8cf7c571baef4d",
+      "bytes": 3124
+    },
+    {
+      "path": "src/native-hou-yi-s1-action.ts",
+      "sha256": "87894b5901c3baae576cf7ba94a7bc7b991f6e9e4d4f204f544c8eb627b5d56f",
+      "bytes": 3670
+    },
+    {
+      "path": "tests/browser-hou-yi-s1-game.test.mjs",
+      "sha256": "08bf6b9e6d3d55c6ad5e648dbcd0db8e441c72776f84a2c608f74cd34d06f9ab",
+      "bytes": 8839
+    },
+    {
+      "path": "tests/game.test.mjs",
+      "sha256": "4caeda22946d78f46538c34843a824985a23f942f9532749aeb55e849ee153c8",
+      "bytes": 59231
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/hou-yi-s1.json",
+      "sha256": "2517ece85e512b662a28c97942daa4faed02d65955f023e24d45923a8036dd6e",
+      "bytes": 448971
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s1-lifetime.json",
+      "sha256": "dc082ccea293d6e59800b62b649ebd36cba77a3d4b53d56b39a7126bbca16af8",
+      "bytes": 31263
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s1-extra-query.json",
+      "sha256": "8ea38cb0f01319aae47f1a0c2b1119fb2d5e70be0e52d186cde71afde1cff221",
+      "bytes": 54371
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-release-boundary.json",
+      "sha256": "4ebbf7762e1d281706a296e56f1f5a560871660e5ef3d6d54fe08887ff5bd1c0",
+      "bytes": 5820
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-passive-producers.json",
+      "sha256": "c92635bd4a85f4ae8fd6f89dfb8e3bd6bea92f506058bfb92d4ac94909548bc3",
+      "bytes": 101793
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-destination.json",
+      "sha256": "af5c75efb2265eae74be056ce7554e6e3b68cc2a3ae4f22e1ce179c1d7a6d2a1",
+      "bytes": 20785
+    }
+  ],
+  "validation": {
+    "tests": {
+      "passed": 1171,
+      "failed": 0,
+      "log": {
+        "path": "/tmp/hok-s1-port-all-tests-release.log",
+        "sha256": "7f9cf963b522eb1056a2901e13ed601dbbdcac63e54e43bca4f12f627ca17012",
+        "bytes": 121027
+      }
+    },
+    "focusedGameTests": {
+      "passed": 11,
+      "log": {
+        "path": "/tmp/hok-s1-port-focused-final.log",
+        "sha256": "febe7d5763884d438ba0196e0af1f6e57c493e803160d3978dfeccbb8f610b24",
+        "bytes": 1287
+      }
+    },
+    "build": {
+      "success": true,
+      "viteSeconds": 6.7,
+      "log": {
+        "path": "/tmp/hok-s1-port-build-release.log",
+        "sha256": "08ca6d7387600e0470d170e071cd2dac03af98804df1a0732159935291ce249e",
+        "bytes": 2421
+      }
+    },
+    "browser": {
+      "url": "http://127.0.0.1:4173/",
+      "trace": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-hou-yi-s1-slot-1028.json",
+        "sha256": "925af63f605abfd404a0836b986d10b6b2bcdca7953fcef91c41a8c37bafcc27",
+        "bytes": 3444
+      },
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-hou-yi-s1-slot-1028.png",
+        "sha256": "327af71d23c282564a6dc310c4665883b67bf7b530c848c3e5bd0c4c2a6b73a4",
+        "bytes": 181205
+      },
+      "observedActiveSkill": "16903",
+      "observedRestoreSkill": "16900",
+      "warningErrorLogs": [],
+      "qualification": "GPU check proves normal UI casting,16903 active selection and later restore. Combat attempt reached death before a confirmed S1 main shot; damage/flight assertions are Node-owned Game fixtures."
+    }
+  },
+  "integrated": [
+    "Configured 4000ms buff; exact equality active and strict crossing restore; counted independent entries",
+    "Save actual16900/16901; reset current ChangeSkill unit rather than resurrecting old5s timer",
+    "Transfer CURRENT basic remaining/total CD, recompute ready and preserve rebuilt calculated cache",
+    "Actual16903 range8250, baseCD950,1300 root and verified Spell1 curve/rate",
+    "Strict root>200 release; current function113 map sampled at release independently of animation condition",
+    "Normal main immediate full-frame child update; strengthened fanout inline with moving children on later snapshot",
+    "Source birth offsets,18000 ordinary velocity,12000+50000 accelerated main/sides,132/264 delayed movement, stable configured victim destination",
+    "Source slot1 normal physical/magic amounts including selector outer integer division; source SELF ordering and separately retained Param15=10 packet",
+    "Hide pending child poses in both renderers and expose read-only DOM diagnostics"
+  ],
+  "browserPolicies": [
+    "Accepted S1 skillEffect installs buff at browser elapsed0; source whole root/buff manager phase remains unbound",
+    "Unit-rate independent buff/child clocks; prepared root AS inputs with property27/B4/slot override/auxiliary150 zero",
+    "Release-time AD/AP and rank snapshots, property36=0; native exact snapshot producer/phase remains separate",
+    "Prepared target inputs and ActorRoot380=0; existing browser receiver/structure protection filter and normal armor HP adapter",
+    "Source death cancels pending root; released arrows survive while actor remains; target loss cancels without retarget",
+    "Unknown-target main still uses historical proxy; extra selection/damage/travel remain explicit browser proxy"
+  ],
+  "remaining": [
+    "S1 extra query enumeration/geometry/timing/name selection/Bezier fanout not integrated; new source proof does not make old nearest2 native",
+    "Full payload168/Param15=10 semantics, critical/output hooks and native hurt/visibility/interruption acceptance",
+    "Full command/attack-start/chase/cadence and current writer/resource/control slot rebuild parity",
+    "Native S1 projectile visual/LOD attachment and particle scheduler/GPU equality",
+    "Other gameplay gaps including bots/skill movement, full roster, jungle producers and structure protection/ramp"
+  ]
+}

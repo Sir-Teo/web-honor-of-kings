@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_KNOCKUP_LIFECYCLE_SOURCE={"url": "/reference/native-combat/arthur-knockup-lifecycle.json", "sha256": "032bc6e1b293e254b9dd5f6c4eaba4d841aab55333dd3ff2c95591998e633384"} as const;

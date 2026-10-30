@@ -1,0 +1,636 @@
+{
+  "schema": 1,
+  "apkVersion": "12.1.1.6",
+  "apkSha256": "1704febca36a0540b23780a7cf76bba5af9fff37f846444b4f8b55be11387e6f",
+  "hero": "mei-lin",
+  "bankKind": "VO",
+  "language": "EN",
+  "resourceVersion": "12.1.1.6",
+  "logicalPackagePath": "RawAssets/HOK/Common/Sound/Android_LOD3_PCK/EN/Hero_MeiLin_VO.pck",
+  "packageKey": "b60ffcbae4dcf564",
+  "packageSha256": "660cb219eca8cf9b41fce488b50d3975392c16907d7cc719f3f6e5d1b02af55d",
+  "bankId": 3154597330,
+  "bankSha256": "900b90324347a6017c9ca28a3a0f904ef2aea041770397b6c04686ebdba7adad",
+  "bankVersion": 135,
+  "registry": {
+    "sourceKey": "52cbb8a240b51faf",
+    "sha256": "1fc4f8e1d6649c2448585096d90266c4a4392883bebcbb93525d409734b7b5fc",
+    "entries": 41932,
+    "consumed": 1950360
+  },
+  "media": [
+    {
+      "mediaId": 5932784,
+      "file": "mei-lin-5932784.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-5932784.wav",
+      "sha256": "987dd57caacf74a38f465555ecad2956d730e30aaa351eced99a94061b07eec1",
+      "sourceWemSha256": "fb435d4a03b8d9017a2f5ce8e01c666f903a1364821068b4a04a4cd036f3073f",
+      "sourceBankDataOffset": 320,
+      "sourcePackageOffset": 408,
+      "sourceBytes": 12568,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 150876,
+      "sampleWidthBytes": 2,
+      "duration": 4.191
+    },
+    {
+      "mediaId": 27334106,
+      "file": "mei-lin-27334106.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-27334106.wav",
+      "sha256": "2924026a6e5dc801e3819e27a1a21c52615eb2891cc2d16f8ba50fd6cc9f9ffc",
+      "sourceWemSha256": "84cd00130e4a2a02cd2f3b3c98ab8dffe8efca1a9ebb0c220a0359ad8eea5227",
+      "sourceBankDataOffset": 12896,
+      "sourcePackageOffset": 12984,
+      "sourceBytes": 3751,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 44874,
+      "sampleWidthBytes": 2,
+      "duration": 1.2465
+    },
+    {
+      "mediaId": 43404769,
+      "file": "mei-lin-43404769.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-43404769.wav",
+      "sha256": "60aa6aab370be426114ae966f805c53d69ca23e45a904bd9fb65c99e8b7aded9",
+      "sourceWemSha256": "5872965e046775ab47200e18e01d58ee22d2bdb5f7c426e12eba572d90a24967",
+      "sourceBankDataOffset": 16656,
+      "sourcePackageOffset": 16744,
+      "sourceBytes": 6017,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 75154,
+      "sampleWidthBytes": 2,
+      "duration": 2.0876111111111113
+    },
+    {
+      "mediaId": 54401650,
+      "file": "mei-lin-54401650.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-54401650.wav",
+      "sha256": "dc3544b006ca628e9237de777912cc8817773b91f1ef509a00f7af850f7a6f8f",
+      "sourceWemSha256": "c707a5c707b94ee75446e41ea4265020aae97c1f2ad5d7be4444fb3ffb058219",
+      "sourceBankDataOffset": 22688,
+      "sourcePackageOffset": 22776,
+      "sourceBytes": 3923,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 63312,
+      "sampleWidthBytes": 2,
+      "duration": 1.7586666666666666
+    },
+    {
+      "mediaId": 107318807,
+      "file": "mei-lin-107318807.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-107318807.wav",
+      "sha256": "15b2411b2b825984c6f09df081238374a0e7b430a250f47fb862f589da1c1bb5",
+      "sourceWemSha256": "b7e94b21ddfdf54a940582edf217fb2010946c72f19d0056d69b3e04ff9f0dd3",
+      "sourceBankDataOffset": 26624,
+      "sourcePackageOffset": 26712,
+      "sourceBytes": 3362,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 52287,
+      "sampleWidthBytes": 2,
+      "duration": 1.4524166666666667
+    },
+    {
+      "mediaId": 145197445,
+      "file": "mei-lin-145197445.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-145197445.wav",
+      "sha256": "bb9304c0acd9f663d3e26786432560cc24aca3f0d45e9125cf7ca4f200f66eb8",
+      "sourceWemSha256": "6f9bc74b2cf5eda8f3dbcd878f1177c6bfc5d31423aaa434d6b698f3c3394254",
+      "sourceBankDataOffset": 30000,
+      "sourcePackageOffset": 30088,
+      "sourceBytes": 6245,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 79098,
+      "sampleWidthBytes": 2,
+      "duration": 2.1971666666666665
+    },
+    {
+      "mediaId": 161504763,
+      "file": "mei-lin-161504763.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-161504763.wav",
+      "sha256": "eb239f4a29de4d259c7f5433dc5425a4fe02cf35ecadf9d938c9586204215098",
+      "sourceWemSha256": "4eb9d37f4e9929ebe7cd9174bd1de7a6336d9d655a6f48e16c920ca6a405eee2",
+      "sourceBankDataOffset": 36256,
+      "sourcePackageOffset": 36344,
+      "sourceBytes": 15049,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 152369,
+      "sampleWidthBytes": 2,
+      "duration": 4.232472222222222
+    },
+    {
+      "mediaId": 165274526,
+      "file": "mei-lin-165274526.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-165274526.wav",
+      "sha256": "5323cfc6f3a43e7dc9e2f5efb6fa37de5d61f004b76da93a0af087875ce65d11",
+      "sourceWemSha256": "c3d045674be2ce0e56d3d1e476a6582742e8ce664d72ddc862b8ef33fc994de5",
+      "sourceBankDataOffset": 51312,
+      "sourcePackageOffset": 51400,
+      "sourceBytes": 16829,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 198651,
+      "sampleWidthBytes": 2,
+      "duration": 5.518083333333333
+    },
+    {
+      "mediaId": 187697632,
+      "file": "mei-lin-187697632.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-187697632.wav",
+      "sha256": "086cb8eb9b29090a769b3fc071086ee636b056121e4487b36aac2a2900eadebc",
+      "sourceWemSha256": "a6e24eeeda90a72680e1ef0f5f1de43b359bbd5212e6a17c1d0edc6a5426f188",
+      "sourceBankDataOffset": 68144,
+      "sourcePackageOffset": 68232,
+      "sourceBytes": 3588,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 48720,
+      "sampleWidthBytes": 2,
+      "duration": 1.3533333333333333
+    },
+    {
+      "mediaId": 279248625,
+      "file": "mei-lin-279248625.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-279248625.wav",
+      "sha256": "a9905e8683bf1e9d424c9a1badb37da4936c1c84e6d51bd04cfacfa8fad46519",
+      "sourceWemSha256": "1224d839ade31ee22c002b1244d22bc5efadf15f3925eaf7e8e36ad80c3ff1bf",
+      "sourceBankDataOffset": 71744,
+      "sourcePackageOffset": 71832,
+      "sourceBytes": 5083,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 58311,
+      "sampleWidthBytes": 2,
+      "duration": 1.61975
+    },
+    {
+      "mediaId": 334758028,
+      "file": "mei-lin-334758028.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-334758028.wav",
+      "sha256": "7562bb080076e3b5a9f67ef1281eaa46cfd09b9833100e276f4b72d36f5fed36",
+      "sourceWemSha256": "e97759b2035732fbeb7eddd851d1b9bcb5a4b6e7e93014cd05ce568fda98c725",
+      "sourceBankDataOffset": 76832,
+      "sourcePackageOffset": 76920,
+      "sourceBytes": 3973,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 52944,
+      "sampleWidthBytes": 2,
+      "duration": 1.4706666666666666
+    },
+    {
+      "mediaId": 355822102,
+      "file": "mei-lin-355822102.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-355822102.wav",
+      "sha256": "086d3f00fb5b9a73b54fea5149f33d08ce927d60cd6a0cd23dc96389bf86835e",
+      "sourceWemSha256": "cd46a4edb170855ddd93d237dbe9ed78f92b2d430efa3a312bf85df41d26ec04",
+      "sourceBankDataOffset": 80816,
+      "sourcePackageOffset": 80904,
+      "sourceBytes": 5742,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 62043,
+      "sampleWidthBytes": 2,
+      "duration": 1.7234166666666666
+    },
+    {
+      "mediaId": 363468800,
+      "file": "mei-lin-363468800.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-363468800.wav",
+      "sha256": "6cfc8bf301e2e890d3fa0a430b97822ff00a4d6003d08f5ac4403a7e082d70d7",
+      "sourceWemSha256": "c0d19334f478e982d1d872bf073bf8584a5a2914a2fd8709961e4378be836cd2",
+      "sourceBankDataOffset": 86560,
+      "sourcePackageOffset": 86648,
+      "sourceBytes": 14263,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 161327,
+      "sampleWidthBytes": 2,
+      "duration": 4.481305555555555
+    },
+    {
+      "mediaId": 365448385,
+      "file": "mei-lin-365448385.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-365448385.wav",
+      "sha256": "bb332321b8a807974726c7df1aea125116395c456b27efb8fdbc9541d6b6fd43",
+      "sourceWemSha256": "400cc35de15ecbee8aeac91b67fd1f37faaff9abb1d1522af3c16d91e5f3e2ac",
+      "sourceBankDataOffset": 100832,
+      "sourcePackageOffset": 100920,
+      "sourceBytes": 3429,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 50256,
+      "sampleWidthBytes": 2,
+      "duration": 1.396
+    },
+    {
+      "mediaId": 369181449,
+      "file": "mei-lin-369181449.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-369181449.wav",
+      "sha256": "a7becd5c8233fce48fdfce927a9fb8bb216beb9205d44fa0500a9f8c104d8eda",
+      "sourceWemSha256": "10620933a6d987b029cc1f2bbe84872bead961fca218cbab3b0a03e3fcb5ea43",
+      "sourceBankDataOffset": 104272,
+      "sourcePackageOffset": 104360,
+      "sourceBytes": 20536,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 224033,
+      "sampleWidthBytes": 2,
+      "duration": 6.223138888888889
+    },
+    {
+      "mediaId": 518185872,
+      "file": "mei-lin-518185872.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-518185872.wav",
+      "sha256": "960b72abd70a09801742144e3dae9e251246a5e67f02d52717c0458052bf9482",
+      "sourceWemSha256": "e7f214a5097f4eba62aa1044f5d1b3c25706969532c859e01bd0b3acc0b2983d",
+      "sourceBankDataOffset": 124816,
+      "sourcePackageOffset": 124904,
+      "sourceBytes": 12517,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 132904,
+      "sampleWidthBytes": 2,
+      "duration": 3.691777777777778
+    },
+    {
+      "mediaId": 551300253,
+      "file": "mei-lin-551300253.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-551300253.wav",
+      "sha256": "c9aac2349050c1ffba0898ed27ae9d9e98c4dbab28be3b4ca892495a4599bae5",
+      "sourceWemSha256": "be80d47dc3aaf4c8cfe05ae9ca9398b0b2e5056ae95426e3aa9a3adc198482a7",
+      "sourceBankDataOffset": 137344,
+      "sourcePackageOffset": 137432,
+      "sourceBytes": 3817,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 55623,
+      "sampleWidthBytes": 2,
+      "duration": 1.5450833333333334
+    },
+    {
+      "mediaId": 651600458,
+      "file": "mei-lin-651600458.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-651600458.wav",
+      "sha256": "49ae9fc95dc7bd210324c4d948267c98207fa36af97f806980fbb33951d445b0",
+      "sourceWemSha256": "65bda24855a64470348df6c7c49b429816ce3e6d336e5040d2222243f827e6f9",
+      "sourceBankDataOffset": 141168,
+      "sourcePackageOffset": 141256,
+      "sourceBytes": 3489,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 51792,
+      "sampleWidthBytes": 2,
+      "duration": 1.4386666666666668
+    },
+    {
+      "mediaId": 658759591,
+      "file": "mei-lin-658759591.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-658759591.wav",
+      "sha256": "31e866ad66317544e3b8939b3a925667548af10dd277de092c2ee9a3e2499a13",
+      "sourceWemSha256": "5852b0f4060aae6a13d6b312a8e97d98f3154bd0ab707714bf5969833c6fe313",
+      "sourceBankDataOffset": 144672,
+      "sourcePackageOffset": 144760,
+      "sourceBytes": 11809,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 133866,
+      "sampleWidthBytes": 2,
+      "duration": 3.7185
+    },
+    {
+      "mediaId": 667099405,
+      "file": "mei-lin-667099405.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-667099405.wav",
+      "sha256": "eff6a97720a6b9552924840e89842c4f973335fe8ab37c3f506ae914583866b6",
+      "sourceWemSha256": "f550737a9f509a5dea2ebd90946312b6a113abc68d9b8f426978b9561f9dcf12",
+      "sourceBankDataOffset": 156496,
+      "sourcePackageOffset": 156584,
+      "sourceBytes": 4213,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 54096,
+      "sampleWidthBytes": 2,
+      "duration": 1.5026666666666666
+    },
+    {
+      "mediaId": 671184882,
+      "file": "mei-lin-671184882.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-671184882.wav",
+      "sha256": "e323200c3ee49ca6685627902cbc6e38b073dfba8f389f57cdf9cf218d6f99f0",
+      "sourceWemSha256": "d71496a5e66c354128081072651b83088ca012d319cb34a925b36d14245e9bfa",
+      "sourceBankDataOffset": 160720,
+      "sourcePackageOffset": 160808,
+      "sourceBytes": 14354,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 168493,
+      "sampleWidthBytes": 2,
+      "duration": 4.680361111111111
+    },
+    {
+      "mediaId": 674569767,
+      "file": "mei-lin-674569767.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-674569767.wav",
+      "sha256": "fbaf28c9dd899634d1db64e056d06478a83786e7fb1f2efd39243c4fdca47657",
+      "sourceWemSha256": "1e6f1198ac340b26e6267e3b538962dd38a838a00f1fe3ae7dba7147b05be001",
+      "sourceBankDataOffset": 175088,
+      "sourcePackageOffset": 175176,
+      "sourceBytes": 18833,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 195666,
+      "sampleWidthBytes": 2,
+      "duration": 5.4351666666666665
+    },
+    {
+      "mediaId": 842403433,
+      "file": "mei-lin-842403433.wav",
+      "url": "/assets/native/audio/voices/mei-lin/mei-lin-842403433.wav",
+      "sha256": "fea36e719c3e1117bb121184d498f02037baa52a29fa16d639a8e75c130a9167",
+      "sourceWemSha256": "272f1af1bbbc68cb8821275cd0a0e453708bb609e6a8fb4021543cac00876dae",
+      "sourceBankDataOffset": 193936,
+      "sourcePackageOffset": 194024,
+      "sourceBytes": 10232,
+      "sampleRate": 36000,
+      "channels": 1,
+      "samples": 121912,
+      "sampleWidthBytes": 2,
+      "duration": 3.3864444444444444
+    }
+  ],
+  "events": [
+    {
+      "name": "Play_MeiLin_VO_Anger",
+      "eventId": 3234425708,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "9a030b0e48e4827e",
+          "fileSha256": "52367aee9afc06529b4c44dd485bf7123ea080fe7fa63c1b080d48c5a3862a17",
+          "offset": 1902,
+          "length": 20
+        },
+        {
+          "fileKey": "b6dce0f3c45d047d",
+          "fileSha256": "4b888ff9a45983216ee47173f5b469a3c668f7a99f4ce08d063642c5a4b8d759",
+          "offset": 1444,
+          "length": 20
+        }
+      ],
+      "actions": [
+        417720175
+      ],
+      "actionTypes": [
+        {
+          "id": 417720175,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "targets": [
+        145499844
+      ],
+      "mediaIds": [
+        54401650,
+        107318807,
+        651600458
+      ],
+      "playMediaIds": [
+        54401650,
+        107318807,
+        651600458
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule."
+    },
+    {
+      "name": "Play_MeiLin_VO_Dead",
+      "eventId": 3184006785,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "a861e693fa3005ce",
+          "fileSha256": "b6e7d033cc03bd71a40b64b3fb000d934e5ce73c21c5718c41cfeb548dfca45b",
+          "offset": 205,
+          "length": 19
+        }
+      ],
+      "actions": [
+        635721771
+      ],
+      "actionTypes": [
+        {
+          "id": 635721771,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "targets": [
+        617396611
+      ],
+      "mediaIds": [
+        5932784,
+        279248625
+      ],
+      "playMediaIds": [
+        5932784,
+        279248625
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule."
+    },
+    {
+      "name": "Play_MeiLin_VO_Short",
+      "eventId": 1092074443,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "7b16bda449d1ff2b",
+          "fileSha256": "b9db585037bf7b447ba8b6e088cf57d6a1f3815b8b337f292fd546206943e856",
+          "offset": 1322,
+          "length": 20
+        },
+        {
+          "fileKey": "e7262f3455fb7be3",
+          "fileSha256": "4aa6285161e6c0ddca3be54cbe77a9d3e15f77739d21b80428e5e700b78e4824",
+          "offset": 914,
+          "length": 20
+        },
+        {
+          "fileKey": "64ac7ba7961928ee",
+          "fileSha256": "f45e2e7447d2307cce48ac1a4b72eb96d3ad9871bbfdb4c991d6894ec29db828",
+          "offset": 914,
+          "length": 20
+        },
+        {
+          "fileKey": "c9cbc139bbb6bb09",
+          "fileSha256": "7281a3ff01dc4fadf6ff8695f317a0e008b8c374f93322566213c8120e9a6cf6",
+          "offset": 1133,
+          "length": 20
+        },
+        {
+          "fileKey": "66b4d916148e4104",
+          "fileSha256": "a5843bde8d13298bb56abf9c9ea734337395c06c22214157d07db0455abdd31f",
+          "offset": 914,
+          "length": 20
+        },
+        {
+          "fileKey": "7fddc132cdda545b",
+          "fileSha256": "4a0496de4eeca5ecfe57124592bbcedb3f3113d3c12e607f7580e816ea9380e7",
+          "offset": 1574,
+          "length": 20
+        },
+        {
+          "fileKey": "ba08eb6be8e3704e",
+          "fileSha256": "98d6e44b3ccf288fcd7dc7f4efa7aa8655786c3235e6b60602223c855b68d256",
+          "offset": 659,
+          "length": 20
+        }
+      ],
+      "actions": [
+        1046591767
+      ],
+      "actionTypes": [
+        {
+          "id": 1046591767,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "targets": [
+        292571674
+      ],
+      "mediaIds": [
+        187697632,
+        365448385,
+        667099405
+      ],
+      "playMediaIds": [
+        187697632,
+        365448385,
+        667099405
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule."
+    },
+    {
+      "name": "Play_MeiLin_VO_Skill_B",
+      "eventId": 4016384549,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "358860a2070bc182",
+          "fileSha256": "9db7596a56f6ebdfe59bc6ca82f1ff63dfff792f866bf2711a8098c47ad86ff0",
+          "offset": 866,
+          "length": 22
+        },
+        {
+          "fileKey": "c4e2c62416f8983d",
+          "fileSha256": "77cbd4c052c92dedf19e1950c2830f88a6984b2389a165f4b5e3023d02b2228e",
+          "offset": 1111,
+          "length": 22
+        },
+        {
+          "fileKey": "994023e76b34d9c6",
+          "fileSha256": "ccefe45f9812df1c949dbc374577937cd6c8e74941731fb9c820b2539ac85ad4",
+          "offset": 843,
+          "length": 22
+        }
+      ],
+      "actions": [
+        449283923
+      ],
+      "actionTypes": [
+        {
+          "id": 449283923,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "targets": [
+        592912570
+      ],
+      "mediaIds": [
+        363468800,
+        369181449
+      ],
+      "playMediaIds": [
+        363468800,
+        369181449
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule."
+    },
+    {
+      "name": "Play_MeiLin_VO_Skill_C",
+      "eventId": 4016384548,
+      "nameHashAlgorithm": "Wwise FNV-1 lowercase ASCII",
+      "nameSources": [
+        {
+          "fileKey": "f095c06a024f39f9",
+          "fileSha256": "0d75f5969bc74da9543568519d0368f392f3903b89db9d2662413dbd1c06bf3f",
+          "offset": 3826,
+          "length": 22
+        },
+        {
+          "fileKey": "dc9e3248cee60a67",
+          "fileSha256": "e7ab15ec039e8ebef827f11e47010fbcb60217035d73841249b9893628eafb00",
+          "offset": 2040,
+          "length": 22
+        }
+      ],
+      "actions": [
+        543222773
+      ],
+      "actionTypes": [
+        {
+          "id": 543222773,
+          "type": "CAkActionPlay",
+          "code": 1027
+        }
+      ],
+      "targets": [
+        467831784
+      ],
+      "mediaIds": [
+        43404769,
+        145197445,
+        334758028,
+        355822102
+      ],
+      "playMediaIds": [
+        43404769,
+        145197445,
+        334758028,
+        355822102
+      ],
+      "note": "Multiple media IDs may be random/sequence children; this list is not a playback schedule."
+    }
+  ],
+  "unresolvedEventIds": [
+    56937544,
+    820715798,
+    1136828447,
+    1586719046,
+    2353174584,
+    2427656766,
+    2861468451,
+    3063221610,
+    3283663952,
+    3433240043,
+    4074703492
+  ],
+  "wwiserXmlSha256": "38f0125590e9bfd17a276985d1d3b86baf1331575a91f6c593dd0d4b326ec86e",
+  "decoder": {
+    "path": "/Users/teodev/Developer/hok-reference/tools/vgmstream-mac/vgmstream-cli",
+    "sha256": "db0a5b4d72d939c72a41b9f21db1ddb7262b21843becfd069c2f2f13411dd0e1"
+  },
+  "limits": [
+    "Decoded PCM media and named HIRC links are source evidence, not full Wwise spatial/volume/random/sequence/RTPC playback implementation.",
+    "Game action-to-event timing and runtime mixing remain unverified.",
+    "Other hero/language packages are separate resources; this export does not substitute their media."
+  ]
+}

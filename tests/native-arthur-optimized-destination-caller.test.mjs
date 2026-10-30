@@ -1,0 +1,15 @@
+import test from'node:test';import assert from'node:assert/strict';import{readFile}from'node:fs/promises';import{createHash}from'node:crypto';import{build}from'esbuild';
+const b=await build({entryPoints:['src/native-arthur-optimized-destination-caller.ts'],bundle:true,write:false,format:'esm',platform:'node'}),api=await import(`data:text/javascript;base64,${Buffer.from(b.outputFiles[0].text).toString('base64')}`);
+const bytes=await readFile('public/reference/native-combat/arthur-optimized-destination-caller.json'),proof=JSON.parse(bytes);
+const admission={selectedOrdinaryRealtimeOptimization:true,noTemplateFieldReferences:true,initializedCommonFrame0:true,actualSearchAndGroundOutputsResolved:true,actualWorldOutputsResolved:true,ignoreAreaLimit15cFalse:true,ignoreY16eTrue:true,noInterveningCallbackMutation:true};
+test('matches original optimized caller point/flags/IgnoreY order under resolved provider inputs',()=>{
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),api.NATIVE_ARTHUR_OPTIMIZED_DESTINATION_CALLER_SOURCE.sha256);
+ for(const f of proof.emulation.fixtures){const state={destination94:f.previousDestination,ignoreCollisionC5:f.previousC5,special1ac:true,failedWorldProjection1ad:false},input={search:{success:f.searchSuccess,positionRaw:f.searchPosition},groundOutputHeightRaw:f.outputHeight,world:{validatorAccepted:f.worldAccepted,projection:{success:f.worldProjectionSuccess,positionRaw:f.worldProjectionPosition}}};const r=api.nativeArthurOptimizedDestinationCaller(state,input,admission);assert.deepEqual(r.state,f.result);assert.deepEqual(r.destinationAfterSearch,f.destinationAfterSearch);assert.deepEqual(r.worldValidationPoint,f.calls[0].point);assert.deepEqual(r.worldValidatorFlags,f.calls[0].flags);assert.equal(r.worldProjectorRequested,f.calls.length===2);if(f.calls.length===2)assert.deepEqual(r.worldProjectorFlags,f.calls[1].flags);assert.equal(r.groundResolverRequested,f.searchSuccess);assert.equal(r.groundResolverBooleanConsumed,false);assert.equal(r.completionRequested,false);assert.equal(r.actorPositionCommitted,false);}
+});
+test('false search retains old94 through validation and clearsY only afterwards; provider gaps failclosed',()=>{
+ const state={destination94:[1,37,2],ignoreCollisionC5:true,special1ac:true,failedWorldProjection1ad:true},input={search:{success:false,positionRaw:[100,100,100]},world:{validatorAccepted:true}};
+ const r=api.nativeArthurOptimizedDestinationCaller(state,input,admission);assert.deepEqual(r.worldValidationPoint,[1,37,2]);assert.deepEqual(r.state,{destination94:[1,0,2],ignoreCollisionC5:true,special1ac:false,failedWorldProjection1ad:true});
+ assert.throws(()=>api.nativeArthurOptimizedDestinationCaller(state,{...input,search:{...input.search,success:true}},admission),/height/);
+ assert.throws(()=>api.nativeArthurOptimizedDestinationCaller(state,{...input,world:{validatorAccepted:false}},admission),/410156c/);
+ for(const key of Object.keys(admission))assert.throws(()=>api.nativeArthurOptimizedDestinationCaller(state,input,{...admission,[key]:false}),RangeError);
+});

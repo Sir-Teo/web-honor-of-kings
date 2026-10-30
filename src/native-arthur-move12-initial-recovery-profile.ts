@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_MOVE12_INITIAL_RECOVERY_SOURCE={"url": "/reference/native-combat/arthur-move12-initial-recovery.json", "sha256": "00682f259bece4eb52051de0e9f7151b2179ffb4e138acaf46911a3f9bdfec2c"} as const;

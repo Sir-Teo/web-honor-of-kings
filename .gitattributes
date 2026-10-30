@@ -1,0 +1,3 @@
+# Native assets, source records and test archives are bound to their exact bytes.
+public/** -text
+test-fixtures/** -text

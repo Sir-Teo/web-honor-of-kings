@@ -1,0 +1,98 @@
+{
+  "checkpoint": "S2 initial-control integer contribution and authorized nativeinput",
+  "status": "Scoped CPU/input validation passed; full fidelity unfulfilled",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "bytes": 105710,
+      "sha256": "c459c29704ef85de19975a76266bde8ab44f024031a3b3d7ff4f205c9ed357e0"
+    },
+    {
+      "path": "src/browser-angela-s2-policy.ts",
+      "bytes": 2568,
+      "sha256": "d92d000d480e1ec940fcc55085e59457a5817d8f748313f4f221c78a5cc33e33"
+    },
+    {
+      "path": "src/native-angela-s2-initial-control.ts",
+      "bytes": 1878,
+      "sha256": "b2c27d998b769328b9c757cd2161a3d2188021489ad65b6eecee4720dedc02f9"
+    },
+    {
+      "path": "tests/browser-angela-s2.test.mjs",
+      "bytes": 5701,
+      "sha256": "899f9d79c234fbac62f36887980caf8dc6e71ab0287ddff9804a53b6aef31d65"
+    },
+    {
+      "path": "tests/game.test.mjs",
+      "bytes": 58444,
+      "sha256": "f488706e4f817f98595fbfc349f3a0a62b64eb38f30a6077796d2b82103fd750"
+    },
+    {
+      "path": "tests/native-angela-s2-initial-control.test.mjs",
+      "bytes": 3442,
+      "sha256": "e326b3be7c94e22beda7cdfe0d2da20ed69f9818b7a429cba314ea0055960143"
+    }
+  ],
+  "sourceProof": {
+    "path": "public/reference/native-combat/angela-s2-initial-control.json",
+    "bytes": 199877,
+    "sha256": "76f07ce3d763d4816956ad87a036105723e9bda87d58b9c22606c39d317b393c"
+  },
+  "validation": {
+    "tests": {
+      "pass": 742,
+      "fail": 0,
+      "durationMs": 8797.4995,
+      "log": {
+        "path": "/tmp/hok-angela-control-input-runtime-tests.log",
+        "bytes": 76684,
+        "sha256": "c45b833863bda5e9c8b5406f4f760f356be68d901159828c5ce735d2954708ee"
+      }
+    },
+    "build": {
+      "passed": true,
+      "viteSeconds": 4.23,
+      "log": {
+        "path": "/tmp/hok-angela-control-input-runtime-build.log",
+        "bytes": 2381,
+        "sha256": "a14ec5a8c94b4bb2f263691392dcafb5c2e121ba70e07ce39bc6b20c685620ed"
+      }
+    },
+    "focused": {
+      "pass": 89,
+      "fail": 0,
+      "durationMs": 2532.852667,
+      "log": {
+        "path": "/tmp/hok-angela-s2-initial-control-focused.log",
+        "bytes": 9367,
+        "sha256": "ddd1b1ff2dc8019342f72bf1b0b2c39ed7b9f10feb61ec726b918fea012d0817"
+      }
+    },
+    "inputProof": "native-adb-tutorial-progress.json"
+  },
+  "sourceBehavior": [
+    "Initial142291 rowduration1000 overrides authored1500",
+    "Selected move/skill/rotate contribution active at1000 and removed oncrossing",
+    "Control has no initialstandaloneHURT",
+    "Only sourceinitialCinder path uses effect-local integer clocks; generic control remains separate"
+  ],
+  "browserPolicies": [
+    "Fresh per-impact action contributions, no nativebuffmerge/reentry",
+    "No explicit/property/source duration override or targetresistance scaling",
+    "ExistingGame integerclock/timer-before-impactphase; pausesfreeze",
+    "Existingimmunity, channel/recallinterruption, stunpose and respawnclearing policies"
+  ],
+  "coverage": [
+    "Exact1000 remainsmovement/skillblocked; next1ms releases",
+    "Pausedcontrolclock unchanged",
+    "Onecontribution expiry leaves anothercontrol active",
+    "Othergenericstun survivesnativecontributionleave",
+    "Currentpracticeimmunity preventsnewcontrolcontribution",
+    "Renderstunsignal remainspositive attheinclusiveendpoint"
+  ],
+  "remaining": [
+    "Nativebuffmerge/reentry, finalglobalcontrolstate, resistance/override lifecycles",
+    "Nativecurrentcontrollers/animationpose/cadence and relativephases",
+    "FullGame and native visual/damage parity"
+  ]
+}

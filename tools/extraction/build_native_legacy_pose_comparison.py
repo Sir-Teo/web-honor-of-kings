@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Replay receipt-checked native tutorial local Transform reads; no process access."""
+import hashlib,json,struct
+from pathlib import Path
+root=Path(__file__).resolve().parents[2];rec=Path('/Users/teodev/Developer/hok-reference/recovered/legacy-pose');out=root/'public/reference/native-hero-animation'
+def sha(b):return hashlib.sha256(b).hexdigest()
+def load(p):return json.loads(p.read_text())
+comparison=load(rec/'pose-comparison.json');policy=load(out/'legacy-pose-policy.json');byIndex={r['bindingIndex']:r for r in policy['tutorial']['compiledBindings']};samples=[]
+for row in comparison:
+ ledgerPath=rec/row['file'];ledger=load(ledgerPath);receipts=[]
+ for item in ledger:
+  receipt=item['receipt'];b=Path(receipt['output']).read_bytes();assert len(b)==receipt['length']and sha(b)==receipt['sha256'];receipts.append(receipt)
+  if item['name']=='local-transforms':
+   for index,actual in item['selected'].items():
+    at=int(index)*48;assert list(struct.unpack_from('<3f',b,at))==actual['position'];assert list(struct.unpack_from('<4f',b,at+16))==actual['rotation'];assert list(struct.unpack_from('<3f',b,at+32))==actual['scale']
+ components=row['bestInsideBracket']['components'];assert len(components)==40;assert row['wrappedBracket'][0]<=row['bestInsideBracket']['time']<=row['wrappedBracket'][1]
+ assert max(c['absoluteError']for c in components)==row['bestInsideBracket']['error'];samples.append({'sourceLedgerSha256':sha(ledgerPath.read_bytes()),'frameBracket':row['frameBracket'],'wrappedTimeBracket':row['wrappedBracket'],'sourceComparison':row['bestInsideBracket'],'sameClipWholeIntervalSearch':{k:v for k,v in row['bestAcrossWholeClip'].items()if k!='components'},'receipts':receipts})
+third=samples[2];assert third['sourceComparison']['time']==third['wrappedTimeBracket'][0];assert third['sourceComparison']['error']<=5.960464477539063e-8
+objects=[]
+for name,index,binding in [('bip',3,0),('spine',5,1),('leftarm',19,4),('rightarm',31,11)]:
+ p=Path('/Users/teodev/Developer/hok-reference/android-runtime')/('legacy-current-043445-transform-'+name+'.bin');b=p.read_bytes();receipt=load(p.with_suffix('.bin.json'));assert sha(b)==receipt['sha256'];assert struct.unpack_from('<Q',b,0x38)[0]==0x7124dd2ff0 and struct.unpack_from('<I',b,0x40)[0]==index;assert receipt['address']==byIndex[binding]['targetNative'];objects.append({'sourcePath':byIndex[binding]['path'],'nativeTransform':receipt['address'],'localHierarchyIndex':index,'receipt':receipt})
+p=Path('/Users/teodev/Developer/hok-reference/android-runtime/legacy-live-hierarchy-0435.bin');h=p.read_bytes();receipt=load(p.with_suffix('.bin.json'));assert sha(h)==receipt['sha256'];assert struct.unpack_from('<Q',h,0x18)[0]==0x7124dd3080
+proof={'schemaVersion':1,'authority':'Passive sequential procfs state/local Transform captures compared with original retained Idle source curves and the ordinary quaternion application helper; no target calls, writes or freezes.','policySha256':sha((out/'legacy-pose-policy.json').read_bytes()),'sourceClip':policy['tutorial']['sourceClip'],'mapping':{'nativeHierarchy':'0x7124dd2ff0','localTransformArray':'0x7124dd3080','recordStride':48,'positionOffset':0,'rotationOffset':16,'scaleOffset':32,'sourceJoin':'Native compiled Idle union bindings retain Transform target pointers. Their +38 hierarchy and +40 index select local records; ordinary kind2 native output code uses hierarchy+18, stride0x30 and quaternion+10.','hierarchyReceipt':receipt,'objects':objects},'samples':samples,'findings':['Idle wrapped and unwrapped times advance; the selected state remains enabled with weight1 in these brackets.','Four weighted Transform local position/rotation/scale records agree with source Idle plus ordinary normalization. Thirdgroup agrees at exact begin-state wrapped time with maximum component error5.960464477539063e-8.','The secondgroup has an in-bracket best fit below7.4e-7; firstgroup discrepancy below.000886 is not asserted as exact single-frame equality.','The visible tutorial is not established as frozen rest pose. Unpaired native/browser screenshots may use different clip phases and camera orientations.'],'limits':['One earlier complete14-state snapshot is separate from these fresh single-state reads; this does not prove perpetual exclusive playback.','Reads are sequential/non-atomic and bracket frames; no complete same-frame skinned/world/GPU pose equality.','Only four weighted Transforms/40 components compared, not everybone or fullclipsequence.','A fitted in-bracket time is inference, except the thirdgroup explicitly uses captured begin wrappedtime.','Float32 source stage compatibility is modeled; hardware all-corner-case bit identity remains unproved.']}
+(out/'legacy-pose-comparison.json').write_text(json.dumps(proof,indent=2)+'\n');print('comparison proof',sha((out/'legacy-pose-comparison.json').read_bytes()))

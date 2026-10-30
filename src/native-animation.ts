@@ -1,0 +1,204 @@
+import * as THREE from 'three';
+import { createNativeLegacyPosePlayer, hasNativeLegacyPose, loadNativeLegacyPoseClip, type NativeLegacyHero, type VerifiedNativeLegacyClip } from './native-legacy-pose-player';
+import { nativeLegacyPoseProfile } from './native-legacy-pose-profile';
+import {nativeAngelaS1LegacyRequest} from './native-angela-s1-animation';
+import {NATIVE_ANGELA_S1_SOURCE_CLIP} from './native-angela-s1-animation-profile';
+import {nativeAngelaS1QueuedLegacyEntry} from './native-angela-s1-animation-entry';
+import {stepNativeLegacyFadeWeight,type NativeLegacyFadeWeightState} from './native-legacy-crossfade';
+import {createNativeAngelaS1QueuedClock,stepNativeAngelaS1QueuedClock,type NativeAngelaS1QueuedClock} from './native-angela-s1-clock';
+import type {BrowserBasicAnimation} from './browser-basic-action';
+
+interface SourceTrack { path: string; attribute: 'position' | 'rotation' | 'scale'; width: number; values: number[] }
+interface SourceClip {
+  name: string; duration: number; times: number[]; tracks: SourceTrack[];
+  property_tracks?: { path: string; attribute: string | number; width: number; target_class: number; values: number[] }[];
+}
+interface AnimationManifest { heroes: Record<string, { clips: { name: string; file?: string; error?: string }[] }> }
+export interface NativeAnimationSource {
+  clips: SourceClip[];
+  legacy?: {hero: NativeLegacyHero; clips: ReadonlyMap<string, VerifiedNativeLegacyClip>};
+}
+const sources = new Map<string, Promise<NativeAnimationSource>>();
+let manifestPromise: Promise<AnimationManifest> | null = null;
+export function loadNativeAnimations(hero: string): Promise<NativeAnimationSource> {
+  if (!sources.has(hero)) sources.set(hero, (async () => {
+    const base = '/assets/native/heroes/animations/';
+    manifestPromise ??= fetch(`${base}manifest.json`).then((response) => {
+      if (!response.ok) throw new Error(`Native animation manifest: ${response.status}`);
+      return response.json() as Promise<AnimationManifest>;
+    });
+    const manifest = await manifestPromise;
+    const clips = await Promise.all((manifest.heroes[hero]?.clips ?? []).filter((clip) => clip.file).map(async (clip) => {
+      const response = await fetch(base + clip.file!);
+      if (!response.ok) throw new Error(`Native animation ${clip.name}: ${response.status}`);
+      return response.json() as Promise<SourceClip>;
+    }));
+    const legacy = hasNativeLegacyPose(hero) ? {hero, clips:new Map(await Promise.all(nativeLegacyPoseProfile.heroes[hero].clips.map(async row=>[row.name,await loadNativeLegacyPoseClip(hero,row.name)] as const)))} : undefined;
+    return { clips, legacy };
+  })().catch(error=>{sources.delete(hero);throw error;}));
+  return sources.get(hero)!;
+}
+
+const animationSets = new Map<string, Promise<NativeAnimationSource>>();
+/** Additional native templates use the same source clip format and their own
+ * per-prefab manifest, preserving each component's exact relative root. */
+export function loadNativeAnimationSet(manifestUrl: string): Promise<NativeAnimationSource> {
+  if (!animationSets.has(manifestUrl)) animationSets.set(manifestUrl, (async () => {
+    const response = await fetch(manifestUrl);
+    if (!response.ok) throw new Error(`Native animation set: ${response.status}`);
+    const manifest = await response.json() as { clips: { file?: string }[] };
+    const base = manifestUrl.slice(0, manifestUrl.lastIndexOf('/') + 1);
+    const clips = await Promise.all(manifest.clips.filter((clip) => clip.file).map(async (clip) => {
+      const response = await fetch(base + clip.file!);
+      if (!response.ok) throw new Error(`Native clip: ${response.status}`);
+      return response.json() as Promise<SourceClip>;
+    }));
+    return { clips };
+  })());
+  return animationSets.get(manifestUrl)!;
+}
+
+/** Bind paths exactly relative to the native animation component root; absent unweighted/effect bones
+ * are reported and omitted, never retargeted to similarly named bones. */
+export function compileNativeAnimation(root: THREE.Object3D, source: SourceClip) {
+  const nativeRootId = root.userData.nativeAnimationRootPathId as string | undefined;
+  const nativeRootFile = root.userData.nativeAnimationRootFileKey as string | undefined;
+  const roots: THREE.Object3D[] = [];
+  root.traverse((object) => {
+    if (nativeRootId && object.userData.nativePathId === nativeRootId && (!nativeRootFile || object.userData.nativeFileKey === nativeRootFile)) roots.push(object);
+  });
+  if (roots.length !== 1) throw new Error('Native animation component root unresolved');
+  const paths: { object: THREE.Object3D; path: string }[] = [];
+  function visit(object: THREE.Object3D, path: string) {
+    paths.push({ object, path });
+    object.children.forEach((child) => visit(child, path ? `${path}/${child.name}` : child.name));
+  }
+  visit(roots[0], '');
+  const tracks: THREE.KeyframeTrack[] = [], missing: string[] = [];
+  for (const track of source.tracks) {
+    const width = track.attribute === 'rotation' ? 4 : 3;
+    if (!['rotation', 'position', 'scale'].includes(track.attribute) || track.width !== width || track.values.length !== source.times.length * width) throw new Error(`Invalid native track ${track.path}:${track.attribute}`);
+    const matches = paths.filter(({ path }) => path === track.path);
+    if (matches.length > 1) throw new Error(`Ambiguous native animation path ${track.path}`);
+    if (!matches.length) { missing.push(track.path); continue; }
+    const values = Float32Array.from(track.values);
+    if (track.attribute === 'position') for (let index = 0; index < values.length; index += 3) values[index] *= -1;
+    if (track.attribute === 'rotation') for (let index = 0; index < values.length; index += 4) { values[index + 1] *= -1; values[index + 2] *= -1; }
+    const name = `${matches[0].object.uuid}.${track.attribute === 'rotation' ? 'quaternion' : track.attribute}`;
+    tracks.push(track.attribute === 'rotation'
+      ? new THREE.QuaternionKeyframeTrack(name, source.times, values)
+      : new THREE.VectorKeyframeTrack(name, source.times, values));
+  }
+  return { clip: new THREE.AnimationClip(source.name, source.duration, tracks), missing };
+}
+
+export class NativeHeroAnimator {
+  readonly mixer: THREE.AnimationMixer;
+  readonly clips = new Map<string, THREE.AnimationClip>();
+  readonly missingBindings = new Map<string, string[]>();
+  private active: THREE.AnimationAction | null = null;
+  private sequence = -1;
+  private once = false;
+  private readonly actions = new Set<THREE.AnimationAction>();
+  private readonly sourcePlayer: ReturnType<typeof createNativeLegacyPosePlayer> | null;
+  private readonly sourceClips: ReadonlyMap<string, VerifiedNativeLegacyClip>;
+  private readonly legacyHero:NativeLegacyHero|undefined;
+  private angelaEntry:{idleTime:number;previousClock:number;clipClock:NativeAngelaS1QueuedClock;idle:NativeLegacyFadeWeightState;spell:NativeLegacyFadeWeightState}|null=null;
+  constructor(readonly root: THREE.Object3D, source: NativeAnimationSource) {
+    this.legacyHero=source.legacy?.hero;
+    this.sourcePlayer=source.legacy?createNativeLegacyPosePlayer(root,source.legacy.hero):null;
+    this.sourceClips=source.legacy?.clips??new Map();
+    this.mixer = new THREE.AnimationMixer(root);
+    for (const clip of source.clips) {
+      const compiled = compileNativeAnimation(root, clip);
+      this.clips.set(clip.name, compiled.clip); this.missingBindings.set(clip.name, compiled.missing);
+      const original=this.sourceClips.get(clip.name);
+      if(original&&original.clip.stop-original.clip.start!==compiled.clip.duration)throw new Error(`Source/clock clip duration differs: ${clip.name}`);
+    }
+  }
+  play(name: string, once = false) {
+    return this.startAction(name,once,false);
+  }
+  private startAction(name:string,once:boolean,preserveSourcePose:boolean){
+    const clip = this.clips.get(name); if (!clip) return false;
+    const action = this.mixer.clipAction(clip);
+    this.actions.add(action);
+    if (this.active === action && action.isRunning() && !once && !this.once &&
+      !this.angelaEntry && action.getEffectiveTimeScale()===1) return true;
+    const restorePrevious=preserveSourcePose?this.sourcePlayer?.capture():undefined;
+    this.angelaEntry=null;
+    this.active?.stop();
+    if(restorePrevious)restorePrevious();else this.sourcePlayer?.restore();
+    action.reset(); action.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, once ? 1 : Infinity);
+    action.clampWhenFinished = once; action.setEffectiveTimeScale(1); action.play(); this.active = action; this.once = once;
+    return true;
+  }
+  update(dt: number, state: { animationSequence: number; animationName: string; stun: number; channel: number; heroId?:string; basicAnimation?:BrowserBasicAnimation }, moving: boolean) {
+    if (state.animationSequence !== this.sequence) {
+      this.sequence = state.animationSequence;
+      // Practice chooses the source same-layer queued path only from its sole,
+      // ordinary original Idle. Native current controller selection is separate.
+      const idleEntry=state.heroId==='angela'&&this.legacyHero==='angela'&&state.animationName==='Spell1'&&
+        this.active?.getClip().name==='Idle'&&this.active.isRunning()&&this.active.enabled&&
+        this.active.blendMode===THREE.NormalAnimationBlendMode&&this.active.getEffectiveWeight()===1&&
+        this.active.getEffectiveTimeScale()===1&&this.mixer.stats.actions.inUse===1&&
+        this.mixer.stats.actions.total===this.actions.size&&
+        ![...this.actions].some(action=>action!==this.active&&action.isScheduled())&&this.sourceClips.has('Idle');
+      const idleTime=idleEntry?this.active!.time:0;
+      if (state.animationName) this.startAction(state.animationName,true,!!idleEntry);
+      const basic=state.basicAnimation;
+      if(basic&&state.animationName===basic.clipName&&this.active?.getClip().name===basic.clipName){
+        const source=this.sourceClips.get(basic.clipName);
+        if(this.active.getClip().duration!==basic.clipLengthSeconds||
+          (basic.legacy&&(!source||source.curveSha256!==basic.clipSha256||source.clip.start!==basic.clipStartSeconds||source.clip.stop!==basic.clipEndSeconds||!source.clip.legacy)))throw new Error('Exact ordinary basic clip required for prepared animation speed');
+        this.active.setEffectiveTimeScale(basic.speed);
+      }
+      if(state.heroId==='angela'&&this.legacyHero==='angela'&&state.animationName==='Spell1'&&this.active?.getClip().name==='Spell1'){
+        const source=this.sourceClips.get('Spell1'),profile=NATIVE_ANGELA_S1_SOURCE_CLIP;
+        if(!source||source.curveSha256!==profile.sha256||source.clip.start!==profile.start||source.clip.stop!==profile.stop)throw new Error('Exact ordinary Angela S1 source clip required for event speed');
+        // Browser clock/exit policy remains; source speed and eligible entry
+        // use ordinary14200/event1066 with explicitly chosen Unity layer0.
+        const request=nativeAngelaS1LegacyRequest({ordinaryLegacyPathAdmitted:true,effectiveSkinKey:14200,resolvedClipLengthSeconds:source.clip.stop-source.clip.start,unchangedEventDurationMs:1066});
+        this.active.setEffectiveTimeScale(request.calculatedLegacyPlaySpeed);
+        if(idleEntry){
+          const entry=nativeAngelaS1QueuedLegacyEntry({ordinaryLegacyControllerTopRequestAdmitted:true,onlyIdlePredecessorAdmitted:true,noDeferredStart:true,
+            effectiveSkinKey:14200,resolvedClipLengthSeconds:source.clip.stop-source.clip.start,unchangedEventDurationMs:1066,
+            originalSpell1UnityLayer:0,previousIdleUnityLayer:0});
+          this.angelaEntry={idleTime,previousClock:this.mixer.time,
+            clipClock:createNativeAngelaS1QueuedClock(this.mixer.time,{ordinaryUninterruptedQueuedS1Admitted:true,noClipTimeWritersOrCallbacks:true,
+              verifiedSourceCurveSha256:source.curveSha256,currentPlaybackSpeed:this.active.getEffectiveTimeScale()}),
+            idle:{enabled:true,weight:1,fading:true,targetWeight:0,velocity:entry.initialIdleWeightVelocity,disableOnStrictOvershoot:true},
+            spell:{enabled:true,weight:0,fading:true,targetWeight:1,velocity:entry.initialQueuedWeightVelocity,disableOnStrictOvershoot:false}};
+        }
+      }
+    }
+    if (!this.once || !this.active?.isRunning()) {
+      const desired = state.stun > 0 ? 'Stun' : state.channel > 0 && this.clips.has('Spell3_2') ? 'Spell3_2' : moving ? 'Run' : 'Idle';
+      this.play(desired);
+    }
+    this.mixer.update(dt);
+    // Browser clock/selection/loop policy stays explicit; the selected Game S1
+    // adds only the conditional source speed above, alongside source channels.
+    if(this.sourcePlayer&&this.active){
+      const source=this.sourceClips.get(this.active.getClip().name);
+      if(!source)throw new Error('Selected legacy action lacks authenticated source curves');
+      if(this.active.blendMode!==THREE.NormalAnimationBlendMode||!this.active.enabled||this.active.getEffectiveWeight()!==1||
+        this.mixer.stats.actions.total!==this.actions.size||this.mixer.stats.actions.inUse!==1||
+        [...this.actions].some(action=>action!==this.active&&action.isScheduled()))throw new Error('Native source pose requires one ordinary weight1 browser action');
+      if(this.angelaEntry&&source.clip.name==='Spell1'){
+        const entry=this.angelaEntry,idle=this.sourceClips.get('Idle')!;
+        const delta=this.mixer.time-entry.previousClock;
+        entry.idleTime=(entry.idleTime+delta)%(idle.clip.stop-idle.clip.start);
+        entry.idle=stepNativeLegacyFadeWeight(entry.idle,entry.previousClock,this.mixer.time);
+        entry.spell=stepNativeLegacyFadeWeight(entry.spell,entry.previousClock,this.mixer.time);
+        entry.clipClock=stepNativeAngelaS1QueuedClock(entry.clipClock,this.mixer.time,{ordinaryUninterruptedQueuedS1Admitted:true,noClipTimeWritersOrCallbacks:true,
+          verifiedSourceCurveSha256:source.curveSha256,currentPlaybackSpeed:this.active.getEffectiveTimeScale()});
+        entry.previousClock=this.mixer.time;
+        this.sourcePlayer.sampleAngelaIdleSpell1(idle,source,idle.clip.start+entry.idleTime,entry.clipClock.wrappedClipTimeSeconds,
+          [{...entry.idle,layer:0,blendMode:0,mixingTransformCount:0,clip:idle.clip.source},
+            {...entry.spell,layer:0,blendMode:0,mixingTransformCount:0,clip:source.clip.source}]);
+      }else this.sourcePlayer.sample(source,source.clip.start+this.active.time);
+    }
+  }
+  dispose() { this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.root); }
+}

@@ -1,0 +1,7252 @@
+{
+  "variant": "packaged valley LOW SceneMesh_Export",
+  "objects": [
+    {
+      "name": "TerrainPlane_T_2_1",
+      "file": "TerrainPlane_T_2_1.obj",
+      "sha256": "f00ac202e7221796b0b3a665ad257764ed097362a2f7afa94fc1a7f69f75466c",
+      "source": {
+        "file_key": "1effec6bcc6f4b81",
+        "file_sha256": "7982d6eda4e46ba9b7ce20e5989198d73c9ea22ee9bd867be399b05786bb4df2",
+        "path_id": 8818301662481032588
+      },
+      "mesh_stream": null,
+      "vertex_count": 4,
+      "submesh_triangle_counts": [
+        2
+      ],
+      "materials": [
+        "TerrainTile_LOW",
+        "WaterTile_LOW"
+      ],
+      "renderer": {
+        "m_GameObject": {
+          "m_FileID": 1,
+          "m_PathID": 3438533929059591546
+        },
+        "m_Enabled": true,
+        "m_CastShadows": 0,
+        "m_ReceiveShadows": 0,
+        "m_DynamicOccludee": 1,
+        "m_StaticShadowCaster": 0,
+        "m_MotionVectors": 2,
+        "m_GIType": 0,
+        "m_LightProbeUsage": 0,
+        "m_ReflectionProbeUsage": 0,
+        "m_RayTracingMode": 2,
+        "m_RayTraceProcedural": 0,
+        "m_UseShadowMask": 0,
+        "m_RenderingLayerMask": 1,
+        "m_RendererPriority": 0,
+        "m_LightmapIndex": 65535,
+        "m_LightmapIndexDynamic": 65535,
+        "m_LightmapTilingOffset": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_LightmapTilingOffsetDynamic": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapScaleAndOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeScale": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeAdd": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_YarpLightmapUseEncoding": 0,
+        "m_Materials": [
+          {
+            "m_FileID": 70,
+            "m_PathID": 72627959625787572
+          },
+          {
+            "m_FileID": 71,
+            "m_PathID": -3977143840473047692
+          }
+        ],
+        "m_StaticBatchInfo": {
+          "firstSubMesh": 0,
+          "subMeshCount": 0
+        },
+        "m_StaticBatchRoot": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_ProbeAnchor": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_LightProbeVolumeOverride": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_SortingLayerID": 0,
+        "m_SortingLayer": 0,
+        "m_SortingOrder": 0,
+        "m_AdditionalVertexStreams": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_EnlightenVertexStream": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      },
+      "transform_chain": [
+        {
+          "name": "TerrainPlane_T_2_1",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": 3438533929059591546
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 4230385379500073348
+            }
+          }
+        },
+        {
+          "name": "subregion_opt_Center",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -4034151664641360788
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -4895409863459220505
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4671715476730873395
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -1852017902371125532
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 8687113550654903986
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2494922185001365769
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2746920234234459389
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -3573893601695597602
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -7422383602248633379
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6937051089399948208
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4179545757781264968
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3592824972274590076
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6539978112766340476
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5790409089325642636
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1160468485064969307
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 526214995927361931
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6379801370261287169
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -100416287224812715
+            }
+          }
+        },
+        {
+          "name": "SplitTerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7889219947748879906
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 4230385379500073348
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7800442258549953632
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1246687914059301927
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -673382905096808060
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 77889079856517016
+            }
+          }
+        },
+        {
+          "name": "TerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7863000362611189674
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 977593889522696429
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -5689578563819102684
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6547283022740288196
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2617466906982807443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -100416287224812715
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -8265971199985120329
+            }
+          }
+        },
+        {
+          "name": "SceneMesh_Export",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -2318398297657398141
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -7813413857968090422
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4744804113156815328
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7089628676331421443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6975276143514118173
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7492060435628317773
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -8142271194743912121
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2609089278373927400
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3556606882903528095
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -928573145663797516
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6999556276106710357
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 571654659662667792
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5683603542705683179
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6135181077500866669
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5501052953197538729
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 77889079856517016
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            }
+          }
+        }
+      ],
+      "unity_bbox": [
+        [
+          0.06792308390140533,
+          27.942060470581055
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -54.835731506347656,
+          -27.535377502441406
+        ]
+      ]
+    },
+    {
+      "name": "TerrainPlane_T_3_3",
+      "file": "TerrainPlane_T_3_3.obj",
+      "sha256": "53749a33d5ebb3a270d29581435b0b266c6a08fc9fc80101d43982e769045cb7",
+      "source": {
+        "file_key": "d9787bed6b5b9290",
+        "file_sha256": "c6bd24ffd43d972c4f45877ebc409f71f1ec82057106871f4adb2cb16d48f666",
+        "path_id": 4719590656152108455
+      },
+      "mesh_stream": {
+        "key": "28d409763a54e3f5",
+        "sha256": "64c4ff46d7b2674dd1f9c63f79a0c95b79d5b9b5c7c67359726cfa06bd65128f",
+        "offset": 0,
+        "size": 23440
+      },
+      "vertex_count": 586,
+      "submesh_triangle_counts": [
+        45,
+        232
+      ],
+      "materials": [
+        "TerrainTile_LOW",
+        "WaterTile_LOW"
+      ],
+      "renderer": {
+        "m_GameObject": {
+          "m_FileID": 1,
+          "m_PathID": -9177323054160970925
+        },
+        "m_Enabled": true,
+        "m_CastShadows": 0,
+        "m_ReceiveShadows": 0,
+        "m_DynamicOccludee": 1,
+        "m_StaticShadowCaster": 0,
+        "m_MotionVectors": 2,
+        "m_GIType": 0,
+        "m_LightProbeUsage": 0,
+        "m_ReflectionProbeUsage": 0,
+        "m_RayTracingMode": 2,
+        "m_RayTraceProcedural": 0,
+        "m_UseShadowMask": 0,
+        "m_RenderingLayerMask": 1,
+        "m_RendererPriority": 0,
+        "m_LightmapIndex": 65535,
+        "m_LightmapIndexDynamic": 65535,
+        "m_LightmapTilingOffset": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_LightmapTilingOffsetDynamic": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapScaleAndOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeScale": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeAdd": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_YarpLightmapUseEncoding": 0,
+        "m_Materials": [
+          {
+            "m_FileID": 70,
+            "m_PathID": 72627959625787572
+          },
+          {
+            "m_FileID": 71,
+            "m_PathID": -3977143840473047692
+          }
+        ],
+        "m_StaticBatchInfo": {
+          "firstSubMesh": 0,
+          "subMeshCount": 0
+        },
+        "m_StaticBatchRoot": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_ProbeAnchor": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_LightProbeVolumeOverride": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_SortingLayerID": 0,
+        "m_SortingLayer": 0,
+        "m_SortingOrder": 0,
+        "m_AdditionalVertexStreams": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_EnlightenVertexStream": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      },
+      "transform_chain": [
+        {
+          "name": "TerrainPlane_T_3_3",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -9177323054160970925
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 4230385379500073348
+            }
+          }
+        },
+        {
+          "name": "subregion_opt_Center",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -4034151664641360788
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -4895409863459220505
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4671715476730873395
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -1852017902371125532
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 8687113550654903986
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2494922185001365769
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2746920234234459389
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -3573893601695597602
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -7422383602248633379
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6937051089399948208
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4179545757781264968
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3592824972274590076
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6539978112766340476
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5790409089325642636
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1160468485064969307
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 526214995927361931
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6379801370261287169
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -100416287224812715
+            }
+          }
+        },
+        {
+          "name": "SplitTerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7889219947748879906
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 4230385379500073348
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7800442258549953632
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1246687914059301927
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -673382905096808060
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 77889079856517016
+            }
+          }
+        },
+        {
+          "name": "TerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7863000362611189674
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 977593889522696429
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -5689578563819102684
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6547283022740288196
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2617466906982807443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -100416287224812715
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -8265971199985120329
+            }
+          }
+        },
+        {
+          "name": "SceneMesh_Export",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -2318398297657398141
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -7813413857968090422
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4744804113156815328
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7089628676331421443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6975276143514118173
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7492060435628317773
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -8142271194743912121
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2609089278373927400
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3556606882903528095
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -928573145663797516
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6999556276106710357
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 571654659662667792
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5683603542705683179
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6135181077500866669
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5501052953197538729
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 77889079856517016
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            }
+          }
+        }
+      ],
+      "unity_bbox": [
+        [
+          -27.804672241210938,
+          0.06869877129793167
+        ],
+        [
+          -2.286777973175049,
+          0.0
+        ],
+        [
+          0.3376655876636505,
+          28.211029052734375
+        ]
+      ]
+    },
+    {
+      "name": "TerrainPlane_T_3_4",
+      "file": "TerrainPlane_T_3_4.obj",
+      "sha256": "a779723819645999a073989857e646d8ae0bc4a0b97bdfa3d8af4364369021d2",
+      "source": {
+        "file_key": "7e6612c02c76357e",
+        "file_sha256": "3c68444caf65ec1f7f7b496d3f580fbecab819045cc2cff0abfc4796b653d2a0",
+        "path_id": 2250819480179519944
+      },
+      "mesh_stream": null,
+      "vertex_count": 4,
+      "submesh_triangle_counts": [
+        2
+      ],
+      "materials": [
+        "TerrainTile_LOW",
+        "WaterTile_LOW"
+      ],
+      "renderer": {
+        "m_GameObject": {
+          "m_FileID": 1,
+          "m_PathID": -7076538174110124339
+        },
+        "m_Enabled": true,
+        "m_CastShadows": 0,
+        "m_ReceiveShadows": 0,
+        "m_DynamicOccludee": 1,
+        "m_StaticShadowCaster": 0,
+        "m_MotionVectors": 2,
+        "m_GIType": 0,
+        "m_LightProbeUsage": 0,
+        "m_ReflectionProbeUsage": 0,
+        "m_RayTracingMode": 2,
+        "m_RayTraceProcedural": 0,
+        "m_UseShadowMask": 0,
+        "m_RenderingLayerMask": 1,
+        "m_RendererPriority": 0,
+        "m_LightmapIndex": 65535,
+        "m_LightmapIndexDynamic": 65535,
+        "m_LightmapTilingOffset": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_LightmapTilingOffsetDynamic": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapScaleAndOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeScale": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeAdd": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_YarpLightmapUseEncoding": 0,
+        "m_Materials": [
+          {
+            "m_FileID": 70,
+            "m_PathID": 72627959625787572
+          },
+          {
+            "m_FileID": 71,
+            "m_PathID": -3977143840473047692
+          }
+        ],
+        "m_StaticBatchInfo": {
+          "firstSubMesh": 0,
+          "subMeshCount": 0
+        },
+        "m_StaticBatchRoot": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_ProbeAnchor": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_LightProbeVolumeOverride": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_SortingLayerID": 0,
+        "m_SortingLayer": 0,
+        "m_SortingOrder": 0,
+        "m_AdditionalVertexStreams": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_EnlightenVertexStream": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      },
+      "transform_chain": [
+        {
+          "name": "TerrainPlane_T_3_4",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7076538174110124339
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 4230385379500073348
+            }
+          }
+        },
+        {
+          "name": "subregion_opt_Center",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -4034151664641360788
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -4895409863459220505
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4671715476730873395
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -1852017902371125532
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 8687113550654903986
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2494922185001365769
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2746920234234459389
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -3573893601695597602
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -7422383602248633379
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6937051089399948208
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4179545757781264968
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3592824972274590076
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6539978112766340476
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5790409089325642636
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1160468485064969307
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 526214995927361931
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6379801370261287169
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -100416287224812715
+            }
+          }
+        },
+        {
+          "name": "SplitTerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7889219947748879906
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 4230385379500073348
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7800442258549953632
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1246687914059301927
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -673382905096808060
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 77889079856517016
+            }
+          }
+        },
+        {
+          "name": "TerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7863000362611189674
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 977593889522696429
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -5689578563819102684
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6547283022740288196
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2617466906982807443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -100416287224812715
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -8265971199985120329
+            }
+          }
+        },
+        {
+          "name": "SceneMesh_Export",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -2318398297657398141
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -7813413857968090422
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4744804113156815328
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7089628676331421443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6975276143514118173
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7492060435628317773
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -8142271194743912121
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2609089278373927400
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3556606882903528095
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -928573145663797516
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6999556276106710357
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 571654659662667792
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5683603542705683179
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6135181077500866669
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5501052953197538729
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 77889079856517016
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            }
+          }
+        }
+      ],
+      "unity_bbox": [
+        [
+          -27.804670333862305,
+          0.06869985163211823
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          28.211027145385742,
+          55.40595245361328
+        ]
+      ]
+    },
+    {
+      "name": "TerrainPlane_T_4_1",
+      "file": "TerrainPlane_T_4_1.obj",
+      "sha256": "b8c747ee6b9cb7f5ff097941d2ce66eee8e74adfc7f5284db85253680fbc1174",
+      "source": {
+        "file_key": "436b4c873101790f",
+        "file_sha256": "9ddd0e8c3ab20b089930385af2ab78b7d9c86c5a3f8ed57c92b40426717c21c6",
+        "path_id": 7324122942979717355
+      },
+      "mesh_stream": null,
+      "vertex_count": 7,
+      "submesh_triangle_counts": [
+        3
+      ],
+      "materials": [
+        "TerrainTile_LOW"
+      ],
+      "renderer": {
+        "m_GameObject": {
+          "m_FileID": 1,
+          "m_PathID": 6845749803910757096
+        },
+        "m_Enabled": true,
+        "m_CastShadows": 0,
+        "m_ReceiveShadows": 0,
+        "m_DynamicOccludee": 1,
+        "m_StaticShadowCaster": 0,
+        "m_MotionVectors": 2,
+        "m_GIType": 0,
+        "m_LightProbeUsage": 0,
+        "m_ReflectionProbeUsage": 0,
+        "m_RayTracingMode": 2,
+        "m_RayTraceProcedural": 0,
+        "m_UseShadowMask": 0,
+        "m_RenderingLayerMask": 1,
+        "m_RendererPriority": 0,
+        "m_LightmapIndex": 65535,
+        "m_LightmapIndexDynamic": 65535,
+        "m_LightmapTilingOffset": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_LightmapTilingOffsetDynamic": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapScaleAndOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeScale": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeAdd": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_YarpLightmapUseEncoding": 0,
+        "m_Materials": [
+          {
+            "m_FileID": 70,
+            "m_PathID": 72627959625787572
+          }
+        ],
+        "m_StaticBatchInfo": {
+          "firstSubMesh": 0,
+          "subMeshCount": 0
+        },
+        "m_StaticBatchRoot": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_ProbeAnchor": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_LightProbeVolumeOverride": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_SortingLayerID": 0,
+        "m_SortingLayer": 0,
+        "m_SortingOrder": 0,
+        "m_AdditionalVertexStreams": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_EnlightenVertexStream": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      },
+      "transform_chain": [
+        {
+          "name": "TerrainPlane_T_4_1",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": 6845749803910757096
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 4230385379500073348
+            }
+          }
+        },
+        {
+          "name": "subregion_opt_Center",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -4034151664641360788
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -4895409863459220505
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4671715476730873395
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -1852017902371125532
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 8687113550654903986
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2494922185001365769
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2746920234234459389
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -3573893601695597602
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -7422383602248633379
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6937051089399948208
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4179545757781264968
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3592824972274590076
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6539978112766340476
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5790409089325642636
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1160468485064969307
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 526214995927361931
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6379801370261287169
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -100416287224812715
+            }
+          }
+        },
+        {
+          "name": "SplitTerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7889219947748879906
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 4230385379500073348
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7800442258549953632
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1246687914059301927
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -673382905096808060
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 77889079856517016
+            }
+          }
+        },
+        {
+          "name": "TerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7863000362611189674
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 977593889522696429
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -5689578563819102684
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6547283022740288196
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2617466906982807443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -100416287224812715
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -8265971199985120329
+            }
+          }
+        },
+        {
+          "name": "SceneMesh_Export",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -2318398297657398141
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -7813413857968090422
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4744804113156815328
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7089628676331421443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6975276143514118173
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7492060435628317773
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -8142271194743912121
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2609089278373927400
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3556606882903528095
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -928573145663797516
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6999556276106710357
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 571654659662667792
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5683603542705683179
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6135181077500866669
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5501052953197538729
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 77889079856517016
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            }
+          }
+        }
+      ],
+      "unity_bbox": [
+        [
+          -55.369930267333984,
+          -27.804670333862305
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -55.369930267333984,
+          -27.53569793701172
+        ]
+      ]
+    },
+    {
+      "name": "TerrainPlane_T_2_4",
+      "file": "TerrainPlane_T_2_4.obj",
+      "sha256": "c24409c387f9fb97643fdc9e983c2a8133f15c9c7daae1b4172e7dbf3a9b7bda",
+      "source": {
+        "file_key": "610d516113aa279b",
+        "file_sha256": "05da7cd97bb87c85f497b05ed7bb699b8125436cf359477cf849ff9246240f17",
+        "path_id": 8017286056829138543
+      },
+      "mesh_stream": null,
+      "vertex_count": 4,
+      "submesh_triangle_counts": [
+        2
+      ],
+      "materials": [
+        "TerrainTile_LOW"
+      ],
+      "renderer": {
+        "m_GameObject": {
+          "m_FileID": 1,
+          "m_PathID": -8288021931534080009
+        },
+        "m_Enabled": true,
+        "m_CastShadows": 0,
+        "m_ReceiveShadows": 0,
+        "m_DynamicOccludee": 1,
+        "m_StaticShadowCaster": 0,
+        "m_MotionVectors": 2,
+        "m_GIType": 0,
+        "m_LightProbeUsage": 0,
+        "m_ReflectionProbeUsage": 0,
+        "m_RayTracingMode": 2,
+        "m_RayTraceProcedural": 0,
+        "m_UseShadowMask": 0,
+        "m_RenderingLayerMask": 1,
+        "m_RendererPriority": 0,
+        "m_LightmapIndex": 65535,
+        "m_LightmapIndexDynamic": 65535,
+        "m_LightmapTilingOffset": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_LightmapTilingOffsetDynamic": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapScaleAndOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeScale": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeAdd": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_YarpLightmapUseEncoding": 0,
+        "m_Materials": [
+          {
+            "m_FileID": 70,
+            "m_PathID": 72627959625787572
+          }
+        ],
+        "m_StaticBatchInfo": {
+          "firstSubMesh": 0,
+          "subMeshCount": 0
+        },
+        "m_StaticBatchRoot": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_ProbeAnchor": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_LightProbeVolumeOverride": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_SortingLayerID": 0,
+        "m_SortingLayer": 0,
+        "m_SortingOrder": 0,
+        "m_AdditionalVertexStreams": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_EnlightenVertexStream": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      },
+      "transform_chain": [
+        {
+          "name": "TerrainPlane_T_2_4",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -8288021931534080009
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 4230385379500073348
+            }
+          }
+        },
+        {
+          "name": "subregion_opt_Center",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -4034151664641360788
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -4895409863459220505
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4671715476730873395
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -1852017902371125532
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 8687113550654903986
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2494922185001365769
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2746920234234459389
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -3573893601695597602
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -7422383602248633379
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6937051089399948208
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4179545757781264968
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3592824972274590076
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6539978112766340476
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5790409089325642636
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1160468485064969307
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 526214995927361931
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6379801370261287169
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -100416287224812715
+            }
+          }
+        },
+        {
+          "name": "SplitTerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7889219947748879906
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 4230385379500073348
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7800442258549953632
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1246687914059301927
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -673382905096808060
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 77889079856517016
+            }
+          }
+        },
+        {
+          "name": "TerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7863000362611189674
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 977593889522696429
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -5689578563819102684
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6547283022740288196
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2617466906982807443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -100416287224812715
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -8265971199985120329
+            }
+          }
+        },
+        {
+          "name": "SceneMesh_Export",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -2318398297657398141
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -7813413857968090422
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4744804113156815328
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7089628676331421443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6975276143514118173
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7492060435628317773
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -8142271194743912121
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2609089278373927400
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3556606882903528095
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -928573145663797516
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6999556276106710357
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 571654659662667792
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5683603542705683179
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6135181077500866669
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5501052953197538729
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 77889079856517016
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            }
+          }
+        }
+      ],
+      "unity_bbox": [
+        [
+          0.06869874149560928,
+          27.942060470581055
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          28.211027145385742,
+          55.52400588989258
+        ]
+      ]
+    },
+    {
+      "name": "TerrainPlane_T_2_2",
+      "file": "TerrainPlane_T_2_2.obj",
+      "sha256": "5e5b3fe34db59d0aac9c7b557e4e2f73e11a64f43131748dece6a9541b4b0d35",
+      "source": {
+        "file_key": "f3a98d13c10dd7dd",
+        "file_sha256": "674d561b39a98c955cf5d260fc07adf9bb26f0ab4fb8f0d79dc1e96cc6349a67",
+        "path_id": -957550096754331393
+      },
+      "mesh_stream": null,
+      "vertex_count": 4,
+      "submesh_triangle_counts": [
+        2
+      ],
+      "materials": [
+        "TerrainTile_LOW",
+        "WaterTile_LOW"
+      ],
+      "renderer": {
+        "m_GameObject": {
+          "m_FileID": 1,
+          "m_PathID": 4199588189671794304
+        },
+        "m_Enabled": true,
+        "m_CastShadows": 0,
+        "m_ReceiveShadows": 0,
+        "m_DynamicOccludee": 1,
+        "m_StaticShadowCaster": 0,
+        "m_MotionVectors": 2,
+        "m_GIType": 0,
+        "m_LightProbeUsage": 0,
+        "m_ReflectionProbeUsage": 0,
+        "m_RayTracingMode": 2,
+        "m_RayTraceProcedural": 0,
+        "m_UseShadowMask": 0,
+        "m_RenderingLayerMask": 1,
+        "m_RendererPriority": 0,
+        "m_LightmapIndex": 65535,
+        "m_LightmapIndexDynamic": 65535,
+        "m_LightmapTilingOffset": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_LightmapTilingOffsetDynamic": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapScaleAndOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeScale": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeAdd": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_YarpLightmapUseEncoding": 0,
+        "m_Materials": [
+          {
+            "m_FileID": 70,
+            "m_PathID": 72627959625787572
+          },
+          {
+            "m_FileID": 71,
+            "m_PathID": -3977143840473047692
+          }
+        ],
+        "m_StaticBatchInfo": {
+          "firstSubMesh": 0,
+          "subMeshCount": 0
+        },
+        "m_StaticBatchRoot": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_ProbeAnchor": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_LightProbeVolumeOverride": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_SortingLayerID": 0,
+        "m_SortingLayer": 0,
+        "m_SortingOrder": 0,
+        "m_AdditionalVertexStreams": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_EnlightenVertexStream": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      },
+      "transform_chain": [
+        {
+          "name": "TerrainPlane_T_2_2",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": 4199588189671794304
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 4230385379500073348
+            }
+          }
+        },
+        {
+          "name": "subregion_opt_Center",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -4034151664641360788
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -4895409863459220505
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4671715476730873395
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -1852017902371125532
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 8687113550654903986
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2494922185001365769
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2746920234234459389
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -3573893601695597602
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -7422383602248633379
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6937051089399948208
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4179545757781264968
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3592824972274590076
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6539978112766340476
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5790409089325642636
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1160468485064969307
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 526214995927361931
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6379801370261287169
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -100416287224812715
+            }
+          }
+        },
+        {
+          "name": "SplitTerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7889219947748879906
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 4230385379500073348
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7800442258549953632
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1246687914059301927
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -673382905096808060
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 77889079856517016
+            }
+          }
+        },
+        {
+          "name": "TerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7863000362611189674
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 977593889522696429
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -5689578563819102684
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6547283022740288196
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2617466906982807443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -100416287224812715
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -8265971199985120329
+            }
+          }
+        },
+        {
+          "name": "SceneMesh_Export",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -2318398297657398141
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -7813413857968090422
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4744804113156815328
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7089628676331421443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6975276143514118173
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7492060435628317773
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -8142271194743912121
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2609089278373927400
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3556606882903528095
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -928573145663797516
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6999556276106710357
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 571654659662667792
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5683603542705683179
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6135181077500866669
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5501052953197538729
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 77889079856517016
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            }
+          }
+        }
+      ],
+      "unity_bbox": [
+        [
+          0.06869877874851227,
+          27.942062377929688
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -27.53569793701172,
+          0.33766570687294006
+        ]
+      ]
+    },
+    {
+      "name": "TerrainPlane_T_1_1",
+      "file": "TerrainPlane_T_1_1.obj",
+      "sha256": "fce029e4b0d92b8a361302cb0c6ad2c7835119a92ed4c00b3c735f5c6de22d10",
+      "source": {
+        "file_key": "e4705515f6d15e13",
+        "file_sha256": "1c41ae97ad432967a0138d0f1edbcf2bcd6a27613be23680217b279ce651d3f6",
+        "path_id": -4286646813933539974
+      },
+      "mesh_stream": null,
+      "vertex_count": 22,
+      "submesh_triangle_counts": [
+        9
+      ],
+      "materials": [
+        "TerrainTile_LOW",
+        "WaterTile_LOW"
+      ],
+      "renderer": {
+        "m_GameObject": {
+          "m_FileID": 1,
+          "m_PathID": 5720431913935393430
+        },
+        "m_Enabled": true,
+        "m_CastShadows": 0,
+        "m_ReceiveShadows": 0,
+        "m_DynamicOccludee": 1,
+        "m_StaticShadowCaster": 0,
+        "m_MotionVectors": 2,
+        "m_GIType": 0,
+        "m_LightProbeUsage": 0,
+        "m_ReflectionProbeUsage": 0,
+        "m_RayTracingMode": 2,
+        "m_RayTraceProcedural": 0,
+        "m_UseShadowMask": 0,
+        "m_RenderingLayerMask": 1,
+        "m_RendererPriority": 0,
+        "m_LightmapIndex": 65535,
+        "m_LightmapIndexDynamic": 65535,
+        "m_LightmapTilingOffset": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_LightmapTilingOffsetDynamic": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapScaleAndOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeScale": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeAdd": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_YarpLightmapUseEncoding": 0,
+        "m_Materials": [
+          {
+            "m_FileID": 70,
+            "m_PathID": 72627959625787572
+          },
+          {
+            "m_FileID": 71,
+            "m_PathID": -3977143840473047692
+          }
+        ],
+        "m_StaticBatchInfo": {
+          "firstSubMesh": 0,
+          "subMeshCount": 0
+        },
+        "m_StaticBatchRoot": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_ProbeAnchor": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_LightProbeVolumeOverride": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_SortingLayerID": 0,
+        "m_SortingLayer": 0,
+        "m_SortingOrder": 0,
+        "m_AdditionalVertexStreams": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_EnlightenVertexStream": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      },
+      "transform_chain": [
+        {
+          "name": "TerrainPlane_T_1_1",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": 5720431913935393430
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 4230385379500073348
+            }
+          }
+        },
+        {
+          "name": "subregion_opt_Center",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -4034151664641360788
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -4895409863459220505
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4671715476730873395
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -1852017902371125532
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 8687113550654903986
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2494922185001365769
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2746920234234459389
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -3573893601695597602
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -7422383602248633379
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6937051089399948208
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4179545757781264968
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3592824972274590076
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6539978112766340476
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5790409089325642636
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1160468485064969307
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 526214995927361931
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6379801370261287169
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -100416287224812715
+            }
+          }
+        },
+        {
+          "name": "SplitTerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7889219947748879906
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 4230385379500073348
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7800442258549953632
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1246687914059301927
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -673382905096808060
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 77889079856517016
+            }
+          }
+        },
+        {
+          "name": "TerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7863000362611189674
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 977593889522696429
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -5689578563819102684
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6547283022740288196
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2617466906982807443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -100416287224812715
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -8265971199985120329
+            }
+          }
+        },
+        {
+          "name": "SceneMesh_Export",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -2318398297657398141
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -7813413857968090422
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4744804113156815328
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7089628676331421443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6975276143514118173
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7492060435628317773
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -8142271194743912121
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2609089278373927400
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3556606882903528095
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -928573145663797516
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6999556276106710357
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 571654659662667792
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5683603542705683179
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6135181077500866669
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5501052953197538729
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 77889079856517016
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            }
+          }
+        }
+      ],
+      "unity_bbox": [
+        [
+          27.942060470581055,
+          54.29804611206055
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -54.835731506347656,
+          -27.535377502441406
+        ]
+      ]
+    },
+    {
+      "name": "TerrainPlane_T_4_2",
+      "file": "TerrainPlane_T_4_2.obj",
+      "sha256": "df481b6dd77fbaaaa33ea5194506ab28a3431899ae0882a096463e85e6074ab8",
+      "source": {
+        "file_key": "d44a4d1c06551c21",
+        "file_sha256": "be20767df4a26e63d0d6fcc841fd3ab2e2d629673b1ded7a9be5fa949fcd73d7",
+        "path_id": -2850627393202810064
+      },
+      "mesh_stream": null,
+      "vertex_count": 4,
+      "submesh_triangle_counts": [
+        2
+      ],
+      "materials": [
+        "TerrainTile_LOW"
+      ],
+      "renderer": {
+        "m_GameObject": {
+          "m_FileID": 1,
+          "m_PathID": 8705304553576702669
+        },
+        "m_Enabled": true,
+        "m_CastShadows": 0,
+        "m_ReceiveShadows": 0,
+        "m_DynamicOccludee": 1,
+        "m_StaticShadowCaster": 0,
+        "m_MotionVectors": 2,
+        "m_GIType": 0,
+        "m_LightProbeUsage": 0,
+        "m_ReflectionProbeUsage": 0,
+        "m_RayTracingMode": 2,
+        "m_RayTraceProcedural": 0,
+        "m_UseShadowMask": 0,
+        "m_RenderingLayerMask": 1,
+        "m_RendererPriority": 0,
+        "m_LightmapIndex": 65535,
+        "m_LightmapIndexDynamic": 65535,
+        "m_LightmapTilingOffset": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_LightmapTilingOffsetDynamic": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapScaleAndOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeScale": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeAdd": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_YarpLightmapUseEncoding": 0,
+        "m_Materials": [
+          {
+            "m_FileID": 70,
+            "m_PathID": 72627959625787572
+          }
+        ],
+        "m_StaticBatchInfo": {
+          "firstSubMesh": 0,
+          "subMeshCount": 0
+        },
+        "m_StaticBatchRoot": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_ProbeAnchor": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_LightProbeVolumeOverride": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_SortingLayerID": 0,
+        "m_SortingLayer": 0,
+        "m_SortingOrder": 0,
+        "m_AdditionalVertexStreams": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_EnlightenVertexStream": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      },
+      "transform_chain": [
+        {
+          "name": "TerrainPlane_T_4_2",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": 8705304553576702669
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 4230385379500073348
+            }
+          }
+        },
+        {
+          "name": "subregion_opt_Center",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -4034151664641360788
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -4895409863459220505
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4671715476730873395
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -1852017902371125532
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 8687113550654903986
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2494922185001365769
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2746920234234459389
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -3573893601695597602
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -7422383602248633379
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6937051089399948208
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4179545757781264968
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3592824972274590076
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6539978112766340476
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5790409089325642636
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1160468485064969307
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 526214995927361931
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6379801370261287169
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -100416287224812715
+            }
+          }
+        },
+        {
+          "name": "SplitTerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7889219947748879906
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 4230385379500073348
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7800442258549953632
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1246687914059301927
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -673382905096808060
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 77889079856517016
+            }
+          }
+        },
+        {
+          "name": "TerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7863000362611189674
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 977593889522696429
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -5689578563819102684
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6547283022740288196
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2617466906982807443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -100416287224812715
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -8265971199985120329
+            }
+          }
+        },
+        {
+          "name": "SceneMesh_Export",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -2318398297657398141
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -7813413857968090422
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4744804113156815328
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7089628676331421443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6975276143514118173
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7492060435628317773
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -8142271194743912121
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2609089278373927400
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3556606882903528095
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -928573145663797516
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6999556276106710357
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 571654659662667792
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5683603542705683179
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6135181077500866669
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5501052953197538729
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 77889079856517016
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            }
+          }
+        }
+      ],
+      "unity_bbox": [
+        [
+          -55.20491027832031,
+          -27.804672241210938
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -27.53569793701172,
+          0.33766570687294006
+        ]
+      ]
+    },
+    {
+      "name": "TerrainPlane_T_3_1",
+      "file": "TerrainPlane_T_3_1.obj",
+      "sha256": "529c2815f0d9e14ce9fb69657d22a681fc025056d687a1914280366d63ef0963",
+      "source": {
+        "file_key": "9c908cce4ea26461",
+        "file_sha256": "6a987c989313e02b5c8c3554640234f0a7b9863cdc0f0945a94730e246b81892",
+        "path_id": 6501655397918807574
+      },
+      "mesh_stream": null,
+      "vertex_count": 4,
+      "submesh_triangle_counts": [
+        2
+      ],
+      "materials": [
+        "TerrainTile_LOW"
+      ],
+      "renderer": {
+        "m_GameObject": {
+          "m_FileID": 1,
+          "m_PathID": -4625052797528840900
+        },
+        "m_Enabled": true,
+        "m_CastShadows": 0,
+        "m_ReceiveShadows": 0,
+        "m_DynamicOccludee": 1,
+        "m_StaticShadowCaster": 0,
+        "m_MotionVectors": 2,
+        "m_GIType": 0,
+        "m_LightProbeUsage": 0,
+        "m_ReflectionProbeUsage": 0,
+        "m_RayTracingMode": 2,
+        "m_RayTraceProcedural": 0,
+        "m_UseShadowMask": 0,
+        "m_RenderingLayerMask": 1,
+        "m_RendererPriority": 0,
+        "m_LightmapIndex": 65535,
+        "m_LightmapIndexDynamic": 65535,
+        "m_LightmapTilingOffset": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_LightmapTilingOffsetDynamic": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapScaleAndOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeScale": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeAdd": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_YarpLightmapUseEncoding": 0,
+        "m_Materials": [
+          {
+            "m_FileID": 70,
+            "m_PathID": 72627959625787572
+          }
+        ],
+        "m_StaticBatchInfo": {
+          "firstSubMesh": 0,
+          "subMeshCount": 0
+        },
+        "m_StaticBatchRoot": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_ProbeAnchor": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_LightProbeVolumeOverride": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_SortingLayerID": 0,
+        "m_SortingLayer": 0,
+        "m_SortingOrder": 0,
+        "m_AdditionalVertexStreams": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_EnlightenVertexStream": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      },
+      "transform_chain": [
+        {
+          "name": "TerrainPlane_T_3_1",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -4625052797528840900
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 4230385379500073348
+            }
+          }
+        },
+        {
+          "name": "subregion_opt_Center",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -4034151664641360788
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -4895409863459220505
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4671715476730873395
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -1852017902371125532
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 8687113550654903986
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2494922185001365769
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2746920234234459389
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -3573893601695597602
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -7422383602248633379
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6937051089399948208
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4179545757781264968
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3592824972274590076
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6539978112766340476
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5790409089325642636
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1160468485064969307
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 526214995927361931
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6379801370261287169
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -100416287224812715
+            }
+          }
+        },
+        {
+          "name": "SplitTerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7889219947748879906
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 4230385379500073348
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7800442258549953632
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1246687914059301927
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -673382905096808060
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 77889079856517016
+            }
+          }
+        },
+        {
+          "name": "TerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7863000362611189674
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 977593889522696429
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -5689578563819102684
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6547283022740288196
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2617466906982807443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -100416287224812715
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -8265971199985120329
+            }
+          }
+        },
+        {
+          "name": "SceneMesh_Export",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -2318398297657398141
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -7813413857968090422
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4744804113156815328
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7089628676331421443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6975276143514118173
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7492060435628317773
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -8142271194743912121
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2609089278373927400
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3556606882903528095
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -928573145663797516
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6999556276106710357
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 571654659662667792
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5683603542705683179
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6135181077500866669
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5501052953197538729
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 77889079856517016
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            }
+          }
+        }
+      ],
+      "unity_bbox": [
+        [
+          -27.804672241210938,
+          0.06869892030954361
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -55.20491027832031,
+          -27.53569793701172
+        ]
+      ]
+    },
+    {
+      "name": "TerrainPlane_T_4_4",
+      "file": "TerrainPlane_T_4_4.obj",
+      "sha256": "bc404e1f153a2b15b0bb7e9cecfc6cab708b13c84cf477a3a7d34b4d0c8b6625",
+      "source": {
+        "file_key": "00a1e16a12ec6520",
+        "file_sha256": "e7d6482187f7ffde5a67970e6d7072d28f86c73287eb06518fabaf3fbac308bb",
+        "path_id": 173389738930730486
+      },
+      "mesh_stream": null,
+      "vertex_count": 26,
+      "submesh_triangle_counts": [
+        14
+      ],
+      "materials": [
+        "TerrainTile_LOW",
+        "WaterTile_LOW"
+      ],
+      "renderer": {
+        "m_GameObject": {
+          "m_FileID": 1,
+          "m_PathID": 3451552461523527329
+        },
+        "m_Enabled": true,
+        "m_CastShadows": 0,
+        "m_ReceiveShadows": 0,
+        "m_DynamicOccludee": 1,
+        "m_StaticShadowCaster": 0,
+        "m_MotionVectors": 2,
+        "m_GIType": 0,
+        "m_LightProbeUsage": 0,
+        "m_ReflectionProbeUsage": 0,
+        "m_RayTracingMode": 2,
+        "m_RayTraceProcedural": 0,
+        "m_UseShadowMask": 0,
+        "m_RenderingLayerMask": 1,
+        "m_RendererPriority": 0,
+        "m_LightmapIndex": 65535,
+        "m_LightmapIndexDynamic": 65535,
+        "m_LightmapTilingOffset": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_LightmapTilingOffsetDynamic": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapScaleAndOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeScale": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeAdd": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_YarpLightmapUseEncoding": 0,
+        "m_Materials": [
+          {
+            "m_FileID": 70,
+            "m_PathID": 72627959625787572
+          },
+          {
+            "m_FileID": 71,
+            "m_PathID": -3977143840473047692
+          }
+        ],
+        "m_StaticBatchInfo": {
+          "firstSubMesh": 0,
+          "subMeshCount": 0
+        },
+        "m_StaticBatchRoot": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_ProbeAnchor": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_LightProbeVolumeOverride": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_SortingLayerID": 0,
+        "m_SortingLayer": 0,
+        "m_SortingOrder": 0,
+        "m_AdditionalVertexStreams": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_EnlightenVertexStream": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      },
+      "transform_chain": [
+        {
+          "name": "TerrainPlane_T_4_4",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": 3451552461523527329
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 4230385379500073348
+            }
+          }
+        },
+        {
+          "name": "subregion_opt_Center",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -4034151664641360788
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -4895409863459220505
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4671715476730873395
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -1852017902371125532
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 8687113550654903986
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2494922185001365769
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2746920234234459389
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -3573893601695597602
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -7422383602248633379
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6937051089399948208
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4179545757781264968
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3592824972274590076
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6539978112766340476
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5790409089325642636
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1160468485064969307
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 526214995927361931
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6379801370261287169
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -100416287224812715
+            }
+          }
+        },
+        {
+          "name": "SplitTerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7889219947748879906
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 4230385379500073348
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7800442258549953632
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1246687914059301927
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -673382905096808060
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 77889079856517016
+            }
+          }
+        },
+        {
+          "name": "TerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7863000362611189674
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 977593889522696429
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -5689578563819102684
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6547283022740288196
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2617466906982807443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -100416287224812715
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -8265971199985120329
+            }
+          }
+        },
+        {
+          "name": "SceneMesh_Export",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -2318398297657398141
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -7813413857968090422
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4744804113156815328
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7089628676331421443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6975276143514118173
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7492060435628317773
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -8142271194743912121
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2609089278373927400
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3556606882903528095
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -928573145663797516
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6999556276106710357
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 571654659662667792
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5683603542705683179
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6135181077500866669
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5501052953197538729
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 77889079856517016
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            }
+          }
+        }
+      ],
+      "unity_bbox": [
+        [
+          -55.17087936401367,
+          -27.804670333862305
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          28.211027145385742,
+          54.30238723754883
+        ]
+      ]
+    },
+    {
+      "name": "TerrainPlane_T_3_2",
+      "file": "TerrainPlane_T_3_2.obj",
+      "sha256": "08192ed510337716b81c564bf0ceb9789221df23ac49e5a486154e69a8d3d985",
+      "source": {
+        "file_key": "92794bfb0071c124",
+        "file_sha256": "9ec97f8d896a6896d46fb487480f8ec76e731363dcace1846b17e077a0279325",
+        "path_id": 238381584704398027
+      },
+      "mesh_stream": null,
+      "vertex_count": 4,
+      "submesh_triangle_counts": [
+        2
+      ],
+      "materials": [
+        "TerrainTile_LOW"
+      ],
+      "renderer": {
+        "m_GameObject": {
+          "m_FileID": 1,
+          "m_PathID": 8268576632442290339
+        },
+        "m_Enabled": true,
+        "m_CastShadows": 0,
+        "m_ReceiveShadows": 0,
+        "m_DynamicOccludee": 1,
+        "m_StaticShadowCaster": 0,
+        "m_MotionVectors": 2,
+        "m_GIType": 0,
+        "m_LightProbeUsage": 0,
+        "m_ReflectionProbeUsage": 0,
+        "m_RayTracingMode": 2,
+        "m_RayTraceProcedural": 0,
+        "m_UseShadowMask": 0,
+        "m_RenderingLayerMask": 1,
+        "m_RendererPriority": 0,
+        "m_LightmapIndex": 65535,
+        "m_LightmapIndexDynamic": 65535,
+        "m_LightmapTilingOffset": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_LightmapTilingOffsetDynamic": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapScaleAndOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeScale": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeAdd": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_YarpLightmapUseEncoding": 0,
+        "m_Materials": [
+          {
+            "m_FileID": 70,
+            "m_PathID": 72627959625787572
+          }
+        ],
+        "m_StaticBatchInfo": {
+          "firstSubMesh": 0,
+          "subMeshCount": 0
+        },
+        "m_StaticBatchRoot": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_ProbeAnchor": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_LightProbeVolumeOverride": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_SortingLayerID": 0,
+        "m_SortingLayer": 0,
+        "m_SortingOrder": 0,
+        "m_AdditionalVertexStreams": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_EnlightenVertexStream": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      },
+      "transform_chain": [
+        {
+          "name": "TerrainPlane_T_3_2",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": 8268576632442290339
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 4230385379500073348
+            }
+          }
+        },
+        {
+          "name": "subregion_opt_Center",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -4034151664641360788
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -4895409863459220505
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4671715476730873395
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -1852017902371125532
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 8687113550654903986
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2494922185001365769
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2746920234234459389
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -3573893601695597602
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -7422383602248633379
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6937051089399948208
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4179545757781264968
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3592824972274590076
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6539978112766340476
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5790409089325642636
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1160468485064969307
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 526214995927361931
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6379801370261287169
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -100416287224812715
+            }
+          }
+        },
+        {
+          "name": "SplitTerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7889219947748879906
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 4230385379500073348
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7800442258549953632
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1246687914059301927
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -673382905096808060
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 77889079856517016
+            }
+          }
+        },
+        {
+          "name": "TerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7863000362611189674
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 977593889522696429
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -5689578563819102684
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6547283022740288196
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2617466906982807443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -100416287224812715
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -8265971199985120329
+            }
+          }
+        },
+        {
+          "name": "SceneMesh_Export",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -2318398297657398141
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -7813413857968090422
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4744804113156815328
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7089628676331421443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6975276143514118173
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7492060435628317773
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -8142271194743912121
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2609089278373927400
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3556606882903528095
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -928573145663797516
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6999556276106710357
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 571654659662667792
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5683603542705683179
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6135181077500866669
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5501052953197538729
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 77889079856517016
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            }
+          }
+        }
+      ],
+      "unity_bbox": [
+        [
+          -27.804672241210938,
+          0.06869888305664062
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -27.53569793701172,
+          0.33766570687294006
+        ]
+      ]
+    },
+    {
+      "name": "TerrainPlane_T_1_2",
+      "file": "TerrainPlane_T_1_2.obj",
+      "sha256": "05d4a5174aca9766179e420450fafa825614517174b838bac739bfda5cff976d",
+      "source": {
+        "file_key": "41465f2fb37ef7a3",
+        "file_sha256": "b41e7ee5fa2e9b66ecfe2e1c0565cec3e2dc9678408d5cb0f1a3a529edb84597",
+        "path_id": -5232279198404349551
+      },
+      "mesh_stream": null,
+      "vertex_count": 4,
+      "submesh_triangle_counts": [
+        2
+      ],
+      "materials": [
+        "TerrainTile_LOW",
+        "WaterTile_LOW"
+      ],
+      "renderer": {
+        "m_GameObject": {
+          "m_FileID": 1,
+          "m_PathID": -1411982916965083242
+        },
+        "m_Enabled": true,
+        "m_CastShadows": 0,
+        "m_ReceiveShadows": 0,
+        "m_DynamicOccludee": 1,
+        "m_StaticShadowCaster": 0,
+        "m_MotionVectors": 2,
+        "m_GIType": 0,
+        "m_LightProbeUsage": 0,
+        "m_ReflectionProbeUsage": 0,
+        "m_RayTracingMode": 2,
+        "m_RayTraceProcedural": 0,
+        "m_UseShadowMask": 0,
+        "m_RenderingLayerMask": 1,
+        "m_RendererPriority": 0,
+        "m_LightmapIndex": 65535,
+        "m_LightmapIndexDynamic": 65535,
+        "m_LightmapTilingOffset": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_LightmapTilingOffsetDynamic": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapScaleAndOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeScale": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeAdd": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_YarpLightmapUseEncoding": 0,
+        "m_Materials": [
+          {
+            "m_FileID": 70,
+            "m_PathID": 72627959625787572
+          },
+          {
+            "m_FileID": 71,
+            "m_PathID": -3977143840473047692
+          }
+        ],
+        "m_StaticBatchInfo": {
+          "firstSubMesh": 0,
+          "subMeshCount": 0
+        },
+        "m_StaticBatchRoot": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_ProbeAnchor": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_LightProbeVolumeOverride": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_SortingLayerID": 0,
+        "m_SortingLayer": 0,
+        "m_SortingOrder": 0,
+        "m_AdditionalVertexStreams": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_EnlightenVertexStream": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      },
+      "transform_chain": [
+        {
+          "name": "TerrainPlane_T_1_2",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -1411982916965083242
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 4230385379500073348
+            }
+          }
+        },
+        {
+          "name": "subregion_opt_Center",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -4034151664641360788
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -4895409863459220505
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4671715476730873395
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -1852017902371125532
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 8687113550654903986
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2494922185001365769
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2746920234234459389
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -3573893601695597602
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -7422383602248633379
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6937051089399948208
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4179545757781264968
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3592824972274590076
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6539978112766340476
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5790409089325642636
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1160468485064969307
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 526214995927361931
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6379801370261287169
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -100416287224812715
+            }
+          }
+        },
+        {
+          "name": "SplitTerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7889219947748879906
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 4230385379500073348
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7800442258549953632
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1246687914059301927
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -673382905096808060
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 77889079856517016
+            }
+          }
+        },
+        {
+          "name": "TerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7863000362611189674
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 977593889522696429
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -5689578563819102684
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6547283022740288196
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2617466906982807443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -100416287224812715
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -8265971199985120329
+            }
+          }
+        },
+        {
+          "name": "SceneMesh_Export",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -2318398297657398141
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -7813413857968090422
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4744804113156815328
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7089628676331421443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6975276143514118173
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7492060435628317773
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -8142271194743912121
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2609089278373927400
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3556606882903528095
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -928573145663797516
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6999556276106710357
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 571654659662667792
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5683603542705683179
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6135181077500866669
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5501052953197538729
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 77889079856517016
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            }
+          }
+        }
+      ],
+      "unity_bbox": [
+        [
+          27.942060470581055,
+          54.29804611206055
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -27.53569793701172,
+          0.3374421000480652
+        ]
+      ]
+    },
+    {
+      "name": "TerrainPlane_T_2_3",
+      "file": "TerrainPlane_T_2_3.obj",
+      "sha256": "337e1e3d6e06024bab0ec313c12ced70c8bcd6409163bb4b053f138ba8c2b48c",
+      "source": {
+        "file_key": "9605a1ca041cad9e",
+        "file_sha256": "38bc5329a4264bf680e0acf20b0fe044a8073e347c84cc60d799c893e5e90e8d",
+        "path_id": -7202587099082250913
+      },
+      "mesh_stream": null,
+      "vertex_count": 4,
+      "submesh_triangle_counts": [
+        2
+      ],
+      "materials": [
+        "TerrainTile_LOW"
+      ],
+      "renderer": {
+        "m_GameObject": {
+          "m_FileID": 1,
+          "m_PathID": -8388432963433757239
+        },
+        "m_Enabled": true,
+        "m_CastShadows": 0,
+        "m_ReceiveShadows": 0,
+        "m_DynamicOccludee": 1,
+        "m_StaticShadowCaster": 0,
+        "m_MotionVectors": 2,
+        "m_GIType": 0,
+        "m_LightProbeUsage": 0,
+        "m_ReflectionProbeUsage": 0,
+        "m_RayTracingMode": 2,
+        "m_RayTraceProcedural": 0,
+        "m_UseShadowMask": 0,
+        "m_RenderingLayerMask": 1,
+        "m_RendererPriority": 0,
+        "m_LightmapIndex": 65535,
+        "m_LightmapIndexDynamic": 65535,
+        "m_LightmapTilingOffset": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_LightmapTilingOffsetDynamic": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapScaleAndOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeScale": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeAdd": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_YarpLightmapUseEncoding": 0,
+        "m_Materials": [
+          {
+            "m_FileID": 70,
+            "m_PathID": 72627959625787572
+          }
+        ],
+        "m_StaticBatchInfo": {
+          "firstSubMesh": 0,
+          "subMeshCount": 0
+        },
+        "m_StaticBatchRoot": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_ProbeAnchor": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_LightProbeVolumeOverride": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_SortingLayerID": 0,
+        "m_SortingLayer": 0,
+        "m_SortingOrder": 0,
+        "m_AdditionalVertexStreams": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_EnlightenVertexStream": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      },
+      "transform_chain": [
+        {
+          "name": "TerrainPlane_T_2_3",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -8388432963433757239
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 4230385379500073348
+            }
+          }
+        },
+        {
+          "name": "subregion_opt_Center",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -4034151664641360788
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -4895409863459220505
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4671715476730873395
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -1852017902371125532
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 8687113550654903986
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2494922185001365769
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2746920234234459389
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -3573893601695597602
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -7422383602248633379
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6937051089399948208
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4179545757781264968
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3592824972274590076
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6539978112766340476
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5790409089325642636
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1160468485064969307
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 526214995927361931
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6379801370261287169
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -100416287224812715
+            }
+          }
+        },
+        {
+          "name": "SplitTerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7889219947748879906
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 4230385379500073348
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7800442258549953632
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1246687914059301927
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -673382905096808060
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 77889079856517016
+            }
+          }
+        },
+        {
+          "name": "TerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7863000362611189674
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 977593889522696429
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -5689578563819102684
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6547283022740288196
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2617466906982807443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -100416287224812715
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -8265971199985120329
+            }
+          }
+        },
+        {
+          "name": "SceneMesh_Export",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -2318398297657398141
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -7813413857968090422
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4744804113156815328
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7089628676331421443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6975276143514118173
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7492060435628317773
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -8142271194743912121
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2609089278373927400
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3556606882903528095
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -928573145663797516
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6999556276106710357
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 571654659662667792
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5683603542705683179
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6135181077500866669
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5501052953197538729
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 77889079856517016
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            }
+          }
+        }
+      ],
+      "unity_bbox": [
+        [
+          0.06869874149560928,
+          27.942060470581055
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.3374421000480652,
+          28.211029052734375
+        ]
+      ]
+    },
+    {
+      "name": "TerrainPlane_T_4_3",
+      "file": "TerrainPlane_T_4_3.obj",
+      "sha256": "b0577d35ef018a48517756896db126cb5c7d186a3f07c8e03b35a5ada9287f72",
+      "source": {
+        "file_key": "7074b2ece2d0695a",
+        "file_sha256": "0c335f29e0c57cc74583a8400a843417f755532f96bb96e9aa47cf7e4f028f10",
+        "path_id": 2966318016641368076
+      },
+      "mesh_stream": null,
+      "vertex_count": 4,
+      "submesh_triangle_counts": [
+        2
+      ],
+      "materials": [
+        "TerrainTile_LOW",
+        "WaterTile_LOW"
+      ],
+      "renderer": {
+        "m_GameObject": {
+          "m_FileID": 1,
+          "m_PathID": -1469567934207348500
+        },
+        "m_Enabled": true,
+        "m_CastShadows": 0,
+        "m_ReceiveShadows": 0,
+        "m_DynamicOccludee": 1,
+        "m_StaticShadowCaster": 0,
+        "m_MotionVectors": 2,
+        "m_GIType": 0,
+        "m_LightProbeUsage": 0,
+        "m_ReflectionProbeUsage": 0,
+        "m_RayTracingMode": 2,
+        "m_RayTraceProcedural": 0,
+        "m_UseShadowMask": 0,
+        "m_RenderingLayerMask": 1,
+        "m_RendererPriority": 0,
+        "m_LightmapIndex": 65535,
+        "m_LightmapIndexDynamic": 65535,
+        "m_LightmapTilingOffset": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_LightmapTilingOffsetDynamic": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapScaleAndOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeScale": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeAdd": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_YarpLightmapUseEncoding": 0,
+        "m_Materials": [
+          {
+            "m_FileID": 70,
+            "m_PathID": 72627959625787572
+          },
+          {
+            "m_FileID": 71,
+            "m_PathID": -3977143840473047692
+          }
+        ],
+        "m_StaticBatchInfo": {
+          "firstSubMesh": 0,
+          "subMeshCount": 0
+        },
+        "m_StaticBatchRoot": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_ProbeAnchor": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_LightProbeVolumeOverride": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_SortingLayerID": 0,
+        "m_SortingLayer": 0,
+        "m_SortingOrder": 0,
+        "m_AdditionalVertexStreams": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_EnlightenVertexStream": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      },
+      "transform_chain": [
+        {
+          "name": "TerrainPlane_T_4_3",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -1469567934207348500
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 4230385379500073348
+            }
+          }
+        },
+        {
+          "name": "subregion_opt_Center",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -4034151664641360788
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -4895409863459220505
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4671715476730873395
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -1852017902371125532
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 8687113550654903986
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2494922185001365769
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2746920234234459389
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -3573893601695597602
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -7422383602248633379
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6937051089399948208
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4179545757781264968
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3592824972274590076
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6539978112766340476
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5790409089325642636
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1160468485064969307
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 526214995927361931
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6379801370261287169
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -100416287224812715
+            }
+          }
+        },
+        {
+          "name": "SplitTerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7889219947748879906
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 4230385379500073348
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7800442258549953632
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1246687914059301927
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -673382905096808060
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 77889079856517016
+            }
+          }
+        },
+        {
+          "name": "TerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7863000362611189674
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 977593889522696429
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -5689578563819102684
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6547283022740288196
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2617466906982807443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -100416287224812715
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -8265971199985120329
+            }
+          }
+        },
+        {
+          "name": "SceneMesh_Export",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -2318398297657398141
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -7813413857968090422
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4744804113156815328
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7089628676331421443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6975276143514118173
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7492060435628317773
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -8142271194743912121
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2609089278373927400
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3556606882903528095
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -928573145663797516
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6999556276106710357
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 571654659662667792
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5683603542705683179
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6135181077500866669
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5501052953197538729
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 77889079856517016
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            }
+          }
+        }
+      ],
+      "unity_bbox": [
+        [
+          -55.044189453125,
+          -27.804670333862305
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.3376655876636505,
+          28.211027145385742
+        ]
+      ]
+    },
+    {
+      "name": "TerrainPlane_T_1_3",
+      "file": "TerrainPlane_T_1_3.obj",
+      "sha256": "526ca141a0675a07452b77ba4b60758226d4ac1de58933e459f9143c82284131",
+      "source": {
+        "file_key": "ef5b7cae5d0b020a",
+        "file_sha256": "31f79a67c8d0acc553c3e6c4730a922aa321a7a3d35e56fd610f65dbb19f72bb",
+        "path_id": 747845175523060289
+      },
+      "mesh_stream": null,
+      "vertex_count": 4,
+      "submesh_triangle_counts": [
+        2
+      ],
+      "materials": [
+        "TerrainTile_LOW"
+      ],
+      "renderer": {
+        "m_GameObject": {
+          "m_FileID": 1,
+          "m_PathID": -9020947847725926833
+        },
+        "m_Enabled": true,
+        "m_CastShadows": 0,
+        "m_ReceiveShadows": 0,
+        "m_DynamicOccludee": 1,
+        "m_StaticShadowCaster": 0,
+        "m_MotionVectors": 2,
+        "m_GIType": 0,
+        "m_LightProbeUsage": 0,
+        "m_ReflectionProbeUsage": 0,
+        "m_RayTracingMode": 2,
+        "m_RayTraceProcedural": 0,
+        "m_UseShadowMask": 0,
+        "m_RenderingLayerMask": 1,
+        "m_RendererPriority": 0,
+        "m_LightmapIndex": 65535,
+        "m_LightmapIndexDynamic": 65535,
+        "m_LightmapTilingOffset": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_LightmapTilingOffsetDynamic": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapScaleAndOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeScale": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeAdd": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_YarpLightmapUseEncoding": 0,
+        "m_Materials": [
+          {
+            "m_FileID": 70,
+            "m_PathID": 72627959625787572
+          }
+        ],
+        "m_StaticBatchInfo": {
+          "firstSubMesh": 0,
+          "subMeshCount": 0
+        },
+        "m_StaticBatchRoot": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_ProbeAnchor": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_LightProbeVolumeOverride": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_SortingLayerID": 0,
+        "m_SortingLayer": 0,
+        "m_SortingOrder": 0,
+        "m_AdditionalVertexStreams": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_EnlightenVertexStream": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      },
+      "transform_chain": [
+        {
+          "name": "TerrainPlane_T_1_3",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -9020947847725926833
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 4230385379500073348
+            }
+          }
+        },
+        {
+          "name": "subregion_opt_Center",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -4034151664641360788
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -4895409863459220505
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4671715476730873395
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -1852017902371125532
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 8687113550654903986
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2494922185001365769
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2746920234234459389
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -3573893601695597602
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -7422383602248633379
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6937051089399948208
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4179545757781264968
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3592824972274590076
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6539978112766340476
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5790409089325642636
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1160468485064969307
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 526214995927361931
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6379801370261287169
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -100416287224812715
+            }
+          }
+        },
+        {
+          "name": "SplitTerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7889219947748879906
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 4230385379500073348
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7800442258549953632
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1246687914059301927
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -673382905096808060
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 77889079856517016
+            }
+          }
+        },
+        {
+          "name": "TerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7863000362611189674
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 977593889522696429
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -5689578563819102684
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6547283022740288196
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2617466906982807443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -100416287224812715
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -8265971199985120329
+            }
+          }
+        },
+        {
+          "name": "SceneMesh_Export",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -2318398297657398141
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -7813413857968090422
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4744804113156815328
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7089628676331421443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6975276143514118173
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7492060435628317773
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -8142271194743912121
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2609089278373927400
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3556606882903528095
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -928573145663797516
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6999556276106710357
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 571654659662667792
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5683603542705683179
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6135181077500866669
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5501052953197538729
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 77889079856517016
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            }
+          }
+        }
+      ],
+      "unity_bbox": [
+        [
+          27.942060470581055,
+          55.52310562133789
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.3374421000480652,
+          28.211027145385742
+        ]
+      ]
+    },
+    {
+      "name": "TerrainPlane_T_1_4",
+      "file": "TerrainPlane_T_1_4.obj",
+      "sha256": "aad1dcc815e5768f13616a6b0039956a772b0f13d29fbf5af892ff58ac56b82e",
+      "source": {
+        "file_key": "67a1a631d54d51eb",
+        "file_sha256": "29224c5da73b4d084605b2bebc39b50f07e48581e86ad8f6a6af33b7131b9f79",
+        "path_id": -6402441989250094387
+      },
+      "mesh_stream": null,
+      "vertex_count": 20,
+      "submesh_triangle_counts": [
+        10
+      ],
+      "materials": [
+        "TerrainTile_LOW"
+      ],
+      "renderer": {
+        "m_GameObject": {
+          "m_FileID": 1,
+          "m_PathID": 5292842109864429151
+        },
+        "m_Enabled": true,
+        "m_CastShadows": 0,
+        "m_ReceiveShadows": 0,
+        "m_DynamicOccludee": 1,
+        "m_StaticShadowCaster": 0,
+        "m_MotionVectors": 2,
+        "m_GIType": 0,
+        "m_LightProbeUsage": 0,
+        "m_ReflectionProbeUsage": 0,
+        "m_RayTracingMode": 2,
+        "m_RayTraceProcedural": 0,
+        "m_UseShadowMask": 0,
+        "m_RenderingLayerMask": 1,
+        "m_RendererPriority": 0,
+        "m_LightmapIndex": 65535,
+        "m_LightmapIndexDynamic": 65535,
+        "m_LightmapTilingOffset": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_LightmapTilingOffsetDynamic": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapScaleAndOffset": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeScale": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_YarpLightmapEncodeAdd": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_YarpLightmapUseEncoding": 0,
+        "m_Materials": [
+          {
+            "m_FileID": 70,
+            "m_PathID": 72627959625787572
+          }
+        ],
+        "m_StaticBatchInfo": {
+          "firstSubMesh": 0,
+          "subMeshCount": 0
+        },
+        "m_StaticBatchRoot": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_ProbeAnchor": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_LightProbeVolumeOverride": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_SortingLayerID": 0,
+        "m_SortingLayer": 0,
+        "m_SortingOrder": 0,
+        "m_AdditionalVertexStreams": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_EnlightenVertexStream": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      },
+      "transform_chain": [
+        {
+          "name": "TerrainPlane_T_1_4",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": 5292842109864429151
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 4230385379500073348
+            }
+          }
+        },
+        {
+          "name": "subregion_opt_Center",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -4034151664641360788
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -4895409863459220505
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4671715476730873395
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -1852017902371125532
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 8687113550654903986
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2494922185001365769
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -2746920234234459389
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -3573893601695597602
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -7422383602248633379
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6937051089399948208
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4179545757781264968
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3592824972274590076
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6539978112766340476
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5790409089325642636
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1160468485064969307
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 526214995927361931
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6379801370261287169
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -100416287224812715
+            }
+          }
+        },
+        {
+          "name": "SplitTerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7889219947748879906
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 4230385379500073348
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7800442258549953632
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 1246687914059301927
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -673382905096808060
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": 77889079856517016
+            }
+          }
+        },
+        {
+          "name": "TerrainNodes",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -7863000362611189674
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": 977593889522696429
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -5689578563819102684
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6547283022740288196
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2617466906982807443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -100416287224812715
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 1,
+              "m_PathID": -8265971199985120329
+            }
+          }
+        },
+        {
+          "name": "SceneMesh_Export",
+          "transform": {
+            "m_GameObject": {
+              "m_FileID": 1,
+              "m_PathID": -2318398297657398141
+            },
+            "m_LocalRotation": {
+              "x": -0.0,
+              "y": -0.0,
+              "z": -0.0,
+              "w": 1.0
+            },
+            "m_LocalPosition": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_LocalScale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "m_Children": [
+              {
+                "m_FileID": 1,
+                "m_PathID": -7813413857968090422
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -4744804113156815328
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7089628676331421443
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6975276143514118173
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 7492060435628317773
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -8142271194743912121
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 2609089278373927400
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 3556606882903528095
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -928573145663797516
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": -6999556276106710357
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 571654659662667792
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5683603542705683179
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 6135181077500866669
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 5501052953197538729
+              },
+              {
+                "m_FileID": 1,
+                "m_PathID": 77889079856517016
+              }
+            ],
+            "m_Father": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            }
+          }
+        }
+      ],
+      "unity_bbox": [
+        [
+          27.942060470581055,
+          55.52310562133789
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          28.211027145385742,
+          55.52400588989258
+        ]
+      ]
+    }
+  ],
+  "materials": {
+    "TerrainTile_LOW": {
+      "source": {
+        "file_key": "07ab6911b5c621fe",
+        "file_sha256": "808f1dc234f04078e355244b912fad3ac94273e2ebee415f0c3c5f5ab54bfca1",
+        "path_id": 72627959625787572
+      },
+      "data": {
+        "m_Name": "TerrainTile_LOW",
+        "m_Shader": {
+          "m_FileID": 1,
+          "m_PathID": -1985812098018004921
+        },
+        "m_ValidKeywords": [],
+        "m_InvalidKeywords": [
+          "_AUTO_OPTIMIZATION_USE_ALBEDO_MAP_ONLY",
+          "_SGAME_USE_SH",
+          "_VISIBILITY_ON"
+        ],
+        "m_LightmapFlags": 4,
+        "m_EnableInstancingVariants": false,
+        "m_DoubleSidedGI": false,
+        "m_CustomRenderQueue": -1,
+        "stringTagMap": [
+          [
+            "ReplacementTag_ShadowCaster",
+            "DefaultShadowCaster"
+          ]
+        ],
+        "disabledShaderPasses": [],
+        "m_SavedProperties": {
+          "m_TexEnvs": [
+            [
+              "_AlbedoMap",
+              {
+                "m_Texture": {
+                  "m_FileID": 2,
+                  "m_PathID": -2486251697706436177
+                },
+                "m_Scale": {
+                  "x": 1.0,
+                  "y": 1.0
+                },
+                "m_Offset": {
+                  "x": 0.0,
+                  "y": 0.0
+                }
+              }
+            ]
+          ],
+          "m_Ints": [],
+          "m_Floats": [],
+          "m_Colors": [
+            [
+              "_offside",
+              {
+                "r": -0.06869888305664062,
+                "g": -0.3376655578613281,
+                "b": 0.5,
+                "a": 55.746726989746094
+              }
+            ]
+          ]
+        },
+        "m_BuildTextureStacks": []
+      },
+      "textures": [
+        {
+          "slot": "_AlbedoMap",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "source": {
+            "file_key": "eca7f9be3e62563e",
+            "file_sha256": "28a611213f8813b12f7097b27077787e11cdb53a30fec2d2ff107c4a89e42623",
+            "path_id": -2486251697706436177
+          },
+          "data": {
+            "m_Name": "Center_texA_low",
+            "m_ForcedFallbackFormat": 4,
+            "m_DownscaleFallback": false,
+            "m_IsAlphaChannelOptional": false,
+            "m_Width": 2048,
+            "m_Height": 2048,
+            "m_CompleteImageSize": 2097152,
+            "m_MipsStripped": 0,
+            "m_TextureFormat": 34,
+            "m_MipCount": 1,
+            "m_IsReadable": false,
+            "m_IsPreProcessed": false,
+            "m_IgnoreMipmapLimit": false,
+            "m_MipmapLimitGroupName": "",
+            "m_StreamingMipmaps": false,
+            "m_StreamingMipmapsPriority": 0,
+            "m_ImageCount": 1,
+            "m_TextureDimension": 2,
+            "m_TextureSettings": {
+              "m_FilterMode": 1,
+              "m_Aniso": 1,
+              "m_MipBias": 0.0,
+              "m_WrapU": 0,
+              "m_WrapV": 0,
+              "m_WrapW": 0
+            },
+            "m_LightmapFormat": 0,
+            "m_ColorSpace": 1,
+            "m_PlatformBlob": [],
+            "image data": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "m_StreamData": {
+              "offset": 0,
+              "size": 2097152,
+              "path": "assets/46/467826ddfcc4304499b59fe1ec5ebd4d.resS"
+            }
+          },
+          "file": "Center_texA_low.png",
+          "sha256": "58df75351928bce2c21e0d000b20aa5d8fe55728096ca954fe056e1c6591b40a",
+          "stream_key": "46da8b4154ecf8ab",
+          "stream_sha256": "f12a07f084b5cfb4eaa59c401d0657794fef1904f2468cd6c0e9b4a72075328b"
+        }
+      ]
+    },
+    "WaterTile_LOW": {
+      "source": {
+        "file_key": "4c2dea175eea262f",
+        "file_sha256": "b73152d517d9bcfee112e1f06defc2dad4d59acf2a7fd768fd160d1ccfe4ec95",
+        "path_id": -3977143840473047692
+      },
+      "data": {
+        "m_Name": "WaterTile_LOW",
+        "m_Shader": {
+          "m_FileID": 1,
+          "m_PathID": -1807719439927417405
+        },
+        "m_ValidKeywords": [
+          "_AUTO_OPTIMIZATION_USE_ALBEDO_MAP_ONLY"
+        ],
+        "m_InvalidKeywords": [
+          "_SGAME_USE_SH",
+          "_VISIBILITY_ON"
+        ],
+        "m_LightmapFlags": 4,
+        "m_EnableInstancingVariants": false,
+        "m_DoubleSidedGI": false,
+        "m_CustomRenderQueue": -1,
+        "stringTagMap": [
+          [
+            "ReplacementTag_ShadowCaster",
+            "Off"
+          ]
+        ],
+        "disabledShaderPasses": [],
+        "m_SavedProperties": {
+          "m_TexEnvs": [
+            [
+              "_AlbedoMap",
+              {
+                "m_Texture": {
+                  "m_FileID": 2,
+                  "m_PathID": -2486251697706436177
+                },
+                "m_Scale": {
+                  "x": 1.0,
+                  "y": 1.0
+                },
+                "m_Offset": {
+                  "x": 0.0,
+                  "y": 0.0
+                }
+              }
+            ]
+          ],
+          "m_Ints": [],
+          "m_Floats": [],
+          "m_Colors": [
+            [
+              "_TerrainColor",
+              {
+                "r": 1.149999976158142,
+                "g": 1.149999976158142,
+                "b": 1.149999976158142,
+                "a": 1.0
+              }
+            ],
+            [
+              "_offside",
+              {
+                "r": -0.06869888305664062,
+                "g": -0.3376655578613281,
+                "b": 0.5,
+                "a": 55.746726989746094
+              }
+            ]
+          ]
+        },
+        "m_BuildTextureStacks": []
+      },
+      "textures": [
+        {
+          "slot": "_AlbedoMap",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "source": {
+            "file_key": "eca7f9be3e62563e",
+            "file_sha256": "28a611213f8813b12f7097b27077787e11cdb53a30fec2d2ff107c4a89e42623",
+            "path_id": -2486251697706436177
+          },
+          "data": {
+            "m_Name": "Center_texA_low",
+            "m_ForcedFallbackFormat": 4,
+            "m_DownscaleFallback": false,
+            "m_IsAlphaChannelOptional": false,
+            "m_Width": 2048,
+            "m_Height": 2048,
+            "m_CompleteImageSize": 2097152,
+            "m_MipsStripped": 0,
+            "m_TextureFormat": 34,
+            "m_MipCount": 1,
+            "m_IsReadable": false,
+            "m_IsPreProcessed": false,
+            "m_IgnoreMipmapLimit": false,
+            "m_MipmapLimitGroupName": "",
+            "m_StreamingMipmaps": false,
+            "m_StreamingMipmapsPriority": 0,
+            "m_ImageCount": 1,
+            "m_TextureDimension": 2,
+            "m_TextureSettings": {
+              "m_FilterMode": 1,
+              "m_Aniso": 1,
+              "m_MipBias": 0.0,
+              "m_WrapU": 0,
+              "m_WrapV": 0,
+              "m_WrapW": 0
+            },
+            "m_LightmapFormat": 0,
+            "m_ColorSpace": 1,
+            "m_PlatformBlob": [],
+            "image data": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "m_StreamData": {
+              "offset": 0,
+              "size": 2097152,
+              "path": "assets/46/467826ddfcc4304499b59fe1ec5ebd4d.resS"
+            }
+          },
+          "file": "Center_texA_low.png",
+          "sha256": "58df75351928bce2c21e0d000b20aa5d8fe55728096ca954fe056e1c6591b40a",
+          "stream_key": "46da8b4154ecf8ab",
+          "stream_sha256": "f12a07f084b5cfb4eaa59c401d0657794fef1904f2468cd6c0e9b4a72075328b"
+        }
+      ]
+    }
+  },
+  "limits": [
+    "Terrain chunks only; props, structures, collision, navmesh and placements require separate recovery.",
+    "OBJ mirrors X and face winding; transform_chain retains original Unity transforms.",
+    "Native water shader behavior is not implemented by OBJ/PNG export."
+  ]
+}

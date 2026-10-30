@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "authority": "Original PassiveTime/base initialization and updates with physical parameters[0,1,0,0,0,0,0], zero-condition/cooldown/group; virtual70 action request recorder only.",
+  "dependency": {
+    "url": "/reference/native-entities/jungle-passive-time-tail.json",
+    "sha256": "b86a215e89321940e62bc4135ccbdbbf2ae589ad31551f345750d9622dd08964"
+  },
+  "source": [
+    {
+      "rva": "0x2f455ac",
+      "length": 248,
+      "bytesHex": "fe0f1ef8f44f01a948d800b0f30300aa20009052f403012a2020a07208e544f900013fd6e8dc00d0e00313aae103142a086d47f900013fd668ce40b969c640b91f01096b6a04005468d240b9e00313aa690240f90801140b68d200b9283540f900013fd6c003003668d240b969c240b91f01096beb02005468ca40b9c8000034e8dc00f0e00313aa08a546f900013fd600020036680240f9e00313aa083940f900013fd668c240b9eadc00d069d240b9e00313aa2801084b492d47f968d200b920013fd668ce40b90805001168ce00b9f44f41a9fe0742f8c0035fd6e8dc00d0e00313aa7fd200b9f44f41a9012d47f9fe0742f820001fd6",
+      "sha256": "29341de3a8e4b8d21f4287ceb57d774edec0ef68a201d7d2bf2890a345b3ea76"
+    },
+    {
+      "rva": "0x2f37810",
+      "length": 336,
+      "bytesHex": "fe0f1cf8f85f01a9f65702a9f44f03a9a8d800f0f30300aa600090520020a07208e544f900013fd6681240b91f0100710d010054e8031f2af44f43a900010012f65742a9f85f41a9fe0744f8c0035fd668a240b91539409235070034691e40f9a9feffb42921413974920291f6031faa890300343700805238008052097d1e53e80314aa49000034880240f9006976f8400100b40801168b090c40b9080940b93f01086ba1000054080040f9084140f900013fd620010036ff0215ebf8279f1abf0217eba000005468a240b9f7060091d6620091eaffff1708030052d7ffff1709038052a97e099b356100d1097d1e53e80314aa49000034880240f9006976f8400100b40801168b090c40b9080940b93f01086ba1000054080040f9084140f900013fd6c0000037bf0216eb40f8ff5468a240b9d6620091edffff1728008052beffff1768dd009001e546f920001fd6",
+      "sha256": "a680e73578db93a25c4892fecc543d39f7c61ea68c16d2b21b70a438eb6d4035"
+    },
+    {
+      "rva": "0x2f38274",
+      "length": 156,
+      "bytesHex": "fe0f1df8f65701a9f44f02a9a8d800d0f30300aa400090520020a07208e544f900013fd6681e40f9089942391f050071e002005468a240b91f39007280020054f4031faaf5031faa769202910b000014006974f8080040f9083940f900013fd668a240b9b50600919462009109394092bf0209ebc2000054097d1e53e80316aa89feff34c80240f9f2ffff17f44f42a9f65741a9fe0743f8c0035fd6",
+      "sha256": "6b4646af9abe60c35c17453cc62878c9a7f1544db83e67cf37a91a7ac74a6d9b"
+    },
+    {
+      "rva": "0x2f38384",
+      "length": 64,
+      "bytesHex": "fe0f1ef8f44f01a9a8d800d0f40300aa20009052f303012a0020a07208e544f900013fd6881240b90801136b08c19f1a881200b9f44f41a9fe0742f8c0035fd6",
+      "sha256": "0cd97375ec93b29c6180469657113ac0b0e2078dd0f95ba7dac917bf6638091b"
+    }
+  ],
+  "fixtures": [
+    {
+      "updates": [],
+      "rowParameters": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "baseParameters": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "delayC0": 0,
+      "maxCountC4": 1,
+      "dependencyC8": 0,
+      "countCC": 0,
+      "elapsedD0": 0,
+      "calls": []
+    },
+    {
+      "updates": [
+        0
+      ],
+      "rowParameters": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "baseParameters": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "delayC0": 0,
+      "maxCountC4": 1,
+      "dependencyC8": 0,
+      "countCC": 1,
+      "elapsedD0": 0,
+      "calls": [
+        {
+          "delta": 0
+        }
+      ]
+    },
+    {
+      "updates": [
+        1
+      ],
+      "rowParameters": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "baseParameters": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "delayC0": 0,
+      "maxCountC4": 1,
+      "dependencyC8": 0,
+      "countCC": 1,
+      "elapsedD0": 1,
+      "calls": [
+        {
+          "delta": 1
+        }
+      ]
+    },
+    {
+      "updates": [
+        0,
+        0,
+        66
+      ],
+      "rowParameters": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "baseParameters": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "delayC0": 0,
+      "maxCountC4": 1,
+      "dependencyC8": 0,
+      "countCC": 1,
+      "elapsedD0": 0,
+      "calls": [
+        {
+          "delta": 0
+        }
+      ]
+    },
+    {
+      "updates": [
+        16,
+        66,
+        1000
+      ],
+      "rowParameters": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "baseParameters": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "delayC0": 0,
+      "maxCountC4": 1,
+      "dependencyC8": 0,
+      "countCC": 1,
+      "elapsedD0": 16,
+      "calls": [
+        {
+          "delta": 16
+        }
+      ]
+    }
+  ],
+  "contract": {
+    "targetCalls": 0,
+    "debugEndpoint": "no-op",
+    "actionExecution": "virtual70 only records request; does not install Action or execute R0/900032",
+    "noReentrantMutation": true
+  },
+  "limits": [
+    "Physical installed row/event parameters prepared; actual named table/actor/controller installation remains separate.",
+    "This proves zero-delta action REQUEST; AGE Tick0, immediate-execute frame delta, Action rate and successful self-buff installation require their own source admission.",
+    "No generic passive catchup, arbitrary conditions, cooldown, dependency or sharing-group implementation."
+  ]
+}

@@ -1,0 +1,7 @@
+A bounded native Solo observation learned Arthur16630 rank1 through ordinary UI, cast with the practice Cooldown control highlighted, temporarily toggled that control off and cast again, then restored its original highlighted state and pause. No target function calls, hooks or memory writes were used.
+
+With the highlighted practice setting, the active U1 configAction was observed but all sampled cooldown fields stayedzero/readytrue. With the control off, cache became42000, total42000, remaining counted41934→38172 and later readiness wasfalse; the paused UI displayed35seconds. The selected1088-byte skill row exactly matched original12.1.1.6 row16630, including42000 cooldown and−7000 rank growth. The actual CD gettervirtual70 was2c48304 and cache-disable38 was0.
+
+The proof explicitly preserves sequential-read limits. A slot readiness read can precede a later CD transition in the same host batch. One Action clock subread appears recycled after its preceding header read; it is not treated as an atomic U1 state. The runtime comparison does not establish the precise CD-start instruction instant or isolate total damage. A later separate freeze captured a stable active root at594ms for the typed Action-bag join.
+
+Evidence is `arthur-u1-native-cooldown-observation.json`, with raw captures, UI screenshots and gesture receipts. Original table equality is narrow evidence; the rest of the patched training runtime is not claimed to be identical to ordinary5v5. Rank1 remains learned after the test. The original practice setting and paused state were restored.

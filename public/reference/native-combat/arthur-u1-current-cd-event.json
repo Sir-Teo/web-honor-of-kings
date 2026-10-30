@@ -1,0 +1,119 @@
+{
+  "scope": "Actualpaused594ms selected16630root7event actor/component/defaults/typedinputslot3 join; originalsourceconsumer andtrainingUIvariantqualified.",
+  "capture": {
+    "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/u1-frozen-cd-event-1029-ci",
+    "summarySha256": "09058e92970fe20d0038f64662c632fe7a15797fb022f4896de8f0c4154ccad7",
+    "stableUsedBytes": true,
+    "usedMappingsEqual": true,
+    "mapsEqual": false
+  },
+  "actual": {
+    "actor0": "0x6ee8ac6648",
+    "tracks": [
+      {
+        "track": 6,
+        "runtime": "0x6ee8898c08",
+        "generation": 55764,
+        "active7b": true,
+        "eligible79": true,
+        "finished7c": true,
+        "template68": 0,
+        "template69": 0,
+        "template6a": 0
+      },
+      {
+        "track": 7,
+        "runtime": "0x6ee8968538",
+        "generation": 55765,
+        "active7b": true,
+        "eligible79": true,
+        "finished7c": true,
+        "template68": 0,
+        "template69": 0,
+        "template6a": 0,
+        "event": "0x6ee8960800",
+        "eventTemplate": "0x71bd1762d4",
+        "eventVirtualB0": "0x2e2c8b0",
+        "actor0Cached": "0x6ee8ac6648",
+        "skillComponentCached": "0x6ee898fb00",
+        "inputContextCached": "0x6ee87b57e8",
+        "inputContextGeneration": 11458,
+        "target48": 0,
+        "ratio50": 0,
+        "override5c": 0,
+        "specified58": 0,
+        "defaultFlags60_66": "00000000000000"
+      },
+      {
+        "track": 18,
+        "runtime": "0x6ee87d2e08",
+        "generation": 55776,
+        "active7b": false,
+        "eligible79": false,
+        "finished7c": false,
+        "template68": 1,
+        "template69": 0,
+        "template6a": 0
+      }
+    ],
+    "expectedTypeInfo": "0x74239c20d0",
+    "variantTypeInfoMatches": true,
+    "variantInlineStorage24": 0,
+    "contextPointer": "0x6ee87b57e8",
+    "contextGeneration": 11458,
+    "contextSlotC8": 3,
+    "contextVptr": "0x72f986b7d0",
+    "pointer": "0x6ee8828158",
+    "generation": 13601,
+    "current148": 594,
+    "duration120": 2000,
+    "rootFlag23a": 1,
+    "bag": "0x6ee88280a8",
+    "count": 6,
+    "rowBase": "0x6ee77ad490",
+    "keyPtr": "0x72ffc21580",
+    "keyHex": "fbbf3c6e0422f1820000000000000000",
+    "exactKeyMatches": [
+      2
+    ]
+  },
+  "dependencies": [
+    {
+      "path": "/reference/native-combat/arthur-u1-actual-track-start.json",
+      "sha256": "1c48a012b13777540e7e4fb3afc4996c063d24c0ed28968442ba3392d239ebcc"
+    },
+    {
+      "path": "/reference/native-combat/arthur-u1-cd-trigger.json",
+      "sha256": "b7c2d863976c0aff17964496970edf5b51ab94fd49fc615155b7cb516534c973"
+    },
+    {
+      "path": "/reference/native-combat/arthur-u1-typed-context-lookup.json",
+      "sha256": "641cc5757f67b4d6e3ed3fe88ec92b53c5bd3623451153b0e699308bb8393ab9"
+    },
+    {
+      "path": "/reference/native-combat/arthur-cd-start-arithmetic.json",
+      "sha256": "ed8e231cb0864d85099e74e6861415f8da3ca9fa0fd458cebd1bd9e1279c137d"
+    },
+    {
+      "path": "/reference/native-combat/arthur-u1-native-cooldown-observation.json",
+      "sha256": "2d766cfe22a24bf13f4efe4e659189c77bdbaaceb58ad4c0ff326496f4ef1b40"
+    }
+  ],
+  "findings": [
+    "CurrentrootActor0handle validatescurrentArthurActorRoot/generation; currentroot7eventcachesexactactor0 andSkillComponent.",
+    "CurrenteventB0 isdirect2e2c8b0, notoriginalrelocationthunk2e2cb18; actual64Bcodeequalsretainedlivecode.",
+    "Cachedinputcontextexactlymatchestypedbaggetterhandle/gen andslotc8=3; currentactualtemplateallomitteddefaultfields0.",
+    "Track7hasalreadyentered/finished; stop-only18eligible79false/activefalseafterStop6atcurrent594.",
+    "Normalroot7requeststartsfullalreadypreparedcachedCD atfirstpositiveordinaryrootpass. Do not initializeCDbyassuminguserInput==root7eventphase.",
+    "Ordinarycastdoesnotexecutestop-only11018refund. Preparedearlystoploopmayrequest18onlyactual23a/eligibilityadmitted."
+  ],
+  "limits": [
+    "CurrentrunhaspracticeCooldownON; actualcache/countdowns0hereareNOTordinary5v5balanceproof. IndependentOFFUItestobserved42000countdown.",
+    "Root23a=1 iscurrentobservation; universalproducer/meaning andspecificstopreasoncallbacksremainunclosed.",
+    "NoUIeventordataatomicitybeyondpairedpausedusedbytes; code/source/runtimevariantdistinctionsretained.",
+    "Baginsertionproducer/contextbirth andfullActor0resolverbodycomposition notexecutedbythissupplement.",
+    "RejectedCHcaptureonlyfailedoverlystrictB0thunkassertion; itisnotacceptedproofanditsrawfilesarepreserved."
+  ],
+  "nativeUiState": "Paused, root594/frame272750, originalpracticeCooldownON restored, rank1learned",
+  "targetCalls": 0
+}

@@ -1,0 +1,138 @@
+{
+  "checkpoint": "Arthur S1 additive movement contribution and independent indicator/charged-removal Game integration",
+  "createdAt": "2026-10-29T04:21:15.612179+00:00",
+  "status": "Core gameplay fidelity remains unfulfilled",
+  "scope": "Core match movement/combat buffs only",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "246942de9ba4a79dfac5f77cea687ab56755628932646bebd98cdb2036faaa5c",
+      "bytes": 183547
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "e772cf9978dc933b40deae0c7f726f636df7c14448c48b474284ced57b91b27a",
+      "bytes": 26940
+    },
+    {
+      "path": "src/browser-arthur-s1-self.ts",
+      "sha256": "cf3ac8643d150425f18b12149eb4489c6f2b5c5e8b4bf0d9efcc3ba91b5dfd43",
+      "bytes": 5273
+    },
+    {
+      "path": "src/native-arthur-s1-lifecycle.ts",
+      "sha256": "b3ca1f8ac9915826ea8873dee7306da87eed331c4f23ee405eb1564b23b468f7",
+      "bytes": 5008
+    },
+    {
+      "path": "src/native-arthur-s1-lifecycle-profile.ts",
+      "sha256": "587be0338a68219d696cec4608a6734aa715fb08e15d591d939b1cc1fb222b4b",
+      "bytes": 2784
+    },
+    {
+      "path": "tests/browser-arthur-s1-self.test.mjs",
+      "sha256": "3589096bd9da734bc85c760ca93cb33f7c096906d25039a732ac45ef335324a7",
+      "bytes": 6150
+    },
+    {
+      "path": "tests/game.test.mjs",
+      "sha256": "aa691843178d6873fb99bf6458aeeaeb5d48335ef032dec59391d27785f2e14b",
+      "bytes": 59355
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/arthur-s1-lifecycle.json",
+      "sha256": "ec13b12be91402568b47bb11eb951c5bfefab235dd5813b412b2ea500da9914a",
+      "bytes": 43647
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-combat.json",
+      "sha256": "567ddca63ba823cf2e5322b89956dbd88092b19ef412f336a7ac9f51de4eaf48",
+      "bytes": 803512
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-runtime.json",
+      "sha256": "d782766b835fad9445f96cdde9fe7df1546a3f7770a115834450e5375c10cf0a",
+      "bytes": 116452
+    }
+  ],
+  "validation": {
+    "focused": {
+      "passed": 28,
+      "failed": 0,
+      "durationMs": 380.428625,
+      "log": {
+        "path": "/tmp/hok-arthur-self-focused.log",
+        "sha256": "9a47efdce7940bbe6c009d1dfc24f3a30b0f8402831b9a0d3651eb10eba8efce",
+        "bytes": 2966
+      }
+    },
+    "full": {
+      "passed": 1327,
+      "failed": 0,
+      "durationMs": 9455.570708,
+      "log": {
+        "path": "/tmp/hok-arthur-self-all-tests.log",
+        "sha256": "5723b50e1d01bbaf521cf5d4f3fda7ce7d71613bea4485005d7369132b2653f3",
+        "bytes": 137024
+      }
+    },
+    "build": {
+      "success": true,
+      "viteSeconds": 4.35,
+      "log": {
+        "path": "/tmp/hok-arthur-self-build.log",
+        "sha256": "f22f16fc4098fb1a763803df3f23837a08bab26c757792196a7530dd564c28e2",
+        "bytes": 2421
+      }
+    },
+    "browser": {
+      "url": "http://127.0.0.1:4173/",
+      "trace": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-self-1029.json",
+        "sha256": "d66db1ba774c3792104d7b6502e11edf466d29925b698a896b6ed2c25532778e",
+        "bytes": 3773
+      },
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-self-active-1029.png",
+        "sha256": "f5993ab646bba3a70ec83c237feb691c75457e28186cd8f887295b0e7686b560",
+        "bytes": 180449
+      },
+      "activeMovementPercent64": 3000,
+      "activeMovementActionMs": 1001,
+      "activeIndicatorPresent": true,
+      "expiredMovementPercent64": 0,
+      "expiredIndicatorPresent": false,
+      "warningsErrors": [],
+      "qualification": "Normal Q and keyboard movement show the built browser effect activating and later clearing. This sample does not contain an accepted charged strike or isolated native-vs-browser speed trajectory. Exact250/251 and mixed-channel cases are Node-owned Game tests."
+    }
+  },
+  "integrated": [
+    "Accepted S1 queues a self-effect root. Tick0 waits at0 and first positive chosen pass creates separate166150 movement and166151 indicator contexts",
+    "Source immediate1 initialization gives both new contexts the full current frame delta once; existing contexts update independently without another same-pass normal update",
+    "Movement enters once via native function6 state0 and adds3000 to additive percent64. Frequency0 emits no repeated modifier updates. Leave state2 subtracts the same instance saved114 contribution",
+    "Boot flat movement applies before the combined percent64 sum of equipment, Afterglow and Arthur. The old final speed×1.3 proxy is removed",
+    "Own movement/indicator clocks retain exact3000 equality, request stop on strict crossing and use selected row immediateStop1 with explicit old execution depth0",
+    "Charged A4 Tick10 requires>0 and removes166151 through166152; independent Tick35 requires>250 and removes166150 through166180. Consuming charged selection no longer removes the speed boost immediately",
+    "Rendered read-only diagnostics expose movement percent/local time, indicator and pending self roots",
+    "Pause freezes clocks; chosen respawn cleanup exits saved contribution and drops pending roots"
+  ],
+  "browserPolicies": [
+    "Independent root/self unit rate1/1, FIFO root processing and effect-before-root manager phase are explicit browser choices; actual whole native action/controller cadence is not claimed",
+    "Existing accepted-phase slot16603/A4 replacement and basic-CD subtraction remain separate adapters; this self lifecycle does not establish their native relative phase",
+    "Property15 additive mode byte94=true is producer-bound; native caps/other modifier/override channels remain incomplete",
+    "Browser stores Arthur own contribution separately then adds same-channel equipment/Afterglow contributions with signed32 wrapping; exact native property object, effect snapshot ownership and all getter phases remain unobserved",
+    "Function70 targets an existing max-one selected context, all stop callbacks are accepted and old action depth is0 by this separate-pass browser construction. Native positive-depth deferral remains represented by source helper but not needed in this Game composition",
+    "Recast stops old context before new entry as an explicit max-one browser policy; full native overlay arbitration is not claimed",
+    "Legacy charge float remains a presentation/fixture signal; source movement contribution uses independent integer state",
+    "Current charged dash position, immediate charged damage and silence remain old provisional adapters; no native arrival/mark/hit claim is added"
+  ],
+  "remaining": [
+    "Charged MoveActor projection, per-step physics, leave correction and actual distance/type predicate inputs",
+    "166100/166101 damage-growth inputs, action startup/tick and accepted charged-hit packet behavior",
+    "1250ms nominal silence clock/resistance and16610 source-grouped marks/P5 triggers in Game",
+    "Complete source controller/input/action-manager phase, reentrancy, death/abort and native overlay contexts",
+    "Combat animation/effects and paired native/browser trajectories"
+  ]
+}

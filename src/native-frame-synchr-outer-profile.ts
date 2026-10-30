@@ -1,0 +1,1 @@
+export const NATIVE_FRAME_SYNCHR_OUTER_SOURCE={"url":"/reference/native-combat/frame-synchr-outer.json","sha256":"58bd8e28131a1b4ea1fa55e423c857ef1eac8b997a1e339ccb7120da2c5c98ea","selectedOuterState":2,"selectedRoute":"wall-paced","adjustCatchup":false,"observedStepMs":66,"observedRate":[1,1],"renderInterpolationBound":false} as const;

@@ -1,0 +1,104 @@
+{
+  "checkpoint": "Source tier structure base stats, dynamic attack, search and calculated cooldown",
+  "createdAt": "2026-10-29T00:07:19.321781+00:00",
+  "status": "Core gameplay parity remains unfulfilled",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "958a8d7f146cad299e86b2cfbfeada58b42a2c7a2c1e5a6ddd86f6da6b64fa7c",
+      "bytes": 137780
+    },
+    {
+      "path": "src/native-structure-combat.ts",
+      "sha256": "019ce9f57b1c5e6f5601e6d4c0ff7df28e06a91dd5ce4f20c915fd3a28f9608c",
+      "bytes": 11686
+    },
+    {
+      "path": "src/native-structure-profile.ts",
+      "sha256": "62d277ef05c814fecc15d154c05339053a89d5b9d50f2113353f1e877a17f662",
+      "bytes": 51750
+    },
+    {
+      "path": "tests/browser-structure-combat.test.mjs",
+      "sha256": "5f8de28ce6833f97a6bd4a9c06700039ad190e9c979cd5164f9d1b2ea1cf1981",
+      "bytes": 4797
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-entities/structure-combat.json",
+      "sha256": "875fd2702b98b52c04447918977db75dbf4ccc6d2e4d99a3ec222a44e623773d",
+      "bytes": 832141
+    },
+    {
+      "path": "public/reference/native-entities/structure-profile.json",
+      "sha256": "19a819017297088568df6b931c07f7f91eba02ca58caf432093dcc1a262f7189",
+      "bytes": 143475
+    },
+    {
+      "path": "public/reference/native-combat/attack-search-reach.json",
+      "sha256": "0c07aae6b169d6194dc68d05f4787d31f3aae1534fb9d9cc457b889456048746",
+      "bytes": 55831
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-cd-state.json",
+      "sha256": "c7125e36b936b703047e8c460bb08a13d921d9368dee7a5882845b28030669cb",
+      "bytes": 36787
+    }
+  ],
+  "implemented": [
+    "All20placed tower/crystal configs initialize with recovered tier HP, AD, DEF and RES",
+    "Fresh ordinary type2 excludes hero-level growth; source dynamic rows use integer accumulated global browser logical time",
+    "Dynamic base refresh preserves current HP and does not heal damage",
+    "Raw center search8900tower/10100crystal uses inverse map bridge on XZ, inclusive boundary, no target-radius extension",
+    "Per-config calculatedCD900tower/1200crystal under prepared AS0/frame66; ready at selected initialization; integer countdown thereafter",
+    "Legacy2D tower reach ring follows source world circle rather than proxy scalar radius"
+  ],
+  "browserPolicies": [
+    "Table78 difficulty1/calculator1, unchanged source config, no remap/base/extra overrides and ordinary fresh type2 explicitly selected",
+    "Native current mode/component creator group and exact native simulation clock origin/phase remain unadmitted",
+    "Prepared rawCD has no upstream modifiers; source root CD event accepted; source ready initialization selected rather than reset implying rearm",
+    "Browser minion-first then hero nearest-center strategy remains; complete threat lock, start/abort/visibility and priority rules unported",
+    "Generic projectile remains immediate680simulation-units/s; tower child source300ms movement start, crystal0ms, full source homing/amount/ramp are not yet integrated",
+    "Existing protection order and no-minion0.2damage proxy remain pending source counter lifecycle/receiver integration"
+  ],
+  "validation": {
+    "focused": {
+      "passed": 90,
+      "failed": 0,
+      "log": {
+        "path": "/tmp/hok-structure-game-focused.log",
+        "sha256": "09192f2fcbd1fa764eb020fc8532507a9fa46f8e28d02d6b04837bb2bfad64d2",
+        "bytes": 9435
+      }
+    },
+    "full": {
+      "passed": 967,
+      "failed": 0,
+      "durationMs": 10683.724917,
+      "log": {
+        "path": "/tmp/hok-structure-game-all-tests.log",
+        "sha256": "a5388dba710b0f9b78856cc529e6893f9e88c530b9f8b26d409631c36897ab54",
+        "bytes": 99962
+      }
+    },
+    "build": {
+      "passed": true,
+      "seconds": 4.34,
+      "log": {
+        "path": "/tmp/hok-structure-game-build.log",
+        "sha256": "dcb899d77dea3ff0f5773412bcc9e3482fd99316fddcd29d01894a8f3e67d6bd",
+        "bytes": 2381
+      }
+    },
+    "browser": {
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-structure-source-stats-1028.png",
+        "sha256": "12c7e5917ca95f7230caee5ba78d51023c789f06dde588e399d23663ff5f5540",
+        "bytes": 138888
+      },
+      "warningsOrErrors": [],
+      "qualification": "Normal Arthur selection/movement reached the red middle tower and a death overlay. The image verifies live rendering, not isolated tower damage, threat attribution, HP differential or native cadence parity."
+    }
+  }
+}

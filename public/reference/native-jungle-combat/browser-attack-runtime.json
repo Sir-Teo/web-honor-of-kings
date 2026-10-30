@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "authority": "Prepared browser orchestration composition; no Game edits and no new native reads/calls/hooks/writes.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-jungle-combat/ordinary-actions.json",
+      "sha256": "5a1263812cc277023671c0264a47670fa9cc7e48c961a7a170e8a63ad92a132a"
+    },
+    {
+      "path": "public/reference/native-jungle-combat/box-attacks.json",
+      "sha256": "eb7983b1b502404e8e37601576b06b6c083ecf97b2c70ce9cd41b034b5eee3ed"
+    },
+    {
+      "path": "public/reference/native-jungle-combat/direct-attacks.json",
+      "sha256": "2c31f983a88e5a31fea5b5ed5f2452062fd742b83f1935190703645853279a28"
+    },
+    {
+      "path": "public/reference/native-jungle-combat/projectile-attacks.json",
+      "sha256": "98eca192f763c42e5f1177f4b2099b27cdd6493ef3bff2a9a63ddb6330fd76f9"
+    },
+    {
+      "path": "public/reference/native-jungle-combat/ai-action-end.json",
+      "sha256": "0345453f50781359dcd260d28a88ba8bd9c2c1bd3258b66cfbc7607ecb4bd273"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "src/browser-jungle-attack-runtime.ts",
+      "sha256": "73959da2b06caf26f5c248a920c41ccc251bf158b069d45704dc19f86375621d"
+    },
+    {
+      "path": "src/browser-jungle-attack-runtime-profile.ts",
+      "sha256": "f207727124ca7ee288a6bc0819595ed9bbd2ef7eff4f30bd97d0ce6584fab565"
+    },
+    {
+      "path": "tests/browser-jungle-attack-runtime.test.mjs",
+      "sha256": "e6f502c14ef3109d08799f0caa66a4d0acd2f6e3c51f6cbff5455d90960a60ee"
+    },
+    {
+      "path": "docs/browser-jungle-attack-runtime.md",
+      "sha256": "92e3161205c662cbc4897b4b996c6f5f3346353c52f97d3e3a21ebf12133e092"
+    },
+    {
+      "path": "tools/reference/build_browser_jungle_attack_runtime_profile.py",
+      "sha256": "979a25434d47e7d7295b53e951f5aa77b0df4e8e5d08fe11f168b1d4c16ceb16"
+    }
+  ],
+  "coverage": {
+    "rootSkills": [
+      20600,
+      20610,
+      20621,
+      20622,
+      20630,
+      20631,
+      20632,
+      20640,
+      20660,
+      20661,
+      20662,
+      20663,
+      20664,
+      20665
+    ],
+    "configuredCampMembers": 20,
+    "compositionTests": 9,
+    "sourceHashGuardTests": 1,
+    "newArmFixtures": 0
+  },
+  "contracts": [
+    "Caller supplies separately admitted accepted-use/target snapshot and source-scaled integer root clock. No clock/rate/cadence is calculated here.",
+    "Source ordered metadata and family callbacks emit requests only. No release/query directly commits damage.",
+    "Projectile birth/destination/physical movement/reached publication are caller adapters. Actual published reached persists when later movement is inactive and delayed conditional delivery consumes it once.",
+    "Accepted combine children have independent clocks and frozen external FilterTick/conditional selection; root finish does not destroy them.",
+    "Unique life-qualified source IDs plus unique root/child tokens enforce browser identity-safe completion. A repeated old root end cannot clear its replacement. This does not claim native pointer/generation objects are installed.",
+    "Root ChangeSkill events retain authored stage IDs/time; slot timer/restore/CD implementation is external. Source metadata does not schedule the next attack.",
+    "Caller snapshots old children separately if choosing old-children-only Action phase. No child startup/full-frame or snapshot membership is inferred by this class.",
+    "Whole-skip/strict endpoint and per-target accepted-count behavior reuse prepared family helpers under their explicit admissions. Query entry/exit receivers and candidate traversal remain external."
+  ],
+  "limits": [
+    "No observed native accepted root rate is included; actual Jaguar capture is independently owned.",
+    "Prepared native helper admissions may be met by explicitly labelled browser policies in production; passing an admission boolean does not certify those policies as measured native behavior.",
+    "No complete AI, root controller interruption, child manager lifecycle, source physical geometry installation, callback reentry or slot mutation policy implemented.",
+    "No final HP, armor, shields, hurt hooks or target death/respawn semantics are supplied.",
+    "Lizard extra206001 query remains explicit unsupported; Bluebird206001 status request needs external receiver.",
+    "Damage-child function1 unsupported for third golem has no physical record and is diagnosed; independent nonphysical events remain external.",
+    "Root-end control/animation teardown and pending external status/request cleanup require caller action."
+  ]
+}

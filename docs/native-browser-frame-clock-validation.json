@@ -1,0 +1,525 @@
+{
+  "checkpoint": "Selected native66ms logical scheduler and separate Action/Actor browser phases",
+  "createdAt": "2026-10-29T14:12:38.221436+00:00",
+  "status": "Active core gameplay goal; full fidelity remains unfulfilled",
+  "target": {
+    "version": "12.1.1.6",
+    "revision": 5193994
+  },
+  "files": [
+    {
+      "path": "src/browser-native-frame-clock.ts",
+      "sha256": "ab56a773b914d51c41a6cebc781b679abe809244fabc37e88f1b820f997183ee",
+      "bytes": 3146
+    },
+    {
+      "path": "src/native-frame-synchr-schedule.ts",
+      "sha256": "b4d97e6b08e020468d4e9ea3992511e9a722ed0c2daabfcac251cd852762a042",
+      "bytes": 6741
+    },
+    {
+      "path": "src/native-frame-synchr-schedule-profile.ts",
+      "sha256": "216b85da14c3e347d964ffeeee11c0eddfee83a747a5a8311a57be943b80342c",
+      "bytes": 317
+    },
+    {
+      "path": "src/native-frame-synchr-outer.ts",
+      "sha256": "003f881de03436f8554f325cf428363b79be1cd50266d974dcc65391b4659957",
+      "bytes": 5132
+    },
+    {
+      "path": "src/native-frame-synchr-outer-profile.ts",
+      "sha256": "ed8a53d72c5f447bd10835c43ea01760dc933838e11aaef9216fb3659e1e71c2",
+      "bytes": 339
+    },
+    {
+      "path": "src/game.ts",
+      "sha256": "d35eab9e6db3c4033a3ed83822b6b4f44885e8d56f2bc059b6aabde1db684a55",
+      "bytes": 219069
+    },
+    {
+      "path": "src/main.ts",
+      "sha256": "171877e14667d5f1a7b0ceeb7c1538e0043446f641ebc5d180916b7770e5579b",
+      "bytes": 36550
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "2e4f0ee590edf3b601936de01870a764db0fb3ae6a678217598bb8ba21a544e1",
+      "bytes": 31843
+    },
+    {
+      "path": "src/browser-arthur-passive.ts",
+      "sha256": "956d2a26d1745204d0d435809bfb8b8a6b50521775eb851b556ec2209786bd5f",
+      "bytes": 6089
+    },
+    {
+      "path": "src/native-arthur-passive-delivery.ts",
+      "sha256": "bfc10050233ac93e6912fd821ccd6ace67cc3f904f6ad678e51c121d5ba0342c",
+      "bytes": 3236
+    },
+    {
+      "path": "tests/browser-native-frame-clock.test.mjs",
+      "sha256": "21de771be7c48d74a1724f4be4916a7fd020e57a24da7ecd4df84ad3a9313ce3",
+      "bytes": 4857
+    },
+    {
+      "path": "tests/browser-arthur-passive-game.test.mjs",
+      "sha256": "f00ed8cee3a5c03b7595de6c0433bc8536efacacf3cbad6ef1210d37af6490a9",
+      "bytes": 3600
+    },
+    {
+      "path": "tests/native-frame-synchr-schedule.test.mjs",
+      "sha256": "5dda4f84c049308f7a6285555e9b97d8667b6b7f6324ad8c8bad90fafa092af6",
+      "bytes": 6339
+    },
+    {
+      "path": "tests/native-frame-synchr-outer.test.mjs",
+      "sha256": "2e2afb81341af59fb2792a94cbb657a66723f60d7c19db74121ce115c2e1b879",
+      "bytes": 5817
+    },
+    {
+      "path": "tools/reference/build_browser_frame_clock_checkpoint.py",
+      "sha256": "126f3ffb4327995bd2f554944fa90a0139704d1b7b0b1793913faac9944fcc9f",
+      "bytes": 6709
+    },
+    {
+      "path": "src/native-display-delta.ts",
+      "sha256": "016148ebd2d016e40b448925eafb573c97ee8e50fccabb3fcee414a89205c127",
+      "bytes": 2376
+    },
+    {
+      "path": "src/native-display-delta-profile.ts",
+      "sha256": "99550e5d588655c474386d1eb92ed32b15a74bb8818f870710c29891abaa20a9",
+      "bytes": 354
+    },
+    {
+      "path": "tests/native-display-delta.test.mjs",
+      "sha256": "b54708e674c75ac8c21223620f50d63daf325cb6970cb4563955995d83053833",
+      "bytes": 5208
+    },
+    {
+      "path": "src/browser-presentation-motion.ts",
+      "sha256": "e50885ad819649323616da951da2cafb9d9b84b0e3379e5213001c07cb302300",
+      "bytes": 1340
+    },
+    {
+      "path": "tests/browser-presentation-motion.test.mjs",
+      "sha256": "0c7846514fa60b8a1eaf4394c7366fc45dd958d14a5b496ac2fa7129dbfe7943",
+      "bytes": 5352
+    }
+  ],
+  "proofs": [
+    {
+      "path": "public/reference/native-combat/frame-synchr-schedule.json",
+      "sha256": "105510133df208c1d4f1ff999946c33bb9eb85d1174de9e7f5fe48353b269b9e",
+      "bytes": 48080
+    },
+    {
+      "path": "public/reference/native-combat/frame-synchr-outer.json",
+      "sha256": "58bd8e28131a1b4ea1fa55e423c857ef1eac8b997a1e339ccb7120da2c5c98ea",
+      "bytes": 139194
+    },
+    {
+      "path": "public/reference/native-combat/arthur-move12-capture-consistency.json",
+      "sha256": "db4ae2359ad6c0f8859144652e29b67ca6175b2673d45d68c2f730e186e20760",
+      "bytes": 4686
+    },
+    {
+      "path": "public/reference/native-combat/arthur-passive.json",
+      "sha256": "f244a9b65d6c4459d42fec8a0a85a1bc596db104cd0b7cc4c145fd2dcc842ed8",
+      "bytes": 137162
+    },
+    {
+      "path": "public/reference/native-combat/arthur-passive-delivery.json",
+      "sha256": "f5a8558a7daaca9e7d7120142ff6c3adb43fe396ac5917aed385c880cefdc20d",
+      "bytes": 151038
+    },
+    {
+      "path": "public/reference/native-combat/arthur-property-delta.json",
+      "sha256": "94f9635b86c8e0c22451042a63a0f45b47aef39d2e2423c7167a6bd44c973e5f",
+      "bytes": 109432
+    },
+    {
+      "path": "public/reference/native-combat/arthur-heal-receiver-bound.json",
+      "sha256": "c6e95f41255e46cba1265f6b20ffe74a554bab8dffccdb09161a1458058ebc7a",
+      "bytes": 116656
+    },
+    {
+      "path": "public/reference/native-combat/arthur-heal-application-bridge.json",
+      "sha256": "01654bbf79cf5959a192f6065c5d102e5f3d2278cf189c6c6187b2cdcd471cdf",
+      "bytes": 19779
+    },
+    {
+      "path": "public/reference/native-combat/arthur-heal-application-state-blocker.json",
+      "sha256": "d77dc82e1475222b9f68c1cc06fe10ba3b6b60cd3c7fcf4e6855ea9ed9d25a0f",
+      "bytes": 993
+    },
+    {
+      "path": "public/reference/native-combat/arthur-ultimate-move.json",
+      "sha256": "047f40ee875b65b63856b3c0abfb0287000ed0bb5dadc5d430d6a46752182208",
+      "bytes": 200004
+    },
+    {
+      "path": "public/reference/native-combat/arthur-ultimate-direct.json",
+      "sha256": "80698359cb90bd474490794b5a890ed64f390d1f94319bb36871a8bab8fec879",
+      "bytes": 50626
+    },
+    {
+      "path": "public/reference/native-combat/display-delta.json",
+      "sha256": "c1871d9bea31da3e72997050afc777e2518374e4af13644e7aba821bbc5c5132",
+      "bytes": 62189
+    }
+  ],
+  "validation": {
+    "tests": {
+      "tests": 1764,
+      "pass": 1764,
+      "fail": 0,
+      "skipped": 0
+    },
+    "testLog": {
+      "path": "/tmp/hok-native-frame-final-tests.log",
+      "sha256": "508ea7591bbe006d5c1cc0ad6a045e5183b2148d4244486881288d7d00e3d4f1",
+      "bytes": 182839
+    },
+    "buildLog": {
+      "path": "/tmp/hok-native-frame-final-build.log",
+      "sha256": "46f1ecd41e3d5feae1823ae0f82eda0d53c5ea90d7134d1ac3d13a5678c7d49c",
+      "bytes": 2421
+    },
+    "productionBundles": [
+      {
+        "path": "dist/assets/index-DxglLSkX.js",
+        "sha256": "f2a9e7b17eb39889e4947005c670ba8f8e183aa46b7b298ec74ed3a45015e777",
+        "bytes": 1314535
+      }
+    ],
+    "existingBuildWarning": "minified chunks over500kB"
+  },
+  "browser": {
+    "artifacts": [
+      {
+        "path": "public/reference/browser-proof/browser-native-frame-clock-1029.png",
+        "sha256": "4e8facd9ac751ee542bbed72fa37cd5a1e69d8d57de15f9989e1bc59b83540ac",
+        "bytes": 166357
+      },
+      {
+        "path": "public/reference/browser-proof/browser-native-frame-clock-1029.json",
+        "sha256": "9c3883c3a24d71bc02f5c14ba74937b4aec2e675cf0570e22ed8c8a3b95fd078",
+        "bytes": 10186
+      }
+    ],
+    "observation": {
+      "observedAt": "2026-10-29T14:09:49.935Z",
+      "pauseFirst": {
+        "canvas": {
+          "engine": "three.js r186",
+          "nativeActorFrames": "304",
+          "nativeArthurAuraPercent": "0",
+          "nativeArthurAuraQueries": "1",
+          "nativeArthurBasicHits": "0",
+          "nativeArthurBasicHurts": "0",
+          "nativeArthurBasicQueries": "0",
+          "nativeArthurBasicUnsupported": "0",
+          "nativeArthurChargedAdmitted": "2",
+          "nativeArthurChargedAnimationRequests": "1",
+          "nativeArthurChargedBaseRequests": "1",
+          "nativeArthurChargedBonusRequests": "1",
+          "nativeArthurChargedFallbacks": "0",
+          "nativeArthurChargedQueryRequests": "3",
+          "nativeArthurChargedQueryTargets": "1",
+          "nativeArthurChargedQueryUnsupported": "0",
+          "nativeArthurChargedQueryWorkers": "1",
+          "nativeArthurChargedRejected": "2",
+          "nativeArthurChargedRootCount": "1",
+          "nativeArthurChargedRootMs": "",
+          "nativeArthurDashLeaves": "1",
+          "nativeArthurDashSteps": "2",
+          "nativeArthurDashUnsupported": "0",
+          "nativeArthurDirectPublications": "3",
+          "nativeArthurIndicator": "false",
+          "nativeArthurMarkAdds": "1",
+          "nativeArthurMarkDamageRequests": "0",
+          "nativeArthurMovementMs": "",
+          "nativeArthurMovementPercent": "0",
+          "nativeArthurOptimizedSearches": "0",
+          "nativeArthurP5Requests": "1",
+          "nativeArthurPassiveAppliedHeals": "2",
+          "nativeArthurPassiveAppliedHealth": "108.07299999999623",
+          "nativeArthurPassiveBaseContexts": "1",
+          "nativeArthurPassiveBoostContexts": "0",
+          "nativeArthurPassiveDeadRejected": "0",
+          "nativeArthurPassiveHealRequests": "30",
+          "nativeArthurPassivePrograms": "147",
+          "nativeArthurPassiveUnsupported": "0",
+          "nativeArthurPendingSelfRoots": "0",
+          "nativeArthurPlayerDashUnsupported": "",
+          "nativeArthurPlayerSilenced": "false",
+          "nativeArthurProjectionMisses": "0",
+          "nativeArthurProjectionSuccesses": "0",
+          "nativeArthurSilenceEntries": "1",
+          "nativeArthurSilenceLeaves": "0",
+          "nativeArthurUnsupportedAuras": "0",
+          "nativeBasicClip": "",
+          "nativeBasicClipSpeed": "",
+          "nativeLogicDeltaMs": "66",
+          "nativeLogicFrames": "304",
+          "nativeNavigationContact": "false",
+          "nativeNavigationEntry": "point",
+          "nativeNavigationReason": "",
+          "nativeNavigationResolved": "304",
+          "nativeNavigationSegmentEntries": "0",
+          "nativeNavigationStatus": "resolved",
+          "nativeNavigationUnsupported": "0",
+          "nativePendingActorMs": "",
+          "nativePresentationAlpha": "opaque",
+          "nativeProjectileCards": "0",
+          "nativeProjectileVisual": "source-lod4-fresh-local-cutout",
+          "nativeS1Active": "false",
+          "nativeS1Casts": "0",
+          "nativeS1ExtraChildren": "0",
+          "nativeS1ExtraEmissions": "0",
+          "nativeS1ExtraFanouts": "0",
+          "nativeS1MainChildren": "0",
+          "nativeS1RemainingMs": "0",
+          "nativeSelectedBasicSkill": "16600",
+          "nativeStructureAppliedHurts": "0",
+          "nativeStructureCounterPolicy": "source-kind1-pvp16-true",
+          "nativeStructurePendingHurts": "0",
+          "nativeStructureQueuedHurts": "0",
+          "nativeStructureReleased": "0",
+          "nativeUltimateMainMeshes": "0",
+          "nativeUltimateVisual": "source-lod4-prepared-main"
+        },
+        "scripts": [
+          "http://127.0.0.1:4173/assets/index-DxglLSkX.js"
+        ]
+      },
+      "pauseSecond": {
+        "canvas": {
+          "engine": "three.js r186",
+          "nativeActorFrames": "304",
+          "nativeArthurAuraPercent": "0",
+          "nativeArthurAuraQueries": "1",
+          "nativeArthurBasicHits": "0",
+          "nativeArthurBasicHurts": "0",
+          "nativeArthurBasicQueries": "0",
+          "nativeArthurBasicUnsupported": "0",
+          "nativeArthurChargedAdmitted": "2",
+          "nativeArthurChargedAnimationRequests": "1",
+          "nativeArthurChargedBaseRequests": "1",
+          "nativeArthurChargedBonusRequests": "1",
+          "nativeArthurChargedFallbacks": "0",
+          "nativeArthurChargedQueryRequests": "3",
+          "nativeArthurChargedQueryTargets": "1",
+          "nativeArthurChargedQueryUnsupported": "0",
+          "nativeArthurChargedQueryWorkers": "1",
+          "nativeArthurChargedRejected": "2",
+          "nativeArthurChargedRootCount": "1",
+          "nativeArthurChargedRootMs": "",
+          "nativeArthurDashLeaves": "1",
+          "nativeArthurDashSteps": "2",
+          "nativeArthurDashUnsupported": "0",
+          "nativeArthurDirectPublications": "3",
+          "nativeArthurIndicator": "false",
+          "nativeArthurMarkAdds": "1",
+          "nativeArthurMarkDamageRequests": "0",
+          "nativeArthurMovementMs": "",
+          "nativeArthurMovementPercent": "0",
+          "nativeArthurOptimizedSearches": "0",
+          "nativeArthurP5Requests": "1",
+          "nativeArthurPassiveAppliedHeals": "2",
+          "nativeArthurPassiveAppliedHealth": "108.07299999999623",
+          "nativeArthurPassiveBaseContexts": "1",
+          "nativeArthurPassiveBoostContexts": "0",
+          "nativeArthurPassiveDeadRejected": "0",
+          "nativeArthurPassiveHealRequests": "30",
+          "nativeArthurPassivePrograms": "147",
+          "nativeArthurPassiveUnsupported": "0",
+          "nativeArthurPendingSelfRoots": "0",
+          "nativeArthurPlayerDashUnsupported": "",
+          "nativeArthurPlayerSilenced": "false",
+          "nativeArthurProjectionMisses": "0",
+          "nativeArthurProjectionSuccesses": "0",
+          "nativeArthurSilenceEntries": "1",
+          "nativeArthurSilenceLeaves": "0",
+          "nativeArthurUnsupportedAuras": "0",
+          "nativeBasicClip": "",
+          "nativeBasicClipSpeed": "",
+          "nativeLogicDeltaMs": "66",
+          "nativeLogicFrames": "304",
+          "nativeNavigationContact": "false",
+          "nativeNavigationEntry": "point",
+          "nativeNavigationReason": "",
+          "nativeNavigationResolved": "304",
+          "nativeNavigationSegmentEntries": "0",
+          "nativeNavigationStatus": "resolved",
+          "nativeNavigationUnsupported": "0",
+          "nativePendingActorMs": "",
+          "nativePresentationAlpha": "opaque",
+          "nativeProjectileCards": "0",
+          "nativeProjectileVisual": "source-lod4-fresh-local-cutout",
+          "nativeS1Active": "false",
+          "nativeS1Casts": "0",
+          "nativeS1ExtraChildren": "0",
+          "nativeS1ExtraEmissions": "0",
+          "nativeS1ExtraFanouts": "0",
+          "nativeS1MainChildren": "0",
+          "nativeS1RemainingMs": "0",
+          "nativeSelectedBasicSkill": "16600",
+          "nativeStructureAppliedHurts": "0",
+          "nativeStructureCounterPolicy": "source-kind1-pvp16-true",
+          "nativeStructurePendingHurts": "0",
+          "nativeStructureQueuedHurts": "0",
+          "nativeStructureReleased": "0",
+          "nativeUltimateMainMeshes": "0",
+          "nativeUltimateVisual": "source-lod4-prepared-main"
+        },
+        "scripts": [
+          "http://127.0.0.1:4173/assets/index-DxglLSkX.js"
+        ]
+      },
+      "pauseStable": true,
+      "final": {
+        "canvas": {
+          "engine": "three.js r186",
+          "nativeActorFrames": "405",
+          "nativeArthurAuraPercent": "0",
+          "nativeArthurAuraQueries": "10",
+          "nativeArthurBasicHits": "4",
+          "nativeArthurBasicHurts": "4",
+          "nativeArthurBasicQueries": "4",
+          "nativeArthurBasicUnsupported": "0",
+          "nativeArthurChargedAdmitted": "4",
+          "nativeArthurChargedAnimationRequests": "3",
+          "nativeArthurChargedBaseRequests": "2",
+          "nativeArthurChargedBonusRequests": "2",
+          "nativeArthurChargedFallbacks": "1",
+          "nativeArthurChargedQueryRequests": "6",
+          "nativeArthurChargedQueryTargets": "2",
+          "nativeArthurChargedQueryUnsupported": "0",
+          "nativeArthurChargedQueryWorkers": "3",
+          "nativeArthurChargedRejected": "2",
+          "nativeArthurChargedRootCount": "2",
+          "nativeArthurChargedRootMs": "660",
+          "nativeArthurDashLeaves": "3",
+          "nativeArthurDashSteps": "5",
+          "nativeArthurDashUnsupported": "0",
+          "nativeArthurDirectPublications": "9",
+          "nativeArthurIndicator": "false",
+          "nativeArthurMarkAdds": "1",
+          "nativeArthurMarkDamageRequests": "4",
+          "nativeArthurMovementMs": "",
+          "nativeArthurMovementPercent": "0",
+          "nativeArthurOptimizedSearches": "4",
+          "nativeArthurP5Requests": "4",
+          "nativeArthurPassiveAppliedHeals": "10",
+          "nativeArthurPassiveAppliedHealth": "679.0689999999772",
+          "nativeArthurPassiveBaseContexts": "1",
+          "nativeArthurPassiveBoostContexts": "0",
+          "nativeArthurPassiveDeadRejected": "1",
+          "nativeArthurPassiveHealRequests": "42",
+          "nativeArthurPassivePrograms": "194",
+          "nativeArthurPassiveUnsupported": "0",
+          "nativeArthurPendingSelfRoots": "0",
+          "nativeArthurPlayerDashUnsupported": "",
+          "nativeArthurPlayerSilenced": "false",
+          "nativeArthurProjectionMisses": "0",
+          "nativeArthurProjectionSuccesses": "4",
+          "nativeArthurSilenceEntries": "1",
+          "nativeArthurSilenceLeaves": "1",
+          "nativeArthurUnsupportedAuras": "0",
+          "nativeBasicClip": "Spell1",
+          "nativeBasicClipSpeed": "1",
+          "nativeLogicDeltaMs": "66",
+          "nativeLogicFrames": "405",
+          "nativeNavigationContact": "false",
+          "nativeNavigationEntry": "",
+          "nativeNavigationReason": "",
+          "nativeNavigationResolved": "394",
+          "nativeNavigationSegmentEntries": "0",
+          "nativeNavigationStatus": "idle",
+          "nativeNavigationUnsupported": "0",
+          "nativePendingActorMs": "",
+          "nativePresentationAlpha": "opaque",
+          "nativeProjectileCards": "0",
+          "nativeProjectileVisual": "source-lod4-fresh-local-cutout",
+          "nativeS1Active": "false",
+          "nativeS1Casts": "0",
+          "nativeS1ExtraChildren": "0",
+          "nativeS1ExtraEmissions": "0",
+          "nativeS1ExtraFanouts": "0",
+          "nativeS1MainChildren": "0",
+          "nativeS1RemainingMs": "0",
+          "nativeSelectedBasicSkill": "16600",
+          "nativeStructureAppliedHurts": "4",
+          "nativeStructureCounterPolicy": "source-kind1-pvp16-true",
+          "nativeStructurePendingHurts": "0",
+          "nativeStructureQueuedHurts": "4",
+          "nativeStructureReleased": "4",
+          "nativeUltimateMainMeshes": "0",
+          "nativeUltimateVisual": "source-lod4-prepared-main"
+        },
+        "scripts": [
+          "http://127.0.0.1:4173/assets/index-DxglLSkX.js"
+        ],
+        "title": "Honor of Kings \u00b7 Browser",
+        "url": "http://127.0.0.1:4173/"
+      },
+      "logs": []
+    },
+    "limits": [
+      "Aggregate combat/passive counters include AI.",
+      "DOM frame counters show adapter activity, not native tick instants.",
+      "Screenshot is browser gameplay, not paired native pixel/HP/trajectory proof."
+    ]
+  },
+  "selectedProfile": {
+    "inputMs": 66,
+    "stepMs": 66,
+    "rate": [
+      1,
+      1
+    ],
+    "received": 2147483647,
+    "outerState": 2,
+    "root315": 0,
+    "route": "wall-paced",
+    "adjustCatchup": false,
+    "forceImmediate": false,
+    "contextD74": false,
+    "deferEnabled": true,
+    "batchLimit": 100,
+    "batchDivisor": 4
+  },
+  "closed": [
+    "Actual active native progress with observed66ms input/logic/lastdelta and rate1/1.",
+    "Installed state2 source producer selects wall-paced and no catchup adjustment.",
+    "Observed root321/322zero select forceImmediatefalse.",
+    "Source sentinel allows one frame perouter, lag can deferactors, and pendingflushprecedespause.",
+    "Unit-rate Run transitions rebase origin; paused time creates no logical backlog.",
+    "Game receives complete66ms input, retains per-update action-rate truncation and separate Actor delivery.",
+    "Passive Actor delivery is consumed on a later Action pass; source-nonimmediate roots are not run in the delivery phase."
+  ],
+  "browserPolicies": [
+    "Floor performance timestamps to integer milliseconds; initial logical counters0.",
+    "Invoke source outer schedule fromrAF, whose cadence differs from native worker retry cadence.",
+    "Select frozen captured configuration; future state/mode/rate changes are not dynamically followed.",
+    "Choose mapping of existing browser world/AI/timers/input/birth work to named Action/BattleLogic/Actor phases.",
+    "Use separate rAF presentation delta and producer-aware motion state; native displayworld/lerp remains unbound."
+  ],
+  "remaining": [
+    "Complete native BattleLogic/command/controller/birth ordering and every buff/timer component mapping.",
+    "Display-world delta inputs, logical-to-display target installation, interpolation/extrapolation and exact animation cadence.",
+    "Worker retry/configuration transitions, all native modes and nonunit pause rebase.",
+    "Final heal packet/modifier/event/override application and complete damage/resistance pipeline.",
+    "Ultimate Game integration: new isolated Move9/direct helpers are not yet the default ultimate.",
+    "Full core gameplay, paired native verification and remaining roster/system coverage."
+  ],
+  "previousCheckpoint": "docs/native-browser-arthur-protected-motion-validation.json",
+  "documentation": [
+    "docs/native-browser-frame-clock.md",
+    "docs/fidelity.md",
+    "README.md"
+  ]
+}

@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Generate the provisional LOW-art bridge and exact native spawn/crystal points.
+
+Only identity-transformed TerrainPlane_T chunks determine the render rectangle.
+The rectangle is not a navigation boundary. Native placements remain unclamped.
+"""
+import argparse,hashlib,json,re,struct
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+
+def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+def f32(value):return struct.unpack('<f',struct.pack('<f',float(value)))[0]
+def close_dict(actual,expected):return all(abs(actual[k]-v)<1e-12 for k,v in expected.items())
+def make(root):
+ scene_path=root/'public/reference/native-scene/config.json';ledger_path=root/'public/reference/native-entities/entity-bindings.json';map_path=root/'public/assets/native/map-full/manifest.json'
+ scene=json.loads(scene_path.read_text());ledger=json.loads(ledger_path.read_text());art=json.loads(map_path.read_text());records=sorted((r for r in art['objects']if re.fullmatch(r'TerrainPlane_T_[1-4]_[1-4]',r['name'])),key=lambda r:r['name'])
+ assert len(records)==16 and len({r['name']for r in records})==16,'Expected all sixteen LOW terrain chunks'
+ xs=[];zs=[];terrain=[]
+ for r in records:
+  for node in r['transform_chain']:
+   assert close_dict(node['position'],{'x':0,'y':0,'z':0}),node
+   assert close_dict(node['rotation'],{'x':0,'y':0,'z':0,'w':1}),node
+   assert close_dict(node['scale'],{'x':1,'y':1,'z':1}),node
+  path=map_path.parent/r['file'];assert sha(path)==r['sha256'],'Terrain OBJ hash differs'
+  for line in path.read_text().splitlines():
+   if line.startswith('v '):
+    x,_,z=map(float,line.split()[1:4]);xs.append(f32(x));zs.append(f32(z))
+  terrain.append({'name':r['name'],'file':r['file'],'sha256':r['sha256'],'source':r['source'],'identityAncestorNames':[n['name']for n in r['transform_chain']]})
+ obj={'minX':min(xs),'maxX':max(xs),'minZ':min(zs),'maxZ':max(zs)};source={'minX':-obj['maxX'],'maxX':-obj['minX'],'minZ':obj['minZ'],'maxZ':obj['maxZ']};world={'width':2400,'height':1600}
+ def convert(p):return {'x':(p['x']-source['minX'])/(source['maxX']-source['minX'])*world['width'],'y':(source['maxZ']-p['z'])/(source['maxZ']-source['minZ'])*world['height']}
+ actor_scene=next(s for s in ledger['scenes']if s['sourceKey']==scene['source']['sceneFileKey']);crystals={};spawns={};bindings={}
+ for camp in scene['camps']:
+  crystal=camp['crystal'];actor=next(a for a in actor_scene['actors']if str(a['componentPathId'])==str(crystal['actorConfigComponentPathID']))
+  assert actor['camp']==camp['campType'] and actor['cfgId']==crystal['actorConfigID'] and actor['position']==crystal['worldPosition']
+  paths=[r['actorInfo']['text']for r in actor['organRows']];teams=[t for t in ['blue','red']if any(re.search('/Crystal_newstyle_'+t+'_Actorinfo$',p,re.I)for p in paths)]
+  assert len(teams)==1,'Camp requires exact source ActorInfo role join';team=teams[0];assert team not in crystals
+  born=camp['bornPlaces'];assert [b['name']for b in born]==['SpawnPoint'+str(i)for i in range(5)]
+  assert all(abs(b['worldPosition']['y'])<1e-12 for b in born),'Primary born points must retain ground elevation'
+  crystals[team]=crystal['worldPosition'];spawns[team]=[b['worldPosition']for b in born];bindings[team]={'campType':camp['campType'],'actorConfigID':actor['cfgId'],'actorComponentPathId':str(actor['componentPathId']),'crystalTransformPathId':str(crystal['transformPathID']),'actorInfo':paths,'localizedNames':[r.get('localizedName',{}).get('text')for r in actor['organRows']],'spawnTransformPathIds':[str(b['transformPathID'])for b in born]}
+ assert set(crystals)=={'blue','red'}
+ limits=['2400×1600 is the legacy simulation proxy, not a native game dimension.','LOW art-to-design coordinate association remains provisional; this affine map reproduces the current renderer bridge.','Terrain extent describes exported ground rendering, not walkable/navigation bounds.','Primary native spawn points are not clamped; some lie outside the terrain proxy rectangle.','Crystal points are native design ActorConfig centers; exact Station render-template association remains unresolved.']
+ provenance={'inputs':{str(p.relative_to(root)):sha(p)for p in [scene_path,ledger_path,map_path]},'sceneSource':scene['source'],'lowArtistSourceFileKey':'b4656865e637bd37','terrainBoundsPrecision':'Float32 OBJ position attributes, matching Three OBJLoader BufferGeometry. Identity ancestors checked for all sixteen chunks.','campBindings':bindings,'terrain':terrain}
+ report={'schemaVersion':1,'status':'provisional-low-art-bridge-with-native-design-points','simulationWorld':world,'objGroundExtent':obj,'sourceGroundExtent':source,'sourceCrystals':crystals,'sourceSpawns':spawns,'simulationCrystals':{t:convert(p)for t,p in crystals.items()},'simulationSpawns':{t:[convert(p)for p in ps]for t,ps in spawns.items()},'provenance':provenance,'limits':limits}
+ enc=lambda x:json.dumps(x,indent=2,ensure_ascii=False)
+ module='''// Generated by tools/reference/build_native_layout.py. Regenerate after source changes.
+// Native Unity Y-up points; source X increases with simulation X, source Z decreases with simulation Y.
+export type NativeLayoutTeam = 'blue' | 'red';
+export type NativeGroundPoint = { readonly x: number; readonly z: number };
+export type SimulationLayoutPoint = { x: number; y: number };
+'''
+ for name,value in [('SIMULATION_WORLD',world),('OBJ_GROUND_EXTENT',obj),('SOURCE_GROUND_EXTENT',source),('NATIVE_LAYOUT_PROVENANCE',provenance),('NATIVE_LAYOUT_LIMITS',limits),('SOURCE_CRYSTALS',crystals),('SOURCE_SPAWNS',spawns)]:module+='\nexport const '+name+' = '+enc(value)+' as const;\n'
+ module+='''
+/** Unclamped provisional LOW render bridge; this does not define navigation bounds. */
+export function sourceToSimulation(point: NativeGroundPoint): SimulationLayoutPoint {
+  return {
+    x: (point.x - SOURCE_GROUND_EXTENT.minX) / (SOURCE_GROUND_EXTENT.maxX - SOURCE_GROUND_EXTENT.minX) * SIMULATION_WORLD.width,
+    y: (SOURCE_GROUND_EXTENT.maxZ - point.z) / (SOURCE_GROUND_EXTENT.maxZ - SOURCE_GROUND_EXTENT.minZ) * SIMULATION_WORLD.height,
+  };
+}
+
+/** Inverse of the renderer's reflected OBJ-X / native-Z placement formula. */
+export function simulationToSource(point: SimulationLayoutPoint): { x: number; z: number } {
+  return {
+    x: SOURCE_GROUND_EXTENT.minX + point.x / SIMULATION_WORLD.width * (SOURCE_GROUND_EXTENT.maxX - SOURCE_GROUND_EXTENT.minX),
+    z: SOURCE_GROUND_EXTENT.maxZ - point.y / SIMULATION_WORLD.height * (SOURCE_GROUND_EXTENT.maxZ - SOURCE_GROUND_EXTENT.minZ),
+  };
+}
+
+export const SIMULATION_CRYSTALS = {
+  blue: sourceToSimulation(SOURCE_CRYSTALS.blue),
+  red: sourceToSimulation(SOURCE_CRYSTALS.red),
+} as const;
+
+export const SIMULATION_SPAWNS = {
+'''
+ for team in ['blue','red']:module+='  '+team+': ['+', '.join(f'sourceToSimulation(SOURCE_SPAWNS.{team}[{i}])'for i in range(5))+'],\n'
+ module+='} as const;\n'
+ (root/'src/native-layout.ts').write_text(module);out=root/'public/reference/native-scene/layout.json';out.write_text(enc(report)+'\n');print(json.dumps({k:report[k]for k in ['sourceGroundExtent','simulationCrystals','simulationSpawns']}))
+if __name__=='__main__':
+ p=argparse.ArgumentParser();p.add_argument('--root',type=Path,default=ROOT);a=p.parse_args();make(a.root)

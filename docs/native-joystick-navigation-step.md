@@ -1,0 +1,13 @@
+# Ordinary direction movement reaches navigation before extra-limit correction
+
+`public/reference/native-navigation/joystick-navigation-step.json` closes a missing conditional source stage. Replay with `tools/extraction/build_native_joystick_navigation_step.py`. Its current input admission is the guarded Solo Practice Hou Yi169/gen14 endpoint; no query invocation or result was observed.
+
+Uniform26a1be8..bfc sends its computed displacement through3802844 into the selected normal command's virtualB0. The fresh kind2 receiver is26a079c. This is separate from virtualA0=26a0624, which supplies current position plus direction as the initial step target. B0 calls2383444→23834ec, which tests Entity+F4. Fresh F4=1 admits2384060.
+
+That routine selects a navigation instance using the already proved35bbe4c selector and Entity E4/E7/FA fields. Fresh E4=0, E7=0 and navigation array count74=0 select primary+10, instance6ee8d1d758. It constructs current plus displacement as the requested endpoint and calls35b42bc. The subsequent result resolver23878c0 remains unported. B0 finally writes the resolved tagged position through389a5f8; only then does Uniform call40fe094's extra-limit correction. Empty LimitManager lists therefore do not describe the earlier navigation stage or prove wall clearance.
+
+The prior `radius129` description of Entity+1e0 was incorrect. At2384284 the value129 is loaded and passed as35b42bc argumentw7; at35b46a8 it becomes3df4c64 argumentw2. The exact point-query consumer3df4d08..14 requires `(nodeFlags & w2) != 0`: it is a **layer include mask**, with the separate trailing0 becoming the exclusion mask. Entity+1e8=0 supplies a separate mesh/region mask. No geometric radius or guessed disc clearance follows from these fields. The earlier destination proof now explicitly retracts its radius admission while preserving observed value/argument forwarding.
+
+For current region mask0 and navigationDC0,35b42bc follows35b479c's candidate construction before rejoining the ordinary candidate loop. Mesh enable/all-region conditions and frame transformations remain in the retained source. The loop uses mesh+190's point query3df4c64 and segment fallback3df4dd8. This is not equivalent to a browser center-point test against the uncut packaged ground mesh.
+
+A separate finite scope investigation identified the current four-mode context service. Mode2 returns world+58's scoped reference; mode3 uses stored thread-index cells. Mode transitions publish the active mode object. These endpoint and source observations do not identify the exact mode or context at a particular Uniform instruction. No additional joystick gesture was needed or performed for this proof.

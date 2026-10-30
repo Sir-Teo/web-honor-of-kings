@@ -1,0 +1,9 @@
+{
+  "policySha256": "a656ef5a219f877be385f57e60d39c5d2ee1fe35f42b2b617e64b06dccb0f111",
+  "sourceWholeTableSha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+  "selectedRawLEValues": "passed:640/0/600",
+  "iEnergyRawOffset512": "passed",
+  "registeredHeroRelativeOffsetMatch": true,
+  "energyForeGenericType30311": "passed",
+  "isolatedGeneratedTypeScriptCompilation": "passed"
+}

@@ -1,0 +1,15 @@
+# Optimized Move12 destination caller
+
+`src/native-arthur-optimized-destination-caller.ts` ports the selected ordinary realtime caller around optimized search, resolved ground height, world validation/projection and final destination flags. Its immutable proof is `public/reference/native-combat/arthur-optimized-destination-caller.json`, SHA-256 `1f8a2e295da27ccf82c42710158432b66d9beeac663c32933a65ce23f4882b58`.
+
+The API requires previous state `{destination94,ignoreCollisionC5,special1ac,failedWorldProjection1ad}` plus explicit search, ground and world outputs. Previous94 is essential: a failed optimized search does not replace it with the current physical point or newly requested point. Search failure also does not request movement completion.
+
+On search success, the caller invokes2384f1c with the search result and Entity masks129/0/flags0. The resolver initializes its output height from the point's Y before attempting map lookup, and may replace it with the selected triangle/provider height. The caller **ignores its boolean return** and consumes the output height. For an initialized common frame it stores that height in the search result's Y, then writes XYZ/frame into94. The helper therefore requires the actual resolved output height on every successful search, including a false resolver return; it does not infer unchanged Y.
+
+Both search outcomes then enter380d970. This resets1ac to0 and calls40fe138 on the resulting94 with ignoreAreaLimit15c=false and the other flag0. The resulting validator flags are0/0. A true validator preservesC5 and1ad. A false validator invokes410156c(current physical,94,flags0/0/0). Projector success stores its output94 and sets1ac1 while preservingC5/1ad. Projector failure clearsC5 and sets1ad1. This differs from blindly applying a direct positive-map assignment.
+
+After those decisions, authored IgnoreY16e=true clears94Y to0 at380e0d8. This occurs **after** world validation/projection, before direction/step/post-step protection. The helper exposes `destinationAfterSearch`/`worldValidationPoint` separately from its final flattened state to preserve that order. Clearing only direction58Y is insufficient: later protection uses94.
+
+The helper returns `completionRequested:false` and `actorPositionCommitted:false`. It does not run or bypass actual geometry, height providers, world callbacks, movement, collision completion or action cleanup. The selected no-reference MoveType0 path is required; other template policies and frame conversions remain outside this helper.
+
+Validation:2 tests match24 original bounded ARM caller fixtures covering search success/failure, positive/zero/negative height, validator outcomes, projector outcomes, previousC5 true/false and exact callback flags. World callback outputs are explicit fixture inputs; the original store/flag/IgnoreY instructions run in host-only Unicorn. Combined search/provider/caller tests pass7 tests and TypeScript passes. Older immutable proofs and Game files remain unchanged.

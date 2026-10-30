@@ -1,0 +1,2 @@
+// Generated conditional source enum→suffix map; not selected native fly LOD.
+export const NATIVE_ANGELA_S1_PARTICLE_LOD = {"proofSha256":"d33a094aaf567fb4874bc78efafc7cbe135ff30f43bef6a3c461ebaf001c6537","primarySuffixes":["_hdd","_LOD0","_LOD1","_LOD2","_LOD3","_LOD4"],"alternateSuffixes":["_hdd","_hd","_high","_mid","_low","_low"],"cachedParticleQuality":4,"selectedS1IdcEstablished":false,"activeFlyLodEstablished":false} as const;

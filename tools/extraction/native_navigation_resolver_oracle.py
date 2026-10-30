@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Host-only selected ARM64 resolver oracle against retained finite raw mesh arrays.
+Native code executes exclusively in Unicorn synthetic memory. Container-storage
+and profiling hooks are host models; no native target/runtime interaction exists.
+"""
+from pathlib import Path
+import sys,struct,json,collections
+sys.path.insert(0,'/Users/teodev/Developer/hok-reference/recovered');from angela_death_static import read,e
+from unicorn import *
+from unicorn.arm64_const import *
+R=Path('/Users/teodev/Developer/hok-reference/recovered/native-navigation');pre='solo-primary-nodes-1028-k-b-'
+rel={x['r_offset']:x['r_addend']for s in e.iter_sections()if s.name=='.rela.dyn'for x in s.iter_relocations()};byPage=collections.defaultdict(list)
+for k,v in rel.items():byPage[k&~4095].append((k,v))
+
+def create_oracle():
+ u=Uc(UC_ARCH_ARM64,UC_MODE_ARM);mapped=set();calls=[];last=[];steps=[0]
+ def load(pg):
+  if pg in mapped:return
+  assert 0x100000<=pg<0x5000000,hex(pg)
+  u.mem_map(pg,4096);mapped.add(pg)
+  try:b=read(pg,4096)
+  except Exception:b=bytes(4096)
+  u.mem_write(pg,b)
+  for k,v in byPage[pg]:u.mem_write(k,struct.pack('<Q',v))
+ def invalid(u,access,addr,size,value,user):
+  try:load(addr&~4095);return True
+  except Exception:pass;return False
+ u.hook_add(UC_HOOK_MEM_UNMAPPED,invalid)
+ BASE=0x100000000;u.mem_map(BASE,0x1000000);STACK=BASE+0xf00000;STOP=BASE+0xff0000
+ q=lambda a:struct.unpack('<Q',bytes(u.mem_read(a,8)))[0]
+ w=lambda a:struct.unpack('<I',bytes(u.mem_read(a,4)))[0]
+ def putq(a,v):u.mem_write(a,struct.pack('<Q',v))
+ def putw(a,v):u.mem_write(a,struct.pack('<I',v&0xffffffff))
+ def reg(i):return u.reg_read(UC_ARM64_REG_X0+i)
+ def ret(value=None):
+  if value is not None:u.reg_write(UC_ARM64_REG_X0,value)
+  u.reg_write(UC_ARM64_REG_PC,u.reg_read(UC_ARM64_REG_LR))
+ M=BASE+0x10000;N=BASE+0x20000;V=BASE+0x40000;MR=BASE+0x50000;INST=BASE+0x60000;IR=BASE+0x61000;ENT=BASE+0x62000;STATE=BASE+0x63000;SR=BASE+0x64000;CACHE=BASE+0x65000;FANS=BASE+0x70000;VISITED=BASE+0x80000;OUT=BASE+0x90000;NR=BASE+0x91000
+ for dest,name in [(M,'mesh-head'),(N,'nodes'),(V,'vertices')]:u.mem_write(dest,(R/(pre+name+'.bin')).read_bytes())
+ putq(M+0x10,V);putq(M+0x158,N);putq(M+0x190,0);TRANS=BASE+0xa4000;TV=BASE+0xa5000;u.mem_write(TRANS,Path('/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-primary-nav-transform-1028-k-mesh-transform-head.bin').read_bytes());putq(TRANS,TV);putq(TV+0xb0,0x389b38c);putq(TV+0xb8,0x389b424);putq(TV+0xc0,0x389b534);putq(M+0x228,TRANS);putw(M+0x230,11);putq(M+0xb8,BASE+0xa3000);putw(BASE+0xa3000,0);putw(M+0xd4,1);putq(BASE+0xa0000,BASE+0xa1000);putw(BASE+0xa0000+0x1c,1);u.mem_write(BASE+0xa1000,bytes([0]));putq(MR,M);putw(MR+8,11);putq(NR,N)
+ putw(INST+0x2c,1);putq(INST+0x10,BASE+0x66000);putw(BASE+0x66000,0);putq(BASE+0x66008,M);putw(BASE+0x66010,11);putq(IR,INST);putw(IR+8,1)
+ putq(SR,STATE);putw(SR+8,1);putw(STATE+12,1)
+ putq(CACHE,VISITED);putw(CACHE+0x18,256);putw(CACHE+0x1c,0);putq(CACHE+0x20,FANS);putw(CACHE+0x38,256);putw(CACHE+0x3c,0)
+ # Native container headers are synthetic scratch only. Preserve append/find ordering exactly.
+ def hook(u,address,size,user):
+  steps[0]+=1
+  last.append(address)
+  if len(last)>100:last.pop(0)
+  if address in [0x232dc5c,0x232deb0,0x232de28]:ret(0);return
+  if address==0x238acc8:ret(CACHE);return
+  if address==0x35bfdcc:putw(reg(0)+0x1c,0);ret();return
+  if address==0x35bfee4:
+   vec=reg(0);n=w(vec+0x1c);assert n<256;u.mem_write(q(vec)+n*56,bytes(u.mem_read(reg(1),56)));putw(vec+0x1c,n+1);ret();return
+  if address==0x35bd8f8:
+   vec=reg(0);key=q(reg(1));n=w(vec+0x1c);values=[q(q(vec)+i*8)for i in range(n)];ret(values.index(key)if key in values else 0xffffffff);return
+  if address==0x3533ed0:
+   vec=reg(0);key=q(reg(1));n=w(vec+0x1c);values=[q(q(vec)+i*8)for i in range(n)];ret(values.index(key)if key in values else 0xffffffff);return
+  if address==0x353443c:
+   vec=reg(0);n=w(vec+0x1c);u.mem_write(q(vec)+n,bytes(u.mem_read(reg(1),1)));putw(vec+0x1c,n+1);ret();return
+  if address in [0x23878c0,0x238686c,0x4346f1c,0x434712c,0x43471f4,0x2385cc4,0x35b4984,0x2386094]:calls.append(hex(address))
+ u.hook_add(UC_HOOK_CODE,hook)
+ 
+ verts=list(struct.iter_unpack('<iii',(R/(pre+'vertices.bin')).read_bytes()))
+ def execute(entry,args,stackArgs=()):
+  for i,v in enumerate(args):u.reg_write(UC_ARM64_REG_X0+i,v&0xffffffffffffffff)
+  u.reg_write(UC_ARM64_REG_SP,STACK);u.reg_write(UC_ARM64_REG_LR,STOP)
+  for i in range(12):putq(STACK+i*8,0)
+  for i,v in enumerate(stackArgs):putq(STACK+i*8,v&0xffffffffffffffff)
+  u.emu_start(entry,STOP,count=500000)
+  if u.reg_read(UC_ARM64_REG_PC)!=STOP:raise RuntimeError('Host instruction budget exhausted')
+ pack=lambda p:(p[0]&0xffffffff)|((p[1]&0xffffffff)<<32)
+ def run_case(nodeIndex,delta,startAtVertex=None,stateBytes=None,startOverride=None):
+  assert 0<=nodeIndex<len((R/(pre+'nodes.bin')).read_bytes())//68
+  indices=struct.unpack('<3I',bytes(u.mem_read(N+nodeIndex*68,12)));points=[verts[i]for i in indices]
+  start=list(startOverride)if startOverride is not None else(list(points[startAtVertex])if startAtVertex is not None else[sum(p[j]for p in points)//3 for j in range(3)])
+  end=[(start[i]+delta[i]+2**31)%2**32-2**31 for i in range(3)]
+  u.mem_write(OUT,bytes(0x38));u.mem_write(STATE,bytes(0x60));putw(STATE+12,1)
+  if stateBytes is None:execute(0x2287e10,[STATE])
+  else:
+   assert len(stateBytes)==0x60;u.mem_write(STATE,stateBytes)
+  initialState=bytes(u.mem_read(STATE,0x60))
+ # Prepared normalized command is an explicit fixture input derived from requested displacement.
+  command=BASE+0xb0000;u.mem_write(command,struct.pack('<3iBB',*delta,0,1));execute(0x4334eb8,[command,1000]);execute(0x2287e78,[STATE,command]);execute(0x2287f5c,[STATE])
+  stateBefore=bytes(u.mem_read(STATE,0x60));putq(NR,N+nodeIndex*68);putw(CACHE+0x1c,0);putw(CACHE+0x3c,0);putq(BASE+0xa0000,BASE+0xa1000);putw(BASE+0xa0000+0x1c,1);u.mem_write(BASE+0xa1000,bytes([0]));calls.clear();steps[0]=0
+  args=[OUT,IR,MR,BASE+0xa0000,NR,0xffffffff,pack(start),start[2]&0xffffffff]
+  stackArgs=[pack(end),end[2]&0xffffffff,SR,129,0,0,0,ENT]
+  execute(0x23878c0,args,stackArgs);raw=bytes(u.mem_read(OUT,0x38));stateAfterResolve=bytes(u.mem_read(STATE,0x60));execute(0x2287f64,[STATE]);stateAfter=bytes(u.mem_read(STATE,0x60))
+  return {'initialNode':nodeIndex,'initialStateHex':initialState.hex(),'startAtVertex':startAtVertex,'startRawInt3':start,'requestedRawInt3':end,'stateBeforeHex':stateBefore.hex(),'resolvedRawInt3':list(struct.unpack_from('<3i',raw)),'outputHex':raw.hex(),'stateAfterResolveHex':stateAfterResolve.hex(),'stateAfterHex':stateAfter.hex(),'calls':list(calls),'instructionCount':steps[0]}
+ # Exact finite native candidate grid, relocated into host memory.
+ gp=Path('/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-primary-grid-1028-k-summary.json');grid=json.loads(gp.read_text());GRID=BASE+0x100000;VALUES=BASE+0x140000;QUERY=BASE+0x180000;cursor=VALUES
+ u.mem_write(QUERY,bytes(0x60));putq(QUERY+0x10,GRID)
+ for off,value in zip([0x30,0x34,0x38,0x3c,0x40],[grid['columns'],grid['rows'],grid['cellSize'],grid['minimumX'],grid['minimumZ']]):putw(QUERY+off,value)
+ putq(QUERY+0x48,M);putw(QUERY+0x50,11)
+ for index,ids in enumerate(grid['cells']):
+  addr=GRID+index*84;putw(addr,len(ids)|(1<<30));putq(addr+4,cursor)
+  if ids:u.mem_write(cursor,struct.pack('<'+'I'*len(ids),*ids));cursor+=len(ids)*4
+ def point_query(point,include=129,exclude=0):
+  ptr=BASE+0xb1000;u.mem_write(ptr,struct.pack('<3i',*point));execute(0x3df4c64,[QUERY,ptr,include&0xffffffff,exclude&0xffffffff]);value=reg(0)
+  if not value:return None
+  assert N<=value<N+1323*68 and(value-N)%68==0;return(value-N)//68
+ run_case.point_query=point_query
+ return run_case

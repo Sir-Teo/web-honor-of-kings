@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_POSITION_C5_DISPATCH_SOURCE={"url":"/reference/native-combat/arthur-position-c5-dispatch.json","sha256":"857d1a18e373f59fde00525420f6c1ee484054d22cc5f91e10c2b977c1240e96"} as const;

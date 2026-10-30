@@ -1,0 +1,237 @@
+{
+  "authority": "Exact native IPC property-order implementation, passive initialized reflection tables, and strict typed source-payload decoding",
+  "version": {
+    "apkVersion": "12.1.1.6",
+    "runtimeEffectiveAssets": "Startup log records automatic 12.1.1.6\u219212.1.1.7 patch merge; active asset version not assumed identical to APK.",
+    "librarySha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86",
+    "metadataSha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+    "activeFilesMatchRetainedLibraryAndMetadata": true,
+    "gameCoreFileSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+    "gameCoreInstructionEvidence": "Retained live ranges; one examined range differs from disk despite matching whole-file hashes. No whole-image transformation is inferred."
+  },
+  "counts": {
+    "programs": 20,
+    "tracks": 506,
+    "events": 532,
+    "nativeEventClasses": 42,
+    "orderedNativeProperties": 1362,
+    "nativeValueTypes": [
+      "Quaternion",
+      "StringId",
+      "TArray<StringId>",
+      "TArray<VInt3>",
+      "TArray<bool>",
+      "TArray<float>",
+      "TArray<int32>",
+      "TArray<uint32>",
+      "VInt3",
+      "Vector3",
+      "bool",
+      "float",
+      "int32"
+    ],
+    "decodedSerializedValues": 1949
+  },
+  "nativeOrderProof": {
+    "opcode": 250,
+    "gameCoreLoadBias": "0x72faec6000",
+    "handlerBodyRva": "0x3ed0aa4",
+    "propertyListFunctionRva": "0x3f3dd2c",
+    "classPrefix": "AGETemplate::",
+    "propertyArrayOffset": "0xb0",
+    "propertyCountOffset": "0xcc",
+    "memberNameOffset": "0x10",
+    "memberTypeInfoOffset": "0x40",
+    "typeInfoAssociatedClassOffset": "0x28",
+    "nativeClassNameOffset": "0x8"
+  },
+  "angelaS1PhaseProof": {
+    "skillId": 14210,
+    "rootKey": "b6dce0f3c45d047d",
+    "rootMovementForbidWindows": [
+      {
+        "startMs": 0,
+        "durationMs": 350,
+        "gates": {
+          "orConditions": false,
+          "conditionLogic": null,
+          "conditions": []
+        },
+        "proof": {
+          "programKey": "b6dce0f3c45d047d",
+          "programSha256": "4b888ff9a45983216ee47173f5b469a3c668f7a99f4ce08d063642c5a4b8d759",
+          "trackIndex": 2,
+          "eventIndex": 0,
+          "eventByteOffset": 239
+        }
+      }
+    ],
+    "rootSpawnEventCount": 5,
+    "rootSpawnTimesMs": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "childMotionBranchCount": 15,
+    "childMotionOnsetMs": 200,
+    "parentToChildDispatchDelayMs": null,
+    "absoluteInputToFlightDelayMs": null
+  },
+  "proposedNarrowChanges": [
+    {
+      "change": "Apply the explicit self-movement forbid phase from source action time0through350ms while the action remains active.",
+      "status": "Supported in the prototype action clock, subject to cancellation and action-speed behavior."
+    },
+    {
+      "change": "Model child-relative motion onset at200ms separately from object creation and visible flight.",
+      "status": "Supported source phase; aligning the child clock to input/root time is still a porting assumption."
+    },
+    {
+      "change": "Replace an absolute250msinput-to-emission delay with an asserted exact200ms native delay.",
+      "status": "Not justified; native parent-to-child dispatch delay and omitted defaults remain unresolved."
+    }
+  ],
+  "limits": [
+    "No active battle program execution observed. APK6 code and metadata matched runtime, whose assets auto-merged a7diff.",
+    "Length-prefixed string candidates become exact resource references only when their full64 key resolves to a valid packaged AGE program.",
+    "Native named serialized values are proven; enum meanings, omitted defaults, trigger algorithms and effective patched execution remain separate evidence requirements.",
+    "Omitted serialized properties retain unknown native defaults; absence is not false/zero.",
+    "Child dispatch latency, action speed, cancellation, filters and skin gates can change observed behavior.",
+    "Source object spawn is not proof of visible flight or damage onset.",
+    "Integer distance/velocity units and effect-combine semantics require separate code evidence.",
+    "Angela S1 child motion onset is 200 ms for both common velocity branches and the captured skin branch; this is not a proved input-to-visible-flight delay."
+  ],
+  "artifacts": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/gamecore-active-file-identity.json",
+      "bytes": 596,
+      "sha256": "f392ceb823868451d8177a0301e990df5a604dee63d8198dbb878c6cb37dad2b",
+      "receipt": null
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-ipc-flush-native-pointer.bin",
+      "bytes": 8,
+      "sha256": "f0b03cf1b811c9c73c7db47aecadd0127daa2f694aaf63582e6f8c796c6a7259",
+      "receipt": "/Users/teodev/Developer/hok-reference/android-runtime/age-ipc-flush-native-pointer.bin.json"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-gamecore-ipc-entry-code.bin",
+      "bytes": 128,
+      "sha256": "df135469bc6eb2b33f80aafe25259737cf7781fd9f6924ee5cd6f39f6153e277",
+      "receipt": "/Users/teodev/Developer/hok-reference/android-runtime/age-gamecore-ipc-entry-code.bin.json"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-gamecore-dispatch-target-code.bin",
+      "bytes": 160,
+      "sha256": "5913473d89ca95d1883a92070d8300c83c1c5c608374f456d01cdfeb9d81c736",
+      "receipt": "/Users/teodev/Developer/hok-reference/android-runtime/age-gamecore-dispatch-target-code.bin.json"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-gamecore-commandtable-pointer.bin",
+      "bytes": 8,
+      "sha256": "df313dc2650d9864438959404e7b8efca7f22472bfe539517fedb060fc805eda",
+      "receipt": "/Users/teodev/Developer/hok-reference/android-runtime/age-gamecore-commandtable-pointer.bin.json"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-gamecore-command250-entry.bin",
+      "bytes": 16,
+      "sha256": "230e546a9954e05d51f3491da7d2068c17420996419b925acaf773aa45d0147f",
+      "receipt": "/Users/teodev/Developer/hok-reference/android-runtime/age-gamecore-command250-entry.bin.json"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-gamecore-command250-body-pointer.bin",
+      "bytes": 8,
+      "sha256": "af87e9bdee69419bc13329acb4bdc7d7f2c8bb2699d28dadde5af9fc0ab48859",
+      "receipt": "/Users/teodev/Developer/hok-reference/android-runtime/age-gamecore-command250-body-pointer.bin.json"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-gamecore-command250-body-code.bin",
+      "bytes": 2048,
+      "sha256": "4cbe6687b1e934c0970db15d2cd5c28ee81b2b7fe82ae76c55ad73dfda22ffda",
+      "receipt": "/Users/teodev/Developer/hok-reference/android-runtime/age-gamecore-command250-body-code.bin.json"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-property-list-function-pointer.bin",
+      "bytes": 8,
+      "sha256": "a442744919eb47a6e16efc3234c4b66d0bdf1a915d3411bc4d1165ef5a995143",
+      "receipt": "/Users/teodev/Developer/hok-reference/android-runtime/age-property-list-function-pointer.bin.json"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-property-list-function-code.bin",
+      "bytes": 2048,
+      "sha256": "f44d59ed2c0452b75a1c9f247f332f7b065d3ed5477ecb05900b611d69fae669",
+      "receipt": "/Users/teodev/Developer/hok-reference/android-runtime/age-property-list-function-code.bin.json"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-native-class-lookup-code.bin",
+      "bytes": 1024,
+      "sha256": "eb35d6d83ac7fb8f2d84151d1e3a1501bb2283faa683f08d0270bf59cb32db71",
+      "receipt": "/Users/teodev/Developer/hok-reference/android-runtime/age-native-class-lookup-code.bin.json"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-native-class-registry-globals.bin",
+      "bytes": 16,
+      "sha256": "dec5d6115f43f6c895d78f30316fb0e3665b26cb36e96ef3e0b9084dc27176bc",
+      "receipt": "/Users/teodev/Developer/hok-reference/android-runtime/age-native-class-registry-globals.bin.json"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-native-class-registry-1-header.bin",
+      "bytes": 32,
+      "sha256": "feb3a20be86e6877ca6c6109856b87d09c1808978578ac71e5b9ab68e600c9a2",
+      "receipt": "/Users/teodev/Developer/hok-reference/android-runtime/age-native-class-registry-1-header.bin.json"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-native-class-registry-map.bin",
+      "bytes": 262144,
+      "sha256": "da8cf3cebcab7c71ec9c89702cade6afaf07fb0c7283aef4811b756a7add7aae",
+      "receipt": "/Users/teodev/Developer/hok-reference/android-runtime/age-native-class-registry-map.bin.json"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-native-schemas/schemas.json",
+      "bytes": 634922,
+      "sha256": "3d21aac799c8d380433c6054be0c8d1d352e1aace92c0d1ae1dc515856a3545f",
+      "receipt": null
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/age-native-schema-capture-manifest.json",
+      "bytes": 950330,
+      "sha256": "f6c92b73f5a580ceecfcd17d5171eadfd3cc429338ada5e4df3a1c4179ed3087",
+      "receipt": null
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/selected-skill-programs-named.json",
+      "bytes": 1429944,
+      "sha256": "3e2cf84741cf4045ce5e25442c32b0efbef11b694b0c31134b58a60315b3d6b2",
+      "receipt": null
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/age-native-property-list-instructions.json",
+      "bytes": 18026,
+      "sha256": "fa668ec14c19b22d623b877114540d6729fd6ec48565fff156c3b9ffe54de0d0",
+      "receipt": null
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/native-vint3-vector3-conversion.json",
+      "bytes": 1494,
+      "sha256": "7ae2b55573b0032d86841b4248d3e151a8d10cfb28fa78b1618f8d33bc2134a2",
+      "receipt": null
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-skills/actions.json",
+      "bytes": 412206,
+      "sha256": "73cac1a1730d6c674a621dc3ae5fe99e0369f29ea2d91511abf0a1128932f4f2"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-skills/timing.json",
+      "bytes": 23809,
+      "sha256": "09db93ea76688cc699e361530e42a3239b139dbb296377c1f61c7f8f18942723"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-skills/timing.mjs",
+      "bytes": 23904,
+      "sha256": "71dcccb938139d4448e2573f6d1c318d6db92e3d424ce5f3bed91a360053553c"
+    }
+  ]
+}

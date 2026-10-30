@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_ULTIMATE_FIELD_PARENT_LOOKUP_SOURCE={"url": "/reference/native-combat/arthur-ultimate-field-parent-lookup.json", "sha256": "de1565bf987eb91529ce3b85853e9decd0c70f1ef11917b71f3327655845df13"} as const;

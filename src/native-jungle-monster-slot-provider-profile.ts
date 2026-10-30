@@ -1,0 +1,1 @@
+export const NATIVE_JUNGLE_MONSTER_SLOT_PROVIDER_SOURCE = {"url": "/reference/native-entities/jungle-monster-slot-provider.json", "sha256": "e600c06486327542f934f9d4976c564f9ed637843bdfeace6597c54f0c93581f"} as const;

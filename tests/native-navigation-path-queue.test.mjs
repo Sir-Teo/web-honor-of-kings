@@ -1,0 +1,12 @@
+import test from'node:test';import assert from'node:assert/strict';import{readFileSync}from'node:fs';import{createHash}from'node:crypto';import{build}from'esbuild';
+const p=JSON.parse(readFileSync('public/reference/native-navigation/path-queue.json'));const b=await build({stdin:{contents:"export * from './src/native-navigation-path-queue';",resolveDir:process.cwd(),loader:'ts'},bundle:true,write:false,format:'esm',platform:'node'});const m=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
+test('native path queue matches80 whole instruction sequences including ties, wrapping and duplicate snapshots',()=>{
+ assert.equal(p.fixtures.length,80);let total=0;for(const f of p.fixtures){const records=structuredClone(f.records),queue=[];for(let j=0;j<f.operations.length;j++){const o=f.operations[j];let value=null;if(o.kind==='push')m.nativeNavPathQueuePush(queue,records,o.recordIndex);else if(o.kind==='pop')value=m.nativeNavPathQueuePop(queue);else{if('cost'in o)records[o.recordIndex].cost=o.cost;if('heuristic'in o)records[o.recordIndex].heuristic=o.heuristic;}assert.deepEqual({returnedRecordIndex:value,entries:queue.map(e=>[e.priority,e.recordIndex]),hasItems:queue.length!==0},f.results[j]);total++;}}assert.equal(total,4758);
+ const first=p.fixtures[0].results.filter((_,j)=>p.fixtures[0].operations[j].kind==='pop').map(r=>r.returnedRecordIndex);assert.deepEqual(first,[7,6,5,4,3,2,1,0,null,null]);
+});
+test('mode2 is a fresh/reset default and NULL-owner checkout does not promise reset',()=>{
+ assert.deepEqual(m.NATIVE_NAV_PATH_RESET_DEFAULTS,{heuristicMode:2,alternativeCostMode:false,campPenaltyTag:0});assert.equal(p.sourceDefaults.bytesHex,'00000000000000000000000002000000');assert.equal(p.sourceSlots['0x4969c00'],'0x451b4b8');assert.equal(p.admission.freshOrExplicitResetHeuristicMode2Established,true);for(const k of ['arbitraryReusedRequestModeEstablished','fullPathSearchPorted','currentNativeQueryObserved','gameChangesMade'])assert.equal(p.admission[k],false);
+});
+test('queue instruction and dependency hashes stay coherent',()=>{
+ const sha=b=>createHash('sha256').update(b).digest('hex');assert.equal(sha(readFileSync('public'+p.dependency.url)),p.dependency.sha256);for(const h of p.helpers)assert.equal(sha(readFileSync(h.path)),h.sha256);for(const c of p.code)assert.equal(sha(Buffer.from(c.bytesHex,'hex')),c.sha256);assert.equal(sha(Buffer.from(p.sourceDefaults.bytesHex,'hex')),p.sourceDefaults.sha256);
+});

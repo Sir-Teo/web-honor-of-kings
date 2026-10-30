@@ -1,0 +1,736 @@
+{
+  "schemaVersion": 1,
+  "sourceVersion": "12.1.1.6",
+  "authority": "Additive partial source-camp browser production snapshot; explicit Game supersession in two immutable historical collections, with previous battlefield chain preserved.",
+  "dependencies": [
+    {
+      "name": "historicalAlternate",
+      "path": "public/reference/native-entities/jungle-alternate-integration.json",
+      "sha256": "0da78eb448cda8ffa415c76e1b93420b56d1b46f649077deaeb8953db22f1826"
+    },
+    {
+      "name": "historicalMonster",
+      "path": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "sha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7"
+    },
+    {
+      "name": "campSource",
+      "path": "public/reference/native-jungle-config/browser-fixed-camps.json",
+      "sha256": "f53a129b307df5aed9b860fc080df8b478e43dfe5558a8192db7b48f510fc5ea"
+    },
+    {
+      "name": "campProfile",
+      "path": "src/native-browser-jungle-camp-profile.ts",
+      "sha256": "7545dcc724bc5a717c8f0eed795e183a4a640a87a5a85a778d322118f2572d1e"
+    },
+    {
+      "name": "basicMetrics",
+      "path": "public/reference/native-jungle-combat/basic-metrics.json",
+      "sha256": "1dac2c07334d69514f6025f68e2da54b49e51e2eb28a84b2cb649d98b8cf0e88"
+    },
+    {
+      "name": "nominalBornDuration",
+      "path": "public/reference/native-entities/jungle-born-duration.json",
+      "sha256": "2d6ec43ac7303836eebe92c722d5cc2da3bc49eb532082f464aa9565079a03a4"
+    }
+  ],
+  "historicalDependenciesUnchanged": [
+    {
+      "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+      "name": "primaryAssets",
+      "path": "public/reference/native-entities/jungle-assets.json",
+      "sha256": "bd18c49f00b3578914d543f0275f2ebc287613d6da3e4a0b14849192bd117270"
+    },
+    {
+      "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+      "name": "effectMaterials",
+      "path": "public/reference/native-entities/jungle-effect-materials.json",
+      "sha256": "618a4483115db5420af27486e35e63b3bab85e634284b343d244725c71bde548"
+    },
+    {
+      "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+      "name": "effectUniformLayout",
+      "path": "public/reference/native-entities/jungle-effect-uniform-layout.json",
+      "sha256": "7bcbed63f2fbae3aa540dd2bd345728dec9516dad2155c2439ffcbbf1093fa9c"
+    },
+    {
+      "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+      "name": "alternateConfigured",
+      "path": "public/reference/native-jungle-config/alternate/configured-actors.json",
+      "sha256": "c7dab32be7e89a496c7be545262054fb3d0c08f47080b0214ee8c007b4854ba8"
+    },
+    {
+      "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+      "name": "alternateAssets",
+      "path": "public/reference/native-entities/jungle-alternate-assets.json",
+      "sha256": "dacde46f32ff2d18ed19c5b83ed79667a0a3eb91a5f391fcc8c7593ac20f6f57"
+    },
+    {
+      "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+      "name": "alternateManifest",
+      "path": "public/assets/native/jungle-alternate/manifest.json",
+      "sha256": "5aa0e490deb512dbe21a5a8ce7776bfeb2c1e27ad30de09777c7b759babe0f1d"
+    },
+    {
+      "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+      "name": "currentMapSelection",
+      "path": "public/reference/native-jungle-config/current-map-selection.json",
+      "sha256": "97c3bb74206318899a7a12799d0ee73827d7389dc27f347a3be3cc12aff486c3"
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "name": "historicalJungleIntegration",
+      "path": "public/reference/native-entities/jungle-alternate-integration.json",
+      "sha256": "0da78eb448cda8ffa415c76e1b93420b56d1b46f649077deaeb8953db22f1826"
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "name": "monsterInputs",
+      "path": "public/reference/native-hud-overhead/monster-policy.json",
+      "sha256": "539ae851e6dbcec66afc756e0e4fa45a6518e6b14a381934dc1111cce4eb03b2"
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "name": "monsterGeometry",
+      "path": "public/reference/native-hud-overhead/monster-sprite-mesh.json",
+      "sha256": "13f21c3538b81eaa7d2e7d1770cc8ff65e45136832830b5d3a993998a34456cd"
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "name": "currentTriangleTemplate",
+      "path": "public/reference/native-hud-overhead/monster-sprite-template-current.json",
+      "sha256": "b6cc0c1f61bb4a86de5c268576c04d781581240b957aca7f5fd4eebca5b4443e"
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "name": "currentMode",
+      "path": "public/reference/native-hud-overhead/monster-mode-current.json",
+      "sha256": "5a6b3dffd6cd028f7e547bf466a67a253d8e0084f861a9919092ae343517b5ce"
+    }
+  ],
+  "campSourceImplementationUnchanged": [
+    {
+      "path": "src/native-browser-jungle-camps.ts",
+      "sha256": "b7c4bd0f6dca94fe98f055b0174f5f6272a7691c56a6e23927ba66bc409a70a1"
+    },
+    {
+      "path": "src/native-browser-jungle-camp-profile.ts",
+      "sha256": "7545dcc724bc5a717c8f0eed795e183a4a640a87a5a85a778d322118f2572d1e"
+    },
+    {
+      "path": "src/native-movement.ts",
+      "sha256": "8e0b410ca939db1aa4b5ed922a55d497a2ee2bbe652cd3fce03938bd538a0951"
+    },
+    {
+      "path": "src/native-layout.ts",
+      "sha256": "197a6fcace0feec4e7fc524c57090d6fd3ee6d7f44553f6d94e46b2ca313d1c6"
+    },
+    {
+      "path": "tools/reference/build_native_structure_profile.py",
+      "sha256": "708c6031f45ca965799a5ef25434fbf42432a3f2f6e3ac47ad863b0b5c4589e4"
+    }
+  ],
+  "campSourceDependenciesUnchanged": [
+    {
+      "name": "currentMap",
+      "path": "public/reference/native-jungle-config/current-map-selection.json",
+      "sha256": "97c3bb74206318899a7a12799d0ee73827d7389dc27f347a3be3cc12aff486c3"
+    },
+    {
+      "name": "primaryConfigured",
+      "path": "public/reference/native-jungle-config/configured-actors.json",
+      "sha256": "890f2df5056283fc10e0db7995b3909dbe6f146d8a837242158416b8f5085a54"
+    },
+    {
+      "name": "alternateConfigured",
+      "path": "public/reference/native-jungle-config/alternate/configured-actors.json",
+      "sha256": "c7dab32be7e89a496c7be545262054fb3d0c08f47080b0214ee8c007b4854ba8"
+    },
+    {
+      "name": "primaryAssets",
+      "path": "public/reference/native-entities/jungle-assets.json",
+      "sha256": "bd18c49f00b3578914d543f0275f2ebc287613d6da3e4a0b14849192bd117270"
+    },
+    {
+      "name": "alternateAssets",
+      "path": "public/reference/native-entities/jungle-alternate-assets.json",
+      "sha256": "dacde46f32ff2d18ed19c5b83ed79667a0a3eb91a5f391fcc8c7593ac20f6f57"
+    },
+    {
+      "name": "registration",
+      "path": "public/reference/native-entities/jungle-registration-entry.json",
+      "sha256": "77209245df438a969fcc31573cffc6484e9a1b61224d00d680e8c45dc50c5453"
+    }
+  ],
+  "basicMetricsDependenciesUnchanged": [
+    {
+      "path": "public/reference/native-jungle-config/alternate/configured-actors.json",
+      "sha256": "c7dab32be7e89a496c7be545262054fb3d0c08f47080b0214ee8c007b4854ba8",
+      "sourceDeclaredPath": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-jungle-config/alternate/configured-actors.json"
+    },
+    {
+      "path": "public/reference/native-jungle-combat/attack-programs.json",
+      "sha256": "4866e98f2ca07ae454d49d9c6543f588046b7a7690dcb84b28ba6f851fdfe5b0",
+      "sourceDeclaredPath": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-jungle-combat/attack-programs.json"
+    },
+    {
+      "path": "public/reference/native-jungle-combat/ai-skill-methods.json",
+      "sha256": "f5dd0a1a09bfcc2f2dc851acc6303a3f6c4c029b8a92a4074e5655ab1fc03d97",
+      "sourceDeclaredPath": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-jungle-combat/ai-skill-methods.json"
+    },
+    {
+      "path": "public/reference/native-jungle-config/browser-fixed-camps.json",
+      "sha256": "f53a129b307df5aed9b860fc080df8b478e43dfe5558a8192db7b48f510fc5ea",
+      "sourceDeclaredPath": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-jungle-config/browser-fixed-camps.json"
+    }
+  ],
+  "basicMetricsProfileBinding": {
+    "url": "/reference/native-jungle-combat/basic-metrics.json",
+    "sha256": "1dac2c07334d69514f6025f68e2da54b49e51e2eb28a84b2cb649d98b8cf0e88"
+  },
+  "preservedHistoricalBindings": [
+    {
+      "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+      "proofSha256": "0da78eb448cda8ffa415c76e1b93420b56d1b46f649077deaeb8953db22f1826",
+      "collection": "implementation",
+      "historical": {
+        "role": "registry",
+        "path": "src/native-jungle-configured-registry.ts",
+        "sha256": "00b5d97bf55456a8ed2755d98de5c85a51228ae66cd329dd9ca5955815268ea5"
+      },
+      "terminal": {
+        "role": "registry",
+        "path": "src/native-jungle-configured-registry.ts",
+        "sha256": "00b5d97bf55456a8ed2755d98de5c85a51228ae66cd329dd9ca5955815268ea5"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+      "proofSha256": "0da78eb448cda8ffa415c76e1b93420b56d1b46f649077deaeb8953db22f1826",
+      "collection": "implementation",
+      "historical": {
+        "role": "configured",
+        "path": "src/native-jungle-configured.ts",
+        "sha256": "28a2b41bcb85d75851fcffd57f1ebb24481395d8d9aeffd3c2de4a67ca2b2c83"
+      },
+      "terminal": {
+        "role": "configured",
+        "path": "src/native-jungle-configured.ts",
+        "sha256": "28a2b41bcb85d75851fcffd57f1ebb24481395d8d9aeffd3c2de4a67ca2b2c83"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+      "proofSha256": "0da78eb448cda8ffa415c76e1b93420b56d1b46f649077deaeb8953db22f1826",
+      "collection": "implementation",
+      "historical": {
+        "role": "loader",
+        "path": "src/native-jungle.ts",
+        "sha256": "b1edc88e2248bfa8f16471798163e21a64f669418411fcbf1b2cd67e324aa0d5"
+      },
+      "terminal": {
+        "role": "loader",
+        "path": "src/native-jungle.ts",
+        "sha256": "b1edc88e2248bfa8f16471798163e21a64f669418411fcbf1b2cd67e324aa0d5"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+      "proofSha256": "0da78eb448cda8ffa415c76e1b93420b56d1b46f649077deaeb8953db22f1826",
+      "collection": "implementation",
+      "historical": {
+        "role": "battlefield",
+        "path": "src/native-battlefield.ts",
+        "sha256": "2ac4881264f01e6acc542ba6d5f02b54a7949cfc67f7f938e7736eddaf3753b1"
+      },
+      "terminal": {
+        "role": "battlefield",
+        "path": "src/native-battlefield.ts",
+        "sha256": "4440cb89d091cb60b564a7de8af0e86ad0cc17361833fcae3e4c197b80317270"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+      "proofSha256": "0da78eb448cda8ffa415c76e1b93420b56d1b46f649077deaeb8953db22f1826",
+      "collection": "implementation",
+      "historical": {
+        "role": "eligibility",
+        "path": "src/native-jungle-hou-yi-16930-eligibility.ts",
+        "sha256": "b23110352a1ebe4f63e3d697fb980a8e45be22ff7fe8a28366add8d73365e3c2"
+      },
+      "terminal": {
+        "role": "eligibility",
+        "path": "src/native-jungle-hou-yi-16930-eligibility.ts",
+        "sha256": "b23110352a1ebe4f63e3d697fb980a8e45be22ff7fe8a28366add8d73365e3c2"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+      "proofSha256": "0da78eb448cda8ffa415c76e1b93420b56d1b46f649077deaeb8953db22f1826",
+      "collection": "implementation",
+      "historical": {
+        "role": "effects",
+        "path": "src/native-jungle-effects.ts",
+        "sha256": "aaf9715311292532d263a52d912f726b2ca43771ccdeca7433fb5a714be6147d"
+      },
+      "terminal": {
+        "role": "effects",
+        "path": "src/native-jungle-effects.ts",
+        "sha256": "aaf9715311292532d263a52d912f726b2ca43771ccdeca7433fb5a714be6147d"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+      "proofSha256": "0da78eb448cda8ffa415c76e1b93420b56d1b46f649077deaeb8953db22f1826",
+      "collection": "implementation",
+      "historical": {
+        "role": "primaryConfiguredProfile",
+        "path": "src/native-jungle-configured-profile.ts",
+        "sha256": "f85abc3d2ca6c8f4299cd43df2653d9201bd82f632783c4ac6c039915096e9bf"
+      },
+      "terminal": {
+        "role": "primaryConfiguredProfile",
+        "path": "src/native-jungle-configured-profile.ts",
+        "sha256": "f85abc3d2ca6c8f4299cd43df2653d9201bd82f632783c4ac6c039915096e9bf"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+      "proofSha256": "0da78eb448cda8ffa415c76e1b93420b56d1b46f649077deaeb8953db22f1826",
+      "collection": "implementation",
+      "historical": {
+        "role": "alternateConfiguredProfile",
+        "path": "src/native-jungle-alternate-configured-profile.ts",
+        "sha256": "b4cab073667a00f7c3ba0ccdf5a096f1e12fb099e55f87fd8687ae1ca4c79302"
+      },
+      "terminal": {
+        "role": "alternateConfiguredProfile",
+        "path": "src/native-jungle-alternate-configured-profile.ts",
+        "sha256": "b4cab073667a00f7c3ba0ccdf5a096f1e12fb099e55f87fd8687ae1ca4c79302"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+      "proofSha256": "0da78eb448cda8ffa415c76e1b93420b56d1b46f649077deaeb8953db22f1826",
+      "collection": "implementation",
+      "historical": {
+        "role": "primaryAssetProfile",
+        "path": "src/native-jungle-asset-profile.ts",
+        "sha256": "c486f58967d691fa25b9da51a0024c12bf48fbcd05c297725c67ac32fbf9cfa1"
+      },
+      "terminal": {
+        "role": "primaryAssetProfile",
+        "path": "src/native-jungle-asset-profile.ts",
+        "sha256": "c486f58967d691fa25b9da51a0024c12bf48fbcd05c297725c67ac32fbf9cfa1"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+      "proofSha256": "0da78eb448cda8ffa415c76e1b93420b56d1b46f649077deaeb8953db22f1826",
+      "collection": "implementation",
+      "historical": {
+        "role": "alternateAssetProfile",
+        "path": "src/native-jungle-alternate-asset-profile.ts",
+        "sha256": "185c9d4d0f64bc76e6c306b219076de618e5a142712022c4d60da760f8353d42"
+      },
+      "terminal": {
+        "role": "alternateAssetProfile",
+        "path": "src/native-jungle-alternate-asset-profile.ts",
+        "sha256": "185c9d4d0f64bc76e6c306b219076de618e5a142712022c4d60da760f8353d42"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+      "proofSha256": "0da78eb448cda8ffa415c76e1b93420b56d1b46f649077deaeb8953db22f1826",
+      "collection": "implementation",
+      "historical": {
+        "role": "mapSelectionProfile",
+        "path": "src/native-jungle-map-selection-profile.ts",
+        "sha256": "b9d879374d41dfc52da7d0feae1ce54b0c61f9f293360c798b6f5f97656e08c6"
+      },
+      "terminal": {
+        "role": "mapSelectionProfile",
+        "path": "src/native-jungle-map-selection-profile.ts",
+        "sha256": "b9d879374d41dfc52da7d0feae1ce54b0c61f9f293360c798b6f5f97656e08c6"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "collection": "historicalConsumersUnchanged",
+      "historical": {
+        "role": "registry",
+        "path": "src/native-jungle-configured-registry.ts",
+        "sha256": "00b5d97bf55456a8ed2755d98de5c85a51228ae66cd329dd9ca5955815268ea5"
+      },
+      "terminal": {
+        "role": "registry",
+        "path": "src/native-jungle-configured-registry.ts",
+        "sha256": "00b5d97bf55456a8ed2755d98de5c85a51228ae66cd329dd9ca5955815268ea5"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "collection": "historicalConsumersUnchanged",
+      "historical": {
+        "role": "configured",
+        "path": "src/native-jungle-configured.ts",
+        "sha256": "28a2b41bcb85d75851fcffd57f1ebb24481395d8d9aeffd3c2de4a67ca2b2c83"
+      },
+      "terminal": {
+        "role": "configured",
+        "path": "src/native-jungle-configured.ts",
+        "sha256": "28a2b41bcb85d75851fcffd57f1ebb24481395d8d9aeffd3c2de4a67ca2b2c83"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "collection": "historicalConsumersUnchanged",
+      "historical": {
+        "role": "loader",
+        "path": "src/native-jungle.ts",
+        "sha256": "b1edc88e2248bfa8f16471798163e21a64f669418411fcbf1b2cd67e324aa0d5"
+      },
+      "terminal": {
+        "role": "loader",
+        "path": "src/native-jungle.ts",
+        "sha256": "b1edc88e2248bfa8f16471798163e21a64f669418411fcbf1b2cd67e324aa0d5"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "collection": "historicalConsumersUnchanged",
+      "historical": {
+        "role": "eligibility",
+        "path": "src/native-jungle-hou-yi-16930-eligibility.ts",
+        "sha256": "b23110352a1ebe4f63e3d697fb980a8e45be22ff7fe8a28366add8d73365e3c2"
+      },
+      "terminal": {
+        "role": "eligibility",
+        "path": "src/native-jungle-hou-yi-16930-eligibility.ts",
+        "sha256": "b23110352a1ebe4f63e3d697fb980a8e45be22ff7fe8a28366add8d73365e3c2"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "collection": "historicalConsumersUnchanged",
+      "historical": {
+        "role": "effects",
+        "path": "src/native-jungle-effects.ts",
+        "sha256": "aaf9715311292532d263a52d912f726b2ca43771ccdeca7433fb5a714be6147d"
+      },
+      "terminal": {
+        "role": "effects",
+        "path": "src/native-jungle-effects.ts",
+        "sha256": "aaf9715311292532d263a52d912f726b2ca43771ccdeca7433fb5a714be6147d"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "collection": "historicalConsumersUnchanged",
+      "historical": {
+        "role": "primaryConfiguredProfile",
+        "path": "src/native-jungle-configured-profile.ts",
+        "sha256": "f85abc3d2ca6c8f4299cd43df2653d9201bd82f632783c4ac6c039915096e9bf"
+      },
+      "terminal": {
+        "role": "primaryConfiguredProfile",
+        "path": "src/native-jungle-configured-profile.ts",
+        "sha256": "f85abc3d2ca6c8f4299cd43df2653d9201bd82f632783c4ac6c039915096e9bf"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "collection": "historicalConsumersUnchanged",
+      "historical": {
+        "role": "alternateConfiguredProfile",
+        "path": "src/native-jungle-alternate-configured-profile.ts",
+        "sha256": "b4cab073667a00f7c3ba0ccdf5a096f1e12fb099e55f87fd8687ae1ca4c79302"
+      },
+      "terminal": {
+        "role": "alternateConfiguredProfile",
+        "path": "src/native-jungle-alternate-configured-profile.ts",
+        "sha256": "b4cab073667a00f7c3ba0ccdf5a096f1e12fb099e55f87fd8687ae1ca4c79302"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "collection": "historicalConsumersUnchanged",
+      "historical": {
+        "role": "primaryAssetProfile",
+        "path": "src/native-jungle-asset-profile.ts",
+        "sha256": "c486f58967d691fa25b9da51a0024c12bf48fbcd05c297725c67ac32fbf9cfa1"
+      },
+      "terminal": {
+        "role": "primaryAssetProfile",
+        "path": "src/native-jungle-asset-profile.ts",
+        "sha256": "c486f58967d691fa25b9da51a0024c12bf48fbcd05c297725c67ac32fbf9cfa1"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "collection": "historicalConsumersUnchanged",
+      "historical": {
+        "role": "alternateAssetProfile",
+        "path": "src/native-jungle-alternate-asset-profile.ts",
+        "sha256": "185c9d4d0f64bc76e6c306b219076de618e5a142712022c4d60da760f8353d42"
+      },
+      "terminal": {
+        "role": "alternateAssetProfile",
+        "path": "src/native-jungle-alternate-asset-profile.ts",
+        "sha256": "185c9d4d0f64bc76e6c306b219076de618e5a142712022c4d60da760f8353d42"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "collection": "historicalConsumersUnchanged",
+      "historical": {
+        "role": "mapSelectionProfile",
+        "path": "src/native-jungle-map-selection-profile.ts",
+        "sha256": "b9d879374d41dfc52da7d0feae1ce54b0c61f9f293360c798b6f5f97656e08c6"
+      },
+      "terminal": {
+        "role": "mapSelectionProfile",
+        "path": "src/native-jungle-map-selection-profile.ts",
+        "sha256": "b9d879374d41dfc52da7d0feae1ce54b0c61f9f293360c798b6f5f97656e08c6"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "collection": "implementation",
+      "historical": {
+        "role": "renderer",
+        "path": "src/native-monster-overhead.ts",
+        "sha256": "c32624abacc2d9c250d0fc7fe9904d59e7a7da49bdd7a7284e40681184c44551"
+      },
+      "terminal": {
+        "role": "renderer",
+        "path": "src/native-monster-overhead.ts",
+        "sha256": "c32624abacc2d9c250d0fc7fe9904d59e7a7da49bdd7a7284e40681184c44551"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "collection": "implementation",
+      "historical": {
+        "role": "battlefield",
+        "path": "src/native-battlefield.ts",
+        "sha256": "4440cb89d091cb60b564a7de8af0e86ad0cc17361833fcae3e4c197b80317270"
+      },
+      "terminal": {
+        "role": "battlefield",
+        "path": "src/native-battlefield.ts",
+        "sha256": "4440cb89d091cb60b564a7de8af0e86ad0cc17361833fcae3e4c197b80317270"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "collection": "implementation",
+      "historical": {
+        "role": "planner",
+        "path": "src/native-monster-overhead-planner.ts",
+        "sha256": "37ebdb9348a90e64138d70d61a34d344b37098a46ee423f1e23ef0e64c3763e0"
+      },
+      "terminal": {
+        "role": "planner",
+        "path": "src/native-monster-overhead-planner.ts",
+        "sha256": "37ebdb9348a90e64138d70d61a34d344b37098a46ee423f1e23ef0e64c3763e0"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "collection": "implementation",
+      "historical": {
+        "role": "mesh",
+        "path": "src/native-monster-sprite-mesh.ts",
+        "sha256": "553c6b0b1b89ad42ec80502e995a5729982fc9d26d007805dc2906fcd71d6890"
+      },
+      "terminal": {
+        "role": "mesh",
+        "path": "src/native-monster-sprite-mesh.ts",
+        "sha256": "553c6b0b1b89ad42ec80502e995a5729982fc9d26d007805dc2906fcd71d6890"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "collection": "implementation",
+      "historical": {
+        "role": "selector",
+        "path": "src/native-monster-overhead-selection.ts",
+        "sha256": "44950ed2130d5c5f294ee757be5889f02adbd419139e0eb259b461b089655c2d"
+      },
+      "terminal": {
+        "role": "selector",
+        "path": "src/native-monster-overhead-selection.ts",
+        "sha256": "44950ed2130d5c5f294ee757be5889f02adbd419139e0eb259b461b089655c2d"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "collection": "implementation",
+      "historical": {
+        "role": "inputProfile",
+        "path": "src/native-monster-overhead-profile.ts",
+        "sha256": "09bfe83b365c28d6a9f9c1427e1e29fb73f0d2c3fc6f334236bb11ec94871dfe"
+      },
+      "terminal": {
+        "role": "inputProfile",
+        "path": "src/native-monster-overhead-profile.ts",
+        "sha256": "09bfe83b365c28d6a9f9c1427e1e29fb73f0d2c3fc6f334236bb11ec94871dfe"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "collection": "implementation",
+      "historical": {
+        "role": "meshProfile",
+        "path": "src/native-monster-overhead-mesh-profile.ts",
+        "sha256": "d504ab08b70df806a3d4792badd593f5e415e2e82d35c85e81197deb926f6ddc"
+      },
+      "terminal": {
+        "role": "meshProfile",
+        "path": "src/native-monster-overhead-mesh-profile.ts",
+        "sha256": "d504ab08b70df806a3d4792badd593f5e415e2e82d35c85e81197deb926f6ddc"
+      }
+    },
+    {
+      "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+      "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+      "collection": "implementation",
+      "historical": {
+        "role": "currentModeProfile",
+        "path": "src/native-monster-overhead-mode-profile.ts",
+        "sha256": "f04306890abb5d58104b1c85fe2a8a837c21d1369ea0a4909664e27ff2621b2f"
+      },
+      "terminal": {
+        "role": "currentModeProfile",
+        "path": "src/native-monster-overhead-mode-profile.ts",
+        "sha256": "f04306890abb5d58104b1c85fe2a8a837c21d1369ea0a4909664e27ff2621b2f"
+      }
+    }
+  ],
+  "implementation": [
+    {
+      "role": "game",
+      "path": "src/game.ts",
+      "sha256": "176e8a8a649c295db1ae0fbc613520ae2df147a755bfc042e5c3df5997c6d708"
+    },
+    {
+      "role": "main",
+      "path": "src/main.ts",
+      "sha256": "59968ef566588b3e7c1dcb395ec4c8aecdbe339706ceda4ccdc80fb1ec9ae197"
+    },
+    {
+      "role": "campProfile",
+      "path": "src/native-browser-jungle-camp-profile.ts",
+      "sha256": "7545dcc724bc5a717c8f0eed795e183a4a640a87a5a85a778d322118f2572d1e"
+    },
+    {
+      "role": "basicMetricsHelper",
+      "path": "src/native-jungle-basic-metrics.ts",
+      "sha256": "e556bf69fc9b17d1a4c8fe6dfa5d0f4209d0725f5bb72ca71524374ddcd109f0"
+    },
+    {
+      "role": "basicMetricsProfile",
+      "path": "src/native-jungle-basic-metrics-profile.ts",
+      "sha256": "bf5b918d70508cd5e1c6c95dad69fa5bf21127ad8b8a3784867f584cd0abe748"
+    },
+    {
+      "role": "browserAdapter",
+      "path": "src/browser-jungle-camps.ts",
+      "sha256": "72f2c603ece6327cc76db5fe5f67542a431ee889d7273b6c418fe7f44c3ef32b"
+    }
+  ],
+  "supersessions": [
+    {
+      "path": "src/game.ts",
+      "historical": [
+        {
+          "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+          "proofSha256": "0da78eb448cda8ffa415c76e1b93420b56d1b46f649077deaeb8953db22f1826",
+          "collection": "implementation",
+          "role": "game",
+          "sha256": "2a5606188f981fe3e9fced47167ee9f62f730b4412e807103b37c0b1e062c8c2"
+        },
+        {
+          "proofPath": "public/reference/native-hud-overhead/monster-overhead-integration.json",
+          "proofSha256": "831608919cc8c9c38e2b2ca55ea90eaaef9262fb908a8a8ea1d8b47e743866a7",
+          "collection": "historicalConsumersUnchanged",
+          "role": "game",
+          "sha256": "2a5606188f981fe3e9fced47167ee9f62f730b4412e807103b37c0b1e062c8c2"
+        }
+      ],
+      "current": {
+        "role": "game",
+        "path": "src/game.ts",
+        "sha256": "176e8a8a649c295db1ae0fbc613520ae2df147a755bfc042e5c3df5997c6d708"
+      },
+      "reason": "Parent-reviewed source-camp partial browser implementation replaces the prior Game snapshot. Native AI, actual HP0 delivery and complete camp respawn remain separate evidence stages."
+    }
+  ],
+  "newImplementationMembers": [
+    "src/main.ts"
+  ],
+  "integration": {
+    "scope": "Partial source-camp browser implementation at an explicit source freeze. Implementation hashes are provenance, not an observed native lifecycle.",
+    "sourceProfile": {
+      "path": "src/native-browser-jungle-camp-profile.ts",
+      "sha256": "7545dcc724bc5a717c8f0eed795e183a4a640a87a5a85a778d322118f2572d1e"
+    },
+    "sourceProof": {
+      "path": "public/reference/native-jungle-config/browser-fixed-camps.json",
+      "sha256": "f53a129b307df5aed9b860fc080df8b478e43dfe5558a8192db7b48f510fc5ea"
+    },
+    "historicalBattlefield": "Existing alternate\u2192monster overhead transition remains authenticated; this addendum makes no new battlefield transition.",
+    "browserPolicies": [
+      "Chosen16 ordinary groups/20 authored members and browser initialization order; no native initial membership or visitation parity.",
+      "Chosen configured difficulty1; serialized difficulty0 preserved as source data, no universal native0\u21921 remap.",
+      "Availability is max(displayDelay,ForbidSelectTime,passive50028 nominal2000). Actor is installed only after this interval; native born Action/Forbid controllers are not claimed installed.",
+      "Positive Game hurt drives retaliation/group help as a browser bridge. Source idle BT supports retaliation, but the complete producer/cache/target path remains unjoined.",
+      "Game death\u2192last member completion and interval scheduling are browser bridges; native event14/F8/100 modifiers and callback ordering are not fully reproduced.",
+      "Configured Slot0 ranges/authored duration supply browser metrics; authored duration is not native repeat cadence."
+    ]
+  },
+  "admission": {
+    "historicalProofsRewritten": false,
+    "gameSupersessionExplicit": true,
+    "productionImplementationSnapshot": true,
+    "sourceCampPartialImplementation": true,
+    "nativeAiCompletion": false,
+    "nativeRespawnCompletion": false,
+    "actualHpZeroDelivery": false,
+    "completeNativeCampLifecycle": false,
+    "nativeRenderingParity": false,
+    "nativeInitialVisitationParity": false,
+    "nativeBornControllerCompletion": false,
+    "nativeRepeatCadence": false,
+    "retaliationAndGroupHelpProducerClosure": false
+  },
+  "generator": {
+    "path": "tools/extraction/build_native_jungle_source_camp_integration.py",
+    "sha256": "bce7fc09b8b2312730449670b51589e9d2023460daf16d5852d3fa15c312c340"
+  },
+  "limits": [
+    "Game is the only changed member admitted from the historical alternate seal and historical monster unchanged-consumer collection.",
+    "Main has no old implementation row in these seals; it is a new bound member, not an invented historical transition.",
+    "All original seals, generators, input dependencies and unmodified terminal implementations remain authenticated.",
+    "The profile/source proof and explicit browser implementation are pinned separately; browser behavior does not promote incomplete native AI, HP0 or respawn source joins.",
+    "A future implementation change requires a separately named addendum; differing existing seals are never replaced."
+  ]
+}

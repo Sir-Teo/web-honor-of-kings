@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "authority": "Original bounded ARM64 Skill78 passive-configuration consumer and selected current shared Skill78 method identity; no actual monster installation claim.",
+  "sourceSlots": [
+    {
+      "rva": "0x4ae82f0",
+      "originalTargetRva": "0x2f83520"
+    },
+    {
+      "rva": "0x4ae82e0",
+      "originalTargetRva": "0x2f834fc"
+    },
+    {
+      "rva": "0x4ae1bc8",
+      "originalTargetRva": "0x2f23b78"
+    }
+  ],
+  "code": [
+    {
+      "rva": "0x3683f8c",
+      "length": 44,
+      "sha256": "a075d64aa55cef7135e07a9ce00f30199a4a6c553807f69c6608f960630f9c63",
+      "bytesHex": "28a300b074420091603240f9e10314aa088141f900013fd628a300b0603240f9e10314aa087941f900013fd6"
+    },
+    {
+      "rva": "0x2f83520",
+      "length": 200,
+      "sha256": "bcb25aa21485befe5ee10c849e24818941e070848cbe381c994d92028f883a7f",
+      "bytesHex": "fe57bea9f44f01a948d600f0f30300aa60009052f40301aae030a07208e544f900013fd6880240f935db00b0086540f901a540b9c1000034a87241f9e00313aa00013fd6880240f9086540f901a940b9c1000034a87241f9e00313aa00013fd6880240f9086540f901ad40b9c1000034a87241f9e00313aa00013fd6880240f9086540f901b140b9c1000034a87241f9e00313aa00013fd6880240f9086540f901b540b9c1000034e00313aaa27241f9f44f41a9fe57c2a840001fd6f44f41a9fe57c2a8c0035fd6"
+    },
+    {
+      "rva": "0x2f834fc",
+      "length": 36,
+      "sha256": "e4974e42d1ad216a1ad3092bdac5669225f00670dae4be8442117e80bc81570e",
+      "bytesHex": "080840f9eada00d0620080520402805209b940f9033540b945e545f920ed41f9a0001fd6"
+    }
+  ],
+  "currentSharedMethodReceipt": {
+    "folder": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-skill-component-slots-1029-eu",
+    "summarySha256": "fc1c8ca224bae67f542d50f16f7fe811e408b19504fea8c3e31087bec572353b",
+    "scope": "Hero169 selected Skill78 only; not a monster or execution observation."
+  },
+  "fixtures": [
+    {
+      "fieldsA4ThroughB4": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actorId": 71,
+      "requests": []
+    },
+    {
+      "fieldsA4ThroughB4": [
+        50028,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actorId": 71,
+      "requests": [
+        {
+          "holder": 2117632,
+          "id": 50028,
+          "argument2": 3,
+          "argument3": 71,
+          "argument4": 16
+        }
+      ]
+    },
+    {
+      "fieldsA4ThroughB4": [
+        50028,
+        0,
+        -7,
+        50028,
+        9
+      ],
+      "actorId": 71,
+      "requests": [
+        {
+          "holder": 2117632,
+          "id": 50028,
+          "argument2": 3,
+          "argument3": 71,
+          "argument4": 16
+        },
+        {
+          "holder": 2117632,
+          "id": -7,
+          "argument2": 3,
+          "argument3": 71,
+          "argument4": 16
+        },
+        {
+          "holder": 2117632,
+          "id": 50028,
+          "argument2": 3,
+          "argument3": 71,
+          "argument4": 16
+        },
+        {
+          "holder": 2117632,
+          "id": 9,
+          "argument2": 3,
+          "argument3": 71,
+          "argument4": 16
+        }
+      ]
+    },
+    {
+      "fieldsA4ThroughB4": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "actorId": 71,
+      "requests": [
+        {
+          "holder": 2117632,
+          "id": 1,
+          "argument2": 3,
+          "argument3": 71,
+          "argument4": 16
+        },
+        {
+          "holder": 2117632,
+          "id": 2,
+          "argument2": 3,
+          "argument3": 71,
+          "argument4": 16
+        },
+        {
+          "holder": 2117632,
+          "id": 3,
+          "argument2": 3,
+          "argument3": 71,
+          "argument4": 16
+        },
+        {
+          "holder": 2117632,
+          "id": 4,
+          "argument2": 3,
+          "argument3": 71,
+          "argument4": 16
+        }
+      ]
+    }
+  ],
+  "contract": {
+    "order": [
+      "A4",
+      "A8",
+      "AC",
+      "B0",
+      "B4"
+    ],
+    "skip": "Exactly signed zero; duplicate and negative fields are forwarded.",
+    "destination": "ActorRoot170\u2192SkillComponent3d8 PassiveHolder",
+    "arguments": {
+      "argument2": 3,
+      "argument3": "ActorRoot34 unsigned global actor ID",
+      "argument4": 16
+    },
+    "caller": "Skill3683eb0 first initializes registered children through base2fad2e8, then source3683fa4 calls this consumer after separate4ae8300 callback."
+  },
+  "limits": [
+    "ActorRootC8 selected monster configuration A4..B4 producer is not joined to packaged monster passive IDs here.",
+    "Caller supplied valid owner/config/Skill/holder; this source wrapper does not add generation validation.",
+    "No intervening observer/config/owner mutation admitted by pure helper. Original consumer reloads actor config after every nonzero call.",
+    "2f23b78 endpoint records requests only; remap, row lookup, context/event creation, activation and AGE execution remain separate.",
+    "The first preceding4ae8300 callback can affect state and must be completed before taking prepared inputs."
+  ]
+}

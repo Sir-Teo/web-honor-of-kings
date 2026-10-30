@@ -1,0 +1,1 @@
+export const NATIVE_JUNGLE_PASSIVE_CONFIG_CONSUMER_SOURCE = {"url": "/reference/native-entities/jungle-passive-config-consumer.json", "sha256": "9d50742bec2677dde9ec150e1b9fa719aa7436d3968a657c3a97d8335dcd77f7"} as const;

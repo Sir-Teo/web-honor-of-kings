@@ -1,0 +1,2 @@
+// Generated prepared16603 source profile.
+export const NATIVE_ARTHUR_CHARGED_ACTION_RATE_PROFILE = {"proofUrl": "/reference/native-combat/arthur-charged-action-rate.json", "proofSha256": "c43e3511bf598c20df039ee02bb78b9ea47101ad2f8c3e6fcf5184556027be80", "skillId": 16603, "rootDurationMs": 1200, "animation": {"clipName": "Spell1", "track": 8, "targetId": 0, "startMs": 0, "durationMs": 1200, "playSpeed": 1, "applyActionSpeed": true, "loop": false, "speedRatio": 1, "legacy": false, "clipStartSeconds": 0, "clipEndSeconds": 1.2000000476837158}} as const;

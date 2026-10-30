@@ -1,0 +1,11 @@
+{
+  "sourceSha256": "fcb8ab13b6c5ad00bab882769cd41d585a232d272703fee51d32b06db6e758c5",
+  "unitCount": 31,
+  "structureCount": 24,
+  "resolvedDistinctActorInfos": 20,
+  "resolvedXmlSourceHashes": "passed",
+  "allReachableWaveHudType1": "passed",
+  "truckScaleNativePaddingRule": "passed",
+  "normalTowerResourceOrganExclusion": "passed",
+  "missingStructureXMLs": 4
+}

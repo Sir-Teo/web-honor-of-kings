@@ -1,0 +1,6 @@
+/** Transport one admitted R0 Self900032 request; no allocation or buff lifecycle. */
+export const NATIVE_JUNGLE_BORN_SELF_SOURCE={url:'/reference/native-entities/jungle-born-self-wrapper-bridge.json',sha256:'c9b61d4b1c7487dc69cfe2020b86977f7e1736732fe981b37fb7cc2494624b09',dispatcherUrl:'/reference/native-entities/jungle-born-self-request.json',dispatcherSha256:'2bf26b8257ccfbacef7d5c4e477bcc2a09068e293a760f2d9a14211d4395f926'} as const;
+export function nativeJungleBornSelfRequestPrepared(actor0Id:string,actualLayerArgument:number,g:{actualR0Tick0DeliveredAndNoTemplateOverride:true;actualActor0IsOriginatingMonsterAndValidBuffComponent:true;actualValidParentExecutionContextAndSelfWrapperPath:true;originalUpstreamTickCallbacksAccepted:true}){
+ if(!actor0Id||!Number.isInteger(actualLayerArgument)||actualLayerArgument< -2147483648||actualLayerArgument>2147483647||g.actualR0Tick0DeliveredAndNoTemplateOverride!==true||g.actualActor0IsOriginatingMonsterAndValidBuffComponent!==true||g.actualValidParentExecutionContextAndSelfWrapperPath!==true||g.originalUpstreamTickCallbacksAccepted!==true)throw new RangeError('Exact admitted R0 Self request required');
+ return{combineId:900032 as const,targetId:actor0Id,sourceId:actor0Id,tag:0 as const,extraBuff:false as const,layerArgument:actualLayerArgument,allocationOrActivationAdmitted:false as const};
+}

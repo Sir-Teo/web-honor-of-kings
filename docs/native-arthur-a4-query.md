@@ -1,0 +1,24 @@
+# Arthur A4 query branch and lifecycle
+
+The immutable addendum `public/reference/native-combat/arthur-a4-query.json` joins the original A4 `028a0b0570c683ff` (SHA `c0448eb0327d8c61be2107d5fb86b08059371ae78b2226cce37cf4e284801119`) to the source box proof and new original ARM64 fixtures. The guarded API is `src/native-arthur-a4-query.ts`.
+
+Track0 `CheckTargetIsNullTick` looks up action actor1, tests its pointer and generation, and stores a result. Missing pointer or generation mismatch yields true; a valid handle yields false. Template classname registration and constructor bindings positively identify constructor28d1324, whose original STRH WZR,+4c clears omitted inversion4c and reference flags4d. This is not a distance, alive/dead, enemy or movement-arrival predicate. The branch helper consumes the stored track0 result rather than recomputing target selection at300 ms.
+
+| Stored condition0 | Spawn / collision tracks | Actor2 birth translation | Box full size |
+| --- | --- | --- | --- |
+| true, null/stale target | 14 / 15 | 0,0,1000 | 3000,10000,3000 |
+| false, valid target | 16 / 17 | 0,0,2000 | 3000,10000,5000 |
+
+Both SpawnObjectDuration tracks begin300 and last500 ms, ending800. Both use targetId2, explicit objectSpaceId0 and omitted parentId whose retained source default is−1. SetCollisionTick at300 targets2/type0 and omits shape-local Pos, retaining zero offset. The existing box proof separately closes requested Box1 mapping, ordinary half extents and bound7070. The new A4 birth wrapper selects the exact charged branch and delegates only its already verified source spawn arithmetic. It consumes actual action actor0 physical position/forward at entry. It does not alias A1/A2 dimensions or recenter actor2 every frame.
+
+Track18 is unconditional and spans300..600. Its explicit global interval is1000, per-target interval1000, request budget32, and per-target accepted cap1. Omitted SelectMode remains0 and total accepted cap−1. Ordinary flags retain enemy=false, friend=true, self=true, dead=true, hero=false, monster=false, organ=false, where true flags reject. These flags are not a complete native candidate allow list: special category/configuration/state and remaining gates require separate admission.
+
+The normal query component calls its worker immediately on its first eligible update; later updates accumulate actual relative time, subtracting1000 only once when reached. With an ordinary fresh counter and the authored300 ms window, later normal updates cannot reach another1000 ms threshold. This does not establish enter/leave/forced-query callbacks. Accepted history is distinct: original per-target history rejects elapsed<=1000, while accepted count1 independently prevents a second dispatch. Timestamps/counts record accepted combine dispatch, not HP success.
+
+Original Duration runner fixtures preserve strict start and inclusive end. Exactly300 has no fresh entry. A fresh301 sample enters and normally updates relative1. Fresh600 enters and updates relative300. A fresh601 query sample enters and leaves without normal Update. An already active query leaves on crossing600. Object lifetime uses the same distinction at800. Returning callbacks does not prove actual entity creation, successful collision installation or side-effect order across different tracks. A late frame may enter and leave a spawn before other tracks run; callers must retain real lifecycle ordering or explicitly reject that situation.
+
+For one already accepted candidate, track18's source target parameters are166100,166101,166130. That list does not prove successful child startup, HP change, native candidate order/budget spending, or deduplication with the independent Move12 direct route (whose packet order differs). The helper returns no nearest32 or all-enumerated-target policy. Current actor2 physical pose/axes, current installed Box1, current target shape/radius, common frame, broadphase registration and eligible candidate enumeration remain provider obligations. A browser policy must be explicit about substituting any of these.
+
+For movement integration, the retained A4 track4 duration0..330 serializes attackerId0, forbidMove, forbidSkillAbort and delaySkillAbort, all true. Track5 duration330..500 additionally serializes abortFilterSkill1/2/3 true. Neither serializes forbidRotate or forbidSkill. This addendum pins those authored fields; omitted constructor defaults and consumer acceptance need their own binding before broader restrictions are asserted.
+
+The seven focused tests pass and TypeScript checks cleanly. Fixtures retain six whole null-predicate executions, one original constructor field stage, three normal cadence sequences, six interval-history cases and24 Duration runner cases. Existing proofs remain unchanged and hash-pinned. No Game/browser edits, emulator input, target hooks, target calls or target writes were used.

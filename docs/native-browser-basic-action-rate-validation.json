@@ -1,0 +1,106 @@
+{
+  "checkpoint": "Prepared ordinary basic root rate and animation speed",
+  "createdAt": "2026-10-28T23:59:42.424691+00:00",
+  "status": "Core gameplay fidelity remains unfulfilled",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "a878f8d3c5d229646b53739175bb543a8f8a17e1f695edbc388c7c74b36e3379",
+      "bytes": 135475
+    },
+    {
+      "path": "src/browser-basic-action.ts",
+      "sha256": "a7b0f4d0f930b06e46e76a13125dc76a06df9a3134fabd28a014710ae5de3e3a",
+      "bytes": 1713
+    },
+    {
+      "path": "src/browser-basic-attack.ts",
+      "sha256": "6579a644cbafce23311eba004c7115462b7d4faa01bc1e857da9d4bd123f9e22",
+      "bytes": 3869
+    },
+    {
+      "path": "src/native-animation.ts",
+      "sha256": "f54d1e9692b61648bef2d0e97779d269be49b8f7457a1ec2e3fb728f2dfcf33b",
+      "bytes": 14487
+    },
+    {
+      "path": "tests/browser-basic-action-rate.test.mjs",
+      "sha256": "10a4630c28604ebd0d626df419be4d5a1d1f720fc12e95ebf3e3c1b1a7a34e9b",
+      "bytes": 4667
+    },
+    {
+      "path": "tests/browser-basic-attack.test.mjs",
+      "sha256": "848796b78a7aa04e76beff05d6975ee71c46d5144eb573a9d58914522c8e9a9b",
+      "bytes": 7940
+    },
+    {
+      "path": "tests/native-animation.test.mjs",
+      "sha256": "c669875ffa3e21b37dc22ab837d2576c04ffa442c9cf70b8b890437b2038b67d",
+      "bytes": 7166
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/basic-attack-action-speed.json",
+      "sha256": "10179e4025b7ac8f482060e337dc74f931093ca737241d4968c69622c70e2151",
+      "bytes": 79260
+    },
+    {
+      "path": "public/reference/native-combat/basic-projectile-action-rate.json",
+      "sha256": "9b40fbedb9d8970119aa21d11025e202f2a1315ce29a6d2ddecc24aa2a792ecf",
+      "bytes": 67404
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-cycle.json",
+      "sha256": "5cce9131f2a369e22b7afd1ebbedd9bfd0182070ef6c60c87f92e185f6ccb5c9",
+      "bytes": 425928
+    }
+  ],
+  "implemented": [
+    "Prepared effective property18 installs root rational action rate at accepted entry",
+    "Each root Action.Update uses signed64 multiply/divide then W32 local clock; per-pass fractions are discarded",
+    "Authored200 action-ms release stays unchanged, while wall-clock windup varies with installed rate",
+    "Ordinary fresh projectile keeps source reset rate1/1 independently of its parent rate",
+    "All seven ordinary animation roots consume Float32 native packet/speed arithmetic; legacy clips additionally normalize by clamped clip window/event duration",
+    "Legacy clip hash/start/stop and compiled duration are verified before animator speed is applied; next idle/action resets playback rate"
+  ],
+  "browserPolicies": [
+    "Zero root contextC8/slot120/property27/B4/config terms/aux150, unchanged ordinary root config, minimum100/1000 explicitly selected",
+    "Current native field writers/controller installation/interruption/scheduling and whole native cadence are not proved",
+    "Root rate sampled once at browser accepted entry; later equipment changes affect future roots",
+    "Fresh ordinary child uses independent reset1/1, zero child aux150, no subsequent rate writer and unchanged standard spawn defaults",
+    "Arthur sampled animation export has no equivalent current load-time hash admission; name/duration and chosen source event remain explicit browser choices",
+    "Existing Three mixer clock, automatic return/interruption and controller layer/blend remain qualified",
+    "Strengthened/volley/charged fallback actions do not inherit ordinary animation admission; Arthur ordinary melee hit timing remains unported"
+  ],
+  "validation": {
+    "full": {
+      "passed": 951,
+      "failed": 0,
+      "durationMs": 10317.924292,
+      "log": {
+        "path": "/tmp/hok-basic-action-rate-all-tests.log",
+        "sha256": "1b27e9fe7bcd49ba4cc1dd5643200a68ff5f0342359558084c8c7af821779e37",
+        "bytes": 98348
+      }
+    },
+    "build": {
+      "passed": true,
+      "seconds": 4.41,
+      "log": {
+        "path": "/tmp/hok-basic-action-rate-build.log",
+        "sha256": "698926d9f2352d0d79a65a23c7706319b0e450fe198e47fc5801e240f1236c47",
+        "bytes": 2381
+      }
+    },
+    "browser": {
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-angela-basic-action-rate-1028.png",
+        "sha256": "40cdc07be6c961f604c18e0107b7b1577eb189c46b1ecdfbf3befc63bc8e6ce5",
+        "bytes": 169105
+      },
+      "warningsOrErrors": [],
+      "qualification": "Normal Angela selection/movement and Space attacks ran in live combat. The image shows the current world/pose; it is not an isolated native/browser windup or per-clip pose differential."
+    }
+  }
+}

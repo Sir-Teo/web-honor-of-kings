@@ -1,0 +1,5327 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "id": "a52159d957e9f607:3849808461310187106",
+      "kind": "spring",
+      "team": "blue",
+      "camp": 1,
+      "cfgId": 21,
+      "difficulty": 1,
+      "localizedName": "Blue Base",
+      "sourceObjectName": "NoSeeSpringActor_Blue",
+      "position": {
+        "x": -55.20000076293945,
+        "y": 0.800000011920929,
+        "z": -55.09999656677246
+      },
+      "lane": null,
+      "nativeActorType": 2,
+      "nativeOrganType": 12,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_SPRING",
+      "nativeOrganPosition": 3,
+      "nativeOrganPositionEnum": "Base",
+      "nativeOrganBranch": 0,
+      "nativeOrganBranchEnum": "Null",
+      "nativeBattleOrder": 0,
+      "nativeBattleOrderDepend": [],
+      "protectionOrderForCurrentSimulator": null,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": null,
+      "manifest": null,
+      "renderQualitySlot": 4,
+      "registryResolved": false,
+      "packageObjectAvailable": false,
+      "rootPPtr": {
+        "fileKey": null,
+        "gameObjectPathId": null
+      },
+      "sourceProof": {
+        "componentPathId": "3849808461310187106",
+        "gameObjectPathId": "-3781260766958580502",
+        "transformPathId": "8692973736260263269",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Spring/Spring_Actorinfo",
+        "actorInfoKey": "75f8e0d707e9fded",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/spring/spring",
+        "prefabRegistryKey": "03ebb59931eef015"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:-8107573953511259175",
+      "kind": "tower",
+      "team": "blue",
+      "camp": 1,
+      "cfgId": 1690,
+      "difficulty": 1,
+      "localizedName": "Blue Outer Tower",
+      "sourceObjectName": "Tower_Blue_Up_newstyle_01",
+      "position": {
+        "x": -51.79999923706055,
+        "y": 0.0,
+        "z": 21.18000030517578
+      },
+      "lane": "top",
+      "nativeActorType": 2,
+      "nativeOrganType": 1,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_DEFENSE",
+      "nativeOrganPosition": 0,
+      "nativeOrganPositionEnum": "OutSide",
+      "nativeOrganBranch": 1,
+      "nativeOrganBranchEnum": "Up",
+      "nativeBattleOrder": 1,
+      "nativeBattleOrderDepend": [],
+      "protectionOrderForCurrentSimulator": 2,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "tower-blue",
+      "manifest": "/assets/native/entities/tower-blue/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "ae8a0f23fcb80ece",
+        "gameObjectPathId": "6499501633834262886"
+      },
+      "sourceProof": {
+        "componentPathId": "-8107573953511259175",
+        "gameObjectPathId": "-3005936397055914013",
+        "transformPathId": "2982482376359144284",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+        "actorInfoKey": "20886baaf2747976",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerblue_0_lod4",
+        "prefabRegistryKey": "ece1fbac1e7268ff"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:2088178642346998097",
+      "kind": "tower",
+      "team": "blue",
+      "camp": 1,
+      "cfgId": 1691,
+      "difficulty": 1,
+      "localizedName": "Blue Inner Tower",
+      "sourceObjectName": "Tower_Blue_Up_newstyle_02",
+      "position": {
+        "x": -51.09809875488281,
+        "y": 0.0,
+        "z": -7.1315999031066895
+      },
+      "lane": "top",
+      "nativeActorType": 2,
+      "nativeOrganType": 1,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_DEFENSE",
+      "nativeOrganPosition": 1,
+      "nativeOrganPositionEnum": "Middle",
+      "nativeOrganBranch": 1,
+      "nativeOrganBranchEnum": "Up",
+      "nativeBattleOrder": 2,
+      "nativeBattleOrderDepend": [
+        1
+      ],
+      "protectionOrderForCurrentSimulator": 1,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "tower-blue",
+      "manifest": "/assets/native/entities/tower-blue/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "ae8a0f23fcb80ece",
+        "gameObjectPathId": "6499501633834262886"
+      },
+      "sourceProof": {
+        "componentPathId": "2088178642346998097",
+        "gameObjectPathId": "-2084957981112360819",
+        "transformPathId": "9137602786996773006",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+        "actorInfoKey": "20886baaf2747976",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerblue_0_lod4",
+        "prefabRegistryKey": "ece1fbac1e7268ff"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:1207178609877315057",
+      "kind": "tower",
+      "team": "blue",
+      "camp": 1,
+      "cfgId": 1696,
+      "difficulty": 1,
+      "localizedName": "Blue Clash Lane High Ground Tower",
+      "sourceObjectName": "Tower_Blue_Up_newstyle_03",
+      "position": {
+        "x": -49.939998626708984,
+        "y": 0.0,
+        "z": -27.666000366210938
+      },
+      "lane": "top",
+      "nativeActorType": 2,
+      "nativeOrganType": 4,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_HighTower",
+      "nativeOrganPosition": 2,
+      "nativeOrganPositionEnum": "InSide",
+      "nativeOrganBranch": 1,
+      "nativeOrganBranchEnum": "Up",
+      "nativeBattleOrder": 3,
+      "nativeBattleOrderDepend": [
+        2
+      ],
+      "protectionOrderForCurrentSimulator": 0,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "tower-blue",
+      "manifest": "/assets/native/entities/tower-blue/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "ae8a0f23fcb80ece",
+        "gameObjectPathId": "6499501633834262886"
+      },
+      "sourceProof": {
+        "componentPathId": "1207178609877315057",
+        "gameObjectPathId": "-3905804122218612392",
+        "transformPathId": "-4759505923354081299",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+        "actorInfoKey": "20886baaf2747976",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerblue_0_lod4",
+        "prefabRegistryKey": "ece1fbac1e7268ff"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:8908339496905844469",
+      "kind": "tower",
+      "team": "blue",
+      "camp": 1,
+      "cfgId": 1690,
+      "difficulty": 1,
+      "localizedName": "Blue Outer Tower",
+      "sourceObjectName": "Tower_Blue_Mid_newstyle_01",
+      "position": {
+        "x": -11.848699569702148,
+        "y": 0.0,
+        "z": -9.015199661254883
+      },
+      "lane": "mid",
+      "nativeActorType": 2,
+      "nativeOrganType": 1,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_DEFENSE",
+      "nativeOrganPosition": 0,
+      "nativeOrganPositionEnum": "OutSide",
+      "nativeOrganBranch": 2,
+      "nativeOrganBranchEnum": "Mid",
+      "nativeBattleOrder": 4,
+      "nativeBattleOrderDepend": [],
+      "protectionOrderForCurrentSimulator": 2,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "tower-blue",
+      "manifest": "/assets/native/entities/tower-blue/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "ae8a0f23fcb80ece",
+        "gameObjectPathId": "6499501633834262886"
+      },
+      "sourceProof": {
+        "componentPathId": "8908339496905844469",
+        "gameObjectPathId": "-7517362680058630854",
+        "transformPathId": "-2810558669613436179",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+        "actorInfoKey": "20886baaf2747976",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerblue_0_lod4",
+        "prefabRegistryKey": "ece1fbac1e7268ff"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:2998234994484347093",
+      "kind": "tower",
+      "team": "blue",
+      "camp": 1,
+      "cfgId": 1691,
+      "difficulty": 1,
+      "localizedName": "Blue Inner Tower",
+      "sourceObjectName": "Tower_Blue_Mid_newstyle_02",
+      "position": {
+        "x": -19.95680046081543,
+        "y": 0.0,
+        "z": -22.637300491333008
+      },
+      "lane": "mid",
+      "nativeActorType": 2,
+      "nativeOrganType": 1,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_DEFENSE",
+      "nativeOrganPosition": 1,
+      "nativeOrganPositionEnum": "Middle",
+      "nativeOrganBranch": 2,
+      "nativeOrganBranchEnum": "Mid",
+      "nativeBattleOrder": 5,
+      "nativeBattleOrderDepend": [
+        4
+      ],
+      "protectionOrderForCurrentSimulator": 1,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "tower-blue",
+      "manifest": "/assets/native/entities/tower-blue/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "ae8a0f23fcb80ece",
+        "gameObjectPathId": "6499501633834262886"
+      },
+      "sourceProof": {
+        "componentPathId": "2998234994484347093",
+        "gameObjectPathId": "3954034946691383109",
+        "transformPathId": "-7399107964246430098",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+        "actorInfoKey": "20886baaf2747976",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerblue_0_lod4",
+        "prefabRegistryKey": "ece1fbac1e7268ff"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:6687698910877537844",
+      "kind": "tower",
+      "team": "blue",
+      "camp": 1,
+      "cfgId": 1697,
+      "difficulty": 1,
+      "localizedName": "Blue Mid Lane High Ground Tower",
+      "sourceObjectName": "Tower_Blue_Mid_newstyle_03",
+      "position": {
+        "x": -34.588199615478516,
+        "y": 0.0,
+        "z": -34.58649826049805
+      },
+      "lane": "mid",
+      "nativeActorType": 2,
+      "nativeOrganType": 4,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_HighTower",
+      "nativeOrganPosition": 2,
+      "nativeOrganPositionEnum": "InSide",
+      "nativeOrganBranch": 2,
+      "nativeOrganBranchEnum": "Mid",
+      "nativeBattleOrder": 6,
+      "nativeBattleOrderDepend": [
+        5
+      ],
+      "protectionOrderForCurrentSimulator": 0,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "tower-blue",
+      "manifest": "/assets/native/entities/tower-blue/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "ae8a0f23fcb80ece",
+        "gameObjectPathId": "6499501633834262886"
+      },
+      "sourceProof": {
+        "componentPathId": "6687698910877537844",
+        "gameObjectPathId": "-4485450543145660981",
+        "transformPathId": "8908436080872235268",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+        "actorInfoKey": "20886baaf2747976",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerblue_0_lod4",
+        "prefabRegistryKey": "ece1fbac1e7268ff"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:-3506227411556868512",
+      "kind": "tower",
+      "team": "blue",
+      "camp": 1,
+      "cfgId": 1690,
+      "difficulty": 1,
+      "localizedName": "Blue Outer Tower",
+      "sourceObjectName": "Tower_Blue_Down_newstyle_01",
+      "position": {
+        "x": 26.0,
+        "y": 0.0,
+        "z": -50.31999969482422
+      },
+      "lane": "bottom",
+      "nativeActorType": 2,
+      "nativeOrganType": 1,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_DEFENSE",
+      "nativeOrganPosition": 0,
+      "nativeOrganPositionEnum": "OutSide",
+      "nativeOrganBranch": 3,
+      "nativeOrganBranchEnum": "Down",
+      "nativeBattleOrder": 7,
+      "nativeBattleOrderDepend": [],
+      "protectionOrderForCurrentSimulator": 2,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "tower-blue",
+      "manifest": "/assets/native/entities/tower-blue/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "ae8a0f23fcb80ece",
+        "gameObjectPathId": "6499501633834262886"
+      },
+      "sourceProof": {
+        "componentPathId": "-3506227411556868512",
+        "gameObjectPathId": "3830928145620321699",
+        "transformPathId": "-7250485463496646528",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+        "actorInfoKey": "20886baaf2747976",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerblue_0_lod4",
+        "prefabRegistryKey": "ece1fbac1e7268ff"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:-882514569222223886",
+      "kind": "tower",
+      "team": "blue",
+      "camp": 1,
+      "cfgId": 1691,
+      "difficulty": 1,
+      "localizedName": "Blue Inner Tower",
+      "sourceObjectName": "Tower_Blue_Down_newstyle_02",
+      "position": {
+        "x": -2.799999952316284,
+        "y": 0.0,
+        "z": -49.79999923706055
+      },
+      "lane": "bottom",
+      "nativeActorType": 2,
+      "nativeOrganType": 1,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_DEFENSE",
+      "nativeOrganPosition": 1,
+      "nativeOrganPositionEnum": "Middle",
+      "nativeOrganBranch": 3,
+      "nativeOrganBranchEnum": "Down",
+      "nativeBattleOrder": 8,
+      "nativeBattleOrderDepend": [
+        7
+      ],
+      "protectionOrderForCurrentSimulator": 1,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "tower-blue",
+      "manifest": "/assets/native/entities/tower-blue/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "ae8a0f23fcb80ece",
+        "gameObjectPathId": "6499501633834262886"
+      },
+      "sourceProof": {
+        "componentPathId": "-882514569222223886",
+        "gameObjectPathId": "2088430488411095179",
+        "transformPathId": "5656213503507309133",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+        "actorInfoKey": "20886baaf2747976",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerblue_0_lod4",
+        "prefabRegistryKey": "ece1fbac1e7268ff"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:-4308514935974186011",
+      "kind": "tower",
+      "team": "blue",
+      "camp": 1,
+      "cfgId": 1698,
+      "difficulty": 1,
+      "localizedName": "Blue Farm Lane High Ground Tower",
+      "sourceObjectName": "Tower_Blue_Down_newstyle_03",
+      "position": {
+        "x": -27.666099548339844,
+        "y": 0.0,
+        "z": -49.939998626708984
+      },
+      "lane": "bottom",
+      "nativeActorType": 2,
+      "nativeOrganType": 4,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_HighTower",
+      "nativeOrganPosition": 2,
+      "nativeOrganPositionEnum": "InSide",
+      "nativeOrganBranch": 3,
+      "nativeOrganBranchEnum": "Down",
+      "nativeBattleOrder": 9,
+      "nativeBattleOrderDepend": [
+        8
+      ],
+      "protectionOrderForCurrentSimulator": 0,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "tower-blue",
+      "manifest": "/assets/native/entities/tower-blue/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "ae8a0f23fcb80ece",
+        "gameObjectPathId": "6499501633834262886"
+      },
+      "sourceProof": {
+        "componentPathId": "-4308514935974186011",
+        "gameObjectPathId": "4179488854077135230",
+        "transformPathId": "7826155032540756452",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+        "actorInfoKey": "20886baaf2747976",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerblue_0_lod4",
+        "prefabRegistryKey": "ece1fbac1e7268ff"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:-320679685972959828",
+      "kind": "base",
+      "team": "blue",
+      "camp": 1,
+      "cfgId": 92,
+      "difficulty": 1,
+      "localizedName": "Blue Base",
+      "sourceObjectName": "Crystal_Blue_newstyle",
+      "position": {
+        "x": -44.70000076293945,
+        "y": 0.0,
+        "z": -44.70000076293945
+      },
+      "lane": null,
+      "nativeActorType": 2,
+      "nativeOrganType": 2,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_BASE",
+      "nativeOrganPosition": 3,
+      "nativeOrganPositionEnum": "Base",
+      "nativeOrganBranch": 0,
+      "nativeOrganBranchEnum": "Null",
+      "nativeBattleOrder": 10,
+      "nativeBattleOrderDepend": [
+        3,
+        6,
+        9
+      ],
+      "protectionOrderForCurrentSimulator": null,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "station-blue",
+      "manifest": "/assets/native/entities/station-blue/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "452c7f8b3726a123",
+        "gameObjectPathId": "8205407647665235317"
+      },
+      "sourceProof": {
+        "componentPathId": "-320679685972959828",
+        "gameObjectPathId": "2436313245695839248",
+        "transformPathId": "4958737359347973150",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Crystal/Crystal_newstyle_Blue_Actorinfo",
+        "actorInfoKey": "e071fda1b2177941",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_stationblue_0_lod4",
+        "prefabRegistryKey": "edf41b295f6da590"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:7204860108304438846",
+      "kind": "spring-tower",
+      "team": "blue",
+      "camp": 1,
+      "cfgId": 44,
+      "difficulty": 1,
+      "localizedName": null,
+      "sourceObjectName": "Tower_Spring_Blue",
+      "position": {
+        "x": -58.900001525878906,
+        "y": 1.1200000047683716,
+        "z": -58.900001525878906
+      },
+      "lane": null,
+      "nativeActorType": 2,
+      "nativeOrganType": 13,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_SPRINGTOWER",
+      "nativeOrganPosition": 3,
+      "nativeOrganPositionEnum": "Base",
+      "nativeOrganBranch": 0,
+      "nativeOrganBranchEnum": "Null",
+      "nativeBattleOrder": 21,
+      "nativeBattleOrderDepend": [
+        10
+      ],
+      "protectionOrderForCurrentSimulator": null,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 1,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": null,
+      "manifest": null,
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "0ecf615edc561016",
+        "gameObjectPathId": "1375479975075243135"
+      },
+      "sourceProof": {
+        "componentPathId": "7204860108304438846",
+        "gameObjectPathId": "4818964719606593395",
+        "transformPathId": "-4879463190868341083",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_LuBanSuo_Actorinfo",
+        "actorInfoKey": "5775b48765f87bd2",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/pgd_vfx_lubansuo_blue_low",
+        "prefabRegistryKey": "e05002e0d220a070"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:8086319483101691951",
+      "kind": "spring",
+      "team": "red",
+      "camp": 2,
+      "cfgId": 35,
+      "difficulty": 1,
+      "localizedName": "Red Base",
+      "sourceObjectName": "NoSeeSpringActor_Red",
+      "position": {
+        "x": 55.14999771118164,
+        "y": 0.800000011920929,
+        "z": 55.19999885559082
+      },
+      "lane": null,
+      "nativeActorType": 2,
+      "nativeOrganType": 12,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_SPRING",
+      "nativeOrganPosition": 3,
+      "nativeOrganPositionEnum": "Base",
+      "nativeOrganBranch": 0,
+      "nativeOrganBranchEnum": "Null",
+      "nativeBattleOrder": 0,
+      "nativeBattleOrderDepend": [],
+      "protectionOrderForCurrentSimulator": null,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": null,
+      "manifest": null,
+      "renderQualitySlot": 4,
+      "registryResolved": false,
+      "packageObjectAvailable": false,
+      "rootPPtr": {
+        "fileKey": null,
+        "gameObjectPathId": null
+      },
+      "sourceProof": {
+        "componentPathId": "8086319483101691951",
+        "gameObjectPathId": "-8335933718150311418",
+        "transformPathId": "7215602495733352076",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Spring/Spring_Actorinfo",
+        "actorInfoKey": "75f8e0d707e9fded",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/spring/spring",
+        "prefabRegistryKey": "03ebb59931eef015"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:-5816658636143869940",
+      "kind": "tower",
+      "team": "red",
+      "camp": 2,
+      "cfgId": 1693,
+      "difficulty": 1,
+      "localizedName": "Red Outer Tower",
+      "sourceObjectName": "Tower_Red_Up_newstyle_01",
+      "position": {
+        "x": -21.18000030517578,
+        "y": 0.0,
+        "z": 51.79999923706055
+      },
+      "lane": "top",
+      "nativeActorType": 2,
+      "nativeOrganType": 1,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_DEFENSE",
+      "nativeOrganPosition": 0,
+      "nativeOrganPositionEnum": "OutSide",
+      "nativeOrganBranch": 1,
+      "nativeOrganBranchEnum": "Up",
+      "nativeBattleOrder": 11,
+      "nativeBattleOrderDepend": [
+        0
+      ],
+      "protectionOrderForCurrentSimulator": 2,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "tower-red",
+      "manifest": "/assets/native/entities/tower-red/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "c7e4622b75d5e60e",
+        "gameObjectPathId": "-2173335462797544078"
+      },
+      "sourceProof": {
+        "componentPathId": "-5816658636143869940",
+        "gameObjectPathId": "-5625354689114777180",
+        "transformPathId": "7646307343126841889",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+        "actorInfoKey": "6d3e0adcdfb20012",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerred_0_lod4",
+        "prefabRegistryKey": "01775e71b3d4018c"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:-3133776150401916379",
+      "kind": "tower",
+      "team": "red",
+      "camp": 2,
+      "cfgId": 1694,
+      "difficulty": 1,
+      "localizedName": "Red Inner Tower",
+      "sourceObjectName": "Tower_Red_Up_newstyle_02",
+      "position": {
+        "x": 2.799999952316284,
+        "y": 0.0,
+        "z": 49.79999923706055
+      },
+      "lane": "top",
+      "nativeActorType": 2,
+      "nativeOrganType": 1,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_DEFENSE",
+      "nativeOrganPosition": 1,
+      "nativeOrganPositionEnum": "Middle",
+      "nativeOrganBranch": 1,
+      "nativeOrganBranchEnum": "Up",
+      "nativeBattleOrder": 12,
+      "nativeBattleOrderDepend": [
+        11
+      ],
+      "protectionOrderForCurrentSimulator": 1,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "tower-red",
+      "manifest": "/assets/native/entities/tower-red/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "c7e4622b75d5e60e",
+        "gameObjectPathId": "-2173335462797544078"
+      },
+      "sourceProof": {
+        "componentPathId": "-3133776150401916379",
+        "gameObjectPathId": "4341944750059890757",
+        "transformPathId": "-6789943003399456543",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+        "actorInfoKey": "6d3e0adcdfb20012",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerred_0_lod4",
+        "prefabRegistryKey": "01775e71b3d4018c"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:151486029830931664",
+      "kind": "tower",
+      "team": "red",
+      "camp": 2,
+      "cfgId": 1699,
+      "difficulty": 1,
+      "localizedName": "Red Clash Lane High Ground Tower",
+      "sourceObjectName": "Tower_Red_Up_newstyle_03",
+      "position": {
+        "x": 27.600000381469727,
+        "y": 0.0,
+        "z": 49.900001525878906
+      },
+      "lane": "top",
+      "nativeActorType": 2,
+      "nativeOrganType": 4,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_HighTower",
+      "nativeOrganPosition": 2,
+      "nativeOrganPositionEnum": "InSide",
+      "nativeOrganBranch": 1,
+      "nativeOrganBranchEnum": "Up",
+      "nativeBattleOrder": 13,
+      "nativeBattleOrderDepend": [
+        12
+      ],
+      "protectionOrderForCurrentSimulator": 0,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "tower-red",
+      "manifest": "/assets/native/entities/tower-red/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "c7e4622b75d5e60e",
+        "gameObjectPathId": "-2173335462797544078"
+      },
+      "sourceProof": {
+        "componentPathId": "151486029830931664",
+        "gameObjectPathId": "4983076901226345045",
+        "transformPathId": "-8820195955044400193",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+        "actorInfoKey": "6d3e0adcdfb20012",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerred_0_lod4",
+        "prefabRegistryKey": "01775e71b3d4018c"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:-7832310673641418888",
+      "kind": "tower",
+      "team": "red",
+      "camp": 2,
+      "cfgId": 1693,
+      "difficulty": 1,
+      "localizedName": "Red Outer Tower",
+      "sourceObjectName": "Tower_Red_Mid_newstyle_01",
+      "position": {
+        "x": 11.848699569702148,
+        "y": 0.0,
+        "z": 9.015199661254883
+      },
+      "lane": "mid",
+      "nativeActorType": 2,
+      "nativeOrganType": 1,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_DEFENSE",
+      "nativeOrganPosition": 0,
+      "nativeOrganPositionEnum": "OutSide",
+      "nativeOrganBranch": 2,
+      "nativeOrganBranchEnum": "Mid",
+      "nativeBattleOrder": 14,
+      "nativeBattleOrderDepend": [
+        0
+      ],
+      "protectionOrderForCurrentSimulator": 2,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "tower-red",
+      "manifest": "/assets/native/entities/tower-red/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "c7e4622b75d5e60e",
+        "gameObjectPathId": "-2173335462797544078"
+      },
+      "sourceProof": {
+        "componentPathId": "-7832310673641418888",
+        "gameObjectPathId": "6032684403938830949",
+        "transformPathId": "6631819998691221890",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+        "actorInfoKey": "6d3e0adcdfb20012",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerred_0_lod4",
+        "prefabRegistryKey": "01775e71b3d4018c"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:2604385626873825265",
+      "kind": "tower",
+      "team": "red",
+      "camp": 2,
+      "cfgId": 1694,
+      "difficulty": 1,
+      "localizedName": "Red Inner Tower",
+      "sourceObjectName": "Tower_Red_Mid_newstyle_02",
+      "position": {
+        "x": 19.95680046081543,
+        "y": 0.0,
+        "z": 22.637300491333008
+      },
+      "lane": "mid",
+      "nativeActorType": 2,
+      "nativeOrganType": 1,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_DEFENSE",
+      "nativeOrganPosition": 1,
+      "nativeOrganPositionEnum": "Middle",
+      "nativeOrganBranch": 2,
+      "nativeOrganBranchEnum": "Mid",
+      "nativeBattleOrder": 15,
+      "nativeBattleOrderDepend": [
+        14
+      ],
+      "protectionOrderForCurrentSimulator": 1,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "tower-red",
+      "manifest": "/assets/native/entities/tower-red/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "c7e4622b75d5e60e",
+        "gameObjectPathId": "-2173335462797544078"
+      },
+      "sourceProof": {
+        "componentPathId": "2604385626873825265",
+        "gameObjectPathId": "-3499198978376153859",
+        "transformPathId": "-8850631116447460343",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+        "actorInfoKey": "6d3e0adcdfb20012",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerred_0_lod4",
+        "prefabRegistryKey": "01775e71b3d4018c"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:-2983791152544959591",
+      "kind": "tower",
+      "team": "red",
+      "camp": 2,
+      "cfgId": 16100,
+      "difficulty": 1,
+      "localizedName": "Red Mid Lane High Ground Tower",
+      "sourceObjectName": "Tower_Red_Mid_newstyle_03",
+      "position": {
+        "x": 34.588199615478516,
+        "y": 0.0,
+        "z": 34.58649826049805
+      },
+      "lane": "mid",
+      "nativeActorType": 2,
+      "nativeOrganType": 4,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_HighTower",
+      "nativeOrganPosition": 2,
+      "nativeOrganPositionEnum": "InSide",
+      "nativeOrganBranch": 2,
+      "nativeOrganBranchEnum": "Mid",
+      "nativeBattleOrder": 16,
+      "nativeBattleOrderDepend": [
+        15
+      ],
+      "protectionOrderForCurrentSimulator": 0,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "tower-red",
+      "manifest": "/assets/native/entities/tower-red/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "c7e4622b75d5e60e",
+        "gameObjectPathId": "-2173335462797544078"
+      },
+      "sourceProof": {
+        "componentPathId": "-2983791152544959591",
+        "gameObjectPathId": "128772040611376402",
+        "transformPathId": "-8926209812837036643",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+        "actorInfoKey": "6d3e0adcdfb20012",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerred_0_lod4",
+        "prefabRegistryKey": "01775e71b3d4018c"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:-548499857519292403",
+      "kind": "tower",
+      "team": "red",
+      "camp": 2,
+      "cfgId": 1693,
+      "difficulty": 1,
+      "localizedName": "Red Outer Tower",
+      "sourceObjectName": "Tower_Red_Down_newstyle_01",
+      "position": {
+        "x": 50.31999969482422,
+        "y": 0.0,
+        "z": -26.0
+      },
+      "lane": "bottom",
+      "nativeActorType": 2,
+      "nativeOrganType": 1,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_DEFENSE",
+      "nativeOrganPosition": 0,
+      "nativeOrganPositionEnum": "OutSide",
+      "nativeOrganBranch": 3,
+      "nativeOrganBranchEnum": "Down",
+      "nativeBattleOrder": 17,
+      "nativeBattleOrderDepend": [
+        0
+      ],
+      "protectionOrderForCurrentSimulator": 2,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "tower-red",
+      "manifest": "/assets/native/entities/tower-red/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "c7e4622b75d5e60e",
+        "gameObjectPathId": "-2173335462797544078"
+      },
+      "sourceProof": {
+        "componentPathId": "-548499857519292403",
+        "gameObjectPathId": "3826703027008416987",
+        "transformPathId": "7678615209864469545",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+        "actorInfoKey": "6d3e0adcdfb20012",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerred_0_lod4",
+        "prefabRegistryKey": "01775e71b3d4018c"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:4157809161753474639",
+      "kind": "tower",
+      "team": "red",
+      "camp": 2,
+      "cfgId": 1694,
+      "difficulty": 1,
+      "localizedName": "Red Inner Tower",
+      "sourceObjectName": "Tower_Red_Down_newstyle_02",
+      "position": {
+        "x": 51.09809875488281,
+        "y": 0.0,
+        "z": 7.1315999031066895
+      },
+      "lane": "bottom",
+      "nativeActorType": 2,
+      "nativeOrganType": 1,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_DEFENSE",
+      "nativeOrganPosition": 1,
+      "nativeOrganPositionEnum": "Middle",
+      "nativeOrganBranch": 3,
+      "nativeOrganBranchEnum": "Down",
+      "nativeBattleOrder": 18,
+      "nativeBattleOrderDepend": [
+        17
+      ],
+      "protectionOrderForCurrentSimulator": 1,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "tower-red",
+      "manifest": "/assets/native/entities/tower-red/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "c7e4622b75d5e60e",
+        "gameObjectPathId": "-2173335462797544078"
+      },
+      "sourceProof": {
+        "componentPathId": "4157809161753474639",
+        "gameObjectPathId": "2550027077032158525",
+        "transformPathId": "8896168526791677577",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+        "actorInfoKey": "6d3e0adcdfb20012",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerred_0_lod4",
+        "prefabRegistryKey": "01775e71b3d4018c"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:-1627344586213901654",
+      "kind": "tower",
+      "team": "red",
+      "camp": 2,
+      "cfgId": 16101,
+      "difficulty": 1,
+      "localizedName": "Red Farm Lane High Ground Tower",
+      "sourceObjectName": "Tower_Red_Down_newstyle_03",
+      "position": {
+        "x": 49.95000076293945,
+        "y": 0.0,
+        "z": 27.666000366210938
+      },
+      "lane": "bottom",
+      "nativeActorType": 2,
+      "nativeOrganType": 4,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_HighTower",
+      "nativeOrganPosition": 2,
+      "nativeOrganPositionEnum": "InSide",
+      "nativeOrganBranch": 3,
+      "nativeOrganBranchEnum": "Down",
+      "nativeBattleOrder": 19,
+      "nativeBattleOrderDepend": [
+        18
+      ],
+      "protectionOrderForCurrentSimulator": 0,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "tower-red",
+      "manifest": "/assets/native/entities/tower-red/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "c7e4622b75d5e60e",
+        "gameObjectPathId": "-2173335462797544078"
+      },
+      "sourceProof": {
+        "componentPathId": "-1627344586213901654",
+        "gameObjectPathId": "6476739570323780267",
+        "transformPathId": "-777710484904015999",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+        "actorInfoKey": "6d3e0adcdfb20012",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerred_0_lod4",
+        "prefabRegistryKey": "01775e71b3d4018c"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:1126808523397987941",
+      "kind": "base",
+      "team": "red",
+      "camp": 2,
+      "cfgId": 95,
+      "difficulty": 1,
+      "localizedName": "Red Base",
+      "sourceObjectName": "Crystal_Red_newstyle",
+      "position": {
+        "x": 44.70000076293945,
+        "y": 0.0,
+        "z": 44.70000076293945
+      },
+      "lane": null,
+      "nativeActorType": 2,
+      "nativeOrganType": 2,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_BASE",
+      "nativeOrganPosition": 3,
+      "nativeOrganPositionEnum": "Base",
+      "nativeOrganBranch": 0,
+      "nativeOrganBranchEnum": "Null",
+      "nativeBattleOrder": 20,
+      "nativeBattleOrderDepend": [
+        13,
+        16,
+        19
+      ],
+      "protectionOrderForCurrentSimulator": null,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": "station-red",
+      "manifest": "/assets/native/entities/station-red/manifest.json",
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "5b55636fe94a4d42",
+        "gameObjectPathId": "6184023372934816797"
+      },
+      "sourceProof": {
+        "componentPathId": "1126808523397987941",
+        "gameObjectPathId": "-3205767996617775198",
+        "transformPathId": "1989206666493694107",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Crystal/Crystal_newstyle_Red_Actorinfo",
+        "actorInfoKey": "ad6c4eae1f14e8f8",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_stationred_0_lod4",
+        "prefabRegistryKey": "e0a66873f266ba73"
+      }
+    },
+    {
+      "id": "a52159d957e9f607:218878655255731250",
+      "kind": "spring-tower",
+      "team": "red",
+      "camp": 2,
+      "cfgId": 46,
+      "difficulty": 1,
+      "localizedName": null,
+      "sourceObjectName": "Tower_Spring_Red",
+      "position": {
+        "x": 58.900001525878906,
+        "y": 1.1200000047683716,
+        "z": 58.900001525878906
+      },
+      "lane": null,
+      "nativeActorType": 2,
+      "nativeOrganType": 13,
+      "nativeOrganTypeEnum": "RES_ORGAN_TYPE_SPRINGTOWER",
+      "nativeOrganPosition": 3,
+      "nativeOrganPositionEnum": "Base",
+      "nativeOrganBranch": 0,
+      "nativeOrganBranchEnum": "Null",
+      "nativeBattleOrder": 22,
+      "nativeBattleOrderDepend": [
+        20
+      ],
+      "protectionOrderForCurrentSimulator": null,
+      "activeSelf": true,
+      "activeInSerializedHierarchy": true,
+      "componentEnabled": true,
+      "actorScale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rawFlags": {
+        "Invincible": 1,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1,
+        "PathIndex": 0
+      },
+      "templateId": null,
+      "manifest": null,
+      "renderQualitySlot": 4,
+      "registryResolved": true,
+      "packageObjectAvailable": true,
+      "rootPPtr": {
+        "fileKey": "fc146c78eefbf5d1",
+        "gameObjectPathId": "-5064640154395068669"
+      },
+      "sourceProof": {
+        "componentPathId": "218878655255731250",
+        "gameObjectPathId": "-7269468810729582694",
+        "transformPathId": "-4442249694210188991",
+        "sceneFileKey": "a52159d957e9f607",
+        "sceneFileSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+        "actorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_MoDao_Actorinfo",
+        "actorInfoKey": "2216bbd5f03db0bd",
+        "canonicalPrefabPath": "shared/prefab_characters/prefab_organ/pgd_vfx_sculpture_red_low",
+        "prefabRegistryKey": "ff68aa704d054f9d"
+      }
+    }
+  ],
+  "sourceDetails": [
+    {
+      "profileId": "a52159d957e9f607:3849808461310187106",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-3781260766958580502"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 21,
+        "CmpType": 1,
+        "BattleOrder": 0,
+        "BattleOrderDepend": [],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 3,
+        "theOrganBranch": 0,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -55.20000076293945
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.800000011920929
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -55.09999656677246
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "8692973736260263269",
+          "gameObjectPathId": "-3781260766958580502",
+          "name": "NoSeeSpringActor_Blue",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 7.0,
+            "y": 0.0,
+            "z": -69.69999694824219
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-2675879848862618738",
+          "gameObjectPathId": "5667383439798884807",
+          "name": "SpeedUp",
+          "activeSelf": true,
+          "localPosition": {
+            "x": -62.20000076293945,
+            "y": 0.800000011920929,
+            "z": 14.600000381469727
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-9100071445125176230",
+          "gameObjectPathId": "8873591031965222871",
+          "name": "Xiagu_Tongyong_Design_5%",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:-8107573953511259175",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-3005936397055914013"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 1690,
+        "CmpType": 1,
+        "BattleOrder": 1,
+        "BattleOrderDepend": [],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 0,
+        "theOrganBranch": 1,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          0.025269753051581745,
+          0.0,
+          -0.9996806544697776,
+          -51.79999923706055
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.9996806544697776,
+          0.0,
+          0.025269753051581745,
+          21.18000030517578
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "2982482376359144284",
+          "gameObjectPathId": "-3005936397055914013",
+          "name": "Tower_Blue_Up_newstyle_01",
+          "activeSelf": true,
+          "localPosition": {
+            "x": -51.79999923706055,
+            "y": 0.0,
+            "z": 21.18000030517578
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.6981154084205627,
+            "z": 0.0,
+            "w": -0.7159852385520935
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:2088178642346998097",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-2084957981112360819"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 1691,
+        "CmpType": 1,
+        "BattleOrder": 2,
+        "BattleOrderDepend": [
+          1
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 1,
+        "theOrganBranch": 1,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          0.003224362211284415,
+          0.0,
+          -0.9999948377693215,
+          -51.09809875488281
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.9999948377693215,
+          0.0,
+          0.003224362211284415,
+          -7.1315999031066895
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "9137602786996773006",
+          "gameObjectPathId": "-2084957981112360819",
+          "name": "Tower_Blue_Up_newstyle_02",
+          "activeSelf": true,
+          "localPosition": {
+            "x": -51.09809875488281,
+            "y": 0.0,
+            "z": -7.1315999031066895
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.7059658765792847,
+            "z": 0.0,
+            "w": -0.7082458734512329
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:1207178609877315057",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-3905804122218612392"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 1696,
+        "CmpType": 1,
+        "BattleOrder": 3,
+        "BattleOrderDepend": [
+          2
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 2,
+        "theOrganBranch": 1,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          0.0032238576493906356,
+          0.0,
+          -0.9999947789803109,
+          -49.939998626708984
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.9999949577933223,
+          0.0,
+          0.0032238570729200343,
+          -27.666000366210938
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-4759505923354081299",
+          "gameObjectPathId": "-3905804122218612392",
+          "name": "Tower_Blue_Up_newstyle_03",
+          "activeSelf": true,
+          "localPosition": {
+            "x": -49.939998626708984,
+            "y": 0.0,
+            "z": -27.666000366210938
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.705966055393219,
+            "z": 0.0,
+            "w": -0.7082456946372986
+          },
+          "localScale": {
+            "x": 1.0000001192092896,
+            "y": 1.0,
+            "z": 0.9999999403953552
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:8908339496905844469",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-7517362680058630854"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 1690,
+        "CmpType": 1,
+        "BattleOrder": 4,
+        "BattleOrderDepend": [],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 0,
+        "theOrganBranch": 2,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          0.7095010030921269,
+          0.0,
+          -0.7047044635586097,
+          -11.848699569702148
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.7047044635586097,
+          0.0,
+          0.7095010030921269,
+          -9.015199661254883
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-2810558669613436179",
+          "gameObjectPathId": "-7517362680058630854",
+          "name": "Tower_Blue_Mid_newstyle_01",
+          "activeSelf": true,
+          "localPosition": {
+            "x": -11.848699569702148,
+            "y": 0.0,
+            "z": -9.015199661254883
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": -0.38111612200737,
+            "z": 0.0,
+            "w": 0.9245272278785706
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:2998234994484347093",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "3954034946691383109"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 1691,
+        "CmpType": 1,
+        "BattleOrder": 5,
+        "BattleOrderDepend": [
+          4
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 1,
+        "theOrganBranch": 2,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          0.7118419521501931,
+          0.0,
+          -0.7023396997728959,
+          -19.95680046081543
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.7023396997728959,
+          0.0,
+          0.7118419521501931,
+          -22.637300491333008
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-7399107964246430098",
+          "gameObjectPathId": "3954034946691383109",
+          "name": "Tower_Blue_Mid_newstyle_02",
+          "activeSelf": true,
+          "localPosition": {
+            "x": -19.95680046081543,
+            "y": 0.0,
+            "z": -22.637300491333008
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": -0.3795774281024933,
+            "z": 0.0,
+            "w": 0.9251599907875061
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:6687698910877537844",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-4485450543145660981"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 1697,
+        "CmpType": 1,
+        "BattleOrder": 6,
+        "BattleOrderDepend": [
+          5
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 2,
+        "theOrganBranch": 2,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          0.6619122341247898,
+          0.0,
+          -0.7495815062664235,
+          -34.588199615478516
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.7495816849805812,
+          0.0,
+          0.6619120763126531,
+          -34.58649826049805
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "8908436080872235268",
+          "gameObjectPathId": "-4485450543145660981",
+          "name": "Tower_Blue_Mid_newstyle_03",
+          "activeSelf": true,
+          "localPosition": {
+            "x": -34.588199615478516,
+            "y": 0.0,
+            "z": -34.58649826049805
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.4111495614051819,
+            "z": 0.0,
+            "w": -0.9115679264068604
+          },
+          "localScale": {
+            "x": 1.000000238418579,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:-3506227411556868512",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "3830928145620321699"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 1690,
+        "CmpType": 1,
+        "BattleOrder": 7,
+        "BattleOrderDepend": [],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 0,
+        "theOrganBranch": 3,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          0.9999955022473881,
+          0.0,
+          0.002999247380449488,
+          26.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.002999247380449488,
+          0.0,
+          0.9999955022473881,
+          -50.31999969482422
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-7250485463496646528",
+          "gameObjectPathId": "3830928145620321699",
+          "name": "Tower_Blue_Down_newstyle_01",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 26.0,
+            "y": 0.0,
+            "z": -50.31999969482422
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.001499625388532877,
+            "z": 0.0,
+            "w": 0.9999988675117493
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:-882514569222223886",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "2088430488411095179"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 1691,
+        "CmpType": 1,
+        "BattleOrder": 8,
+        "BattleOrderDepend": [
+          7
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 1,
+        "theOrganBranch": 3,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          0.9999468480055038,
+          0.0,
+          0.010310245538335094,
+          -2.799999952316284
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.010310245538335094,
+          0.0,
+          0.9999468480055038,
+          -49.79999923706055
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "5656213503507309133",
+          "gameObjectPathId": "2088430488411095179",
+          "name": "Tower_Blue_Down_newstyle_02",
+          "activeSelf": true,
+          "localPosition": {
+            "x": -2.799999952316284,
+            "y": 0.0,
+            "z": -49.79999923706055
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.005155191291123629,
+            "z": 0.0,
+            "w": 0.9999867081642151
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:-4308514935974186011",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "4179488854077135230"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 1698,
+        "CmpType": 1,
+        "BattleOrder": 9,
+        "BattleOrderDepend": [
+          8
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 2,
+        "theOrganBranch": 3,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          0.9999173097551405,
+          0.0,
+          -0.012859768610775257,
+          -27.666099548339844
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.012859768610775257,
+          0.0,
+          0.9999173097551405,
+          -49.939998626708984
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "7826155032540756452",
+          "gameObjectPathId": "4179488854077135230",
+          "name": "Tower_Blue_Down_newstyle_03",
+          "activeSelf": true,
+          "localPosition": {
+            "x": -27.666099548339844,
+            "y": 0.0,
+            "z": -49.939998626708984
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0064300172962248325,
+            "z": 0.0,
+            "w": -0.9999793171882629
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:-320679685972959828",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "2436313245695839248"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 92,
+        "CmpType": 1,
+        "BattleOrder": 10,
+        "BattleOrderDepend": [
+          3,
+          6,
+          9
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 3,
+        "theOrganBranch": 0,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -44.70000076293945
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -44.70000076293945
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "4958737359347973150",
+          "gameObjectPathId": "2436313245695839248",
+          "name": "Crystal_Blue_newstyle",
+          "activeSelf": true,
+          "localPosition": {
+            "x": -44.70000076293945,
+            "y": 0.0,
+            "z": -44.70000076293945
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "2739558345793260737",
+          "gameObjectPathId": "-8693155981809250749",
+          "name": "Xiagu_Tongyong_Crystal_5%",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:7204860108304438846",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "4818964719606593395"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 44,
+        "CmpType": 1,
+        "BattleOrder": 21,
+        "BattleOrderDepend": [
+          10
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 3,
+        "theOrganBranch": 0,
+        "Invincible": 1,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -58.900001525878906
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.1200000047683716
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -58.900001525878906
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-4879463190868341083",
+          "gameObjectPathId": "4818964719606593395",
+          "name": "Tower_Spring_Blue",
+          "activeSelf": true,
+          "localPosition": {
+            "x": -58.900001525878906,
+            "y": 1.1200000047683716,
+            "z": -58.900001525878906
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:8086319483101691951",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-8335933718150311418"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 35,
+        "CmpType": 2,
+        "BattleOrder": 0,
+        "BattleOrderDepend": [],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 3,
+        "theOrganBranch": 0,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          55.14999771118164
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.800000011920929
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          55.19999885559082
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "7215602495733352076",
+          "gameObjectPathId": "-8335933718150311418",
+          "name": "NoSeeSpringActor_Red",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 117.3499984741211,
+            "y": 0.0,
+            "z": 40.599998474121094
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-2675879848862618738",
+          "gameObjectPathId": "5667383439798884807",
+          "name": "SpeedUp",
+          "activeSelf": true,
+          "localPosition": {
+            "x": -62.20000076293945,
+            "y": 0.800000011920929,
+            "z": 14.600000381469727
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-9100071445125176230",
+          "gameObjectPathId": "8873591031965222871",
+          "name": "Xiagu_Tongyong_Design_5%",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:-5816658636143869940",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-5625354689114777180"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 1693,
+        "CmpType": 2,
+        "BattleOrder": 11,
+        "BattleOrderDepend": [
+          0
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 0,
+        "theOrganBranch": 1,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          -1.0,
+          0.0,
+          -8.742277657347586e-08,
+          -21.18000030517578
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          8.742277657347586e-08,
+          0.0,
+          -1.0,
+          51.79999923706055
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "7646307343126841889",
+          "gameObjectPathId": "-5625354689114777180",
+          "name": "Tower_Red_Up_newstyle_01",
+          "activeSelf": true,
+          "localPosition": {
+            "x": -21.18000030517578,
+            "y": 0.0,
+            "z": 51.79999923706055
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 1.0,
+            "z": 0.0,
+            "w": -4.371138828673793e-08
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:-3133776150401916379",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "4341944750059890757"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 1694,
+        "CmpType": 2,
+        "BattleOrder": 12,
+        "BattleOrderDepend": [
+          11
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 1,
+        "theOrganBranch": 1,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          -1.0,
+          0.0,
+          -8.742277657347586e-08,
+          2.799999952316284
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          8.742277657347586e-08,
+          0.0,
+          -1.0,
+          49.79999923706055
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6789943003399456543",
+          "gameObjectPathId": "4341944750059890757",
+          "name": "Tower_Red_Up_newstyle_02",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 2.799999952316284,
+            "y": 0.0,
+            "z": 49.79999923706055
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 1.0,
+            "z": 0.0,
+            "w": -4.371138828673793e-08
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:151486029830931664",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "4983076901226345045"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 1699,
+        "CmpType": 2,
+        "BattleOrder": 13,
+        "BattleOrderDepend": [
+          12
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 2,
+        "theOrganBranch": 1,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          -1.0,
+          0.0,
+          -8.742277657347586e-08,
+          27.600000381469727
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          8.742277657347586e-08,
+          0.0,
+          -1.0,
+          49.900001525878906
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-8820195955044400193",
+          "gameObjectPathId": "4983076901226345045",
+          "name": "Tower_Red_Up_newstyle_03",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 27.600000381469727,
+            "y": 0.0,
+            "z": 49.900001525878906
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 1.0,
+            "z": 0.0,
+            "w": -4.371138828673793e-08
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:-7832310673641418888",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "6032684403938830949"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 1693,
+        "CmpType": 2,
+        "BattleOrder": 14,
+        "BattleOrderDepend": [
+          0
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 0,
+        "theOrganBranch": 2,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          -0.7071068125520402,
+          0.0,
+          0.7071068487086123,
+          11.848699569702148
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.7071067644149073,
+          0.0,
+          -0.707106896845751,
+          9.015199661254883
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "6631819998691221890",
+          "gameObjectPathId": "6032684403938830949",
+          "name": "Tower_Red_Mid_newstyle_01",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 11.848699569702148,
+            "y": 0.0,
+            "z": 9.015199661254883
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.9238795638084412,
+            "z": 0.0,
+            "w": 0.3826834559440613
+          },
+          "localScale": {
+            "x": 0.9999998807907104,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:2604385626873825265",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-3499198978376153859"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 1694,
+        "CmpType": 2,
+        "BattleOrder": 15,
+        "BattleOrderDepend": [
+          14
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 1,
+        "theOrganBranch": 2,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          -0.707106896845751,
+          0.0,
+          0.7071068487086123,
+          19.95680046081543
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.7071068487086123,
+          0.0,
+          -0.707106896845751,
+          22.637300491333008
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-8850631116447460343",
+          "gameObjectPathId": "-3499198978376153859",
+          "name": "Tower_Red_Mid_newstyle_02",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 19.95680046081543,
+            "y": 0.0,
+            "z": 22.637300491333008
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.9238795638084412,
+            "z": 0.0,
+            "w": 0.3826834559440613
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:-2983791152544959591",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "128772040611376402"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 16100,
+        "CmpType": 2,
+        "BattleOrder": 16,
+        "BattleOrderDepend": [
+          15
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 2,
+        "theOrganBranch": 2,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          -0.707106896845751,
+          0.0,
+          0.7071068487086123,
+          34.588199615478516
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.7071068487086123,
+          0.0,
+          -0.707106896845751,
+          34.58649826049805
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-8926209812837036643",
+          "gameObjectPathId": "128772040611376402",
+          "name": "Tower_Red_Mid_newstyle_03",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 34.588199615478516,
+            "y": 0.0,
+            "z": 34.58649826049805
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.9238795638084412,
+            "z": 0.0,
+            "w": 0.3826834559440613
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:-548499857519292403",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "3826703027008416987"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 1693,
+        "CmpType": 2,
+        "BattleOrder": 17,
+        "BattleOrderDepend": [
+          0
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 0,
+        "theOrganBranch": 3,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          -1.343588404682268e-07,
+          0.0,
+          1.000000015149551,
+          50.31999969482422
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -1.000000015149551,
+          0.0,
+          -1.343588404682268e-07,
+          -26.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "7678615209864469545",
+          "gameObjectPathId": "3826703027008416987",
+          "name": "Tower_Red_Down_newstyle_01",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 50.31999969482422,
+            "y": 0.0,
+            "z": -26.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.7071068286895752,
+            "z": 0.0,
+            "w": 0.7071068286895752
+          },
+          "localScale": {
+            "x": 0.9999998807907104,
+            "y": 1.0,
+            "z": 0.9999998807907104
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:4157809161753474639",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "2550027077032158525"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 1694,
+        "CmpType": 2,
+        "BattleOrder": 18,
+        "BattleOrderDepend": [
+          17
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 1,
+        "theOrganBranch": 3,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          -1.3435885648505064e-07,
+          0.0,
+          1.0000001343588565,
+          51.09809875488281
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -1.0000001343588565,
+          0.0,
+          -1.3435885648505064e-07,
+          7.1315999031066895
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "8896168526791677577",
+          "gameObjectPathId": "2550027077032158525",
+          "name": "Tower_Red_Down_newstyle_02",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 51.09809875488281,
+            "y": 0.0,
+            "z": 7.1315999031066895
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.7071068286895752,
+            "z": 0.0,
+            "w": 0.7071068286895752
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:-1627344586213901654",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "6476739570323780267"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 16101,
+        "CmpType": 2,
+        "BattleOrder": 19,
+        "BattleOrderDepend": [
+          18
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 2,
+        "theOrganBranch": 3,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          -1.3435885648505064e-07,
+          0.0,
+          1.0000001343588565,
+          49.95000076293945
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -1.0000001343588565,
+          0.0,
+          -1.3435885648505064e-07,
+          27.666000366210938
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-777710484904015999",
+          "gameObjectPathId": "6476739570323780267",
+          "name": "Tower_Red_Down_newstyle_03",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 49.95000076293945,
+            "y": 0.0,
+            "z": 27.666000366210938
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.7071068286895752,
+            "z": 0.0,
+            "w": 0.7071068286895752
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:1126808523397987941",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-3205767996617775198"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 95,
+        "CmpType": 2,
+        "BattleOrder": 20,
+        "BattleOrderDepend": [
+          13,
+          16,
+          19
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 3,
+        "theOrganBranch": 0,
+        "Invincible": 0,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          44.70000076293945
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          44.70000076293945
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "1989206666493694107",
+          "gameObjectPathId": "-3205767996617775198",
+          "name": "Crystal_Red_newstyle",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 44.70000076293945,
+            "y": 0.0,
+            "z": 44.70000076293945
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "2739558345793260737",
+          "gameObjectPathId": "-8693155981809250749",
+          "name": "Xiagu_Tongyong_Crystal_5%",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "profileId": "a52159d957e9f607:218878655255731250",
+      "rawActorConfig": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-7269468810729582694"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "5337544750557038848"
+        },
+        "m_Name": "",
+        "ActorType": 2,
+        "ConfigID": 46,
+        "CmpType": 2,
+        "BattleOrder": 22,
+        "BattleOrderDepend": [
+          20
+        ],
+        "Scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "PathIndex": 0,
+        "theOrganPos": 3,
+        "theOrganBranch": 0,
+        "Invincible": 1,
+        "CampValideSpawn": 0,
+        "CanMovable": 1,
+        "isStatic": 1
+      },
+      "worldMatrixColumnVector": [
+        [
+          -1.0,
+          0.0,
+          -8.742277657347586e-08,
+          58.900001525878906
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.1200000047683716
+        ],
+        [
+          8.742277657347586e-08,
+          0.0,
+          -1.0,
+          58.900001525878906
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "transformAncestry": [
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-4442249694210188991",
+          "gameObjectPathId": "-7269468810729582694",
+          "name": "Tower_Spring_Red",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 58.900001525878906,
+            "y": 1.1200000047683716,
+            "z": 58.900001525878906
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 1.0,
+            "z": 0.0,
+            "w": -4.371138828673793e-08
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6028704960748669900",
+          "gameObjectPathId": "-5951129905206614949",
+          "name": "Xiagu_Tongyong_Tower_5%2",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        {
+          "fileKey": "a52159d957e9f607",
+          "transformPathId": "-6730996797422068528",
+          "gameObjectPathId": "-929269688442613172",
+          "name": "PVP_16_Design_",
+          "activeSelf": true,
+          "localPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "localRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "localScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ]
+    }
+  ],
+  "sourceEnums": {
+    "RES_ORGAN_TYPE": {
+      "typeDefinitionIndex": 15813,
+      "namespace": "ResData",
+      "values": {
+        "RES_ORGAN_TYPE_DEFENSE": {
+          "value": 1,
+          "metadataFieldIndex": 110306,
+          "defaultByteOffset": 29292471,
+          "encodedHex": "02"
+        },
+        "RES_ORGAN_TYPE_BASE": {
+          "value": 2,
+          "metadataFieldIndex": 110307,
+          "defaultByteOffset": 29292472,
+          "encodedHex": "04"
+        },
+        "RES_ORGAN_TYPE_BARRACKS": {
+          "value": 3,
+          "metadataFieldIndex": 110308,
+          "defaultByteOffset": 29292473,
+          "encodedHex": "06"
+        },
+        "RES_ORGAN_TYPE_HighTower": {
+          "value": 4,
+          "metadataFieldIndex": 110309,
+          "defaultByteOffset": 29292474,
+          "encodedHex": "08"
+        },
+        "RES_ORGAN_TYPE_IncomeOrgan": {
+          "value": 9,
+          "metadataFieldIndex": 110310,
+          "defaultByteOffset": 29292475,
+          "encodedHex": "12"
+        },
+        "RES_ORGAN_TYPE_PortalOrgan": {
+          "value": 10,
+          "metadataFieldIndex": 110311,
+          "defaultByteOffset": 29292476,
+          "encodedHex": "14"
+        },
+        "RES_ORGAN_TYPE_TRIGGER": {
+          "value": 11,
+          "metadataFieldIndex": 110312,
+          "defaultByteOffset": 29292477,
+          "encodedHex": "16"
+        },
+        "RES_ORGAN_TYPE_SPRING": {
+          "value": 12,
+          "metadataFieldIndex": 110313,
+          "defaultByteOffset": 29292478,
+          "encodedHex": "18"
+        },
+        "RES_ORGAN_TYPE_SPRINGTOWER": {
+          "value": 13,
+          "metadataFieldIndex": 110314,
+          "defaultByteOffset": 29292479,
+          "encodedHex": "1a"
+        },
+        "RES_ORGAN_TYPE_OCCUPYTOWER": {
+          "value": 14,
+          "metadataFieldIndex": 110315,
+          "defaultByteOffset": 29292480,
+          "encodedHex": "1c"
+        },
+        "RES_ORGAN_TYPE_PORTALDEST": {
+          "value": 15,
+          "metadataFieldIndex": 110316,
+          "defaultByteOffset": 29292481,
+          "encodedHex": "1e"
+        },
+        "RES_ORGAN_TYPE_CALLORGAN": {
+          "value": 16,
+          "metadataFieldIndex": 110317,
+          "defaultByteOffset": 29292482,
+          "encodedHex": "20"
+        },
+        "RES_ORGAN_TYPE_MAX": {
+          "value": 17,
+          "metadataFieldIndex": 110318,
+          "defaultByteOffset": 29292483,
+          "encodedHex": "22"
+        }
+      }
+    },
+    "COM_PLAYERCAMP": {
+      "typeDefinitionIndex": 17018,
+      "namespace": "CSProtocol",
+      "values": {
+        "COM_PLAYERCAMP_MID": {
+          "value": 0,
+          "metadataFieldIndex": 138130,
+          "defaultByteOffset": 29329160,
+          "encodedHex": "00"
+        },
+        "COM_PLAYERCAMP_1": {
+          "value": 1,
+          "metadataFieldIndex": 138131,
+          "defaultByteOffset": 29329161,
+          "encodedHex": "02"
+        },
+        "COM_PLAYERCAMP_2": {
+          "value": 2,
+          "metadataFieldIndex": 138132,
+          "defaultByteOffset": 29329162,
+          "encodedHex": "04"
+        },
+        "COM_PLAYERCAMP_3": {
+          "value": 3,
+          "metadataFieldIndex": 138133,
+          "defaultByteOffset": 29329163,
+          "encodedHex": "06"
+        },
+        "COM_PLAYERCAMP_4": {
+          "value": 4,
+          "metadataFieldIndex": 138134,
+          "defaultByteOffset": 29329164,
+          "encodedHex": "08"
+        },
+        "COM_PLAYERCAMP_5": {
+          "value": 5,
+          "metadataFieldIndex": 138135,
+          "defaultByteOffset": 29329165,
+          "encodedHex": "0a"
+        },
+        "COM_PLAYERCAMP_6": {
+          "value": 6,
+          "metadataFieldIndex": 138136,
+          "defaultByteOffset": 29329166,
+          "encodedHex": "0c"
+        },
+        "COM_PLAYERCAMP_7": {
+          "value": 7,
+          "metadataFieldIndex": 138137,
+          "defaultByteOffset": 29329167,
+          "encodedHex": "0e"
+        },
+        "COM_PLAYERCAMP_8": {
+          "value": 8,
+          "metadataFieldIndex": 138138,
+          "defaultByteOffset": 29329168,
+          "encodedHex": "10"
+        },
+        "COM_PLAYERCAMP_9": {
+          "value": 9,
+          "metadataFieldIndex": 138139,
+          "defaultByteOffset": 29329169,
+          "encodedHex": "12"
+        },
+        "COM_PLAYERCAMP_10": {
+          "value": 10,
+          "metadataFieldIndex": 138140,
+          "defaultByteOffset": 29329170,
+          "encodedHex": "14"
+        },
+        "COM_PLAYERCAMP_11": {
+          "value": 11,
+          "metadataFieldIndex": 138141,
+          "defaultByteOffset": 29329171,
+          "encodedHex": "16"
+        },
+        "COM_PLAYERCAMP_12": {
+          "value": 12,
+          "metadataFieldIndex": 138142,
+          "defaultByteOffset": 29329172,
+          "encodedHex": "18"
+        },
+        "COM_PLAYERCAMP_13": {
+          "value": 13,
+          "metadataFieldIndex": 138143,
+          "defaultByteOffset": 29329173,
+          "encodedHex": "1a"
+        },
+        "COM_PLAYERCAMP_14": {
+          "value": 14,
+          "metadataFieldIndex": 138144,
+          "defaultByteOffset": 29329174,
+          "encodedHex": "1c"
+        },
+        "COM_PLAYERCAMP_15": {
+          "value": 15,
+          "metadataFieldIndex": 138145,
+          "defaultByteOffset": 29329175,
+          "encodedHex": "1e"
+        },
+        "COM_PLAYERCAMP_16": {
+          "value": 16,
+          "metadataFieldIndex": 138146,
+          "defaultByteOffset": 29329176,
+          "encodedHex": "20"
+        },
+        "COM_PLAYERCAMP_17": {
+          "value": 17,
+          "metadataFieldIndex": 138147,
+          "defaultByteOffset": 29329177,
+          "encodedHex": "22"
+        },
+        "COM_PLAYERCAMP_18": {
+          "value": 18,
+          "metadataFieldIndex": 138148,
+          "defaultByteOffset": 29329178,
+          "encodedHex": "24"
+        },
+        "COM_PLAYERCAMP_19": {
+          "value": 19,
+          "metadataFieldIndex": 138149,
+          "defaultByteOffset": 29329179,
+          "encodedHex": "26"
+        },
+        "COM_PLAYERCAMP_20": {
+          "value": 20,
+          "metadataFieldIndex": 138150,
+          "defaultByteOffset": 29329180,
+          "encodedHex": "28"
+        },
+        "COM_PLAYERCAMP_21": {
+          "value": 21,
+          "metadataFieldIndex": 138151,
+          "defaultByteOffset": 29329181,
+          "encodedHex": "2a"
+        },
+        "COM_PLAYERCAMP_22": {
+          "value": 22,
+          "metadataFieldIndex": 138152,
+          "defaultByteOffset": 29329182,
+          "encodedHex": "2c"
+        },
+        "COM_PLAYERCAMP_23": {
+          "value": 23,
+          "metadataFieldIndex": 138153,
+          "defaultByteOffset": 29329183,
+          "encodedHex": "2e"
+        },
+        "COM_PLAYERCAMP_24": {
+          "value": 24,
+          "metadataFieldIndex": 138154,
+          "defaultByteOffset": 29329184,
+          "encodedHex": "30"
+        },
+        "COM_PLAYERCAMP_25": {
+          "value": 25,
+          "metadataFieldIndex": 138155,
+          "defaultByteOffset": 29329185,
+          "encodedHex": "32"
+        },
+        "COM_PLAYERCAMP_26": {
+          "value": 26,
+          "metadataFieldIndex": 138156,
+          "defaultByteOffset": 29329186,
+          "encodedHex": "34"
+        },
+        "COM_PLAYERCAMP_27": {
+          "value": 27,
+          "metadataFieldIndex": 138157,
+          "defaultByteOffset": 29329187,
+          "encodedHex": "36"
+        },
+        "COM_PLAYERCAMP_28": {
+          "value": 28,
+          "metadataFieldIndex": 138158,
+          "defaultByteOffset": 29329188,
+          "encodedHex": "38"
+        },
+        "COM_PLAYERCAMP_29": {
+          "value": 29,
+          "metadataFieldIndex": 138159,
+          "defaultByteOffset": 29329189,
+          "encodedHex": "3a"
+        },
+        "COM_PLAYERCAMP_30": {
+          "value": 30,
+          "metadataFieldIndex": 138160,
+          "defaultByteOffset": 29329190,
+          "encodedHex": "3c"
+        },
+        "COM_PLAYERCAMP_31": {
+          "value": 31,
+          "metadataFieldIndex": 138161,
+          "defaultByteOffset": 29329191,
+          "encodedHex": "3e"
+        },
+        "COM_PLAYERCAMP_32": {
+          "value": 32,
+          "metadataFieldIndex": 138162,
+          "defaultByteOffset": 29329192,
+          "encodedHex": "40"
+        },
+        "COM_PLAYERCAMP_33": {
+          "value": 33,
+          "metadataFieldIndex": 138163,
+          "defaultByteOffset": 29329193,
+          "encodedHex": "42"
+        },
+        "COM_PLAYERCAMP_34": {
+          "value": 34,
+          "metadataFieldIndex": 138164,
+          "defaultByteOffset": 29329194,
+          "encodedHex": "44"
+        },
+        "COM_PLAYERCAMP_35": {
+          "value": 35,
+          "metadataFieldIndex": 138165,
+          "defaultByteOffset": 29329195,
+          "encodedHex": "46"
+        },
+        "COM_PLAYERCAMP_36": {
+          "value": 36,
+          "metadataFieldIndex": 138166,
+          "defaultByteOffset": 29329196,
+          "encodedHex": "48"
+        },
+        "COM_PLAYERCAMP_37": {
+          "value": 37,
+          "metadataFieldIndex": 138167,
+          "defaultByteOffset": 29329197,
+          "encodedHex": "4a"
+        },
+        "COM_PLAYERCAMP_38": {
+          "value": 38,
+          "metadataFieldIndex": 138168,
+          "defaultByteOffset": 29329198,
+          "encodedHex": "4c"
+        },
+        "COM_PLAYERCAMP_39": {
+          "value": 39,
+          "metadataFieldIndex": 138169,
+          "defaultByteOffset": 29329199,
+          "encodedHex": "4e"
+        },
+        "COM_PLAYERCAMP_40": {
+          "value": 40,
+          "metadataFieldIndex": 138170,
+          "defaultByteOffset": 29329200,
+          "encodedHex": "50"
+        },
+        "COM_PLAYERCAMP_COUNT": {
+          "value": 41,
+          "metadataFieldIndex": 138171,
+          "defaultByteOffset": 29329201,
+          "encodedHex": "52"
+        },
+        "COM_PLAYERCAMP_ALL": {
+          "value": 255,
+          "metadataFieldIndex": 138172,
+          "defaultByteOffset": 29329202,
+          "encodedHex": "81fe"
+        }
+      }
+    },
+    "ActorTypeDef": {
+      "typeDefinitionIndex": 30648,
+      "namespace": "CoreDef",
+      "values": {
+        "ACTOR_TYPE_HERO": {
+          "value": 0,
+          "metadataFieldIndex": 250886,
+          "defaultByteOffset": 30100647,
+          "encodedHex": "00"
+        },
+        "ACTOR_TYPE_MONSTER": {
+          "value": 1,
+          "metadataFieldIndex": 250887,
+          "defaultByteOffset": 30100648,
+          "encodedHex": "02"
+        },
+        "ACTOR_TYPE_ORGAN": {
+          "value": 2,
+          "metadataFieldIndex": 250888,
+          "defaultByteOffset": 30100649,
+          "encodedHex": "04"
+        },
+        "ACTOR_TYPE_EYE": {
+          "value": 3,
+          "metadataFieldIndex": 250889,
+          "defaultByteOffset": 30100650,
+          "encodedHex": "06"
+        },
+        "ACTOR_TYPE_CALL": {
+          "value": 4,
+          "metadataFieldIndex": 250890,
+          "defaultByteOffset": 30100651,
+          "encodedHex": "08"
+        },
+        "ACTOR_TYPE_BULLET": {
+          "value": 5,
+          "metadataFieldIndex": 250891,
+          "defaultByteOffset": 30100652,
+          "encodedHex": "0a"
+        },
+        "ACTOR_TYPE_BLOCK": {
+          "value": 6,
+          "metadataFieldIndex": 250892,
+          "defaultByteOffset": 30100653,
+          "encodedHex": "0c"
+        },
+        "ACTOR_TYPE_INTERACTITEM": {
+          "value": 7,
+          "metadataFieldIndex": 250893,
+          "defaultByteOffset": 30100654,
+          "encodedHex": "0e"
+        },
+        "ACTOR_TYPE_SHENFU": {
+          "value": 8,
+          "metadataFieldIndex": 250894,
+          "defaultByteOffset": 30100655,
+          "encodedHex": "10"
+        },
+        "ACTOR_TYPE_VEHICLE": {
+          "value": 9,
+          "metadataFieldIndex": 250895,
+          "defaultByteOffset": 30100656,
+          "encodedHex": "12"
+        },
+        "ACTOR_TYPE_PET": {
+          "value": 10,
+          "metadataFieldIndex": 250896,
+          "defaultByteOffset": 30100657,
+          "encodedHex": "14"
+        },
+        "ACTOR_TYPE_ENV_ENTITY": {
+          "value": 11,
+          "metadataFieldIndex": 250897,
+          "defaultByteOffset": 30100658,
+          "encodedHex": "16"
+        },
+        "ACTOR_TYPE_ALL": {
+          "value": 12,
+          "metadataFieldIndex": 250898,
+          "defaultByteOffset": 30100659,
+          "encodedHex": "18"
+        },
+        "ACTOR_TYPE_INVALID": {
+          "value": 13,
+          "metadataFieldIndex": 250899,
+          "defaultByteOffset": 30100660,
+          "encodedHex": "1a"
+        }
+      }
+    },
+    "OrganPos": {
+      "typeDefinitionIndex": 35127,
+      "namespace": "Assets.Scripts.GameLogic",
+      "values": {
+        "OutSide": {
+          "value": 0,
+          "metadataFieldIndex": 267873,
+          "defaultByteOffset": 30112020,
+          "encodedHex": "00"
+        },
+        "Middle": {
+          "value": 1,
+          "metadataFieldIndex": 267874,
+          "defaultByteOffset": 30112021,
+          "encodedHex": "02"
+        },
+        "InSide": {
+          "value": 2,
+          "metadataFieldIndex": 267875,
+          "defaultByteOffset": 30112022,
+          "encodedHex": "04"
+        },
+        "Base": {
+          "value": 3,
+          "metadataFieldIndex": 267876,
+          "defaultByteOffset": 30112023,
+          "encodedHex": "06"
+        }
+      }
+    },
+    "OrganBranch": {
+      "typeDefinitionIndex": 35128,
+      "namespace": "Assets.Scripts.GameLogic",
+      "values": {
+        "Null": {
+          "value": 0,
+          "metadataFieldIndex": 267878,
+          "defaultByteOffset": 30112024,
+          "encodedHex": "00"
+        },
+        "Up": {
+          "value": 1,
+          "metadataFieldIndex": 267879,
+          "defaultByteOffset": 30112025,
+          "encodedHex": "02"
+        },
+        "Mid": {
+          "value": 2,
+          "metadataFieldIndex": 267880,
+          "defaultByteOffset": 30112026,
+          "encodedHex": "04"
+        },
+        "Down": {
+          "value": 3,
+          "metadataFieldIndex": 267881,
+          "defaultByteOffset": 30112027,
+          "encodedHex": "06"
+        },
+        "Mid2": {
+          "value": 4,
+          "metadataFieldIndex": 267882,
+          "defaultByteOffset": 30112028,
+          "encodedHex": "08"
+        }
+      }
+    }
+  },
+  "provenance": {
+    "inputs": {
+      "public/reference/native-entities/entity-bindings.json": "c381e858fd02007843c45391f5d89562ec9c38f534e3a2e3b740decc054cc3d4",
+      "public/reference/native-entities/render-template-bindings.json": "53e48d2d985a4bc8fa24e2a56734bae135818221eafc5b17e480657caa1e3cea",
+      "public/assets/native/entities/manifest.json": "d044c640d02e04434e44c416874be892530188ccfa3498caf8ddfa7a291226ca",
+      "public/reference/native-scene/config.json": "e37372602292855884ddde1b1cd620a57ab4f37e50ba636f12531b41413fb4b9",
+      "public/reference/native-entities/structure-actorconfig-schema.json": "6435d3b74445d48cb7b1ccc7459c3b9293ee03264132f29bf39255bd10e4b956",
+      "public/assets/native/entities/tower-blue/manifest.json": "d1becf458fedb2beed771d410ecba468bc1868c507e8740b123963cc277b46f7",
+      "public/assets/native/entities/station-blue/manifest.json": "c49138d4068529c13c2eaee5410935f88817b63f1ebb903d4677eb9c85619c4f",
+      "public/assets/native/entities/tower-red/manifest.json": "855639043c931f3e6c01b5f7fbb431719a36daaeeff067f747d1bc2494d194e3",
+      "public/assets/native/entities/station-red/manifest.json": "0fef4390e5d2fde2c62a564c06dcd37779b59e7fc7bec107ba2e9c4dbbbe1f04"
+    },
+    "externalInputs": {
+      "sceneConfig": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/native-scene-config.json",
+        "sha256": "fd28e2f05d4daa7557c42da54cb2a6cd18df8d9378f2ae140cba523e90c8cef9"
+      },
+      "metadata": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/global-metadata-o0.dat",
+        "sha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204"
+      }
+    },
+    "sceneFileKey": "a52159d957e9f607",
+    "coordinateConvention": "Native Unity Y-up, column-vector TRS ancestry; no browser X reflection or simulation projection applied.",
+    "enumBindings": {
+      "RES_ORGAN_TYPE": {
+        "RES_ORGAN_TYPE_DEFENSE": 1,
+        "RES_ORGAN_TYPE_BASE": 2,
+        "RES_ORGAN_TYPE_BARRACKS": 3,
+        "RES_ORGAN_TYPE_HighTower": 4,
+        "RES_ORGAN_TYPE_IncomeOrgan": 9,
+        "RES_ORGAN_TYPE_PortalOrgan": 10,
+        "RES_ORGAN_TYPE_TRIGGER": 11,
+        "RES_ORGAN_TYPE_SPRING": 12,
+        "RES_ORGAN_TYPE_SPRINGTOWER": 13,
+        "RES_ORGAN_TYPE_OCCUPYTOWER": 14,
+        "RES_ORGAN_TYPE_PORTALDEST": 15,
+        "RES_ORGAN_TYPE_CALLORGAN": 16,
+        "RES_ORGAN_TYPE_MAX": 17
+      },
+      "COM_PLAYERCAMP": {
+        "COM_PLAYERCAMP_MID": 0,
+        "COM_PLAYERCAMP_1": 1,
+        "COM_PLAYERCAMP_2": 2,
+        "COM_PLAYERCAMP_3": 3,
+        "COM_PLAYERCAMP_4": 4,
+        "COM_PLAYERCAMP_5": 5,
+        "COM_PLAYERCAMP_6": 6,
+        "COM_PLAYERCAMP_7": 7,
+        "COM_PLAYERCAMP_8": 8,
+        "COM_PLAYERCAMP_9": 9,
+        "COM_PLAYERCAMP_10": 10,
+        "COM_PLAYERCAMP_11": 11,
+        "COM_PLAYERCAMP_12": 12,
+        "COM_PLAYERCAMP_13": 13,
+        "COM_PLAYERCAMP_14": 14,
+        "COM_PLAYERCAMP_15": 15,
+        "COM_PLAYERCAMP_16": 16,
+        "COM_PLAYERCAMP_17": 17,
+        "COM_PLAYERCAMP_18": 18,
+        "COM_PLAYERCAMP_19": 19,
+        "COM_PLAYERCAMP_20": 20,
+        "COM_PLAYERCAMP_21": 21,
+        "COM_PLAYERCAMP_22": 22,
+        "COM_PLAYERCAMP_23": 23,
+        "COM_PLAYERCAMP_24": 24,
+        "COM_PLAYERCAMP_25": 25,
+        "COM_PLAYERCAMP_26": 26,
+        "COM_PLAYERCAMP_27": 27,
+        "COM_PLAYERCAMP_28": 28,
+        "COM_PLAYERCAMP_29": 29,
+        "COM_PLAYERCAMP_30": 30,
+        "COM_PLAYERCAMP_31": 31,
+        "COM_PLAYERCAMP_32": 32,
+        "COM_PLAYERCAMP_33": 33,
+        "COM_PLAYERCAMP_34": 34,
+        "COM_PLAYERCAMP_35": 35,
+        "COM_PLAYERCAMP_36": 36,
+        "COM_PLAYERCAMP_37": 37,
+        "COM_PLAYERCAMP_38": 38,
+        "COM_PLAYERCAMP_39": 39,
+        "COM_PLAYERCAMP_40": 40,
+        "COM_PLAYERCAMP_COUNT": 41,
+        "COM_PLAYERCAMP_ALL": 255
+      },
+      "ActorTypeDef": {
+        "ACTOR_TYPE_HERO": 0,
+        "ACTOR_TYPE_MONSTER": 1,
+        "ACTOR_TYPE_ORGAN": 2,
+        "ACTOR_TYPE_EYE": 3,
+        "ACTOR_TYPE_CALL": 4,
+        "ACTOR_TYPE_BULLET": 5,
+        "ACTOR_TYPE_BLOCK": 6,
+        "ACTOR_TYPE_INTERACTITEM": 7,
+        "ACTOR_TYPE_SHENFU": 8,
+        "ACTOR_TYPE_VEHICLE": 9,
+        "ACTOR_TYPE_PET": 10,
+        "ACTOR_TYPE_ENV_ENTITY": 11,
+        "ACTOR_TYPE_ALL": 12,
+        "ACTOR_TYPE_INVALID": 13
+      },
+      "OrganPos": {
+        "OutSide": 0,
+        "Middle": 1,
+        "InSide": 2,
+        "Base": 3
+      },
+      "OrganBranch": {
+        "Null": 0,
+        "Up": 1,
+        "Mid": 2,
+        "Down": 3,
+        "Mid2": 4
+      }
+    },
+    "qualityChoice": "Browser-selected slot4; native runtime-selected quality is not asserted",
+    "classification": "ActorType/OrganType/OrganPos/OrganBranch source enum tags; filenames do not select kind, lane or order",
+    "protectionOrderStatus": "2−OrganPos maps source outside/middle/inside to existing simulator outer2/middle1/inner0 protection order. Native protection rules are not implemented or claimed by this profile.",
+    "limits": [
+      "Authored scene placement and flags; runtime relocation, invincibility, dependency/protection logic and mode overrides remain separate.",
+      "Exactly18lane towers+2crystals have exported available static models; spring helper bindings are retained even when templates are absent.",
+      "ActorConfig.Scale retains raw source values without assigning its native scaling convention."
+    ]
+  }
+}

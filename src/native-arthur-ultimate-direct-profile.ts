@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_ULTIMATE_DIRECT_SOURCE={"url": "/reference/native-combat/arthur-ultimate-direct.json", "sha256": "80698359cb90bd474490794b5a890ed64f390d1f94319bb36871a8bab8fec879"} as const;

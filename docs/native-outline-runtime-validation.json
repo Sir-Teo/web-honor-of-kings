@@ -1,0 +1,47 @@
+{
+  "recordedAt": "2026-10-28T04:26:20.043210+00:00",
+  "authority": "Browser implementation/GPU verification under the explicit reconstruction profile; native GPU activation and visual parity remain unresolved",
+  "tests": {
+    "passed": 312,
+    "failed": 0,
+    "durationMs": 3723.133,
+    "log": "/tmp/hok-outline-tests.log"
+  },
+  "build": {
+    "result": "passed",
+    "viteSeconds": 4.73,
+    "log": "/tmp/hok-outline-build.log",
+    "warning": "Existing chunk-size advisory"
+  },
+  "browser": {
+    "rigAnimations": [
+      "Arthur Run",
+      "Angela Spell3_2",
+      "Hou Yi Atk1"
+    ],
+    "practice": "Hou Yi loaded with shared outline materials and no captured warning/error logs",
+    "comparison": "Arthur toggle enabled/disabled saved-pose captures; screenshot differences are not a parity metric",
+    "capturedWarningsErrors": []
+  },
+  "limits": [
+    "Native Vertex queue covers ALL queues; this app subset covers retained opaque hero materials",
+    "Exact native within-Vertex sorting is not reproduced",
+    "Native GPU pass-mask/replacement execution and final compositing remain unobserved"
+  ],
+  "sourceSha256": {
+    "src/native-hero-outline.ts": "35400025afe828c0df0db63b463cb9b06fa2820db3d61b29bcb2aa876778ffef",
+    "src/native-hero-outline-material.ts": "7d63c57102db1648aa56652f3a3b6695835d0bf4912a0ee004d2671aa2c818da",
+    "src/native-practice-body.ts": "c05b6644e352189b27746333edfa402b5abf7a551910406fedcc3449b5932baa",
+    "src/native-battlefield.ts": "604131d0ef2b4a851b04bff85d930b5624d8a03169b6c7d78a2559e2588a35cf",
+    "src/native-body-viewer.ts": "ce388264578b5ca05b0f2460a840d4a468ee7a97641d43bdbee7fada58e29c19",
+    "tests/native-hero-outline-draw.test.mjs": "47335c8f16adbe084a253f0034999d5a21ea0e362ebaa7f8d6638742587c870d",
+    "tests/native-practice-body.test.mjs": "ca01440350e0ef218edd4a9607232e6be18fce515cdc1feeb2c12c3913a25b59"
+  },
+  "proofImages": {
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-outline-arthur-on.png": "a61d0af36a9e6a78e8d69fe371fdf4a2807a77c4fafbdca6d269e14dd75b1797",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-outline-angela-spell3.png": "64a235ec60c7189d3d121af095e4f05541eb7bcac2185967ba00d548efab0313",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-outline-arthur-off.png": "c2fcbc2cc578a247ced284457a115f8974229622cf7b0f764a607657566cb4f1",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-outline-hou-yi-atk1.png": "815e7429c0638a7e1f854df92b21d7960c232a21c89186a2dbefa488e7263f66",
+    "/Users/teodev/Developer/hok-reference/browser-proof/native-outline-practice-hou-yi.png": "5da94be29acf07dcaeb323238d6e61e875f6ac4d3dbae653b02820c69a2e2daa"
+  }
+}

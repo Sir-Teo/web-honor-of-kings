@@ -1,0 +1,7 @@
+`jungle-born-duration.json`, SHA256 `2d6ec43ac7303836eebe92c722d5cc2da3bc49eb532082f464aa9565079a03a4`, closes the conditional duration branch for actual table79 row900032. It executes the original calculator with that complete1048-byte row, the original duration setter, and the recipient modifier with a contrasting effectType2 control case.
+
+The unchanged row supplies duration2000. Under explicit no-override/no-source-modifier admissions, this replaces the authored R4E1 Action4000 and rescales its full-span ForbidAbilityDuration4000 to2000. A zero setter request is ignored and leaves authored4000; it is not an instruction to produce an effect of duration0.
+
+Unlike the recovered silence/slow effects, row900032 has **effectType0**. Recipient36ABB88 only applies its tenacity/control reduction branch for type2. The type0 fixtures return2000 without reading those getters, including when extreme property values are supplied. The type2 control reads both and produces1333 for its prepared inputs. This avoids imposing a false zero-resistance requirement on this selected born buff.
+
+`nativeJungleBornDurationPrepared` returns this conditional effective Action/event duration. It does not assume the buff was installed, an Action rate of1, an initial full-frame delta, current remaining duration or cleanup timing. Source duration observers, source function148, explicit duration overrides and special-source multipliers remain actual provider obligations. Those may change duration before this helper's admission holds.

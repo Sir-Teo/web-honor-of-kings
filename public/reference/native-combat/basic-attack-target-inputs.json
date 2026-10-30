@@ -1,0 +1,1766 @@
+{
+  "schemaVersion": 1,
+  "authority": "Configured APK12.1.1.6 native ActorInfo destination fields for exact hero, lane cfg+difficulty and placed structure cfg+difficulty identities; no effective current field observation.",
+  "dependencies": {
+    "identities": {
+      "url": "/reference/native-combat/actor-collision-config.json",
+      "sha256": "4d4d7be1145c9f5bb24017d14c6a1da877d82fe9b86f43a4826e71e406159c40"
+    },
+    "destinationProducer": {
+      "url": "/reference/native-combat/basic-attack-destination.json",
+      "sha256": "af5c75efb2265eae74be056ce7554e6e3b68cc2a3ae4f22e1ce179c1d7a6d2a1"
+    },
+    "structures": {
+      "url": "/reference/native-entities/structure-profile.json",
+      "sha256": "19a819017297088568df6b931c07f7f91eba02ca58caf432093dcc1a262f7189"
+    },
+    "structureRows": {
+      "url": "/reference/native-entities/structure-combat.json",
+      "sha256": "875fd2702b98b52c04447918977db75dbf4ccc6d2e4d99a3ec222a44e623773d"
+    },
+    "entityBindings": {
+      "url": "/reference/native-entities/entity-bindings.json",
+      "sha256": "c381e858fd02007843c45391f5d89562ec9c38f534e3a2e3b740decc054cc3d4"
+    },
+    "renderBindings": {
+      "url": "/reference/native-entities/render-template-bindings.json",
+      "sha256": "53e48d2d985a4bc8fa24e2a56734bae135818221eafc5b17e480657caa1e3cea"
+    },
+    "actorConfigTypes": {
+      "url": "/reference/native-entities/structure-actorconfig-schema.json",
+      "sha256": "6435d3b74445d48cb7b1ccc7459c3b9293ee03264132f29bf39255bd10e4b956"
+    },
+    "resourcePrefix": {
+      "url": "/reference/native-actorinfo/resource-prefix-proof.json",
+      "sha256": "f9fbf408a621d7e64a417a15703e1b0eb3db91cf4dedfd04221f33a458aa10ba"
+    },
+    "nativeMemberTypes": {
+      "url": "/reference/native-combat/basic-target-member-types.json",
+      "sha256": "81a5ab6dacf2415ee376ac686502a2d3f8d01b58cd50289d8531427d6099f33f"
+    }
+  },
+  "profiles": {
+    "heroes": {
+      "142": {
+        "identity": {
+          "family": "hero",
+          "cfgId": 142,
+          "actorInfoKey": "302cceb702fb5312",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_hero/142_caiwenji/142_caiwenji_actorinfo.actorinfo",
+          "heroSource": {
+            "tableKey": "02cdbf7c50706834",
+            "sha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+            "row": 36,
+            "byteOffset": 34712,
+            "stride": 960
+          }
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/142-302cceb702fb5312.xml",
+          "sha256": "09de984dccb34adba575b08dbba01e81f4fd7bbe7e7dfbe4f574e9b40067333a"
+        }
+      },
+      "166": {
+        "identity": {
+          "family": "hero",
+          "cfgId": 166,
+          "actorInfoKey": "509d47ee62b10830",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_hero/166_yasewang/166_yasewang_actorinfo.actorinfo",
+          "heroSource": {
+            "tableKey": "02cdbf7c50706834",
+            "sha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+            "row": 51,
+            "byteOffset": 49112,
+            "stride": 960
+          }
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1200,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/166-509d47ee62b10830.xml",
+          "sha256": "e957ed632259546aa9b7cedafb7ab56ade538e0e46e4dfdf340994eeb3c32643"
+        }
+      },
+      "169": {
+        "identity": {
+          "family": "hero",
+          "cfgId": 169,
+          "actorInfoKey": "104f95ed6254c70a",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_hero/169_houyi/169_houyi_actorinfo.actorinfo",
+          "heroSource": {
+            "tableKey": "02cdbf7c50706834",
+            "sha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+            "row": 54,
+            "byteOffset": 51992,
+            "stride": 960
+          }
+        },
+        "collisionSizeXRaw": 500,
+        "bulletHeightRaw": 1200,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/169-104f95ed6254c70a.xml",
+          "sha256": "1c94db478a9335ba91956dc1966ba639907976f0c05f7dbcb771df182c79d85a"
+        }
+      }
+    },
+    "minions": {
+      "166000:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 166000,
+          "difficulty": 1,
+          "key": "166000:1",
+          "actorInfoKey": "b410cdd566dcfcbf",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_BxWarrior_5%_Blue_Top_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwarrior02/mst_bxwarrior_5%_blue_top_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2060,
+          "renderTemplateId": "mst_bingxianwarrior01_2023_low-674b14cdd5f7fdbb",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/b410cdd566dcfcbf.xml",
+          "sha256": "eec3a02f7753e8c4813e88753a4fffed670994ade78fd20309b1d0a88a10c3b0"
+        }
+      },
+      "1660014:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660014,
+          "difficulty": 1,
+          "key": "1660014:1",
+          "actorInfoKey": "540657b206347710",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_BxWizard_5%_Blue_Top_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwizard02/mst_bxwizard_5%_blue_top_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2081,
+          "renderTemplateId": "mst_bingxianwizard01_2023_low-777dfae7c56714bf",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/540657b206347710.xml",
+          "sha256": "aa943fa489a3220f367d3d7b5536681829e907be5ed915dfd76264894a0233bb"
+        }
+      },
+      "1660002:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660002,
+          "difficulty": 1,
+          "key": "1660002:1",
+          "actorInfoKey": "b410cdd566dcfcbf",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_BxWarrior_5%_Blue_Top_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwarrior02/mst_bxwarrior_5%_blue_top_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2063,
+          "renderTemplateId": "mst_bingxianwarrior01_2023_low-674b14cdd5f7fdbb",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/b410cdd566dcfcbf.xml",
+          "sha256": "eec3a02f7753e8c4813e88753a4fffed670994ade78fd20309b1d0a88a10c3b0"
+        }
+      },
+      "166001:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 166001,
+          "difficulty": 1,
+          "key": "166001:1",
+          "actorInfoKey": "540657b206347710",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_BxWizard_5%_Blue_Top_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwizard02/mst_bxwizard_5%_blue_top_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2072,
+          "renderTemplateId": "mst_bingxianwizard01_2023_low-777dfae7c56714bf",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/540657b206347710.xml",
+          "sha256": "aa943fa489a3220f367d3d7b5536681829e907be5ed915dfd76264894a0233bb"
+        }
+      },
+      "166002:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 166002,
+          "difficulty": 1,
+          "key": "166002:1",
+          "actorInfoKey": "ca5f70ffd80dd825",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Truck3/Mst_Truck3_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_truck3/mst_truck3_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2084,
+          "renderTemplateId": "mst_thrower2_lod4-efb25fcf5d139344",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 500,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/ca5f70ffd80dd825.xml",
+          "sha256": "40984c0b8b8f8fc1388443c417b2129b3d80c505d7911ef2be67fd7745ac2923"
+        }
+      },
+      "1660025:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660025,
+          "difficulty": 1,
+          "key": "1660025:1",
+          "actorInfoKey": "aaedda36b8bc5ffc",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Truck2/Mst_Truck2_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_truck2/mst_truck2_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2088,
+          "renderTemplateId": "mst_truck2_lowlow-135bb699e1af0e43",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 500,
+        "bulletHeightRaw": 1200,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/aaedda36b8bc5ffc.xml",
+          "sha256": "fae2b54ba996ce942f5587c14718ad3afb0d642fe53621c0e07e51249037b90c"
+        }
+      },
+      "1660000:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660000,
+          "difficulty": 1,
+          "key": "1660000:1",
+          "actorInfoKey": "bfb7c9938dae0b0c",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_BxWarrior_5%_Blue_Mid_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwarrior02/mst_bxwarrior_5%_blue_mid_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2061,
+          "renderTemplateId": "mst_bingxianwarrior02_2023_low-d74447a82546902d",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/bfb7c9938dae0b0c.xml",
+          "sha256": "6ea8cac03dd8353df9490b3d251bb9182af4557a61b53886bf1496d5a7d7177c"
+        }
+      },
+      "1660012:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660012,
+          "difficulty": 1,
+          "key": "1660012:1",
+          "actorInfoKey": "5fee3998adbbefd3",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_BxWizard_5%_Blue_Mid_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwizard02/mst_bxwizard_5%_blue_mid_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2073,
+          "renderTemplateId": "mst_bingxianwizard02_2023_low-dd523d962fa07c6a",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/5fee3998adbbefd3.xml",
+          "sha256": "42291412f71724a44310e5ece3841792200ef2f5c4d0fd05c79165be3a83dd6b"
+        }
+      },
+      "166100:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 166100,
+          "difficulty": 1,
+          "key": "166100:1",
+          "actorInfoKey": "bfb7c9938dae0b0c",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_BxWarrior_5%_Blue_Mid_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwarrior02/mst_bxwarrior_5%_blue_mid_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2065,
+          "renderTemplateId": "mst_bingxianwarrior02_2023_low-d74447a82546902d",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/bfb7c9938dae0b0c.xml",
+          "sha256": "6ea8cac03dd8353df9490b3d251bb9182af4557a61b53886bf1496d5a7d7177c"
+        }
+      },
+      "1660016:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660016,
+          "difficulty": 1,
+          "key": "1660016:1",
+          "actorInfoKey": "5fee3998adbbefd3",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_BxWizard_5%_Blue_Mid_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwizard02/mst_bxwizard_5%_blue_mid_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2074,
+          "renderTemplateId": "mst_bingxianwizard02_2023_low-dd523d962fa07c6a",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/5fee3998adbbefd3.xml",
+          "sha256": "42291412f71724a44310e5ece3841792200ef2f5c4d0fd05c79165be3a83dd6b"
+        }
+      },
+      "1660021:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660021,
+          "difficulty": 1,
+          "key": "1660021:1",
+          "actorInfoKey": "ca5f70ffd80dd825",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Truck3/Mst_Truck3_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_truck3/mst_truck3_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2085,
+          "renderTemplateId": "mst_thrower2_lod4-efb25fcf5d139344",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 500,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/ca5f70ffd80dd825.xml",
+          "sha256": "40984c0b8b8f8fc1388443c417b2129b3d80c505d7911ef2be67fd7745ac2923"
+        }
+      },
+      "1660026:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660026,
+          "difficulty": 1,
+          "key": "1660026:1",
+          "actorInfoKey": "aaedda36b8bc5ffc",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Truck2/Mst_Truck2_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_truck2/mst_truck2_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2089,
+          "renderTemplateId": "mst_truck2_lowlow-135bb699e1af0e43",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 500,
+        "bulletHeightRaw": 1200,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/aaedda36b8bc5ffc.xml",
+          "sha256": "fae2b54ba996ce942f5587c14718ad3afb0d642fe53621c0e07e51249037b90c"
+        }
+      },
+      "16600010:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 16600010,
+          "difficulty": 1,
+          "key": "16600010:1",
+          "actorInfoKey": "a65fce64349259cf",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_BxWarrior_5%_Blue_Bot_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwarrior02/mst_bxwarrior_5%_blue_bot_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2062,
+          "renderTemplateId": "mst_bingxianwarrior02_low-98dec148ca977869",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/a65fce64349259cf.xml",
+          "sha256": "43a7d03e49e523fa695a8af935ec1cfd4db2a774238e3329d4b5755acc997cac"
+        }
+      },
+      "1660013:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660013,
+          "difficulty": 1,
+          "key": "1660013:1",
+          "actorInfoKey": "881fb3e9dad4439c",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02_1/Mst_BxWizard_5%_Blue_Bot_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwizard02_1/mst_bxwizard_5%_blue_bot_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2080,
+          "renderTemplateId": "mst_bingxianwizard02_low-5314c5c6216db207",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/881fb3e9dad4439c.xml",
+          "sha256": "fa4f165a6dfc63d6c4fef7cbabff64680f9121eb417a2b7416ba0e75a6e666ff"
+        }
+      },
+      "1660003:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660003,
+          "difficulty": 1,
+          "key": "1660003:1",
+          "actorInfoKey": "a65fce64349259cf",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_BxWarrior_5%_Blue_Bot_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwarrior02/mst_bxwarrior_5%_blue_bot_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2064,
+          "renderTemplateId": "mst_bingxianwarrior02_low-98dec148ca977869",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/a65fce64349259cf.xml",
+          "sha256": "43a7d03e49e523fa695a8af935ec1cfd4db2a774238e3329d4b5755acc997cac"
+        }
+      },
+      "1660018:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660018,
+          "difficulty": 1,
+          "key": "1660018:1",
+          "actorInfoKey": "881fb3e9dad4439c",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02_1/Mst_BxWizard_5%_Blue_Bot_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwizard02_1/mst_bxwizard_5%_blue_bot_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2083,
+          "renderTemplateId": "mst_bingxianwizard02_low-5314c5c6216db207",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/881fb3e9dad4439c.xml",
+          "sha256": "fa4f165a6dfc63d6c4fef7cbabff64680f9121eb417a2b7416ba0e75a6e666ff"
+        }
+      },
+      "166003:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 166003,
+          "difficulty": 1,
+          "key": "166003:1",
+          "actorInfoKey": "1a3d6007680b5c70",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_BxWarrior_5%_Red_Top_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwarrior01/mst_bxwarrior_5%_red_top_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2066,
+          "renderTemplateId": "mst_bingxianwarrior01_2023_low-6e21ababbc239dd2",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/1a3d6007680b5c70.xml",
+          "sha256": "24ac608e2ad7d6fdaa09cbdf61fa82b8055d01c13c7bebdf4d8ad31c6edc12d4"
+        }
+      },
+      "1660043:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660043,
+          "difficulty": 1,
+          "key": "1660043:1",
+          "actorInfoKey": "1a355733a8b1c50d",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_BxWizard_5%_Red_Top_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwizard01/mst_bxwizard_5%_red_top_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2079,
+          "renderTemplateId": "mst_bingxianwizard01_2023_low-7e8206956c9321c8",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/1a355733a8b1c50d.xml",
+          "sha256": "fdf286a2548cbb089c2b7b2d8f290ea30699fff4372abe8b4a0bf58fdabf8db1"
+        }
+      },
+      "1660032:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660032,
+          "difficulty": 1,
+          "key": "1660032:1",
+          "actorInfoKey": "1a3d6007680b5c70",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_BxWarrior_5%_Red_Top_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwarrior01/mst_bxwarrior_5%_red_top_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2069,
+          "renderTemplateId": "mst_bingxianwarrior01_2023_low-6e21ababbc239dd2",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/1a3d6007680b5c70.xml",
+          "sha256": "24ac608e2ad7d6fdaa09cbdf61fa82b8055d01c13c7bebdf4d8ad31c6edc12d4"
+        }
+      },
+      "166004:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 166004,
+          "difficulty": 1,
+          "key": "166004:1",
+          "actorInfoKey": "1a355733a8b1c50d",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_BxWizard_5%_Red_Top_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwizard01/mst_bxwizard_5%_red_top_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2075,
+          "renderTemplateId": "mst_bingxianwizard01_2023_low-7e8206956c9321c8",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/1a355733a8b1c50d.xml",
+          "sha256": "fdf286a2548cbb089c2b7b2d8f290ea30699fff4372abe8b4a0bf58fdabf8db1"
+        }
+      },
+      "166005:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 166005,
+          "difficulty": 1,
+          "key": "166005:1",
+          "actorInfoKey": "eaf9ab5478b19dda",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Truck4/Mst_Truck4_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_truck4/mst_truck4_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2086,
+          "renderTemplateId": "mst_thrower1_lod4-80b935929253f240",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 500,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/eaf9ab5478b19dda.xml",
+          "sha256": "0f0dcc0863bd54fd3c520212bac82808ba0f5d5a14011e387885f6bce0e6a6c2"
+        }
+      },
+      "1660027:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660027,
+          "difficulty": 1,
+          "key": "1660027:1",
+          "actorInfoKey": "8ad858eb18141cae",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Truck1/Mst_Truck1_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_truck1/mst_truck1_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2090,
+          "renderTemplateId": "mst_truck1_mid-5e06df79cce34be4",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 500,
+        "bulletHeightRaw": 1200,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/8ad858eb18141cae.xml",
+          "sha256": "fa7f94fbec29fcf51ce097cbf5a3bc4ff28a0b5deb42b58a76385c7f3c1c14de"
+        }
+      },
+      "1660030:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660030,
+          "difficulty": 1,
+          "key": "1660030:1",
+          "actorInfoKey": "9122606c239977b0",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_BxWarrior_5%_Red_Mid_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwarrior01/mst_bxwarrior_5%_red_mid_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2067,
+          "renderTemplateId": "mst_bingxianwarrior02_2023_low-3098a1f662afa2a6",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/9122606c239977b0.xml",
+          "sha256": "877f24e1df4fda2a89036f9260244748fb45fa3805768afcd8729a550e606caf"
+        }
+      },
+      "1660041:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660041,
+          "difficulty": 1,
+          "key": "1660041:1",
+          "actorInfoKey": "911a5798a3cbacec",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_BxWizard_5%_Red_Mid_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwizard01/mst_bxwizard_5%_red_mid_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2076,
+          "renderTemplateId": "mst_bingxianwizard02_2023_low-bf3c6e908d872ef8",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/911a5798a3cbacec.xml",
+          "sha256": "3d7091518f69eb3f43449fa207fc6ec1e21262bf800044b9e3a53375d8b3fc26"
+        }
+      },
+      "166103:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 166103,
+          "difficulty": 1,
+          "key": "166103:1",
+          "actorInfoKey": "9122606c239977b0",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_BxWarrior_5%_Red_Mid_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwarrior01/mst_bxwarrior_5%_red_mid_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2071,
+          "renderTemplateId": "mst_bingxianwarrior02_2023_low-3098a1f662afa2a6",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/9122606c239977b0.xml",
+          "sha256": "877f24e1df4fda2a89036f9260244748fb45fa3805768afcd8729a550e606caf"
+        }
+      },
+      "1660046:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660046,
+          "difficulty": 1,
+          "key": "1660046:1",
+          "actorInfoKey": "911a5798a3cbacec",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_BxWizard_5%_Red_Mid_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwizard01/mst_bxwizard_5%_red_mid_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2077,
+          "renderTemplateId": "mst_bingxianwizard02_2023_low-bf3c6e908d872ef8",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/911a5798a3cbacec.xml",
+          "sha256": "3d7091518f69eb3f43449fa207fc6ec1e21262bf800044b9e3a53375d8b3fc26"
+        }
+      },
+      "1660051:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660051,
+          "difficulty": 1,
+          "key": "1660051:1",
+          "actorInfoKey": "eaf9ab5478b19dda",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Truck4/Mst_Truck4_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_truck4/mst_truck4_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2087,
+          "renderTemplateId": "mst_thrower1_lod4-80b935929253f240",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 500,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/eaf9ab5478b19dda.xml",
+          "sha256": "0f0dcc0863bd54fd3c520212bac82808ba0f5d5a14011e387885f6bce0e6a6c2"
+        }
+      },
+      "1660028:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660028,
+          "difficulty": 1,
+          "key": "1660028:1",
+          "actorInfoKey": "8ad858eb18141cae",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Truck1/Mst_Truck1_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_truck1/mst_truck1_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2091,
+          "renderTemplateId": "mst_truck1_mid-5e06df79cce34be4",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 500,
+        "bulletHeightRaw": 1200,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/8ad858eb18141cae.xml",
+          "sha256": "fa7f94fbec29fcf51ce097cbf5a3bc4ff28a0b5deb42b58a76385c7f3c1c14de"
+        }
+      },
+      "1660031:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660031,
+          "difficulty": 1,
+          "key": "1660031:1",
+          "actorInfoKey": "083ae7347a663778",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_BxWarrior_5%_Red_Bot_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwarrior01/mst_bxwarrior_5%_red_bot_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2068,
+          "renderTemplateId": "mst_bingxianwarrior01_mid-11113b74e36aec04",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/083ae7347a663778.xml",
+          "sha256": "8345f9961177af5b8f9c85b3fe26fe7091a6ee2579072f08be03cb902ca4cf4f"
+        }
+      },
+      "1660042:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660042,
+          "difficulty": 1,
+          "key": "1660042:1",
+          "actorInfoKey": "06621ee1f4fd55ce",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01_1/Mst_BxWizard_5%_Red_Bot_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwizard01_1/mst_bxwizard_5%_red_bot_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2078,
+          "renderTemplateId": "mst_bingxianwizard01_mid-5b551a5969299296",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/06621ee1f4fd55ce.xml",
+          "sha256": "7794439223e2c2057caaf7d2f62a670ce792603019d7e109f46b9ea31ef294b1"
+        }
+      },
+      "1660033:1": {
+        "identity": {
+          "family": "laneUnit",
+          "cfgId": 1660033,
+          "difficulty": 1,
+          "key": "1660033:1",
+          "actorInfoKey": "083ae7347a663778",
+          "actorInfoPath": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_BxWarrior_5%_Red_Bot_actorinfo",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_soldier/mst_bingxianwarrior01/mst_bxwarrior_5%_red_bot_actorinfo.actorinfo",
+          "monsterSourceRowIndex": 2070,
+          "renderTemplateId": "mst_bingxianwarrior01_mid-11113b74e36aec04",
+          "renderQualitySlot": 4
+        },
+        "collisionSizeXRaw": 400,
+        "bulletHeightRaw": 1000,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/083ae7347a663778.xml",
+          "sha256": "8345f9961177af5b8f9c85b3fe26fe7091a6ee2579072f08be03cb902ca4cf4f"
+        }
+      }
+    },
+    "structures": {
+      "1690": {
+        "identity": {
+          "family": "structure",
+          "cfgId": 1690,
+          "difficulty": 1,
+          "nativeActorType": 2,
+          "actorInfoKey": "20886baaf2747976",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_blue_actorinfo.actorinfo",
+          "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+          "organSource": {
+            "tableId": 78,
+            "tableKey": "19449db6ab285176",
+            "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+            "row": 384,
+            "byteOffset": 107672,
+            "stride": 280,
+            "rowSha256": "320df1cc866f895b480f0e77e04d956eaab5be81989d9028d8fe4f30af8800e4",
+            "actorInfoFieldOffset": 16,
+            "actorInfoDictionaryOffset": 135276
+          }
+        },
+        "collisionSizeXRaw": 450,
+        "bulletHeightRaw": 1140,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/20886baaf2747976.xml",
+          "sha256": "9369b53fe3c245fb932755dbdd1872853a5877b33ea8ff92776e0e9913c838ea",
+          "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+        },
+        "placements": [
+          {
+            "profileId": "a52159d957e9f607:-8107573953511259175",
+            "kind": "tower",
+            "camp": 1,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "-8107573953511259175",
+            "gameObjectPathId": "-3005936397055914013",
+            "transformPathId": "2982482376359144284",
+            "parentChain": [
+              {
+                "transformPathId": "2982482376359144284",
+                "gameObjectPathId": "-3005936397055914013",
+                "name": "Tower_Blue_Up_newstyle_01"
+              },
+              {
+                "transformPathId": "-6028704960748669900",
+                "gameObjectPathId": "-5951129905206614949",
+                "name": "Xiagu_Tongyong_Tower_5%2"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 1690,
+              "CmpType": 1
+            }
+          },
+          {
+            "profileId": "a52159d957e9f607:8908339496905844469",
+            "kind": "tower",
+            "camp": 1,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "8908339496905844469",
+            "gameObjectPathId": "-7517362680058630854",
+            "transformPathId": "-2810558669613436179",
+            "parentChain": [
+              {
+                "transformPathId": "-2810558669613436179",
+                "gameObjectPathId": "-7517362680058630854",
+                "name": "Tower_Blue_Mid_newstyle_01"
+              },
+              {
+                "transformPathId": "-6028704960748669900",
+                "gameObjectPathId": "-5951129905206614949",
+                "name": "Xiagu_Tongyong_Tower_5%2"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 1690,
+              "CmpType": 1
+            }
+          },
+          {
+            "profileId": "a52159d957e9f607:-3506227411556868512",
+            "kind": "tower",
+            "camp": 1,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "-3506227411556868512",
+            "gameObjectPathId": "3830928145620321699",
+            "transformPathId": "-7250485463496646528",
+            "parentChain": [
+              {
+                "transformPathId": "-7250485463496646528",
+                "gameObjectPathId": "3830928145620321699",
+                "name": "Tower_Blue_Down_newstyle_01"
+              },
+              {
+                "transformPathId": "-6028704960748669900",
+                "gameObjectPathId": "-5951129905206614949",
+                "name": "Xiagu_Tongyong_Tower_5%2"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 1690,
+              "CmpType": 1
+            }
+          }
+        ]
+      },
+      "1691": {
+        "identity": {
+          "family": "structure",
+          "cfgId": 1691,
+          "difficulty": 1,
+          "nativeActorType": 2,
+          "actorInfoKey": "20886baaf2747976",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_blue_actorinfo.actorinfo",
+          "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+          "organSource": {
+            "tableId": 78,
+            "tableKey": "19449db6ab285176",
+            "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+            "row": 385,
+            "byteOffset": 107952,
+            "stride": 280,
+            "rowSha256": "a6da2e5851c4d7b024c98fe89aecd590f7753d18f8d148ff16d9938d4c89d643",
+            "actorInfoFieldOffset": 16,
+            "actorInfoDictionaryOffset": 135276
+          }
+        },
+        "collisionSizeXRaw": 450,
+        "bulletHeightRaw": 1140,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/20886baaf2747976.xml",
+          "sha256": "9369b53fe3c245fb932755dbdd1872853a5877b33ea8ff92776e0e9913c838ea",
+          "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+        },
+        "placements": [
+          {
+            "profileId": "a52159d957e9f607:2088178642346998097",
+            "kind": "tower",
+            "camp": 1,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "2088178642346998097",
+            "gameObjectPathId": "-2084957981112360819",
+            "transformPathId": "9137602786996773006",
+            "parentChain": [
+              {
+                "transformPathId": "9137602786996773006",
+                "gameObjectPathId": "-2084957981112360819",
+                "name": "Tower_Blue_Up_newstyle_02"
+              },
+              {
+                "transformPathId": "-6028704960748669900",
+                "gameObjectPathId": "-5951129905206614949",
+                "name": "Xiagu_Tongyong_Tower_5%2"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 1691,
+              "CmpType": 1
+            }
+          },
+          {
+            "profileId": "a52159d957e9f607:2998234994484347093",
+            "kind": "tower",
+            "camp": 1,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "2998234994484347093",
+            "gameObjectPathId": "3954034946691383109",
+            "transformPathId": "-7399107964246430098",
+            "parentChain": [
+              {
+                "transformPathId": "-7399107964246430098",
+                "gameObjectPathId": "3954034946691383109",
+                "name": "Tower_Blue_Mid_newstyle_02"
+              },
+              {
+                "transformPathId": "-6028704960748669900",
+                "gameObjectPathId": "-5951129905206614949",
+                "name": "Xiagu_Tongyong_Tower_5%2"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 1691,
+              "CmpType": 1
+            }
+          },
+          {
+            "profileId": "a52159d957e9f607:-882514569222223886",
+            "kind": "tower",
+            "camp": 1,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "-882514569222223886",
+            "gameObjectPathId": "2088430488411095179",
+            "transformPathId": "5656213503507309133",
+            "parentChain": [
+              {
+                "transformPathId": "5656213503507309133",
+                "gameObjectPathId": "2088430488411095179",
+                "name": "Tower_Blue_Down_newstyle_02"
+              },
+              {
+                "transformPathId": "-6028704960748669900",
+                "gameObjectPathId": "-5951129905206614949",
+                "name": "Xiagu_Tongyong_Tower_5%2"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 1691,
+              "CmpType": 1
+            }
+          }
+        ]
+      },
+      "1696": {
+        "identity": {
+          "family": "structure",
+          "cfgId": 1696,
+          "difficulty": 1,
+          "nativeActorType": 2,
+          "actorInfoKey": "20886baaf2747976",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_blue_actorinfo.actorinfo",
+          "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+          "organSource": {
+            "tableId": 78,
+            "tableKey": "19449db6ab285176",
+            "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+            "row": 390,
+            "byteOffset": 109352,
+            "stride": 280,
+            "rowSha256": "34d4a2115ed42ce679d58c2a9d8fefd431c2001510c3bd78d4dc1661c8c440f3",
+            "actorInfoFieldOffset": 16,
+            "actorInfoDictionaryOffset": 135276
+          }
+        },
+        "collisionSizeXRaw": 450,
+        "bulletHeightRaw": 1140,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/20886baaf2747976.xml",
+          "sha256": "9369b53fe3c245fb932755dbdd1872853a5877b33ea8ff92776e0e9913c838ea",
+          "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+        },
+        "placements": [
+          {
+            "profileId": "a52159d957e9f607:1207178609877315057",
+            "kind": "tower",
+            "camp": 1,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "1207178609877315057",
+            "gameObjectPathId": "-3905804122218612392",
+            "transformPathId": "-4759505923354081299",
+            "parentChain": [
+              {
+                "transformPathId": "-4759505923354081299",
+                "gameObjectPathId": "-3905804122218612392",
+                "name": "Tower_Blue_Up_newstyle_03"
+              },
+              {
+                "transformPathId": "-6028704960748669900",
+                "gameObjectPathId": "-5951129905206614949",
+                "name": "Xiagu_Tongyong_Tower_5%2"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 1696,
+              "CmpType": 1
+            }
+          }
+        ]
+      },
+      "1697": {
+        "identity": {
+          "family": "structure",
+          "cfgId": 1697,
+          "difficulty": 1,
+          "nativeActorType": 2,
+          "actorInfoKey": "20886baaf2747976",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_blue_actorinfo.actorinfo",
+          "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+          "organSource": {
+            "tableId": 78,
+            "tableKey": "19449db6ab285176",
+            "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+            "row": 391,
+            "byteOffset": 109632,
+            "stride": 280,
+            "rowSha256": "ca3c3b75924e91f6214bd19c0fcb39b7546aafbe8079c2a42a28e0bca7cea0d4",
+            "actorInfoFieldOffset": 16,
+            "actorInfoDictionaryOffset": 135276
+          }
+        },
+        "collisionSizeXRaw": 450,
+        "bulletHeightRaw": 1140,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/20886baaf2747976.xml",
+          "sha256": "9369b53fe3c245fb932755dbdd1872853a5877b33ea8ff92776e0e9913c838ea",
+          "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+        },
+        "placements": [
+          {
+            "profileId": "a52159d957e9f607:6687698910877537844",
+            "kind": "tower",
+            "camp": 1,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "6687698910877537844",
+            "gameObjectPathId": "-4485450543145660981",
+            "transformPathId": "8908436080872235268",
+            "parentChain": [
+              {
+                "transformPathId": "8908436080872235268",
+                "gameObjectPathId": "-4485450543145660981",
+                "name": "Tower_Blue_Mid_newstyle_03"
+              },
+              {
+                "transformPathId": "-6028704960748669900",
+                "gameObjectPathId": "-5951129905206614949",
+                "name": "Xiagu_Tongyong_Tower_5%2"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 1697,
+              "CmpType": 1
+            }
+          }
+        ]
+      },
+      "1698": {
+        "identity": {
+          "family": "structure",
+          "cfgId": 1698,
+          "difficulty": 1,
+          "nativeActorType": 2,
+          "actorInfoKey": "20886baaf2747976",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_blue_actorinfo.actorinfo",
+          "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Blue_Actorinfo",
+          "organSource": {
+            "tableId": 78,
+            "tableKey": "19449db6ab285176",
+            "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+            "row": 392,
+            "byteOffset": 109912,
+            "stride": 280,
+            "rowSha256": "7043e62ee1e48f03748a7a2e56219a15da791ca406d3c6b3bc1497732862a83a",
+            "actorInfoFieldOffset": 16,
+            "actorInfoDictionaryOffset": 135276
+          }
+        },
+        "collisionSizeXRaw": 450,
+        "bulletHeightRaw": 1140,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/20886baaf2747976.xml",
+          "sha256": "9369b53fe3c245fb932755dbdd1872853a5877b33ea8ff92776e0e9913c838ea",
+          "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+        },
+        "placements": [
+          {
+            "profileId": "a52159d957e9f607:-4308514935974186011",
+            "kind": "tower",
+            "camp": 1,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "-4308514935974186011",
+            "gameObjectPathId": "4179488854077135230",
+            "transformPathId": "7826155032540756452",
+            "parentChain": [
+              {
+                "transformPathId": "7826155032540756452",
+                "gameObjectPathId": "4179488854077135230",
+                "name": "Tower_Blue_Down_newstyle_03"
+              },
+              {
+                "transformPathId": "-6028704960748669900",
+                "gameObjectPathId": "-5951129905206614949",
+                "name": "Xiagu_Tongyong_Tower_5%2"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 1698,
+              "CmpType": 1
+            }
+          }
+        ]
+      },
+      "92": {
+        "identity": {
+          "family": "structure",
+          "cfgId": 92,
+          "difficulty": 1,
+          "nativeActorType": 2,
+          "actorInfoKey": "e071fda1b2177941",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/crystal/crystal_newstyle_blue_actorinfo.actorinfo",
+          "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Crystal/Crystal_newstyle_Blue_Actorinfo",
+          "organSource": {
+            "tableId": 78,
+            "tableKey": "19449db6ab285176",
+            "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+            "row": 98,
+            "byteOffset": 27592,
+            "stride": 280,
+            "rowSha256": "4e80c8191d2c070e250565aa44bb76289511dc7c671662f58d0de669bc0bebcc",
+            "actorInfoFieldOffset": 16,
+            "actorInfoDictionaryOffset": 135436
+          }
+        },
+        "collisionSizeXRaw": 2400,
+        "bulletHeightRaw": 400,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/e071fda1b2177941.xml",
+          "sha256": "5e3c5ffc48ee09fa3a6686bcb0b3dda926d934d12c23d6dc1eb782bdc8aca013",
+          "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+        },
+        "placements": [
+          {
+            "profileId": "a52159d957e9f607:-320679685972959828",
+            "kind": "base",
+            "camp": 1,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "-320679685972959828",
+            "gameObjectPathId": "2436313245695839248",
+            "transformPathId": "4958737359347973150",
+            "parentChain": [
+              {
+                "transformPathId": "4958737359347973150",
+                "gameObjectPathId": "2436313245695839248",
+                "name": "Crystal_Blue_newstyle"
+              },
+              {
+                "transformPathId": "2739558345793260737",
+                "gameObjectPathId": "-8693155981809250749",
+                "name": "Xiagu_Tongyong_Crystal_5%"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 92,
+              "CmpType": 1
+            }
+          }
+        ]
+      },
+      "1693": {
+        "identity": {
+          "family": "structure",
+          "cfgId": 1693,
+          "difficulty": 1,
+          "nativeActorType": 2,
+          "actorInfoKey": "6d3e0adcdfb20012",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_red_actorinfo.actorinfo",
+          "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+          "organSource": {
+            "tableId": 78,
+            "tableKey": "19449db6ab285176",
+            "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+            "row": 387,
+            "byteOffset": 108512,
+            "stride": 280,
+            "rowSha256": "5fc869d4a5ea5fc32c7c38745b654de70a55ca34f27e3aebfbc67f0c918bc050",
+            "actorInfoFieldOffset": 16,
+            "actorInfoDictionaryOffset": 135600
+          }
+        },
+        "collisionSizeXRaw": 450,
+        "bulletHeightRaw": 1140,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/6d3e0adcdfb20012.xml",
+          "sha256": "c955ac7fc47a10fb271802e09bb47f230020e4f4d62d4b41fef1245a9f21c491",
+          "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+        },
+        "placements": [
+          {
+            "profileId": "a52159d957e9f607:-5816658636143869940",
+            "kind": "tower",
+            "camp": 2,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "-5816658636143869940",
+            "gameObjectPathId": "-5625354689114777180",
+            "transformPathId": "7646307343126841889",
+            "parentChain": [
+              {
+                "transformPathId": "7646307343126841889",
+                "gameObjectPathId": "-5625354689114777180",
+                "name": "Tower_Red_Up_newstyle_01"
+              },
+              {
+                "transformPathId": "-6028704960748669900",
+                "gameObjectPathId": "-5951129905206614949",
+                "name": "Xiagu_Tongyong_Tower_5%2"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 1693,
+              "CmpType": 2
+            }
+          },
+          {
+            "profileId": "a52159d957e9f607:-7832310673641418888",
+            "kind": "tower",
+            "camp": 2,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "-7832310673641418888",
+            "gameObjectPathId": "6032684403938830949",
+            "transformPathId": "6631819998691221890",
+            "parentChain": [
+              {
+                "transformPathId": "6631819998691221890",
+                "gameObjectPathId": "6032684403938830949",
+                "name": "Tower_Red_Mid_newstyle_01"
+              },
+              {
+                "transformPathId": "-6028704960748669900",
+                "gameObjectPathId": "-5951129905206614949",
+                "name": "Xiagu_Tongyong_Tower_5%2"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 1693,
+              "CmpType": 2
+            }
+          },
+          {
+            "profileId": "a52159d957e9f607:-548499857519292403",
+            "kind": "tower",
+            "camp": 2,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "-548499857519292403",
+            "gameObjectPathId": "3826703027008416987",
+            "transformPathId": "7678615209864469545",
+            "parentChain": [
+              {
+                "transformPathId": "7678615209864469545",
+                "gameObjectPathId": "3826703027008416987",
+                "name": "Tower_Red_Down_newstyle_01"
+              },
+              {
+                "transformPathId": "-6028704960748669900",
+                "gameObjectPathId": "-5951129905206614949",
+                "name": "Xiagu_Tongyong_Tower_5%2"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 1693,
+              "CmpType": 2
+            }
+          }
+        ]
+      },
+      "1694": {
+        "identity": {
+          "family": "structure",
+          "cfgId": 1694,
+          "difficulty": 1,
+          "nativeActorType": 2,
+          "actorInfoKey": "6d3e0adcdfb20012",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_red_actorinfo.actorinfo",
+          "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+          "organSource": {
+            "tableId": 78,
+            "tableKey": "19449db6ab285176",
+            "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+            "row": 388,
+            "byteOffset": 108792,
+            "stride": 280,
+            "rowSha256": "17ee04df0a98958f9965afbb708945d07eeedb7d6861fd32b9c835b92a9074ed",
+            "actorInfoFieldOffset": 16,
+            "actorInfoDictionaryOffset": 135600
+          }
+        },
+        "collisionSizeXRaw": 450,
+        "bulletHeightRaw": 1140,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/6d3e0adcdfb20012.xml",
+          "sha256": "c955ac7fc47a10fb271802e09bb47f230020e4f4d62d4b41fef1245a9f21c491",
+          "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+        },
+        "placements": [
+          {
+            "profileId": "a52159d957e9f607:-3133776150401916379",
+            "kind": "tower",
+            "camp": 2,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "-3133776150401916379",
+            "gameObjectPathId": "4341944750059890757",
+            "transformPathId": "-6789943003399456543",
+            "parentChain": [
+              {
+                "transformPathId": "-6789943003399456543",
+                "gameObjectPathId": "4341944750059890757",
+                "name": "Tower_Red_Up_newstyle_02"
+              },
+              {
+                "transformPathId": "-6028704960748669900",
+                "gameObjectPathId": "-5951129905206614949",
+                "name": "Xiagu_Tongyong_Tower_5%2"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 1694,
+              "CmpType": 2
+            }
+          },
+          {
+            "profileId": "a52159d957e9f607:2604385626873825265",
+            "kind": "tower",
+            "camp": 2,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "2604385626873825265",
+            "gameObjectPathId": "-3499198978376153859",
+            "transformPathId": "-8850631116447460343",
+            "parentChain": [
+              {
+                "transformPathId": "-8850631116447460343",
+                "gameObjectPathId": "-3499198978376153859",
+                "name": "Tower_Red_Mid_newstyle_02"
+              },
+              {
+                "transformPathId": "-6028704960748669900",
+                "gameObjectPathId": "-5951129905206614949",
+                "name": "Xiagu_Tongyong_Tower_5%2"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 1694,
+              "CmpType": 2
+            }
+          },
+          {
+            "profileId": "a52159d957e9f607:4157809161753474639",
+            "kind": "tower",
+            "camp": 2,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "4157809161753474639",
+            "gameObjectPathId": "2550027077032158525",
+            "transformPathId": "8896168526791677577",
+            "parentChain": [
+              {
+                "transformPathId": "8896168526791677577",
+                "gameObjectPathId": "2550027077032158525",
+                "name": "Tower_Red_Down_newstyle_02"
+              },
+              {
+                "transformPathId": "-6028704960748669900",
+                "gameObjectPathId": "-5951129905206614949",
+                "name": "Xiagu_Tongyong_Tower_5%2"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 1694,
+              "CmpType": 2
+            }
+          }
+        ]
+      },
+      "1699": {
+        "identity": {
+          "family": "structure",
+          "cfgId": 1699,
+          "difficulty": 1,
+          "nativeActorType": 2,
+          "actorInfoKey": "6d3e0adcdfb20012",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_red_actorinfo.actorinfo",
+          "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+          "organSource": {
+            "tableId": 78,
+            "tableKey": "19449db6ab285176",
+            "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+            "row": 393,
+            "byteOffset": 110192,
+            "stride": 280,
+            "rowSha256": "1c6b68499da31fb9575f4ff3f6c117975cf5aa7a34a91b8c6d1e67245bd6a906",
+            "actorInfoFieldOffset": 16,
+            "actorInfoDictionaryOffset": 135600
+          }
+        },
+        "collisionSizeXRaw": 450,
+        "bulletHeightRaw": 1140,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/6d3e0adcdfb20012.xml",
+          "sha256": "c955ac7fc47a10fb271802e09bb47f230020e4f4d62d4b41fef1245a9f21c491",
+          "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+        },
+        "placements": [
+          {
+            "profileId": "a52159d957e9f607:151486029830931664",
+            "kind": "tower",
+            "camp": 2,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "151486029830931664",
+            "gameObjectPathId": "4983076901226345045",
+            "transformPathId": "-8820195955044400193",
+            "parentChain": [
+              {
+                "transformPathId": "-8820195955044400193",
+                "gameObjectPathId": "4983076901226345045",
+                "name": "Tower_Red_Up_newstyle_03"
+              },
+              {
+                "transformPathId": "-6028704960748669900",
+                "gameObjectPathId": "-5951129905206614949",
+                "name": "Xiagu_Tongyong_Tower_5%2"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 1699,
+              "CmpType": 2
+            }
+          }
+        ]
+      },
+      "16100": {
+        "identity": {
+          "family": "structure",
+          "cfgId": 16100,
+          "difficulty": 1,
+          "nativeActorType": 2,
+          "actorInfoKey": "6d3e0adcdfb20012",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_red_actorinfo.actorinfo",
+          "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+          "organSource": {
+            "tableId": 78,
+            "tableKey": "19449db6ab285176",
+            "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+            "row": 394,
+            "byteOffset": 110472,
+            "stride": 280,
+            "rowSha256": "27f17867ed37fe74a6493f086482ec6d394bd30e6537dfe1a59acc877ee19851",
+            "actorInfoFieldOffset": 16,
+            "actorInfoDictionaryOffset": 135600
+          }
+        },
+        "collisionSizeXRaw": 450,
+        "bulletHeightRaw": 1140,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/6d3e0adcdfb20012.xml",
+          "sha256": "c955ac7fc47a10fb271802e09bb47f230020e4f4d62d4b41fef1245a9f21c491",
+          "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+        },
+        "placements": [
+          {
+            "profileId": "a52159d957e9f607:-2983791152544959591",
+            "kind": "tower",
+            "camp": 2,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "-2983791152544959591",
+            "gameObjectPathId": "128772040611376402",
+            "transformPathId": "-8926209812837036643",
+            "parentChain": [
+              {
+                "transformPathId": "-8926209812837036643",
+                "gameObjectPathId": "128772040611376402",
+                "name": "Tower_Red_Mid_newstyle_03"
+              },
+              {
+                "transformPathId": "-6028704960748669900",
+                "gameObjectPathId": "-5951129905206614949",
+                "name": "Xiagu_Tongyong_Tower_5%2"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 16100,
+              "CmpType": 2
+            }
+          }
+        ]
+      },
+      "16101": {
+        "identity": {
+          "family": "structure",
+          "cfgId": 16101,
+          "difficulty": 1,
+          "nativeActorType": 2,
+          "actorInfoKey": "6d3e0adcdfb20012",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/tower/tower_newstyle_red_actorinfo.actorinfo",
+          "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Tower/Tower_newstyle_Red_Actorinfo",
+          "organSource": {
+            "tableId": 78,
+            "tableKey": "19449db6ab285176",
+            "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+            "row": 395,
+            "byteOffset": 110752,
+            "stride": 280,
+            "rowSha256": "81393e05079fb3898987df903b4bac12c5460b6d220cb9746646ceacf29462de",
+            "actorInfoFieldOffset": 16,
+            "actorInfoDictionaryOffset": 135600
+          }
+        },
+        "collisionSizeXRaw": 450,
+        "bulletHeightRaw": 1140,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/6d3e0adcdfb20012.xml",
+          "sha256": "c955ac7fc47a10fb271802e09bb47f230020e4f4d62d4b41fef1245a9f21c491",
+          "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+        },
+        "placements": [
+          {
+            "profileId": "a52159d957e9f607:-1627344586213901654",
+            "kind": "tower",
+            "camp": 2,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "-1627344586213901654",
+            "gameObjectPathId": "6476739570323780267",
+            "transformPathId": "-777710484904015999",
+            "parentChain": [
+              {
+                "transformPathId": "-777710484904015999",
+                "gameObjectPathId": "6476739570323780267",
+                "name": "Tower_Red_Down_newstyle_03"
+              },
+              {
+                "transformPathId": "-6028704960748669900",
+                "gameObjectPathId": "-5951129905206614949",
+                "name": "Xiagu_Tongyong_Tower_5%2"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 16101,
+              "CmpType": 2
+            }
+          }
+        ]
+      },
+      "95": {
+        "identity": {
+          "family": "structure",
+          "cfgId": 95,
+          "difficulty": 1,
+          "nativeActorType": 2,
+          "actorInfoKey": "ad6c4eae1f14e8f8",
+          "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_organ/crystal/crystal_newstyle_red_actorinfo.actorinfo",
+          "logicalActorInfoPath": "Prefab_Characters/Prefab_Organ/Crystal/Crystal_newstyle_Red_Actorinfo",
+          "organSource": {
+            "tableId": 78,
+            "tableKey": "19449db6ab285176",
+            "tableSha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+            "row": 101,
+            "byteOffset": 28432,
+            "stride": 280,
+            "rowSha256": "f1452ce1c2ae13b9dd62aae65160860f0ee2681af8f41689e5fc86a7d275729d",
+            "actorInfoFieldOffset": 16,
+            "actorInfoDictionaryOffset": 135704
+          }
+        },
+        "collisionSizeXRaw": 2400,
+        "bulletHeightRaw": 400,
+        "actorInfo": {
+          "url": "/reference/native-actorinfo/ad6c4eae1f14e8f8.xml",
+          "sha256": "e2562bea2952b3413b53bd8fafea175a5c35b737769e52fc3ccc4ff4110cc467",
+          "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+        },
+        "placements": [
+          {
+            "profileId": "a52159d957e9f607:1126808523397987941",
+            "kind": "base",
+            "camp": 2,
+            "sceneFileKey": "a52159d957e9f607",
+            "sceneSha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d",
+            "componentPathId": "1126808523397987941",
+            "gameObjectPathId": "-3205767996617775198",
+            "transformPathId": "1989206666493694107",
+            "parentChain": [
+              {
+                "transformPathId": "1989206666493694107",
+                "gameObjectPathId": "-3205767996617775198",
+                "name": "Crystal_Red_newstyle"
+              },
+              {
+                "transformPathId": "2739558345793260737",
+                "gameObjectPathId": "-8693155981809250749",
+                "name": "Xiagu_Tongyong_Crystal_5%"
+              },
+              {
+                "transformPathId": "-6730996797422068528",
+                "gameObjectPathId": "-929269688442613172",
+                "name": "PVP_16_Design_"
+              }
+            ],
+            "sourceActorConfig": {
+              "ActorType": 2,
+              "ConfigID": 95,
+              "CmpType": 2
+            }
+          }
+        ]
+      }
+    }
+  },
+  "structureCoverage": {
+    "placedTowerAndCrystalCount": 20,
+    "uniqueCfgIds": 12,
+    "actorInfoResources": 4,
+    "sceneFileKey": "a52159d957e9f607",
+    "jungleProxyMapped": false
+  },
+  "fields": {
+    "iCollisionSizeX": "native CActorInfo+c0; used directly as destination coefficient, not an inferred collider radius",
+    "iBulletHeight": "native CActorInfo+d8; distinct from managed layout"
+  },
+  "browserPolicy": {
+    "unchangedConfiguredActorInfo": true,
+    "targetActorRoot380Raw": 0,
+    "actualNativeCurrentFieldValuesObserved": false
+  },
+  "limits": [
+    "No native reads/calls/writes, no world or target selection inferred.",
+    "Caller must separately resolve physical position, current ActorInfo/overrides and ActorRoot380; source reset0 does not rule out later writers.",
+    "Unknown families have no record; no cfgId-only minion fallback or model/template substitution."
+  ]
+}

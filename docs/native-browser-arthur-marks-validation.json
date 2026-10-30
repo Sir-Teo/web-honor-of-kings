@@ -1,0 +1,178 @@
+{
+  "checkpoint": "Arthur source-grouped mark, delayed P5/magical hurt and friendly movement aura Game integration",
+  "createdAt": "2026-10-29T05:21:54.353130+00:00",
+  "status": "Core gameplay fidelity remains unfulfilled",
+  "scope": "Core combat and movement effects",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "23abb289764740f416a58266fb3f761bf9bb8c9cedfe3ce3db785bffba3721ee",
+      "bytes": 195890
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "3dcfb5f4a9c7a3e45a788e4bd3cf4b6078de88d46b63d9b2cfb9a89c8db9a36e",
+      "bytes": 27859
+    },
+    {
+      "path": "src/browser-arthur-marks.ts",
+      "sha256": "2ae219011a52878922006cf9bdbd707515d1bdcc2c33e30e9a616d2693cf9e4a",
+      "bytes": 16671
+    },
+    {
+      "path": "src/native-arthur-mark-dispatch.ts",
+      "sha256": "5e09ed1185c8aa4df41ebcb82a8adff15ebd98a8c7fd076b89b7ce526a7011cb",
+      "bytes": 1956
+    },
+    {
+      "path": "src/native-arthur-mark-aura.ts",
+      "sha256": "d907b6e01dfb3c5b77c79681e28112fa3cdadcb1e8f77e590e331857b9440885",
+      "bytes": 6854
+    },
+    {
+      "path": "src/native-arthur-mark-aura-profile.ts",
+      "sha256": "60578fc58ef9cbc42e070c541c7eec82dc2fee78b28a5edd9a040bf2a31b30a6",
+      "bytes": 453
+    },
+    {
+      "path": "src/native-arthur-primary-readmission.ts",
+      "sha256": "cfc502c1d0c4e19055413562d42b6e7b221eb9d76529c7c1eeabad489c5e90cd",
+      "bytes": 4073
+    },
+    {
+      "path": "tests/browser-arthur-marks.test.mjs",
+      "sha256": "3af040464f88fa7e9dd250b59fd8d2bbc587416ce755eabaaa738940f69de507",
+      "bytes": 12786
+    },
+    {
+      "path": "tests/browser-arthur-marks-game.test.mjs",
+      "sha256": "34d5505a24cd128ce7958f3a97b159417ad2bc60ce5edb8c9c13ad845c766958",
+      "bytes": 6917
+    },
+    {
+      "path": "tests/native-arthur-mark-aura.test.mjs",
+      "sha256": "ad86275c2fcfb2d3e38e85fb764ddd232b5837873f8f813c39d67deff4a6c8f6",
+      "bytes": 5391
+    },
+    {
+      "path": "tests/native-arthur-primary-readmission.test.mjs",
+      "sha256": "3bea19b0864ba9120ee684ad512c36bca3c91b541bdd156bb8ae5560b139ee1a",
+      "bytes": 3245
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/arthur-s1-charged.json",
+      "sha256": "8c9ac547b480f61a892ead52635bff35ea26994a110423cea1dda91c877a8fbd",
+      "bytes": 63104
+    },
+    {
+      "path": "public/reference/native-combat/arthur-mark-dispatch.json",
+      "sha256": "939fd4070b46321842373609aa48978dad66efa14d958f011096302e14464e06",
+      "bytes": 10049
+    },
+    {
+      "path": "public/reference/native-combat/arthur-mark-aura.json",
+      "sha256": "615410e5012635ec84643cd150741bec693c9cf23ee0fc2aa96dffe71262b200",
+      "bytes": 94850
+    },
+    {
+      "path": "public/reference/native-combat/arthur-primary-readmission.json",
+      "sha256": "4db499bc3dd999edcc4bfb03d1172c69835a2221048b4a07ffa89ade4f8b2430",
+      "bytes": 26692
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-combat.json",
+      "sha256": "567ddca63ba823cf2e5322b89956dbd88092b19ef412f336a7ac9f51de4eaf48",
+      "bytes": 803512
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-clock75-addendum.json",
+      "sha256": "587b15182b05f7c7dbdcb136cd496efb0575078d456868f6b3038148819a700e",
+      "bytes": 18794
+    }
+  ],
+  "validation": {
+    "focusedGame": {
+      "passed": 11,
+      "failed": 0,
+      "durationMs": 236.660666,
+      "log": {
+        "path": "/tmp/hok-arthur-marks-game-focused.log",
+        "sha256": "2401c1834d28c6555f10e22ee114b45454caae5bfa52ac91bad373356d6c4c97",
+        "bytes": 1281
+      }
+    },
+    "focused": {
+      "passed": 43,
+      "failed": 0,
+      "durationMs": 317.604625,
+      "log": {
+        "path": "/tmp/hok-arthur-marks-focused.log",
+        "sha256": "c4d25b4ac226d6f5a89015f56df857b905da0f8f603b2a4e40efe29bfd4ed0e5",
+        "bytes": 4577
+      }
+    },
+    "full": {
+      "passed": 1406,
+      "failed": 0,
+      "durationMs": 9997.700792,
+      "log": {
+        "path": "/tmp/hok-arthur-marks-all-tests.log",
+        "sha256": "a755eb5b04c821005b9aa589c8c653bfadadd2df77aefd68f0f5ad97e3a84ac1",
+        "bytes": 145049
+      }
+    },
+    "build": {
+      "success": true,
+      "viteSeconds": 4.92,
+      "log": {
+        "path": "/tmp/hok-arthur-marks-build.log",
+        "sha256": "65daf91abbe468872b286d900bdbd9e279e769149f54985d3ebf019b9df531ea",
+        "bytes": 2421
+      }
+    },
+    "browser": {
+      "url": "http://127.0.0.1:4173/",
+      "trace": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-marks-1029.json",
+        "sha256": "d1d417a29d566527fb05bc22b24c9156d8c74d7f8393387c322343cbf6b6432d",
+        "bytes": 6080
+      },
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-marks-1029.png",
+        "sha256": "07302ad247f0aae5e86e352a5de421984686f2e850c2b1b604d20b94274b8c2d",
+        "bytes": 192992
+      },
+      "markAdds": 3,
+      "p5Requests": 8,
+      "appliedMagicalRequests": 8,
+      "auraQueries": 30,
+      "unsupportedQueries": 0,
+      "warningsErrors": [],
+      "qualification": "Normal Arthur controls; aggregate mark/P5/damage/aura counters include AI Arthurs. No isolated native HP/trajectory pair or live nonzero player aura sample."
+    }
+  },
+  "integrated": [
+    "Charged legacy producer conditionally queues166120 for a surviving known Hero within source strict raw center distance31. Newly queued non-immediate contexts wait a later chosen manager snapshot.",
+    "166120 positive local tick creates or refreshes candidate-owned16610 grouped by source. Generic mark actor clock clears layers at>=5000, independently from the5000ms aura action.",
+    "Ordinary and Whirling Strike accepted hits request166130. Existing source-grouped marks with layers1 and prepared immuneTimer0 request non-immediate P5; cost0 preserves the layer. P5 later requests separate166140 visual and166141 magical contexts, then166141 waits another positive normal pass.",
+    "166141 normal amount is floor(current target maximum HP/100). Game applies the prepared current magic-armor stage through its existing HP adapter. No standalone166140 damage is fabricated.",
+    "166120 actor2 selects actor1 as parent; chosen current parent pose drives configured10000 Sphere queries every500ms under source normal query/history semantics. Friendly/self heroes admitted; enemies, ordinary lane actors and normal organs excluded under literal source filters.",
+    "Sphere pair uses source2D-first and only falls back to3D on a missed2D test. Prepared configured radius and current raw pose remain explicit browser inputs.",
+    "166170 is an independent1000ms Duration action, non-immediate and positive entry. It saves/adds1000basis points in the same movement-percent channel as boots, Arthur S1 and Afterglow; own strictcrossing/leave subtracts the saved contribution.",
+    "Rule3 replacement uses exact target+combine matching across casters, closes old context admission immediately and cleans up old movement on its next chosen own pass. Source primary rule2 re-admission is separately recovered but not integrated into charged attacks.",
+    "Known target death/respawn clears pending target requests, mark groups and target-owned actions under chosen browser lifecycle policy. Released source contexts may survive while its stable Unit identity remains."
+  ],
+  "browserPolicies": [
+    "Charged movement remains the existing contact teleport. Its physical damage remains attack*1.8 and silence remains1.2seconds. This checkpoint does not claim native MoveActor12,166100/166101 direct/query route, primary rule2 or166190 control integration.",
+    "The charged producer chooses current post-teleport center distance and requests after legacy HP/control. Source condition scheduling/re-entry, actual collision/arrival and request order are not native-complete.",
+    "All configured candidates are supplied in Game unit-list order with all-visible policy, no alliance override, raw controller state0 and configured Sphere radii. Actual broadphase/current installed geometry, generations and controller gates are unresolved. Unknown families are excluded by an explicit provider domain.",
+    "Actor1 current Game pose is chosen aura parent-follow geometry; XML parentId/objectSpace does not prove native physical-to-render attachment timing.",
+    "FIFO manager snapshots and independent unit-rate buff/P5 clocks are explicit composition policies. Newly emitted actions wait a later pass. Full native scheduling, callbacks, concurrent insertion, rates and replacement lifecycle remain incomplete.",
+    "Generic source-grouped mark objects retain expired layers0 until lifecycle cleanup. External mark removal callbacks and rule3 replacement removal of generic mark units are not established; the browser does not synthesize them.",
+    "Effective mark immuneTimer0, no overrides, current integer maxHP and armor, absent optional packet hooks/shields and stable actor identity are prepared inputs. The complete damage pipeline is unresolved.",
+    "Live counters include AI Arthurs. This run did not capture a nonzero player aura contribution, isolate player166141 HP, or pair native HP/trajectory/timing. Game tests separately exercise friendly/self movement, additive channel behavior and cleanup.",
+    "Source clock75 addendum is independent passive evidence: live action rate11400/10000 and current event-relative75 do not prove an unscaled75ms frame. PreviousE0=0 is a conditional fresh-entry assumption, not an observed pre-update value."
+  ]
+}

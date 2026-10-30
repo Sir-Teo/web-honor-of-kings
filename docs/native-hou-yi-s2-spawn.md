@@ -1,0 +1,11 @@
+# Afterglow target snapshot and collision-object forward
+
+The ordinary source child creates objects2 and3 at their resolved `_TargetPos`, with forward copied from the caster's physical transform when each SpawnObject event enters. The source does not equate that forward with cast aim or render heading.
+
+Both selected child tracks omit objectSpaceId, translation, rotation and direction overrides. Constructor2892168 writes−1 to objectSpaceId atcc and zero translation/rotation, while setting modifyDirectiontrue at156. Enter2dfdf74 resolves the `_TargetPos` reference once into component38. Default objectSpaceId−1 produces no parent actor; the ordinary helper's invalid-parent branch2e01b3c therefore uses authored bTargetPositiontrue, adding the resolved target to zero translation in the same integer cell.
+
+The valid execution context retains source actor130. With contextoverride1ea=false and modifyDirectiontrue,2e01d10..d3c validates that source; ordinary primary-transform branch2e022c8 copies source250 Transform+90 into the output forward. The remaining selected omitted modifiers do not replace it. Five complete-function host ARM64 fixtures independently vary physical forward while preserving target position. The invalid-source control preserves the worker's initialized(0,0,1000), whose exact pointer chain/value was passively read and reread identically; the public helper requires the valid source branch.
+
+`nativeHouYiS2PreparedSpawn` accepts resolved target and physical forward at spawn, plus explicit unchanged-context/primary-transform/integer-cell0 admissions. It copies those original raw vectors. It does not normalize cast input, infer a legal target, choose the cast snapshot time, install a collision shape, or derive Unity world coordinates. Objects2 and3 snapshot separately when their events enter; a browser can explicitly choose the same frozen target and source heading for both, but that is its input policy.
+
+Proof: `/reference/native-combat/hou-yi-s2-spawn.json`. Rebuild with `tools/extraction/build_native_hou_yi_s2_spawn.py`; verification is `tests/native-hou-yi-s2-spawn.test.mjs`. No active cast, native function call, target write or UI interaction was used.

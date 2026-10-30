@@ -1,0 +1,17 @@
+# Hou Yi ordinary strengthened projectile stages
+
+Selected ordinary16900/16901 can choose A1B10 through function113. A1B10 creates A1B11/12/13 at its own local0. Their movement windows are0..3000,132..3068 and264..3264 child-local milliseconds, respectively. All use initial velocity12000 and acceleration50000. Spawned-object endpoints are3000,3500 and3500; declared child actions are5000. Accepted arrival can stop selected tracks earlier. These clocks and lifetimes must remain separate.
+
+Only A1B11 has passive SELF effects:169910 then169920. A1B12/13 have none. All have a primary physical target combine (169010 main,169012 sides) and secondary169011. Both physical rows use function0, flat0 and coefficients4000 for physical snapshot and property36 attack-intensity snapshot, with zero growth and other coefficients. Original complete normal-calculator fixtures establish separate truncation of each term:
+
+`trunc(ADsnapshot*4000/10000) + (HurtComponent_a1 ? trunc(attackIntensitySnapshot*4000/10000) : 0)`
+
+This is a pre-modifier physical amount, not final HP or a blanket1.2× volley. Each projectile can miss or be interrupted and truncates separately. Secondary169011 is a distinct magical function with Param3=400 and Param15=10; its complete semantics are not admitted by this helper and must not silently disappear from a future whole-volley port.
+
+The motion helper reuses the exact integer accelerated scalar and XYZ normalization primitives under the ordinary default MoveBullet branch: zero gravity, no speed cap/runtime overrides, matching coordinate cell, valid target and already resolved native destination. Arrival comparison uses XZ while normalization uses XYZ. The destination producer remains the independently bound native ActorInfo height/collision-size/root380 path; an unadjusted target position is insufficient. Six original scalar ARM64 fixtures exercise the selected50000 acceleration, and the helper preserves mutable velocity between steps.
+
+Birth uses authored local translations against the actual supplied parent physical pose/forward at SpawnObject entry. It does not guess parent pose from release-time aim or animation. Window helpers consume child-local requested times. Original single-event runner fixtures verify first entry strictly past the start: at132 exactly there is no entry;148 enters and updates relative16. Once entered, the endpoint is inclusive; crossing it leaves without a final catch-up motion request. The caller still owns target/receiver acceptance, component eligibility, navigation, hit callbacks and external stops.
+
+Under unchanged false immediate flags, initialized false level override and fresh actions created inside the current snapshot, root release creates A1B10 for a later normal pass, and its fanout creates moving children for another later pass. The authored200ms root release plus child offsets is not an absolute wall-time flight schedule. Child reset rates and auxiliary150 results must be admitted independently rather than inherited from the root.
+
+Modules: `native-hou-yi-strengthened-projectiles.ts` and generated profile. Evidence: [hou-yi-strengthened-projectiles.json](/Users/teodev/Developer/web-honor-of-kings/public/reference/native-combat/hou-yi-strengthened-projectiles.json). Six focused tests cover source windows/SELF, exact scalar/amount fixtures, XYZ/arrival distinction, birth and entry/end boundaries. No Game/UI or target state changed.

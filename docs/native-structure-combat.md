@@ -1,0 +1,71 @@
+# Packaged PVP16 structure combat inputs
+
+The selected authored PVP16 scene has materially different structure inputs from the browser proxies. The retained difficulty1 rows are:
+
+| Structure tier | Config IDs | Base HP | Base physical attack | Physical/magic defense | Dynamic property config |
+|---|---|---:|---:|---:|---:|
+| Outer |1690,1693|7500|510|200/200|180|
+| Middle |1691,1694|8500|510|200/200|180|
+| High |1696–1699,16100,16101|9000|630|200/200|18|
+| Crystal |92,95|9000|420|200/200|18|
+
+These are authored base inputs, not final time-dependent values or a captured ordinary PvP battle. Source HP growth is700 for towers and600 for crystals; attack growth is11/8. Shared dynamic calculator semantics and the ordinary type2 zero-level contribution are now bound below. Alternate context overrides and concrete active-mode component selection remain explicit admission conditions before promoting bases to every active instance.
+
+`public/reference/native-entities/structure-combat.json` joins the20 tower/crystal ActorConfigs to exact source row indices and byte offsets. Source table `19449db6ab285176` SHA256 `ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31` has475 records of280bytes. Every retained numeric value is independently checked against its source bytes. Named managed `ResData.organDatabin.FindByKey` at `53f7004` explicitly requests table78 and copies280bytes. Native original initializer `37cc6b0..6c8` separately loads compiled global49b1300→staticcell4b30120 into DataMgr+78 through setter4098250. This joins the wrapper base-install path; full table identity/residency is confirmed independently below, never inferred from similar numbers. Fresh passive capture `organ-source-table-1028-c` now confirms all138856 resident bytes match the retained source and all65 instance fields match registered offsets within66 total registered entries (one static field). It also confirms this snapshot DataMgr+78 wrapper base equals the exact static table, override pointer0 and suppress-base flag0. Every used anchor is stable across its endpoint read; captures remain non-atomic and tutorial-specific.
+
+Native actor type2 dispatch selects static copy `2a1c83c`. The ordinary no-override path copies raw HP+2c, physical attack+3c, defense+4c and resistance+54 into ActorStaticData20/50/60/68 unchanged. This is consistent with the existing native HP count and property initialization proofs; it does not bypass the override selector `2a1d0a0`. That selector's default table131 key0 branch has no retained source row, but its alternate context route remains qualified.
+
+## Attack programs and timing inputs
+
+All six configured attack roots resolve by the proven exact `/RawAssets/Shared/` namespace into format1001 AGE programs. Their declared action length is300ms, with configured SpawnBulletTick and SkillCDTriggerTick at0. The child graph follows actual named ActionName/SkillCombine fields into17 programs and seven combines. Every event start, duration, property byte offset and condition is retained. Opaque event types remain opaque.
+
+Tower SkillCfg raw cooldown is900 and configured maximum attack/search distance is8900. Crystal values are1200 and10100. These are inputs: source attack speed can affect cooldown, the ordinary basic cooldown consumer can quantize to the supplied logic period, action speed can affect local clocks, and target/command/extent gates influence actual starts. Do not label these as an observed0.9/1.2second cadence or a complete attack-commit radius.
+
+Tower children declare5000ms and configure movement at300..4950 with velocity15000. Crystal children configure movement at0..4950 with velocity12000. Configured hit combines50000/500009/50001 contain PHYSHURT coefficient Param2=10000; subsequent conditional hit actions dispatch additional combines. This does not establish one attack's final amount, ramp multiplier or successful hit count. `TowerAttackCount` event property schema and NewCheckNumberTick omitted defaults/condition semantics remain unresolved.
+
+## Conditional base and cooldown stages
+
+The generated module also exposes `nativeStructureSourceBaseAtClock(cfgId, sourceClockMs)`. It joins raw dynamic IDs18/180 to40 exact table86 records, reusing its independently named, registered-offset and whole-resident equality proof. The shared source calculator1 selects the previous threshold row, with exact threshold also selecting its predecessor, clamped to the first/last record. It multiplies raw base by the selected signed coefficient with a signed64 product and division by10000. HP/DEF/RES coefficients remain10000 across these rows; attack increases with the source clock.
+
+At source clock0 the conditional source-base output is7500/510/200/200 for outer towers and9000/420/200/200 for crystals. At60000 exactly it still uses the first attack coefficient10000; at60001 the coefficient10078 gives outer513 and crystal423 after integer truncation. This stage precedes any independent extra modifiers. For the fresh/reset ordinary type2 path, the generic level-growth term is now separately proved zero. It requires unchanged source rows, absent base override, disabled ID remapping and the ordinary enabled calculator1; it does not establish a concrete current actor wrapper, default PvP mode or final live stats. Constructor2fcb538 clears the HeroProperty handle+78. Init2fcb7e4 creates it only for actor types0/4; type2 skips that branch. With this handle null, total getter2fcefb0 uses level1 and base getter2fcf17c uses levelMinusOne0. Thus the ordinary fresh/reset organ path has no raw700/11-style level contribution. Later handle assignment or alternate wrappers remain excluded.
+
+`nativeStructureCooldownStage` reuses the verified basic slot cooldown arithmetic with the source influence byte. It deliberately requires caller-supplied **upstream-prepared cooldown**, effective attack-speed property18 and chosen frame interval. For supplied cooldown900/speed0, periods66 and33 produce900 and957 respectively. These are timer-stage fixtures, not observed whole attack intervals or a default PvP66ms claim.
+
+## Protection: positive payload edge, incomplete state meaning
+
+OrganControler constructor `3dcd940` installs source vtable4969498. Its update thunk `3dd13c8` resolves to original body `3dd0fe4`. Init `3dce03c` installs the source organ-row pointer at controller+6d8.
+
+Original body `3dd1fc8..2278` first checks attacker eligibility via `3dcde6c`. When controller+6d0 is zero, it adds row+d8 (`iNoEnemyReduceHurtPercent`) to hurt payload+18c. A positive row+dc optionally caps that accumulator. The row inputs are5555 for selected towers and9000 for crystals. For payload+f8==0 it also conditionally adds row+ac/+bc and row+b4/+c0 to payload+15c/+18c; zero configured time means unrestricted, otherwise the branch admits logical time less than or equal to the configured time. The later payload consumer is now bound separately below.
+
+Counter routines `3dd1b30` and `3dd1d08` increment/decrement controller+6d0 and add/remove the static physical/magic defense extras only on0→1/1→0 transitions. A concrete dispatch edge at `3dd247c` admits incoming actor type+58==1, then valid actor controller+158 virtualf8 result1; input state0 calls increment and state2 calls decrement. Its original MonsterControler subtype getter359f2cc reads ActorStaticData172, which2a1c2cc..2d4 fills from raw bMonsterType+cd; all31 selected minion rows store1. Init binds event/predicate pairs49f1760/49f1770 through2ce7608. Predicate3dd28b0 rejects invalid/dead controllers and checks squared3D distance against controller730, initialized to normal attack reach squared at3dceb44..60. Its source candidate list when36a6864<=3 is CActorManager+(ownerCamp==1?90:48)+2e0. The list semantic, generic event transitions and full lifecycle initialization remain open. **The counter's complete producer/admission lifecycle has not been bound to enemy minions.** Do not call zero “no minions” solely from table field names. Likewise the serialized BattleOrderDepend arrays are source placement data; their native protection predicate is not yet recovered.
+
+Selected rows reference `Blueprint/WrapperAI/TowerExampleInput_v92.gl` and `Blueprint/WrapperAI/Organ/CrystalWithAttack.gl`. Their exact Shared raw namespace keys miss in the retained volume. This is a bounded lookup result, not evidence the resource is absent; the actual Blueprint loader namespace/format remains a next obligation.
+
+The exact fold at `2fe6048..6084` consumes payload+18c. A nonzero signed reduction<=9999 returns truncTowardZero(int32((10000−reduction)×amount)/10000). Zero or reduction>=10000 returns the incoming amount unchanged. Multiplication wraps to signed32 before division. Source callers2fe6bd8/2fe6bf4 and2feff74 retain the same payload through this stage. This establishes a conditional fold, not its complete admission, final HP damage or surrounding-stage order.
+
+`src/native-structure-combat.ts` exposes this bounded reduction helper alongside the explicitly conditional base/cooldown stages above. Nine fixtures execute the isolated original64byte ARM64 body in a local Unicorn emulator, covering5555/9000/5000, zero,9999/10000/14000, a negative value and signed32 multiplication overflow. The helper's input amount belongs to this stage; callers must supply the proved counter/event conditions rather than infer minion presence.
+
+`tools/extraction/capture_native_organ_table.py` is a narrow fresh-process collector: it guards the original DT indexed lookup and organ bootstrap/setter/lookup bodies, reads only the exact compiled static table, source DataMgr+78 wrapper/base/override, whole table78 bytes and registered typedef13261 field offsets. Every used pointer/code/string-free buffer anchor is bracketed. It does not call virtual methods; earlier diagnostic virtual18 is a record-count method and is not used as a table pointer.
+
+No source Game, targets, runtime state or map assets were changed. Native code/metadata are12.1.1.6. The derived executable combines non-atomic passive executable captures with original non-executable sections; runtime startup resource patch qualification remains explicit.
+
+Reproduce with:
+
+```sh
+/Users/teodev/Developer/hok-reference/.venv/bin/python tools/extraction/build_native_structure_combat.py --reference /Users/teodev/Developer/hok-reference
+node --test tests/native-structure-combat.test.mjs
+```
+
+## Native difficulty and context boundary
+
+The source organ loader's native CLevelContext getter36a53d0 returns `this+10`, and the loader reads returned+4c, hence absolute context+5c. It does **not** use the adjacent36a53d8 getter+b20. Source table4 iPvpDifficulty3 has no proved assignment to this native field, so the two must not be equated. Source organ cfgIDs selected here only have difficulty1 rows; helpers keep that authored context explicit. The next collector `capture_native_structure_context.py` guards these exact getters and captures current difficulty, override gate+e6 and alternate ID+dac without calls. Current tutorial observations would remain distinct from ordinary PvP default selection.
+
+The original managed ordinary startup now provides a positive default branch: `BattleLogic.StartMultiGame` at677c058 chooses difficulty1 unless its cooperation extra-info branch or UGCInfo byte8==1 branch supplies another admitted value (those paths clamp to at least1). It forwards this through the named `CreatePvpLevelContext` overloads into managed CLevelContext+60c, and named getter6984658 reads that field. Seven bounded source ranges retain the forwarding chain. This supports an explicitly ordinary managed difficulty1 context; the final native CLevelContext+5c packet installation remains a separate edge. It must not be merged with table4's iPvpDifficulty merely because both names contain “difficulty”.
+
+The later `structure-context-1028-e` snapshot positively observes native difficulty1, override gate1 and alternate override ID0 during a guided 5v5 match. Its used anchors were stable at their endpoints. This match subsequently reached Victory, so the snapshot does not establish current heap state. Its IL2CPP argument7081200000 was a read-only raw-file alias; that collector never dereferenced IL code, and its GameCore source guards passed. The actual loaded executable bias remains714e820000. Fresh collectors now require source method addresses in executable mappings and check the named IL2CPP organ-loader bytes, rejecting this alias mistake before traversal.
+
+The same snapshot binds GameRoot+2b0 virtual60 to `370ed0c`, which returns the address of a pooled handle at interface+20. Source ActorRoot bootstrap387b944 consumes that handle to call frontend controller creation35c79b0. This is insufficient to identify the core ActorComponentCreator. The ordinary creator's ValueProperty callback49de218 is independently registered at member descriptor189 (descriptor getter379c85c returns188) in groups10/50/d0/150; generic installer3f67284 creates the component through22f48a0 and stores it at the supplied ActorRoot member offset. The actor-type/mode selection of those groups remains open. No active-mode structure stats or complete backdoor policy is admitted from this frontend pointer.
+
+A fresh Solo Practice capture `structure-context-solo-1028-f` resolves the root again, passes loaded executable/source guards, and brackets every used anchor. It observes native difficulty1, gate1 and alternate ID7. The exact override branch requires care: `2a1d0f0..f8` branches on zero; **nonzero7 falls through to set lookup key0**, while zero takes `2a1d160` and a separate level-context lookup can supply its row+60 as the key. The earlier wording that guided capture e's zero automatically selected key0 was incorrect and is corrected in the ledger. Current table131 overrides are still a separate obligation.
+
+The same source-bound practice capture identifies GameRoot+298 virtual88 as26c5b04 and class getter18 as26c8918. The former forwards the period integers to3f014c0, which writes packet opcode509; its receiver3f30f18 forwards to the FrameSynchr holder at GameRoot+280. This closes a small interface identity edge, not core ActorComponentCreator selection. No native virtual methods were invoked.

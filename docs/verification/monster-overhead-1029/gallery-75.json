@@ -1,0 +1,38 @@
+{
+  "fill": "0.75",
+  "profiles": [
+    {
+      "cells": 2,
+      "compositingPolicy": "source-order-then-local-z-affine-cells",
+      "draws": 2,
+      "fillAdapter": "ordinary-single-bar-current-over-maximum",
+      "profile": "7",
+      "triangles": 4
+    },
+    {
+      "cells": 19,
+      "compositingPolicy": "source-order-then-local-z-affine-cells",
+      "draws": 19,
+      "fillAdapter": "ordinary-single-bar-current-over-maximum",
+      "profile": "8",
+      "triangles": 38
+    },
+    {
+      "cells": 3,
+      "compositingPolicy": "source-order-then-local-z-affine-cells",
+      "draws": 3,
+      "fillAdapter": "ordinary-single-bar-current-over-maximum",
+      "profile": "4:soulGrow",
+      "triangles": 6
+    },
+    {
+      "cells": 19,
+      "compositingPolicy": "source-order-then-local-z-affine-cells",
+      "draws": 19,
+      "fillAdapter": "ordinary-single-bar-current-over-maximum",
+      "profile": "4",
+      "triangles": 38
+    }
+  ],
+  "status": "Ready · all four source profiles\n[\n  {\n    \"profile\": \"7\",\n    \"cells\": 2,\n    \"draws\": 2,\n    \"triangles\": 4,\n    \"compositingPolicy\": \"source-order-then-local-z-affine-cells\",\n    \"fillAdapter\": \"ordinary-single-bar-current-over-maximum\"\n  },\n  {\n    \"profile\": \"8\",\n    \"cells\": 19,\n    \"draws\": 19,\n    \"triangles\": 38,\n    \"compositingPolicy\": \"source-order-then-local-z-affine-cells\",\n    \"fillAdapter\": \"ordinary-single-bar-current-over-maximum\"\n  },\n  {\n    \"profile\": \"4:soulGrow\",\n    \"cells\": 3,\n    \"draws\": 3,\n    \"triangles\": 6,\n    \"compositingPolicy\": \"source-order-then-local-z-affine-cells\",\n    \"fillAdapter\": \"ordinary-single-bar-current-over-maximum\"\n  },\n  {\n    \"profile\": \"4\",\n    \"cells\": 19,\n    \"draws\": 19,\n    \"triangles\": 38,\n    \"compositingPolicy\": \"source-order-then-local-z-affine-cells\",\n    \"fillAdapter\": \"ordinary-single-bar-current-over-maximum\"\n  }\n]"
+}

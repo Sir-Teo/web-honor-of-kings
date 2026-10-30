@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_KNOCKUP_DELAYED_STOP_SOURCE={"url": "/reference/native-combat/arthur-knockup-delayed-stop.json", "sha256": "1d82d974db6613e616d03f15e26971a5019fde7e4f27c8a1a01bcd54089a81fe"} as const;

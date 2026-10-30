@@ -1,0 +1,798 @@
+{
+  "checkpoint": "Arthur protected charged movement, terrain recovery and discrete passive in Game",
+  "createdAt": "2026-10-29T13:43:34.302326+00:00",
+  "status": "Active core gameplay goal; full fidelity remains unfulfilled",
+  "target": {
+    "version": "12.1.1.6",
+    "revision": 5193994,
+    "apkSha256": "1704febca36a0540b23780a7cf76bba5af9fff37f846444b4f8b55be11387e6f"
+  },
+  "scope": "Core movement and combat only; menus/accounts/cosmetics are outside completion scope",
+  "files": [
+    {
+      "path": "src/browser-arthur-move12.ts",
+      "sha256": "fb0340d62f06b2a1f178f4f1d55c7417e7efb511cccfb5a488508c1bb8669a17",
+      "bytes": 12602
+    },
+    {
+      "path": "src/browser-arthur-passive.ts",
+      "sha256": "956d2a26d1745204d0d435809bfb8b8a6b50521775eb851b556ec2209786bd5f",
+      "bytes": 6089
+    },
+    {
+      "path": "src/browser-arthur-prepared-move12.ts",
+      "sha256": "4417990797f8560baee8b7cbb8021dccefade1af9df96432673cce705b66f1b6",
+      "bytes": 14480
+    },
+    {
+      "path": "src/game.ts",
+      "sha256": "631f60f0e9f100ae1cc1114f7c3744d8c165df77702fccc8ee3a787027fadc6a",
+      "bytes": 214982
+    },
+    {
+      "path": "src/native-arthur-dash-step-core.ts",
+      "sha256": "5bcaa49f050e124b6429d6c3231298c7ad3af8cd7350df82cc30226503a3e09f",
+      "bytes": 1933
+    },
+    {
+      "path": "src/native-arthur-five-map-core.ts",
+      "sha256": "fa4597f5bce248d2b2a0138be4d7fa5dbbf6d2254db198841d1fd28adbc9ffea",
+      "bytes": 3430
+    },
+    {
+      "path": "src/native-arthur-five-map-ground.ts",
+      "sha256": "175af18d3ebdf7e0406518b179c6c072e8e3d77e30a6dcc672ee9f9a4797d196",
+      "bytes": 2198
+    },
+    {
+      "path": "src/native-arthur-ground-output-seeds-profile.ts",
+      "sha256": "a5a7224e98f0da02f1d5f2aa15e285a06a0a4d9b4b6412c431cfb547bfa6da25",
+      "bytes": 216
+    },
+    {
+      "path": "src/native-arthur-ground-output-seeds.ts",
+      "sha256": "81ff020fad06ff7867b4ce7c6f6918715ea9c7be2eaaf16bf650279ab3e3103b",
+      "bytes": 1887
+    },
+    {
+      "path": "src/native-arthur-move12-enter-extensions-profile.ts",
+      "sha256": "b1f6d2031c9a19b7f0f7c3d0989ea6f9cb820a2479c0fa05c6ea65e9ee03ff1f",
+      "bytes": 218
+    },
+    {
+      "path": "src/native-arthur-move12-enter-extensions.ts",
+      "sha256": "41ed1ec96eaea87a8af5029c8c380a89d6415bebb85fcf347c33f0e950109452",
+      "bytes": 2029
+    },
+    {
+      "path": "src/native-arthur-move12-enter-profile.ts",
+      "sha256": "c07189cbb20aecd346cc07932637a6a4ef094237fed2222331b1bd0519b4be74",
+      "bytes": 196
+    },
+    {
+      "path": "src/native-arthur-move12-enter.ts",
+      "sha256": "9fecd71a55cf8653ce19e9a6c49a4132383d09fc9e138e1d6ad41285969f9149",
+      "bytes": 4654
+    },
+    {
+      "path": "src/native-arthur-move12-initial-recovery-profile.ts",
+      "sha256": "b906278580e3ccaf892f21bac634b97c5ea411139ec0fa6e2191396bd2ab6127",
+      "bytes": 218
+    },
+    {
+      "path": "src/native-arthur-move12-initial-recovery.ts",
+      "sha256": "21d49d016ca6eed1908dd02a583f1e2a5e7a4856bb88c135cfe6d46442053f1d",
+      "bytes": 5681
+    },
+    {
+      "path": "src/native-arthur-move12-locked-step-profile.ts",
+      "sha256": "e618d0f638ae1df24152e2bbfc0ec811ac77b9f163b46c5206992f1012ddfd6a",
+      "bytes": 198
+    },
+    {
+      "path": "src/native-arthur-move12-locked-step.ts",
+      "sha256": "a559496270831389d714772bc990fe5fc33f796ba2a712a5b2bf0043b56d0578",
+      "bytes": 1249
+    },
+    {
+      "path": "src/native-arthur-move12-protection.ts",
+      "sha256": "37e3e3d05dbee09dd4274292e7fbf7b09543bb7d30a3dfd3ca69190dcc96d237",
+      "bytes": 6770
+    },
+    {
+      "path": "src/native-arthur-move12-zero-leave-profile.ts",
+      "sha256": "3cc3c05d32484ee90b997fb464de3fa0df8757cc2547e437ccffb6cd98b99be0",
+      "bytes": 206
+    },
+    {
+      "path": "src/native-arthur-move12-zero-leave.ts",
+      "sha256": "d6f4f0d7f98a273859de2a98e3abac2b85bda4ecfd7d05b362e8ebae67618f4f",
+      "bytes": 1036
+    },
+    {
+      "path": "src/native-arthur-optimized-destination-caller.ts",
+      "sha256": "4ce809d098f2d97851c31aae6478b5634124b9bf616780f5e832c8ee7473bcea",
+      "bytes": 3427
+    },
+    {
+      "path": "src/native-arthur-optimized-search.ts",
+      "sha256": "9262365d22432cb5b30ec150fa89f8448c0770105381550ffd29e3cd9421514d",
+      "bytes": 5250
+    },
+    {
+      "path": "src/native-arthur-passive-delivery-profile.ts",
+      "sha256": "c64b44f72ff1834c549bd7b132b0bdb2e4f1129bb9a090d637047b434bb449ee",
+      "bytes": 204
+    },
+    {
+      "path": "src/native-arthur-passive-delivery.ts",
+      "sha256": "bfc10050233ac93e6912fd821ccd6ace67cc3f904f6ad678e51c121d5ba0342c",
+      "bytes": 3236
+    },
+    {
+      "path": "src/native-arthur-passive-profile.ts",
+      "sha256": "34d2d98886e06077facdb0121df09cd642e96a38bf639caa0c708cdfa5c2f667",
+      "bytes": 186
+    },
+    {
+      "path": "src/native-arthur-passive.ts",
+      "sha256": "8a1ba3b6ef277c0855d6205d648a5004b10e840c4e5dc0a19bf312a5cab2e6e8",
+      "bytes": 2608
+    },
+    {
+      "path": "src/native-arthur-position-c5-dispatch-profile.ts",
+      "sha256": "f076fccc0f86d02bfcd81a943f004a349a92b2a188c4ec19789026fffd27f23b",
+      "bytes": 209
+    },
+    {
+      "path": "src/native-arthur-position-c5-dispatch.ts",
+      "sha256": "2b0709ce7fd9caba69f6b614a4f96b758a70f8aef097e9981bae56d7c481c838",
+      "bytes": 2084
+    },
+    {
+      "path": "src/native-arthur-poststep-navigation.ts",
+      "sha256": "8ec64be5c4146287dd4ddd80726dc6499529f11645e41134e35d466788feeb8e",
+      "bytes": 4427
+    },
+    {
+      "path": "src/native-arthur-primary-projection.ts",
+      "sha256": "f41702d92eb4bcc8574aab1f75d682fb2e5c267dbc5469e0144e1c0cba782f06",
+      "bytes": 5257
+    },
+    {
+      "path": "src/native-arthur-property-delta.ts",
+      "sha256": "0e707d0927a7148ffcfeebf519ead8d3cad1196b7a332ded25fc61a0411a01d3",
+      "bytes": 2990
+    },
+    {
+      "path": "src/native-arthur-s1-dash-step.ts",
+      "sha256": "cb89e1617e247846e040f189f8ae8c6d0211082de9845ec3e351fc4fc9df0950",
+      "bytes": 1316
+    },
+    {
+      "path": "src/native-arthur-search-trig-profile.ts",
+      "sha256": "19ba05f5ece4ff48aa0e634f863f79f6771b623d657a9636b5510e42a9fc371a",
+      "bytes": 44674
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "c1ceb822b8abe12480d0f2f62e83f7608112828f7a37b57370694af407df776a",
+      "bytes": 30976
+    },
+    {
+      "path": "src/native-frame-synchr-schedule-profile.ts",
+      "sha256": "216b85da14c3e347d964ffeeee11c0eddfee83a747a5a8311a57be943b80342c",
+      "bytes": 317
+    },
+    {
+      "path": "src/native-frame-synchr-schedule.ts",
+      "sha256": "b4d97e6b08e020468d4e9ea3992511e9a722ed0c2daabfcac251cd852762a042",
+      "bytes": 6741
+    },
+    {
+      "path": "tests/browser-arthur-move12-capture-consistency.test.mjs",
+      "sha256": "ea8e63e0bc38e6391ec5335c9ba233c53bfad54954d20f42c69148b34a3d8c11",
+      "bytes": 3366
+    },
+    {
+      "path": "tests/browser-arthur-move12-game.test.mjs",
+      "sha256": "b1e0ef20c32340543e85c3f61ab633c2faa13129e4cc7d4e3ae48f538d644b72",
+      "bytes": 6335
+    },
+    {
+      "path": "tests/browser-arthur-move12.test.mjs",
+      "sha256": "b94ec7ec1045ec0cc228d4be60bd441982e1f46a3b90e99310cdb982dac654d8",
+      "bytes": 7414
+    },
+    {
+      "path": "tests/browser-arthur-passive-composition.test.mjs",
+      "sha256": "ee30167f3298045321e7fa30274a01438cacde79bd8373da3bfe1ef076379e41",
+      "bytes": 6518
+    },
+    {
+      "path": "tests/browser-arthur-passive-game.test.mjs",
+      "sha256": "f00ed8cee3a5c03b7595de6c0433bc8536efacacf3cbad6ef1210d37af6490a9",
+      "bytes": 3600
+    },
+    {
+      "path": "tests/browser-arthur-passive.test.mjs",
+      "sha256": "57c384c0c94b43f6582b5e694811eb35125db766934df99a7e3e21c2d196126c",
+      "bytes": 6738
+    },
+    {
+      "path": "tests/browser-arthur-prepared-move12.test.mjs",
+      "sha256": "e92cb1d323a9972540a7888957d8700c13b13398002c18fdbafbf94f3a616d2b",
+      "bytes": 3675
+    },
+    {
+      "path": "tests/native-arthur-16630-sector.test.mjs",
+      "sha256": "415f40e9e31a2914a4a409562ff1718265b6ef41c68e168234e7d8a79fd47120",
+      "bytes": 2372
+    },
+    {
+      "path": "tests/native-arthur-16630.test.mjs",
+      "sha256": "abd19a8f084ee62e2f07e1397acf95aeee9921f2ef55eb27c15ec8f7fb7258b6",
+      "bytes": 5258
+    },
+    {
+      "path": "tests/native-arthur-a4-query.test.mjs",
+      "sha256": "1482a0c813148200d26450f34a792c46fb6d8c3ccf2b4f39ddd89506241b4ba7",
+      "bytes": 5002
+    },
+    {
+      "path": "tests/native-arthur-box.test.mjs",
+      "sha256": "1e520685c63e05f78bd2c56224fe85607269ab0987e54c123862ff7290b95ac1",
+      "bytes": 3849
+    },
+    {
+      "path": "tests/native-arthur-charged-action-rate.test.mjs",
+      "sha256": "646df91cbc381eb025e5f497e703ec0383f63ab798aa9617ecf67e6bb6e3d2ab",
+      "bytes": 3910
+    },
+    {
+      "path": "tests/native-arthur-composed-search.test.mjs",
+      "sha256": "ca5bd6f77e4ff333cb1852180b3b0de93f0e8cd951c1719cb3ce55b78caddc0b",
+      "bytes": 3161
+    },
+    {
+      "path": "tests/native-arthur-delayed-stop-teardown.test.mjs",
+      "sha256": "d9bf91bae8bfc2ac24f4f5f3bbcf14c43c9dac23dfdd2cbe64c259e3cc029372",
+      "bytes": 3676
+    },
+    {
+      "path": "tests/native-arthur-direct-track-lifecycle.test.mjs",
+      "sha256": "2d653694cda9d80cbea0e15d818ea2e96fca6278eaf5b2e71cc62847107f6335",
+      "bytes": 2739
+    },
+    {
+      "path": "tests/native-arthur-five-map-core.test.mjs",
+      "sha256": "bf28829b6b6d5dc51dc88845ff034acfaabfd798a7fa1419c9f1ce75a5ccd6ce",
+      "bytes": 3300
+    },
+    {
+      "path": "tests/native-arthur-five-map-ground.test.mjs",
+      "sha256": "ae17f7b92dc3a26090e2c073aef7cfe0d421c7fd2ac4a3fb50ac9a3acff8e741",
+      "bytes": 2283
+    },
+    {
+      "path": "tests/native-arthur-ground-candidate.test.mjs",
+      "sha256": "1abdf9a0435ea7fa4a22111c23634199beede95f050280b7df2419a69576fe93",
+      "bytes": 3103
+    },
+    {
+      "path": "tests/native-arthur-ground-output-seeds.test.mjs",
+      "sha256": "892735afc218675579be80878049106ff49b4f50df13400fd040f814b5d79e70",
+      "bytes": 2797
+    },
+    {
+      "path": "tests/native-arthur-indexed-position-store.test.mjs",
+      "sha256": "26a4337b93590021e38f1e40d60117a5011a93682595982c4776be9616aca2f7",
+      "bytes": 2411
+    },
+    {
+      "path": "tests/native-arthur-initial-recovery-search.test.mjs",
+      "sha256": "5a49e9c349502c83f8bfb85c462968c81d4cf31b70c0262fd17816bd34efda23",
+      "bytes": 2157
+    },
+    {
+      "path": "tests/native-arthur-mark-aura.test.mjs",
+      "sha256": "ad86275c2fcfb2d3e38e85fb764ddd232b5837873f8f813c39d67deff4a6c8f6",
+      "bytes": 5391
+    },
+    {
+      "path": "tests/native-arthur-mark-dispatch.test.mjs",
+      "sha256": "c2a84aca2a9361058f418b2a3c7d2d7e70cef7961a8bbe901efbca2d7be63297",
+      "bytes": 2573
+    },
+    {
+      "path": "tests/native-arthur-move12-enter-extensions.test.mjs",
+      "sha256": "ef1be55c09dd6639920a4f141e69924a31d6a48634925159826e3e17e446dad7",
+      "bytes": 2907
+    },
+    {
+      "path": "tests/native-arthur-move12-enter.test.mjs",
+      "sha256": "c5156ae565a0ceb241b3799e3bb029f61e4dc7b170a7ec8e55ac4f0e9e93ec52",
+      "bytes": 3655
+    },
+    {
+      "path": "tests/native-arthur-move12-initial-recovery.test.mjs",
+      "sha256": "21d3d52058ded5d44938354d6440f75704849b58e7a74e35faa056886ee5ec7d",
+      "bytes": 4650
+    },
+    {
+      "path": "tests/native-arthur-move12-locked-step.test.mjs",
+      "sha256": "8d9f7ed92f04862dbb82301969ffad4a591bb67bc0f115dd0f2c6f0e9ac918cc",
+      "bytes": 2276
+    },
+    {
+      "path": "tests/native-arthur-move12-poststep-gate.test.mjs",
+      "sha256": "96e6371d47dd602cdf5cf14741439e2ff1b40cd39bdfe5f33ad0edabfcd2b466",
+      "bytes": 2786
+    },
+    {
+      "path": "tests/native-arthur-move12-protection.test.mjs",
+      "sha256": "47aef411ff99f1f86be13149cb4fd7cc1b8a6558fdbb89860f559e783c52285e",
+      "bytes": 3692
+    },
+    {
+      "path": "tests/native-arthur-move12-zero-leave.test.mjs",
+      "sha256": "2aabb220a65c3e51c6df7d3fcc3b5a23416a4354c8c46165b93cffefa64f88c1",
+      "bytes": 2095
+    },
+    {
+      "path": "tests/native-arthur-optimized-destination-caller.test.mjs",
+      "sha256": "cde1d8cca3f6c1b24bccb546f53fa56eddb2bbf947649cfcb320302acac9deb9",
+      "bytes": 3075
+    },
+    {
+      "path": "tests/native-arthur-optimized-search.test.mjs",
+      "sha256": "e36eeb93723a2a857ca535dd748e9a21784897a0ddf4ad14e2af97fe6fc53ddb",
+      "bytes": 3443
+    },
+    {
+      "path": "tests/native-arthur-passive-delivery.test.mjs",
+      "sha256": "e4430ff661439b8bafb5d5f6d5acfa168a3c068da6de6285e701dc0176499523",
+      "bytes": 4687
+    },
+    {
+      "path": "tests/native-arthur-position-c5-dispatch.test.mjs",
+      "sha256": "8d4b622a8bb264e3a0dd44a0e074b24bcd61699e17c3c52959356ad03067d1b4",
+      "bytes": 2019
+    },
+    {
+      "path": "tests/native-arthur-poststep-navigation.test.mjs",
+      "sha256": "71acfca8f828841c9af69950d0f922584966633e73b00976128528d798e04abe",
+      "bytes": 2762
+    },
+    {
+      "path": "tests/native-arthur-predicate-lifecycle.test.mjs",
+      "sha256": "389cfab1dbbaca498f9646da4fa4a0b386b22290a567a45e0070975bd36dde84",
+      "bytes": 3442
+    },
+    {
+      "path": "tests/native-arthur-prepared-ground.test.mjs",
+      "sha256": "c87015cd827512f4c83d8b6fde3321d758024541206a064f261a941b78647319",
+      "bytes": 3601
+    },
+    {
+      "path": "tests/native-arthur-primary-projection.test.mjs",
+      "sha256": "a06517e5808fec43a8c8fa2e8c4b49f7d88fdf545bb96921713c5b4f9c6d643c",
+      "bytes": 2167
+    },
+    {
+      "path": "tests/native-arthur-primary-readmission.test.mjs",
+      "sha256": "3bea19b0864ba9120ee684ad512c36bca3c91b541bdd156bb8ae5560b139ee1a",
+      "bytes": 3245
+    },
+    {
+      "path": "tests/native-arthur-property-delta.test.mjs",
+      "sha256": "bc7e896202157d11171b80cbb400a499c7963063c35e8ad6383a859e910a75a1",
+      "bytes": 2367
+    },
+    {
+      "path": "tests/native-arthur-s1-basic-cd.test.mjs",
+      "sha256": "3d1ffe89a856af8ae52e8e64953252a90ccbd71dc5c1fc47d3a29c709b88838b",
+      "bytes": 2602
+    },
+    {
+      "path": "tests/native-arthur-s1-charged.test.mjs",
+      "sha256": "2cd364a516a0ee4f9959ac0340f434e92c79d9606ac35384a4d2008bb362a387",
+      "bytes": 4423
+    },
+    {
+      "path": "tests/native-arthur-s1-combat.test.mjs",
+      "sha256": "f65d25ab6f5720706627d7c43f4f90a544f9592a14e370a532d1e7e41bcf09f2",
+      "bytes": 6091
+    },
+    {
+      "path": "tests/native-arthur-s1-dash-profile.test.mjs",
+      "sha256": "a8fa47f1d122c715717669dcd0c5a2cb077484148e39cfa8e0bdf35f87562b98",
+      "bytes": 3281
+    },
+    {
+      "path": "tests/native-arthur-s1-dash-step.test.mjs",
+      "sha256": "75769dd69f92d688037c981c959d916e3367589e612202ac84ef0c0b9cbe3154",
+      "bytes": 2517
+    },
+    {
+      "path": "tests/native-arthur-s1-leave-position.test.mjs",
+      "sha256": "a8409870c40ee02c94b8c6d865a8741968da10755d9b0c7066f478ddf2aa4996",
+      "bytes": 1943
+    },
+    {
+      "path": "tests/native-arthur-s1-lifecycle.test.mjs",
+      "sha256": "e6a89fb0f62e208357e88f9b68dd4256d70573e65a956996d069b06160b3c223",
+      "bytes": 4566
+    },
+    {
+      "path": "tests/native-arthur-s1-normal-leave.test.mjs",
+      "sha256": "2fb386cd4b47739909b12de853bdae1e5399a79818b8f3ebfa556884d60fb66c",
+      "bytes": 1161
+    },
+    {
+      "path": "tests/native-arthur-s1-position-commit.test.mjs",
+      "sha256": "3abdbfd759249d1b5c6c9c41534791e55f98f5eae6032d5467b3ca10c9b2ab53",
+      "bytes": 2189
+    },
+    {
+      "path": "tests/native-arthur-s1-poststep.test.mjs",
+      "sha256": "2ee0019c9b34acfc4b6d8e1568afe980bca87d3d1e65ef78a1f8f41475b53b83",
+      "bytes": 1941
+    },
+    {
+      "path": "tests/native-arthur-s1-runtime.test.mjs",
+      "sha256": "a9003ef06a4811885a581273d68ea8fa5f3fb99e3bdf0db22d8ac90e1ac2e8ad",
+      "bytes": 3733
+    },
+    {
+      "path": "tests/native-arthur-s1-target-offset.test.mjs",
+      "sha256": "9a2e9ecdb62c7ffb69b7e7553dc8280ae9b1b3e0cb001c9861b36384922361e3",
+      "bytes": 2193
+    },
+    {
+      "path": "tests/native-arthur-s2-combat.test.mjs",
+      "sha256": "6d7b5567a8ac54df96fd6813e17e3bca52c028c7facce1427571ccd4013e27cf",
+      "bytes": 5966
+    },
+    {
+      "path": "tests/native-arthur-s2-lifecycle.test.mjs",
+      "sha256": "1d8c75dc16dab7ae479aea55d436cc1a1df4e6b0d5aa1085e692f8c3e6f22608",
+      "bytes": 4616
+    },
+    {
+      "path": "tests/native-arthur-s2-secondary.test.mjs",
+      "sha256": "972e1b1655028065ce3ddce86255a5af2aaebab0d01317bff90563ec3fd771de",
+      "bytes": 2476
+    },
+    {
+      "path": "tests/native-arthur-silence-delayed-stop.test.mjs",
+      "sha256": "7cedcfebcb2e2473523699a802023c930d9ce1f14c7aa93276d1d3fc2a92974f",
+      "bytes": 3960
+    },
+    {
+      "path": "tests/native-arthur-silence.test.mjs",
+      "sha256": "d267d7e13361ab2835b129ba56ca9b93678f69c4cd0f862ef621771ed699c1ec",
+      "bytes": 3927
+    },
+    {
+      "path": "tests/native-arthur-single-map-point.test.mjs",
+      "sha256": "28dd802a40bc1e809e4cb0dadd413e4aae0c396c0ec0a3bad5d41595ad737ad4",
+      "bytes": 2004
+    },
+    {
+      "path": "tests/native-arthur-ultimate-move.test.mjs",
+      "sha256": "9c93d0660b6aac3ec1030b490aed96c32ea33283a43717f92afad6c6f5b89fa6",
+      "bytes": 9646
+    },
+    {
+      "path": "tests/native-frame-synchr-schedule.test.mjs",
+      "sha256": "5dda4f84c049308f7a6285555e9b97d8667b6b7f6324ad8c8bad90fafa092af6",
+      "bytes": 6339
+    },
+    {
+      "path": "tools/reference/build_arthur_protected_motion_checkpoint.py",
+      "sha256": "f7a91a562fb50cbbc54c9e4374d564bdc03af37ac1b856a8b1d207d127253fc8",
+      "bytes": 8053
+    }
+  ],
+  "proofs": [
+    {
+      "path": "public/reference/native-combat/arthur-move12-enter.json",
+      "sha256": "7adbb5560e8a868cbed770ac51ed6dbd8619ae623b9d605fa27c2f071ae0f270",
+      "bytes": 99393
+    },
+    {
+      "path": "public/reference/native-combat/arthur-move12-enter-extensions.json",
+      "sha256": "e4dba5617ebb940d236c4953ec62255fbb3f7b8af1ddd27bd3aa42942ec281ae",
+      "bytes": 24993
+    },
+    {
+      "path": "public/reference/native-combat/arthur-move12-zero-leave.json",
+      "sha256": "6b401e168ccd0828b0453cab7e3d55e8f661d5f208666c48757ef102fa6e083c",
+      "bytes": 12216
+    },
+    {
+      "path": "public/reference/native-combat/arthur-move12-initial-recovery.json",
+      "sha256": "00682f259bece4eb52051de0e9f7151b2179ffb4e138acaf46911a3f9bdfec2c",
+      "bytes": 33592
+    },
+    {
+      "path": "public/reference/native-combat/arthur-initial-recovery-search.json",
+      "sha256": "97ef320f7b589b4b9a6268fb99dc2454b467ff2add190a18f77a9e74ad670c80",
+      "bytes": 5483
+    },
+    {
+      "path": "public/reference/native-combat/arthur-move12-protection-state.json",
+      "sha256": "6f9f37d312db29beec0d17f65e0661b1d90c0a20a49bd7108cf9576ba52f1d42",
+      "bytes": 72534
+    },
+    {
+      "path": "public/reference/native-combat/arthur-move12-realtime-clock-order.json",
+      "sha256": "050a1165bfb4aeb6e7bd3b6a51959107a9e228fea3e25795483aa4a3e0363a55",
+      "bytes": 19854
+    },
+    {
+      "path": "public/reference/native-combat/arthur-move12-locked-step.json",
+      "sha256": "1fdb3d518da1e85bd9b9c73e39a71dbdf7611e9b2a1886bba7f06d0d581be5e1",
+      "bytes": 11463
+    },
+    {
+      "path": "public/reference/native-combat/arthur-optimized-search.json",
+      "sha256": "2d0d69db3f327f3cf0ce3ff0196088131b63c049713a68f33f0a8bde67191518",
+      "bytes": 344690
+    },
+    {
+      "path": "public/reference/native-combat/arthur-primary-projection.json",
+      "sha256": "303349863ff980a7c14bf4bfe9e03931685e0a48d0046cb749f673d91f3136d5",
+      "bytes": 184373
+    },
+    {
+      "path": "public/reference/native-combat/arthur-optimized-destination-caller.json",
+      "sha256": "1f8a2e295da27ccf82c42710158432b66d9beeac663c32933a65ce23f4882b58",
+      "bytes": 65788
+    },
+    {
+      "path": "public/reference/native-combat/arthur-composed-search.json",
+      "sha256": "a694a90a2ae74f59e53ea998cbe37d67ee556f4ee25972d761af6051e1bd30f5",
+      "bytes": 107998
+    },
+    {
+      "path": "public/reference/native-combat/arthur-five-map-core.json",
+      "sha256": "f5f8fb3f10f28c3c07e4d91b58da58e2844e535648f9b096a04a0af915643947",
+      "bytes": 209461
+    },
+    {
+      "path": "public/reference/native-combat/arthur-five-map-ground.json",
+      "sha256": "7b9098c8ae2e5a47eca020e72706b9ec6d0ee41158ce7791a4565845bedc8200",
+      "bytes": 72438
+    },
+    {
+      "path": "public/reference/native-combat/arthur-poststep-navigation.json",
+      "sha256": "94c3e17a24d598b957d9e943fc66ae86c71409a0fc0575633a019b1fdd6fffc8",
+      "bytes": 714035
+    },
+    {
+      "path": "public/reference/native-combat/arthur-navigation-output-seed-bridge.json",
+      "sha256": "6a8f9de5ef78e7abbaec385c0a16434eb5039c484d4fc21790b2962338283eeb",
+      "bytes": 9995
+    },
+    {
+      "path": "public/reference/native-combat/arthur-position-ground-outcome.json",
+      "sha256": "e1a3070c652a89cd17d54c2d40650d8ef88182fcbc6d011fca798d1818b86e36",
+      "bytes": 15131
+    },
+    {
+      "path": "public/reference/native-combat/arthur-position-ground-output-seeds.json",
+      "sha256": "51d228fe1cb812b620995a7edad22b6a96d90923a2cbeb43f168ee0780d92806",
+      "bytes": 30051
+    },
+    {
+      "path": "public/reference/native-combat/arthur-position-c5-dispatch.json",
+      "sha256": "857d1a18e373f59fde00525420f6c1ee484054d22cc5f91e10c2b977c1240e96",
+      "bytes": 18611
+    },
+    {
+      "path": "public/reference/native-combat/arthur-move12-capture-consistency.json",
+      "sha256": "db4ae2359ad6c0f8859144652e29b67ca6175b2673d45d68c2f730e186e20760",
+      "bytes": 4686
+    },
+    {
+      "path": "public/reference/native-combat/arthur-passive.json",
+      "sha256": "f244a9b65d6c4459d42fec8a0a85a1bc596db104cd0b7cc4c145fd2dcc842ed8",
+      "bytes": 137162
+    },
+    {
+      "path": "public/reference/native-combat/arthur-passive-delivery.json",
+      "sha256": "f5a8558a7daaca9e7d7120142ff6c3adb43fe396ac5917aed385c880cefdc20d",
+      "bytes": 151038
+    },
+    {
+      "path": "public/reference/native-combat/arthur-property-delta.json",
+      "sha256": "94f9635b86c8e0c22451042a63a0f45b47aef39d2e2423c7167a6bd44c973e5f",
+      "bytes": 109432
+    },
+    {
+      "path": "public/reference/native-combat/frame-synchr-schedule.json",
+      "sha256": "105510133df208c1d4f1ff999946c33bb9eb85d1174de9e7f5fe48353b269b9e",
+      "bytes": 48080
+    }
+  ],
+  "validation": {
+    "tests": {
+      "tests": 1712,
+      "pass": 1712,
+      "fail": 0,
+      "skipped": 0
+    },
+    "testLog": {
+      "path": "/tmp/hok-arthur-core-motion-passive-final-tests.log",
+      "sha256": "49172c28f5eb391dc4b6fcca3b3fcdc932429ad02a0d35e7e4ffc350e7d33715",
+      "bytes": 177190
+    },
+    "buildLog": {
+      "path": "/tmp/hok-arthur-core-motion-passive-build.log",
+      "sha256": "b32660354b538ac635ba130b228d413432d611bce34159a17249ddae111e2938",
+      "bytes": 2421
+    },
+    "productionBundles": [
+      {
+        "path": "dist/assets/index-DDyiKxTk.js",
+        "sha256": "0c42bf0b34e6cb1850fa7b2e1c95ea4b9743e750049cb7bd829814b1184e0a54",
+        "bytes": 1306302
+      }
+    ],
+    "existingBuildWarning": "minified chunks over500kB"
+  },
+  "browser": {
+    "artifacts": [
+      {
+        "path": "public/reference/browser-proof/browser-arthur-protected-motion-1029.png",
+        "sha256": "53883bc73a6bec8e9382eef6d7b74250d0b487261b6d3b730e8823d99af5d191",
+        "bytes": 122169
+      },
+      {
+        "path": "public/reference/browser-proof/browser-arthur-protected-motion-1029.json",
+        "sha256": "deb7aa634b0cad6071df0ee436cd460d5c032e92eea50e85ea832e96251fcf3f",
+        "bytes": 2803
+      },
+      {
+        "path": "public/reference/browser-proof/browser-arthur-protected-passive-1029.png",
+        "sha256": "6dca51123ae18a524b476e35a219380c690d353c64804c759d8b45561951cfdd",
+        "bytes": 126949
+      },
+      {
+        "path": "public/reference/browser-proof/browser-arthur-protected-passive-1029.json",
+        "sha256": "0ae84989597dee6398cd1f97ebf839b47b26db8243992660a73888dcc5762299",
+        "bytes": 3164
+      }
+    ],
+    "finalBuildObservation": {
+      "observedAt": "2026-10-29T13:40:31.544Z",
+      "canvas": {
+        "engine": "three.js r186",
+        "nativeArthurAuraPercent": "0",
+        "nativeArthurAuraQueries": "9",
+        "nativeArthurBasicHits": "4",
+        "nativeArthurBasicHurts": "4",
+        "nativeArthurBasicQueries": "4",
+        "nativeArthurBasicUnsupported": "0",
+        "nativeArthurChargedAdmitted": "2",
+        "nativeArthurChargedAnimationRequests": "2",
+        "nativeArthurChargedBaseRequests": "1",
+        "nativeArthurChargedBonusRequests": "1",
+        "nativeArthurChargedFallbacks": "1",
+        "nativeArthurChargedQueryRequests": "3",
+        "nativeArthurChargedQueryTargets": "1",
+        "nativeArthurChargedQueryUnsupported": "0",
+        "nativeArthurChargedQueryWorkers": "2",
+        "nativeArthurChargedRejected": "2",
+        "nativeArthurChargedRootCount": "1",
+        "nativeArthurChargedRootMs": "651",
+        "nativeArthurDashLeaves": "2",
+        "nativeArthurDashSteps": "14",
+        "nativeArthurDashUnsupported": "0",
+        "nativeArthurDirectPublications": "6",
+        "nativeArthurIndicator": "false",
+        "nativeArthurMarkAdds": "1",
+        "nativeArthurMarkDamageRequests": "4",
+        "nativeArthurMovementMs": "",
+        "nativeArthurMovementPercent": "0",
+        "nativeArthurOptimizedSearches": "7",
+        "nativeArthurP5Requests": "4",
+        "nativeArthurPassiveAppliedHeals": "9",
+        "nativeArthurPassiveAppliedHealth": "608.988049999999",
+        "nativeArthurPassiveBaseContexts": "1",
+        "nativeArthurPassiveBoostContexts": "0",
+        "nativeArthurPassiveDeadRejected": "1",
+        "nativeArthurPassiveHealRequests": "42",
+        "nativeArthurPassivePrograms": "198",
+        "nativeArthurPassiveUnsupported": "0",
+        "nativeArthurPendingSelfRoots": "0",
+        "nativeArthurPlayerDashUnsupported": "",
+        "nativeArthurPlayerSilenced": "false",
+        "nativeArthurProjectionMisses": "0",
+        "nativeArthurProjectionSuccesses": "7",
+        "nativeArthurSilenceEntries": "1",
+        "nativeArthurSilenceLeaves": "1",
+        "nativeArthurUnsupportedAuras": "0",
+        "nativeBasicClip": "Spell1",
+        "nativeBasicClipSpeed": "1",
+        "nativeNavigationContact": "false",
+        "nativeNavigationEntry": "",
+        "nativeNavigationReason": "",
+        "nativeNavigationResolved": "1534",
+        "nativeNavigationSegmentEntries": "0",
+        "nativeNavigationStatus": "idle",
+        "nativeNavigationUnsupported": "0",
+        "nativePresentationAlpha": "opaque",
+        "nativeProjectileCards": "5",
+        "nativeProjectileVisual": "source-lod4-fresh-local-cutout",
+        "nativeS1Active": "false",
+        "nativeS1Casts": "0",
+        "nativeS1ExtraChildren": "0",
+        "nativeS1ExtraEmissions": "0",
+        "nativeS1ExtraFanouts": "0",
+        "nativeS1MainChildren": "0",
+        "nativeS1RemainingMs": "0",
+        "nativeSelectedBasicSkill": "16600",
+        "nativeStructureAppliedHurts": "4",
+        "nativeStructureCounterPolicy": "source-kind1-pvp16-true",
+        "nativeStructurePendingHurts": "0",
+        "nativeStructureQueuedHurts": "4",
+        "nativeStructureReleased": "4",
+        "nativeUltimateMainMeshes": "0",
+        "nativeUltimateVisual": "source-lod4-prepared-main"
+      },
+      "scripts": [
+        "http://127.0.0.1:4173/assets/index-DDyiKxTk.js"
+      ],
+      "title": "Honor of Kings \u00b7 Browser",
+      "url": "http://127.0.0.1:4173/",
+      "logs": []
+    },
+    "limits": [
+      "Aggregate counts include AI; player Spell1/root are separate presentation observations.",
+      "The earlier motion-only receipt predates passive integration.",
+      "One unknown-family charged fallback was observed in the final build.",
+      "Screenshots are browser gameplay, not paired native pixel/HP/trajectory evidence."
+    ]
+  },
+  "nativeConsistency": {
+    "proof": "/reference/native-combat/arthur-move12-capture-consistency.json",
+    "matches": [
+      "75ms clock",
+      "position/destination",
+      "direction58",
+      "lock80",
+      "remaining19c",
+      "initial1a0"
+    ],
+    "limits": [
+      "Target snapshot was later/sequential, not atomic with the historical actor capture.",
+      "Rate11400/10000 is prepared, not independently measured for that historical event.",
+      "No full controller/HP/manager replay is claimed."
+    ]
+  },
+  "browserPolicies": [
+    "Frozen five-map registry, frame0, masks129/0/0, core X/Z\u00b1100000, empty category9 world.",
+    "Indexed no-parent physical transform; selected default controller/height/direction/callback branches.",
+    "Stable practice actor selects the actual16600/16610/16620 passive configuration at first update.",
+    "Actor delivery precedes one browser action snapshot; child startup receives full logical frame.",
+    "Delivery/action state survives browser death; prepared HP receiver rejects dead owners and caps HP.",
+    "Passive speed predicate uses source additive property inputs before movement arbitration/floor; generic slow excluded.",
+    "No healing modifiers/overrides are selected; general world/fountain regeneration remains provisional."
+  ],
+  "remaining": [
+    "Active native FrameSynchr outer route/cadence and render interpolation.",
+    "Fresh whole-window skips, invalid-target Move11, retained nonflat locked direction.",
+    "Nondefault live geometry/world recovery/parents/dimensions/controllers and callback mutations.",
+    "Native passive birth/revive/death Action lifetime and complete final healing modifiers/application.",
+    "Ultimate Game movement/control integration, full damage/resistance and unknown-family fallback.",
+    "Complete core gameplay, paired native comparisons and remaining roster/system coverage."
+  ],
+  "documentation": [
+    "docs/native-browser-arthur-protected-motion.md",
+    "docs/fidelity.md",
+    "README.md"
+  ]
+}

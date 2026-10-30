@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "rawPrefix": "/RawAssets/Shared/",
+  "prefabPrefix": "Shared/",
+  "authority": "Full64 native VFS hash equality against three raw XML identities and seven independent registry prefab identities; Shared branch corroborated by native resource policy",
+  "semanticSource": {
+    "GetRealStandardPathForBuiltinRva": "0x712ba8c",
+    "GetStandardPathWithSharedRva": "0x712bd38",
+    "sharedPropertyFlag": 2,
+    "literalReceipt": "/Users/teodev/Developer/hok-reference/recovered/shared-prefix-string-content.bin.json",
+    "runtimeVfsHashRva": "0x1a9eb8",
+    "runtimeCallbackReceipt": "/Users/teodev/Developer/hok-reference/recovered/runtime-resource-policy/actual-vfs-hash-callback-pointer.bin.json"
+  },
+  "oracles": [
+    {
+      "label": "hero142",
+      "canonicalPath": "shared/prefab_characters/prefab_hero/142_caiwenji/14200_caiwenji_lod4",
+      "full64Key": "ea5b79401862003c",
+      "expectedKey": "ea5b79401862003c"
+    },
+    {
+      "label": "hero166",
+      "canonicalPath": "shared/prefab_characters/prefab_hero/166_yasewang/16600_yasewang_lod4",
+      "full64Key": "0a30856978a5dc73",
+      "expectedKey": "0a30856978a5dc73"
+    },
+    {
+      "label": "hero169",
+      "canonicalPath": "shared/prefab_characters/prefab_hero/169_houyi/16900_houyi_lod3",
+      "full64Key": "8da9b96f7ffe1494",
+      "expectedKey": "8da9b96f7ffe1494"
+    },
+    {
+      "label": "tower-blue",
+      "canonicalPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerblue_0_lod4",
+      "full64Key": "ece1fbac1e7268ff",
+      "expectedKey": "ece1fbac1e7268ff"
+    },
+    {
+      "label": "tower-red",
+      "canonicalPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_towerred_0_lod4",
+      "full64Key": "01775e71b3d4018c",
+      "expectedKey": "01775e71b3d4018c"
+    },
+    {
+      "label": "station-blue",
+      "canonicalPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_stationblue_0_lod4",
+      "full64Key": "edf41b295f6da590",
+      "expectedKey": "edf41b295f6da590"
+    },
+    {
+      "label": "station-red",
+      "canonicalPath": "shared/prefab_characters/prefab_organ/newtower/lod/pvp_p_stationred_0_lod4",
+      "full64Key": "e0a66873f266ba73",
+      "expectedKey": "e0a66873f266ba73"
+    },
+    {
+      "label": "hero142-actorinfo",
+      "canonicalPath": "/rawassets/shared/prefab_characters/prefab_hero/142_caiwenji/142_caiwenji_actorinfo.actorinfo",
+      "full64Key": "302cceb702fb5312",
+      "expectedKey": "302cceb702fb5312"
+    },
+    {
+      "label": "hero166-actorinfo",
+      "canonicalPath": "/rawassets/shared/prefab_characters/prefab_hero/166_yasewang/166_yasewang_actorinfo.actorinfo",
+      "full64Key": "509d47ee62b10830",
+      "expectedKey": "509d47ee62b10830"
+    },
+    {
+      "label": "hero169-actorinfo",
+      "canonicalPath": "/rawassets/shared/prefab_characters/prefab_hero/169_houyi/169_houyi_actorinfo.actorinfo",
+      "full64Key": "104f95ed6254c70a",
+      "expectedKey": "104f95ed6254c70a"
+    }
+  ],
+  "limits": [
+    "Shared-scope lookup is not a claim about active skin/quality/mode selection."
+  ],
+  "heroTableSource": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/tdr-decoded-candidates.json",
+    "sha256": "e723df710984ed0728c949f049c403e0e001e610ff39d1391a5307c56bd29ba8",
+    "sourceKey": "02cdbf7c50706834",
+    "sourceSha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+    "rows": [
+      {
+        "dwCfgID": 142,
+        "strIdCharacterInfo": {
+          "idHex": "0x00cc0c00aea2bbe4",
+          "kind": "StaticStringId",
+          "dictionaryOffset": 208944,
+          "text": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/142_CaiWenJi_actorinfo",
+          "textHash": "0xcbbc6b8778fc8afd"
+        }
+      },
+      {
+        "dwCfgID": 166,
+        "strIdCharacterInfo": {
+          "idHex": "0x00d02500aea2bbe4",
+          "kind": "StaticStringId",
+          "dictionaryOffset": 213140,
+          "text": "Prefab_Characters/Prefab_Hero/166_YaSeWang/166_YaSeWang_actorinfo",
+          "textHash": "0xa225b6307a83067a"
+        }
+      },
+      {
+        "dwCfgID": 169,
+        "strIdCharacterInfo": {
+          "idHex": "0x00d0eb00aea2bbe4",
+          "kind": "StaticStringId",
+          "dictionaryOffset": 213932,
+          "text": "Prefab_Characters/Prefab_Hero/169_HouYi/169_HouYi_actorinfo",
+          "textHash": "0x793da9e91d275ca8"
+        }
+      }
+    ]
+  }
+}

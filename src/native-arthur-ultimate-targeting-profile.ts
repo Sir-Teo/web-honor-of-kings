@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_ULTIMATE_TARGETING_SOURCE={"url": "/reference/native-combat/arthur-ultimate-targeting.json", "sha256": "739b000156b810c2b93829d990ecac1bf75671d07c39439b095ac552a522a20a"} as const;

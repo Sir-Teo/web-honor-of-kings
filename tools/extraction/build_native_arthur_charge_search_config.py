@@ -1,0 +1,10 @@
+"""Independent original16603 configured-search fields; not charge execution reach."""
+import json,struct,hashlib
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2];REF=Path('/Users/teodev/Developer/hok-reference');sha=lambda b:hashlib.sha256(b).hexdigest();prior=ROOT/'public/reference/native-combat/cycle-search-config.json';pr=prior.read_bytes();base=json.loads(pr);source=base['sourceTable'];b=(REF/'volume-0'/f"{source['key']}.bin").read_bytes();assert sha(b)==source['sha256'];rows=[]
+for i in range(source['recordCount']):
+ o=152+i*1088;r=b[o:o+1088]
+ if struct.unpack_from('<i',r)[0]==16603:rows.append((i,o,r))
+assert len(rows)==1;i,o,row=rows[0];search,greater=struct.unpack_from('<ii',row,244);assert(search,greater)==(6000,7200)
+proof={'schemaVersion':1,'scope':'Original16603 configured search fields only; selection/execution/dash mechanics remain separate','dependency':{'path':str(prior.relative_to(ROOT)),'sha256':sha(pr)},'sourceTable':{'nativeTableId':62,'key':source['key'],'sha256':sha(b),'recordSize':1088},'row':{'skillId':16603,'sourceRowIndex':i,'sourceByteOffset':o,'sha256':sha(row),'hex':row.hex(),'fields':{'iMaxAttackDistance':{'offset':244,'value':search},'iGreaterAttackDistance':{'offset':248,'value':greater}}},'limits':['Do notborrow base16600search2800 for16603.','No dynamicconfig/slotextension, charge active-ID admission, startpadding orhit/dashdistance claim.']}
+p=ROOT/'public/reference/native-combat/arthur-charge-search-config.json';p.write_text(json.dumps(proof,indent=2)+'\n');digest=sha(p.read_bytes());ts='// Generated configured search fields only; not charge execution or dash reach.\nexport const NATIVE_ARTHUR_CHARGE_SEARCH_CONFIG = '+json.dumps({'skillId':16603,'configuredSearchRangeRaw':search,'greaterAttackDistanceRaw':greater,'proof':{'url':'/reference/native-combat/arthur-charge-search-config.json','sha256':digest}},indent=2)+' as const;\n';(ROOT/'src/native-arthur-charge-search-config.ts').write_text(ts);print(json.dumps({'sha256':digest,'row':i,'search':search,'greater':greater}))

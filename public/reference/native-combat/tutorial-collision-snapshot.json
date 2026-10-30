@@ -1,0 +1,1122 @@
+{
+  "schemaVersion": 1,
+  "authority": "Passive authorized tutorial-instance observation with bounded procfs reads; no target calls, writes, attachment, UI or game actions by this capture task.",
+  "context": {
+    "package": "com.levelinfinite.sgameGlobal.midaspay",
+    "pid": 3236,
+    "retainedApkVersion": "12.1.1.6",
+    "retainedApkSha256": "1704febca36a0540b23780a7cf76bba5af9fff37f846444b4f8b55be11387e6f",
+    "mode": "Native onboarding tutorial at movement instruction; root user-visible UI context identifies Solarus/Hou Yi at the fountain.",
+    "effectiveAssets": "Native runtime automatically patched assets to.7 earlier; these runtime fields are not claimed to be a pure.6 active battle.",
+    "rootRawPointer": "0xb40000718ec47000",
+    "rootPointer": "0x718ec47000",
+    "pointerCanonicalization": "Strip only the observed ARM64 top-byte tag:raw &0x00ffffffffffffff. Preserve raw values and handle generations in the ledger."
+  },
+  "hostBinding": {
+    "class": "GetHostActorNode",
+    "descriptor": "0x7373a94790",
+    "constructor": "34ab8fc\u2192functor4a07fd0\u219234ab9c8\u2192vtable48975b8",
+    "actualExecution": "vtable+100\u21924b209f8\u219234aba68",
+    "readChain": "GameRoot+2c8\u2192context+a8\u2192HostPlayer71908469e8; calls4bb2b20\u21923da4c30 returningHostPlayer+e0.",
+    "rawActorPointer": "0xb40000719067ea48",
+    "actorGeneration": 9,
+    "remapQualification": "The source node has a conditional alternate actor branch for ActorType4. This host has ActorType0, so that branch does not remap the observed actor.",
+    "hostPlayerIdRaw": 10634,
+    "hostPlayerIdSource": "NamedGetHostPlayerIDNode348a1bc reads this same HostPlayer+b8. Do not infer this from CPlayerCenter field order."
+  },
+  "actorManager": {
+    "rootFieldOffset": 904,
+    "pointer": "0x719082c6a0",
+    "name": "CActorManager",
+    "observedHandleVectorOffset": 48,
+    "observedEntryStride": 24,
+    "capacity": 80,
+    "count": 35,
+    "validation": "All35 retained entries passed pointer/generation checks; they share the positively identified ActorRoot vtable. This documents the observed vector, not all manager containers."
+  },
+  "classIdentities": [
+    {
+      "object": "actor",
+      "vtable": "0x72f9866440",
+      "classGetterRva": "0x3875428",
+      "classDescriptorGlobalRva": "0x4c026e0",
+      "descriptorPointer": "0x7373c16210",
+      "name": "ActorRoot"
+    },
+    {
+      "object": "entity",
+      "vtable": "0x72f9863710",
+      "classGetterRva": "0x392bce0",
+      "classDescriptorGlobalRva": "0x4c019e0",
+      "descriptorPointer": "0x7373c12150",
+      "name": "Physics::Entity"
+    },
+    {
+      "object": "shape",
+      "vtable": "0x72f98cdeb8",
+      "classGetterRva": "0x3888994",
+      "classDescriptorGlobalRva": "0x4d59dc8",
+      "descriptorPointer": "0x7373c2f2d0",
+      "name": "VCollisionSphere"
+    },
+    {
+      "object": "actorinfo",
+      "vtable": "0x72f9864d40",
+      "classGetterRva": "0x35161a8",
+      "classDescriptorGlobalRva": "0x4c02348",
+      "descriptorPointer": "0x7373c17a90",
+      "name": "CActorInfo"
+    },
+    {
+      "object": "host-player",
+      "vtable": "0x72f98ca228",
+      "classGetterRva": "0x3da2d80",
+      "classDescriptorGlobalRva": "0x4d40b68",
+      "descriptorPointer": "0x7373c2d350",
+      "name": "HostPlayer"
+    }
+  ],
+  "actors": [
+    {
+      "heroId": 169,
+      "host": true,
+      "actor": {
+        "rawPointer": "0xb40000719067ea48",
+        "pointer": "0x719067ea48",
+        "generation": 9,
+        "cfgId": 169,
+        "actorType": 0,
+        "camp": 1,
+        "actorIdCandidate": 1052
+      },
+      "entity": {
+        "rawPointer": "0xb40000719067e4f0",
+        "pointer": "0x719067e4f0",
+        "generation": 9,
+        "vtableRaw": "0xb4000072f9863710",
+        "collisionPropertyMode": 1,
+        "indexedSource": {
+          "rawPointer": "0xb40000719067e498",
+          "pointer": "0x719067e498",
+          "generation": 1,
+          "index": 0,
+          "countField50": 0,
+          "dataPointer": "0x718ef0c2e4"
+        }
+      },
+      "shape": {
+        "rawPointer": "0xb40000719059e900",
+        "pointer": "0x719059e900",
+        "generation": 4,
+        "vtableRaw": "0xb4000072f98cdeb8",
+        "centerLocal": [
+          0,
+          200,
+          0
+        ],
+        "radiusRaw": 500,
+        "effectiveRadiusRaw": 500,
+        "ratioRaw": 1,
+        "flagsRaw": 0,
+        "ownerRawPointer": "0xb40000719067e4f0"
+      },
+      "liveActorInfo": {
+        "rawPointer": "0xb400007190814880",
+        "pointer": "0x7190814880",
+        "generation": 5,
+        "vtableRaw": "0xb4000072f9864d40",
+        "collisionTypeRaw": 2,
+        "centerRaw": [
+          0,
+          200,
+          0
+        ],
+        "sizeRaw": [
+          500,
+          400,
+          400
+        ]
+      },
+      "retainedSourceActorInfo": {
+        "path": "/reference/native-actorinfo/169-104f95ed6254c70a.xml",
+        "sha256": "1c94db478a9335ba91956dc1966ba639907976f0c05f7dbcb771df182c79d85a"
+      },
+      "comparison": "Live native ActorInfo geometry and installed sphere fields equal the retained XML fields for this tutorial instance. Equality is not proof of the constructor/copy path."
+    },
+    {
+      "heroId": 142,
+      "host": false,
+      "actor": {
+        "rawPointer": "0xb40000719067d1b0",
+        "pointer": "0x719067d1b0",
+        "generation": 10,
+        "cfgId": 142,
+        "actorType": 0,
+        "camp": 1,
+        "actorIdCandidate": 1055
+      },
+      "entity": {
+        "rawPointer": "0xb40000719067cc58",
+        "pointer": "0x719067cc58",
+        "generation": 10,
+        "vtableRaw": "0xb4000072f9863710",
+        "collisionPropertyMode": 1,
+        "indexedSource": {
+          "rawPointer": "0xb40000719067cc00",
+          "pointer": "0x719067cc00",
+          "generation": 2,
+          "index": 0,
+          "countField50": 0,
+          "dataPointer": "0x718ef0c4f8"
+        }
+      },
+      "shape": {
+        "rawPointer": "0xb400007190551e00",
+        "pointer": "0x7190551e00",
+        "generation": 9,
+        "vtableRaw": "0xb4000072f98cdeb8",
+        "centerLocal": [
+          0,
+          0,
+          0
+        ],
+        "radiusRaw": 400,
+        "effectiveRadiusRaw": 400,
+        "ratioRaw": 1,
+        "flagsRaw": 0,
+        "ownerRawPointer": "0xb40000719067cc58"
+      },
+      "liveActorInfo": {
+        "rawPointer": "0xb4000071908149c0",
+        "pointer": "0x71908149c0",
+        "generation": 4,
+        "vtableRaw": "0xb4000072f9864d40",
+        "collisionTypeRaw": 2,
+        "centerRaw": [
+          0,
+          0,
+          0
+        ],
+        "sizeRaw": [
+          400,
+          400,
+          400
+        ]
+      },
+      "retainedSourceActorInfo": {
+        "path": "/reference/native-actorinfo/142-302cceb702fb5312.xml",
+        "sha256": "09de984dccb34adba575b08dbba01e81f4fd7bbe7e7dfbe4f574e9b40067333a"
+      },
+      "comparison": "Live native ActorInfo geometry and installed sphere fields equal the retained XML fields for this tutorial instance. Equality is not proof of the constructor/copy path."
+    }
+  ],
+  "sourceLedgers": [
+    {
+      "path": "/reference/native-combat/collision-geometry-policy.json",
+      "sha256": "141a31d6b97145f70213398e433b7a2c7b7bd093f158b788dcf0948ac9ef77b3"
+    },
+    {
+      "path": "/reference/native-combat/collision-resource-route.json",
+      "sha256": "f1b88176f93fbd239785dfd588f1f86dd05f96f03ce3e0d8a55ab394c2370084"
+    },
+    {
+      "path": "/reference/native-combat/collision-shape-operation.json",
+      "sha256": "3512009a48f2e8964387fa6b78c2e7be88e29bd61742166cbc7bfb186bfcb977"
+    }
+  ],
+  "operationBinding": {
+    "status": "unresolved",
+    "boundary": "Installed shape/owner/property chain is observed. The initialization event recipient/program and whether ActorInfo, CreateCollisionSphere, SetCollision or another path supplied these fields are not reconstructed from the final state."
+  },
+  "captureTimeSpanUtc": {
+    "first": "2026-10-28T03:34:31.504872+00:00",
+    "last": "2026-10-28T03:48:05.590325+00:00"
+  },
+  "captures": [
+    {
+      "name": "tutorial-collision-root-header",
+      "address": "0x718ec47000",
+      "length": 1152,
+      "timeUtc": "2026-10-28T03:34:31.504872+00:00",
+      "sha256": "161f01376bc9332af85a157d7893e504086c4480b47f51345a012758a4892322",
+      "receiptSha256": "c6775c42d7e06e29085ab8d5e2733eafc448d1097c2b68d9b70ed8497e10687f"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x328-header",
+      "address": "0x71908305c8",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:37:39.199003+00:00",
+      "sha256": "7a95175459c3558b8b5edcc91a484fb80a2c73bced1256448def4d4a8421a683",
+      "receiptSha256": "64a6b38aedf564573a5efd96deda21cc9acbd4361a98b77a964b3ab7fd7ef167"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x328-class-getter-pointer",
+      "address": "0x72f98f45c8",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:37:39.349189+00:00",
+      "sha256": "98bfa029a0f98e4cad4dcd4bca136a7927b107e11473be18258b653fc1e38108",
+      "receiptSha256": "227e0f50ddb03684e1d6c30a7fd85ac0d7610101769a4ba177293069defe8d90"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x328-class-getter",
+      "address": "0x72fd1bbcb4",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:37:39.503261+00:00",
+      "sha256": "e6e35e7ceae291267046626419def0037daf40674be752496f31596600121d9b",
+      "receiptSha256": "e0c46a2966a007abaa191c14d815b1cd9d85341471bd627adce5193ddc072b33"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x328-descriptor-pointer",
+      "address": "0x72ffc20ac8",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:37:39.658148+00:00",
+      "sha256": "5217277b7994d7d5fa6518a2369bbef4c6fdb240d0a1e79184c075db5eb2895c",
+      "receiptSha256": "bb815fce88f89ef820003c9613afd5cbe67d9445e0242faba765cf39f3f59faf"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x340-header",
+      "address": "0x7190830588",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:37:39.801451+00:00",
+      "sha256": "03696d2a0b0d86d22df165b9dc9eef4b323f385dbb85932a96f9be0a95ea7cf1",
+      "receiptSha256": "55b166a4daeb5c57b6e6a7551428a56313d9eb85aff70cf59c9b01096a7cdf1a"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x340-class-getter-pointer",
+      "address": "0x72f9909978",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:37:39.939467+00:00",
+      "sha256": "48cbbccc774ae85f26609a0940080c6f692d69c421e5ccf9155c84eb75bcf57c",
+      "receiptSha256": "31ef2b6750cd4330d09a4d463b9d419a78ff160d009e6936c93086be33284426"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x340-class-getter",
+      "address": "0x72fd1b4d9c",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:37:40.083963+00:00",
+      "sha256": "d95b1c07805a8cab3f467ecbb1ab70763a5ba5b914b6702ddac5345f26c2d14b",
+      "receiptSha256": "a9eb46fdcb3350181d7cb8f2f020efd83a0fb500834fefc5b2fa1b42233f25a3"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x340-descriptor-pointer",
+      "address": "0x72ffc218e0",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:37:40.216599+00:00",
+      "sha256": "90ec9ab8558278e08038f4c3a1f860eb2917a1de94e44fa3e812e7a9192dd815",
+      "receiptSha256": "4a1b2ee524b23d02a5296ab81bb4099f231df72c674b18c92d97a8051cc665a3"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x370-header",
+      "address": "0x71d9b4b2e8",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:37:40.350499+00:00",
+      "sha256": "238d8d7ac4c36da70c3feba6876e63b3310db9495dd2e73d55dcbfefa204a5c1",
+      "receiptSha256": "e658731a0622a16b7c8b083056a57dae9d73b5de15bca88bfc61c470c5788be4"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x388-header",
+      "address": "0x719082c6a0",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:37:40.505741+00:00",
+      "sha256": "2413301bbd971976d73757ec80a0cce9c9a3f2e4a449ec98abb885d82499a5ac",
+      "receiptSha256": "17ce32d412ef3a2540d940f032ed866d0800bd75cc8de8d519556343a9a8c5a6"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x388-class-getter-pointer",
+      "address": "0x72f986b5c8",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:37:40.665487+00:00",
+      "sha256": "3a0718c6cd6a9a17233df171a8c1ac641e45a41a8ba8a1c5bb16a327087800e3",
+      "receiptSha256": "35081f2d5ed03af8f33527dc6e97ce90fcd9551c0b8e7df0fd9dfe430386ef6d"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x388-class-getter",
+      "address": "0x72fec99408",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:37:40.813923+00:00",
+      "sha256": "7d8dfc04e9c02a99c78ca35ccb502c447861ecb6e3e1d4177680b148324c6b44",
+      "receiptSha256": "014235de394a1f544a681532a493e4c964dac976b64a167f824ad6d820d4d9eb"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x388-descriptor-pointer",
+      "address": "0x72ffac9298",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:37:40.969596+00:00",
+      "sha256": "a25293f960f6edeca94e5acf9d65102e47cf8899199032e55af71a4db3687b70",
+      "receiptSha256": "0357cbc5a9ce985dbc6af69db2646e5c02a3db4b798faa0ea61e46aa1188b03d"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x3a0-header",
+      "address": "0x719082f630",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:37:41.116257+00:00",
+      "sha256": "7cfd12f23c8354567a09ed706db4ac26b0f3163b9395e43ab3a8e1895f7b62ad",
+      "receiptSha256": "ac41b7156f2bb49a6601a22edb799e9d6a14393575bdf4ba701543e5f1e96340"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x3a0-class-getter-pointer",
+      "address": "0x72f98637e8",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:37:41.283504+00:00",
+      "sha256": "fb3ff280a562e9f573e8d3e48168ab53b3857b513f6d96e9df5d768940e2a8c2",
+      "receiptSha256": "f07854a6baa901c92e0d8df82149966e49bb1287b7a995b2ce98aeaf2b5e1cfe"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x3a0-class-getter",
+      "address": "0x72fe4092b8",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:37:41.429185+00:00",
+      "sha256": "2b02069614d96eeeee98b51d4c7b88d4c1c85d0ec50e4ad9e97e65f0e8894baf",
+      "receiptSha256": "a8f4d60a420d308efeda1a96e60edd02d38153e7268e7fb64e5eb9cc1bf18581"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x3a0-descriptor-pointer",
+      "address": "0x72ffac7e78",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:37:41.575715+00:00",
+      "sha256": "f2e3fb2578dc7453c6e537c229596af45c75033e64e6f47190665c280cc8b289",
+      "receiptSha256": "74819e57efd4e447573512aeecd4511eb1d0dc597658afc0c2407c843d5d2c59"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x3d0-header",
+      "address": "0x71908246f0",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:37:41.771981+00:00",
+      "sha256": "7092c95efe54c3b0b253538a1e1ac99e9c0050d2c9c7fc890a5908f314591b75",
+      "receiptSha256": "ae59ca3f109d3f6ae70474581fdd7b84a42b7bb32aac5292c880cfa5ab4a3356"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x3d0-class-getter-pointer",
+      "address": "0x72f986b388",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:37:41.912156+00:00",
+      "sha256": "d28c2b1acbd43c999bec821419c43cd29096af23b477129500974a8ad83b56e2",
+      "receiptSha256": "0b87453e20618eb89e8d5045d85739a53c47903a4a201715db57ee5a8a905b1e"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x3d0-class-getter",
+      "address": "0x72fecab154",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:37:42.048116+00:00",
+      "sha256": "32190e15310be66aeb87695760b3d46f5aef9442c1f14d6226087f9cc15420dc",
+      "receiptSha256": "3eddbc5ba115771b5d5dcc684f3ece28debf8e17f556b5f394d5fe46fc32be87"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x3d0-descriptor-pointer",
+      "address": "0x72ffac9278",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:37:42.189871+00:00",
+      "sha256": "8fafb57478e6e73fc6fb3c95b4fa6311f10fd6e44862444f548d34090d1466c2",
+      "receiptSha256": "577319fffa1a3a4f57defafd7c47821089eab64a8f408bda423d12e7e42871ad"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x418-header",
+      "address": "0x7190824678",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:37:42.322246+00:00",
+      "sha256": "6c38081fc5945d255613459b4b229d4e1c74046b1d76f2e6d4a321578ebd56cb",
+      "receiptSha256": "adb280fd4f9ae89b9562a1ecb37e2281f469262e8b75a671eeb35d04571441c3"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x418-class-getter-pointer",
+      "address": "0x72f990d278",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:37:42.466138+00:00",
+      "sha256": "b3d59897bdb84d023f06779a6083d0869436bb6a509a32c18ce48dffd3ede39e",
+      "receiptSha256": "1415f29c1fd18edf32e76f1a87d201b2b345ec54544405b5ec1b11e5c5c5f3f3"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x418-class-getter",
+      "address": "0x72fd512fd4",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:37:42.600599+00:00",
+      "sha256": "efefc4508d9d45ecd986903f545ffddb854e8079ab74e85c049e89d3ceb6c360",
+      "receiptSha256": "203470d471c00e364f48c9f218345d0fc2fda0f09506948d64c996170a02da05"
+    },
+    {
+      "name": "tutorial-collision-subsystem-0x418-descriptor-pointer",
+      "address": "0x72ffc21c00",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:37:42.750349+00:00",
+      "sha256": "81a69d0b26dbe4facc7b649a225826f9937028f06de6ca0718928ee043e5b696",
+      "receiptSha256": "5feae15aa5fb2f41be10c39dda1ab75cc94b23e610486a9c3edf5d0f50bb4d90"
+    },
+    {
+      "name": "tutorial-collision-actual-actor-manager",
+      "address": "0x719082c6a0",
+      "length": 1024,
+      "timeUtc": "2026-10-28T03:37:57.922966+00:00",
+      "sha256": "9ab9561cc06f4c6fafa0e506ed2b81b1c89bcc1c4a7670781b3f44a6fe8ac3d9",
+      "receiptSha256": "490c29015b8b39a4a6781794fed0f7317fae1627df4f19d65764429f0f4f963c"
+    },
+    {
+      "name": "tutorial-collision-actor-map-backing",
+      "address": "0x718efb0564",
+      "length": 1600,
+      "timeUtc": "2026-10-28T03:38:31.216568+00:00",
+      "sha256": "1679bc21d9865d5c504c84a0ec54c178c434c9445bd6e9283eb7f69d36e27215",
+      "receiptSha256": "456ae836b61a332292fd4ad5ec2f8ad0ef448170ef88f0d4a49e7d0da00d62b0"
+    },
+    {
+      "name": "tutorial-collision-actor-0-header",
+      "address": "0x7190689880",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:49.105660+00:00",
+      "sha256": "3717cf94315983dacdc16acaf2f77eca8410f354f66d225811ece6cf6db9e59b",
+      "receiptSha256": "9ea5b837df739822d0f119c8ac2832be6714e3fe03318873201195b3233ff57f"
+    },
+    {
+      "name": "tutorial-collision-actor-1-header",
+      "address": "0x71906787e8",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:49.251980+00:00",
+      "sha256": "74211c5978beeafc366224f05b305a9c485024be4f436d090c12f7e886df72df",
+      "receiptSha256": "ba83087c45353bead2d99c9a1636001b8ef1a3dc210724827279f3061efd9d90"
+    },
+    {
+      "name": "tutorial-collision-actor-2-header",
+      "address": "0x71906687e0",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:49.396066+00:00",
+      "sha256": "34e08a6ea14c8ddeff151878311c6640c9f7c26195b00ae6f1b6795986a8d74b",
+      "receiptSha256": "523bb539992e3ce94835ccf5bff67b3fa1c50718c18687a90a58350b429875fc"
+    },
+    {
+      "name": "tutorial-collision-actor-3-header",
+      "address": "0x719067ea48",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:49.539901+00:00",
+      "sha256": "77f7a474895b37947decbdfff4c4b593a022b4a1e9f1d230f02d0484ab2f9b1c",
+      "receiptSha256": "8dc3923d5644dec24a9b4a9f6728cebfc7a3dea2da73d278f53ac92f69d81506"
+    },
+    {
+      "name": "tutorial-collision-actor-4-header",
+      "address": "0x719065d810",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:49.685493+00:00",
+      "sha256": "06415d33cc963ac9917d6e6e6191f7ddd517c6723b77860f2cda0353870c8e57",
+      "receiptSha256": "7544ded28fa36afcc0afe23e3035e765a3956a0d1eeecc91a80af6c5562759b6"
+    },
+    {
+      "name": "tutorial-collision-actor-5-header",
+      "address": "0x7190688180",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:49.820838+00:00",
+      "sha256": "a3ef51a293c6323e0b4397fe534b0af4e6b898584724d890092c9a2fc75e795d",
+      "receiptSha256": "b07fbf5dd0faa5a1ac5fb36418981f41a03d23a16416eb1ac6697d22d9baa57a"
+    },
+    {
+      "name": "tutorial-collision-actor-6-header",
+      "address": "0x7190677120",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:49.970240+00:00",
+      "sha256": "1646ffe47e8bb1c2ba300893b1c9bbdb73c4c449a193a353a9cfd35bf71b6c32",
+      "receiptSha256": "ef6e07a3036effb419e11653e1ea28e42a09af8c8f4572eeede92ff724c16dfa"
+    },
+    {
+      "name": "tutorial-collision-actor-7-header",
+      "address": "0x7190667118",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:50.112687+00:00",
+      "sha256": "32063fc14cbe4732d7d32598fdbee3ca24c6478756d63e4906cb286b9c4f927a",
+      "receiptSha256": "f590acb7b9f32c9dbc8cef454e143e9145a4f2e8e5d214334f3e3de80cea0e4c"
+    },
+    {
+      "name": "tutorial-collision-actor-8-header",
+      "address": "0x719067d1b0",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:50.254146+00:00",
+      "sha256": "7bd1f189eb98e16c44b47e289982da23dc7ab9e252729cc9c27c1c41a2f174b3",
+      "receiptSha256": "e3a3462ccb3b8075665edae94bb089145086f89189ee5d980f369d69bcdb535a"
+    },
+    {
+      "name": "tutorial-collision-actor-9-header",
+      "address": "0x719065bf78",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:50.425433+00:00",
+      "sha256": "59af0fb980cba9239c8712c65ff1cc633d77f682745b8c3f36a5bd01ca004427",
+      "receiptSha256": "dc0dee028cd506755a501f5cf62948aa2f6d041a20aaeb6ad0d2d82eeb71baef"
+    },
+    {
+      "name": "tutorial-collision-actor-10-header",
+      "address": "0x7190686ab8",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:50.578575+00:00",
+      "sha256": "b9aa83d71d82f0a3fbb42f23c14cd84615c081a48649811a0733803ff2054f06",
+      "receiptSha256": "d78ebf5714f531465f8b3c3e4d079389f3d5d32cc48402f27df726ed727446a2"
+    },
+    {
+      "name": "tutorial-collision-actor-11-header",
+      "address": "0x7190675a58",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:50.714606+00:00",
+      "sha256": "1cd2122f11037c581249f809957b5f54bc9b4289f044bd663c641905c5ddb12a",
+      "receiptSha256": "6dfcbb3c364f2388d9761236eea4b66e03c941e65ae750b37b31e5cdef6a135b"
+    },
+    {
+      "name": "tutorial-collision-actor-12-header",
+      "address": "0x7190665c60",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:50.854502+00:00",
+      "sha256": "17bf29c9b93b02b6a5617dfdddba28bcb2fde45380deca36ce7dc889cefaf68d",
+      "receiptSha256": "c8caa045a748eb30cccd161da9669669b66cd9c7e0892d483c6dc63b81b3c762"
+    },
+    {
+      "name": "tutorial-collision-actor-13-header",
+      "address": "0x719067b918",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:50.991721+00:00",
+      "sha256": "e9faaf293387cd41b8807f5a7317b56db82e1cbfbc1361898e29accb708e6e61",
+      "receiptSha256": "4b3e15972d63069de380ccc059428092cc9a103bf21ec6667795d61dcd145cb1"
+    },
+    {
+      "name": "tutorial-collision-actor-14-header",
+      "address": "0x7190685600",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:51.135153+00:00",
+      "sha256": "7f8d07f3b776b799a1dca97d94d9ade8a447540a359a934d3216555d5bd07312",
+      "receiptSha256": "1babb83dbdf6fbf0e9cd604c03fd49dac2bac84d262f07967911d39dd591b41b"
+    },
+    {
+      "name": "tutorial-collision-actor-15-header",
+      "address": "0x7190674390",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:51.268787+00:00",
+      "sha256": "b570a97186aaaab563398d4d2636da8702a727986d8424c6d5816d06bbd165ba",
+      "receiptSha256": "dac35f7322c9bdf09e9e7cf6e49a6db940c2159e41b80ef92de296079d670bd7"
+    },
+    {
+      "name": "tutorial-collision-actor-16-header",
+      "address": "0x71906647a8",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:51.419352+00:00",
+      "sha256": "fe8f7d6f345d63853ca89c8384368ce09d719bb886f8ca2964bd129875835bd5",
+      "receiptSha256": "1ff653d4389ede3539bbf3fd6e0c0bb51c4f132aec147d771efd28932e8a0856"
+    },
+    {
+      "name": "tutorial-collision-actor-17-header",
+      "address": "0x719067a080",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:51.555138+00:00",
+      "sha256": "12bf3b568709caab2b02a1e7dfe497d2e2fbd156671cb9e3f6815e1fdc6c483a",
+      "receiptSha256": "45b5a4504023af908f190d5e3aecbb12504d9509458a0dd431260021d490502a"
+    },
+    {
+      "name": "tutorial-collision-actor-18-header",
+      "address": "0x7190684148",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:51.690924+00:00",
+      "sha256": "98cbbd76bbcfb9eb8b9dfa138a1c80b43a4c2d0a008d6ee6e4cd239a35422232",
+      "receiptSha256": "38270f754cbe693c18aba6f6002e236e1acc75e345b3e06b29449280d7cf3a31"
+    },
+    {
+      "name": "tutorial-collision-actor-19-header",
+      "address": "0x7190672cc8",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:51.836094+00:00",
+      "sha256": "0b8b02ed14be3a1624adb991ce8d475e5ce76bec0ef188b85ad3ac791f540c81",
+      "receiptSha256": "ceeee3efa802b5ae8d46a34bc125483357829e347ccfb15a1cd3aba22b2c3a54"
+    },
+    {
+      "name": "tutorial-collision-actor-20-header",
+      "address": "0x71906630e0",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:51.975989+00:00",
+      "sha256": "d0289c2fbe59e5ba0ddfdfb343ee9ab8fe14a688f9fddb9b2cc29b7a0b0b9c2d",
+      "receiptSha256": "ca2a6146209b59b870837b2d21f180ec5de452683c8790c69accff377c5f806a"
+    },
+    {
+      "name": "tutorial-collision-actor-21-header",
+      "address": "0x719066d1a8",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:52.111517+00:00",
+      "sha256": "e66264ed07f960a5e8ec97fdcceca0c547b7e14dbb59e899d2675db176289e2e",
+      "receiptSha256": "46b68ee3f76d8ea681fc45b8ac64d48908e0950ee049f1b5e39cdae8c47ca535"
+    },
+    {
+      "name": "tutorial-collision-actor-22-header",
+      "address": "0x7190682a80",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:52.265887+00:00",
+      "sha256": "6c147af52b070b341b2c0f080740be065520f79750e1f4777c5be6deb0f5506f",
+      "receiptSha256": "afcc7f73791e145ac920459677a7afb85dfd5ded2a36df92daa765a0c54f2045"
+    },
+    {
+      "name": "tutorial-collision-actor-23-header",
+      "address": "0x7190671600",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:52.419339+00:00",
+      "sha256": "cf7f47db2e094123800d9c33670c80abd372527665d17258b05da6606e4c6b26",
+      "receiptSha256": "98f836d269b896c73fe7498f95e1d7cde1d906e3756da3157682a4c0323ca68f"
+    },
+    {
+      "name": "tutorial-collision-actor-24-header",
+      "address": "0x7190661c28",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:52.589876+00:00",
+      "sha256": "69bfa171259425335aaa938390923206012307bcb09ed565130e1578898ace2d",
+      "receiptSha256": "b560f4817ed5d5d2e0dd2e00c27748fe41c267e53e064c68d3edf74670d7e943"
+    },
+    {
+      "name": "tutorial-collision-actor-25-header",
+      "address": "0x719066b910",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:52.753269+00:00",
+      "sha256": "d0c1fbf50710f61ca33019295b3314f869af800ed169997e15fc30acd9989f54",
+      "receiptSha256": "bcdfc667f94d6f49e04f8b2fdefd55a56b3cf4225d15bc6eeae55836ee944318"
+    },
+    {
+      "name": "tutorial-collision-actor-26-header",
+      "address": "0x71906815c8",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:52.901485+00:00",
+      "sha256": "9c170a1bf733f056a4e23787cf939ff6f6a86814a0dbd495bb8aa5a4ddab0d0b",
+      "receiptSha256": "9392389caf74dbdf6c4fd33c97c4df7940f42c9ed891cbc994590c9a3149b118"
+    },
+    {
+      "name": "tutorial-collision-actor-27-header",
+      "address": "0x719066ff38",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:53.059139+00:00",
+      "sha256": "d2612e9c441d6d664e7285256ad74cacf64e9d65877e3fcff6302194329df42b",
+      "receiptSha256": "8b536eb796ba5d006db04f1d1fb5e745e8bc5c0e5233616f3774cdef2fa7de2b"
+    },
+    {
+      "name": "tutorial-collision-actor-28-header",
+      "address": "0x7190660770",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:53.222355+00:00",
+      "sha256": "0afe88609d8c0b4479e3ff2b5d2febb73fcb78a51f934207d5972a1bb8ac65bb",
+      "receiptSha256": "8639182b27aae35d8cdf22c50c56248fff6cfa78ed5550750588a0a48d0d57b1"
+    },
+    {
+      "name": "tutorial-collision-actor-29-header",
+      "address": "0x719066a078",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:53.383121+00:00",
+      "sha256": "e95aa061aaa04aebd961d11a94b0e8986ddbf1b3cb418991cc41e2bd8c1e880d",
+      "receiptSha256": "949e0e0275bb5517eee6216f9527cde19e0000ca6ea0c0cef776abd79c4f8810"
+    },
+    {
+      "name": "tutorial-collision-actor-30-header",
+      "address": "0x7190680110",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:53.536144+00:00",
+      "sha256": "9d316b73e11a3f1423576a28617f60aae64ec81a71dac5e981ecff758b7e79ab",
+      "receiptSha256": "c8f812b2b324d596623f839d0cf37af12a8d18ac583d28d41b1592a74029af7d"
+    },
+    {
+      "name": "tutorial-collision-actor-31-header",
+      "address": "0x719066e870",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:53.680622+00:00",
+      "sha256": "6a8d12d32fd4badc4d1f4aad7c383817c42318db483f6a8dc1e1c42c86bda10e",
+      "receiptSha256": "b67eaa95ad4fc2f65a461ec551c72444882e3583fbdd954268ef44b2085a9ee5"
+    },
+    {
+      "name": "tutorial-collision-actor-32-header",
+      "address": "0x719065f0a8",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:53.819575+00:00",
+      "sha256": "a913facb3d9879fe9cc0b9a71a79be0890eda5881b84ae721c8d9bb0571ae012",
+      "receiptSha256": "330d8066b12cee0b552dcf389cbcb07467d14e7575a0707c256d839114df99e8"
+    },
+    {
+      "name": "tutorial-collision-actor-33-header",
+      "address": "0x7190615a70",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:53.958461+00:00",
+      "sha256": "91652b999a2ab7d00331c37159ff5afa48d59d1688317714e4d0db86d1413838",
+      "receiptSha256": "75fd5474450e5e4292a38f5914ebcf5f98c21eb2a96d937f854ff67dc6c74de1"
+    },
+    {
+      "name": "tutorial-collision-actor-34-header",
+      "address": "0x7190617048",
+      "length": 200,
+      "timeUtc": "2026-10-28T03:38:54.094668+00:00",
+      "sha256": "67b1dfa17b0ce26664f9c9831efaf1d30c38117f12809d167c80175007d11074",
+      "receiptSha256": "cf94960f939f1a02442cf2d68fc6afcedfd64eb21ad8d888464c6af2f7d6a0e4"
+    },
+    {
+      "name": "tutorial-collision-identity-actor-getter-pointer",
+      "address": "0x72f9866458",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:48:01.934380+00:00",
+      "sha256": "6848095a38f5da797f385b28a21dff71307c64d8b9f5d27cf694352be96cc34c",
+      "receiptSha256": "35ebe235a27bfbf92392000a1ec3d222b0c3618329d23e3598c1ef9efa141068"
+    },
+    {
+      "name": "tutorial-collision-identity-actor-getter",
+      "address": "0x72fe73b428",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:48:02.221820+00:00",
+      "sha256": "3368554fd83a27f51035154f4df93521a8a46d85408f947514e27daec32bdd01",
+      "receiptSha256": "afee79881f126fba2f5018bea16b4ab1750ba3b6843874ead549e818d81fc378"
+    },
+    {
+      "name": "tutorial-collision-identity-actor-descriptor-pointer",
+      "address": "0x72ffac86e0",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:48:02.499098+00:00",
+      "sha256": "75187374231bd2f29de312979a787099ba37fe5ebd8824117923f5aca45c9ee5",
+      "receiptSha256": "40e6c71be47ed050c6e506b792932c7e2039098045e604ef088ab1818d463891"
+    },
+    {
+      "name": "tutorial-collision-identity-entity-getter-pointer",
+      "address": "0x72f9863728",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:48:02.810370+00:00",
+      "sha256": "c1c537f670279fc242bb54fdc119b1ab1c4d7f64316c2a00947cc02438278708",
+      "receiptSha256": "74884fa3878c9938776d8e4650e507c9f0d9a7ab7df6229bbcdeae42b6f97cac"
+    },
+    {
+      "name": "tutorial-collision-identity-entity-getter",
+      "address": "0x72fe7f1ce0",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:48:03.103857+00:00",
+      "sha256": "b7b0bf3a06dc5303ace84a1d8aea8ba2a2fa647b8f57a6905eaa162451fd7da7",
+      "receiptSha256": "db69a5b3c40b54562dc48ad19ce4d295ec0c4a69ca1587add7cf90c9743994bd"
+    },
+    {
+      "name": "tutorial-collision-identity-entity-descriptor-pointer",
+      "address": "0x72ffac79e0",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:48:03.343484+00:00",
+      "sha256": "f5e93d103ffb347ef02288f848ee06f32a947bb51005018d0f147db69315f8a6",
+      "receiptSha256": "5ce05bd3196e8b490be884be3951ef17346af5ea8a607877d12403e04d657c57"
+    },
+    {
+      "name": "tutorial-collision-identity-shape-getter-pointer",
+      "address": "0x72f98cded0",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:48:03.606021+00:00",
+      "sha256": "9ccee648dcc78d3a8ad4d67fb691a4244ac7a282b1c98d6feb08dd8cd6a2216e",
+      "receiptSha256": "cc9d6c6adc484039ba4c78d8d054396122b51694d4f4bebeadbcee71321dca8b"
+    },
+    {
+      "name": "tutorial-collision-identity-shape-getter",
+      "address": "0x72fe74e994",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:48:03.858840+00:00",
+      "sha256": "9e79cf7ced67a19bd74ee3103f4bb73302c824827314ac7ab8b4a000769e1035",
+      "receiptSha256": "ff24536ca0ddc5a6fa2c9fc566a3806571927a52996f12d1062433af5f8663f5"
+    },
+    {
+      "name": "tutorial-collision-identity-shape-descriptor-pointer",
+      "address": "0x72ffc1fdc8",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:48:04.122245+00:00",
+      "sha256": "f41f8db2728f95763681e87412727244a9ef6b382e37baf60d539f6fcd64be41",
+      "receiptSha256": "60450e38abe1cf135e06218811b8e681f5820470b472fbc5f3db5400cbbd0a45"
+    },
+    {
+      "name": "tutorial-collision-identity-actorinfo-getter-pointer",
+      "address": "0x72f9864d58",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:48:04.367432+00:00",
+      "sha256": "0030681826a9105bad4b43561ae3c361caf15716c992ae6d23f4aaba24772cdb",
+      "receiptSha256": "b7cdcfbe2841afe098755000715752b1a0b53b4428c44c5f87842b938617d8a1"
+    },
+    {
+      "name": "tutorial-collision-identity-actorinfo-getter",
+      "address": "0x72fe3dc1a8",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:48:04.611340+00:00",
+      "sha256": "e2e5ddefec853ebae6d4575ff2c200cb01ca6f319f146299123c823b246a3918",
+      "receiptSha256": "546091a359c475dab551df02d860867b03610a2b8882212d16dbf8666612f3c6"
+    },
+    {
+      "name": "tutorial-collision-identity-actorinfo-descriptor-pointer",
+      "address": "0x72ffac8348",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:48:04.885628+00:00",
+      "sha256": "c0c86a175c79980d35872c3fcf72279d4bf4b5bf10ed885a048554e03f16e996",
+      "receiptSha256": "63ff6aff908c4d101c5eff2a0f29b4bb108ce000a95b352076c38497522c6488"
+    },
+    {
+      "name": "tutorial-collision-identity-host-player-getter-pointer",
+      "address": "0x72f98ca240",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:48:05.113089+00:00",
+      "sha256": "07f2a6dcc02c8371c0e5b65a2a3881ff91daaa903733dc6686e4d711aa2d8aed",
+      "receiptSha256": "d2ba43de9109b70c2d335e69f6d877d374379ff6a5c2baf75f9b11ff5a681f26"
+    },
+    {
+      "name": "tutorial-collision-identity-host-player-getter",
+      "address": "0x72fec68d80",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:48:05.352284+00:00",
+      "sha256": "6fb71aa3e0dab37a64969c824f34a874c19e65619f32d75d4089d51ff1c2389d",
+      "receiptSha256": "338156904340f3839b977e942a220c285117cdaef388a1c04aabc455ce58c409"
+    },
+    {
+      "name": "tutorial-collision-identity-host-player-descriptor-pointer",
+      "address": "0x72ffc06b68",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:48:05.590325+00:00",
+      "sha256": "9f573e1125e659e5c546d948bef611a91d5241427daf569dc6b00b6043cb5310",
+      "receiptSha256": "1b89f94a5a216989098ada6fc8db15eb9ce2d246783d260b63dbac31dee0058b"
+    },
+    {
+      "name": "tutorial-collision-hero169-actor",
+      "address": "0x719067ea48",
+      "length": 864,
+      "timeUtc": "2026-10-28T03:40:25.144237+00:00",
+      "sha256": "61a3e345269b14c934438d1d0cc6cebfb921cadd1a6000ab887ee52ef60233a8",
+      "receiptSha256": "3d9818a3d6630dd8e33916d7bf733af3772932a9e84b7762ceb544422000bcea"
+    },
+    {
+      "name": "tutorial-collision-hero169-entity",
+      "address": "0x719067e4f0",
+      "length": 384,
+      "timeUtc": "2026-10-28T03:40:25.329793+00:00",
+      "sha256": "46c1b91ce1fdd2725e469707595d2ff6e1d81739e63b9d738f3f337bb326235e",
+      "receiptSha256": "9fe4cbd7830bd889bf5f11acc01a6c0e4609923e3ee82d7b7c5e6ed8958f3226"
+    },
+    {
+      "name": "tutorial-collision-hero169-property-source",
+      "address": "0x719067e498",
+      "length": 96,
+      "timeUtc": "2026-10-28T03:40:25.513826+00:00",
+      "sha256": "352a6dfd418ab59ceb944fba99cad0b5596e05d5ef86d5e38fdbdf238377868e",
+      "receiptSha256": "e13979928f284848f50e6c144632aa7684cf90c089c2d47d5b53ff7b52c9d376"
+    },
+    {
+      "name": "tutorial-collision-hero169-selected-property-handle",
+      "address": "0x718ef0c2e4",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:40:25.667989+00:00",
+      "sha256": "f03a2dfc414fdd6a725ef0f07116c6567da4aeee81f1b55ef84678fb3ab8c3bd",
+      "receiptSha256": "b15becb15eb3e119544544c88ad395968dd37a499e828c7fe6abb981c29811c9"
+    },
+    {
+      "name": "tutorial-collision-hero169-shape",
+      "address": "0x719059e900",
+      "length": 192,
+      "timeUtc": "2026-10-28T03:40:25.831268+00:00",
+      "sha256": "2d2fce64139f8aad2ec0385438260203f5476dc21daf4db05b77bb28ebf1f53a",
+      "receiptSha256": "da19767d1e95c20f4badbea567e9e46b777a08ae1c1ef46b5dd148eb86357da3"
+    },
+    {
+      "name": "tutorial-collision-hero169-actorinfo",
+      "address": "0x7190814880",
+      "length": 384,
+      "timeUtc": "2026-10-28T03:40:25.969539+00:00",
+      "sha256": "3314ebc1db0591d85efb5eee03ab0084eed0b00b390dd5037117146540498116",
+      "receiptSha256": "f4a338c057a2fadb299d711f5ae7648a8fdcd16cd765d8825bc09e30e1102fe4"
+    },
+    {
+      "name": "tutorial-collision-hero142-actor",
+      "address": "0x719067d1b0",
+      "length": 864,
+      "timeUtc": "2026-10-28T03:45:27.816292+00:00",
+      "sha256": "68b2b7b7639714b0ea5c01a725694c55f7389dfb6b463810d6152316883c1925",
+      "receiptSha256": "73ef8c80b0cfd3c275e7e2476a6c683c1828e987f332ecae9aa1dec55acf94ba"
+    },
+    {
+      "name": "tutorial-collision-hero142-entity",
+      "address": "0x719067cc58",
+      "length": 384,
+      "timeUtc": "2026-10-28T03:45:28.180197+00:00",
+      "sha256": "242b4261b1773b13189dc14520e1fe10d386903b4872c83c0ea512641762657d",
+      "receiptSha256": "eed12c4ef94a5b892c72dca3b0d2459f83e4ebd813198f279bdaaae6ff390890"
+    },
+    {
+      "name": "tutorial-collision-hero142-property-source",
+      "address": "0x719067cc00",
+      "length": 96,
+      "timeUtc": "2026-10-28T03:45:28.577949+00:00",
+      "sha256": "3e998b99ec4c03d65a059163a6aeca74a3afc07923ebb6dcceb238ec2d0be7da",
+      "receiptSha256": "0e62b48bdfc96d137c61da112790339ee67ef843be3ebe5a4c69729ef02437ca"
+    },
+    {
+      "name": "tutorial-collision-hero142-selected-property-handle",
+      "address": "0x718ef0c4f8",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:45:28.993667+00:00",
+      "sha256": "b7dd8c79983e8f12455dae514c8c770ca59ca58bd85ed532ed527476b71e613a",
+      "receiptSha256": "284c7900a145cc15ed008df82c8e0a3e4fd72da12cd71b1c27ea17bc20eb172b"
+    },
+    {
+      "name": "tutorial-collision-hero142-shape",
+      "address": "0x7190551e00",
+      "length": 192,
+      "timeUtc": "2026-10-28T03:45:29.528958+00:00",
+      "sha256": "f5843e31488fdedbad252e2fa658b34cd8057d1af38fa3ba36d53d8f78b991dc",
+      "receiptSha256": "214b95d7fa196bf1c8ad88b5fe657836f2c33ced8670df8a447f4a214b33eda5"
+    },
+    {
+      "name": "tutorial-collision-hero142-actorinfo",
+      "address": "0x71908149c0",
+      "length": 384,
+      "timeUtc": "2026-10-28T03:45:29.983778+00:00",
+      "sha256": "8e7832d7202c0f80e91d09e455be0b08a6557e80abb1eeb60aab883b550f789f",
+      "receiptSha256": "af44644d7cc53f1ce227f4cc756adb05b5e518d97e3b3af334a37aee4c6eeb38"
+    },
+    {
+      "name": "tutorial-collision-host-actor-node-ctor-pointer",
+      "address": "0x72ff8cdfd0",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:45:15.285561+00:00",
+      "sha256": "3ee216f6dd5437baf182dd41660636f650e0478af0c0744c8f759ebed08c547c",
+      "receiptSha256": "78fe93bfa55a6f90b79ef79bc9b1aac2e509c74d7bd94b456557f1aa5b841d57"
+    },
+    {
+      "name": "tutorial-collision-host-actor-node-ctor",
+      "address": "0x72fe3719c8",
+      "length": 320,
+      "timeUtc": "2026-10-28T03:45:15.562143+00:00",
+      "sha256": "ec9975508374fed93831d77b6b4eca071c04c45521fea8fa61259227027b70ab",
+      "receiptSha256": "593258862c390265492474bb49e08273e2afa78d19bf7d40fb6bb948c9674c0d"
+    },
+    {
+      "name": "tutorial-collision-host-actor-node-v100-pointer",
+      "address": "0x72ff75d6b8",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:45:15.777473+00:00",
+      "sha256": "e9fac33c670fe28173c7157ce94f77d20dd4469d076fbd2796dc7d6fb7dd11d6",
+      "receiptSha256": "10ec00570e6c34d10e91fa100a4ac63cdd17e284e4730bc3deb5aed94b0661e0"
+    },
+    {
+      "name": "tutorial-collision-host-actor-node-v100",
+      "address": "0x72fe371c80",
+      "length": 40,
+      "timeUtc": "2026-10-28T03:45:16.057566+00:00",
+      "sha256": "413fdece4a30a1c39dfe845d1aaec135d7464c363123bd2336348b8b14e10e0d",
+      "receiptSha256": "04e55f18a9e9f4cedc953c50f54800d560d0c723e3e6898fe76eabd563a09502"
+    },
+    {
+      "name": "tutorial-collision-host-actor-node-actual-execution-pointer",
+      "address": "0x72ff9e69f8",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:45:16.309942+00:00",
+      "sha256": "651db11cb618069dc40ba37995be102813e6cc9e388ca57b28bd11acf78a4833",
+      "receiptSha256": "c29b310c3be994324521cbea40f446e9afb1b6d689ea61e150f83c481c841f29"
+    },
+    {
+      "name": "tutorial-collision-host-actor-node-actual-execution",
+      "address": "0x72fe371a68",
+      "length": 5120,
+      "timeUtc": "2026-10-28T03:45:16.587195+00:00",
+      "sha256": "a86bd47c6425ef006c3b03731c487d6a1ed864ef14a23205e53144295cebab0c",
+      "receiptSha256": "3c3c9b9e972ca43fc497f0db9cd5a61defdac176544409520caf318ccac3c955"
+    },
+    {
+      "name": "tutorial-collision-host-player-id-node-ctor-pointer",
+      "address": "0x72ff8ce6b0",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:45:17.072735+00:00",
+      "sha256": "4dd05ced3476ce225565b6d064d64895e0806cfc7b5b0117ec990d099f08ecd6",
+      "receiptSha256": "2e3582928c60edb4f0d414fc13844eb793ab47145e02438042174eb9511b7248"
+    },
+    {
+      "name": "tutorial-collision-host-player-id-node-ctor",
+      "address": "0x72fe350120",
+      "length": 320,
+      "timeUtc": "2026-10-28T03:45:17.504977+00:00",
+      "sha256": "0ce1ca2dc425ed4da2e5b1e97d576f8c8f2c38af43fa5dd21792c2db09cd20cd",
+      "receiptSha256": "faac27d6d5ce8da0d79525e30515547817bce0b3e5460143b0ee454b71e6be37"
+    },
+    {
+      "name": "tutorial-collision-host-player-id-node-v100-pointer",
+      "address": "0x72ff753e68",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:45:17.747043+00:00",
+      "sha256": "90d958141c35eb778ef6f598ee56786a85af4bfe2945da1698b82692752a44a5",
+      "receiptSha256": "711a8e1b7be6551aacafb3feb489b685ccc18adabcf1e866f960b1037cb1dfc9"
+    },
+    {
+      "name": "tutorial-collision-host-player-id-node-v100",
+      "address": "0x72fe35025c",
+      "length": 40,
+      "timeUtc": "2026-10-28T03:45:17.987208+00:00",
+      "sha256": "e084e4fd633bb2012c47d2376cb41a16779dfa78adf1e19b7f962ddda19ac2ec",
+      "receiptSha256": "f2e43ef5278a8375d7b2631477b8376f9de38cc6740e7940855f90c8abeb42fc"
+    },
+    {
+      "name": "tutorial-collision-host-player-id-node-actual-execution-pointer",
+      "address": "0x72ff9e5198",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:45:18.251465+00:00",
+      "sha256": "51515616c0d0b07174d6765e89582455764b5ebe2a6f95a972b8e981304f07c9",
+      "receiptSha256": "88432a4ac1df9dd78502b8050764c0fe26c7cdef310b8d908e21c35bb0b161a9"
+    },
+    {
+      "name": "tutorial-collision-host-player-id-node-actual-execution",
+      "address": "0x72fe3501bc",
+      "length": 5120,
+      "timeUtc": "2026-10-28T03:45:18.516280+00:00",
+      "sha256": "e4e274c8f1fdab54667f0d876d534ecf77f61fae64d59354ed68cf83dbeb7d74",
+      "receiptSha256": "2938e3c2a8ee214d5d0a5b9c4ce8e4b57442acf9216bb0dc7da980c6792f9336"
+    },
+    {
+      "name": "tutorial-collision-host-context",
+      "address": "0x718ec7e654",
+      "length": 192,
+      "timeUtc": "2026-10-28T03:45:57.583967+00:00",
+      "sha256": "0d6ef5ac225017ec4e9bb01932f573df1df3b3e095acee38f0266daa7cdc05b7",
+      "receiptSha256": "2d9b3bcd5fd5dc21f45e89d453bb059ddd8d56551717bb78187681494807c6c3"
+    },
+    {
+      "name": "tutorial-collision-host-player",
+      "address": "0x71908469e8",
+      "length": 768,
+      "timeUtc": "2026-10-28T03:45:57.894728+00:00",
+      "sha256": "84b88e337725772e8afc9990762cf420eb922221bac17f45022e204e8adcf927",
+      "receiptSha256": "fa53747c81453e7318ef088cad78f7ace63d8362dc68a5f5bb87cb8e59a0476c"
+    },
+    {
+      "name": "tutorial-collision-host-actor-getter",
+      "address": "0x72fec6ac30",
+      "length": 4096,
+      "timeUtc": "2026-10-28T03:45:58.428529+00:00",
+      "sha256": "2bfcbb066dc500c637588c250d23216663c70ae3add49ebb8638436533bee3c0",
+      "receiptSha256": "74e4b5dc47dffe5ba3184b8a44c9767a74010eb4a95600a89b1c122f48ac9602"
+    },
+    {
+      "name": "tutorial-collision-host-actor-getter-pointer",
+      "address": "0x72ffa78b20",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:45:58.165364+00:00",
+      "sha256": "ea02652a6f11aafb99292c93ff36a6d8cf7056c1ca1b0719d76aedbffb6323db",
+      "receiptSha256": "ef4e69555d248630ebeb26681da21e8977364749d3a998128b8d9b338429eec2"
+    },
+    {
+      "name": "tutorial-collision-actor-chain-root-level0",
+      "address": "0x72ff875ff0",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:36:24.104754+00:00",
+      "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5",
+      "receiptSha256": "4eb89e685c61761cddc304723f3588942c5a1b604592366f8dbff33217a5bc62"
+    },
+    {
+      "name": "tutorial-collision-actor-chain-root-level1",
+      "address": "0x72ffa49a58",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:36:24.245490+00:00",
+      "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7",
+      "receiptSha256": "8a9f17048389d85fff6e694dbd7b2af666f9217608849dcc9a596dbad09a3f3b"
+    },
+    {
+      "name": "tutorial-collision-host-context-pointer",
+      "address": "0x718ec472c8",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:45:57.257901+00:00",
+      "sha256": "bc8865dcdcb6cd5151edf8d5e15aaabd45b7a28741aa89f1c0041198f2b1f6ab",
+      "receiptSha256": "7a7a4117e76ed38fd8dc9e3edfe63ed4a5b6dbda01eadb45e26dfa334b107be5"
+    }
+  ],
+  "inputSha256": {
+    "identities": "6eae66ce99b8ebb2db6614fe8f19d454b4aa4e1e95d2a59b33935923ee9958b3",
+    "subsystemTypes": "3cfc02efd71bf65a7e3aa91e14c3dd023266b14a32f4bd114004ed776226bee6",
+    "hostNodeProof": "25aa3afaa1238ce7ec4d07f2555738ea99bf32a816df071a61b20e602672256c"
+  },
+  "limits": [
+    "These are tutorial instances, not an ordinary BattlePVP_16 match. Do not generalize to Arthur166, all31 selected minions or unobserved actor variants.",
+    "Final-state equality with ActorInfo fields does not prove causal field assignment or that those values cannot change later.",
+    "Reads are sequential and not an atomic snapshot; pointer generations and repeated typed links reduce stale-reference ambiguity.",
+    "Raw radius counts are retained. Coordinate conversion/display-frame policy and browser practice-profile choice remain explicit separate integration decisions.",
+    "GameRoot+3e8 is SGEventCenter, positively identified separately; it must not be labelled CActorManager. The actual actor manager is+388.",
+    "No general source constructor or ordinary runtime admission is inferred from the successful tutorial observation."
+  ]
+}

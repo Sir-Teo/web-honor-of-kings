@@ -1,0 +1,148 @@
+{
+  "checkpoint": "Structure destination inputs, positive child entry and SELF-before-hurt dispatch",
+  "createdAt": "2026-10-29T01:11:52.296872+00:00",
+  "status": "Full core gameplay fidelity remains unfulfilled",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "c4c2560591e879c00c9cfd1f9aa67cb797197ee836bc55ad92ff3d0f6d534a33",
+      "bytes": 149158
+    },
+    {
+      "path": "src/native-basic-attack-target-profile.ts",
+      "sha256": "940dd4c974b374409ad81b51e4855fa3a0548b3446a5bdaab75af201457a48d4",
+      "bytes": 4338
+    },
+    {
+      "path": "src/native-basic-attack-lifecycle.ts",
+      "sha256": "8518b4c17c104082a63951d107a08835a57323a9a9312cdd1c8f3a32cb7ee919",
+      "bytes": 3983
+    },
+    {
+      "path": "src/browser-basic-attack.ts",
+      "sha256": "e7508e0201d1386c1dd9f4d6a5de0f07a2276b523514b7754108ae568854a493",
+      "bytes": 3944
+    },
+    {
+      "path": "tests/browser-structure-target-inputs.test.mjs",
+      "sha256": "a4d387b05f88130246da6a6527591cc3c1659f763b33215908564e5ca0b2398b",
+      "bytes": 3493
+    },
+    {
+      "path": "tests/browser-basic-attack.test.mjs",
+      "sha256": "7c442036042386036e99659814a5a51b7af45f487eade4079556f61d4dca5cca",
+      "bytes": 8308
+    },
+    {
+      "path": "tests/browser-basic-action-rate.test.mjs",
+      "sha256": "ea2ea2138e21ca2727739fbfa9bf2c8a2936972f81937dd637fa415a3e9d3663",
+      "bytes": 4915
+    },
+    {
+      "path": "tests/browser-hou-yi-passive.test.mjs",
+      "sha256": "a56918ae62985ca17ee401dc407de9eada945d9715571846db524731d324e5c8",
+      "bytes": 6324
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/basic-attack-target-inputs.json",
+      "sha256": "f4064f2bbeb26a9d83b31c62a76106e01213a023206750d814f1a383678b7f7c",
+      "bytes": 72979
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-zero-entry.json",
+      "sha256": "7dd54d9a0c31731a3e6bff86dcb917c37ea6a323660ba003365b185f16325ee1",
+      "bytes": 5174
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-lifecycle.json",
+      "sha256": "b27a29ab721e8f861f3cabf0ca877fc5e921caf8db78f30f406285a5de885642",
+      "bytes": 134460
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-destination.json",
+      "sha256": "af5c75efb2265eae74be056ce7554e6e3b68cc2a3ae4f22e1ce179c1d7a6d2a1",
+      "bytes": 20785
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-passive-dispatch.json",
+      "sha256": "9652881f1439fe993645588986114c191991b9861891ba6356bdf53643f1ad66",
+      "bytes": 101863
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-passive-producers.json",
+      "sha256": "c92635bd4a85f4ae8fd6f89dfb8e3bd6bea92f506058bfb92d4ac94909548bc3",
+      "bytes": 101793
+    }
+  ],
+  "implemented": [
+    "All 20 placed towers/crystals resolve their exact ActorInfo fields through 12 cfg IDs: tower collision size.x=450 and bullet height=1140; crystal size.x=2400 and height=400.",
+    "Ordinary ranged and unbuffed strengthened flights now use source-adjusted structure destinations instead of their earlier flat/generic fallback.",
+    "Source target size and bullet height remain independent of the simulation radius and prepared world elevation.",
+    "Fresh ordinary children at time0 wait without creating a SpawnObject, moving, hitting or marking movement as left. A later positive pass enters normally.",
+    "The ordinary request plan consumes its source SELF pair before target hurt. Strengthened and mapped S1 SELF producers also run before the chosen target HP stage."
+  ],
+  "browserPolicies": [
+    "Current ActorInfo and actor-root overrides are not observed for every target. The browser chooses the exact packaged fields and root380=0.",
+    "Structure position/elevation uses the retained scene placement through the existing world bridge. Current native grounding, scale and runtime overrides remain separate.",
+    "Target loss, successful recipient admission, one-shot removal and native output/controller observers remain qualified browser choices.",
+    "Unknown jungle actors/configs remain outside the target profile. S1 volley motion/amount and structure protection/projectile behavior remain incomplete.",
+    "This checkpoint fixes fresh ordinary start0 waiting, not all conditional event startup, reset, stop or leave callbacks."
+  ],
+  "validation": {
+    "focused": {
+      "passed": 33,
+      "failed": 0,
+      "durationMs": 293.057042,
+      "log": {
+        "path": "/tmp/hok-structure-target-entry-focused.log",
+        "sha256": "ea810dd7a53db238a5b1caf2a4bae78d7782577adde1d5aeb3b48cc4117e61b5",
+        "bytes": 3612
+      }
+    },
+    "full": {
+      "passed": 1092,
+      "failed": 0,
+      "durationMs": 11018.777708,
+      "log": {
+        "path": "/tmp/hok-structure-target-entry-all-tests.log",
+        "sha256": "82dd65a3d1d0481ed75fba3e9619d572211d486246b4a0ee95cdd0b6d5e9f487",
+        "bytes": 112189
+      }
+    },
+    "build": {
+      "passed": true,
+      "seconds": 4.29,
+      "log": {
+        "path": "/tmp/hok-structure-target-entry-build.log",
+        "sha256": "5ab6f8cc0e3f710382c76d8216d1079b3e99f06f314c383780d9abb73d715267",
+        "bytes": 2381
+      }
+    },
+    "browser": {
+      "url": "http://127.0.0.1:4173/",
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-structure-target-positive-entry-1028.png",
+        "sha256": "73565a2cd1c01238b3b79b0612a6b7d1deb671a0ad5615e3d8828a81162622cb",
+        "bytes": 188794
+      },
+      "warningsOrErrors": [],
+      "qualification": "Normal Hou Yi selection/movement and the structure-target button/Space ran near the red middle tower. The hero died and respawned; the saved image is the resulting live match. Exact destination heights and zero-pass entry are verified in integration tests, not isolated by this image. The preview was paused after capture."
+    }
+  },
+  "builtPreview": {
+    "index": {
+      "path": "dist/index.html",
+      "sha256": "582a4d3a90fdf7a58b71e65d845796602527eae313e5b972d2f9b873955d78ee",
+      "bytes": 744
+    },
+    "mainBundles": [
+      {
+        "path": "dist/assets/index-B-w28QCy.js",
+        "sha256": "4047ee0454c794b6f77c033009a16870ef2b686a713636ea7ddd7aee16287e02",
+        "bytes": 894149
+      }
+    ]
+  }
+}

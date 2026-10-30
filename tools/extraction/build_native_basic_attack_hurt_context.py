@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Retain historical guided-match Hurt identity and correct primary/postcompute source path."""
+from pathlib import Path
+import sys,json,hashlib,struct
+from unicorn import *
+from unicorn.arm64_const import *
+R=Path(__file__).resolve().parents[2];REC=Path('/Users/teodev/Developer/hok-reference/recovered');O=R/'public/reference/native-combat';sha=lambda b:hashlib.sha256(b).hexdigest()
+sys.path.insert(0,str(REC/'angela-s3-particle-transform'));from core_code import data,dis,rel,p
+S=REC/'current-tutorial/core-match-1028-e-hurt';snap=json.loads((S/'snapshot.json').read_bytes());assert snap['heroId']==142 and snap['actorType']==0 and snap['actorGeneration']==13 and snap['attackIntensityFlagA1']==1 and snap['stableUsedEndpoints']
+captures=[]
+for cap in snap['captures']:
+ f=Path(cap['receipt']['output']);b=f.read_bytes();assert sha(b)==cap['receipt']['sha256']and len(b)==cap['receipt']['length'];captures.append(cap)
+# Do not copy host-player/context raw fields into public evidence.
+hb=(S/'hurt-component.bin').read_bytes();assert hb[0xa1]==1;assert (S/'hurt-initializer-code.bin').read_bytes()==data(0x2fea444,0xc0)
+links={0x48afa10:0x35a4c7c,0x48aea20:0x35a007c,0x4b2ba78:0x35a49a0,0x4b2b700:0x359ff20,0x4b2ab70:0x3595004,0x4773220:0x2fecbf8,0x4aecd00:0x2febb14,0x4aecb90:0x2fe62a4,0x4aecba0:0x2fe7d5c,0x4aece30:0x2ff1798,0x4aecc10:0x2fe93d4,0x4aecc30:0x2fea148}
+for a,b in links.items():assert rel[a]==b
+ranges=[('PrimaryHurtCallbackBoundedBody',0x412dda0,0x298),('HeroPrimaryPreparationAndSourceType2OnlyCoefficientChange',0x35a49a0,0x22c),('MonsterPrimaryPreparation',0x359ff20,0x15c),('CommonControlerComputeAndEarlyCancel',0x3595004,0xf4),('ComputeEntryTypeAndProbabilityBranch',0x2febb14,0x90),('ComputeProbabilityGate',0x2febdc8,0x28),('OrdinaryBaseAndSharedPipelineCall',0x2fec114,0xc0),('ProbabilityCancellationStage',0x2fe93d4,0x90),('ProbabilityProperty22Initialization',0x2fd10f4,0x30),('SharedPipelineInputs',0x2fe62a4,0x54),('SharedPrimaryDamagePointer',0x2fe6480,0x2c),('SharedPrimaryHPApply',0x2fe71e8,0x90),('SecondaryDamageZeroSkip',0x2fe7278,0xb4),('SharedSecondaryHPApply',0x2fe75cc,0x1c),('ComputedReportingTail',0x2feca64,0x84),('ZeroVirtualC8Term',0x2fea148,0x14)]
+code=[]
+for name,a,n in ranges:
+ b=data(a,n);code.append(dict(name=name,rva=hex(a),length=n,sha256=sha(b),bytesHex=b.hex(),assembly=dis(a,n)))
+def probability_fixture(prop,hook,random):
+ u=Uc(UC_ARCH_ARM64,UC_MODE_ARM)
+ for a in[0x2fe9000,0x4bfc000,0x100000,0x200000]:u.mem_map(a,0x1000)
+ u.mem_write(0x2fe9438,data(0x2fe9438,0x24));u.mem_write(0x4bfc430,struct.pack('<Q',0x100000));u.mem_write(0x100000,bytes.fromhex('c0035fd6'));u.reg_write(UC_ARM64_REG_SP,0x200800);u.reg_write(UC_ARM64_REG_W20,prop&0xffffffff);u.reg_write(UC_ARM64_REG_W0,hook&0xffffffff)
+ def h(uc,a,n,_):
+  if a==0x100000:uc.reg_write(UC_ARM64_REG_W0,random)
+ u.hook_add(UC_HOOK_CODE,h);u.emu_start(0x2fe9438,0x2fe945c,count=100)
+ return dict(property22Total=prop,resolvedHookBonus=hook,randomReturnedU16=random,cancelled=bool(u.reg_read(UC_ARM64_REG_W0)))
+fixtures=[probability_fixture(*x)for x in[(0,0,0),(0,0,65535),(5000,0,4999),(5000,0,5000),(0,10000,9999),(-1,0,0),(2147483647,1,0)]]
+proof=dict(schemaVersion=1,authority='Historical guided5v5 source-bound passive HurtComponent snapshot plus exact ordinary native primary/postcompute source dataflow and host predicate fixtures; no native calls or observed hit/HP packet',codeVersion='12.1.1.6',codeSha256=sha(p.read_bytes()),dependencies=[dict(url='/reference/native-combat/'+n,sha256=sha((O/n).read_bytes()))for n in ['basic-attack-amount.json','hurt-hp-units.json','initial-movement-speed.json']],snapshot={k:v for k,v in snap.items()if k not in['captures']},snapshotSha256=sha((S/'snapshot.json').read_bytes()),collector=dict(path='tools/extraction/capture_native_host_hurt.py',sha256=sha((R/'tools/extraction/capture_native_host_hurt.py').read_bytes())),captures=captures,code=code,originalRelativeRelocations=[dict(slotRva=hex(a),targetRva=hex(b))for a,b in links.items()],
+ primaryRoute='412dda0 buildsHurtData and412de5c calls targetControler210. Hero/Monster concrete210 routes→4b2ab70→3595004. With no earlycancel and validActorRoot1a0,35950e4 callsHurtE0→2febb14. Phys0 entersnormal path and2fec120 calls2fea76c. Previous228/108 association was an adjacent function and is superseded.',
+ preparation=dict(heroEarlyCancel='HeroControler918!=0 OR (ActorRoot386!=0 AND HeroControler91d!=0) returns0 before common. Earlier source event hook can observe/modify payload.',heroCoefficient='108 addition requires sourceActorType2 and qualifying sourcecontroler/getter/key53. Originalordinaryhero source0 skips this branch. It is not an unconditional percentbonus.',commonEarlyCancel='359504c calls4add4b8; true returns0 beforecompute. Valid recipientHurtComponent pointer/generation required.',otherHooks='Common359507c source hit/preparation and later shared pipeline hooks remain separate; no universal unmodified packet assumption.'),
+ probability=dict(propertyId=22,source='NormalprecheckvirtualB8→2fe93d4 totalproperty22 viawrapper540 plusshared resolvedhookbonus; signed32 ADD, max(sum,0), strictgreaterthan unsigned16 randomreturn. Bound10000 passed to RNG but its generator/sequence is not reconstructed.',formula='max(signed32(property22Total+resolvedHookBonus),0) > randomReturnedU16',zeroAdmission='For resolvedwrappedrate0, predicatefalse for every u16return. This does not skip native RNG consumption or prove current property22total0.',rawInitializer='2fd1100 selectsproperty22 base0,growth0,calculator0,dynamic0 withselectedcappolicy; total maylaterchange.',fixtures=fixtures),
+ postcompute=dict(entry='2fec1c0 calls4aecb90→2fe62a4 on same HurtComponent/HurtData, with primaryHPdamage outputpointerx5. Pipeline can change/intercept and applies HP before later reportingstage.',primaryApply='2fe64a4 retains incomingx5 insp18;2fe71e8 restoresx26;2fe7260 loads finalcount[x26] unchanged into w1 and2fe7270 calls4aece30→2ff1798. Returnedappliedcount overwrites that output.',secondary='Afterprimaryapply shared optional4add5c8 output andvirtualC8 contribution feed secondarycounter. ActualHurtComponentC8→2fea148 returns0. If caller-admitted optionalterm resolves0 andcounterinitial0,2fe72f8 skips secondaryHPapply at2fe75dc; source can otherwiseperform an additional apply. No unconditional once-only guarantee.',reporting='2feca80 side-stage and2fecad0→2fe7d5c occurafterpipeline; do not reapplyHP from their reportparameters.',hpUnits='Existing hurt-hp-units proof pins2ff1798 ordinary min(damage,currentHP), directsubtract andstandardsetter. It is reusable for this exact sharedcall; no additionalnumericunitconversion.'),
+ admitted=dict(currentGuidedHostHurtFlag1=True,primary210ToComputeE0=True,property22Predicate=True,postcomputeToStandardHpCallConditional=True,currentEffectiveProperty36Or22Observed=False,currentPacketObserved=False,allModesHurtInstall=False,finalDamageMathAllHooks=False),
+ limits=['Guidedmatch snapshot endpoints stable butnon-atomic andhistorical; match endedaftercapture. Never reusepointers withoutfreshhostresolution.','No isolated cast oractualdamage/HP delta captured.','Whole final modifier/armor/critical/shield/interception/override pipeline state remains caller-owned.','No broadscan,targetfunctioncall,mutation,Game/UIedit.'])
+out=O/'basic-attack-hurt-context.json';out.write_text(json.dumps(proof,indent=2)+'\n');print(sha(out.read_bytes()))

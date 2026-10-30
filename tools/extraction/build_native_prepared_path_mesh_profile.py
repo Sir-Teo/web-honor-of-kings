@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import hashlib,json
+ROOT=Path(__file__).resolve().parents[2];source=ROOT/'public/reference/native-navigation/solo-primary-native-cache.json';d=json.loads(source.read_text());sha=lambda b:hashlib.sha256(b).hexdigest();costs=[n['neighborRawCostBits']for n in d['nodes']];assert sum(map(len,costs))==2910
+text="// Generated source path-cost addendum; historical collision profile is unchanged.\nimport{NATIVE_FLAT_NAV_MESH}from'./native-flat-navigation-mesh-profile';\nimport type{NativePreparedPathMesh}from'./native-navigation-path-search';\nconst words="+json.dumps(costs,separators=(',',':'))+" as const;\nexport const NATIVE_PREPARED_PATH_MESH:NativePreparedPathMesh={...NATIVE_FLAT_NAV_MESH,nodes:NATIVE_FLAT_NAV_MESH.nodes.map((n,i)=>({...n,neighborRawCostBits:words[i]}))};\nexport const NATIVE_PREPARED_PATH_MESH_SOURCE="+json.dumps({'proofUrl':'/reference/native-navigation/solo-primary-native-cache.json','proofSha256':sha(source.read_bytes()),'sourceMode':'Retained Solo Practice key0 source graph; prepared mode2/mode34false/tag0 only; current native bot route unobserved'},separators=(',',':'))+" as const;\n"
+p=ROOT/'src/native-navigation-path-mesh-profile.ts';p.write_text(text);print(len(p.read_bytes()),sha(p.read_bytes()))

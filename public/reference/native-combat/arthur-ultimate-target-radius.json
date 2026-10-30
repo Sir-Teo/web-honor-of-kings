@@ -1,0 +1,288 @@
+{
+  "schemaVersion": 1,
+  "scope": "SelectedordinaryHeroControllerF0 and clean installedSphere2 effectiveRadius88; chosenconfiguredsize equality is conditional",
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/arthur-ultimate-targeting.json",
+      "sha256": "739b000156b810c2b93829d990ecac1bf75671d07c39439b095ac552a522a20a"
+    },
+    {
+      "url": "/reference/native-combat/actor-collision-config.json",
+      "sha256": "4d4d7be1145c9f5bb24017d14c6a1da877d82fe9b86f43a4826e71e406159c40"
+    },
+    {
+      "url": "/reference/native-combat/shape-installation-policy.json",
+      "sha256": "e6fc06a28ac2531aa79b7b828dd92475875b052e41a8047f30013b1894fdc1eb"
+    }
+  ],
+  "relocations": {
+    "0x48af8f0": "0x358af48",
+    "0x48f3240": "0x3888cbc",
+    "0x49fd520": "0x3888a20",
+    "0x4b2a3e0": "0x358ae9c",
+    "0x4b505f8": "0x3884edc",
+    "0x4b50d00": "0x3888c9c"
+  },
+  "fixtures": [
+    {
+      "entityMode": 0,
+      "index": 0,
+      "radius84": 400,
+      "effectiveRadius88": 400,
+      "shapeFlags30": 0,
+      "shapeHandleValid": true,
+      "controllerEntry": "0x358ae9c",
+      "nativeRadius": 400
+    },
+    {
+      "entityMode": 0,
+      "index": 0,
+      "radius84": 400,
+      "effectiveRadius88": 400,
+      "shapeFlags30": 0,
+      "shapeHandleValid": true,
+      "controllerEntry": "0x358af48",
+      "nativeRadius": 400
+    },
+    {
+      "entityMode": 0,
+      "index": 0,
+      "radius84": 500,
+      "effectiveRadius88": 500,
+      "shapeFlags30": 0,
+      "shapeHandleValid": true,
+      "controllerEntry": "0x358ae9c",
+      "nativeRadius": 500
+    },
+    {
+      "entityMode": 0,
+      "index": 0,
+      "radius84": 500,
+      "effectiveRadius88": 500,
+      "shapeFlags30": 0,
+      "shapeHandleValid": true,
+      "controllerEntry": "0x358af48",
+      "nativeRadius": 500
+    },
+    {
+      "entityMode": 1,
+      "index": 0,
+      "radius84": 400,
+      "effectiveRadius88": 400,
+      "shapeFlags30": 0,
+      "shapeHandleValid": true,
+      "controllerEntry": "0x358ae9c",
+      "nativeRadius": 400
+    },
+    {
+      "entityMode": 1,
+      "index": 0,
+      "radius84": 400,
+      "effectiveRadius88": 400,
+      "shapeFlags30": 0,
+      "shapeHandleValid": true,
+      "controllerEntry": "0x358af48",
+      "nativeRadius": 400
+    },
+    {
+      "entityMode": 1,
+      "index": 0,
+      "radius84": 500,
+      "effectiveRadius88": 500,
+      "shapeFlags30": 0,
+      "shapeHandleValid": true,
+      "controllerEntry": "0x358ae9c",
+      "nativeRadius": 500
+    },
+    {
+      "entityMode": 1,
+      "index": 0,
+      "radius84": 500,
+      "effectiveRadius88": 500,
+      "shapeFlags30": 0,
+      "shapeHandleValid": true,
+      "controllerEntry": "0x358af48",
+      "nativeRadius": 500
+    },
+    {
+      "entityMode": 1,
+      "index": 2,
+      "radius84": 400,
+      "effectiveRadius88": 400,
+      "shapeFlags30": 0,
+      "shapeHandleValid": true,
+      "controllerEntry": "0x358ae9c",
+      "nativeRadius": 400
+    },
+    {
+      "entityMode": 1,
+      "index": 2,
+      "radius84": 400,
+      "effectiveRadius88": 400,
+      "shapeFlags30": 0,
+      "shapeHandleValid": true,
+      "controllerEntry": "0x358af48",
+      "nativeRadius": 400
+    },
+    {
+      "entityMode": 1,
+      "index": 2,
+      "radius84": 500,
+      "effectiveRadius88": 500,
+      "shapeFlags30": 0,
+      "shapeHandleValid": true,
+      "controllerEntry": "0x358ae9c",
+      "nativeRadius": 500
+    },
+    {
+      "entityMode": 1,
+      "index": 2,
+      "radius84": 500,
+      "effectiveRadius88": 500,
+      "shapeFlags30": 0,
+      "shapeHandleValid": true,
+      "controllerEntry": "0x358af48",
+      "nativeRadius": 500
+    },
+    {
+      "entityMode": 1,
+      "index": 0,
+      "radius84": 400,
+      "effectiveRadius88": 777,
+      "shapeFlags30": 0,
+      "shapeHandleValid": true,
+      "controllerEntry": "0x358ae9c",
+      "nativeRadius": 777
+    },
+    {
+      "entityMode": 0,
+      "index": 0,
+      "radius84": 400,
+      "effectiveRadius88": 400,
+      "shapeFlags30": 0,
+      "shapeHandleValid": false,
+      "controllerEntry": "0x358ae9c",
+      "nativeRadius": 0
+    }
+  ],
+  "capture": {
+    "folder": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/regen-full-inputs-1029-co",
+    "summarySha256": "b12f49b27f8ec666f85f1a5868542758b405daa27fdc08e486ed4a48ac3ce54b",
+    "stableUsedBytes": true,
+    "usedMappingsEqual": true,
+    "fullMapsEqual": true,
+    "entries": [
+      {
+        "name": "controller-virtualF0",
+        "bytesHex": "9c0e45fe72000000",
+        "receipt": {
+          "name": "controller-virtualF0",
+          "address": "0x72f986b098",
+          "length": 8,
+          "sha256": "0760cfe05fdf8aceadce1eabd828190aae7254c898d0600c1139d073291243aa",
+          "beforeUtc": "2026-10-29T15:38:48.075347+00:00",
+          "afterUtc": "2026-10-29T15:38:48.215537+00:00",
+          "monotonicBeforeNs": 2473931420808875,
+          "monotonicAfterNs": 2473931560975125
+        },
+        "endReceipt": {
+          "name": "controller-virtualF0-end",
+          "address": "0x72f986b098",
+          "length": 8,
+          "sha256": "0760cfe05fdf8aceadce1eabd828190aae7254c898d0600c1139d073291243aa",
+          "beforeUtc": "2026-10-29T15:39:00.033651+00:00",
+          "afterUtc": "2026-10-29T15:39:00.167628+00:00",
+          "monotonicBeforeNs": 2473943378773875,
+          "monotonicAfterNs": 2473943512710541
+        }
+      },
+      {
+        "name": "controller-virtualF0-code",
+        "bytesHex": "080840f9087941f9096140b9e90000340a4140f94b5140b90b0100344b1940f96b054079060000140aa101914b0140f90b0100b512000014eb031faa4a0940f90c0380526a290c9b4b0140f98b0100b46b0d40b94a0940b97f010a6b0101005429010034084140f9095140b909010034091940f92905407906000014e0031f2a",
+        "receipt": {
+          "name": "controller-virtualF0-code",
+          "address": "0x72fe450e9c",
+          "length": 128,
+          "sha256": "2d53442515878bf0b36e533e7ac00a603574cdb7087048d115136ec272996be8",
+          "beforeUtc": "2026-10-29T15:38:48.216912+00:00",
+          "afterUtc": "2026-10-29T15:38:48.368773+00:00",
+          "monotonicBeforeNs": 2473931562369041,
+          "monotonicAfterNs": 2473931714210916
+        },
+        "endReceipt": {
+          "name": "controller-virtualF0-code-end",
+          "address": "0x72fe450e9c",
+          "length": 128,
+          "sha256": "2d53442515878bf0b36e533e7ac00a603574cdb7087048d115136ec272996be8",
+          "beforeUtc": "2026-10-29T15:39:00.169416+00:00",
+          "afterUtc": "2026-10-29T15:39:00.299681+00:00",
+          "monotonicBeforeNs": 2473943514535041,
+          "monotonicAfterNs": 2473943644755375
+        }
+      }
+    ]
+  },
+  "code": [
+    {
+      "name": "SourceHeroController ctorvtable",
+      "rva": "0x35a3030",
+      "length": 112,
+      "bytesHex": "fe67bca9f85f01a9f65702a9f44f03a9f30300aa498aff9700e4006f689800901700eed20801209174e21a911900ecd275621b917fd206b9680200f9774a03f960a2813d8002803d990a00f99f1e00b9e00315aade77e99700e4006f76422391797204f978c22391df1a00b96036823d",
+      "sha256": "504ff4d66007ac2721cd51b9ed33611e3aa7cd73feafeff151472d712bf42252"
+    },
+    {
+      "name": "WholecontrollerF0 effectivecollisionbound",
+      "rva": "0x358ae9c",
+      "length": 184,
+      "bytesHex": "080840f9087941f9096140b9e90000340a4140f94b5140b90b0100344b1940f96b054079060000140aa101914b0140f90b0100b512000014eb031faa4a0940f90c0380526a290c9b4b0140f98b0100b46b0d40b94a0940b97f010a6b0101005429010034084140f9095140b909010034091940f92905407906000014e0031f2ac0035fd608a1019105000014e9031faa080940f90a03805228210a9b000140f9080040f9015540f920001fd608ad009001f141f920001fd6",
+      "sha256": "65b98018e150243cca730d14fb14b0679a1fd3f26273f0e9d0e18726a877a24a"
+    },
+    {
+      "name": "Sphereconstructor vtable/raw500defaults",
+      "rva": "0x3888a20",
+      "length": 152,
+      "bytesHex": "fe57bea9f44f01a9f30300aacbf0ff97488300f0f40313aa086106919f0e09f8680200f90800eed27fa209a9e00313aa0f8d9b97883e8052604a40f9000d040e604208fc400200b4080c40b9699a40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6888e0090084143f9e00314aae1031faa00013fd67f9a00b9f44f41a9fe57c2a8c0035fd6",
+      "sha256": "9dbd82618816e7220c66d8d43b5695fbd3d7eeac1f5304e2a53a474febcde042"
+    },
+    {
+      "name": "SphereA8 getter",
+      "rva": "0x3888c9c",
+      "length": 44,
+      "bytesHex": "fe4fbfa948960090f30300aa08fd42f900013fd6608a40b9fe4fc1a8c0035fd648960090018146f920001fd6",
+      "sha256": "1d2a0ad064a7ca64eb4a7186a9677f23c3af6841371f127893565cbf9729ae5a"
+    },
+    {
+      "name": "Cleanshape updategate",
+      "rva": "0x3884edc",
+      "length": 240,
+      "bytesHex": "fe4fbfa908c0403908070036f30300aa090c40f9690600b42a0d40b96b2240b95f010b6be1050054c80508376a3240f96a0000b408011c3268c20039282940b9e8000034282540f9095140b9c9000034091940f9290540790400001428c1009105000014e9031faa080940f90a03805228210a9b699600d0000140f928fd41f900013fd6680e40f9e10300aa092940b9e9000034082540f9095140b9c9000034091940f9290540790400001408c1009105000014e9031faa080940f90a03805228210a9b080140f9e00313aa690240f90241029128c140f900013fd668c2403908191f1268c20039fe4fc1a8c0035fd6",
+      "sha256": "39cbe31daa1d5bc1de70c47870e1c85e005507d8b41db0e4d100b5c4c1280650"
+    },
+    {
+      "name": "Sphereeffective88 update",
+      "rva": "0x388aa38",
+      "length": 64,
+      "bytesHex": "fe4fbfa9289600d0f30300aa084543f900013fd6688640b9e00313aa690240f9688a00b928f940f900013fd668c2403908191f1268c20039fe4fc1a8c0035fd6",
+      "sha256": "4439a234f3a84148c22ceefa4c7c39804e32e4e39f3fa9f344c41b1a1eff302e"
+    }
+  ],
+  "findings": [
+    "SourceHeroControllervtable48af800 F0\u2192358af48\u21924b2a3e0\u2192358ae9c; freshCO actualF0 directly358ae9c.",
+    "Getter usesController10 owner\u2192ActorRoot2f0 Entity, direct68 orindexed80/currentindex handle, generationcheck, thenactualshapevirtualA8. Invalidcollisionhandle returns0.",
+    "SourceSphereconstructor3888a20 installs48f3198; A8\u21923888cbc\u21923888c9c, baseupdate3884edc withdirty0clear skipsupdate, thenldr effectiveRadius88.",
+    "SourceSphereupdate388aa38 copiesraw84 toeffective88. Constructor initiallysetsboth500; laterSCollisionComponent sizeX\u219284 bridge onlyyieldsconfigured400/400/500 after selectedinstallation/update and no laternumericratio/replacement.",
+    "CurrentconfiguredActorInfoSphereprofiles142/166/169 browserRadius400/400/500 are inputs, not currentinstallednative assignment. Preparedhelperrequires selectedordinarySphere2 and84==88==configured.",
+    "Counterfixture84=400/88=777 returns777; sourcegetter cannotunconditionallyequateconfiguredSizeX withcurrentradius."
+  ],
+  "emulation": {
+    "targetCalls": 0,
+    "engine": "OriginalARM64offlineUnicorn",
+    "actual": "Whole358ae9c incldirect/indexed/currentindex+realSphereA8/basecleanupdate; no functionreturn stubs. Sourcevtablethunk path executed independently.",
+    "prepared": "Valid generationrefs, cleanselectedSphere2vtable, explicitraw/effective radius. No installation/dirtyupdate/provider callback invoked."
+  },
+  "limits": [
+    "CO observesonepausedArthur166 controller dispatch, not liveenemy142/169 shapes or a target-selection execution.",
+    "Game may select sourceconfiguredordinarySphere2policy; actualActorInfo\u2192ordinaryinstaller equality remains unclosed in immutableinstallationproof.",
+    "DifferentcontrollerF0 overrides, nonSphere shapes, dirty/update/cell/ratio/replacement andinvalidhandles requiretheiractualradiusreturn; publicgenericrangehelper can acceptresolvedotheroutputs but preparedSpherehelper cannotclaimthem."
+  ]
+}

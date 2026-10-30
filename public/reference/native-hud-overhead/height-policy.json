@@ -1,0 +1,2420 @@
+{
+  "schemaVersion": 1,
+  "apkVersion": "12.1.1.6",
+  "nativeBinarySha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86",
+  "authority": "Static GetNormalHudPosition consuming-code branch plus exact registered offsets; no active gameplay projection or selected fixed-HUD mode observed.",
+  "floatMultiplierBits": "0x3a83126f",
+  "floatMultiplier": 0.0010000000474974513,
+  "baseFormula": "worldY=actorTransformPosition.y + float32(float32(component.hudHeight)*float32(0.001))",
+  "initializationChain": [
+    {
+      "method": "Born",
+      "rva": "0x68bbcc8",
+      "calls": "virtualslot313 GetHudHeight metadataMethod231466; resultstore0x68bbdf0 -> inheritedHudComponent3D.hudHeight+0x34"
+    },
+    {
+      "method": "GetHudHeight",
+      "rva": "0x68d1514",
+      "reads": "IHudComponent3D.get_ActorInfo then CActorInfo.hudHeight+0x128 at0x68d1674"
+    },
+    {
+      "method": "GetNormalHudPosition",
+      "rva": "0x68d0330",
+      "slot": 217,
+      "consumes": "component.hudHeight+0x34 at0x68d0334, castfloat32,multiplyfloat0x3a83126f at0x68d0348,addY at0x68d034c"
+    },
+    {
+      "method": "UpdateHudPos",
+      "rva": "0x68c118c",
+      "calls": "readsactorTransform.position0x68c1420; invokesvirtualslot217 at0x68c1568 thenWorldToScreenPointEx0x68c159c"
+    }
+  ],
+  "additionalTerms": [
+    {
+      "sourceField": "HudComponent3DMoba5v5.m_starComponent+0xf8",
+      "rawComponentFieldOffset": 80,
+      "conversion": "optional int atcomponent+0x50 times samefloat multiplier addedY at0x68d036c",
+      "fieldName": "unresolved until starcomponentoffsetproof",
+      "applied": false
+    }
+  ],
+  "registeredFields": [
+    {
+      "name": "CActorInfo",
+      "typeDefinitionIndex": 34903,
+      "fields": [
+        {
+          "name": "AOV_SKINID_OFFSET",
+          "fieldIndex": 266447,
+          "offset": 0
+        },
+        {
+          "name": "AovSkinPrefab",
+          "fieldIndex": 266448,
+          "offset": 8
+        },
+        {
+          "name": "LobbyOffsetY",
+          "fieldIndex": 266449,
+          "offset": 16
+        },
+        {
+          "name": "backAgePath",
+          "fieldIndex": 266450,
+          "offset": 24
+        },
+        {
+          "name": "DefaultSchema",
+          "fieldIndex": 266451,
+          "offset": 0
+        },
+        {
+          "name": "k_castrateHeroIdConfigFilePath",
+          "fieldIndex": 266452,
+          "offset": 0
+        },
+        {
+          "name": "BindingHdrParticlePrefabPostfixOld",
+          "fieldIndex": 266453,
+          "offset": 0
+        },
+        {
+          "name": "BindingHdrParticlePrefabPostfix",
+          "fieldIndex": 266454,
+          "offset": 0
+        },
+        {
+          "name": "C_BUSSINESS_PATH_DIR",
+          "fieldIndex": 266455,
+          "offset": 0
+        },
+        {
+          "name": "DefaultArtPrefabLodSlot",
+          "fieldIndex": 266456,
+          "offset": 0
+        },
+        {
+          "name": "ActorName",
+          "fieldIndex": 266457,
+          "offset": 32
+        },
+        {
+          "name": "eventIDs",
+          "fieldIndex": 266458,
+          "offset": 40
+        },
+        {
+          "name": "animActionNames",
+          "fieldIndex": 266459,
+          "offset": 48
+        },
+        {
+          "name": "animageInfos",
+          "fieldIndex": 266460,
+          "offset": 56
+        },
+        {
+          "name": "AnimType",
+          "fieldIndex": 266461,
+          "offset": 64
+        },
+        {
+          "name": "useMecanim",
+          "fieldIndex": 266462,
+          "offset": 65
+        },
+        {
+          "name": "DoubleJoystick",
+          "fieldIndex": 266463,
+          "offset": 66
+        },
+        {
+          "name": "animSubType",
+          "fieldIndex": 266464,
+          "offset": 67
+        },
+        {
+          "name": "CloseActorShadow",
+          "fieldIndex": 266465,
+          "offset": 68
+        },
+        {
+          "name": "ArtPrefabLOD",
+          "fieldIndex": 266466,
+          "offset": 72
+        },
+        {
+          "name": "SkillEffectPath",
+          "fieldIndex": 266467,
+          "offset": 80
+        },
+        {
+          "name": "CodeName",
+          "fieldIndex": 266468,
+          "offset": 88
+        },
+        {
+          "name": "enemyCampUseDifferentArtPrefab",
+          "fieldIndex": 266469,
+          "offset": 96
+        },
+        {
+          "name": "ArtLobbyShowLOD",
+          "fieldIndex": 266470,
+          "offset": 104
+        },
+        {
+          "name": "ArtLobbyShowInfoSetPaths",
+          "fieldIndex": 266471,
+          "offset": 112
+        },
+        {
+          "name": "ArtLobbyShowInfoSets",
+          "fieldIndex": 266472,
+          "offset": 120
+        },
+        {
+          "name": "SoundBanks",
+          "fieldIndex": 266473,
+          "offset": 128
+        },
+        {
+          "name": "SkinPrefab",
+          "fieldIndex": 266474,
+          "offset": 136
+        },
+        {
+          "name": "UseNewAnimaSoundType",
+          "fieldIndex": 266475,
+          "offset": 144
+        },
+        {
+          "name": "shadowHeight",
+          "fieldIndex": 266476,
+          "offset": 148
+        },
+        {
+          "name": "AnimaSound",
+          "fieldIndex": 266477,
+          "offset": 152
+        },
+        {
+          "name": "TransConfigs",
+          "fieldIndex": 266478,
+          "offset": 160
+        },
+        {
+          "name": "InteractiveAnimaVfx",
+          "fieldIndex": 266479,
+          "offset": 168
+        },
+        {
+          "name": "LobbySoundBanks",
+          "fieldIndex": 266480,
+          "offset": 176
+        },
+        {
+          "name": "LobbyScale",
+          "fieldIndex": 266481,
+          "offset": 184
+        },
+        {
+          "name": "LobbyScale2",
+          "fieldIndex": 266482,
+          "offset": 188
+        },
+        {
+          "name": "collisionType",
+          "fieldIndex": 266483,
+          "offset": 192
+        },
+        {
+          "name": "BackForward",
+          "fieldIndex": 266484,
+          "offset": 196
+        },
+        {
+          "name": "iCollisionCenter",
+          "fieldIndex": 266485,
+          "offset": 208
+        },
+        {
+          "name": "iCollisionSize",
+          "fieldIndex": 266486,
+          "offset": 220
+        },
+        {
+          "name": "iBulletHeight",
+          "fieldIndex": 266487,
+          "offset": 232
+        },
+        {
+          "name": "iAttackLineHeight",
+          "fieldIndex": 266488,
+          "offset": 236
+        },
+        {
+          "name": "fowVolume",
+          "fieldIndex": 266489,
+          "offset": 240
+        },
+        {
+          "name": "fowVolumeIncludeGrass",
+          "fieldIndex": 266490,
+          "offset": 244
+        },
+        {
+          "name": "fowUpdateFrameCnt",
+          "fieldIndex": 266491,
+          "offset": 248
+        },
+        {
+          "name": "BtResourcePath",
+          "fieldIndex": 266492,
+          "offset": 256
+        },
+        {
+          "name": "deadAgePath",
+          "fieldIndex": 266493,
+          "offset": 264
+        },
+        {
+          "name": "ActSounds",
+          "fieldIndex": 266494,
+          "offset": 272
+        },
+        {
+          "name": "callMonsterConfigID",
+          "fieldIndex": 266495,
+          "offset": 280
+        },
+        {
+          "name": "vibrationFiles",
+          "fieldIndex": 266496,
+          "offset": 288
+        },
+        {
+          "name": "hudHeight",
+          "fieldIndex": 266497,
+          "offset": 296
+        },
+        {
+          "name": "hudScale",
+          "fieldIndex": 266498,
+          "offset": 300
+        },
+        {
+          "name": "actorVolume",
+          "fieldIndex": 266499,
+          "offset": 312
+        },
+        {
+          "name": "actorHeight",
+          "fieldIndex": 266500,
+          "offset": 316
+        },
+        {
+          "name": "HudType",
+          "fieldIndex": 266501,
+          "offset": 320
+        },
+        {
+          "name": "actorInfoCache",
+          "fieldIndex": 266502,
+          "offset": 8
+        },
+        {
+          "name": "skillEffectPathCache",
+          "fieldIndex": 266503,
+          "offset": 328
+        },
+        {
+          "name": "ParticlePathAvatarPattern",
+          "fieldIndex": 266504,
+          "offset": 0
+        },
+        {
+          "name": "SHOW1_KEYWORD",
+          "fieldIndex": 266505,
+          "offset": 0
+        },
+        {
+          "name": "ArtLobbyShowVideoPrefabPath",
+          "fieldIndex": 266506,
+          "offset": 336
+        },
+        {
+          "name": "ArtLobbyShowVideoPath",
+          "fieldIndex": 266507,
+          "offset": 344
+        },
+        {
+          "name": "UseSideSkillBtn",
+          "fieldIndex": 266508,
+          "offset": 352
+        },
+        {
+          "name": "IsAsyncLoad",
+          "fieldIndex": 266509,
+          "offset": 353
+        },
+        {
+          "name": "IsAsyncInstantiate",
+          "fieldIndex": 266510,
+          "offset": 354
+        },
+        {
+          "name": "materialEffectConfigPath",
+          "fieldIndex": 266511,
+          "offset": 360
+        },
+        {
+          "name": "bornAnimation",
+          "fieldIndex": 266512,
+          "offset": 368
+        },
+        {
+          "name": "bornAnimationFlags",
+          "fieldIndex": 266513,
+          "offset": 376
+        },
+        {
+          "name": "s_forceUsePlayable",
+          "fieldIndex": 266514,
+          "offset": 16
+        }
+      ],
+      "offsetsSha256": "f7347eff4ab5bf41953894f53678f4cd47b2d176d6e7c7b15d0ce4858aae2d51",
+      "pointerReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T21:26:49.081925+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7172707bc0",
+        "length": 8,
+        "sha256": "b6f3e1d3b02f55db5332319a43e869eaf06dc557a628fdb49537cbcdb2c147d8",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/field-offsets/34903-pointer.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "offsetReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T21:26:49.369807+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d68b4c4",
+        "length": 272,
+        "sha256": "f7347eff4ab5bf41953894f53678f4cd47b2d176d6e7c7b15d0ce4858aae2d51",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/field-offsets/34903-offsets.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "HudComponent3D",
+      "typeDefinitionIndex": 42207,
+      "fields": [
+        {
+          "name": "levelCustomObj",
+          "fieldIndex": 325074,
+          "offset": 40
+        },
+        {
+          "name": "bBossHpBar",
+          "fieldIndex": 325075,
+          "offset": 48
+        },
+        {
+          "name": "hudHeight",
+          "fieldIndex": 325076,
+          "offset": 52
+        },
+        {
+          "name": "hudWidth",
+          "fieldIndex": 325077,
+          "offset": 56
+        },
+        {
+          "name": "m_bRegisterBuffChangeEvent",
+          "fieldIndex": 325078,
+          "offset": 60
+        },
+        {
+          "name": "HudType",
+          "fieldIndex": 325079,
+          "offset": 64
+        },
+        {
+          "name": "m_monsterBloodHideType",
+          "fieldIndex": 325080,
+          "offset": 68
+        },
+        {
+          "name": "m_Scale",
+          "fieldIndex": 325081,
+          "offset": 72
+        },
+        {
+          "name": "_statusResPath",
+          "fieldIndex": 325082,
+          "offset": 0
+        },
+        {
+          "name": "_heroAniIconPath",
+          "fieldIndex": 325083,
+          "offset": 0
+        },
+        {
+          "name": "HUD_HERO_PREFAB",
+          "fieldIndex": 325084,
+          "offset": 0
+        },
+        {
+          "name": "HUD_HERO_PREFAB2",
+          "fieldIndex": 325085,
+          "offset": 0
+        },
+        {
+          "name": "HUD_HERO_PREFAB3",
+          "fieldIndex": 325086,
+          "offset": 0
+        },
+        {
+          "name": "HUD_HERO_HOSTTOCALL_PREFAB",
+          "fieldIndex": 325087,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_SOLDIER_PREFAB",
+          "fieldIndex": 325088,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_SUPERSOLDIER_PREFAB",
+          "fieldIndex": 325089,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_ANYINGXIANGFENG_PREFAB",
+          "fieldIndex": 325090,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_ORGAN_PREFAB",
+          "fieldIndex": 325091,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_PORTAL_ORGAN_PREFAB",
+          "fieldIndex": 325092,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_ZHOUHUI_MENGJING_MONSTER_BIG",
+          "fieldIndex": 325093,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_ZHOUHUI_MENGJING_MONSTER_SMALL",
+          "fieldIndex": 325094,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_TELEPORT_ORGAN_PREFAB",
+          "fieldIndex": 325095,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_BASE_PREFAB",
+          "fieldIndex": 325096,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_MONSTER_SMALL_PREFAB",
+          "fieldIndex": 325097,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_MONSTER_BIG_PREFAB",
+          "fieldIndex": 325098,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_MONSTER_BOSS_PREFAB",
+          "fieldIndex": 325099,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_WTACHTOWER_PREFAB",
+          "fieldIndex": 325100,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_STAKE_PREFAB",
+          "fieldIndex": 325101,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_PVE_HERO",
+          "fieldIndex": 325102,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_PVE_BOSS",
+          "fieldIndex": 325103,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_EYE_PREFAB",
+          "fieldIndex": 325104,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_FEATURE_PREFAB",
+          "fieldIndex": 325105,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_FEATUREBG_PREFAB",
+          "fieldIndex": 325106,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_MOUNT",
+          "fieldIndex": 325107,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_PVE",
+          "fieldIndex": 325108,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_CUSTOM_ICON_PREFAB",
+          "fieldIndex": 325109,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_CUSTOM_ICON2_PREFAB",
+          "fieldIndex": 325110,
+          "offset": 0
+        },
+        {
+          "name": "HUD_S0LDIER_IMCOME_TIPS_PREFAB",
+          "fieldIndex": 325111,
+          "offset": 0
+        },
+        {
+          "name": "HUD_SOLDIER_AGGRO_ICON_PREFAB",
+          "fieldIndex": 325112,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_SelfHpSpriteName",
+          "fieldIndex": 325113,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_FriendHpSpriteName",
+          "fieldIndex": 325114,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_EnemyHpSpriteName",
+          "fieldIndex": 325115,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_SelfHpDecSpriteName",
+          "fieldIndex": 325116,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_EnemyHpDecSpriteName",
+          "fieldIndex": 325117,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_SelfHpDecMaskSpriteName",
+          "fieldIndex": 325118,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_EnemyHpDecMaskSpriteName",
+          "fieldIndex": 325119,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_RECOVERY_SELF_NAME",
+          "fieldIndex": 325120,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_RECOVERY_CAMP_NAME",
+          "fieldIndex": 325121,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_RECOVERY_ENEMY_NAME",
+          "fieldIndex": 325122,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_DAMPED_ASSET",
+          "fieldIndex": 325123,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_DAMPED_CUSTOM_ASSET",
+          "fieldIndex": 325124,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_HightHpDecSpriteName",
+          "fieldIndex": 325125,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_PUNISH_DEAD_EFFECT",
+          "fieldIndex": 325126,
+          "offset": 0
+        },
+        {
+          "name": "HUD_HERO_PREFAB_ENGLISH",
+          "fieldIndex": 325127,
+          "offset": 0
+        },
+        {
+          "name": "HUD_HERO_PREFAB2_ENGLISH",
+          "fieldIndex": 325128,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_MINICAMER_PREFAB",
+          "fieldIndex": 325129,
+          "offset": 0
+        },
+        {
+          "name": "HUD_PVP_BLOOD_BLACK_BAR_SMALL_PREFAB",
+          "fieldIndex": 325130,
+          "offset": 0
+        },
+        {
+          "name": "HUD_PVP_BLOOD_BLACK_BAR_BIG_PREFAB",
+          "fieldIndex": 325131,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_MONSTER_EXCUTE",
+          "fieldIndex": 325132,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_ORGAN_SEGMENTED_SHIELD_PARTICLE",
+          "fieldIndex": 325133,
+          "offset": 0
+        },
+        {
+          "name": "HUD_BLOOD_ORGAN_SEGMENTED_SHIELD_PARTICLE_RED",
+          "fieldIndex": 325134,
+          "offset": 0
+        },
+        {
+          "name": "s_language",
+          "fieldIndex": 325135,
+          "offset": 8
+        },
+        {
+          "name": "m_bIsFixedBlood",
+          "fieldIndex": 325136,
+          "offset": 84
+        },
+        {
+          "name": "m_bIsSimpleFixedBlood",
+          "fieldIndex": 325137,
+          "offset": 85
+        },
+        {
+          "name": "m_bIsTrueType",
+          "fieldIndex": 325138,
+          "offset": 86
+        },
+        {
+          "name": "m_bVisibleOutCam",
+          "fieldIndex": 325139,
+          "offset": 87
+        },
+        {
+          "name": "m_hud",
+          "fieldIndex": 325140,
+          "offset": 88
+        },
+        {
+          "name": "m_bIsNewFixedBlood",
+          "fieldIndex": 325141,
+          "offset": 96
+        }
+      ],
+      "offsetsSha256": "cc6ed881f7879189c3656d57fb4949db8b453bf6b66f8f70e9929dbdfc87685e",
+      "pointerReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T21:26:49.665573+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7172716000",
+        "length": 8,
+        "sha256": "3f14bd402575d00a79c3f99869b04f14dfe953eaacaf426dd3832dc039b4d0c8",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/field-offsets/42207-pointer.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "offsetReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T21:26:49.924037+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d6c48d0",
+        "length": 272,
+        "sha256": "cc6ed881f7879189c3656d57fb4949db8b453bf6b66f8f70e9929dbdfc87685e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/field-offsets/42207-offsets.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "HudComponent3DMoba5v5",
+      "typeDefinitionIndex": 42209,
+      "fields": [
+        {
+          "name": "m_shieldComponent",
+          "fieldIndex": 325142,
+          "offset": 104
+        },
+        {
+          "name": "m_ctrolComponent",
+          "fieldIndex": 325143,
+          "offset": 112
+        },
+        {
+          "name": "m_timingComponent",
+          "fieldIndex": 325144,
+          "offset": 120
+        },
+        {
+          "name": "m_stakesComponent",
+          "fieldIndex": 325145,
+          "offset": 128
+        },
+        {
+          "name": "m_showComponent",
+          "fieldIndex": 325146,
+          "offset": 136
+        },
+        {
+          "name": "m_mountComponent",
+          "fieldIndex": 325147,
+          "offset": 144
+        },
+        {
+          "name": "m_extraBloodComponent",
+          "fieldIndex": 325148,
+          "offset": 152
+        },
+        {
+          "name": "m_secHeathComponent",
+          "fieldIndex": 325149,
+          "offset": 160
+        },
+        {
+          "name": "m_bubbleComponent",
+          "fieldIndex": 325150,
+          "offset": 168
+        },
+        {
+          "name": "m_comboComponent",
+          "fieldIndex": 325151,
+          "offset": 176
+        },
+        {
+          "name": "m_energyComponent",
+          "fieldIndex": 325152,
+          "offset": 184
+        },
+        {
+          "name": "m_bloodShowComponet",
+          "fieldIndex": 325153,
+          "offset": 192
+        },
+        {
+          "name": "m_dyingComponet",
+          "fieldIndex": 325154,
+          "offset": 200
+        },
+        {
+          "name": "m_defaultComponet",
+          "fieldIndex": 325155,
+          "offset": 208
+        },
+        {
+          "name": "m_timerComponent",
+          "fieldIndex": 325156,
+          "offset": 216
+        },
+        {
+          "name": "m_heroFeatureComponent",
+          "fieldIndex": 325157,
+          "offset": 224
+        },
+        {
+          "name": "m_hudDampedCurveComponent",
+          "fieldIndex": 325158,
+          "offset": 232
+        },
+        {
+          "name": "m_soldierIconComponent",
+          "fieldIndex": 325159,
+          "offset": 240
+        },
+        {
+          "name": "m_starComponent",
+          "fieldIndex": 325160,
+          "offset": 248
+        },
+        {
+          "name": "m_topRankComponent",
+          "fieldIndex": 325161,
+          "offset": 256
+        },
+        {
+          "name": "m_buffStateComponent",
+          "fieldIndex": 325162,
+          "offset": 264
+        },
+        {
+          "name": "m_counterComponent",
+          "fieldIndex": 325163,
+          "offset": 272
+        },
+        {
+          "name": "m_doubleStarComponent",
+          "fieldIndex": 325164,
+          "offset": 280
+        },
+        {
+          "name": "m_equipAwakeComponent",
+          "fieldIndex": 325165,
+          "offset": 288
+        },
+        {
+          "name": "m_campSignComponent",
+          "fieldIndex": 325166,
+          "offset": 296
+        },
+        {
+          "name": "m_privilegeSkinComponent",
+          "fieldIndex": 325167,
+          "offset": 304
+        },
+        {
+          "name": "m_bloodDecorationComponent",
+          "fieldIndex": 325168,
+          "offset": 312
+        },
+        {
+          "name": "m_terminateComponent",
+          "fieldIndex": 325169,
+          "offset": 320
+        },
+        {
+          "name": "m_iconImageComponent",
+          "fieldIndex": 325170,
+          "offset": 328
+        },
+        {
+          "name": "m_bloodDisappearEffectComponent",
+          "fieldIndex": 325171,
+          "offset": 336
+        },
+        {
+          "name": "m_nameComponent",
+          "fieldIndex": 325172,
+          "offset": 344
+        },
+        {
+          "name": "m_soldierAggroComponent",
+          "fieldIndex": 325173,
+          "offset": 352
+        },
+        {
+          "name": "m_dirtyFlags",
+          "fieldIndex": 325174,
+          "offset": 360
+        },
+        {
+          "name": "m_bloodPos",
+          "fieldIndex": 325175,
+          "offset": 364
+        },
+        {
+          "name": "m_bloodDirty",
+          "fieldIndex": 325176,
+          "offset": 376
+        },
+        {
+          "name": "hudHeightOffset",
+          "fieldIndex": 325177,
+          "offset": 380
+        },
+        {
+          "name": "m_hudDynamicAdjustType",
+          "fieldIndex": 325178,
+          "offset": 384
+        },
+        {
+          "name": "m_adjustCDTime",
+          "fieldIndex": 325179,
+          "offset": 388
+        },
+        {
+          "name": "m_adjustParam",
+          "fieldIndex": 325180,
+          "offset": 392
+        },
+        {
+          "name": "m_bornFrameTick",
+          "fieldIndex": 325181,
+          "offset": 400
+        },
+        {
+          "name": "m_lastReviveFrameTick",
+          "fieldIndex": 325182,
+          "offset": 408
+        },
+        {
+          "name": "m_bSoliderBlood",
+          "fieldIndex": 325183,
+          "offset": 416
+        },
+        {
+          "name": "renderMgr",
+          "fieldIndex": 325184,
+          "offset": 424
+        },
+        {
+          "name": "cameraSystemIns",
+          "fieldIndex": 325185,
+          "offset": 432
+        },
+        {
+          "name": "m_bDfaultComponet",
+          "fieldIndex": 325186,
+          "offset": 440
+        },
+        {
+          "name": "curActorTempPos",
+          "fieldIndex": 325187,
+          "offset": 444
+        },
+        {
+          "name": "m_delayShowTimeForOrgan",
+          "fieldIndex": 325188,
+          "offset": 456
+        },
+        {
+          "name": "m_isOrganDelayShowWhenRevive",
+          "fieldIndex": 325189,
+          "offset": 460
+        },
+        {
+          "name": "m_hudSibling",
+          "fieldIndex": 325190,
+          "offset": 464
+        },
+        {
+          "name": "<HudSiblingTrans>k__BackingField",
+          "fieldIndex": 325191,
+          "offset": 472
+        },
+        {
+          "name": "TotalPercent",
+          "fieldIndex": 325192,
+          "offset": 480
+        },
+        {
+          "name": "m_hudLogicVisible",
+          "fieldIndex": 325193,
+          "offset": 484
+        },
+        {
+          "name": "m_hudAgeVisible",
+          "fieldIndex": 325194,
+          "offset": 485
+        },
+        {
+          "name": "m_hudLevelVisible",
+          "fieldIndex": 325195,
+          "offset": 486
+        },
+        {
+          "name": "m_IsorganInDelay",
+          "fieldIndex": 325196,
+          "offset": 487
+        },
+        {
+          "name": "m_replaceShowActor",
+          "fieldIndex": 325197,
+          "offset": 488
+        },
+        {
+          "name": "m_recordReplaceActor",
+          "fieldIndex": 325198,
+          "offset": 496
+        },
+        {
+          "name": "m_isCameraFoucsOnMainMap",
+          "fieldIndex": 325199,
+          "offset": 504
+        },
+        {
+          "name": "m_eventRegistry",
+          "fieldIndex": 325200,
+          "offset": 512
+        },
+        {
+          "name": "m_components",
+          "fieldIndex": 325201,
+          "offset": 520
+        },
+        {
+          "name": "m_isAlphaStyleVisible",
+          "fieldIndex": 325202,
+          "offset": 528
+        },
+        {
+          "name": "m_isHide",
+          "fieldIndex": 325203,
+          "offset": 529
+        },
+        {
+          "name": "m_killLineActiveTime",
+          "fieldIndex": 325204,
+          "offset": 532
+        },
+        {
+          "name": "m_killLineDeactive",
+          "fieldIndex": 325205,
+          "offset": 536
+        },
+        {
+          "name": "GettingPropertyFlag",
+          "fieldIndex": 325206,
+          "offset": 0
+        },
+        {
+          "name": "UpdateHudPosIncrease",
+          "fieldIndex": 325207,
+          "offset": 540
+        },
+        {
+          "name": "HudPosInterval",
+          "fieldIndex": 325208,
+          "offset": 0
+        },
+        {
+          "name": "HudOptFrameDetailTime",
+          "fieldIndex": 325209,
+          "offset": 0
+        },
+        {
+          "name": "m_isWaitingDelayShow",
+          "fieldIndex": 325210,
+          "offset": 544
+        },
+        {
+          "name": "AutoReplayHudCompTypes",
+          "fieldIndex": 325211,
+          "offset": 8
+        },
+        {
+          "name": "mSkipFrameCount",
+          "fieldIndex": 325212,
+          "offset": 548
+        },
+        {
+          "name": "mMaxSkipFrameCount",
+          "fieldIndex": 325213,
+          "offset": 552
+        },
+        {
+          "name": "mDeltaTime",
+          "fieldIndex": 325214,
+          "offset": 556
+        },
+        {
+          "name": "IsBloodSkipInterpolationOpt",
+          "fieldIndex": 325215,
+          "offset": 560
+        },
+        {
+          "name": "m_bloodHudLiteGo",
+          "fieldIndex": 325216,
+          "offset": 568
+        },
+        {
+          "name": "m_bloodHudLite",
+          "fieldIndex": 325217,
+          "offset": 576
+        },
+        {
+          "name": "<IsBloodHudOptEnabled>k__BackingField",
+          "fieldIndex": 325218,
+          "offset": 584
+        }
+      ],
+      "offsetsSha256": "fb8336bbb7fb577a4014e33d18f81eb31687f6e5125ecee15dabe6afc7301f41",
+      "pointerReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T21:26:50.207591+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7172716010",
+        "length": 8,
+        "sha256": "99eaad9b2dbdc2ac94de6a492f5a4eae87fe4e97e93f93bef265420f497d58c2",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/field-offsets/42209-pointer.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "offsetReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T21:26:50.442768+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d6c4a00",
+        "length": 308,
+        "sha256": "fb8336bbb7fb577a4014e33d18f81eb31687f6e5125ecee15dabe6afc7301f41",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/field-offsets/42209-offsets.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    }
+  ],
+  "methods": [
+    {
+      "rva": "0x68bbcc8",
+      "mappedMethods": [
+        {
+          "module": "Scripts.GameCore.dll",
+          "type_name": "HudComponent3DMoba5v5",
+          "namespace": "Assets.Scripts.GameLogic",
+          "name": "Born",
+          "method_index": 231193,
+          "token": 100690392,
+          "parameter_count": 1,
+          "return_type_index": 94265,
+          "runtime_address": 486758268104,
+          "rva": 109821128
+        }
+      ],
+      "upperBoundNextMappedMethod": "0x68bc014",
+      "sourceFileOffset": "0x68b7cc8",
+      "byteLength": 844,
+      "bytesSha256": "0e821b3a090521f56e97d7c9ce05fa27b2dec4d403bd5450d51513b49259ee31",
+      "assembly": [
+        "68bbcc8: stp x29, x30, [sp, #-0x40]!",
+        "68bbccc: str x23, [sp, #0x10]",
+        "68bbcd0: mov x29, sp",
+        "68bbcd4: stp x22, x21, [sp, #0x20]",
+        "68bbcd8: stp x20, x19, [sp, #0x30]",
+        "68bbcdc: adrp x22, #0xf729000",
+        "68bbce0: mov x20, x1",
+        "68bbce4: mov x19, x0",
+        "68bbce8: ldrb w8, [x22, #0x40]",
+        "68bbcec: cbnz w8, #0x68bbd18",
+        "68bbcf0: adrp x21, #0xf1a5000",
+        "68bbcf4: mov w1, #1",
+        "68bbcf8: add x21, x21, #0xf10",
+        "68bbcfc: mov w23, #1",
+        "68bbd00: mov x0, x21",
+        "68bbd04: bl #0xe6fe5f4",
+        "68bbd08: add x0, x21, #0xb0",
+        "68bbd0c: mov w1, #1",
+        "68bbd10: bl #0xe6fe5f4",
+        "68bbd14: strb w23, [x22, #0x40]",
+        "68bbd18: adrp x8, #0xe9b1000",
+        "68bbd1c: mov x0, x19",
+        "68bbd20: mov x1, x20",
+        "68bbd24: mov x2, xzr",
+        "68bbd28: ldr x8, [x8, #0xea8]",
+        "68bbd2c: blr x8",
+        "68bbd30: ldr x20, [x19, #0x20]",
+        "68bbd34: cbz x20, #0x68bbff0",
+        "68bbd38: ldr x21, [x20]",
+        "68bbd3c: adrp x23, #0xf1a5000",
+        "68bbd40: add x8, x21, #0x135",
+        "68bbd44: ldr x22, [x23, #0xfc0]",
+        "68bbd48: ldrb w9, [x8, #2]",
+        "68bbd4c: ldrh w8, [x8]",
+        "68bbd50: bfi w8, w9, #0x10, #8",
+        "68bbd54: tbnz w8, #0xf, #0x68bbd60",
+        "68bbd58: mov x0, x21",
+        "68bbd5c: bl #0xe6f23b4",
+        "68bbd60: ldrh w8, [x21, #0x12e]",
+        "68bbd64: cbz x8, #0x68bbd88",
+        "68bbd68: ldr x9, [x21, #0xb0]",
+        "68bbd6c: add x9, x9, #8",
+        "68bbd70: ldur x10, [x9, #-8]",
+        "68bbd74: cmp x10, x22",
+        "68bbd78: b.eq #0x68bbd9c",
+        "68bbd7c: add x9, x9, #0x10",
+        "68bbd80: subs x8, x8, #1",
+        "68bbd84: b.ne #0x68bbd70",
+        "68bbd88: mov x0, x20",
+        "68bbd8c: mov x1, x22",
+        "68bbd90: mov w2, #4",
+        "68bbd94: bl #0xe6f94c8",
+        "68bbd98: b #0x68bbdac",
+        "68bbd9c: ldr w8, [x9]",
+        "68bbda0: add w8, w8, #4",
+        "68bbda4: add x8, x21, w8, sxtw #4",
+        "68bbda8: add x0, x8, #0x138",
+        "68bbdac: ldp x8, x1, [x0]",
+        "68bbdb0: mov x0, x20",
+        "68bbdb4: blr x8",
+        "68bbdb8: cbz x0, #0x68bbea0",
+        "68bbdbc: ldr x0, [x19]",
+        "68bbdc0: add x8, x0, #0x135",
+        "68bbdc4: ldrb w9, [x8, #2]",
+        "68bbdc8: ldrh w8, [x8]",
+        "68bbdcc: bfi w8, w9, #0x10, #8",
+        "68bbdd0: tbnz w8, #0xf, #0x68bbddc",
+        "68bbdd4: bl #0xe6f23b4",
+        "68bbdd8: ldr x0, [x19]",
+        "68bbddc: ldr x8, [x0, #0x14c8]",
+        "68bbde0: ldr x1, [x0, #0x14d0]",
+        "68bbde4: mov x0, x19",
+        "68bbde8: blr x8",
+        "68bbdec: ldr x20, [x19, #0x20]",
+        "68bbdf0: str w0, [x19, #0x34]",
+        "68bbdf4: cbz x20, #0x68bbffc",
+        "68bbdf8: ldr x21, [x20]",
+        "68bbdfc: ldr x22, [x23, #0xfc0]",
+        "68bbe00: add x8, x21, #0x135",
+        "68bbe04: ldrb w9, [x8, #2]",
+        "68bbe08: ldrh w8, [x8]",
+        "68bbe0c: bfi w8, w9, #0x10, #8",
+        "68bbe10: tbnz w8, #0xf, #0x68bbe1c",
+        "68bbe14: mov x0, x21",
+        "68bbe18: bl #0xe6f23b4",
+        "68bbe1c: ldrh w8, [x21, #0x12e]",
+        "68bbe20: cbz x8, #0x68bbe44",
+        "68bbe24: ldr x9, [x21, #0xb0]",
+        "68bbe28: add x9, x9, #8",
+        "68bbe2c: ldur x10, [x9, #-8]",
+        "68bbe30: cmp x10, x22",
+        "68bbe34: b.eq #0x68bbe58",
+        "68bbe38: add x9, x9, #0x10",
+        "68bbe3c: subs x8, x8, #1",
+        "68bbe40: b.ne #0x68bbe2c",
+        "68bbe44: mov x0, x20",
+        "68bbe48: mov x1, x22",
+        "68bbe4c: mov w2, #4",
+        "68bbe50: bl #0xe6f94c8",
+        "68bbe54: b #0x68bbe68",
+        "68bbe58: ldr w8, [x9]",
+        "68bbe5c: add w8, w8, #4",
+        "68bbe60: add x8, x21, w8, sxtw #4",
+        "68bbe64: add x0, x8, #0x138",
+        "68bbe68: ldp x8, x1, [x0]",
+        "68bbe6c: mov x0, x20",
+        "68bbe70: blr x8",
+        "68bbe74: cbz x0, #0x68bc008",
+        "68bbe78: ldr w9, [x0, #0x140]",
+        "68bbe7c: mov w8, #1",
+        "68bbe80: mov w11, #0x3002",
+        "68bbe84: lsl w10, w8, w9",
+        "68bbe88: cmp w9, #0xd",
+        "68bbe8c: and w10, w10, w11",
+        "68bbe90: str w9, [x19, #0x40]",
+        "68bbe94: ccmp w10, #0, #4, ls",
+        "68bbe98: b.eq #0x68bbea0",
+        "68bbe9c: strb w8, [x19, #0x1a0]",
+        "68bbea0: adrp x8, #0xea12000",
+        "68bbea4: mov x0, x19",
+        "68bbea8: mov x1, xzr",
+        "68bbeac: ldr x8, [x8, #0xf20]",
+        "68bbeb0: blr x8",
+        "68bbeb4: adrp x8, #0xf1a5000",
+        "68bbeb8: str xzr, [x19, #0x58]",
+        "68bbebc: str wzr, [x19, #0x17c]",
+        "68bbec0: ldr x20, [x19, #0x20]",
+        "68bbec4: stp xzr, xzr, [x19, #0x1d0]",
+        "68bbec8: ldr x0, [x8, #0xf10]",
+        "68bbecc: ldr w8, [x0, #0xe0]",
+        "68bbed0: cbnz w8, #0x68bbed8",
+        "68bbed4: bl #0xe727500",
+        "68bbed8: adrp x8, #0xea11000",
+        "68bbedc: mov x0, x20",
+        "68bbee0: mov x1, xzr",
+        "68bbee4: ldr x8, [x8, #0x800]",
+        "68bbee8: blr x8",
+        "68bbeec: adrp x20, #0xf6d1000",
+        "68bbef0: str w0, [x19, #0x180]",
+        "68bbef4: ldrb w8, [x20, #0xb70]",
+        "68bbef8: cbnz w8, #0x68bbf14",
+        "68bbefc: adrp x0, #0xed5a000",
+        "68bbf00: mov w1, #1",
+        "68bbf04: add x0, x0, #0x6f8",
+        "68bbf08: mov w21, #1",
+        "68bbf0c: bl #0xe6fe5f4",
+        "68bbf10: strb w21, [x20, #0xb70]",
+        "68bbf14: adrp x8, #0xed5a000",
+        "68bbf18: mov w9, #0x3f800000",
+        "68bbf1c: add x10, x19, #0x16c",
+        "68bbf20: ldr x0, [x19, #0x20]",
+        "68bbf24: mov x1, xzr",
+        "68bbf28: ldr x8, [x8, #0x6f8]",
+        "68bbf2c: ldr x8, [x8, #0xb8]",
+        "68bbf30: ldr d0, [x8]",
+        "68bbf34: ldr s1, [x8, #8]",
+        "68bbf38: adrp x8, #0xea11000",
+        "68bbf3c: str w9, [x19, #0x1e0]",
+        "68bbf40: str d0, [x10]",
+        "68bbf44: ldr x8, [x8, #0x808]",
+        "68bbf48: str s1, [x10, #8]",
+        "68bbf4c: strh wzr, [x19, #0x54]",
+        "68bbf50: strb wzr, [x19, #0x60]",
+        "68bbf54: blr x8",
+        "68bbf58: ldr x8, [x19, #0x208]",
+        "68bbf5c: str w0, [x19, #0x44]",
+        "68bbf60: cbz x8, #0x68bbfe0",
+        "68bbf64: mov x21, xzr",
+        "68bbf68: b #0x68bbf88",
+        "68bbf6c: ldp x8, x2, [x0, #0x1b8]",
+        "68bbf70: mov x0, x20",
+        "68bbf74: mov x1, x19",
+        "68bbf78: blr x8",
+        "68bbf7c: ldr x8, [x19, #0x208]",
+        "68bbf80: add x21, x21, #1",
+        "68bbf84: cbz x8, #0x68bbfe0",
+        "68bbf88: ldr w9, [x8, #0x10]",
+        "68bbf8c: cmp x21, w9, sxtw",
+        "68bbf90: b.ge #0x68bbfcc",
+        "68bbf94: cmp x21, x9",
+        "68bbf98: b.hs #0x68bbfec",
+        "68bbf9c: add x9, x8, x21, lsl #3",
+        "68bbfa0: ldr x20, [x9, #0x18]",
+        "68bbfa4: cbz x20, #0x68bbf80",
+        "68bbfa8: ldr x0, [x20]",
+        "68bbfac: add x8, x0, #0x135",
+        "68bbfb0: ldrb w9, [x8, #2]",
+        "68bbfb4: ldrh w8, [x8]",
+        "68bbfb8: bfi w8, w9, #0x10, #8",
+        "68bbfbc: tbnz w8, #0xf, #0x68bbf6c",
+        "68bbfc0: bl #0xe6f23b4",
+        "68bbfc4: ldr x0, [x20]",
+        "68bbfc8: b #0x68bbf6c",
+        "68bbfcc: ldp x20, x19, [sp, #0x30]",
+        "68bbfd0: ldp x22, x21, [sp, #0x20]",
+        "68bbfd4: ldr x23, [sp, #0x10]",
+        "68bbfd8: ldp x29, x30, [sp], #0x40",
+        "68bbfdc: ret ",
+        "68bbfe0: adrp x0, #0x1525000",
+        "68bbfe4: add x0, x0, #0xc09",
+        "68bbfe8: bl #0xe697648",
+        "68bbfec: bl #0xe697658",
+        "68bbff0: adrp x0, #0x14e7000",
+        "68bbff4: add x0, x0, #0xd34",
+        "68bbff8: bl #0xe697648",
+        "68bbffc: adrp x0, #0x14c8000",
+        "68bc000: add x0, x0, #0xff7",
+        "68bc004: bl #0xe697648",
+        "68bc008: adrp x0, #0x1552000",
+        "68bc00c: add x0, x0, #0x78f",
+        "68bc010: bl #0xe697648"
+      ]
+    },
+    {
+      "rva": "0x68d1514",
+      "mappedMethods": [
+        {
+          "module": "Scripts.GameCore.dll",
+          "type_name": "HudComponent3DMoba5v5",
+          "namespace": "Assets.Scripts.GameLogic",
+          "name": "GetHudHeight",
+          "method_index": 231466,
+          "token": 100690665,
+          "parameter_count": 0,
+          "return_type_index": 72043,
+          "runtime_address": 486758356244,
+          "rva": 109909268
+        }
+      ],
+      "upperBoundNextMappedMethod": "0x68d16a4",
+      "sourceFileOffset": "0x68cd514",
+      "byteLength": 400,
+      "bytesSha256": "cd01a0f1651b25fe09712701a1bd127fb91cd05571cdf09f6081ce9b15d9edba",
+      "assembly": [
+        "68d1514: stp x29, x30, [sp, #-0x40]!",
+        "68d1518: str x23, [sp, #0x10]",
+        "68d151c: mov x29, sp",
+        "68d1520: stp x22, x21, [sp, #0x20]",
+        "68d1524: stp x20, x19, [sp, #0x30]",
+        "68d1528: adrp x20, #0xf729000",
+        "68d152c: mov x19, x0",
+        "68d1530: ldrb w8, [x20, #0x1a0]",
+        "68d1534: cbz w8, #0x68d15a4",
+        "68d1538: ldr x20, [x19, #0x20]",
+        "68d153c: cbz x20, #0x68d15c4",
+        "68d1540: ldr x21, [x20]",
+        "68d1544: adrp x23, #0xf1a5000",
+        "68d1548: add x8, x21, #0x135",
+        "68d154c: ldr x22, [x23, #0xfc0]",
+        "68d1550: ldrb w9, [x8, #2]",
+        "68d1554: ldrh w8, [x8]",
+        "68d1558: bfi w8, w9, #0x10, #8",
+        "68d155c: tbnz w8, #0xf, #0x68d1568",
+        "68d1560: mov x0, x21",
+        "68d1564: bl #0xe6f23b4",
+        "68d1568: ldrh w8, [x21, #0x12e]",
+        "68d156c: cbz x8, #0x68d1590",
+        "68d1570: ldr x9, [x21, #0xb0]",
+        "68d1574: add x9, x9, #8",
+        "68d1578: ldur x10, [x9, #-8]",
+        "68d157c: cmp x10, x22",
+        "68d1580: b.eq #0x68d15cc",
+        "68d1584: add x9, x9, #0x10",
+        "68d1588: subs x8, x8, #1",
+        "68d158c: b.ne #0x68d1578",
+        "68d1590: mov x0, x20",
+        "68d1594: mov x1, x22",
+        "68d1598: mov w2, #4",
+        "68d159c: bl #0xe6f94c8",
+        "68d15a0: b #0x68d15dc",
+        "68d15a4: adrp x0, #0xf1a5000",
+        "68d15a8: mov w1, #1",
+        "68d15ac: add x0, x0, #0xfc0",
+        "68d15b0: mov w21, #1",
+        "68d15b4: bl #0xe6fe5f4",
+        "68d15b8: strb w21, [x20, #0x1a0]",
+        "68d15bc: ldr x20, [x19, #0x20]",
+        "68d15c0: cbnz x20, #0x68d1540",
+        "68d15c4: mov w0, wzr",
+        "68d15c8: b #0x68d1678",
+        "68d15cc: ldr w8, [x9]",
+        "68d15d0: add w8, w8, #4",
+        "68d15d4: add x8, x21, w8, sxtw #4",
+        "68d15d8: add x0, x8, #0x138",
+        "68d15dc: ldp x8, x1, [x0]",
+        "68d15e0: mov x0, x20",
+        "68d15e4: blr x8",
+        "68d15e8: cbz x0, #0x68d1678",
+        "68d15ec: ldr x19, [x19, #0x20]",
+        "68d15f0: cbz x19, #0x68d168c",
+        "68d15f4: ldr x20, [x19]",
+        "68d15f8: ldr x21, [x23, #0xfc0]",
+        "68d15fc: add x8, x20, #0x135",
+        "68d1600: ldrb w9, [x8, #2]",
+        "68d1604: ldrh w8, [x8]",
+        "68d1608: bfi w8, w9, #0x10, #8",
+        "68d160c: tbnz w8, #0xf, #0x68d1618",
+        "68d1610: mov x0, x20",
+        "68d1614: bl #0xe6f23b4",
+        "68d1618: ldrh w8, [x20, #0x12e]",
+        "68d161c: cbz x8, #0x68d1640",
+        "68d1620: ldr x9, [x20, #0xb0]",
+        "68d1624: add x9, x9, #8",
+        "68d1628: ldur x10, [x9, #-8]",
+        "68d162c: cmp x10, x21",
+        "68d1630: b.eq #0x68d1654",
+        "68d1634: add x9, x9, #0x10",
+        "68d1638: subs x8, x8, #1",
+        "68d163c: b.ne #0x68d1628",
+        "68d1640: mov x0, x19",
+        "68d1644: mov x1, x21",
+        "68d1648: mov w2, #4",
+        "68d164c: bl #0xe6f94c8",
+        "68d1650: b #0x68d1664",
+        "68d1654: ldr w8, [x9]",
+        "68d1658: add w8, w8, #4",
+        "68d165c: add x8, x20, w8, sxtw #4",
+        "68d1660: add x0, x8, #0x138",
+        "68d1664: ldp x8, x1, [x0]",
+        "68d1668: mov x0, x19",
+        "68d166c: blr x8",
+        "68d1670: cbz x0, #0x68d1698",
+        "68d1674: ldr w0, [x0, #0x128]",
+        "68d1678: ldp x20, x19, [sp, #0x30]",
+        "68d167c: ldp x22, x21, [sp, #0x20]",
+        "68d1680: ldr x23, [sp, #0x10]",
+        "68d1684: ldp x29, x30, [sp], #0x40",
+        "68d1688: ret ",
+        "68d168c: adrp x0, #0x1584000",
+        "68d1690: add x0, x0, #0x82f",
+        "68d1694: bl #0xe697648",
+        "68d1698: adrp x0, #0x14c8000",
+        "68d169c: add x0, x0, #0xff7",
+        "68d16a0: bl #0xe697648"
+      ],
+      "pointerCallsConservative": []
+    },
+    {
+      "rva": "0x68c118c",
+      "mappedMethods": [
+        {
+          "module": "Scripts.GameCore.dll",
+          "type_name": "HudComponent3DMoba5v5",
+          "namespace": "Assets.Scripts.GameLogic",
+          "name": "UpdateHudPos",
+          "method_index": 231244,
+          "token": 100690443,
+          "parameter_count": 1,
+          "return_type_index": 94265,
+          "runtime_address": 486758289804,
+          "rva": 109842828
+        }
+      ],
+      "upperBoundNextMappedMethod": "0x68c1ad0",
+      "sourceFileOffset": "0x68bd18c",
+      "byteLength": 2372,
+      "bytesSha256": "590ad753991f8045951b5d453080c890dcb339eac1bd0348adf1e0a9cd1d54fe",
+      "assembly": [
+        "68c118c: sub sp, sp, #0xa0",
+        "68c1190: stp d13, d12, [sp, #0x20]",
+        "68c1194: stp d11, d10, [sp, #0x30]",
+        "68c1198: stp d9, d8, [sp, #0x40]",
+        "68c119c: stp x29, x30, [sp, #0x50]",
+        "68c11a0: add x29, sp, #0x50",
+        "68c11a4: stp x26, x25, [sp, #0x60]",
+        "68c11a8: stp x24, x23, [sp, #0x70]",
+        "68c11ac: stp x22, x21, [sp, #0x80]",
+        "68c11b0: stp x20, x19, [sp, #0x90]",
+        "68c11b4: adrp x21, #0xf728000",
+        "68c11b8: mov w20, w1",
+        "68c11bc: mov x19, x0",
+        "68c11c0: ldrb w8, [x21, #0xc64]",
+        "68c11c4: cbnz w8, #0x68c1230",
+        "68c11c8: adrp x0, #0xf18c000",
+        "68c11cc: mov w1, #1",
+        "68c11d0: add x0, x0, #0xce8",
+        "68c11d4: mov w22, #1",
+        "68c11d8: bl #0xe6fe5f4",
+        "68c11dc: adrp x0, #0xf1a5000",
+        "68c11e0: mov w1, #1",
+        "68c11e4: add x0, x0, #0x428",
+        "68c11e8: bl #0xe6fe5f4",
+        "68c11ec: adrp x0, #0xed59000",
+        "68c11f0: mov w1, #1",
+        "68c11f4: add x0, x0, #0xe20",
+        "68c11f8: bl #0xe6fe5f4",
+        "68c11fc: adrp x0, #0xf1ab000",
+        "68c1200: mov w1, #1",
+        "68c1204: add x0, x0, #0x4d8",
+        "68c1208: bl #0xe6fe5f4",
+        "68c120c: adrp x0, #0xf1fa000",
+        "68c1210: mov w1, #1",
+        "68c1214: add x0, x0, #0x830",
+        "68c1218: bl #0xe6fe5f4",
+        "68c121c: adrp x0, #0xed60000",
+        "68c1220: mov w1, #1",
+        "68c1224: add x0, x0, #0x758",
+        "68c1228: bl #0xe6fe5f4",
+        "68c122c: strb w22, [x21, #0xc64]",
+        "68c1230: ldr x8, [x19, #0x1b0]",
+        "68c1234: str wzr, [sp, #0x18]",
+        "68c1238: str xzr, [sp, #0x10]",
+        "68c123c: str wzr, [sp, #8]",
+        "68c1240: str xzr, [sp]",
+        "68c1244: cbz x8, #0x68c1a44",
+        "68c1248: adrp x22, #0xed59000",
+        "68c124c: ldr x21, [x8, #0x58]",
+        "68c1250: ldr x0, [x22, #0xe20]",
+        "68c1254: ldr w9, [x0, #0xe0]",
+        "68c1258: cbnz w9, #0x68c1260",
+        "68c125c: bl #0xe727500",
+        "68c1260: adrp x23, #0xf6d1000",
+        "68c1264: ldrb w8, [x23, #0x8fc]",
+        "68c1268: cbz w8, #0x68c1274",
+        "68c126c: cbnz x21, #0x68c1290",
+        "68c1270: b #0x68c1a1c",
+        "68c1274: adrp x0, #0xed59000",
+        "68c1278: mov w1, #1",
+        "68c127c: add x0, x0, #0xe20",
+        "68c1280: mov w24, #1",
+        "68c1284: bl #0xe6fe5f4",
+        "68c1288: strb w24, [x23, #0x8fc]",
+        "68c128c: cbz x21, #0x68c1a1c",
+        "68c1290: ldr x0, [x22, #0xe20]",
+        "68c1294: ldr w8, [x0, #0xe0]",
+        "68c1298: cbnz w8, #0x68c12a0",
+        "68c129c: bl #0xe727500",
+        "68c12a0: adrp x8, #0xec33000",
+        "68c12a4: mov x0, x21",
+        "68c12a8: mov x1, xzr",
+        "68c12ac: ldr x8, [x8, #0x498]",
+        "68c12b0: blr x8",
+        "68c12b4: tbz w0, #0, #0x68c1a1c",
+        "68c12b8: adrp x21, #0xf1a5000",
+        "68c12bc: ldr x0, [x21, #0x428]",
+        "68c12c0: ldr w8, [x0, #0xe0]",
+        "68c12c4: cbnz w8, #0x68c12d0",
+        "68c12c8: bl #0xe727500",
+        "68c12cc: ldr x0, [x21, #0x428]",
+        "68c12d0: ldr x8, [x0, #0xb8]",
+        "68c12d4: ldr w8, [x8, #0xc]",
+        "68c12d8: cmp w8, #0x3c",
+        "68c12dc: b.lt #0x68c131c",
+        "68c12e0: adrp x8, #0xf1ab000",
+        "68c12e4: ldr x0, [x8, #0x4d8]",
+        "68c12e8: ldr w8, [x0, #0xe0]",
+        "68c12ec: cbnz w8, #0x68c12f4",
+        "68c12f0: bl #0xe727500",
+        "68c12f4: adrp x8, #0xea79000",
+        "68c12f8: mov x0, xzr",
+        "68c12fc: ldr x8, [x8, #0xdf0]",
+        "68c1300: blr x8",
+        "68c1304: tbz w0, #0, #0x68c131c",
+        "68c1308: ldr w8, [x19, #0x21c]",
+        "68c130c: add w8, w8, #1",
+        "68c1310: cmp w8, #3",
+        "68c1314: str w8, [x19, #0x21c]",
+        "68c1318: b.ge #0x68c17ac",
+        "68c131c: ldr x8, [x19, #0x58]",
+        "68c1320: cbz x8, #0x68c1a50",
+        "68c1324: ldr x0, [x8, #0x40]",
+        "68c1328: cbz x0, #0x68c1a5c",
+        "68c132c: adrp x8, #0xec32000",
+        "68c1330: mov x1, xzr",
+        "68c1334: ldr x8, [x8, #0xfd0]",
+        "68c1338: blr x8",
+        "68c133c: tbnz w0, #0, #0x68c135c",
+        "68c1340: adrp x8, #0xea12000",
+        "68c1344: mov x0, x19",
+        "68c1348: mov w1, #1",
+        "68c134c: mov x2, xzr",
+        "68c1350: ldr x8, [x8, #0xf10]",
+        "68c1354: blr x8",
+        "68c1358: tbz w0, #0, #0x68c1720",
+        "68c135c: ldr x0, [x19]",
+        "68c1360: add x8, x0, #0x135",
+        "68c1364: ldrb w9, [x8, #2]",
+        "68c1368: ldrh w8, [x8]",
+        "68c136c: bfi w8, w9, #0x10, #8",
+        "68c1370: tbnz w8, #0xf, #0x68c137c",
+        "68c1374: bl #0xe6f23b4",
+        "68c1378: ldr x0, [x19]",
+        "68c137c: ldr x8, [x0, #0xd58]",
+        "68c1380: ldr x1, [x0, #0xd60]",
+        "68c1384: mov x0, x19",
+        "68c1388: blr x8",
+        "68c138c: tbz w0, #0, #0x68c13d0",
+        "68c1390: ldr x8, [x19, #0x1e8]",
+        "68c1394: cbz x8, #0x68c1aa0",
+        "68c1398: ldr x0, [x22, #0xe20]",
+        "68c139c: ldr x21, [x8, #0x760]",
+        "68c13a0: ldr w9, [x0, #0xe0]",
+        "68c13a4: cbnz w9, #0x68c13ac",
+        "68c13a8: bl #0xe727500",
+        "68c13ac: adrp x8, #0xec33000",
+        "68c13b0: mov x0, x21",
+        "68c13b4: mov x1, xzr",
+        "68c13b8: mov x2, xzr",
+        "68c13bc: ldr x8, [x8, #0x5b8]",
+        "68c13c0: blr x8",
+        "68c13c4: tbz w0, #0, #0x68c13d0",
+        "68c13c8: ldr x21, [x19, #0x1e8]",
+        "68c13cc: b #0x68c1408",
+        "68c13d0: ldr x21, [x19, #0x20]",
+        "68c13d4: cbz x21, #0x68c1408",
+        "68c13d8: adrp x9, #0xf18c000",
+        "68c13dc: ldr x8, [x21]",
+        "68c13e0: ldr x1, [x9, #0xce8]",
+        "68c13e4: ldrb w10, [x8, #0x130]",
+        "68c13e8: ldrb w9, [x1, #0x130]",
+        "68c13ec: cmp w10, w9",
+        "68c13f0: b.lo #0x68c1a98",
+        "68c13f4: ldr x8, [x8, #0xc8]",
+        "68c13f8: add x8, x8, x9, lsl #3",
+        "68c13fc: ldur x8, [x8, #-8]",
+        "68c1400: cmp x8, x1",
+        "68c1404: b.ne #0x68c1a98",
+        "68c1408: cbz x21, #0x68c1a68",
+        "68c140c: ldr x0, [x21, #0x760]",
+        "68c1410: cbz x0, #0x68c1a74",
+        "68c1414: adrp x8, #0xec34000",
+        "68c1418: mov x1, xzr",
+        "68c141c: ldr x8, [x8, #0x708]",
+        "68c1420: blr x8",
+        "68c1424: ldr w8, [x19, #0x180]",
+        "68c1428: str s0, [x19, #0x1bc]",
+        "68c142c: str s1, [x19, #0x1c0]",
+        "68c1430: str s2, [x19, #0x1c4]",
+        "68c1434: cmp w8, #6",
+        "68c1438: b.ne #0x68c14cc",
+        "68c143c: ldr x0, [x21, #0x760]",
+        "68c1440: cbz x0, #0x68c1aac",
+        "68c1444: adrp x8, #0xec34000",
+        "68c1448: mov x1, xzr",
+        "68c144c: ldr x8, [x8, #0x790]",
+        "68c1450: blr x8",
+        "68c1454: mov w8, #0x126f",
+        "68c1458: fabs s3, s1",
+        "68c145c: movk w8, #0x3a83, lsl #16",
+        "68c1460: stp s0, s1, [sp]",
+        "68c1464: str s2, [sp, #8]",
+        "68c1468: fmov s4, w8",
+        "68c146c: fcmp s3, s4",
+        "68c1470: b.le #0x68c14cc",
+        "68c1474: fmul s0, s0, s0",
+        "68c1478: fmul s1, s2, s2",
+        "68c147c: adrp x8, #0xec60000",
+        "68c1480: mov x0, sp",
+        "68c1484: mov x1, xzr",
+        "68c1488: fadd s0, s0, s1",
+        "68c148c: ldr x8, [x8, #0x590]",
+        "68c1490: fsqrt s8, s0",
+        "68c1494: blr x8",
+        "68c1498: fdiv s0, s8, s0",
+        "68c149c: fmov s1, #-1.00000000",
+        "68c14a0: ldr s2, [x19, #0x188]",
+        "68c14a4: mov w8, #0x126f",
+        "68c14a8: movk w8, #0x3a83, lsl #16",
+        "68c14ac: fadd s0, s0, s1",
+        "68c14b0: scvtf s1, s2",
+        "68c14b4: fmul s0, s0, s1",
+        "68c14b8: fmov s1, w8",
+        "68c14bc: fmul s0, s0, s1",
+        "68c14c0: ldr s1, [x19, #0x1c0]",
+        "68c14c4: fadd s0, s1, s0",
+        "68c14c8: str s0, [x19, #0x1c0]",
+        "68c14cc: ldrb w8, [x19, #0x54]",
+        "68c14d0: cbz w8, #0x68c1524",
+        "68c14d4: adrp x22, #0xf1fa000",
+        "68c14d8: adrp x23, #0xecd9000",
+        "68c14dc: ldr x0, [x21, #0x848]",
+        "68c14e0: ldr x1, [x21, #0x850]",
+        "68c14e4: ldr x2, [x22, #0x830]",
+        "68c14e8: ldr x8, [x23, #0xd98]",
+        "68c14ec: blr x8",
+        "68c14f0: tbnz w0, #0, #0x68c150c",
+        "68c14f4: ldr x0, [x21, #0x868]",
+        "68c14f8: ldr x1, [x21, #0x870]",
+        "68c14fc: ldr x2, [x22, #0x830]",
+        "68c1500: ldr x8, [x23, #0xd98]",
+        "68c1504: blr x8",
+        "68c1508: tbz w0, #0, #0x68c1524",
+        "68c150c: adrp x8, #0xea12000",
+        "68c1510: mov x0, x19",
+        "68c1514: mov x1, xzr",
+        "68c1518: ldr x8, [x8, #0xf40]",
+        "68c151c: blr x8",
+        "68c1520: b #0x68c156c",
+        "68c1524: ldr x0, [x19]",
+        "68c1528: ldr s9, [x19, #0x1bc]",
+        "68c152c: ldr s8, [x19, #0x1c0]",
+        "68c1530: add x8, x0, #0x135",
+        "68c1534: ldr s10, [x19, #0x1c4]",
+        "68c1538: ldrb w9, [x8, #2]",
+        "68c153c: ldrh w8, [x8]",
+        "68c1540: bfi w8, w9, #0x10, #8",
+        "68c1544: tbnz w8, #0xf, #0x68c1550",
+        "68c1548: bl #0xe6f23b4",
+        "68c154c: ldr x0, [x19]",
+        "68c1550: fmov s0, s9",
+        "68c1554: fmov s1, s8",
+        "68c1558: fmov s2, s10",
+        "68c155c: ldr x8, [x0, #0xec8]",
+        "68c1560: ldr x1, [x0, #0xed0]",
+        "68c1564: mov x0, x19",
+        "68c1568: blr x8",
+        "68c156c: ldr x8, [x19, #0x1b0]",
+        "68c1570: cbz x8, #0x68c1a80",
+        "68c1574: ldr x0, [x19, #0x1a8]",
+        "68c1578: cbz x0, #0x68c1a8c",
+        "68c157c: adrp x22, #0xe97d000",
+        "68c1580: ldr x1, [x8, #0x58]",
+        "68c1584: mov x2, xzr",
+        "68c1588: mov x3, xzr",
+        "68c158c: mov x4, xzr",
+        "68c1590: mov x5, xzr",
+        "68c1594: ldr x8, [x22, #0xc0]",
+        "68c1598: mov x6, xzr",
+        "68c159c: blr x8",
+        "68c15a0: fmov s10, s0",
+        "68c15a4: fmov s9, s1",
+        "68c15a8: fmov s8, s2",
+        "68c15ac: stp s0, s1, [sp, #0x10]",
+        "68c15b0: str s2, [sp, #0x18]",
+        "68c15b4: tbnz w20, #0, #0x68c15e8",
+        "68c15b8: ldrb w8, [x21, #0x567]",
+        "68c15bc: cbnz w8, #0x68c15c8",
+        "68c15c0: ldrb w8, [x19, #0x57]",
+        "68c15c4: cbz w8, #0x68c1788",
+        "68c15c8: adrp x8, #0xea12000",
+        "68c15cc: fmov s0, s10",
+        "68c15d0: fmov s1, s9",
+        "68c15d4: mov x0, x19",
+        "68c15d8: mov x1, xzr",
+        "68c15dc: ldr x8, [x8, #0xf48]",
+        "68c15e0: blr x8",
+        "68c15e4: tbz w0, #0, #0x68c1788",
+        "68c15e8: adrp x8, #0xea0f000",
+        "68c15ec: mov x0, x21",
+        "68c15f0: mov x1, xzr",
+        "68c15f4: ldr x8, [x8, #0xfa8]",
+        "68c15f8: blr x8",
+        "68c15fc: fmov s0, #5.00000000",
+        "68c1600: fmov s1, #30.00000000",
+        "68c1604: mov w8, #0xd034",
+        "68c1608: cmp w0, w8",
+        "68c160c: ldr w8, [x19, #0x180]",
+        "68c1610: fcsel s11, s1, s0, eq",
+        "68c1614: cmp w8, #1",
+        "68c1618: b.ne #0x68c1634",
+        "68c161c: adrp x8, #0xea12000",
+        "68c1620: mov x0, x19",
+        "68c1624: mov x1, xzr",
+        "68c1628: ldr x8, [x8, #0x908]",
+        "68c162c: blr x8",
+        "68c1630: tbz w0, #0, #0x68c17b4",
+        "68c1634: adrp x24, #0xed60000",
+        "68c1638: ldr s12, [x19, #0x38]",
+        "68c163c: ldr x0, [x24, #0x758]",
+        "68c1640: ldr w8, [x0, #0xe0]",
+        "68c1644: cbnz w8, #0x68c164c",
+        "68c1648: bl #0xe727500",
+        "68c164c: adrp x21, #0xf6e1000",
+        "68c1650: ldrb w8, [x21, #0x458]",
+        "68c1654: cbnz w8, #0x68c1670",
+        "68c1658: adrp x0, #0xed60000",
+        "68c165c: mov w1, #1",
+        "68c1660: add x0, x0, #0x758",
+        "68c1664: mov w23, #1",
+        "68c1668: bl #0xe6fe5f4",
+        "68c166c: strb w23, [x21, #0x458]",
+        "68c1670: ldr x0, [x24, #0x758]",
+        "68c1674: ldr w8, [x0, #0xe0]",
+        "68c1678: cbnz w8, #0x68c1684",
+        "68c167c: bl #0xe727500",
+        "68c1680: ldr x0, [x24, #0x758]",
+        "68c1684: ldr x8, [x0, #0xb8]",
+        "68c1688: adrp x25, #0xf6e1000",
+        "68c168c: ldr s0, [x19, #0x38]",
+        "68c1690: ldr w23, [x19, #0x34]",
+        "68c1694: ldr s1, [x8]",
+        "68c1698: fmul s0, s11, s0",
+        "68c169c: ldrb w8, [x25, #0x45c]",
+        "68c16a0: scvtf s1, s1",
+        "68c16a4: fsub s0, s1, s0",
+        "68c16a8: fmul s1, s11, s12",
+        "68c16ac: fcmp s10, s0",
+        "68c16b0: fcsel s0, s0, s10, gt",
+        "68c16b4: fcmp s10, s1",
+        "68c16b8: fcsel s11, s0, s1, pl",
+        "68c16bc: str s11, [sp, #0x10]",
+        "68c16c0: cbnz w8, #0x68c16e4",
+        "68c16c4: adrp x21, #0xed60000",
+        "68c16c8: mov w1, #1",
+        "68c16cc: add x21, x21, #0x758",
+        "68c16d0: mov w26, #1",
+        "68c16d4: mov x0, x21",
+        "68c16d8: bl #0xe6fe5f4",
+        "68c16dc: ldr x0, [x21]",
+        "68c16e0: strb w26, [x25, #0x45c]",
+        "68c16e4: ldr w8, [x0, #0xe0]",
+        "68c16e8: cbnz w8, #0x68c16f4",
+        "68c16ec: bl #0xe727500",
+        "68c16f0: ldr x0, [x24, #0x758]",
+        "68c16f4: ldr s0, [x19, #0x34]",
+        "68c16f8: mov w9, #0x9ba6",
+        "68c16fc: ldr x8, [x0, #0xb8]",
+        "68c1700: movk w9, #0xbc44, lsl #16",
+        "68c1704: scvtf s0, s0",
+        "68c1708: ldr s1, [x8, #4]",
+        "68c170c: fmov s2, w9",
+        "68c1710: scvtf s1, s1",
+        "68c1714: fmul s0, s0, s2",
+        "68c1718: fadd s0, s1, s0",
+        "68c171c: b #0x68c1860",
+        "68c1720: ldr x0, [x22, #0xe20]",
+        "68c1724: ldr x20, [x19, #0x1d0]",
+        "68c1728: ldr w8, [x0, #0xe0]",
+        "68c172c: cbnz w8, #0x68c1734",
+        "68c1730: bl #0xe727500",
+        "68c1734: adrp x8, #0xec33000",
+        "68c1738: mov x0, x20",
+        "68c173c: mov x1, xzr",
+        "68c1740: mov x2, xzr",
+        "68c1744: ldr x8, [x8, #0x5b8]",
+        "68c1748: blr x8",
+        "68c174c: tbz w0, #0, #0x68c1a1c",
+        "68c1750: adrp x8, #0xea12000",
+        "68c1754: mov x0, x19",
+        "68c1758: ldp x20, x19, [sp, #0x90]",
+        "68c175c: mov x1, xzr",
+        "68c1760: ldp x22, x21, [sp, #0x80]",
+        "68c1764: ldp x24, x23, [sp, #0x70]",
+        "68c1768: ldp x26, x25, [sp, #0x60]",
+        "68c176c: ldp x29, x30, [sp, #0x50]",
+        "68c1770: ldp d9, d8, [sp, #0x40]",
+        "68c1774: ldp d11, d10, [sp, #0x30]",
+        "68c1778: ldp d13, d12, [sp, #0x20]",
+        "68c177c: ldr x2, [x8, #0x910]",
+        "68c1780: add sp, sp, #0xa0",
+        "68c1784: br x2",
+        "68c1788: adrp x8, #0xea12000",
+        "68c178c: mov x0, x19",
+        "68c1790: mov x1, xzr",
+        "68c1794: str wzr, [x19, #0x184]",
+        "68c1798: ldr x8, [x8, #0xf50]",
+        "68c179c: blr x8",
+        "68c17a0: fmov s11, s10",
+        "68c17a4: fmov s12, s9",
+        "68c17a8: b #0x68c1990",
+        "68c17ac: str wzr, [x19, #0x21c]",
+        "68c17b0: b #0x68c1a1c",
+        "68c17b4: adrp x21, #0xed60000",
+        "68c17b8: ldr w23, [x19, #0x34]",
+        "68c17bc: ldr x0, [x21, #0x758]",
+        "68c17c0: ldr w8, [x0, #0xe0]",
+        "68c17c4: cbnz w8, #0x68c17cc",
+        "68c17c8: bl #0xe727500",
+        "68c17cc: adrp x24, #0xf6e1000",
+        "68c17d0: ldrb w8, [x24, #0x45c]",
+        "68c17d4: cbnz w8, #0x68c17f0",
+        "68c17d8: adrp x0, #0xed60000",
+        "68c17dc: mov w1, #1",
+        "68c17e0: add x0, x0, #0x758",
+        "68c17e4: mov w25, #1",
+        "68c17e8: bl #0xe6fe5f4",
+        "68c17ec: strb w25, [x24, #0x45c]",
+        "68c17f0: ldr x0, [x21, #0x758]",
+        "68c17f4: ldr w8, [x0, #0xe0]",
+        "68c17f8: cbnz w8, #0x68c1804",
+        "68c17fc: bl #0xe727500",
+        "68c1800: ldr x0, [x21, #0x758]",
+        "68c1804: adrp x8, #0xec2d000",
+        "68c1808: ldr x9, [x0, #0xb8]",
+        "68c180c: mov x0, xzr",
+        "68c1810: ldr s12, [x19, #0x34]",
+        "68c1814: ldr x8, [x8, #0x20]",
+        "68c1818: ldr s11, [x9, #4]",
+        "68c181c: blr x8",
+        "68c1820: mov w8, #0x9ba6",
+        "68c1824: scvtf s0, s12",
+        "68c1828: movk w8, #0x3c44, lsl #16",
+        "68c182c: fmov s2, #8.50000000",
+        "68c1830: fmov s1, w8",
+        "68c1834: mov w8, #0xd289",
+        "68c1838: movk w8, #0xbade, lsl #16",
+        "68c183c: fmul s0, s0, s1",
+        "68c1840: scvtf s1, w0",
+        "68c1844: fmov s3, w8",
+        "68c1848: fadd s0, s0, s2",
+        "68c184c: fmul s1, s1, s3",
+        "68c1850: scvtf s2, s11",
+        "68c1854: fmov s11, s10",
+        "68c1858: fmul s0, s0, s1",
+        "68c185c: fadd s0, s2, s0",
+        "68c1860: mov w8, #0xd70a",
+        "68c1864: scvtf s1, w23",
+        "68c1868: movk w8, #0x3c23, lsl #16",
+        "68c186c: fcmp s9, s0",
+        "68c1870: fmov s3, s11",
+        "68c1874: fmov s5, s8",
+        "68c1878: mov x0, xzr",
+        "68c187c: fmov s2, w8",
+        "68c1880: fcsel s0, s0, s9, gt",
+        "68c1884: adrp x8, #0xec5e000",
+        "68c1888: fmul s1, s1, s2",
+        "68c188c: fmov s2, s8",
+        "68c1890: ldr x8, [x8, #0x940]",
+        "68c1894: fcmp s9, s1",
+        "68c1898: fcsel s12, s0, s1, pl",
+        "68c189c: fmov s0, s10",
+        "68c18a0: fmov s1, s9",
+        "68c18a4: fmov s4, s12",
+        "68c18a8: str s12, [sp, #0x14]",
+        "68c18ac: blr x8",
+        "68c18b0: tbz w0, #0, #0x68c18cc",
+        "68c18b4: adrp x8, #0xea12000",
+        "68c18b8: mov x0, x19",
+        "68c18bc: mov x1, xzr",
+        "68c18c0: ldr x8, [x8, #0xf50]",
+        "68c18c4: blr x8",
+        "68c18c8: b #0x68c1990",
+        "68c18cc: ldr s0, [x19, #0x34]",
+        "68c18d0: adrp x23, #0xec5f000",
+        "68c18d4: movi d2, #0000000000000000",
+        "68c18d8: fmov s1, #1.00000000",
+        "68c18dc: mov x0, xzr",
+        "68c18e0: ldr x21, [x19, #0x1a8]",
+        "68c18e4: scvtf s3, s0",
+        "68c18e8: movi d0, #0000000000000000",
+        "68c18ec: ldr x8, [x23, #0xee8]",
+        "68c18f0: ldr s9, [x19, #0x1bc]",
+        "68c18f4: ldr s10, [x19, #0x1c0]",
+        "68c18f8: ldr s13, [x19, #0x1c4]",
+        "68c18fc: blr x8",
+        "68c1900: mov w9, #0x126f",
+        "68c1904: ldr x8, [x23, #0xee8]",
+        "68c1908: movk w9, #0x3a03, lsl #16",
+        "68c190c: mov x0, xzr",
+        "68c1910: fmov s3, w9",
+        "68c1914: blr x8",
+        "68c1918: adrp x8, #0xec5f000",
+        "68c191c: fmov s3, s0",
+        "68c1920: fmov s4, s1",
+        "68c1924: fmov s5, s2",
+        "68c1928: fmov s0, s9",
+        "68c192c: fmov s1, s10",
+        "68c1930: fmov s2, s13",
+        "68c1934: ldr x8, [x8, #0xf00]",
+        "68c1938: mov x0, xzr",
+        "68c193c: blr x8",
+        "68c1940: ldr x8, [x19, #0x1b0]",
+        "68c1944: cbz x8, #0x68c1ab8",
+        "68c1948: cbz x21, #0x68c1ac4",
+        "68c194c: ldr x1, [x8, #0x58]",
+        "68c1950: mov x0, x21",
+        "68c1954: ldr x8, [x22, #0xc0]",
+        "68c1958: mov x2, xzr",
+        "68c195c: mov x3, xzr",
+        "68c1960: mov x4, xzr",
+        "68c1964: mov x5, xzr",
+        "68c1968: mov x6, xzr",
+        "68c196c: blr x8",
+        "68c1970: adrp x8, #0xea12000",
+        "68c1974: fmov s3, s11",
+        "68c1978: fmov s4, s12",
+        "68c197c: fmov s5, s8",
+        "68c1980: mov x0, x19",
+        "68c1984: mov x1, xzr",
+        "68c1988: ldr x8, [x8, #0xf58]",
+        "68c198c: blr x8",
+        "68c1990: ldr x0, [x19]",
+        "68c1994: add x8, x0, #0x135",
+        "68c1998: ldrb w9, [x8, #2]",
+        "68c199c: ldrh w8, [x8]",
+        "68c19a0: bfi w8, w9, #0x10, #8",
+        "68c19a4: tbnz w8, #0xf, #0x68c19b0",
+        "68c19a8: bl #0xe6f23b4",
+        "68c19ac: ldr x0, [x19]",
+        "68c19b0: fmov s0, s11",
+        "68c19b4: fmov s1, s12",
+        "68c19b8: fmov s2, s8",
+        "68c19bc: ldr x8, [x0, #0x1468]",
+        "68c19c0: ldr x1, [x0, #0x1470]",
+        "68c19c4: mov x0, x19",
+        "68c19c8: blr x8",
+        "68c19cc: add x8, x19, #0x16c",
+        "68c19d0: ldr x9, [sp, #0x10]",
+        "68c19d4: ldr w10, [sp, #0x18]",
+        "68c19d8: str x9, [x8]",
+        "68c19dc: str w10, [x8, #8]",
+        "68c19e0: tbnz w0, #0, #0x68c19e8",
+        "68c19e4: tbz w20, #0, #0x68c1a1c",
+        "68c19e8: ldr x0, [x19]",
+        "68c19ec: add x8, x0, #0x135",
+        "68c19f0: ldrb w9, [x8, #2]",
+        "68c19f4: ldrh w8, [x8]",
+        "68c19f8: bfi w8, w9, #0x10, #8",
+        "68c19fc: tbnz w8, #0xf, #0x68c1a08",
+        "68c1a00: bl #0xe6f23b4",
+        "68c1a04: ldr x0, [x19]",
+        "68c1a08: ldr x8, [x0, #0x1448]",
+        "68c1a0c: add x1, sp, #0x10",
+        "68c1a10: ldr x2, [x0, #0x1450]",
+        "68c1a14: mov x0, x19",
+        "68c1a18: blr x8",
+        "68c1a1c: ldp x20, x19, [sp, #0x90]",
+        "68c1a20: ldp x22, x21, [sp, #0x80]",
+        "68c1a24: ldp x24, x23, [sp, #0x70]",
+        "68c1a28: ldp x26, x25, [sp, #0x60]",
+        "68c1a2c: ldp x29, x30, [sp, #0x50]",
+        "68c1a30: ldp d9, d8, [sp, #0x40]",
+        "68c1a34: ldp d11, d10, [sp, #0x30]",
+        "68c1a38: ldp d13, d12, [sp, #0x20]",
+        "68c1a3c: add sp, sp, #0xa0",
+        "68c1a40: ret ",
+        "68c1a44: adrp x0, #0x15af000",
+        "68c1a48: add x0, x0, #0x109",
+        "68c1a4c: bl #0xe697648",
+        "68c1a50: adrp x0, #0x14e7000",
+        "68c1a54: add x0, x0, #0xd30",
+        "68c1a58: bl #0xe697648",
+        "68c1a5c: adrp x0, #0x1592000",
+        "68c1a60: add x0, x0, #0xcc1",
+        "68c1a64: bl #0xe697648",
+        "68c1a68: adrp x0, #0x14e0000",
+        "68c1a6c: add x0, x0, #0x544",
+        "68c1a70: bl #0xe697648",
+        "68c1a74: adrp x0, #0x14fe000",
+        "68c1a78: add x0, x0, #0x467",
+        "68c1a7c: bl #0xe697648",
+        "68c1a80: adrp x0, #0x1533000",
+        "68c1a84: add x0, x0, #0xc6f",
+        "68c1a88: bl #0xe697648",
+        "68c1a8c: adrp x0, #0x15af000",
+        "68c1a90: add x0, x0, #0x40b",
+        "68c1a94: bl #0xe697648",
+        "68c1a98: mov x0, x21",
+        "68c1a9c: bl #0xe698024",
+        "68c1aa0: adrp x0, #0x1560000",
+        "68c1aa4: add x0, x0, #0x519",
+        "68c1aa8: bl #0xe697648",
+        "68c1aac: adrp x0, #0x15af000",
+        "68c1ab0: add x0, x0, #0x10d",
+        "68c1ab4: bl #0xe697648",
+        "68c1ab8: adrp x0, #0x1525000",
+        "68c1abc: add x0, x0, #0xd74",
+        "68c1ac0: bl #0xe697648",
+        "68c1ac4: adrp x0, #0x1599000",
+        "68c1ac8: add x0, x0, #0xb37",
+        "68c1acc: bl #0xe697648"
+      ],
+      "pointerCallsConservative": [
+        {
+          "instructionRva": "0x68c12b0",
+          "slotRva": "0xec33498",
+          "targetRva": "0xbece1b0",
+          "mappedMethods": [
+            "Object.IsNativeObjectAlive"
+          ]
+        },
+        {
+          "instructionRva": "0x68c1300",
+          "slotRva": "0xea79df0",
+          "targetRva": "0x759d0dc",
+          "mappedMethods": [
+            "PerfSwitchPanel.get_HUDUpdateOpt"
+          ]
+        },
+        {
+          "instructionRva": "0x68c1338",
+          "slotRva": "0xec32fd0",
+          "targetRva": "0xbec8ad4",
+          "mappedMethods": [
+            "GameObject.get_activeSelf"
+          ]
+        },
+        {
+          "instructionRva": "0x68c1354",
+          "slotRva": "0xea12f10",
+          "targetRva": "0x68d0268",
+          "mappedMethods": [
+            "HudComponent3DMoba5v5.HasDirtyFlag"
+          ]
+        },
+        {
+          "instructionRva": "0x68c13c0",
+          "slotRva": "0xec335b8",
+          "targetRva": "0xbecf614",
+          "mappedMethods": [
+            "Object.op_Inequality"
+          ]
+        },
+        {
+          "instructionRva": "0x68c1420",
+          "slotRva": "0xec34708",
+          "targetRva": "0xbedba14",
+          "mappedMethods": [
+            "Transform.get_position"
+          ]
+        },
+        {
+          "instructionRva": "0x68c1450",
+          "slotRva": "0xec34790",
+          "targetRva": "0xbedbfe8",
+          "mappedMethods": [
+            "Transform.get_forward"
+          ]
+        },
+        {
+          "instructionRva": "0x68c1494",
+          "slotRva": "0xec60590",
+          "targetRva": "0xc34fe2c",
+          "mappedMethods": []
+        },
+        {
+          "instructionRva": "0x68c14ec",
+          "slotRva": "0xecd9d98",
+          "targetRva": "0xd2fb584",
+          "mappedMethods": []
+        },
+        {
+          "instructionRva": "0x68c151c",
+          "slotRva": "0xea12f40",
+          "targetRva": "0x68d0374",
+          "mappedMethods": [
+            "HudComponent3DMoba5v5.GetFixedHudPosition"
+          ]
+        },
+        {
+          "instructionRva": "0x68c159c",
+          "slotRva": "0xe97d0c0",
+          "targetRva": "0x4ff466c",
+          "mappedMethods": [
+            "SGameRenderManager.WorldToScreenPointEx"
+          ]
+        },
+        {
+          "instructionRva": "0x68c15e0",
+          "slotRva": "0xea12f48",
+          "targetRva": "0x68d0654",
+          "mappedMethods": [
+            "HudComponent3DMoba5v5.NeedAdjustBloodPos"
+          ]
+        },
+        {
+          "instructionRva": "0x68c15f8",
+          "slotRva": "0xea0ffa8",
+          "targetRva": "0x68432d8",
+          "mappedMethods": [
+            "ActorLinker.get_ConfigId"
+          ]
+        },
+        {
+          "instructionRva": "0x68c162c",
+          "slotRva": "0xea12908",
+          "targetRva": "0x68c1ad0",
+          "mappedMethods": [
+            "HudComponent3DMoba5v5.CheckIsOb"
+          ]
+        },
+        {
+          "instructionRva": "0x68c1748",
+          "slotRva": "0xec335b8",
+          "targetRva": "0xbecf614",
+          "mappedMethods": [
+            "Object.op_Inequality"
+          ]
+        },
+        {
+          "instructionRva": "0x68c179c",
+          "slotRva": "0xea12f50",
+          "targetRva": "0x68d0cf4",
+          "mappedMethods": [
+            "HudComponent3DMoba5v5.HideBloodAdjustGuideLine"
+          ]
+        },
+        {
+          "instructionRva": "0x68c181c",
+          "slotRva": "0xec2d020",
+          "targetRva": "0xbe7bd7c",
+          "mappedMethods": [
+            "Screen.get_height"
+          ]
+        },
+        {
+          "instructionRva": "0x68c18ac",
+          "slotRva": "0xec5e940",
+          "targetRva": "0xc30cab0",
+          "mappedMethods": []
+        },
+        {
+          "instructionRva": "0x68c18c4",
+          "slotRva": "0xea12f50",
+          "targetRva": "0x68d0cf4",
+          "mappedMethods": [
+            "HudComponent3DMoba5v5.HideBloodAdjustGuideLine"
+          ]
+        },
+        {
+          "instructionRva": "0x68c18fc",
+          "slotRva": "0xec5fee8",
+          "targetRva": "0xc329cb4",
+          "mappedMethods": []
+        },
+        {
+          "instructionRva": "0x68c1914",
+          "slotRva": "0xec5fee8",
+          "targetRva": "0xc329cb4",
+          "mappedMethods": []
+        },
+        {
+          "instructionRva": "0x68c193c",
+          "slotRva": "0xec5ff00",
+          "targetRva": "0xc329ce4",
+          "mappedMethods": []
+        },
+        {
+          "instructionRva": "0x68c198c",
+          "slotRva": "0xea12f58",
+          "targetRva": "0x68d0d34",
+          "mappedMethods": [
+            "HudComponent3DMoba5v5.DrawBloodAdjustGuideLine"
+          ]
+        }
+      ]
+    },
+    {
+      "rva": "0x68d0330",
+      "mappedMethods": [
+        {
+          "module": "Scripts.GameCore.dll",
+          "type_name": "HudComponent3DMoba5v5",
+          "namespace": "Assets.Scripts.GameLogic",
+          "name": "GetNormalHudPosition",
+          "method_index": 231443,
+          "token": 100690642,
+          "parameter_count": 1,
+          "return_type_index": 93893,
+          "runtime_address": 486758351664,
+          "rva": 109904688
+        }
+      ],
+      "upperBoundNextMappedMethod": "0x68d0374",
+      "sourceFileOffset": "0x68cc330",
+      "byteLength": 68,
+      "bytesSha256": "1d389210263448ddf8856539f5bc76b2eb6847a7671a7a0747aff958fb351dc2",
+      "assembly": [
+        "68d0330: mov w8, #0x126f",
+        "68d0334: ldr s3, [x0, #0x34]",
+        "68d0338: movk w8, #0x3a83, lsl #16",
+        "68d033c: scvtf s3, s3",
+        "68d0340: fmov s4, w8",
+        "68d0344: ldr x8, [x0, #0xf8]",
+        "68d0348: fmul s3, s3, s4",
+        "68d034c: fadd s1, s1, s3",
+        "68d0350: cbz x8, #0x68d0370",
+        "68d0354: ldr s3, [x8, #0x50]",
+        "68d0358: mov w8, #0x126f",
+        "68d035c: movk w8, #0x3a83, lsl #16",
+        "68d0360: scvtf s3, s3",
+        "68d0364: fmov s4, w8",
+        "68d0368: fmul s3, s3, s4",
+        "68d036c: fadd s1, s1, s3",
+        "68d0370: ret "
+      ]
+    }
+  ],
+  "limits": [
+    "Base normal-world anchor only. Fixed/simple-fixed/new-fixed HUD branches, star offset, dynamic height changes and screen-space blood adjustment remain separate.",
+    "The optional+0xf8 component is registered m_starComponent; it is NOT m_hudDampedCurveComponent(+0xe8).",
+    "Native code/metadata match APK.6; offsets were passively read in PID3236 afterknownassetauto-patchto.7. No activegameplayheight/camera stateclaimed."
+  ]
+}

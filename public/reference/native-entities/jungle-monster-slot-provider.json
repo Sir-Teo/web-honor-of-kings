@@ -1,0 +1,613 @@
+{
+  "schemaVersion": 1,
+  "authority": "Original ActorType1 provider selector, descriptor/current-context raw lookup chain with exact guarded five-byte switch and source-equal configured Jag row. Actual selected provider/runtime installation remain separate.",
+  "capture": {
+    "folder": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-monster-provider-selector-1029-fd",
+    "summarySha256": "359c901b9c3136ccd5bdbf1bef3a32d18ebd4d6425196c765a8da3c98cc3a4fb",
+    "ptLoadSha256": "76c3924e6ab8d284459746b497de16a17cd8770a9e7eba3d4e9b6e6bc2d47775",
+    "summary": {
+      "scope": "Read-only current paused anchor and exact ActorMeta skill provider type selector literal. No target calls/hooks/writes/UI.",
+      "pid": "3236",
+      "bias": "0x72faec6000",
+      "root": "0x6ee72ab000",
+      "host": "0x6ee8ac4fb8",
+      "hostGeneration": 2393,
+      "hero": 169,
+      "frameRunning48": false,
+      "frame5c": 273465,
+      "logical80": 18048690,
+      "tableHex": "0003080300",
+      "stableUsedBytes": true,
+      "changedRanges": [],
+      "mapsEqual": true,
+      "usedMappingsEqual": true,
+      "receipts": [
+        {
+          "name": "source-0x2c48d6c",
+          "address": "0x72fdb0ed6c",
+          "length": 64,
+          "sha256": "b9ee1df1ce61586edb8eca6764d7df08bba00313db3452a6fece15b7d9e3a9c2",
+          "beforeUtc": "2026-10-29T19:55:55.091926+00:00",
+          "monotonicBeforeNs": 2489357773883041,
+          "monotonicAfterNs": 2489357835239583
+        },
+        {
+          "name": "source-0x2c48f88",
+          "address": "0x72fdb0ef88",
+          "length": 32,
+          "sha256": "26f9bf97dd00da3273523b6e8f420ab9b8315b4f0778fc22a147d86acab6f2a6",
+          "beforeUtc": "2026-10-29T19:55:55.154471+00:00",
+          "monotonicBeforeNs": 2489357836421166,
+          "monotonicAfterNs": 2489357884534958
+        },
+        {
+          "name": "source-0x2c4971c",
+          "address": "0x72fdb0f71c",
+          "length": 64,
+          "sha256": "dd798a400aaddabc3242e3b2f1646fdbeb1f8bb33752aee78c2f5d9c46600700",
+          "beforeUtc": "2026-10-29T19:55:55.203328+00:00",
+          "monotonicBeforeNs": 2489357885280708,
+          "monotonicAfterNs": 2489357923708958
+        },
+        {
+          "name": "source-0x2d272a8",
+          "address": "0x72fdbed2a8",
+          "length": 32,
+          "sha256": "a4dce1b173b128c59c3b596cd76c2ad4b829574fe996e7a6aca23bda2a955e8d",
+          "beforeUtc": "2026-10-29T19:55:55.242544+00:00",
+          "monotonicBeforeNs": 2489357924497291,
+          "monotonicAfterNs": 2489357961022333
+        },
+        {
+          "name": "root-got",
+          "address": "0x72ff875ff0",
+          "length": 8,
+          "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5",
+          "beforeUtc": "2026-10-29T19:55:55.279831+00:00",
+          "monotonicBeforeNs": 2489357961783750,
+          "monotonicAfterNs": 2489358002422166
+        },
+        {
+          "name": "root-alias",
+          "address": "0x72ffa49a58",
+          "length": 8,
+          "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7",
+          "beforeUtc": "2026-10-29T19:55:55.321195+00:00",
+          "monotonicBeforeNs": 2489358003146208,
+          "monotonicAfterNs": 2489358037047875
+        },
+        {
+          "name": "root-cell",
+          "address": "0x72ffac6f50",
+          "length": 8,
+          "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+          "beforeUtc": "2026-10-29T19:55:55.355826+00:00",
+          "monotonicBeforeNs": 2489358037775916,
+          "monotonicAfterNs": 2489358071282708
+        },
+        {
+          "name": "host-context",
+          "address": "0x6ee72ab2c8",
+          "length": 8,
+          "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587",
+          "beforeUtc": "2026-10-29T19:55:55.389869+00:00",
+          "monotonicBeforeNs": 2489358071817791,
+          "monotonicAfterNs": 2489358105409958
+        },
+        {
+          "name": "host-holder",
+          "address": "0x6ee72e26fc",
+          "length": 8,
+          "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e",
+          "beforeUtc": "2026-10-29T19:55:55.423897+00:00",
+          "monotonicBeforeNs": 2489358105845666,
+          "monotonicAfterNs": 2489358140949166
+        },
+        {
+          "name": "host-handle",
+          "address": "0x6ee8eaaac8",
+          "length": 16,
+          "sha256": "373cb66883d1247c98d4c57c4893b29a62c5da367cd21f666c8ac3abb8d521ea",
+          "beforeUtc": "2026-10-29T19:55:55.459551+00:00",
+          "monotonicBeforeNs": 2489358141497416,
+          "monotonicAfterNs": 2489358177868166
+        },
+        {
+          "name": "host-generation",
+          "address": "0x6ee8ac4fc4",
+          "length": 4,
+          "sha256": "f9927170cd601e42a3d5e504b3cff17a35625dcb76a42f7cd14904687de6338c",
+          "beforeUtc": "2026-10-29T19:55:55.496399+00:00",
+          "monotonicBeforeNs": 2489358178346208,
+          "monotonicAfterNs": 2489358213794791
+        },
+        {
+          "name": "host-cfg",
+          "address": "0x6ee8ac5008",
+          "length": 4,
+          "sha256": "234f3db4e7f169f0a5e5f0f1f227f564549474dae6748451d5a3359d73e036bc",
+          "beforeUtc": "2026-10-29T19:55:55.532345+00:00",
+          "monotonicBeforeNs": 2489358214290333,
+          "monotonicAfterNs": 2489358245891083
+        },
+        {
+          "name": "host-skill-handle",
+          "address": "0x6ee8ac5128",
+          "length": 16,
+          "sha256": "827676b9bdc8a9d9c9ee66294addc82d03148845f1efc5956f8b59f966063273",
+          "beforeUtc": "2026-10-29T19:55:55.564746+00:00",
+          "monotonicBeforeNs": 2489358246686041,
+          "monotonicAfterNs": 2489358282291708
+        },
+        {
+          "name": "host-skill-generation",
+          "address": "0x6ee8c0e844",
+          "length": 4,
+          "sha256": "29374cfdd45d8433713bb3252954e48841401c4ee254a651cfffd2287f5360de",
+          "beforeUtc": "2026-10-29T19:55:55.601222+00:00",
+          "monotonicBeforeNs": 2489358283165708,
+          "monotonicAfterNs": 2489358315049750
+        },
+        {
+          "name": "slot3-handle",
+          "address": "0x6ee8c0e940",
+          "length": 16,
+          "sha256": "6c5a9bdc5ed7f270829c241bba4dacb7ffd602fec15cdef3042ac677577630de",
+          "beforeUtc": "2026-10-29T19:55:55.633575+00:00",
+          "monotonicBeforeNs": 2489358315518250,
+          "monotonicAfterNs": 2489358346476625
+        },
+        {
+          "name": "slot3-generation",
+          "address": "0x6ee8be682c",
+          "length": 4,
+          "sha256": "f7a05e4e8e6b7f0ab2df7b03ad73ed894377c31b90bfbc5a88f3b5cadd3a760c",
+          "beforeUtc": "2026-10-29T19:55:55.664994+00:00",
+          "monotonicBeforeNs": 2489358346936583,
+          "monotonicAfterNs": 2489358379280458
+        },
+        {
+          "name": "frame-pointer",
+          "address": "0x6ee72ab3a0",
+          "length": 16,
+          "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3",
+          "beforeUtc": "2026-10-29T19:55:55.697843+00:00",
+          "monotonicBeforeNs": 2489358379784166,
+          "monotonicAfterNs": 2489358419073208
+        },
+        {
+          "name": "frame-generation",
+          "address": "0x6ee8e9363c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T19:55:55.737601+00:00",
+          "monotonicBeforeNs": 2489358419542625,
+          "monotonicAfterNs": 2489358451586500
+        },
+        {
+          "name": "frame-paused-body48",
+          "address": "0x6ee8e93678",
+          "length": 64,
+          "sha256": "d65c003116974f972be7ddf32588e253e572e1c82d9a6535ef387a1bc2fda970",
+          "beforeUtc": "2026-10-29T19:55:55.770140+00:00",
+          "monotonicBeforeNs": 2489358452079500,
+          "monotonicAfterNs": 2489358488185250
+        },
+        {
+          "name": "actor-meta-skill-provider-source",
+          "address": "0x72fd8e1af4",
+          "length": 80,
+          "sha256": "49b3a44cba416e1f35be3615591e2a576efa988c84b0aeb0a9dc04c048614694",
+          "beforeUtc": "2026-10-29T19:55:55.807061+00:00",
+          "monotonicBeforeNs": 2489358488998041,
+          "monotonicAfterNs": 2489358519849583
+        },
+        {
+          "name": "actor-meta-skill-provider-table10f8e9e",
+          "address": "0x72fbfbee9e",
+          "length": 5,
+          "sha256": "e7fb0cb0100d23d8ded09f71e156f3a8260109168326f8dd22f21daf02f57ef0",
+          "beforeUtc": "2026-10-29T19:55:55.838697+00:00",
+          "monotonicBeforeNs": 2489358520635291,
+          "monotonicAfterNs": 2489358551509875
+        },
+        {
+          "name": "source-0x2c48d6c-end",
+          "address": "0x72fdb0ed6c",
+          "length": 64,
+          "sha256": "b9ee1df1ce61586edb8eca6764d7df08bba00313db3452a6fece15b7d9e3a9c2",
+          "beforeUtc": "2026-10-29T19:55:55.870313+00:00",
+          "monotonicBeforeNs": 2489358552250458,
+          "monotonicAfterNs": 2489358582559375
+        },
+        {
+          "name": "source-0x2c48f88-end",
+          "address": "0x72fdb0ef88",
+          "length": 32,
+          "sha256": "26f9bf97dd00da3273523b6e8f420ab9b8315b4f0778fc22a147d86acab6f2a6",
+          "beforeUtc": "2026-10-29T19:55:55.901373+00:00",
+          "monotonicBeforeNs": 2489358583310375,
+          "monotonicAfterNs": 2489358617493458
+        },
+        {
+          "name": "source-0x2c4971c-end",
+          "address": "0x72fdb0f71c",
+          "length": 64,
+          "sha256": "dd798a400aaddabc3242e3b2f1646fdbeb1f8bb33752aee78c2f5d9c46600700",
+          "beforeUtc": "2026-10-29T19:55:55.936252+00:00",
+          "monotonicBeforeNs": 2489358618186875,
+          "monotonicAfterNs": 2489358652708875
+        },
+        {
+          "name": "source-0x2d272a8-end",
+          "address": "0x72fdbed2a8",
+          "length": 32,
+          "sha256": "a4dce1b173b128c59c3b596cd76c2ad4b829574fe996e7a6aca23bda2a955e8d",
+          "beforeUtc": "2026-10-29T19:55:55.971496+00:00",
+          "monotonicBeforeNs": 2489358653431250,
+          "monotonicAfterNs": 2489358689998958
+        },
+        {
+          "name": "root-got-end",
+          "address": "0x72ff875ff0",
+          "length": 8,
+          "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5",
+          "beforeUtc": "2026-10-29T19:55:56.008918+00:00",
+          "monotonicBeforeNs": 2489358690850166,
+          "monotonicAfterNs": 2489358724571708
+        },
+        {
+          "name": "root-alias-end",
+          "address": "0x72ffa49a58",
+          "length": 8,
+          "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7",
+          "beforeUtc": "2026-10-29T19:55:56.043263+00:00",
+          "monotonicBeforeNs": 2489358725195250,
+          "monotonicAfterNs": 2489358760285500
+        },
+        {
+          "name": "root-cell-end",
+          "address": "0x72ffac6f50",
+          "length": 8,
+          "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+          "beforeUtc": "2026-10-29T19:55:56.079066+00:00",
+          "monotonicBeforeNs": 2489358760999041,
+          "monotonicAfterNs": 2489358803826958
+        },
+        {
+          "name": "host-context-end",
+          "address": "0x6ee72ab2c8",
+          "length": 8,
+          "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587",
+          "beforeUtc": "2026-10-29T19:55:56.122955+00:00",
+          "monotonicBeforeNs": 2489358804884000,
+          "monotonicAfterNs": 2489358850202541
+        },
+        {
+          "name": "host-holder-end",
+          "address": "0x6ee72e26fc",
+          "length": 8,
+          "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e",
+          "beforeUtc": "2026-10-29T19:55:56.168714+00:00",
+          "monotonicBeforeNs": 2489358850643500,
+          "monotonicAfterNs": 2489358884094291
+        },
+        {
+          "name": "host-handle-end",
+          "address": "0x6ee8eaaac8",
+          "length": 16,
+          "sha256": "373cb66883d1247c98d4c57c4893b29a62c5da367cd21f666c8ac3abb8d521ea",
+          "beforeUtc": "2026-10-29T19:55:56.202653+00:00",
+          "monotonicBeforeNs": 2489358884582208,
+          "monotonicAfterNs": 2489358920894958
+        },
+        {
+          "name": "host-generation-end",
+          "address": "0x6ee8ac4fc4",
+          "length": 4,
+          "sha256": "f9927170cd601e42a3d5e504b3cff17a35625dcb76a42f7cd14904687de6338c",
+          "beforeUtc": "2026-10-29T19:55:56.239391+00:00",
+          "monotonicBeforeNs": 2489358921318625,
+          "monotonicAfterNs": 2489358953089708
+        },
+        {
+          "name": "host-cfg-end",
+          "address": "0x6ee8ac5008",
+          "length": 4,
+          "sha256": "234f3db4e7f169f0a5e5f0f1f227f564549474dae6748451d5a3359d73e036bc",
+          "beforeUtc": "2026-10-29T19:55:56.271627+00:00",
+          "monotonicBeforeNs": 2489358953553333,
+          "monotonicAfterNs": 2489358988456958
+        },
+        {
+          "name": "host-skill-handle-end",
+          "address": "0x6ee8ac5128",
+          "length": 16,
+          "sha256": "827676b9bdc8a9d9c9ee66294addc82d03148845f1efc5956f8b59f966063273",
+          "beforeUtc": "2026-10-29T19:55:56.307008+00:00",
+          "monotonicBeforeNs": 2489358988934166,
+          "monotonicAfterNs": 2489359024084083
+        },
+        {
+          "name": "host-skill-generation-end",
+          "address": "0x6ee8c0e844",
+          "length": 4,
+          "sha256": "29374cfdd45d8433713bb3252954e48841401c4ee254a651cfffd2287f5360de",
+          "beforeUtc": "2026-10-29T19:55:56.342803+00:00",
+          "monotonicBeforeNs": 2489359024728625,
+          "monotonicAfterNs": 2489359056507541
+        },
+        {
+          "name": "slot3-handle-end",
+          "address": "0x6ee8c0e940",
+          "length": 16,
+          "sha256": "6c5a9bdc5ed7f270829c241bba4dacb7ffd602fec15cdef3042ac677577630de",
+          "beforeUtc": "2026-10-29T19:55:56.375051+00:00",
+          "monotonicBeforeNs": 2489359056975541,
+          "monotonicAfterNs": 2489359091269666
+        },
+        {
+          "name": "slot3-generation-end",
+          "address": "0x6ee8be682c",
+          "length": 4,
+          "sha256": "f7a05e4e8e6b7f0ab2df7b03ad73ed894377c31b90bfbc5a88f3b5cadd3a760c",
+          "beforeUtc": "2026-10-29T19:55:56.409874+00:00",
+          "monotonicBeforeNs": 2489359091797583,
+          "monotonicAfterNs": 2489359126449625
+        },
+        {
+          "name": "frame-pointer-end",
+          "address": "0x6ee72ab3a0",
+          "length": 16,
+          "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3",
+          "beforeUtc": "2026-10-29T19:55:56.444988+00:00",
+          "monotonicBeforeNs": 2489359126910875,
+          "monotonicAfterNs": 2489359159611166
+        },
+        {
+          "name": "frame-generation-end",
+          "address": "0x6ee8e9363c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T19:55:56.478214+00:00",
+          "monotonicBeforeNs": 2489359160135041,
+          "monotonicAfterNs": 2489359195220041
+        },
+        {
+          "name": "frame-paused-body48-end",
+          "address": "0x6ee8e93678",
+          "length": 64,
+          "sha256": "d65c003116974f972be7ddf32588e253e572e1c82d9a6535ef387a1bc2fda970",
+          "beforeUtc": "2026-10-29T19:55:56.513793+00:00",
+          "monotonicBeforeNs": 2489359195713333,
+          "monotonicAfterNs": 2489359228707916
+        },
+        {
+          "name": "actor-meta-skill-provider-source-end",
+          "address": "0x72fd8e1af4",
+          "length": 80,
+          "sha256": "49b3a44cba416e1f35be3615591e2a576efa988c84b0aeb0a9dc04c048614694",
+          "beforeUtc": "2026-10-29T19:55:56.547550+00:00",
+          "monotonicBeforeNs": 2489359229469333,
+          "monotonicAfterNs": 2489359260384541
+        },
+        {
+          "name": "actor-meta-skill-provider-table10f8e9e-end",
+          "address": "0x72fbfbee9e",
+          "length": 5,
+          "sha256": "e7fb0cb0100d23d8ded09f71e156f3a8260109168326f8dd22f21daf02f57ef0",
+          "beforeUtc": "2026-10-29T19:55:56.579215+00:00",
+          "monotonicBeforeNs": 2489359261130583,
+          "monotonicAfterNs": 2489359295337458
+        }
+      ]
+    },
+    "table": {
+      "rva": "0x10f8e9e",
+      "bytesHex": "0003080300",
+      "sha256": "e7fb0cb0100d23d8ded09f71e156f3a8260109168326f8dd22f21daf02f57ef0",
+      "pairedEqual": true
+    }
+  },
+  "sourceRow": {
+    "url": "/reference/native-jungle-config/monster-266008-1.bin",
+    "sha256": "64aeaa5c5f16137ed840aa05dd04d3aee7ab41bf1348b9029e6e969db6f50fb9",
+    "cfgId": 266008,
+    "difficulty": 1,
+    "authority": "Existing table74 whole source/resident equality and registered field layout through configured-actors.json."
+  },
+  "dependencies": [
+    {
+      "url": "/reference/native-jungle-config/configured-actors.json",
+      "sha256": "890f2df5056283fc10e0db7995b3909dbe6f146d8a837242158416b8f5085a54"
+    }
+  ],
+  "fixtures": [
+    {
+      "slot": 0,
+      "actorType": 1,
+      "cfgId": 266008,
+      "actorMetaDifficultyByte": 2,
+      "currentDifficulty": 1,
+      "rowPresent": true,
+      "lookupKeys": [
+        "0x40f1800000001"
+      ],
+      "descriptor": [
+        0,
+        0,
+        20630,
+        50013,
+        0
+      ],
+      "accepted": true,
+      "levelReferenceCount": 5
+    },
+    {
+      "slot": 1,
+      "actorType": 1,
+      "cfgId": 266008,
+      "actorMetaDifficultyByte": 2,
+      "currentDifficulty": 1,
+      "rowPresent": true,
+      "lookupKeys": [
+        "0x40f1800000001"
+      ],
+      "descriptor": [
+        0,
+        0,
+        0,
+        50028,
+        0
+      ],
+      "accepted": true,
+      "levelReferenceCount": 5
+    },
+    {
+      "slot": 2,
+      "actorType": 1,
+      "cfgId": 266008,
+      "actorMetaDifficultyByte": 2,
+      "currentDifficulty": 1,
+      "rowPresent": true,
+      "lookupKeys": [
+        "0x40f1800000001"
+      ],
+      "descriptor": [
+        0,
+        0,
+        0,
+        92701,
+        0
+      ],
+      "accepted": true,
+      "levelReferenceCount": 5
+    },
+    {
+      "slot": 9,
+      "actorType": 1,
+      "cfgId": 266008,
+      "actorMetaDifficultyByte": 2,
+      "currentDifficulty": 1,
+      "rowPresent": true,
+      "lookupKeys": [
+        "0x40f1800000001"
+      ],
+      "descriptor": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "accepted": false,
+      "levelReferenceCount": 5
+    },
+    {
+      "slot": 0,
+      "actorType": 1,
+      "cfgId": 266008,
+      "actorMetaDifficultyByte": 2,
+      "currentDifficulty": 5,
+      "rowPresent": false,
+      "lookupKeys": [
+        "0x40f1800000005"
+      ],
+      "descriptor": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "accepted": false,
+      "levelReferenceCount": 5
+    },
+    {
+      "slot": 0,
+      "actorType": 5,
+      "cfgId": 266010,
+      "actorMetaDifficultyByte": 2,
+      "currentDifficulty": 5,
+      "rowPresent": true,
+      "lookupKeys": [],
+      "descriptor": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "accepted": false,
+      "levelReferenceCount": 5
+    }
+  ],
+  "code": [
+    {
+      "rva": "0x2a1baf4",
+      "length": 80,
+      "bytesHex": "280840b91f110071a8010054e936ffb029793a918a0000102b6968384a090b8b40011fd6080040f9048140f980001fd688040190041d43f980001fd6e0031f2ac0035fd688040190042d43f980001fd6",
+      "sha256": "49b3a44cba416e1f35be3615591e2a576efa988c84b0aeb0a9dc04c048614694"
+    },
+    {
+      "rva": "0x2a1cd10",
+      "length": 112,
+      "bytesHex": "fe0f1ef8f44f01a9280901d07f7c00a97f1000b9f30303aa200040b9f403022a08b544f900013fd69f2600710c010054e00000b40948348b284540b9680a00b9296d40b9690e00b90200001468264129f44f41a91f010071e8d79f1a3f010071e9079f1a0001092afe0742f8c0035fd6",
+      "sha256": "c4781e2da954d13639241d2f34159b25cd95c33124acf16a0303768d8ef32f4c"
+    },
+    {
+      "rva": "0x37951a8",
+      "length": 180,
+      "bytesHex": "ff0301d1fe1300f9f44f03a9c99000d00800eed2f403002a29f947f9290140f9290140f9ff2301a928211091330142f9099d00d00001c03df30700f9297d40f9e003813c680a40b908050011680a00b9e00313aa20013fd6689d00b0014c40b908b144f9e003142a00013fd6680e40b9f40300aae91340b91f01096b21010054680a40b908050071680a00b9a1000054680240f9080940f9e00313aa00013fd6e00314aafe1340f9f44f43a9ff030191c0035fd6",
+      "sha256": "0e6593e0853bbbc65496022c1c5d9d0bd9cff5c526efc12fdb414329850dcf70"
+    },
+    {
+      "rva": "0x379513c",
+      "length": 108,
+      "bytesHex": "ff8300d1fe4f01a9f303002a41010035c89000d0099d00d008f947f9080140f9080140f9000142f9287d40f900013fd6014c40b9c89000f009a200b06a7e60d34ac1218be1230091080540f9ea0700f9080140f9000940f9284542f900013fd6fe4f41a9ff830091c0035fd6",
+      "sha256": "a10e650df2db2da27ecf769885fb8071eb6a24e17c7e9233bd5b93e2455724c1"
+    },
+    {
+      "rva": "0x36a53d0",
+      "length": 8,
+      "bytesHex": "00400091c0035fd6",
+      "sha256": "d60c548e22f29b67a32d78da1ca68084585d4bea1d736e16b6ce6a98526be6c7"
+    }
+  ],
+  "slots": [
+    {
+      "rva": "0x4aab638",
+      "originalTargetRva": "0x2a1cd10"
+    },
+    {
+      "rva": "0x4b42968",
+      "originalTargetRva": "0x37951a8"
+    },
+    {
+      "rva": "0x4b42960",
+      "originalTargetRva": "0x379513c"
+    },
+    {
+      "rva": "0x4b370f8",
+      "originalTargetRva": "0x36a53d0"
+    },
+    {
+      "rva": "0x4bd6488",
+      "originalTargetRva": "0x409dcc0"
+    }
+  ],
+  "selector": {
+    "actorType": 1,
+    "tableByte": 3,
+    "branchRva": "0x2a1bb24",
+    "cellRva": "0x4aab638",
+    "selectedLeafRva": "0x2a1cd10"
+  },
+  "limits": [
+    "Fresh FD binds shared selector literal/source under current host169 guards, not actual monster selected provider78.",
+    "Actual root430 key2 provider selection and callback address remain prepared; supplied ActorType1 alone does not prove callback identity.",
+    "Raw table lookup is a prepared terminal; actual currentLevel difficulty and named table result remain required. Meta difficulty0 does not resolve automatically to1.",
+    "Jag266008:1 slot1 is passive-only50028; source row/config fact is not current context/event installation.",
+    "Context factory, Slot update prefix, passive event clock, AGE start and final buff activation remain separate."
+  ]
+}

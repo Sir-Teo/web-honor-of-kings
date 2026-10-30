@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_INDEXED_POSITION_STORE_SOURCE={"url":"/reference/native-combat/arthur-indexed-position-store.json","sha256":"e564c9f1a2f2a79c8fec9ee63a6b07fbdfef7fd89c45243a3de531a0e1a49022"} as const;

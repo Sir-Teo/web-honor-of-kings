@@ -1,0 +1,396 @@
+{
+  "schemaVersion": 1,
+  "scope": "Move12 exact nav-to-physical output seed alias bridge. No target execution.",
+  "bindings": {
+    "preNavHeight": "380dcb4 stores resolved rawB0/parentA8 height to sp30",
+    "navArgs": "380de14 X3=sp14;380de18 X4=sp30",
+    "navWrites": "2383d70 writes resolver+30 status throughX4;2383e7c writes resolver+34 framebyte throughX3",
+    "physicalArgs": "380e280 X5=sp14;380e284 X6=sp30 to40fe684",
+    "conclusion": "WhenC5false selects nav, physicalheightseed isnav.outputStatus and materialseed isnav.outputCollision/framebyte. They supersede the pre-nav rawB0/frame seeds. No-ground/false-ground physicalhandling mustpreserveTHESEactualpostnavseeds."
+  },
+  "dependencies": {
+    "public/reference/native-combat/arthur-poststep-navigation.json": "94c3e17a24d598b957d9e943fc66ae86c71409a0fc0575633a019b1fdd6fffc8"
+  },
+  "code": [
+    {
+      "label": "RawB0 caller seed before nav",
+      "rva": "0x380dc78",
+      "length": 64,
+      "sha256": "6b319b18229103a798e894b832a8765e70563934be92df14b4ee46a1fdac2cd5",
+      "instructions": [
+        {
+          "rva": "0x380dc78",
+          "mnemonic": "ldr",
+          "operands": "x10, [x10]"
+        },
+        {
+          "rva": "0x380dc7c",
+          "mnemonic": "ldr",
+          "operands": "x0, [x10, #0x28]"
+        },
+        {
+          "rva": "0x380dc80",
+          "mnemonic": "cbz",
+          "operands": "x0, #0x380dcb0"
+        },
+        {
+          "rva": "0x380dc84",
+          "mnemonic": "ldr",
+          "operands": "w11, [x0, #0xc]"
+        },
+        {
+          "rva": "0x380dc88",
+          "mnemonic": "ldr",
+          "operands": "w12, [x10, #0x30]"
+        },
+        {
+          "rva": "0x380dc8c",
+          "mnemonic": "cmp",
+          "operands": "w11, w12"
+        },
+        {
+          "rva": "0x380dc90",
+          "mnemonic": "b.ne",
+          "operands": "#0x380dcb0"
+        },
+        {
+          "rva": "0x380dc94",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0]"
+        },
+        {
+          "rva": "0x380dc98",
+          "mnemonic": "ldr",
+          "operands": "w1, [x10, #0xb0]"
+        },
+        {
+          "rva": "0x380dc9c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xa8]"
+        },
+        {
+          "rva": "0x380dca0",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x380dca4",
+          "mnemonic": "ldr",
+          "operands": "x8, [x23]"
+        },
+        {
+          "rva": "0x380dca8",
+          "mnemonic": "ldr",
+          "operands": "w9, [x8, #0x248]"
+        },
+        {
+          "rva": "0x380dcac",
+          "mnemonic": "b",
+          "operands": "#0x380dcb4"
+        },
+        {
+          "rva": "0x380dcb0",
+          "mnemonic": "ldr",
+          "operands": "w0, [x10, #0xb0]"
+        },
+        {
+          "rva": "0x380dcb4",
+          "mnemonic": "str",
+          "operands": "w0, [sp, #0x30]"
+        }
+      ]
+    },
+    {
+      "label": "Actual nav writes same stack locations",
+      "rva": "0x380de08",
+      "length": 40,
+      "sha256": "1efe5833918470daa7f419270f06e11dec8dbd0a856d12a347c2d96552cffc03",
+      "instructions": [
+        {
+          "rva": "0x380de08",
+          "mnemonic": "ldr",
+          "operands": "x8, [x23]"
+        },
+        {
+          "rva": "0x380de0c",
+          "mnemonic": "adrp",
+          "operands": "x9, #0x4a54000"
+        },
+        {
+          "rva": "0x380de10",
+          "mnemonic": "add",
+          "operands": "x2, sp, #0x18"
+        },
+        {
+          "rva": "0x380de14",
+          "mnemonic": "add",
+          "operands": "x3, sp, #0x14"
+        },
+        {
+          "rva": "0x380de18",
+          "mnemonic": "add",
+          "operands": "x4, sp, #0x30"
+        },
+        {
+          "rva": "0x380de1c",
+          "mnemonic": "mov",
+          "operands": "x1, x24"
+        },
+        {
+          "rva": "0x380de20",
+          "mnemonic": "add",
+          "operands": "x0, x8, #0x2f0"
+        },
+        {
+          "rva": "0x380de24",
+          "mnemonic": "ldr",
+          "operands": "x8, [x9, #0xbe0]"
+        },
+        {
+          "rva": "0x380de28",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x380de2c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x23]"
+        }
+      ]
+    },
+    {
+      "label": "Wrapper saves X3/X4 output pointers",
+      "rva": "0x2383d24",
+      "length": 80,
+      "sha256": "7a8fa85529bbe29e9f1731f9877513286c4e826b5d1a224e894e4975a1b5f7d8",
+      "instructions": [
+        {
+          "rva": "0x2383d24",
+          "mnemonic": "sub",
+          "operands": "sp, sp, #0x70"
+        },
+        {
+          "rva": "0x2383d28",
+          "mnemonic": "stp",
+          "operands": "x30, x23, [sp, #0x40]"
+        },
+        {
+          "rva": "0x2383d2c",
+          "mnemonic": "stp",
+          "operands": "x22, x21, [sp, #0x50]"
+        },
+        {
+          "rva": "0x2383d30",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x60]"
+        },
+        {
+          "rva": "0x2383d34",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4a54000"
+        },
+        {
+          "rva": "0x2383d38",
+          "mnemonic": "mov",
+          "operands": "x21, x2"
+        },
+        {
+          "rva": "0x2383d3c",
+          "mnemonic": "adrp",
+          "operands": "x2, #0x4d6c000"
+        },
+        {
+          "rva": "0x2383d40",
+          "mnemonic": "mov",
+          "operands": "x23, x4"
+        },
+        {
+          "rva": "0x2383d44",
+          "mnemonic": "mov",
+          "operands": "x19, x3"
+        },
+        {
+          "rva": "0x2383d48",
+          "mnemonic": "mov",
+          "operands": "x22, x1"
+        },
+        {
+          "rva": "0x2383d4c",
+          "mnemonic": "ldr",
+          "operands": "x9, [x8, #0xbc8]"
+        },
+        {
+          "rva": "0x2383d50",
+          "mnemonic": "add",
+          "operands": "x2, x2, #0x3f0"
+        },
+        {
+          "rva": "0x2383d54",
+          "mnemonic": "add",
+          "operands": "x8, sp, #8"
+        },
+        {
+          "rva": "0x2383d58",
+          "mnemonic": "mov",
+          "operands": "x1, x21"
+        },
+        {
+          "rva": "0x2383d5c",
+          "mnemonic": "mov",
+          "operands": "w3, wzr"
+        },
+        {
+          "rva": "0x2383d60",
+          "mnemonic": "mov",
+          "operands": "w4, wzr"
+        },
+        {
+          "rva": "0x2383d64",
+          "mnemonic": "mov",
+          "operands": "x20, x0"
+        },
+        {
+          "rva": "0x2383d68",
+          "mnemonic": "blr",
+          "operands": "x9"
+        },
+        {
+          "rva": "0x2383d6c",
+          "mnemonic": "ldr",
+          "operands": "w8, [sp, #0x38]"
+        },
+        {
+          "rva": "0x2383d70",
+          "mnemonic": "str",
+          "operands": "w8, [x23]"
+        }
+      ]
+    },
+    {
+      "label": "Wrapper forwards nav byte and status",
+      "rva": "0x2383e64",
+      "length": 48,
+      "sha256": "87562f102cf4ba8787ee49846c157743ab9db39309523403b659922d2fa65aee",
+      "instructions": [
+        {
+          "rva": "0x2383e64",
+          "mnemonic": "lsr",
+          "operands": "x8, x1, #0x20"
+        },
+        {
+          "rva": "0x2383e68",
+          "mnemonic": "ldrb",
+          "operands": "w9, [sp, #0x3c]"
+        },
+        {
+          "rva": "0x2383e6c",
+          "mnemonic": "str",
+          "operands": "x0, [x21]"
+        },
+        {
+          "rva": "0x2383e70",
+          "mnemonic": "str",
+          "operands": "w1, [x21, #8]"
+        },
+        {
+          "rva": "0x2383e74",
+          "mnemonic": "strh",
+          "operands": "w8, [x21, #0xc]"
+        },
+        {
+          "rva": "0x2383e78",
+          "mnemonic": "ldrb",
+          "operands": "w8, [sp, #0x3d]"
+        },
+        {
+          "rva": "0x2383e7c",
+          "mnemonic": "strb",
+          "operands": "w9, [x19]"
+        },
+        {
+          "rva": "0x2383e80",
+          "mnemonic": "ldr",
+          "operands": "x9, [x20]"
+        },
+        {
+          "rva": "0x2383e84",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x60]"
+        },
+        {
+          "rva": "0x2383e88",
+          "mnemonic": "ldp",
+          "operands": "x22, x21, [sp, #0x50]"
+        },
+        {
+          "rva": "0x2383e8c",
+          "mnemonic": "strb",
+          "operands": "w8, [x9, #0xe0]"
+        },
+        {
+          "rva": "0x2383e90",
+          "mnemonic": "ldp",
+          "operands": "x30, x23, [sp, #0x40]"
+        }
+      ]
+    },
+    {
+      "label": "Same stack locations passed to physical caller",
+      "rva": "0x380e274",
+      "length": 40,
+      "sha256": "b73e1beb83a975e97101be7715bb33b857f637f25f50094c5b5f4579ff1635cc",
+      "instructions": [
+        {
+          "rva": "0x380e274",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4bdd000"
+        },
+        {
+          "rva": "0x380e278",
+          "mnemonic": "ldrb",
+          "operands": "w2, [x19, #0xc5]"
+        },
+        {
+          "rva": "0x380e27c",
+          "mnemonic": "add",
+          "operands": "x4, sp, #0x50"
+        },
+        {
+          "rva": "0x380e280",
+          "mnemonic": "add",
+          "operands": "x5, sp, #0x14"
+        },
+        {
+          "rva": "0x380e284",
+          "mnemonic": "add",
+          "operands": "x6, sp, #0x30"
+        },
+        {
+          "rva": "0x380e288",
+          "mnemonic": "mov",
+          "operands": "x0, x26"
+        },
+        {
+          "rva": "0x380e28c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xe80]"
+        },
+        {
+          "rva": "0x380e290",
+          "mnemonic": "mov",
+          "operands": "x3, x24"
+        },
+        {
+          "rva": "0x380e294",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x380e298",
+          "mnemonic": "ldr",
+          "operands": "w2, [sp, #0x30]"
+        }
+      ]
+    }
+  ]
+}

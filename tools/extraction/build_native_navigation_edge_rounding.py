@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""Independent final-repair leaf addendum; historical resolver proofs stay immutable."""
+from pathlib import Path
+import argparse,hashlib,json,sys
+from capstone import Cs,CS_ARCH_ARM64,CS_MODE_LITTLE_ENDIAN
+ap=argparse.ArgumentParser();ap.add_argument('--replay',action='store_true');a=ap.parse_args();ROOT=Path(__file__).resolve().parents[2];R=Path('/Users/teodev/Developer/hok-reference/recovered');sys.path.insert(0,str(R));from angela_death_static import read
+sha=lambda b:hashlib.sha256(b).hexdigest();archive=R/'native-navigation/final-recovery-oracle-fixtures-1028-n.json';data=json.loads(archive.read_text());assert len(data['fixtures'])==360
+if a.replay:
+ from native_navigation_final_recovery_oracle import create_oracle
+ run=create_oracle()
+ for f in data['fixtures']:assert run.final_repair(f['nodeIndex'],f['currentRawInt3'],f['edgeStartRawInt3'],f['edgeEndRawInt3'],f['signedOriginalTravel'],f['failedCandidateRawInt3'])==f['result']
+cs=Cs(CS_ARCH_ARM64,CS_MODE_LITTLE_ENDIAN);code=[]
+for name,r,n in [('original signed travel creation and retention',0x2386af0,0x34),('remaining travel separation',0x23870ec,0x90),('within-edge branch and prior repair chain',0x23871dc,0x5c0),('final rational rectangle and fallback',0x23877a0,0x120),('signed rational bounds leaf',0x2385ed4,0x30),('ordered rectangle repair',0x4347540,0x198)]:
+ b=read(r,n);code.append({'name':name,'rva':hex(r),'length':n,'sha256':sha(b),'bytesHex':b.hex(),'instructions':[{'rva':hex(i.address),'mnemonic':i.mnemonic,'operands':i.op_str}for i in cs.disasm(b,r)]})
+deps=[]
+for name in ['recovery-addendum.json','solo-primary-native-cache.json']:
+ p=ROOT/'public/reference/native-navigation'/name;deps.append({'url':'/reference/native-navigation/'+name,'sha256':sha(p.read_bytes())})
+helpers=[{'path':n,'sha256':sha((ROOT/n).read_bytes())}for n in ['src/native-navigation-edge-rounding.ts','tools/extraction/native_navigation_final_recovery_oracle.py']]
+proof={'schemaVersion':1,'authority':'Exact captured ARM64 final-repair leaf executes only in isolated host Unicorn memory. Its preceding central/ring failure is an explicit caller-supplied condition, not a current target execution observation.','dependencies':deps,'contract':{'entry':'23877a0, after all earlier repair attempts failed','signedTravel':'Original signed full distance retained inW24; remaining travelW26 is separate. Selected prepared-state path createsW24=sign*floorSqrt(deltaXZ squared)*1000 at2386b08/2386c1c.','direction':'For each X/Z edge delta, wrap32(delta*10000), sign extend to64. Norm uses434f9f0 on signed64 wrapped sum of squares; denominator=signExtend32(norm)*1000.','bounds':'2385ed4 signed64 product originalTravel*directionScaled; truncating quotientq, if product<0 use[q-1,q], else[q,q+1]. ARM division byzero yields0.','search':'4347540 scans offset bounds around ORIGINAL current position, Xouter/Zinner. Then expand each bound by4 and retry. Both failures copy ORIGINAL current.','heightBoundary':'All three outcomes branch23874fc, which calculates node height. This helper returns pre-height XYZ only, leaving source height to the caller.'},'fixtures':data['fixtures'],'code':code,'helpers':helpers,'archiveSha256':sha(archive.read_bytes()),'admission':{'finalRationalBoundsAndOrderedRepairLeafPorted':True,'fullResolverIntegrationChanged':False,'precedingFailureObservedInCurrentNativeExecution':False,'flashProjectionEstablished':False,'gameChangesMade':False},'limits':['This is a separately callable source leaf, not an expanded universal navigation/Flash policy.','The landed recovery-capable resolver still reports its final branch unsupported until an integration addendum binds this leaf to original travel and height at the callsite.','Historical files and their published hashes remain unchanged.','No target call, hook, process mutation or gesture was used.']}
+p=ROOT/'public/reference/native-navigation/edge-rounding.json';p.write_text(json.dumps(proof,indent=2)+'\n');print(sha(p.read_bytes()),len(data['fixtures']))

@@ -1,0 +1,231 @@
+{
+  "checkpoint": "Arthur separate166101/166100 direct primary action, rule2 re-admission and physical amount Game integration",
+  "createdAt": "2026-10-29T05:33:21.642562+00:00",
+  "status": "Core gameplay fidelity remains unfulfilled",
+  "scope": "Configured charged direct-hit physical actions; native dash movement remains incomplete",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "b95e6f8bb8544649c6409d3cd10091e0fc6a348a703b51798294aa67fe8f54d8",
+      "bytes": 200854
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "3526f2cd5820702af32892fda17b2a3d2eed8af9dcbff7b50a60fe6e71059b0f",
+      "bytes": 28356
+    },
+    {
+      "path": "src/browser-arthur-charged-primary.ts",
+      "sha256": "107455ba3e5ca54612746db7be979920c8ec92cfcf46af65be562eceee68822d",
+      "bytes": 7012
+    },
+    {
+      "path": "src/native-arthur-primary-readmission.ts",
+      "sha256": "cfc502c1d0c4e19055413562d42b6e7b221eb9d76529c7c1eeabad489c5e90cd",
+      "bytes": 4073
+    },
+    {
+      "path": "src/native-arthur-primary-readmission-profile.ts",
+      "sha256": "5906e6f7652f6251b284073f60612cb3d8cb4c53486122ac2ab7228a574a2505",
+      "bytes": 264
+    },
+    {
+      "path": "src/native-arthur-s1-charged.ts",
+      "sha256": "8c561b6c6ea88202b0f3a871855bd31d322cb60460b889f613372e24d26c4d00",
+      "bytes": 5382
+    },
+    {
+      "path": "src/native-arthur-s1-charged-profile.ts",
+      "sha256": "fb89e31c29b7eb14caa7d114ce6ae926f56de9b052876fe0d0157ed78830ee13",
+      "bytes": 3596
+    },
+    {
+      "path": "src/native-arthur-s1-combat.ts",
+      "sha256": "f860df6a02e5350e9b770dbf498a4b92780630c5b62f55e51789b4ffe36d4fed",
+      "bytes": 8443
+    },
+    {
+      "path": "tests/browser-arthur-charged-primary.test.mjs",
+      "sha256": "ec1b292ab3984f36ef0eba19cdeca0123c8769464d50e8da0026a8699917a6b2",
+      "bytes": 5541
+    },
+    {
+      "path": "tests/browser-arthur-charged-primary-game.test.mjs",
+      "sha256": "bd724028811b36747bd89868424f993a1b2b02247feeb5549d1159115691ad4f",
+      "bytes": 7014
+    },
+    {
+      "path": "tests/browser-basic-cooldown.test.mjs",
+      "sha256": "4e692de52713679972a94b39a3ca8b77e3351f303350494110ba0586347f79c3",
+      "bytes": 5390
+    },
+    {
+      "path": "tests/browser-arthur-marks-game.test.mjs",
+      "sha256": "fd496ec89db6e26cf586bf8f78b38ddbe20913fd31da217cbc4f29581e0f61d3",
+      "bytes": 7051
+    },
+    {
+      "path": "src/native-arthur-charged-action-rate.ts",
+      "sha256": "f049c1ee0c936190f2a8a9cb1d0e37fc4840a3e84de1fd1d8343604b1d8a5368",
+      "bytes": 3857
+    },
+    {
+      "path": "src/native-arthur-charged-action-rate-profile.ts",
+      "sha256": "24c7ed61e52e919f529de623ad4cb04ba8f85229903d9c897eb67f7c530a6fda",
+      "bytes": 558
+    },
+    {
+      "path": "tests/native-arthur-charged-action-rate.test.mjs",
+      "sha256": "646df91cbc381eb025e5f497e703ec0383f63ab798aa9617ecf67e6bb6e3d2ab",
+      "bytes": 3910
+    },
+    {
+      "path": "tools/extraction/build_native_arthur_charged_action_rate.py",
+      "sha256": "e3f97b5986c974beec54aeae5086f0e4c6c8801985728788739e99cbb3581b19",
+      "bytes": 6750
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/arthur-primary-readmission.json",
+      "sha256": "4db499bc3dd999edcc4bfb03d1172c69835a2221048b4a07ffa89ade4f8b2430",
+      "bytes": 26692
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-charged.json",
+      "sha256": "8c9ac547b480f61a892ead52635bff35ea26994a110423cea1dda91c877a8fbd",
+      "bytes": 63104
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-combat.json",
+      "sha256": "567ddca63ba823cf2e5322b89956dbd88092b19ef412f336a7ac9f51de4eaf48",
+      "bytes": 803512
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-amount.json",
+      "sha256": "a330b9686219750daf46c46633fb9c6021a3158d9fef5672ffc4f8701af0efbe",
+      "bytes": 75874
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-clock75-addendum.json",
+      "sha256": "587b15182b05f7c7dbdcb136cd496efb0575078d456868f6b3038148819a700e",
+      "bytes": 18794
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-commit-branch-addendum.json",
+      "sha256": "a91535f8175a17cc4e079eeac717aabb264bec86544333c03fd040a21472119a",
+      "bytes": 67760
+    },
+    {
+      "path": "public/reference/native-combat/arthur-charged-action-rate.json",
+      "sha256": "c43e3511bf598c20df039ee02bb78b9ea47101ad2f8c3e6fcf5184556027be80",
+      "bytes": 9164
+    }
+  ],
+  "validation": {
+    "focused": {
+      "passed": 50,
+      "failed": 0,
+      "durationMs": 378.9975,
+      "log": {
+        "path": "/tmp/hok-arthur-charged-primary-focused.log",
+        "sha256": "c9286d7343502726d7699bf09c5d74251b246f6d8a1d5ba0969161d53f9a1eb2",
+        "bytes": 5348
+      }
+    },
+    "full": {
+      "passed": 1433,
+      "failed": 0,
+      "durationMs": 13628.057791,
+      "log": {
+        "path": "/tmp/hok-arthur-charged-primary-all-tests.log",
+        "sha256": "1b2accc245815813c755ab257fdb6a2f85c90802772867d2c80f28a07cb51a36",
+        "bytes": 147952
+      }
+    },
+    "build": {
+      "success": true,
+      "viteSeconds": 6.14,
+      "log": {
+        "path": "/tmp/hok-arthur-charged-primary-build.log",
+        "sha256": "8f7de2ce11b1d1b2c2e3f0f7cc426690f665f69004aa5226f3addf8514a6d6f6",
+        "bytes": 2421
+      }
+    },
+    "browser": {
+      "url": "http://127.0.0.1:4173/",
+      "trace": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-charged-primary-1029.json",
+        "sha256": "8d41861ba18e59882179583f66f7ca4d9992f85f6e07c33237d7f51adfff4439",
+        "bytes": 6984
+      },
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-charged-primary-1029.png",
+        "sha256": "26b267b60154da8673ec998231eb499e03b4fe8faed5d67e40095ed9ae16a5ec",
+        "bytes": 167299
+      },
+      "admittedPrimaryActions": 10,
+      "baseRequests": 5,
+      "bonusRequests": 5,
+      "rule2Rejected": 0,
+      "unknownTargetFallbacks": 0,
+      "warningsErrors": [],
+      "qualification": "Normal keyboard Arthur movement, Q and Space; aggregate primary counters include AI actors. No isolated player packet HP or paired native trajectory/timing comparison. No rule2 rejection occurred in this live sample; focused Game/manager tests cover it.",
+      "productionBundle": {
+        "path": "dist/assets/index-BotPjOfo.js",
+        "sha256": "193b0e17f6faec3621d4dc7eae5c5ee7352fa218d2d678496dca4bcbd7fec514",
+        "bytes": 1163950
+      }
+    }
+  },
+  "integrated": [
+    "For configured hero/lane/structure targets, removes the immediate attack*1.8 physical hit. Existing provisional contact movement produces queued direct requests only after strict raw center distance31 succeeds.",
+    "Chosen direct producer phase dispatches166101 then166100 after older primary actions have updated. ImmediateExecute1 uses the full current integer frame delta exactly once. Fresh0 waits a later positive own update.",
+    "Each positive zero Tick emits a separate physical request. Damage does not dispose the500ms context; exact500 remains active, strictcrossing expires it.",
+    "Original rule2/max1 target+combine admission crosses source identity. Active matching context stops and incoming request is rejected; cleared context Action admission permits a later request before deferred old Action cleanup. There is no permanent cast/route dedup.",
+    "166101 uses source skill1 rank as the prepared raw slot level with flag36false/A4false:325+65*(rank-1). Soul level does not select this bonus.",
+    "166100 uses selected current integer AD minus source level baseline baseAD, plus prepared enabled property36zero. Signed normal-stage result is retained; Game HP adapter consumes positive damage without converting negative output into shield gain.",
+    "Packets separately sample physical armor and round independently. Prepared no optional terms/hooks/penetration remains qualified. Current target death skips later HP requests; bonus-caused death suppresses the later base request in this chosen phase.",
+    "166100 also supplies nominal500ms lane movement/skill/rotation restriction using its own started Action age. Heroes and structures are excluded; exact500 is retained until crossing.",
+    "Death clears target membership and queued requests. Released contexts may survive source death with stable Unit identity; chosen respawn clears old-source contexts and queued old-life requests. Pause freezes action and queued producer clocks.",
+    "Game tests cover all20 placed tower/crystal config identities through the separate-primary path without adding mark or silence. Existing structure protection/no-minion output policies remain provisional."
+  ],
+  "browserPolicies": [
+    "The producer still uses a contact teleport at accepted charged attack. It does not assert MoveActor12 completion, physical navigation/projection/grounding, source A4 root rate or native direct conditional scheduling/re-entry.",
+    "The300..600 charged Box query and its166100/166101/166130 route are not integrated. Same-ID direct/query interactions remain missing even though the reusable admission manager implements recovered rule2 behavior.",
+    "Charged silence still uses the old1.2-second browser contribution. Native166190 immediate action,1250ms duration, restrictions, resistance and replacement are unported. Charged Spell1 animation and root movement/skill restrictions remain incomplete.",
+    "Prepared physical snapshots are sampled at emitted Tick: current Game AD, source UI-level baseline as baseAD, learned skillRanks[0] as source-slot1 raw value and property36zero. Actual native snapshot producer, encoded slot storage/flag36 and effective getter values are not live-bound.",
+    "Primary manager FIFO cleanup, old-action-before-new-request phase and unit-rate contexts are browser policies. Full native ActionManager insertion, reentrant callbacks, current early-stop causes and action-generation lifetime remain unresolved.",
+    "Known actors use the same configured provider domain as Arthur marks; unknown source families keep a counted attack*1.8 fallback. Complete target filtering, category/controller flags and native selection/shape state remain missing.",
+    "Normal amounts and per-packet armor are source-backed under selected inputs; HP/shields, nonpositive final clamp/output, critical/optional terms, immunity, structure protection and death/reward interleaving are not native-complete.",
+    "Live browser totals include AI Arthurs and show no rule2 rejection in this sample. Focused tests cover rejection/readmission. No isolated native paired damage or trajectory/timing equivalence is claimed."
+  ],
+  "sourceCorrection": {
+    "proof": {
+      "path": "public/reference/native-combat/arthur-s1-commit-branch-addendum.json",
+      "sha256": "a91535f8175a17cc4e079eeac717aabb264bec86544333c03fd040a21472119a",
+      "bytes": 67760
+    },
+    "documentation": {
+      "path": "docs/native-arthur-commit-branches.md",
+      "sha256": "788d70c45a10670acd51ec9fe85e183d5b79104388713661303c4ac2daf5846f",
+      "bytes": 3746
+    },
+    "findings": [
+      "Template+15c is bIgnoreAreaLimit, default0; ContextC5=1 supplies a separate flag. Source validator receives0/1 and selects mode1, not unconditional both-flags success.",
+      "Historical captured Arthur uses indexed entity transformmode1, not the old helper directmode0 admission. Source indexed adapter now joins the same ActorRoot268/property/transform chain.",
+      "Entity-local null service does not remove global worldservice validation/projection. Current global result, metadata/ground effect, installed transform virtual138 and actual Leave/controller274 state remain unbound. Historical h and later75ms p are not an atomic pair."
+    ]
+  },
+  "preparedNextStep": {
+    "status": "Source helper recovered and tested; not integrated into Game",
+    "scope": "16603 root action rate and nonlegacy Spell1 animation descriptor",
+    "proof": "/reference/native-combat/arthur-charged-action-rate.json",
+    "findings": [
+      "Exact skillcfg row475 admits animation influence; A4track8 requests1200ms Spell1 with retained nonlegacy source clip.",
+      "Independent16603 helper preserves original signed rational rate, minimum comparison and integer update arithmetic. It does not alias16600 or expand an old immutable helper whitelist.",
+      "Prepared property18=1400 with other channels0 gives11400/10000;66ms advances75ms. This is a consistency check with the passive capture, not an observed raw frame delta.",
+      "Actual current config/slot/c8/property/aux inputs, later rate mutation, root startup scheduling and Animator installation remain caller obligations."
+    ]
+  }
+}

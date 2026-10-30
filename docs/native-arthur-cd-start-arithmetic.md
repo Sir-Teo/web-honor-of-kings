@@ -1,0 +1,5 @@
+The CD-start consumer is source-bound through slot4ac62d0 to `2c48d6c`. It differs from the generic countdown setter: after resolving its cache, it copies cache44 into total40, computes remaining3c from caller ratio/elapsed/override inputs, and **sets SkillSlot35 ready=false even if remaining is0**. The generic setter `2c48d58→2c48b70` instead sets readiness from its supplied remaining value.
+
+`arthur-cd-start-arithmetic.json` preserves ten original ARM arithmetic-block fixtures and the preceding entry source. The helper requires already-resolved cache and nonnegative prepared caller inputs. It does not execute upstream cache recomputation, buffs/owner hooks or later callbacks.
+
+Actual16630 CD-start caller selection and ordering relative to root18/self11018 remain unresolved. Source callers include conditional SkillUse/controller paths; seeing a call site alone does not establish which one the current ultimate selects. These arithmetic fixtures therefore do not authorize unconditional reset-at-accept or selecting either CD-before-child or CD-after-child behavior. The source track-order and subtraction proofs remain independent.

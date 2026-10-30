@@ -1,0 +1,1345 @@
+{
+  "checkpoint": "Identified configured jungle combat and complete multi-piece model loading",
+  "createdAt": "2026-10-29T18:30:13.961396+00:00",
+  "status": "Active core-gameplay goal; full100percent fidelity remains unfulfilled",
+  "target": {
+    "version": "12.1.1.6",
+    "revision": 5193994,
+    "nativeObservations": "Qualified patched practice runtime; no plain-PvP or paired rendering claim"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "1cd5e2703d085c25b989639745f3ff1032c42a9cab5e4efe6e8491713cf79b5f",
+      "bytes": 27734
+    },
+    {
+      "path": "docs/fidelity.md",
+      "sha256": "2a0dd17c2b13e7e38d0e52e4b88212301d35ddfee19a05a639310537f7f09aee",
+      "bytes": 79256
+    },
+    {
+      "path": "docs/native-browser-jungle-combat.md",
+      "sha256": "8a490af72aa9957538907727c005544159e4c6bfd66610724b67e17e9ad0d552",
+      "bytes": 3661
+    },
+    {
+      "path": "docs/native-jungle-assets.md",
+      "sha256": "cf8bd21ce56edbb8d63408dcef5e59eb6eaaa03ae6b4563493c9f320dec3a067",
+      "bytes": 6226
+    },
+    {
+      "path": "docs/native-jungle-born-programs.md",
+      "sha256": "8a514fb926e37ee52e1672e6e870845aa373338e7459162fd1713ba842d4623e",
+      "bytes": 2222
+    },
+    {
+      "path": "docs/native-jungle-configured.md",
+      "sha256": "2f1418563a3ce6cef3e48bf2e430e7904d4d37f074509c1da79acc2fb9af5da1",
+      "bytes": 3586
+    },
+    {
+      "path": "docs/native-jungle-display-spawn.md",
+      "sha256": "8e5f69edd6f0bdd7f6bdd3f7a9a29d6955768bce552d7e2b0a1f5ac6c3e4b689",
+      "bytes": 7911
+    },
+    {
+      "path": "docs/native-jungle-effect-materials.md",
+      "sha256": "7991c2b6b6954f837842667206a476d961b58a772838c991b7d12be78301bb14",
+      "bytes": 4412
+    },
+    {
+      "path": "docs/native-jungle-hou-yi-16930-eligibility.md",
+      "sha256": "b2eaf96bb9bc82f0a66f0d3ab096a8f8d9c26005c525a990bcf7ff5fced9b3d7",
+      "bytes": 4345
+    },
+    {
+      "path": "docs/native-jungle-member-dispatch.md",
+      "sha256": "c18fc3b88cc487a78a8d1d628a12060e85f1052fda4ab34f176ceced47c951ba",
+      "bytes": 4308
+    },
+    {
+      "path": "docs/native-jungle-runtime-edges.md",
+      "sha256": "9416506ec46eecce5b8c5f7c057b43485845b18edb5f3e27b3ac20a0ddcd3b80",
+      "bytes": 6445
+    },
+    {
+      "path": "docs/native-jungle-scheduler-edges.md",
+      "sha256": "97a4d4ecb5dd73299bcad75c9add9676c5026ce35be9573a77669131ac7ddbd1",
+      "bytes": 4605
+    },
+    {
+      "path": "docs/native-jungle-source.md",
+      "sha256": "719cea5d300772329b2fec30d7d6d723b5f176aaac86f5625c1b9371c7be58f5",
+      "bytes": 3607
+    },
+    {
+      "path": "src/browser-native-frame-clock.ts",
+      "sha256": "ab56a773b914d51c41a6cebc781b679abe809244fabc37e88f1b820f997183ee",
+      "bytes": 3146
+    },
+    {
+      "path": "src/game.ts",
+      "sha256": "0363874cbcfbad1747923e9e0356273f5af72093de2d175c0fec1765d04a6fe1",
+      "bytes": 274135
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "892bec2a5f3810a97e263eb2b43031088e6a77b0dc8257e5c4e579400316de16",
+      "bytes": 38839
+    },
+    {
+      "path": "src/native-jungle-asset-profile.ts",
+      "sha256": "c486f58967d691fa25b9da51a0024c12bf48fbcd05c297725c67ac32fbf9cfa1",
+      "bytes": 8526
+    },
+    {
+      "path": "src/native-jungle-configured-profile.ts",
+      "sha256": "f85abc3d2ca6c8f4299cd43df2653d9201bd82f632783c4ac6c039915096e9bf",
+      "bytes": 99068
+    },
+    {
+      "path": "src/native-jungle-configured.ts",
+      "sha256": "86675de396548a4c880d9a67f9e096a53d63e21281cd1f0f519a16cb86bb4acc",
+      "bytes": 4431
+    },
+    {
+      "path": "src/native-jungle-difficulty.ts",
+      "sha256": "c435e9b66f89448b2e68243301a22458cb6fd8ccc1653c04abd061e39190c42d",
+      "bytes": 1060
+    },
+    {
+      "path": "src/native-jungle-display-spawn-profile.ts",
+      "sha256": "23e0d2d54797509935f813e9afd61a73f9c0cc444062a8ab733e853b002fd696",
+      "bytes": 4809
+    },
+    {
+      "path": "src/native-jungle-display-spawn.ts",
+      "sha256": "e5814a338077a7ab34498924583bb33823c8042c8420cbc58962e671bec16116",
+      "bytes": 3976
+    },
+    {
+      "path": "src/native-jungle-effect-profile.ts",
+      "sha256": "8bb955f9d54f6c5bd6ecffa1df7cadf0855473cac0cf01ebd7d34bf67dca37b6",
+      "bytes": 99885
+    },
+    {
+      "path": "src/native-jungle-effects.ts",
+      "sha256": "aaf9715311292532d263a52d912f726b2ca43771ccdeca7433fb5a714be6147d",
+      "bytes": 6441
+    },
+    {
+      "path": "src/native-jungle-hou-yi-16930-eligibility.ts",
+      "sha256": "fdc497252c2ac7fbefd416ded3e0ea41c879df8a29fc09c79e4711ff2bee2b96",
+      "bytes": 2666
+    },
+    {
+      "path": "src/native-jungle-hou-yi-16930-profile.ts",
+      "sha256": "23177f35032c2ede27db7e56752f23b42c3045eb4831f77647807fa9f2f80167",
+      "bytes": 10959
+    },
+    {
+      "path": "src/native-jungle-member-completion.ts",
+      "sha256": "2917d9cb42f5f845c75f74de15827ebcddd4aff141c575ec2fe02d81c2d87308",
+      "bytes": 1262
+    },
+    {
+      "path": "src/native-jungle-member-dispatch-profile.ts",
+      "sha256": "4b6f0f64f78addbb7862bd6208e7486bef7edead5198e40c0d3d3c62db8c3899",
+      "bytes": 235
+    },
+    {
+      "path": "src/native-jungle-member-dispatch.ts",
+      "sha256": "cce25e31505132838acd4fd820dcf4a7fd8dbdf925187a549c4e1db60929280e",
+      "bytes": 1578
+    },
+    {
+      "path": "src/native-jungle-profile.ts",
+      "sha256": "2a7ef51f0319aec1b7c3735c49671410c670f45774482d40b38179679329c2b8",
+      "bytes": 118502
+    },
+    {
+      "path": "src/native-jungle-render-inputs-profile.ts",
+      "sha256": "9124b20c412e72d8a715c34c461bf96c6e5c57fa1f06ced1b74dc2bca4f6a6f1",
+      "bytes": 5316
+    },
+    {
+      "path": "src/native-jungle-runtime-edges-profile.ts",
+      "sha256": "7469cf35dec5331e1abddffefe549c68dc872da6833a17a0675b9827e7778888",
+      "bytes": 231
+    },
+    {
+      "path": "src/native-jungle-runtime-edges.ts",
+      "sha256": "cd847bbc076b2751624cecfb503d49579db7c4cf63cf12328e0456da3e11e9cd",
+      "bytes": 5732
+    },
+    {
+      "path": "src/native-jungle-target-inputs-profile.ts",
+      "sha256": "dfe4ba8448a7d16473af2d36d6bb052bfa86af5b5cec6afcc58c9a2c38c2543f",
+      "bytes": 2298
+    },
+    {
+      "path": "src/native-jungle-timer.ts",
+      "sha256": "4cde5c66594fa35cce925a3012482570cffb5cabb32de7a20c4b6b459e41981b",
+      "bytes": 1919
+    },
+    {
+      "path": "src/native-jungle.ts",
+      "sha256": "1f5417ff46bffafd3ad2f17471d5641ad94fe885bcad814fae76ff39a0533657",
+      "bytes": 16724
+    },
+    {
+      "path": "tests/browser-hou-yi-16930-game.test.mjs",
+      "sha256": "5c037e76dbe6f5734b6981f0e2b7501d67010e1062c816e84120049a39459b9a",
+      "bytes": 12162
+    },
+    {
+      "path": "tests/native-jungle-born-programs.test.mjs",
+      "sha256": "69de6adc09d53caf57930e7c8482fbbf6b96fd58a06ae8078762e5d311c6993f",
+      "bytes": 1836
+    },
+    {
+      "path": "tests/native-jungle-configured.test.mjs",
+      "sha256": "b393c33779f705b9d2c79d11639bfb5d48292c57b86a57c2919b5ab90d2bd731",
+      "bytes": 8847
+    },
+    {
+      "path": "tests/native-jungle-difficulty.test.mjs",
+      "sha256": "03f2bc1b7569664f3add059dba3fffda126c741aa5fef467afce4b1047b47fb2",
+      "bytes": 2261
+    },
+    {
+      "path": "tests/native-jungle-display-spawn.test.mjs",
+      "sha256": "319e9467854f600cea07f9cd345b875cc4f8ef4283d7516f601e634fc21f491e",
+      "bytes": 6036
+    },
+    {
+      "path": "tests/native-jungle-hou-yi-16930-eligibility.test.mjs",
+      "sha256": "3c2044cf4c37ea637192f3f283a0a4c2b323d5e49fc58852aee61e6959662d75",
+      "bytes": 3663
+    },
+    {
+      "path": "tests/native-jungle-member-completion.test.mjs",
+      "sha256": "69927af6b742f45ea501adf9cac981a01a477fc2f1ac115f3f33adcefe02d600",
+      "bytes": 2949
+    },
+    {
+      "path": "tests/native-jungle-member-dispatch.test.mjs",
+      "sha256": "0985abd9836ae78e74ca25fb5bead31a0982516b69338e99d87883608e1c9e18",
+      "bytes": 3005
+    },
+    {
+      "path": "tests/native-jungle-profile.test.mjs",
+      "sha256": "5cf25b88c89e154c2118c50a204b864b8c813fe19f8430f10fb654ac12439056",
+      "bytes": 4717
+    },
+    {
+      "path": "tests/native-jungle-runtime-edges.test.mjs",
+      "sha256": "0814a60c986d80e4cec1e709f0aa45e6506c41471feb11e3b339ab130b0cfeba",
+      "bytes": 5148
+    },
+    {
+      "path": "tests/native-jungle-timer.test.mjs",
+      "sha256": "061347be0aa2c55b5140abfd7a75dcb879ab481077346bed1c39b17dc46854f3",
+      "bytes": 2739
+    },
+    {
+      "path": "tests/native-jungle.test.mjs",
+      "sha256": "445a38254911e2fa2ec4b8d314fc57e287387300b0677538babb0d889a82be96",
+      "bytes": 12403
+    },
+    {
+      "path": "tools/interaction/build-jungle-combat-scene.mjs",
+      "sha256": "f30745e719e5dadbcc4e01fd5d9d9bf415d89518f64060ee88d093aed17f062e",
+      "bytes": 557
+    },
+    {
+      "path": "tools/interaction/jungle-combat-scene.html",
+      "sha256": "60019710e69def36f313d9c8ab17e3aae96f6c2d5a858d6d80c1316b9736e370",
+      "bytes": 1531
+    },
+    {
+      "path": "tools/interaction/jungle-combat-scene.ts",
+      "sha256": "44df22dcab682031218acb3b728ef31d8f1a662e99c2b3a27cbc5e1bab9c85e5",
+      "bytes": 6465
+    },
+    {
+      "path": "tools/reference/build_browser_jungle_combat_checkpoint.py",
+      "sha256": "8888686b617411b7d1b144b1caa37aaf482faed1edbfffcb04cfcede4cd77044",
+      "bytes": 7802
+    },
+    {
+      "path": "tools/reference/build_native_jungle_configured.py",
+      "sha256": "97dc7f8d31c695513fa2afc09942ab4572bc319bfd9804dc9cca2a184ce50b8e",
+      "bytes": 8793
+    },
+    {
+      "path": "tools/reference/build_native_jungle_dynamic_source.py",
+      "sha256": "a51cfc23a81369e8b80a3bb8510a463e70f19fe01b514b41627e88d51ee5d4a3",
+      "bytes": 1562
+    },
+    {
+      "path": "tools/reference/build_native_jungle_profile.py",
+      "sha256": "93595665f32337d1043c2d6eeae3d63bee9e1ba46eb7f42e1cfd571d9917c5d8",
+      "bytes": 8032
+    },
+    {
+      "path": "tools/reference/build_native_jungle_render_inputs.py",
+      "sha256": "324233cad39a5e40225d0fc88886bd858c324ed599f1fcd79ef86b313772f272",
+      "bytes": 3147
+    },
+    {
+      "path": "tools/reference/build_native_jungle_target_inputs.py",
+      "sha256": "7c1b672daaeb7a44b683255abfcb344ed6e7f2aded71171cbb0e6c07c0bd0870",
+      "bytes": 2738
+    }
+  ],
+  "sealedInputProofs": [
+    {
+      "path": "public/reference/native-jungle-config/render-inputs.json",
+      "sha256": "b0fc671e723f80782579c97c428abbf7d31bc0ff9a0197edd5adfde5cacabfed",
+      "bytes": 13121
+    },
+    {
+      "path": "public/reference/native-jungle-config/configured-actors.json",
+      "sha256": "890f2df5056283fc10e0db7995b3909dbe6f146d8a837242158416b8f5085a54",
+      "bytes": 227119
+    },
+    {
+      "path": "public/reference/native-jungle-config/target-inputs.json",
+      "sha256": "c5c5d584466e3e55fbd238ed6ba64e2030c0563de128906fa2b4fb623ade7a85",
+      "bytes": 10435
+    },
+    {
+      "path": "public/reference/native-jungle-config/dynamic-selected-source.json",
+      "sha256": "aee8f36a3564b3a09a7ff1f5ca63c2fd0d033212ead71c3a1eef16e0c6a3994e",
+      "bytes": 46388
+    },
+    {
+      "path": "public/reference/native-entities/jungle-assets.json",
+      "sha256": "bd18c49f00b3578914d543f0275f2ebc287613d6da3e4a0b14849192bd117270",
+      "bytes": 189899
+    },
+    {
+      "path": "public/reference/native-entities/jungle-effect-materials.json",
+      "sha256": "618a4483115db5420af27486e35e63b3bab85e634284b343d244725c71bde548",
+      "bytes": 101635
+    },
+    {
+      "path": "public/reference/native-entities/jungle-effect-uniform-layout.json",
+      "sha256": "7bcbed63f2fbae3aa540dd2bd345728dec9516dad2155c2439ffcbbf1093fa9c",
+      "bytes": 765
+    },
+    {
+      "path": "public/reference/native-combat/jungle-hou-yi-16930-eligibility.json",
+      "sha256": "7a6e67d1f79459421a2c1a8ea71e69dd484fb73f09b5baaca61dddad4edd79a6",
+      "bytes": 94563
+    }
+  ],
+  "separateResearchProofs": [
+    {
+      "path": "public/reference/native-entities/jungle-born-programs.json",
+      "sha256": "1dff27c24232312993e4a1d96dce1f126c1dfcea6c894463dba8cb117d782c08",
+      "bytes": 215323
+    },
+    {
+      "path": "public/reference/native-entities/jungle-passive-time-install.json",
+      "sha256": "68e7dd96b57ea38c57cf819fffdfd17b716410fc2a5d99fd7ca9dd5557459423",
+      "bytes": 4950
+    },
+    {
+      "path": "public/reference/native-entities/jungle-runtime-edges.json",
+      "sha256": "d0efda3dc8f39213b66337312d7730f98335b02b543a6b36d7bc21d1ae0365ec",
+      "bytes": 23138
+    },
+    {
+      "path": "public/reference/native-entities/jungle-member-dispatch.json",
+      "sha256": "30fb1209a300ca61e5a844e525118a0946f8d2aa90b6768a5c8fd2187c96a974",
+      "bytes": 10506
+    },
+    {
+      "path": "public/reference/native-entities/jungle-display-spawn.json",
+      "sha256": "a8fada9fc28e4dfc900175ab9d2b16dad944c6d0b7cea1cda205e85033970e6f",
+      "bytes": 166694
+    },
+    {
+      "path": "public/reference/native-combat/actor-collision-assignment-gap.json",
+      "sha256": "f4347f985b63548c54edf36e630823bd7d0fa01f2e10209e7d46c458c33e5386",
+      "bytes": 19401
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-16930-camera-event.json",
+      "sha256": "9cefa20d420a362f26c5e2810acc511dd0e6e00ce21742b7642b4aaaf2ac6d3f",
+      "bytes": 33603
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-16930-mini-event.json",
+      "sha256": "8bba84d91a21863e7609e590d5166b64ff7c8c28d393e82c74626f79bc5f9bba",
+      "bytes": 38299
+    },
+    {
+      "path": "public/reference/native-camera/hou-yi-indicator-producer.json",
+      "sha256": "7411f8466d4aa77e9c389f698e19c6239d7daf20ff71c9df78ba49cb6aae33b1",
+      "bytes": 86408
+    },
+    {
+      "path": "public/reference/native-camera/hou-yi-mini-camera-receiver.json",
+      "sha256": "2a0df048f501a7fee5cc51935fa1a36a94c8c83e58f986817659ef310cc1466f",
+      "bytes": 281028
+    },
+    {
+      "path": "public/reference/native-camera/watch-skill-bullet-consumer.json",
+      "sha256": "c50a7211092b0624e95a4335365ee7e81194e6c1230af31cb2e2423cfbdf2447",
+      "bytes": 294840
+    },
+    {
+      "path": "public/reference/native-camera/mini-camera-settings-source.json",
+      "sha256": "f8d0579c3182f56bae6cdf31e3069befd88f59fee567a4b1459aa45e04b1355f",
+      "bytes": 84544
+    },
+    {
+      "path": "public/reference/native-camera/mini-camera-current-settings.json",
+      "sha256": "abf6e16f038dfa5ee1b716bbed7601ccbdeb931b25a842b341200a3c1fc020c2",
+      "bytes": 105778
+    }
+  ],
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2034,
+      "pass": 2034,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": {
+      "path": "/tmp/hok-jungle-combat-final-tests.log",
+      "sha256": "7dcac71608bc885240d05baf7f0cc84b9c50cae39fd61bc4c5531075e1a48a5f",
+      "bytes": 212303
+    }
+  },
+  "build": {
+    "command": "npm run build",
+    "log": {
+      "path": "/tmp/hok-jungle-combat-final-build.log",
+      "sha256": "533fbcaa68dea59f4b46339bea2da7dc1a293fe0bc5ada945cfdd2073f049efd",
+      "bytes": 2422
+    },
+    "entry": {
+      "path": "dist/assets/index-DIiFVcL3.js",
+      "sha256": "21640143c5d7e60286cad6a059e1048846737a61bcdb294925980f63a49e95ed",
+      "bytes": 1526175
+    },
+    "chunkSizeWarning": true
+  },
+  "scene": {
+    "command": "node tools/interaction/build-jungle-combat-scene.mjs",
+    "script": {
+      "path": "dist/dev-fixtures/jungle-combat/scene.js",
+      "sha256": "5b3ffa4337ad44f365a2c08e796643a6243edb038c7697a94245d7cafb45a9ff",
+      "bytes": 3839740
+    },
+    "html": {
+      "path": "dist/dev-fixtures/jungle-combat/index.html",
+      "sha256": "60019710e69def36f313d9c8ab17e3aae96f6c2d5a858d6d80c1316b9736e370",
+      "bytes": 1531
+    }
+  },
+  "assets": {
+    "statistics": {
+      "resolvedCfgDifficulty": 25,
+      "models": 18,
+      "renderers": 45,
+      "skinnedRenderers": 30,
+      "staticRenderers": 15,
+      "referencedClips": 181,
+      "animationComponents": 21,
+      "unresolvedCurveBindings": 530,
+      "propertyCurveBindings": 18
+    },
+    "sealedAssetCount": 541,
+    "bytes": 95848854,
+    "shaderAndPoseQualification": "Source texture body inspection policy, guarded shadow/effect branches, retained unresolved renderer/controller channels"
+  },
+  "browser": {
+    "receipt": {
+      "path": "public/reference/browser-proof/browser-jungle-combat-final-1029.json",
+      "sha256": "a898788f8503db60e6a489b28ec6921f5ca8e88a1706a354cec533d65242aabc",
+      "bytes": 50527
+    },
+    "images": [
+      {
+        "path": "public/reference/browser-proof/browser-jungle-final-azure-impact-1029.png",
+        "sha256": "b5858dd241d6d9a691b6957bab165c2739600119b9b934f1553b2d74665debf7",
+        "bytes": 157708
+      },
+      {
+        "path": "public/reference/browser-proof/browser-jungle-final-azure-complete-1029.png",
+        "sha256": "4f7ee9d8139ff93e5826530e0a1ae070f4524bd91992e2e3aa766046022d986d",
+        "bytes": 155950
+      },
+      {
+        "path": "public/reference/browser-proof/browser-jungle-final-tempest-ready-1029.png",
+        "sha256": "9286443f1840ce53602043d74cdbc24b84bac4d976fd454c5372d50a88b869a9",
+        "bytes": 161286
+      },
+      {
+        "path": "public/reference/browser-proof/browser-jungle-final-tempest-impact-1029.png",
+        "sha256": "ae62f125baba1c00a7cff71cdb7c2dc4ead44f0a1fa754fb2dbddbc8fa9743d1",
+        "bytes": 163613
+      },
+      {
+        "path": "public/reference/browser-proof/browser-jungle-final-tempest-complete-1029.png",
+        "sha256": "4356d3acd319f1d73b01d084592a111a01865b14a92e7b7538954951c778ad47",
+        "bytes": 161739
+      },
+      {
+        "path": "public/reference/browser-proof/browser-jungle-final-river-ready-1029.png",
+        "sha256": "e3244868c3c730e9ac1b387ed5397d90b9a99aa06204844fcfe3dcd685ac50d9",
+        "bytes": 146669
+      },
+      {
+        "path": "public/reference/browser-proof/browser-jungle-final-tyrant-ready-1029.png",
+        "sha256": "b425a5eb22711db868a59847caefa936c071e22b2cd3a67143242ddac22c3439",
+        "bytes": 151397
+      }
+    ],
+    "azureImpact": {
+      "rootsCreated": 1,
+      "releases": 1,
+      "cooldownStarts": 1,
+      "births": 2,
+      "motionSteps": 4,
+      "flightQueries": 4,
+      "burstQueries": 1,
+      "flightRequests": 2,
+      "burstRequests": 4,
+      "appliedHurts": 2,
+      "controlEntries": 1,
+      "controlLeaves": 0,
+      "slowEntries": 0,
+      "slowLeaves": 0,
+      "cameraRequests": 1,
+      "visibilityRequests": 6,
+      "secondaryAdds": 0,
+      "secondaryRemoves": 0,
+      "particleEnters": 0,
+      "particleLeaves": 0,
+      "removalRequests": 1,
+      "removals": 1,
+      "actionStops": 0,
+      "unsupportedChildren": 0,
+      "unsupportedReceivers": 0,
+      "rootPolicyRequests": 4,
+      "casts": 1,
+      "actionEntries": 8,
+      "receivers": {
+        "pendingActions": 6,
+        "activeContexts": 6,
+        "activeControls": 1,
+        "activeSlowContributions": 0
+      },
+      "snapshots": [
+        {
+          "castId": 1,
+          "sourceId": 21,
+          "rootMs": 594,
+          "rootEnded": false,
+          "unsupported": null,
+          "status": "ok",
+          "diagnostics": [],
+          "dispatches": [],
+          "actors": [
+            {
+              "positionRaw": {
+                "x": -14880,
+                "y": 0,
+                "z": -20000
+              },
+              "forwardRaw": {
+                "x": 1000,
+                "y": 0,
+                "z": 0
+              },
+              "identity": "sun:1:2",
+              "actorId": 2,
+              "removed": true,
+              "removalRequested": true
+            },
+            {
+              "positionRaw": {
+                "x": -14880,
+                "y": 1200,
+                "z": -20000
+              },
+              "forwardRaw": {
+                "x": 1000,
+                "y": 0,
+                "z": 0
+              },
+              "identity": "sun:1:3",
+              "actorId": 3,
+              "removed": false,
+              "removalRequested": false
+            }
+          ],
+          "childMs": 264,
+          "remainingChildMs": 12236,
+          "burstLocalMs": 66,
+          "childEnded": false,
+          "actionStopRequested": false
+        }
+      ],
+      "candidateSubset": "known-heroes-configured-lane-and-jungle",
+      "configuredJungleKeys": [
+        {
+          "id": 38,
+          "key": "266010:1"
+        }
+      ],
+      "outsideCandidateSubsetIds": [],
+      "auxiliaryActions": 0,
+      "slowContributions": [],
+      "visionContributions": [
+        {
+          "targetId": 37,
+          "camp1Kind1": 1,
+          "camp2Kind1": 0,
+          "instances": 1
+        },
+        {
+          "targetId": 38,
+          "camp1Kind1": 1,
+          "camp2Kind1": 0,
+          "instances": 1
+        }
+      ],
+      "profile": "frozen-observed-rate1-configured-spheres-Game-order-all-visible"
+    },
+    "azureComplete": {
+      "rootsCreated": 1,
+      "releases": 1,
+      "cooldownStarts": 1,
+      "births": 2,
+      "motionSteps": 4,
+      "flightQueries": 4,
+      "burstQueries": 1,
+      "flightRequests": 2,
+      "burstRequests": 4,
+      "appliedHurts": 2,
+      "controlEntries": 1,
+      "controlLeaves": 1,
+      "slowEntries": 2,
+      "slowLeaves": 2,
+      "cameraRequests": 2,
+      "visibilityRequests": 12,
+      "secondaryAdds": 2,
+      "secondaryRemoves": 2,
+      "particleEnters": 2,
+      "particleLeaves": 2,
+      "removalRequests": 2,
+      "removals": 2,
+      "actionStops": 1,
+      "unsupportedChildren": 0,
+      "unsupportedReceivers": 0,
+      "rootPolicyRequests": 6,
+      "casts": 0,
+      "actionEntries": 0,
+      "receivers": {
+        "pendingActions": 0,
+        "activeContexts": 0,
+        "activeControls": 0,
+        "activeSlowContributions": 0
+      },
+      "snapshots": [],
+      "candidateSubset": "known-heroes-configured-lane-and-jungle",
+      "configuredJungleKeys": [
+        {
+          "id": 38,
+          "key": "266010:1"
+        }
+      ],
+      "outsideCandidateSubsetIds": [],
+      "auxiliaryActions": 0,
+      "slowContributions": [],
+      "visionContributions": [
+        {
+          "targetId": 37,
+          "camp1Kind1": 0,
+          "camp2Kind1": 0,
+          "instances": 0
+        },
+        {
+          "targetId": 38,
+          "camp1Kind1": 0,
+          "camp2Kind1": 0,
+          "instances": 0
+        }
+      ],
+      "profile": "frozen-observed-rate1-configured-spheres-Game-order-all-visible"
+    },
+    "gallery": [
+      {
+        "key": "1660221:1",
+        "stage": "complete",
+        "receipt": {
+          "canvas": {
+            "engine": "three.js r186",
+            "nativeActorFrames": "195",
+            "nativeArthurAuraPercent": "0",
+            "nativeArthurAuraQueries": "0",
+            "nativeArthurBasicHits": "0",
+            "nativeArthurBasicHurts": "0",
+            "nativeArthurBasicQueries": "0",
+            "nativeArthurBasicUnsupported": "0",
+            "nativeArthurChargedAdmitted": "0",
+            "nativeArthurChargedAnimationRequests": "0",
+            "nativeArthurChargedBaseRequests": "0",
+            "nativeArthurChargedBonusRequests": "0",
+            "nativeArthurChargedFallbacks": "0",
+            "nativeArthurChargedQueryRequests": "0",
+            "nativeArthurChargedQueryTargets": "0",
+            "nativeArthurChargedQueryUnsupported": "0",
+            "nativeArthurChargedQueryWorkers": "0",
+            "nativeArthurChargedRejected": "0",
+            "nativeArthurChargedRootCount": "0",
+            "nativeArthurChargedRootMs": "",
+            "nativeArthurDashLeaves": "0",
+            "nativeArthurDashSteps": "0",
+            "nativeArthurDashUnsupported": "0",
+            "nativeArthurDirectPublications": "0",
+            "nativeArthurIndicator": "false",
+            "nativeArthurMarkAdds": "0",
+            "nativeArthurMarkDamageRequests": "0",
+            "nativeArthurMovementMs": "",
+            "nativeArthurMovementPercent": "0",
+            "nativeArthurOptimizedSearches": "0",
+            "nativeArthurP5Requests": "0",
+            "nativeArthurPassiveAppliedHeals": "0",
+            "nativeArthurPassiveAppliedHealth": "0",
+            "nativeArthurPassiveBaseContexts": "0",
+            "nativeArthurPassiveBoostContexts": "0",
+            "nativeArthurPassiveDeadRejected": "0",
+            "nativeArthurPassiveHealRequests": "0",
+            "nativeArthurPassivePrograms": "0",
+            "nativeArthurPassiveUnsupported": "0",
+            "nativeArthurPendingSelfRoots": "0",
+            "nativeArthurPlayerDashUnsupported": "",
+            "nativeArthurPlayerSilenced": "false",
+            "nativeArthurProjectionMisses": "0",
+            "nativeArthurProjectionSuccesses": "0",
+            "nativeArthurSilenceEntries": "0",
+            "nativeArthurSilenceLeaves": "0",
+            "nativeArthurUltimateCdStarts": "0",
+            "nativeArthurUltimateControls": "0",
+            "nativeArthurUltimateCounterContributions": "0",
+            "nativeArthurUltimateDirectRequests": "0",
+            "nativeArthurUltimateFieldBirths": "0",
+            "nativeArthurUltimateFieldHurts": "0",
+            "nativeArthurUltimateFieldQueries": "0",
+            "nativeArthurUltimateFieldUnsupported": "0",
+            "nativeArthurUltimateFields": "0",
+            "nativeArthurUltimateFlightInstalls": "0",
+            "nativeArthurUltimateFlightLandings": "0",
+            "nativeArthurUltimateFlightLeaves": "0",
+            "nativeArthurUltimateFlightUnsupported": "0",
+            "nativeArthurUltimateImpactHurts": "0",
+            "nativeArthurUltimateKnockups": "0",
+            "nativeArthurUltimateMotionLeaves": "0",
+            "nativeArthurUltimateMotionSteps": "0",
+            "nativeArthurUltimateMotionUnsupported": "0",
+            "nativeArthurUltimatePlayerUnsupported": "",
+            "nativeArthurUltimateRootMs": "",
+            "nativeArthurUltimateRoots": "0",
+            "nativeArthurUltimateUnresolvedCd": "0",
+            "nativeArthurUltimateUnresolvedFlight": "0",
+            "nativeArthurUnsupportedAuras": "0",
+            "nativeBasicClip": "Spell3",
+            "nativeBasicClipSpeed": "1.3333333730697632",
+            "nativeHeroRegenAppliedHealth": "94",
+            "nativeHeroRegenPlayerAccumulatorMs": "2870",
+            "nativeHeroRegenRequests": "4",
+            "nativeJungleVisuals": "[{\"id\":38,\"modelId\":\"jungle-9bdeeb15e97530af-n6278412968860268593\",\"pieces\":4,\"materialPolicy\":\"unlit-source-main-texture\",\"battleScale\":0.800000011920929,\"unresolvedPropertyClips\":0}]",
+            "nativeLogicDeltaMs": "66",
+            "nativeLogicFrames": "195",
+            "nativeNavigationContact": "false",
+            "nativeNavigationEntry": "",
+            "nativeNavigationReason": "",
+            "nativeNavigationResolved": "0",
+            "nativeNavigationSegmentEntries": "0",
+            "nativeNavigationStatus": "idle",
+            "nativeNavigationUnsupported": "0",
+            "nativePendingActorMs": "",
+            "nativePresentationAlpha": "opaque",
+            "nativeProjectileCards": "0",
+            "nativeProjectileVisual": "source-lod4-fresh-local-cutout",
+            "nativeRenderedActorHeights": "[{\"id\":21,\"y\":0},{\"id\":37,\"y\":0},{\"id\":38,\"y\":0}]",
+            "nativeS1Active": "false",
+            "nativeS1Casts": "0",
+            "nativeS1ExtraChildren": "0",
+            "nativeS1ExtraEmissions": "0",
+            "nativeS1ExtraFanouts": "0",
+            "nativeS1MainChildren": "0",
+            "nativeS1RemainingMs": "0",
+            "nativeSelectedBasicSkill": "16900",
+            "nativeStructureAppliedHurts": "0",
+            "nativeStructureCounterPolicy": "source-kind1-pvp16-true",
+            "nativeStructurePendingHurts": "0",
+            "nativeStructureQueuedHurts": "0",
+            "nativeStructureReleased": "0",
+            "nativeSunArrowBirths": "2",
+            "nativeSunArrowCandidateSubset": "known-heroes-configured-lane-and-jungle",
+            "nativeSunArrowCasts": "0",
+            "nativeSunArrowControlEntries": "1",
+            "nativeSunArrowHurts": "2",
+            "nativeSunArrowOutsideCandidateSubsetIds": "[]",
+            "nativeSunArrowRemovals": "2",
+            "nativeSunArrowSlowEntries": "2",
+            "nativeSunArrowUnsupported": "0",
+            "nativeUltimateMainMeshes": "0",
+            "nativeUltimateVisual": "source-lod4-prepared-main"
+          },
+          "controls": {
+            "jungleKey": "1660221:1",
+            "monsterHp": "38720",
+            "monsterId": "38",
+            "monsterMaxHp": "39200",
+            "monsterSourcePoint": "{\"x\":-15,\"z\":-17}",
+            "running": "false",
+            "targetHp": "9294",
+            "ultimate": "{\"rootsCreated\":1,\"releases\":1,\"cooldownStarts\":1,\"births\":2,\"motionSteps\":4,\"flightQueries\":4,\"burstQueries\":1,\"flightRequests\":2,\"burstRequests\":4,\"appliedHurts\":2,\"controlEntries\":1,\"controlLeaves\":1,\"slowEntries\":2,\"slowLeaves\":2,\"cameraRequests\":2,\"visibilityRequests\":12,\"secondaryAdds\":2,\"secondaryRemoves\":2,\"particleEnters\":2,\"particleLeaves\":2,\"removalRequests\":2,\"removals\":2,\"actionStops\":1,\"unsupportedChildren\":0,\"unsupportedReceivers\":0,\"rootPolicyRequests\":6,\"casts\":0,\"actionEntries\":0,\"receivers\":{\"pendingActions\":0,\"activeContexts\":0,\"activeControls\":0,\"activeSlowContributions\":0},\"snapshots\":[],\"candidateSubset\":\"known-heroes-configured-lane-and-jungle\",\"configuredJungleKeys\":[{\"id\":38,\"key\":\"1660221:1\"}],\"outsideCandidateSubsetIds\":[],\"auxiliaryActions\":0,\"slowContributions\":[],\"visionContributions\":[{\"targetId\":37,\"camp1Kind1\":0,\"camp2Kind1\":0,\"instances\":0},{\"targetId\":38,\"camp1Kind1\":0,\"camp2Kind1\":0,\"instances\":0}],\"profile\":\"frozen-observed-rate1-configured-spheres-Game-order-all-visible\"}"
+          }
+        },
+        "ready": {
+          "canvas": {
+            "engine": "three.js r186",
+            "nativeActorFrames": "0",
+            "nativeArthurAuraPercent": "0",
+            "nativeArthurAuraQueries": "0",
+            "nativeArthurBasicHits": "0",
+            "nativeArthurBasicHurts": "0",
+            "nativeArthurBasicQueries": "0",
+            "nativeArthurBasicUnsupported": "0",
+            "nativeArthurChargedAdmitted": "0",
+            "nativeArthurChargedAnimationRequests": "0",
+            "nativeArthurChargedBaseRequests": "0",
+            "nativeArthurChargedBonusRequests": "0",
+            "nativeArthurChargedFallbacks": "0",
+            "nativeArthurChargedQueryRequests": "0",
+            "nativeArthurChargedQueryTargets": "0",
+            "nativeArthurChargedQueryUnsupported": "0",
+            "nativeArthurChargedQueryWorkers": "0",
+            "nativeArthurChargedRejected": "0",
+            "nativeArthurChargedRootCount": "0",
+            "nativeArthurChargedRootMs": "",
+            "nativeArthurDashLeaves": "0",
+            "nativeArthurDashSteps": "0",
+            "nativeArthurDashUnsupported": "0",
+            "nativeArthurDirectPublications": "0",
+            "nativeArthurIndicator": "false",
+            "nativeArthurMarkAdds": "0",
+            "nativeArthurMarkDamageRequests": "0",
+            "nativeArthurMovementMs": "",
+            "nativeArthurMovementPercent": "0",
+            "nativeArthurOptimizedSearches": "0",
+            "nativeArthurP5Requests": "0",
+            "nativeArthurPassiveAppliedHeals": "0",
+            "nativeArthurPassiveAppliedHealth": "0",
+            "nativeArthurPassiveBaseContexts": "0",
+            "nativeArthurPassiveBoostContexts": "0",
+            "nativeArthurPassiveDeadRejected": "0",
+            "nativeArthurPassiveHealRequests": "0",
+            "nativeArthurPassivePrograms": "0",
+            "nativeArthurPassiveUnsupported": "0",
+            "nativeArthurPendingSelfRoots": "0",
+            "nativeArthurPlayerDashUnsupported": "",
+            "nativeArthurPlayerSilenced": "false",
+            "nativeArthurProjectionMisses": "0",
+            "nativeArthurProjectionSuccesses": "0",
+            "nativeArthurSilenceEntries": "0",
+            "nativeArthurSilenceLeaves": "0",
+            "nativeArthurUltimateCdStarts": "0",
+            "nativeArthurUltimateControls": "0",
+            "nativeArthurUltimateCounterContributions": "0",
+            "nativeArthurUltimateDirectRequests": "0",
+            "nativeArthurUltimateFieldBirths": "0",
+            "nativeArthurUltimateFieldHurts": "0",
+            "nativeArthurUltimateFieldQueries": "0",
+            "nativeArthurUltimateFieldUnsupported": "0",
+            "nativeArthurUltimateFields": "0",
+            "nativeArthurUltimateFlightInstalls": "0",
+            "nativeArthurUltimateFlightLandings": "0",
+            "nativeArthurUltimateFlightLeaves": "0",
+            "nativeArthurUltimateFlightUnsupported": "0",
+            "nativeArthurUltimateImpactHurts": "0",
+            "nativeArthurUltimateKnockups": "0",
+            "nativeArthurUltimateMotionLeaves": "0",
+            "nativeArthurUltimateMotionSteps": "0",
+            "nativeArthurUltimateMotionUnsupported": "0",
+            "nativeArthurUltimatePlayerUnsupported": "",
+            "nativeArthurUltimateRootMs": "",
+            "nativeArthurUltimateRoots": "0",
+            "nativeArthurUltimateUnresolvedCd": "0",
+            "nativeArthurUltimateUnresolvedFlight": "0",
+            "nativeArthurUnsupportedAuras": "0",
+            "nativeBasicClip": "",
+            "nativeBasicClipSpeed": "",
+            "nativeHeroRegenAppliedHealth": "0",
+            "nativeHeroRegenPlayerAccumulatorMs": "0",
+            "nativeHeroRegenRequests": "0",
+            "nativeJungleVisuals": "[{\"id\":38,\"modelId\":\"jungle-9bdeeb15e97530af-n6278412968860268593\",\"pieces\":4,\"materialPolicy\":\"unlit-source-main-texture\",\"battleScale\":0.800000011920929,\"unresolvedPropertyClips\":0}]",
+            "nativeLogicDeltaMs": "0",
+            "nativeLogicFrames": "0",
+            "nativeNavigationContact": "false",
+            "nativeNavigationEntry": "",
+            "nativeNavigationReason": "",
+            "nativeNavigationResolved": "0",
+            "nativeNavigationSegmentEntries": "0",
+            "nativeNavigationStatus": "idle",
+            "nativeNavigationUnsupported": "0",
+            "nativePendingActorMs": "",
+            "nativePresentationAlpha": "opaque",
+            "nativeProjectileCards": "0",
+            "nativeProjectileVisual": "source-lod4-fresh-local-cutout",
+            "nativeRenderedActorHeights": "[{\"id\":21,\"y\":0},{\"id\":37,\"y\":0},{\"id\":38,\"y\":0}]",
+            "nativeS1Active": "false",
+            "nativeS1Casts": "0",
+            "nativeS1ExtraChildren": "0",
+            "nativeS1ExtraEmissions": "0",
+            "nativeS1ExtraFanouts": "0",
+            "nativeS1MainChildren": "0",
+            "nativeS1RemainingMs": "0",
+            "nativeSelectedBasicSkill": "16900",
+            "nativeStructureAppliedHurts": "0",
+            "nativeStructureCounterPolicy": "source-kind1-pvp16-true",
+            "nativeStructurePendingHurts": "0",
+            "nativeStructureQueuedHurts": "0",
+            "nativeStructureReleased": "0",
+            "nativeSunArrowBirths": "0",
+            "nativeSunArrowCandidateSubset": "known-heroes-configured-lane-and-jungle",
+            "nativeSunArrowCasts": "0",
+            "nativeSunArrowControlEntries": "0",
+            "nativeSunArrowHurts": "0",
+            "nativeSunArrowOutsideCandidateSubsetIds": "[]",
+            "nativeSunArrowRemovals": "0",
+            "nativeSunArrowSlowEntries": "0",
+            "nativeSunArrowUnsupported": "0",
+            "nativeUltimateMainMeshes": "0",
+            "nativeUltimateVisual": "source-lod4-prepared-main"
+          },
+          "controls": {
+            "jungleKey": "1660221:1",
+            "monsterHp": "39200",
+            "monsterId": "38",
+            "monsterMaxHp": "39200",
+            "monsterSourcePoint": "{\"x\":-15,\"z\":-17}",
+            "running": "false",
+            "targetHp": "10000",
+            "ultimate": "{\"rootsCreated\":0,\"releases\":0,\"cooldownStarts\":0,\"births\":0,\"motionSteps\":0,\"flightQueries\":0,\"burstQueries\":0,\"flightRequests\":0,\"burstRequests\":0,\"appliedHurts\":0,\"controlEntries\":0,\"controlLeaves\":0,\"slowEntries\":0,\"slowLeaves\":0,\"cameraRequests\":0,\"visibilityRequests\":0,\"secondaryAdds\":0,\"secondaryRemoves\":0,\"particleEnters\":0,\"particleLeaves\":0,\"removalRequests\":0,\"removals\":0,\"actionStops\":0,\"unsupportedChildren\":0,\"unsupportedReceivers\":0,\"rootPolicyRequests\":0,\"casts\":0,\"actionEntries\":0,\"receivers\":{\"pendingActions\":0,\"activeContexts\":0,\"activeControls\":0,\"activeSlowContributions\":0},\"snapshots\":[],\"candidateSubset\":\"known-heroes-configured-lane-and-jungle\",\"configuredJungleKeys\":[{\"id\":38,\"key\":\"1660221:1\"}],\"outsideCandidateSubsetIds\":[],\"auxiliaryActions\":0,\"slowContributions\":[],\"visionContributions\":[],\"profile\":\"frozen-observed-rate1-configured-spheres-Game-order-all-visible\"}"
+          }
+        },
+        "impact": {
+          "canvas": {
+            "engine": "three.js r186",
+            "nativeActorFrames": "9",
+            "nativeArthurAuraPercent": "0",
+            "nativeArthurAuraQueries": "0",
+            "nativeArthurBasicHits": "0",
+            "nativeArthurBasicHurts": "0",
+            "nativeArthurBasicQueries": "0",
+            "nativeArthurBasicUnsupported": "0",
+            "nativeArthurChargedAdmitted": "0",
+            "nativeArthurChargedAnimationRequests": "0",
+            "nativeArthurChargedBaseRequests": "0",
+            "nativeArthurChargedBonusRequests": "0",
+            "nativeArthurChargedFallbacks": "0",
+            "nativeArthurChargedQueryRequests": "0",
+            "nativeArthurChargedQueryTargets": "0",
+            "nativeArthurChargedQueryUnsupported": "0",
+            "nativeArthurChargedQueryWorkers": "0",
+            "nativeArthurChargedRejected": "0",
+            "nativeArthurChargedRootCount": "0",
+            "nativeArthurChargedRootMs": "",
+            "nativeArthurDashLeaves": "0",
+            "nativeArthurDashSteps": "0",
+            "nativeArthurDashUnsupported": "0",
+            "nativeArthurDirectPublications": "0",
+            "nativeArthurIndicator": "false",
+            "nativeArthurMarkAdds": "0",
+            "nativeArthurMarkDamageRequests": "0",
+            "nativeArthurMovementMs": "",
+            "nativeArthurMovementPercent": "0",
+            "nativeArthurOptimizedSearches": "0",
+            "nativeArthurP5Requests": "0",
+            "nativeArthurPassiveAppliedHeals": "0",
+            "nativeArthurPassiveAppliedHealth": "0",
+            "nativeArthurPassiveBaseContexts": "0",
+            "nativeArthurPassiveBoostContexts": "0",
+            "nativeArthurPassiveDeadRejected": "0",
+            "nativeArthurPassiveHealRequests": "0",
+            "nativeArthurPassivePrograms": "0",
+            "nativeArthurPassiveUnsupported": "0",
+            "nativeArthurPendingSelfRoots": "0",
+            "nativeArthurPlayerDashUnsupported": "",
+            "nativeArthurPlayerSilenced": "false",
+            "nativeArthurProjectionMisses": "0",
+            "nativeArthurProjectionSuccesses": "0",
+            "nativeArthurSilenceEntries": "0",
+            "nativeArthurSilenceLeaves": "0",
+            "nativeArthurUltimateCdStarts": "0",
+            "nativeArthurUltimateControls": "0",
+            "nativeArthurUltimateCounterContributions": "0",
+            "nativeArthurUltimateDirectRequests": "0",
+            "nativeArthurUltimateFieldBirths": "0",
+            "nativeArthurUltimateFieldHurts": "0",
+            "nativeArthurUltimateFieldQueries": "0",
+            "nativeArthurUltimateFieldUnsupported": "0",
+            "nativeArthurUltimateFields": "0",
+            "nativeArthurUltimateFlightInstalls": "0",
+            "nativeArthurUltimateFlightLandings": "0",
+            "nativeArthurUltimateFlightLeaves": "0",
+            "nativeArthurUltimateFlightUnsupported": "0",
+            "nativeArthurUltimateImpactHurts": "0",
+            "nativeArthurUltimateKnockups": "0",
+            "nativeArthurUltimateMotionLeaves": "0",
+            "nativeArthurUltimateMotionSteps": "0",
+            "nativeArthurUltimateMotionUnsupported": "0",
+            "nativeArthurUltimatePlayerUnsupported": "",
+            "nativeArthurUltimateRootMs": "",
+            "nativeArthurUltimateRoots": "0",
+            "nativeArthurUltimateUnresolvedCd": "0",
+            "nativeArthurUltimateUnresolvedFlight": "0",
+            "nativeArthurUnsupportedAuras": "0",
+            "nativeBasicClip": "Spell3",
+            "nativeBasicClipSpeed": "1.3333333730697632",
+            "nativeHeroRegenAppliedHealth": "0",
+            "nativeHeroRegenPlayerAccumulatorMs": "594",
+            "nativeHeroRegenRequests": "0",
+            "nativeJungleVisuals": "[{\"id\":38,\"modelId\":\"jungle-9bdeeb15e97530af-n6278412968860268593\",\"pieces\":4,\"materialPolicy\":\"unlit-source-main-texture\",\"battleScale\":0.800000011920929,\"unresolvedPropertyClips\":0}]",
+            "nativeLogicDeltaMs": "66",
+            "nativeLogicFrames": "9",
+            "nativeNavigationContact": "false",
+            "nativeNavigationEntry": "",
+            "nativeNavigationReason": "",
+            "nativeNavigationResolved": "0",
+            "nativeNavigationSegmentEntries": "0",
+            "nativeNavigationStatus": "idle",
+            "nativeNavigationUnsupported": "0",
+            "nativePendingActorMs": "",
+            "nativePresentationAlpha": "opaque",
+            "nativeProjectileCards": "0",
+            "nativeProjectileVisual": "source-lod4-fresh-local-cutout",
+            "nativeRenderedActorHeights": "[{\"id\":21,\"y\":0},{\"id\":37,\"y\":0},{\"id\":38,\"y\":0}]",
+            "nativeS1Active": "false",
+            "nativeS1Casts": "0",
+            "nativeS1ExtraChildren": "0",
+            "nativeS1ExtraEmissions": "0",
+            "nativeS1ExtraFanouts": "0",
+            "nativeS1MainChildren": "0",
+            "nativeS1RemainingMs": "0",
+            "nativeSelectedBasicSkill": "16900",
+            "nativeStructureAppliedHurts": "0",
+            "nativeStructureCounterPolicy": "source-kind1-pvp16-true",
+            "nativeStructurePendingHurts": "0",
+            "nativeStructureQueuedHurts": "0",
+            "nativeStructureReleased": "0",
+            "nativeSunArrowBirths": "2",
+            "nativeSunArrowCandidateSubset": "known-heroes-configured-lane-and-jungle",
+            "nativeSunArrowCasts": "1",
+            "nativeSunArrowControlEntries": "1",
+            "nativeSunArrowHurts": "2",
+            "nativeSunArrowOutsideCandidateSubsetIds": "[]",
+            "nativeSunArrowRemovals": "1",
+            "nativeSunArrowSlowEntries": "0",
+            "nativeSunArrowUnsupported": "0",
+            "nativeUltimateMainMeshes": "0",
+            "nativeUltimateVisual": "source-lod4-prepared-main"
+          },
+          "controls": {
+            "jungleKey": "1660221:1",
+            "monsterHp": "38720",
+            "monsterId": "38",
+            "monsterMaxHp": "39200",
+            "monsterSourcePoint": "{\"x\":-15,\"z\":-17}",
+            "running": "false",
+            "targetHp": "9200",
+            "ultimate": "{\"rootsCreated\":1,\"releases\":1,\"cooldownStarts\":1,\"births\":2,\"motionSteps\":4,\"flightQueries\":4,\"burstQueries\":1,\"flightRequests\":2,\"burstRequests\":4,\"appliedHurts\":2,\"controlEntries\":1,\"controlLeaves\":0,\"slowEntries\":0,\"slowLeaves\":0,\"cameraRequests\":1,\"visibilityRequests\":6,\"secondaryAdds\":0,\"secondaryRemoves\":0,\"particleEnters\":0,\"particleLeaves\":0,\"removalRequests\":1,\"removals\":1,\"actionStops\":0,\"unsupportedChildren\":0,\"unsupportedReceivers\":0,\"rootPolicyRequests\":4,\"casts\":1,\"actionEntries\":8,\"receivers\":{\"pendingActions\":6,\"activeContexts\":6,\"activeControls\":1,\"activeSlowContributions\":0},\"snapshots\":[{\"castId\":1,\"sourceId\":21,\"rootMs\":594,\"rootEnded\":false,\"unsupported\":null,\"status\":\"ok\",\"diagnostics\":[],\"dispatches\":[],\"actors\":[{\"positionRaw\":{\"x\":-14880,\"y\":0,\"z\":-20000},\"forwardRaw\":{\"x\":1000,\"y\":0,\"z\":0},\"identity\":\"sun:1:2\",\"actorId\":2,\"removed\":true,\"removalRequested\":true},{\"positionRaw\":{\"x\":-14880,\"y\":1200,\"z\":-20000},\"forwardRaw\":{\"x\":1000,\"y\":0,\"z\":0},\"identity\":\"sun:1:3\",\"actorId\":3,\"removed\":false,\"removalRequested\":false}],\"childMs\":264,\"remainingChildMs\":12236,\"burstLocalMs\":66,\"childEnded\":false,\"actionStopRequested\":false}],\"candidateSubset\":\"known-heroes-configured-lane-and-jungle\",\"configuredJungleKeys\":[{\"id\":38,\"key\":\"1660221:1\"}],\"outsideCandidateSubsetIds\":[],\"auxiliaryActions\":0,\"slowContributions\":[],\"visionContributions\":[{\"targetId\":37,\"camp1Kind1\":1,\"camp2Kind1\":0,\"instances\":1},{\"targetId\":38,\"camp1Kind1\":1,\"camp2Kind1\":0,\"instances\":1}],\"profile\":\"frozen-observed-rate1-configured-spheres-Game-order-all-visible\"}"
+          }
+        }
+      },
+      {
+        "key": "1641:1",
+        "stage": "ready",
+        "receipt": {
+          "canvas": {
+            "engine": "three.js r186",
+            "nativeActorFrames": "0",
+            "nativeArthurAuraPercent": "0",
+            "nativeArthurAuraQueries": "0",
+            "nativeArthurBasicHits": "0",
+            "nativeArthurBasicHurts": "0",
+            "nativeArthurBasicQueries": "0",
+            "nativeArthurBasicUnsupported": "0",
+            "nativeArthurChargedAdmitted": "0",
+            "nativeArthurChargedAnimationRequests": "0",
+            "nativeArthurChargedBaseRequests": "0",
+            "nativeArthurChargedBonusRequests": "0",
+            "nativeArthurChargedFallbacks": "0",
+            "nativeArthurChargedQueryRequests": "0",
+            "nativeArthurChargedQueryTargets": "0",
+            "nativeArthurChargedQueryUnsupported": "0",
+            "nativeArthurChargedQueryWorkers": "0",
+            "nativeArthurChargedRejected": "0",
+            "nativeArthurChargedRootCount": "0",
+            "nativeArthurChargedRootMs": "",
+            "nativeArthurDashLeaves": "0",
+            "nativeArthurDashSteps": "0",
+            "nativeArthurDashUnsupported": "0",
+            "nativeArthurDirectPublications": "0",
+            "nativeArthurIndicator": "false",
+            "nativeArthurMarkAdds": "0",
+            "nativeArthurMarkDamageRequests": "0",
+            "nativeArthurMovementMs": "",
+            "nativeArthurMovementPercent": "0",
+            "nativeArthurOptimizedSearches": "0",
+            "nativeArthurP5Requests": "0",
+            "nativeArthurPassiveAppliedHeals": "0",
+            "nativeArthurPassiveAppliedHealth": "0",
+            "nativeArthurPassiveBaseContexts": "0",
+            "nativeArthurPassiveBoostContexts": "0",
+            "nativeArthurPassiveDeadRejected": "0",
+            "nativeArthurPassiveHealRequests": "0",
+            "nativeArthurPassivePrograms": "0",
+            "nativeArthurPassiveUnsupported": "0",
+            "nativeArthurPendingSelfRoots": "0",
+            "nativeArthurPlayerDashUnsupported": "",
+            "nativeArthurPlayerSilenced": "false",
+            "nativeArthurProjectionMisses": "0",
+            "nativeArthurProjectionSuccesses": "0",
+            "nativeArthurSilenceEntries": "0",
+            "nativeArthurSilenceLeaves": "0",
+            "nativeArthurUltimateCdStarts": "0",
+            "nativeArthurUltimateControls": "0",
+            "nativeArthurUltimateCounterContributions": "0",
+            "nativeArthurUltimateDirectRequests": "0",
+            "nativeArthurUltimateFieldBirths": "0",
+            "nativeArthurUltimateFieldHurts": "0",
+            "nativeArthurUltimateFieldQueries": "0",
+            "nativeArthurUltimateFieldUnsupported": "0",
+            "nativeArthurUltimateFields": "0",
+            "nativeArthurUltimateFlightInstalls": "0",
+            "nativeArthurUltimateFlightLandings": "0",
+            "nativeArthurUltimateFlightLeaves": "0",
+            "nativeArthurUltimateFlightUnsupported": "0",
+            "nativeArthurUltimateImpactHurts": "0",
+            "nativeArthurUltimateKnockups": "0",
+            "nativeArthurUltimateMotionLeaves": "0",
+            "nativeArthurUltimateMotionSteps": "0",
+            "nativeArthurUltimateMotionUnsupported": "0",
+            "nativeArthurUltimatePlayerUnsupported": "",
+            "nativeArthurUltimateRootMs": "",
+            "nativeArthurUltimateRoots": "0",
+            "nativeArthurUltimateUnresolvedCd": "0",
+            "nativeArthurUltimateUnresolvedFlight": "0",
+            "nativeArthurUnsupportedAuras": "0",
+            "nativeBasicClip": "",
+            "nativeBasicClipSpeed": "",
+            "nativeHeroRegenAppliedHealth": "0",
+            "nativeHeroRegenPlayerAccumulatorMs": "0",
+            "nativeHeroRegenRequests": "0",
+            "nativeJungleVisuals": "[{\"id\":38,\"modelId\":\"jungle-0e2aed099c4dca3b-n1797733255955219570\",\"pieces\":3,\"materialPolicy\":\"unlit-source-main-texture\",\"battleScale\":1,\"unresolvedPropertyClips\":0}]",
+            "nativeLogicDeltaMs": "0",
+            "nativeLogicFrames": "0",
+            "nativeNavigationContact": "false",
+            "nativeNavigationEntry": "",
+            "nativeNavigationReason": "",
+            "nativeNavigationResolved": "0",
+            "nativeNavigationSegmentEntries": "0",
+            "nativeNavigationStatus": "idle",
+            "nativeNavigationUnsupported": "0",
+            "nativePendingActorMs": "",
+            "nativePresentationAlpha": "opaque",
+            "nativeProjectileCards": "0",
+            "nativeProjectileVisual": "source-lod4-fresh-local-cutout",
+            "nativeRenderedActorHeights": "[{\"id\":21,\"y\":0},{\"id\":37,\"y\":0},{\"id\":38,\"y\":0}]",
+            "nativeS1Active": "false",
+            "nativeS1Casts": "0",
+            "nativeS1ExtraChildren": "0",
+            "nativeS1ExtraEmissions": "0",
+            "nativeS1ExtraFanouts": "0",
+            "nativeS1MainChildren": "0",
+            "nativeS1RemainingMs": "0",
+            "nativeSelectedBasicSkill": "16900",
+            "nativeStructureAppliedHurts": "0",
+            "nativeStructureCounterPolicy": "source-kind1-pvp16-true",
+            "nativeStructurePendingHurts": "0",
+            "nativeStructureQueuedHurts": "0",
+            "nativeStructureReleased": "0",
+            "nativeSunArrowBirths": "0",
+            "nativeSunArrowCandidateSubset": "known-heroes-configured-lane-and-jungle",
+            "nativeSunArrowCasts": "0",
+            "nativeSunArrowControlEntries": "0",
+            "nativeSunArrowHurts": "0",
+            "nativeSunArrowOutsideCandidateSubsetIds": "[]",
+            "nativeSunArrowRemovals": "0",
+            "nativeSunArrowSlowEntries": "0",
+            "nativeSunArrowUnsupported": "0",
+            "nativeUltimateMainMeshes": "0",
+            "nativeUltimateVisual": "source-lod4-prepared-main"
+          },
+          "controls": {
+            "jungleKey": "1641:1",
+            "monsterHp": "3500",
+            "monsterId": "38",
+            "monsterMaxHp": "3500",
+            "monsterSourcePoint": "{\"x\":-15,\"z\":-21.5}",
+            "running": "false",
+            "targetHp": "10000",
+            "ultimate": "{\"rootsCreated\":0,\"releases\":0,\"cooldownStarts\":0,\"births\":0,\"motionSteps\":0,\"flightQueries\":0,\"burstQueries\":0,\"flightRequests\":0,\"burstRequests\":0,\"appliedHurts\":0,\"controlEntries\":0,\"controlLeaves\":0,\"slowEntries\":0,\"slowLeaves\":0,\"cameraRequests\":0,\"visibilityRequests\":0,\"secondaryAdds\":0,\"secondaryRemoves\":0,\"particleEnters\":0,\"particleLeaves\":0,\"removalRequests\":0,\"removals\":0,\"actionStops\":0,\"unsupportedChildren\":0,\"unsupportedReceivers\":0,\"rootPolicyRequests\":0,\"casts\":0,\"actionEntries\":0,\"receivers\":{\"pendingActions\":0,\"activeContexts\":0,\"activeControls\":0,\"activeSlowContributions\":0},\"snapshots\":[],\"candidateSubset\":\"known-heroes-configured-lane-and-jungle\",\"configuredJungleKeys\":[{\"id\":38,\"key\":\"1641:1\"}],\"outsideCandidateSubsetIds\":[],\"auxiliaryActions\":0,\"slowContributions\":[],\"visionContributions\":[],\"profile\":\"frozen-observed-rate1-configured-spheres-Game-order-all-visible\"}"
+          }
+        }
+      },
+      {
+        "key": "166012:1",
+        "stage": "ready",
+        "receipt": {
+          "canvas": {
+            "engine": "three.js r186",
+            "nativeActorFrames": "0",
+            "nativeArthurAuraPercent": "0",
+            "nativeArthurAuraQueries": "0",
+            "nativeArthurBasicHits": "0",
+            "nativeArthurBasicHurts": "0",
+            "nativeArthurBasicQueries": "0",
+            "nativeArthurBasicUnsupported": "0",
+            "nativeArthurChargedAdmitted": "0",
+            "nativeArthurChargedAnimationRequests": "0",
+            "nativeArthurChargedBaseRequests": "0",
+            "nativeArthurChargedBonusRequests": "0",
+            "nativeArthurChargedFallbacks": "0",
+            "nativeArthurChargedQueryRequests": "0",
+            "nativeArthurChargedQueryTargets": "0",
+            "nativeArthurChargedQueryUnsupported": "0",
+            "nativeArthurChargedQueryWorkers": "0",
+            "nativeArthurChargedRejected": "0",
+            "nativeArthurChargedRootCount": "0",
+            "nativeArthurChargedRootMs": "",
+            "nativeArthurDashLeaves": "0",
+            "nativeArthurDashSteps": "0",
+            "nativeArthurDashUnsupported": "0",
+            "nativeArthurDirectPublications": "0",
+            "nativeArthurIndicator": "false",
+            "nativeArthurMarkAdds": "0",
+            "nativeArthurMarkDamageRequests": "0",
+            "nativeArthurMovementMs": "",
+            "nativeArthurMovementPercent": "0",
+            "nativeArthurOptimizedSearches": "0",
+            "nativeArthurP5Requests": "0",
+            "nativeArthurPassiveAppliedHeals": "0",
+            "nativeArthurPassiveAppliedHealth": "0",
+            "nativeArthurPassiveBaseContexts": "0",
+            "nativeArthurPassiveBoostContexts": "0",
+            "nativeArthurPassiveDeadRejected": "0",
+            "nativeArthurPassiveHealRequests": "0",
+            "nativeArthurPassivePrograms": "0",
+            "nativeArthurPassiveUnsupported": "0",
+            "nativeArthurPendingSelfRoots": "0",
+            "nativeArthurPlayerDashUnsupported": "",
+            "nativeArthurPlayerSilenced": "false",
+            "nativeArthurProjectionMisses": "0",
+            "nativeArthurProjectionSuccesses": "0",
+            "nativeArthurSilenceEntries": "0",
+            "nativeArthurSilenceLeaves": "0",
+            "nativeArthurUltimateCdStarts": "0",
+            "nativeArthurUltimateControls": "0",
+            "nativeArthurUltimateCounterContributions": "0",
+            "nativeArthurUltimateDirectRequests": "0",
+            "nativeArthurUltimateFieldBirths": "0",
+            "nativeArthurUltimateFieldHurts": "0",
+            "nativeArthurUltimateFieldQueries": "0",
+            "nativeArthurUltimateFieldUnsupported": "0",
+            "nativeArthurUltimateFields": "0",
+            "nativeArthurUltimateFlightInstalls": "0",
+            "nativeArthurUltimateFlightLandings": "0",
+            "nativeArthurUltimateFlightLeaves": "0",
+            "nativeArthurUltimateFlightUnsupported": "0",
+            "nativeArthurUltimateImpactHurts": "0",
+            "nativeArthurUltimateKnockups": "0",
+            "nativeArthurUltimateMotionLeaves": "0",
+            "nativeArthurUltimateMotionSteps": "0",
+            "nativeArthurUltimateMotionUnsupported": "0",
+            "nativeArthurUltimatePlayerUnsupported": "",
+            "nativeArthurUltimateRootMs": "",
+            "nativeArthurUltimateRoots": "0",
+            "nativeArthurUltimateUnresolvedCd": "0",
+            "nativeArthurUltimateUnresolvedFlight": "0",
+            "nativeArthurUnsupportedAuras": "0",
+            "nativeBasicClip": "",
+            "nativeBasicClipSpeed": "",
+            "nativeHeroRegenAppliedHealth": "0",
+            "nativeHeroRegenPlayerAccumulatorMs": "0",
+            "nativeHeroRegenRequests": "0",
+            "nativeJungleVisuals": "[{\"id\":38,\"modelId\":\"jungle-68956d39ba325add-4653355871739316409\",\"pieces\":6,\"materialPolicy\":\"unlit-source-main-texture\",\"battleScale\":1,\"unresolvedPropertyClips\":6}]",
+            "nativeLogicDeltaMs": "0",
+            "nativeLogicFrames": "0",
+            "nativeNavigationContact": "false",
+            "nativeNavigationEntry": "",
+            "nativeNavigationReason": "",
+            "nativeNavigationResolved": "0",
+            "nativeNavigationSegmentEntries": "0",
+            "nativeNavigationStatus": "idle",
+            "nativeNavigationUnsupported": "0",
+            "nativePendingActorMs": "",
+            "nativePresentationAlpha": "opaque",
+            "nativeProjectileCards": "0",
+            "nativeProjectileVisual": "source-lod4-fresh-local-cutout",
+            "nativeRenderedActorHeights": "[{\"id\":21,\"y\":0},{\"id\":37,\"y\":0},{\"id\":38,\"y\":0}]",
+            "nativeS1Active": "false",
+            "nativeS1Casts": "0",
+            "nativeS1ExtraChildren": "0",
+            "nativeS1ExtraEmissions": "0",
+            "nativeS1ExtraFanouts": "0",
+            "nativeS1MainChildren": "0",
+            "nativeS1RemainingMs": "0",
+            "nativeSelectedBasicSkill": "16900",
+            "nativeStructureAppliedHurts": "0",
+            "nativeStructureCounterPolicy": "source-kind1-pvp16-true",
+            "nativeStructurePendingHurts": "0",
+            "nativeStructureQueuedHurts": "0",
+            "nativeStructureReleased": "0",
+            "nativeSunArrowBirths": "0",
+            "nativeSunArrowCandidateSubset": "known-heroes-configured-lane-and-jungle",
+            "nativeSunArrowCasts": "0",
+            "nativeSunArrowControlEntries": "0",
+            "nativeSunArrowHurts": "0",
+            "nativeSunArrowOutsideCandidateSubsetIds": "[]",
+            "nativeSunArrowRemovals": "0",
+            "nativeSunArrowSlowEntries": "0",
+            "nativeSunArrowUnsupported": "0",
+            "nativeUltimateMainMeshes": "0",
+            "nativeUltimateVisual": "source-lod4-prepared-main"
+          },
+          "controls": {
+            "jungleKey": "166012:1",
+            "monsterHp": "8806",
+            "monsterId": "38",
+            "monsterMaxHp": "8806",
+            "monsterSourcePoint": "{\"x\":-15,\"z\":-17}",
+            "running": "false",
+            "targetHp": "10000",
+            "ultimate": "{\"rootsCreated\":0,\"releases\":0,\"cooldownStarts\":0,\"births\":0,\"motionSteps\":0,\"flightQueries\":0,\"burstQueries\":0,\"flightRequests\":0,\"burstRequests\":0,\"appliedHurts\":0,\"controlEntries\":0,\"controlLeaves\":0,\"slowEntries\":0,\"slowLeaves\":0,\"cameraRequests\":0,\"visibilityRequests\":0,\"secondaryAdds\":0,\"secondaryRemoves\":0,\"particleEnters\":0,\"particleLeaves\":0,\"removalRequests\":0,\"removals\":0,\"actionStops\":0,\"unsupportedChildren\":0,\"unsupportedReceivers\":0,\"rootPolicyRequests\":0,\"casts\":0,\"actionEntries\":0,\"receivers\":{\"pendingActions\":0,\"activeContexts\":0,\"activeControls\":0,\"activeSlowContributions\":0},\"snapshots\":[],\"candidateSubset\":\"known-heroes-configured-lane-and-jungle\",\"configuredJungleKeys\":[{\"id\":38,\"key\":\"166012:1\"}],\"outsideCandidateSubsetIds\":[],\"auxiliaryActions\":0,\"slowContributions\":[],\"visionContributions\":[],\"profile\":\"frozen-observed-rate1-configured-spheres-Game-order-all-visible\"}"
+          }
+        }
+      }
+    ],
+    "warningsAndErrors": []
+  },
+  "remainingRequirements": [
+    "Normal-match camp startup/born activation/availability, AI/attack/loot/leash/respawn and objective evolution remain incomplete.",
+    "Configured Sphere policy is distinct from actual query-selected installed shape; causal installer remains unresolved.",
+    "Body shader, animation controller/property channels, camera/vision and current property overrides remain incomplete.",
+    "Source camera research does not establish effectiveSkillPIP setting or screen rectangle; no inferred ordinary Watch routing was added.",
+    "No comprehensive version-bound native/browser core-gameplay fidelity audit has passed."
+  ]
+}

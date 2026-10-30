@@ -1,0 +1,80 @@
+{
+  "recordedUtc": "2026-10-27T22:44:35.144203+00:00",
+  "goalStatus": "active",
+  "fullFidelityDemonstrated": false,
+  "target": {
+    "apkVersion": "12.1.1.6",
+    "apkSha256": "1704febca36a0540b23780a7cf76bba5af9fff37f846444b4f8b55be11387e6f",
+    "runtimeResourceQualification": "Startup auto-updated assets to.7; selected retained code/meta and specifically compared tables match.6. No battle capture is claimed."
+  },
+  "checks": {
+    "npmTest": {
+      "passed": 126,
+      "failed": 0
+    },
+    "npmRunBuild": "passed; existing large-chunk warning remains",
+    "publisherImages": "27 retained hashes passed",
+    "browserErrorLogs": "No errors in current playable and HIGH inspector checks"
+  },
+  "browserChecks": [
+    "Native3D scene and native HP/font render without asset errors.",
+    "Explicit native camera height0/adaptationfalse scenario renders (not an active native battle match).",
+    "Native Basic/Intermediate/Advanced groups and bShowID ordering visible.",
+    "Purchase updates native inventory and dependent recipe prices while preserving canonical button artwork.",
+    "Vision category collapses empty groups to a single Basic section.",
+    "HIGH source-lightmap inspector renders with no graphics errors."
+  ],
+  "cameraChoice": {
+    "height": 0,
+    "screenAdaptationEnabled": false,
+    "extraHeight": 0,
+    "nativeActiveBattleSettingsObserved": false
+  },
+  "sourceHashes": {
+    "src/game.ts": "cb2793977c403deae7cb81cc27a07d8575c0a1cb3ab634aba869cfad48328858",
+    "src/heroes.ts": "02e51b53d3f8125dfbd623d63d812341eb899ed41c3e7b6e23cdf13b1d9d1028",
+    "src/native-equipment-shop.ts": "92255f6a828fe70924f88b6ab749607f20b3fa609e26cb892d573f48dd81763b",
+    "src/native-equipment-shop.css": "e303ed1a495627ac111e37c96691141f758c8dfe9c3a238b15ca317691d48581",
+    "src/native-equipment-layout.ts": "9f36c72bc612f95fab5ec97b293f9e8c67d9e19d800931daf0edd293526db25f",
+    "src/native-shop-tier-policy.ts": "eb4f33df93a4fdca22d4fafaa4915a27f3576f065c8cdd35858a19744208eaea",
+    "src/native-overhead.ts": "1119620771ed54c5c5349144049f14404428c34ebfcccf6132b28ab6f8dac922",
+    "src/native-overhead-profile.ts": "92451d8789c28175d2ea0cc661ba5aeff71c39aa7a723f67c7ac4ea18d4202bf",
+    "src/native-nonhero-overhead.ts": "5dc4170059aeacbb5603b736fde551931e93ade10e5c4a8e1606477aa38a27b7",
+    "src/native-overhead-font.ts": "ed5ae670d734655e0c7f5b50b12c5643c703b478a5277414311deb61d599ca94",
+    "src/native-hero-energy.ts": "01d41db2a1453fdcbbf52c8645a21936d0c7020708a398aaa7e03ffb769ad67d",
+    "src/native-equipment-pools.ts": "911b7a683521278e4b8b4a613dd2c94d0f7eb39a512908b53ce4b161e23a130d",
+    "src/native-camera-profile.ts": "65a76f49c9aa39f5ae072e456b32dc2fab037786089426b496f9f71913a1cfb3",
+    "src/native-battlefield.ts": "f9dac4a61aab9c158a7db16f4fa5f9ef7a6715032880076e1913bda19c7228e5",
+    "src/native-beam-timing.ts": "bdbf901896cb8c2d0158a791281e5ce0799fd372a6a854ac2bff7a123f68e8fc",
+    "public/reference/native-equipment/stat-application.json": "aed277211cbffa17f4e44093bf7a1fc3257a17ad54a347133a4ccd933940a0c8",
+    "public/reference/native-equipment-layout/tier-policy.json": "2c0eed61529c03a6a9d84862270fd1367afeeb187121f2e4227d4fcb21dc8be8",
+    "public/reference/native-equipment-layout/tier-title-localization.json": "3d4a3ed5ad0cae434792c8cfdc721d7577d9c8da00d7663ebb0ce18162c1fdf5",
+    "public/reference/native-hud-overhead/render-profile.json": "22e08dea5f89d1887782ad0407f78dcdda4cd74bdfd770a09aa8fff0ded9632b",
+    "public/reference/native-hud-overhead/nonhero-policy.json": "fcb8ab13b6c5ad00bab882769cd41d585a232d272703fee51d32b06db6e758c5",
+    "public/reference/native-hud-overhead/energy-policy.json": "a656ef5a219f877be385f57e60d39c5d2ee1fe35f42b2b617e64b06dccb0f111",
+    "public/reference/native-camera/profile.json": "a2b6240542e24f2fc501db8cde3cb33466f3e904ae62f6aa0f182834799234c7",
+    "docs/native-beam-clock.json": "859f32e0fa7fd9b6529a64079154c5232c827603773090add640a0514c7d958b"
+  },
+  "screenshots": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/native-equipment-tier-layout.png",
+      "sha256": "4d678c1e47c06e543093d5ac441f7ced31aacd0d61a9a99ab6b7733645fe3edb"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/native-camera-overhead-default.png",
+      "sha256": "eb4c4c76224c32e0c35b0f30fef876729bb7043b83dc9987656fa97828f2f23c"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/native-high-lightmap.png",
+      "sha256": "d32cac8100e49af25da32605b613d15e1a8595d49c6b6686c6de3761f5ee895a"
+    }
+  ],
+  "knownGaps": [
+    "Actual game legal/birth-year gate remains pending separate user authorization; no game terms accepted.",
+    "Movement base-property callback/clock join, native world metric and active wrapper installation remain open.",
+    "Full damage/target/skill/navigation/animation/AI and mode eligibility/pricing/passives remain incomplete.",
+    "Native HP visibility/ticks/deduction/shield/XP/mana widgets and exact Unity glyph rasterization remain separate.",
+    "Conditional Aid title mode, equal-showID native sort tie order and nonreference-aspect full-form calibration remain open.",
+    "Online/accounts/persistence and complete roster/screens are unimplemented."
+  ]
+}

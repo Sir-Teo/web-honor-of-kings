@@ -1,0 +1,204 @@
+{
+  "scope": "Original ARM64 method bodies plus passive process bytes; no gameplay execution trace.",
+  "version": {
+    "apkVersion": "12.1.1.6",
+    "runtimeEffectiveAssets": "Startup log records automatic 12.1.1.6\u219212.1.1.7 patch merge; active asset version not assumed identical to APK.",
+    "librarySha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86",
+    "metadataSha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+    "activeFilesMatchRetainedLibraryAndMetadata": true
+  },
+  "registration": {
+    "loadBias": "0x714e820000",
+    "callbackPointerRva": "0xf7c8d38",
+    "callbackRva": "0x3cbd264",
+    "codeRegistrationRva": "0xefd0c40",
+    "metadataRegistrationRva": "0xefd0cc8",
+    "modules": 105,
+    "allModuleMethodCountsSum": 363028,
+    "selectedMappedMethods": 248179,
+    "selectedNonzeroMethods": 239121
+  },
+  "formula": {
+    "normalCameraOffset": "componentMultiply(-direction*(currentZoom+additionZoom), nonUniformAxisRates)",
+    "thirdPersonOffset": "-direction*(currentZoom+additionZoom)*uniformZoomRate",
+    "inputDirection": "Quaternion/TransformDirection-rotated native Vector3.forward; base forward=(0,0,1), right=(1,0,0).",
+    "isotropicOriginalGameSettings": "GetNonUniformCameraHeightRateValue returns (r,r,r), where r=selectedBaseRate+conditionalExtraHeight. CameraSystem additionally applies AGE zoom scalar.",
+    "serializedRawZoom": 18,
+    "serializedPitchDegrees": 42,
+    "serializedFovDegrees": 30,
+    "verifiedGameplayFollowDistance": null,
+    "conditionalExamples": [
+      {
+        "conditions": "unit direction, zero additionZoom, all axes1, unit enclosing transform, original method path",
+        "distance": 18,
+        "offset": [
+          0,
+          12.044350914459448,
+          -13.376606858593096
+        ]
+      },
+      {
+        "conditions": "same conditions with all axes1.2",
+        "distance": 21.6,
+        "offset": [
+          0,
+          14.453221097351339,
+          -16.051928230311717
+        ]
+      }
+    ],
+    "zoomInitialization": "Original Start at0x480a49c..0x480a4b0 copies settings.zoom.defualtZoom into currentZoom; updates clamp to configuredmin/max."
+  },
+  "fieldOffsets": {
+    "currentZoom": "0xa0",
+    "additionZoom": "0xa4",
+    "uniformZoomRate": "0xa8",
+    "nonUniformX": "0xb0",
+    "nonUniformY": "0xb8",
+    "nonUniformZ": "0xc0",
+    "rotationOffset": "0xc8",
+    "currentRotation": "0x1a8",
+    "additionRotation": "0x1b4",
+    "thirdPersonFlag": "0x1d0"
+  },
+  "nativeMethodRvas": {
+    "Moba_Camera.GetCameraOffsetLocalPosition": "0x48107f0",
+    "Moba_Camera.CalculateCameraUpdates": "0x480f1c8",
+    "vectorTimesScalarHelper": "0xc329cb4",
+    "componentMultiplyHelper": "0x4817a20",
+    "Moba_Camera.SetGameSettingParam": "0x480bf24",
+    "Moba_Camera.ctor": "0x481763c",
+    "GameSettings.GetCameraHeightRateValue": "0x5901640",
+    "GameSettings.GetNonUniformCameraHeightRateValue": "0x5901500",
+    "GameSettings.cctor": "0x580ea40",
+    "CameraSystem.GetNonUniformZoomRate": "0x5afae84",
+    "Moba_Camera.Start": "0x4809f50"
+  },
+  "runtimeOriginalSettings": {
+    "baseRateFieldOffsets": [
+      "0x84",
+      "0x88",
+      "0x8c",
+      "0x90"
+    ],
+    "baseRateValues": [
+      1.2000000476837158,
+      1.2000000476837158,
+      1.0,
+      1.2000000476837158
+    ],
+    "cameraHeightSelectionAtLegalGate": 0,
+    "selectionIsGameplayCameraObservation": false
+  },
+  "movement": {
+    "heroRawSpeeds": {
+      "166": 3850,
+      "142": 3600,
+      "169": 3700
+    },
+    "verifiedRawToWorldPerSecond": null,
+    "SGC.NtfUpdateRunAnimPlaySpeed": "RVA0x60715d0 multiplies callback float by4 before ActorLinker.set_MoveSpeed; animator callback, not table movement-unit conversion.",
+    "MoveComponent.SetMoveSpeed": "RVA0x6adde00 stores supplied float into nested object; no raw-unit conversion proved.",
+    "ResHeroCfgInfoWrapper.get_iBaseSpeed": "RVA0x579cba8 reads raw int; no world-unit conversion proved."
+  },
+  "limits": [
+    "Original method bodies contain patch/override guards; presence of fallback code is not proof of active gameplay branch.",
+    "No battle scene exists at the retained legal gate, so no active Moba_Camera instance was observed.",
+    "Serialized settings omit private axis rates; native constructor initializes1, later setting methods can override them.",
+    "Current/addition zoom, AGE rates, device/settings extras, outer transforms and patch overrides must be resolved before claiming one gameplay follow distance.",
+    "Quaternion-rotation and unit-parent conditional numerical examples are calculated implications, not observed battle camera positions.",
+    "Native scene integer position/1000 matches do not prove hero movement speed/1000."
+  ],
+  "artifacts": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/il2cpp-registrations.bin",
+      "bytes": 384,
+      "sha256": "dc6b0b49b3b882dd8d6b9e17dd647fd1b6767932e8bba49b43f5e49a3fae60a9"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/il2cpp-module-pointers.bin",
+      "bytes": 840,
+      "sha256": "8ff753181669138b8ddafe624f93a389a82b6a78942ba0daea8fe16c30418dbc"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/il2cpp-codegen-modules.json",
+      "bytes": 22800,
+      "sha256": "ea17fc6a2c649bbf03698cc62c5de75087112f34170a9e7b64dc62e88d1eb8e7"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/moba-camera-method-pointers.bin",
+      "bytes": 1040,
+      "sha256": "a1b539b9542012f1c8456add0f469b441bb9eafe4f02e889cdff0dc01444dc65"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/moba-native-fieldoffset-arrays.bin",
+      "bytes": 680,
+      "sha256": "bbb32ba50d2d4f41054f3b86d6df069582c70f4ba9086eae9eabdeee635166b3"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/game-settings-camera-rate-statics.bin",
+      "bytes": 32,
+      "sha256": "857e0ba0a2eed9da45950c8059e8afbf2e192bd06648010053f0ac4e70ee5092"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/game-settings-camera-height-selection.bin",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/vector3-right-forward.bin",
+      "bytes": 24,
+      "sha256": "5814df331dc8bd3383f86337d24943ef58a1eb3eaf735c6c73083d88b38a45d8"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/native-method-map.sqlite",
+      "bytes": 45027328,
+      "sha256": "97082516b9751c15353a17434226d1a9200f3355713bdd5e7934c45e6180e1bd"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/runtime-pointer-slots.sqlite",
+      "bytes": 24350720,
+      "sha256": "04774e396beb2fb619bbb022973e3a7e22654477c98848d0f7db8b7facd29d75"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/moba-camera-static-instructions.json",
+      "bytes": 58084,
+      "sha256": "abf8854ac1c654dce7aaf7b2fc83c1c71d46f99e86d9a999d13b3fa982c6035a"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/moba-camera-calibration-instructions.json",
+      "bytes": 80164,
+      "sha256": "baefde251708cb3d446dbcea3e58d0f4496af5f74057085fcd979de017f0beda"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/camera-system-calibration-instructions.json",
+      "bytes": 50778,
+      "sha256": "65ae758916a1a64199eed55341755693d7145f23589c3e07aacc7d1aad76475d"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/game-settings-camera-instructions.json",
+      "bytes": 28395,
+      "sha256": "b0ed0d8e4e9461ccab991e3dd620742b8053eaf0ecb10930589a90d291e232a3"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/game-settings-cctor-instructions.json",
+      "bytes": 25828,
+      "sha256": "a1dd301c79cc1eaef6e38f99042876ee9b74c748fdc1a6c1b4241a5a36a50949"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/camera-helper-instructions.json",
+      "bytes": 122229,
+      "sha256": "a449ebdd8d7de770581838242a7259e6dd2b2422f734fee6164df02070a7c2f6"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/movement-linker-caller.json",
+      "bytes": 4172,
+      "sha256": "def4ab0452c4b1196140b5efee4cc71ed7157415e1b39729db2549ef199f03de"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/movement-camera-slot-references.json",
+      "bytes": 1227,
+      "sha256": "058aaab533da434f36051d66a63fe105be1de17ce71d08dfdba6ec7bdbaf3548"
+    }
+  ]
+}

@@ -1,0 +1,556 @@
+{
+  "checkpoint": "Hou Yi16930 owned gameplay root/child/receiver/actor integration",
+  "createdAt": "2026-10-29T17:15:54.585719+00:00",
+  "status": "Active core-gameplay goal; full fidelity remains unfulfilled",
+  "target": {
+    "version": "12.1.1.6",
+    "revision": 5193994,
+    "runtimeQualification": "Frozen patched practice observation; resource/NoCD qualifications retained in source observation proof"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "6b026faea4cfb19e30441b8d2e0e993bba6550eaabe0039796151cd552e9e17b",
+      "bytes": 27113
+    },
+    {
+      "path": "docs/browser-hou-yi-16930-receivers.md",
+      "sha256": "d700f2115061c93d394f4abd2261936701642275889592ce429de1402278c0bb",
+      "bytes": 8269
+    },
+    {
+      "path": "docs/fidelity.md",
+      "sha256": "84272a584d4a3a1385c16f3c433341d1e05525accf38ae689812e6d340690ed1",
+      "bytes": 78640
+    },
+    {
+      "path": "docs/native-browser-hou-yi-ultimate.md",
+      "sha256": "db124b086b079ebe2715c837bb083407ad3f167ab5c4e1d28bc0056e7a3b4cb1",
+      "bytes": 4601
+    },
+    {
+      "path": "docs/native-hou-yi-16930-cleanup.md",
+      "sha256": "f9e8ca0a04c04b1090b5cdc3ba0bd1846d1def65363a8d6523d8886f03a3ee9c",
+      "bytes": 9708
+    },
+    {
+      "path": "docs/native-hou-yi-16930-flight.md",
+      "sha256": "7a5d5a2708bf7bcdb674a6492816b632fdd16659871ab7dd9f80afecea69c6a5",
+      "bytes": 8533
+    },
+    {
+      "path": "docs/native-hou-yi-16930-geometry.md",
+      "sha256": "40d07d0139e9cebcef8348dd737f5b163ebeabab07cd56727803709cf5351f63",
+      "bytes": 6063
+    },
+    {
+      "path": "docs/native-hou-yi-16930-impact.md",
+      "sha256": "92ebce199de02909ab700a17256d4117a30a6473b0e864705c80b034d2799cee",
+      "bytes": 7666
+    },
+    {
+      "path": "docs/native-hou-yi-16930-native-observation.md",
+      "sha256": "5cc1f9f12e5ac8569d949f956d48cabc3ad6db3f4fa1bdabc137a3913ac8d814",
+      "bytes": 6180
+    },
+    {
+      "path": "docs/native-hou-yi-16930-receiver-expiry.md",
+      "sha256": "ef3351397a0e22eb00ec78c671a8cf2977421618c9210316e8137adda686809d",
+      "bytes": 2525
+    },
+    {
+      "path": "docs/native-hou-yi-16930-root.md",
+      "sha256": "5f69a3d6941268877d15cdcaf0895362fce21e8dcdbfec2897ff14934f8540ae",
+      "bytes": 6444
+    },
+    {
+      "path": "docs/native-hou-yi-16930-secondary-effects.md",
+      "sha256": "18227620ef66bf8c4e37ad32047c823357ce74465c37ee9ac35c90ea1b20ac71",
+      "bytes": 8254
+    },
+    {
+      "path": "src/browser-hou-yi-16930-receivers.ts",
+      "sha256": "15bd767bb67f310bd85c32441d792459cc7035aff1e087e999cc60e3246952d5",
+      "bytes": 13250
+    },
+    {
+      "path": "src/browser-hou-yi-16930-root.ts",
+      "sha256": "b1a214dd9de8dfc132c38a461f05401e5464077c2b362fd2f0ba0568e6e00965",
+      "bytes": 7166
+    },
+    {
+      "path": "src/browser-hou-yi-16930-runtime.ts",
+      "sha256": "cc40e28bc197f6e798f526911a154a0779412e368e68b1245de34e448dc9ff0e",
+      "bytes": 8424
+    },
+    {
+      "path": "src/browser-hou-yi-16930.ts",
+      "sha256": "c53e580e51ad7247ee2cb7d1a2967791c24d633ba9019017000c3bb38df4b710",
+      "bytes": 15566
+    },
+    {
+      "path": "src/browser-native-frame-clock.ts",
+      "sha256": "ab56a773b914d51c41a6cebc781b679abe809244fabc37e88f1b820f997183ee",
+      "bytes": 3146
+    },
+    {
+      "path": "src/game.ts",
+      "sha256": "a281bf862240b97729a98c0cb4fa94be1f574e76c3f2b0baa2b949a2c9e2c22e",
+      "bytes": 271910
+    },
+    {
+      "path": "src/native-animation.ts",
+      "sha256": "f54d1e9692b61648bef2d0e97779d269be49b8f7457a1ec2e3fb728f2dfcf33b",
+      "bytes": 14487
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "3e3181b4536d3e2c78afdd84e03b5d086359d02de84e18b46b63331df0473b2f",
+      "bytes": 35766
+    },
+    {
+      "path": "src/native-hou-yi-16930-cleanup-profile.ts",
+      "sha256": "826f8c3e1ec5b666ca44e52a475b5a555fa8c30aaad4c78190986d71186183d9",
+      "bytes": 1983
+    },
+    {
+      "path": "src/native-hou-yi-16930-cleanup.ts",
+      "sha256": "6f6c6cebdda4258ec86662d4f0196ddf37e5092d1d7a6596712d8aad9ff4406a",
+      "bytes": 1666
+    },
+    {
+      "path": "src/native-hou-yi-16930-flight-profile.ts",
+      "sha256": "62e6c39599f61444751e0f0646a02325504f0c0a54e9051208b8db3dacd05231",
+      "bytes": 18043
+    },
+    {
+      "path": "src/native-hou-yi-16930-flight.ts",
+      "sha256": "b0b150bfb198c28e6fd0be11b5e0f4faf201afc2ebb982b8ef7e9fde1d736975",
+      "bytes": 9455
+    },
+    {
+      "path": "src/native-hou-yi-16930-geometry-profile.ts",
+      "sha256": "6794ce81fa4bfd34628863843ac9e5aac70a1997c5e07a02e3740aaa76e6ddd7",
+      "bytes": 200
+    },
+    {
+      "path": "src/native-hou-yi-16930-geometry.ts",
+      "sha256": "d18b029dad21e4c2ab61a9b327fb93d28d9bd883abcb774f132ac1beba6f3415",
+      "bytes": 10586
+    },
+    {
+      "path": "src/native-hou-yi-16930-impact-profile.ts",
+      "sha256": "55dc849277f7c5b74c14d7daa0947bf147b00c8590cd60df02e96f4cdeff3fba",
+      "bytes": 1245
+    },
+    {
+      "path": "src/native-hou-yi-16930-impact.ts",
+      "sha256": "bc33d12812ae04b122945d632148e92dcaa4b97ff6fdb376a804a11397b19bdf",
+      "bytes": 3651
+    },
+    {
+      "path": "src/native-hou-yi-16930-observation-source.ts",
+      "sha256": "c17b3a494ad3ec15345b86b5ceeb0cf849f3c2a7471d49b156b3667a71600db4",
+      "bytes": 215
+    },
+    {
+      "path": "src/native-hou-yi-16930-observed-profile.ts",
+      "sha256": "47244965a3edb530d9a4e5308c14b0d8a13986a37f4be0ec81f78c7406cd5d87",
+      "bytes": 612
+    },
+    {
+      "path": "src/native-hou-yi-16930-receivers-profile.ts",
+      "sha256": "3284e866a950f6e6eab76f92e3db09e59b72a66a40fc14769d3bc4816d5e4a65",
+      "bytes": 3013
+    },
+    {
+      "path": "src/native-hou-yi-16930-receivers.ts",
+      "sha256": "75b5314a8cab8bfc927afbdc3e6af282adad852d67beff0e33db891bf55a1d38",
+      "bytes": 3581
+    },
+    {
+      "path": "src/native-hou-yi-16930-root-profile.ts",
+      "sha256": "aa3cacc7ae02f57ac17070d9586983664ac9e76ac48ce1b8d6d56b7d4e6fff8f",
+      "bytes": 1399
+    },
+    {
+      "path": "src/native-hou-yi-16930-secondary-effects-profile.ts",
+      "sha256": "dd31f5e0f4d33733fdd7d8cdeee4bf056e15f05e29b8a47b77d949030ad1f21a",
+      "bytes": 218
+    },
+    {
+      "path": "src/native-hou-yi-16930-secondary-effects.ts",
+      "sha256": "6e2f8136b9cfdcda9542dacfcbfeb07e4f133e071d9a4b43a6c906b798820da7",
+      "bytes": 9359
+    },
+    {
+      "path": "src/native-layout.ts",
+      "sha256": "197a6fcace0feec4e7fc524c57090d6fd3ee6d7f44553f6d94e46b2ca313d1c6",
+      "bytes": 15623
+    },
+    {
+      "path": "tests/browser-hou-yi-16930-game.test.mjs",
+      "sha256": "42158d4e39ba94fb71a3d467dc8b83fea9f7b900871921a6b55213889b22f1ae",
+      "bytes": 10125
+    },
+    {
+      "path": "tests/browser-hou-yi-16930-receivers.test.mjs",
+      "sha256": "d43a408b8b6804e7f39a5cf3f18c26d6e7ae5b1eb2c9e5a30c614de9d4bd3a20",
+      "bytes": 12728
+    },
+    {
+      "path": "tests/browser-hou-yi-16930-root.test.mjs",
+      "sha256": "d1bd9c09a60cbc3a5dadb661931c5f654acd0c84676a9603356d18a674e46c15",
+      "bytes": 6811
+    },
+    {
+      "path": "tests/browser-hou-yi-16930.test.mjs",
+      "sha256": "34f8d2c453708f430af4c7e60cfdbe38cc77901d4a34def2b3e75c70c9268b27",
+      "bytes": 9006
+    },
+    {
+      "path": "tests/browser-skill-rank-cooldown.test.mjs",
+      "sha256": "587d774df256f2d264ed509e941cfbdd00daa9cfc9c96be7a819d9db8865d750",
+      "bytes": 2457
+    },
+    {
+      "path": "tests/game.test.mjs",
+      "sha256": "7a98aeda5a40dfe886563b18140fdac3f2848fb673ea0934745b6b07b4c88539",
+      "bytes": 60598
+    },
+    {
+      "path": "tests/native-hou-yi-16930-cleanup.test.mjs",
+      "sha256": "bf5b2c1cd3c1debd1f82272fd7213fac0a0cac3f0d78c44a708457924c1c46c7",
+      "bytes": 3889
+    },
+    {
+      "path": "tests/native-hou-yi-16930-flight.test.mjs",
+      "sha256": "8eb28da07d9a29ae1a3f3217f1dbd86bee4918179e887a3f6ed0282174d34d1e",
+      "bytes": 6829
+    },
+    {
+      "path": "tests/native-hou-yi-16930-geometry.test.mjs",
+      "sha256": "1c75397bf2f686a1379743996284d1473d38120b4880094ad9096022664110fc",
+      "bytes": 6848
+    },
+    {
+      "path": "tests/native-hou-yi-16930-impact.test.mjs",
+      "sha256": "79048c6deb475384fd8dee1c5eb43e2141362b995086282d3d5b7556b3102fbf",
+      "bytes": 5509
+    },
+    {
+      "path": "tests/native-hou-yi-16930-native-observation.test.mjs",
+      "sha256": "7b298970fc1c5cdd4991e1320c4bbcca304963dcc429a6bc28d0b46c1dfc9a37",
+      "bytes": 5437
+    },
+    {
+      "path": "tests/native-hou-yi-16930-secondary-effects.test.mjs",
+      "sha256": "d0d0d5144fc5cbede1f201ad8154f855a9ea05422ef1522e00cf34e9c8ed740a",
+      "bytes": 8256
+    },
+    {
+      "path": "tools/interaction/build-hou-yi-ultimate-scene.mjs",
+      "sha256": "04ce192594f7427be70709567de60f93ea417f8801e4138726b4a5ce316f1db7",
+      "bytes": 568
+    },
+    {
+      "path": "tools/interaction/hou-yi-ultimate-scene.html",
+      "sha256": "581ec4cf85017d22600a1084f983b5d5af6bc243aed7f8204cd43ea3c72de737",
+      "bytes": 1448
+    },
+    {
+      "path": "tools/interaction/hou-yi-ultimate-scene.ts",
+      "sha256": "df3f3569df28fe85427f9da3ad80a5b2a56f848c540e731ed3db062a6b5471e3",
+      "bytes": 5608
+    },
+    {
+      "path": "tools/reference/build_browser_hou_yi_ultimate_checkpoint.py",
+      "sha256": "7a930e2e257c726a2dba5582b2f119704fa5d83da3654cd510c8d21250b3f5a5",
+      "bytes": 6548
+    }
+  ],
+  "sealedProofs": [
+    {
+      "path": "public/reference/native-combat/hou-yi-16930-flight.json",
+      "sha256": "b485cfe1be92624f1f1448e8296ca299215eb9d0234f90f353f8626241933d1d",
+      "bytes": 531831
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-16930-geometry.json",
+      "sha256": "69530df33eec8babdf860f82b4975d06dacb5e1c2bab7d1feaee548a768454d8",
+      "bytes": 107158
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-16930-impact.json",
+      "sha256": "73853cb5709a8a5f83cd19b9eb405ade3c0fbf74ad405d2cad73be8aa1b2f85c",
+      "bytes": 377037
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-16930-cleanup.json",
+      "sha256": "7ac9028806c80b00ccd88779c4377a34fff94abc4fce9f4847e26e00bc0959da",
+      "bytes": 197989
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-16930-root.json",
+      "sha256": "ff0fe68982de2a1024a9702a7cd7379a3d68c6187dd24399ec0af36bffb5dbbb",
+      "bytes": 55141
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-16930-receivers.json",
+      "sha256": "efc5cd10345189d05493887a52d78ec2715482b43b57fc6b84b4390393035659",
+      "bytes": 69030
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-16930-secondary-effects.json",
+      "sha256": "8376cf13f554810500077ac98b3e5b56fc2fcfbdd166cd6684d29a77cc376733",
+      "bytes": 53977
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-16930-native-observation.json",
+      "sha256": "78a0384cb650b723ced9da4ec8b3bd6bd3a743dff33fd19d1538b98741269f67",
+      "bytes": 38698
+    }
+  ],
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 1968,
+      "pass": 1968,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": {
+      "path": "/tmp/hok-houyi-ultimate-checkpoint-tests.log",
+      "sha256": "a93112a3df3cd11d38ae9d4170bf63bb3a00c4430abcc489f599ef9dd4e6e838",
+      "bytes": 205472
+    }
+  },
+  "build": {
+    "command": "npm run build",
+    "log": {
+      "path": "/tmp/hok-houyi-ultimate-checkpoint-build.log",
+      "sha256": "52c487e3b28f8fc6727eac993acc8b3a46d1ef73946fd06a247f585066b76945",
+      "bytes": 2422
+    },
+    "entry": {
+      "path": "dist/assets/index-DmqhdBpC.js",
+      "sha256": "bf1a726ca15faf2d1f3d5edeef64cd1b2d5c5913deec2e240869950a71ba5636",
+      "bytes": 1457223
+    },
+    "chunkSizeWarning": true
+  },
+  "scene": {
+    "command": "node tools/interaction/build-hou-yi-ultimate-scene.mjs",
+    "entry": {
+      "path": "dist/dev-fixtures/hou-yi-ultimate/scene.js",
+      "sha256": "dd8b58738cc405610b2c43bc653b704d10ad08ad7a29885f0cfebf44f562d23d",
+      "bytes": 3587235
+    },
+    "html": {
+      "path": "dist/dev-fixtures/hou-yi-ultimate/index.html",
+      "sha256": "581ec4cf85017d22600a1084f983b5d5af6bc243aed7f8204cd43ea3c72de737",
+      "bytes": 1448
+    }
+  },
+  "browser": {
+    "receipt": {
+      "path": "public/reference/browser-proof/browser-hou-yi-ultimate-1029.json",
+      "sha256": "b4fd0d307cc624586fb323764d6cbc3c90c5064f797a963585cad2a8d7c72e05",
+      "bytes": 13439
+    },
+    "impactImage": {
+      "path": "public/reference/browser-proof/browser-hou-yi-ultimate-impact-1029.png",
+      "sha256": "038bcf477595b07286c426618a5dcb4e15d39d932891e8faa5c7e4772ab9c381",
+      "bytes": 154593
+    },
+    "completeImage": {
+      "path": "public/reference/browser-proof/browser-hou-yi-ultimate-complete-1029.png",
+      "sha256": "183e7e23d0a470591fc2ea31239bf7558c5fc219f2a4ab5d5eadbbf7ba858577",
+      "bytes": 151594
+    },
+    "scenario": "Explicit level4/zero-armor prepared hero targets and configured red lane minion, AI/waves disabled",
+    "impact": {
+      "rootsCreated": 1,
+      "releases": 1,
+      "cooldownStarts": 1,
+      "births": 2,
+      "motionSteps": 4,
+      "flightQueries": 4,
+      "burstQueries": 1,
+      "flightRequests": 2,
+      "burstRequests": 6,
+      "appliedHurts": 3,
+      "controlEntries": 1,
+      "controlLeaves": 0,
+      "slowEntries": 0,
+      "slowLeaves": 0,
+      "cameraRequests": 1,
+      "visibilityRequests": 9,
+      "secondaryAdds": 0,
+      "secondaryRemoves": 0,
+      "particleEnters": 0,
+      "particleLeaves": 0,
+      "removalRequests": 1,
+      "removals": 1,
+      "actionStops": 0,
+      "unsupportedChildren": 0,
+      "unsupportedReceivers": 0,
+      "rootPolicyRequests": 4,
+      "casts": 1,
+      "actionEntries": 10,
+      "receivers": {
+        "pendingActions": 8,
+        "activeContexts": 8,
+        "activeControls": 1,
+        "activeSlowContributions": 0
+      },
+      "snapshots": [
+        {
+          "castId": 1,
+          "sourceId": 21,
+          "rootMs": 594,
+          "rootEnded": false,
+          "unsupported": null,
+          "status": "ok",
+          "diagnostics": [],
+          "dispatches": [],
+          "actors": [
+            {
+              "positionRaw": {
+                "x": -14880,
+                "y": 0,
+                "z": -20000
+              },
+              "forwardRaw": {
+                "x": 1000,
+                "y": 0,
+                "z": 0
+              },
+              "identity": "sun:1:2",
+              "actorId": 2,
+              "removed": true,
+              "removalRequested": true
+            },
+            {
+              "positionRaw": {
+                "x": -14880,
+                "y": 1200,
+                "z": -20000
+              },
+              "forwardRaw": {
+                "x": 1000,
+                "y": 0,
+                "z": 0
+              },
+              "identity": "sun:1:3",
+              "actorId": 3,
+              "removed": false,
+              "removalRequested": false
+            }
+          ],
+          "childMs": 264,
+          "remainingChildMs": 12236,
+          "burstLocalMs": 66,
+          "childEnded": false,
+          "actionStopRequested": false
+        }
+      ],
+      "candidateSubset": "known-heroes-and-configured-lane-minions",
+      "outsideCandidateSubsetIds": [],
+      "auxiliaryActions": 0,
+      "slowContributions": [],
+      "visionContributions": [
+        {
+          "targetId": 37,
+          "camp1Kind1": 1,
+          "camp2Kind1": 0,
+          "instances": 1
+        },
+        {
+          "targetId": 38,
+          "camp1Kind1": 1,
+          "camp2Kind1": 0,
+          "instances": 1
+        },
+        {
+          "targetId": 39,
+          "camp1Kind1": 1,
+          "camp2Kind1": 0,
+          "instances": 1
+        }
+      ],
+      "profile": "frozen-observed-rate1-configured-spheres-Game-order-all-visible"
+    },
+    "complete": {
+      "rootsCreated": 1,
+      "releases": 1,
+      "cooldownStarts": 1,
+      "births": 2,
+      "motionSteps": 4,
+      "flightQueries": 4,
+      "burstQueries": 1,
+      "flightRequests": 2,
+      "burstRequests": 6,
+      "appliedHurts": 3,
+      "controlEntries": 1,
+      "controlLeaves": 1,
+      "slowEntries": 3,
+      "slowLeaves": 3,
+      "cameraRequests": 2,
+      "visibilityRequests": 18,
+      "secondaryAdds": 3,
+      "secondaryRemoves": 3,
+      "particleEnters": 3,
+      "particleLeaves": 3,
+      "removalRequests": 2,
+      "removals": 2,
+      "actionStops": 1,
+      "unsupportedChildren": 0,
+      "unsupportedReceivers": 0,
+      "rootPolicyRequests": 6,
+      "casts": 0,
+      "actionEntries": 0,
+      "receivers": {
+        "pendingActions": 0,
+        "activeContexts": 0,
+        "activeControls": 0,
+        "activeSlowContributions": 0
+      },
+      "snapshots": [],
+      "candidateSubset": "known-heroes-and-configured-lane-minions",
+      "outsideCandidateSubsetIds": [],
+      "auxiliaryActions": 0,
+      "slowContributions": [],
+      "visionContributions": [
+        {
+          "targetId": 37,
+          "camp1Kind1": 0,
+          "camp2Kind1": 0,
+          "instances": 0
+        },
+        {
+          "targetId": 38,
+          "camp1Kind1": 0,
+          "camp2Kind1": 0,
+          "instances": 0
+        },
+        {
+          "targetId": 39,
+          "camp1Kind1": 0,
+          "camp2Kind1": 0,
+          "instances": 0
+        }
+      ],
+      "profile": "frozen-observed-rate1-configured-spheres-Game-order-all-visible"
+    },
+    "warningsAndErrors": []
+  },
+  "limitations": [
+    "Prepared known-hero/configured-lane candidate subset, Game order and all-visible policy; outside candidate IDs disclosed.",
+    "No complete native input cache/abort/replay, global Action/controller order, resistance/immunity or HP pipeline.",
+    "Prepared vision counters/requests do not implement full Horizon observers/fog/targeting; camera and particle/sound allocation remain incomplete.",
+    "Arrow/burst visuals are presentation proxies; not paired native pixel or full core-gameplay fidelity."
+  ]
+}

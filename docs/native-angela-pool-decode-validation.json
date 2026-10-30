@@ -1,0 +1,51 @@
+{
+  "recordedAt": "2026-10-28T17:03:34.722511+00:00",
+  "authority": "Scoped CPU/source integration; full fidelity remains active and unfulfilled.",
+  "checks": [
+    {
+      "command": "npm test",
+      "log": "/tmp/hok-angela-pool-decode-runtime-tests.log",
+      "sha256": "2211d06cccc590fce04f611a28a4b6648068cc1f8c28a44e972bc8323b836561",
+      "passed": 671,
+      "failed": 0,
+      "durationMs": 9338.964875
+    },
+    {
+      "command": "npm run build",
+      "log": "/tmp/hok-angela-pool-decode-runtime-build.log",
+      "sha256": "22780586a9200c7a7022628b186d38b23814219fd2e67147b39481c516bc5f2c",
+      "result": "passed",
+      "viteSeconds": 4.99
+    }
+  ],
+  "changes": {
+    "s2Pool": "Practice chooses source Sphere2200 for configured hero/lane sphere targets, world-radius marker2.2, first-immediate/500ms common eligible query clock, per-target accepted-dispatch repeat guard strict>30ms and inclusive3000/strict-cross removal. Normal organs excluded before pool control.",
+    "s3MeshDecode": "Prepared fixture now consumes fixed-source native packed-position decoder; all24float32 position words match original ARM output and prior rounded arrays. Final instance bake positions remain unchanged."
+  },
+  "fixtures": [
+    "Known400-radius target at raw2600 tangency hits and2601 misses; legacy simulation radius9999 does not expand source predicate.",
+    "First query immediate;490ms after first does not query; next10ms admits source interval500.",
+    "Same-clock/exact30ms backlog repeats reject;31ms admits remaining source query backlog.",
+    "3000ms endpoint retained;3001ms leaves before ordinary update.",
+    "Fixed source packed decode and all corresponding CPU baked vertex fixtures agree."
+  ],
+  "limits": [
+    "Pool birth/activation and stationary pose still derive from generic browser missile policy; source S2flight/conditional/poolmotion helpers are not yet integrated.",
+    "Browser chooses configured installedSphere kinds/clear flags/common flat frame. Runtime native geometry/overrides are separate.",
+    "One common eligible pool clock/history and existing browser enemy iteration remain. Independent17/18 role filters, full candidate formation/budgets and selector tie behavior remain unported.",
+    "Unknown target geometry families keep the legacy proxy fallback. Slow/control and rendered fire effects remain proxies.",
+    "No new GPU touch/native damage/pixel differential is admitted. Earlier671-stage source proofs do not imply all helpers are consumed by Game."
+  ],
+  "sourceSha256": {
+    "src/game.ts": "2aaf86287b038da315cd13892885b572f6eddfde9752de889ac6a1f159a97a6e",
+    "src/native-battlefield.ts": "6e3ae1c64c993a8e2a5e8731d55ee33537681fd99a66b7ab3301d8a2e9b1e734",
+    "src/native-angela-s2-collision.ts": "53014a3f470417db20261f11b8d71e1faa37b578298eb35cee47f7868bbddf84",
+    "src/native-angela-s3-fixture-geometry.ts": "64a12d6b1dfaaff235f9829e2fdd9673cdf1d836309ccfff0df53739d0f282e0",
+    "src/native-angela-s3-mesh-decode.ts": "69e94f8453858be14ee22b98c6f38d192838bef08caf8724a9603e8a0467f597",
+    "src/native-angela-s3-viewer.ts": "9c7eb572de11726439329a18eacd02b171e164f3996b36dc765d4415c4842ca6",
+    "tests/game.test.mjs": "355aa0017072ec8b49ae23bc86329d579b9ba96128506e0a892edf389a466b76",
+    "tests/native-angela-s3-fixture-geometry.test.mjs": "5cc1a6aafc110767f64435040b9fbb3a2e7fdc5306aae65c1563be1098a580c1",
+    "public/reference/native-combat/angela-s2-collision-policy.json": "fac7538a8936fe82c29da64be4647606c9dd052eba4ece121742522d761d6b77",
+    "public/reference/native-projectiles/angela-s3-mesh-decode.json": "61ce2dcaf782b7a1da3ff657730f8073bbebe2195b36d55d94c7d9671bf8b74a"
+  }
+}

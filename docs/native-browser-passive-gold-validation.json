@@ -1,0 +1,429 @@
+{
+  "checkpoint": "Recovered passive battle gold in Game",
+  "createdAt": "2026-10-30T00:28:33.826539+00:00",
+  "status": "Progress toward active full core-gameplay goal; completion remains unfulfilled",
+  "previousGoalTurnClassification": "progress",
+  "productionChange": "Replace continuous3gold/second frommatchstart with source global integer pulses; ordinary prepared rule1 starts nonzero gold at30seconds.",
+  "observations": [
+    {
+      "scenario": "initial",
+      "logicalMs": 0,
+      "goldPerHero": 300,
+      "allyDead": false,
+      "diagnostics": {
+        "workerInvocations": 0,
+        "heroAwards": 0,
+        "goldAwarded": 0,
+        "latest": null,
+        "clock": {
+          "lastLogicalMs": 0,
+          "elapsedMs": 0
+        },
+        "profile": "prepared-normal-Map20011-default-rule1",
+        "currentNativeManagerObserved": false,
+        "rawAutoXpApplied": false,
+        "incomeModifiersInstalled": false,
+        "actorEligibilityPolicy": "ordinary-hero-property-byteAD-clear"
+      }
+    },
+    {
+      "scenario": "before",
+      "logicalMs": 29040,
+      "goldPerHero": 300,
+      "allyDead": false,
+      "diagnostics": {
+        "workerInvocations": 29,
+        "heroAwards": 0,
+        "goldAwarded": 0,
+        "latest": {
+          "logicalMs": 29040,
+          "rowIndex": 0,
+          "baseGoldAmount": 0,
+          "rawSoulXp": 0,
+          "heroAwards": 0
+        },
+        "clock": {
+          "lastLogicalMs": 29040,
+          "elapsedMs": 40
+        },
+        "profile": "prepared-normal-Map20011-default-rule1",
+        "currentNativeManagerObserved": false,
+        "rawAutoXpApplied": false,
+        "incomeModifiersInstalled": false,
+        "actorEligibilityPolicy": "ordinary-hero-property-byteAD-clear"
+      }
+    },
+    {
+      "scenario": "start",
+      "logicalMs": 30030,
+      "goldPerHero": 303,
+      "allyDead": false,
+      "diagnostics": {
+        "workerInvocations": 30,
+        "heroAwards": 2,
+        "goldAwarded": 6,
+        "latest": {
+          "logicalMs": 30030,
+          "rowIndex": 1,
+          "baseGoldAmount": 3,
+          "rawSoulXp": 2,
+          "heroAwards": 2
+        },
+        "clock": {
+          "lastLogicalMs": 30030,
+          "elapsedMs": 30
+        },
+        "profile": "prepared-normal-Map20011-default-rule1",
+        "currentNativeManagerObserved": false,
+        "rawAutoXpApplied": false,
+        "incomeModifiersInstalled": false,
+        "actorEligibilityPolicy": "ordinary-hero-property-byteAD-clear"
+      }
+    },
+    {
+      "scenario": "dead",
+      "logicalMs": 30030,
+      "goldPerHero": 303,
+      "allyDead": true,
+      "diagnostics": {
+        "workerInvocations": 30,
+        "heroAwards": 2,
+        "goldAwarded": 6,
+        "latest": {
+          "logicalMs": 30030,
+          "rowIndex": 1,
+          "baseGoldAmount": 3,
+          "rawSoulXp": 2,
+          "heroAwards": 2
+        },
+        "clock": {
+          "lastLogicalMs": 30030,
+          "elapsedMs": 30
+        },
+        "profile": "prepared-normal-Map20011-default-rule1",
+        "currentNativeManagerObserved": false,
+        "rawAutoXpApplied": false,
+        "incomeModifiersInstalled": false,
+        "actorEligibilityPolicy": "ordinary-hero-property-byteAD-clear"
+      }
+    },
+    {
+      "scenario": "second",
+      "logicalMs": 31020,
+      "goldPerHero": 306,
+      "allyDead": true,
+      "diagnostics": {
+        "workerInvocations": 31,
+        "heroAwards": 4,
+        "goldAwarded": 12,
+        "latest": {
+          "logicalMs": 31020,
+          "rowIndex": 1,
+          "baseGoldAmount": 3,
+          "rawSoulXp": 2,
+          "heroAwards": 2
+        },
+        "clock": {
+          "lastLogicalMs": 31020,
+          "elapsedMs": 20
+        },
+        "profile": "prepared-normal-Map20011-default-rule1",
+        "currentNativeManagerObserved": false,
+        "rawAutoXpApplied": false,
+        "incomeModifiersInstalled": false,
+        "actorEligibilityPolicy": "ordinary-hero-property-byteAD-clear"
+      }
+    },
+    {
+      "scenario": "paused",
+      "logicalMs": 31020,
+      "goldPerHero": 306,
+      "allyDead": true,
+      "diagnostics": {
+        "workerInvocations": 31,
+        "heroAwards": 4,
+        "goldAwarded": 12,
+        "latest": {
+          "logicalMs": 31020,
+          "rowIndex": 1,
+          "baseGoldAmount": 3,
+          "rawSoulXp": 2,
+          "heroAwards": 2
+        },
+        "clock": {
+          "lastLogicalMs": 31020,
+          "elapsedMs": 20
+        },
+        "profile": "prepared-normal-Map20011-default-rule1",
+        "currentNativeManagerObserved": false,
+        "rawAutoXpApplied": false,
+        "incomeModifiersInstalled": false,
+        "actorEligibilityPolicy": "ordinary-hero-property-byteAD-clear"
+      }
+    },
+    {
+      "scenario": "later",
+      "logicalMs": 40062,
+      "goldPerHero": 333,
+      "allyDead": true,
+      "diagnostics": {
+        "workerInvocations": 40,
+        "heroAwards": 22,
+        "goldAwarded": 66,
+        "latest": {
+          "logicalMs": 40062,
+          "rowIndex": 2,
+          "baseGoldAmount": 3,
+          "rawSoulXp": 2,
+          "heroAwards": 2
+        },
+        "clock": {
+          "lastLogicalMs": 40062,
+          "elapsedMs": 62
+        },
+        "profile": "prepared-normal-Map20011-default-rule1",
+        "currentNativeManagerObserved": false,
+        "rawAutoXpApplied": false,
+        "incomeModifiersInstalled": false,
+        "actorEligibilityPolicy": "ordinary-hero-property-byteAD-clear"
+      }
+    }
+  ],
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2319,
+      "pass": 2319,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": {
+      "path": "/tmp/hok-passive-gold-tests.log",
+      "sha256": "c795c8a03f5c22813cc69e98671023f67d5ce96b2141444d4b691a373dff0e8e",
+      "bytes": 243349
+    }
+  },
+  "build": {
+    "command": "npm run build",
+    "log": {
+      "path": "/tmp/hok-passive-gold-build.log",
+      "sha256": "793c1ff159bcf4eb9efaa830ec4751bb12bfaed14dbb210ee5feecd535c2c0e4",
+      "bytes": 2422
+    },
+    "entry": {
+      "path": "dist/assets/index-BiTicnsf.js",
+      "sha256": "474e011445fba481dc3fe6202dac3d9ba3f1c117b0a0fcc92ec7301aa67ba6ed",
+      "bytes": 1658046
+    },
+    "chunkSizeWarning": true
+  },
+  "proofs": [
+    {
+      "path": "public/reference/native-entities/passive-battle-gold.json",
+      "sha256": "476b71a057f49f1fd5562878af09795afcdfb5e324c14b6f6924b4ec12565b5b",
+      "bytes": 81505
+    },
+    {
+      "path": "public/reference/native-entities/passive-battle-gold-integration.json",
+      "sha256": "176fb628ec8e4063e8812bf2b457eb0d31280d76f949d15578f9349e0e365b1b",
+      "bytes": 50290
+    },
+    {
+      "path": "public/reference/native-jungle-combat/browser-attack-runtime.json",
+      "sha256": "4a4e85f226a5f8787e2d71bdcc6dd065802037eb4905162f166039ff778dbe3a",
+      "bytes": 4561
+    },
+    {
+      "path": "public/reference/native-jungle-combat/function-selector.json",
+      "sha256": "a76cd59342d6c12c98c9b2c5c9e0e4efdce1c80ae468375d2be255ae7b5643e5",
+      "bytes": 171376
+    },
+    {
+      "path": "public/reference/native-jungle-combat/change-skill.json",
+      "sha256": "6e9789c18270537c08ea0231635666aac1a9bb4b75bcd5d3c64a930ab8e7a0a7",
+      "bytes": 53719
+    }
+  ],
+  "implementation": [
+    {
+      "path": "src/game.ts",
+      "sha256": "f6ca91ea66c91165804784d59fd5ea674634adefd485b65b3335e1ce49a974db",
+      "bytes": 281997
+    },
+    {
+      "path": "src/native-passive-gold.ts",
+      "sha256": "8bfc5d696bcf86bbb10ce3aebd37bc77629e72a745f43c4bddc3bb6bb24ec48a",
+      "bytes": 2596
+    },
+    {
+      "path": "src/native-passive-gold-profile.ts",
+      "sha256": "266bde7b43c8accee310b7ca32fd66da670a34e54405c0683bfbaade8c9f1dba",
+      "bytes": 5069
+    }
+  ],
+  "verificationImplementation": [
+    {
+      "path": "tests/browser-passive-gold.test.mjs",
+      "sha256": "79f9f81e119ffad9f80eb9559522c9dce494085b189610298658119db6d55adf",
+      "bytes": 2691
+    },
+    {
+      "path": "tests/game.test.mjs",
+      "sha256": "4a972de6a2a456fc8abc6e2e07d5b157311a3db51cf8157f07917d2532b0f0f1",
+      "bytes": 60425
+    },
+    {
+      "path": "tools/interaction/battle-gold-scene.ts",
+      "sha256": "8f7e136a3767e25250c69b37ba28cdcea1e531fec8dd55b92edb73a83a42641a",
+      "bytes": 3400
+    },
+    {
+      "path": "tools/interaction/battle-gold-scene.html",
+      "sha256": "434edc2f68c1b00bdbb0f0ec5eef29100e8d5a7341db5d2491d99fe965fb45ce",
+      "bytes": 1600
+    },
+    {
+      "path": "tools/interaction/build-battle-gold-scene.mjs",
+      "sha256": "ec66922914ec8c72f25dda18d13c9a90cfea2ffa55b1f10a6feb09dbf1bca07b",
+      "bytes": 530
+    },
+    {
+      "path": "tools/reference/build_browser_passive_gold_checkpoint.py",
+      "sha256": "824b23ae61f66c484c4dea24a6ca08414596763ce2802d21c6455e8fc4847304",
+      "bytes": 7119
+    }
+  ],
+  "fixtureBundle": {
+    "path": "dist/dev-fixtures/battle-gold/scene.js",
+    "sha256": "bd6aeeece79f288eb58121497b724d5bb67648c30bece2db08a9190fc5c7f563",
+    "bytes": 4370493
+  },
+  "fixtureSourceBindings": [
+    {
+      "path": "src/game.ts",
+      "sha256": "f6ca91ea66c91165804784d59fd5ea674634adefd485b65b3335e1ce49a974db",
+      "bytes": 281997
+    },
+    {
+      "path": "src/native-passive-gold.ts",
+      "sha256": "8bfc5d696bcf86bbb10ce3aebd37bc77629e72a745f43c4bddc3bb6bb24ec48a",
+      "bytes": 2596
+    },
+    {
+      "path": "src/native-passive-gold-profile.ts",
+      "sha256": "266bde7b43c8accee310b7ca32fd66da670a34e54405c0683bfbaade8c9f1dba",
+      "bytes": 5069
+    }
+  ],
+  "browserArtifacts": [
+    {
+      "path": "docs/verification/passive-gold-1029/before.jpg",
+      "sha256": "47153e73d8d3bc653248efd4a27b473595faad67db1da72a4385c6d250765089",
+      "bytes": 164083
+    },
+    {
+      "path": "docs/verification/passive-gold-1029/before.json",
+      "sha256": "da7984be45d44f7bc35581a3033db664fbb273580b9cd33cb778f55c055d7eca",
+      "bytes": 623
+    },
+    {
+      "path": "docs/verification/passive-gold-1029/browser-log.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "docs/verification/passive-gold-1029/dead.json",
+      "sha256": "a2a7965f7ad8814eb64cf9280ba4e95e5066c2a8e248bf122099e498a8089d2e",
+      "bytes": 622
+    },
+    {
+      "path": "docs/verification/passive-gold-1029/initial.json",
+      "sha256": "626be48bbd8594c3f47ca1427224a00eded8f0daa430e34a20038029fbfdbb1f",
+      "bytes": 530
+    },
+    {
+      "path": "docs/verification/passive-gold-1029/later.jpg",
+      "sha256": "d7a192b1c77bbb6c11c1b283589d567c2ec850b2f1cfe9e14f5e506bf4f8696b",
+      "bytes": 163634
+    },
+    {
+      "path": "docs/verification/passive-gold-1029/later.json",
+      "sha256": "d66a085e6a19a16e15b2b3ba6e889e54cb606d853397c8fcbe8296a325011403",
+      "bytes": 624
+    },
+    {
+      "path": "docs/verification/passive-gold-1029/paused.json",
+      "sha256": "7f2b8619fc90d05215368d46a351cc84737af6bcf7fd460b3cdedcc1a656fd4b",
+      "bytes": 623
+    },
+    {
+      "path": "docs/verification/passive-gold-1029/second.jpg",
+      "sha256": "a570a79028400190bb2fe433b0d61cb4a48786661413ba4f051fb70d37d7a624",
+      "bytes": 163743
+    },
+    {
+      "path": "docs/verification/passive-gold-1029/second.json",
+      "sha256": "7f2b8619fc90d05215368d46a351cc84737af6bcf7fd460b3cdedcc1a656fd4b",
+      "bytes": 623
+    },
+    {
+      "path": "docs/verification/passive-gold-1029/start.jpg",
+      "sha256": "b2b73e43c8cfb44588b9bacb1d98734180eec1dd14ca96922304af073ffb0ac2",
+      "bytes": 164108
+    },
+    {
+      "path": "docs/verification/passive-gold-1029/start.json",
+      "sha256": "a40fdc0b1e9a7f3b4373ab6ccf503c66fff39371306fa1ff7e286f9ab3fb6d23",
+      "bytes": 623
+    }
+  ],
+  "nativeAttackProgress": {
+    "handoff": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/monster-attack-current-root-handoff-1029-iy.json",
+      "sha256": "d771a0ab9df6a50e467ad711948338911f1dd3bfee8eae4529922a7ab32199d4",
+      "bytes": 13728
+    },
+    "observedSkill": 20631,
+    "observedRate": [
+      10000,
+      10000
+    ],
+    "pausedFrame": 4156,
+    "logicalMs": 274296,
+    "isolatedDamageOrCadence": false,
+    "ordinaryGameAttackRuntimeInstalled": false,
+    "managerHeader": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/monster-action-manager-header-1029-iz/header-handoff.json",
+      "sha256": "f3ab541152bb730f28efe3f6cfb9df54f1db092651f9f5912e97aae774ebe620",
+      "bytes": 3053
+    },
+    "rawActionMapEntries": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/monster-action-map-87-entries-1029-ja/entries-handoff.json",
+      "sha256": "8403eebb587d39a742b7b4e6f2afb28db8be685e47f681700a6d22543c8fbf0c",
+      "bytes": 2447
+    },
+    "activeEntries": 87,
+    "entryBytes": 2784,
+    "entryPointeesFollowed": false
+  },
+  "preparedAttackProgress": {
+    "ordinaryMembers": 20,
+    "roots": 14,
+    "independentChildren": true,
+    "sourceDamageFiltersAndSkillChanges": true,
+    "gameRuntimeInstalled": false,
+    "sourceConditionalFiltersPreserveDisabledTracks": true,
+    "smallBoarFiltersDiffer": true
+  },
+  "qualifications": [
+    "Default dynamic rule1, scale1000, ordinary hero property byteAD clear and absent gold modifiers are explicit browser inputs; the current installed native DynamicPropertyManager profile has not been captured.",
+    "The source global interval clock retains backlog and emits atmostone worker perupdate. It is not a continuous perhero accumulator.",
+    "Dead heroes remain eligible under this ordinary source property predicate. Full owner/property remapping, gold setter observers, compensation, doublegold and buff effects remain separate.",
+    "Raw automatic XP metadata is deliberately not awarded; its compensation/delivery path remains unfinished.",
+    "Browser observations use an isolated twohero/minion scene with AI, waves and camp births disabled; no native passive payout execution is claimed.",
+    "Native Jaguar20631 rate1 is an observed frozen root.20630 rate, child damage requests, attackcadence and complete native AI remain unproved.",
+    "The prepared all14root attack runtime and isolated instant-hit baseline are source/development progress. Normal Game jungle attacks still use their old instant fallback until the runtime is connected."
+  ]
+}

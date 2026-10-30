@@ -1,0 +1,1 @@
+export const NATIVE_DISPLAY_DELTA_SOURCE={"url":"/reference/native-combat/display-delta.json","sha256":"c1871d9bea31da3e72997050afc777e2518374e4af13644e7aba821bbc5c5132","initialThreshold":0.0001,"currentDisplayWorldBound":false,"pausedObservedScale":0.0,"pausedObservedOverride":0,"pausedObservedFallback":33,"renderInterpolationBound":false} as const;

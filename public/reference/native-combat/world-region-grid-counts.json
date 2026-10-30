@@ -1,0 +1,2554 @@
+{
+  "schemaVersion": 1,
+  "scope": "Complete13x13 category9 count domains for both explicit world alternatives, plus current enabled ground callback receiver identity. No actual TLS selection or physical commit.",
+  "capture": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/region-counts-1029-z/summary.json",
+  "captureSha256": "bf254c69b3fef1dd0a3f728906c11e58b45f9dde263e1e9909eac4a2d242b234",
+  "profiles": [
+    {
+      "fallbackIndex": 0,
+      "regionOwner": "0x6ee8e84120",
+      "candidateFrame": 0,
+      "resolvedFrame": 0,
+      "gridParameters": [
+        10000,
+        -61458,
+        -61458,
+        13,
+        13,
+        12,
+        12
+      ],
+      "capturedCells": [
+        {
+          "cellIndex": 0,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 1,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 2,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 3,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 4,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 5,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 6,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 7,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 8,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 9,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 10,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 11,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 12,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 13,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 14,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 15,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 16,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 17,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 18,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 19,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 20,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 21,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 22,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 23,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 24,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 25,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 26,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 27,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 28,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 29,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 30,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 31,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 32,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 33,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 34,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 35,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 36,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 37,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 38,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 39,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 40,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 41,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 42,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 43,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 44,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 45,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 46,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 47,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 48,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 49,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 50,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 51,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 52,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 53,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 54,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 55,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 56,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 57,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 58,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 59,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 60,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 61,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 62,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 63,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 64,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 65,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 66,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 67,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 68,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 69,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 70,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 71,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 72,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 73,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 74,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 75,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 76,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 77,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 78,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 79,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 80,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 81,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 82,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 83,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 84,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 85,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 86,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 87,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 88,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 89,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 90,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 91,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 92,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 93,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 94,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 95,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 96,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 97,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 98,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 99,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 100,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 101,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 102,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 103,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 104,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 105,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 106,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 107,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 108,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 109,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 110,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 111,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 112,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 113,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 114,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 115,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 116,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 117,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 118,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 119,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 120,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 121,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 122,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 123,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 124,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 125,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 126,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 127,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 128,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 129,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 130,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 131,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 132,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 133,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 134,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 135,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 136,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 137,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 138,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 139,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 140,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 141,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 142,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 143,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 144,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 145,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 146,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 147,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 148,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 149,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 150,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 151,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 152,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 153,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 154,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 155,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 156,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 157,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 158,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 159,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 160,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 161,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 162,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 163,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 164,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 165,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 166,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 167,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 168,
+          "category9Count": 0
+        }
+      ]
+    },
+    {
+      "fallbackIndex": 1,
+      "regionOwner": "0x706ebfbb50",
+      "candidateFrame": 0,
+      "resolvedFrame": 0,
+      "gridParameters": [
+        10000,
+        -61458,
+        -61458,
+        13,
+        13,
+        12,
+        12
+      ],
+      "capturedCells": [
+        {
+          "cellIndex": 0,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 1,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 2,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 3,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 4,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 5,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 6,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 7,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 8,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 9,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 10,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 11,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 12,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 13,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 14,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 15,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 16,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 17,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 18,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 19,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 20,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 21,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 22,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 23,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 24,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 25,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 26,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 27,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 28,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 29,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 30,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 31,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 32,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 33,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 34,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 35,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 36,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 37,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 38,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 39,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 40,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 41,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 42,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 43,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 44,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 45,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 46,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 47,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 48,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 49,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 50,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 51,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 52,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 53,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 54,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 55,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 56,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 57,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 58,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 59,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 60,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 61,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 62,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 63,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 64,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 65,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 66,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 67,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 68,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 69,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 70,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 71,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 72,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 73,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 74,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 75,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 76,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 77,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 78,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 79,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 80,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 81,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 82,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 83,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 84,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 85,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 86,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 87,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 88,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 89,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 90,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 91,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 92,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 93,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 94,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 95,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 96,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 97,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 98,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 99,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 100,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 101,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 102,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 103,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 104,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 105,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 106,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 107,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 108,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 109,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 110,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 111,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 112,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 113,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 114,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 115,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 116,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 117,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 118,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 119,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 120,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 121,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 122,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 123,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 124,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 125,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 126,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 127,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 128,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 129,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 130,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 131,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 132,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 133,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 134,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 135,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 136,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 137,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 138,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 139,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 140,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 141,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 142,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 143,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 144,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 145,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 146,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 147,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 148,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 149,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 150,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 151,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 152,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 153,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 154,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 155,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 156,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 157,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 158,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 159,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 160,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 161,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 162,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 163,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 164,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 165,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 166,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 167,
+          "category9Count": 0
+        },
+        {
+          "cellIndex": 168,
+          "category9Count": 0
+        }
+      ]
+    }
+  ],
+  "gridReceipts": [
+    {
+      "fallbackIndex": 0,
+      "grid": "0x6ee8d12f78",
+      "gridGeneration": 1,
+      "cellCount": 169,
+      "nonemptyCells": [],
+      "tagsPath": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/region-counts-1029-z/fullgrid-0-category9-tags.bin",
+      "tagsSha256": "b85c5fe84b8048a8cabcc06b2b694d2feb9bc5e0a685267d7129b00c00d44aed",
+      "sourceStride": 560,
+      "sourceCategory": 9,
+      "sourceTagOffset": 280,
+      "readMethod": "Only169 explicit source-defined4-byte category9 tag words per grid; absolute decimal procfs offsets, no target shell address arithmetic."
+    },
+    {
+      "fallbackIndex": 1,
+      "grid": "0x706ebfb598",
+      "gridGeneration": 1,
+      "cellCount": 169,
+      "nonemptyCells": [],
+      "tagsPath": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/region-counts-1029-z/fullgrid-1-category9-tags.bin",
+      "tagsSha256": "73995d7e70c5bfbc9f5d48c090cf2e5df8b22a599a17a5629887127248d131b8",
+      "sourceStride": 560,
+      "sourceCategory": 9,
+      "sourceTagOffset": 280,
+      "readMethod": "Only169 explicit source-defined4-byte category9 tag words per grid; absolute decimal procfs offsets, no target shell address arithmetic."
+    }
+  ],
+  "finding": "All169 source-defined category9 count words are0 under each explicit frame0 grid in this guarded snapshot. Source candidate queries whose rectangle lies in this grid discover no category9 providers; registry stability remains a required admission. This is not inferred from service prefix pointers.",
+  "groundMetadataReceiver": {
+    "handlePointer": "0x6ee8e846d0",
+    "generation": 1,
+    "entity1e0": 129,
+    "entity1e8": 0,
+    "callbackRva": "0x2385180",
+    "validHolder": true,
+    "validNavigationReceiver": true,
+    "navigationReceiver": "0x6ee8d1d758",
+    "navigationGeneration": 2,
+    "navigationClassGetter18Rva": "0x35b2198"
+  },
+  "groundNavigationType": {
+    "name": "Physics::NavMeshInstance",
+    "installedGetterRva": "35b2198",
+    "descriptorFactoryRva": "35b2048",
+    "typeNameRva": "10492f9",
+    "typeNameBytesSha256": "f14d85adca0c22357b2042a14ab5ba5f5ce134cdda18e2551bb17a1bf258ad05"
+  },
+  "groundRoute": [
+    "40fe714 calls2385180 with candidate, local metadata output pointers, Entity1e0=129 and Entity1e8=0. ContextC5=1 enables this call in the accepted commit path.",
+    "Global owner70 handle is now validated: holder6ee8e846d0/gen1, child10 navigation receiver6ee8d1d758/gen2, installed class getter35b2198 identifies Physics::NavMeshInstance.",
+    "2385180 calls35b3e24, which finds a frame/map record and tests provider flags/material categories. A selected record then reaches barycentric2388848 and a provider height virtualA8. These lookup/geometry outputs were not invoked or inferred."
+  ],
+  "guards": {
+    "pidAndRootHostGenerationsRevalidated": true,
+    "allUsedBytesEqual": true,
+    "allUsedMappingsEqual": true,
+    "fullMapsEqual": false,
+    "limitation": "Unrelated mappings changed; every used scalar and strided mapping was stable. Sequential equality does not exclude intermediate/ABA changes."
+  },
+  "remaining": [
+    "Actual target-thread TLS selected world remains unresolved; two explicit alternatives are retained.",
+    "Snapshot category counts require stable registration; nonempty cells in any later snapshot need source handle/cast/provider traversal.",
+    "Ground lookup result, material/height mutation, triangle/barycentric computation and provider height callback remain unresolved.",
+    "Frame conversion, notifications and outer Leave remain separate."
+  ],
+  "captureAudit": {
+    "accepted": "region-counts-1029-z",
+    "partialRejected": "region-counts-1029-y used Android shell arithmetic that truncated large offsets; no count proof admitted from it."
+  },
+  "code": [
+    {
+      "label": "Enabled ground callback",
+      "rva": "0x2385180",
+      "length": 404,
+      "sha256": "334ebed850278a869666cb1f3ecf07deeb72f4c5bdff800221fcf452bca305de",
+      "instructions": [
+        {
+          "rva": "0x2385180",
+          "mnemonic": "sub",
+          "operands": "sp, sp, #0x60"
+        },
+        {
+          "rva": "0x2385184",
+          "mnemonic": "stp",
+          "operands": "x30, x25, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2385188",
+          "mnemonic": "stp",
+          "operands": "x24, x23, [sp, #0x30]"
+        },
+        {
+          "rva": "0x238518c",
+          "mnemonic": "stp",
+          "operands": "x22, x21, [sp, #0x40]"
+        },
+        {
+          "rva": "0x2385190",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x50]"
+        },
+        {
+          "rva": "0x2385194",
+          "mnemonic": "adrp",
+          "operands": "x24, #0x4a43000"
+        },
+        {
+          "rva": "0x2385198",
+          "mnemonic": "mov",
+          "operands": "w22, w4"
+        },
+        {
+          "rva": "0x238519c",
+          "mnemonic": "mov",
+          "operands": "w23, w3"
+        },
+        {
+          "rva": "0x23851a0",
+          "mnemonic": "mov",
+          "operands": "x20, x2"
+        },
+        {
+          "rva": "0x23851a4",
+          "mnemonic": "mov",
+          "operands": "x19, x1"
+        },
+        {
+          "rva": "0x23851a8",
+          "mnemonic": "mov",
+          "operands": "x21, x0"
+        },
+        {
+          "rva": "0x23851ac",
+          "mnemonic": "ldr",
+          "operands": "x8, [x24, #0xa88]"
+        },
+        {
+          "rva": "0x23851b0",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x23851b4",
+          "mnemonic": "adrp",
+          "operands": "x25, #0x4b3b000"
+        },
+        {
+          "rva": "0x23851b8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x25, #0xd80]"
+        },
+        {
+          "rva": "0x23851bc",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x23851c0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0]"
+        },
+        {
+          "rva": "0x23851c4",
+          "mnemonic": "cbz",
+          "operands": "x8, #0x2385214"
+        },
+        {
+          "rva": "0x23851c8",
+          "mnemonic": "ldr",
+          "operands": "w8, [x8, #0xc]"
+        },
+        {
+          "rva": "0x23851cc",
+          "mnemonic": "ldr",
+          "operands": "w9, [x0, #8]"
+        },
+        {
+          "rva": "0x23851d0",
+          "mnemonic": "cmp",
+          "operands": "w8, w9"
+        },
+        {
+          "rva": "0x23851d4",
+          "mnemonic": "b.ne",
+          "operands": "#0x2385214"
+        },
+        {
+          "rva": "0x23851d8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x24, #0xa88]"
+        },
+        {
+          "rva": "0x23851dc",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x23851e0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x25, #0xd80]"
+        },
+        {
+          "rva": "0x23851e4",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x23851e8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0]"
+        },
+        {
+          "rva": "0x23851ec",
+          "mnemonic": "ldr",
+          "operands": "x9, [x8, #0x10]"
+        },
+        {
+          "rva": "0x23851f0",
+          "mnemonic": "cbz",
+          "operands": "x9, #0x2385214"
+        },
+        {
+          "rva": "0x23851f4",
+          "mnemonic": "ldr",
+          "operands": "w9, [x9, #0xc]"
+        },
+        {
+          "rva": "0x23851f8",
+          "mnemonic": "ldr",
+          "operands": "w8, [x8, #0x18]"
+        },
+        {
+          "rva": "0x23851fc",
+          "mnemonic": "cmp",
+          "operands": "w9, w8"
+        },
+        {
+          "rva": "0x2385200",
+          "mnemonic": "b.ne",
+          "operands": "#0x2385214"
+        },
+        {
+          "rva": "0x2385204",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x21, #0xd]"
+        },
+        {
+          "rva": "0x2385208",
+          "mnemonic": "cbz",
+          "operands": "w8, #0x2385258"
+        },
+        {
+          "rva": "0x238520c",
+          "mnemonic": "ldr",
+          "operands": "w0, [x21, #4]"
+        },
+        {
+          "rva": "0x2385210",
+          "mnemonic": "b",
+          "operands": "#0x2385268"
+        },
+        {
+          "rva": "0x2385214",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x21, #0xd]"
+        },
+        {
+          "rva": "0x2385218",
+          "mnemonic": "cbz",
+          "operands": "w8, #0x2385224"
+        },
+        {
+          "rva": "0x238521c",
+          "mnemonic": "ldr",
+          "operands": "w0, [x21, #4]"
+        },
+        {
+          "rva": "0x2385220",
+          "mnemonic": "b",
+          "operands": "#0x2385234"
+        },
+        {
+          "rva": "0x2385224",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4bf0000"
+        },
+        {
+          "rva": "0x2385228",
+          "mnemonic": "mov",
+          "operands": "x0, x21"
+        },
+        {
+          "rva": "0x238522c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xf28]"
+        },
+        {
+          "rva": "0x2385230",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2385234",
+          "mnemonic": "mov",
+          "operands": "w8, wzr"
+        },
+        {
+          "rva": "0x2385238",
+          "mnemonic": "str",
+          "operands": "w0, [x19]"
+        },
+        {
+          "rva": "0x238523c",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x50]"
+        },
+        {
+          "rva": "0x2385240",
+          "mnemonic": "mov",
+          "operands": "w0, w8"
+        },
+        {
+          "rva": "0x2385244",
+          "mnemonic": "ldp",
+          "operands": "x22, x21, [sp, #0x40]"
+        },
+        {
+          "rva": "0x2385248",
+          "mnemonic": "ldp",
+          "operands": "x24, x23, [sp, #0x30]"
+        },
+        {
+          "rva": "0x238524c",
+          "mnemonic": "ldp",
+          "operands": "x30, x25, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2385250",
+          "mnemonic": "add",
+          "operands": "sp, sp, #0x60"
+        },
+        {
+          "rva": "0x2385254",
+          "mnemonic": "ret",
+          "operands": ""
+        },
+        {
+          "rva": "0x2385258",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4bf0000"
+        },
+        {
+          "rva": "0x238525c",
+          "mnemonic": "mov",
+          "operands": "x0, x21"
+        },
+        {
+          "rva": "0x2385260",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xf28]"
+        },
+        {
+          "rva": "0x2385264",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2385268",
+          "mnemonic": "str",
+          "operands": "w0, [x19]"
+        },
+        {
+          "rva": "0x238526c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x24, #0xa88]"
+        },
+        {
+          "rva": "0x2385270",
+          "mnemonic": "stp",
+          "operands": "xzr, xzr, [sp, #8]"
+        },
+        {
+          "rva": "0x2385274",
+          "mnemonic": "str",
+          "operands": "wzr, [sp, #0x18]"
+        },
+        {
+          "rva": "0x2385278",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x238527c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x25, #0xd80]"
+        },
+        {
+          "rva": "0x2385280",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2385284",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4b2c000"
+        },
+        {
+          "rva": "0x2385288",
+          "mnemonic": "ldr",
+          "operands": "x9, [x0]"
+        },
+        {
+          "rva": "0x238528c",
+          "mnemonic": "add",
+          "operands": "x1, sp, #8"
+        },
+        {
+          "rva": "0x2385290",
+          "mnemonic": "add",
+          "operands": "x3, sp, #0x10"
+        },
+        {
+          "rva": "0x2385294",
+          "mnemonic": "mov",
+          "operands": "x2, x21"
+        },
+        {
+          "rva": "0x2385298",
+          "mnemonic": "mov",
+          "operands": "w4, w23"
+        },
+        {
+          "rva": "0x238529c",
+          "mnemonic": "ldr",
+          "operands": "x0, [x9, #0x10]"
+        },
+        {
+          "rva": "0x23852a0",
+          "mnemonic": "mov",
+          "operands": "w5, w22"
+        },
+        {
+          "rva": "0x23852a4",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x698]"
+        },
+        {
+          "rva": "0x23852a8",
+          "mnemonic": "mov",
+          "operands": "w6, wzr"
+        },
+        {
+          "rva": "0x23852ac",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x23852b0",
+          "mnemonic": "ldr",
+          "operands": "x23, [sp, #8]"
+        },
+        {
+          "rva": "0x23852b4",
+          "mnemonic": "cbz",
+          "operands": "x23, #0x2385308"
+        },
+        {
+          "rva": "0x23852b8",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4a54000"
+        },
+        {
+          "rva": "0x23852bc",
+          "mnemonic": "add",
+          "operands": "x1, sp, #0x10"
+        },
+        {
+          "rva": "0x23852c0",
+          "mnemonic": "add",
+          "operands": "x2, sp, #8"
+        },
+        {
+          "rva": "0x23852c4",
+          "mnemonic": "mov",
+          "operands": "x21, x0"
+        },
+        {
+          "rva": "0x23852c8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xcc0]"
+        },
+        {
+          "rva": "0x23852cc",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x23852d0",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4bb9000"
+        },
+        {
+          "rva": "0x23852d4",
+          "mnemonic": "mov",
+          "operands": "w22, w0"
+        },
+        {
+          "rva": "0x23852d8",
+          "mnemonic": "ldr",
+          "operands": "x0, [x21]"
+        },
+        {
+          "rva": "0x23852dc",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x528]"
+        },
+        {
+          "rva": "0x23852e0",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x23852e4",
+          "mnemonic": "ldr",
+          "operands": "x0, [x0]"
+        },
+        {
+          "rva": "0x23852e8",
+          "mnemonic": "mov",
+          "operands": "w1, w22"
+        },
+        {
+          "rva": "0x23852ec",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0]"
+        },
+        {
+          "rva": "0x23852f0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xa8]"
+        },
+        {
+          "rva": "0x23852f4",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x23852f8",
+          "mnemonic": "str",
+          "operands": "w0, [x19]"
+        },
+        {
+          "rva": "0x23852fc",
+          "mnemonic": "ldr",
+          "operands": "x8, [x21]"
+        },
+        {
+          "rva": "0x2385300",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x8, #0x1f8]"
+        },
+        {
+          "rva": "0x2385304",
+          "mnemonic": "strb",
+          "operands": "w8, [x20]"
+        },
+        {
+          "rva": "0x2385308",
+          "mnemonic": "cmp",
+          "operands": "x23, #0"
+        },
+        {
+          "rva": "0x238530c",
+          "mnemonic": "cset",
+          "operands": "w8, ne"
+        },
+        {
+          "rva": "0x2385310",
+          "mnemonic": "b",
+          "operands": "#0x238523c"
+        }
+      ]
+    },
+    {
+      "label": "Ground holder locator",
+      "rva": "0x37140fc",
+      "length": 8,
+      "sha256": "12ac2b437bb218a632b30c2a67f503b28b8727115973b111be80e281e7d07d53",
+      "instructions": [
+        {
+          "rva": "0x37140fc",
+          "mnemonic": "add",
+          "operands": "x0, x0, #0x70"
+        },
+        {
+          "rva": "0x3714100",
+          "mnemonic": "ret",
+          "operands": ""
+        }
+      ]
+    },
+    {
+      "label": "Entity secondary metadata parameter",
+      "rva": "0x392e3f4",
+      "length": 8,
+      "sha256": "ae28deb093ea14cf0e5ef263cf54cdeb55b543564215c72de82c5ef75aed680d",
+      "instructions": [
+        {
+          "rva": "0x392e3f4",
+          "mnemonic": "ldr",
+          "operands": "w0, [x0, #0x1e8]"
+        },
+        {
+          "rva": "0x392e3f8",
+          "mnemonic": "ret",
+          "operands": ""
+        }
+      ]
+    },
+    {
+      "label": "Ground navigation lookup entry",
+      "rva": "0x35b3e24",
+      "length": 240,
+      "sha256": "d3ecf97875447dafd1916122b0528c759ff4b339da30b2d85c7e39f4a4efc711",
+      "instructions": [
+        {
+          "rva": "0x35b3e24",
+          "mnemonic": "sub",
+          "operands": "sp, sp, #0x90"
+        },
+        {
+          "rva": "0x35b3e28",
+          "mnemonic": "stp",
+          "operands": "x29, x30, [sp, #0x30]"
+        },
+        {
+          "rva": "0x35b3e2c",
+          "mnemonic": "stp",
+          "operands": "x28, x27, [sp, #0x40]"
+        },
+        {
+          "rva": "0x35b3e30",
+          "mnemonic": "stp",
+          "operands": "x26, x25, [sp, #0x50]"
+        },
+        {
+          "rva": "0x35b3e34",
+          "mnemonic": "stp",
+          "operands": "x24, x23, [sp, #0x60]"
+        },
+        {
+          "rva": "0x35b3e38",
+          "mnemonic": "stp",
+          "operands": "x22, x21, [sp, #0x70]"
+        },
+        {
+          "rva": "0x35b3e3c",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x80]"
+        },
+        {
+          "rva": "0x35b3e40",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4b2c000"
+        },
+        {
+          "rva": "0x35b3e44",
+          "mnemonic": "add",
+          "operands": "x24, x0, #0x10"
+        },
+        {
+          "rva": "0x35b3e48",
+          "mnemonic": "mov",
+          "operands": "x25, x2"
+        },
+        {
+          "rva": "0x35b3e4c",
+          "mnemonic": "mov",
+          "operands": "x26, x0"
+        },
+        {
+          "rva": "0x35b3e50",
+          "mnemonic": "mov",
+          "operands": "x23, x3"
+        },
+        {
+          "rva": "0x35b3e54",
+          "mnemonic": "mov",
+          "operands": "x19, x1"
+        },
+        {
+          "rva": "0x35b3e58",
+          "mnemonic": "ldrb",
+          "operands": "w9, [x2, #0xc]"
+        },
+        {
+          "rva": "0x35b3e5c",
+          "mnemonic": "add",
+          "operands": "x1, sp, #0x24"
+        },
+        {
+          "rva": "0x35b3e60",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x4c0]"
+        },
+        {
+          "rva": "0x35b3e64",
+          "mnemonic": "add",
+          "operands": "x2, sp, #0x28"
+        },
+        {
+          "rva": "0x35b3e68",
+          "mnemonic": "add",
+          "operands": "x3, sp, #0x18"
+        },
+        {
+          "rva": "0x35b3e6c",
+          "mnemonic": "mov",
+          "operands": "x0, x24"
+        },
+        {
+          "rva": "0x35b3e70",
+          "mnemonic": "stp",
+          "operands": "w5, w6, [sp, #0x10]"
+        },
+        {
+          "rva": "0x35b3e74",
+          "mnemonic": "mov",
+          "operands": "w22, w4"
+        },
+        {
+          "rva": "0x35b3e78",
+          "mnemonic": "str",
+          "operands": "w9, [sp, #0x24]"
+        },
+        {
+          "rva": "0x35b3e7c",
+          "mnemonic": "str",
+          "operands": "wzr, [sp, #0x18]"
+        },
+        {
+          "rva": "0x35b3e80",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x35b3e84",
+          "mnemonic": "ldr",
+          "operands": "w8, [sp, #0x18]"
+        },
+        {
+          "rva": "0x35b3e88",
+          "mnemonic": "tst",
+          "operands": "w0, #1"
+        },
+        {
+          "rva": "0x35b3e8c",
+          "mnemonic": "csinv",
+          "operands": "w28, w8, wzr, ne"
+        },
+        {
+          "rva": "0x35b3e90",
+          "mnemonic": "cmn",
+          "operands": "w28, #1"
+        },
+        {
+          "rva": "0x35b3e94",
+          "mnemonic": "b.eq",
+          "operands": "#0x35b3f24"
+        },
+        {
+          "rva": "0x35b3e98",
+          "mnemonic": "ldr",
+          "operands": "x8, [x24]"
+        },
+        {
+          "rva": "0x35b3e9c",
+          "mnemonic": "add",
+          "operands": "x27, x8, x28, lsl #5"
+        },
+        {
+          "rva": "0x35b3ea0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x27, #8]!"
+        },
+        {
+          "rva": "0x35b3ea4",
+          "mnemonic": "ldrb",
+          "operands": "w9, [x8, #0x1fa]"
+        },
+        {
+          "rva": "0x35b3ea8",
+          "mnemonic": "cbz",
+          "operands": "w9, #0x35b3f24"
+        },
+        {
+          "rva": "0x35b3eac",
+          "mnemonic": "ldrb",
+          "operands": "w9, [x8, #0x1fb]"
+        },
+        {
+          "rva": "0x35b3eb0",
+          "mnemonic": "cbnz",
+          "operands": "w9, #0x35b3ed0"
+        },
+        {
+          "rva": "0x35b3eb4",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x8, #0x1f8]"
+        },
+        {
+          "rva": "0x35b3eb8",
+          "mnemonic": "mov",
+          "operands": "w9, #1"
+        },
+        {
+          "rva": "0x35b3ebc",
+          "mnemonic": "lsl",
+          "operands": "w8, w9, w8"
+        },
+        {
+          "rva": "0x35b3ec0",
+          "mnemonic": "ldr",
+          "operands": "w9, [sp, #0x10]"
+        },
+        {
+          "rva": "0x35b3ec4",
+          "mnemonic": "and",
+          "operands": "w8, w8, w9"
+        },
+        {
+          "rva": "0x35b3ec8",
+          "mnemonic": "cmp",
+          "operands": "w8, #1"
+        },
+        {
+          "rva": "0x35b3ecc",
+          "mnemonic": "b.lt",
+          "operands": "#0x35b3f24"
+        },
+        {
+          "rva": "0x35b3ed0",
+          "mnemonic": "ldr",
+          "operands": "w8, [x25, #8]"
+        },
+        {
+          "rva": "0x35b3ed4",
+          "mnemonic": "adrp",
+          "operands": "x10, #0x4bb9000"
+        },
+        {
+          "rva": "0x35b3ed8",
+          "mnemonic": "ldr",
+          "operands": "x9, [x25]"
+        },
+        {
+          "rva": "0x35b3edc",
+          "mnemonic": "mov",
+          "operands": "x1, x23"
+        },
+        {
+          "rva": "0x35b3ee0",
+          "mnemonic": "str",
+          "operands": "w8, [x23, #8]"
+        },
+        {
+          "rva": "0x35b3ee4",
+          "mnemonic": "str",
+          "operands": "x9, [x23]"
+        },
+        {
+          "rva": "0x35b3ee8",
+          "mnemonic": "ldr",
+          "operands": "x0, [x27]"
+        },
+        {
+          "rva": "0x35b3eec",
+          "mnemonic": "ldr",
+          "operands": "x8, [x10, #0x498]"
+        },
+        {
+          "rva": "0x35b3ef0",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x35b3ef4",
+          "mnemonic": "tbz",
+          "operands": "w0, #0, #0x35b3f24"
+        },
+        {
+          "rva": "0x35b3ef8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x27]"
+        },
+        {
+          "rva": "0x35b3efc",
+          "mnemonic": "adrp",
+          "operands": "x9, #0x4bb9000"
+        },
+        {
+          "rva": "0x35b3f00",
+          "mnemonic": "mov",
+          "operands": "x1, x23"
+        },
+        {
+          "rva": "0x35b3f04",
+          "mnemonic": "mov",
+          "operands": "w2, w22"
+        },
+        {
+          "rva": "0x35b3f08",
+          "mnemonic": "ldr",
+          "operands": "w3, [sp, #0x14]"
+        },
+        {
+          "rva": "0x35b3f0c",
+          "mnemonic": "ldr",
+          "operands": "x0, [x8, #0x190]"
+        },
+        {
+          "rva": "0x35b3f10",
+          "mnemonic": "ldr",
+          "operands": "x8, [x9, #0x230]"
+        }
+      ]
+    },
+    {
+      "label": "NavMeshInstance installed class getter",
+      "rva": "0x35b2198",
+      "length": 36,
+      "sha256": "5d73accb2300220f7318dc1002657d25a98dd4a3b55d6c7e75c62a7feab2c584",
+      "instructions": [
+        {
+          "rva": "0x35b2198",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4c01000"
+        },
+        {
+          "rva": "0x35b219c",
+          "mnemonic": "ldr",
+          "operands": "x0, [x8, #0x810]"
+        },
+        {
+          "rva": "0x35b21a0",
+          "mnemonic": "ret",
+          "operands": ""
+        },
+        {
+          "rva": "0x35b21a4",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4b2c000"
+        },
+        {
+          "rva": "0x35b21a8",
+          "mnemonic": "ldr",
+          "operands": "x1, [x8, #0x5d8]"
+        },
+        {
+          "rva": "0x35b21ac",
+          "mnemonic": "br",
+          "operands": "x1"
+        },
+        {
+          "rva": "0x35b21b0",
+          "mnemonic": "stp",
+          "operands": "x30, x21, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0x35b21b4",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x35b21b8",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x49a7000"
+        }
+      ]
+    },
+    {
+      "label": "NavMeshInstance type registration",
+      "rva": "0x35b2048",
+      "length": 128,
+      "sha256": "b0409ea8312dc839f2bce6898edfe8d85ab64346d44cb41c2a7d2a702010bac2",
+      "instructions": [
+        {
+          "rva": "0x35b2048",
+          "mnemonic": "stp",
+          "operands": "x30, x23, [sp, #-0x30]!"
+        },
+        {
+          "rva": "0x35b204c",
+          "mnemonic": "stp",
+          "operands": "x22, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0x35b2050",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x35b2054",
+          "mnemonic": "adrp",
+          "operands": "x22, #0x4c01000"
+        },
+        {
+          "rva": "0x35b2058",
+          "mnemonic": "ldr",
+          "operands": "x0, [x22, #0x810]"
+        },
+        {
+          "rva": "0x35b205c",
+          "mnemonic": "cbnz",
+          "operands": "x0, #0x35b2188"
+        },
+        {
+          "rva": "0x35b2060",
+          "mnemonic": "mov",
+          "operands": "w0, #0x168"
+        },
+        {
+          "rva": "0x35b2064",
+          "mnemonic": "bl",
+          "operands": "#0x45463e0"
+        },
+        {
+          "rva": "0x35b2068",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x49f8000"
+        },
+        {
+          "rva": "0x35b206c",
+          "mnemonic": "mov",
+          "operands": "x19, x0"
+        },
+        {
+          "rva": "0x35b2070",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xcc0]"
+        },
+        {
+          "rva": "0x35b2074",
+          "mnemonic": "cbz",
+          "operands": "x8, #0x35b2094"
+        },
+        {
+          "rva": "0x35b2078",
+          "mnemonic": "adrp",
+          "operands": "x1, #0x1049000"
+        },
+        {
+          "rva": "0x35b207c",
+          "mnemonic": "mov",
+          "operands": "x0, x19"
+        },
+        {
+          "rva": "0x35b2080",
+          "mnemonic": "add",
+          "operands": "x1, x1, #0x2f9"
+        },
+        {
+          "rva": "0x35b2084",
+          "mnemonic": "mov",
+          "operands": "x2, xzr"
+        },
+        {
+          "rva": "0x35b2088",
+          "mnemonic": "mov",
+          "operands": "x3, xzr"
+        },
+        {
+          "rva": "0x35b208c",
+          "mnemonic": "mov",
+          "operands": "w4, #0x50"
+        },
+        {
+          "rva": "0x35b2090",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x35b2094",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x49ba000"
+        },
+        {
+          "rva": "0x35b2098",
+          "mnemonic": "adrp",
+          "operands": "x9, #0x4bfc000"
+        },
+        {
+          "rva": "0x35b209c",
+          "mnemonic": "str",
+          "operands": "x19, [x22, #0x810]"
+        },
+        {
+          "rva": "0x35b20a0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xa88]"
+        },
+        {
+          "rva": "0x35b20a4",
+          "mnemonic": "ldr",
+          "operands": "x9, [x9, #0x4d0]"
+        },
+        {
+          "rva": "0x35b20a8",
+          "mnemonic": "str",
+          "operands": "x8, [x19, #0x160]"
+        },
+        {
+          "rva": "0x35b20ac",
+          "mnemonic": "blr",
+          "operands": "x9"
+        },
+        {
+          "rva": "0x35b20b0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x19]"
+        },
+        {
+          "rva": "0x35b20b4",
+          "mnemonic": "mov",
+          "operands": "x1, x0"
+        },
+        {
+          "rva": "0x35b20b8",
+          "mnemonic": "mov",
+          "operands": "x0, x19"
+        },
+        {
+          "rva": "0x35b20bc",
+          "mnemonic": "mov",
+          "operands": "w2, wzr"
+        },
+        {
+          "rva": "0x35b20c0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x10]"
+        },
+        {
+          "rva": "0x35b20c4",
+          "mnemonic": "blr",
+          "operands": "x8"
+        }
+      ]
+    }
+  ],
+  "sourceSlots": {
+    "0x4a54c30": "0x2385180",
+    "0x4b5b320": "0x392e3f4",
+    "0x4b3bd80": "0x37140fc",
+    "0x4b2c698": "0x35b3e24",
+    "0x4a54cc0": "0x2388848"
+  },
+  "targetInvocations": 0,
+  "targetWrites": 0,
+  "uiGestures": 0
+}

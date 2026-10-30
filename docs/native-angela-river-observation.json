@@ -1,0 +1,155 @@
+{
+  "recordedAt": "2026-10-28T16:20:15.435872+00:00",
+  "authority": "Native UI observation plus separate passive source-bound stat capture. No isolated damage/fidelity claim.",
+  "tutorial": "Manual movement reached river;3/5combatS1 prompt recorded. Subsequent held basic attack and S1 advanced to follow-teammate retreat prompt pointingleft.",
+  "sequence": {
+    "directory": "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-river-s1-01",
+    "manifestSha256": "1e468ed934d62575bdefa1c5e02448c2ad44ac84f3d16b2ae947509827b70168",
+    "frames": [
+      {
+        "file": "frame-00.png",
+        "relativeHostMs": 819,
+        "sha256": "95675e8b1892141a8ca1aafa19e8d3601b86feda9d2c756242fefd4f64afb92e"
+      },
+      {
+        "file": "frame-01.png",
+        "relativeHostMs": 903,
+        "sha256": "962e76e0f5fa8c8b753600e2559820079ec06089cb623ffc17844f65023bf041"
+      },
+      {
+        "file": "frame-02.png",
+        "relativeHostMs": 985,
+        "sha256": "ffc8d1470efd0867db1caa94aa2cb8c38ef4d386b67680becd35759cb2ea3ec7"
+      },
+      {
+        "file": "frame-03.png",
+        "relativeHostMs": 1062,
+        "sha256": "6ba62dac1a5cfa0fdc13b994e9a2e58b0a58aa2ed154b80ec717821e0c72a591"
+      },
+      {
+        "file": "frame-04.png",
+        "relativeHostMs": 1129,
+        "sha256": "de9e2aff2117ea9899caf5621ae655648d97c58dd8226e76298b1d03cccb894b"
+      },
+      {
+        "file": "frame-05.png",
+        "relativeHostMs": 1198,
+        "sha256": "7271c6d0f340a45fce750cc75308568398bab1e50b50d838b7620e2f7a47904c"
+      },
+      {
+        "file": "frame-06.png",
+        "relativeHostMs": 1265,
+        "sha256": "a70d9ca89720c20469fdb779248d4b34f4f4aa7421c9b82f693cb42e29d1de7f"
+      },
+      {
+        "file": "frame-07.png",
+        "relativeHostMs": 1332,
+        "sha256": "fdd691f6cd3649dc6df612f49746aed1fd94b0d21f4c310a54b58c8ec14575db"
+      },
+      {
+        "file": "frame-08.png",
+        "relativeHostMs": 1400,
+        "sha256": "b1bb8638a060391de43aec4e2272d058b8464216d4995e9ea82f06b718b0a160"
+      },
+      {
+        "file": "frame-09.png",
+        "relativeHostMs": 1469,
+        "sha256": "a302462dd0ee99e40173fcb1be87137fb3d98d190c88186e4ca4b39806516fe5"
+      },
+      {
+        "file": "frame-10.png",
+        "relativeHostMs": 1545,
+        "sha256": "78bf12fb43987fca57ff17d82dd2e730955b0adf0cb3deeeffd64fdb79aa97e4"
+      },
+      {
+        "file": "frame-11.png",
+        "relativeHostMs": 1613,
+        "sha256": "462f827001e6c30b2bc61a6074dcf621337c06c6ad335c4e0a51164b8d2dfdc1"
+      },
+      {
+        "file": "frame-12.png",
+        "relativeHostMs": 1683,
+        "sha256": "2018ac80c0988abaf54063a08d3a7d4480c9f9d775e32790d20de1a08c04630b"
+      },
+      {
+        "file": "frame-13.png",
+        "relativeHostMs": 1767,
+        "sha256": "5757dec072d516a59799a04ecedce69dbcae7f0f0f32d786c731618060665f11"
+      },
+      {
+        "file": "frame-14.png",
+        "relativeHostMs": 1829,
+        "sha256": "c34c596e04bd9bb14e82316dc7704fba48917044d8f4e3009383d01a3ac1816f"
+      },
+      {
+        "file": "frame-15.png",
+        "relativeHostMs": 1894,
+        "sha256": "de99ce6334a8757a9b3afc2dc27c6fb7c9839b9f1dbf4d8d2b09f4cbf9f2e361"
+      },
+      {
+        "file": "frame-16.png",
+        "relativeHostMs": 1976,
+        "sha256": "15c7da99f2928fe745ac8a710dc785b89129c020c27a2986d24c61171bde91b6"
+      },
+      {
+        "file": "frame-17.png",
+        "relativeHostMs": 2094,
+        "sha256": "45a5467d02374469b54c6cd0991b8bae2ea366f51a744fe020b8e3c918a13f3d"
+      },
+      {
+        "file": "frame-18.png",
+        "relativeHostMs": 2184,
+        "sha256": "0123446d7e824b5f11603081c7af99532d128205df0bf084b61e95a3e433b70e"
+      },
+      {
+        "file": "frame-19.png",
+        "relativeHostMs": 2263,
+        "sha256": "dc168cd5077d0a43d9b0d02c17432b204b130aa05513b1dc9dc449362e43a58f"
+      }
+    ],
+    "relativeTimes": "Host-relative only; no native clock synchronization."
+  },
+  "observedFrame02": "Five S1 orbs and Spell1 pose alongside teammate spin; enemy HUD4326 maxHP and97 MDEF displayed. Screen HUD values are not source-bound target stats.",
+  "stats": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-river-stats-1028-a.json",
+    "sha256": "16a60c106512b84139a5648d07259bc30475e268ba7bbcf0291695078b2e1e46",
+    "actor": "0x700ee21cd0",
+    "generation": 24,
+    "frameBracket": [
+      169476,
+      169825
+    ],
+    "magicAttack": 18,
+    "magicDefence": 108,
+    "s1Rank": 2,
+    "scope": "Sequential stable-property/current getter branch only; wide frame bracket, no cast-time attribution."
+  },
+  "targetDiagnostic": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-river-target-1028-a.json",
+    "sha256": "b288bc9e9432d2c7674dbfa4cd935a1572d3168f80c1e90ab781ff8c5658ad93",
+    "stableUsedBytes": false,
+    "changed": [
+      "host-actor"
+    ],
+    "targets": {
+      "manualIntent48": {
+        "objectId": 0,
+        "resolved": false,
+        "reason": "native null target ID",
+        "stableIdentityAdmitted": false
+      },
+      "selectedAttackIntent1f0": {
+        "objectId": 0,
+        "resolved": false,
+        "reason": "native null target ID",
+        "stableIdentityAdmitted": false
+      }
+    },
+    "recipientAdmitted": false
+  },
+  "limits": [
+    "Teammate attacks/tutorial modifiers/other activity confound damage; no HP delta attribution.",
+    "No camera/particleLOD/pixel-scale inference from screenshots.",
+    "Tutorial labels and buff numerals do not establish source collision counts or passive mark totals."
+  ]
+}

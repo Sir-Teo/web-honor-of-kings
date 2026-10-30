@@ -1,0 +1,152 @@
+{
+  "status": "Timed input verified; tutorial advanced; full reconstruction fidelity unfulfilled",
+  "humanAuthorization": "Use ADB for emulator gestures",
+  "driver": {
+    "path": "tools/interaction/drive_android_joystick.py",
+    "bytes": 8232,
+    "sha256": "3f772c4a0e4a073a9909a1f8443229374ef6ce5e2b702f752c85b91458f73b0a"
+  },
+  "receipts": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/joystick-left-01.json",
+      "bytes": 807,
+      "sha256": "0e886119cb86fd15480d967e3048fbcefd3ed2dd6b7d7e3444a0d371069aaa10"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/joystick-left-02.json",
+      "bytes": 807,
+      "sha256": "722cb50b8cdcb68297f0b01001a3a84815b0144c124949045925102c1b8a6842"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/tutorial-combo-s2-01.json",
+      "bytes": 812,
+      "sha256": "d26d3506964841287b49ca1ddf86f1469543a157a0741698abedbe467bf4ded3"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/tutorial-combo-s1-01.json",
+      "bytes": 808,
+      "sha256": "e3d1cd8e6fbd48960c25e9e4e5ad36cd2db3112bfc151c9ce34e342929ad2347"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/tutorial-upgrade-s1-01.json",
+      "bytes": 805,
+      "sha256": "534c8dc0a00782ae377201cae23b2fc2e2ca0f276988bcc6b2dc49abe37989f3"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/joystick-upper-right-03.json",
+      "bytes": 809,
+      "sha256": "ce39f7c2fcf85b18e88207865a4ded0ff6c90121d69af01ec4c3970f52cdc9a4"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/challenge-s3-01.json",
+      "bytes": 1111,
+      "sha256": "09a425a94e2eb399aeec09582259f91c209fda6c0219f0ef24596f24401ea51f"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/tutorial-victory-continue-01.json",
+      "bytes": 1428,
+      "sha256": "da2337ffe69f1b59768200af432f4ea37ee1a7b88592a56c532025689535f284"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/tutorial-new-hero-ok-01.json",
+      "bytes": 1425,
+      "sha256": "852ac813fdcf1ae9203833b08dca28b7eed76b0fc8f69ddb7f040cc5c2023bda"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/post-victory-intro-tap-01.json",
+      "bytes": 808,
+      "sha256": "1a8b6c2ba187ba78cdefa4f1b69df77dfadf509d945a8e38ff2e6ea711d74dcc"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/post-victory-learn-s1-01.json",
+      "bytes": 807,
+      "sha256": "ec72efa94e5f5dd93167cb2259605f8b46ab72b2171f43e887941495c22e2dba"
+    }
+  ],
+  "images": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/native-adb-tutorial-4-of-5.png",
+      "bytes": 228592,
+      "sha256": "d023122e40155e4908e8efba8b1aefaea792c0de1d78ce4df634edffc8806546"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/native-adb-challenge-1-of-3.png",
+      "bytes": 276934,
+      "sha256": "9172219e652a27cf4f54da65994d5eab9f70c24b55a4748a5d0cdf9e1c597fe7"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/native-adb-tutorial-victory.png",
+      "bytes": 294492,
+      "sha256": "db48c8728bb8662293ad89611f249e30a13b5889b6f46c560f23a4a24729a3fc"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/native-post-guided-match-current-1028-a.png",
+      "bytes": 515382,
+      "sha256": "537b28d4545774591f36c3c93cd1c8da592bf3f5659fd5ea3a5c69885814bc66"
+    }
+  ],
+  "endpoint": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-adb-left-01-after-1028-a.json",
+    "bytes": 11738,
+    "sha256": "6938bbf6a51fae815fd10e9fd734db402c5e2c30143f69302b8cee969e0b9544"
+  },
+  "observedPositionRaw": [
+    8695,
+    0,
+    -11537
+  ],
+  "priorStablePositionRaw": [
+    18507,
+    0,
+    -10917
+  ],
+  "observedTransitions": [
+    "Retreat\u2192Tutorial4/5 after twoleftgestures",
+    "Crowdcontrol\u2192damagecombo\u2192Tutorial5/5",
+    "Skillupgrade\u2192Challenge1/3",
+    "Victoryscreen",
+    "Continue\u2192NewHeroAngela/Scorchetteaward",
+    "OK\u2192newbattleintro",
+    "Introbackgroundtap\u2192fullguidedmatchHUD",
+    "SecondguidedmatchVictory\u2192fullpostmatchresultsboard"
+  ],
+  "attributionLimits": [
+    "Victory is an observed screen, not attributed solely to one skill or isolated measured damage.",
+    "The early CUA S2 image sequence started5.6s afterinput; it doesnotcaptureinitialflight.",
+    "The coordinated slowS3 stillcapture hitits20sbudget:30/50framesretainedwitherror. Frame03showsbeam/CCImmune alongside otheractors; no isolatedHP attribution.",
+    "Native control/camera/backend/lobby parity remain unproved.",
+    "FountainS1video retained a pressattempt but the inspected frame showed noS1cast/cooldown; do not infer a successful cast or fiveball observation."
+  ],
+  "coordinatedVideo": {
+    "video": {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/native-tutorial-victory-continue-01.mp4",
+      "bytes": 1881201,
+      "sha256": "0d6f3187f2d60d89c054456067c4baab5ac5a1246ec8552a0b8498fe9b0bf090"
+    },
+    "decodedFrames": 222,
+    "dimensions": [
+      1280,
+      720
+    ],
+    "durationSeconds": 7.994722,
+    "strictlyIncreasingPTS": true,
+    "firstPTS": 0,
+    "lastPTS": 7.947867,
+    "validation": "FFprobe framePTS; ffmpeg -fps_mode passthrough -enc_time_base1:90000 decode returns0 without errors. Default nullmux conversion emitted duplicateDTSwarnings; originalPTS remain strict.",
+    "limits": "Native SDK variable-rate display recording; no game-clock synchronization or pixel-parity claim"
+  },
+  "currentBattle": {
+    "endpoint": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/angela-post-victory-1028-a.json",
+      "bytes": 11667,
+      "sha256": "9a82c1aa6861113c1eb0b219e2bce5cc6e60462361ddcac895917d74b42f26d6"
+    },
+    "root": "0x6ee42ab000",
+    "host": "0x6ee5d13948",
+    "generation": 24,
+    "configId": 142,
+    "intervalMs": 66,
+    "revalidationRequired": true,
+    "laterStatus": "Nativebattleended; source rootobservednull. Lastfreshhostcoordinatesarehistorical."
+  }
+}

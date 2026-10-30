@@ -1,0 +1,102 @@
+{
+  "recordedAt": "2026-10-28T02:12:00.303735+00:00",
+  "authority": "Implementation/source-data consistency and browser observation; not paired native battle parity",
+  "checks": [
+    {
+      "command": "npm test",
+      "passed": 256,
+      "failed": 0,
+      "durationMs": 4815.283625,
+      "log": "/tmp/hok-roster-boots-banner-tests.log"
+    },
+    {
+      "command": "npm run build",
+      "result": "passed",
+      "viteSeconds": 4.59,
+      "log": "/tmp/hok-roster-boots-banner-build.log",
+      "warning": "Chunk-size advisory remains"
+    }
+  ],
+  "roster": {
+    "additionalModelRoots": 18,
+    "skinnedRenderers": 24,
+    "staticRenderers": 17,
+    "completeTransformBindingsTested": 205,
+    "admittedTransformOnlyClips": 189,
+    "admittedQualifiedPrefabOnlyClips": 13,
+    "newPlayableKits": 0
+  },
+  "browser": {
+    "urls": [
+      "http://127.0.0.1:5173/",
+      "http://127.0.0.1:5173/?inspectNative=hero-118",
+      "http://127.0.0.1:5173/?inspectKill"
+    ],
+    "observed": [
+      "Lian Po and Kaizer retain independent meshes/shared rig and source static shadow program",
+      "Sun Bin Idle is explicitly labelled prefab-only; exact missing property target remains a scoped no-op",
+      "Model selection updates inspectNative URL",
+      "Opposite keyboard diagonals move the player/map and reverse Arthur facing",
+      "Ordinary native kill banner naturally triggered during practice with independent allied/enemy heads",
+      "First-blood composition and camp switching inspected without inferring award criteria",
+      "Source frame0 and3s are transparent; frame1s visible",
+      "No captured browser warnings/errors"
+    ],
+    "proofImages": {
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-roster-lian-po.png": "aaf0e139c035d5b882c1cdeed29f824c1a8a50c2f6e39ea809b32f4ed06fb6a8",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-roster-kaizer.png": "49fba553fbd5eb23d61e72b59f31ffdd8af7dbc2ebdf952bfcebb158d5b99775",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-roster-sun-bin.png": "098ce41b4ac81464bceb5719095f77c7d76117203fe40cfe1f382c928942c032",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-integer-walking-facing.png": "73d517c82fc40539262aa7fdb17cd90149eb2d8edde283e440fbf170085314ba",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-kill-banner-ordinary.png": "dd5bb8feff1b8ab5e3cdfba34d842bb56c5181e39b4841efacde903124b3faff",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-kill-banner-firstblood.png": "a61c57a0f99128bc06b02e2b70de20bed70f429f80497b6210fe1cc0346fb870",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-kill-banner-enemy.png": "e5d098de7a969ef8532bea26c38c0bd6e1139e309f7c62686bea3da2a3158d7f",
+      "/Users/teodev/Developer/hok-reference/browser-proof/native-kill-banner-live.png": "56328fd79ff2066e066f199fefd719132ed5adee545d619ad9e913c764304be4"
+    }
+  },
+  "sourceFiles": {
+    "src/native-roster-model.ts": "c02305c8531c32f64c2138f5c47c176dc6c837cc5ca07eebedfbbeb7879f7ebc",
+    "src/native-roster-viewer.ts": "efc081d6e12b1cd12ca758291a2b70c5eca2581762b782e73b104177539008aa",
+    "src/native-animation.ts": "8ae24ac2c26020d87d624e477c7fd26ce72a6967c12d51feaeb3f60c858ecc9b",
+    "src/native-shadow-material.ts": "76895ada9f016fdddd6e9fa602bfd88ebbbe571d60943a080fdc8f24a1409343",
+    "src/native-shadow-profile.ts": "b10f2a5a9536f9d41e046c34c518ae95345555dc09033925f0a80b3a3a4e813c",
+    "src/native-prefab-preview-profile.ts": "def2781b98c180c802650960c7be197a5fdb5357562f6a46397ba59f4315c50c",
+    "src/native-roster-property-preview.ts": "069f84b5816621dcd780eba26372cceca289cca28d7f47fd6f7cabc5fae9231d",
+    "src/native-movement.ts": "760609b5a2eb4a0321b0889883899ac3b1654d94ee8cadb0a5cfad26db2c624c",
+    "src/native-boot-movement.ts": "4e13948c78367e1aa82f69a0669a35798cb1f825c5eb25b7b1e772cc8498b942",
+    "src/native-boot-movement-profile.ts": "2c00b91295ca99a7a400ad254775bd16fca905dc6b88145e8138c53fa65068c0",
+    "src/game.ts": "818b030f8329854f76fd006ec8f0cc57bc730a63be63fb1502db065c3a186abc",
+    "src/items.ts": "2a44db4d7ae8f2a76ff35dc1f24a5b34552efb882d52ed5aafc7d548db09725f",
+    "src/main.ts": "da783d67a3c62fa630858f32beabbd3cda9c8db65b2b9262bd2e70ca0802b460",
+    "src/style.css": "cf8a8e472ddfbe23d353d3b6bb4dba91d1fffccc86267766ed77ee5c21cf3214",
+    "src/native-kill-banner.ts": "fed4143dd633fd9de798f56d4e77c570ab8a7a02cf8a035e8bb45b679e9b9ce5",
+    "src/native-kill-banner-policy.ts": "73b945e58c4d59688e98d513c81b7f11c6560872fa2925417d4765cea0ee9b08",
+    "src/native-kill-banner-animation.ts": "ded6a2c4cd7207cae80318fa389a05cd823da01226adae256fd9b2c0d570c310",
+    "src/native-kill-banner-viewer.ts": "b3208773945873664bb79d4bdcaff7aa942ba0342d5ba7839c80c95c16b653fc",
+    "src/native-kill-queue.ts": "b7111eb5a96e8d03616e240d69c13ac6b0fd3e2e79bd285c4739600f761ce70b",
+    "public/assets/native/full-roster/index.json": "fe4ad5de6839a8c7001f99ee2746009deecb21c127d781bd79253ffd3d3bd191",
+    "public/reference/native-roster/shadow-policy.json": "57153b2e848141e376dc8d9b772b0ad2a20fa78963fce496b3b65da969cd94cf",
+    "public/reference/native-roster/property-policy.json": "6d94fa1ec36f48d75a29bf96f46dbcc0636b4b70fcb3a87279c34f875e0d5ce8",
+    "public/reference/native-kill-notify/runtime-policy.json": "854dd774fc8e7bb0aab43d99456e9b25e27b99232a68036d48d4c67813a83c7c",
+    "public/reference/native-kill-notify/animation-curves.json": "d40314c0514241c7863bc4f4a633196aed8b745e21f797ca0129b3859b296c48",
+    "public/reference/native-combat/movement-arithmetic.json": "bd096add83c70d1e41dbe1ff1c60d25b91361abd8035e72654186cbb2feffadb",
+    "tests/native-full-roster-skinning.test.mjs": "e2167766734d982d64beb087fec3c22185f8deb1dd865f43a10fabffd11868d0",
+    "tests/native-roster-animation-binding.test.mjs": "9a861f708bdb7a8d2293444ec03ec5f2b387e762398d64d1da3c36bff2eec312",
+    "tests/native-prefab-preview.test.mjs": "c001040c994bbf0d04de697dc5cb5762f6f2f32bc361ccc8390aae9cc384657a",
+    "tests/native-shadow-material.test.mjs": "5aa3e239964ef985111e4f068da9cdf2c1932cc7100eff273cedbbe0f520b00c",
+    "tests/native-boot-movement.test.mjs": "40df20c6d4896cf3dd39b484cbfb0d9492a25905462b91291bc540bcd26e9be8",
+    "tests/native-kill-banner-animation.test.mjs": "9109239e0eb9aa5411a5f8aebc662d6a58e65ac72ce07bc7c0d42967c5154a16",
+    "tests/native-kill-banner-policy.test.mjs": "fb1fda63fb45fc35f287cc1b01c621237b7166514bf1ffc9f5772a37a0776bd4",
+    "tests/native-kill-queue.test.mjs": "29561b26424c58b0cc7762fa119aedbf9e3b4b9bd2bef4ca0dbe63794a50d86d",
+    "tests/game.test.mjs": "cc77365ee36e407471bd8e146a07088d73b49059ce8083915f16931db23c14b2"
+  },
+  "limits": [
+    "Native game EULA/birth-year action is still pending; no actual native battle actor instance was observed",
+    "Live banner uses ordinaryID2, speed1, FIFO and browser pause policy; firstblood award/priority/active native time settings unproved",
+    "Dense trail interpolation remains unsupported between exact source samples; live trail branch omitted",
+    "Native shader active variants/lighting globals and body shading parity remain incomplete",
+    "Browser flat identity-parent coordinates/input quantization/frame clock are explicit choices; native navigation/cells/parent attachment not established",
+    "Boot counter advances only for recognized browser boot additions; native global other-effect increments and override/respawn lifecycles unproved",
+    "Other source investigations and conditional shader-port work may continue after this validation snapshot",
+    "Passing tests does not establish a fidelity percentage"
+  ]
+}

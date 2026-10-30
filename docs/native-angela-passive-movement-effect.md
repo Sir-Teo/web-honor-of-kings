@@ -1,0 +1,13 @@
+# Angela passive movement effect audit
+
+Combine142901 is a separate positive property15 effect. Its original function6 parameters are `[1,200,0,…]`; the registered handler selects property15 and its percentage branch. Normal enter adds a positive contribution into the property's percentage accumulator+64, while exit uses the inverse. At zero existing percentage,200 represents2% in the ordinary calculator's10000 basis. This supports a positive movement effect, with its own buff lifecycle.
+
+The retained default actor-array route maps P1E2 actor0 to TriggerMark's incoming SSF+18 source-stat actor and actor1 to the marked owner. SimpleSpawnBuffTick's originatorId0 and targetId0 therefore both select the source actor on that route. The native factory and actual component consumer are bound in the ledger. This is conditional source mapping; source-context pool initialization and post-start custom actor remaps still need a complete join before treating it as observed caster behavior.
+
+The percentage setter has two accumulation policies. When ValueDataInfo byte94 is nonzero it adds the contribution. Otherwise it compounds `(10000+oldP)` with `(10000+delta)`, adding5000 before integer division, then subtracts10000. The ordinary stat calculator applies this accumulator after base and flat terms. Other modifiers and callback hooks remain separate.
+
+P1E2 explicitly sets `bClearContext=true`. The movement child uses a fresh context branch, unlike the142900 damage child. Its value helper reads200 with overlay enabled, so any count multiplier belongs to **buff142901's own context**. Configured duration3000, overlayMax10 and overlayRule4 do not prove that it shares mark14200's count or refresh timer. That admission/removal/lifecycle join is open.
+
+An audit correction removes the earlier apparent142900 self-target mismatch: the inspected36e7ca4/36e7e20 sites belong to **SelfSkillCombine** offsets68/6c/70. Selected142900 is **TargetSkillCombine_1** at84, handled by36e9800 through a different candidate-based path. The [corrected target proof](native-angela-passive-target-recipient.md) now establishes the ordinary marked-candidate recipient. Its source/defaults evidence also bounds this movement actor mapping. Movement buff count/lifetime remains separate, and this ledger does not establish final HP damage.
+
+[Evidence](../public/reference/native-combat/angela-passive-movement-effect.json) retains exact source program/row, receipts and instruction ranges. Reproduce offline with `tools/extraction/build_native_angela_passive_movement.py` in the reference Python environment. No app implementation changed.

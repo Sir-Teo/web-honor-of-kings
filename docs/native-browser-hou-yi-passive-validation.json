@@ -1,0 +1,141 @@
+{
+  "checkpoint": "Hou Yi prepared passive lifecycle and per-producer SELF dispatch",
+  "createdAt": "2026-10-29T00:42:45.257420+00:00",
+  "status": "Full core gameplay fidelity remains unfulfilled",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "206a00f97fb2f0c37d340a621f76eecfaaad5491fb5f04f53409b0a7e190ce04",
+      "bytes": 140960
+    },
+    {
+      "path": "src/browser-hou-yi-passive.ts",
+      "sha256": "4d50e82c08cfd256c284bf84b8fdf6b4e48e7626cbe2cbfbd086323f7f92cd4a",
+      "bytes": 2564
+    },
+    {
+      "path": "tests/browser-hou-yi-passive.test.mjs",
+      "sha256": "2e9c36eca04ec5a6eda7d8094226ed5145328590d8c78f15933aeb40beae4a39",
+      "bytes": 6127
+    },
+    {
+      "path": "tests/browser-basic-attack.test.mjs",
+      "sha256": "da8f8c5a08571260c10987b1e27efff7c2d9c828824cbc5765d411b217ffb1a0",
+      "bytes": 7939
+    },
+    {
+      "path": "tests/game.test.mjs",
+      "sha256": "e892be7ea4fe5bd22146d8f2726e8b84ea7b618baff012a559fadee4c13ba9df",
+      "bytes": 58779
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/hou-yi-passive.json",
+      "sha256": "9505bd3d80a8151e0335f143cd6210c0559c51f6f1f71298877f5e7142577262",
+      "bytes": 88307
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-passive-gate.json",
+      "sha256": "854acecd83233d772463db8a8a22301f2112f295efc60ef714e72e218077a641",
+      "bytes": 6313
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-passive-dispatch.json",
+      "sha256": "9652881f1439fe993645588986114c191991b9861891ba6356bdf53643f1ad66",
+      "bytes": 101863
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-passive-clock.json",
+      "sha256": "3febcb7ed7f71249bc94796b44fb378a7818cc6bd20cf41f1acb756d136e7d20",
+      "bytes": 25686
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-passive-zero-startup.json",
+      "sha256": "a3f2a53a59581a3bf40e85d98a67566eaf8381dfa24550c355bfa81f7418235e",
+      "bytes": 5861
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-passive-producers.json",
+      "sha256": "c92635bd4a85f4ae8fd6f89dfb8e3bd6bea92f506058bfb92d4ac94909548bc3",
+      "bytes": 101793
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-strengthened-selection.json",
+      "sha256": "8623ab1183db7653d97753b46bfda05b40d49f9cd5232ff91abdbd21e9a99823",
+      "bytes": 20725
+    }
+  ],
+  "implemented": [
+    "Ordinary third admitted mainhit installs function113 strengthened state; separate169920 supplies200raw attack speed perlayer",
+    "Selected normal/main/strengthened/S1main/side/extra producer IDs determine ordered SELF requests",
+    "S1 side arrows onlycheck/refresh113 and do not change169920 age/layers; extra arrows and unbuffed sides perform noSELF",
+    "Each effect has independent source unitrate actionclock, full chosen initial passdelta, inclusive3000 endpoint and preclamp requestedtime",
+    "169920 strictcrossing leaves immediately under chosen depth0;169900 requests deferredstop and retains mask until own-context drain",
+    "Replacing113 retains pendingoldIDs; drain removes only old contexts and preserves newerones",
+    "Real Game ordinary-flight shieldhit and genericvolley producer tags feed the state adapter; pause/respawn are tested"
+  ],
+  "browserPolicies": [
+    "Successful ordinary SELF admission, literal/default source context, no reference overrides, no reentrantcallbacks and oldASdepth0 explicitly selected",
+    "Game chooses buff-before-input, hit-stage installation and end-of-projectile-pass drain; whole native scheduling/callback order remains unproved",
+    "Zero-ms hit defers its WHOLE registration to nextpositive Game pass with no66ms substitution; native zero-time pre-registered context/layer andpendingentry remain unported",
+    "Current genericvolley maps its chosen browsermain/side/extra roles to the sourceA4 producer contracts; actualfunction55\u219216903 slot/body/movement/hit/amount implementation remains incomplete",
+    "Strengthened/volley still use generic instantaneous projectile fanout/motion/amount and animation fallback; recovered nestedspawn/acceleratedmotion/physical+magicpacket helpers are not integrated by this checkpoint",
+    "Legacy manually supplied counters remain fallback only before a source adapter is installed; full death/lifecycle/controller observers remain unported"
+  ],
+  "validation": {
+    "focused": {
+      "passed": 109,
+      "failed": 0,
+      "log": {
+        "path": "/tmp/hok-hou-passive-game-focused.log",
+        "sha256": "b44050d56566e34b5aa0b81340d8f6ce7e140d66abb6193733d8c2b3b1d97630",
+        "bytes": 11449
+      }
+    },
+    "full": {
+      "passed": 1037,
+      "failed": 0,
+      "durationMs": 10174.980125,
+      "log": {
+        "path": "/tmp/hok-hou-passive-game-all-tests.log",
+        "sha256": "0c73c5bc60f038406c336b0fd7b3e79454da2e6f718ca2712d2c82325be53294",
+        "bytes": 106729
+      }
+    },
+    "build": {
+      "passed": true,
+      "seconds": 4.34,
+      "log": {
+        "path": "/tmp/hok-hou-passive-game-build.log",
+        "sha256": "0520cae6f357315efcb1d20ca6f9c004162232316cea01b1aa37275e9a00365e",
+        "bytes": 2381
+      }
+    },
+    "browser": {
+      "url": "http://127.0.0.1:4173/",
+      "previewSessionId": 20093,
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-hou-yi-source-passive-lifecycle-1028.png",
+        "sha256": "f5cbddc083be40085aa0747620b5dc5ca7c3dd69795df174b40013899d567a86",
+        "bytes": 188075
+      },
+      "warningsOrErrors": [],
+      "qualification": "Normal Hou Yi selection/WASD/Space/Q ran in the built preview and displayed live lanecombat. No per-arrow stack overlay, isolated native buffclock or damage differential is asserted. Development5173 previously reloaded during reference-file publication; builtpreview avoids that live source change."
+    }
+  },
+  "builtPreview": {
+    "index": {
+      "path": "dist/index.html",
+      "sha256": "c758d32ecb93eafe349b7e0c55243ba4ea7c3f7e81369259857673ce7fdae470",
+      "bytes": 744
+    },
+    "mainBundles": [
+      {
+        "path": "dist/assets/index-DAmhoA3s.js",
+        "sha256": "3eecf3f2a1a1feef7a9c67f220e791b6bfb0dc51f5a3916c26402232dab9b202",
+        "bytes": 882756
+      }
+    ]
+  }
+}

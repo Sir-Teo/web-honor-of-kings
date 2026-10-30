@@ -1,0 +1,1 @@
+export const NATIVE_JUNGLE_MEMBER_DISPATCH_SOURCE={"url": "/reference/native-entities/jungle-member-dispatch.json", "sha256": "30fb1209a300ca61e5a844e525118a0946f8d2aa90b6768a5c8fd2187c96a974", "runtimeSpawnAdmitted": false} as const;

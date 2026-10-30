@@ -1,0 +1,8 @@
+[
+  {
+    "level": "error",
+    "message": "TypeError: progress is not a function\n    at http://127.0.0.1:4173/dev-fixtures/jungle-camps/scene.js:90560:62\n    at http://127.0.0.1:4173/dev-fixtures/jungle-camps/scene.js:71862:21\n    at async Promise.allSettled (index 0)\n    at async loadNativeScene (http://127.0.0.1:4173/dev-fixtures/jungle-camps/scene.js:71778:21)\n    at async NativeBattlefield.load (http://127.0.0.1:4173/dev-fixtures/jungle-camps/scene.js:90560:23)\n    at async http://127.0.0.1:4173/dev-fixtures/jungle-camps/scene.js:91336:1",
+    "timestamp": "2026-10-29T22:36:01.695Z",
+    "url": "http://127.0.0.1:4173/dev-fixtures/jungle-camps/scene.js"
+  }
+]

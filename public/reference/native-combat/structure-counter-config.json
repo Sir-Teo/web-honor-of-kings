@@ -1,0 +1,398 @@
+{
+  "schemaVersion": 1,
+  "sourceVersion": "12.1.1.6",
+  "scope": "Configured original selected cfg+difficulty\u2192ordinary installed organ type\u2192source-base timeout. No current native override/mode admission.",
+  "dependencies": [
+    {
+      "url": "/reference/native-entities/structure-combat.json",
+      "sha256": "875fd2702b98b52c04447918977db75dbf4ccc6d2e4d99a3ec222a44e623773d"
+    },
+    {
+      "url": "/reference/native-combat/structure-counter-lifecycle.json",
+      "sha256": "86031566a9a447f5e12a432ffff777c3f80635ad08a05d42e16f43506c7b8954"
+    }
+  ],
+  "sourceTable": {
+    "key": "19449db6ab285176",
+    "sha256": "ebfacfa846797177c3477f6748a075eafc2415d5cd47c808adbd266350177a31",
+    "stride": 280,
+    "decodedRowsSha256": "c3ca8ca7ac9067b9bd2df03b714367b27c2ae618aa166cd6085ef679809a09fe",
+    "field": {
+      "name": "bOrganType",
+      "sourceOffset": "0x7c",
+      "runtimeStaticOffset": "0x1ac"
+    }
+  },
+  "configuredByCfg": {
+    "1690": {
+      "cfgId": 1690,
+      "difficulty": 1,
+      "sourceRow": 384,
+      "sourceByteOffset": 107672,
+      "sourceRowSha256": "320df1cc866f895b480f0e77e04d956eaab5be81989d9028d8fe4f30af8800e4",
+      "bOrganType": 1,
+      "timeoutGlobalKey": 379,
+      "preparedTimeout724": 1500
+    },
+    "1691": {
+      "cfgId": 1691,
+      "difficulty": 1,
+      "sourceRow": 385,
+      "sourceByteOffset": 107952,
+      "sourceRowSha256": "a6da2e5851c4d7b024c98fe89aecd590f7753d18f8d148ff16d9938d4c89d643",
+      "bOrganType": 1,
+      "timeoutGlobalKey": 379,
+      "preparedTimeout724": 1500
+    },
+    "1696": {
+      "cfgId": 1696,
+      "difficulty": 1,
+      "sourceRow": 390,
+      "sourceByteOffset": 109352,
+      "sourceRowSha256": "34d4a2115ed42ce679d58c2a9d8fefd431c2001510c3bd78d4dc1661c8c440f3",
+      "bOrganType": 4,
+      "timeoutGlobalKey": 380,
+      "preparedTimeout724": 1500
+    },
+    "1697": {
+      "cfgId": 1697,
+      "difficulty": 1,
+      "sourceRow": 391,
+      "sourceByteOffset": 109632,
+      "sourceRowSha256": "ca3c3b75924e91f6214bd19c0fcb39b7546aafbe8079c2a42a28e0bca7cea0d4",
+      "bOrganType": 4,
+      "timeoutGlobalKey": 380,
+      "preparedTimeout724": 1500
+    },
+    "1698": {
+      "cfgId": 1698,
+      "difficulty": 1,
+      "sourceRow": 392,
+      "sourceByteOffset": 109912,
+      "sourceRowSha256": "7043e62ee1e48f03748a7a2e56219a15da791ca406d3c6b3bc1497732862a83a",
+      "bOrganType": 4,
+      "timeoutGlobalKey": 380,
+      "preparedTimeout724": 1500
+    },
+    "92": {
+      "cfgId": 92,
+      "difficulty": 1,
+      "sourceRow": 98,
+      "sourceByteOffset": 27592,
+      "sourceRowSha256": "4e80c8191d2c070e250565aa44bb76289511dc7c671662f58d0de669bc0bebcc",
+      "bOrganType": 2,
+      "timeoutGlobalKey": 381,
+      "preparedTimeout724": 2200
+    },
+    "1693": {
+      "cfgId": 1693,
+      "difficulty": 1,
+      "sourceRow": 387,
+      "sourceByteOffset": 108512,
+      "sourceRowSha256": "5fc869d4a5ea5fc32c7c38745b654de70a55ca34f27e3aebfbc67f0c918bc050",
+      "bOrganType": 1,
+      "timeoutGlobalKey": 379,
+      "preparedTimeout724": 1500
+    },
+    "1694": {
+      "cfgId": 1694,
+      "difficulty": 1,
+      "sourceRow": 388,
+      "sourceByteOffset": 108792,
+      "sourceRowSha256": "17ee04df0a98958f9965afbb708945d07eeedb7d6861fd32b9c835b92a9074ed",
+      "bOrganType": 1,
+      "timeoutGlobalKey": 379,
+      "preparedTimeout724": 1500
+    },
+    "1699": {
+      "cfgId": 1699,
+      "difficulty": 1,
+      "sourceRow": 393,
+      "sourceByteOffset": 110192,
+      "sourceRowSha256": "1c6b68499da31fb9575f4ff3f6c117975cf5aa7a34a91b8c6d1e67245bd6a906",
+      "bOrganType": 4,
+      "timeoutGlobalKey": 380,
+      "preparedTimeout724": 1500
+    },
+    "16100": {
+      "cfgId": 16100,
+      "difficulty": 1,
+      "sourceRow": 394,
+      "sourceByteOffset": 110472,
+      "sourceRowSha256": "27f17867ed37fe74a6493f086482ec6d394bd30e6537dfe1a59acc877ee19851",
+      "bOrganType": 4,
+      "timeoutGlobalKey": 380,
+      "preparedTimeout724": 1500
+    },
+    "16101": {
+      "cfgId": 16101,
+      "difficulty": 1,
+      "sourceRow": 395,
+      "sourceByteOffset": 110752,
+      "sourceRowSha256": "81393e05079fb3898987df903b4bac12c5460b6d220cb9746646ceacf29462de",
+      "bOrganType": 4,
+      "timeoutGlobalKey": 380,
+      "preparedTimeout724": 1500
+    },
+    "95": {
+      "cfgId": 95,
+      "difficulty": 1,
+      "sourceRow": 101,
+      "sourceByteOffset": 28432,
+      "sourceRowSha256": "f1452ce1c2ae13b9dd62aae65160860f0ee2681af8f41689e5fc86a7d275729d",
+      "bOrganType": 2,
+      "timeoutGlobalKey": 381,
+      "preparedTimeout724": 2200
+    }
+  },
+  "rows": [
+    {
+      "cfgId": 1690,
+      "difficulty": 1,
+      "sourceRow": 384,
+      "sourceByteOffset": 107672,
+      "sourceRowSha256": "320df1cc866f895b480f0e77e04d956eaab5be81989d9028d8fe4f30af8800e4",
+      "bOrganType": 1,
+      "timeoutGlobalKey": 379,
+      "preparedTimeout724": 1500,
+      "fixture": {
+        "installedStatic1ac": 1,
+        "originalGetterVirtualF8": 1,
+        "requestedGlobalKey": 379,
+        "installed724": 1500
+      }
+    },
+    {
+      "cfgId": 1691,
+      "difficulty": 1,
+      "sourceRow": 385,
+      "sourceByteOffset": 107952,
+      "sourceRowSha256": "a6da2e5851c4d7b024c98fe89aecd590f7753d18f8d148ff16d9938d4c89d643",
+      "bOrganType": 1,
+      "timeoutGlobalKey": 379,
+      "preparedTimeout724": 1500,
+      "fixture": {
+        "installedStatic1ac": 1,
+        "originalGetterVirtualF8": 1,
+        "requestedGlobalKey": 379,
+        "installed724": 1500
+      }
+    },
+    {
+      "cfgId": 1696,
+      "difficulty": 1,
+      "sourceRow": 390,
+      "sourceByteOffset": 109352,
+      "sourceRowSha256": "34d4a2115ed42ce679d58c2a9d8fefd431c2001510c3bd78d4dc1661c8c440f3",
+      "bOrganType": 4,
+      "timeoutGlobalKey": 380,
+      "preparedTimeout724": 1500,
+      "fixture": {
+        "installedStatic1ac": 4,
+        "originalGetterVirtualF8": 4,
+        "requestedGlobalKey": 380,
+        "installed724": 1500
+      }
+    },
+    {
+      "cfgId": 1697,
+      "difficulty": 1,
+      "sourceRow": 391,
+      "sourceByteOffset": 109632,
+      "sourceRowSha256": "ca3c3b75924e91f6214bd19c0fcb39b7546aafbe8079c2a42a28e0bca7cea0d4",
+      "bOrganType": 4,
+      "timeoutGlobalKey": 380,
+      "preparedTimeout724": 1500,
+      "fixture": {
+        "installedStatic1ac": 4,
+        "originalGetterVirtualF8": 4,
+        "requestedGlobalKey": 380,
+        "installed724": 1500
+      }
+    },
+    {
+      "cfgId": 1698,
+      "difficulty": 1,
+      "sourceRow": 392,
+      "sourceByteOffset": 109912,
+      "sourceRowSha256": "7043e62ee1e48f03748a7a2e56219a15da791ca406d3c6b3bc1497732862a83a",
+      "bOrganType": 4,
+      "timeoutGlobalKey": 380,
+      "preparedTimeout724": 1500,
+      "fixture": {
+        "installedStatic1ac": 4,
+        "originalGetterVirtualF8": 4,
+        "requestedGlobalKey": 380,
+        "installed724": 1500
+      }
+    },
+    {
+      "cfgId": 92,
+      "difficulty": 1,
+      "sourceRow": 98,
+      "sourceByteOffset": 27592,
+      "sourceRowSha256": "4e80c8191d2c070e250565aa44bb76289511dc7c671662f58d0de669bc0bebcc",
+      "bOrganType": 2,
+      "timeoutGlobalKey": 381,
+      "preparedTimeout724": 2200,
+      "fixture": {
+        "installedStatic1ac": 2,
+        "originalGetterVirtualF8": 2,
+        "requestedGlobalKey": 381,
+        "installed724": 2200
+      }
+    },
+    {
+      "cfgId": 1693,
+      "difficulty": 1,
+      "sourceRow": 387,
+      "sourceByteOffset": 108512,
+      "sourceRowSha256": "5fc869d4a5ea5fc32c7c38745b654de70a55ca34f27e3aebfbc67f0c918bc050",
+      "bOrganType": 1,
+      "timeoutGlobalKey": 379,
+      "preparedTimeout724": 1500,
+      "fixture": {
+        "installedStatic1ac": 1,
+        "originalGetterVirtualF8": 1,
+        "requestedGlobalKey": 379,
+        "installed724": 1500
+      }
+    },
+    {
+      "cfgId": 1694,
+      "difficulty": 1,
+      "sourceRow": 388,
+      "sourceByteOffset": 108792,
+      "sourceRowSha256": "17ee04df0a98958f9965afbb708945d07eeedb7d6861fd32b9c835b92a9074ed",
+      "bOrganType": 1,
+      "timeoutGlobalKey": 379,
+      "preparedTimeout724": 1500,
+      "fixture": {
+        "installedStatic1ac": 1,
+        "originalGetterVirtualF8": 1,
+        "requestedGlobalKey": 379,
+        "installed724": 1500
+      }
+    },
+    {
+      "cfgId": 1699,
+      "difficulty": 1,
+      "sourceRow": 393,
+      "sourceByteOffset": 110192,
+      "sourceRowSha256": "1c6b68499da31fb9575f4ff3f6c117975cf5aa7a34a91b8c6d1e67245bd6a906",
+      "bOrganType": 4,
+      "timeoutGlobalKey": 380,
+      "preparedTimeout724": 1500,
+      "fixture": {
+        "installedStatic1ac": 4,
+        "originalGetterVirtualF8": 4,
+        "requestedGlobalKey": 380,
+        "installed724": 1500
+      }
+    },
+    {
+      "cfgId": 16100,
+      "difficulty": 1,
+      "sourceRow": 394,
+      "sourceByteOffset": 110472,
+      "sourceRowSha256": "27f17867ed37fe74a6493f086482ec6d394bd30e6537dfe1a59acc877ee19851",
+      "bOrganType": 4,
+      "timeoutGlobalKey": 380,
+      "preparedTimeout724": 1500,
+      "fixture": {
+        "installedStatic1ac": 4,
+        "originalGetterVirtualF8": 4,
+        "requestedGlobalKey": 380,
+        "installed724": 1500
+      }
+    },
+    {
+      "cfgId": 16101,
+      "difficulty": 1,
+      "sourceRow": 395,
+      "sourceByteOffset": 110752,
+      "sourceRowSha256": "81393e05079fb3898987df903b4bac12c5460b6d220cb9746646ceacf29462de",
+      "bOrganType": 4,
+      "timeoutGlobalKey": 380,
+      "preparedTimeout724": 1500,
+      "fixture": {
+        "installedStatic1ac": 4,
+        "originalGetterVirtualF8": 4,
+        "requestedGlobalKey": 380,
+        "installed724": 1500
+      }
+    },
+    {
+      "cfgId": 95,
+      "difficulty": 1,
+      "sourceRow": 101,
+      "sourceByteOffset": 28432,
+      "sourceRowSha256": "f1452ce1c2ae13b9dd62aae65160860f0ee2681af8f41689e5fc86a7d275729d",
+      "bOrganType": 2,
+      "timeoutGlobalKey": 381,
+      "preparedTimeout724": 2200,
+      "fixture": {
+        "installedStatic1ac": 2,
+        "originalGetterVirtualF8": 2,
+        "requestedGlobalKey": 381,
+        "installed724": 2200
+      }
+    }
+  ],
+  "sourceCode": [
+    {
+      "name": "Type2 static provider source selection",
+      "rva": "0x2a1bd4c",
+      "length": 224,
+      "sha256": "1734de8849e298e26b4de43ddc35b6e203a29c684615ca3a5fe21039a367fc0e",
+      "bytesHex": "880a01b0e0031faa09e940f9e80313aa20013fd6480501f0600240f9084940f900013fd6c80a40b91f2d007128050054e936ffb0299d3a918a0000102b6968384a090b8b40011fd68804019008e542f9e00315aae10316aae20313aa00013fd61c000014a80240f9087940f9e00315aae10316aae20313aa00013fd61500001488040190080543f9e00315aae10316aae20313aa00013fd60e000014a80240f9087d40f9e00315aae10316aae20313aa00013fd60700001488040190080d43f9e00315aae10316aae20313aa00013fd6aa2e40b90b00eed2690240f9e8230091"
+    },
+    {
+      "name": "Named organ row lookup and unchanged row pointer",
+      "rva": "0x2a1c83c",
+      "length": 68,
+      "sha256": "d3c3aba84fe0de27c4d573cddcf4f9afe889ce3c06b6dc2bd564110ef72e95cb",
+      "bytesHex": "fe57bea9f44f01a9280501b0f50300aa200040b9f30302aa08b544f900013fd6f40300aa401500b4680401f0e00315aae10314aa085543f900013fd6a8fc00b08ab20091"
+    },
+    {
+      "name": "Direct original bOrganType copy after unrelated calls",
+      "rva": "0x2a1ca34",
+      "length": 60,
+      "sha256": "749c12888363535dcf580a3cd8d9017c87243af9ecea488e35d48036a3c8cb35",
+      "bytesHex": "282947f9750240f900013fd648008052a90101b0a0a21ca980420091283d41f9750240f900013fd628008052a0a21da988f24139690240f928b10639"
+    },
+    {
+      "name": "Runtime organ type getter",
+      "rva": "0x3dd1ac4",
+      "length": 28,
+      "sha256": "c8ec53b1281587839608cedf8732e6dab01970f708d8a48ccdcf7784136ddefa",
+      "bytesHex": "080840f9086540f900b14639c0035fd6286f00d0018544f920001fd6"
+    },
+    {
+      "name": "Timeout initializer getter and selector",
+      "rva": "0x3dcef50",
+      "length": 220,
+      "sha256": "42f0c170f929a72ff93fadbaae55e44b7110df00cec6c231f62e7c6297245cc3",
+      "bytesHex": "880240f9087d40f9e00314aa00013fd6680240f9f503002a094141f9290100b4290d40b9088942b93f01086ba1000054e86700b080021c9108d144f900013fd6a81e00121f110071e00100541f090071e00200541f05007121040054085f00b0c96600d06a2f805208fd47f9ea0b00b9000140f9288d41f9e123009100013fd614000014085f00b0c96600d08a2f805208fd47f9ea0b00b9000140f9288d41f9e123009100013fd60a000014085f00b0c96600b0aa2f805208fd47f9ea0b00b9000140f9288d41f9e123009100013fd6600000b4080440b9882607b9"
+    }
+  ],
+  "binding": "ActorType2 dispatch\u21922a1c83c namedOrgan row lookup returns originalcfg row inx20. Optionalstat override resultx0 selects numeric HP/ATT/DEF/RES input pointers; x20 remains row. At2a1ca64 LDRB[x20+7c]\u21922a1ca6c STRB[*(x19)+1ac]. This typecopy does not use optionalstat override x0. Organ getter3dd1ac4 readsController10\u2192ActorRootc8\u2192static1ac; its virtualf8 result selects379/380/381 andsuccessfulrow+4 writes724. Existingcounterproof pinsvtable+f8 andrelocations.",
+  "hostExecution": {
+    "fixtures": 12,
+    "original": "Exact3instruction typecopy, wholegetter, complete timeout selector/store branch.",
+    "stubs": "OnlyGlobalInfo lookup returns exact authored keyedrow bytes; sourcebase table choice explicit. PreparedActorRoot/static/controller pointers; no wholeactor loader execution or live selectedactor claim.",
+    "targetCalls": 0
+  },
+  "admission": {
+    "configuredTimeoutMap": true,
+    "runtimeStaticTypeWriter": true,
+    "effectiveCurrentTimeout": false,
+    "currentNativeMode": false
+  },
+  "limits": [
+    "Mapkeys are selected retained originalcfg rows atdifficulty1, not universaldifficulty fallbacks.",
+    "Nativewrapper/config/table overrides or missinglookups can change installed724; preparedbrowser sourcebase choice is explicit.",
+    "OrdinarycontextD4false/commoncell/visibility remain separatebrowserchoices.",
+    "No counterlifecycleproof changes, Game/view edits or native calls/writes/hooks/UI."
+  ]
+}

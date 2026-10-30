@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "authority": "Parent/native-owner supplied bounded UI observation, preserved independently from source and effective setting proofs. This generator only verifies existing local receipts.",
+  "sourceReceipt": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-pip-ui-inspection-1029-dt.json",
+    "sha256": "4121709f141d80aa1dc6617397372eb3efdc1e8c8e7a5fbf6ef495540ea5713e",
+    "text": "{\n  \"scope\": \"Bounded Settings UI inspection only; no toggles/saves, no gameplay unpause/casts/movement.\",\n  \"finding\": \"No clear SkillPIP or skill picture-in-picture option found in inspected Graphics opening page, In-Match section, and Controls list through its unchanged bottom. Effective SkillPIP value remains unresolved.\",\n  \"observedRelatedOption\": \"Controls > Skill Control Method > Camera Follow Skills displayed Fixed Camera selected; Camera Shifts with Skill Direction (Certain Heroes) unselected. This is not identified as SkillPIP.\",\n  \"restoration\": \"Settings closed. Before and after battlefield PNG hashes identical, current host/paused frame/generation and used mappings/source guards stable.\",\n  \"screenshotFolders\": [\n    {\n      \"path\": \"/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-pip-ui-before-1029-dp\",\n      \"summarySha256\": \"bf3740fe3239f6b6152a4ffdd9d855455a87b20612dd1b440774b23d4aa98b10\",\n      \"pngSha256\": \"344e95d14b2a7dfc4ae1a616d4139ac66bacb2661d9be05150ae35368ee77dfa\"\n    },\n    {\n      \"path\": \"/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-pip-ui-settings-1029-dq\",\n      \"summarySha256\": \"4a9291e22954453463d2cc33c61c39e3262b76d979967addf86954032173548d\",\n      \"pngSha256\": \"f11325cd05226fe689703b0a384655a0d68d2a19b88f4b10edebba1c66ad531d\"\n    },\n    {\n      \"path\": \"/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-pip-ui-after-1029-dr\",\n      \"summarySha256\": \"c30f78cff692fc88c48ff9c47819718a727b3a556b371cd11f51989d2cfafd3f\",\n      \"pngSha256\": \"344e95d14b2a7dfc4ae1a616d4139ac66bacb2661d9be05150ae35368ee77dfa\"\n    }\n  ],\n  \"gestureReceipts\": [\n    {\n      \"path\": \"/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-pip-close-settings-1029-dp.json\",\n      \"sha256\": \"034b7c030bb07af95661e6defb3823e36569e2e75b6070e61209c44cc5fb0bbb\"\n    },\n    {\n      \"path\": \"/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-pip-controls-scroll1-1029-dp.json\",\n      \"sha256\": \"0e8ca76f8da2b5ff366ac6ef16b5a3fe03d7d1b6a811b325125f453a66e5e984\"\n    },\n    {\n      \"path\": \"/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-pip-controls-scroll2-1029-dp.json\",\n      \"sha256\": \"6e2b59f6980ce6316555bfef7044c94f50ed69e939084a8f1d6c0c5201ab973d\"\n    },\n    {\n      \"path\": \"/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-pip-controls-scroll3-1029-dp.json\",\n      \"sha256\": \"021edaca5ab7850ae9cddf1b14c97aee04eec1717aa4dd7ea9360dbefd90755b\"\n    },\n    {\n      \"path\": \"/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-pip-controls-scroll4-1029-dp.json\",\n      \"sha256\": \"5a14d43768315fc3431790ec1997eaf7590a1c53e381fd9820d7071bf2112d25\"\n    },\n    {\n      \"path\": \"/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-pip-controls-tab-1029-dp.json\",\n      \"sha256\": \"cc7cff16699acfe38677abc16f82415785daa59a0431732e74b70159817523c0\"\n    },\n    {\n      \"path\": \"/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-pip-in-match-return-scroll-1029-dp.json\",\n      \"sha256\": \"d6393b93c04cf7cfd535e8e8f7be937efd33c7ed2f84b74278864fabfae2e368\"\n    },\n    {\n      \"path\": \"/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-pip-in-match-scroll-1029-dp.json\",\n      \"sha256\": \"9b01d3a1ecb4d1033c449e03e59a9551b0c6e7e2d06e5bf8ce54e57114d31e45\"\n    },\n    {\n      \"path\": \"/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-pip-in-match-tab-1029-dp.json\",\n      \"sha256\": \"e330d6d3a425483d5c35d092998c168822cbba69497686337695229d04ffc4f9\"\n    },\n    {\n      \"path\": \"/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-pip-open-settings-1029-dp.json\",\n      \"sha256\": \"4efb23a5c7d45bd54df27691ea5f56bbc5556d3c71ed1a4d5c6de5c96d3055a6\"\n    }\n  ],\n  \"limits\": [\n    \"CUA screenshots provided intermediate view evidence; retained settings PNG is the bottom Controls cancellation-method page.\",\n    \"No account/graphics/NoCD/AI or option value was changed.\",\n    \"No conclusion about absent option in other modes/builds or effective hotfix/service getter.\"\n  ]\n}\n"
+  },
+  "sourceCurrentSettingsDependency": {
+    "url": "/reference/native-camera/mini-camera-current-settings.json",
+    "sha256": "abf6e16f038dfa5ee1b716bbed7601ccbdeb931b25a842b341200a3c1fc020c2"
+  },
+  "observation": {
+    "inspected": "Graphics opening page, In-Match section, Controls list through unchanged bottom.",
+    "identifiableSkillPIPOptionFound": false,
+    "relatedOption": "Controls > Skill Control Method > Camera Follow Skills",
+    "selected": "Fixed Camera",
+    "unselected": "Camera Shifts with Skill Direction (Certain Heroes)",
+    "relatedOptionIdentifiedAsSkillPIP": false,
+    "valuesChanged": false,
+    "restoration": "Before/after battlefield PNG byte hashes identical; source owner recorded stable paused frame, host/generation, mappings and source guards.",
+    "effectiveSkillPIP": null,
+    "defaultSkillPIP": null
+  },
+  "admission": {
+    "boundedParentUIObservationPreserved": true,
+    "universalOptionAbsenceEstablished": false,
+    "effectiveSkillPIPValueEstablished": false,
+    "defaultValueEstablished": false,
+    "sourceCurrentSettingsModified": false,
+    "gameOrRenderChangesMade": false,
+    "newUIOrLiveReadsPerformedByGenerator": false
+  },
+  "limits": [
+    "A label was not identified within these inspected screens; this does not establish absence elsewhere, in other modes/builds or behind other state.",
+    "Camera Follow Skills is a distinct observed option. Its selection does not resolve SkillPIP or the effective hotfix/hero-service getter.",
+    "Intermediate view evidence belongs to parent CUA observations; retained settings PNG is the bottom Controls cancellation-method page.",
+    "The source current-settings proof and native camera defaults remain unchanged."
+  ]
+}

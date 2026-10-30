@@ -1,0 +1,57 @@
+{
+  "recordedAt": "2026-10-28T16:35:04.231951+00:00",
+  "authority": "Scoped prepared main-component integration, source/CPU tests and actual browser gameplay GPU observation. Full fidelity remains active/unfulfilled.",
+  "checks": [
+    {
+      "command": "npm test",
+      "log": "/tmp/hok-angela-world-main-runtime-tests.log",
+      "sha256": "03d21a3fa98b0d60ab726f704f38d7b962b0a2ef4deaf35a2da3ad2b67beb102",
+      "passed": 641,
+      "failed": 0,
+      "durationMs": 8338.893334
+    },
+    {
+      "command": "npm run build",
+      "log": "/tmp/hok-angela-world-main-runtime-build.log",
+      "sha256": "320e2e4ccb20283ee1408053649cebd42d8d026cdaf5368717cb1ac8defe06d5",
+      "result": "passed",
+      "viteSeconds": 4.96
+    }
+  ],
+  "change": "Angela active beam areas render prepared fixedLOD4 source main geometry/material in the world; prior Canvas line skipped for those areas. Remaining components and particle simulation are separate.",
+  "browser": {
+    "url": "http://127.0.0.1:5173/",
+    "method": "Normal UI selection, held WASD/Space and source-game XP to level5, learned ultimate, pressedR. No injected browser app state.",
+    "observedActiveMainMeshes": 1,
+    "observedPostChannelMainMeshes": 0,
+    "warningErrorLogs": [],
+    "image": "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-s3-world-main-corrected.png",
+    "imageSha256": "77b80b20f76a6db2a6be7f6d53c54412132775d2e843dc9bf79d7096ddd2b809",
+    "endState": "Practice paused; browser tab retained."
+  },
+  "correction": "First live check exposed double reflection in caller matrix preparation. Corrected world-baked source positions use identityObjectToWorld plus one reflection inVP. Explicit CPU regression verifies projection; repeated live check visibly renders beam at caster.",
+  "cpuChecks": [
+    "ActualGamearea windup/active/end state creates/releases layer geometry.",
+    "Delay/duration/hero selection filters, stable geometry reuse, normalizedpackedcolor and idempotent disposal.",
+    "Prepared yaw/origin/source eventforwardoffset placement and single-reflection draw matrices."
+  ],
+  "practicePolicies": [
+    "Explicit prepared alignment2 particle/cache fixture, fixedLOD4, constantshaderTime/UVTime0, encodedRGB/flipYtrue.",
+    "Current-caster browserposition/beamangle via existing affine ground bridge, chosen sourceevent forwardoffset.5. No native live attachment/camera/pose claim.",
+    "Source CPU instance/vertex arithmetic is retained before additional browser world placement. Native compressed-mesh unpack remains unmatched.",
+    "Only mainbeam component is rendered; otherglows,shield,emission,uvscroll/aging andpool/reset are incomplete.",
+    "Existing Game channel/aim/collision/input/exit policies remain; no isolated damage or pixel equivalence claim."
+  ],
+  "sourceSha256": {
+    "src/native-angela-s3-visual-layer.ts": "9f89d6e59410b330f0ffb6b68833d2af1433e5b0f5d5d2dad9a88d764aad4c40",
+    "src/native-angela-s3-fixture-geometry.ts": "72c3ae734feada66654fdd6c2290c08fcc68f399b027a59b61012cb33b25c98c",
+    "src/native-angela-s3-instance.ts": "ea43e9d7bd338677701dddf69a54fdedc62e745cfeceaeb4584842c32d1a87c5",
+    "src/native-angela-s3-material.ts": "ce4ba736c73d53d16c867b9e718925b0847d396ea40a7bb872358092eebcf515",
+    "src/native-angela-s3-material-profile.ts": "add5e7bfadb6f8198197a6ae79453673008a5d9b836c3f677e7c7486e4d9fc6c",
+    "src/native-angela-s3-particle-stage-profile.ts": "9aa3c6f6961e83841f0b6458f580e0cba30e5b9da781ff90ce9fb1a6567310ee",
+    "src/native-battlefield.ts": "a4db0ce4d80a614287962324530923eb1c994e673f79b4458e501f4cfa27b207",
+    "src/game.ts": "64eaaa5d96e8095dc18c18a26055331765ad19e0600eafa06db715bb55a53631",
+    "tests/native-angela-s3-visual-layer.test.mjs": "4b0a80066c9013690788850363671ce1b76e587d93815761d9f1ca741082e68f",
+    "tests/native-angela-s3-fixture-geometry.test.mjs": "93c0b4f4d1f68b545bbed3b910cc9d544954d3dc64a49a7122056e659c48f4aa"
+  }
+}

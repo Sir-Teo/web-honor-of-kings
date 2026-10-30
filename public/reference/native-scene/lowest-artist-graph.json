@@ -1,0 +1,349 @@
+{
+  "schemaVersion": 1,
+  "authority": "Exact source-derived candidate strings/full64 packaged registry matches and decoded Lowest artist reference graph; no runtime resource query/load/mesh observation.",
+  "candidateInputs": {
+    "capture": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/selected-artist-1028-c/selected-artist-context.json",
+    "sha256": "8700d19be0326f69b01a7a8fd30fd0524dca461c91e465343216561970f55854",
+    "allAnchorsStable": true,
+    "baseArtist": "ART_Valley_01_High_Artist",
+    "format": "SceneExport/Artist/{0}/{0}",
+    "suffix": ".asset"
+  },
+  "registry": {
+    "path": "/Users/teodev/Developer/hok-reference/volume-0/d9a717596b9b9855.bin",
+    "sha256": "b1a05dcd1166bb893b6cac4b0b609fab1161969f07bc0fc683d60d66ba590dbc",
+    "namespaceProof": "public/reference/native-actorinfo/resource-prefix-proof.json"
+  },
+  "candidates": [
+    {
+      "index": 0,
+      "artistName": "ART_Valley_01_HDD_Artist",
+      "candidateResourceName": "SceneExport/Artist/ART_Valley_01_HDD_Artist/ART_Valley_01_HDD_Artist.asset",
+      "logicalPathWithoutExtension": "SceneExport/Artist/ART_Valley_01_HDD_Artist/ART_Valley_01_HDD_Artist",
+      "canonicalHashInput": "shared/sceneexport/artist/art_valley_01_hdd_artist/art_valley_01_hdd_artist",
+      "full64RegistryKey": "2f52e38c1d15516c",
+      "fileKey": "ffc0c61f4da7028a",
+      "pathId": "554955433270168419"
+    },
+    {
+      "index": 1,
+      "artistName": "ART_Valley_01_HD_Artist",
+      "candidateResourceName": "SceneExport/Artist/ART_Valley_01_HD_Artist/ART_Valley_01_HD_Artist.asset",
+      "logicalPathWithoutExtension": "SceneExport/Artist/ART_Valley_01_HD_Artist/ART_Valley_01_HD_Artist",
+      "canonicalHashInput": "shared/sceneexport/artist/art_valley_01_hd_artist/art_valley_01_hd_artist",
+      "full64RegistryKey": "8f8c52703d1aa479",
+      "fileKey": "4953aee3fb32f287",
+      "pathId": "-5912694343219098229"
+    },
+    {
+      "index": 2,
+      "artistName": "ART_Valley_01_High_Artist",
+      "candidateResourceName": "SceneExport/Artist/ART_Valley_01_High_Artist/ART_Valley_01_High_Artist.asset",
+      "logicalPathWithoutExtension": "SceneExport/Artist/ART_Valley_01_High_Artist/ART_Valley_01_High_Artist",
+      "canonicalHashInput": "shared/sceneexport/artist/art_valley_01_high_artist/art_valley_01_high_artist",
+      "full64RegistryKey": "8fb973fabddd106c",
+      "fileKey": "5bb9cae2e99de1b6",
+      "pathId": "-3715374086118671344"
+    },
+    {
+      "index": 3,
+      "artistName": "ART_Valley_01_Low_Artist",
+      "candidateResourceName": "SceneExport/Artist/ART_Valley_01_Low_Artist/ART_Valley_01_Low_Artist.asset",
+      "logicalPathWithoutExtension": "SceneExport/Artist/ART_Valley_01_Low_Artist/ART_Valley_01_Low_Artist",
+      "canonicalHashInput": "shared/sceneexport/artist/art_valley_01_low_artist/art_valley_01_low_artist",
+      "full64RegistryKey": "eff65cc65d2d2c84",
+      "fileKey": "bda8e6454fd0c8cd",
+      "pathId": "-7637919908134609933"
+    },
+    {
+      "index": 4,
+      "artistName": "ART_Valley_01_Lowest_Artist",
+      "candidateResourceName": "SceneExport/Artist/ART_Valley_01_Lowest_Artist/ART_Valley_01_Lowest_Artist.asset",
+      "logicalPathWithoutExtension": "SceneExport/Artist/ART_Valley_01_Lowest_Artist/ART_Valley_01_Lowest_Artist",
+      "canonicalHashInput": "shared/sceneexport/artist/art_valley_01_lowest_artist/art_valley_01_lowest_artist",
+      "full64RegistryKey": "8f4fafce3d01749b",
+      "fileKey": "5eb54bd90cd9c1a7",
+      "pathId": "1247417212861687151"
+    }
+  ],
+  "lowestArtist": {
+    "index": 4,
+    "artistName": "ART_Valley_01_Lowest_Artist",
+    "candidateResourceName": "SceneExport/Artist/ART_Valley_01_Lowest_Artist/ART_Valley_01_Lowest_Artist.asset",
+    "logicalPathWithoutExtension": "SceneExport/Artist/ART_Valley_01_Lowest_Artist/ART_Valley_01_Lowest_Artist",
+    "canonicalHashInput": "shared/sceneexport/artist/art_valley_01_lowest_artist/art_valley_01_lowest_artist",
+    "full64RegistryKey": "8f4fafce3d01749b",
+    "fileKey": "5eb54bd90cd9c1a7",
+    "pathId": "1247417212861687151",
+    "sourceSha256": "783f522ee60e84de861cca280da334db059fda9550cc385b890f9bfe50f76747",
+    "name": "ART_Valley_01_Lowest_Artist",
+    "levelDom": {
+      "fileKey": "b00b2f1122f282b1",
+      "pathId": "-5174029894105164701",
+      "sourceSha256": "5ee5a3659c75dca47ee25db45a7d62f5af7d2f609e3be653e95bf736a392cc66",
+      "payloadBytes": 60920,
+      "payloadSha256": "79197af46dccd53a4b0bddc0c39404737657f957ec5b7fef91917e0ec91edf51",
+      "decodedPath": "/Users/teodev/Developer/hok-reference/recovered/terrain-selected-source/lowest-dom.json",
+      "nodeCount": 979,
+      "rootAttributes": {
+        "ON": {
+          "rawHex": "417274697374",
+          "byteOffset": 36,
+          "length": 6,
+          "utf8": "Artist"
+        },
+        "ARP": {
+          "rawHex": "5363656e654578706f72742f4172746973742f4152545f56616c6c65795f30315f4c6f776573745f4172746973742f5072656661624173736574732f4152545f56616c6c65795f30315f4c6f776573745f4172746973745f7265662e6173736574",
+          "byteOffset": 60,
+          "length": 97,
+          "utf8": "SceneExport/Artist/ART_Valley_01_Lowest_Artist/PrefabAssets/ART_Valley_01_Lowest_Artist_ref.asset"
+        },
+        "ARPCNT": {
+          "rawHex": "34",
+          "byteOffset": 180,
+          "length": 1,
+          "utf8": "4"
+        }
+      },
+      "rootTransform": {
+        "offset": 196,
+        "size": 180,
+        "nodeName": "T",
+        "attributes": {
+          "P": {
+            "rawHex": "000000000000000000000000",
+            "byteOffset": 232,
+            "length": 12,
+            "littleEndianInt32View": [
+              0,
+              0,
+              0
+            ]
+          },
+          "R1": {
+            "rawHex": "00000000000000000000000040420f00",
+            "byteOffset": 260,
+            "length": 16,
+            "littleEndianInt32View": [
+              0,
+              0,
+              0,
+              1000000
+            ]
+          },
+          "S": {
+            "rawHex": "e8030000e8030000e8030000",
+            "byteOffset": 292,
+            "length": 12,
+            "littleEndianInt32View": [
+              1000,
+              1000,
+              1000
+            ]
+          },
+          "L": {
+            "rawHex": "30",
+            "byteOffset": 320,
+            "length": 1,
+            "utf8": "0"
+          },
+          "Tag": {
+            "rawHex": "556e746167676564",
+            "byteOffset": 340,
+            "length": 8,
+            "utf8": "Untagged",
+            "littleEndianInt32View": [
+              1635020373,
+              1684367207
+            ]
+          },
+          "A": {
+            "rawHex": "54727565",
+            "byteOffset": 364,
+            "length": 4,
+            "utf8": "True",
+            "littleEndianInt32View": [
+              1702195796
+            ]
+          }
+        },
+        "contentHex": "",
+        "children": []
+      },
+      "sceneMeshNode": {
+        "offset": 24228,
+        "size": 36692,
+        "attributes": {
+          "ON": {
+            "rawHex": "5363656e654d657368",
+            "byteOffset": 24264,
+            "length": 9,
+            "utf8": "SceneMesh"
+          },
+          "PFB": {
+            "rawHex": "50726566616241737365747334",
+            "byteOffset": 24292,
+            "length": 13,
+            "utf8": "PrefabAssets4"
+          }
+        },
+        "transformOverrides": [
+          {
+            "offset": 24320,
+            "size": 24,
+            "nodeName": "T",
+            "attributes": {},
+            "contentHex": "",
+            "children": []
+          }
+        ]
+      }
+    }
+  },
+  "referenceLoader": {
+    "path": "public/reference/native-lighting/artist-reference-proof.json",
+    "sha256": "134f80dc0d7db2b5d779a8057972039bf8ec09f52154c33b708983f6194839aa",
+    "fact": "Source loader appends each ordered ref_N m_prefabObjects array then resolves PrefabAssets ordinal. Same loader used here; not guessed flattening."
+  },
+  "chunks": [
+    {
+      "logicalPathWithoutExtension": "SceneExport/Artist/ART_Valley_01_Lowest_Artist/PrefabAssets/ART_Valley_01_Lowest_Artist_ref_0",
+      "canonicalHashInput": "shared/sceneexport/artist/art_valley_01_lowest_artist/prefabassets/art_valley_01_lowest_artist_ref_0",
+      "full64RegistryKey": "00b8058dd2a4518e",
+      "fileKey": "67d82792d5a401e6",
+      "pathId": "8577775661527218056",
+      "chunkIndex": 0,
+      "sourceSha256": "91cefc8b1da38f1dfcc8b650e15dca3c1ec3d2a55cfeffec096a56dbe78b5c4e",
+      "objects": [
+        {
+          "ordinal": 0,
+          "fileKey": "9bd44512a9ec359b",
+          "pathId": "1132914496276406991",
+          "type": "AnimationClip",
+          "name": "5V5_thunder",
+          "sourceSha256": "21479ea76dfa6f90ea1fddf77962bd9f807a801a37133568e429de28b6739bb8"
+        },
+        {
+          "ordinal": 1,
+          "fileKey": "012fdcf2335c5986",
+          "pathId": "-964998849768627751",
+          "type": "Cubemap",
+          "name": "panorama01",
+          "sourceSha256": "dbfbc180968f34d7107aca53fa9c4a3096f6dc8e50f16b6ea154c0e806fb4e77"
+        }
+      ]
+    },
+    {
+      "logicalPathWithoutExtension": "SceneExport/Artist/ART_Valley_01_Lowest_Artist/PrefabAssets/ART_Valley_01_Lowest_Artist_ref_1",
+      "canonicalHashInput": "shared/sceneexport/artist/art_valley_01_lowest_artist/prefabassets/art_valley_01_lowest_artist_ref_1",
+      "full64RegistryKey": "01b8058db381b7a1",
+      "fileKey": "87de2937b5fd353b",
+      "pathId": "1279503537936706195",
+      "chunkIndex": 1,
+      "sourceSha256": "1e7296ed8e7c5b889b3db1a19f592bd11b9c50ce625e284ee4c61bf91c00e9fc",
+      "objects": [
+        {
+          "ordinal": 2,
+          "fileKey": "83614561f12dfb86",
+          "pathId": "-6095580444055151881",
+          "type": "Texture2D",
+          "name": "IBL_BRDF_LUT",
+          "sourceSha256": "3d1363260df7b86a078a4cd63890dc83e779d09510709a56ffe105426ca22434"
+        },
+        {
+          "ordinal": 3,
+          "fileKey": "fd932d0a0fd3506a",
+          "pathId": "-4875013176706569397",
+          "type": "Texture2D",
+          "name": "PGD_M_31Globe_HeroLight",
+          "sourceSha256": "16072d7a6dbc549029ac84ee4dfe40defb4ba94c17dc632c8f1613ccd83326e3"
+        }
+      ]
+    },
+    {
+      "logicalPathWithoutExtension": "SceneExport/Artist/ART_Valley_01_Lowest_Artist/PrefabAssets/ART_Valley_01_Lowest_Artist_ref_2",
+      "canonicalHashInput": "shared/sceneexport/artist/art_valley_01_lowest_artist/prefabassets/art_valley_01_lowest_artist_ref_2",
+      "full64RegistryKey": "02b8058d901aaf1c",
+      "fileKey": "f94d7e9b8b7c0776",
+      "pathId": "1428794706868543917",
+      "chunkIndex": 2,
+      "sourceSha256": "26170f96630362101df41ab7d9049a26fdfd1e08ea9aa23449f44db31af54e78",
+      "objects": [
+        {
+          "ordinal": 4,
+          "fileKey": "b4656865e637bd37",
+          "pathId": "-2318398297657398141",
+          "type": "GameObject",
+          "name": "SceneMesh_Export",
+          "sourceSha256": "0db8ac7a4b29038ce740f3798ccf6016f0aedc794aaad893e06d13a146dcddcf"
+        }
+      ]
+    },
+    {
+      "logicalPathWithoutExtension": "SceneExport/Artist/ART_Valley_01_Lowest_Artist/PrefabAssets/ART_Valley_01_Lowest_Artist_ref_3",
+      "canonicalHashInput": "shared/sceneexport/artist/art_valley_01_lowest_artist/prefabassets/art_valley_01_lowest_artist_ref_3",
+      "full64RegistryKey": "03b8058d71f8c408",
+      "fileKey": "3e2bdb29ac9094c2",
+      "pathId": "4541094243954985030",
+      "chunkIndex": 3,
+      "sourceSha256": "ef1db14c0fb57ed031f5a21b0aecbfedcf12fe25cd387b9bf5c2cd48d260c3b8",
+      "objects": []
+    }
+  ],
+  "flatObjects": [
+    {
+      "ordinal": 0,
+      "fileKey": "9bd44512a9ec359b",
+      "pathId": "1132914496276406991",
+      "type": "AnimationClip",
+      "name": "5V5_thunder",
+      "sourceSha256": "21479ea76dfa6f90ea1fddf77962bd9f807a801a37133568e429de28b6739bb8"
+    },
+    {
+      "ordinal": 1,
+      "fileKey": "012fdcf2335c5986",
+      "pathId": "-964998849768627751",
+      "type": "Cubemap",
+      "name": "panorama01",
+      "sourceSha256": "dbfbc180968f34d7107aca53fa9c4a3096f6dc8e50f16b6ea154c0e806fb4e77"
+    },
+    {
+      "ordinal": 2,
+      "fileKey": "83614561f12dfb86",
+      "pathId": "-6095580444055151881",
+      "type": "Texture2D",
+      "name": "IBL_BRDF_LUT",
+      "sourceSha256": "3d1363260df7b86a078a4cd63890dc83e779d09510709a56ffe105426ca22434"
+    },
+    {
+      "ordinal": 3,
+      "fileKey": "fd932d0a0fd3506a",
+      "pathId": "-4875013176706569397",
+      "type": "Texture2D",
+      "name": "PGD_M_31Globe_HeroLight",
+      "sourceSha256": "16072d7a6dbc549029ac84ee4dfe40defb4ba94c17dc632c8f1613ccd83326e3"
+    },
+    {
+      "ordinal": 4,
+      "fileKey": "b4656865e637bd37",
+      "pathId": "-2318398297657398141",
+      "type": "GameObject",
+      "name": "SceneMesh_Export",
+      "sourceSha256": "0db8ac7a4b29038ce740f3798ccf6016f0aedc794aaad893e06d13a146dcddcf"
+    }
+  ],
+  "boundCurrentLowGeometry": {
+    "ordinal": 4,
+    "fileKey": "b4656865e637bd37",
+    "pathId": "-2318398297657398141",
+    "type": "GameObject",
+    "name": "SceneMesh_Export",
+    "sourceSha256": "0db8ac7a4b29038ce740f3798ccf6016f0aedc794aaad893e06d13a146dcddcf"
+  },
+  "conclusion": "Packaged ART_Valley_01_Lowest_Artist positively binds current LOW SceneMesh_Export b465... through PrefabAssets4. Actual runtime selected suffix/resource and instantiated sharedMesh remain separate.",
+  "limits": [
+    "All5 candidate resources are present in retained APK-source registry; this does not execute or prove current patched runtime IsResourceExist outcome.",
+    "Current source-derived LOD return is not established merely by cached quality4; no winning candidate asserted here.",
+    "No LOW/HIGH assets, map selection, scale or transforms changed."
+  ]
+}

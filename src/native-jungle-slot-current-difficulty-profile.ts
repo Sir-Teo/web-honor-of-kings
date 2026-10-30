@@ -1,0 +1,1 @@
+export const NATIVE_JUNGLE_SLOT_CURRENT_DIFFICULTY_SOURCE = {"url": "/reference/native-entities/jungle-slot-current-difficulty.json", "sha256": "52fe5f91bade1a679bbbcdd31181cde24de95aa43246c5d2a7b2f2f5599a99b2"} as const;

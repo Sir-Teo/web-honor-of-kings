@@ -1,0 +1,284 @@
+{
+  "checkpoint": "Arthur charged Box query, ordered root commands and166190 core-skill silence Game integration",
+  "createdAt": "2026-10-29T06:22:24.942607+00:00",
+  "status": "Core gameplay fidelity remains unfulfilled",
+  "scope": "Core charged combat/query/control; physical dash and complete controller/geometry parity remain incomplete",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "10f8f1defaeb97f0db9d73da92b1f2303ee9fd6a1778bb8a57571392330beea6",
+      "bytes": 208184
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "51b0d77e4354bfd12b10f41b7522d1fb49869901aff02cd20b552b44d449ab23",
+      "bytes": 29347
+    },
+    {
+      "path": "src/browser-arthur-a4-query.ts",
+      "sha256": "8417cea80262e3a4ff7e63671763856c6edcbf682e23c3160ef0d0b8d968502a",
+      "bytes": 8465
+    },
+    {
+      "path": "src/native-arthur-a4-query.ts",
+      "sha256": "4df1f40607073ba92caa245608891468fdc0445d5a1ef39923aca60dca63faee",
+      "bytes": 5553
+    },
+    {
+      "path": "src/native-arthur-a4-query-profile.ts",
+      "sha256": "4a8eae93bf2fc92795edfb80ec66fc092d213686c2b67d858ce3ba131a8e83d3",
+      "bytes": 1091
+    },
+    {
+      "path": "src/browser-arthur-silence.ts",
+      "sha256": "d88b072576c8fade73ea92e5fcfbc081bd855119c4480bd58c4c0f3183173725",
+      "bytes": 8055
+    },
+    {
+      "path": "src/native-arthur-silence.ts",
+      "sha256": "68db8aea04173e670465868f3127ef5d9cb53e63bb643f4779aa72bb5e9e0d35",
+      "bytes": 5225
+    },
+    {
+      "path": "src/native-arthur-silence-profile.ts",
+      "sha256": "da428d799db4ae3dd142d9d69d6832fcdb845133ef40746ae278c16c1dfddc70",
+      "bytes": 434
+    },
+    {
+      "path": "tests/browser-arthur-a4-query.test.mjs",
+      "sha256": "08de867ff50c4ac71d2736a7bd690e7c1500fa07034f65cb1f14cff5a8176cac",
+      "bytes": 6027
+    },
+    {
+      "path": "tests/browser-arthur-query-game.test.mjs",
+      "sha256": "22f29d19682ab023c9d9fa80c5cd5f41908e484c9b1f355e5d83417cd71f5c29",
+      "bytes": 8550
+    },
+    {
+      "path": "tests/browser-arthur-silence-game.test.mjs",
+      "sha256": "b148d17594f2c288c1735bca35b8db875df0606b831408c2d3ceed3efb85daac",
+      "bytes": 5233
+    },
+    {
+      "path": "tests/browser-arthur-silence.test.mjs",
+      "sha256": "6cff897f0df051b25f8ba8a2646a1fd40b5941927708fce451b27544d8498cbd",
+      "bytes": 4716
+    },
+    {
+      "path": "tests/native-arthur-silence.test.mjs",
+      "sha256": "d267d7e13361ab2835b129ba56ca9b93678f69c4cd0f862ef621771ed699c1ec",
+      "bytes": 3927
+    },
+    {
+      "path": "tests/browser-arthur-charged-primary-game.test.mjs",
+      "sha256": "8b5034fadfa7549c56aa082fe89bc70c51f3dd72afb63edeff2726ab4aeeac51",
+      "bytes": 7472
+    },
+    {
+      "path": "tests/browser-arthur-marks-game.test.mjs",
+      "sha256": "f8e5996f85bb3ad2ad211cb7733e796a8864b6b4007ce3932dfb6312ff09a514",
+      "bytes": 7239
+    },
+    {
+      "path": "tests/game.test.mjs",
+      "sha256": "977ee0cdc80a67020bafae0f74c2b5cd7d735f2d88a3311cac2279789a6ce9e1",
+      "bytes": 59508
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/arthur-a4-query.json",
+      "sha256": "80024c5ea13a51f0c825aae59a44b6e0a6a2bcc1f89b8556f2f6bbf27d0ed070",
+      "bytes": 43435
+    },
+    {
+      "path": "public/reference/native-combat/arthur-query-box.json",
+      "sha256": "a39972f70390a770c7b8abe8ffa3b943b752466a608196813b4fb4e422b6426d",
+      "bytes": 290004
+    },
+    {
+      "path": "public/reference/native-combat/arthur-primary-readmission.json",
+      "sha256": "4db499bc3dd999edcc4bfb03d1172c69835a2221048b4a07ffa89ade4f8b2430",
+      "bytes": 26692
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-charged.json",
+      "sha256": "8c9ac547b480f61a892ead52635bff35ea26994a110423cea1dda91c877a8fbd",
+      "bytes": 63104
+    },
+    {
+      "path": "public/reference/native-combat/arthur-mark-dispatch.json",
+      "sha256": "939fd4070b46321842373609aa48978dad66efa14d958f011096302e14464e06",
+      "bytes": 10049
+    },
+    {
+      "path": "public/reference/native-combat/arthur-silence.json",
+      "sha256": "a365421e2d154945a1edfe27e2e70b4fda9620f0459d6e515cbc4d2e5a29d5be",
+      "bytes": 49350
+    },
+    {
+      "path": "public/reference/native-combat/world-region-empty-query.json",
+      "sha256": "d43833d5a2f30c2c8cd47fccfa052095384b9af03a68106b07fccbc6abddd404",
+      "bytes": 56093
+    },
+    {
+      "path": "public/reference/native-combat/world-region-grid-counts.json",
+      "sha256": "0ebf8ee55186b6610e2b4b5f84c7e1b104692021a9fa5304fd4333c2cd1a029c",
+      "bytes": 56955
+    }
+  ],
+  "validation": {
+    "queryGame": {
+      "passed": 13,
+      "failed": 0,
+      "durationMs": 354.760833,
+      "log": {
+        "path": "/tmp/hok-arthur-query-game.log",
+        "sha256": "5c4a4cb4c1ade12560e8babca809aaa47579447922ebe9be072b74e34cdc8728",
+        "bytes": 1633
+      }
+    },
+    "silenceGame": {
+      "passed": 8,
+      "failed": 0,
+      "durationMs": 175.683375,
+      "log": {
+        "path": "/tmp/hok-arthur-silence-game.log",
+        "sha256": "44cf616099ae61f770bd4e36441a36855128ec5c437d3e33e63f285f581a65fd",
+        "bytes": 973
+      }
+    },
+    "focused": {
+      "passed": 51,
+      "failed": 0,
+      "durationMs": 403.809417,
+      "log": {
+        "path": "/tmp/hok-arthur-query-silence-focused.log",
+        "sha256": "8046eb2e9f75737bba611032af1edf6954edcf4ea679790e6ca53967ec2df85c",
+        "bytes": 5434
+      }
+    },
+    "worldDiscovery": {
+      "passed": 5,
+      "failed": 0,
+      "durationMs": 284.111583,
+      "log": {
+        "path": "/tmp/hok-arthur-query-silence-world-grid.log",
+        "sha256": "ccd451873898fdaef7b28e559e4a864fbb9d547681518fadfde779403e691bcd",
+        "bytes": 698
+      }
+    },
+    "full": {
+      "passed": 1515,
+      "failed": 0,
+      "durationMs": 14016.974167,
+      "log": {
+        "path": "/tmp/hok-arthur-query-silence-all-tests.log",
+        "sha256": "31bea00c0716166f764bb27194971828fc5b613497e465ba139ead04709038dc",
+        "bytes": 156658
+      }
+    },
+    "build": {
+      "success": true,
+      "viteSeconds": 4.94,
+      "log": {
+        "path": "/tmp/hok-arthur-query-silence-build.log",
+        "sha256": "da22016835fb53ccd36fa195ba671b4b4bcee7b0cce006ea2384897e52f3a3d4",
+        "bytes": 2421
+      }
+    },
+    "browser": {
+      "url": "http://127.0.0.1:4173/",
+      "trace": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-query-silence-1029.json",
+        "sha256": "930b1fb6750f147a5fc30d3f8864b2663abb57cf5eca7eeba333b7b6aa772296",
+        "bytes": 8676
+      },
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-query-silence-1029.png",
+        "sha256": "bd78591b5b3270c9d8e919deea198a830113afdd7cde66a390e771f10d0a1fb1",
+        "bytes": 174355
+      },
+      "productionBundle": {
+        "path": "dist/assets/index-DBBIhamb.js",
+        "sha256": "4ee98853da36ca01d39070d19d17b9be40122e80fde588067a83fd1642bacb6e",
+        "bytes": 1183797
+      },
+      "playerRootMs": "400",
+      "playerClip": "Spell1",
+      "playerClipSpeed": "1",
+      "queryWorkers": 8,
+      "queryAcceptedTargets": 11,
+      "queryRequests": 33,
+      "unsupportedQueries": 0,
+      "silenceEntries": 8,
+      "silenceLeaves": 8,
+      "warningsErrors": [],
+      "qualification": "Normal W/D movement,Q and short Space. Player receipt shows root400ms and Spell1speed1; query/silence counters are aggregate including AI actors. Screenshot was captured immediately after the completed entry receipt. No isolated target HP, native1250ms timing or paired native geometry/pixels is claimed."
+    }
+  },
+  "integrated": [
+    "Valid actor1 stored condition0 selects the exact charged Box branch. Positive source root after300 births actor2 from current actor0 XYZ/forward with localforward2000, fullsize3000/10000/5000, half1500/5000/2500 and bound7070. Unparented birth geometry is frozen by explicit browser policy.",
+    "Source query300..600 waits at300, normally updates through600 inclusive, and leaves oncrossing. Object lifetime independently remains through800 then ends oncrossing. First normal query runs immediately;1000ms cadence prevents a second ordinary query in the300ms window.",
+    "Game provider enumerates known configured enemy heroes/lane actors and all20structure configs, applies the recovered XYZ Box/Sphere pair, and supplies current already-admitted candidates in Game order. First32distinct history-eligible IDs is an explicit browser budget policy, without nearest/selected-only restriction.",
+    "Accepted target history counts dispatch once with1000ms per-target interval/cap1. Each query candidate publishes166100,166101,166130 in source order. Unknown families, allies,self,dead and nonoverlapping configured spheres are excluded by the provider domain/policy.",
+    "Unified root-command buffer preserves interleaving instead of batching all marks before physical packets. Query track18 publishes before direct tracks32..34 when one first root sample reaches both. Both old manager snapshots precede the fresh root commands under chosen browser scheduling.",
+    "Existing primary rule2 independently decides admission. In ordinary overlapping lifetimes, query repeats stop/reject old direct contexts. Large full600 startup can expire query primaries before direct requests, permitting both routes: no global per-cast dedup is applied.",
+    "Non-immediate166130 trigger and166120 mark-add preserve their publication order. Trigger-before-add can fail without P5, while an earlier valid source-grouped mark yields separate delayed P5/magic requests. History records accepted dispatch, not successful HP change.",
+    "166190 now has its source-specific rule3/max1 manager, immediate full-frame startup and independent selected1250ms clock. Exactend stays active; strictActioncrossing delivers clamped final update and separate cleanup leave. Contributions are instance-owned across cross-caster replacement.",
+    "Core skills1/2/3 use source silence contribution in cast acceptance. Basic0 and movement remain available; presentation exposes only an active signal. Existing generic silence floats are separate and are not shortened/cleared by166190 leave.",
+    "Target death removes silence and pending root commands; source death can retain already released contexts while stable Unit exists. Chosen respawn removes old source/target contributions and queues. Pause freezes manager clocks.",
+    "Fresh whole query/object-window skip is explicitly unsupported and counted once per root, without assuming native enter/leave callbacks are side-effect-free. Other root self ticks and the existing provisional direct producer retain their own status."
+  ],
+  "browserPolicies": [
+    "Move12 is still provisional contact teleport on first positive root entry. Actual native physical navigation/projection/grounding/completion, direct condition late activation/re-entry and Move11 null/stale fallback remain incomplete.",
+    "Game actor IDs stand in for valid pointer/generation handles. Source track0 nullness is a pointer/generation test; chosen pre-entry dead-target cancellation is not that predicate.",
+    "Configured Sphere radius/center, fixed birth axes/current scene elevation/common cell0, all-visible enemy list and no extra controller/config gates are prepared inputs. Actual installed native shapes, broadphase registration, source selection/RNG/order and candidate-budget spending remain unresolved.",
+    "Frozen unparented Box pose and first32 eligible IDs in Game list order are chosen browser policies. Enter/leave/forced-query callbacks and current physical object side effects are not fully reproduced.",
+    "Root-command publication uses a selected FIFO pass after old mark/primary/silence updates, all after unit loops. Complete native ActionManager ordering, input arbitration, callback reentry and controller action interruption remain open.",
+    "Silence effective duration is selected nominal1250 with no target resistance/property17/property28/observers/overrides. Existing Game immune>0 remains an explicit pre-gate; actual native control-immunity semantics are unbound.",
+    "Silence gates only the three joined core active skills. Other native skill slots, controller counter mutations and S1E9 separate delayed-stop behaviorTick are unported. Ongoing channels and root abort/cache arbitration are not a claim of full source behavior.",
+    "Packets still use prepared amount snapshots and existing HP adapter; optional terms, penetration/crit/output/shield/immunity/protection/death/reward phases remain incomplete. Unknown direct targets retain a counted legacy fallback.",
+    "Browser aggregate counts include AI Arthurs. Live player receipt at400ms showsSpell1speed1 but does not isolate query target HP or prove1250ms native CC timing. No paired native trajectory, geometry or pixels is claimed."
+  ],
+  "separateWorldDiscovery": {
+    "files": [
+      {
+        "path": "src/native-world-region-query.ts",
+        "sha256": "35b3968ccbb2a342aa46791ca2054f3001aa3ac441629100f5e73088119fa193",
+        "bytes": 4412
+      },
+      {
+        "path": "src/native-world-region-grid-profile.ts",
+        "sha256": "6ecb80cc09fcc22817bde17062f33862982c427a236f92747185e9426ccb4eb3",
+        "bytes": 13055
+      },
+      {
+        "path": "tests/native-world-region-query.test.mjs",
+        "sha256": "9d3fea914d9f13a23ab47786b5ec89f215dde4078db0008b0b2f45f13e43f835",
+        "bytes": 2846
+      },
+      {
+        "path": "tests/native-world-region-grid-profile.test.mjs",
+        "sha256": "1d75985f5dbb8558d805fa4fad773ee33d6c00ed78bc800c5a523382419be6fd",
+        "bytes": 2831
+      },
+      {
+        "path": "docs/native-world-region-empty-query.md",
+        "sha256": "7976bda3c8293259d9a436ac0b5600de1a744aec3450ef98ba160381d4212bff",
+        "bytes": 2922
+      },
+      {
+        "path": "docs/native-world-region-grid-counts.md",
+        "sha256": "0ba889ed7baa06f97fb4a8a89e2efde554be590142edbe47ca28429f87f4bede",
+        "bytes": 2690
+      }
+    ],
+    "findings": [
+      "Exact original radius1000 rectangle is reproduced from source grid params. Guarded frame0 candidate(-16119,-15768) discovers zero category9 rows under each explicit fallback owner.",
+      "Full source-defined13x13category9 count profiles are169/169zero for both separately captured grids. Tests cover all338cell-center queries under registration-stability/frame0 admissions; changed/nonempty/unknown cells remain unresolved.",
+      "This closes empty candidate-dependent provider discovery for the frozen admitted profiles, not from a retained null provider-array prefix. Actual target-thread TLS selection is still unobserved.",
+      "Enabled ground callback inputs129/0 bind a valid Physics::NavMeshInstance receiver. Lookup35b3e24,barycentric2388848,providerheightvirtualA8 and metadata/height/Leave results remain unresolved. These helpers are not integrated into Game and do not prove physical position commit."
+    ]
+  }
+}

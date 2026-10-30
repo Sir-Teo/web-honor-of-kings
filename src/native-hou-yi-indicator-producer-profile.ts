@@ -1,0 +1,1 @@
+export const NATIVE_HOU_YI_INDICATOR_PRODUCER_SOURCE={"url": "/reference/native-camera/hou-yi-indicator-producer.json", "sha256": "7411f8466d4aa77e9c389f698e19c6239d7daf20ff71c9df78ba49cb6aae33b1"} as const;

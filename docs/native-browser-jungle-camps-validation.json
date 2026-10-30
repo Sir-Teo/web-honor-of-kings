@@ -1,0 +1,247 @@
+{
+  "checkpoint": "Normal ordinary jungle camp gameplay",
+  "createdAt": "2026-10-29T22:42:54.501221+00:00",
+  "status": "Progress toward active full core-gameplay goal; completion remains unfulfilled",
+  "previousGoalTurnClassification": "progress",
+  "productionChange": "Replace six invented monsters with20 exact configured members of16 selected-scene ordinary camps, authored timers and linked-group rearm.",
+  "observations": {
+    "initialLogicalMs": 0,
+    "firstCampCheckpointMs": 31020,
+    "ordinaryGroups": 16,
+    "configuredMembers": 20,
+    "uniqueConfiguredKeys": 16,
+    "actualSourceModelInstances": 20,
+    "uniqueModels": 10,
+    "whirlingStrikeDamageByMember": {
+      "266008:1": 1404,
+      "2660081:1": 1404
+    },
+    "retaliationObserved": true,
+    "selectedCamp": "1cd66375ce632345:-2498821152624150328",
+    "fullClearClockMs": 36564,
+    "nextBirthMs": 106564,
+    "authoredRespawnIntervalMs": 70000,
+    "secondCycleClockMs": 108702,
+    "freshActorIds": [
+      51,
+      52
+    ],
+    "freshMaximumHp": {
+      "266008:1": 3289,
+      "2660081:1": 2193
+    },
+    "normalMatchClockMs": 57882,
+    "normalMatchConfiguredMembers": 20,
+    "finalBrowserWarningsOrErrors": 0
+  },
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2228,
+      "pass": 2228,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": {
+      "path": "/tmp/hok-source-camps-tests.log",
+      "sha256": "8201ca07d080f6b705f357d90f3dc3a39332786900eb00157bae2a17a189f6af",
+      "bytes": 233422
+    }
+  },
+  "build": {
+    "command": "npm run build",
+    "log": {
+      "path": "/tmp/hok-source-camps-build.log",
+      "sha256": "18675255c4cfe7316a0191ddb0983f805091615ca7b19ba38eb7cde10d65747a",
+      "bytes": 2422
+    },
+    "entry": {
+      "path": "dist/assets/index-B7Ccc5E1.js",
+      "sha256": "6195a5623468e1cc495a60f0c76f73125c71c52fd1a6d56f173703fdf3e41387",
+      "bytes": 1615313
+    },
+    "chunkSizeWarning": true
+  },
+  "proofs": [
+    {
+      "path": "public/reference/native-jungle-config/browser-fixed-camps.json",
+      "sha256": "f53a129b307df5aed9b860fc080df8b478e43dfe5558a8192db7b48f510fc5ea",
+      "bytes": 307742
+    },
+    {
+      "path": "public/reference/native-jungle-combat/basic-metrics.json",
+      "sha256": "1dac2c07334d69514f6025f68e2da54b49e51e2eb28a84b2cb649d98b8cf0e88",
+      "bytes": 39478
+    },
+    {
+      "path": "public/reference/native-entities/jungle-source-camp-integration.json",
+      "sha256": "ade74d16fd2ce98659d00afebc27fb96b7a89b372f2b9c6bb6de079a6a154237",
+      "bytes": 32886
+    },
+    {
+      "path": "public/reference/native-entities/jungle-born-live-window.json",
+      "sha256": "49d93f453b8cc79d5fbbf4356ee01ef6457c00acf8273a3fd3408f41947abee6",
+      "bytes": 1090109
+    }
+  ],
+  "implementation": [
+    {
+      "path": "src/game.ts",
+      "sha256": "176e8a8a649c295db1ae0fbc613520ae2df147a755bfc042e5c3df5997c6d708",
+      "bytes": 276945
+    },
+    {
+      "path": "src/main.ts",
+      "sha256": "59968ef566588b3e7c1dcb395ec4c8aecdbe339706ceda4ccdc80fb1ec9ae197",
+      "bytes": 37145
+    },
+    {
+      "path": "src/native-browser-jungle-camp-profile.ts",
+      "sha256": "7545dcc724bc5a717c8f0eed795e183a4a640a87a5a85a778d322118f2572d1e",
+      "bytes": 79700
+    },
+    {
+      "path": "src/native-jungle-basic-metrics.ts",
+      "sha256": "e556bf69fc9b17d1a4c8fe6dfa5d0f4209d0725f5bb72ca71524374ddcd109f0",
+      "bytes": 606
+    },
+    {
+      "path": "src/native-jungle-basic-metrics-profile.ts",
+      "sha256": "bf5b918d70508cd5e1c6c95dad69fa5bf21127ad8b8a3784867f584cd0abe748",
+      "bytes": 7006
+    },
+    {
+      "path": "src/browser-jungle-camps.ts",
+      "sha256": "72f2c603ece6327cc76db5fe5f67542a431ee889d7273b6c418fe7f44c3ef32b",
+      "bytes": 3879
+    }
+  ],
+  "verificationImplementation": [
+    {
+      "path": "tests/browser-jungle-camps.test.mjs",
+      "sha256": "b0c0d64ea08dbd88f9b2b7ae1fdfd7f4bd280cdd8bde07edc8a18caab1f1e9fc",
+      "bytes": 6106
+    },
+    {
+      "path": "tools/interaction/jungle-camps-scene.ts",
+      "sha256": "30a222af64cbb353eb44af342703c142efd5f7fb05de5a4f439ee9a77e1b209c",
+      "bytes": 6141
+    },
+    {
+      "path": "tools/interaction/jungle-camps-scene.html",
+      "sha256": "aa421b496eaba58cdd96559fec59d48df4a04c1f2f7ce7e638fe8b65554fce99",
+      "bytes": 1607
+    },
+    {
+      "path": "tools/interaction/build-jungle-camps-scene.mjs",
+      "sha256": "d98c9fe7edea64a8574e6d27d2867b53dab29cb2e0188aeabb55e39580b99e90",
+      "bytes": 539
+    },
+    {
+      "path": "tools/reference/build_browser_jungle_camps_checkpoint.py",
+      "sha256": "4b56ac7cf3376e2edf9b0682b03a04db778192483338943632859f864019f773",
+      "bytes": 8602
+    }
+  ],
+  "fixtureBundle": {
+    "path": "dist/dev-fixtures/jungle-camps/scene.js",
+    "sha256": "34376ea6216bdb92d577d751d4864f75bc5b8f8c71fb2efbd37e44d986323a1d",
+    "bytes": 4312964
+  },
+  "browserArtifacts": [
+    {
+      "path": "docs/verification/jungle-camps-1029/cleared.json",
+      "sha256": "67cb73e46eccf9a364acf0fea932ca7353062cdcfb8bb56d0a84e3f870968480",
+      "bytes": 8106
+    },
+    {
+      "path": "docs/verification/jungle-camps-1029/combat-before-control-label-repair.json",
+      "sha256": "ba6e632f192a013163246d0f91718a1d7bb0567ffb4e513de354274a5c6b28ff",
+      "bytes": 8077
+    },
+    {
+      "path": "docs/verification/jungle-camps-1029/combat.jpg",
+      "sha256": "489dff62ab88a30c357992120d14b50be2e4cf4d643badf80c2e287a255527cf",
+      "bytes": 161223
+    },
+    {
+      "path": "docs/verification/jungle-camps-1029/combat.json",
+      "sha256": "6b06ee611a1f8cbe1699d20fb861c16ee7cc4cd313e707edcb8ab6929b5243a8",
+      "bytes": 17662
+    },
+    {
+      "path": "docs/verification/jungle-camps-1029/fixture-log.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "docs/verification/jungle-camps-1029/initial.json",
+      "sha256": "70fa02cbd4dc6e15eb8d781e48c522109cf2bf1997473babd5a22ebb14b9c19b",
+      "bytes": 2778
+    },
+    {
+      "path": "docs/verification/jungle-camps-1029/loading-callback-before-repair.json",
+      "sha256": "121ed6df3716c8bc2b2156e6d311ca010ce2b51767364cb5a4b19d411ba03369",
+      "bytes": 678
+    },
+    {
+      "path": "docs/verification/jungle-camps-1029/normal-match-log.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "docs/verification/jungle-camps-1029/normal-match-renderer.json",
+      "sha256": "cc7944826e25b65b9e1ae5871a7277573a52609cf35c2c3bfe5a52bbd84e2595",
+      "bytes": 16635
+    },
+    {
+      "path": "docs/verification/jungle-camps-1029/normal-match.jpg",
+      "sha256": "1db592d9941adbc0fcaf649b91b8d735bae9c1b79a1190f013b89aa1f258f633",
+      "bytes": 42255
+    },
+    {
+      "path": "docs/verification/jungle-camps-1029/normal-match.json",
+      "sha256": "1684c40c55d46a56d50463b568a33744e896bcee8c6b814b6b5782849bc3054b",
+      "bytes": 6920
+    },
+    {
+      "path": "docs/verification/jungle-camps-1029/respawned-renderer.json",
+      "sha256": "bdb81e3147d85e7218c5f5df62b53258c662cd861ed6617556d74def567120c3",
+      "bytes": 9039
+    },
+    {
+      "path": "docs/verification/jungle-camps-1029/respawned.jpg",
+      "sha256": "dade27d513e30e8b18d9842473945f93122dcfa294bac5cb740a263bf881f6ac",
+      "bytes": 160783
+    },
+    {
+      "path": "docs/verification/jungle-camps-1029/respawned.json",
+      "sha256": "dc8aaf31394a64d3b168e282b15c4fa475ade4c6b1e82b8505decd5c90de4fe3",
+      "bytes": 8115
+    },
+    {
+      "path": "docs/verification/jungle-camps-1029/spawned.jpg",
+      "sha256": "da8465d110e6916d70d0abc805430bcb5b5e443e2bbf6e3b3caff26ef2f7e6f2",
+      "bytes": 160703
+    },
+    {
+      "path": "docs/verification/jungle-camps-1029/spawned.json",
+      "sha256": "fedfe177e0395ffbf3c0848a19c204db47143c91dbf68625f9eadd332fb81a4b",
+      "bytes": 8058
+    }
+  ],
+  "verificationRepairs": [
+    "Verification fixture initially omitted the required load progress callback; repaired before the final observations. Its earlier console receipt is retained.",
+    "Verification Run/Pause labeling and automatic combat pause were repaired before final captures. Earlier exploratory combat receipt remains separate."
+  ],
+  "qualifications": [
+    "The16 ordinary groups are an explicit selected-scene implementation stage. Five staged objectives, two auxiliary spawns and12 authored-only definitions remain retained, with completion open.",
+    "The source initial visitation order and the omission of ten startup1642 groups remain unresolved;20 configured actors are not a native initial-set certification.",
+    "Availability uses max(display delay, authored ForbidSelectTime, nominal50028 duration2000) at selected unit rate. Early born actors, display, native Forbid controllers and force-valid-position cleanup remain unimplemented.",
+    "Positive Game damage supplies retaliation and group help; Game deaths supply member completion. Complete native attacker/help/event/HP-zero admission and respawn callback modifiers remain unresolved.",
+    "Source-configured range with zero extra range and source raw movement speed are connected. Attack cadence, release/projectile behavior, leash/regen, rewards and complete combat AI retain provisional behavior.",
+    "This is browser runtime and rendered-asset evidence; no comprehensive paired native timing, damage, animation or pixel parity is claimed."
+  ]
+}

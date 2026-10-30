@@ -1,0 +1,169 @@
+{
+  "checkpoint": "Arthur ordinary16600/16601 source hit window, configured Box/Sphere query and deferred166000 hurt Game integration",
+  "createdAt": "2026-10-29T04:48:30.966864+00:00",
+  "status": "Core gameplay fidelity remains unfulfilled",
+  "scope": "Core ordinary melee combat",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "6efa79f0297c411bb4c56dc23a40910cf6e6334e1cdad71892d257bd388d473b",
+      "bytes": 190980
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "dff34fd05c77f1f62d4d9b261045eeb1f4363267cca9d10673d120c1e4aab2df",
+      "bytes": 27309
+    },
+    {
+      "path": "src/browser-arthur-basic.ts",
+      "sha256": "458dca7e2ff706a75d0ed7cdaef256205757bdce47750552ac06187fceeb16ab",
+      "bytes": 2782
+    },
+    {
+      "path": "src/native-arthur-basic.ts",
+      "sha256": "05190ffa7c453eb9a55c2a91fc7ff9193829e9af17042641860239c570d63d5a",
+      "bytes": 3633
+    },
+    {
+      "path": "src/native-arthur-basic-profile.ts",
+      "sha256": "7f2d7b96f80ab45659e2143311b4dbcca0252c2c95acedba4bfd950bea80fa56",
+      "bytes": 2168
+    },
+    {
+      "path": "src/native-arthur-box.ts",
+      "sha256": "2f167cc7b6f57b2938338d790835f4558e0291c83d1534f7c36ad002d2ac7f68",
+      "bytes": 6357
+    },
+    {
+      "path": "src/native-arthur-box-profile.ts",
+      "sha256": "aea9d295cb04bc496ad34f87c336d56d8b62c13745dbc978fe2afaa92c8af4e6",
+      "bytes": 3789
+    },
+    {
+      "path": "tests/browser-arthur-basic.test.mjs",
+      "sha256": "711d470d039bd48d4107438641097ed42b06b4d69d657352bbe9536819d99f60",
+      "bytes": 11510
+    },
+    {
+      "path": "tools/extraction/build_native_arthur_basic.py",
+      "sha256": "dcbd04b30270d5da07f62d1bdc6f2e1a64084d57b51d86e30f71027e1e34279e",
+      "bytes": 11618
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/arthur-basic.json",
+      "sha256": "cdc3fcf42c0e0c4c5e941df70cf9853094d3c8758d7d247559784547b21811ab",
+      "bytes": 43086
+    },
+    {
+      "path": "public/reference/native-combat/arthur-query-box.json",
+      "sha256": "a39972f70390a770c7b8abe8ffa3b943b752466a608196813b4fb4e422b6426d",
+      "bytes": 290004
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-cycle.json",
+      "sha256": "5cce9131f2a369e22b7afd1ebbedd9bfd0182070ef6c60c87f92e185f6ccb5c9",
+      "bytes": 425928
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-amount.json",
+      "sha256": "a330b9686219750daf46c46633fb9c6021a3158d9fef5672ffc4f8701af0efbe",
+      "bytes": 75874
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-runtime.json",
+      "sha256": "d782766b835fad9445f96cdde9fe7df1546a3f7770a115834450e5375c10cf0a",
+      "bytes": 116452
+    },
+    {
+      "path": "public/reference/native-combat/arthur-s1-charged.json",
+      "sha256": "8c9ac547b480f61a892ead52635bff35ea26994a110423cea1dda91c877a8fbd",
+      "bytes": 63104
+    }
+  ],
+  "validation": {
+    "focused": {
+      "passed": 45,
+      "failed": 0,
+      "durationMs": 591.272417,
+      "log": {
+        "path": "/tmp/hok-arthur-basic-focused.log",
+        "sha256": "ad938a52fbc5521671cca98fae0600d9ddb2be39f6a1ae0fd4dd0fb4b884ecb5",
+        "bytes": 4717
+      }
+    },
+    "full": {
+      "passed": 1367,
+      "failed": 0,
+      "durationMs": 10385.879084,
+      "log": {
+        "path": "/tmp/hok-arthur-basic-all-tests.log",
+        "sha256": "d2d43e6954220ef2cbdbf717d7cc73018fce55f8779be87fd761ec2f799cc6a0",
+        "bytes": 141030
+      }
+    },
+    "build": {
+      "success": true,
+      "viteSeconds": 4.14,
+      "log": {
+        "path": "/tmp/hok-arthur-basic-build.log",
+        "sha256": "d5e03eeedbfb12be537b55f27d39ce35fee73ea9bf0e762979a9111d32eac431",
+        "bytes": 2421
+      }
+    },
+    "browser": {
+      "url": "http://127.0.0.1:4173/",
+      "trace": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-basic-1029.json",
+        "sha256": "3702cdba9b19b08c981fbdcbdfc1c06998c7d97246d6c99bc6c8d38382066615",
+        "bytes": 4260
+      },
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-basic-1029.png",
+        "sha256": "0dbd5bd3f4c10d35bc2d9a623b0b38cb761e16460f550b09dd0487e4c0be167d",
+        "bytes": 131781
+      },
+      "queryWorkers": 39,
+      "acceptedVictims": 32,
+      "appliedPrimaryHurts": 32,
+      "unsupportedRoots": 0,
+      "playerLastRequestedClip": "Atk1",
+      "playerPreparedClipSpeed": "1.0099999904632568",
+      "warningsErrors": [],
+      "qualification": "Normal keyboard movement/Space reached river combat. Aggregate counters include all Arthur actors, not isolated player hit attribution. Player last-request clip confirms an accepted normal attack entry. Screenshot captures later combat/death; it is not a native paired HP/trajectory comparison."
+    }
+  },
+  "integrated": [
+    "Known configured hero/lane/structure victims use separate16600/16601 root actions with prepared AS clocks; accepted attack no longer directly applies HP damage",
+    "Fresh200 equality waits. First normal sample after200 through500 inclusive births source actor2/query shape and runs the original1000ms cadence. Its300ms window has no second normal query",
+    "Both ordinary boxes use localforward1500, fullsize3000/10000/4000, half1500/5000/2000 and source bound7070. Birth uses current source pose at event entry",
+    "Prepared current XYZ Box1/Sphere2 intersection admits three source hero and31lane configured shapes plus all20structure placements/12 source configs. Target movement before query can make the attack miss",
+    "166000 normal amount uses current query-phase AD plus explicitly selected effective property36zero. Original row immediate0 waits a separate later chosen manager pass; localSSF0 waits at0 and applies onpositive",
+    "Integer physical armor stage samples current defense at hurt tick; source death before query cancels, already-created hurt can survive while source Unit remains",
+    "Literal A1E1 filter applies nominal500ms move/skill/rotate control to ordinary lane recipients, not heroes/organs. Exact500 remains active; crossing removes its separate browser contribution",
+    "Ordinary root movement restriction begins after0 and includes500 on the AS-scaled root clock; charged replacement/root remains separate",
+    "Rendered diagnostics expose aggregate query/accepted/hurt/unsupported counts"
+  ],
+  "browserPolicies": [
+    "Attack acceptance/search/CD and slot-cycle installation retain existing prepared browser phases; complete native command arbitration/cache/reentry/interrupt order is not established",
+    "Stable selected victim only: native candidate enumeration/RNG, bystanders, broadphase, camp/reveal/visibility and acceptance are not simulated by this exact narrowphase helper",
+    "Source actor2 birth is frozen after event entry. Actual later parent-follow/physical update/attachment and live installed shape/axes/radius remain unobserved",
+    "Configured target Sphere radius=size.x is explicit reconstruction policy; full source center/size XML join does not prove current native/PvP collision assignment",
+    "Physical Actor0 heading/elevation, common cell0 and inverse render-coordinate quantization are prepared Game inputs",
+    "Root AS from existing prepared action adapter; primary hurt clock independently1/1; effects update after unit loops and old primary hurts before new root queries in chosen browser manager snapshots",
+    "First sample skipping entire hit window is explicitly unsupported: original runner enters and leaves without normalUpdate, so no side-effect-free skip is inferred. Normal Game frame/AS steps stay within admitted branch",
+    "AD snapshot at query, D4zero, no optional amount/critical/output hooks, and current hurt-tick defense are chosen inputs; full packet/shield/HP pipeline is not native-complete",
+    "Game has no16610 mark producer yet; shared166130 trigger is explicitly absent-mark. No fabricated P5 damage is added",
+    "Minion control uses no resistance/duration adjustments, separate contributions and chosen timer-before-impact phase. Overlay/abort/Hit animation lifecycle remains incomplete",
+    "Unknown target families keep legacy generic melee adapter; native structure protection/no-minion final modifiers remain provisional",
+    "Chosen respawn clears own pending roots, incoming old-life hurts and control contributions; released source hurts otherwise retain stable Unit identity"
+  ],
+  "remaining": [
+    "Native full query candidate list/order/selection and current shape/pose/visibility values",
+    "Actor2 parent-follow/rendering and complete ordinary root/controller cancellation/interruption/input caches",
+    "Full166000 hit reaction/overlay/action stop and damage packet/critical/shield/protection/HP receivers",
+    "Present16610 marks/P5 dispatch and charged16603 movement/hit/silence in Game",
+    "Paired native/browser core match scenarios and full playable roster"
+  ]
+}

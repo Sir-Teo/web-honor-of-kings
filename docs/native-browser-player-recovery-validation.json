@@ -1,0 +1,122 @@
+{
+  "checkpoint": "Player direction movement uses source point/segment entry and ordered repair ring",
+  "createdAt": "2026-10-29T04:01:44.350223+00:00",
+  "status": "Core gameplay fidelity remains unfulfilled",
+  "scope": "Core match movement only",
+  "files": [
+    {
+      "path": "src/browser-player-navigation.ts",
+      "sha256": "693d5a1bcc000f8d3e2a79b1cd7b17e78f37913ab48cb564f19071843f860515",
+      "bytes": 2884
+    },
+    {
+      "path": "src/game.ts",
+      "sha256": "807ef7a0c7e759bc852912d039ed1c7a404da1eb17c2b79fbf97940233c7a090",
+      "bytes": 182943
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "4b9b5ab1d8c7bafa6c17b4e4c2f615a46823c7353bbf71f36a731cc97270bfb0",
+      "bytes": 26543
+    },
+    {
+      "path": "tests/browser-player-navigation.test.mjs",
+      "sha256": "5a8d361f85a349bb017860c2c945ed2625c8f1854a32d55de378ca133d9ec1a6",
+      "bytes": 4809
+    },
+    {
+      "path": "tests/browser-player-navigation-recovery.test.mjs",
+      "sha256": "1cd29b1201d7562a0b4cd26d6697333cef42373bbddb58dbae3a7e654ad411fa",
+      "bytes": 4133
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-navigation/flat-resolver.json",
+      "sha256": "eb430daf381331d9925d945dd0d439bc44e2cf34544f753928de24e53c7c302e",
+      "bytes": 1257857
+    },
+    {
+      "path": "public/reference/native-navigation/recovery-addendum.json",
+      "sha256": "9f4d95c71f131bd57d76e140a5aec3970cf8bf71971445b1bb8a689fee4e51b6",
+      "bytes": 895988
+    },
+    {
+      "path": "public/reference/native-navigation/edge-rounding.json",
+      "sha256": "3047652a1adec3b00f1aa2e45a1f2970a007553706fd16e25b44e5e3d0222781",
+      "bytes": 303606
+    }
+  ],
+  "validation": {
+    "focused": {
+      "passed": 16,
+      "failed": 0,
+      "durationMs": 357.069542,
+      "log": {
+        "path": "/tmp/hok-player-recovery-focused.log",
+        "sha256": "262ad92117138067eb507f186fd78f644a948b91bf9ffff243a8f0faa63010c9",
+        "bytes": 1740
+      }
+    },
+    "full": {
+      "passed": 1293,
+      "failed": 0,
+      "durationMs": 11159.528667,
+      "log": {
+        "path": "/tmp/hok-player-recovery-all-tests.log",
+        "sha256": "0d40f12266831fe3ebcdf0bdaabff4d6d96ebbb1e0a7d1f4d5fa660e759ff82a",
+        "bytes": 133662
+      }
+    },
+    "build": {
+      "success": true,
+      "viteSeconds": 4.71,
+      "log": {
+        "path": "/tmp/hok-player-recovery-build.log",
+        "sha256": "4a2f0fea2c63402904c69f021a219b50ea3b4349000a807cfea8662099a3d3ed",
+        "bytes": 2421
+      }
+    },
+    "browser": {
+      "url": "http://127.0.0.1:4173/",
+      "trace": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-player-recovery-1029.json",
+        "sha256": "e44591029f48e5f7475891f87e6ca6dfec0dde872b970fccf7a0b844e63c335a",
+        "bytes": 3316
+      },
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-player-recovery-1029.png",
+        "sha256": "b4d961876d4c40205f5fec89df84400a2fba920810ac234d4cecbdebf686aa15",
+        "bytes": 162354
+      },
+      "resolvedMovementSteps": 1079,
+      "unsupportedMovementSteps": 0,
+      "segmentEntrySteps": 0,
+      "warningsErrors": [],
+      "qualification": "Normal Arthur keyboard controls advanced from fountain/crystal to allied middle tower. This browser sample exercises admitted point entries only; segment cases are exact Node-owned Game/helper fixtures, not a new live native or browser segment observation."
+    }
+  },
+  "integrated": [
+    "Source captured frame0/region0 candidate eligibility and bounds precede key0 query; point query misses can use ordered grid-segment search with the actual returned entry-edge hint",
+    "All25 native outside-point entry fixtures within6000 raw per-component steps reproduce exact resolved XYZ, contact and full MoveDirectionState through BrowserPlayerNavigation",
+    "Game composition case installs the same native normalized request state and commits exact fixture result instead of holding an outside-point start",
+    "Recovered resolver adds source ordered4..8 repair ring after central1/4 searches, preserving656 historical resolver cases and25 admitted segment cases",
+    "Unsupported, no-node, changed-Y, noninteger and oversized requests hold position explicitly without changing prepared contact state",
+    "Read-only rendered DOM diagnostics distinguish point/segment entry and count admitted segment steps"
+  ],
+  "browserPolicies": [
+    "The retained Solo key0 mesh and frame0/identity/include129/region0 choices remain prepared browser inputs, not universal ordinary-PvP selection",
+    "Browser quantizes source coordinates to nearest raw integer and installs a direction request when its normalized command changes; independent native controller/input producer is not proven",
+    "Integer variable browser frame timing, flat requested Y and later source height/render bridge remain explicit composition choices",
+    "No-node hold belongs to this browser adapter; native no-node navigation output does not prove universal whole-controller standstill",
+    "Per-step horizontal components bounded6000; only current arena candidate domain±100000 X/Z admitted",
+    "Final rational post-ring repair leaf is independently recovered but not composed into this immutable recovered resolver; that rare branch still reports unsupported/holds"
+  ],
+  "remaining": [
+    "Final post-ring leaf callsite integration preserving original signed travel/current position and final height stage",
+    "Actual current mesh/frame/cell/parent/mask and complete input/controller/physical commit lifecycle",
+    "Actor path-following/request producer and alternative mode34true; prepared path solver mode34false is not captured controller default",
+    "Bot/minion navigation and skill-destination projection; existing NPC movement remains separate",
+    "Paired native/browser trajectories across complete core gameplay scenarios"
+  ]
+}

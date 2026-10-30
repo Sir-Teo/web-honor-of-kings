@@ -1,0 +1,6 @@
+from pathlib import Path
+import json,hashlib
+ROOT=Path(__file__).resolve().parents[2];D=ROOT/'tools/extraction';ns={'__file__':str(D/'build_native_arthur_five_map_core.py')};s=(D/'build_native_arthur_five_map_core.py').read_text();exec(compile(s[:s.index('composedProof=')],ns['__file__'],'exec'),ns)
+f=ns['sg']['fixture']([-9164,0,77],[-8164,0,77],'native-five-map-initial-recovery');sha=lambda b:hashlib.sha256(b).hexdigest();p={'schemaVersion':1,'scope':'New independent composed original238096c→real35b5654 actual-five-map initial recovery search pair only. No physical/Enter/poststep claim.','dependencies':{str(p.relative_to(ROOT)):sha(p.read_bytes())for p in[ROOT/'public/reference/native-combat/arthur-five-map-core.json',ROOT/'public/reference/native-combat/arthur-composed-search.json']},'emulation':{'engine':'Unicorn ARM64 host-only','targetInvocations':0,'projectionOutputStubs':0,'actualRegistryCount':5,'fixture':f},'expectedParentSearchOnly':{'positionRaw':[-7066,0,872],'probeCount':9,'success':True}}
+assert f['result']==[-7066,0,872]and f['success']and len(f['calls'])==9
+out=ROOT/'public/reference/native-combat/arthur-initial-recovery-search.json';out.write_text(json.dumps(p,indent=2)+'\n');print(sha(out.read_bytes()))

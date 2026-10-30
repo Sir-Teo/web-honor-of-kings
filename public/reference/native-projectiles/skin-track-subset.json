@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 1,
+  "authority": "Original source AGE kind/list plus native deserializer/template/eligibility consumers; fresh passive code equality, no cast/calls/writes",
+  "scope": "Ordinary all-low-ID kind9/11 whitelist/blacklist subset; selected actor context/special provider branch not admitted",
+  "library": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40",
+    "originalLibrary": "libGameCore-valid.so",
+    "originalSha256": "faa93bebc938dc2161d883adf447035b59610129ca3aa56ce2ad48fee4fa29ea",
+    "qualification": "Retained derived passive executable snapshot preserves initialized/decryptedcode; not a newly modifiedtargetartifact."
+  },
+  "code": [
+    {
+      "name": "serialized-kind-factory",
+      "rva": "0x283ca24",
+      "length": 120,
+      "sha256": "5497aa5204c5d2c82c6efc312c492695d9c0454e29b444230c9f038d92182c4a",
+      "runtimeEqualsRetainedLiveCode": true,
+      "bytesHex": "3af6ffb4081e0190e1f30191e00313aa08a941f900013fd6e0f3c139a88344f900013fd6c0010036c81201d0e00314aae1031aaae20319aa08bd40f900013fd6a81b01d0e1f3c139fc0300aa086944f900013fd6fd031caa0800001488c740f9e00314aae1031aaae20319aa00013fd6fd0300aafc031faa",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T06:28:12.952001+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd702a24",
+        "length": 120,
+        "sha256": "5497aa5204c5d2c82c6efc312c492695d9c0454e29b444230c9f038d92182c4a",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-projectile-visual/serialized-kind-factory.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "serialized-id-list",
+      "rva": "0x283cc9c",
+      "length": 112,
+      "sha256": "91af145f8e01b3daeeafa687cb0e36a860ca4b730fedddfd409f0ee9753f8f83",
+      "runtimeEqualsRetainedLiveCode": true,
+      "bytesHex": "a81b01d0e0f3c139088144f900013fd6fd1340f9e002003608fb40f9e1830291e00313aaffa300b900013fd6e8a340b9b61b01d0ff8300b9c8010034f5031f2a08fb40f9e1030291e00313aa00013fd6e18340b9e0031caac86244f900013fd6e8a340b9b5060011bf02086ba3feff54",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T06:28:13.423945+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd702c9c",
+        "length": 112,
+        "sha256": "91af145f8e01b3daeeafa687cb0e36a860ca4b730fedddfd409f0ee9753f8f83",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-projectile-visual/serialized-id-list.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "special-track-constructor",
+      "rva": "0x3da0d18",
+      "length": 76,
+      "sha256": "e409d721c38e0afa50121517adb24355886dfc5e655bf3b9ebe8dca864f86d95",
+      "runtimeEqualsRetainedLiveCode": true,
+      "bytesHex": "fe57bea9f44f01a9f30300aaf273aa97485e00b0f40313aa08c105917f9200b99f8e07f8680200f90800ecd27f2208a97f9600b97f4e00f9e00313aa4e2c8797f44f41a9fe57c2a8c0035fd6",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T06:28:13.681405+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fec66d18",
+        "length": 76,
+        "sha256": "e409d721c38e0afa50121517adb24355886dfc5e655bf3b9ebe8dca864f86d95",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-projectile-visual/special-track-constructor.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "kind-flags",
+      "rva": "0x3da0e74",
+      "length": 84,
+      "sha256": "3eabbc88975b53f559f962b7e9ab800a7c0e8ea5a2521cd04dc8c3c2693722fe",
+      "runtimeEqualsRetainedLiveCode": true,
+      "bytesHex": "fe0f1ef8f44f01a9487000f0f40300aa00e00191f303012a083141f99f9a00b900013fd6681e0012090501530a0902530b0d035308110453897602398a7a02398b720239887e0239f44f41a9fe0742f8c0035fd6",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T06:28:13.973672+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fec66e74",
+        "length": 84,
+        "sha256": "3eabbc88975b53f559f962b7e9ab800a7c0e8ea5a2521cd04dc8c3c2693722fe",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-projectile-visual/kind-flags.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "list-append-low-id-count",
+      "rva": "0x3da0e24",
+      "length": 80,
+      "sha256": "42849a69c39b2a80eaf375adf0f94303ac2bcf4061ca8962a01ccc1c704650eb",
+      "runtimeEqualsRetainedLiveCode": true,
+      "bytesHex": "fe0f1ef8f44f01a9487000f0f403012af30300aa00e00191e10f00b9e133009108e141f900013fd6e8cf92520813a0729f02086b8c000054689a40b908050011689a00b9f44f41a9fe0742f8c0035fd6",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T06:28:14.237376+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fec66e24",
+        "length": 80,
+        "sha256": "42849a69c39b2a80eaf375adf0f94303ac2bcf4061ca8962a01ccc1c704650eb",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-projectile-visual/list-append-low-id-count.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "context-eligibility",
+      "rva": "0x3da0ec8",
+      "length": 336,
+      "sha256": "ebd4553a3680ae7037cdaaaa8734ed91100d240a9d200d12497379fe7f989da0",
+      "runtimeEqualsRetainedLiveCode": true,
+      "bytesHex": "ff0301d1fe5f01a9f65702a9f44f03a9089440b9c8040034280840b9f30300aaf50301aa14e0019108011e321f1100716102005468650090a00240b9081146f900013fd6c0010036a9224329ea7100d0a10240b9e20314aa1f0100712001881a483945f900013fd6687e42391f010071e8079f1a0800084a30000014689a40b9699640b91f01096bf6079f1a48010034a82640b948010034886500d0e00315aa08e946f900013fd6060000142800805222000014f7031f2a0f000014e0031f2a487000f0e00f00b9e1330091e00314aa086941f900013fd6687642391f040031e9179f1aea079f1a1f010071689a40b95701891a699640b91f01096b40010054e87100d0e00315aae10314aa083545f900013fd6687a42391f010071e8079f1a1600084a6872423968000034c802172a02000014c802170af44f43a900010012f65742a9fe5f41a9ff030191c0035fd6",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T06:28:14.487058+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fec66ec8",
+        "length": 336,
+        "sha256": "ebd4553a3680ae7037cdaaaa8734ed91100d240a9d200d12497379fe7f989da0",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-projectile-visual/context-eligibility.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "list-membership",
+      "rva": "0x3cdf7e4",
+      "length": 60,
+      "sha256": "d5e2b654191cb06d1e816d08600c7643ac36d91334818d3a35e85b16178b66aa",
+      "runtimeEqualsRetainedLiveCode": true,
+      "bytesHex": "090040f92a0040b90b1c40b94b010034e80300aae0031faa2b7960b87f010a6bc00000540b1d40b9000400911f000beb43ffff5400008012c0035fd6",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T06:28:14.745903+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72feba57e4",
+        "length": 60,
+        "sha256": "d5e2b654191cb06d1e816d08600c7643ac36d91334818d3a35e85b16178b66aa",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-projectile-visual/list-membership.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "effective-skin-key",
+      "rva": "0x235ea04",
+      "length": 24,
+      "sha256": "70a8697e3b5378e9d012ed953f8476386101cffb920d7742536fc20aa0d6987b",
+      "runtimeEqualsRetainedLiveCode": true,
+      "bytesHex": "09440190080040b9012440b9222545f9e003082a40001fd6",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T06:28:15.010372+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd224a04",
+        "length": 24,
+        "sha256": "70a8697e3b5378e9d012ed953f8476386101cffb920d7742536fc20aa0d6987b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-projectile-visual/effective-skin-key.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "skin-key-formula",
+      "rva": "0x410aae8",
+      "length": 12,
+      "sha256": "b06e6ad8b24a6aca3a24972a79092301a7a64552d9ad44f5b27215635fbf6394",
+      "runtimeEqualsRetainedLiveCode": true,
+      "bytesHex": "880c80520004081bc0035fd6",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T06:28:15.260380+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fefd0ae8",
+        "length": 12,
+        "sha256": "b06e6ad8b24a6aca3a24972a79092301a7a64552d9ad44f5b27215635fbf6394",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-projectile-visual/skin-key-formula.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "special-context-predicate",
+      "rva": "0x22f3390",
+      "length": 136,
+      "sha256": "b4e48796aa8558e79333b866351685a75dbb03b2c5ce4749157f7138bcc26232",
+      "runtimeEqualsRetainedLiveCode": true,
+      "bytesHex": "fe5fbda9f65701a9f44f02a9e83501b0f303002a084542f9140140f9880240f9e00314aa080d40f900013fd660020034f5031f2ab73d01b0e84e42f9e00314aae103152a00013fd6080440b91f01136bf6179f1a40010054880240f9e00314aab5060011080d40f900013fd6bf02006b43feff5402000014f6031f2ae003162af44f42a9f65741a9",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T06:28:15.530406+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd1b9390",
+        "length": 136,
+        "sha256": "b4e48796aa8558e79333b866351685a75dbb03b2c5ce4749157f7138bcc26232",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-projectile-visual/special-context-predicate.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    }
+  ],
+  "relocations": {
+    "0x4bb28c0": "0x3da0e24",
+    "0x4bb28e0": "0x3da0ec8",
+    "0x4bb28d0": "0x3da0e74",
+    "0x4bb2900": "0x3da1158",
+    "0x4bab2d0": "0x3cdf7e4",
+    "0x4bdea48": "0x410aae8",
+    "0x4bdea68": "0x410ac3c",
+    "0x4bdea70": "0x410ad6c",
+    "0x4a52dd0": "0x235ea04",
+    "0x4a4cc20": "0x22f3390",
+    "0x4bb28e8": "0x0",
+    "0x4bab3c0": "0x3cdfe48"
+  },
+  "kindFlags": {
+    "setupRva": "0x3da0e74",
+    "bit1": "stored+9d; nonzeroinverts skinlist membership",
+    "bit2": "stored+9e; othercategoryinversion, not admitted here",
+    "bit3": "stored+9c; OR ratherthanAND betweencategories",
+    "bit4": "stored+9f; specialproviderresult inversion",
+    "kind9": "skinwhitelist, ORcategories",
+    "kind11": "skinblacklist, ORcategories"
+  },
+  "listClassification": {
+    "appendRva": "0x3da0e24",
+    "thresholdInclusive": 9999999,
+    "skinLikeCountOffset": "0x98",
+    "totalCountOffset": "0x94",
+    "meaning": "Allselected source IDs14207/14208/14211 fall belowthreshold; all-lowlists have skinLikeCount=totalCount, disabling othercategory in ordinaryORgate. Namesare semanticlabels for this boundednumericbranch."
+  },
+  "ordinaryMembership": {
+    "sourceRva": "0x3da0f44..0x3da1000",
+    "emptyListAllowed": true,
+    "kind9Allowed": "effectiveSkinKey in list",
+    "kind11Allowed": "effectiveSkinKey not in list",
+    "effectiveKeyHelper": "235ea04 reads inputcontext+0 and+24;410aae8 returns uint32(contextId*100+localSkin). Contextclass/inputinstallationunbound."
+  },
+  "specialBranch": {
+    "sourceRva": "0x3da0ee0..0x3da0f40",
+    "condition": "(context.type+8 | 4)==4 AND22f3390(context.id+0)",
+    "result": "Provider3 lookup410ad6c, listmembership ofproviderentry+208, XORkindbit4; ordinarymembership isbypassed",
+    "predicateSource": "22f3390 iterates nativeglobal49b0488 table andcompares eachrow+4 withcontextId",
+    "knownGap": "Exact tabletype/rows and selected actor context binding notclosed; do not conclude default142 avoids this branch."
+  },
+  "fixtures": [
+    {
+      "kind": 9,
+      "ids": [
+        14211
+      ],
+      "effectiveSkinKey": 14200,
+      "specialProviderPredicate": false,
+      "allowed": false
+    },
+    {
+      "kind": 9,
+      "ids": [
+        14211
+      ],
+      "effectiveSkinKey": 14208,
+      "specialProviderPredicate": false,
+      "allowed": false
+    },
+    {
+      "kind": 9,
+      "ids": [
+        14211
+      ],
+      "effectiveSkinKey": 14211,
+      "specialProviderPredicate": false,
+      "allowed": true
+    },
+    {
+      "kind": 11,
+      "ids": [
+        14211
+      ],
+      "effectiveSkinKey": 14200,
+      "specialProviderPredicate": false,
+      "allowed": true
+    },
+    {
+      "kind": 11,
+      "ids": [
+        14211
+      ],
+      "effectiveSkinKey": 14208,
+      "specialProviderPredicate": false,
+      "allowed": true
+    },
+    {
+      "kind": 11,
+      "ids": [
+        14211
+      ],
+      "effectiveSkinKey": 14211,
+      "specialProviderPredicate": false,
+      "allowed": false
+    },
+    {
+      "kind": 11,
+      "ids": [
+        14208,
+        14211
+      ],
+      "effectiveSkinKey": 14200,
+      "specialProviderPredicate": false,
+      "allowed": true
+    },
+    {
+      "kind": 11,
+      "ids": [
+        14208,
+        14211
+      ],
+      "effectiveSkinKey": 14208,
+      "specialProviderPredicate": false,
+      "allowed": false
+    },
+    {
+      "kind": 11,
+      "ids": [
+        14208,
+        14211
+      ],
+      "effectiveSkinKey": 14211,
+      "specialProviderPredicate": false,
+      "allowed": false
+    },
+    {
+      "kind": 9,
+      "ids": [],
+      "effectiveSkinKey": 14200,
+      "specialProviderPredicate": false,
+      "allowed": true
+    },
+    {
+      "kind": 9,
+      "ids": [],
+      "effectiveSkinKey": 14208,
+      "specialProviderPredicate": false,
+      "allowed": true
+    },
+    {
+      "kind": 9,
+      "ids": [],
+      "effectiveSkinKey": 14211,
+      "specialProviderPredicate": false,
+      "allowed": true
+    }
+  ],
+  "limits": [
+    "This proves ordinary kind9/11 low-ID list semantics, not selectedskin/actor admission of source tracks.",
+    "Earlier specialproviderbranch, mixedhigh-IDlists, Avatar classification and otherkindbitcombinations remain excluded.",
+    "Effectivekey formula is positive nativecode evidence; contextfield semanticnames/actorinstallation are not silentlyfilled frombasenames.",
+    "The currentpatchedruntime only supplies byte-equality receipts; sourceAGE andvisualassetbytes remain original12.1.1.6. No activecast observed."
+  ]
+}

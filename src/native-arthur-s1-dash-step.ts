@@ -1,0 +1,6 @@
+import{nativeArthurResolvedDashStepCore}from'./native-arthur-dash-step-core';
+import type {NativeArthurRawPosition}from'./native-arthur-s1-target-offset';
+export const NATIVE_ARTHUR_DASH_STEP_SOURCE={url:'/reference/native-combat/arthur-s1-dash-step.json',sha256:'153927fdde5c372a341ca8ea47fb28fde069441110a14599fcf6b8db3d27e2fb',speedRaw:30000,movementEventEndMs:200}as const;
+export interface NativeArthurDashStepAdmission {ordinaryRealtimeMoveType0:true;actualResolvedFlatCommonFrameDirection:true;unchangedSpeed30000CurveEmptyAndContext198Zero:true;maxPursuitDisabledAndNoOverrides:true;actualNativeEventClockAndLiveReceiver:true;noInterveningCompletionCallbackMutation:true}
+/** Native realtime requested step only; locked80 callers use their separately proved wrapper. */
+export function nativeArthurDashRequestedStep(input:{resolvedDirectionRaw:NativeArthurRawPosition;deltaMs:number;resolvedArrivalClamp:boolean},a:NativeArthurDashStepAdmission){for(const k of ['ordinaryRealtimeMoveType0','actualResolvedFlatCommonFrameDirection','unchangedSpeed30000CurveEmptyAndContext198Zero','maxPursuitDisabledAndNoOverrides','actualNativeEventClockAndLiveReceiver','noInterveningCompletionCallbackMutation']as const)if(a[k]!==true)throw new RangeError(`Unproved ${k}`);return nativeArthurResolvedDashStepCore(input);}

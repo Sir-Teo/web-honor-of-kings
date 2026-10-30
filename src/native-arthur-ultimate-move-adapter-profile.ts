@@ -1,0 +1,1 @@
+export const NATIVE_ARTHUR_ULTIMATE_MOVE_ADAPTER_SOURCE={"url": "/reference/native-combat/arthur-ultimate-move-adapter.json", "sha256": "3557b271b177861975dc3040a6fcc0ace8c55c00f50ad7dec489fa07371f9aad"} as const;

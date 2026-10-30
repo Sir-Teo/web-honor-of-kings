@@ -1,0 +1,13 @@
+# Alternate jungle gameplay validation
+
+The later [camp-height correction](native-browser-jungle-height-validation.json) preserves all three native camp coordinates for the prepared LizardStop actor. Its physical Y is1000raw and configured Sphere center Y is1200raw. The repeated browser combat check keeps terrain visible and still produces592 damage plus complete independent cleanup. This supersedes the earlier fixture's flattened-altitude policy below; the original receipts remain unchanged.
+
+The current native map's23 retained spawn groups match jungle design `1cd66375ce632345`. The browser now accepts that design's additional configured identities through the production stat, target geometry, monster-category and model consumers. Exact primary keys keep their previous bindings. Unresolved16410 remains unresolved; distinct164101 has its own source binding.
+
+The prepared LizardStop266023 combat scene started with3570 HP. Hou Yi's ultimate burst dealt592 physical damage, leaving2978 HP. The nearby hero received800 damage and the single direct control effect. The jungle actor did not receive hero-only control. Two independent slow contributions entered and left; all cast, receiver and auxiliary action queues were empty at cleanup. The monster took no additional damage during cleanup. The hero's separate regeneration continued.
+
+Browser screenshots and DOM receipts are under [verification/jungle-alternate-1029](verification/jungle-alternate-1029). BlueBird164101, HuluMonkey266060 and Clash Lane River Sprite16411 also loaded their configured models and health. The browser recorded no warnings or errors during these checks. BlueBird and River Sprite retain unsupported property-animation channels; visible model loading does not establish animation parity.
+
+The earlier checkpoint used matched native camp X/Z coordinates, with prepared actors and a frozen zero-clock stat choice. At that checkpoint it flattened source altitude and did not reproduce native facing, initial registration order, activation history or normal spawning. Terrain was hidden using a development control for mesh inspection. The later height correction fixes the flattened camp altitude, while native foliage fading remains unfinished. No paired native/browser rendering claim is made.
+
+The [integration addendum](native-jungle-alternate-integration.md) authenticates the changed production consumers against unchanged historical asset proofs. The [validation receipt](native-browser-alternate-jungle-validation.json) records the build, regression suite and browser artifacts. Normal camp activation, born-action installation, AI attacks, rewards, leash, respawn and objective transitions remain the next core-gameplay work.

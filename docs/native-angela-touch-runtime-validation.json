@@ -1,0 +1,34 @@
+{
+  "recordedAt": "2026-10-28T15:54:03.881830+00:00",
+  "authority": "Scoped CPU integration; full fidelity remains active and unfulfilled.",
+  "checks": [
+    {
+      "command": "npm test",
+      "passed": 587,
+      "failed": 0,
+      "durationMs": 8571.862875,
+      "log": "/tmp/hok-angela-touch-runtime-tests.log",
+      "sha256": "6884126210f891c15be0d850b20f1206e5fd8dd7d4e46f60509c199bdf447d34"
+    },
+    {
+      "command": "npm run build",
+      "result": "passed",
+      "viteSeconds": 4.53,
+      "log": "/tmp/hok-angela-touch-runtime-build.log",
+      "sha256": "a2d61c5471e806e7b4b7421446a187380744825d1e8ab3bddd49207a468f231e"
+    }
+  ],
+  "change": "Angela S1 prepared touch preview uses source guide11000 and prepared-axis offset arithmetic. The browser preserves its existing input clamp, deadzone, flat direction bridge and immediate-refresh policy. Full-scale and half-scale raw target fixtures pass.",
+  "browser": "IAB Input.dispatchTouchEvent is unsupported; no actual touch gesture or touch screenshot was admitted.",
+  "remaining": [
+    "Native form scale/current center, activation and strategy selection, camera mapping and refresh timing remain separate.",
+    "Mouse/keyboard direct casts retain existing browser range policy."
+  ],
+  "sourceSha256": {
+    "src/game.ts": "64eaaa5d96e8095dc18c18a26055331765ad19e0600eafa06db715bb55a53631",
+    "src/native-battlefield.ts": "380c7a9e10287b39e48c36f382faf6f8c4a7aa9ec301b930f5e0d90fe861ce16",
+    "src/native-angela-touch-preview-profile.ts": "45a034d4180143ac1db4e097b75599a940f610cee7406d2b3737a683db8e1c22",
+    "tests/game.test.mjs": "09ef526e1623f7258aa2a2e59276af01f747e5917ca607b5783fb2895231ba00",
+    "tests/native-angela-s1-touch-preview.test.mjs": "e6619ead4f33cf53c2f987810780888dd05c0cc80becdddecc0ce4ba17c56856"
+  }
+}

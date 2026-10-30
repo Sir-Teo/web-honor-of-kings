@@ -1,0 +1,3529 @@
+{
+  "schemaVersion": 1,
+  "scope": "Selected worker wall-paced source producer, ten active bounded frame reads and unit-rate pause/resume source transition. No universal cadence or render interpolation claim.",
+  "sourceVersion": "12.1.1.6",
+  "active": {
+    "privateDirectory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/frame-active-1029-bi",
+    "summarySha256": "417b114951dc9f9c4f290a09676a104f03370f25bfdd1b5e40ef525fbd23dec9",
+    "summary": {
+      "schemaVersion": 1,
+      "scope": "Sequential active-cadence observation only; no native calls/hooks/writes or UI inside collector.",
+      "pid": 3236,
+      "bias": "0x72faec6000",
+      "root": "0x6ee72ab000",
+      "host": "0x6ee8ac6648",
+      "hostGeneration": 2217,
+      "frame": "0x6ee8e93630",
+      "frameGeneration": 1,
+      "frameVptr": "0x72f98637d0",
+      "context": "0x6ee8e93700",
+      "contextD74": 0,
+      "rawRootMode310": 0,
+      "oldPausedActionEqualityRequired": false,
+      "samples": [
+        {
+          "index": 0,
+          "receiptName": "sample-00-frame48-d0",
+          "beforeUtc": "2026-10-29T13:46:44.476656+00:00",
+          "afterUtc": "2026-10-29T13:46:44.508192+00:00",
+          "monotonicBeforeNs": 2467208058693708,
+          "monotonicAfterNs": 2467208090220375,
+          "running48": true,
+          "pending4a": false,
+          "lastDelta4c": 66,
+          "input54": 66,
+          "step58": 66,
+          "completed5c": 272182,
+          "received60": 2147483647,
+          "speed70_78": [
+            1,
+            1
+          ],
+          "logical80": 17964012,
+          "bc": 100,
+          "c0": 4,
+          "deferCD": true,
+          "bytesHex": "0100000042000000f4010000420000004200000036270400ffffff7f08020000000000000000000001000000000000000100000000000000ec1b120100000000140000000000000000000000000000000a08d50800000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+        },
+        {
+          "index": 1,
+          "receiptName": "sample-01-frame48-d0",
+          "beforeUtc": "2026-10-29T13:46:44.508688+00:00",
+          "afterUtc": "2026-10-29T13:46:44.539492+00:00",
+          "monotonicBeforeNs": 2467208090724541,
+          "monotonicAfterNs": 2467208121520750,
+          "running48": true,
+          "pending4a": true,
+          "lastDelta4c": 66,
+          "input54": 66,
+          "step58": 66,
+          "completed5c": 272183,
+          "received60": 2147483647,
+          "speed70_78": [
+            1,
+            1
+          ],
+          "logical80": 17964078,
+          "bc": 100,
+          "c0": 4,
+          "deferCD": true,
+          "bytesHex": "0100010042000000f4010000420000004200000037270400ffffff7f080200000000000000000000010000000000000001000000000000002e1c120100000000140000000000000000000000000000000a08d50800000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+        },
+        {
+          "index": 2,
+          "receiptName": "sample-02-frame48-d0",
+          "beforeUtc": "2026-10-29T13:46:44.540043+00:00",
+          "afterUtc": "2026-10-29T13:46:44.573258+00:00",
+          "monotonicBeforeNs": 2467208122079708,
+          "monotonicAfterNs": 2467208155285708,
+          "running48": true,
+          "pending4a": false,
+          "lastDelta4c": 66,
+          "input54": 66,
+          "step58": 66,
+          "completed5c": 272183,
+          "received60": 2147483647,
+          "speed70_78": [
+            1,
+            1
+          ],
+          "logical80": 17964078,
+          "bc": 100,
+          "c0": 4,
+          "deferCD": true,
+          "bytesHex": "0100000042000000f4010000420000004200000037270400ffffff7f080200000000000000000000010000000000000001000000000000002e1c120100000000140000000000000000000000000000000a08d50800000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+        },
+        {
+          "index": 3,
+          "receiptName": "sample-03-frame48-d0",
+          "beforeUtc": "2026-10-29T13:46:44.573811+00:00",
+          "afterUtc": "2026-10-29T13:46:44.605195+00:00",
+          "monotonicBeforeNs": 2467208155846833,
+          "monotonicAfterNs": 2467208187222875,
+          "running48": true,
+          "pending4a": true,
+          "lastDelta4c": 66,
+          "input54": 66,
+          "step58": 66,
+          "completed5c": 272184,
+          "received60": 2147483647,
+          "speed70_78": [
+            1,
+            1
+          ],
+          "logical80": 17964144,
+          "bc": 100,
+          "c0": 4,
+          "deferCD": true,
+          "bytesHex": "0100010042000000f4010000420000004200000038270400ffffff7f08020000000000000000000001000000000000000100000000000000701c120100000000140000000000000000000000000000000a08d50800000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+        },
+        {
+          "index": 4,
+          "receiptName": "sample-04-frame48-d0",
+          "beforeUtc": "2026-10-29T13:46:44.605727+00:00",
+          "afterUtc": "2026-10-29T13:46:44.640209+00:00",
+          "monotonicBeforeNs": 2467208187763625,
+          "monotonicAfterNs": 2467208222236166,
+          "running48": true,
+          "pending4a": false,
+          "lastDelta4c": 66,
+          "input54": 66,
+          "step58": 66,
+          "completed5c": 272184,
+          "received60": 2147483647,
+          "speed70_78": [
+            1,
+            1
+          ],
+          "logical80": 17964144,
+          "bc": 100,
+          "c0": 4,
+          "deferCD": true,
+          "bytesHex": "0100000042000000f4010000420000004200000038270400ffffff7f08020000000000000000000001000000000000000100000000000000701c120100000000140000000000000000000000000000000a08d50800000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+        },
+        {
+          "index": 5,
+          "receiptName": "sample-05-frame48-d0",
+          "beforeUtc": "2026-10-29T13:46:44.640725+00:00",
+          "afterUtc": "2026-10-29T13:46:44.673621+00:00",
+          "monotonicBeforeNs": 2467208222760708,
+          "monotonicAfterNs": 2467208255649041,
+          "running48": true,
+          "pending4a": true,
+          "lastDelta4c": 66,
+          "input54": 66,
+          "step58": 66,
+          "completed5c": 272185,
+          "received60": 2147483647,
+          "speed70_78": [
+            1,
+            1
+          ],
+          "logical80": 17964210,
+          "bc": 100,
+          "c0": 4,
+          "deferCD": true,
+          "bytesHex": "0100010042000000f4010000420000004200000039270400ffffff7f08020000000000000000000001000000000000000100000000000000b21c120100000000140000000000000000000000000000000a08d50800000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+        },
+        {
+          "index": 6,
+          "receiptName": "sample-06-frame48-d0",
+          "beforeUtc": "2026-10-29T13:46:44.674136+00:00",
+          "afterUtc": "2026-10-29T13:46:44.707205+00:00",
+          "monotonicBeforeNs": 2467208256170708,
+          "monotonicAfterNs": 2467208289232458,
+          "running48": true,
+          "pending4a": false,
+          "lastDelta4c": 66,
+          "input54": 66,
+          "step58": 66,
+          "completed5c": 272185,
+          "received60": 2147483647,
+          "speed70_78": [
+            1,
+            1
+          ],
+          "logical80": 17964210,
+          "bc": 100,
+          "c0": 4,
+          "deferCD": true,
+          "bytesHex": "0100000042000000f4010000420000004200000039270400ffffff7f08020000000000000000000001000000000000000100000000000000b21c120100000000140000000000000000000000000000000a08d50800000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+        },
+        {
+          "index": 7,
+          "receiptName": "sample-07-frame48-d0",
+          "beforeUtc": "2026-10-29T13:46:44.707667+00:00",
+          "afterUtc": "2026-10-29T13:46:44.741671+00:00",
+          "monotonicBeforeNs": 2467208289701916,
+          "monotonicAfterNs": 2467208323697625,
+          "running48": true,
+          "pending4a": true,
+          "lastDelta4c": 66,
+          "input54": 66,
+          "step58": 66,
+          "completed5c": 272186,
+          "received60": 2147483647,
+          "speed70_78": [
+            1,
+            1
+          ],
+          "logical80": 17964276,
+          "bc": 100,
+          "c0": 4,
+          "deferCD": true,
+          "bytesHex": "0100010042000000f401000042000000420000003a270400ffffff7f08020000000000000000000001000000000000000100000000000000f41c120100000000140000000000000000000000000000000a08d50800000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+        },
+        {
+          "index": 8,
+          "receiptName": "sample-08-frame48-d0",
+          "beforeUtc": "2026-10-29T13:46:44.742153+00:00",
+          "afterUtc": "2026-10-29T13:46:44.771854+00:00",
+          "monotonicBeforeNs": 2467208324187375,
+          "monotonicAfterNs": 2467208353879958,
+          "running48": true,
+          "pending4a": false,
+          "lastDelta4c": 66,
+          "input54": 66,
+          "step58": 66,
+          "completed5c": 272186,
+          "received60": 2147483647,
+          "speed70_78": [
+            1,
+            1
+          ],
+          "logical80": 17964276,
+          "bc": 100,
+          "c0": 4,
+          "deferCD": true,
+          "bytesHex": "0100000042000000f401000042000000420000003a270400ffffff7f08020000000000000000000001000000000000000100000000000000f41c120100000000140000000000000000000000000000000a08d50800000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+        },
+        {
+          "index": 9,
+          "receiptName": "sample-09-frame48-d0",
+          "beforeUtc": "2026-10-29T13:46:44.772386+00:00",
+          "afterUtc": "2026-10-29T13:46:44.804233+00:00",
+          "monotonicBeforeNs": 2467208354421041,
+          "monotonicAfterNs": 2467208386259125,
+          "running48": true,
+          "pending4a": false,
+          "lastDelta4c": 66,
+          "input54": 66,
+          "step58": 66,
+          "completed5c": 272187,
+          "received60": 2147483647,
+          "speed70_78": [
+            1,
+            1
+          ],
+          "logical80": 17964342,
+          "bc": 100,
+          "c0": 4,
+          "deferCD": true,
+          "bytesHex": "0100000042000000f401000042000000420000003b270400ffffff7f08020000000000000000000001000000000000000100000000000000361d120100000000140000000000000000000000000000000a08d50800000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+        }
+      ],
+      "stableUsedBytes": true,
+      "changedRanges": [],
+      "mapsEqual": true,
+      "usedMappingsEqual": true,
+      "receipts": [
+        {
+          "name": "source-0x3543dd0",
+          "address": "0x72fe409dd0",
+          "length": 64,
+          "sha256": "6d5f62200a602ae3885def5927a9b15e4ceeb351ec37241e332c02a2d2d6b03c",
+          "beforeUtc": "2026-10-29T13:46:43.688263+00:00",
+          "afterUtc": "2026-10-29T13:46:43.723426+00:00",
+          "monotonicBeforeNs": 2467207270858208,
+          "monotonicAfterNs": 2467207305462250
+        },
+        {
+          "name": "source-0x3544014",
+          "address": "0x72fe40a014",
+          "length": 64,
+          "sha256": "a17e2c8a4faf3f384f516b0d7d807c75bd455edb488a4dbc3cc83f07cae57061",
+          "beforeUtc": "2026-10-29T13:46:43.724261+00:00",
+          "afterUtc": "2026-10-29T13:46:43.761469+00:00",
+          "monotonicBeforeNs": 2467207306308666,
+          "monotonicAfterNs": 2467207343504541
+        },
+        {
+          "name": "source-0x35447f0",
+          "address": "0x72fe40a7f0",
+          "length": 64,
+          "sha256": "f21dac17b0d5404a0973a7b21eb337281fb969b3a05ea0a5d9db2a7fd6b919b5",
+          "beforeUtc": "2026-10-29T13:46:43.762387+00:00",
+          "afterUtc": "2026-10-29T13:46:43.802043+00:00",
+          "monotonicBeforeNs": 2467207344433166,
+          "monotonicAfterNs": 2467207384076708
+        },
+        {
+          "name": "source-0x35449cc",
+          "address": "0x72fe40a9cc",
+          "length": 64,
+          "sha256": "461a509e7f7281ca624b5e9ba32fe11e7e94ad3e31dc697d4a6b84e5106f12a3",
+          "beforeUtc": "2026-10-29T13:46:43.803177+00:00",
+          "afterUtc": "2026-10-29T13:46:43.841350+00:00",
+          "monotonicBeforeNs": 2467207385229708,
+          "monotonicAfterNs": 2467207423382583
+        },
+        {
+          "name": "root-got",
+          "address": "0x72ff875ff0",
+          "length": 8,
+          "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5",
+          "beforeUtc": "2026-10-29T13:46:43.842097+00:00",
+          "afterUtc": "2026-10-29T13:46:43.875981+00:00",
+          "monotonicBeforeNs": 2467207424141708,
+          "monotonicAfterNs": 2467207458016125
+        },
+        {
+          "name": "root-alias",
+          "address": "0x72ffa49a58",
+          "length": 8,
+          "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7",
+          "beforeUtc": "2026-10-29T13:46:43.876747+00:00",
+          "afterUtc": "2026-10-29T13:46:43.908797+00:00",
+          "monotonicBeforeNs": 2467207458791208,
+          "monotonicAfterNs": 2467207490832583
+        },
+        {
+          "name": "root-cell",
+          "address": "0x72ffac6f50",
+          "length": 8,
+          "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+          "beforeUtc": "2026-10-29T13:46:43.909541+00:00",
+          "afterUtc": "2026-10-29T13:46:43.939329+00:00",
+          "monotonicBeforeNs": 2467207491584583,
+          "monotonicAfterNs": 2467207521365000
+        },
+        {
+          "name": "host-context",
+          "address": "0x6ee72ab2c8",
+          "length": 8,
+          "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587",
+          "beforeUtc": "2026-10-29T13:46:43.939865+00:00",
+          "afterUtc": "2026-10-29T13:46:43.973829+00:00",
+          "monotonicBeforeNs": 2467207521909041,
+          "monotonicAfterNs": 2467207555864250
+        },
+        {
+          "name": "host-holder",
+          "address": "0x6ee72e26fc",
+          "length": 8,
+          "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e",
+          "beforeUtc": "2026-10-29T13:46:43.974309+00:00",
+          "afterUtc": "2026-10-29T13:46:44.003247+00:00",
+          "monotonicBeforeNs": 2467207556352166,
+          "monotonicAfterNs": 2467207585282250
+        },
+        {
+          "name": "host-handle",
+          "address": "0x6ee8eaaac8",
+          "length": 16,
+          "sha256": "39e52aacdc8aa0651f269a752fd07f22b39ea9e9282be74b3c078876bcc79480",
+          "beforeUtc": "2026-10-29T13:46:44.003771+00:00",
+          "afterUtc": "2026-10-29T13:46:44.039057+00:00",
+          "monotonicBeforeNs": 2467207585813416,
+          "monotonicAfterNs": 2467207621091625
+        },
+        {
+          "name": "host-generation",
+          "address": "0x6ee8ac6654",
+          "length": 4,
+          "sha256": "68224917c9f340e585b695febac76c4411848c3420998d254ceca4cc0b464998",
+          "beforeUtc": "2026-10-29T13:46:44.039574+00:00",
+          "afterUtc": "2026-10-29T13:46:44.073225+00:00",
+          "monotonicBeforeNs": 2467207621616916,
+          "monotonicAfterNs": 2467207655258958
+        },
+        {
+          "name": "host-cfg",
+          "address": "0x6ee8ac6698",
+          "length": 4,
+          "sha256": "97d9e77242b7286d9cd95210158d544b3ceefc01c7238788d5fd55550041d035",
+          "beforeUtc": "2026-10-29T13:46:44.073752+00:00",
+          "afterUtc": "2026-10-29T13:46:44.107440+00:00",
+          "monotonicBeforeNs": 2467207655793791,
+          "monotonicAfterNs": 2467207689471875
+        },
+        {
+          "name": "host-type",
+          "address": "0x6ee8ac66a0",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T13:46:44.107987+00:00",
+          "afterUtc": "2026-10-29T13:46:44.142141+00:00",
+          "monotonicBeforeNs": 2467207690029541,
+          "monotonicAfterNs": 2467207724174166
+        },
+        {
+          "name": "frame-handle",
+          "address": "0x6ee72ab3a0",
+          "length": 16,
+          "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3",
+          "beforeUtc": "2026-10-29T13:46:44.142604+00:00",
+          "afterUtc": "2026-10-29T13:46:44.172420+00:00",
+          "monotonicBeforeNs": 2467207724646208,
+          "monotonicAfterNs": 2467207754452958
+        },
+        {
+          "name": "frame-generation",
+          "address": "0x6ee8e9363c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T13:46:44.172920+00:00",
+          "afterUtc": "2026-10-29T13:46:44.205573+00:00",
+          "monotonicBeforeNs": 2467207754961041,
+          "monotonicAfterNs": 2467207787602541
+        },
+        {
+          "name": "frame-vptr",
+          "address": "0x6ee8e93630",
+          "length": 8,
+          "sha256": "99a57cc48cdad0995ded39da8326ad1840b91d85e5d65e8f724b9068a63f61cc",
+          "beforeUtc": "2026-10-29T13:46:44.206059+00:00",
+          "afterUtc": "2026-10-29T13:46:44.241712+00:00",
+          "monotonicBeforeNs": 2467207788099208,
+          "monotonicAfterNs": 2467207823743875
+        },
+        {
+          "name": "frame-config54-58",
+          "address": "0x6ee8e93684",
+          "length": 8,
+          "sha256": "cef9f282d1cb32b5f1060d6aa190dde8ffad62f138befff0159134ec85d5fc12",
+          "beforeUtc": "2026-10-29T13:46:44.242225+00:00",
+          "afterUtc": "2026-10-29T13:46:44.275928+00:00",
+          "monotonicBeforeNs": 2467207824266541,
+          "monotonicAfterNs": 2467207857958375
+        },
+        {
+          "name": "frame-rate70-78",
+          "address": "0x6ee8e936a0",
+          "length": 16,
+          "sha256": "814dd7b9784d57c15b9c2972e9b4fd6cf7e164f8162a934bdb2452a413dab1f7",
+          "beforeUtc": "2026-10-29T13:46:44.276645+00:00",
+          "afterUtc": "2026-10-29T13:46:44.309103+00:00",
+          "monotonicBeforeNs": 2467207858693291,
+          "monotonicAfterNs": 2467207891134541
+        },
+        {
+          "name": "frame-constants",
+          "address": "0x72ffac7e80",
+          "length": 24,
+          "sha256": "60f675feb9f4a35885025ec2eb0eef6fd1047aecfcbdafca434f5b5e81b92ebd",
+          "beforeUtc": "2026-10-29T13:46:44.309881+00:00",
+          "afterUtc": "2026-10-29T13:46:44.342396+00:00",
+          "monotonicBeforeNs": 2467207891920833,
+          "monotonicAfterNs": 2467207924426333
+        },
+        {
+          "name": "context-handle",
+          "address": "0x6ee72ab400",
+          "length": 16,
+          "sha256": "ce05897de4f4fedb8728fa241bdad6d45d1fb8eed24df344ecef92c7237d1941",
+          "beforeUtc": "2026-10-29T13:46:44.342858+00:00",
+          "afterUtc": "2026-10-29T13:46:44.374210+00:00",
+          "monotonicBeforeNs": 2467207924897625,
+          "monotonicAfterNs": 2467207956240708
+        },
+        {
+          "name": "context-generation",
+          "address": "0x6ee8e9370c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T13:46:44.374719+00:00",
+          "afterUtc": "2026-10-29T13:46:44.409433+00:00",
+          "monotonicBeforeNs": 2467207956757500,
+          "monotonicAfterNs": 2467207991464125
+        },
+        {
+          "name": "context-d74",
+          "address": "0x6ee8e94474",
+          "length": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "beforeUtc": "2026-10-29T13:46:44.409884+00:00",
+          "afterUtc": "2026-10-29T13:46:44.444878+00:00",
+          "monotonicBeforeNs": 2467207991921625,
+          "monotonicAfterNs": 2467208026907166
+        },
+        {
+          "name": "root-raw-mode310",
+          "address": "0x6ee72ab310",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T13:46:44.445419+00:00",
+          "afterUtc": "2026-10-29T13:46:44.476192+00:00",
+          "monotonicBeforeNs": 2467208027457125,
+          "monotonicAfterNs": 2467208058222166
+        },
+        {
+          "name": "sample-00-frame48-d0",
+          "address": "0x6ee8e93678",
+          "length": 136,
+          "sha256": "b727facc81918cd2101e3a5e831ab7c9a7e2866bd4217ea73269097fc6fd70a2",
+          "beforeUtc": "2026-10-29T13:46:44.476656+00:00",
+          "afterUtc": "2026-10-29T13:46:44.508192+00:00",
+          "monotonicBeforeNs": 2467208058693708,
+          "monotonicAfterNs": 2467208090220375
+        },
+        {
+          "name": "sample-01-frame48-d0",
+          "address": "0x6ee8e93678",
+          "length": 136,
+          "sha256": "6c7982a2cf763c2943bdc7d83420da85da08baabfba833777cfbbbffef06aa15",
+          "beforeUtc": "2026-10-29T13:46:44.508688+00:00",
+          "afterUtc": "2026-10-29T13:46:44.539492+00:00",
+          "monotonicBeforeNs": 2467208090724541,
+          "monotonicAfterNs": 2467208121520750
+        },
+        {
+          "name": "sample-02-frame48-d0",
+          "address": "0x6ee8e93678",
+          "length": 136,
+          "sha256": "84b18a8b649db92fe5d1390f9775287ecea270666e42566b7238859c0270dac7",
+          "beforeUtc": "2026-10-29T13:46:44.540043+00:00",
+          "afterUtc": "2026-10-29T13:46:44.573258+00:00",
+          "monotonicBeforeNs": 2467208122079708,
+          "monotonicAfterNs": 2467208155285708
+        },
+        {
+          "name": "sample-03-frame48-d0",
+          "address": "0x6ee8e93678",
+          "length": 136,
+          "sha256": "3e8377af7f3f199abb74cacc2e5082e157b4737869d9718484cebedccddc75df",
+          "beforeUtc": "2026-10-29T13:46:44.573811+00:00",
+          "afterUtc": "2026-10-29T13:46:44.605195+00:00",
+          "monotonicBeforeNs": 2467208155846833,
+          "monotonicAfterNs": 2467208187222875
+        },
+        {
+          "name": "sample-04-frame48-d0",
+          "address": "0x6ee8e93678",
+          "length": 136,
+          "sha256": "f3487ccaf90b771b15594f2e38ef6c26417ec137f8d5c5de09f5b0b7037c85d2",
+          "beforeUtc": "2026-10-29T13:46:44.605727+00:00",
+          "afterUtc": "2026-10-29T13:46:44.640209+00:00",
+          "monotonicBeforeNs": 2467208187763625,
+          "monotonicAfterNs": 2467208222236166
+        },
+        {
+          "name": "sample-05-frame48-d0",
+          "address": "0x6ee8e93678",
+          "length": 136,
+          "sha256": "bd77e3f613556b0047ed3ea363dad1e9271be7904e87c4e14b122923cf50579f",
+          "beforeUtc": "2026-10-29T13:46:44.640725+00:00",
+          "afterUtc": "2026-10-29T13:46:44.673621+00:00",
+          "monotonicBeforeNs": 2467208222760708,
+          "monotonicAfterNs": 2467208255649041
+        },
+        {
+          "name": "sample-06-frame48-d0",
+          "address": "0x6ee8e93678",
+          "length": 136,
+          "sha256": "36b6f39ac6562f556654c56a2451c2110091c494decba5b901ab0568643b0646",
+          "beforeUtc": "2026-10-29T13:46:44.674136+00:00",
+          "afterUtc": "2026-10-29T13:46:44.707205+00:00",
+          "monotonicBeforeNs": 2467208256170708,
+          "monotonicAfterNs": 2467208289232458
+        },
+        {
+          "name": "sample-07-frame48-d0",
+          "address": "0x6ee8e93678",
+          "length": 136,
+          "sha256": "ce375740e37fb49fdaa392d816cbeedafa5b9accd206edf3e44b9f62ad18110d",
+          "beforeUtc": "2026-10-29T13:46:44.707667+00:00",
+          "afterUtc": "2026-10-29T13:46:44.741671+00:00",
+          "monotonicBeforeNs": 2467208289701916,
+          "monotonicAfterNs": 2467208323697625
+        },
+        {
+          "name": "sample-08-frame48-d0",
+          "address": "0x6ee8e93678",
+          "length": 136,
+          "sha256": "3bf17ae2c9dacc610d18fcf0c0e6abfe8caf6022c693ee5c202a729426590003",
+          "beforeUtc": "2026-10-29T13:46:44.742153+00:00",
+          "afterUtc": "2026-10-29T13:46:44.771854+00:00",
+          "monotonicBeforeNs": 2467208324187375,
+          "monotonicAfterNs": 2467208353879958
+        },
+        {
+          "name": "sample-09-frame48-d0",
+          "address": "0x6ee8e93678",
+          "length": 136,
+          "sha256": "a62f83d4b715f928ba44ebc3b6100376b215a1beaeac5b003574d6e01e05211a",
+          "beforeUtc": "2026-10-29T13:46:44.772386+00:00",
+          "afterUtc": "2026-10-29T13:46:44.804233+00:00",
+          "monotonicBeforeNs": 2467208354421041,
+          "monotonicAfterNs": 2467208386259125
+        },
+        {
+          "name": "source-0x3543dd0-end",
+          "address": "0x72fe409dd0",
+          "length": 64,
+          "sha256": "6d5f62200a602ae3885def5927a9b15e4ceeb351ec37241e332c02a2d2d6b03c",
+          "beforeUtc": "2026-10-29T13:46:44.805077+00:00",
+          "afterUtc": "2026-10-29T13:46:44.839067+00:00",
+          "monotonicBeforeNs": 2467208387110375,
+          "monotonicAfterNs": 2467208421088875
+        },
+        {
+          "name": "source-0x3544014-end",
+          "address": "0x72fe40a014",
+          "length": 64,
+          "sha256": "a17e2c8a4faf3f384f516b0d7d807c75bd455edb488a4dbc3cc83f07cae57061",
+          "beforeUtc": "2026-10-29T13:46:44.839861+00:00",
+          "afterUtc": "2026-10-29T13:46:44.873729+00:00",
+          "monotonicBeforeNs": 2467208421894250,
+          "monotonicAfterNs": 2467208455754583
+        },
+        {
+          "name": "source-0x35447f0-end",
+          "address": "0x72fe40a7f0",
+          "length": 64,
+          "sha256": "f21dac17b0d5404a0973a7b21eb337281fb969b3a05ea0a5d9db2a7fd6b919b5",
+          "beforeUtc": "2026-10-29T13:46:44.874431+00:00",
+          "afterUtc": "2026-10-29T13:46:44.907816+00:00",
+          "monotonicBeforeNs": 2467208456464583,
+          "monotonicAfterNs": 2467208489839291
+        },
+        {
+          "name": "source-0x35449cc-end",
+          "address": "0x72fe40a9cc",
+          "length": 64,
+          "sha256": "461a509e7f7281ca624b5e9ba32fe11e7e94ad3e31dc697d4a6b84e5106f12a3",
+          "beforeUtc": "2026-10-29T13:46:44.908530+00:00",
+          "afterUtc": "2026-10-29T13:46:44.944153+00:00",
+          "monotonicBeforeNs": 2467208490562791,
+          "monotonicAfterNs": 2467208526176791
+        },
+        {
+          "name": "root-got-end",
+          "address": "0x72ff875ff0",
+          "length": 8,
+          "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5",
+          "beforeUtc": "2026-10-29T13:46:44.944891+00:00",
+          "afterUtc": "2026-10-29T13:46:44.975947+00:00",
+          "monotonicBeforeNs": 2467208526923208,
+          "monotonicAfterNs": 2467208557970708
+        },
+        {
+          "name": "root-alias-end",
+          "address": "0x72ffa49a58",
+          "length": 8,
+          "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7",
+          "beforeUtc": "2026-10-29T13:46:44.976746+00:00",
+          "afterUtc": "2026-10-29T13:46:45.006846+00:00",
+          "monotonicBeforeNs": 2467208558777500,
+          "monotonicAfterNs": 2467208588869208
+        },
+        {
+          "name": "root-cell-end",
+          "address": "0x72ffac6f50",
+          "length": 8,
+          "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+          "beforeUtc": "2026-10-29T13:46:45.007648+00:00",
+          "afterUtc": "2026-10-29T13:46:45.037239+00:00",
+          "monotonicBeforeNs": 2467208589679625,
+          "monotonicAfterNs": 2467208619261875
+        },
+        {
+          "name": "host-context-end",
+          "address": "0x6ee72ab2c8",
+          "length": 8,
+          "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587",
+          "beforeUtc": "2026-10-29T13:46:45.037745+00:00",
+          "afterUtc": "2026-10-29T13:46:45.067240+00:00",
+          "monotonicBeforeNs": 2467208619776083,
+          "monotonicAfterNs": 2467208649262791
+        },
+        {
+          "name": "host-holder-end",
+          "address": "0x6ee72e26fc",
+          "length": 8,
+          "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e",
+          "beforeUtc": "2026-10-29T13:46:45.067704+00:00",
+          "afterUtc": "2026-10-29T13:46:45.097687+00:00",
+          "monotonicBeforeNs": 2467208649734500,
+          "monotonicAfterNs": 2467208679709625
+        },
+        {
+          "name": "host-handle-end",
+          "address": "0x6ee8eaaac8",
+          "length": 16,
+          "sha256": "39e52aacdc8aa0651f269a752fd07f22b39ea9e9282be74b3c078876bcc79480",
+          "beforeUtc": "2026-10-29T13:46:45.098135+00:00",
+          "afterUtc": "2026-10-29T13:46:45.127444+00:00",
+          "monotonicBeforeNs": 2467208680165125,
+          "monotonicAfterNs": 2467208709465083
+        },
+        {
+          "name": "host-generation-end",
+          "address": "0x6ee8ac6654",
+          "length": 4,
+          "sha256": "68224917c9f340e585b695febac76c4411848c3420998d254ceca4cc0b464998",
+          "beforeUtc": "2026-10-29T13:46:45.127948+00:00",
+          "afterUtc": "2026-10-29T13:46:45.159200+00:00",
+          "monotonicBeforeNs": 2467208709980333,
+          "monotonicAfterNs": 2467208741221416
+        },
+        {
+          "name": "host-cfg-end",
+          "address": "0x6ee8ac6698",
+          "length": 4,
+          "sha256": "97d9e77242b7286d9cd95210158d544b3ceefc01c7238788d5fd55550041d035",
+          "beforeUtc": "2026-10-29T13:46:45.159667+00:00",
+          "afterUtc": "2026-10-29T13:46:45.190738+00:00",
+          "monotonicBeforeNs": 2467208741696208,
+          "monotonicAfterNs": 2467208772759250
+        },
+        {
+          "name": "host-type-end",
+          "address": "0x6ee8ac66a0",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T13:46:45.191271+00:00",
+          "afterUtc": "2026-10-29T13:46:45.224143+00:00",
+          "monotonicBeforeNs": 2467208773300333,
+          "monotonicAfterNs": 2467208806153291
+        },
+        {
+          "name": "frame-handle-end",
+          "address": "0x6ee72ab3a0",
+          "length": 16,
+          "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3",
+          "beforeUtc": "2026-10-29T13:46:45.224962+00:00",
+          "afterUtc": "2026-10-29T13:46:45.256873+00:00",
+          "monotonicBeforeNs": 2467208806991708,
+          "monotonicAfterNs": 2467208838893291
+        },
+        {
+          "name": "frame-generation-end",
+          "address": "0x6ee8e9363c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T13:46:45.257377+00:00",
+          "afterUtc": "2026-10-29T13:46:45.287249+00:00",
+          "monotonicBeforeNs": 2467208839405041,
+          "monotonicAfterNs": 2467208869269541
+        },
+        {
+          "name": "frame-vptr-end",
+          "address": "0x6ee8e93630",
+          "length": 8,
+          "sha256": "99a57cc48cdad0995ded39da8326ad1840b91d85e5d65e8f724b9068a63f61cc",
+          "beforeUtc": "2026-10-29T13:46:45.287762+00:00",
+          "afterUtc": "2026-10-29T13:46:45.319246+00:00",
+          "monotonicBeforeNs": 2467208869790166,
+          "monotonicAfterNs": 2467208901261708
+        },
+        {
+          "name": "frame-config54-58-end",
+          "address": "0x6ee8e93684",
+          "length": 8,
+          "sha256": "cef9f282d1cb32b5f1060d6aa190dde8ffad62f138befff0159134ec85d5fc12",
+          "beforeUtc": "2026-10-29T13:46:45.319751+00:00",
+          "afterUtc": "2026-10-29T13:46:45.354201+00:00",
+          "monotonicBeforeNs": 2467208901784833,
+          "monotonicAfterNs": 2467208936221041
+        },
+        {
+          "name": "frame-rate70-78-end",
+          "address": "0x6ee8e936a0",
+          "length": 16,
+          "sha256": "814dd7b9784d57c15b9c2972e9b4fd6cf7e164f8162a934bdb2452a413dab1f7",
+          "beforeUtc": "2026-10-29T13:46:45.354715+00:00",
+          "afterUtc": "2026-10-29T13:46:45.383971+00:00",
+          "monotonicBeforeNs": 2467208936741916,
+          "monotonicAfterNs": 2467208965989416
+        },
+        {
+          "name": "frame-constants-end",
+          "address": "0x72ffac7e80",
+          "length": 24,
+          "sha256": "60f675feb9f4a35885025ec2eb0eef6fd1047aecfcbdafca434f5b5e81b92ebd",
+          "beforeUtc": "2026-10-29T13:46:45.384872+00:00",
+          "afterUtc": "2026-10-29T13:46:45.413421+00:00",
+          "monotonicBeforeNs": 2467208966902458,
+          "monotonicAfterNs": 2467208995438625
+        },
+        {
+          "name": "context-handle-end",
+          "address": "0x6ee72ab400",
+          "length": 16,
+          "sha256": "ce05897de4f4fedb8728fa241bdad6d45d1fb8eed24df344ecef92c7237d1941",
+          "beforeUtc": "2026-10-29T13:46:45.413929+00:00",
+          "afterUtc": "2026-10-29T13:46:45.446397+00:00",
+          "monotonicBeforeNs": 2467208995956291,
+          "monotonicAfterNs": 2467209028414583
+        },
+        {
+          "name": "context-generation-end",
+          "address": "0x6ee8e9370c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T13:46:45.446954+00:00",
+          "afterUtc": "2026-10-29T13:46:45.477977+00:00",
+          "monotonicBeforeNs": 2467209028982375,
+          "monotonicAfterNs": 2467209059995166
+        },
+        {
+          "name": "context-d74-end",
+          "address": "0x6ee8e94474",
+          "length": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "beforeUtc": "2026-10-29T13:46:45.478609+00:00",
+          "afterUtc": "2026-10-29T13:46:45.510370+00:00",
+          "monotonicBeforeNs": 2467209060637375,
+          "monotonicAfterNs": 2467209092387208
+        },
+        {
+          "name": "root-raw-mode310-end",
+          "address": "0x6ee72ab310",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T13:46:45.510914+00:00",
+          "afterUtc": "2026-10-29T13:46:45.541762+00:00",
+          "monotonicBeforeNs": 2467209092939333,
+          "monotonicAfterNs": 2467209123779583
+        }
+      ],
+      "limits": [
+        "Read intervals bound observation time, not exact tick instants; sequential136byte snapshots are not atomic.",
+        "Frame progression and58/rate/lastDelta do not by themselves bind incoming wall-versus-drain route arguments.",
+        "UI owner separately records unpause/p retirement/pause restoration; collector performs no input or state mutation.",
+        "No fixed sampling sleep, code execution in target, callback/hook/write or memory scan."
+      ]
+    }
+  },
+  "restored": {
+    "privateDirectory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/frame-restored-1029-bj",
+    "summarySha256": "57755326441232f069c87a899e3534eea2583868255bc43e1bdbd9e43ae013f0",
+    "summary": {
+      "schemaVersion": 1,
+      "scope": "Sequential active-cadence observation only; no native calls/hooks/writes or UI inside collector.",
+      "pid": 3236,
+      "bias": "0x72faec6000",
+      "root": "0x6ee72ab000",
+      "host": "0x6ee8ac6648",
+      "hostGeneration": 2217,
+      "frame": "0x6ee8e93630",
+      "frameGeneration": 1,
+      "frameVptr": "0x72f98637d0",
+      "context": "0x6ee8e93700",
+      "contextD74": 0,
+      "rawRootMode310": 0,
+      "oldPausedActionEqualityRequired": false,
+      "samples": [
+        {
+          "index": 0,
+          "receiptName": "sample-00-frame48-d0",
+          "beforeUtc": "2026-10-29T13:47:03.526153+00:00",
+          "afterUtc": "2026-10-29T13:47:03.559505+00:00",
+          "monotonicBeforeNs": 2467227107972333,
+          "monotonicAfterNs": 2467227141314875,
+          "running48": false,
+          "pending4a": false,
+          "lastDelta4c": 66,
+          "input54": 66,
+          "step58": 66,
+          "completed5c": 272424,
+          "received60": 2147483647,
+          "speed70_78": [
+            1,
+            1
+          ],
+          "logical80": 17979984,
+          "bc": 100,
+          "c0": 4,
+          "deferCD": true,
+          "bytesHex": "0000000042000000f4010000420000004200000028280400ffffff7f08020000000000000000000001000000000000000100000000000000505a120100000000140000000000000000000000000000005f08d50800000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+        },
+        {
+          "index": 1,
+          "receiptName": "sample-01-frame48-d0",
+          "beforeUtc": "2026-10-29T13:47:03.560023+00:00",
+          "afterUtc": "2026-10-29T13:47:03.597845+00:00",
+          "monotonicBeforeNs": 2467227141842791,
+          "monotonicAfterNs": 2467227179655708,
+          "running48": false,
+          "pending4a": false,
+          "lastDelta4c": 66,
+          "input54": 66,
+          "step58": 66,
+          "completed5c": 272424,
+          "received60": 2147483647,
+          "speed70_78": [
+            1,
+            1
+          ],
+          "logical80": 17979984,
+          "bc": 100,
+          "c0": 4,
+          "deferCD": true,
+          "bytesHex": "0000000042000000f4010000420000004200000028280400ffffff7f08020000000000000000000001000000000000000100000000000000505a120100000000140000000000000000000000000000005f08d50800000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+        }
+      ],
+      "stableUsedBytes": true,
+      "changedRanges": [],
+      "mapsEqual": true,
+      "usedMappingsEqual": true,
+      "receipts": [
+        {
+          "name": "source-0x3543dd0",
+          "address": "0x72fe409dd0",
+          "length": 64,
+          "sha256": "6d5f62200a602ae3885def5927a9b15e4ceeb351ec37241e332c02a2d2d6b03c",
+          "beforeUtc": "2026-10-29T13:47:02.700058+00:00",
+          "afterUtc": "2026-10-29T13:47:02.737925+00:00",
+          "monotonicBeforeNs": 2467226282125750,
+          "monotonicAfterNs": 2467226319739333
+        },
+        {
+          "name": "source-0x3544014",
+          "address": "0x72fe40a014",
+          "length": 64,
+          "sha256": "a17e2c8a4faf3f384f516b0d7d807c75bd455edb488a4dbc3cc83f07cae57061",
+          "beforeUtc": "2026-10-29T13:47:02.739141+00:00",
+          "afterUtc": "2026-10-29T13:47:02.772094+00:00",
+          "monotonicBeforeNs": 2467226320979541,
+          "monotonicAfterNs": 2467226353912833
+        },
+        {
+          "name": "source-0x35447f0",
+          "address": "0x72fe40a7f0",
+          "length": 64,
+          "sha256": "f21dac17b0d5404a0973a7b21eb337281fb969b3a05ea0a5d9db2a7fd6b919b5",
+          "beforeUtc": "2026-10-29T13:47:02.773051+00:00",
+          "afterUtc": "2026-10-29T13:47:02.808850+00:00",
+          "monotonicBeforeNs": 2467226354881791,
+          "monotonicAfterNs": 2467226390668750
+        },
+        {
+          "name": "source-0x35449cc",
+          "address": "0x72fe40a9cc",
+          "length": 64,
+          "sha256": "461a509e7f7281ca624b5e9ba32fe11e7e94ad3e31dc697d4a6b84e5106f12a3",
+          "beforeUtc": "2026-10-29T13:47:02.809733+00:00",
+          "afterUtc": "2026-10-29T13:47:02.843549+00:00",
+          "monotonicBeforeNs": 2467226391562416,
+          "monotonicAfterNs": 2467226425364583
+        },
+        {
+          "name": "root-got",
+          "address": "0x72ff875ff0",
+          "length": 8,
+          "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5",
+          "beforeUtc": "2026-10-29T13:47:02.844448+00:00",
+          "afterUtc": "2026-10-29T13:47:02.880270+00:00",
+          "monotonicBeforeNs": 2467226426276708,
+          "monotonicAfterNs": 2467226462087791
+        },
+        {
+          "name": "root-alias",
+          "address": "0x72ffa49a58",
+          "length": 8,
+          "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7",
+          "beforeUtc": "2026-10-29T13:47:02.881148+00:00",
+          "afterUtc": "2026-10-29T13:47:02.910579+00:00",
+          "monotonicBeforeNs": 2467226462977125,
+          "monotonicAfterNs": 2467226492397250
+        },
+        {
+          "name": "root-cell",
+          "address": "0x72ffac6f50",
+          "length": 8,
+          "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+          "beforeUtc": "2026-10-29T13:47:02.911401+00:00",
+          "afterUtc": "2026-10-29T13:47:02.943145+00:00",
+          "monotonicBeforeNs": 2467226493231083,
+          "monotonicAfterNs": 2467226524963041
+        },
+        {
+          "name": "host-context",
+          "address": "0x6ee72ab2c8",
+          "length": 8,
+          "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587",
+          "beforeUtc": "2026-10-29T13:47:02.943690+00:00",
+          "afterUtc": "2026-10-29T13:47:02.974945+00:00",
+          "monotonicBeforeNs": 2467226525516791,
+          "monotonicAfterNs": 2467226556763375
+        },
+        {
+          "name": "host-holder",
+          "address": "0x6ee72e26fc",
+          "length": 8,
+          "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e",
+          "beforeUtc": "2026-10-29T13:47:02.975387+00:00",
+          "afterUtc": "2026-10-29T13:47:03.006114+00:00",
+          "monotonicBeforeNs": 2467226557213708,
+          "monotonicAfterNs": 2467226587931833
+        },
+        {
+          "name": "host-handle",
+          "address": "0x6ee8eaaac8",
+          "length": 16,
+          "sha256": "39e52aacdc8aa0651f269a752fd07f22b39ea9e9282be74b3c078876bcc79480",
+          "beforeUtc": "2026-10-29T13:47:03.006557+00:00",
+          "afterUtc": "2026-10-29T13:47:03.039038+00:00",
+          "monotonicBeforeNs": 2467226588383458,
+          "monotonicAfterNs": 2467226620853708
+        },
+        {
+          "name": "host-generation",
+          "address": "0x6ee8ac6654",
+          "length": 4,
+          "sha256": "68224917c9f340e585b695febac76c4411848c3420998d254ceca4cc0b464998",
+          "beforeUtc": "2026-10-29T13:47:03.039507+00:00",
+          "afterUtc": "2026-10-29T13:47:03.084031+00:00",
+          "monotonicBeforeNs": 2467226621333166,
+          "monotonicAfterNs": 2467226665815166
+        },
+        {
+          "name": "host-cfg",
+          "address": "0x6ee8ac6698",
+          "length": 4,
+          "sha256": "97d9e77242b7286d9cd95210158d544b3ceefc01c7238788d5fd55550041d035",
+          "beforeUtc": "2026-10-29T13:47:03.084976+00:00",
+          "afterUtc": "2026-10-29T13:47:03.126095+00:00",
+          "monotonicBeforeNs": 2467226666804291,
+          "monotonicAfterNs": 2467226707910458
+        },
+        {
+          "name": "host-type",
+          "address": "0x6ee8ac66a0",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T13:47:03.126557+00:00",
+          "afterUtc": "2026-10-29T13:47:03.163468+00:00",
+          "monotonicBeforeNs": 2467226708381208,
+          "monotonicAfterNs": 2467226745282208
+        },
+        {
+          "name": "frame-handle",
+          "address": "0x6ee72ab3a0",
+          "length": 16,
+          "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3",
+          "beforeUtc": "2026-10-29T13:47:03.164163+00:00",
+          "afterUtc": "2026-10-29T13:47:03.199023+00:00",
+          "monotonicBeforeNs": 2467226745989583,
+          "monotonicAfterNs": 2467226780838208
+        },
+        {
+          "name": "frame-generation",
+          "address": "0x6ee8e9363c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T13:47:03.199547+00:00",
+          "afterUtc": "2026-10-29T13:47:03.232264+00:00",
+          "monotonicBeforeNs": 2467226781370375,
+          "monotonicAfterNs": 2467226814079083
+        },
+        {
+          "name": "frame-vptr",
+          "address": "0x6ee8e93630",
+          "length": 8,
+          "sha256": "99a57cc48cdad0995ded39da8326ad1840b91d85e5d65e8f724b9068a63f61cc",
+          "beforeUtc": "2026-10-29T13:47:03.232721+00:00",
+          "afterUtc": "2026-10-29T13:47:03.265232+00:00",
+          "monotonicBeforeNs": 2467226814544291,
+          "monotonicAfterNs": 2467226847044416
+        },
+        {
+          "name": "frame-config54-58",
+          "address": "0x6ee8e93684",
+          "length": 8,
+          "sha256": "cef9f282d1cb32b5f1060d6aa190dde8ffad62f138befff0159134ec85d5fc12",
+          "beforeUtc": "2026-10-29T13:47:03.265758+00:00",
+          "afterUtc": "2026-10-29T13:47:03.300044+00:00",
+          "monotonicBeforeNs": 2467226847581625,
+          "monotonicAfterNs": 2467226881854500
+        },
+        {
+          "name": "frame-rate70-78",
+          "address": "0x6ee8e936a0",
+          "length": 16,
+          "sha256": "814dd7b9784d57c15b9c2972e9b4fd6cf7e164f8162a934bdb2452a413dab1f7",
+          "beforeUtc": "2026-10-29T13:47:03.300828+00:00",
+          "afterUtc": "2026-10-29T13:47:03.333528+00:00",
+          "monotonicBeforeNs": 2467226882673083,
+          "monotonicAfterNs": 2467226915341958
+        },
+        {
+          "name": "frame-constants",
+          "address": "0x72ffac7e80",
+          "length": 24,
+          "sha256": "60f675feb9f4a35885025ec2eb0eef6fd1047aecfcbdafca434f5b5e81b92ebd",
+          "beforeUtc": "2026-10-29T13:47:03.334253+00:00",
+          "afterUtc": "2026-10-29T13:47:03.368937+00:00",
+          "monotonicBeforeNs": 2467226916074875,
+          "monotonicAfterNs": 2467226950750750
+        },
+        {
+          "name": "context-handle",
+          "address": "0x6ee72ab400",
+          "length": 16,
+          "sha256": "ce05897de4f4fedb8728fa241bdad6d45d1fb8eed24df344ecef92c7237d1941",
+          "beforeUtc": "2026-10-29T13:47:03.369410+00:00",
+          "afterUtc": "2026-10-29T13:47:03.406582+00:00",
+          "monotonicBeforeNs": 2467226951233500,
+          "monotonicAfterNs": 2467226988394875
+        },
+        {
+          "name": "context-generation",
+          "address": "0x6ee8e9370c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T13:47:03.407047+00:00",
+          "afterUtc": "2026-10-29T13:47:03.442890+00:00",
+          "monotonicBeforeNs": 2467226988869791,
+          "monotonicAfterNs": 2467227024702666
+        },
+        {
+          "name": "context-d74",
+          "address": "0x6ee8e94474",
+          "length": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "beforeUtc": "2026-10-29T13:47:03.443386+00:00",
+          "afterUtc": "2026-10-29T13:47:03.490902+00:00",
+          "monotonicBeforeNs": 2467227025207833,
+          "monotonicAfterNs": 2467227072713000
+        },
+        {
+          "name": "root-raw-mode310",
+          "address": "0x6ee72ab310",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T13:47:03.491400+00:00",
+          "afterUtc": "2026-10-29T13:47:03.525704+00:00",
+          "monotonicBeforeNs": 2467227073222041,
+          "monotonicAfterNs": 2467227107515583
+        },
+        {
+          "name": "sample-00-frame48-d0",
+          "address": "0x6ee8e93678",
+          "length": 136,
+          "sha256": "eb41177154462369618cea7d491fa7e557d59dfae7b3154f78a81ff59b513155",
+          "beforeUtc": "2026-10-29T13:47:03.526153+00:00",
+          "afterUtc": "2026-10-29T13:47:03.559505+00:00",
+          "monotonicBeforeNs": 2467227107972333,
+          "monotonicAfterNs": 2467227141314875
+        },
+        {
+          "name": "sample-01-frame48-d0",
+          "address": "0x6ee8e93678",
+          "length": 136,
+          "sha256": "eb41177154462369618cea7d491fa7e557d59dfae7b3154f78a81ff59b513155",
+          "beforeUtc": "2026-10-29T13:47:03.560023+00:00",
+          "afterUtc": "2026-10-29T13:47:03.597845+00:00",
+          "monotonicBeforeNs": 2467227141842791,
+          "monotonicAfterNs": 2467227179655708
+        },
+        {
+          "name": "source-0x3543dd0-end",
+          "address": "0x72fe409dd0",
+          "length": 64,
+          "sha256": "6d5f62200a602ae3885def5927a9b15e4ceeb351ec37241e332c02a2d2d6b03c",
+          "beforeUtc": "2026-10-29T13:47:03.598820+00:00",
+          "afterUtc": "2026-10-29T13:47:03.642977+00:00",
+          "monotonicBeforeNs": 2467227180651041,
+          "monotonicAfterNs": 2467227224782958
+        },
+        {
+          "name": "source-0x3544014-end",
+          "address": "0x72fe40a014",
+          "length": 64,
+          "sha256": "a17e2c8a4faf3f384f516b0d7d807c75bd455edb488a4dbc3cc83f07cae57061",
+          "beforeUtc": "2026-10-29T13:47:03.643940+00:00",
+          "afterUtc": "2026-10-29T13:47:03.680646+00:00",
+          "monotonicBeforeNs": 2467227225763250,
+          "monotonicAfterNs": 2467227262453416
+        },
+        {
+          "name": "source-0x35447f0-end",
+          "address": "0x72fe40a7f0",
+          "length": 64,
+          "sha256": "f21dac17b0d5404a0973a7b21eb337281fb969b3a05ea0a5d9db2a7fd6b919b5",
+          "beforeUtc": "2026-10-29T13:47:03.681965+00:00",
+          "afterUtc": "2026-10-29T13:47:03.714322+00:00",
+          "monotonicBeforeNs": 2467227263794041,
+          "monotonicAfterNs": 2467227296130958
+        },
+        {
+          "name": "source-0x35449cc-end",
+          "address": "0x72fe40a9cc",
+          "length": 64,
+          "sha256": "461a509e7f7281ca624b5e9ba32fe11e7e94ad3e31dc697d4a6b84e5106f12a3",
+          "beforeUtc": "2026-10-29T13:47:03.715088+00:00",
+          "afterUtc": "2026-10-29T13:47:03.747622+00:00",
+          "monotonicBeforeNs": 2467227296905583,
+          "monotonicAfterNs": 2467227329429791
+        },
+        {
+          "name": "root-got-end",
+          "address": "0x72ff875ff0",
+          "length": 8,
+          "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5",
+          "beforeUtc": "2026-10-29T13:47:03.748409+00:00",
+          "afterUtc": "2026-10-29T13:47:03.779468+00:00",
+          "monotonicBeforeNs": 2467227330227000,
+          "monotonicAfterNs": 2467227361277041
+        },
+        {
+          "name": "root-alias-end",
+          "address": "0x72ffa49a58",
+          "length": 8,
+          "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7",
+          "beforeUtc": "2026-10-29T13:47:03.780318+00:00",
+          "afterUtc": "2026-10-29T13:47:03.816060+00:00",
+          "monotonicBeforeNs": 2467227362136375,
+          "monotonicAfterNs": 2467227397866208
+        },
+        {
+          "name": "root-cell-end",
+          "address": "0x72ffac6f50",
+          "length": 8,
+          "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+          "beforeUtc": "2026-10-29T13:47:03.817073+00:00",
+          "afterUtc": "2026-10-29T13:47:03.849767+00:00",
+          "monotonicBeforeNs": 2467227398895833,
+          "monotonicAfterNs": 2467227431575250
+        },
+        {
+          "name": "host-context-end",
+          "address": "0x6ee72ab2c8",
+          "length": 8,
+          "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587",
+          "beforeUtc": "2026-10-29T13:47:03.850326+00:00",
+          "afterUtc": "2026-10-29T13:47:03.883165+00:00",
+          "monotonicBeforeNs": 2467227432145708,
+          "monotonicAfterNs": 2467227464970833
+        },
+        {
+          "name": "host-holder-end",
+          "address": "0x6ee72e26fc",
+          "length": 8,
+          "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e",
+          "beforeUtc": "2026-10-29T13:47:03.883692+00:00",
+          "afterUtc": "2026-10-29T13:47:03.918105+00:00",
+          "monotonicBeforeNs": 2467227465509625,
+          "monotonicAfterNs": 2467227499909875
+        },
+        {
+          "name": "host-handle-end",
+          "address": "0x6ee8eaaac8",
+          "length": 16,
+          "sha256": "39e52aacdc8aa0651f269a752fd07f22b39ea9e9282be74b3c078876bcc79480",
+          "beforeUtc": "2026-10-29T13:47:03.918844+00:00",
+          "afterUtc": "2026-10-29T13:47:03.960349+00:00",
+          "monotonicBeforeNs": 2467227500682750,
+          "monotonicAfterNs": 2467227542154875
+        },
+        {
+          "name": "host-generation-end",
+          "address": "0x6ee8ac6654",
+          "length": 4,
+          "sha256": "68224917c9f340e585b695febac76c4411848c3420998d254ceca4cc0b464998",
+          "beforeUtc": "2026-10-29T13:47:03.960776+00:00",
+          "afterUtc": "2026-10-29T13:47:03.995884+00:00",
+          "monotonicBeforeNs": 2467227542590708,
+          "monotonicAfterNs": 2467227577689875
+        },
+        {
+          "name": "host-cfg-end",
+          "address": "0x6ee8ac6698",
+          "length": 4,
+          "sha256": "97d9e77242b7286d9cd95210158d544b3ceefc01c7238788d5fd55550041d035",
+          "beforeUtc": "2026-10-29T13:47:03.996356+00:00",
+          "afterUtc": "2026-10-29T13:47:04.029060+00:00",
+          "monotonicBeforeNs": 2467227578172416,
+          "monotonicAfterNs": 2467227610866416
+        },
+        {
+          "name": "host-type-end",
+          "address": "0x6ee8ac66a0",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T13:47:04.029517+00:00",
+          "afterUtc": "2026-10-29T13:47:04.062086+00:00",
+          "monotonicBeforeNs": 2467227611331416,
+          "monotonicAfterNs": 2467227643892291
+        },
+        {
+          "name": "frame-handle-end",
+          "address": "0x6ee72ab3a0",
+          "length": 16,
+          "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3",
+          "beforeUtc": "2026-10-29T13:47:04.062538+00:00",
+          "afterUtc": "2026-10-29T13:47:04.120012+00:00",
+          "monotonicBeforeNs": 2467227644352333,
+          "monotonicAfterNs": 2467227701814916
+        },
+        {
+          "name": "frame-generation-end",
+          "address": "0x6ee8e9363c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T13:47:04.120622+00:00",
+          "afterUtc": "2026-10-29T13:47:04.155923+00:00",
+          "monotonicBeforeNs": 2467227702438750,
+          "monotonicAfterNs": 2467227737726833
+        },
+        {
+          "name": "frame-vptr-end",
+          "address": "0x6ee8e93630",
+          "length": 8,
+          "sha256": "99a57cc48cdad0995ded39da8326ad1840b91d85e5d65e8f724b9068a63f61cc",
+          "beforeUtc": "2026-10-29T13:47:04.156358+00:00",
+          "afterUtc": "2026-10-29T13:47:04.187199+00:00",
+          "monotonicBeforeNs": 2467227738170583,
+          "monotonicAfterNs": 2467227769003666
+        },
+        {
+          "name": "frame-config54-58-end",
+          "address": "0x6ee8e93684",
+          "length": 8,
+          "sha256": "cef9f282d1cb32b5f1060d6aa190dde8ffad62f138befff0159134ec85d5fc12",
+          "beforeUtc": "2026-10-29T13:47:04.187720+00:00",
+          "afterUtc": "2026-10-29T13:47:04.223746+00:00",
+          "monotonicBeforeNs": 2467227769532833,
+          "monotonicAfterNs": 2467227805546416
+        },
+        {
+          "name": "frame-rate70-78-end",
+          "address": "0x6ee8e936a0",
+          "length": 16,
+          "sha256": "814dd7b9784d57c15b9c2972e9b4fd6cf7e164f8162a934bdb2452a413dab1f7",
+          "beforeUtc": "2026-10-29T13:47:04.224551+00:00",
+          "afterUtc": "2026-10-29T13:47:04.259287+00:00",
+          "monotonicBeforeNs": 2467227806369458,
+          "monotonicAfterNs": 2467227841089791
+        },
+        {
+          "name": "frame-constants-end",
+          "address": "0x72ffac7e80",
+          "length": 24,
+          "sha256": "60f675feb9f4a35885025ec2eb0eef6fd1047aecfcbdafca434f5b5e81b92ebd",
+          "beforeUtc": "2026-10-29T13:47:04.260078+00:00",
+          "afterUtc": "2026-10-29T13:47:04.292786+00:00",
+          "monotonicBeforeNs": 2467227841891708,
+          "monotonicAfterNs": 2467227874588666
+        },
+        {
+          "name": "context-handle-end",
+          "address": "0x6ee72ab400",
+          "length": 16,
+          "sha256": "ce05897de4f4fedb8728fa241bdad6d45d1fb8eed24df344ecef92c7237d1941",
+          "beforeUtc": "2026-10-29T13:47:04.293295+00:00",
+          "afterUtc": "2026-10-29T13:47:04.327764+00:00",
+          "monotonicBeforeNs": 2467227875106375,
+          "monotonicAfterNs": 2467227909565750
+        },
+        {
+          "name": "context-generation-end",
+          "address": "0x6ee8e9370c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T13:47:04.328222+00:00",
+          "afterUtc": "2026-10-29T13:47:04.360317+00:00",
+          "monotonicBeforeNs": 2467227910034458,
+          "monotonicAfterNs": 2467227942120166
+        },
+        {
+          "name": "context-d74-end",
+          "address": "0x6ee8e94474",
+          "length": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "beforeUtc": "2026-10-29T13:47:04.360794+00:00",
+          "afterUtc": "2026-10-29T13:47:04.393309+00:00",
+          "monotonicBeforeNs": 2467227942606041,
+          "monotonicAfterNs": 2467227975109875
+        },
+        {
+          "name": "root-raw-mode310-end",
+          "address": "0x6ee72ab310",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T13:47:04.393803+00:00",
+          "afterUtc": "2026-10-29T13:47:04.425725+00:00",
+          "monotonicBeforeNs": 2467227975614416,
+          "monotonicAfterNs": 2467228007523375
+        }
+      ],
+      "limits": [
+        "Read intervals bound observation time, not exact tick instants; sequential136byte snapshots are not atomic.",
+        "Frame progression and58/rate/lastDelta do not by themselves bind incoming wall-versus-drain route arguments.",
+        "UI owner separately records unpause/p retirement/pause restoration; collector performs no input or state mutation.",
+        "No fixed sampling sleep, code execution in target, callback/hook/write or memory scan."
+      ]
+    }
+  },
+  "selection": {
+    "privateDirectory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/frame-outer-selection-1029-bk",
+    "summarySha256": "87adc0e0e785d7cae7198b09aa5bc2adb468f4d5c05f7e618af908d5839abcc6",
+    "summary": {
+      "schemaVersion": 1,
+      "scope": "Bounded paused outer route selection and installed slot/source evidence; no native calls/hooks/writes/UI.",
+      "pid": 3236,
+      "bias": "0x72faec6000",
+      "root": "0x6ee72ab000",
+      "host": "0x6ee8ac6648",
+      "hostGeneration": 2217,
+      "frame": "0x6ee8e93630",
+      "frameGeneration": 1,
+      "frameVptr": "0x72f98637d0",
+      "context": "0x6ee8e93700",
+      "contextD74": 0,
+      "rawRootMode310": 0,
+      "outerSelection4dc1d08": 2,
+      "rootForward315": 0,
+      "dispatchSlots": {
+        "0x4b6bd38": "0x72fe87a63c",
+        "0x4b83bc8": "0x72fe96031c",
+        "0x4b83b18": "0x72fe95fb64"
+      },
+      "oldPausedActionEqualityRequired": false,
+      "samples": [
+        {
+          "index": 0,
+          "receiptName": "sample-00-frame48-d0",
+          "beforeUtc": "2026-10-29T13:54:57.857402+00:00",
+          "afterUtc": "2026-10-29T13:54:57.894128+00:00",
+          "monotonicBeforeNs": 2467701433807125,
+          "monotonicAfterNs": 2467701470522000,
+          "running48": false,
+          "pending4a": false,
+          "lastDelta4c": 66,
+          "input54": 66,
+          "step58": 66,
+          "completed5c": 272424,
+          "received60": 2147483647,
+          "speed70_78": [
+            1,
+            1
+          ],
+          "logical80": 17979984,
+          "bc": 100,
+          "c0": 4,
+          "deferCD": true,
+          "bytesHex": "0000000042000000f4010000420000004200000028280400ffffff7f08020000000000000000000001000000000000000100000000000000505a120100000000140000000000000000000000000000005f08d50800000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+        },
+        {
+          "index": 1,
+          "receiptName": "sample-01-frame48-d0",
+          "beforeUtc": "2026-10-29T13:54:57.894863+00:00",
+          "afterUtc": "2026-10-29T13:54:57.934505+00:00",
+          "monotonicBeforeNs": 2467701471266291,
+          "monotonicAfterNs": 2467701510896541,
+          "running48": false,
+          "pending4a": false,
+          "lastDelta4c": 66,
+          "input54": 66,
+          "step58": 66,
+          "completed5c": 272424,
+          "received60": 2147483647,
+          "speed70_78": [
+            1,
+            1
+          ],
+          "logical80": 17979984,
+          "bc": 100,
+          "c0": 4,
+          "deferCD": true,
+          "bytesHex": "0000000042000000f4010000420000004200000028280400ffffff7f08020000000000000000000001000000000000000100000000000000505a120100000000140000000000000000000000000000005f08d50800000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+        }
+      ],
+      "stableUsedBytes": true,
+      "changedRanges": [],
+      "mapsEqual": true,
+      "usedMappingsEqual": true,
+      "receipts": [
+        {
+          "name": "source-0x3e93d8c",
+          "address": "0x72fed59d8c",
+          "length": 32,
+          "sha256": "23683a2c5bd2a465338f15ccb46fa4bfdf944ab3981f9c0fdda0a13f4baf7cce",
+          "beforeUtc": "2026-10-29T13:54:56.513408+00:00",
+          "afterUtc": "2026-10-29T13:54:56.565193+00:00",
+          "monotonicBeforeNs": 2467700091617166,
+          "monotonicAfterNs": 2467700141599125
+        },
+        {
+          "name": "source-0x3e93e3c",
+          "address": "0x72fed59e3c",
+          "length": 40,
+          "sha256": "8e3bd9258b849718451e716fdcb478b8e68db401844fedb6f10eb355a52f2c6f",
+          "beforeUtc": "2026-10-29T13:54:56.566169+00:00",
+          "afterUtc": "2026-10-29T13:54:56.607933+00:00",
+          "monotonicBeforeNs": 2467700142590041,
+          "monotonicAfterNs": 2467700184340750
+        },
+        {
+          "name": "source-0x39b463c",
+          "address": "0x72fe87a63c",
+          "length": 84,
+          "sha256": "dead41cc768b9799499960eb8f9256fc8facd53bdab38c02605e69b17fafe6ee",
+          "beforeUtc": "2026-10-29T13:54:56.608748+00:00",
+          "afterUtc": "2026-10-29T13:54:56.648319+00:00",
+          "monotonicBeforeNs": 2467700185165041,
+          "monotonicAfterNs": 2467700224725416
+        },
+        {
+          "name": "source-0x3a9a31c",
+          "address": "0x72fe96031c",
+          "length": 40,
+          "sha256": "664a9ee619862082b54acc8da69b787a82d465b73b3a9228abd8114f42c8c043",
+          "beforeUtc": "2026-10-29T13:54:56.649570+00:00",
+          "afterUtc": "2026-10-29T13:54:56.694299+00:00",
+          "monotonicBeforeNs": 2467700225993958,
+          "monotonicAfterNs": 2467700270705375
+        },
+        {
+          "name": "source-0x3ff0a78",
+          "address": "0x72feeb6a78",
+          "length": 24,
+          "sha256": "614b68520b7d9dbf0054f7a92d0f8d330723b67bd73295ad06f41cf9c2a6e96c",
+          "beforeUtc": "2026-10-29T13:54:56.695219+00:00",
+          "afterUtc": "2026-10-29T13:54:56.744590+00:00",
+          "monotonicBeforeNs": 2467700271636666,
+          "monotonicAfterNs": 2467700320994958
+        },
+        {
+          "name": "source-0x3ff0ac0",
+          "address": "0x72feeb6ac0",
+          "length": 24,
+          "sha256": "4c6c841c1ef7ec0a8d2e3e5ea5bedfba86129082de82af7419ee4202d9d35dab",
+          "beforeUtc": "2026-10-29T13:54:56.745464+00:00",
+          "afterUtc": "2026-10-29T13:54:56.787085+00:00",
+          "monotonicBeforeNs": 2467700321880666,
+          "monotonicAfterNs": 2467700363486500
+        },
+        {
+          "name": "root-got",
+          "address": "0x72ff875ff0",
+          "length": 8,
+          "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5",
+          "beforeUtc": "2026-10-29T13:54:56.787977+00:00",
+          "afterUtc": "2026-10-29T13:54:56.828083+00:00",
+          "monotonicBeforeNs": 2467700364393583,
+          "monotonicAfterNs": 2467700404487708
+        },
+        {
+          "name": "root-alias",
+          "address": "0x72ffa49a58",
+          "length": 8,
+          "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7",
+          "beforeUtc": "2026-10-29T13:54:56.829096+00:00",
+          "afterUtc": "2026-10-29T13:54:56.871016+00:00",
+          "monotonicBeforeNs": 2467700405514833,
+          "monotonicAfterNs": 2467700447420416
+        },
+        {
+          "name": "root-cell",
+          "address": "0x72ffac6f50",
+          "length": 8,
+          "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+          "beforeUtc": "2026-10-29T13:54:56.872096+00:00",
+          "afterUtc": "2026-10-29T13:54:56.919173+00:00",
+          "monotonicBeforeNs": 2467700448513125,
+          "monotonicAfterNs": 2467700495576208
+        },
+        {
+          "name": "host-context",
+          "address": "0x6ee72ab2c8",
+          "length": 8,
+          "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587",
+          "beforeUtc": "2026-10-29T13:54:56.919843+00:00",
+          "afterUtc": "2026-10-29T13:54:56.960870+00:00",
+          "monotonicBeforeNs": 2467700496260125,
+          "monotonicAfterNs": 2467700537275125
+        },
+        {
+          "name": "host-holder",
+          "address": "0x6ee72e26fc",
+          "length": 8,
+          "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e",
+          "beforeUtc": "2026-10-29T13:54:56.961428+00:00",
+          "afterUtc": "2026-10-29T13:54:57.002079+00:00",
+          "monotonicBeforeNs": 2467700537842041,
+          "monotonicAfterNs": 2467700578470291
+        },
+        {
+          "name": "host-handle",
+          "address": "0x6ee8eaaac8",
+          "length": 16,
+          "sha256": "39e52aacdc8aa0651f269a752fd07f22b39ea9e9282be74b3c078876bcc79480",
+          "beforeUtc": "2026-10-29T13:54:57.002958+00:00",
+          "afterUtc": "2026-10-29T13:54:57.041474+00:00",
+          "monotonicBeforeNs": 2467700579375708,
+          "monotonicAfterNs": 2467700617875875
+        },
+        {
+          "name": "host-generation",
+          "address": "0x6ee8ac6654",
+          "length": 4,
+          "sha256": "68224917c9f340e585b695febac76c4411848c3420998d254ceca4cc0b464998",
+          "beforeUtc": "2026-10-29T13:54:57.042080+00:00",
+          "afterUtc": "2026-10-29T13:54:57.081876+00:00",
+          "monotonicBeforeNs": 2467700618494375,
+          "monotonicAfterNs": 2467700658273750
+        },
+        {
+          "name": "host-cfg",
+          "address": "0x6ee8ac6698",
+          "length": 4,
+          "sha256": "97d9e77242b7286d9cd95210158d544b3ceefc01c7238788d5fd55550041d035",
+          "beforeUtc": "2026-10-29T13:54:57.082588+00:00",
+          "afterUtc": "2026-10-29T13:54:57.120672+00:00",
+          "monotonicBeforeNs": 2467700659003416,
+          "monotonicAfterNs": 2467700697068708
+        },
+        {
+          "name": "host-type",
+          "address": "0x6ee8ac66a0",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T13:54:57.121300+00:00",
+          "afterUtc": "2026-10-29T13:54:57.161495+00:00",
+          "monotonicBeforeNs": 2467700697711833,
+          "monotonicAfterNs": 2467700737896250
+        },
+        {
+          "name": "frame-handle",
+          "address": "0x6ee72ab3a0",
+          "length": 16,
+          "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3",
+          "beforeUtc": "2026-10-29T13:54:57.162245+00:00",
+          "afterUtc": "2026-10-29T13:54:57.204134+00:00",
+          "monotonicBeforeNs": 2467700738657333,
+          "monotonicAfterNs": 2467700780535666
+        },
+        {
+          "name": "frame-generation",
+          "address": "0x6ee8e9363c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T13:54:57.204672+00:00",
+          "afterUtc": "2026-10-29T13:54:57.244215+00:00",
+          "monotonicBeforeNs": 2467700781083416,
+          "monotonicAfterNs": 2467700820616583
+        },
+        {
+          "name": "frame-vptr",
+          "address": "0x6ee8e93630",
+          "length": 8,
+          "sha256": "99a57cc48cdad0995ded39da8326ad1840b91d85e5d65e8f724b9068a63f61cc",
+          "beforeUtc": "2026-10-29T13:54:57.244796+00:00",
+          "afterUtc": "2026-10-29T13:54:57.282904+00:00",
+          "monotonicBeforeNs": 2467700821206041,
+          "monotonicAfterNs": 2467700859301375
+        },
+        {
+          "name": "frame-config54-58",
+          "address": "0x6ee8e93684",
+          "length": 8,
+          "sha256": "cef9f282d1cb32b5f1060d6aa190dde8ffad62f138befff0159134ec85d5fc12",
+          "beforeUtc": "2026-10-29T13:54:57.283571+00:00",
+          "afterUtc": "2026-10-29T13:54:57.324269+00:00",
+          "monotonicBeforeNs": 2467700859982958,
+          "monotonicAfterNs": 2467700900669000
+        },
+        {
+          "name": "frame-rate70-78",
+          "address": "0x6ee8e936a0",
+          "length": 16,
+          "sha256": "814dd7b9784d57c15b9c2972e9b4fd6cf7e164f8162a934bdb2452a413dab1f7",
+          "beforeUtc": "2026-10-29T13:54:57.324891+00:00",
+          "afterUtc": "2026-10-29T13:54:57.365297+00:00",
+          "monotonicBeforeNs": 2467700901299916,
+          "monotonicAfterNs": 2467700941696666
+        },
+        {
+          "name": "frame-constants",
+          "address": "0x72ffac7e80",
+          "length": 24,
+          "sha256": "60f675feb9f4a35885025ec2eb0eef6fd1047aecfcbdafca434f5b5e81b92ebd",
+          "beforeUtc": "2026-10-29T13:54:57.366084+00:00",
+          "afterUtc": "2026-10-29T13:54:57.402140+00:00",
+          "monotonicBeforeNs": 2467700942493500,
+          "monotonicAfterNs": 2467700978538625
+        },
+        {
+          "name": "context-handle",
+          "address": "0x6ee72ab400",
+          "length": 16,
+          "sha256": "ce05897de4f4fedb8728fa241bdad6d45d1fb8eed24df344ecef92c7237d1941",
+          "beforeUtc": "2026-10-29T13:54:57.402703+00:00",
+          "afterUtc": "2026-10-29T13:54:57.454774+00:00",
+          "monotonicBeforeNs": 2467700979111583,
+          "monotonicAfterNs": 2467701031173041
+        },
+        {
+          "name": "context-generation",
+          "address": "0x6ee8e9370c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T13:54:57.455524+00:00",
+          "afterUtc": "2026-10-29T13:54:57.500898+00:00",
+          "monotonicBeforeNs": 2467701031931916,
+          "monotonicAfterNs": 2467701077296041
+        },
+        {
+          "name": "context-d74",
+          "address": "0x6ee8e94474",
+          "length": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "beforeUtc": "2026-10-29T13:54:57.501453+00:00",
+          "afterUtc": "2026-10-29T13:54:57.551505+00:00",
+          "monotonicBeforeNs": 2467701077859958,
+          "monotonicAfterNs": 2467701127902833
+        },
+        {
+          "name": "root-raw-mode310",
+          "address": "0x6ee72ab310",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T13:54:57.552033+00:00",
+          "afterUtc": "2026-10-29T13:54:57.599936+00:00",
+          "monotonicBeforeNs": 2467701128439041,
+          "monotonicAfterNs": 2467701176330916
+        },
+        {
+          "name": "outer-selection4dc1d08",
+          "address": "0x72ffc87d08",
+          "length": 4,
+          "sha256": "26b25d457597a7b0463f9620f666dd10aa2c4373a505967c7c8d70922a2d6ece",
+          "beforeUtc": "2026-10-29T13:54:57.600900+00:00",
+          "afterUtc": "2026-10-29T13:54:57.656652+00:00",
+          "monotonicBeforeNs": 2467701177309875,
+          "monotonicAfterNs": 2467701233044583
+        },
+        {
+          "name": "root-forward315",
+          "address": "0x6ee72ab315",
+          "length": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "beforeUtc": "2026-10-29T13:54:57.657500+00:00",
+          "afterUtc": "2026-10-29T13:54:57.716446+00:00",
+          "monotonicBeforeNs": 2467701233942875,
+          "monotonicAfterNs": 2467701292840125
+        },
+        {
+          "name": "dispatch-0x4b6bd38",
+          "address": "0x72ffa31d38",
+          "length": 8,
+          "sha256": "1a1526114a8f8bd9de6b3f182705e00798cf3107b06d3a0247860a6b1f9d93e1",
+          "beforeUtc": "2026-10-29T13:54:57.717509+00:00",
+          "afterUtc": "2026-10-29T13:54:57.773080+00:00",
+          "monotonicBeforeNs": 2467701293915291,
+          "monotonicAfterNs": 2467701349474416
+        },
+        {
+          "name": "dispatch-0x4b83bc8",
+          "address": "0x72ffa49bc8",
+          "length": 8,
+          "sha256": "eec2b4a3f40d87902c2aa1e39cc5610f3f018db3184a97e3d2cae4323d8ec7f2",
+          "beforeUtc": "2026-10-29T13:54:57.774116+00:00",
+          "afterUtc": "2026-10-29T13:54:57.816518+00:00",
+          "monotonicBeforeNs": 2467701350528166,
+          "monotonicAfterNs": 2467701392911250
+        },
+        {
+          "name": "dispatch-0x4b83b18",
+          "address": "0x72ffa49b18",
+          "length": 8,
+          "sha256": "cd2251c1ec8934902280e338be34ddc1c3d95670bbcb12f5a387866edd952ed1",
+          "beforeUtc": "2026-10-29T13:54:57.817424+00:00",
+          "afterUtc": "2026-10-29T13:54:57.856695+00:00",
+          "monotonicBeforeNs": 2467701393831625,
+          "monotonicAfterNs": 2467701433088041
+        },
+        {
+          "name": "sample-00-frame48-d0",
+          "address": "0x6ee8e93678",
+          "length": 136,
+          "sha256": "eb41177154462369618cea7d491fa7e557d59dfae7b3154f78a81ff59b513155",
+          "beforeUtc": "2026-10-29T13:54:57.857402+00:00",
+          "afterUtc": "2026-10-29T13:54:57.894128+00:00",
+          "monotonicBeforeNs": 2467701433807125,
+          "monotonicAfterNs": 2467701470522000
+        },
+        {
+          "name": "sample-01-frame48-d0",
+          "address": "0x6ee8e93678",
+          "length": 136,
+          "sha256": "eb41177154462369618cea7d491fa7e557d59dfae7b3154f78a81ff59b513155",
+          "beforeUtc": "2026-10-29T13:54:57.894863+00:00",
+          "afterUtc": "2026-10-29T13:54:57.934505+00:00",
+          "monotonicBeforeNs": 2467701471266291,
+          "monotonicAfterNs": 2467701510896541
+        },
+        {
+          "name": "source-0x3e93d8c-end",
+          "address": "0x72fed59d8c",
+          "length": 32,
+          "sha256": "23683a2c5bd2a465338f15ccb46fa4bfdf944ab3981f9c0fdda0a13f4baf7cce",
+          "beforeUtc": "2026-10-29T13:54:57.935636+00:00",
+          "afterUtc": "2026-10-29T13:54:57.973017+00:00",
+          "monotonicBeforeNs": 2467701512040333,
+          "monotonicAfterNs": 2467701549409916
+        },
+        {
+          "name": "source-0x3e93e3c-end",
+          "address": "0x72fed59e3c",
+          "length": 40,
+          "sha256": "8e3bd9258b849718451e716fdcb478b8e68db401844fedb6f10eb355a52f2c6f",
+          "beforeUtc": "2026-10-29T13:54:57.973812+00:00",
+          "afterUtc": "2026-10-29T13:54:58.012948+00:00",
+          "monotonicBeforeNs": 2467701550213291,
+          "monotonicAfterNs": 2467701589339125
+        },
+        {
+          "name": "source-0x39b463c-end",
+          "address": "0x72fe87a63c",
+          "length": 84,
+          "sha256": "dead41cc768b9799499960eb8f9256fc8facd53bdab38c02605e69b17fafe6ee",
+          "beforeUtc": "2026-10-29T13:54:58.013818+00:00",
+          "afterUtc": "2026-10-29T13:54:58.048286+00:00",
+          "monotonicBeforeNs": 2467701590222875,
+          "monotonicAfterNs": 2467701624678000
+        },
+        {
+          "name": "source-0x3a9a31c-end",
+          "address": "0x72fe96031c",
+          "length": 40,
+          "sha256": "664a9ee619862082b54acc8da69b787a82d465b73b3a9228abd8114f42c8c043",
+          "beforeUtc": "2026-10-29T13:54:58.049173+00:00",
+          "afterUtc": "2026-10-29T13:54:58.092612+00:00",
+          "monotonicBeforeNs": 2467701625578000,
+          "monotonicAfterNs": 2467701668995166
+        },
+        {
+          "name": "source-0x3ff0a78-end",
+          "address": "0x72feeb6a78",
+          "length": 24,
+          "sha256": "614b68520b7d9dbf0054f7a92d0f8d330723b67bd73295ad06f41cf9c2a6e96c",
+          "beforeUtc": "2026-10-29T13:54:58.093823+00:00",
+          "afterUtc": "2026-10-29T13:54:58.132615+00:00",
+          "monotonicBeforeNs": 2467701670229083,
+          "monotonicAfterNs": 2467701709006166
+        },
+        {
+          "name": "source-0x3ff0ac0-end",
+          "address": "0x72feeb6ac0",
+          "length": 24,
+          "sha256": "4c6c841c1ef7ec0a8d2e3e5ea5bedfba86129082de82af7419ee4202d9d35dab",
+          "beforeUtc": "2026-10-29T13:54:58.133481+00:00",
+          "afterUtc": "2026-10-29T13:54:58.172777+00:00",
+          "monotonicBeforeNs": 2467701709881833,
+          "monotonicAfterNs": 2467701749167625
+        },
+        {
+          "name": "root-got-end",
+          "address": "0x72ff875ff0",
+          "length": 8,
+          "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5",
+          "beforeUtc": "2026-10-29T13:54:58.173634+00:00",
+          "afterUtc": "2026-10-29T13:54:58.211646+00:00",
+          "monotonicBeforeNs": 2467701750033291,
+          "monotonicAfterNs": 2467701788035208
+        },
+        {
+          "name": "root-alias-end",
+          "address": "0x72ffa49a58",
+          "length": 8,
+          "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7",
+          "beforeUtc": "2026-10-29T13:54:58.212437+00:00",
+          "afterUtc": "2026-10-29T13:54:58.252640+00:00",
+          "monotonicBeforeNs": 2467701788837500,
+          "monotonicAfterNs": 2467701829029750
+        },
+        {
+          "name": "root-cell-end",
+          "address": "0x72ffac6f50",
+          "length": 8,
+          "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+          "beforeUtc": "2026-10-29T13:54:58.253501+00:00",
+          "afterUtc": "2026-10-29T13:54:58.296993+00:00",
+          "monotonicBeforeNs": 2467701829901708,
+          "monotonicAfterNs": 2467701873381791
+        },
+        {
+          "name": "host-context-end",
+          "address": "0x6ee72ab2c8",
+          "length": 8,
+          "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587",
+          "beforeUtc": "2026-10-29T13:54:58.297814+00:00",
+          "afterUtc": "2026-10-29T13:54:58.343597+00:00",
+          "monotonicBeforeNs": 2467701874215375,
+          "monotonicAfterNs": 2467701919985166
+        },
+        {
+          "name": "host-holder-end",
+          "address": "0x6ee72e26fc",
+          "length": 8,
+          "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e",
+          "beforeUtc": "2026-10-29T13:54:58.344157+00:00",
+          "afterUtc": "2026-10-29T13:54:58.386550+00:00",
+          "monotonicBeforeNs": 2467701920554833,
+          "monotonicAfterNs": 2467701962938875
+        },
+        {
+          "name": "host-handle-end",
+          "address": "0x6ee8eaaac8",
+          "length": 16,
+          "sha256": "39e52aacdc8aa0651f269a752fd07f22b39ea9e9282be74b3c078876bcc79480",
+          "beforeUtc": "2026-10-29T13:54:58.387123+00:00",
+          "afterUtc": "2026-10-29T13:54:58.422966+00:00",
+          "monotonicBeforeNs": 2467701963519666,
+          "monotonicAfterNs": 2467701999352625
+        },
+        {
+          "name": "host-generation-end",
+          "address": "0x6ee8ac6654",
+          "length": 4,
+          "sha256": "68224917c9f340e585b695febac76c4411848c3420998d254ceca4cc0b464998",
+          "beforeUtc": "2026-10-29T13:54:58.423979+00:00",
+          "afterUtc": "2026-10-29T13:54:58.459987+00:00",
+          "monotonicBeforeNs": 2467702000381958,
+          "monotonicAfterNs": 2467702036373458
+        },
+        {
+          "name": "host-cfg-end",
+          "address": "0x6ee8ac6698",
+          "length": 4,
+          "sha256": "97d9e77242b7286d9cd95210158d544b3ceefc01c7238788d5fd55550041d035",
+          "beforeUtc": "2026-10-29T13:54:58.460674+00:00",
+          "afterUtc": "2026-10-29T13:54:58.504103+00:00",
+          "monotonicBeforeNs": 2467702037070375,
+          "monotonicAfterNs": 2467702080489833
+        },
+        {
+          "name": "host-type-end",
+          "address": "0x6ee8ac66a0",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T13:54:58.504758+00:00",
+          "afterUtc": "2026-10-29T13:54:58.541474+00:00",
+          "monotonicBeforeNs": 2467702081155250,
+          "monotonicAfterNs": 2467702117860625
+        },
+        {
+          "name": "frame-handle-end",
+          "address": "0x6ee72ab3a0",
+          "length": 16,
+          "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3",
+          "beforeUtc": "2026-10-29T13:54:58.541963+00:00",
+          "afterUtc": "2026-10-29T13:54:58.578804+00:00",
+          "monotonicBeforeNs": 2467702118357750,
+          "monotonicAfterNs": 2467702155189791
+        },
+        {
+          "name": "frame-generation-end",
+          "address": "0x6ee8e9363c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T13:54:58.579387+00:00",
+          "afterUtc": "2026-10-29T13:54:58.615564+00:00",
+          "monotonicBeforeNs": 2467702155783625,
+          "monotonicAfterNs": 2467702191948666
+        },
+        {
+          "name": "frame-vptr-end",
+          "address": "0x6ee8e93630",
+          "length": 8,
+          "sha256": "99a57cc48cdad0995ded39da8326ad1840b91d85e5d65e8f724b9068a63f61cc",
+          "beforeUtc": "2026-10-29T13:54:58.616236+00:00",
+          "afterUtc": "2026-10-29T13:54:58.652502+00:00",
+          "monotonicBeforeNs": 2467702192630041,
+          "monotonicAfterNs": 2467702228884541
+        },
+        {
+          "name": "frame-config54-58-end",
+          "address": "0x6ee8e93684",
+          "length": 8,
+          "sha256": "cef9f282d1cb32b5f1060d6aa190dde8ffad62f138befff0159134ec85d5fc12",
+          "beforeUtc": "2026-10-29T13:54:58.653191+00:00",
+          "afterUtc": "2026-10-29T13:54:58.693720+00:00",
+          "monotonicBeforeNs": 2467702229588083,
+          "monotonicAfterNs": 2467702270103291
+        },
+        {
+          "name": "frame-rate70-78-end",
+          "address": "0x6ee8e936a0",
+          "length": 16,
+          "sha256": "814dd7b9784d57c15b9c2972e9b4fd6cf7e164f8162a934bdb2452a413dab1f7",
+          "beforeUtc": "2026-10-29T13:54:58.694603+00:00",
+          "afterUtc": "2026-10-29T13:54:58.730080+00:00",
+          "monotonicBeforeNs": 2467702270999750,
+          "monotonicAfterNs": 2467702306464875
+        },
+        {
+          "name": "frame-constants-end",
+          "address": "0x72ffac7e80",
+          "length": 24,
+          "sha256": "60f675feb9f4a35885025ec2eb0eef6fd1047aecfcbdafca434f5b5e81b92ebd",
+          "beforeUtc": "2026-10-29T13:54:58.730886+00:00",
+          "afterUtc": "2026-10-29T13:54:58.780018+00:00",
+          "monotonicBeforeNs": 2467702307282041,
+          "monotonicAfterNs": 2467702356400833
+        },
+        {
+          "name": "context-handle-end",
+          "address": "0x6ee72ab400",
+          "length": 16,
+          "sha256": "ce05897de4f4fedb8728fa241bdad6d45d1fb8eed24df344ecef92c7237d1941",
+          "beforeUtc": "2026-10-29T13:54:58.780546+00:00",
+          "afterUtc": "2026-10-29T13:54:58.819568+00:00",
+          "monotonicBeforeNs": 2467702356938958,
+          "monotonicAfterNs": 2467702395951666
+        },
+        {
+          "name": "context-generation-end",
+          "address": "0x6ee8e9370c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T13:54:58.820103+00:00",
+          "afterUtc": "2026-10-29T13:54:58.859028+00:00",
+          "monotonicBeforeNs": 2467702396495000,
+          "monotonicAfterNs": 2467702435410833
+        },
+        {
+          "name": "context-d74-end",
+          "address": "0x6ee8e94474",
+          "length": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "beforeUtc": "2026-10-29T13:54:58.859650+00:00",
+          "afterUtc": "2026-10-29T13:54:58.897494+00:00",
+          "monotonicBeforeNs": 2467702436041916,
+          "monotonicAfterNs": 2467702473874291
+        },
+        {
+          "name": "root-raw-mode310-end",
+          "address": "0x6ee72ab310",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T13:54:58.898192+00:00",
+          "afterUtc": "2026-10-29T13:54:58.935475+00:00",
+          "monotonicBeforeNs": 2467702474587625,
+          "monotonicAfterNs": 2467702511856916
+        },
+        {
+          "name": "outer-selection4dc1d08-end",
+          "address": "0x72ffc87d08",
+          "length": 4,
+          "sha256": "26b25d457597a7b0463f9620f666dd10aa2c4373a505967c7c8d70922a2d6ece",
+          "beforeUtc": "2026-10-29T13:54:58.936681+00:00",
+          "afterUtc": "2026-10-29T13:54:58.972762+00:00",
+          "monotonicBeforeNs": 2467702513101708,
+          "monotonicAfterNs": 2467702549143458
+        },
+        {
+          "name": "root-forward315-end",
+          "address": "0x6ee72ab315",
+          "length": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "beforeUtc": "2026-10-29T13:54:58.973340+00:00",
+          "afterUtc": "2026-10-29T13:54:59.009533+00:00",
+          "monotonicBeforeNs": 2467702549732000,
+          "monotonicAfterNs": 2467702585914416
+        },
+        {
+          "name": "dispatch-0x4b6bd38-end",
+          "address": "0x72ffa31d38",
+          "length": 8,
+          "sha256": "1a1526114a8f8bd9de6b3f182705e00798cf3107b06d3a0247860a6b1f9d93e1",
+          "beforeUtc": "2026-10-29T13:54:59.010286+00:00",
+          "afterUtc": "2026-10-29T13:54:59.047862+00:00",
+          "monotonicBeforeNs": 2467702586675833,
+          "monotonicAfterNs": 2467702624243291
+        },
+        {
+          "name": "dispatch-0x4b83bc8-end",
+          "address": "0x72ffa49bc8",
+          "length": 8,
+          "sha256": "eec2b4a3f40d87902c2aa1e39cc5610f3f018db3184a97e3d2cae4323d8ec7f2",
+          "beforeUtc": "2026-10-29T13:54:59.048698+00:00",
+          "afterUtc": "2026-10-29T13:54:59.086481+00:00",
+          "monotonicBeforeNs": 2467702625089083,
+          "monotonicAfterNs": 2467702662860541
+        },
+        {
+          "name": "dispatch-0x4b83b18-end",
+          "address": "0x72ffa49b18",
+          "length": 8,
+          "sha256": "cd2251c1ec8934902280e338be34ddc1c3d95670bbcb12f5a387866edd952ed1",
+          "beforeUtc": "2026-10-29T13:54:59.087609+00:00",
+          "afterUtc": "2026-10-29T13:54:59.127687+00:00",
+          "monotonicBeforeNs": 2467702664005541,
+          "monotonicAfterNs": 2467702704060500
+        }
+      ],
+      "limits": [
+        "Read intervals bound observation time, not exact tick instants; sequential136byte snapshots are not atomic.",
+        "Frame progression and58/rate/lastDelta do not by themselves bind incoming wall-versus-drain route arguments.",
+        "UI owner separately records unpause/p retirement/pause restoration; collector performs no input or state mutation.",
+        "No fixed sampling sleep, code execution in target, callback/hook/write or memory scan."
+      ]
+    }
+  },
+  "forceImmediate": {
+    "privateDirectory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/frame-force-immediate-1029-bl",
+    "summarySha256": "d722a386262e70c05231463d6bcddf0eeeb039783a6e6bd6a45dd54feb2d6465",
+    "summary": {
+      "schemaVersion": 1,
+      "scope": "Bounded paused force-immediate source argument and conditional root flags/object evidence; no native calls/hooks/writes/UI.",
+      "pid": 3236,
+      "bias": "0x72faec6000",
+      "root": "0x6ee72ab000",
+      "host": "0x6ee8ac6648",
+      "hostGeneration": 2217,
+      "frame": "0x6ee8e93630",
+      "frameGeneration": 1,
+      "frameVptr": "0x72f98637d0",
+      "context": "0x6ee8e93700",
+      "contextD74": 0,
+      "rawRootMode310": 0,
+      "outerSelection4dc1d08": 2,
+      "rootFlags321_322": [
+        0,
+        0
+      ],
+      "optionalObject2f8": {
+        "followed": false
+      },
+      "sourceForceImmediateW2": 0,
+      "rootForward315": 0,
+      "dispatchSlots": {
+        "0x4b6bd38": "0x72fe87a63c",
+        "0x4b83bc8": "0x72fe96031c",
+        "0x4b83b18": "0x72fe95fb64"
+      },
+      "oldPausedActionEqualityRequired": false,
+      "samples": [
+        {
+          "index": 0,
+          "receiptName": "sample-00-frame48-d0",
+          "beforeUtc": "2026-10-29T13:56:52.229376+00:00",
+          "afterUtc": "2026-10-29T13:56:52.267298+00:00",
+          "monotonicBeforeNs": 2467815804473250,
+          "monotonicAfterNs": 2467815842384458,
+          "running48": false,
+          "pending4a": false,
+          "lastDelta4c": 66,
+          "input54": 66,
+          "step58": 66,
+          "completed5c": 272424,
+          "received60": 2147483647,
+          "speed70_78": [
+            1,
+            1
+          ],
+          "logical80": 17979984,
+          "bc": 100,
+          "c0": 4,
+          "deferCD": true,
+          "bytesHex": "0000000042000000f4010000420000004200000028280400ffffff7f08020000000000000000000001000000000000000100000000000000505a120100000000140000000000000000000000000000005f08d50800000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+        },
+        {
+          "index": 1,
+          "receiptName": "sample-01-frame48-d0",
+          "beforeUtc": "2026-10-29T13:56:52.267991+00:00",
+          "afterUtc": "2026-10-29T13:56:52.310475+00:00",
+          "monotonicBeforeNs": 2467815843100875,
+          "monotonicAfterNs": 2467815885562166,
+          "running48": false,
+          "pending4a": false,
+          "lastDelta4c": 66,
+          "input54": 66,
+          "step58": 66,
+          "completed5c": 272424,
+          "received60": 2147483647,
+          "speed70_78": [
+            1,
+            1
+          ],
+          "logical80": 17979984,
+          "bc": 100,
+          "c0": 4,
+          "deferCD": true,
+          "bytesHex": "0000000042000000f4010000420000004200000028280400ffffff7f08020000000000000000000001000000000000000100000000000000505a120100000000140000000000000000000000000000005f08d50800000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+        }
+      ],
+      "stableUsedBytes": true,
+      "changedRanges": [],
+      "mapsEqual": false,
+      "usedMappingsEqual": true,
+      "receipts": [
+        {
+          "name": "source-0x3a99bb4",
+          "address": "0x72fe95fbb4",
+          "length": 112,
+          "sha256": "ee0c19bb108d421675c5d9532a153774ad472ffa1f099c340b7a7abbc5390d7a",
+          "beforeUtc": "2026-10-29T13:56:51.170766+00:00",
+          "afterUtc": "2026-10-29T13:56:51.213371+00:00",
+          "monotonicBeforeNs": 2467814746246375,
+          "monotonicAfterNs": 2467814788467000
+        },
+        {
+          "name": "root-got",
+          "address": "0x72ff875ff0",
+          "length": 8,
+          "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5",
+          "beforeUtc": "2026-10-29T13:56:51.214368+00:00",
+          "afterUtc": "2026-10-29T13:56:51.258070+00:00",
+          "monotonicBeforeNs": 2467814789481958,
+          "monotonicAfterNs": 2467814833167541
+        },
+        {
+          "name": "root-alias",
+          "address": "0x72ffa49a58",
+          "length": 8,
+          "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7",
+          "beforeUtc": "2026-10-29T13:56:51.259568+00:00",
+          "afterUtc": "2026-10-29T13:56:51.300319+00:00",
+          "monotonicBeforeNs": 2467814834680500,
+          "monotonicAfterNs": 2467814875417416
+        },
+        {
+          "name": "root-cell",
+          "address": "0x72ffac6f50",
+          "length": 8,
+          "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+          "beforeUtc": "2026-10-29T13:56:51.301244+00:00",
+          "afterUtc": "2026-10-29T13:56:51.338869+00:00",
+          "monotonicBeforeNs": 2467814876352916,
+          "monotonicAfterNs": 2467814913967250
+        },
+        {
+          "name": "host-context",
+          "address": "0x6ee72ab2c8",
+          "length": 8,
+          "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587",
+          "beforeUtc": "2026-10-29T13:56:51.339426+00:00",
+          "afterUtc": "2026-10-29T13:56:51.376754+00:00",
+          "monotonicBeforeNs": 2467814914532416,
+          "monotonicAfterNs": 2467814951851166
+        },
+        {
+          "name": "host-holder",
+          "address": "0x6ee72e26fc",
+          "length": 8,
+          "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e",
+          "beforeUtc": "2026-10-29T13:56:51.377449+00:00",
+          "afterUtc": "2026-10-29T13:56:51.417290+00:00",
+          "monotonicBeforeNs": 2467814952557875,
+          "monotonicAfterNs": 2467814992386958
+        },
+        {
+          "name": "host-handle",
+          "address": "0x6ee8eaaac8",
+          "length": 16,
+          "sha256": "39e52aacdc8aa0651f269a752fd07f22b39ea9e9282be74b3c078876bcc79480",
+          "beforeUtc": "2026-10-29T13:56:51.417784+00:00",
+          "afterUtc": "2026-10-29T13:56:51.462788+00:00",
+          "monotonicBeforeNs": 2467814992890125,
+          "monotonicAfterNs": 2467815037884000
+        },
+        {
+          "name": "host-generation",
+          "address": "0x6ee8ac6654",
+          "length": 4,
+          "sha256": "68224917c9f340e585b695febac76c4411848c3420998d254ceca4cc0b464998",
+          "beforeUtc": "2026-10-29T13:56:51.463349+00:00",
+          "afterUtc": "2026-10-29T13:56:51.504377+00:00",
+          "monotonicBeforeNs": 2467815038455166,
+          "monotonicAfterNs": 2467815079473625
+        },
+        {
+          "name": "host-cfg",
+          "address": "0x6ee8ac6698",
+          "length": 4,
+          "sha256": "97d9e77242b7286d9cd95210158d544b3ceefc01c7238788d5fd55550041d035",
+          "beforeUtc": "2026-10-29T13:56:51.504959+00:00",
+          "afterUtc": "2026-10-29T13:56:51.542977+00:00",
+          "monotonicBeforeNs": 2467815080065000,
+          "monotonicAfterNs": 2467815118071916
+        },
+        {
+          "name": "host-type",
+          "address": "0x6ee8ac66a0",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T13:56:51.543629+00:00",
+          "afterUtc": "2026-10-29T13:56:51.581205+00:00",
+          "monotonicBeforeNs": 2467815118737875,
+          "monotonicAfterNs": 2467815156300500
+        },
+        {
+          "name": "frame-handle",
+          "address": "0x6ee72ab3a0",
+          "length": 16,
+          "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3",
+          "beforeUtc": "2026-10-29T13:56:51.581805+00:00",
+          "afterUtc": "2026-10-29T13:56:51.623940+00:00",
+          "monotonicBeforeNs": 2467815156910583,
+          "monotonicAfterNs": 2467815199035250
+        },
+        {
+          "name": "frame-generation",
+          "address": "0x6ee8e9363c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T13:56:51.624505+00:00",
+          "afterUtc": "2026-10-29T13:56:51.667387+00:00",
+          "monotonicBeforeNs": 2467815199608875,
+          "monotonicAfterNs": 2467815242479583
+        },
+        {
+          "name": "frame-vptr",
+          "address": "0x6ee8e93630",
+          "length": 8,
+          "sha256": "99a57cc48cdad0995ded39da8326ad1840b91d85e5d65e8f724b9068a63f61cc",
+          "beforeUtc": "2026-10-29T13:56:51.668473+00:00",
+          "afterUtc": "2026-10-29T13:56:51.707364+00:00",
+          "monotonicBeforeNs": 2467815243586333,
+          "monotonicAfterNs": 2467815282455625
+        },
+        {
+          "name": "frame-config54-58",
+          "address": "0x6ee8e93684",
+          "length": 8,
+          "sha256": "cef9f282d1cb32b5f1060d6aa190dde8ffad62f138befff0159134ec85d5fc12",
+          "beforeUtc": "2026-10-29T13:56:51.707989+00:00",
+          "afterUtc": "2026-10-29T13:56:51.753941+00:00",
+          "monotonicBeforeNs": 2467815283094708,
+          "monotonicAfterNs": 2467815329032708
+        },
+        {
+          "name": "frame-rate70-78",
+          "address": "0x6ee8e936a0",
+          "length": 16,
+          "sha256": "814dd7b9784d57c15b9c2972e9b4fd6cf7e164f8162a934bdb2452a413dab1f7",
+          "beforeUtc": "2026-10-29T13:56:51.754686+00:00",
+          "afterUtc": "2026-10-29T13:56:51.795974+00:00",
+          "monotonicBeforeNs": 2467815329796916,
+          "monotonicAfterNs": 2467815371067833
+        },
+        {
+          "name": "frame-constants",
+          "address": "0x72ffac7e80",
+          "length": 24,
+          "sha256": "60f675feb9f4a35885025ec2eb0eef6fd1047aecfcbdafca434f5b5e81b92ebd",
+          "beforeUtc": "2026-10-29T13:56:51.796874+00:00",
+          "afterUtc": "2026-10-29T13:56:51.834475+00:00",
+          "monotonicBeforeNs": 2467815371983041,
+          "monotonicAfterNs": 2467815409565791
+        },
+        {
+          "name": "context-handle",
+          "address": "0x6ee72ab400",
+          "length": 16,
+          "sha256": "ce05897de4f4fedb8728fa241bdad6d45d1fb8eed24df344ecef92c7237d1941",
+          "beforeUtc": "2026-10-29T13:56:51.835109+00:00",
+          "afterUtc": "2026-10-29T13:56:51.871220+00:00",
+          "monotonicBeforeNs": 2467815410211541,
+          "monotonicAfterNs": 2467815446312375
+        },
+        {
+          "name": "context-generation",
+          "address": "0x6ee8e9370c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T13:56:51.872127+00:00",
+          "afterUtc": "2026-10-29T13:56:51.912146+00:00",
+          "monotonicBeforeNs": 2467815447230750,
+          "monotonicAfterNs": 2467815487238916
+        },
+        {
+          "name": "context-d74",
+          "address": "0x6ee8e94474",
+          "length": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "beforeUtc": "2026-10-29T13:56:51.912733+00:00",
+          "afterUtc": "2026-10-29T13:56:51.948249+00:00",
+          "monotonicBeforeNs": 2467815487833625,
+          "monotonicAfterNs": 2467815523338583
+        },
+        {
+          "name": "root-raw-mode310",
+          "address": "0x6ee72ab310",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T13:56:51.948928+00:00",
+          "afterUtc": "2026-10-29T13:56:51.988606+00:00",
+          "monotonicBeforeNs": 2467815524028958,
+          "monotonicAfterNs": 2467815563694458
+        },
+        {
+          "name": "outer-selection4dc1d08",
+          "address": "0x72ffc87d08",
+          "length": 4,
+          "sha256": "26b25d457597a7b0463f9620f666dd10aa2c4373a505967c7c8d70922a2d6ece",
+          "beforeUtc": "2026-10-29T13:56:51.989461+00:00",
+          "afterUtc": "2026-10-29T13:56:52.025683+00:00",
+          "monotonicBeforeNs": 2467815564561583,
+          "monotonicAfterNs": 2467815600770333
+        },
+        {
+          "name": "root-forward315",
+          "address": "0x6ee72ab315",
+          "length": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "beforeUtc": "2026-10-29T13:56:52.026512+00:00",
+          "afterUtc": "2026-10-29T13:56:52.068761+00:00",
+          "monotonicBeforeNs": 2467815601615041,
+          "monotonicAfterNs": 2467815643851375
+        },
+        {
+          "name": "root-flags321-322",
+          "address": "0x6ee72ab321",
+          "length": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "beforeUtc": "2026-10-29T13:56:52.069296+00:00",
+          "afterUtc": "2026-10-29T13:56:52.108804+00:00",
+          "monotonicBeforeNs": 2467815644394208,
+          "monotonicAfterNs": 2467815683893291
+        },
+        {
+          "name": "dispatch-0x4b6bd38",
+          "address": "0x72ffa31d38",
+          "length": 8,
+          "sha256": "1a1526114a8f8bd9de6b3f182705e00798cf3107b06d3a0247860a6b1f9d93e1",
+          "beforeUtc": "2026-10-29T13:56:52.109631+00:00",
+          "afterUtc": "2026-10-29T13:56:52.146962+00:00",
+          "monotonicBeforeNs": 2467815684730958,
+          "monotonicAfterNs": 2467815722050166
+        },
+        {
+          "name": "dispatch-0x4b83bc8",
+          "address": "0x72ffa49bc8",
+          "length": 8,
+          "sha256": "eec2b4a3f40d87902c2aa1e39cc5610f3f018db3184a97e3d2cae4323d8ec7f2",
+          "beforeUtc": "2026-10-29T13:56:52.148160+00:00",
+          "afterUtc": "2026-10-29T13:56:52.188109+00:00",
+          "monotonicBeforeNs": 2467815723262625,
+          "monotonicAfterNs": 2467815763195375
+        },
+        {
+          "name": "dispatch-0x4b83b18",
+          "address": "0x72ffa49b18",
+          "length": 8,
+          "sha256": "cd2251c1ec8934902280e338be34ddc1c3d95670bbcb12f5a387866edd952ed1",
+          "beforeUtc": "2026-10-29T13:56:52.189179+00:00",
+          "afterUtc": "2026-10-29T13:56:52.228716+00:00",
+          "monotonicBeforeNs": 2467815764282041,
+          "monotonicAfterNs": 2467815803802416
+        },
+        {
+          "name": "sample-00-frame48-d0",
+          "address": "0x6ee8e93678",
+          "length": 136,
+          "sha256": "eb41177154462369618cea7d491fa7e557d59dfae7b3154f78a81ff59b513155",
+          "beforeUtc": "2026-10-29T13:56:52.229376+00:00",
+          "afterUtc": "2026-10-29T13:56:52.267298+00:00",
+          "monotonicBeforeNs": 2467815804473250,
+          "monotonicAfterNs": 2467815842384458
+        },
+        {
+          "name": "sample-01-frame48-d0",
+          "address": "0x6ee8e93678",
+          "length": 136,
+          "sha256": "eb41177154462369618cea7d491fa7e557d59dfae7b3154f78a81ff59b513155",
+          "beforeUtc": "2026-10-29T13:56:52.267991+00:00",
+          "afterUtc": "2026-10-29T13:56:52.310475+00:00",
+          "monotonicBeforeNs": 2467815843100875,
+          "monotonicAfterNs": 2467815885562166
+        },
+        {
+          "name": "source-0x3a99bb4-end",
+          "address": "0x72fe95fbb4",
+          "length": 112,
+          "sha256": "ee0c19bb108d421675c5d9532a153774ad472ffa1f099c340b7a7abbc5390d7a",
+          "beforeUtc": "2026-10-29T13:56:52.311718+00:00",
+          "afterUtc": "2026-10-29T13:56:52.349845+00:00",
+          "monotonicBeforeNs": 2467815886819375,
+          "monotonicAfterNs": 2467815924930458
+        },
+        {
+          "name": "root-got-end",
+          "address": "0x72ff875ff0",
+          "length": 8,
+          "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5",
+          "beforeUtc": "2026-10-29T13:56:52.350752+00:00",
+          "afterUtc": "2026-10-29T13:56:52.388863+00:00",
+          "monotonicBeforeNs": 2467815925847583,
+          "monotonicAfterNs": 2467815963947458
+        },
+        {
+          "name": "root-alias-end",
+          "address": "0x72ffa49a58",
+          "length": 8,
+          "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7",
+          "beforeUtc": "2026-10-29T13:56:52.389835+00:00",
+          "afterUtc": "2026-10-29T13:56:52.429250+00:00",
+          "monotonicBeforeNs": 2467815964931166,
+          "monotonicAfterNs": 2467816004333250
+        },
+        {
+          "name": "root-cell-end",
+          "address": "0x72ffac6f50",
+          "length": 8,
+          "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+          "beforeUtc": "2026-10-29T13:56:52.430173+00:00",
+          "afterUtc": "2026-10-29T13:56:52.465447+00:00",
+          "monotonicBeforeNs": 2467816005273458,
+          "monotonicAfterNs": 2467816040531875
+        },
+        {
+          "name": "host-context-end",
+          "address": "0x6ee72ab2c8",
+          "length": 8,
+          "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587",
+          "beforeUtc": "2026-10-29T13:56:52.466035+00:00",
+          "afterUtc": "2026-10-29T13:56:52.504217+00:00",
+          "monotonicBeforeNs": 2467816041130708,
+          "monotonicAfterNs": 2467816079301541
+        },
+        {
+          "name": "host-holder-end",
+          "address": "0x6ee72e26fc",
+          "length": 8,
+          "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e",
+          "beforeUtc": "2026-10-29T13:56:52.504850+00:00",
+          "afterUtc": "2026-10-29T13:56:52.542327+00:00",
+          "monotonicBeforeNs": 2467816079945500,
+          "monotonicAfterNs": 2467816117410958
+        },
+        {
+          "name": "host-handle-end",
+          "address": "0x6ee8eaaac8",
+          "length": 16,
+          "sha256": "39e52aacdc8aa0651f269a752fd07f22b39ea9e9282be74b3c078876bcc79480",
+          "beforeUtc": "2026-10-29T13:56:52.542845+00:00",
+          "afterUtc": "2026-10-29T13:56:52.582527+00:00",
+          "monotonicBeforeNs": 2467816117938416,
+          "monotonicAfterNs": 2467816157609416
+        },
+        {
+          "name": "host-generation-end",
+          "address": "0x6ee8ac6654",
+          "length": 4,
+          "sha256": "68224917c9f340e585b695febac76c4411848c3420998d254ceca4cc0b464998",
+          "beforeUtc": "2026-10-29T13:56:52.583207+00:00",
+          "afterUtc": "2026-10-29T13:56:52.620071+00:00",
+          "monotonicBeforeNs": 2467816158300875,
+          "monotonicAfterNs": 2467816195151416
+        },
+        {
+          "name": "host-cfg-end",
+          "address": "0x6ee8ac6698",
+          "length": 4,
+          "sha256": "97d9e77242b7286d9cd95210158d544b3ceefc01c7238788d5fd55550041d035",
+          "beforeUtc": "2026-10-29T13:56:52.621197+00:00",
+          "afterUtc": "2026-10-29T13:56:52.660300+00:00",
+          "monotonicBeforeNs": 2467816196302333,
+          "monotonicAfterNs": 2467816235374250
+        },
+        {
+          "name": "host-type-end",
+          "address": "0x6ee8ac66a0",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T13:56:52.661338+00:00",
+          "afterUtc": "2026-10-29T13:56:52.701654+00:00",
+          "monotonicBeforeNs": 2467816236443416,
+          "monotonicAfterNs": 2467816276734083
+        },
+        {
+          "name": "frame-handle-end",
+          "address": "0x6ee72ab3a0",
+          "length": 16,
+          "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3",
+          "beforeUtc": "2026-10-29T13:56:52.702297+00:00",
+          "afterUtc": "2026-10-29T13:56:52.750392+00:00",
+          "monotonicBeforeNs": 2467816277391708,
+          "monotonicAfterNs": 2467816325472000
+        },
+        {
+          "name": "frame-generation-end",
+          "address": "0x6ee8e9363c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T13:56:52.751072+00:00",
+          "afterUtc": "2026-10-29T13:56:52.798041+00:00",
+          "monotonicBeforeNs": 2467816326164875,
+          "monotonicAfterNs": 2467816373121291
+        },
+        {
+          "name": "frame-vptr-end",
+          "address": "0x6ee8e93630",
+          "length": 8,
+          "sha256": "99a57cc48cdad0995ded39da8326ad1840b91d85e5d65e8f724b9068a63f61cc",
+          "beforeUtc": "2026-10-29T13:56:52.798551+00:00",
+          "afterUtc": "2026-10-29T13:56:52.838621+00:00",
+          "monotonicBeforeNs": 2467816373641833,
+          "monotonicAfterNs": 2467816413690416
+        },
+        {
+          "name": "frame-config54-58-end",
+          "address": "0x6ee8e93684",
+          "length": 8,
+          "sha256": "cef9f282d1cb32b5f1060d6aa190dde8ffad62f138befff0159134ec85d5fc12",
+          "beforeUtc": "2026-10-29T13:56:52.839145+00:00",
+          "afterUtc": "2026-10-29T13:56:52.879759+00:00",
+          "monotonicBeforeNs": 2467816414235166,
+          "monotonicAfterNs": 2467816454838541
+        },
+        {
+          "name": "frame-rate70-78-end",
+          "address": "0x6ee8e936a0",
+          "length": 16,
+          "sha256": "814dd7b9784d57c15b9c2972e9b4fd6cf7e164f8162a934bdb2452a413dab1f7",
+          "beforeUtc": "2026-10-29T13:56:52.880514+00:00",
+          "afterUtc": "2026-10-29T13:56:52.920157+00:00",
+          "monotonicBeforeNs": 2467816455604375,
+          "monotonicAfterNs": 2467816495235750
+        },
+        {
+          "name": "frame-constants-end",
+          "address": "0x72ffac7e80",
+          "length": 24,
+          "sha256": "60f675feb9f4a35885025ec2eb0eef6fd1047aecfcbdafca434f5b5e81b92ebd",
+          "beforeUtc": "2026-10-29T13:56:52.921095+00:00",
+          "afterUtc": "2026-10-29T13:56:52.965305+00:00",
+          "monotonicBeforeNs": 2467816496187666,
+          "monotonicAfterNs": 2467816540384416
+        },
+        {
+          "name": "context-handle-end",
+          "address": "0x6ee72ab400",
+          "length": 16,
+          "sha256": "ce05897de4f4fedb8728fa241bdad6d45d1fb8eed24df344ecef92c7237d1941",
+          "beforeUtc": "2026-10-29T13:56:52.965938+00:00",
+          "afterUtc": "2026-10-29T13:56:53.005964+00:00",
+          "monotonicBeforeNs": 2467816541027416,
+          "monotonicAfterNs": 2467816581042875
+        },
+        {
+          "name": "context-generation-end",
+          "address": "0x6ee8e9370c",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+          "beforeUtc": "2026-10-29T13:56:53.006496+00:00",
+          "afterUtc": "2026-10-29T13:56:53.043175+00:00",
+          "monotonicBeforeNs": 2467816581585416,
+          "monotonicAfterNs": 2467816618254208
+        },
+        {
+          "name": "context-d74-end",
+          "address": "0x6ee8e94474",
+          "length": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "beforeUtc": "2026-10-29T13:56:53.043698+00:00",
+          "afterUtc": "2026-10-29T13:56:53.081231+00:00",
+          "monotonicBeforeNs": 2467816618786166,
+          "monotonicAfterNs": 2467816656306208
+        },
+        {
+          "name": "root-raw-mode310-end",
+          "address": "0x6ee72ab310",
+          "length": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "beforeUtc": "2026-10-29T13:56:53.081783+00:00",
+          "afterUtc": "2026-10-29T13:56:53.125901+00:00",
+          "monotonicBeforeNs": 2467816656870958,
+          "monotonicAfterNs": 2467816700976875
+        },
+        {
+          "name": "outer-selection4dc1d08-end",
+          "address": "0x72ffc87d08",
+          "length": 4,
+          "sha256": "26b25d457597a7b0463f9620f666dd10aa2c4373a505967c7c8d70922a2d6ece",
+          "beforeUtc": "2026-10-29T13:56:53.126807+00:00",
+          "afterUtc": "2026-10-29T13:56:53.166183+00:00",
+          "monotonicBeforeNs": 2467816701894958,
+          "monotonicAfterNs": 2467816741256416
+        },
+        {
+          "name": "root-forward315-end",
+          "address": "0x6ee72ab315",
+          "length": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "beforeUtc": "2026-10-29T13:56:53.166776+00:00",
+          "afterUtc": "2026-10-29T13:56:53.205997+00:00",
+          "monotonicBeforeNs": 2467816741862500,
+          "monotonicAfterNs": 2467816781073166
+        },
+        {
+          "name": "root-flags321-322-end",
+          "address": "0x6ee72ab321",
+          "length": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "beforeUtc": "2026-10-29T13:56:53.206564+00:00",
+          "afterUtc": "2026-10-29T13:56:53.243832+00:00",
+          "monotonicBeforeNs": 2467816781650833,
+          "monotonicAfterNs": 2467816818907833
+        },
+        {
+          "name": "dispatch-0x4b6bd38-end",
+          "address": "0x72ffa31d38",
+          "length": 8,
+          "sha256": "1a1526114a8f8bd9de6b3f182705e00798cf3107b06d3a0247860a6b1f9d93e1",
+          "beforeUtc": "2026-10-29T13:56:53.244940+00:00",
+          "afterUtc": "2026-10-29T13:56:53.284841+00:00",
+          "monotonicBeforeNs": 2467816820036166,
+          "monotonicAfterNs": 2467816859914416
+        },
+        {
+          "name": "dispatch-0x4b83bc8-end",
+          "address": "0x72ffa49bc8",
+          "length": 8,
+          "sha256": "eec2b4a3f40d87902c2aa1e39cc5610f3f018db3184a97e3d2cae4323d8ec7f2",
+          "beforeUtc": "2026-10-29T13:56:53.285890+00:00",
+          "afterUtc": "2026-10-29T13:56:53.325350+00:00",
+          "monotonicBeforeNs": 2467816860978458,
+          "monotonicAfterNs": 2467816900426541
+        },
+        {
+          "name": "dispatch-0x4b83b18-end",
+          "address": "0x72ffa49b18",
+          "length": 8,
+          "sha256": "cd2251c1ec8934902280e338be34ddc1c3d95670bbcb12f5a387866edd952ed1",
+          "beforeUtc": "2026-10-29T13:56:53.326199+00:00",
+          "afterUtc": "2026-10-29T13:56:53.362337+00:00",
+          "monotonicBeforeNs": 2467816901285750,
+          "monotonicAfterNs": 2467816937413041
+        }
+      ],
+      "limits": [
+        "Read intervals bound observation time, not exact tick instants; sequential136byte snapshots are not atomic.",
+        "Frame progression and58/rate/lastDelta do not by themselves bind incoming wall-versus-drain route arguments.",
+        "UI owner separately records unpause/p retirement/pause restoration; collector performs no input or state mutation.",
+        "No fixed sampling sleep, code execution in target, callback/hook/write or memory scan."
+      ]
+    }
+  },
+  "imageRangeAdmission": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/frame-outer-selection-1029-bk/pt-load-admission.json",
+    "sha256": "0e6f4b30cf6bae44272240bf9babfb6c363b73bd8cac218782815a5479983486",
+    "receipt": {
+      "scope": "Original ELF PT_LOAD address admissibility for all mapped-image ranges in guarded capture; heap/anonymous typed objects remain map guarded.",
+      "captureSummarySha256": "87adc0e0e785d7cae7198b09aa5bc2adb468f4d5c05f7e618af908d5839abcc6",
+      "regions": [
+        {
+          "name": "source-0x3e93d8c",
+          "rva": "0x3e93d8c",
+          "length": 32,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 5,
+            "p_offset": 32755968,
+            "p_vaddr": 32772352,
+            "p_paddr": 32772352,
+            "p_filesz": 39874848,
+            "p_memsz": 39874848,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "source-0x3e93e3c",
+          "rva": "0x3e93e3c",
+          "length": 40,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 5,
+            "p_offset": 32755968,
+            "p_vaddr": 32772352,
+            "p_paddr": 32772352,
+            "p_filesz": 39874848,
+            "p_memsz": 39874848,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "source-0x39b463c",
+          "rva": "0x39b463c",
+          "length": 84,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 5,
+            "p_offset": 32755968,
+            "p_vaddr": 32772352,
+            "p_paddr": 32772352,
+            "p_filesz": 39874848,
+            "p_memsz": 39874848,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "source-0x3a9a31c",
+          "rva": "0x3a9a31c",
+          "length": 40,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 5,
+            "p_offset": 32755968,
+            "p_vaddr": 32772352,
+            "p_paddr": 32772352,
+            "p_filesz": 39874848,
+            "p_memsz": 39874848,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "source-0x3ff0a78",
+          "rva": "0x3ff0a78",
+          "length": 24,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 5,
+            "p_offset": 32755968,
+            "p_vaddr": 32772352,
+            "p_paddr": 32772352,
+            "p_filesz": 39874848,
+            "p_memsz": 39874848,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "source-0x3ff0ac0",
+          "rva": "0x3ff0ac0",
+          "length": 24,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 5,
+            "p_offset": 32755968,
+            "p_vaddr": 32772352,
+            "p_paddr": 32772352,
+            "p_filesz": 39874848,
+            "p_memsz": 39874848,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "root-got",
+          "rva": "0x49afff0",
+          "length": 8,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 6,
+            "p_offset": 72630816,
+            "p_vaddr": 72663584,
+            "p_paddr": 72663584,
+            "p_filesz": 4615584,
+            "p_memsz": 4615584,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "root-alias",
+          "rva": "0x4b83a58",
+          "length": 8,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 6,
+            "p_offset": 77246400,
+            "p_vaddr": 77295552,
+            "p_paddr": 77295552,
+            "p_filesz": 2391944,
+            "p_memsz": 4241784,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "root-cell",
+          "rva": "0x4c00f50",
+          "length": 8,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 6,
+            "p_offset": 77246400,
+            "p_vaddr": 77295552,
+            "p_paddr": 77295552,
+            "p_filesz": 2391944,
+            "p_memsz": 4241784,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "frame-constants",
+          "rva": "0x4c01e80",
+          "length": 24,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 6,
+            "p_offset": 77246400,
+            "p_vaddr": 77295552,
+            "p_paddr": 77295552,
+            "p_filesz": 2391944,
+            "p_memsz": 4241784,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "outer-selection4dc1d08",
+          "rva": "0x4dc1d08",
+          "length": 4,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 6,
+            "p_offset": 77246400,
+            "p_vaddr": 77295552,
+            "p_paddr": 77295552,
+            "p_filesz": 2391944,
+            "p_memsz": 4241784,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "dispatch-0x4b6bd38",
+          "rva": "0x4b6bd38",
+          "length": 8,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 6,
+            "p_offset": 77246400,
+            "p_vaddr": 77295552,
+            "p_paddr": 77295552,
+            "p_filesz": 2391944,
+            "p_memsz": 4241784,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "dispatch-0x4b83bc8",
+          "rva": "0x4b83bc8",
+          "length": 8,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 6,
+            "p_offset": 77246400,
+            "p_vaddr": 77295552,
+            "p_paddr": 77295552,
+            "p_filesz": 2391944,
+            "p_memsz": 4241784,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "dispatch-0x4b83b18",
+          "rva": "0x4b83b18",
+          "length": 8,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 6,
+            "p_offset": 77246400,
+            "p_vaddr": 77295552,
+            "p_paddr": 77295552,
+            "p_filesz": 2391944,
+            "p_memsz": 4241784,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "source-0x3e93d8c-end",
+          "rva": "0x3e93d8c",
+          "length": 32,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 5,
+            "p_offset": 32755968,
+            "p_vaddr": 32772352,
+            "p_paddr": 32772352,
+            "p_filesz": 39874848,
+            "p_memsz": 39874848,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "source-0x3e93e3c-end",
+          "rva": "0x3e93e3c",
+          "length": 40,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 5,
+            "p_offset": 32755968,
+            "p_vaddr": 32772352,
+            "p_paddr": 32772352,
+            "p_filesz": 39874848,
+            "p_memsz": 39874848,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "source-0x39b463c-end",
+          "rva": "0x39b463c",
+          "length": 84,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 5,
+            "p_offset": 32755968,
+            "p_vaddr": 32772352,
+            "p_paddr": 32772352,
+            "p_filesz": 39874848,
+            "p_memsz": 39874848,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "source-0x3a9a31c-end",
+          "rva": "0x3a9a31c",
+          "length": 40,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 5,
+            "p_offset": 32755968,
+            "p_vaddr": 32772352,
+            "p_paddr": 32772352,
+            "p_filesz": 39874848,
+            "p_memsz": 39874848,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "source-0x3ff0a78-end",
+          "rva": "0x3ff0a78",
+          "length": 24,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 5,
+            "p_offset": 32755968,
+            "p_vaddr": 32772352,
+            "p_paddr": 32772352,
+            "p_filesz": 39874848,
+            "p_memsz": 39874848,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "source-0x3ff0ac0-end",
+          "rva": "0x3ff0ac0",
+          "length": 24,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 5,
+            "p_offset": 32755968,
+            "p_vaddr": 32772352,
+            "p_paddr": 32772352,
+            "p_filesz": 39874848,
+            "p_memsz": 39874848,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "root-got-end",
+          "rva": "0x49afff0",
+          "length": 8,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 6,
+            "p_offset": 72630816,
+            "p_vaddr": 72663584,
+            "p_paddr": 72663584,
+            "p_filesz": 4615584,
+            "p_memsz": 4615584,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "root-alias-end",
+          "rva": "0x4b83a58",
+          "length": 8,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 6,
+            "p_offset": 77246400,
+            "p_vaddr": 77295552,
+            "p_paddr": 77295552,
+            "p_filesz": 2391944,
+            "p_memsz": 4241784,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "root-cell-end",
+          "rva": "0x4c00f50",
+          "length": 8,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 6,
+            "p_offset": 77246400,
+            "p_vaddr": 77295552,
+            "p_paddr": 77295552,
+            "p_filesz": 2391944,
+            "p_memsz": 4241784,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "frame-constants-end",
+          "rva": "0x4c01e80",
+          "length": 24,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 6,
+            "p_offset": 77246400,
+            "p_vaddr": 77295552,
+            "p_paddr": 77295552,
+            "p_filesz": 2391944,
+            "p_memsz": 4241784,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "outer-selection4dc1d08-end",
+          "rva": "0x4dc1d08",
+          "length": 4,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 6,
+            "p_offset": 77246400,
+            "p_vaddr": 77295552,
+            "p_paddr": 77295552,
+            "p_filesz": 2391944,
+            "p_memsz": 4241784,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "dispatch-0x4b6bd38-end",
+          "rva": "0x4b6bd38",
+          "length": 8,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 6,
+            "p_offset": 77246400,
+            "p_vaddr": 77295552,
+            "p_paddr": 77295552,
+            "p_filesz": 2391944,
+            "p_memsz": 4241784,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "dispatch-0x4b83bc8-end",
+          "rva": "0x4b83bc8",
+          "length": 8,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 6,
+            "p_offset": 77246400,
+            "p_vaddr": 77295552,
+            "p_paddr": 77295552,
+            "p_filesz": 2391944,
+            "p_memsz": 4241784,
+            "p_align": 16384
+          }
+        },
+        {
+          "name": "dispatch-0x4b83b18-end",
+          "rva": "0x4b83b18",
+          "length": 8,
+          "segment": {
+            "p_type": "PT_LOAD",
+            "p_flags": 6,
+            "p_offset": 77246400,
+            "p_vaddr": 77295552,
+            "p_paddr": 77295552,
+            "p_filesz": 2391944,
+            "p_memsz": 4241784,
+            "p_align": 16384
+          }
+        }
+      ]
+    }
+  },
+  "ui": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/frame-active-1029-bi/ui-sequence.json",
+    "sha256": "141113f8cc50aa4273dfc9360a4563915e44c72b1dad2fbfb60647fa6a5d4adc",
+    "receipt": {
+      "scope": "UI unpause, sequential passive cadence read, UI pause restoration. Historical p action retired by first gesture.",
+      "unpauseReceipt": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/frame-active-unpause-1029-bi.json",
+      "restoreReceipt": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/frame-active-restore-pause-1029-bi.json",
+      "activeCapture": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/frame-active-1029-bi",
+      "restoredCapture": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/frame-restored-1029-bj",
+      "activeAllRunning": true,
+      "restoredAllStopped": true,
+      "sourceActionPNoLongerCurrent": true,
+      "qualification": "No incoming-route argument observation; snapshot intervals do not establish exact tick instants. Screenshot immediately after unpause was delayed-render and excluded from active UI proof."
+    }
+  },
+  "slots": {
+    "0x4b6bd38": "0x39b463c",
+    "0x4b83bc8": "0x3a9a31c",
+    "0x4b83b18": "0x3a99b64",
+    "0x4b27230": "0x3544280"
+  },
+  "sourceCode": [
+    {
+      "label": "Main update selector state0",
+      "rva": "0x3e93d8c",
+      "length": 252,
+      "sha256": "8d8a9f4b37dde550a8b357db3031ce188da6e9cfe19b7d91fc12ea70b8167a23",
+      "bytesHex": "fe4fbfa9697900d0687900d020910cbd09094db9e904003408094db91f050071c1050054136a00f0607900d0617900d000c0369121e0369168d247f900013fd6607900d0617900d068d247f9000037912120379100013fd6486900f008f140f900013fd6737900d073c23291e00313aa59cb1a9448008052e00313aa685a00b959cb1a9460a2009103cb1a94e86a00d0607900d00030349108cd42f900013fd6486900f008e940f900013fd60b000014e85800b0c9660090e1031f2a220080522300805208f541f9080140f9000140f9289d46f900013fd6e858009008f947f9080140f9080140f900010a91a8640090015d42f9fe4fc1a820001fd6"
+    },
+    {
+      "label": "Worker state2 loop and producer",
+      "rva": "0x3ff09dc",
+      "length": 392,
+      "sha256": "680acf92fb7b1d5c5c17d56146737feb1d09b3d8ad13bb17785cdd2b77648f3f",
+      "bytesHex": "ffc301d1fd7b01a9fc6f02a9fa6703a9f85f04a9f65705a9f44f06a9c85e00b0f30300aa085947f900013fd6285f00d009c547f9e823009120013fd6285f00d0806e00b000e03691e123009108d147f900013fd66822403908090034084e0090e94d00f0956e00b0986e00b09a6e00b0db5b00f008f541f9b65900f029f947f9b5323491176000b0d95e00b01c0140f918a336913d0140f913000014800340f9e1031f2a689f46f922008052e3031f2a00013fd6a80340f900d141f9c8da40f900013fd6e8d642f9e103002ae00315aa00013fd6286b47f900013fd668224039c8040034480b4db91f09007180fdff54480b4db91f0d007181030054345f00d0806e00b000c03691e10318aa88d247f900013fd6806e00b088d247f900003791e10318aa00013fd6685e00d008f540f900013fd6946e00b094c23291e00314aa11581594e00314aa9f5a00b91258159480a20091bc571594685e00d008ed40f900013fd6dcffff17e8d642f9e00315aa01008012d7ffff17936e00b073c23291e00313aa00581594"
+    },
+    {
+      "label": "World export forwarding",
+      "rva": "0x39b463c",
+      "length": 96,
+      "sha256": "ee62ce6e47afc579dfbb24b4957c1ade6cd755650873fdc91904abcffde91127",
+      "bytesHex": "fe57bea9f44f01a9758e00f0a82e45f9080140f9080200b4a98f00f0006541f9f303032af403022a28c940f900013fd6a82e45f9698e00f08102001262020012f44f41a9000140f923e545f9fe57c2a860001fd6f44f41a9fe57c2a8c0035fd6"
+    },
+    {
+      "label": "Root315 wrapper",
+      "rva": "0x3a9a31c",
+      "length": 40,
+      "sha256": "664a9ee619862082b54acc8da69b787a82d465b73b3a9228abd8114f42c8c043",
+      "bytesHex": "08544c3988000034488700b0018545f920001fd6488700b02100001242000012038d45f960001fd6"
+    },
+    {
+      "label": "Full root route selector",
+      "rva": "0x3a99b64",
+      "length": 380,
+      "sha256": "e10cefaf8fc69997f6c4bda7a5df3e005d09003f42e99a458162bfd7431bd158",
+      "bytesHex": "fe0f1cf8f85f01a9f65702a9f44f03a908a041f9b87800f0f403022af503012af30300aa968800b0011140b918bf41f901010034080340f9438b009063f0179142008052000140f9c8e247f900013fd6b77800d0688a4c39f7fa47f948020034e80240f9080140f909854c39c9010034087d41f9880100b4093140b949010034084141391f010071e2179f1a60d241f915010037688400d008d140f900013fd608000014e2031f2a60d241f955ff0736688400d08102001208c940f900013fd668a241f914000052011140b941020034150340f9438b0090c8e247f963f01791a2008052a00240f900013fd668a241f9011140b988020012e8230039c1000034a00240f9e3230091c8e247f96200805200013fd6e80240f9c98800b0080140f9086541f9005540f9288146f900013fd60800142a68000037688a4c3968010034607e41f9200100b468d241f9ea8900b009294139015d40b948c144f93f010071e2179f1a00013fd6f44f43a9f65742a9f85f41a9fe0744f8c0035fd6"
+    },
+    {
+      "label": "Run transition",
+      "rva": "0x354374c",
+      "length": 80,
+      "sha256": "883d7ce58f19979f4cd6fca9df016c7e409ae6e01cc475ed37293acae4e24e63",
+      "bytesHex": "fe0f1ef8f44f01a908204139340000121f01146b81000054f44f41a9fe0742f8c0035fd628af0090f30300aa085941f900013fd628af0090e00313aa74220139f44f41a9011941f9fe0742f820001fd6"
+    },
+    {
+      "label": "Timestamp-origin rebase",
+      "rva": "0x3544280",
+      "length": 116,
+      "sha256": "e8a77461a943348ad8676bf0854e145052809a76b444720b5ff6b3a0bd272300",
+      "bytesHex": "fe4fbfa9c8b400d0f30300aa08b147f900013fd6682647a90a7d009b3f0100f12b010aca2ca5899a6bfd7e938cfd41936b0140b21f0100f16a290c9b6b8240b94a0dc99a4a010bcb0ba5889a6bfd4193497d099b2a0108ca4afd7e934a0140b249250b9b280dc89a684e00f9fe4fc1a8c0035fd6"
+    },
+    {
+      "label": "Pending flush",
+      "rva": "0x3544bdc",
+      "length": 48,
+      "sha256": "9e0d08507d4208dc771e67b49723d6e469d02407749981de4aa09ff73808bc02",
+      "bytesHex": "fe4fbfa913284139d300003408af00f0014c40b91f280139085141f900013fd67f020071e0079f1afe4fc1a8c0035fd6"
+    }
+  ],
+  "outerFixtures": [
+    {
+      "caller": "main-state0",
+      "alternateRoot315": false,
+      "forceImmediatePrepared": false,
+      "events": [
+        {
+          "route": "wall-paced",
+          "arg1": 1,
+          "arg2": 0
+        }
+      ]
+    },
+    {
+      "caller": "main-state0",
+      "alternateRoot315": false,
+      "forceImmediatePrepared": true,
+      "events": [
+        {
+          "route": "wall-paced",
+          "arg1": 1,
+          "arg2": 1
+        }
+      ]
+    },
+    {
+      "caller": "main-state0",
+      "alternateRoot315": true,
+      "forceImmediatePrepared": false,
+      "events": [
+        {
+          "route": "alternate-root315",
+          "arg1": 1048640,
+          "arg2": 1
+        }
+      ]
+    },
+    {
+      "caller": "worker-state2",
+      "alternateRoot315": false,
+      "forceImmediatePrepared": false,
+      "events": [
+        {
+          "route": "wall-paced",
+          "arg1": 0,
+          "arg2": 0
+        }
+      ]
+    },
+    {
+      "caller": "worker-state2",
+      "alternateRoot315": false,
+      "forceImmediatePrepared": true,
+      "events": [
+        {
+          "route": "wall-paced",
+          "arg1": 0,
+          "arg2": 1
+        }
+      ]
+    },
+    {
+      "caller": "worker-state2",
+      "alternateRoot315": true,
+      "forceImmediatePrepared": false,
+      "events": [
+        {
+          "route": "alternate-root315",
+          "arg1": 1048640,
+          "arg2": 0
+        }
+      ]
+    }
+  ],
+  "runFixtures": [
+    {
+      "input": {
+        "running": false,
+        "requested": false,
+        "pending": false,
+        "now": 100000,
+        "logical": 660,
+        "origin": 123
+      },
+      "events": [],
+      "runningAfter": false,
+      "pendingAfter": false,
+      "originAfter": "123",
+      "logicalAfter": 660
+    },
+    {
+      "input": {
+        "running": false,
+        "requested": false,
+        "pending": true,
+        "now": 100000,
+        "logical": 660,
+        "origin": 123
+      },
+      "events": [],
+      "runningAfter": false,
+      "pendingAfter": true,
+      "originAfter": "123",
+      "logicalAfter": 660
+    },
+    {
+      "input": {
+        "running": false,
+        "requested": true,
+        "pending": false,
+        "now": 100000,
+        "logical": 660,
+        "origin": 123
+      },
+      "events": [
+        {
+          "kind": "timestamp",
+          "runningAtCall": true
+        }
+      ],
+      "runningAfter": true,
+      "pendingAfter": false,
+      "originAfter": "99340",
+      "logicalAfter": 660
+    },
+    {
+      "input": {
+        "running": false,
+        "requested": true,
+        "pending": true,
+        "now": 100000,
+        "logical": 660,
+        "origin": 123
+      },
+      "events": [
+        {
+          "kind": "micro",
+          "runningAtCall": false,
+          "delta": 66
+        },
+        {
+          "kind": "timestamp",
+          "runningAtCall": true
+        }
+      ],
+      "runningAfter": true,
+      "pendingAfter": false,
+      "originAfter": "99340",
+      "logicalAfter": 660
+    },
+    {
+      "input": {
+        "running": true,
+        "requested": false,
+        "pending": false,
+        "now": 100000,
+        "logical": 660,
+        "origin": 123
+      },
+      "events": [
+        {
+          "kind": "timestamp",
+          "runningAtCall": false
+        }
+      ],
+      "runningAfter": false,
+      "pendingAfter": false,
+      "originAfter": "99340",
+      "logicalAfter": 660
+    },
+    {
+      "input": {
+        "running": true,
+        "requested": false,
+        "pending": true,
+        "now": 100000,
+        "logical": 660,
+        "origin": 123
+      },
+      "events": [
+        {
+          "kind": "micro",
+          "runningAtCall": true,
+          "delta": 66
+        },
+        {
+          "kind": "timestamp",
+          "runningAtCall": false
+        }
+      ],
+      "runningAfter": false,
+      "pendingAfter": false,
+      "originAfter": "99340",
+      "logicalAfter": 660
+    },
+    {
+      "input": {
+        "running": true,
+        "requested": true,
+        "pending": false,
+        "now": 100000,
+        "logical": 660,
+        "origin": 123
+      },
+      "events": [],
+      "runningAfter": true,
+      "pendingAfter": false,
+      "originAfter": "123",
+      "logicalAfter": 660
+    },
+    {
+      "input": {
+        "running": true,
+        "requested": true,
+        "pending": true,
+        "now": 100000,
+        "logical": 660,
+        "origin": 123
+      },
+      "events": [],
+      "runningAfter": true,
+      "pendingAfter": true,
+      "originAfter": "123",
+      "logicalAfter": 660
+    },
+    {
+      "input": {
+        "running": false,
+        "requested": true,
+        "pending": false,
+        "now": 1000000,
+        "logical": 17979984,
+        "origin": 17
+      },
+      "events": [
+        {
+          "kind": "timestamp",
+          "runningAtCall": true
+        }
+      ],
+      "runningAfter": true,
+      "pendingAfter": false,
+      "originAfter": "18446744073692571632",
+      "logicalAfter": 17979984
+    }
+  ],
+  "dependency": {
+    "url": "/reference/native-combat/frame-synchr-schedule.json",
+    "sha256": "105510133df208c1d4f1ff999946c33bb9eb85d1174de9e7f5fe48353b269b9e"
+  },
+  "closure": {
+    "selectedOuterState": 2,
+    "root315": 0,
+    "route": "wall-paced",
+    "adjustCatchup": false,
+    "forceImmediate": false,
+    "logicDeltaObserved": 66,
+    "rateObserved": [
+      1,
+      1
+    ],
+    "receivedObserved": 2147483647,
+    "contextD74Observed": 0
+  },
+  "limits": [
+    "Active136-byte reads are sequential/non-atomic; monotonic intervals bracket field observation, not native tick instants. Counter/logical agreement is cross-field consistency, not atomicity proof.",
+    "Outer state2/root315=0 was measured in a fresh paused capture after the active window. Same endpoint identities persist; no claim the selection fields were sampled simultaneously with each active read.",
+    "Source state0 andstate2 paths explicitly publish wall-paced flag1; selectionstate transitions/root315 alternate wrapper remain unsupported. Later BL observesroot321=322=0, sourceforceImmediatefalse without following2f8. BL fullmaptextchanged outsideusedranges; usedmappingguardsremainstable.",
+    "Counterdelta5/logicaldelta330 in a total327.565417ms read bracket is consistent with selected66ms stepping; it does not establish every period, outer frequency, all modes or future configuration/rate.",
+    "Run setter no-op preserves pending/origin. Changedrunning flushespending beforestore48, then rebasesorigin98. Unit-rate helpermodels exactorigin=now-logical. Other rational rates remain original source only.",
+    "Offline fixtures execute original call fragments/export/wrapper/fullselector or wholeRun/rebase/flush, with prepared alias/root/service objects and downstream scheduler/micro/time recorders. No live target execution.",
+    "No renderalpha/viewposition interpolation/Animator cadence/fullBattleLogic consumer graph closed. No Game edits."
+  ]
+}

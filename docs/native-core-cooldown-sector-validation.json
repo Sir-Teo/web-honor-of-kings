@@ -1,0 +1,278 @@
+{
+  "checkpoint": "Configured cooldown rank stage in Game; qualified sector geometry; isolated ultimate and stop lifecycles",
+  "createdAt": "2026-10-29T11:56:45.550723+00:00",
+  "status": "Active core gameplay goal; fidelity unfulfilled",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "afc13bf9ce8154a846d6900c3bdb6cba76b8187d788ea9a73007390d556a1762",
+      "bytes": 211733
+    },
+    {
+      "path": "src/native-skill-rank-cooldown.ts",
+      "sha256": "2d226c728fa65e687bdfcb306a1c9ce66224abc8623171c35ae7ca9dcab80245",
+      "bytes": 1458
+    },
+    {
+      "path": "src/native-skill-rank-cooldown-profile.ts",
+      "sha256": "3fc60595fc4d4a8aefd8dffc9dc69f253f0ecbd5650023e06ab867a5d94c9710",
+      "bytes": 896
+    },
+    {
+      "path": "src/native-sector360.ts",
+      "sha256": "af2c2c0635c067ddbb94926569d6769bb1658135f2dca13093bdd47ad77e0bfe",
+      "bytes": 4519
+    },
+    {
+      "path": "src/native-hou-yi-s2-sector.ts",
+      "sha256": "0f3e1bf5081907cdbb1540dfaf7374db5c746a9e1f79faa6460ca072e472e788",
+      "bytes": 871
+    },
+    {
+      "path": "src/native-arthur-16630-sector.ts",
+      "sha256": "8de07fef63eb3a7a371e6f650b2df71b82cbcf49965f46a9ef56640f977f0173",
+      "bytes": 874
+    },
+    {
+      "path": "src/browser-arthur-ultimate.ts",
+      "sha256": "1b08dce1c37c7393cd1cacea25f755a4364d2e5be313e53bf35ccb2462267559",
+      "bytes": 15308
+    },
+    {
+      "path": "src/browser-arthur-ultimate-hurts.ts",
+      "sha256": "512525aa37fb4f44338fafd7a2e2274a45fe63a70186aa80e3fe7dc90fe042ea",
+      "bytes": 6887
+    },
+    {
+      "path": "src/native-arthur-ultimate-hurts.ts",
+      "sha256": "e297ffba671fdd7c176283b4216366e5929b357ba2104cb2d88e55f1a65bd7a9",
+      "bytes": 2246
+    },
+    {
+      "path": "src/native-arthur-ultimate-hurts-profile.ts",
+      "sha256": "b29c88c0e19fab58c42e456ae418a533379dfc20ac524fb4d3480a83cb1d6bb1",
+      "bytes": 200
+    },
+    {
+      "path": "src/native-arthur-delayed-stop-teardown.ts",
+      "sha256": "29d9492dcb7c4a433da9c9c34f25c79b2b850f089f239b5bf770c299a7650945",
+      "bytes": 3415
+    },
+    {
+      "path": "src/native-arthur-delayed-stop-teardown-profile.ts",
+      "sha256": "b55e7a18927810a75d9959bf6a540f5c634c2c096bca56b8bca65e79888e21cd",
+      "bytes": 214
+    },
+    {
+      "path": "src/native-arthur-move12-protection.ts",
+      "sha256": "37e3e3d05dbee09dd4274292e7fbf7b09543bb7d30a3dfd3ca69190dcc96d237",
+      "bytes": 6770
+    },
+    {
+      "path": "tests/native-skill-rank-cooldown.test.mjs",
+      "sha256": "dc0c114086525f14c1af964edc72d099b86cf3eb60c67a1da5b5dd67f694cc72",
+      "bytes": 2312
+    },
+    {
+      "path": "tests/browser-skill-rank-cooldown.test.mjs",
+      "sha256": "f1fc18de020d0424fa04f298596f54fcfe26f21d5e0e28996dad99f98583d0b6",
+      "bytes": 2128
+    },
+    {
+      "path": "tests/native-arthur-16630-sector.test.mjs",
+      "sha256": "415f40e9e31a2914a4a409562ff1718265b6ef41c68e168234e7d8a79fd47120",
+      "bytes": 2372
+    },
+    {
+      "path": "tests/native-hou-yi-s2-sector.test.mjs",
+      "sha256": "f63d1dbdc64a3f152f9cc123cb9ecb80b436b3cdead76edb38bc601433623662",
+      "bytes": 3398
+    },
+    {
+      "path": "tests/browser-arthur-ultimate.test.mjs",
+      "sha256": "757087aefd8d7ec69429a85157004d597dbb4966db0dfcf1d7393a002f33dc62",
+      "bytes": 8788
+    },
+    {
+      "path": "tests/browser-arthur-ultimate-hurts.test.mjs",
+      "sha256": "29ae9c2ad2a6f76aea113b79ad8b2a04fbb9f87251c0ee9065afe570d2ccaf41",
+      "bytes": 6660
+    },
+    {
+      "path": "tests/native-arthur-delayed-stop-teardown.test.mjs",
+      "sha256": "d9bf91bae8bfc2ac24f4f5f3bbcf14c43c9dac23dfdd2cbe64c259e3cc029372",
+      "bytes": 3676
+    },
+    {
+      "path": "tests/native-arthur-move12-protection.test.mjs",
+      "sha256": "47aef411ff99f1f86be13149cb4fd7cc1b8a6558fdbb89860f559e783c52285e",
+      "bytes": 3692
+    },
+    {
+      "path": "tools/extraction/build_native_skill_rank_cooldown.py",
+      "sha256": "9558ba962b9ffbf3189d9f42f27a9a1d0cf56072cc116105a292555e6b319417",
+      "bytes": 6482
+    },
+    {
+      "path": "docs/native-skill-rank-cooldown.md",
+      "sha256": "61d39af5e71935b4d70764149fd02a32dcb7c87e031e0050444330d3a16389b3",
+      "bytes": 1593
+    },
+    {
+      "path": "docs/browser-arthur-ultimate.md",
+      "sha256": "2d3cf82f96b6f90280f794ddab20ea7d7e2aad88f91f7a6749ade4b1526c8db7",
+      "bytes": 5989
+    },
+    {
+      "path": "docs/browser-arthur-ultimate-hurts.md",
+      "sha256": "5ef35bc4cee30d87ac2476f3bfc99f72a593ad9dfa248d143c0c8a7fdcd7f359",
+      "bytes": 3731
+    },
+    {
+      "path": "docs/native-arthur-delayed-stop-teardown.md",
+      "sha256": "a6e2cc0f32766c982fb1ffe4fa95672d9ded46fbef8b3f13a0ab3b430b0ea1e4",
+      "bytes": 3540
+    },
+    {
+      "path": "docs/native-arthur-move12-protection.md",
+      "sha256": "ba322f6cddfaea59f4b665ff913510abb8916c64067ff91fb87180a2178ca635",
+      "bytes": 3526
+    },
+    {
+      "path": "docs/native-browser-arthur-move12.md",
+      "sha256": "fc4851276b90ba0039b07c8380cae33fce8121d8d1cc0ebcad0b7420a2b9c283",
+      "bytes": 3676
+    },
+    {
+      "path": "docs/native-arthur-16630.md",
+      "sha256": "c6410484c057850121cdbe59dfa9ce1e02101d1af0fe2c2b2051203d683c9ae4",
+      "bytes": 7416
+    },
+    {
+      "path": "README.md",
+      "sha256": "544e7f95d3cd0d563406a92a7cc8482964a315294561d882f5910d0dfde7f02b",
+      "bytes": 23171
+    },
+    {
+      "path": "docs/fidelity.md",
+      "sha256": "96681bbb28abb541eadde4696d5c0f91ff7e8a6abca25885db552282c615d871",
+      "bytes": 73066
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/skill-rank-cooldown.json",
+      "sha256": "6916881622fc0cedb5be9516d484e14822ac267991e9794b9daba3b3c89270e5",
+      "bytes": 103298
+    },
+    {
+      "path": "public/reference/native-combat/arthur-16630.json",
+      "sha256": "548a64dbe8adef03de0698f16d97f3f349b67eb302f138fe6bbe9dd69bed18f4",
+      "bytes": 304817
+    },
+    {
+      "path": "public/reference/native-combat/arthur-ultimate-hurts.json",
+      "sha256": "89050f8bf4b264a5d3cd97f4d6671ffa69bd4ede3fcba9cb23deb23608865aa2",
+      "bytes": 48457
+    },
+    {
+      "path": "public/reference/native-combat/arthur-delayed-stop-teardown.json",
+      "sha256": "fe035119fe07c281a043838c81d3c12ddfee1a1f88661453bf93ac58cbb15b3b",
+      "bytes": 13911
+    },
+    {
+      "path": "public/reference/native-combat/arthur-move12-protection-state.json",
+      "sha256": "6f9f37d312db29beec0d17f65e0661b1d90c0a20a49bd7108cf9576ba52f1d42",
+      "bytes": 72534
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s2-sector.json",
+      "sha256": "e66e575766d968e17b0b54e297880807a9844e4b6e7674d457cd68ae61bb80bb",
+      "bytes": 236769
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-cooldown.json",
+      "sha256": "ac50fe8fb8bdc5b193d344348d4e732de0dcc037cd0b90cdb8fae1871d828fa9",
+      "bytes": 175068
+    }
+  ],
+  "validation": {
+    "fullTests": {
+      "passed": 1609,
+      "failed": 0,
+      "durationMs": 16605.622875,
+      "log": {
+        "path": "/tmp/hok-core-cooldown-sector-all.log",
+        "sha256": "86e44e2474fb01b2e6ce4e3ecdbc0df5629b206eefe3f197787231f6644df790",
+        "bytes": 166162
+      }
+    },
+    "productionBuild": {
+      "passed": true,
+      "viteSeconds": 4.35,
+      "log": {
+        "path": "/tmp/hok-core-cooldown-sector-build.log",
+        "sha256": "9f9f75ea751919a727af11bec096de2a7331d30951c6f542acae2ce23bfa10c9",
+        "bytes": 2421
+      },
+      "entry": {
+        "path": "dist/assets/index-MreC5IDy.js",
+        "sha256": "795d60037c9e05ffcca6243d0e8c84a7f8650bfa1d15997312dabd54e90ddd86",
+        "bytes": 1219019
+      }
+    },
+    "protectionReceiptCorrection": {
+      "passed": 3,
+      "failed": 0,
+      "log": {
+        "path": "/tmp/hok-arthur-protection-final.log",
+        "sha256": "1a1d6e2a374b569c17c064e3861639ba4866ebcfcab11dfd10460a3c47602fcd",
+        "bytes": 393
+      },
+      "note": "Focused rerun after source receipt URL correction; helper behavior unchanged."
+    },
+    "sharedSector": {
+      "passed": 7,
+      "failed": 0,
+      "log": {
+        "path": "/tmp/hok-arthur-sector-shared.log",
+        "sha256": "aa057e2f9f36e2654862273946edce678874a39463af647eba2dbbf25c24a451",
+        "bytes": 810
+      }
+    },
+    "cdUltimateFocused": {
+      "passed": 30,
+      "failed": 0,
+      "log": {
+        "path": "/tmp/hok-core-cd-ultimate-focused.log",
+        "sha256": "9b8600f1f8b91e3209446423d7b907fcccd53ff6d1628def48730629f368106b",
+        "bytes": 3201
+      }
+    }
+  },
+  "GameIntegrated": [
+    "Nine original selected nonbasic skill rows now apply raw-rank10/36 growth with row150 selector0 and no source hooks/flat adjustment. Native signed32 MADD and admitted zero floor precede the existing browser haste adapter.126 whole original GetCD fixtures authenticate this configured stage.",
+    "Arthur ultimate configured rank cooldown42/35/28 seconds before haste; actual11018 self cooldown delivery/trigger scheduling is not synthesized as an unconditional reset.",
+    "Afterglow retains original1500/3000 guards around the shared Sector360 integer kernel; all368 native cases still match."
+  ],
+  "isolatedNotGameIntegrated": [
+    "Arthur U1 root and independent U1B1 field manager: actual Move9/distance/Tick delivery, grounded birth, callback eligibility, candidate order and raw-minus1 damage-budget policy remain explicit providers.",
+    "Arthur166300/166310 hurt manager: non-immediate unit-rate1000 actions, target+combine rule3 replacement, current source-slot3/target-maxHP amount sampling. Behavior/control/HP outputs remain requests.",
+    "Arthur3500 already-updated Sector3/Sphere2 leaf matches20 original fixtures, retaining native rear gap and strict radial/vertical boundaries. Actual source birth/installed shapes remain caller obligations.",
+    "Ordinary context473c798 reason13 stop queue and selected Action/Track teardown; eventC0/controller channel mutation is not inferred.",
+    "Move12 lock80/retained direction58/travel19c/scaled66ms protection has19 original fixtures, but fresh Enter inputs and Game wiring remain incomplete."
+  ],
+  "findingsChangingNextAction": [
+    "Current unrestricted realtime retargeting in BrowserArthurMove12 is a concrete known mismatch. Native80 lock skips subsequent target refresh, preserves58 whenCC, caps/decrements19c before movement and can complete when that clock reacheszero.",
+    "Fresh constructor/reset58/94 copies global49b0038 XYZzero, but constructor defaults do not establish post-Enter command-dispatch state. The typed40cabc0 bag operation exports existing94, rather than producing its new value. Enter producer/max-distance clamp is being traced before Game wiring.",
+    "Primary237f228 rejection selects optimized381a3ac\u2192238096c via template16a; exact ordered search/projection is in progress.",
+    "Arthur passive named table126/184-byte loader and actual passive programs are being investigated; current continuous1%/generic-slow formula is not admitted."
+  ],
+  "remaining": [
+    "Protected dash fresh initialization and complete projection/fallback, then moving-target differential tests.",
+    "Replace Game ultimate generic leap/impact with actual movement/controller/field/hurt routing.",
+    "Actual silence queued-stop callback application, control resistance and complete HP admission.",
+    "Native cooldown property/cap/hook/ready-cache/reset and trigger scheduling; Game haste remains a prepared adapter.",
+    "All other core gameplay systems and full roster coverage remain within the original goal."
+  ]
+}

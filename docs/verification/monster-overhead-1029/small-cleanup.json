@@ -1,0 +1,28 @@
+{
+  "controls": {
+    "jungleKey": "266023:1",
+    "monsterHp": "2978",
+    "monsterId": "38",
+    "monsterMaxHp": "3570",
+    "monsterPhysicalPointRaw": "{\"x\":-38600,\"y\":1000,\"z\":3900}",
+    "monsterPointPolicy": "matched-native-map-source-point",
+    "monsterSourcePoint": "{\"x\":-38.6,\"y\":1,\"z\":3.9}",
+    "running": "false",
+    "targetHp": "9294",
+    "ultimate": "{\"rootsCreated\":1,\"releases\":1,\"cooldownStarts\":1,\"births\":2,\"motionSteps\":4,\"flightQueries\":4,\"burstQueries\":1,\"flightRequests\":2,\"burstRequests\":4,\"appliedHurts\":2,\"controlEntries\":1,\"controlLeaves\":1,\"slowEntries\":2,\"slowLeaves\":2,\"cameraRequests\":2,\"visibilityRequests\":12,\"secondaryAdds\":2,\"secondaryRemoves\":2,\"particleEnters\":2,\"particleLeaves\":2,\"removalRequests\":2,\"removals\":2,\"actionStops\":1,\"unsupportedChildren\":0,\"unsupportedReceivers\":0,\"rootPolicyRequests\":6,\"casts\":0,\"actionEntries\":0,\"receivers\":{\"pendingActions\":0,\"activeContexts\":0,\"activeControls\":0,\"activeSlowContributions\":0},\"snapshots\":[],\"candidateSubset\":\"known-heroes-configured-lane-and-jungle\",\"configuredJungleKeys\":[{\"id\":38,\"key\":\"266023:1\"}],\"outsideCandidateSubsetIds\":[],\"auxiliaryActions\":0,\"slowContributions\":[],\"visionContributions\":[{\"targetId\":37,\"camp1Kind1\":0,\"camp2Kind1\":0,\"instances\":0},{\"targetId\":38,\"camp1Kind1\":0,\"camp2Kind1\":0,\"instances\":0}],\"profile\":\"frozen-observed-rate1-configured-spheres-Game-order-all-visible\"}"
+  },
+  "fallbacks": [],
+  "hud": [
+    {
+      "cells": 2,
+      "draws": 2,
+      "fill": 0.8341736694677871,
+      "id": 38,
+      "key": "266023:1",
+      "profile": "7",
+      "triangles": 4
+    }
+  ],
+  "readout": "Hero HP 9294 · Monster 266023 HP 2978/3570 · burst hits 2 · control 1/1 · slow 2/2 · removed 2 · pending 0/0/0",
+  "status": "Paused after receiver and actor cleanup"
+}

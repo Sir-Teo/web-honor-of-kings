@@ -1,0 +1,2 @@
+export const NATIVE_HOU_YI_16930_MINI_EVENT_SOURCE={"url": "/reference/native-combat/hou-yi-16930-mini-event.json", "sha256": "8bba84d91a21863e7609e590d5166b64ff7c8c28d393e82c74626f79bc5f9bba"} as const;
+export const NATIVE_HOU_YI_169320_MINI_INPUTS={"combineId": 169320, "sourceId": 0, "targetVirtualObjectId": 1, "durationMs": 2000, "delayEndTime": 0, "cameraHeight": 11000, "cameraAngleX": 42, "cameraDynamicYZ": -1111, "cameraDynamicZ": 0, "cameraFOV": 30, "templateMasks": "000000"} as const;

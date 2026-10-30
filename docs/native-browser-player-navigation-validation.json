@@ -1,0 +1,179 @@
+{
+  "checkpoint": "Player direction navigation with source wall sliding",
+  "createdAt": "2026-10-29T01:41:56.306849+00:00",
+  "status": "Full core gameplay fidelity remains unfulfilled",
+  "files": [
+    {
+      "path": "src/game.ts",
+      "sha256": "932f182dfa0e0ba7a0d8c9a33d601f30d2680f58420eca99378bdedc207fd5af",
+      "bytes": 150338
+    },
+    {
+      "path": "src/browser-player-navigation.ts",
+      "sha256": "baa34d29e7de172586c4f5dcbf6a92b4383a504facc814a5a35665525b574dae",
+      "bytes": 2021
+    },
+    {
+      "path": "src/native-flat-navigation-resolver.ts",
+      "sha256": "22d6107a5b11d40ebf24021ca3998c458e185ad9ba5346d687b6dbc9c9ba3c0a",
+      "bytes": 9478
+    },
+    {
+      "path": "src/native-flat-navigation-mesh-profile.ts",
+      "sha256": "b446fe71963cdc5c85e2037ce1507f5c0d21282b78ae52b5042baf162a1959af",
+      "bytes": 119591
+    },
+    {
+      "path": "src/native-navigation-wall-kernels.ts",
+      "sha256": "535ef5ebe3849f534fecf8a8706a2b0501941048c869e5f08a1ce5dca12b1489",
+      "bytes": 3023
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "sha256": "91dcb33bf88dc93c8f2fde4287023f5cd3caa1d2878cb8208855ad61c9f5eb16",
+      "bytes": 24927
+    },
+    {
+      "path": "tests/browser-player-navigation.test.mjs",
+      "sha256": "472236eb7b82d09657afac780cb21abee01be030245d6b3e49bab39f79eaa640",
+      "bytes": 4806
+    },
+    {
+      "path": "tests/game.test.mjs",
+      "sha256": "7c04d94fa03d3d652beeb4eada7080c92a00d8b98f5f5d346448e68383a10648",
+      "bytes": 58957
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-navigation/flat-resolver.json",
+      "sha256": "eb430daf381331d9925d945dd0d439bc44e2cf34544f753928de24e53c7c302e",
+      "bytes": 1257857
+    },
+    {
+      "path": "public/reference/native-navigation/solo-primary-native-cache.json",
+      "sha256": "b688cb8fa124a2ba382f161be8171c5664de5c29038a7ab9bcfbc30bc75ef7fc",
+      "bytes": 440976
+    },
+    {
+      "path": "public/reference/native-navigation/wall-kernels.json",
+      "sha256": "c0f9eeda392e5097fd4de1443d48e4e7375cb70c62a9968414ed3b9002243953",
+      "bytes": 340429
+    },
+    {
+      "path": "public/reference/native-navigation/joystick-navigation-step.json",
+      "sha256": "a91f9df9dbea57d08cbd3da5c299767b3fe6e7da9e0c69804a86b8db30ac0082",
+      "bytes": 223047
+    },
+    {
+      "path": "public/reference/native-navigation/joystick-direction-observation.json",
+      "sha256": "640ea6b215220f8344cab841d87e56bc2a3309cc16decd162ccad92884f9adab",
+      "bytes": 390228
+    },
+    {
+      "path": "public/reference/native-navigation/solo-cut-attribution.json",
+      "sha256": "dc09c33f756efe0b8aa6385d0310587db3aa9946c48d0642d56058e17c6554d0",
+      "bytes": 182970
+    }
+  ],
+  "implemented": [
+    "Player direction movement queries the source-ordered grid and applies the bounded stateful native wall resolver before committing the browser position.",
+    "The retained mesh supplies exact vertices, triangle flags, ordered neighbors and ordered point-query candidates. Include mask129 is a node layer mask, not a geometric radius.",
+    "Wall contact preserves direction history and source sliding/corner behavior. Input-command changes use the separate native MoveDirectionState update kernel.",
+    "Accepted results update source-ground elevation and remove the old player rectangle clamp. Bot movement retains its earlier path branch.",
+    "The browser clears contact state on chosen stop, Flash, charge/leap and respawn lifecycle transitions. Pausing the game preserves state.",
+    "Rendered DOM diagnostics distinguish resolved movement from unsupported position holds without adding a gameplay dialog."
+  ],
+  "browserPolicies": [
+    "The browser explicitly selects the retained Solo Practice key0/frame0 mesh with identity transform and self-link[0]. This does not prove universal plain-PVP mode or current mesh selection.",
+    "Commands use the existing browser direction/coordinate bridge and are issued when the quantized command changes. Native opcode/command cadence and acceleration-mode selection remain separate.",
+    "The resolver receives candidateY=currentY, matching frame tags, include129/exclude0 and horizontal components no larger than3000 raw. Physical commit follows the chosen browser bridge.",
+    "Unsupported starts, extended recovery beyond source \u00b11/\u00b14 repair, degenerate-height fallback and step-budget failures hold the prior browser position and record a reason. That hold is a browser policy, not an inferred native fallback.",
+    "Flash and other skill projection remain incomplete and can produce an unadmitted starting point. Multi-mesh selection, dynamic mesh changes, whole actor flags and extra-limit correction remain unported.",
+    "Bot/minion prepared-path following, movement acceleration, input-angle quantization, facing/controller arbitration and full native/browser position parity remain incomplete."
+  ],
+  "validation": {
+    "sourceOracle": {
+      "wholeResolverCases": 656,
+      "pointQueries": 296,
+      "unsupportedInRecordedCases": 0,
+      "mismatches": 0
+    },
+    "focused": {
+      "passed": 83,
+      "failed": 0,
+      "durationMs": 3472.152292,
+      "log": {
+        "path": "/tmp/hok-player-nav-trace-focused.log",
+        "sha256": "5682d3018da65a29d14d257fe6e2c2f0ce7e08f89e4c2f20514cbaf83747cfb5",
+        "bytes": 8660
+      }
+    },
+    "full": {
+      "passed": 1145,
+      "failed": 0,
+      "durationMs": 9044.901708,
+      "log": {
+        "path": "/tmp/hok-player-nav-game-final-tests.log",
+        "sha256": "91c197f7ed48fac8aa538c6852e47f8a5da0367595bc97c3ac15ce36e95fd959",
+        "bytes": 118056
+      }
+    },
+    "build": {
+      "passed": true,
+      "seconds": 5.21,
+      "log": {
+        "path": "/tmp/hok-player-nav-trace-build.log",
+        "sha256": "1083eeff972db84ecd83007acdd2e9a520aaf8baced13da59398ab9cda07eb18",
+        "bytes": 2421
+      }
+    },
+    "browser": {
+      "url": "http://127.0.0.1:4173/",
+      "trace": {
+        "url": "http://127.0.0.1:4173/",
+        "wall": {
+          "contact": "true",
+          "reason": "",
+          "resolved": "1380",
+          "status": "resolved",
+          "unsupported": "0"
+        },
+        "moveAway": {
+          "contact": "false",
+          "reason": "",
+          "resolved": "1500",
+          "status": "resolved",
+          "unsupported": "0"
+        },
+        "qualification": "Read-only rendered DOM status and cumulative browser step counters; no native/browser position differential."
+      },
+      "traceFile": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-source-navigation-1028.json",
+        "sha256": "7e8deb9e5fb88f5b73ba80b5470193a6bb41744a42fb1efd05e4c23d08d9b1d0",
+        "bytes": 435
+      },
+      "image": {
+        "path": "/Users/teodev/Developer/hok-reference/browser-proof/browser-arthur-source-navigation-1028.png",
+        "sha256": "240631f7b8c47bf05987579a60acb2fdb8aa88312ede4fec9096d3c15e516565",
+        "bytes": 177216
+      },
+      "warningsOrErrors": [],
+      "qualification": "Normal WASD reached the outer wall. Rendered DOM reported contact at1380 resolved steps, then no contact after moving away at1500, with zero unsupported steps. This is a browser integration check, not an isolated native/browser trajectory or pixel differential."
+    }
+  },
+  "builtPreview": {
+    "index": {
+      "path": "dist/index.html",
+      "sha256": "e8596130951c78160b0dac2516f3c216ac169ac8ff663a0f88c4c07b5d81ca7d",
+      "bytes": 744
+    },
+    "mainBundles": [
+      {
+        "path": "dist/assets/index-BiHVPCwg.js",
+        "sha256": "6a18ca51b336894d0bfd44ca3ccbe8419f9209f952299f129514655425265cc9",
+        "bytes": 1012775
+      }
+    ]
+  }
+}

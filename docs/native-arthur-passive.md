@@ -1,0 +1,28 @@
+# Arthur passive healing source and prepared manager
+
+Hero166's shipped ResHeroCfgInfo row lists passive IDs16600/16610/16620. These are IDs in the passive table, separate from SkillCfg16600 basic attack. The184-byte passive table candidate cc02015efe411ace has exact metadata layout, dictionary, row CRC/stride and hero cross references. The newly bound managed `skillPassiveDatabin.FindByKey` metadata method executes at IL2CPP53f97f8, explicitly requests native table126 and copies184 bytes. Current native DataMgr126 resident equality to that packaged table remains unobserved; the source helper requires the selected configuration and actual program delivery.
+
+The source graph is:
+
+- Passive16600 event1/cooldown0 →P1 Tick0 self166900 →P1E1 periodic function3.166900 raw duration−1, rule4/max1, immediate execute/stop true. The original duration setter turns−1 into1073741823 and rescales the full Duration accordingly.
+- Passive16610 event4/raw cooldown500 →P11 Tick0 self166910 →P12 Filter0 at0; its false branch applies166920.166910 duration2000, rule3/max1, immediate execute true/stop false.
+- Passive16620 event4/raw cooldown2000 →P2 Filter0 at66; its true branch removes166920.
+-166920→P1E2 periodic function3, raw duration1900 rescaling authored3000 to1900, rule1/max1, immediate execute true/stop false. An active same-ID context rejects a duplicate;166910 instead replaces the old matching context and admits the new one. These actual rows execute in the new native admission fixtures.
+
+Both property filters read the actual signed net property15 difference. Filter body2c57688 resolves property15's entry, calls4ac4b28→2c2e158 (current−base) and clears its result when negative. A generic slow timer, a positive slow modifier masked by another speed bonus, movement-forbid or zero returned by movement command arbitration does not establish this predicate. Filtertrue means not reduced; therefore P12's false branch creates the additional heal context, while P2's true branch removes it. The delayed P2 Tick enters strictly after66, not at equality.
+
+Each healing row has type3/frequency2000 and parameters `[0,100,0,0,0,0,17,250,0,…]`, zero growth. Static original function registration binds type3 at412aeb4..aed8 to49c7d50→4131ec8→4be02f0→4131e60. The payload builder stores parameter6/7 in160/164. A paired passive read authenticates the actual selector switch at10f9e3a; selector17 targets2feb0a0. That branch calls4aeb6d0→2fcc55c, which reads the property5 entry's current−base difference and can add a separate valid wrapper override at300/298. This is distinct from the total maximumHP getter4aeb6c0.
+
+With that wrapper override disabled and other amount terms zero, the original complete ordinary calculator produces:
+
+`100 + truncTowardZero(actualProperty5Delta × 250 / 10000)`
+
+For example, property5 delta0→100,1000→125,4000→200,−100→98. No source helper substitutes hero soul level or current total maximumHP for that delta. These are healing requests before final bonuses/reduction, cap, recipient death/immunity and HP notification/application; those final consumers are not executed by these fixtures.
+
+Original periodic entry2eaf650 calls the base entry, which dispatches SSFphase0, then initializes frequency2000 and relative clock/accumulator0. A normal update2eb0f6c accumulates current-relative minus previous-relative and, at>=2000, dispatches phase1 once. The omitted `bAccurateTiming` is positively false from template constructor28871a4's zero stores58/59/5a. This false branch resets the accumulator to0 and discards overshoot, without a catch-up loop. A5000ms sample produces one phase1, and another sample at the same time produces none. Entry independently produces phase0; a sufficiently large first admitted sample may also reach one phase1.
+
+Thus ordinary166920 has one entry request before its1900ms completion, with no frequency2000 callback before expiry. Continued reduced speed can produce additional admitted contexts later, but the passive event4 producer and its cooldown eligibility consumer have not been closed. Raw500/2000 values alone do not prove exact trigger frequency or inequality. Passive event1 birth/revive semantics and repeated166900 rule4 installation remain separately unresolved.
+
+`BrowserArthurPassive(ownerId)` is consequently a prepared Action composition. `requestPassiveProgram(id,true)` requires actual event/cooldown-admitted delivery. `advance(deltaMs,fullFrameDeltaMs,provider)` advances a FIFO snapshot and emits context, remove, baseline heal and unsupported requests. The provider supplies actual property5/15 deltas for the stable-generation owner. The manager queues non-immediate passive roots; their self contexts receive immediate full-frame updates and are excluded from the already captured ordinary snapshot. No automatic500/2000 polling, continuous fractional healing, HP mutation or invented respawn installation is implemented.166910 replacement closes old admission immediately; deferred own cleanup is a declared browser policy. Repeated base166900 installation is reported unsupported until its rule4 lifecycle is admitted. `reset` invalidates the owner's action population without reversing previous heals.
+
+The new immutable `arthur-passive.json` proof retains all source rows and six full64 programs, the named loader bytes, stable switch receipt, original code bytes,11 whole amount fixtures,5 reduced-property fixtures, periodic entry/update traces, duration scaling and4 actual-row admission controls. Eleven focused tests pass; TypeScript passes. Existing immutable proofs and Game remain unchanged.
