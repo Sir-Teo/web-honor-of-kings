@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "scope": "One source-bound loaded terrain leaf, selected material/global CPU inputs only",
+  "captureSha256": "48f1c531de0ef2fcfadaf583060953d8e409e1dd18e35ebc6919c122b4250464",
+  "timeBracketUtc": [
+    "2026-10-28T18:18:38.066309+00:00",
+    "2026-10-28T18:20:01.391412+00:00"
+  ],
+  "proofUrl": "/reference/native-scene/terrain-mesh-candidate.json",
+  "runtimeContextQualification": "Current patched reference progressed beyond stationary onboarding; parent reports Challenge1/3 with moving/damaged actors. This collector does not bind an exact normalPvP row or active GPU draw. Getter results are non-atomic stable-endpoint CPU observations only.",
+  "sourceMeshName": "PGD_M_MYHDLair_01_lod2_low",
+  "materialName": "PGD_M_MYHDLair_01_lowest",
+  "shaderName": "S_Game_SceneCommon/Texture",
+  "mainTextureName": "PGD_M_MYHDLair_01_D_Baked_size_256",
+  "effectiveMainTexST": [
+    1.0,
+    1.0,
+    0.0,
+    0.0
+  ],
+  "Power": 1.0,
+  "Color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "ExposureColorMaterialOverridePresent": false,
+  "ExposureColorGlobalGetter": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "sourceGetterQueue": 2000,
+  "lightmapSelectors": [
+    {
+      "selector": 0,
+      "rawIndex": 65535,
+      "sourceGetterIndex": -1,
+      "scaleOffset": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "selector": 1,
+      "rawIndex": 65535,
+      "sourceGetterIndex": -1,
+      "scaleOffset": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "authoredComparisons": [
+    {
+      "name": "_Power",
+      "currentCpuGetterValue": 1.0,
+      "authoredValue": 1.0,
+      "equalFloat32Bits": true
+    },
+    {
+      "name": "_Color",
+      "currentCpuGetterValue": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "authoredValue": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "equalFloat32Bits": true
+    },
+    {
+      "name": "_MainTex_ST",
+      "currentCpuGetterValue": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "authoredValue": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "equalFloat32Bits": true
+    }
+  ],
+  "limits": [
+    "These CPU values do not establish draw/propertyblock/command-buffer precedence or active GPUprogram/uniform values.",
+    "Current texture/mesh vertex bytes and entiremap identity are not matched.",
+    "Fog state isunobserved; matching neutral selectednumbers isnot a brightness correction or map-wide baseline."
+  ]
+}

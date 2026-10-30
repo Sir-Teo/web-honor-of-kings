@@ -1,0 +1,539 @@
+{
+  "schemaVersion": 1,
+  "authority": "Typed existing managed context fields plus whole original getter execution offline; qualified source input policy, not actual virtual dispatch or historical HUD selection.",
+  "dependency": {
+    "url": "/reference/native-hud-overhead/monster-policy.json",
+    "sha256": "539ae851e6dbcec66afc756e0e4fa45a6518e6b14a381934dc1111cce4eb03b2"
+  },
+  "captureSummary": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/summary.json",
+    "sha256": "9e90d9901f7b8f05c937dda7a52460913cc84e2a2adbab04cf28ca99893545f4"
+  },
+  "captureFiles": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/source-0x2c48d6c.bin",
+      "bytes": 64,
+      "sha256": "b9ee1df1ce61586edb8eca6764d7df08bba00313db3452a6fece15b7d9e3a9c2"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/source-0x2c48f88.bin",
+      "bytes": 32,
+      "sha256": "26f9bf97dd00da3273523b6e8f420ab9b8315b4f0778fc22a147d86acab6f2a6"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/source-0x2c4971c.bin",
+      "bytes": 64,
+      "sha256": "dd798a400aaddabc3242e3b2f1646fdbeb1f8bb33752aee78c2f5d9c46600700"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/source-0x2d272a8.bin",
+      "bytes": 32,
+      "sha256": "a4dce1b173b128c59c3b596cd76c2ad4b829574fe996e7a6aca23bda2a955e8d"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/root-got.bin",
+      "bytes": 8,
+      "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/root-alias.bin",
+      "bytes": 8,
+      "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/root-cell.bin",
+      "bytes": 8,
+      "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/host-context.bin",
+      "bytes": 8,
+      "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/host-holder.bin",
+      "bytes": 8,
+      "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/host-handle.bin",
+      "bytes": 16,
+      "sha256": "373cb66883d1247c98d4c57c4893b29a62c5da367cd21f666c8ac3abb8d521ea"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/host-generation.bin",
+      "bytes": 4,
+      "sha256": "f9927170cd601e42a3d5e504b3cff17a35625dcb76a42f7cd14904687de6338c"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/host-cfg.bin",
+      "bytes": 4,
+      "sha256": "234f3db4e7f169f0a5e5f0f1f227f564549474dae6748451d5a3359d73e036bc"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/host-skill-handle.bin",
+      "bytes": 16,
+      "sha256": "827676b9bdc8a9d9c9ee66294addc82d03148845f1efc5956f8b59f966063273"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/host-skill-generation.bin",
+      "bytes": 4,
+      "sha256": "29374cfdd45d8433713bb3252954e48841401c4ee254a651cfffd2287f5360de"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/slot3-handle.bin",
+      "bytes": 16,
+      "sha256": "6c5a9bdc5ed7f270829c241bba4dacb7ffd602fec15cdef3042ac677577630de"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/slot3-generation.bin",
+      "bytes": 4,
+      "sha256": "f7a05e4e8e6b7f0ab2df7b03ad73ed894377c31b90bfbc5a88f3b5cadd3a760c"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/frame-pointer.bin",
+      "bytes": 16,
+      "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/frame-generation.bin",
+      "bytes": 4,
+      "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/frame-paused-body48.bin",
+      "bytes": 64,
+      "sha256": "d65c003116974f972be7ddf32588e253e572e1c82d9a6535ef387a1bc2fda970"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-IL-source-0x53f97f8.bin",
+      "bytes": 120,
+      "sha256": "fa3c80cbef9526b4cffbb1c479ace1ad19365e39f3c291f3cc9938676b23503a"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-IL-source-0x68c7d34.bin",
+      "bytes": 180,
+      "sha256": "1531609d79689657a22b20aee69b553eda3bf2d67df612384a539cea01518e18"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-IL-source-0x68c7d70.bin",
+      "bytes": 24,
+      "sha256": "a3afee7c34febe06579bfeb367729c6da28d611b17184a819e51524ca7d66dff"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-source-0xd6490b0.bin",
+      "bytes": 144,
+      "sha256": "b48492a61abb8be223755bb567151e41670cdc262da6cce81efa27687a0ec1f1"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-source-0x6988998.bin",
+      "bytes": 32,
+      "sha256": "7d3c7f399f306c5b227d90787d008cbfcf66c30a04cfc73f05cf4a4019638052"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-source-0x6988978.bin",
+      "bytes": 32,
+      "sha256": "508bc2e867abc1b56d2c33b903f168ca114a800acf01aa9c39af2cd27a7b2caf"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-singleton-installed-cellECFA120.bin",
+      "bytes": 8,
+      "sha256": "90b14bda79d8dd51657b7a2a1a69732465451e66424b51d968e4174fab8eb655"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-singleton-MethodInfoF200518.bin",
+      "bytes": 8,
+      "sha256": "db03abfe736554aa21810d148c75c5494cd9c59282e40e5ecff93b1f1a037dbd"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-singleton-methodinfo-header.bin",
+      "bytes": 40,
+      "sha256": "2032bdf33da59b4c8124ec4cc4028f8ae34b5e405effc253b83f1d22c079a1b4"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-singleton-declaring-RGCTX.bin",
+      "bytes": 8,
+      "sha256": "0a4b64dbb09e1bf08be6eba9c998d43310a32ffe0cbb7ce7d597428daf11dc62"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-singleton-RGCTX-entry10.bin",
+      "bytes": 8,
+      "sha256": "b68d9a4775b54941a3b1039dc394db431f58cd2fdc168461ce00838865e8f04d"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-singleton-static-fieldsB8.bin",
+      "bytes": 8,
+      "sha256": "72c6c257ca6d2620789c295ee2a71f6120c9397add61eab5fd1ccf47d4752886"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-existing-BattleLogic-instance.bin",
+      "bytes": 8,
+      "sha256": "678abee54bfb8820ffb7b3d8af9e6f7f15757b872696275bc260325f868c4e27"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-BattleLogic-object-class.bin",
+      "bytes": 8,
+      "sha256": "081b1ab54e07b835c99f82da4360a7d6e8c440a1710cbc4b5ab54a7bc938e426"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-BattleLogic-class-header.bin",
+      "bytes": 48,
+      "sha256": "102aa5dbd676f1d85a53ebf1a69f2303a642a7d1e10a49036fb1a9ab96ff427b"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-BattleLogic-class-name.bin",
+      "bytes": 96,
+      "sha256": "4ba46c3cff15ec41f1383be8444b80d10cdfd323d6949a4effb2d25a34d6e0d7"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-current-context108.bin",
+      "bytes": 8,
+      "sha256": "0556f0e52db2f3b887876552077e09cf0a3763c907965458a6cca30c5ec8a34a"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-CLevelContext-object-class.bin",
+      "bytes": 8,
+      "sha256": "73329db561f4bbeebd5a92e3a638a88e6eae81614690ac949c10938f49c888cf"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-CLevelContext-class-header.bin",
+      "bytes": 48,
+      "sha256": "438888ab79bbd9b64ca52dfc97721ce72a2c9f3872fa5c3810eef534cf0905f4"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-CLevelContext-class-name.bin",
+      "bytes": 96,
+      "sha256": "ccf51bc1b8dab2ffc5c1837b58dd008e26a8dfffbb5c41a4943d33b7803d1f0a"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-context5cc.bin",
+      "bytes": 4,
+      "sha256": "e8613f5a5bc9f9feeda32a8e7c80b69dd4878e47b6a91723fb15eb84236b6a2b"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-context600.bin",
+      "bytes": 1,
+      "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-context618.bin",
+      "bytes": 1,
+      "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/source-0x2c48d6c-end.bin",
+      "bytes": 64,
+      "sha256": "b9ee1df1ce61586edb8eca6764d7df08bba00313db3452a6fece15b7d9e3a9c2"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/source-0x2c48f88-end.bin",
+      "bytes": 32,
+      "sha256": "26f9bf97dd00da3273523b6e8f420ab9b8315b4f0778fc22a147d86acab6f2a6"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/source-0x2c4971c-end.bin",
+      "bytes": 64,
+      "sha256": "dd798a400aaddabc3242e3b2f1646fdbeb1f8bb33752aee78c2f5d9c46600700"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/source-0x2d272a8-end.bin",
+      "bytes": 32,
+      "sha256": "a4dce1b173b128c59c3b596cd76c2ad4b829574fe996e7a6aca23bda2a955e8d"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/root-got-end.bin",
+      "bytes": 8,
+      "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/root-alias-end.bin",
+      "bytes": 8,
+      "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/root-cell-end.bin",
+      "bytes": 8,
+      "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/host-context-end.bin",
+      "bytes": 8,
+      "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/host-holder-end.bin",
+      "bytes": 8,
+      "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/host-handle-end.bin",
+      "bytes": 16,
+      "sha256": "373cb66883d1247c98d4c57c4893b29a62c5da367cd21f666c8ac3abb8d521ea"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/host-generation-end.bin",
+      "bytes": 4,
+      "sha256": "f9927170cd601e42a3d5e504b3cff17a35625dcb76a42f7cd14904687de6338c"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/host-cfg-end.bin",
+      "bytes": 4,
+      "sha256": "234f3db4e7f169f0a5e5f0f1f227f564549474dae6748451d5a3359d73e036bc"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/host-skill-handle-end.bin",
+      "bytes": 16,
+      "sha256": "827676b9bdc8a9d9c9ee66294addc82d03148845f1efc5956f8b59f966063273"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/host-skill-generation-end.bin",
+      "bytes": 4,
+      "sha256": "29374cfdd45d8433713bb3252954e48841401c4ee254a651cfffd2287f5360de"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/slot3-handle-end.bin",
+      "bytes": 16,
+      "sha256": "6c5a9bdc5ed7f270829c241bba4dacb7ffd602fec15cdef3042ac677577630de"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/slot3-generation-end.bin",
+      "bytes": 4,
+      "sha256": "f7a05e4e8e6b7f0ab2df7b03ad73ed894377c31b90bfbc5a88f3b5cadd3a760c"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/frame-pointer-end.bin",
+      "bytes": 16,
+      "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/frame-generation-end.bin",
+      "bytes": 4,
+      "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/frame-paused-body48-end.bin",
+      "bytes": 64,
+      "sha256": "d65c003116974f972be7ddf32588e253e572e1c82d9a6535ef387a1bc2fda970"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-IL-source-0x53f97f8-end.bin",
+      "bytes": 120,
+      "sha256": "fa3c80cbef9526b4cffbb1c479ace1ad19365e39f3c291f3cc9938676b23503a"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-IL-source-0x68c7d34-end.bin",
+      "bytes": 180,
+      "sha256": "1531609d79689657a22b20aee69b553eda3bf2d67df612384a539cea01518e18"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-IL-source-0x68c7d70-end.bin",
+      "bytes": 24,
+      "sha256": "a3afee7c34febe06579bfeb367729c6da28d611b17184a819e51524ca7d66dff"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-source-0xd6490b0-end.bin",
+      "bytes": 144,
+      "sha256": "b48492a61abb8be223755bb567151e41670cdc262da6cce81efa27687a0ec1f1"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-source-0x6988998-end.bin",
+      "bytes": 32,
+      "sha256": "7d3c7f399f306c5b227d90787d008cbfcf66c30a04cfc73f05cf4a4019638052"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-source-0x6988978-end.bin",
+      "bytes": 32,
+      "sha256": "508bc2e867abc1b56d2c33b903f168ca114a800acf01aa9c39af2cd27a7b2caf"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-singleton-installed-cellECFA120-end.bin",
+      "bytes": 8,
+      "sha256": "90b14bda79d8dd51657b7a2a1a69732465451e66424b51d968e4174fab8eb655"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-singleton-MethodInfoF200518-end.bin",
+      "bytes": 8,
+      "sha256": "db03abfe736554aa21810d148c75c5494cd9c59282e40e5ecff93b1f1a037dbd"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-singleton-methodinfo-header-end.bin",
+      "bytes": 40,
+      "sha256": "2032bdf33da59b4c8124ec4cc4028f8ae34b5e405effc253b83f1d22c079a1b4"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-singleton-declaring-RGCTX-end.bin",
+      "bytes": 8,
+      "sha256": "0a4b64dbb09e1bf08be6eba9c998d43310a32ffe0cbb7ce7d597428daf11dc62"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-singleton-RGCTX-entry10-end.bin",
+      "bytes": 8,
+      "sha256": "b68d9a4775b54941a3b1039dc394db431f58cd2fdc168461ce00838865e8f04d"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-singleton-static-fieldsB8-end.bin",
+      "bytes": 8,
+      "sha256": "72c6c257ca6d2620789c295ee2a71f6120c9397add61eab5fd1ccf47d4752886"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-existing-BattleLogic-instance-end.bin",
+      "bytes": 8,
+      "sha256": "678abee54bfb8820ffb7b3d8af9e6f7f15757b872696275bc260325f868c4e27"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-BattleLogic-object-class-end.bin",
+      "bytes": 8,
+      "sha256": "081b1ab54e07b835c99f82da4360a7d6e8c440a1710cbc4b5ab54a7bc938e426"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-BattleLogic-class-header-end.bin",
+      "bytes": 48,
+      "sha256": "102aa5dbd676f1d85a53ebf1a69f2303a642a7d1e10a49036fb1a9ab96ff427b"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-BattleLogic-class-name-end.bin",
+      "bytes": 96,
+      "sha256": "4ba46c3cff15ec41f1383be8444b80d10cdfd323d6949a4effb2d25a34d6e0d7"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-current-context108-end.bin",
+      "bytes": 8,
+      "sha256": "0556f0e52db2f3b887876552077e09cf0a3763c907965458a6cca30c5ec8a34a"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-CLevelContext-object-class-end.bin",
+      "bytes": 8,
+      "sha256": "73329db561f4bbeebd5a92e3a638a88e6eae81614690ac949c10938f49c888cf"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-CLevelContext-class-header-end.bin",
+      "bytes": 48,
+      "sha256": "438888ab79bbd9b64ca52dfc97721ce72a2c9f3872fa5c3810eef534cf0905f4"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-CLevelContext-class-name-end.bin",
+      "bytes": 96,
+      "sha256": "ccf51bc1b8dab2ffc5c1837b58dd008e26a8dfffbb5c41a4943d33b7803d1f0a"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-context5cc-end.bin",
+      "bytes": 4,
+      "sha256": "e8613f5a5bc9f9feeda32a8e7c80b69dd4878e47b6a91723fb15eb84236b6a2b"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-context600-end.bin",
+      "bytes": 1,
+      "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-il-hud-mode-gates-1029-go/HUD-mode-context618-end.bin",
+      "bytes": 1,
+      "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+    }
+  ],
+  "currentInputs": {
+    "ilBias": "0x714e820000",
+    "qualification": "Exacttypedmanagedsourcegetterinputs/predicatesonly. No actualvirtual/hotfixdispatchorHUDselectionhistoryclaim; no initializer called.",
+    "singletonTargetRVA": "0xd6490b0",
+    "methodInfo": "0x7454a34b28",
+    "declaringClass": "0x7454a34990",
+    "rgctx": "0x7454b50250",
+    "targetClass": "0x7454a34990",
+    "staticFields": "0x71a818cc00",
+    "instance": "0x71a81d2d80",
+    "instanceClass": "0x74d37e7880",
+    "instanceClassName": "BattleLogic",
+    "context": "0x701e9a1000",
+    "contextClass": "0x74f390a3e0",
+    "contextClassName": "CLevelContext",
+    "word5cc": 7,
+    "byte600": 1,
+    "byte618": 1,
+    "sourceMengJingPredicate": false,
+    "sourceSoulGrowPredicate": true
+  },
+  "fixtures": [
+    {
+      "word5cc": 7,
+      "byte600": 1,
+      "byte618": 1,
+      "isSoulGrow": true,
+      "isMengJingZhouHuiMap": false
+    },
+    {
+      "word5cc": 7,
+      "byte600": 0,
+      "byte618": 0,
+      "isSoulGrow": false,
+      "isMengJingZhouHuiMap": false
+    },
+    {
+      "word5cc": 7,
+      "byte600": 1,
+      "byte618": 0,
+      "isSoulGrow": true,
+      "isMengJingZhouHuiMap": false
+    },
+    {
+      "word5cc": 7,
+      "byte600": 0,
+      "byte618": 1,
+      "isSoulGrow": true,
+      "isMengJingZhouHuiMap": false
+    },
+    {
+      "word5cc": 90004,
+      "byte600": 0,
+      "byte618": 0,
+      "isSoulGrow": false,
+      "isMengJingZhouHuiMap": true
+    },
+    {
+      "word5cc": 90004,
+      "byte600": 255,
+      "byte618": 0,
+      "isSoulGrow": true,
+      "isMengJingZhouHuiMap": true
+    }
+  ],
+  "selectedProfileKey": "4:soulGrow",
+  "selectedMode": {
+    "isMengJingZhouHuiMap": false,
+    "isSoulGrow": true,
+    "source": {
+      "url": "/reference/native-hud-overhead/monster-mode-current.json",
+      "captureSummarySha256": "9e90d9901f7b8f05c937dda7a52460913cc84e2a2adbab04cf28ca99893545f4",
+      "qualification": "Captured context fields interpreted by the original source getters; actual virtual/hotfix dispatch is not observed."
+    }
+  },
+  "source": [
+    {
+      "rva": "0x6988978",
+      "length": 32,
+      "bytesHex": "080058396800003420008052c0035fd6086058391f010071e0079f1ac0035fd6",
+      "sha256": "508bc2e867abc1b56d2c33b903f168ca114a800acf01aa9c39af2cd27a7b2caf"
+    },
+    {
+      "rva": "0x6988998",
+      "length": 32,
+      "bytesHex": "08cc45b989f28b522900a0721f01096be0179f1ac0035fd608c849b91f090071",
+      "sha256": "7d3c7f399f306c5b227d90787d008cbfcf66c30a04cfc73f05cf4a4019638052"
+    }
+  ],
+  "profile": {
+    "path": "src/native-monster-overhead-mode-profile.ts",
+    "sha256": "f04306890abb5d58104b1c85fe2a8a837c21d1369ea0a4909664e27ff2621b2f"
+  },
+  "admission": {
+    "sourceGetterInputs": true,
+    "ordinarySourceModePolicy": true,
+    "actualVirtualDispatchObserved": false,
+    "activeHudPrefabObserved": false
+  },
+  "limits": [
+    "Captured singleton chain used the already existing object; no lazy initializer or getter was invoked in the native process.",
+    "The current source predicates select non-MengJing/SoulGrow. No map-name, monster-grade or filename inference selects this mode.",
+    "The browser explicitly applies the unchanged-source mode policy; runtime virtual/hotfix overrides and live mode changes remain outside this captured profile.",
+    "This mode selection does not admit visibility, multibar HP resolution, tint, fade, materials or final raster parity."
+  ]
+}

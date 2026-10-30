@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "codeVersion": "12.1.1.6",
+  "scope": "Exact original Tick/Duration first-entry boundary underfreshprevious0,validordinary5000msActionandnon-networkconditions",
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/hou-yi-passive-zero-startup.json",
+      "sha256": "a3f2a53a59581a3bf40e85d98a67566eaf8381dfa24550c355bfa81f7418235e"
+    },
+    {
+      "url": "/reference/native-combat/hou-yi-strengthened-projectiles.json",
+      "sha256": "e0d467b456d0de318ce701db704b2cbe74adc57956f07950f24f2854dee00fb0"
+    },
+    {
+      "url": "/reference/native-combat/basic-attack-cycle.json",
+      "sha256": "5cce9131f2a369e22b7afd1ebbedd9bfd0182070ef6c60c87f92e185f6ccb5c9"
+    }
+  ],
+  "fixtures": [
+    {
+      "eventFamily": "Tick",
+      "startMs": 0,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 199,
+      "events": [],
+      "authoredEventStartMs": 200,
+      "actionLengthMs": 5000,
+      "sourceTrackPreviousMs": 0
+    },
+    {
+      "eventFamily": "Tick",
+      "startMs": 0,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 200,
+      "events": [],
+      "authoredEventStartMs": 200,
+      "actionLengthMs": 5000,
+      "sourceTrackPreviousMs": 0
+    },
+    {
+      "eventFamily": "Tick",
+      "startMs": 0,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 201,
+      "events": [
+        [
+          "enter",
+          201
+        ]
+      ],
+      "authoredEventStartMs": 200,
+      "actionLengthMs": 5000,
+      "sourceTrackPreviousMs": 0
+    },
+    {
+      "eventFamily": "Tick",
+      "startMs": 0,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 0,
+      "events": [],
+      "authoredEventStartMs": 0,
+      "actionLengthMs": 5000,
+      "sourceTrackPreviousMs": 0
+    },
+    {
+      "eventFamily": "Tick",
+      "startMs": 0,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 1,
+      "events": [
+        [
+          "enter",
+          1
+        ]
+      ],
+      "authoredEventStartMs": 0,
+      "actionLengthMs": 5000,
+      "sourceTrackPreviousMs": 0
+    },
+    {
+      "eventFamily": "Duration",
+      "startMs": 0,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 132,
+      "events": [],
+      "authoredEventStartMs": 132,
+      "actionLengthMs": 5000,
+      "sourceTrackPreviousMs": 0
+    },
+    {
+      "eventFamily": "Duration",
+      "startMs": 0,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 133,
+      "events": [
+        [
+          "enter",
+          133
+        ],
+        [
+          "update",
+          1
+        ]
+      ],
+      "authoredEventStartMs": 132,
+      "actionLengthMs": 5000,
+      "sourceTrackPreviousMs": 0
+    }
+  ],
+  "conclusion": {
+    "tickStart200": "current199false,current200false,current201enters;firstentryrequirescurrent>200 inthisordinaryprofile",
+    "fanoutTickStart0": "current0false,current1enters",
+    "durationStart132": "current132false,current133entersandordinaryupdatesrelative1",
+    "notIntegerPlusOneClock": "201isfirsteligibleintegeronlyifasked;actualmanagerclockcanjumpfrom198to264. Do notschedulewalltime201orclampovershoot.",
+    "alreadyEntered": "ThisdoesnotchangeinclusiveDurationendboundaryoractiveeventupdates;itisthefirstenterdecision."
+  },
+  "code": [
+    {
+      "rva": "0x2d1f39c",
+      "length": 916,
+      "bytesHex": "ff8301d1fe1300f9f85f03a9f65704a9f44f05a9081840b9f303012af50300aa16700091097d1e5369000035e80316aa02000014c80240f9080140f9083140b91f01136bcc190054f40315aa970e45f888025cf8ea0e40f90bad41394a0940f958a941396b0f003449000034d60240f9c00240f9a96e40b90a3040b95f01136b6a0000543f010a6bcd000054eb2241b97f010a6b4c0600547f01136b0c0600547804003408b1413928040034c8e900b00900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00317aa2200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9080040f9e10314aa085940f900013fd648f500d0a0d20091e10316aa08a544f900013fd6c00240f9a96e40b90a3040b9083440b908010a0b1f01136b2a0e00543f01086bec0d005448f500d0b7d20091e00317aae10316aa08dd44f900013fd61f040031e00c005498040034a80a40f908b1413928040034c8e900b0b82a40f90900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00318aa4200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9e10314aa080040f9086140f900013fd648f500d0e00317aae10316aa08b544f900013fd63600001449000034d60240f9c00240f9093040b93f01136b8a000054aa6e40b95f01096bcd000054ea2241b95f01096b8c0500545f01136b4c0500547804003408b1413928040034c8e900b00900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00317aa6200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9080040f9e10314aa085940f900013fd628008052a8f20139a83640b9093900123f05007121020054a98e43f8087d1e531f010071a802899a000140f9083040b91f01136b8d000054890240f9292141b93301130b090040f96202084be10314aa286940f900013fd6f44f45a9f65744a9f85f43a9fe1340f9ff830191c0035fd6",
+      "sha256": "b89e0617b8319f8104c7f90c77be7af582c997cfa6dfb792ea5b60604fcbdbc0"
+    }
+  ],
+  "fixtureContract": {
+    "originalCompleteRunner": true,
+    "stubs": [
+      "evententer/updatecallbacksrecorded",
+      "activeDurationvectorappendprepared"
+    ],
+    "freshTrackPrevious": 0,
+    "actionLength": 5000,
+    "targetCalls": 0
+  },
+  "limits": [
+    "SourceActionlength5000exceedseachstart;specialeventatwholeactionendcanfollowanotherbranch.",
+    "ValidselectedTrackandnon-network/noexternalconditionsareprepared;actualSpawnBulletbirthorcallbackadmissionnotobserved.",
+    "SourceActionrateandintegerlogicalmanagerclockremainseparatefromauthoredfirsteligiblethreshold."
+  ]
+}

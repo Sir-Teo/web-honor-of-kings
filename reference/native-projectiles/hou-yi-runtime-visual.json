@@ -1,0 +1,713 @@
+{
+  "schemaVersion": 1,
+  "authority": "Historical authorized guarded ADB UI gestures plus bounded source-bound procfs observations; no hooks, native function calls, process writes or frozen snapshot.",
+  "versionScope": {
+    "offlineResourcesAndCode": "original12.1.1.6",
+    "runtime": "same installed APK with publisher7 resource overlay; live asset byte equality to original6 not asserted",
+    "context": "Solo training HouYi169, host generation14; AI/waves previously disabled, existing loadout/buffs not reset"
+  },
+  "dependencies": {
+    "hou-yi-basic-visual": {
+      "url": "/reference/native-projectiles/hou-yi-basic-visual.json",
+      "sha256": "94fdc4055369a56aa20509a7dbb42ec20c4a68ec56b9dae7f1e506d60bd9e31a"
+    },
+    "hou-yi-particle-scaling-script": {
+      "url": "/reference/native-projectiles/hou-yi-particle-scaling-script.json",
+      "sha256": "94a620739df46d8b7a192e49a8f605b8a9b0fb4068d23bbe48462ae64c0f1fae"
+    },
+    "hou-yi-particle-color": {
+      "url": "/reference/native-projectiles/hou-yi-particle-color.json",
+      "sha256": "ad3b21deff3a3ce70e5a06048f8079ae389f89f195b8ad6d8011840c306444ab"
+    },
+    "angela-s3-instance-arithmetic": {
+      "url": "/reference/native-projectiles/angela-s3-instance-arithmetic.json",
+      "sha256": "3e56bd5d3afd7d11d09a65b1012d1d952b0cd0cb5246e0592abb2e6594d53ade"
+    },
+    "angela-s1-local-particle": {
+      "url": "/reference/native-projectiles/angela-s1-local-particle.json",
+      "sha256": "8b619e5d9b62dbb1f63945ed17df48ea8e8543817305ea8c6cef234a944be14a"
+    }
+  },
+  "il2cppSha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86",
+  "poolIdentity": {
+    "singletonMethodInfoCellRva": "0xf200e50",
+    "pool": "0x730b752d00",
+    "usingMapFieldOffset": 56,
+    "dictionaryView": "0x730b758d60",
+    "underlyingDictionary": "0x730b757780",
+    "keyAlgorithm": "source-bound current CResource handler JavaHashCodeIgnoreCaseInt64, ASCII lowercase/31 multiply-add wrapping64",
+    "logicalPath": "prefab_skill_effects/hero_skill_effects/169_houyi/houyi_fly_01_lod4",
+    "keyLittleEndian": "1edc61bee4d235a6",
+    "selectedListView": "0x703a2b65d0",
+    "selectedUnderlyingList": "0x70bdfe9120",
+    "retainedLod4GraphIdentity": "8c73899b9e1aae43:4606257069876137403",
+    "liveSerializedFileByteEqualityProved": false
+  },
+  "observed": {
+    "smallPageSample": {
+      "requestStart": 1793239304.0116181,
+      "requestEnd": 1793239304.074175,
+      "hostRequestDurationSeconds": 0.06255674362182617,
+      "sha256": "02875394de838b2ecf6a0d07f141ca9f36fae0e43750359dceb76d02e9527ee8",
+      "sourceNativePointers": [
+        {
+          "native": 485896353872,
+          "data": 485896356896,
+          "state": 485896354096,
+          "fields": {
+            "x": 485896361888,
+            "y": 485896362064,
+            "z": 485896362240,
+            "rotation": 485896363952,
+            "size": 485896364128,
+            "color368": 485896364304,
+            "seed388": 485896364480,
+            "agePercent": 485896364656,
+            "reciprocalLifetime": 485896364832
+          },
+          "pageStart": 485896351744,
+          "length": 16384
+        },
+        {
+          "native": 485898210864,
+          "data": 485898212064,
+          "state": 485898206528,
+          "fields": {
+            "x": 485898207120,
+            "y": 485898210000,
+            "z": 485898207648,
+            "rotation": 485898205184,
+            "size": 485898205360,
+            "color368": 485898205536,
+            "seed388": 485898205712,
+            "agePercent": 485898205888,
+            "reciprocalLifetime": 485898206064
+          },
+          "pageStart": 485898203136,
+          "length": 12288
+        }
+      ],
+      "particles": [
+        {
+          "count": 2,
+          "x": [
+            0.0,
+            0.0
+          ],
+          "y": [
+            0.0,
+            0.0
+          ],
+          "z": [
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0
+          ],
+          "size": [
+            5.599999904632568,
+            5.599999904632568
+          ],
+          "color368": [
+            4282886655,
+            4282886655
+          ],
+          "seed388": [
+            3561174034,
+            3533000910
+          ],
+          "agePercent": [
+            46.048152923583984,
+            46.048152923583984
+          ],
+          "reciprocalLifetime": [
+            2.222222328186035,
+            2.222222328186035
+          ],
+          "matrix3c": [
+            -0.9980760812759399,
+            4.056062152812956e-10,
+            0.06200467050075531,
+            0.0,
+            -0.06200467050075531,
+            -1.1920928955078125e-07,
+            -0.9980760216712952,
+            0.0,
+            -4.056062152812956e-10,
+            -1.0000001192092896,
+            -1.1920928955078125e-07,
+            0.0,
+            14.470735549926758,
+            1.5700000524520874,
+            -14.958227157592773,
+            1.0
+          ],
+          "quaternion7c": [
+            -0.021932512521743774,
+            0.7067666053771973,
+            -0.7067666053771973,
+            -0.021932512521743774
+          ],
+          "scale154": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hierarchyScale148": [
+            0.8000001907348633,
+            0.8000001311302185,
+            0.8000001311302185
+          ]
+        },
+        {
+          "count": 0
+        }
+      ],
+      "qualification": "Both known source-derived particle allocation ranges were read as small aligned blocks in one bounded request. This reduces sequential mixing; concurrent engine mutation, distinct block read times and snapshot reuse remain possible. Not atomic or GPU draw confirmation."
+    },
+    "typedFieldBytes": {
+      "x": {
+        "address": "0x7121ae17a0",
+        "hex": "0000000000000000"
+      },
+      "y": {
+        "address": "0x7121ae1850",
+        "hex": "0000000000000000"
+      },
+      "z": {
+        "address": "0x7121ae1900",
+        "hex": "0000000000000000"
+      },
+      "rotation": {
+        "address": "0x7121ae1fb0",
+        "hex": "0000000000000000"
+      },
+      "size": {
+        "address": "0x7121ae2060",
+        "hex": "3333b3403333b340"
+      },
+      "color368": {
+        "address": "0x7121ae2110",
+        "hex": "ffa947ffffa947ff"
+      },
+      "seed388": {
+        "address": "0x7121ae21c0",
+        "hex": "123443d4ce5095d2"
+      },
+      "agePercent": {
+        "address": "0x7121ae2270",
+        "hex": "4f3138424f313842"
+      },
+      "reciprocalLifetime": {
+        "address": "0x7121ae2320",
+        "hex": "e4380e40e4380e40"
+      },
+      "cache3c": {
+        "address": "0x7121adf96c",
+        "hex": "ea817fbf00fcde2f9cf87d3d000000009cf87dbd000000b4e9817fbf0000000000fcdeaf010080bf000000b40000000022886741c3f5c83fe6546fc10000803f"
+      },
+      "cache7c": {
+        "address": "0x7121adf9ac",
+        "hex": "d0abb3bca8ee343fa8ee34bfd0abb3bc"
+      },
+      "cache148": {
+        "address": "0x7121adfa78",
+        "hex": "d0cc4c3fcfcc4c3fcfcc4c3f"
+      },
+      "cache154": {
+        "address": "0x7121adfa84",
+        "hex": "0000803f0000803f0000803f"
+      },
+      "scalerFields18_25": {
+        "address": "0x6f30d66be8",
+        "hex": "cdcc4c3f01000000cdcc4c3f0001"
+      }
+    },
+    "cachedParticleScaler": {
+      "className": "ParticleScaler",
+      "pointer": "0x6f30d66bd0",
+      "particleScale18": 0.800000011920929,
+      "alsoScaleGameobject1c": 1,
+      "currentScale20": 0.800000011920929,
+      "scriptGenerated24": 0,
+      "initialized25": 1,
+      "sourceIdentityDependency": "hou-yi-particle-scaling-script",
+      "qualification": "Exact cached IPooledMono component class reached through selected pool script. Native engine virtual script mapping itself is not executed or sampled."
+    },
+    "endpoints": {
+      "before": {
+        "root": "0x6ee72ab000",
+        "actor": "0x6ee8d00438",
+        "generation": 14,
+        "configId": 169,
+        "positionRawInt3": [
+          19190,
+          0,
+          -15253
+        ],
+        "interval58": [
+          66,
+          66
+        ],
+        "frameBracket": [
+          172685,
+          172703
+        ]
+      },
+      "after": {
+        "root": "0x6ee72ab000",
+        "actor": "0x6ee8d00438",
+        "generation": 14,
+        "configId": 169,
+        "positionRawInt3": [
+          13714,
+          0,
+          -15520
+        ],
+        "interval58": [
+          66,
+          66
+        ],
+        "frameBracket": [
+          188269,
+          188309
+        ]
+      }
+    }
+  },
+  "sourceCode": [
+    {
+      "name": "source singleton user",
+      "rva": "0x6a4cc14",
+      "sha256": "2f4e37986642272d3678c238195b501a9e14910a39ac1e3256753567fa6207cd",
+      "bytesHex": "c02a47f9e89240f900013fd6686240f9480500b4f50300aa02fb46f9296345f9e00308aae103142a20013fd6d50400b4e10300aa48d341f9e00315aae2031faa",
+      "assembly": [
+        "6a4cc14: ldr x0, [x22, #0xe50]",
+        "6a4cc18: ldr x8, [x23, #0x120]",
+        "6a4cc1c: blr x8",
+        "6a4cc20: ldr x8, [x19, #0xc0]",
+        "6a4cc24: cbz x8, #0x6a4cccc",
+        "6a4cc28: mov x21, x0",
+        "6a4cc2c: ldr x2, [x24, #0xdf0]",
+        "6a4cc30: ldr x9, [x25, #0xac0]",
+        "6a4cc34: mov x0, x8",
+        "6a4cc38: mov w1, w20",
+        "6a4cc3c: blr x9",
+        "6a4cc40: cbz x21, #0x6a4ccd8",
+        "6a4cc44: mov x1, x0",
+        "6a4cc48: ldr x8, [x26, #0x3a0]",
+        "6a4cc4c: mov x0, x21",
+        "6a4cc50: mov x2, xzr"
+      ]
+    },
+    {
+      "name": "singleton generic owner static return",
+      "rva": "0xd6490b0",
+      "sha256": "3e562b00129d6444f719683c17b7947f3b037be2a03b2d9d6a0043f53a4feada",
+      "bytesHex": "fd7bbea9f44f01a9fd030091011040f9f30300aa28d404910909403908014079281d103388000037e00301aab9c04294e10300aa346040f9800e41f8a00000b5e00314aa42008052a4b54294800240f908d404910909403908014079281d103348000037abc04294085c40f9080140f9880200b5611240f928d404910909403908014079281d103388000037e00301aaa0c04294e10300aa346040f9808e43f8a00000b5e00314aae20080528bb54294800240f968b500f0088d45f900013fd6",
+      "assembly": [
+        "d6490b0: stp x29, x30, [sp, #-0x20]!",
+        "d6490b4: stp x20, x19, [sp, #0x10]",
+        "d6490b8: mov x29, sp",
+        "d6490bc: ldr x1, [x0, #0x20]",
+        "d6490c0: mov x19, x0",
+        "d6490c4: add x8, x1, #0x135",
+        "d6490c8: ldrb w9, [x8, #2]",
+        "d6490cc: ldrh w8, [x8]",
+        "d6490d0: bfi w8, w9, #0x10, #8",
+        "d6490d4: tbnz w8, #0, #0xd6490e4",
+        "d6490d8: mov x0, x1",
+        "d6490dc: bl #0xe6f93c0",
+        "d6490e0: mov x1, x0",
+        "d6490e4: ldr x20, [x1, #0xc0]",
+        "d6490e8: ldr x0, [x20, #0x10]!",
+        "d6490ec: cbnz x0, #0xd649100",
+        "d6490f0: mov x0, x20",
+        "d6490f4: mov w2, #2",
+        "d6490f8: bl #0xe6f6788",
+        "d6490fc: ldr x0, [x20]",
+        "d649100: add x8, x0, #0x135",
+        "d649104: ldrb w9, [x8, #2]",
+        "d649108: ldrh w8, [x8]",
+        "d64910c: bfi w8, w9, #0x10, #8",
+        "d649110: tbnz w8, #0, #0xd649118",
+        "d649114: bl #0xe6f93c0",
+        "d649118: ldr x8, [x0, #0xb8]",
+        "d64911c: ldr x8, [x8]",
+        "d649120: cbnz x8, #0xd649170",
+        "d649124: ldr x1, [x19, #0x20]",
+        "d649128: add x8, x1, #0x135",
+        "d64912c: ldrb w9, [x8, #2]",
+        "d649130: ldrh w8, [x8]",
+        "d649134: bfi w8, w9, #0x10, #8",
+        "d649138: tbnz w8, #0, #0xd649148",
+        "d64913c: mov x0, x1",
+        "d649140: bl #0xe6f93c0",
+        "d649144: mov x1, x0",
+        "d649148: ldr x20, [x1, #0xc0]",
+        "d64914c: ldr x0, [x20, #0x38]!",
+        "d649150: cbnz x0, #0xd649164",
+        "d649154: mov x0, x20",
+        "d649158: mov w2, #7",
+        "d64915c: bl #0xe6f6788",
+        "d649160: ldr x0, [x20]",
+        "d649164: adrp x8, #0xecf8000",
+        "d649168: ldr x8, [x8, #0xb18]",
+        "d64916c: blr x8"
+      ]
+    },
+    {
+      "name": "pool resource-key construction",
+      "rva": "0x7b4b4c0",
+      "sha256": "33181595e67add1a25b5cfaf4257ec0920314c792da9675bace280d2e7f3b4c6",
+      "bytesHex": "55770390e00317aae1031faafc0f00b9a8f240f900013fd6567b03d0fc0300aa",
+      "assembly": [
+        "7b4b4c0: adrp x21, #0xea33000",
+        "7b4b4c4: mov x0, x23",
+        "7b4b4c8: mov x1, xzr",
+        "7b4b4cc: str w28, [sp, #0xc]",
+        "7b4b4d0: ldr x8, [x21, #0x1e0]",
+        "7b4b4d4: blr x8",
+        "7b4b4d8: adrp x22, #0xeab5000",
+        "7b4b4dc: mov x28, x0"
+      ]
+    },
+    {
+      "name": "pool selected using map getter",
+      "rva": "0x7b4b99c",
+      "sha256": "e410f33bba5b14e558a00e0e2ad7bb630dff711c36e9b25860778b5242759f7a",
+      "bytesHex": "ff0301d1fd7b01a9fd430091f65702a9f44f03a935e003b0f30301aaf40300aaa8527339e800003540b403b02100805200a01d913600805208cbae95b6523339801e40f9ff0700f9000200b448b403b0898f03d0e2230091e10313aa03b543f928d941f900013fd6f44f43a91f000072f65742a9fd7b41a9e80740f900119f9aff030191c0035fd620d3fc9000240491",
+      "assembly": [
+        "7b4b99c: sub sp, sp, #0x40",
+        "7b4b9a0: stp x29, x30, [sp, #0x10]",
+        "7b4b9a4: add x29, sp, #0x10",
+        "7b4b9a8: stp x22, x21, [sp, #0x20]",
+        "7b4b9ac: stp x20, x19, [sp, #0x30]",
+        "7b4b9b0: adrp x21, #0xf750000",
+        "7b4b9b4: mov x19, x1",
+        "7b4b9b8: mov x20, x0",
+        "7b4b9bc: ldrb w8, [x21, #0xcd4]",
+        "7b4b9c0: cbnz w8, #0x7b4b9dc",
+        "7b4b9c4: adrp x0, #0xf1d4000",
+        "7b4b9c8: mov w1, #1",
+        "7b4b9cc: add x0, x0, #0x768",
+        "7b4b9d0: mov w22, #1",
+        "7b4b9d4: bl #0xe6fe5f4",
+        "7b4b9d8: strb w22, [x21, #0xcd4]",
+        "7b4b9dc: ldr x0, [x20, #0x38]",
+        "7b4b9e0: str xzr, [sp, #8]",
+        "7b4b9e4: cbz x0, #0x7b4ba24",
+        "7b4b9e8: adrp x8, #0xf1d4000",
+        "7b4b9ec: adrp x9, #0xed3d000",
+        "7b4b9f0: add x2, sp, #8",
+        "7b4b9f4: mov x1, x19",
+        "7b4b9f8: ldr x3, [x8, #0x768]",
+        "7b4b9fc: ldr x8, [x9, #0x3b0]",
+        "7b4ba00: blr x8",
+        "7b4ba04: ldp x20, x19, [sp, #0x30]",
+        "7b4ba08: tst w0, #1",
+        "7b4ba0c: ldp x22, x21, [sp, #0x20]",
+        "7b4ba10: ldp x29, x30, [sp, #0x10]",
+        "7b4ba14: ldr x8, [sp, #8]",
+        "7b4ba18: csel x0, x8, xzr, ne",
+        "7b4ba1c: add sp, sp, #0x40",
+        "7b4ba20: ret ",
+        "7b4ba24: adrp x0, #0x15af000",
+        "7b4ba28: add x0, x0, #0x109"
+      ]
+    },
+    {
+      "name": "DictionaryView underlying lookup",
+      "rva": "0xe1d37b0",
+      "sha256": "593a8bd94dc81a99003b77c27d37e57e8be1919a17ce1d054cb88389a0b4f30d",
+      "bytesHex": "ff4301d1fd7b01a9fd430091f85f02a9f65703a9f44f04a9160440f9ff0700f9f60700b4f50301aa611040f9f40303aaf30302aa376040f9e30e4af8630000b4770040f90e000014e00317aa82028052e28b1494811240f9e80240f9386040f9170140f9030f4af8a30000b5e00318aa82028052d98b1494030340f9e2230091e00316aae10315aae0023fd6f60740f9",
+      "assembly": [
+        "e1d37b0: sub sp, sp, #0x50",
+        "e1d37b4: stp x29, x30, [sp, #0x10]",
+        "e1d37b8: add x29, sp, #0x10",
+        "e1d37bc: stp x24, x23, [sp, #0x20]",
+        "e1d37c0: stp x22, x21, [sp, #0x30]",
+        "e1d37c4: stp x20, x19, [sp, #0x40]",
+        "e1d37c8: ldr x22, [x0, #8]",
+        "e1d37cc: str xzr, [sp, #8]",
+        "e1d37d0: cbz x22, #0xe1d38cc",
+        "e1d37d4: mov x21, x1",
+        "e1d37d8: ldr x1, [x3, #0x20]",
+        "e1d37dc: mov x20, x3",
+        "e1d37e0: mov x19, x2",
+        "e1d37e4: ldr x23, [x1, #0xc0]",
+        "e1d37e8: ldr x3, [x23, #0xa0]!",
+        "e1d37ec: cbz x3, #0xe1d37f8",
+        "e1d37f0: ldr x23, [x3]",
+        "e1d37f4: b #0xe1d382c",
+        "e1d37f8: mov x0, x23",
+        "e1d37fc: mov w2, #0x14",
+        "e1d3800: bl #0xe6f6788",
+        "e1d3804: ldr x1, [x20, #0x20]",
+        "e1d3808: ldr x8, [x23]",
+        "e1d380c: ldr x24, [x1, #0xc0]",
+        "e1d3810: ldr x23, [x8]",
+        "e1d3814: ldr x3, [x24, #0xa0]!",
+        "e1d3818: cbnz x3, #0xe1d382c",
+        "e1d381c: mov x0, x24",
+        "e1d3820: mov w2, #0x14",
+        "e1d3824: bl #0xe6f6788",
+        "e1d3828: ldr x3, [x24]",
+        "e1d382c: add x2, sp, #8",
+        "e1d3830: mov x0, x22",
+        "e1d3834: mov x1, x21",
+        "e1d3838: blr x23",
+        "e1d383c: ldr x22, [sp, #8]"
+      ]
+    },
+    {
+      "name": "CResource key handler forwarding",
+      "rva": "0x6d5ff4c",
+      "sha256": "91241006d0d76ef2e14df9854546b53692826028c38e48c1298b55391b760b7a",
+      "bytesHex": "fd7bbda9f50b00f9fd030091f44f02a9744c04b0f30300aa88d24939e8010035c02504b02100805200803591350080529e79e695802104b02100805200a01b919a79e695e0ff03b021008052006008919679e69595d20939e8f90390e00313aae1031faa084143f900013fd6c0000036f44f42a9e0031faaf50b40f9fd7bc3a8c0035fd6f4ff03b0800e41f908e040b968000035481de795800e41f9882104b0095c40f9087543f9340140f90ae140b96a000035e00308aa3f1de795c825049009e303f0e00313aae10314aaf44f42a902b146f9237d43f9f50b40f9fd7bc3a860001fd6",
+      "assembly": [
+        "6d5ff4c: stp x29, x30, [sp, #-0x30]!",
+        "6d5ff50: str x21, [sp, #0x10]",
+        "6d5ff54: mov x29, sp",
+        "6d5ff58: stp x20, x19, [sp, #0x20]",
+        "6d5ff5c: adrp x20, #0xf6ec000",
+        "6d5ff60: mov x19, x0",
+        "6d5ff64: ldrb w8, [x20, #0x274]",
+        "6d5ff68: cbnz w8, #0x6d5ffa4",
+        "6d5ff6c: adrp x0, #0xf218000",
+        "6d5ff70: mov w1, #1",
+        "6d5ff74: add x0, x0, #0xd60",
+        "6d5ff78: mov w21, #1",
+        "6d5ff7c: bl #0xe6fe5f4",
+        "6d5ff80: adrp x0, #0xf190000",
+        "6d5ff84: mov w1, #1",
+        "6d5ff88: add x0, x0, #0x6e8",
+        "6d5ff8c: bl #0xe6fe5f4",
+        "6d5ff90: adrp x0, #0xed5c000",
+        "6d5ff94: mov w1, #1",
+        "6d5ff98: add x0, x0, #0x218",
+        "6d5ff9c: bl #0xe6fe5f4",
+        "6d5ffa0: strb w21, [x20, #0x274]",
+        "6d5ffa4: adrp x8, #0xec9b000",
+        "6d5ffa8: mov x0, x19",
+        "6d5ffac: mov x1, xzr",
+        "6d5ffb0: ldr x8, [x8, #0x680]",
+        "6d5ffb4: blr x8",
+        "6d5ffb8: tbz w0, #0, #0x6d5ffd0",
+        "6d5ffbc: ldp x20, x19, [sp, #0x20]",
+        "6d5ffc0: mov x0, xzr",
+        "6d5ffc4: ldr x21, [sp, #0x10]",
+        "6d5ffc8: ldp x29, x30, [sp], #0x30",
+        "6d5ffcc: ret ",
+        "6d5ffd0: adrp x20, #0xed5c000",
+        "6d5ffd4: ldr x0, [x20, #0x218]",
+        "6d5ffd8: ldr w8, [x0, #0xe0]",
+        "6d5ffdc: cbnz w8, #0x6d5ffe8",
+        "6d5ffe0: bl #0xe727500",
+        "6d5ffe4: ldr x0, [x20, #0x218]",
+        "6d5ffe8: adrp x8, #0xf190000",
+        "6d5ffec: ldr x9, [x0, #0xb8]",
+        "6d5fff0: ldr x8, [x8, #0x6e8]",
+        "6d5fff4: ldr x20, [x9]",
+        "6d5fff8: ldr w10, [x8, #0xe0]",
+        "6d5fffc: cbnz w10, #0x6d60008",
+        "6d60000: mov x0, x8",
+        "6d60004: bl #0xe727500",
+        "6d60008: adrp x8, #0xf218000",
+        "6d6000c: adrp x9, #0xe9c3000",
+        "6d60010: mov x0, x19",
+        "6d60014: mov x1, x20",
+        "6d60018: ldp x20, x19, [sp, #0x20]",
+        "6d6001c: ldr x2, [x8, #0xd60]",
+        "6d60020: ldr x3, [x9, #0x6f8]",
+        "6d60024: ldr x21, [sp, #0x10]",
+        "6d60028: ldp x29, x30, [sp], #0x30",
+        "6d6002c: br x3"
+      ]
+    },
+    {
+      "name": "Java64 ignore ASCII case key loop",
+      "rva": "0x7b56624",
+      "sha256": "a7b8e94ba41f5016d479722f6857eede168f2b901a769f671f65fa32ebd2cd68",
+      "bytesHex": "fd7bbca9f85f01a9fd030091f65702a9f44f03a9d6df03d0f503022af403012af30300aac8627b39e8000035009003f0210080520020389137008052e59fae95d7623b39b30500b4089003f0760a40b9000547f908e040b948000035a043af95c88a03d0e003162ae103152ae2031faa084942f900013fd61f0400710b030054f503002a947eb40a9f02006b82020054f6031faa378a03b0d8fc9f52e81644f9e00313aae103142ae2031faa00013fd6096c01510a800011c8ea7bd3940600111f23296b080116cb09808a1abf02146b1621298b41feff5402000014f6031faae00316aaf44f43a9f65742a9f85f41a9fd7bc4a8c0035fd6c0d2fcb000240491c903ad95fd7bbca9",
+      "assembly": [
+        "7b56624: stp x29, x30, [sp, #-0x40]!",
+        "7b56628: stp x24, x23, [sp, #0x10]",
+        "7b5662c: mov x29, sp",
+        "7b56630: stp x22, x21, [sp, #0x20]",
+        "7b56634: stp x20, x19, [sp, #0x30]",
+        "7b56638: adrp x22, #0xf750000",
+        "7b5663c: mov w21, w2",
+        "7b56640: mov w20, w1",
+        "7b56644: mov x19, x0",
+        "7b56648: ldrb w8, [x22, #0xed8]",
+        "7b5664c: cbnz w8, #0x7b56668",
+        "7b56650: adrp x0, #0xed59000",
+        "7b56654: mov w1, #1",
+        "7b56658: add x0, x0, #0xe08",
+        "7b5665c: mov w23, #1",
+        "7b56660: bl #0xe6fe5f4",
+        "7b56664: strb w23, [x22, #0xed8]",
+        "7b56668: cbz x19, #0x7b5671c",
+        "7b5666c: adrp x8, #0xed59000",
+        "7b56670: ldr w22, [x19, #8]",
+        "7b56674: ldr x0, [x8, #0xe08]",
+        "7b56678: ldr w8, [x0, #0xe0]",
+        "7b5667c: cbnz w8, #0x7b56684",
+        "7b56680: bl #0xe727500",
+        "7b56684: adrp x8, #0xecb0000",
+        "7b56688: mov w0, w22",
+        "7b5668c: mov w1, w21",
+        "7b56690: mov x2, xzr",
+        "7b56694: ldr x8, [x8, #0x490]",
+        "7b56698: blr x8",
+        "7b5669c: cmp w0, #1",
+        "7b566a0: b.lt #0x7b56700",
+        "7b566a4: mov w21, w0",
+        "7b566a8: bic w20, w20, w20, asr #31",
+        "7b566ac: cmp w20, w0",
+        "7b566b0: b.hs #0x7b56700",
+        "7b566b4: mov x22, xzr",
+        "7b566b8: adrp x23, #0xec9b000",
+        "7b566bc: mov w24, #0xffe6",
+        "7b566c0: ldr x8, [x23, #0x828]",
+        "7b566c4: mov x0, x19",
+        "7b566c8: mov w1, w20",
+        "7b566cc: mov x2, xzr",
+        "7b566d0: blr x8",
+        "7b566d4: sub w9, w0, #0x5b",
+        "7b566d8: add w10, w0, #0x20",
+        "7b566dc: lsl x8, x22, #5",
+        "7b566e0: add w20, w20, #1",
+        "7b566e4: cmp w24, w9, uxth",
+        "7b566e8: sub x8, x8, x22",
+        "7b566ec: csel w9, w0, w10, hi",
+        "7b566f0: cmp w21, w20",
+        "7b566f4: add x22, x8, w9, uxth",
+        "7b566f8: b.ne #0x7b566c0",
+        "7b566fc: b #0x7b56704",
+        "7b56700: mov x22, xzr",
+        "7b56704: mov x0, x22",
+        "7b56708: ldp x20, x19, [sp, #0x30]",
+        "7b5670c: ldp x22, x21, [sp, #0x20]",
+        "7b56710: ldp x24, x23, [sp, #0x10]",
+        "7b56714: ldp x29, x30, [sp], #0x40",
+        "7b56718: ret ",
+        "7b5671c: adrp x0, #0x15af000",
+        "7b56720: add x0, x0, #0x109",
+        "7b56724: bl #0xe697648",
+        "7b56728: stp x29, x30, [sp, #-0x40]!"
+      ]
+    },
+    {
+      "name": "cached particle renderer array getter",
+      "rva": "0x7b5f9b0",
+      "sha256": "71a97755ff3a9b37ba5d474e840460ec917ea7eb409e542e22162b4c57b6a887",
+      "bytesHex": "fd7bbea9f30b00f9fd030091f30300aa08804339c8000035a87a03d0e00313aae1031faa081546f900013fd6607640f9f30b40f9fd7bc2a8c0035fd6",
+      "assembly": [
+        "7b5f9b0: stp x29, x30, [sp, #-0x20]!",
+        "7b5f9b4: str x19, [sp, #0x10]",
+        "7b5f9b8: mov x29, sp",
+        "7b5f9bc: mov x19, x0",
+        "7b5f9c0: ldrb w8, [x0, #0xe0]",
+        "7b5f9c4: cbnz w8, #0x7b5f9dc",
+        "7b5f9c8: adrp x8, #0xeab5000",
+        "7b5f9cc: mov x0, x19",
+        "7b5f9d0: mov x1, xzr",
+        "7b5f9d4: ldr x8, [x8, #0xc28]",
+        "7b5f9d8: blr x8",
+        "7b5f9dc: ldr x0, [x19, #0xe8]",
+        "7b5f9e0: ldr x19, [sp, #0x10]",
+        "7b5f9e4: ldp x29, x30, [sp], #0x20",
+        "7b5f9e8: ret "
+      ]
+    }
+  ],
+  "captures": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-vfx-runtime/attack-pages-a/pages-00.bin",
+      "sha256": "02875394de838b2ecf6a0d07f141ca9f36fae0e43750359dceb76d02e9527ee8",
+      "bytes": 28672
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-vfx-runtime/attack-pages-a/pages-00.bin.json",
+      "sha256": "c71b2e9fdf7df41f40dc476253664a848b6b6927b236955b8ab5bc65c3d433e4",
+      "bytes": 2696
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-vfx-runtime/pool-anchor-a/result.json",
+      "sha256": "875a2b49211d5b84284e109f1aa7fa3a68a34f1e81a194ad8ce2bc7d889cc935",
+      "bytes": 1673
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-vfx-runtime/pool-selected-a/keys.json",
+      "sha256": "addb40ccdedd8a622e117a47dd516f127ac3752285a9377e82a966960f80e6e9",
+      "bytes": 29148
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-vfx-runtime/resource-key-a/resource-delegate.bin",
+      "sha256": "7d60269a8df86bfc7860ae4fe3289eea4b2db34d4fb6be447b0b2d90b729ebc0",
+      "bytes": 80
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-vfx-runtime/attack-samples-b/samples.json",
+      "sha256": "a4aecdded40ae05bcc51711f93e836cd407ff9caf7bedff1ddff06eecf37e3d4",
+      "bytes": 4089
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-vfx-1028-a.json",
+      "sha256": "202710c3daa520d9c833997b86012e2343acb346d9c79015539b5cbf6cc6404a",
+      "bytes": 11557
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-vfx-end-1028-a.json",
+      "sha256": "0fcbd3a856e3074ef1e8121195fa2c3588e750c8f5d9314b5140d3c9851f394b",
+      "bytes": 11609
+    }
+  ],
+  "ui": {
+    "authorizedGestures": [
+      "training panel open",
+      "one Enemy Hero Dummy",
+      "left joystick1500ms",
+      "four bounded basic-attack holds10seconds",
+      "Other Dummies clear"
+    ],
+    "allTouchesReleased": true,
+    "dummyVisuallyAbsentAtEnd": true,
+    "dummyActorListAbsentProved": false,
+    "panelOpenAtEnd": true,
+    "screenshots": "/Users/teodev/Developer/hok-reference/browser-proof/hou-yi-vfx-end-1028-a.png",
+    "videos": [
+      "/Users/teodev/Developer/hok-reference/browser-proof/hou-yi-vfx-attack-1028-a.mp4",
+      "/Users/teodev/Developer/hok-reference/browser-proof/hou-yi-vfx-attack-1028-b.mp4",
+      "/Users/teodev/Developer/hok-reference/browser-proof/hou-yi-vfx-attack-1028-c.mp4"
+    ]
+  },
+  "corrections": [
+    "First sequential collector compared whole mutable ActorRoot header and failed its overly broad endpoint guard; raw receipts retained but no atomic state admitted. Subsequent collectors guard source pointer/generation/config/type.",
+    "ParticleData pointer is native ParticleSystem+38. Native+58 is separate system simulation/config state.",
+    "Channel368 is initial packed color. Earlier diagnostic388 named color was actually seed; it is explicitly corrected and never used as shader color.",
+    "Cached148 holds hierarchy scale approximately.8 here. Renderer cached154 is unit and particle size is5.6; applying148again would double-scale the conditional mode4 input."
+  ],
+  "admission": {
+    "sourceBoundLod4PoolIdentityObserved": true,
+    "typedParticleCountAndSizeObserved": true,
+    "cachedScale154UnitObserved": true,
+    "cachedParticleScalerFieldsObserved": true,
+    "oneAtomicCacheAndParticleSnapshot": false,
+    "activeGpuDrawObserved": false,
+    "actualAgeSourceSchedulerFullyProved": false,
+    "selectedOrdinaryVsStrengthenedAgeActionObserved": false,
+    "exactRootParentAttachmentObserved": false,
+    "liveOriginal6AssetBytesEqual": false
+  },
+  "limits": [
+    "Do not treat a count2 match before/after a long read as particle-generation identity. The tighter page sample remains concurrent and qualified.",
+    "The initial packed word is not final COLOR0; source ColorModule must still be evaluated and mesh color multiplication preserved.",
+    "Observed current cache matrix/quaternion is a source input fixture, not an instruction to place browser particles at this historical world location.",
+    "No screenshots were used to fit size, color, lifetime or transform. Missing global/material/GPU/ordinary producer qualifications remain."
+  ]
+}

@@ -1,0 +1,576 @@
+{
+  "schemaVersion": 1,
+  "scope": "Positive named SGW command ingress/deferred basic-controller branch; ordinary UI producer and actual range-request path remain unclosed",
+  "codeVersion": "12.1.1.6",
+  "dependency": {
+    "path": "public/reference/native-combat/attack-metric-profile.json",
+    "sha256": "93eca8bca412bff091d88898f72caa84b3033b068dc164fe2c2f0d3cc936b89d"
+  },
+  "il2cppSha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86",
+  "captures": {
+    "command-table-cell": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:09:54.558675+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffc884c8",
+        "length": 8,
+        "sha256": "df313dc2650d9864438959404e7b8efca7f22472bfe539517fedb060fc805eda",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command-table-cell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "b8a6c3ff72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:09:54.936935+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffc884c8",
+        "length": 8,
+        "sha256": "df313dc2650d9864438959404e7b8efca7f22472bfe539517fedb060fc805eda",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command-table-cell-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "command60-entry": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:09:54.687246+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffc3aa78",
+        "length": 16,
+        "sha256": "bd4ceb8606aea7531423634b476ee6cb7e5308d71812ca0fcddf3a5f2772e813",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-entry.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "08d0d7fe720000000000000000000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:09:54.813712+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffc3aa78",
+        "length": 16,
+        "sha256": "bd4ceb8606aea7531423634b476ee6cb7e5308d71812ca0fcddf3a5f2772e813",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-entry-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "command60-handler-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:10:04.423355+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffa85b18",
+        "length": 8,
+        "sha256": "50d81a51f18b764c582fa2e647474d135eb45a654badca00d93b6b99b444b879",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-handler-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "00cfd7fe72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:10:04.551852+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffa85b18",
+        "length": 8,
+        "sha256": "50d81a51f18b764c582fa2e647474d135eb45a654badca00d93b6b99b444b879",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-handler-slot-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "command60-body-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:10:14.427188+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffa85338",
+        "length": 8,
+        "sha256": "1a21194b98cc2cd31bb880cb4d7ddd619a58f5d0dcf8fc93350c0e969cecaf77",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-body-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "1407d7fe72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:10:14.556637+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffa85338",
+        "length": 8,
+        "sha256": "1a21194b98cc2cd31bb880cb4d7ddd619a58f5d0dcf8fc93350c0e969cecaf77",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-body-slot-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "command60-frame-factory-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:10:28.576761+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffa32370",
+        "length": 8,
+        "sha256": "42f8c34edbb66c821f6b13be3cb566dc890a22bf35a7352cfcfa588a0fca65bf",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-frame-factory-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "b82288fe72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:10:28.706430+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffa32370",
+        "length": 8,
+        "sha256": "42f8c34edbb66c821f6b13be3cb566dc890a22bf35a7352cfcfa588a0fca65bf",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-frame-factory-slot-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "command60-frame-pool": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:10:35.941591+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff8a8670",
+        "length": 16,
+        "sha256": "6f99cff91a8bf50ff10de4f6f2d0f3717174d1851fd3641cc3b92e958f57c9e7",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-frame-pool.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "481a93fe720000000000000000000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:10:36.074524+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff8a8670",
+        "length": 16,
+        "sha256": "6f99cff91a8bf50ff10de4f6f2d0f3717174d1851fd3641cc3b92e958f57c9e7",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-frame-pool-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "command60-frame-placement-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:10:42.396775+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffa3b198",
+        "length": 8,
+        "sha256": "4fee96c271076bdbe97c5488ede87083b422a881621448cbb707ba471b3bdbf6",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-frame-placement-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "341a93fe72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:10:42.693597+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffa3b198",
+        "length": 8,
+        "sha256": "4fee96c271076bdbe97c5488ede87083b422a881621448cbb707ba471b3bdbf6",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-frame-placement-slot-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "command60-frame-actual-ctor-cell": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:10:51.574424+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff8c2360",
+        "length": 8,
+        "sha256": "c4871eb6af0400aa03d9f7005086fee161b9cb806d9edf3cab54635bca10a3fe",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-frame-actual-ctor-cell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "14ff13fd72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:10:51.716258+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff8c2360",
+        "length": 8,
+        "sha256": "c4871eb6af0400aa03d9f7005086fee161b9cb806d9edf3cab54635bca10a3fe",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-frame-actual-ctor-cell-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "command60-frame-vtable": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:11:06.871897+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff4432d8",
+        "length": 112,
+        "sha256": "72bc5e0a695508ed364915c67085af5f6878910da9119c738d4004d79f27e9ad",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-frame-vtable.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "c4ff13fd72000000680014fd7200000050143eff72000000fcfd13fd720000001c143eff720000002cfe13fd72000000c8143eff72000000fc143eff7200000070153eff7200000080153eff7200000090153eff72000000a0153eff72000000b0153eff7200000008ff13fd72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:11:07.003923+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff4432d8",
+        "length": 112,
+        "sha256": "72bc5e0a695508ed364915c67085af5f6878910da9119c738d4004d79f27e9ad",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-frame-vtable-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "command60-frame-exec-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:11:23.384252+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff90c0c0",
+        "length": 8,
+        "sha256": "5935353870fc4e22fe160d0800a8a2d34f2d535ee77f44e22510972b670d6ab0",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-frame-exec-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "38fe13fd72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:11:23.514026+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff90c0c0",
+        "length": 8,
+        "sha256": "5935353870fc4e22fe160d0800a8a2d34f2d535ee77f44e22510972b670d6ab0",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-frame-exec-slot-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "command60-controller-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:11:23.648287+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9f02e0",
+        "length": 8,
+        "sha256": "d980d1f2f11038dce3111f87a96c8140a77cede3060b8c20b5220e88f854dd65",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-controller-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "5cfc44fe72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:11:23.774725+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9f02e0",
+        "length": 8,
+        "sha256": "d980d1f2f11038dce3111f87a96c8140a77cede3060b8c20b5220e88f854dd65",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/command60-controller-slot-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "component258-owner-init-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:12:23.201852+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff987908",
+        "length": 8,
+        "sha256": "c64eb6e7afbc5e670edddef28218224200df905e383c7ad0afbe751d073dfad0",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/component258-owner-init-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "10bcaafd72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T23:12:23.338387+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff987908",
+        "length": 8,
+        "sha256": "c64eb6e7afbc5e670edddef28218224200df905e383c7ad0afbe751d073dfad0",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/basic-input-route/component258-owner-init-slot-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    }
+  },
+  "code": [
+    {
+      "name": "command decoder",
+      "module": "GameCore",
+      "rva": "0x3eb6f00",
+      "bytesHex": "ffc300d1fe5701a9f44f02a9f30300aaa1010036680240f9fe5741a909410091690200f9496800b0f44f42a900054029030940b902314039249d41f9ffc3009180001fd6f403022a756800d05f04007240030054a83240f9e0330091e10313aae203142a2300805200013fd69f061e72a0020054a83240f9e0230091e10313aae203142a8300805200013fd69f061c7200020054a83240f9e0130091e10313aae203142a0302805200013fd674013037e2031f2a0c000014ff0f00b99f061e72a1fdff54ff0b00b99f061c7241feff54ff0700b9f4fe3736680240f902154038680200f9486800b0e30740b9e1034129089d41f900013fd6f44f42a9fe5741a9ffc30091c0035fd648680090038d45f960001fd6",
+      "sha256": "78784191ac4417f8b9b03fe99cba52115394e822f052ba5296ac99294391e1ff"
+    },
+    {
+      "name": "defer to frame command132",
+      "module": "GameCore",
+      "rva": "0x3eaa714",
+      "bytesHex": "ff4301d1fe5f02a9f65703a9f44f04a9285800b0096600d0f603002ae0031faaf303032af403022a08f947f9f503012a29b941f9170140f9e823009120013fd6e80740f98910805209610039e96300b01655022914650039131d00b9e80240f900d141f928c140f9e123009100013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f44f44a9f65743a9fe5f42a9ff430191c0035fd6",
+      "sha256": "c6a218c5cd3603395e78277fda3bd2dd806acdee3eb0dc5c80711086a8fd6f9b"
+    },
+    {
+      "name": "frame object factory",
+      "module": "GameCore",
+      "rva": "0x39bc2b8",
+      "bytesHex": "fe5fbda9f65701a9f44f02a9f30308aa688d00f0f40300aa081946f900013fd6298100d0488400d029c11991f50300aa084d40f9365d40a900013fd6688d00f0e40300aae00315aae10314aae20316aae30317aa08ed46f90504805200013fd60800eed27f7e00a9680a00f9800100b4e8840090f40300aa084143f9e00313aae10314aa00013fd6880e40b9680a00b9880a40b908050011880a00b9f44f42a9f65741a9fe5fc3a8c0035fd6",
+      "sha256": "15257ecc14ea272efb2675402c0efc877adcca377b3331895831de8de40e2ece"
+    },
+    {
+      "name": "actual frame placement",
+      "module": "GameCore",
+      "rva": "0x3a6ba34",
+      "bytesHex": "e00301aa817c00b021800d910204805217019417488800d002cd40f940001fd6",
+      "sha256": "100cd9191e270a04c3c2e645a74629565995d3e3ac58c7065c9ef575dae13834"
+    },
+    {
+      "name": "actual constructor",
+      "module": "GameCore",
+      "rva": "0x2279f14",
+      "bytesHex": "fe0f1ef8f44f01a9683901d0f30300aa08a13c911f0800b9080000f9d7c7f397683901f07f0e00b908c10291680200f9e00313aad1c7f397e81701d07f0a00f9080131917f620039680200f9e00313aacac7f3972818019008610b91680200f9e00313aac5c7f397f44f41a9fe0742f8c0035fd6",
+      "sha256": "707eea99ee2afd307faa8f53d224999c3c8c1b98f998b685884515fe66bc719c"
+    },
+    {
+      "name": "frame execution",
+      "module": "GameCore",
+      "rva": "0x2279e38",
+      "bytesHex": "fe57bea9f44f01a9a83e01b0f30301aaf40300aa01640091c0019052084545f92016a07200013fd6a83901d0e94901f008f947f9811640b9080140f9080140f900e941f9281144f900013fd6080040f9a80300b4090d40b9f50300aa0a0840b93f010a6b01030054096d40f9c90200b42a0d40b908e140b95f01086b41020054884501b020ad40f9831e40b9e10313aa82664039087141f900013fd640010036a80240f9e10313aaf44f41a9086d40f900ad40f9080040f9026541f9fe57c2a840001fd6f44f41a9fe57c2a8c0035fd6",
+      "sha256": "d5e0e294570e915fbf2b0578149fd7c492b3eace5b48f3d4888cf1685f683077"
+    },
+    {
+      "name": "controller command acceptance",
+      "module": "GameCore",
+      "rva": "0x3589c5c",
+      "bytesHex": "ff0301d1fe5f01a9f65702a9f44f03a9f40300aa28a600b0f70300aaa0028052f30301aa002ca072890e41f8080945f9f503032af603022a21d1009100013fd6c81e00121f150071c00300541f11007121050054e80240f9e00317aa08ed40f900013fd6e80300aa000040f9601200b4090c40b9080940b93f01086be111005408ab00b0e103152a082147f900013fd628a100d089ae00d0e2230091e10314aa08f947f9f50b00b9080140f9080140f900f541f9289145f900013fd67f000014e80240f9e00317aa08ed40f900013fd6080040f9280f00b4090d40b90a0840b93f010a6ba10e005420008052156100b973000014df1e0072c0040054e85240b91f05007120040054e8b240f9a80100b4090d40b9ea6a41b93f010a6b21010054690240f90a1140b9291140b95f01096b81000054086140391f11027161020054880240f908b940f9002141f9400100b4090c40b9084942b93f01086bc1000054680240f9a9b300b0011140b928a545f900013fd608ad00b0e00317aa08f941f900013fd660020036e0031f2a4c00001408a600f0e00314aa08dd44f900013fd6e80300aa000040f9a0faffb4090c40b9080940b93f01086b21faff5468b100d0e1031f2a08c147f900013fd6ccffff17df1e007200050054e80240f9e00317aa08ed40f900013fd6f70300aa000040f9600200b4080c40b9e90a40b91f01096be1010054c8260051081d00121ff50371e800005408ab00b0e103152a22008052080947f900013fd6e00240f908ab00b0e103162a084147f900013fd6880240f908b940f9002d41f9800300b4090c40b9086142b93f01086b01030054080040f9e10313aae203162a083940f900013fd612000014880240f908b940f9002d41f9200100b4090c40b9086142b93f01086ba1000054080040f9e10313aa083d40f900013fd6e80240f9e00317aae10313aa086941f900013fd620008052f44f43a9f65742a9fe5f41a9ff030191c0035fd6",
+      "sha256": "b0441f6e5d11788b7cb2c88a892de58258ce5cc6208e8773402fd41a06a6185b"
+    },
+    {
+      "name": "component258 owner factoryselection",
+      "module": "GameCore",
+      "rva": "0x2be5c10",
+      "bytesHex": "ff8301d1fe1b00f9f65704a9f44f05a9280040f9681700b4090d40b9f30301aa2a0840b93f010a6bc1160054085940b9f40300aa08011e321f1100710103005468fc0090e0031faa09f546f9e803009120013fd60800eed2f50340f9ffff01a9e81700f9d50400b4a80e40b9e90b40b91f01096b21040054e083c03cf60315aaf50f00f9e003823ca80a40b908050011a80a00b9e82340b91b00001468fc0090e0031faa09ed46f9e803009120013fd60800eed2f50340f9ffff01a9e81700f9",
+      "sha256": "d4c7c8300533404bdafd7d83644fe9554383d3e75d0b078ae22d604b64cbe44c"
+    },
+    {
+      "name": "named SGW packet writer",
+      "module": "IL2CPP",
+      "rva": "0x4de50c8",
+      "bytesHex": "fd7bbca9f85f01a9fd030091f65702a9f44f03a9d74805b0f403032af303022af503012af603002ae8a2473968010035802005f0210080520080329138008052442a9a95601e05902100805200601191402a9a95f8a20739882005f0e9f604b0005146f9284545f900013fd6e00600b488de04f0e1031faa089d41f900013fd6a0050036781e0590002f42f908e040b968000035202a9a95002f42f9085c40f9173140f9970500b4e00240f908d404910909403908014079281d103368007837062a9a95e00240f9088857a9e00317aa8102805200013fd688078052155001291340003908580029082f42f9085d40f9133140f9730300b4600240f908d404910909403908014079281d103368007837f2299a95600240f9028458a9e00313aaf44f43a9f65742a9f85f41a9fd7bc4a840001fd6f44f43a9f65742a9f85f41a9fd7bc4a8c0035fd6403efed000240491e8299a954039feb000000e91e5299a95c03bfef000641491e2299a95",
+      "sha256": "c39587b1464d0aa38ba0e829bcf6b54b7608b4795b03396276079978daaba12a"
+    },
+    {
+      "name": "button manager frame command construction",
+      "module": "IL2CPP",
+      "rva": "0x62e4cc4",
+      "bytesHex": "a81e0012b55004d01f1d0071600000541f05007121030054483604f085424339e0430091e10316aae2031f2ae3031f2a08dd41f9e4031f2ae603132ae703132aff0300f900013fd6c8530490",
+      "sha256": "6e6a65a45f97971a094ba3e2b1a3abc6df96ca30efef7999ba725347f08c64bd"
+    }
+  ],
+  "packetFixtures": [
+    {
+      "inputArgsUnsigned": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "packetHex": "3c00000000000000010000000000000000000000",
+      "decodedArgsUnsigned": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "readerAdvancedBytes": 16
+    },
+    {
+      "inputArgsUnsigned": [
+        123,
+        456,
+        1,
+        789
+      ],
+      "packetHex": "3c0000007b000000c80100001503000001000000",
+      "decodedArgsUnsigned": [
+        123,
+        456,
+        1,
+        789
+      ],
+      "readerAdvancedBytes": 16
+    },
+    {
+      "inputArgsUnsigned": [
+        2147483647,
+        4294967295,
+        255,
+        2147483648
+      ],
+      "packetHex": "3c000000ffffff7fffffffff00000080ff000000",
+      "decodedArgsUnsigned": [
+        2147483647,
+        4294967295,
+        255,
+        2147483648
+      ],
+      "readerAdvancedBytes": 16
+    }
+  ],
+  "fixtureContract": {
+    "packetBufferInitiallyZero": true,
+    "trailingPaddingBytesUnclaimed": true,
+    "originalInstructionsInHostUnicorn": true,
+    "noTargetCalls": true
+  },
+  "chain": [
+    "Named SGW.PushUseCommonAttackCmd4de50c8 writesopcode60 thenoriginalfourparameters asint32,int32,byte,int32; exactpacketordering/reordering ishostvalidated.",
+    "Fresh commandtable4dc24c8 entry60\u21923eb7008\u21924bbfb18=3eb6f00\u21924bbf338=3eaa714. Fastdecoder preserves allfourparameters; compresseddecoder remains a separateformat branch.",
+    "3eaa714 allocates32byteframeobjectvia4b6c370, writesfirsttwoargs+10/+14,kindbyte+18=132,modebyte+19,finalint+1c, thensubmitsit toFrameSynchr root3a0 via4b27180. Exactqueue/schedulersemantics areunreconstructed; no immediate rangepredicate invoked inthisretainedbody.",
+    "Actualfactory39bc2b8 usespool49e2670\u21923a6ba48\u21924b75198=3a6ba34. Correctplacementdata49fc360\u21922279f14 installsvtable457d2d8. Adjacent49fc370 wasexcluded asdestructor/neighbor evidence; itisnotthisconstructor.",
+    "Framevirtual68\u21922279f08\u21924a460c0=2279e38. It looksupPlayerCenter root3d0 usingframe+14, validatesplayer+d8actor, thenactor158controller receivesframeexecutioncontext,modebyte19,finalint1c via4b2a2e0=3589c5c.",
+    "Controller3589c5c handlesmode4/5 specially. Othermodes followstate/command gates, thenvalidSkillComponent258 handlevirtual70 fornonzero modeorvirtual78 formode0; itdoesnotdirectlycall358f274 inthisretainedbody.",
+    "SkillComponent initialization36838dc/368d588 installs258 via4ac1908=2be5c10; ActorType0/4 choosesfactory4b71de8,others4b71dd8. Exactderivedcomponent anddownstream requestselection remainunboundhere."
+  ],
+  "boundaries": [
+    "Named CSkillButtonManager.SendUseCommonAttack62e4940 builds stSkillFrameCmdSendParam andeventroute; exactordinary UI\u2192SGW60 callback connection wasnotjoined.",
+    "SGW.OnClickNormalAttackBtn usesseparateopcode232; itsname alonedoesnotmakeitgameplaycommand60.",
+    "Do notapply request20percent/radius allowance tosearch. Source20percentgate358f274 vsdirect3689814 requestselection remainsseparate.",
+    "No live root/actor/context inferred; allreads passive,pointerbracketed; no targetfunction invoked.",
+    "No ordinary inputmode enumvalue/parametersemanticnames guessed from Wregisterusage."
+  ]
+}

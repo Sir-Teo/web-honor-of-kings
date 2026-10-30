@@ -1,0 +1,570 @@
+{
+  "schemaVersion": 1,
+  "sourceVersion": "Android12.1.1.6",
+  "dependency": {
+    "path": "public/reference/native-entities/income-allocation-reference.json",
+    "sha256": "7b70111e83d0455748c56195f8325ba7b2382e761b1fa7019bd063f397768295"
+  },
+  "source": {
+    "start": "0x2cdd97c",
+    "endExclusive": "0x2cdda20",
+    "sha256": "755ff4788be903f8b7ec353f4075dc38190f5b71191e96bc4bdb80c7d0ffd9ff",
+    "residentCaptureSha256": "289bd13c26b5c96e83481f519506a00b88021c3a052d2c113e2e17b99a928d03",
+    "residentEqualsOriginal": true
+  },
+  "execution": {
+    "originalInstructionSlices": [
+      [
+        "0x2cdd97c",
+        "0x2cdd9c4"
+      ],
+      [
+        "0x2cdd9d0",
+        "0x2cdda20"
+      ]
+    ],
+    "calleeStubs": 0,
+    "observerBoundary": "0x2cdd9c4..0x2cdd9cc omitted; prepared observer preserves arithmetic word. Earlier observer0x2cdd940 also caller obligation.",
+    "wholePayoutExecuted": false
+  },
+  "cases": [
+    {
+      "baseAmountRaw": 101,
+      "recipientCount": 3,
+      "divideType": 1,
+      "changeRateRaw": 10000,
+      "incomeRateRaw": 10000,
+      "intermediateRaw": 101,
+      "shareRaw": 33
+    },
+    {
+      "baseAmountRaw": 101,
+      "recipientCount": 3,
+      "divideType": 2,
+      "changeRateRaw": 5500,
+      "incomeRateRaw": 10000,
+      "intermediateRaw": 55,
+      "shareRaw": 55
+    },
+    {
+      "baseAmountRaw": 101,
+      "recipientCount": 3,
+      "divideType": 2,
+      "changeRateRaw": 5500,
+      "incomeRateRaw": 5000,
+      "intermediateRaw": 27,
+      "shareRaw": 27
+    },
+    {
+      "baseAmountRaw": 199,
+      "recipientCount": 2,
+      "divideType": 1,
+      "changeRateRaw": 8000,
+      "incomeRateRaw": 2000,
+      "intermediateRaw": 31,
+      "shareRaw": 15
+    },
+    {
+      "baseAmountRaw": 199,
+      "recipientCount": 2,
+      "divideType": 3,
+      "changeRateRaw": 8000,
+      "incomeRateRaw": 2000,
+      "intermediateRaw": 39,
+      "shareRaw": 39
+    },
+    {
+      "baseAmountRaw": 4294967295,
+      "recipientCount": 5,
+      "divideType": 2,
+      "changeRateRaw": 3700,
+      "incomeRateRaw": 5000,
+      "intermediateRaw": 214748,
+      "shareRaw": 214748
+    },
+    {
+      "baseAmountRaw": 2147483647,
+      "recipientCount": 2,
+      "divideType": 1,
+      "changeRateRaw": 10000,
+      "incomeRateRaw": 10000,
+      "intermediateRaw": 429495,
+      "shareRaw": 214747
+    },
+    {
+      "baseAmountRaw": 99,
+      "recipientCount": 1,
+      "divideType": 2,
+      "changeRateRaw": 10000,
+      "incomeRateRaw": 2000,
+      "intermediateRaw": 19,
+      "shareRaw": 19
+    },
+    {
+      "baseAmountRaw": 99,
+      "recipientCount": 1,
+      "divideType": 2,
+      "changeRateRaw": 10000,
+      "incomeRateRaw": 5000,
+      "intermediateRaw": 49,
+      "shareRaw": 49
+    },
+    {
+      "baseAmountRaw": 1,
+      "recipientCount": 6,
+      "divideType": 1,
+      "changeRateRaw": 3700,
+      "incomeRateRaw": 10000,
+      "intermediateRaw": 0,
+      "shareRaw": 0
+    }
+  ],
+  "callerGate": {
+    "start": "0x2ce0b70",
+    "endExclusive": "0x2ce0b8c",
+    "sha256": "b170338b192e994f176367596c853c733a2c3d4bf3e6fc2eec166c6d034f0fa4",
+    "memberLoad": "0x2ce0be0..0x2ce0be8 loads selected memberChooseType into w20",
+    "flagStore": "0x2ce0bac stack+0x10 -> share local+0x290",
+    "memberLoadSha256": "a859d0089db6cb2e6db3728741136f21b013cf641fcca4c4e0592e70c0ccc50f",
+    "argumentStoreSha256": "0f613d0c95da54f30e7a92f01e8d339172e157831b8de6c56a41b101345c5b56",
+    "cases": [
+      {
+        "memberChooseType": 2,
+        "recipientOverrideFlag": 0,
+        "separateMember12Flag": 0
+      },
+      {
+        "memberChooseType": 3,
+        "recipientOverrideFlag": 0,
+        "separateMember12Flag": 0
+      },
+      {
+        "memberChooseType": 6,
+        "recipientOverrideFlag": 1,
+        "separateMember12Flag": 0
+      },
+      {
+        "memberChooseType": 12,
+        "recipientOverrideFlag": 0,
+        "separateMember12Flag": 1
+      }
+    ]
+  },
+  "overrideCases": [
+    {
+      "baseAmountRaw": 3,
+      "recipientCount": 2,
+      "divideType": 2,
+      "changeRateRaw": 5500,
+      "incomeRateRaw": 9000,
+      "positiveOrNonpositiveGetterRaw": 10000,
+      "prefixShareRaw": 0,
+      "shareRaw": 1
+    },
+    {
+      "baseAmountRaw": 101,
+      "recipientCount": 3,
+      "divideType": 1,
+      "changeRateRaw": 10000,
+      "incomeRateRaw": 10000,
+      "positiveOrNonpositiveGetterRaw": 10000,
+      "prefixShareRaw": 33,
+      "shareRaw": 33
+    },
+    {
+      "baseAmountRaw": 101,
+      "recipientCount": 3,
+      "divideType": 2,
+      "changeRateRaw": 5500,
+      "incomeRateRaw": 5000,
+      "positiveOrNonpositiveGetterRaw": 0,
+      "prefixShareRaw": 27,
+      "shareRaw": 27
+    },
+    {
+      "baseAmountRaw": 101,
+      "recipientCount": 3,
+      "divideType": 2,
+      "changeRateRaw": 5500,
+      "incomeRateRaw": 5000,
+      "positiveOrNonpositiveGetterRaw": -1,
+      "prefixShareRaw": 27,
+      "shareRaw": 27
+    },
+    {
+      "baseAmountRaw": 4294967295,
+      "recipientCount": 5,
+      "divideType": 2,
+      "changeRateRaw": 3700,
+      "incomeRateRaw": 5000,
+      "positiveOrNonpositiveGetterRaw": 2147483647,
+      "prefixShareRaw": 3,
+      "shareRaw": 4294848111
+    }
+  ],
+  "overrideSource": {
+    "start": "0x2cddc38",
+    "endExclusive": "0x2cddc58",
+    "sha256": "54d4bc038e25b2d818f75ba5ee9b0d9d9a6d6144258dcca22edf6bfb941821f2",
+    "getterPreparedNotExecuted": true
+  },
+  "selectedSourceRows": [
+    {
+      "dwID": 401,
+      "dwSoulID": 4,
+      "wTargetType": 1,
+      "wIncomeType": 1,
+      "IncomeChangeRate": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "attackRuleIndex": 0,
+      "ordinaryMembers": [
+        {
+          "wMemberChooseType": 1,
+          "wDivideType": 2,
+          "iRangeRadius": 0,
+          "iIncomeRate": 10000,
+          "bDeadAddIncome": 1
+        },
+        {
+          "wMemberChooseType": 2,
+          "wDivideType": 1,
+          "iRangeRadius": 10000,
+          "iIncomeRate": 2000,
+          "bDeadAddIncome": 1
+        }
+      ],
+      "ordinaryAttackRows": []
+    },
+    {
+      "dwID": 402,
+      "dwSoulID": 4,
+      "wTargetType": 2,
+      "wIncomeType": 1,
+      "IncomeChangeRate": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "attackRuleIndex": 0,
+      "ordinaryMembers": [
+        {
+          "wMemberChooseType": 2,
+          "wDivideType": 1,
+          "iRangeRadius": 10000,
+          "iIncomeRate": 10000,
+          "bDeadAddIncome": 0
+        },
+        {
+          "wMemberChooseType": 3,
+          "wDivideType": 2,
+          "iRangeRadius": 0,
+          "iIncomeRate": 2000,
+          "bDeadAddIncome": 0
+        }
+      ],
+      "ordinaryAttackRows": [
+        {
+          "attackRuleIndex": 0,
+          "attackerType": 1,
+          "members": [
+            {
+              "wMemberChooseType": 2,
+              "wDivideType": 1,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 10000,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 3,
+              "wDivideType": 2,
+              "iRangeRadius": 0,
+              "iIncomeRate": 2000,
+              "bDeadAddIncome": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "dwID": 404,
+      "dwSoulID": 4,
+      "wTargetType": 4,
+      "wIncomeType": 1,
+      "IncomeChangeRate": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "attackRuleIndex": 2,
+      "ordinaryMembers": [
+        {
+          "wMemberChooseType": 2,
+          "wDivideType": 1,
+          "iRangeRadius": 10000,
+          "iIncomeRate": 10000,
+          "bDeadAddIncome": 0
+        },
+        {
+          "wMemberChooseType": 3,
+          "wDivideType": 2,
+          "iRangeRadius": 0,
+          "iIncomeRate": 2000,
+          "bDeadAddIncome": 0
+        }
+      ],
+      "ordinaryAttackRows": [
+        {
+          "attackRuleIndex": 1,
+          "attackerType": 2,
+          "members": [
+            {
+              "wMemberChooseType": 2,
+              "wDivideType": 1,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 3,
+              "wDivideType": 2,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            }
+          ]
+        },
+        {
+          "attackRuleIndex": 2,
+          "attackerType": 3,
+          "members": [
+            {
+              "wMemberChooseType": 2,
+              "wDivideType": 1,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 10000,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 3,
+              "wDivideType": 2,
+              "iRangeRadius": 0,
+              "iIncomeRate": 2000,
+              "bDeadAddIncome": 0
+            }
+          ]
+        },
+        {
+          "attackRuleIndex": 3,
+          "attackerType": 4,
+          "members": [
+            {
+              "wMemberChooseType": 2,
+              "wDivideType": 1,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 10000,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 3,
+              "wDivideType": 2,
+              "iRangeRadius": 0,
+              "iIncomeRate": 2000,
+              "bDeadAddIncome": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "dwID": 418,
+      "dwSoulID": 4,
+      "wTargetType": 1,
+      "wIncomeType": 2,
+      "IncomeChangeRate": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "attackRuleIndex": 0,
+      "ordinaryMembers": [
+        {
+          "wMemberChooseType": 1,
+          "wDivideType": 2,
+          "iRangeRadius": 0,
+          "iIncomeRate": 10000,
+          "bDeadAddIncome": 1
+        },
+        {
+          "wMemberChooseType": 2,
+          "wDivideType": 1,
+          "iRangeRadius": 10000,
+          "iIncomeRate": 5000,
+          "bDeadAddIncome": 1
+        }
+      ],
+      "ordinaryAttackRows": []
+    },
+    {
+      "dwID": 419,
+      "dwSoulID": 4,
+      "wTargetType": 2,
+      "wIncomeType": 2,
+      "IncomeChangeRate": [
+        10000,
+        8000,
+        5500,
+        4300,
+        3700
+      ],
+      "attackRuleIndex": 0,
+      "ordinaryMembers": [
+        {
+          "wMemberChooseType": 2,
+          "wDivideType": 2,
+          "iRangeRadius": 10000,
+          "iIncomeRate": 10000,
+          "bDeadAddIncome": 0
+        },
+        {
+          "wMemberChooseType": 3,
+          "wDivideType": 2,
+          "iRangeRadius": 0,
+          "iIncomeRate": 5000,
+          "bDeadAddIncome": 0
+        }
+      ],
+      "ordinaryAttackRows": [
+        {
+          "attackRuleIndex": 0,
+          "attackerType": 1,
+          "members": [
+            {
+              "wMemberChooseType": 2,
+              "wDivideType": 2,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 10000,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 3,
+              "wDivideType": 2,
+              "iRangeRadius": 0,
+              "iIncomeRate": 5000,
+              "bDeadAddIncome": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "dwID": 421,
+      "dwSoulID": 4,
+      "wTargetType": 4,
+      "wIncomeType": 2,
+      "IncomeChangeRate": [
+        10000,
+        8000,
+        5500,
+        4300,
+        3700
+      ],
+      "attackRuleIndex": 2,
+      "ordinaryMembers": [
+        {
+          "wMemberChooseType": 2,
+          "wDivideType": 2,
+          "iRangeRadius": 10000,
+          "iIncomeRate": 10000,
+          "bDeadAddIncome": 0
+        },
+        {
+          "wMemberChooseType": 3,
+          "wDivideType": 2,
+          "iRangeRadius": 0,
+          "iIncomeRate": 5000,
+          "bDeadAddIncome": 0
+        }
+      ],
+      "ordinaryAttackRows": [
+        {
+          "attackRuleIndex": 1,
+          "attackerType": 2,
+          "members": [
+            {
+              "wMemberChooseType": 2,
+              "wDivideType": 2,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 10000,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 3,
+              "wDivideType": 2,
+              "iRangeRadius": 0,
+              "iIncomeRate": 5000,
+              "bDeadAddIncome": 0
+            }
+          ]
+        },
+        {
+          "attackRuleIndex": 2,
+          "attackerType": 3,
+          "members": [
+            {
+              "wMemberChooseType": 2,
+              "wDivideType": 2,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 10000,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 3,
+              "wDivideType": 2,
+              "iRangeRadius": 0,
+              "iIncomeRate": 5000,
+              "bDeadAddIncome": 0
+            }
+          ]
+        },
+        {
+          "attackRuleIndex": 3,
+          "attackerType": 4,
+          "members": [
+            {
+              "wMemberChooseType": 2,
+              "wDivideType": 2,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 10000,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 3,
+              "wDivideType": 2,
+              "iRangeRadius": 0,
+              "iIncomeRate": 5000,
+              "bDeadAddIncome": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Rule4 chosen browser policy, not observed native mode.",
+    "Recipient selection, reward getter and all later modifiers/award setters external.",
+    "Ordinary RANGE2 and LAST3 source dispatcher selects override false. Optional per-recipient branch0x2cddc00 reads flag lowbit; positive getter at0x2cddc34 replaces prefix with wrapped64 combined product / (1000000000000 times count iff divide1). Optional separate helper requires exact prepared getter input; getter and flag producer are not executed.",
+    "Divide4 contribution excluded.",
+    "Zero recipient count exits whole routine at0x2cdd948 before arithmetic."
+  ]
+}

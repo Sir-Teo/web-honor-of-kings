@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "scope": "Conditional registered SkillFuncDuration leave\u2192same-context state2 dispatch; normal reapplication/lifecycle arbitration not claimed",
+  "codeVersion": "12.1.1.6",
+  "dependencies": {
+    "hou-yi-s2-slow-state.json": {
+      "path": "public/reference/native-combat/hou-yi-s2-slow-state.json",
+      "sha256": "6aa8d1345c0a5e7decf38dc8adda16112b0727e5aeb2601fd5d417274e465d0a"
+    },
+    "angela-auxiliary-mark.json": {
+      "path": "public/reference/native-combat/angela-auxiliary-mark.json",
+      "sha256": "41b66ff5f2d088988da8db43980072fcc72fecc46ec1d416cd2dfb893067e48f"
+    },
+    "angela-s1-repeat-completion.json": {
+      "path": "public/reference/native-combat/angela-s1-repeat-completion.json",
+      "sha256": "2cb5ebd5d4a7767047848f8084134ade223aa8af6796dda863ff3a5e17dcbff8"
+    },
+    "angela-s1-bullet-stop.json": {
+      "path": "public/reference/native-combat/angela-s1-bullet-stop.json",
+      "sha256": "dfe4eaf154a48d54f249b2d79cb881b6080f05d359d1eb3dadac441ab30ed189"
+    }
+  },
+  "captures": {
+    "duration-leave-vtable": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:39:06.103081+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff6248e0",
+        "length": 8,
+        "sha256": "6a8acf75ce60915da6b342e2e04ffc034937a80d41134cd427bae5cb11eb3cbb",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/duration-leave-vtable.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "0444d7fd72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:39:06.357225+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff6248e0",
+        "length": 8,
+        "sha256": "6a8acf75ce60915da6b342e2e04ffc034937a80d41134cd427bae5cb11eb3cbb",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/duration-leave-vtable-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "duration-leave-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:39:06.586595+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9a3f10",
+        "length": 8,
+        "sha256": "1a4a5ccaf300004c946acd4d457cd59cb4a049e9564b7896b0adf173d8fa9012",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/duration-leave-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "b043d7fd72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:39:06.801615+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9a3f10",
+        "length": 8,
+        "sha256": "1a4a5ccaf300004c946acd4d457cd59cb4a049e9564b7896b0adf173d8fa9012",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/duration-leave-slot-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "duration-dispatch-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:39:07.014531+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9a3f70",
+        "length": 8,
+        "sha256": "68db0f7ec5d3b294419b2c62c4c43891082a6b0b109de10734e326fd2e3f2050",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/duration-dispatch-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "344ed7fd72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:39:07.249141+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9a3f70",
+        "length": 8,
+        "sha256": "68db0f7ec5d3b294419b2c62c4c43891082a6b0b109de10734e326fd2e3f2050",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/duration-dispatch-slot-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    }
+  },
+  "code": [
+    {
+      "name": "concrete leave stub",
+      "rva": "0x2eae404",
+      "byteLength": 12,
+      "bytesHex": "68e100f0028947f940001fd6",
+      "sha256": "6bf5849e17d9ad5dcdeeb1dfdb1bb0b769a3236ba7288ff02be274b009dc4cc0"
+    },
+    {
+      "name": "concrete leave body",
+      "rva": "0x2eae3b0",
+      "byteLength": 84,
+      "bytesHex": "fe0f1ef8f44f01a908dd0090f40300aa20009052f30301aa800da07208e544f900013fd668e100f0e00314aa4100805208b947f900013fd628e000f0e00314aae10313aaf44f41a9024141f9fe0742f840001fd6",
+      "sha256": "c6344d7143b76c9a9c759036c0b53caf0a7e05a695acc59431533131c257a5c0"
+    },
+    {
+      "name": "duration common dispatch",
+      "rva": "0x2eaee34",
+      "byteLength": 188,
+      "bytesHex": "fe57bea9f44f01a908dd0090f30300aa60009052f403012a800da07208e544f900013fd668c6493948010034a8e600b008612991080140f9080140f908dd41f909214e3969000034082d4e39c8000034e0031f2af44f41a900000012fe57c2a8c0035fd6684a42b989dc00d075e20091744a01b90805001129c147f9684a02b920013fd6680240f9f40300aae00313aa088540f900013fd688dc00d0e103002ae00314aae20315aa08d147f900013fd60800001268c20939e7ffff17",
+      "sha256": "46f66cdd2b7a2d33408eed9d14bc3bce9fea21b113d8c22317e9551161aa9d93"
+    },
+    {
+      "name": "handler exit snapshot restore",
+      "rva": "0x430fb18",
+      "byteLength": 264,
+      "bytesHex": "f40313aa888e44f8e80600b4090d40b96a5240b93f010a6b61060054b54300d0000940f9a87643f900013fd6080040b91f090071e80f01b901010054880240f9a97643f9080940f90001029120013fd6080040b9e80b01b9880240f9a97643f9080940f90001049120013fd6880240f9a94300d00a0040b9080940f9297d43f9eaff00b90001069120013fd6e80300aa800240f908014039e8e30339400200b4080c40b9695240b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6483a00b0e00314aae1031faa084143f900013fd67f5200b9680240f9293c009062a20591e1008052080141f9004540f928a941f900013fd63c000014",
+      "sha256": "c84a3443fd8baed1031036f11e940fa65177deddc301986e67354ef8168fd832"
+    },
+    {
+      "name": "handler mutation suppression/dispatch",
+      "rva": "0x430fd0c",
+      "byteLength": 44,
+      "bytesHex": "e8e3433948010035e30b41b9e5ff40b9e84600f0e00313aae1018052e2031f2ae4031f2a089541f900013fd6",
+      "sha256": "7a30cd82e40df477274e6c3b3e0e64ade80a12e6d795e33d2df35133f07a4f42"
+    }
+  ],
+  "chain": [
+    "Registered SkillFuncDuration concrete vtable475e820 virtualc0\u21922eae404\u21924addf10\u21922eae3b0. Existing factory/ctor identity comesfromauxiliary-mark proof.",
+    "2eae3b0 preserves wrapperx20, suppliesw1=2 at2eae3dc andcalls4addf70\u21922eaee34 beforebaseleave.",
+    "2eaee34 requires successful setupbyte271 andordinarynative role flags; storesstate2 atwrapper148=SSF110, obtains configuredfunctiontype throughvirtual108, andpasses sameSSFwrapper38 to dispatchmanager221025c.",
+    "Original source configuredSkillFuncType7 then uses registered primary6/extra7 samecallback proveninimmutable slowproof.",
+    "Handlerstate2 at430fb18 obtains saved original sourcecategory/param9/resistance44/previoussuppressionbool fromits retainedSSF48snapshot, removes ownlogicunit7 snapshot entry, andonly callsgenericpropertyconsumerif savedsuppressionfalse.",
+    "Selectedgenericstate2 consumer restores recordedappliedSSF114 asprovedbyseparateslow-state fixtures; itdoesnotrecomputeusingnewresistance."
+  ],
+  "conditions": [
+    "same valid setup context retained until one ordinaryleave",
+    "native role/enable flags permitSkillFuncDurationdispatch",
+    "selected original source7 andunchanged handler registration",
+    "originalsnapshotobject typed fields remainvalid andpreviousmutationadmitted",
+    "no external/reentrant teardown/reapplication/actorcontextreplacement"
+  ],
+  "remaining": [
+    "Full per-effect snapshot variant allocation/readback ownership andBuffContext overlayRule3/max1 reapplication arestillnotimplemented.",
+    "No liveleave orselectedcounter snapshot observed.",
+    "The normal actioncompletion proof closes ordinary strict crossing andnormalcallback, but otherstop/removal/replacementpaths requiretheir ownlifecycle admissions."
+  ],
+  "completeSlowLifecycleAdmitted": false
+}

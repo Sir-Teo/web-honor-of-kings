@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "profiles": {
+    "arthur": {
+      "heroId": 166,
+      "battleScale": 1.05,
+      "battleScaleNativeFloat32": 1.0499999523162842,
+      "battleOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "sourceProof": {
+        "actorInfoKey": "509d47ee62b10830",
+        "actorInfoSha256": "e957ed632259546aa9b7cedafb7ab56ade538e0e46e4dfdf340994eeb3c32643",
+        "logicalActorInfoPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/166_YaSeWang_actorinfo",
+        "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_hero/166_yasewang/166_yasewang_actorinfo.actorinfo",
+        "transformConfigIndex": 1,
+        "xmlScaleText": "1.05",
+        "xmlType": "Assets.Scripts.GameLogic.TransformConfig",
+        "getScaleRva": "0x569891c",
+        "getScaleCodeSha256": "93f539248f8bdb0e64dc62d3b801ad63b797fce7bb237775c1479aed33adc9d9",
+        "getTransformConfigRva": "0x569d8f8",
+        "getTransformConfigCodeSha256": "a2c89e5de5d162911c841486a6af77a88bc0f9bb5c86847f6c6fa9495dbfc398",
+        "branch": "GetScale non-lobby path uses TransConfigs[1].Scale (fallback1 if absent), then positive per-skin BattleScale override",
+        "scope": "Base/default model; selected skin overrides and native hotfix selection remain separate",
+        "units": "Dimensionless render scale; offset retains native Unity local coordinates",
+        "hudHeightXmlText": "3000",
+        "hudHeightPolicySha256": "88779bf0e578b10b28f2142cbe0f317520c75e8b5214479456d72317c4378916",
+        "hudHeightConsumerRva": "0x68d0330",
+        "hudHeightScope": "Base normal-world Y offset only; no battleScale multiplier, optional star/fixed-HUD adjustments remain separate"
+      },
+      "hudHeightNativeUnits": 3000,
+      "heroHudHeightWorld": 3.000000238418579
+    },
+    "angela": {
+      "heroId": 142,
+      "battleScale": 1.0,
+      "battleScaleNativeFloat32": 1.0,
+      "battleOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "sourceProof": {
+        "actorInfoKey": "302cceb702fb5312",
+        "actorInfoSha256": "09de984dccb34adba575b08dbba01e81f4fd7bbe7e7dfbe4f574e9b40067333a",
+        "logicalActorInfoPath": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/142_CaiWenJi_actorinfo",
+        "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_hero/142_caiwenji/142_caiwenji_actorinfo.actorinfo",
+        "transformConfigIndex": 1,
+        "xmlScaleText": "1",
+        "xmlType": "Assets.Scripts.GameLogic.TransformConfig",
+        "getScaleRva": "0x569891c",
+        "getScaleCodeSha256": "93f539248f8bdb0e64dc62d3b801ad63b797fce7bb237775c1479aed33adc9d9",
+        "getTransformConfigRva": "0x569d8f8",
+        "getTransformConfigCodeSha256": "a2c89e5de5d162911c841486a6af77a88bc0f9bb5c86847f6c6fa9495dbfc398",
+        "branch": "GetScale non-lobby path uses TransConfigs[1].Scale (fallback1 if absent), then positive per-skin BattleScale override",
+        "scope": "Base/default model; selected skin overrides and native hotfix selection remain separate",
+        "units": "Dimensionless render scale; offset retains native Unity local coordinates",
+        "hudHeightXmlText": "3000",
+        "hudHeightPolicySha256": "88779bf0e578b10b28f2142cbe0f317520c75e8b5214479456d72317c4378916",
+        "hudHeightConsumerRva": "0x68d0330",
+        "hudHeightScope": "Base normal-world Y offset only; no battleScale multiplier, optional star/fixed-HUD adjustments remain separate"
+      },
+      "hudHeightNativeUnits": 3000,
+      "heroHudHeightWorld": 3.000000238418579
+    },
+    "hou-yi": {
+      "heroId": 169,
+      "battleScale": 1.0,
+      "battleScaleNativeFloat32": 1.0,
+      "battleOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "sourceProof": {
+        "actorInfoKey": "104f95ed6254c70a",
+        "actorInfoSha256": "1c94db478a9335ba91956dc1966ba639907976f0c05f7dbcb771df182c79d85a",
+        "logicalActorInfoPath": "Prefab_Characters/Prefab_Hero/169_HouYi/169_HouYi_actorinfo",
+        "canonicalActorInfoPath": "/rawassets/shared/prefab_characters/prefab_hero/169_houyi/169_houyi_actorinfo.actorinfo",
+        "transformConfigIndex": 1,
+        "xmlScaleText": "1",
+        "xmlType": "Assets.Scripts.GameLogic.TransformConfig",
+        "getScaleRva": "0x569891c",
+        "getScaleCodeSha256": "93f539248f8bdb0e64dc62d3b801ad63b797fce7bb237775c1479aed33adc9d9",
+        "getTransformConfigRva": "0x569d8f8",
+        "getTransformConfigCodeSha256": "a2c89e5de5d162911c841486a6af77a88bc0f9bb5c86847f6c6fa9495dbfc398",
+        "branch": "GetScale non-lobby path uses TransConfigs[1].Scale (fallback1 if absent), then positive per-skin BattleScale override",
+        "scope": "Base/default model; selected skin overrides and native hotfix selection remain separate",
+        "units": "Dimensionless render scale; offset retains native Unity local coordinates",
+        "hudHeightXmlText": "3000",
+        "hudHeightPolicySha256": "88779bf0e578b10b28f2142cbe0f317520c75e8b5214479456d72317c4378916",
+        "hudHeightConsumerRva": "0x68d0330",
+        "hudHeightScope": "Base normal-world Y offset only; no battleScale multiplier, optional star/fixed-HUD adjustments remain separate"
+      },
+      "hudHeightNativeUnits": 3000,
+      "heroHudHeightWorld": 3.000000238418579
+    }
+  },
+  "inputs": {
+    "public/reference/native-actorinfo/hero-actorinfo.json": "c9dfb498a05f5423d32b6fa2cb4bfe84fe2abdd00be333ea81f8a6e93ec4c340",
+    "public/reference/native-actorinfo/native-loader-proof.json": "804726495448be3dd5b05587ba481509714c3af8404b82b86b06ceff01c8fdfa",
+    "public/reference/native-actorinfo/resource-path-proof.json": "ef6422d165f0c7202340346c61db423321c6564ab9d669d270e03cfb68decca1",
+    "public/reference/native-hud-overhead/height-policy.json": "88779bf0e578b10b28f2142cbe0f317520c75e8b5214479456d72317c4378916",
+    "public/reference/native-actorinfo/166-509d47ee62b10830.xml": "e957ed632259546aa9b7cedafb7ab56ade538e0e46e4dfdf340994eeb3c32643",
+    "public/reference/native-actorinfo/142-302cceb702fb5312.xml": "09de984dccb34adba575b08dbba01e81f4fd7bbe7e7dfbe4f574e9b40067333a",
+    "public/reference/native-actorinfo/169-104f95ed6254c70a.xml": "1c94db478a9335ba91956dc1966ba639907976f0c05f7dbcb771df182c79d85a"
+  },
+  "limits": [
+    "Base model battle render scale only; lobby values and skin overrides are not substituted.",
+    "XMLdecimal and nativefloat32 values are both retained explicitly.",
+    "Native hotfix override/state selection is not inferred from static code."
+  ]
+}

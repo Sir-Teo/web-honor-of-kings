@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "scope": "New independent composed original238096c\u2192real35b5654 actual-five-map initial recovery search pair only. No physical/Enter/poststep claim.",
+  "dependencies": {
+    "public/reference/native-combat/arthur-five-map-core.json": "f5f8fb3f10f28c3c07e4d91b58da58e2844e535648f9b096a04a0af915643947",
+    "public/reference/native-combat/arthur-composed-search.json": "a694a90a2ae74f59e53ea998cbe37d67ee556f4ee25972d761af6051e1bd30f5"
+  },
+  "emulation": {
+    "engine": "Unicorn ARM64 host-only",
+    "targetInvocations": 0,
+    "projectionOutputStubs": 0,
+    "actualRegistryCount": 5,
+    "fixture": {
+      "current": [
+        -9164,
+        0,
+        77
+      ],
+      "requested": [
+        -8164,
+        0,
+        77
+      ],
+      "mode": "native-five-map-initial-recovery",
+      "success": true,
+      "result": [
+        -7066,
+        0,
+        872
+      ],
+      "calls": [
+        {
+          "index": 0,
+          "trial": [
+            -5964,
+            0,
+            77
+          ],
+          "center": [
+            -9164,
+            0,
+            77
+          ],
+          "masks": [
+            129,
+            0,
+            0
+          ],
+          "flags": 0,
+          "allowedFramesPointer": "0x10003100",
+          "providerSuccess": true,
+          "providerResult": [
+            -6254,
+            0,
+            77
+          ]
+        },
+        {
+          "index": 1,
+          "trial": [
+            -5997,
+            0,
+            458
+          ],
+          "center": [
+            -9164,
+            0,
+            77
+          ],
+          "masks": [
+            129,
+            0,
+            0
+          ],
+          "flags": 0,
+          "allowedFramesPointer": "0x10003100",
+          "providerSuccess": true,
+          "providerResult": [
+            -6170,
+            0,
+            436
+          ]
+        },
+        {
+          "index": 2,
+          "trial": [
+            -5997,
+            0,
+            -304
+          ],
+          "center": [
+            -9164,
+            0,
+            77
+          ],
+          "masks": [
+            129,
+            0,
+            0
+          ],
+          "flags": 0,
+          "allowedFramesPointer": "0x10003100",
+          "providerSuccess": true,
+          "providerResult": [
+            -6460,
+            0,
+            -248
+          ]
+        },
+        {
+          "index": 3,
+          "trial": [
+            -6096,
+            0,
+            827
+          ],
+          "center": [
+            -9164,
+            0,
+            77
+          ],
+          "masks": [
+            129,
+            0,
+            0
+          ],
+          "flags": 0,
+          "allowedFramesPointer": "0x10003100",
+          "providerSuccess": true,
+          "providerResult": [
+            -6132,
+            0,
+            818
+          ]
+        },
+        {
+          "index": 4,
+          "trial": [
+            -6096,
+            0,
+            -673
+          ],
+          "center": [
+            -9164,
+            0,
+            77
+          ],
+          "masks": [
+            129,
+            0,
+            0
+          ],
+          "flags": 0,
+          "allowedFramesPointer": "0x10003100",
+          "providerSuccess": true,
+          "providerResult": [
+            -6109,
+            0,
+            -669
+          ]
+        },
+        {
+          "index": 5,
+          "trial": [
+            -6259,
+            0,
+            1177
+          ],
+          "center": [
+            -9164,
+            0,
+            77
+          ],
+          "masks": [
+            129,
+            0,
+            0
+          ],
+          "flags": 0,
+          "allowedFramesPointer": "0x10003100",
+          "providerSuccess": true,
+          "providerResult": [
+            -7066,
+            0,
+            872
+          ]
+        },
+        {
+          "index": 6,
+          "trial": [
+            -6259,
+            0,
+            -1023
+          ],
+          "center": [
+            -9164,
+            0,
+            77
+          ],
+          "masks": [
+            129,
+            0,
+            0
+          ],
+          "flags": 0,
+          "allowedFramesPointer": "0x10003100",
+          "providerSuccess": true,
+          "providerResult": [
+            -7014,
+            0,
+            -737
+          ]
+        },
+        {
+          "index": 7,
+          "trial": [
+            -6479,
+            0,
+            1491
+          ],
+          "center": [
+            -9164,
+            0,
+            77
+          ],
+          "masks": [
+            129,
+            0,
+            0
+          ],
+          "flags": 0,
+          "allowedFramesPointer": "0x10003100",
+          "providerSuccess": true,
+          "providerResult": [
+            -6860,
+            0,
+            1290
+          ]
+        },
+        {
+          "index": 8,
+          "trial": [
+            -6479,
+            0,
+            -1337
+          ],
+          "center": [
+            -9164,
+            0,
+            77
+          ],
+          "masks": [
+            129,
+            0,
+            0
+          ],
+          "flags": 0,
+          "allowedFramesPointer": "0x10003100",
+          "providerSuccess": true,
+          "providerResult": [
+            -7230,
+            0,
+            -942
+          ]
+        }
+      ]
+    }
+  },
+  "expectedParentSearchOnly": {
+    "positionRaw": [
+      -7066,
+      0,
+      872
+    ],
+    "probeCount": 9,
+    "success": true
+  }
+}

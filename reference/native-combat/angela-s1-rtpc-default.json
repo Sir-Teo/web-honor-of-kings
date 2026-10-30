@@ -1,0 +1,1018 @@
+{
+  "schemaVersion": 1,
+  "authority": "Original12.1.1.6 packaged banks and original ARM64 audio engine, host-only Unicorn fixtures. No runtime calls, overrides or audio playback observed.",
+  "eventName": "Play_MeiLin_Skill_A",
+  "source": {
+    "engine": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/libAkSoundEngine-valid.so",
+      "sha256": "8ef37e8089c2bdc6374dcb9dd75b8837395aa76795151496b13e161f4b79c5d1"
+    },
+    "initBank": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/audio-mei-lin/Init.bnk",
+      "sha256": "5f5e6ddd2b2aa78f636643a51a3c7659dd9c8e619655ac4e5158aa7000ab9de0"
+    },
+    "plan": {
+      "url": "/assets/native/audio/mei-lin/wwise-plan.json",
+      "sha256": "614b51f1b534d22f8bb50f8f40e519f3082e4afb2bae5977e45c54fbd1ad98b6"
+    }
+  },
+  "route": {
+    "action": 599948215,
+    "container": 382675352,
+    "sound": 922839700,
+    "media": 450666792,
+    "firstBlockedActorMixer": 861465909,
+    "firstBlockedRTPC": 1221953477,
+    "nextBlockerAttenuation": 315234292,
+    "sourceActorMixer": {
+      "type": "CAkActorMixer",
+      "sourceBank": "Hero_MeiLin_SFX",
+      "fxIds": [],
+      "parent": {
+        "value": "0",
+        "format": null,
+        "offset": 109094
+      },
+      "overrideBus": {
+        "value": "3392476170",
+        "format": null,
+        "offset": 109090
+      },
+      "mediaId": null,
+      "actionType": null,
+      "target": null,
+      "children": [
+        453239865
+      ],
+      "properties": [
+        {
+          "id": 70,
+          "name": "0x46 [AttenuationID]",
+          "values": [
+            {
+              "offset": "109101",
+              "type": "tid",
+              "name": "pValue",
+              "value": "315234292"
+            }
+          ]
+        }
+      ],
+      "policy": {
+        "u16MaxNumInstance": {
+          "value": "8",
+          "format": null,
+          "offset": 109131
+        },
+        "eBelowThresholdBehavior": {
+          "value": "1",
+          "format": "0x01 [KillVoice]",
+          "offset": 109133
+        }
+      },
+      "playlist": [],
+      "rtpc": [
+        {
+          "name": "RTPC",
+          "index": "0",
+          "children": [
+            {
+              "offset": "109139",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1221953477"
+            },
+            {
+              "offset": "109143",
+              "type": "u8",
+              "name": "rtpcType",
+              "value": "0",
+              "valuefmt": "0x00 [GameParameter]"
+            },
+            {
+              "offset": "109144",
+              "type": "u8",
+              "name": "rtpcAccum",
+              "value": "2",
+              "valuefmt": "0x02 [Additive]"
+            },
+            {
+              "offset": "109145",
+              "type": "var",
+              "name": "ParamID",
+              "value": "39",
+              "valuefmt": "0x27 [UserAuxSendVolume0]"
+            },
+            {
+              "offset": "109146",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "223869751"
+            },
+            {
+              "offset": "109150",
+              "type": "u8",
+              "name": "eScaling",
+              "value": "2",
+              "valuefmt": "0x02 [dB]"
+            },
+            {
+              "offset": "109151",
+              "type": "u16",
+              "name": "ulSize",
+              "value": "4"
+            },
+            {
+              "name": "pRTPCMgr",
+              "count": "4",
+              "children": [
+                {
+                  "name": "AkRTPCGraphPoint",
+                  "index": "0",
+                  "children": [
+                    {
+                      "offset": "109153",
+                      "type": "f32",
+                      "name": "From",
+                      "value": "0.0"
+                    },
+                    {
+                      "offset": "109157",
+                      "type": "f32",
+                      "name": "To",
+                      "value": "-1.0"
+                    },
+                    {
+                      "offset": "109161",
+                      "type": "u32",
+                      "name": "Interp",
+                      "value": "9",
+                      "valuefmt": "0x09 [Constant]"
+                    }
+                  ]
+                },
+                {
+                  "name": "AkRTPCGraphPoint",
+                  "index": "1",
+                  "children": [
+                    {
+                      "offset": "109165",
+                      "type": "f32",
+                      "name": "From",
+                      "value": "0.4869999885559082"
+                    },
+                    {
+                      "offset": "109169",
+                      "type": "f32",
+                      "name": "To",
+                      "value": "-1.0"
+                    },
+                    {
+                      "offset": "109173",
+                      "type": "u32",
+                      "name": "Interp",
+                      "value": "4",
+                      "valuefmt": "0x04 [Linear]"
+                    }
+                  ]
+                },
+                {
+                  "name": "AkRTPCGraphPoint",
+                  "index": "2",
+                  "children": [
+                    {
+                      "offset": "109177",
+                      "type": "f32",
+                      "name": "From",
+                      "value": "0.5820000171661377"
+                    },
+                    {
+                      "offset": "109181",
+                      "type": "f32",
+                      "name": "To",
+                      "value": "0.0"
+                    },
+                    {
+                      "offset": "109185",
+                      "type": "u32",
+                      "name": "Interp",
+                      "value": "9",
+                      "valuefmt": "0x09 [Constant]"
+                    }
+                  ]
+                },
+                {
+                  "name": "AkRTPCGraphPoint",
+                  "index": "3",
+                  "children": [
+                    {
+                      "offset": "109189",
+                      "type": "f32",
+                      "name": "From",
+                      "value": "1.0"
+                    },
+                    {
+                      "offset": "109193",
+                      "type": "f32",
+                      "name": "To",
+                      "value": "0.0"
+                    },
+                    {
+                      "offset": "109197",
+                      "type": "u32",
+                      "name": "Interp",
+                      "value": "4",
+                      "valuefmt": "0x04 [Linear]"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "RTPC",
+          "index": "1",
+          "children": [
+            {
+              "offset": "109201",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1221953477"
+            },
+            {
+              "offset": "109205",
+              "type": "u8",
+              "name": "rtpcType",
+              "value": "0",
+              "valuefmt": "0x00 [GameParameter]"
+            },
+            {
+              "offset": "109206",
+              "type": "u8",
+              "name": "rtpcAccum",
+              "value": "2",
+              "valuefmt": "0x02 [Additive]"
+            },
+            {
+              "offset": "109207",
+              "type": "var",
+              "name": "ParamID",
+              "value": "0",
+              "valuefmt": "0x00 [Volume]"
+            },
+            {
+              "offset": "109208",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "228533585"
+            },
+            {
+              "offset": "109212",
+              "type": "u8",
+              "name": "eScaling",
+              "value": "2",
+              "valuefmt": "0x02 [dB]"
+            },
+            {
+              "offset": "109213",
+              "type": "u16",
+              "name": "ulSize",
+              "value": "4"
+            },
+            {
+              "name": "pRTPCMgr",
+              "count": "4",
+              "children": [
+                {
+                  "name": "AkRTPCGraphPoint",
+                  "index": "0",
+                  "children": [
+                    {
+                      "offset": "109215",
+                      "type": "f32",
+                      "name": "From",
+                      "value": "0.0"
+                    },
+                    {
+                      "offset": "109219",
+                      "type": "f32",
+                      "name": "To",
+                      "value": "0.0"
+                    },
+                    {
+                      "offset": "109223",
+                      "type": "u32",
+                      "name": "Interp",
+                      "value": "9",
+                      "valuefmt": "0x09 [Constant]"
+                    }
+                  ]
+                },
+                {
+                  "name": "AkRTPCGraphPoint",
+                  "index": "1",
+                  "children": [
+                    {
+                      "offset": "109227",
+                      "type": "f32",
+                      "name": "From",
+                      "value": "0.47099998593330383"
+                    },
+                    {
+                      "offset": "109231",
+                      "type": "f32",
+                      "name": "To",
+                      "value": "0.0"
+                    },
+                    {
+                      "offset": "109235",
+                      "type": "u32",
+                      "name": "Interp",
+                      "value": "4",
+                      "valuefmt": "0x04 [Linear]"
+                    }
+                  ]
+                },
+                {
+                  "name": "AkRTPCGraphPoint",
+                  "index": "2",
+                  "children": [
+                    {
+                      "offset": "109239",
+                      "type": "f32",
+                      "name": "From",
+                      "value": "0.578000009059906"
+                    },
+                    {
+                      "offset": "109243",
+                      "type": "f32",
+                      "name": "To",
+                      "value": "-0.8415106534957886"
+                    },
+                    {
+                      "offset": "109247",
+                      "type": "u32",
+                      "name": "Interp",
+                      "value": "9",
+                      "valuefmt": "0x09 [Constant]"
+                    }
+                  ]
+                },
+                {
+                  "name": "AkRTPCGraphPoint",
+                  "index": "3",
+                  "children": [
+                    {
+                      "offset": "109251",
+                      "type": "f32",
+                      "name": "From",
+                      "value": "1.0"
+                    },
+                    {
+                      "offset": "109255",
+                      "type": "f32",
+                      "name": "To",
+                      "value": "-0.8415106534957886"
+                    },
+                    {
+                      "offset": "109259",
+                      "type": "u32",
+                      "name": "Interp",
+                      "value": "4",
+                      "valuefmt": "0x04 [Linear]"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pluginId": null,
+      "pluginParameters": {},
+      "stateGroupCount": {
+        "value": "0",
+        "format": null,
+        "offset": 109136
+      },
+      "statePropertyCount": {
+        "value": "0",
+        "format": null,
+        "offset": 109135
+      },
+      "fxSlots": [],
+      "processing": {
+        "ePannerType": {
+          "value": "0",
+          "format": "0 [DirectSpeakerAssignment]",
+          "offset": null
+        },
+        "bHasListenerRelativeRouting": {
+          "value": "1",
+          "format": null,
+          "offset": null
+        },
+        "bPositioningInfoOverrideParent": {
+          "value": "1",
+          "format": null,
+          "offset": null
+        },
+        "bOverrideUserAuxSends": {
+          "value": "0",
+          "format": null,
+          "offset": null
+        },
+        "bHasAux": {
+          "value": "1",
+          "format": null,
+          "offset": null
+        },
+        "bOverrideReflectionsAuxBus": {
+          "value": "0",
+          "format": null,
+          "offset": null
+        },
+        "reflectionsAuxBus": {
+          "value": "0",
+          "format": null,
+          "offset": 109125
+        }
+      }
+    }
+  },
+  "packagedDefault": {
+    "id": 1221953477,
+    "name": null,
+    "offset": 1446,
+    "length": 21,
+    "bytesHex": "c587d5480000000000000000000000000000000000",
+    "value": 0,
+    "rampType": 0,
+    "rampUp": 0,
+    "rampDown": 0,
+    "bindToBuiltInParam": 0
+  },
+  "consumer": {
+    "bankLoader": "139400 dispatch compares STMG FourCC at139648; RTPC count139f3c, recordloop139f8c, actual default setter195fb0 then ramp setter195fd4.",
+    "storage": "Manager hash buckets; existing node+10 holds float default. Bank setter overwrites it. Fixture supplies an existing node and excludes allocation path.",
+    "defaultQuery": "196010 returns source-stored float and optional found flag; absent entry returns0 with false. Thus valid default0 is distinct from missing entry.",
+    "processingFallback": "Generic RTPC aggregation9c6c0 calls scoped/context lookup9bff4 at9c7ec. Its failure branch9c7f8 reads subscription+4 RTPCID then calls196010 with null found pointer. Host fixture enters this exact conditional branch.",
+    "routeBoundary": "This proves an engine conditional missing-override fallback, not this mixer subscription installation, selected current scope, effective live value, or curve output."
+  },
+  "hostFixtures": [
+    {
+      "recordLoaded": true,
+      "initialExistingDefault": 123,
+      "installedDefault": 0.0,
+      "installedRampType": 0,
+      "installedRampUp": 0.0,
+      "installedRampDown": 0.0,
+      "bytesConsumed": 21,
+      "queryId": 1221953477,
+      "syntheticDefaultOverride": null,
+      "processingMissingOverrideBranch": false,
+      "output": 0.0,
+      "found": true
+    },
+    {
+      "recordLoaded": true,
+      "initialExistingDefault": 123,
+      "installedDefault": 0.0,
+      "installedRampType": 0,
+      "installedRampUp": 0.0,
+      "installedRampDown": 0.0,
+      "bytesConsumed": 21,
+      "queryId": 123,
+      "syntheticDefaultOverride": null,
+      "processingMissingOverrideBranch": false,
+      "output": 0.0,
+      "found": false
+    },
+    {
+      "recordLoaded": true,
+      "initialExistingDefault": 123,
+      "installedDefault": 0.0,
+      "installedRampType": 0,
+      "installedRampUp": 0.0,
+      "installedRampDown": 0.0,
+      "bytesConsumed": 21,
+      "queryId": 1221953477,
+      "syntheticDefaultOverride": 0.625,
+      "processingMissingOverrideBranch": false,
+      "output": 0.625,
+      "found": true
+    },
+    {
+      "recordLoaded": true,
+      "initialExistingDefault": 123,
+      "installedDefault": 0.0,
+      "installedRampType": 0,
+      "installedRampUp": 0.0,
+      "installedRampDown": 0.0,
+      "bytesConsumed": 21,
+      "queryId": 1221953477,
+      "syntheticDefaultOverride": null,
+      "processingMissingOverrideBranch": true,
+      "output": 0.0,
+      "found": null
+    },
+    {
+      "recordLoaded": true,
+      "initialExistingDefault": 123,
+      "installedDefault": 0.0,
+      "installedRampType": 0,
+      "installedRampUp": 0.0,
+      "installedRampDown": 0.0,
+      "bytesConsumed": 21,
+      "queryId": 1221953477,
+      "syntheticDefaultOverride": 0.625,
+      "processingMissingOverrideBranch": true,
+      "output": 0.625,
+      "found": null
+    },
+    {
+      "recordLoaded": true,
+      "initialExistingDefault": 123,
+      "installedDefault": 0.0,
+      "installedRampType": 0,
+      "installedRampUp": 0.0,
+      "installedRampDown": 0.0,
+      "bytesConsumed": 21,
+      "queryId": 123,
+      "syntheticDefaultOverride": null,
+      "processingMissingOverrideBranch": true,
+      "output": 0.0,
+      "found": null
+    }
+  ],
+  "fixturePolicy": {
+    "emulator": "Unicorn ARM64",
+    "fpcr": 0,
+    "originalInstructions": true,
+    "onlyHook": "ELF imported memcpy atPLT4a410/GOT3f7548; host byte copy",
+    "syntheticInputs": "Existing hash-map node, manager GOT, reader and stack; original21-byte record. Nonzero.625 is a control fixture only.",
+    "notTargetExecution": true
+  },
+  "code": [
+    {
+      "name": "STMG-FourCC-dispatch",
+      "rva": "0x139648",
+      "length": 16,
+      "sha256": "5b78e5fdb850fd70c9c148da895a88770b9b324c75e957aabe2b0b01e8d3e48a",
+      "bytesHex": "618a8a52a1e9a8721f00016b40040054",
+      "assembly": [
+        "139648 mov w1, #0x5453",
+        "13964c movk w1, #0x474d, lsl #16",
+        "139650 cmp w0, w1",
+        "139654 b.eq #0x1396dc"
+      ]
+    },
+    {
+      "name": "STMG-record-loop",
+      "rva": "0x139f3c",
+      "length": 448,
+      "sha256": "774215e283ab8404354fdbd46a9fa3e557f5b1cc7189a0b6b915c84ac34130c8",
+      "bytesHex": "a14f40f9e00313aa82008052bf0701b9921000941f040071fc03002a21beff54a00741b9e00c0034a0630491a07300f9e803271ea0830491a05f00f9a0930491b47700f9a04b00f9a0530491a04700f9a16340f9e00313aa82008052bf1f01b9a81b01bdbf2301b9a82701bda84b01bd7a1000941f040071fc03002ae0020054b47740f9d7fdff17226c1c53000080524208014ba24b00f941747e928400ff97fc0300aa601600b4a24b40f9e00313aae1031caa691000941f04007160130054e6031caafc03002ae10306aa000080528c00ff97c3fdff17a17340f9e00313aa820080525d1000941f040071fc03002a81fcff54f41500b0a11f41b9a01b41bd94a643f9800240f9db6f0194a15f40f9e00313aa82008052501000941f040071fc03002ae1faff54a14b40f9e00313aa82008052491000941f040071fc03002a01faff54a16740f9e00313aa82008052421000941f040071fc03002a21f9ff54a02741bd800240f9a14b41bda11f41b9a22341b9c96f0194a14740f9e2031c2ae00313aa35100094fc03002aa0f7ff34a153443981000034800240f9a21f41b9eb6f01949f070071c1f6ff54a00741b900040051a00701b9c0f4ff35b47740f9",
+      "assembly": [
+        "139f3c ldr x1, [x29, #0x98]",
+        "139f40 mov x0, x19",
+        "139f44 mov w2, #4",
+        "139f48 str wzr, [x29, #0x104]",
+        "139f4c bl #0x13e194",
+        "139f50 cmp w0, #1",
+        "139f54 mov w28, w0",
+        "139f58 b.ne #0x13971c",
+        "139f5c ldr w0, [x29, #0x104]",
+        "139f60 cbz w0, #0x13a0fc",
+        "139f64 add x0, x29, #0x118",
+        "139f68 str x0, [x29, #0xe0]",
+        "139f6c fmov s8, wzr",
+        "139f70 add x0, x29, #0x120",
+        "139f74 str x0, [x29, #0xb8]",
+        "139f78 add x0, x29, #0x124",
+        "139f7c str x20, [x29, #0xe8]",
+        "139f80 str x0, [x29, #0x90]",
+        "139f84 add x0, x29, #0x114",
+        "139f88 str x0, [x29, #0x88]",
+        "139f8c ldr x1, [x29, #0xc0]",
+        "139f90 mov x0, x19",
+        "139f94 mov w2, #4",
+        "139f98 str wzr, [x29, #0x11c]",
+        "139f9c str s8, [x29, #0x118]",
+        "139fa0 str wzr, [x29, #0x120]",
+        "139fa4 str s8, [x29, #0x124]",
+        "139fa8 str s8, [x29, #0x148]",
+        "139fac bl #0x13e194",
+        "139fb0 cmp w0, #1",
+        "139fb4 mov w28, w0",
+        "139fb8 b.eq #0x13a014",
+        "139fbc ldr x20, [x29, #0xe8]",
+        "139fc0 b #0x13971c",
+        "139fc4 lsl w2, w1, #4",
+        "139fc8 mov w0, #0",
+        "139fcc sub w2, w2, w1, lsl #2",
+        "139fd0 str x2, [x29, #0x90]",
+        "139fd4 and x1, x2, #0xfffffffc",
+        "139fd8 bl #0xfa1e8",
+        "139fdc mov x28, x0",
+        "139fe0 cbz x0, #0x13a2ac",
+        "139fe4 ldr x2, [x29, #0x90]",
+        "139fe8 mov x0, x19",
+        "139fec mov x1, x28",
+        "139ff0 bl #0x13e194",
+        "139ff4 cmp w0, #1",
+        "139ff8 b.eq #0x13a264",
+        "139ffc mov x6, x28",
+        "13a000 mov w28, w0",
+        "13a004 mov x1, x6",
+        "13a008 mov w0, #0",
+        "13a00c bl #0xfa23c",
+        "13a010 b #0x13971c",
+        "13a014 ldr x1, [x29, #0xe0]",
+        "13a018 mov x0, x19",
+        "13a01c mov w2, #4",
+        "13a020 bl #0x13e194",
+        "13a024 cmp w0, #1",
+        "13a028 mov w28, w0",
+        "13a02c b.ne #0x139fbc",
+        "13a030 adrp x20, #0x3f7000",
+        "13a034 ldr w1, [x29, #0x11c]",
+        "13a038 ldr s0, [x29, #0x118]",
+        "13a03c ldr x20, [x20, #0x748]",
+        "13a040 ldr x0, [x20]",
+        "13a044 bl #0x195fb0",
+        "13a048 ldr x1, [x29, #0xb8]",
+        "13a04c mov x0, x19",
+        "13a050 mov w2, #4",
+        "13a054 bl #0x13e194",
+        "13a058 cmp w0, #1",
+        "13a05c mov w28, w0",
+        "13a060 b.ne #0x139fbc",
+        "13a064 ldr x1, [x29, #0x90]",
+        "13a068 mov x0, x19",
+        "13a06c mov w2, #4",
+        "13a070 bl #0x13e194",
+        "13a074 cmp w0, #1",
+        "13a078 mov w28, w0",
+        "13a07c b.ne #0x139fbc",
+        "13a080 ldr x1, [x29, #0xc8]",
+        "13a084 mov x0, x19",
+        "13a088 mov w2, #4",
+        "13a08c bl #0x13e194",
+        "13a090 cmp w0, #1",
+        "13a094 mov w28, w0",
+        "13a098 b.ne #0x139fbc",
+        "13a09c ldr s0, [x29, #0x124]",
+        "13a0a0 ldr x0, [x20]",
+        "13a0a4 ldr s1, [x29, #0x148]",
+        "13a0a8 ldr w1, [x29, #0x11c]",
+        "13a0ac ldr w2, [x29, #0x120]",
+        "13a0b0 bl #0x195fd4",
+        "13a0b4 ldr x1, [x29, #0x88]",
+        "13a0b8 mov w2, w28",
+        "13a0bc mov x0, x19",
+        "13a0c0 bl #0x13e194",
+        "13a0c4 mov w28, w0",
+        "13a0c8 cbz w0, #0x139fbc",
+        "13a0cc ldrb w1, [x29, #0x114]",
+        "13a0d0 cbz w1, #0x13a0e0",
+        "13a0d4 ldr x0, [x20]",
+        "13a0d8 ldr w2, [x29, #0x11c]",
+        "13a0dc bl #0x196088",
+        "13a0e0 cmp w28, #1",
+        "13a0e4 b.ne #0x139fbc",
+        "13a0e8 ldr w0, [x29, #0x104]",
+        "13a0ec sub w0, w0, #1",
+        "13a0f0 str w0, [x29, #0x104]",
+        "13a0f4 cbnz w0, #0x139f8c",
+        "13a0f8 ldr x20, [x29, #0xe8]"
+      ]
+    },
+    {
+      "name": "native-reader",
+      "rva": "0x13e194",
+      "length": 344,
+      "sha256": "07a665bb33795af324b36c0dabbfec7879a2f2be77d714ddbb7ae86d7d68007f",
+      "bytesHex": "fd7bb9a9fd030091f76303a9d71500b0fb2b00f9f35301a9f30300aae0a246f9f55b02a9f96b04a9000040f9f503022aa03700f9f60301aae2110034f903022a1a008052b893019116000014612a40f9c0423a8bc11000b43f03026b3493821afb03142ae2031baa8530fc97602a40f9600f00b41b001b8b7b2a00f9602240b95a03140b3903144b600a008b011840b93400144b141800b9bf021a6ba9050054612240b9604a218b021840b902fdff35602240f9e00400b43f001f6be2179f1af40302aa42100091620a028b420840b9c2080035602640b9bf6700b91f00196b09040054623240b93f001f6b614a40bd612240f9f4179f1a643241390608c21ae00301aa270040f903008052615a74f8e50318aae71c40f9c67c021be203062ac000231e0018211ee0003fd61f04007121040054a06740b92008003494120091bf021a6b740a148b800a00b9a8faff54bf021a6b00078052",
+      "assembly": [
+        "13e194 stp x29, x30, [sp, #-0x70]!",
+        "13e198 mov x29, sp",
+        "13e19c stp x23, x24, [sp, #0x30]",
+        "13e1a0 adrp x23, #0x3f7000",
+        "13e1a4 str x27, [sp, #0x50]",
+        "13e1a8 stp x19, x20, [sp, #0x10]",
+        "13e1ac mov x19, x0",
+        "13e1b0 ldr x0, [x23, #0xd40]",
+        "13e1b4 stp x21, x22, [sp, #0x20]",
+        "13e1b8 stp x25, x26, [sp, #0x40]",
+        "13e1bc ldr x0, [x0]",
+        "13e1c0 mov w21, w2",
+        "13e1c4 str x0, [x29, #0x68]",
+        "13e1c8 mov x22, x1",
+        "13e1cc cbz w2, #0x13e408",
+        "13e1d0 mov w25, w2",
+        "13e1d4 mov w26, #0",
+        "13e1d8 add x24, x29, #0x64",
+        "13e1dc b #0x13e234",
+        "13e1e0 ldr x1, [x19, #0x50]",
+        "13e1e4 add x0, x22, w26, uxtw",
+        "13e1e8 cbz x1, #0x13e400",
+        "13e1ec cmp w25, w2",
+        "13e1f0 csel w20, w25, w2, ls",
+        "13e1f4 mov w27, w20",
+        "13e1f8 mov x2, x27",
+        "13e1fc bl #0x4a410",
+        "13e200 ldr x0, [x19, #0x50]",
+        "13e204 cbz x0, #0x13e3f0",
+        "13e208 add x27, x0, x27",
+        "13e20c str x27, [x19, #0x50]",
+        "13e210 ldr w0, [x19, #0x20]",
+        "13e214 add w26, w26, w20",
+        "13e218 sub w25, w25, w20",
+        "13e21c add x0, x19, x0, lsl #2",
+        "13e220 ldr w1, [x0, #0x18]",
+        "13e224 sub w20, w1, w20",
+        "13e228 str w20, [x0, #0x18]",
+        "13e22c cmp w21, w26",
+        "13e230 b.ls #0x13e2e4",
+        "13e234 ldr w1, [x19, #0x20]",
+        "13e238 add x0, x19, w1, uxtw #2",
+        "13e23c ldr w2, [x0, #0x18]",
+        "13e240 cbnz w2, #0x13e1e0",
+        "13e244 ldr x0, [x19, #0x40]",
+        "13e248 cbz x0, #0x13e2e4",
+        "13e24c cmp w1, wzr",
+        "13e250 cset w2, eq",
+        "13e254 mov x20, x2",
+        "13e258 add x2, x2, #4",
+        "13e25c add x2, x19, x2, lsl #2",
+        "13e260 ldr w2, [x2, #8]",
+        "13e264 cbnz w2, #0x13e37c",
+        "13e268 ldr w0, [x19, #0x24]",
+        "13e26c str wzr, [x29, #0x64]",
+        "13e270 cmp w0, w25",
+        "13e274 b.ls #0x13e2f4",
+        "13e278 ldr w2, [x19, #0x30]",
+        "13e27c cmp w1, wzr",
+        "13e280 ldr s1, [x19, #0x48]",
+        "13e284 ldr x1, [x19, #0x40]",
+        "13e288 cset w20, eq",
+        "13e28c ldrb w4, [x19, #0x4c]",
+        "13e290 udiv w6, w0, w2",
+        "13e294 mov x0, x1",
+        "13e298 ldr x7, [x1]",
+        "13e29c mov w3, #0",
+        "13e2a0 ldr x1, [x19, w20, uxtw #3]",
+        "13e2a4 mov x5, x24",
+        "13e2a8 ldr x7, [x7, #0x38]",
+        "13e2ac mul w6, w6, w2",
+        "13e2b0 mov w2, w6",
+        "13e2b4 ucvtf s0, w6",
+        "13e2b8 fdiv s0, s0, s1",
+        "13e2bc blr x7",
+        "13e2c0 cmp w0, #1",
+        "13e2c4 b.ne #0x13e348",
+        "13e2c8 ldr w0, [x29, #0x64]",
+        "13e2cc cbz w0, #0x13e3d0",
+        "13e2d0 add x20, x20, #4",
+        "13e2d4 cmp w21, w26",
+        "13e2d8 add x20, x19, x20, lsl #2",
+        "13e2dc str w0, [x20, #8]",
+        "13e2e0 b.hi #0x13e234",
+        "13e2e4 cmp w21, w26",
+        "13e2e8 mov w0, #0x38"
+      ]
+    },
+    {
+      "name": "default-store-and-ramp",
+      "rva": "0x195fb0",
+      "length": 96,
+      "sha256": "e6b55f27948e4201d76f20638e4cd5c744d516b03918b7c41216c1d047a64fbb",
+      "bytesHex": "fd7bbea9fd030091a007803deffeff97600000b4a007c03d001000bdfd7bc2a8c0035fd6fd7bbca9fd030091a00b803da20f00f9a10f803de4feff97e00000b4a00bc03da20f40f9a10fc03d021400b9001800bd011c00bdfd7bc4a8c0035fd6",
+      "assembly": [
+        "195fb0 stp x29, x30, [sp, #-0x20]!",
+        "195fb4 mov x29, sp",
+        "195fb8 str q0, [x29, #0x10]",
+        "195fbc bl #0x195b78",
+        "195fc0 cbz x0, #0x195fcc",
+        "195fc4 ldr q0, [x29, #0x10]",
+        "195fc8 str s0, [x0, #0x10]",
+        "195fcc ldp x29, x30, [sp], #0x20",
+        "195fd0 ret ",
+        "195fd4 stp x29, x30, [sp, #-0x40]!",
+        "195fd8 mov x29, sp",
+        "195fdc str q0, [x29, #0x20]",
+        "195fe0 str x2, [x29, #0x18]",
+        "195fe4 str q1, [x29, #0x30]",
+        "195fe8 bl #0x195b78",
+        "195fec cbz x0, #0x196008",
+        "195ff0 ldr q0, [x29, #0x20]",
+        "195ff4 ldr x2, [x29, #0x18]",
+        "195ff8 ldr q1, [x29, #0x30]",
+        "195ffc str w2, [x0, #0x14]",
+        "196000 str s0, [x0, #0x18]",
+        "196004 str s1, [x0, #0x1c]",
+        "196008 ldp x29, x30, [sp], #0x40",
+        "19600c ret "
+      ]
+    },
+    {
+      "name": "default-lookup",
+      "rva": "0x196010",
+      "length": 84,
+      "sha256": "78a3435259ef9eac019768064a459ee7bda872c07975afabad4fb5a7f932ddc0",
+      "bytesHex": "030840b9c30000342408c31a000040f98384031b005863f8e00000b5420000b45f000039e003271ec0035fd6000440f960ffffb4030040b93f00036b81ffff54620000b42100805241000039001040bdc0035fd6",
+      "assembly": [
+        "196010 ldr w3, [x0, #8]",
+        "196014 cbz w3, #0x19602c",
+        "196018 udiv w4, w1, w3",
+        "19601c ldr x0, [x0]",
+        "196020 msub w3, w4, w3, w1",
+        "196024 ldr x0, [x0, w3, uxtw #3]",
+        "196028 cbnz x0, #0x196044",
+        "19602c cbz x2, #0x196034",
+        "196030 strb wzr, [x2]",
+        "196034 fmov s0, wzr",
+        "196038 ret ",
+        "19603c ldr x0, [x0, #8]",
+        "196040 cbz x0, #0x19602c",
+        "196044 ldr w3, [x0]",
+        "196048 cmp w1, w3",
+        "19604c b.ne #0x19603c",
+        "196050 cbz x2, #0x19605c",
+        "196054 mov w1, #1",
+        "196058 strb w1, [x2]",
+        "19605c ldr s0, [x0, #0x10]",
+        "196060 ret "
+      ]
+    },
+    {
+      "name": "query-scope-fallback",
+      "rva": "0x193144",
+      "length": 480,
+      "sha256": "16af159797bf53eb4de11243597cdaabd151fa2dfcbf27d09da9d72564cfe5a5",
+      "bytesHex": "fd7bb5a9fd030091f35301a933130090fb2b00f9f76303a9fb03022a3713009062a246f9f80303aaf96b04a9f903002ae03644f9420040f9f55b02a9f60304aaa13700f9a25700f935dcfa97a13740f9c00240b91f080071c00a00541f0c0071400900541f040071a0030054bae3019135130090b5a643f9e103192ae2031aaaa00240f9920b0094a0e34139000300bd4009003580008052f4018052c00200b9e03644f90adbfa9773a246f9a25740f9e003142a610240f95f0001ebc1090054f35341a9f55b42a9f76343a9f96b44a9fb2b40f9fd7bcba8c0035fd61b008052010080922013009035130090bae30191005846f9000040f9245d0094f40300aaa0a643f907008012e103192a4207805243008052e4031aaa000040f9e50318aaa6df0191bb8300b9bf8b00b9a7430239a7630239bf5300f9b43f00f95d23fc971b1c0053a08340b96001003460008052c00200b9b40000b4805240b900040051805200b9000300347bf8ff3434008052ccffff17a03f40f9800300b440008052c00200b9f4ffff173f0400b1c1faff54bbfaff3420130090e1031b2a00f044f9000040f912f7ff97e10300aaceffff171b008052ccffff17df0200b934008052b8ffff17810240f9e00314aa210040f920003fd680008052e10314aac79bfd97",
+      "assembly": [
+        "193144 stp x29, x30, [sp, #-0xb0]!",
+        "193148 mov x29, sp",
+        "19314c stp x19, x20, [sp, #0x10]",
+        "193150 adrp x19, #0x3f7000",
+        "193154 str x27, [sp, #0x50]",
+        "193158 stp x23, x24, [sp, #0x30]",
+        "19315c mov w27, w2",
+        "193160 adrp x23, #0x3f7000",
+        "193164 ldr x2, [x19, #0xd40]",
+        "193168 mov x24, x3",
+        "19316c stp x25, x26, [sp, #0x40]",
+        "193170 mov w25, w0",
+        "193174 ldr x0, [x23, #0x868]",
+        "193178 ldr x2, [x2]",
+        "19317c stp x21, x22, [sp, #0x20]",
+        "193180 mov x22, x4",
+        "193184 str x1, [x29, #0x68]",
+        "193188 str x2, [x29, #0xa8]",
+        "19318c bl #0x4a260",
+        "193190 ldr x1, [x29, #0x68]",
+        "193194 ldr w0, [x22]",
+        "193198 cmp w0, #2",
+        "19319c b.eq #0x1932f4",
+        "1931a0 cmp w0, #3",
+        "1931a4 b.eq #0x1932cc",
+        "1931a8 cmp w0, #1",
+        "1931ac b.eq #0x193220",
+        "1931b0 add x26, x29, #0x78",
+        "1931b4 adrp x21, #0x3f7000",
+        "1931b8 ldr x21, [x21, #0x748]",
+        "1931bc mov w1, w25",
+        "1931c0 mov x2, x26",
+        "1931c4 ldr x0, [x21]",
+        "1931c8 bl #0x196010",
+        "1931cc ldrb w0, [x29, #0x78]",
+        "1931d0 str s0, [x24]",
+        "1931d4 cbnz w0, #0x1932fc",
+        "1931d8 mov w0, #4",
+        "1931dc mov w20, #0xf",
+        "1931e0 str w0, [x22]",
+        "1931e4 ldr x0, [x23, #0x868]",
+        "1931e8 bl #0x49e10",
+        "1931ec ldr x19, [x19, #0xd40]",
+        "1931f0 ldr x2, [x29, #0xa8]",
+        "1931f4 mov w0, w20",
+        "1931f8 ldr x1, [x19]",
+        "1931fc cmp x2, x1",
+        "193200 b.ne #0x193338",
+        "193204 ldp x19, x20, [sp, #0x10]",
+        "193208 ldp x21, x22, [sp, #0x20]",
+        "19320c ldp x23, x24, [sp, #0x30]",
+        "193210 ldp x25, x26, [sp, #0x40]",
+        "193214 ldr x27, [sp, #0x50]",
+        "193218 ldp x29, x30, [sp], #0xb0",
+        "19321c ret ",
+        "193220 mov w27, #0",
+        "193224 mov x1, #-1",
+        "193228 adrp x0, #0x3f7000",
+        "19322c adrp x21, #0x3f7000",
+        "193230 add x26, x29, #0x78",
+        "193234 ldr x0, [x0, #0xcb0]",
+        "193238 ldr x0, [x0]",
+        "19323c bl #0x1aa6cc",
+        "193240 mov x20, x0",
+        "193244 ldr x0, [x21, #0x748]",
+        "193248 mov w7, #-1",
+        "19324c mov w1, w25",
+        "193250 mov w2, #0x3a",
+        "193254 mov w3, #2",
+        "193258 mov x4, x26",
+        "19325c ldr x0, [x0]",
+        "193260 mov x5, x24",
+        "193264 add x6, x29, #0x77",
+        "193268 str w27, [x29, #0x80]",
+        "19326c str wzr, [x29, #0x88]",
+        "193270 strb w7, [x29, #0x90]",
+        "193274 strb w7, [x29, #0x98]",
+        "193278 str xzr, [x29, #0xa0]",
+        "19327c str x20, [x29, #0x78]",
+        "193280 bl #0x9bff4",
+        "193284 uxtb w27, w0",
+        "193288 ldr w0, [x29, #0x80]",
+        "19328c cbz w0, #0x1932b8",
+        "193290 mov w0, #3",
+        "193294 str w0, [x22]",
+        "193298 cbz x20, #0x1932ac",
+        "19329c ldr w0, [x20, #0x50]",
+        "1932a0 sub w0, w0, #1",
+        "1932a4 str w0, [x20, #0x50]",
+        "1932a8 cbz w0, #0x193308",
+        "1932ac cbz w27, #0x1931b8",
+        "1932b0 mov w20, #1",
+        "1932b4 b #0x1931e4",
+        "1932b8 ldr x0, [x29, #0x78]",
+        "1932bc cbz x0, #0x19332c",
+        "1932c0 mov w0, #2",
+        "1932c4 str w0, [x22]",
+        "1932c8 b #0x193298",
+        "1932cc cmn x1, #1",
+        "1932d0 b.ne #0x193228",
+        "1932d4 cbz w27, #0x193228",
+        "1932d8 adrp x0, #0x3f7000",
+        "1932dc mov w1, w27",
+        "1932e0 ldr x0, [x0, #0x9e0]",
+        "1932e4 ldr x0, [x0]",
+        "1932e8 bl #0x190f30",
+        "1932ec mov x1, x0",
+        "1932f0 b #0x193228",
+        "1932f4 mov w27, #0",
+        "1932f8 b #0x193228",
+        "1932fc str wzr, [x22]",
+        "193300 mov w20, #1",
+        "193304 b #0x1931e4",
+        "193308 ldr x1, [x20]",
+        "19330c mov x0, x20",
+        "193310 ldr x1, [x1]",
+        "193314 blr x1",
+        "193318 mov w0, #4",
+        "19331c mov x1, x20",
+        "193320 bl #0xfa23c"
+      ]
+    },
+    {
+      "name": "processing-lookup-fallback",
+      "rva": "0x9c7c8",
+      "length": 80,
+      "sha256": "c32eb06a9d3cd27b6a1f52074bd44558d871ca46c902bad603884394b9830d8b",
+      "bytesHex": "082700a90a2f01a90c3702a9e00313aae40318aa610740b9e50315aae34a40b9e60314aa02feff97001c005320fdff35610740b9e00313aa020080d203e60394a08f4239a0a700bd80fcff3562230091",
+      "assembly": [
+        "9c7c8 stp x8, x9, [x24]",
+        "9c7cc stp x10, x11, [x24, #0x10]",
+        "9c7d0 stp x12, x13, [x24, #0x20]",
+        "9c7d4 mov x0, x19",
+        "9c7d8 mov x4, x24",
+        "9c7dc ldr w1, [x27, #4]",
+        "9c7e0 mov x5, x21",
+        "9c7e4 ldr w3, [x23, #0x48]",
+        "9c7e8 mov x6, x20",
+        "9c7ec bl #0x9bff4",
+        "9c7f0 uxtb w0, w0",
+        "9c7f4 cbnz w0, #0x9c798",
+        "9c7f8 ldr w1, [x27, #4]",
+        "9c7fc mov x0, x19",
+        "9c800 mov x2, #0",
+        "9c804 bl #0x196010",
+        "9c808 ldrb w0, [x29, #0xa3]",
+        "9c80c str s0, [x29, #0xa4]",
+        "9c810 cbnz w0, #0x9c7a0",
+        "9c814 add x2, x27, #8"
+      ]
+    }
+  ],
+  "playbackAdmitted": false,
+  "limits": [
+    "Current global/gameobject/playingID override state is unobserved; packaged default is not unconditional effective RTPC.",
+    "RTPC1221953477 has no exact name join; numeric identity is retained.",
+    "HIRC curve installation, preprocessing/interpolation and scaling conversion into finalVolume/UserAuxSendVolume0 remain unjoined. Stored To values are not claimed finaldB.",
+    "Exact mixer861465909 subscription into generic9c6c0 processing is not bound.",
+    "Attenuation315234292, downstreamRTPC/state/FX/HDR/CenterPCT and listener/device rendering remain rejected.",
+    "Frontend target/visibility/3D posting is still unjoined. No Game connection or rejection relaxation."
+  ]
+}

@@ -1,0 +1,318 @@
+{
+  "summarySha256": "39ec8179941e2faebc9e3cd98f28edaab4d2c6a072f85f5229b1c0551c415c7c",
+  "moduleReceipts": [
+    {
+      "name": "source-0x2c48d6c",
+      "rva": "0x2c48d6c",
+      "length": 64,
+      "sha256": "b9ee1df1ce61586edb8eca6764d7df08bba00313db3452a6fece15b7d9e3a9c2",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "source-0x2c48f88",
+      "rva": "0x2c48f88",
+      "length": 32,
+      "sha256": "26f9bf97dd00da3273523b6e8f420ab9b8315b4f0778fc22a147d86acab6f2a6",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "source-0x2c4971c",
+      "rva": "0x2c4971c",
+      "length": 64,
+      "sha256": "dd798a400aaddabc3242e3b2f1646fdbeb1f8bb33752aee78c2f5d9c46600700",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "source-0x2d272a8",
+      "rva": "0x2d272a8",
+      "length": 32,
+      "sha256": "a4dce1b173b128c59c3b596cd76c2ad4b829574fe996e7a6aca23bda2a955e8d",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "root-got",
+      "rva": "0x49afff0",
+      "length": 8,
+      "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5",
+      "segment": {
+        "vaddr": "0x454c220",
+        "memsz": 4615584,
+        "filesz": 4615584,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "root-alias",
+      "rva": "0x4b83a58",
+      "length": 8,
+      "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "root-cell",
+      "rva": "0x4c00f50",
+      "length": 8,
+      "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": false
+    },
+    {
+      "name": "table126-route-source-0x409c5a4",
+      "rva": "0x409c5a4",
+      "length": 96,
+      "sha256": "e3a08a646a690871ebb585c3c0e98f410d9cd1eb3d340b9ca26e03e20ed714d7",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "table126-route-source-0x2f46944",
+      "rva": "0x2f46944",
+      "length": 96,
+      "sha256": "f289c0de0d3c14bf6f0cbde93b09453f8f756f5255673140ffb987da685c7c9e",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "game-desk-static-members-cell",
+      "rva": "0x4a87190",
+      "length": 8,
+      "sha256": "53df3f7c7798647636ead138055c1e1e690de56cd5aff63aa43f5706a2289613",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "game-desk-static-members",
+      "rva": "0x4d5ae98",
+      "length": 48,
+      "sha256": "06028c7ac99f3c65573aae944f40c68ea28f664f9c5986c0433a6338b64516b3",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": false
+    },
+    {
+      "name": "table126-header",
+      "rva": "0x4d09630",
+      "length": 224,
+      "sha256": "b573035deccedb59d03cb9d1686107814e4ce461b7671c3ab5bfdd3819f9a527",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": false
+    },
+    {
+      "name": "source-0x2c48d6c-end",
+      "rva": "0x2c48d6c",
+      "length": 64,
+      "sha256": "b9ee1df1ce61586edb8eca6764d7df08bba00313db3452a6fece15b7d9e3a9c2",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "source-0x2c48f88-end",
+      "rva": "0x2c48f88",
+      "length": 32,
+      "sha256": "26f9bf97dd00da3273523b6e8f420ab9b8315b4f0778fc22a147d86acab6f2a6",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "source-0x2c4971c-end",
+      "rva": "0x2c4971c",
+      "length": 64,
+      "sha256": "dd798a400aaddabc3242e3b2f1646fdbeb1f8bb33752aee78c2f5d9c46600700",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "source-0x2d272a8-end",
+      "rva": "0x2d272a8",
+      "length": 32,
+      "sha256": "a4dce1b173b128c59c3b596cd76c2ad4b829574fe996e7a6aca23bda2a955e8d",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "root-got-end",
+      "rva": "0x49afff0",
+      "length": 8,
+      "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5",
+      "segment": {
+        "vaddr": "0x454c220",
+        "memsz": 4615584,
+        "filesz": 4615584,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "root-alias-end",
+      "rva": "0x4b83a58",
+      "length": 8,
+      "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "root-cell-end",
+      "rva": "0x4c00f50",
+      "length": 8,
+      "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": false
+    },
+    {
+      "name": "table126-route-source-0x409c5a4-end",
+      "rva": "0x409c5a4",
+      "length": 96,
+      "sha256": "e3a08a646a690871ebb585c3c0e98f410d9cd1eb3d340b9ca26e03e20ed714d7",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "table126-route-source-0x2f46944-end",
+      "rva": "0x2f46944",
+      "length": 96,
+      "sha256": "f289c0de0d3c14bf6f0cbde93b09453f8f756f5255673140ffb987da685c7c9e",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "game-desk-static-members-cell-end",
+      "rva": "0x4a87190",
+      "length": 8,
+      "sha256": "53df3f7c7798647636ead138055c1e1e690de56cd5aff63aa43f5706a2289613",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "game-desk-static-members-end",
+      "rva": "0x4d5ae98",
+      "length": 48,
+      "sha256": "06028c7ac99f3c65573aae944f40c68ea28f664f9c5986c0433a6338b64516b3",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": false
+    },
+    {
+      "name": "table126-header-end",
+      "rva": "0x4d09630",
+      "length": 224,
+      "sha256": "b573035deccedb59d03cb9d1686107814e4ce461b7671c3ab5bfdd3819f9a527",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": false
+    }
+  ],
+  "qualification": "Module spans only. Heap fields guarded by readable mappings and generation/owner joins in summary; not mapped into ELF PT_LOAD."
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "modelId": "jungle-ba0c7eec68e573bc-7207492315141020603",
+    "components": 1,
+    "clips": 20,
+    "sampled": 20,
+    "sourceCurves": 20,
+    "errors": []
+  },
+  {
+    "modelId": "jungle-fec94daf6cbfaf41-n8688684613683148560",
+    "components": 1,
+    "clips": 11,
+    "sampled": 11,
+    "sourceCurves": 11,
+    "errors": []
+  },
+  {
+    "modelId": "jungle-5ea179e60c0f8e5e-n1737764465920037714",
+    "components": 1,
+    "clips": 5,
+    "sampled": 5,
+    "sourceCurves": 5,
+    "errors": []
+  },
+  {
+    "modelId": "jungle-9bf22a13e91a173a-4008965366582414806",
+    "components": 1,
+    "clips": 10,
+    "sampled": 10,
+    "sourceCurves": 10,
+    "errors": []
+  },
+  {
+    "modelId": "jungle-f34b5f66c1ed7156-n2044814845921302518",
+    "components": 1,
+    "clips": 7,
+    "sampled": 7,
+    "sourceCurves": 7,
+    "errors": []
+  }
+]

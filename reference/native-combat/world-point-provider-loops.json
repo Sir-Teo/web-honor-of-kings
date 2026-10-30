@@ -1,0 +1,2316 @@
+{
+  "schemaVersion": 1,
+  "scope": "Installed world service validator and projection provider loops, with actual provider geometry and region refresh supplied as explicit fixture inputs. Not actual TLS dispatch or native geometry replay.",
+  "installedReceiverProof": "/reference/native-combat/arthur-s1-installed-receivers.json",
+  "nativeInputs": {
+    "move12ValidatorFlags": [
+      0,
+      1
+    ],
+    "validatorMode": 1,
+    "refreshRadius": 1000,
+    "projectorProviderMode": 1
+  },
+  "findings": [
+    "Validator2a12a40 refreshes the candidate provider list through2a134a8 with radius1000 before calling conjunction2a115d8. Retained null provider-array pointers do not imply a true candidate validation result.",
+    "Conjunction skips null/stale handles, calls valid provider virtual70 in order, and returns false on the first false result; empty/all-skipped list returns true.",
+    "Projection2a11d60 skips providers that reject current or accept destination. Eligible providers supply a projected point through3872c90; the aggregate chooses the first nearest XZ result using native32 differences and signed64 squared sums.",
+    "An eligible provider projection failure immediately writes current to output and returns true, skipping remaining providers. No eligible provider returns false and leaves output untouched."
+  ],
+  "emulation": {
+    "engine": "Unicorn ARM64 host only",
+    "targetInvocations": 0,
+    "actual": [
+      "Whole validator entry2a12a40",
+      "Whole conjunction2a115d8",
+      "Whole projection arbitration2a11d60"
+    ],
+    "stubs": [
+      "Candidate provider refresh2a134a8 supplies the explicitly declared fixture list; region lookup and mutation are not emulated.",
+      "Provider virtual70 returns explicit geometry predicates.",
+      "Provider helper3872c90 returns explicit projection success/point."
+    ],
+    "fixtures": [
+      {
+        "kind": "validate",
+        "providers": [],
+        "current": [
+          0,
+          0,
+          0
+        ],
+        "destination": [
+          100,
+          0,
+          0
+        ],
+        "outputBefore": [
+          777,
+          888,
+          999
+        ],
+        "nativeResult": true,
+        "nativeOutputPoint": [
+          777,
+          888,
+          999
+        ],
+        "calls": [
+          {
+            "call": "refresh",
+            "radius": 1000,
+            "candidateAddressCorrect": true
+          }
+        ]
+      },
+      {
+        "kind": "validate",
+        "providers": [
+          {
+            "destinationAccepted": true
+          }
+        ],
+        "current": [
+          0,
+          0,
+          0
+        ],
+        "destination": [
+          100,
+          0,
+          0
+        ],
+        "outputBefore": [
+          777,
+          888,
+          999
+        ],
+        "nativeResult": true,
+        "nativeOutputPoint": [
+          777,
+          888,
+          999
+        ],
+        "calls": [
+          {
+            "call": "refresh",
+            "radius": 1000,
+            "candidateAddressCorrect": true
+          },
+          {
+            "call": "accept",
+            "provider": 0,
+            "phase": "destination",
+            "mode": 1
+          }
+        ]
+      },
+      {
+        "kind": "validate",
+        "providers": [
+          {
+            "destinationAccepted": false
+          }
+        ],
+        "current": [
+          0,
+          0,
+          0
+        ],
+        "destination": [
+          100,
+          0,
+          0
+        ],
+        "outputBefore": [
+          777,
+          888,
+          999
+        ],
+        "nativeResult": false,
+        "nativeOutputPoint": [
+          777,
+          888,
+          999
+        ],
+        "calls": [
+          {
+            "call": "refresh",
+            "radius": 1000,
+            "candidateAddressCorrect": true
+          },
+          {
+            "call": "accept",
+            "provider": 0,
+            "phase": "destination",
+            "mode": 1
+          }
+        ]
+      },
+      {
+        "kind": "validate",
+        "providers": [
+          {
+            "present": false,
+            "destinationAccepted": false
+          },
+          {
+            "generationMatches": false,
+            "destinationAccepted": false
+          },
+          {
+            "destinationAccepted": true
+          }
+        ],
+        "current": [
+          0,
+          0,
+          0
+        ],
+        "destination": [
+          100,
+          0,
+          0
+        ],
+        "outputBefore": [
+          777,
+          888,
+          999
+        ],
+        "nativeResult": true,
+        "nativeOutputPoint": [
+          777,
+          888,
+          999
+        ],
+        "calls": [
+          {
+            "call": "refresh",
+            "radius": 1000,
+            "candidateAddressCorrect": true
+          },
+          {
+            "call": "accept",
+            "provider": 2,
+            "phase": "destination",
+            "mode": 1
+          }
+        ]
+      },
+      {
+        "kind": "validate",
+        "providers": [
+          {
+            "destinationAccepted": false
+          },
+          {
+            "destinationAccepted": true
+          }
+        ],
+        "current": [
+          0,
+          0,
+          0
+        ],
+        "destination": [
+          100,
+          0,
+          0
+        ],
+        "outputBefore": [
+          777,
+          888,
+          999
+        ],
+        "nativeResult": false,
+        "nativeOutputPoint": [
+          777,
+          888,
+          999
+        ],
+        "calls": [
+          {
+            "call": "refresh",
+            "radius": 1000,
+            "candidateAddressCorrect": true
+          },
+          {
+            "call": "accept",
+            "provider": 0,
+            "phase": "destination",
+            "mode": 1
+          }
+        ]
+      },
+      {
+        "kind": "project",
+        "providers": [],
+        "current": [
+          0,
+          0,
+          0
+        ],
+        "destination": [
+          100,
+          0,
+          0
+        ],
+        "outputBefore": [
+          777,
+          888,
+          999
+        ],
+        "nativeResult": false,
+        "nativeOutputPoint": [
+          777,
+          888,
+          999
+        ],
+        "calls": []
+      },
+      {
+        "kind": "project",
+        "providers": [
+          {
+            "currentAccepted": false,
+            "destinationAccepted": false
+          }
+        ],
+        "current": [
+          0,
+          0,
+          0
+        ],
+        "destination": [
+          100,
+          0,
+          0
+        ],
+        "outputBefore": [
+          777,
+          888,
+          999
+        ],
+        "nativeResult": false,
+        "nativeOutputPoint": [
+          777,
+          888,
+          999
+        ],
+        "calls": [
+          {
+            "call": "accept",
+            "provider": 0,
+            "phase": "current",
+            "mode": 1
+          }
+        ]
+      },
+      {
+        "kind": "project",
+        "providers": [
+          {
+            "currentAccepted": true,
+            "destinationAccepted": true
+          }
+        ],
+        "current": [
+          0,
+          0,
+          0
+        ],
+        "destination": [
+          100,
+          0,
+          0
+        ],
+        "outputBefore": [
+          777,
+          888,
+          999
+        ],
+        "nativeResult": false,
+        "nativeOutputPoint": [
+          777,
+          888,
+          999
+        ],
+        "calls": [
+          {
+            "call": "accept",
+            "provider": 0,
+            "phase": "current",
+            "mode": 1
+          },
+          {
+            "call": "accept",
+            "provider": 0,
+            "phase": "destination",
+            "mode": 1
+          }
+        ]
+      },
+      {
+        "kind": "project",
+        "providers": [
+          {
+            "currentAccepted": true,
+            "destinationAccepted": false,
+            "projectedPoint": [
+              80,
+              4,
+              0
+            ]
+          }
+        ],
+        "current": [
+          0,
+          0,
+          0
+        ],
+        "destination": [
+          100,
+          0,
+          0
+        ],
+        "outputBefore": [
+          777,
+          888,
+          999
+        ],
+        "nativeResult": true,
+        "nativeOutputPoint": [
+          80,
+          4,
+          0
+        ],
+        "calls": [
+          {
+            "call": "accept",
+            "provider": 0,
+            "phase": "current",
+            "mode": 1
+          },
+          {
+            "call": "accept",
+            "provider": 0,
+            "phase": "destination",
+            "mode": 1
+          },
+          {
+            "call": "project",
+            "provider": 0,
+            "mode": 1
+          }
+        ]
+      },
+      {
+        "kind": "project",
+        "providers": [
+          {
+            "destinationAccepted": false,
+            "projectedPoint": [
+              80,
+              4,
+              0
+            ]
+          },
+          {
+            "destinationAccepted": false,
+            "projectedPoint": [
+              30,
+              9,
+              0
+            ]
+          }
+        ],
+        "current": [
+          0,
+          0,
+          0
+        ],
+        "destination": [
+          100,
+          0,
+          0
+        ],
+        "outputBefore": [
+          777,
+          888,
+          999
+        ],
+        "nativeResult": true,
+        "nativeOutputPoint": [
+          30,
+          9,
+          0
+        ],
+        "calls": [
+          {
+            "call": "accept",
+            "provider": 0,
+            "phase": "current",
+            "mode": 1
+          },
+          {
+            "call": "accept",
+            "provider": 0,
+            "phase": "destination",
+            "mode": 1
+          },
+          {
+            "call": "project",
+            "provider": 0,
+            "mode": 1
+          },
+          {
+            "call": "accept",
+            "provider": 1,
+            "phase": "current",
+            "mode": 1
+          },
+          {
+            "call": "accept",
+            "provider": 1,
+            "phase": "destination",
+            "mode": 1
+          },
+          {
+            "call": "project",
+            "provider": 1,
+            "mode": 1
+          }
+        ]
+      },
+      {
+        "kind": "project",
+        "providers": [
+          {
+            "destinationAccepted": false,
+            "projectedPoint": [
+              30,
+              4,
+              0
+            ]
+          },
+          {
+            "destinationAccepted": false,
+            "projectedPoint": [
+              -30,
+              8,
+              0
+            ]
+          }
+        ],
+        "current": [
+          0,
+          0,
+          0
+        ],
+        "destination": [
+          100,
+          0,
+          0
+        ],
+        "outputBefore": [
+          777,
+          888,
+          999
+        ],
+        "nativeResult": true,
+        "nativeOutputPoint": [
+          30,
+          4,
+          0
+        ],
+        "calls": [
+          {
+            "call": "accept",
+            "provider": 0,
+            "phase": "current",
+            "mode": 1
+          },
+          {
+            "call": "accept",
+            "provider": 0,
+            "phase": "destination",
+            "mode": 1
+          },
+          {
+            "call": "project",
+            "provider": 0,
+            "mode": 1
+          },
+          {
+            "call": "accept",
+            "provider": 1,
+            "phase": "current",
+            "mode": 1
+          },
+          {
+            "call": "accept",
+            "provider": 1,
+            "phase": "destination",
+            "mode": 1
+          },
+          {
+            "call": "project",
+            "provider": 1,
+            "mode": 1
+          }
+        ]
+      },
+      {
+        "kind": "project",
+        "providers": [
+          {
+            "destinationAccepted": false,
+            "projectedPoint": [
+              30,
+              4,
+              0
+            ]
+          },
+          {
+            "destinationAccepted": false,
+            "projectedPoint": null
+          },
+          {
+            "destinationAccepted": false,
+            "projectedPoint": [
+              10,
+              0,
+              0
+            ]
+          }
+        ],
+        "current": [
+          0,
+          0,
+          0
+        ],
+        "destination": [
+          100,
+          0,
+          0
+        ],
+        "outputBefore": [
+          777,
+          888,
+          999
+        ],
+        "nativeResult": true,
+        "nativeOutputPoint": [
+          0,
+          0,
+          0
+        ],
+        "calls": [
+          {
+            "call": "accept",
+            "provider": 0,
+            "phase": "current",
+            "mode": 1
+          },
+          {
+            "call": "accept",
+            "provider": 0,
+            "phase": "destination",
+            "mode": 1
+          },
+          {
+            "call": "project",
+            "provider": 0,
+            "mode": 1
+          },
+          {
+            "call": "accept",
+            "provider": 1,
+            "phase": "current",
+            "mode": 1
+          },
+          {
+            "call": "accept",
+            "provider": 1,
+            "phase": "destination",
+            "mode": 1
+          },
+          {
+            "call": "project",
+            "provider": 1,
+            "mode": 1
+          }
+        ]
+      },
+      {
+        "kind": "project",
+        "providers": [
+          {
+            "destinationAccepted": false,
+            "projectedPoint": [
+              -2147483648,
+              0,
+              2147483647
+            ]
+          },
+          {
+            "destinationAccepted": false,
+            "projectedPoint": [
+              2147483647,
+              0,
+              -2147483648
+            ]
+          }
+        ],
+        "current": [
+          2147483647,
+          0,
+          2147483647
+        ],
+        "destination": [
+          100,
+          0,
+          0
+        ],
+        "outputBefore": [
+          777,
+          888,
+          999
+        ],
+        "nativeResult": true,
+        "nativeOutputPoint": [
+          -2147483648,
+          0,
+          2147483647
+        ],
+        "calls": [
+          {
+            "call": "accept",
+            "provider": 0,
+            "phase": "current",
+            "mode": 1
+          },
+          {
+            "call": "accept",
+            "provider": 0,
+            "phase": "destination",
+            "mode": 1
+          },
+          {
+            "call": "project",
+            "provider": 0,
+            "mode": 1
+          },
+          {
+            "call": "accept",
+            "provider": 1,
+            "phase": "current",
+            "mode": 1
+          },
+          {
+            "call": "accept",
+            "provider": 1,
+            "phase": "destination",
+            "mode": 1
+          },
+          {
+            "call": "project",
+            "provider": 1,
+            "mode": 1
+          }
+        ]
+      },
+      {
+        "kind": "project",
+        "providers": [
+          {
+            "destinationAccepted": false,
+            "projectedPoint": [
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "destinationAccepted": false,
+            "projectedPoint": [
+              -2147483648,
+              9,
+              -2147483648
+            ]
+          }
+        ],
+        "current": [
+          0,
+          0,
+          0
+        ],
+        "destination": [
+          100,
+          0,
+          0
+        ],
+        "outputBefore": [
+          777,
+          888,
+          999
+        ],
+        "nativeResult": true,
+        "nativeOutputPoint": [
+          -2147483648,
+          9,
+          -2147483648
+        ],
+        "calls": [
+          {
+            "call": "accept",
+            "provider": 0,
+            "phase": "current",
+            "mode": 1
+          },
+          {
+            "call": "accept",
+            "provider": 0,
+            "phase": "destination",
+            "mode": 1
+          },
+          {
+            "call": "project",
+            "provider": 0,
+            "mode": 1
+          },
+          {
+            "call": "accept",
+            "provider": 1,
+            "phase": "current",
+            "mode": 1
+          },
+          {
+            "call": "accept",
+            "provider": 1,
+            "phase": "destination",
+            "mode": 1
+          },
+          {
+            "call": "project",
+            "provider": 1,
+            "mode": 1
+          }
+        ]
+      },
+      {
+        "kind": "project",
+        "providers": [
+          {
+            "present": false,
+            "projectedPoint": null
+          },
+          {
+            "generationMatches": false,
+            "projectedPoint": null
+          },
+          {
+            "destinationAccepted": false,
+            "projectedPoint": [
+              20,
+              6,
+              0
+            ]
+          }
+        ],
+        "current": [
+          0,
+          0,
+          0
+        ],
+        "destination": [
+          100,
+          0,
+          0
+        ],
+        "outputBefore": [
+          777,
+          888,
+          999
+        ],
+        "nativeResult": true,
+        "nativeOutputPoint": [
+          20,
+          6,
+          0
+        ],
+        "calls": [
+          {
+            "call": "accept",
+            "provider": 2,
+            "phase": "current",
+            "mode": 1
+          },
+          {
+            "call": "accept",
+            "provider": 2,
+            "phase": "destination",
+            "mode": 1
+          },
+          {
+            "call": "project",
+            "provider": 2,
+            "mode": 1
+          }
+        ]
+      }
+    ]
+  },
+  "remaining": [
+    "Actual target-thread TLS-selected world service is unresolved.",
+    "Actual candidate region query, provider registration/list refresh and provider geometry remain unresolved.",
+    "Both fallback services share implementation and retained null provider-array pointers, but their region-owner objects differ and candidate-dependent refreshed provider inputs cannot be assumed identical.",
+    "Grounding/height, frame conversions, observer callbacks and outer Leave remain separate."
+  ],
+  "code": [
+    {
+      "label": "Bound validator entry",
+      "rva": "0x2a12a40",
+      "length": 88,
+      "sha256": "56edeb56d84fa80a475e00ba9fb0a455c5c4205d7fde0d43ed8045af3fc45dcb",
+      "instructions": [
+        {
+          "rva": "0x2a12a40",
+          "mnemonic": "str",
+          "operands": "x30, [sp, #-0x30]!"
+        },
+        {
+          "rva": "0x2a12a44",
+          "mnemonic": "stp",
+          "operands": "x22, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2a12a48",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2a12a4c",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4aaa000"
+        },
+        {
+          "rva": "0x2a12a50",
+          "mnemonic": "mov",
+          "operands": "x20, x2"
+        },
+        {
+          "rva": "0x2a12a54",
+          "mnemonic": "mov",
+          "operands": "x21, x1"
+        },
+        {
+          "rva": "0x2a12a58",
+          "mnemonic": "mov",
+          "operands": "x1, x2"
+        },
+        {
+          "rva": "0x2a12a5c",
+          "mnemonic": "mov",
+          "operands": "w2, #0x3e8"
+        },
+        {
+          "rva": "0x2a12a60",
+          "mnemonic": "mov",
+          "operands": "w19, w3"
+        },
+        {
+          "rva": "0x2a12a64",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xc30]"
+        },
+        {
+          "rva": "0x2a12a68",
+          "mnemonic": "mov",
+          "operands": "x22, x0"
+        },
+        {
+          "rva": "0x2a12a6c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2a12a70",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4aaa000"
+        },
+        {
+          "rva": "0x2a12a74",
+          "mnemonic": "mov",
+          "operands": "x0, x22"
+        },
+        {
+          "rva": "0x2a12a78",
+          "mnemonic": "mov",
+          "operands": "x1, x21"
+        },
+        {
+          "rva": "0x2a12a7c",
+          "mnemonic": "mov",
+          "operands": "x2, x20"
+        },
+        {
+          "rva": "0x2a12a80",
+          "mnemonic": "mov",
+          "operands": "w3, w19"
+        },
+        {
+          "rva": "0x2a12a84",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2a12a88",
+          "mnemonic": "ldp",
+          "operands": "x22, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2a12a8c",
+          "mnemonic": "ldr",
+          "operands": "x4, [x8, #0xa00]"
+        },
+        {
+          "rva": "0x2a12a90",
+          "mnemonic": "ldr",
+          "operands": "x30, [sp], #0x30"
+        },
+        {
+          "rva": "0x2a12a94",
+          "mnemonic": "br",
+          "operands": "x4"
+        }
+      ]
+    },
+    {
+      "label": "Provider validation conjunction",
+      "rva": "0x2a115d8",
+      "length": 164,
+      "sha256": "5220cca799f45d4cad29f2ded8aae6093f855c4d73e65b535f1f7ef7c9b01b4b",
+      "instructions": [
+        {
+          "rva": "0x2a115d8",
+          "mnemonic": "str",
+          "operands": "x30, [sp, #-0x40]!"
+        },
+        {
+          "rva": "0x2a115dc",
+          "mnemonic": "stp",
+          "operands": "x24, x23, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2a115e0",
+          "mnemonic": "stp",
+          "operands": "x22, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2a115e4",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0x2a115e8",
+          "mnemonic": "ldr",
+          "operands": "w8, [x0, #0x2c]"
+        },
+        {
+          "rva": "0x2a115ec",
+          "mnemonic": "cbz",
+          "operands": "w8, #0x2a11664"
+        },
+        {
+          "rva": "0x2a115f0",
+          "mnemonic": "mov",
+          "operands": "w19, w3"
+        },
+        {
+          "rva": "0x2a115f4",
+          "mnemonic": "mov",
+          "operands": "x20, x2"
+        },
+        {
+          "rva": "0x2a115f8",
+          "mnemonic": "mov",
+          "operands": "x21, x0"
+        },
+        {
+          "rva": "0x2a115fc",
+          "mnemonic": "mov",
+          "operands": "x22, x1"
+        },
+        {
+          "rva": "0x2a11600",
+          "mnemonic": "mov",
+          "operands": "x23, xzr"
+        },
+        {
+          "rva": "0x2a11604",
+          "mnemonic": "mov",
+          "operands": "x24, xzr"
+        },
+        {
+          "rva": "0x2a11608",
+          "mnemonic": "b",
+          "operands": "#0x2a11620"
+        },
+        {
+          "rva": "0x2a1160c",
+          "mnemonic": "ldr",
+          "operands": "w8, [x21, #0x2c]"
+        },
+        {
+          "rva": "0x2a11610",
+          "mnemonic": "add",
+          "operands": "x24, x24, #1"
+        },
+        {
+          "rva": "0x2a11614",
+          "mnemonic": "add",
+          "operands": "x23, x23, #0x18"
+        },
+        {
+          "rva": "0x2a11618",
+          "mnemonic": "cmp",
+          "operands": "x24, x8"
+        },
+        {
+          "rva": "0x2a1161c",
+          "mnemonic": "b.hs",
+          "operands": "#0x2a11664"
+        },
+        {
+          "rva": "0x2a11620",
+          "mnemonic": "ldr",
+          "operands": "x8, [x21, #0x10]"
+        },
+        {
+          "rva": "0x2a11624",
+          "mnemonic": "ldr",
+          "operands": "x0, [x8, x23]"
+        },
+        {
+          "rva": "0x2a11628",
+          "mnemonic": "cbz",
+          "operands": "x0, #0x2a1160c"
+        },
+        {
+          "rva": "0x2a1162c",
+          "mnemonic": "add",
+          "operands": "x8, x8, x23"
+        },
+        {
+          "rva": "0x2a11630",
+          "mnemonic": "ldr",
+          "operands": "w9, [x0, #0xc]"
+        },
+        {
+          "rva": "0x2a11634",
+          "mnemonic": "ldr",
+          "operands": "w8, [x8, #8]"
+        },
+        {
+          "rva": "0x2a11638",
+          "mnemonic": "cmp",
+          "operands": "w9, w8"
+        },
+        {
+          "rva": "0x2a1163c",
+          "mnemonic": "b.ne",
+          "operands": "#0x2a1160c"
+        },
+        {
+          "rva": "0x2a11640",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0]"
+        },
+        {
+          "rva": "0x2a11644",
+          "mnemonic": "mov",
+          "operands": "x1, x22"
+        },
+        {
+          "rva": "0x2a11648",
+          "mnemonic": "mov",
+          "operands": "x2, x20"
+        },
+        {
+          "rva": "0x2a1164c",
+          "mnemonic": "mov",
+          "operands": "w3, w19"
+        },
+        {
+          "rva": "0x2a11650",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x70]"
+        },
+        {
+          "rva": "0x2a11654",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2a11658",
+          "mnemonic": "tbnz",
+          "operands": "w0, #0, #0x2a1160c"
+        },
+        {
+          "rva": "0x2a1165c",
+          "mnemonic": "mov",
+          "operands": "w0, wzr"
+        },
+        {
+          "rva": "0x2a11660",
+          "mnemonic": "b",
+          "operands": "#0x2a11668"
+        },
+        {
+          "rva": "0x2a11664",
+          "mnemonic": "mov",
+          "operands": "w0, #1"
+        },
+        {
+          "rva": "0x2a11668",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0x2a1166c",
+          "mnemonic": "ldp",
+          "operands": "x22, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2a11670",
+          "mnemonic": "ldp",
+          "operands": "x24, x23, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2a11674",
+          "mnemonic": "ldr",
+          "operands": "x30, [sp], #0x40"
+        },
+        {
+          "rva": "0x2a11678",
+          "mnemonic": "ret",
+          "operands": ""
+        }
+      ]
+    },
+    {
+      "label": "Provider projection arbitration",
+      "rva": "0x2a11d60",
+      "length": 468,
+      "sha256": "5c7b89f0236b4ee5c4f9e5d0ea3a2c09c3b8f4648e8c39eb1eab353b5a6ad155",
+      "instructions": [
+        {
+          "rva": "0x2a11d60",
+          "mnemonic": "sub",
+          "operands": "sp, sp, #0x70"
+        },
+        {
+          "rva": "0x2a11d64",
+          "mnemonic": "str",
+          "operands": "x30, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2a11d68",
+          "mnemonic": "stp",
+          "operands": "x28, x27, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2a11d6c",
+          "mnemonic": "stp",
+          "operands": "x26, x25, [sp, #0x30]"
+        },
+        {
+          "rva": "0x2a11d70",
+          "mnemonic": "stp",
+          "operands": "x24, x23, [sp, #0x40]"
+        },
+        {
+          "rva": "0x2a11d74",
+          "mnemonic": "stp",
+          "operands": "x22, x21, [sp, #0x50]"
+        },
+        {
+          "rva": "0x2a11d78",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x60]"
+        },
+        {
+          "rva": "0x2a11d7c",
+          "mnemonic": "ldr",
+          "operands": "w8, [x0, #0x2c]"
+        },
+        {
+          "rva": "0x2a11d80",
+          "mnemonic": "cbz",
+          "operands": "w8, #0x2a11ee4"
+        },
+        {
+          "rva": "0x2a11d84",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x49b0000"
+        },
+        {
+          "rva": "0x2a11d88",
+          "mnemonic": "mov",
+          "operands": "w9, #0x100"
+        },
+        {
+          "rva": "0x2a11d8c",
+          "mnemonic": "mov",
+          "operands": "x22, x0"
+        },
+        {
+          "rva": "0x2a11d90",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x38]"
+        },
+        {
+          "rva": "0x2a11d94",
+          "mnemonic": "strh",
+          "operands": "w9, [sp, #0xc]"
+        },
+        {
+          "rva": "0x2a11d98",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8]"
+        },
+        {
+          "rva": "0x2a11d9c",
+          "mnemonic": "ldr",
+          "operands": "w9, [x8, #8]"
+        },
+        {
+          "rva": "0x2a11da0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8]"
+        },
+        {
+          "rva": "0x2a11da4",
+          "mnemonic": "str",
+          "operands": "w9, [sp, #8]"
+        },
+        {
+          "rva": "0x2a11da8",
+          "mnemonic": "str",
+          "operands": "x8, [sp]"
+        },
+        {
+          "rva": "0x2a11dac",
+          "mnemonic": "ldr",
+          "operands": "w8, [x0, #0x2c]"
+        },
+        {
+          "rva": "0x2a11db0",
+          "mnemonic": "cbz",
+          "operands": "w8, #0x2a11ee4"
+        },
+        {
+          "rva": "0x2a11db4",
+          "mnemonic": "mov",
+          "operands": "x21, x4"
+        },
+        {
+          "rva": "0x2a11db8",
+          "mnemonic": "mov",
+          "operands": "x19, x3"
+        },
+        {
+          "rva": "0x2a11dbc",
+          "mnemonic": "mov",
+          "operands": "x23, x2"
+        },
+        {
+          "rva": "0x2a11dc0",
+          "mnemonic": "mov",
+          "operands": "x20, x1"
+        },
+        {
+          "rva": "0x2a11dc4",
+          "mnemonic": "mov",
+          "operands": "x24, xzr"
+        },
+        {
+          "rva": "0x2a11dc8",
+          "mnemonic": "mov",
+          "operands": "x25, xzr"
+        },
+        {
+          "rva": "0x2a11dcc",
+          "mnemonic": "mov",
+          "operands": "w28, wzr"
+        },
+        {
+          "rva": "0x2a11dd0",
+          "mnemonic": "mov",
+          "operands": "w27, #1"
+        },
+        {
+          "rva": "0x2a11dd4",
+          "mnemonic": "adrp",
+          "operands": "x26, #0x4b4f000"
+        },
+        {
+          "rva": "0x2a11dd8",
+          "mnemonic": "b",
+          "operands": "#0x2a11e10"
+        },
+        {
+          "rva": "0x2a11ddc",
+          "mnemonic": "mov",
+          "operands": "w27, wzr"
+        },
+        {
+          "rva": "0x2a11de0",
+          "mnemonic": "ldrh",
+          "operands": "w8, [sp, #0xc]"
+        },
+        {
+          "rva": "0x2a11de4",
+          "mnemonic": "ldr",
+          "operands": "x9, [sp]"
+        },
+        {
+          "rva": "0x2a11de8",
+          "mnemonic": "mov",
+          "operands": "w28, #1"
+        },
+        {
+          "rva": "0x2a11dec",
+          "mnemonic": "ldr",
+          "operands": "w10, [sp, #8]"
+        },
+        {
+          "rva": "0x2a11df0",
+          "mnemonic": "strh",
+          "operands": "w8, [x20, #0xc]"
+        },
+        {
+          "rva": "0x2a11df4",
+          "mnemonic": "str",
+          "operands": "x9, [x20]"
+        },
+        {
+          "rva": "0x2a11df8",
+          "mnemonic": "str",
+          "operands": "w10, [x20, #8]"
+        },
+        {
+          "rva": "0x2a11dfc",
+          "mnemonic": "ldr",
+          "operands": "w8, [x22, #0x2c]"
+        },
+        {
+          "rva": "0x2a11e00",
+          "mnemonic": "add",
+          "operands": "x25, x25, #1"
+        },
+        {
+          "rva": "0x2a11e04",
+          "mnemonic": "add",
+          "operands": "x24, x24, #0x18"
+        },
+        {
+          "rva": "0x2a11e08",
+          "mnemonic": "cmp",
+          "operands": "x25, x8"
+        },
+        {
+          "rva": "0x2a11e0c",
+          "mnemonic": "b.hs",
+          "operands": "#0x2a11ee8"
+        },
+        {
+          "rva": "0x2a11e10",
+          "mnemonic": "ldr",
+          "operands": "x8, [x22, #0x10]"
+        },
+        {
+          "rva": "0x2a11e14",
+          "mnemonic": "ldr",
+          "operands": "x0, [x8, x24]"
+        },
+        {
+          "rva": "0x2a11e18",
+          "mnemonic": "cbz",
+          "operands": "x0, #0x2a11dfc"
+        },
+        {
+          "rva": "0x2a11e1c",
+          "mnemonic": "add",
+          "operands": "x8, x8, x24"
+        },
+        {
+          "rva": "0x2a11e20",
+          "mnemonic": "ldr",
+          "operands": "w9, [x0, #0xc]"
+        },
+        {
+          "rva": "0x2a11e24",
+          "mnemonic": "ldr",
+          "operands": "w8, [x8, #8]"
+        },
+        {
+          "rva": "0x2a11e28",
+          "mnemonic": "cmp",
+          "operands": "w9, w8"
+        },
+        {
+          "rva": "0x2a11e2c",
+          "mnemonic": "b.ne",
+          "operands": "#0x2a11dfc"
+        },
+        {
+          "rva": "0x2a11e30",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0]"
+        },
+        {
+          "rva": "0x2a11e34",
+          "mnemonic": "mov",
+          "operands": "x1, x23"
+        },
+        {
+          "rva": "0x2a11e38",
+          "mnemonic": "mov",
+          "operands": "x2, x19"
+        },
+        {
+          "rva": "0x2a11e3c",
+          "mnemonic": "mov",
+          "operands": "w3, #1"
+        },
+        {
+          "rva": "0x2a11e40",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x70]"
+        },
+        {
+          "rva": "0x2a11e44",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2a11e48",
+          "mnemonic": "tbz",
+          "operands": "w0, #0, #0x2a11dfc"
+        },
+        {
+          "rva": "0x2a11e4c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x22, #0x10]"
+        },
+        {
+          "rva": "0x2a11e50",
+          "mnemonic": "mov",
+          "operands": "x1, x23"
+        },
+        {
+          "rva": "0x2a11e54",
+          "mnemonic": "mov",
+          "operands": "x2, x21"
+        },
+        {
+          "rva": "0x2a11e58",
+          "mnemonic": "mov",
+          "operands": "w3, #1"
+        },
+        {
+          "rva": "0x2a11e5c",
+          "mnemonic": "ldr",
+          "operands": "x0, [x8, x24]"
+        },
+        {
+          "rva": "0x2a11e60",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0]"
+        },
+        {
+          "rva": "0x2a11e64",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x70]"
+        },
+        {
+          "rva": "0x2a11e68",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2a11e6c",
+          "mnemonic": "tbnz",
+          "operands": "w0, #0, #0x2a11dfc"
+        },
+        {
+          "rva": "0x2a11e70",
+          "mnemonic": "ldr",
+          "operands": "x8, [x22, #0x10]"
+        },
+        {
+          "rva": "0x2a11e74",
+          "mnemonic": "mov",
+          "operands": "x1, sp"
+        },
+        {
+          "rva": "0x2a11e78",
+          "mnemonic": "mov",
+          "operands": "x2, x19"
+        },
+        {
+          "rva": "0x2a11e7c",
+          "mnemonic": "mov",
+          "operands": "x3, x21"
+        },
+        {
+          "rva": "0x2a11e80",
+          "mnemonic": "ldr",
+          "operands": "x0, [x8, x24]"
+        },
+        {
+          "rva": "0x2a11e84",
+          "mnemonic": "mov",
+          "operands": "w4, #1"
+        },
+        {
+          "rva": "0x2a11e88",
+          "mnemonic": "ldr",
+          "operands": "x8, [x26, #0xbf0]"
+        },
+        {
+          "rva": "0x2a11e8c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2a11e90",
+          "mnemonic": "tbz",
+          "operands": "w0, #0, #0x2a11f0c"
+        },
+        {
+          "rva": "0x2a11e94",
+          "mnemonic": "tbnz",
+          "operands": "w27, #0, #0x2a11ddc"
+        },
+        {
+          "rva": "0x2a11e98",
+          "mnemonic": "ldr",
+          "operands": "w8, [x19, #8]"
+        },
+        {
+          "rva": "0x2a11e9c",
+          "mnemonic": "ldr",
+          "operands": "w10, [sp, #8]"
+        },
+        {
+          "rva": "0x2a11ea0",
+          "mnemonic": "ldr",
+          "operands": "w11, [x20, #8]"
+        },
+        {
+          "rva": "0x2a11ea4",
+          "mnemonic": "ldr",
+          "operands": "w9, [sp]"
+        },
+        {
+          "rva": "0x2a11ea8",
+          "mnemonic": "ldr",
+          "operands": "w12, [x19]"
+        },
+        {
+          "rva": "0x2a11eac",
+          "mnemonic": "sub",
+          "operands": "w10, w8, w10"
+        },
+        {
+          "rva": "0x2a11eb0",
+          "mnemonic": "ldr",
+          "operands": "w13, [x20]"
+        },
+        {
+          "rva": "0x2a11eb4",
+          "mnemonic": "sub",
+          "operands": "w8, w8, w11"
+        },
+        {
+          "rva": "0x2a11eb8",
+          "mnemonic": "smull",
+          "operands": "x10, w10, w10"
+        },
+        {
+          "rva": "0x2a11ebc",
+          "mnemonic": "sub",
+          "operands": "w9, w12, w9"
+        },
+        {
+          "rva": "0x2a11ec0",
+          "mnemonic": "smull",
+          "operands": "x8, w8, w8"
+        },
+        {
+          "rva": "0x2a11ec4",
+          "mnemonic": "sub",
+          "operands": "w11, w12, w13"
+        },
+        {
+          "rva": "0x2a11ec8",
+          "mnemonic": "smaddl",
+          "operands": "x9, w9, w9, x10"
+        },
+        {
+          "rva": "0x2a11ecc",
+          "mnemonic": "smaddl",
+          "operands": "x8, w11, w11, x8"
+        },
+        {
+          "rva": "0x2a11ed0",
+          "mnemonic": "cmp",
+          "operands": "x9, x8"
+        },
+        {
+          "rva": "0x2a11ed4",
+          "mnemonic": "b.lt",
+          "operands": "#0x2a11ddc"
+        },
+        {
+          "rva": "0x2a11ed8",
+          "mnemonic": "mov",
+          "operands": "w27, wzr"
+        },
+        {
+          "rva": "0x2a11edc",
+          "mnemonic": "mov",
+          "operands": "w28, #1"
+        },
+        {
+          "rva": "0x2a11ee0",
+          "mnemonic": "b",
+          "operands": "#0x2a11dfc"
+        },
+        {
+          "rva": "0x2a11ee4",
+          "mnemonic": "mov",
+          "operands": "w28, wzr"
+        },
+        {
+          "rva": "0x2a11ee8",
+          "mnemonic": "and",
+          "operands": "w0, w28, #1"
+        },
+        {
+          "rva": "0x2a11eec",
+          "mnemonic": "ldr",
+          "operands": "x30, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2a11ef0",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x60]"
+        },
+        {
+          "rva": "0x2a11ef4",
+          "mnemonic": "ldp",
+          "operands": "x22, x21, [sp, #0x50]"
+        },
+        {
+          "rva": "0x2a11ef8",
+          "mnemonic": "ldp",
+          "operands": "x24, x23, [sp, #0x40]"
+        },
+        {
+          "rva": "0x2a11efc",
+          "mnemonic": "ldp",
+          "operands": "x26, x25, [sp, #0x30]"
+        },
+        {
+          "rva": "0x2a11f00",
+          "mnemonic": "ldp",
+          "operands": "x28, x27, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2a11f04",
+          "mnemonic": "add",
+          "operands": "sp, sp, #0x70"
+        },
+        {
+          "rva": "0x2a11f08",
+          "mnemonic": "ret",
+          "operands": ""
+        },
+        {
+          "rva": "0x2a11f0c",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x19, #0xc]"
+        },
+        {
+          "rva": "0x2a11f10",
+          "mnemonic": "mov",
+          "operands": "w28, #1"
+        },
+        {
+          "rva": "0x2a11f14",
+          "mnemonic": "strb",
+          "operands": "w8, [x20, #0xc]"
+        },
+        {
+          "rva": "0x2a11f18",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x19, #0xd]"
+        },
+        {
+          "rva": "0x2a11f1c",
+          "mnemonic": "strb",
+          "operands": "w8, [x20, #0xd]"
+        },
+        {
+          "rva": "0x2a11f20",
+          "mnemonic": "ldr",
+          "operands": "w8, [x19, #8]"
+        },
+        {
+          "rva": "0x2a11f24",
+          "mnemonic": "ldr",
+          "operands": "x9, [x19]"
+        },
+        {
+          "rva": "0x2a11f28",
+          "mnemonic": "str",
+          "operands": "w8, [x20, #8]"
+        },
+        {
+          "rva": "0x2a11f2c",
+          "mnemonic": "str",
+          "operands": "x9, [x20]"
+        },
+        {
+          "rva": "0x2a11f30",
+          "mnemonic": "b",
+          "operands": "#0x2a11ee8"
+        }
+      ]
+    },
+    {
+      "label": "Candidate query and refresh",
+      "rva": "0x2a134a8",
+      "length": 224,
+      "sha256": "a2b917ca23575b2789341476292123ac650c3d96fb5c42e9af19a8e224e7e25e",
+      "instructions": [
+        {
+          "rva": "0x2a134a8",
+          "mnemonic": "sub",
+          "operands": "sp, sp, #0x40"
+        },
+        {
+          "rva": "0x2a134ac",
+          "mnemonic": "str",
+          "operands": "x30, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2a134b0",
+          "mnemonic": "stp",
+          "operands": "x22, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2a134b4",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0x2a134b8",
+          "mnemonic": "mov",
+          "operands": "w20, w2"
+        },
+        {
+          "rva": "0x2a134bc",
+          "mnemonic": "mov",
+          "operands": "x22, x1"
+        },
+        {
+          "rva": "0x2a134c0",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x1, #0xd]"
+        },
+        {
+          "rva": "0x2a134c4",
+          "mnemonic": "mov",
+          "operands": "x19, x0"
+        },
+        {
+          "rva": "0x2a134c8",
+          "mnemonic": "cbz",
+          "operands": "w8, #0x2a134d8"
+        },
+        {
+          "rva": "0x2a134cc",
+          "mnemonic": "ldr",
+          "operands": "w21, [x22]"
+        },
+        {
+          "rva": "0x2a134d0",
+          "mnemonic": "ldr",
+          "operands": "w1, [x22, #8]"
+        },
+        {
+          "rva": "0x2a134d4",
+          "mnemonic": "b",
+          "operands": "#0x2a134ec"
+        },
+        {
+          "rva": "0x2a134d8",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4bf0000"
+        },
+        {
+          "rva": "0x2a134dc",
+          "mnemonic": "mov",
+          "operands": "x0, x22"
+        },
+        {
+          "rva": "0x2a134e0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xef8]"
+        },
+        {
+          "rva": "0x2a134e4",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2a134e8",
+          "mnemonic": "mov",
+          "operands": "x21, x0"
+        },
+        {
+          "rva": "0x2a134ec",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4bda000"
+        },
+        {
+          "rva": "0x2a134f0",
+          "mnemonic": "mov",
+          "operands": "x0, sp"
+        },
+        {
+          "rva": "0x2a134f4",
+          "mnemonic": "bfi",
+          "operands": "x21, x1, #0x20, #0x20"
+        },
+        {
+          "rva": "0x2a134f8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x1d8]"
+        },
+        {
+          "rva": "0x2a134fc",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2a13500",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4a43000"
+        },
+        {
+          "rva": "0x2a13504",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xa88]"
+        },
+        {
+          "rva": "0x2a13508",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2a1350c",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4b3b000"
+        },
+        {
+          "rva": "0x2a13510",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xdb0]"
+        },
+        {
+          "rva": "0x2a13514",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2a13518",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0]"
+        },
+        {
+          "rva": "0x2a1351c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2a13520",
+          "mnemonic": "ldr",
+          "operands": "x9, [x0]"
+        },
+        {
+          "rva": "0x2a13524",
+          "mnemonic": "mov",
+          "operands": "w10, #0x18"
+        },
+        {
+          "rva": "0x2a13528",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x22, #0xc]"
+        },
+        {
+          "rva": "0x2a1352c",
+          "mnemonic": "adrp",
+          "operands": "x11, #0x4b2d000"
+        },
+        {
+          "rva": "0x2a13530",
+          "mnemonic": "mov",
+          "operands": "x1, sp"
+        },
+        {
+          "rva": "0x2a13534",
+          "mnemonic": "mov",
+          "operands": "x2, x21"
+        },
+        {
+          "rva": "0x2a13538",
+          "mnemonic": "ldr",
+          "operands": "x9, [x9, #0x10]"
+        },
+        {
+          "rva": "0x2a1353c",
+          "mnemonic": "mov",
+          "operands": "w3, w20"
+        },
+        {
+          "rva": "0x2a13540",
+          "mnemonic": "add",
+          "operands": "x8, x9, x8"
+        },
+        {
+          "rva": "0x2a13544",
+          "mnemonic": "ldr",
+          "operands": "x9, [x9, #0x118]"
+        },
+        {
+          "rva": "0x2a13548",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x8, #0x16]"
+        },
+        {
+          "rva": "0x2a1354c",
+          "mnemonic": "mul",
+          "operands": "x10, x8, x10"
+        },
+        {
+          "rva": "0x2a13550",
+          "mnemonic": "strb",
+          "operands": "w8, [sp]"
+        },
+        {
+          "rva": "0x2a13554",
+          "mnemonic": "ldr",
+          "operands": "x8, [x11, #0x5c0]"
+        },
+        {
+          "rva": "0x2a13558",
+          "mnemonic": "ldr",
+          "operands": "x0, [x9, x10]"
+        },
+        {
+          "rva": "0x2a1355c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2a13560",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4aaa000"
+        },
+        {
+          "rva": "0x2a13564",
+          "mnemonic": "mov",
+          "operands": "x1, sp"
+        },
+        {
+          "rva": "0x2a13568",
+          "mnemonic": "mov",
+          "operands": "x0, x19"
+        },
+        {
+          "rva": "0x2a1356c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xc50]"
+        },
+        {
+          "rva": "0x2a13570",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2a13574",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0x2a13578",
+          "mnemonic": "ldp",
+          "operands": "x22, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2a1357c",
+          "mnemonic": "ldr",
+          "operands": "x30, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2a13580",
+          "mnemonic": "add",
+          "operands": "sp, sp, #0x40"
+        },
+        {
+          "rva": "0x2a13584",
+          "mnemonic": "ret",
+          "operands": ""
+        }
+      ]
+    },
+    {
+      "label": "Provider refresh",
+      "rva": "0x2a1375c",
+      "length": 116,
+      "sha256": "4f285afc76f3ef5b81e4a3ef9807cc775dfaea7dd50e04f8ffa627081a81f0de",
+      "instructions": [
+        {
+          "rva": "0x2a1375c",
+          "mnemonic": "str",
+          "operands": "x30, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0x2a13760",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2a13764",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4aaa000"
+        },
+        {
+          "rva": "0x2a13768",
+          "mnemonic": "mov",
+          "operands": "x20, x0"
+        },
+        {
+          "rva": "0x2a1376c",
+          "mnemonic": "add",
+          "operands": "x0, x0, #0x10"
+        },
+        {
+          "rva": "0x2a13770",
+          "mnemonic": "mov",
+          "operands": "x19, x1"
+        },
+        {
+          "rva": "0x2a13774",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x908]"
+        },
+        {
+          "rva": "0x2a13778",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2a1377c",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4a43000"
+        },
+        {
+          "rva": "0x2a13780",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xa88]"
+        },
+        {
+          "rva": "0x2a13784",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2a13788",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4b3b000"
+        },
+        {
+          "rva": "0x2a1378c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xdb0]"
+        },
+        {
+          "rva": "0x2a13790",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2a13794",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0]"
+        },
+        {
+          "rva": "0x2a13798",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2a1379c",
+          "mnemonic": "adrp",
+          "operands": "x9, #0x49ef000"
+        },
+        {
+          "rva": "0x2a137a0",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4ab6000"
+        },
+        {
+          "rva": "0x2a137a4",
+          "mnemonic": "add",
+          "operands": "x9, x9, #0x350"
+        },
+        {
+          "rva": "0x2a137a8",
+          "mnemonic": "ldr",
+          "operands": "x10, [x0]"
+        },
+        {
+          "rva": "0x2a137ac",
+          "mnemonic": "mov",
+          "operands": "x1, x19"
+        },
+        {
+          "rva": "0x2a137b0",
+          "mnemonic": "mov",
+          "operands": "x3, x20"
+        },
+        {
+          "rva": "0x2a137b4",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2a137b8",
+          "mnemonic": "mov",
+          "operands": "w2, #9"
+        },
+        {
+          "rva": "0x2a137bc",
+          "mnemonic": "ldp",
+          "operands": "x4, x5, [x9]"
+        },
+        {
+          "rva": "0x2a137c0",
+          "mnemonic": "ldr",
+          "operands": "x0, [x10, #0x10]"
+        },
+        {
+          "rva": "0x2a137c4",
+          "mnemonic": "ldr",
+          "operands": "x6, [x8, #0xd18]"
+        },
+        {
+          "rva": "0x2a137c8",
+          "mnemonic": "ldr",
+          "operands": "x30, [sp], #0x20"
+        },
+        {
+          "rva": "0x2a137cc",
+          "mnemonic": "br",
+          "operands": "x6"
+        }
+      ]
+    },
+    {
+      "label": "Provider count reset",
+      "rva": "0x2a10d8c",
+      "length": 32,
+      "sha256": "90d8438911121853d126515556b6b4346a2b4de06eecdafa735e28ec5bbfbfd6",
+      "instructions": [
+        {
+          "rva": "0x2a10d8c",
+          "mnemonic": "stp",
+          "operands": "x30, x19, [sp, #-0x10]!"
+        },
+        {
+          "rva": "0x2a10d90",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4aaa000"
+        },
+        {
+          "rva": "0x2a10d94",
+          "mnemonic": "mov",
+          "operands": "x19, x0"
+        },
+        {
+          "rva": "0x2a10d98",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x978]"
+        },
+        {
+          "rva": "0x2a10d9c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2a10da0",
+          "mnemonic": "str",
+          "operands": "wzr, [x19, #0x1c]"
+        },
+        {
+          "rva": "0x2a10da4",
+          "mnemonic": "ldp",
+          "operands": "x30, x19, [sp], #0x10"
+        },
+        {
+          "rva": "0x2a10da8",
+          "mnemonic": "ret",
+          "operands": ""
+        }
+      ]
+    }
+  ],
+  "retainedFallbackInputComparison": {
+    "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/commit-receiver-1029-w",
+    "alternatives": [
+      {
+        "fallbackIndex": 0,
+        "worldRegionOwner10": "0x6ee8e84120",
+        "serviceProviderArray10": "0x0",
+        "serviceCount2c": "Not captured in retained20-byte service prefix",
+        "rootBytesSha256": "5dca91241b7a4a42bdad8a4b7cdc442e92dca9997a908605b36e77cc1e835f49",
+        "servicePrefixSha256": "97a784f3a3f19a2d5de00da2c2590d679f56eb030c3099e050b849eb0a8299a1"
+      },
+      {
+        "fallbackIndex": 1,
+        "worldRegionOwner10": "0x706ebfbb50",
+        "serviceProviderArray10": "0x0",
+        "serviceCount2c": "Not captured in retained20-byte service prefix",
+        "rootBytesSha256": "fc75680c7a75acf2e3385cb4f1f32533ed0e23fcaca641ffe5fe89859c2a1da7",
+        "servicePrefixSha256": "97a784f3a3f19a2d5de00da2c2590d679f56eb030c3099e050b849eb0a8299a1"
+      }
+    ],
+    "conclusion": "Implementation identity is shared, but world-region owner objects differ. Candidate-dependent refreshed provider inputs must be resolved separately unless shared data is positively proved; no actual TLS selection or provider result is inferred."
+  },
+  "sourceSlots": {
+    "0x4aaac30": "0x2a134a8",
+    "0x4aaaa00": "0x2a115d8",
+    "0x4aaac50": "0x2a1375c",
+    "0x4aaa908": "0x2a10d8c",
+    "0x4b4fbf0": "0x3872c90",
+    "0x4b2d5c0": "0x35c57c0",
+    "0x4ab6d18": "0x2b110b8"
+  }
+}

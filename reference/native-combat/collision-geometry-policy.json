@@ -1,0 +1,744 @@
+{
+  "schemaVersion": 1,
+  "sourceVersion": "Retained official Android APK12.1.1.6 source profile; passive code receipts from documented process lifetime",
+  "apkSha256": "1704febca36a0540b23780a7cf76bba5af9fff37f846444b4f8b55be11387e6f",
+  "scope": "Source sphere construction, center projection and numeric ratio behavior. Selected ActorInfo\u2192runtime collision assignment remains unproved.",
+  "profiles": {
+    "heroes": {
+      "142": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/142-302cceb702fb5312.xml",
+          "sha256": "09de984dccb34adba575b08dbba01e81f4fd7bbe7e7dfbe4f574e9b40067333a"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 400,
+          "z": 400
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "166": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/166-509d47ee62b10830.xml",
+          "sha256": "e957ed632259546aa9b7cedafb7ab56ade538e0e46e4dfdf340994eeb3c32643"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 400,
+          "z": 400
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "169": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/169-104f95ed6254c70a.xml",
+          "sha256": "1c94db478a9335ba91956dc1966ba639907976f0c05f7dbcb771df182c79d85a"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 500,
+          "y": 400,
+          "z": 400
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      }
+    },
+    "minions": {
+      "166000:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/b410cdd566dcfcbf.xml",
+          "sha256": "eec3a02f7753e8c4813e88753a4fffed670994ade78fd20309b1d0a88a10c3b0"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660014:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/540657b206347710.xml",
+          "sha256": "aa943fa489a3220f367d3d7b5536681829e907be5ed915dfd76264894a0233bb"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660002:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/b410cdd566dcfcbf.xml",
+          "sha256": "eec3a02f7753e8c4813e88753a4fffed670994ade78fd20309b1d0a88a10c3b0"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "166001:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/540657b206347710.xml",
+          "sha256": "aa943fa489a3220f367d3d7b5536681829e907be5ed915dfd76264894a0233bb"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "166002:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/ca5f70ffd80dd825.xml",
+          "sha256": "40984c0b8b8f8fc1388443c417b2129b3d80c505d7911ef2be67fd7745ac2923"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 500,
+          "y": 400,
+          "z": 400
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660025:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/aaedda36b8bc5ffc.xml",
+          "sha256": "fae2b54ba996ce942f5587c14718ad3afb0d642fe53621c0e07e51249037b90c"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 500,
+          "y": 400,
+          "z": 400
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660000:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/bfb7c9938dae0b0c.xml",
+          "sha256": "6ea8cac03dd8353df9490b3d251bb9182af4557a61b53886bf1496d5a7d7177c"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660012:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/5fee3998adbbefd3.xml",
+          "sha256": "42291412f71724a44310e5ece3841792200ef2f5c4d0fd05c79165be3a83dd6b"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "166100:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/bfb7c9938dae0b0c.xml",
+          "sha256": "6ea8cac03dd8353df9490b3d251bb9182af4557a61b53886bf1496d5a7d7177c"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660016:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/5fee3998adbbefd3.xml",
+          "sha256": "42291412f71724a44310e5ece3841792200ef2f5c4d0fd05c79165be3a83dd6b"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660021:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/ca5f70ffd80dd825.xml",
+          "sha256": "40984c0b8b8f8fc1388443c417b2129b3d80c505d7911ef2be67fd7745ac2923"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 500,
+          "y": 400,
+          "z": 400
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660026:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/aaedda36b8bc5ffc.xml",
+          "sha256": "fae2b54ba996ce942f5587c14718ad3afb0d642fe53621c0e07e51249037b90c"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 500,
+          "y": 400,
+          "z": 400
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "16600010:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/a65fce64349259cf.xml",
+          "sha256": "43a7d03e49e523fa695a8af935ec1cfd4db2a774238e3329d4b5755acc997cac"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660013:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/881fb3e9dad4439c.xml",
+          "sha256": "fa4f165a6dfc63d6c4fef7cbabff64680f9121eb417a2b7416ba0e75a6e666ff"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660003:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/a65fce64349259cf.xml",
+          "sha256": "43a7d03e49e523fa695a8af935ec1cfd4db2a774238e3329d4b5755acc997cac"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660018:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/881fb3e9dad4439c.xml",
+          "sha256": "fa4f165a6dfc63d6c4fef7cbabff64680f9121eb417a2b7416ba0e75a6e666ff"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "166003:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/1a3d6007680b5c70.xml",
+          "sha256": "24ac608e2ad7d6fdaa09cbdf61fa82b8055d01c13c7bebdf4d8ad31c6edc12d4"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660043:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/1a355733a8b1c50d.xml",
+          "sha256": "fdf286a2548cbb089c2b7b2d8f290ea30699fff4372abe8b4a0bf58fdabf8db1"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660032:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/1a3d6007680b5c70.xml",
+          "sha256": "24ac608e2ad7d6fdaa09cbdf61fa82b8055d01c13c7bebdf4d8ad31c6edc12d4"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "166004:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/1a355733a8b1c50d.xml",
+          "sha256": "fdf286a2548cbb089c2b7b2d8f290ea30699fff4372abe8b4a0bf58fdabf8db1"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "166005:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/eaf9ab5478b19dda.xml",
+          "sha256": "0f0dcc0863bd54fd3c520212bac82808ba0f5d5a14011e387885f6bce0e6a6c2"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 500,
+          "y": 400,
+          "z": 400
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660027:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/8ad858eb18141cae.xml",
+          "sha256": "fa7f94fbec29fcf51ce097cbf5a3bc4ff28a0b5deb42b58a76385c7f3c1c14de"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 500,
+          "y": 400,
+          "z": 400
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660030:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/9122606c239977b0.xml",
+          "sha256": "877f24e1df4fda2a89036f9260244748fb45fa3805768afcd8729a550e606caf"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660041:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/911a5798a3cbacec.xml",
+          "sha256": "3d7091518f69eb3f43449fa207fc6ec1e21262bf800044b9e3a53375d8b3fc26"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "166103:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/9122606c239977b0.xml",
+          "sha256": "877f24e1df4fda2a89036f9260244748fb45fa3805768afcd8729a550e606caf"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660046:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/911a5798a3cbacec.xml",
+          "sha256": "3d7091518f69eb3f43449fa207fc6ec1e21262bf800044b9e3a53375d8b3fc26"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660051:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/eaf9ab5478b19dda.xml",
+          "sha256": "0f0dcc0863bd54fd3c520212bac82808ba0f5d5a14011e387885f6bce0e6a6c2"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 500,
+          "y": 400,
+          "z": 400
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660028:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/8ad858eb18141cae.xml",
+          "sha256": "fa7f94fbec29fcf51ce097cbf5a3bc4ff28a0b5deb42b58a76385c7f3c1c14de"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 500,
+          "y": 400,
+          "z": 400
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660031:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/083ae7347a663778.xml",
+          "sha256": "8345f9961177af5b8f9c85b3fe26fe7091a6ee2579072f08be03cb902ca4cf4f"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660042:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/06621ee1f4fd55ce.xml",
+          "sha256": "7794439223e2c2057caaf7d2f62a670ce792603019d7e109f46b9ea31ef294b1"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      },
+      "1660033:1": {
+        "actorInfo": {
+          "path": "/reference/native-actorinfo/083ae7347a663778.xml",
+          "sha256": "8345f9961177af5b8f9c85b3fe26fe7091a6ee2579072f08be03cb902ca4cf4f"
+        },
+        "collisionTypeRaw": 2,
+        "centerRaw": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "sizeRaw": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "actorInfoToRuntimeAssignmentProved": false
+      }
+    }
+  },
+  "inputSha256": "93eca8bca412bff091d88898f72caa84b3033b068dc164fe2c2f0d3cc936b89d",
+  "sourceComponentSchemaSha256": "1dd84182a478955cc3893bd2d977f0a370a4fd1b2789ddbf465cf58b69d86685",
+  "sourceConstruction": {
+    "component": "SCollisionComponent",
+    "fields": {
+      "shapeType": 44,
+      "Pos": 48,
+      "Size": 60,
+      "Size2": 72
+    },
+    "createShapeRva": "0x2ca0e8c",
+    "sphereCase": "shapeType2 calls exact VCollisionSphere factory4b6cca8\u219239cab14. Pos+30..38 copies toSphere+38..40; Size.x+3c copies directly toSphere radius+84 at2ca1100..1114. No half-size division.",
+    "qualification": "A source constructor path, not proof that selected actor profiles use that component or that mode."
+  },
+  "effectiveSphere": {
+    "radius": "virtuala8\u21923888cbc\u2192actual4b50d00\u21923888c9c callsupdate3884edc then returnsfield88. Updatevirtual180\u2192388aa78\u21924b50f40\u2192388aa38 copies84\u219288.",
+    "numericRatio": "Base constructor3884d58 stores integer1 at+34 (3884e14..28). Spherevirtual1e0\u2192388ab58\u2192actual4b50f60\u2192388ab20 accepts positive new/old values, writes radius84=trunc(int32(radius84*newValue)/oldValue), updates+34 and marksdirty.",
+    "ratioQualification": "This proves arithmetic and constructor value1. Private field+34 semantic name, normal actor lifecycle updates and any relation to render/model scale remain unbound; do not substitute render battleScale or fixed1000."
+  },
+  "groundProjection": {
+    "sphereToCircle": "Spherevirtual1f0\u2192388acd4\u21924b50f80\u2192388ac74 passes cachedcenterpointer(+48) andeffectiveRadius88 to Physics::VCollisionCircle setter3870568. Exact Circle factory4b6c8c8\u219239c4c8c andregisteredconstructor3870344/vtable48f2580 independently retained.",
+    "setter": "3870568 copiesXYZ andcoordinateflags intoCircle+10..1d andradius intoCircle+20. Y is retained in the packet.",
+    "overlapPredicate": "3870634 in direct/native common-coordinate branch reads centerX at0 andZ at8, returns dx\u00b2+dz\u00b2<(radiusA+radiusB)\u00b2 at387069c..6c0. Equality does not overlap. Other coordinate-frame normalization branches remain separate.",
+    "zeroHorizontalOffset": "38858a8 testslocalPos.x(+38) OR localPos.z(+40). Ifbothzero, it copiesincomingactorposition through4b50a18\u21923886f80\u21924b50a68\u21923886fbc, then addsPos.y(+3c) through4b50a38\u21923886f98\u21924b50a98\u219238870b8. The latter onlyaddsY atcachedcenter+4; X/Z remainunchanged.",
+    "selectedStaticFields": "All3hero/31minion rawXMLcenters haveX=Z=0; AngelaY0,Arthur/HouYi/allminionsY200. Applying this branch tothoseactors is conditional on the remaining assignment bridge.",
+    "nonzeroXZ": "Source hasa different rotation/frame conversion branch whenPos.x orPos.z is nonzero. No simplified general rotation formula is exported."
+  },
+  "captures": [
+    {
+      "name": "attack-component-create-shape",
+      "address": "0x72fdb66e8c",
+      "length": 1536,
+      "sha256": "5bdad065c52a2bd5571018039df1180bef53884d70394a5b1025badb0996962a"
+    },
+    {
+      "name": "attack-base-shape-ctor",
+      "address": "0x72fe74ad58",
+      "length": 1000,
+      "sha256": "62ae36853fff3b471caef793f8a995472feb93f88a0fcbf43414f9890983a28e"
+    },
+    {
+      "name": "attack-sphere-scale-actual",
+      "address": "0x72fe750b20",
+      "length": 500,
+      "sha256": "5c6a7c9d12d7612bd45bf5692f858c19f2184581183729fb95406dcc962e76ea"
+    },
+    {
+      "name": "attack-sphere-vtable-tail",
+      "address": "0x72ff7b9318",
+      "length": 280,
+      "sha256": "03c08ab6b7fbf4c8a75b6a96841f9f0db5ede14e902f6d2928ddb9201aeb0733"
+    },
+    {
+      "name": "attack-sphere-circle-sync",
+      "address": "0x72fe750c74",
+      "length": 500,
+      "sha256": "ca7ecf83acb51ce2447cb1edd0e29f03eaa793f22d60ce217b52f7b6632d1fed"
+    },
+    {
+      "name": "attack-sphere-world-center-actual",
+      "address": "0x72fe74d100",
+      "length": 850,
+      "sha256": "00e836a3aeda23aede91971474f18f08a4482214d4eb8ad0d8ed9b2ac7f73113"
+    },
+    {
+      "name": "attack-circle-center-radius-setter",
+      "address": "0x72fe736568",
+      "length": 1300,
+      "sha256": "ff07ed40ae0988c814c37c86e565d13e21a48c03c2acfd1285d79e98c88519d7"
+    },
+    {
+      "name": "attack-circle-ground-query",
+      "address": "0x72fe736634",
+      "length": 1536,
+      "sha256": "ce60b21e981cb3e00d1a2daa19e92cbe1b25d2c9e4ea51a23160a914ab7dc934"
+    },
+    {
+      "name": "attack-shape-center-transform",
+      "address": "0x72fe74b8a8",
+      "length": 5120,
+      "sha256": "7a784551aa67780a89c25a8d987720605f254b69e2ae551773cf0a76e03b259d"
+    },
+    {
+      "name": "attack-zero-xz-set-position-actual",
+      "address": "0x72fe74cfbc",
+      "length": 900,
+      "sha256": "2379b67f959eeda9c0c36f3a8d8a386e226708c24d7cb05947e7c5d4bee89d4e"
+    },
+    {
+      "name": "attack-zero-xz-add-y-actual",
+      "address": "0x72fe74d0b8",
+      "length": 1300,
+      "sha256": "549658cd6a92b308600e84d9d748ff60e8ceb193b7e6764a2be57c29ce85b229"
+    },
+    {
+      "name": "attack-native-actorinfo-ctor",
+      "address": "0x72fe3dcf64",
+      "length": 5632,
+      "sha256": "6c4c2454f7c6e90eee5613e9c10d550d282e3446856458b5c70a2d039688154b"
+    },
+    {
+      "name": "attack-actorinfo-concrete-descriptor",
+      "address": "0x7373c17a90",
+      "length": 224,
+      "sha256": "9c349c2c5a3026045950d233f7c1b9d15f119ae90f8aa98a1fb9f8ef9eadcd34"
+    },
+    {
+      "name": "attack-collision-component-actual-ctor",
+      "address": "0x72fdb66d70",
+      "length": 1400,
+      "sha256": "645ae8cf5ae99adc1b9a0d443cfd947e88ae0bbea02a777926beaee60ae6b274"
+    }
+  ],
+  "limits": [
+    "Selected ActorInfo\u2192SCollisionComponent field assignment is not yet bound by this static-path ledger. Later tutorial installed-shape observations are retained separately in tutorial-collision-snapshot.json; they do not reconstruct constructor causality.",
+    "Component sphere size.x radius semantics do not alone permit treating every selected XML size.x as an installed radius.",
+    "The source circle ground predicate does not establish all physics solver/contact response or3D hit-testing behavior.",
+    "Native position raw\u2192Unity float32*.001 is proved separately in display-position.json; these constructor paths do not add a new unit conversion.",
+    "Static source profiles remain APK.6; live process asset state had auto-patch.7. Code/meta identity and per-capture receipts remain separate from live gameplay claims."
+  ]
+}

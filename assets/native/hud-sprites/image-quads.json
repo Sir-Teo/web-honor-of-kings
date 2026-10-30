@@ -1,0 +1,988 @@
+{
+  "schemaVersion": 1,
+  "sourceLayoutSha256": "5098bfdd13902d37df4a0c115172223e79f6411c3a684b765f4084472e657718",
+  "sprites": [
+    {
+      "png": "image-quad-Btatler_ocknigBaBrg_ext-9052515171365068868.png",
+      "pngSha256": "8b5985ec1c4424c75c2458c516d414095b8642a03eae23c0bd70aaeca7d1ea7d",
+      "spriteMeshDerivative": "Btatler_ocknigBaBrg_ext-9052515171365068868.png",
+      "source": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "9052515171365068868",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+      },
+      "textureSource": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-850767072266832180",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb",
+        "width": 2048,
+        "height": 1024,
+        "streamKey": "baf0ec2c681f72ff",
+        "streamSha256": "7cc8984fe52119f63937bbd8ddaacf44122c098953fb52611b926248b17a9d99"
+      },
+      "atlasPng": "/assets/native/hud-layout/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+      "atlasPngSha256": "79491ce7fed72aef52437434c7d8b6bf08d693a11d5f89d9ab2f7264c9835ef5",
+      "dimensions": [
+        78,
+        78
+      ],
+      "paddingLeftBottomRightTop": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quadTopLeftPixels": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          78.0,
+          0.0
+        ],
+        [
+          78.0,
+          78.0
+        ],
+        [
+          0.0,
+          78.0
+        ]
+      ],
+      "quadUvBottomLeft": [
+        [
+          0.24462890625,
+          0.5341796875
+        ],
+        [
+          0.28271484375,
+          0.5341796875
+        ],
+        [
+          0.28271484375,
+          0.6103515625
+        ],
+        [
+          0.24462890625,
+          0.6103515625
+        ]
+      ],
+      "textureRect": {
+        "x": 501.0,
+        "y": 547.0,
+        "width": 78.0,
+        "height": 78.0
+      },
+      "textureRectOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "paths": [
+        "Form_Battle_Part_Joystick/Joystick/AxisRoot/Axis"
+      ]
+    },
+    {
+      "png": "image-quad-BtatleB_g_Tsihi1_ext--9211624636644931361.png",
+      "pngSha256": "7f2944a540fdab854427ee00a74d134448d7aff6b9274b0390f5c557fa006a3f",
+      "spriteMeshDerivative": "BtatleB_g_Tsihi1_ext--9211624636644931361.png",
+      "source": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-9211624636644931361",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+      },
+      "textureSource": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-850767072266832180",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb",
+        "width": 2048,
+        "height": 1024,
+        "streamKey": "baf0ec2c681f72ff",
+        "streamSha256": "7cc8984fe52119f63937bbd8ddaacf44122c098953fb52611b926248b17a9d99"
+      },
+      "atlasPng": "/assets/native/hud-layout/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+      "atlasPngSha256": "79491ce7fed72aef52437434c7d8b6bf08d693a11d5f89d9ab2f7264c9835ef5",
+      "dimensions": [
+        39,
+        39
+      ],
+      "paddingLeftBottomRightTop": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quadTopLeftPixels": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          39.0,
+          0.0
+        ],
+        [
+          39.0,
+          39.0
+        ],
+        [
+          0.0,
+          39.0
+        ]
+      ],
+      "quadUvBottomLeft": [
+        [
+          0.75146484375,
+          0.923828125
+        ],
+        [
+          0.7705078125,
+          0.923828125
+        ],
+        [
+          0.7705078125,
+          0.9619140625
+        ],
+        [
+          0.75146484375,
+          0.9619140625
+        ]
+      ],
+      "textureRect": {
+        "x": 1539.0,
+        "y": 946.0,
+        "width": 39.0,
+        "height": 39.0
+      },
+      "textureRectOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "paths": [
+        "Form_Battle_Part_Joystick/Joystick/AxisRoot/Axis/Cursor/Highlight"
+      ]
+    },
+    {
+      "png": "image-quad-Igm_lihgt_bra_ext--3804953549826802901.png",
+      "pngSha256": "c60383cdd7faf88815bda9846ce82d201130a8492edcd4fbc4b5d317bd0c3bdc",
+      "spriteMeshDerivative": "Igm_lihgt_bra_ext--3804953549826802901.png",
+      "source": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-3804953549826802901",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+      },
+      "textureSource": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-850767072266832180",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb",
+        "width": 2048,
+        "height": 1024,
+        "streamKey": "baf0ec2c681f72ff",
+        "streamSha256": "7cc8984fe52119f63937bbd8ddaacf44122c098953fb52611b926248b17a9d99"
+      },
+      "atlasPng": "/assets/native/hud-layout/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+      "atlasPngSha256": "79491ce7fed72aef52437434c7d8b6bf08d693a11d5f89d9ab2f7264c9835ef5",
+      "dimensions": [
+        65,
+        69
+      ],
+      "paddingLeftBottomRightTop": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quadTopLeftPixels": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          65.0,
+          0.0
+        ],
+        [
+          65.0,
+          69.0
+        ],
+        [
+          0.0,
+          69.0
+        ]
+      ],
+      "quadUvBottomLeft": [
+        [
+          0.3759765625,
+          0.2802734375
+        ],
+        [
+          0.40771484375,
+          0.2802734375
+        ],
+        [
+          0.40771484375,
+          0.34765625
+        ],
+        [
+          0.3759765625,
+          0.34765625
+        ]
+      ],
+      "textureRect": {
+        "x": 770.0,
+        "y": 287.0,
+        "width": 65.0,
+        "height": 69.0
+      },
+      "textureRectOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "paths": [
+        "Form_Battle_Part_Joystick/Joystick/AxisRoot/Axis/Border/BorderIndicator"
+      ]
+    },
+    {
+      "png": "image-quad-Btatler_ocknigBar--4689630079414169551.png",
+      "pngSha256": "de503afc4d65c342428740169ee980a9871ca59e160fa5086f7bf513acb42eb7",
+      "spriteMeshDerivative": "Btatler_ocknigBar--4689630079414169551.png",
+      "source": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-4689630079414169551",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+      },
+      "textureSource": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-850767072266832180",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb",
+        "width": 2048,
+        "height": 1024,
+        "streamKey": "baf0ec2c681f72ff",
+        "streamSha256": "7cc8984fe52119f63937bbd8ddaacf44122c098953fb52611b926248b17a9d99"
+      },
+      "atlasPng": "/assets/native/hud-layout/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+      "atlasPngSha256": "79491ce7fed72aef52437434c7d8b6bf08d693a11d5f89d9ab2f7264c9835ef5",
+      "dimensions": [
+        99,
+        99
+      ],
+      "paddingLeftBottomRightTop": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quadTopLeftPixels": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          99.0,
+          0.0
+        ],
+        [
+          99.0,
+          99.0
+        ],
+        [
+          0.0,
+          99.0
+        ]
+      ],
+      "quadUvBottomLeft": [
+        [
+          0.193359375,
+          0.517578125
+        ],
+        [
+          0.24169921875,
+          0.517578125
+        ],
+        [
+          0.24169921875,
+          0.6142578125
+        ],
+        [
+          0.193359375,
+          0.6142578125
+        ]
+      ],
+      "textureRect": {
+        "x": 396.0,
+        "y": 530.0,
+        "width": 99.0,
+        "height": 99.0
+      },
+      "textureRectOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "paths": [
+        "Form_Battle_Part_Joystick/Joystick/AxisRoot/Axis/Cursor"
+      ]
+    },
+    {
+      "png": "image-quad-Btatlec_ommnoAttcak-6935403216497822851.png",
+      "pngSha256": "e734d27da572fa6bbc447ffee98232cc4bcfae41884fb09801dd3f949ce5adab",
+      "spriteMeshDerivative": "Btatlec_ommnoAttcak-6935403216497822851.png",
+      "source": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "6935403216497822851",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+      },
+      "textureSource": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-850767072266832180",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb",
+        "width": 2048,
+        "height": 1024,
+        "streamKey": "baf0ec2c681f72ff",
+        "streamSha256": "7cc8984fe52119f63937bbd8ddaacf44122c098953fb52611b926248b17a9d99"
+      },
+      "atlasPng": "/assets/native/hud-layout/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+      "atlasPngSha256": "79491ce7fed72aef52437434c7d8b6bf08d693a11d5f89d9ab2f7264c9835ef5",
+      "dimensions": [
+        141,
+        141
+      ],
+      "paddingLeftBottomRightTop": [
+        2.076171875,
+        2.07611083984375,
+        2.076080322265625,
+        2.076141357421875
+      ],
+      "quadTopLeftPixels": [
+        [
+          2.076171875,
+          2.076141357421875
+        ],
+        [
+          138.92391967773438,
+          2.076141357421875
+        ],
+        [
+          138.92391967773438,
+          138.92388916015625
+        ],
+        [
+          2.076171875,
+          138.92388916015625
+        ]
+      ],
+      "quadUvBottomLeft": [
+        [
+          0.7466192245483398,
+          0.7774180769920349
+        ],
+        [
+          0.8134394139051437,
+          0.7774180769920349
+        ],
+        [
+          0.8134394139051437,
+          0.9110584557056427
+        ],
+        [
+          0.7466192245483398,
+          0.9110584557056427
+        ]
+      ],
+      "textureRect": {
+        "x": 1529.076171875,
+        "y": 796.0761108398438,
+        "width": 136.84774780273438,
+        "height": 136.84774780273438
+      },
+      "textureRectOffset": {
+        "x": 2.076171875,
+        "y": 2.07611083984375
+      },
+      "paths": [
+        "Form_Battle_Part_SkillBtn/Center/AtkSkill/NormalSkillBtnGroup/AtkBtn/Present"
+      ]
+    },
+    {
+      "png": "image-quad-BtatleS_oldeirAtatck--1198569075574736515.png",
+      "pngSha256": "d11260c552eb40b82dda27725913e995a8a7f703006599e9a5763a7bd84a6b61",
+      "spriteMeshDerivative": "BtatleS_oldeirAtatck--1198569075574736515.png",
+      "source": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-1198569075574736515",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+      },
+      "textureSource": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-850767072266832180",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb",
+        "width": 2048,
+        "height": 1024,
+        "streamKey": "baf0ec2c681f72ff",
+        "streamSha256": "7cc8984fe52119f63937bbd8ddaacf44122c098953fb52611b926248b17a9d99"
+      },
+      "atlasPng": "/assets/native/hud-layout/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+      "atlasPngSha256": "79491ce7fed72aef52437434c7d8b6bf08d693a11d5f89d9ab2f7264c9835ef5",
+      "dimensions": [
+        72,
+        72
+      ],
+      "paddingLeftBottomRightTop": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quadTopLeftPixels": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          72.0,
+          0.0
+        ],
+        [
+          72.0,
+          72.0
+        ],
+        [
+          0.0,
+          72.0
+        ]
+      ],
+      "quadUvBottomLeft": [
+        [
+          0.81103515625,
+          0.486328125
+        ],
+        [
+          0.84619140625,
+          0.486328125
+        ],
+        [
+          0.84619140625,
+          0.556640625
+        ],
+        [
+          0.81103515625,
+          0.556640625
+        ]
+      ],
+      "textureRect": {
+        "x": 1661.0,
+        "y": 498.0,
+        "width": 72.0,
+        "height": 72.0
+      },
+      "textureRectOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "paths": [
+        "Form_Battle_Part_SkillBtn/Center/AtkSkill/NormalSkillBtnGroup/LastHitBtn/Present"
+      ]
+    },
+    {
+      "png": "image-quad-BtatleA_ttakcOrgna-7922174333574757003.png",
+      "pngSha256": "9068db926a924b2306d1f8b3870b049e2fb96649f954d75904959ec88752f1a6",
+      "spriteMeshDerivative": "BtatleA_ttakcOrgna-7922174333574757003.png",
+      "source": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "7922174333574757003",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+      },
+      "textureSource": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-850767072266832180",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb",
+        "width": 2048,
+        "height": 1024,
+        "streamKey": "baf0ec2c681f72ff",
+        "streamSha256": "7cc8984fe52119f63937bbd8ddaacf44122c098953fb52611b926248b17a9d99"
+      },
+      "atlasPng": "/assets/native/hud-layout/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+      "atlasPngSha256": "79491ce7fed72aef52437434c7d8b6bf08d693a11d5f89d9ab2f7264c9835ef5",
+      "dimensions": [
+        72,
+        72
+      ],
+      "paddingLeftBottomRightTop": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quadTopLeftPixels": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          72.0,
+          0.0
+        ],
+        [
+          72.0,
+          72.0
+        ],
+        [
+          0.0,
+          72.0
+        ]
+      ],
+      "quadUvBottomLeft": [
+        [
+          0.1982421875,
+          0.9296875
+        ],
+        [
+          0.2333984375,
+          0.9296875
+        ],
+        [
+          0.2333984375,
+          1.0
+        ],
+        [
+          0.1982421875,
+          1.0
+        ]
+      ],
+      "textureRect": {
+        "x": 406.0,
+        "y": 952.0,
+        "width": 72.0,
+        "height": 72.0
+      },
+      "textureRectOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "paths": [
+        "Form_Battle_Part_SkillBtn/Center/AtkSkill/NormalSkillBtnGroup/AttackOrganBtn/Present"
+      ]
+    },
+    {
+      "png": "image-quad-Btatlea_dd_cIon--52316743540618401.png",
+      "pngSha256": "11adc97630e2ffadb3388c843fd0583f1a188240dc8ddc05be509b4bbbae2acf",
+      "spriteMeshDerivative": "Btatlea_dd_cIon--52316743540618401.png",
+      "source": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-52316743540618401",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+      },
+      "textureSource": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-850767072266832180",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb",
+        "width": 2048,
+        "height": 1024,
+        "streamKey": "baf0ec2c681f72ff",
+        "streamSha256": "7cc8984fe52119f63937bbd8ddaacf44122c098953fb52611b926248b17a9d99"
+      },
+      "atlasPng": "/assets/native/hud-layout/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+      "atlasPngSha256": "79491ce7fed72aef52437434c7d8b6bf08d693a11d5f89d9ab2f7264c9835ef5",
+      "dimensions": [
+        58,
+        58
+      ],
+      "paddingLeftBottomRightTop": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quadTopLeftPixels": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          58.0,
+          0.0
+        ],
+        [
+          58.0,
+          58.0
+        ],
+        [
+          0.0,
+          58.0
+        ]
+      ],
+      "quadUvBottomLeft": [
+        [
+          0.1474609375,
+          0.943359375
+        ],
+        [
+          0.17578125,
+          0.943359375
+        ],
+        [
+          0.17578125,
+          1.0
+        ],
+        [
+          0.1474609375,
+          1.0
+        ]
+      ],
+      "textureRect": {
+        "x": 302.0,
+        "y": 966.0,
+        "width": 58.0,
+        "height": 58.0
+      },
+      "textureRectOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "paths": [
+        "Form_Battle_Part_SkillBtn/Center/AtkSkill/SkillBtn1/LearnBtn/AddImg"
+      ]
+    },
+    {
+      "png": "image-quad-Btatles_kilFlramBeg_nwe--6499906859531525294.png",
+      "pngSha256": "77bc55314be8840c073d44f0f8730fc5122d17fbcb6bdc8475a9ecaf1406985e",
+      "spriteMeshDerivative": "Btatles_kilFlramBeg_nwe--6499906859531525294.png",
+      "source": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-6499906859531525294",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+      },
+      "textureSource": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-850767072266832180",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb",
+        "width": 2048,
+        "height": 1024,
+        "streamKey": "baf0ec2c681f72ff",
+        "streamSha256": "7cc8984fe52119f63937bbd8ddaacf44122c098953fb52611b926248b17a9d99"
+      },
+      "atlasPng": "/assets/native/hud-layout/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+      "atlasPngSha256": "79491ce7fed72aef52437434c7d8b6bf08d693a11d5f89d9ab2f7264c9835ef5",
+      "dimensions": [
+        88,
+        88
+      ],
+      "paddingLeftBottomRightTop": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quadTopLeftPixels": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          88.0,
+          0.0
+        ],
+        [
+          88.0,
+          88.0
+        ],
+        [
+          0.0,
+          88.0
+        ]
+      ],
+      "quadUvBottomLeft": [
+        [
+          0.4228515625,
+          0.5126953125
+        ],
+        [
+          0.4658203125,
+          0.5126953125
+        ],
+        [
+          0.4658203125,
+          0.5986328125
+        ],
+        [
+          0.4228515625,
+          0.5986328125
+        ]
+      ],
+      "textureRect": {
+        "x": 866.0,
+        "y": 525.0,
+        "width": 88.0,
+        "height": 88.0
+      },
+      "textureRectOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "paths": [
+        "Form_Battle_Part_SkillBtn/Center/AtkSkill/SkillBtn1/Present/SkillFrame"
+      ]
+    }
+  ],
+  "paths": {
+    "Form_Battle_Part_Joystick/Joystick/AxisRoot/Axis": {
+      "png": "/assets/native/hud-sprites/image-quad-Btatler_ocknigBaBrg_ext-9052515171365068868.png",
+      "pngSha256": "8b5985ec1c4424c75c2458c516d414095b8642a03eae23c0bd70aaeca7d1ea7d",
+      "componentSource": {
+        "fileKey": "5a146d1fc8e2d7ef",
+        "pathId": "-2215951786384082235",
+        "sha256": "dd63ec19fe88bc60ce09e9ed38fa791081c14cfaae3a85011aed817d7f7ab0ec"
+      },
+      "color": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      },
+      "useSpriteMesh": 0,
+      "imageType": 0,
+      "mirror": [
+        {
+          "m_Enabled": 1,
+          "m_isSpecialMirror": 0,
+          "m_MirrorType": 2
+        }
+      ],
+      "activeChain": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "Form_Battle_Part_Joystick/Joystick/AxisRoot/Axis/Cursor/Highlight": {
+      "png": "/assets/native/hud-sprites/image-quad-BtatleB_g_Tsihi1_ext--9211624636644931361.png",
+      "pngSha256": "7f2944a540fdab854427ee00a74d134448d7aff6b9274b0390f5c557fa006a3f",
+      "componentSource": {
+        "fileKey": "5a146d1fc8e2d7ef",
+        "pathId": "-103215709410859275",
+        "sha256": "dd63ec19fe88bc60ce09e9ed38fa791081c14cfaae3a85011aed817d7f7ab0ec"
+      },
+      "color": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      },
+      "useSpriteMesh": 0,
+      "imageType": 0,
+      "mirror": [
+        {
+          "m_Enabled": 1,
+          "m_isSpecialMirror": 0,
+          "m_MirrorType": 2
+        }
+      ],
+      "activeChain": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    "Form_Battle_Part_Joystick/Joystick/AxisRoot/Axis/Border/BorderIndicator": {
+      "png": "/assets/native/hud-sprites/image-quad-Igm_lihgt_bra_ext--3804953549826802901.png",
+      "pngSha256": "c60383cdd7faf88815bda9846ce82d201130a8492edcd4fbc4b5d317bd0c3bdc",
+      "componentSource": {
+        "fileKey": "5a146d1fc8e2d7ef",
+        "pathId": "7036960370919749349",
+        "sha256": "dd63ec19fe88bc60ce09e9ed38fa791081c14cfaae3a85011aed817d7f7ab0ec"
+      },
+      "color": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      },
+      "useSpriteMesh": 0,
+      "imageType": 0,
+      "mirror": [
+        {
+          "m_Enabled": 1,
+          "m_isSpecialMirror": 0,
+          "m_MirrorType": 1
+        }
+      ],
+      "activeChain": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "Form_Battle_Part_Joystick/Joystick/AxisRoot/Axis/Cursor": {
+      "png": "/assets/native/hud-sprites/image-quad-Btatler_ocknigBar--4689630079414169551.png",
+      "pngSha256": "de503afc4d65c342428740169ee980a9871ca59e160fa5086f7bf513acb42eb7",
+      "componentSource": {
+        "fileKey": "5a146d1fc8e2d7ef",
+        "pathId": "-1932353910259368275",
+        "sha256": "dd63ec19fe88bc60ce09e9ed38fa791081c14cfaae3a85011aed817d7f7ab0ec"
+      },
+      "color": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      },
+      "useSpriteMesh": 0,
+      "imageType": 0,
+      "mirror": [],
+      "activeChain": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "Form_Battle_Part_SkillBtn/Center/AtkSkill/NormalSkillBtnGroup/AtkBtn/Present": {
+      "png": "/assets/native/hud-sprites/image-quad-Btatlec_ommnoAttcak-6935403216497822851.png",
+      "pngSha256": "e734d27da572fa6bbc447ffee98232cc4bcfae41884fb09801dd3f949ce5adab",
+      "componentSource": {
+        "fileKey": "5c550cc28ebb5789",
+        "pathId": "7385314563786081574",
+        "sha256": "2f12b6f736e5c5db36b5eab9383b0d16978f44d2e7d13b80c34214c957e54151"
+      },
+      "color": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      },
+      "useSpriteMesh": 0,
+      "imageType": 0,
+      "mirror": [],
+      "activeChain": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "Form_Battle_Part_SkillBtn/Center/AtkSkill/NormalSkillBtnGroup/LastHitBtn/Present": {
+      "png": "/assets/native/hud-sprites/image-quad-BtatleS_oldeirAtatck--1198569075574736515.png",
+      "pngSha256": "d11260c552eb40b82dda27725913e995a8a7f703006599e9a5763a7bd84a6b61",
+      "componentSource": {
+        "fileKey": "5c550cc28ebb5789",
+        "pathId": "-422539262962834148",
+        "sha256": "2f12b6f736e5c5db36b5eab9383b0d16978f44d2e7d13b80c34214c957e54151"
+      },
+      "color": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      },
+      "useSpriteMesh": 0,
+      "imageType": 0,
+      "mirror": [],
+      "activeChain": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "Form_Battle_Part_SkillBtn/Center/AtkSkill/NormalSkillBtnGroup/AttackOrganBtn/Present": {
+      "png": "/assets/native/hud-sprites/image-quad-BtatleA_ttakcOrgna-7922174333574757003.png",
+      "pngSha256": "9068db926a924b2306d1f8b3870b049e2fb96649f954d75904959ec88752f1a6",
+      "componentSource": {
+        "fileKey": "5c550cc28ebb5789",
+        "pathId": "6953622452353822722",
+        "sha256": "2f12b6f736e5c5db36b5eab9383b0d16978f44d2e7d13b80c34214c957e54151"
+      },
+      "color": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      },
+      "useSpriteMesh": 0,
+      "imageType": 0,
+      "mirror": [],
+      "activeChain": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "Form_Battle_Part_SkillBtn/Center/AtkSkill/SkillBtn1/LearnBtn/AddImg": {
+      "png": "/assets/native/hud-sprites/image-quad-Btatlea_dd_cIon--52316743540618401.png",
+      "pngSha256": "11adc97630e2ffadb3388c843fd0583f1a188240dc8ddc05be509b4bbbae2acf",
+      "componentSource": {
+        "fileKey": "5c550cc28ebb5789",
+        "pathId": "-3707338957430080213",
+        "sha256": "2f12b6f736e5c5db36b5eab9383b0d16978f44d2e7d13b80c34214c957e54151"
+      },
+      "color": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      },
+      "useSpriteMesh": 0,
+      "imageType": 0,
+      "mirror": [],
+      "activeChain": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        true
+      ]
+    },
+    "Form_Battle_Part_SkillBtn/Center/AtkSkill/SkillBtn1/Present/SkillFrame": {
+      "png": "/assets/native/hud-sprites/image-quad-Btatles_kilFlramBeg_nwe--6499906859531525294.png",
+      "pngSha256": "77bc55314be8840c073d44f0f8730fc5122d17fbcb6bdc8475a9ecaf1406985e",
+      "componentSource": {
+        "fileKey": "5c550cc28ebb5789",
+        "pathId": "6683645342867032604",
+        "sha256": "2f12b6f736e5c5db36b5eab9383b0d16978f44d2e7d13b80c34214c957e54151"
+      },
+      "color": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 0.5882353186607361
+      },
+      "useSpriteMesh": 0,
+      "imageType": 0,
+      "mirror": [],
+      "activeChain": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ]
+    }
+  },
+  "limits": [
+    "Shipped CUIImage inherits Image without mesh-generation override; native quad dispatch, outerUV and padding are verified by metadata, registered pointers and static/runtime byte comparisons. Runtime pixel-adjusted rectangles remain unobserved.",
+    "Each derivative uses exact serialized textureRect and textureRectOffset, retaining original Sprite.rect canvas dimensions. Native GetPadding proves left/bottom=offset and right/top=sourceRect.size-textureRect.size-offset.",
+    "No Sprite triangle coverage mask is applied. Component tint, CUIMirror, runtime pixel adjustment and material shaders are separate inputs.",
+    "Bilinear CPU atlas sampling and fractional quad edge pixel coverage are static derivatives; native GPU rasterization parity is not claimed."
+  ],
+  "nativeProof": {
+    "path": "/reference/native-hud-layout/native-image-quad-proof.json",
+    "sha256": "821e5cb664b8748596a6af2a5deb8e56aefe4f9b86d4377056fdeb2ba381f04a"
+  },
+  "referenceSource": "https://github.com/Unity-Technologies/uGUI/blob/main/com.unity.ugui/Runtime/UGUI/UI/Core/Image.cs"
+}

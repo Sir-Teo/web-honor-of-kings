@@ -1,0 +1,367 @@
+{
+  "schemaVersion": 1,
+  "scope": "Fresh passive same-paused Arthur A4 target/controller/Nav selection addendum; not a historical atomic target pose or future Leave observation.",
+  "capture": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/target-clock-1029-ad/summary.json",
+  "captureSha256": "bf249413c7bd2c200627e1439edc6f993208c702891f8e0b76846fd46de6ec11",
+  "pid": 3236,
+  "root": "0x6ee72ab000",
+  "host": "0x6ee8ac6648",
+  "hostGeneration": 2217,
+  "action": {
+    "pointer": "0x6ee889a5d8",
+    "generation": 12948,
+    "current148": 75,
+    "delta108": 75
+  },
+  "evidence": {
+    "target": {
+      "pointer": "0x6ee8cfa5f8",
+      "generation": 18,
+      "cfg": 620,
+      "type": 0,
+      "transform": "0x6ee8cf9f30",
+      "transformGeneration": 30,
+      "physicalPosition": [
+        -15462,
+        0,
+        -14420
+      ]
+    },
+    "controller": {
+      "pointer": "0x6ee875ad40",
+      "generation": 11,
+      "value274": 0
+    },
+    "comparisonToP": {
+      "historicalDirectory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/action-move12-1029-p",
+      "actionBytesEqual": true,
+      "eventBytesEqual": true,
+      "contextBytesEqual": true,
+      "currentActionSha256": "9e8613ee6885e5bccd32665e3d13251af5a903786c826308b746803dbe135f0a",
+      "historicalActionSha256": "9e8613ee6885e5bccd32665e3d13251af5a903786c826308b746803dbe135f0a",
+      "currentEventSha256": "05bdb38a587e2017eb0ae84a31908215b4ddaf032a1eb8650492caad0c2a08a8",
+      "historicalEventSha256": "05bdb38a587e2017eb0ae84a31908215b4ddaf032a1eb8650492caad0c2a08a8"
+    },
+    "navSelection": {
+      "entityE4": 0,
+      "entityE7": 0,
+      "entityFA": 1,
+      "holder74": 0,
+      "entity1e0": 129,
+      "entity1e4": 0,
+      "entity1e8": 0,
+      "selectedPointer": "0x6ee8d1d758",
+      "selectedGeneration": 2,
+      "selectedRoute": "default10"
+    },
+    "limits": [
+      "Fresh sequential target observation; not an earlier atomic target pose at the historical75ms update.",
+      "Source action/context byte equality supports a paused-state consistency fixture, not an exact previous-motion trace.",
+      "Controller274 is current state, not an observed future Leave invocation."
+    ]
+  },
+  "preparedConsistencyInputs": {
+    "initialOwnerPosition": [
+      -16813,
+      0,
+      -17192
+    ],
+    "currentTargetPhysicalPosition": [
+      -15462,
+      0,
+      -14420
+    ],
+    "distanceOffset": -1500,
+    "speed": 30000,
+    "currentEventRelativeClock": 75,
+    "previousEventClockFromFreshEntryAssumption": 0,
+    "observedContext94": [
+      -16119,
+      0,
+      -15768
+    ],
+    "observedCurrentOwnerPosition": [
+      -16119,
+      0,
+      -15768
+    ],
+    "completion1a4": 1,
+    "qualification": "Current target input is freshly observed while source Action and entire Move12 event/context bytes equal historical p; this supports a source consistency replay, not an earlier target observation or exact motion trace."
+  },
+  "outerLeaveQualification": "Current valid actor controller274=0 admits the source <=0 branch only if outer Leave guards, invocation and context flags remain applicable. No Leave was executed.",
+  "guards": {
+    "stableUsedBytes": true,
+    "changedRanges": [],
+    "mapsEqual": true,
+    "usedMappingsEqual": true
+  },
+  "code": [
+    {
+      "label": "Current controller Leave gate",
+      "rva": "0x380f06c",
+      "length": 36,
+      "sha256": "c09f21246830b3f7d82396255182bdc6ecc084039c0e0854cb58d282f38d97be",
+      "instructions": [
+        {
+          "rva": "0x380f06c",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x20, #0xc5]"
+        },
+        {
+          "rva": "0x380f070",
+          "mnemonic": "cbz",
+          "operands": "w8, #0x380f090"
+        },
+        {
+          "rva": "0x380f074",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x20, #0x1a7]"
+        },
+        {
+          "rva": "0x380f078",
+          "mnemonic": "cbnz",
+          "operands": "w8, #0x380f090"
+        },
+        {
+          "rva": "0x380f07c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x19]"
+        },
+        {
+          "rva": "0x380f080",
+          "mnemonic": "ldr",
+          "operands": "x9, [x8, #0x158]"
+        },
+        {
+          "rva": "0x380f084",
+          "mnemonic": "ldr",
+          "operands": "w9, [x9, #0x274]"
+        },
+        {
+          "rva": "0x380f088",
+          "mnemonic": "cmp",
+          "operands": "w9, #0"
+        },
+        {
+          "rva": "0x380f08c",
+          "mnemonic": "b.le",
+          "operands": "#0x380f2e4"
+        }
+      ]
+    },
+    {
+      "label": "Entity Nav selection",
+      "rva": "0x35bbe20",
+      "length": 148,
+      "sha256": "d23c0e9954d14d73e2678e21f37bf29660b1a4c0f1920f7c541599c47c8e45c2",
+      "instructions": [
+        {
+          "rva": "0x35bbe20",
+          "mnemonic": "ldr",
+          "operands": "x9, [x1]"
+        },
+        {
+          "rva": "0x35bbe24",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4b2c000"
+        },
+        {
+          "rva": "0x35bbe28",
+          "mnemonic": "ldrb",
+          "operands": "w10, [x9, #0xe4]"
+        },
+        {
+          "rva": "0x35bbe2c",
+          "mnemonic": "ldrb",
+          "operands": "w11, [x9, #0xe7]"
+        },
+        {
+          "rva": "0x35bbe30",
+          "mnemonic": "ldrb",
+          "operands": "w3, [x9, #0xfa]"
+        },
+        {
+          "rva": "0x35bbe34",
+          "mnemonic": "cmp",
+          "operands": "w10, #0"
+        },
+        {
+          "rva": "0x35bbe38",
+          "mnemonic": "ldr",
+          "operands": "x4, [x8, #0xc90]"
+        },
+        {
+          "rva": "0x35bbe3c",
+          "mnemonic": "cset",
+          "operands": "w1, ne"
+        },
+        {
+          "rva": "0x35bbe40",
+          "mnemonic": "cmp",
+          "operands": "w11, #0"
+        },
+        {
+          "rva": "0x35bbe44",
+          "mnemonic": "cset",
+          "operands": "w2, ne"
+        },
+        {
+          "rva": "0x35bbe48",
+          "mnemonic": "br",
+          "operands": "x4"
+        },
+        {
+          "rva": "0x35bbe4c",
+          "mnemonic": "mov",
+          "operands": "x8, x0"
+        },
+        {
+          "rva": "0x35bbe50",
+          "mnemonic": "ldr",
+          "operands": "x9, [x0, #0x28]!"
+        },
+        {
+          "rva": "0x35bbe54",
+          "mnemonic": "cbz",
+          "operands": "x9, #0x35bbe70"
+        },
+        {
+          "rva": "0x35bbe58",
+          "mnemonic": "ldr",
+          "operands": "w9, [x9, #0xc]"
+        },
+        {
+          "rva": "0x35bbe5c",
+          "mnemonic": "ldr",
+          "operands": "w10, [x8, #0x30]"
+        },
+        {
+          "rva": "0x35bbe60",
+          "mnemonic": "cmp",
+          "operands": "w9, w10"
+        },
+        {
+          "rva": "0x35bbe64",
+          "mnemonic": "b.ne",
+          "operands": "#0x35bbe70"
+        },
+        {
+          "rva": "0x35bbe68",
+          "mnemonic": "tbz",
+          "operands": "w1, #0, #0x35bbe70"
+        },
+        {
+          "rva": "0x35bbe6c",
+          "mnemonic": "ret",
+          "operands": ""
+        },
+        {
+          "rva": "0x35bbe70",
+          "mnemonic": "mov",
+          "operands": "x0, x8"
+        },
+        {
+          "rva": "0x35bbe74",
+          "mnemonic": "ldr",
+          "operands": "x9, [x0, #0x40]!"
+        },
+        {
+          "rva": "0x35bbe78",
+          "mnemonic": "cbz",
+          "operands": "x9, #0x35bbe90"
+        },
+        {
+          "rva": "0x35bbe7c",
+          "mnemonic": "ldr",
+          "operands": "w9, [x9, #0xc]"
+        },
+        {
+          "rva": "0x35bbe80",
+          "mnemonic": "ldr",
+          "operands": "w10, [x8, #0x48]"
+        },
+        {
+          "rva": "0x35bbe84",
+          "mnemonic": "cmp",
+          "operands": "w9, w10"
+        },
+        {
+          "rva": "0x35bbe88",
+          "mnemonic": "b.ne",
+          "operands": "#0x35bbe90"
+        },
+        {
+          "rva": "0x35bbe8c",
+          "mnemonic": "tbnz",
+          "operands": "w2, #0, #0x35bbe6c"
+        },
+        {
+          "rva": "0x35bbe90",
+          "mnemonic": "ldr",
+          "operands": "w9, [x8, #0x74]"
+        },
+        {
+          "rva": "0x35bbe94",
+          "mnemonic": "cbz",
+          "operands": "w9, #0x35bbeac"
+        },
+        {
+          "rva": "0x35bbe98",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x58]"
+        },
+        {
+          "rva": "0x35bbe9c",
+          "mnemonic": "and",
+          "operands": "x9, x3, #0xff"
+        },
+        {
+          "rva": "0x35bbea0",
+          "mnemonic": "mov",
+          "operands": "w10, #0x18"
+        },
+        {
+          "rva": "0x35bbea4",
+          "mnemonic": "madd",
+          "operands": "x0, x9, x10, x8"
+        },
+        {
+          "rva": "0x35bbea8",
+          "mnemonic": "ret",
+          "operands": ""
+        },
+        {
+          "rva": "0x35bbeac",
+          "mnemonic": "add",
+          "operands": "x0, x8, #0x10"
+        },
+        {
+          "rva": "0x35bbeb0",
+          "mnemonic": "ret",
+          "operands": ""
+        }
+      ]
+    },
+    {
+      "label": "Entity frame exclusion mask",
+      "rva": "0x392e2a8",
+      "length": 8,
+      "sha256": "90e3b222b2d35d9fbc6b65674abccca16116124028c84c4df55d09e06b5cb02e",
+      "instructions": [
+        {
+          "rva": "0x392e2a8",
+          "mnemonic": "ldr",
+          "operands": "w0, [x0, #0x1e4]"
+        },
+        {
+          "rva": "0x392e2ac",
+          "mnemonic": "ret",
+          "operands": ""
+        }
+      ]
+    }
+  ],
+  "targetInvocations": 0,
+  "targetWrites": 0,
+  "uiGestures": 0
+}

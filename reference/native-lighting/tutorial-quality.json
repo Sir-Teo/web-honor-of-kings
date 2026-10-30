@@ -1,0 +1,1370 @@
+{
+  "schema": 1,
+  "authority": "Passive selected live tutorial graphics state; no native getter invocation",
+  "context": {
+    "package": "com.levelinfinite.sgameGlobal.midaspay",
+    "pid": 3236,
+    "mode": "onboarding tutorial",
+    "heroId": 169,
+    "sceneSelection": "not a PvP16 observation",
+    "unityLoadBias": "0x7176451000"
+  },
+  "engineArtifact": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/libunity-valid.so",
+    "sha256": "85e7f264d19b79e356666b431e51d0f8a541062c7579d7baa53bd9d10fe39a31"
+  },
+  "icallRegistration": {
+    "nameArrayRva": "0x1c030c8",
+    "functionArrayRva": "0x1c0a918",
+    "count": 3850,
+    "functionNamesAndTargets": [
+      {
+        "name": "UnityEngine.Shader::get_globalMaximumLOD",
+        "nameCell": "0x1c05ed8",
+        "functionCell": "0x1c0d728",
+        "targetRva": "0x96ee78"
+      },
+      {
+        "name": "UnityEngine.QualitySettings::GetQualityLevel",
+        "nameCell": "0x1c05588",
+        "functionCell": "0x1c0cdd8",
+        "targetRva": "0x962034"
+      }
+    ]
+  },
+  "getterRoutes": [
+    {
+      "getter": "globalMaximumLOD",
+      "instructionRva": "0x96ee78",
+      "read": "signed32 Unity+0x1c8102c"
+    },
+    {
+      "getter": "GetQualityLevel",
+      "instructionRva": "0x962034",
+      "read": "pointer Unity+0x1cea148, then signed32+0x74",
+      "observedObject": "0x7130007190"
+    },
+    {
+      "getter": "WorldData.IsGraphicSettingLow",
+      "instructionRva": "0xc5fad50",
+      "read": "signed32 WorldData+0x68 < 2",
+      "observedResult": false,
+      "source": "practice shader routing and main-world registered field captures"
+    }
+  ],
+  "observations": [
+    {
+      "field": "Shader.globalMaximumLOD",
+      "value": 2147483647,
+      "offsetInCapture": "0x0",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T03:41:13.154711+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71780d202c",
+        "length": 4,
+        "sha256": "a2c70538651a7e9296b097e8c3dfc1b195a945802ffe45aa471868fba6f1042e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-LOD-global.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "field": "QualitySettings.GetQualityLevel",
+      "value": 0,
+      "offsetInCapture": "0x74",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T03:41:13.522614+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7130007190",
+        "length": 144,
+        "sha256": "470572f9855f8a2bb2c3e9bfee2897c81c7584b6cee546a20dcbc202b99017f0",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-quality-object.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "field": "Yarp.WorldData.GraphicSettingLevel",
+      "value": 4,
+      "offsetInCapture": "0x68",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T03:40:49.293958+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71723d1e80",
+        "length": 176,
+        "sha256": "51dab50b58a1938f26d9f5da56eb2226c1f3227f35a07dc795294fd3dc7c41a5",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-main-world-quality.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    }
+  ],
+  "sourceCodeChecks": [
+    {
+      "name": "icall-registration",
+      "rva": "0x1844be8",
+      "length": 136,
+      "sourceSha256": "2cc87ec5b8a3c456d4e2f6d97f53c1feec8dc0d801c25f0116b9ca64ab42b9da",
+      "liveEqualsSource": true,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T03:44:14.204442+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7177c95be8",
+        "length": 136,
+        "sha256": "2cc87ec5b8a3c456d4e2f6d97f53c1feec8dc0d801c25f0116b9ca64ab42b9da",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-icall-registration.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "native-globalLOD-getter",
+      "rva": "0x96ee78",
+      "length": 12,
+      "sourceSha256": "bc6a90f1eb36d4b3a78fc2e11b0b9eedafc37e3891fac4b8d3550ab27472db99",
+      "liveEqualsSource": true,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T03:44:14.339675+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7176dbfe78",
+        "length": 12,
+        "sha256": "bc6a90f1eb36d4b3a78fc2e11b0b9eedafc37e3891fac4b8d3550ab27472db99",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-native-globalLOD-getter.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "native-quality-getter",
+      "rva": "0x962034",
+      "length": 16,
+      "sourceSha256": "e03bdf025d414c355db08421bb3952d15a4948c50c3551d09eb1e69fc0bc9e85",
+      "liveEqualsSource": true,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T03:44:14.483413+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7176db3034",
+        "length": 16,
+        "sha256": "e03bdf025d414c355db08421bb3952d15a4948c50c3551d09eb1e69fc0bc9e85",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-native-quality-getter.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "native-renderer-shared-material-array",
+      "rva": "0x96dcfc",
+      "length": 72,
+      "sha256": "77b3f171cb640a8546b997a1407943293ff31d17c83905aae47fc7fd929549e0",
+      "liveEqualsSource": true,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T03:50:18.774402+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7176dbecfc",
+        "length": 72,
+        "sha256": "77b3f171cb640a8546b997a1407943293ff31d17c83905aae47fc7fd929549e0",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-native-renderer-shared-material-array.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "native-renderer-batch-block",
+      "rva": "0x96be8c",
+      "length": 104,
+      "sha256": "af6cc4dfaaa0874f40f2fd020c34a399b8dbda6cfc0567fe0c4f60fad2aac52b",
+      "liveEqualsSource": true,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T03:50:19.113927+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7176dbce8c",
+        "length": 104,
+        "sha256": "af6cc4dfaaa0874f40f2fd020c34a399b8dbda6cfc0567fe0c4f60fad2aac52b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-native-renderer-batch-block.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "native-renderer-indexed-batch-block",
+      "rva": "0x96c23c",
+      "length": 64,
+      "sha256": "0abd1d8d98a1e3fa8b0a60bf3f04e722bc204746cacd2c09954de82e625bcfa3",
+      "liveEqualsSource": true,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T03:50:19.491642+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7176dbd23c",
+        "length": 64,
+        "sha256": "0abd1d8d98a1e3fa8b0a60bf3f04e722bc204746cacd2c09954de82e625bcfa3",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-native-renderer-indexed-batch-block.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "native-material-get-shader",
+      "rva": "0x975254",
+      "length": 40,
+      "sha256": "9e637c1a1723f86157f97aa7b603d30bc21802ce092c6963ffd6d8b39f625228",
+      "liveEqualsSource": true,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T03:50:19.878207+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7176dc6254",
+        "length": 40,
+        "sha256": "9e637c1a1723f86157f97aa7b603d30bc21802ce092c6963ffd6d8b39f625228",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-native-material-get-shader.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "native-material-keyword-counts",
+      "rva": "0xf361a4",
+      "length": 128,
+      "sha256": "9fa3ae213d302997fe6310f0473aa0a2ef7ee869fa773a3cdadbe911ec2b5af9",
+      "liveEqualsSource": true,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T03:50:20.162117+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71773871a4",
+        "length": 128,
+        "sha256": "9fa3ae213d302997fe6310f0473aa0a2ef7ee869fa773a3cdadbe911ec2b5af9",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-native-material-keyword-counts.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "native-global-keyword-bit-test",
+      "rva": "0x970ad0",
+      "length": 40,
+      "sha256": "239d7ed9c0982f7a295321baecd3a3c28eff467b97d776fba29fb6dfe31deb7b",
+      "liveEqualsSource": true,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T03:50:20.419002+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7176dc1ad0",
+        "length": 40,
+        "sha256": "239d7ed9c0982f7a295321baecd3a3c28eff467b97d776fba29fb6dfe31deb7b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-native-global-keyword-bit-test.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "native-shader-name-data",
+      "rva": "0x197feb8",
+      "length": 56,
+      "sha256": "5511bbd6b7abbba8027a93b48027e75dcb7879e44468710876eda827fc4bd12d",
+      "liveEqualsSource": true,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T03:50:20.742192+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7177dd0eb8",
+        "length": 56,
+        "sha256": "5511bbd6b7abbba8027a93b48027e75dcb7879e44468710876eda827fc4bd12d",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-native-shader-name-data.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "native-global-keyword-list",
+      "rva": "0x96f3e0",
+      "length": 112,
+      "sha256": "dd8b1fb2b847cefc0f489840c97bc813e61a5fd82a5bfd6c16926a41dcc1c5cb",
+      "liveEqualsSource": true,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T03:53:28.725391+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7176dc03e0",
+        "length": 112,
+        "sha256": "dd8b1fb2b847cefc0f489840c97bc813e61a5fd82a5bfd6c16926a41dcc1c5cb",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-native-global-keyword-list.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    }
+  ],
+  "limits": [
+    "These distinct settings are not interchangeable quality enums. GraphicSettingLevel4 is retained numerically until its naming/installer is proved.",
+    "No replacement-shader/pass-mask/global-keyword-reconciliation/compiled GPU draw selection has yet been observed. Empty material keyword lists, disabled global VLM and absent per-draw overrides support the plain source keyword inputs, but do not alone identify a bound GPU program.",
+    "Managed quality/globalLOD icall caches were zero; static native icall registration and direct passive reads were used.",
+    "Main world/camera identity is shared with the independently captured tutorial render-state ledger.",
+    "All process reads are specific to one process lifetime, not atomic, and do not establish PvP16 settings."
+  ],
+  "heroRendererObservation": {
+    "qualification": "Native actor169 ownership and UnityObject refs lead to ID candidate200011; actual dictionary key and Unity model/renderer graph are observed. Native +30 virtual ID semantic installer still being joined.",
+    "nativeActor": "0x719067ea48",
+    "nativeUnityObject": "0x719067d8d8",
+    "nativeMeshUnityObject": "0x719067d7b8",
+    "unityObjectIdCandidate": 200011,
+    "unityObjMgr": "0x70b06e6ea0",
+    "dictionary": "0x703a19c870",
+    "dictionaryEntryStride": 24,
+    "dictionaryKeyOffset": 8,
+    "dictionaryValueOffset": 16,
+    "modelName": "16900_HouYi_LOD3(Clone)",
+    "modelManagedGameObject": "0x71d328dcf0",
+    "modelNativeGameObject": "0x71227cdd60",
+    "bodyChildName": "1691_HouYi_Low",
+    "nativeBodyRenderer": "0x71227ce460",
+    "managedBodyRenderer": "0x71d328dca0",
+    "materialInstanceId": -87744,
+    "materialNative": "0x7123eabe80",
+    "materialName": "1691_HouYi_Low (Instance)",
+    "shaderInstanceId": 67924,
+    "shaderNative": "0x709004c3e0",
+    "shaderName": "S_Game_Hero/Hero_Battle_LOD2",
+    "shaderMaximumLOD": -1,
+    "materialKeywordCounts": {
+      "valid": 0,
+      "invalid": 0,
+      "nativeOffsets": [
+        "0xc0",
+        "0xe0"
+      ],
+      "sourceConsumer": "0xf361a4"
+    },
+    "batchPerDrawProperties": {
+      "rendererBlock": "0x0",
+      "rendererOffset": "0x1d0",
+      "materialIndexBlocks": "0x0",
+      "materialIndexCount": 0,
+      "arrayOffset": "0x228",
+      "countOffset": "0x238"
+    },
+    "vlmGlobalKeyword": {
+      "index": 38,
+      "sourceStaticField": "MessyLight.RuntimeConfig.KEYWORD_USE_VOLUMETRIC_LIGHTMAP_GLOBAL_KEYWORD+0x88",
+      "globalState": "0x7120c8fa30",
+      "bitsPointer": "0x7130012e70",
+      "enabled": false,
+      "sourceBitTest": "0x970ad0..0x970af4"
+    },
+    "captures": {
+      "hero169-unityobject": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:43:10.001808+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x719067d8d8",
+          "length": 384,
+          "sha256": "01e8bf519618c0f7903c022d25ae7b7f11388ca23c03f9a09b447fa6e642d774",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-hero169-unityobject.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "d84986f9720000b408000000b30300001d040000000000000000000000000000000000000000000000000000000000704a0d03000000000048ea6790710000b40900000048ea6290b71598efaeffff7b000000000000000000000000000000000000000000000060000000000000000001800000b8d76790710000b4b4030000b8d26290472898efaeffff7b00800000000000000000000000000000000000000000000000000000000000000000803f0000000001010000f07facf9720000b4010000000900000048ea6790710000b40900000048ea6290b71598efaeffff7b0000000000000000000000000000000000000000000000600000000000000000603286f9720000b4010000001500000001800000306bb7f9720000b4306bb7f9720000b408000000306ab2f8cf9448a6adffffeb48ea6790710000b40000000048ea6290b71598efaeffff6b705074fe7200000000000000705070fa8faf8ba1adffff9f705074fe72000000000000000000000009000000aeffff7b01000000"
+      },
+      "hero-unity-mesh-ref-candidate": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:46:55.824994+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x719067d7b8",
+          "length": 184,
+          "sha256": "a32dd799ad6d90c8071618087ef78ff7b8a2213c94f09d7d1ffa866451d88e09",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-hero-unity-mesh-ref-candidate.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "d84986f9720000b402000000b40300001e040000000000000000000000000000000000000000000000000000000000704b0d03000000000048ea6790710000b40900000048ea6290b71598efaeffff7b00000000000000000000000000000000000000000000006000000000000000000080000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000000803f0000000001010000"
+      },
+      "unityobjmgr-instance": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:45:48.851985+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x70b06e6ea0",
+          "length": 80,
+          "sha256": "164f23719b849c191302a6c10d0064755ccd25fce79703a65050115aee167def",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-unityobjmgr-instance.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "c0819b03740000b4000000000000000070c8193a7000000020c8193a7000000050cac139700000000000000000000000c0ce3155740000b4000000000000000000000000000000000000000000000000"
+      },
+      "unityobjmgr-dict": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:45:49.537435+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x703a19c870",
+          "length": 64,
+          "sha256": "0e18005a2f79f2d046c5bd1bf6c3227b59d75db0e4e21dc3c107d8082612966e",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-unityobjmgr-dict.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "c0b21456740000b400e0343a700000000080da3970000000ce040000c70400001600000023050000000000000000000000000000000000000000000000000000"
+      },
+      "hero-mesh-native-GO": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:47:03.515574+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x71227cdd60",
+          "length": 112,
+          "sha256": "3744677c40f8c1f158ec9c99152829a7e77cff2b469db97e6375a69355e3e7c0",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-hero-mesh-native-GO.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "309a0778710000000cecfeff3900e00f0000000000000000848f0400000000000200000071000000f0dc28d371000000903c2e30710000003900000071000000020000000000000004000000000000000a00000000000101000000000000000018c93b3071000000b8e87c2271000000"
+      },
+      "hero-mesh-name": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:47:03.782174+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x71303bc918",
+          "length": 80,
+          "sha256": "ac9e227781affc6829ede56a72bb2749043e5647a8831518c9e4f2b554c778ce",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-hero-mesh-name.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "31363930305f486f7559695f4c4f443328436c6f6e652900010000004a000000427461746c657145756970465f72616d5f654d69640000000200000000000000340000000200000000000000c0120000"
+      },
+      "mesh-root-transform": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:47:19.211865+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x71227cde10",
+          "length": 152,
+          "sha256": "605596bd7726c28ce64cd8bc22b3d444b4b97d35936a08e172efe129f952b1ee",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-mesh-root-transform.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "60170878710000000aecfeff3900800f00000000000000008c8f0400000000000200000000000000e0dc28d37100000060dd7c2271000000f02fdd2471000000010000000000000094fda83c0000803f060000bff4ffff3ef4ffff3e0600003f0000803f0000803f0000803fa0f63030502e373071000000390000000000803f03000000000000000600000000000000e02edf2171000000"
+      },
+      "mesh-root-children": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:47:19.534912+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x7130372e50",
+          "length": 24,
+          "sha256": "f8967916bf535fc78281411596e3e10077f90350fadd32d07a38d19daf90a08b",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-mesh-root-children.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "70e37c227100000020e97c2271000000d0977d2271000000"
+      },
+      "mesh-child0-GO": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:47:20.051397+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x71227ce2c0",
+          "length": 112,
+          "sha256": "918efa592d45cb931910a3edd7d89be2a5aecaf2f5ca68ac032dbd04fde89eb1",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-mesh-child0-GO.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "309a07787100000006ecfeff3900e00f0000000000000000049b05000000000002000000f4f27d3330ad9d6f70000000900438307100000039000000c06c2790020000000000000004000000000000000a000000234e01010000000000000000380f2c307100000060beea2371000000"
+      },
+      "mesh-child0-name": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:47:20.304805+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x71302c0f38",
+          "length": 100,
+          "sha256": "8b008a30642f7094a378acba17815fa6ea71183ff1078e0853724ea23c7f16a8",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-mesh-child0-name.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "313639315f486f7559695f4c6f77007469657300000000007c00000071000000c0d803907000000071000000696c6974804f17907000000020852930710000004c0000006a69456406000000000000000c000000000000007d00000071000000d0b6b621"
+      },
+      "mesh-body-renderer": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:47:28.157397+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x71227ce460",
+          "length": 512,
+          "sha256": "56a4ee98190af217149c5cfd43a9fc54cc04ccd4272b49bb89d13002ee6dcc79",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-mesh-body-renderer.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "48dd07787100000002ecfeff3900200e50cc672271000000ac8f0400000000000200000029ac383ca0dc28d371000000c0e27c2271000000c0de077871000000d0309d3e76a173bfe487d8bb00000000c0b76f3f2a4b9b3e36c534be000000009c162e3e8ea6443d47f97b3f0000000060c156c2fa61923f786257c20000803f803b5ebcf4f37fbf4b3b5ebc000000004efc343f80249dbc8efc343f00000000150535bf20823eb1d204353f00000000985f5fc2d56a963fc1bb5dc20000803feb5757c22397843fca4955c27c68a23f1361cd3f3923d13fc0f75c3dca9686be80acf83e12e5b43ff7a51c3f9637c53f0000000000e6ffff000000000080008000f0ffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000803f000000000000803fd0ea6d900000000000000000000000000000803ff40435bf0000000000000080f404353f0000803f000000000000803f00000000ffffffff00000000000000000200000003000000040000000500000006000000070000000000803f0000803f00000000000000000000803f0000803f0000000000000000ffffffff42b52c0001000000000000001000000000000000000000000000000000000000000000001a00000070a57d2271000000390000001e00000001000000000000000200000000000000"
+      },
+      "body-renderer-draw-block-arrays": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:49:32.664543+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x71227ce660",
+          "length": 128,
+          "sha256": "451a1fe3a326f6e2addeb4ecb71b664e16105cbeeea7d565e0e00879c517d93e",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-body-renderer-draw-block-arrays.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "4f000000020000000000000000000000390000002800000000000000000000000100000000000000000000000000000039000000020000000000000000000000010000000000000000000000ffffffff000000000000000000000000030000000000000000000000ffffffff0101000000000000000000000000000001000000"
+      },
+      "body-material-array": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:47:52.027608+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x71227da570",
+          "length": 32,
+          "sha256": "91cb1134cffd77379c4d7a1cafa9e77d29ea983abece45731c85612f85e5c224",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-body-material-array.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "40a9feff740000b460c48093740000b460a57d2271000000b000000000000000"
+      },
+      "body-native-material": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:48:12.177853+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x7123eabe80",
+          "length": 384,
+          "sha256": "e1b0e4ab1d979c03ff3f91c7c80a3f379a64f1bc736912d187ecfb74804eb76f",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-body-native-material.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "a0f809787100000040a9feff3900e0110000000000000000149e050000000000020000000000000010a79d6f7000000058c3ea2371000000540901000208000002ecfeff000000008085acb3730000b46087acb3730000b4050000000000000090b3e3d3730000b49001e4d3730000b40c0000000000000000bfea237100000000000000000000000000000000000000d08aacb3730000b48080acb3730000b40b00000000000000efbeaddeefbeadde0000000000000000390000000000000000000000000000000100000000000000000000000000000039000000000000000000000000000000010000000000000000000000040000000101000000000000e0bfea237100000000000000000000004c000000000000000000000000000000010000000000000070beea2371000000210000000000000028beea237100000018c3ea23710000000000000000000000a8bfea23710000004203000000000000b80f0878710000001a0000000100000031000000000000000000000000000000"
+      },
+      "hero-material-name": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:48:23.724153+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x7123eac358",
+          "length": 96,
+          "sha256": "613793446e56146b797b38e496d5d8a8ebc072f20626cce88dcd930541614ef9",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-hero-material-name.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "313639315f486f7559695f4c6f772028496e7374616e6365290000000000000040c3ea2371000000210000000000000018c3ea237100000008c5ea2371000000000000000000000078c3ea23710000006201000000000000ee00000000000000"
+      },
+      "hero-body-shader": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:48:23.476363+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x709004c3e0",
+          "length": 176,
+          "sha256": "738a2d41e6580ec42b26c21a0c69da176e19dcf7ac41cd585b72ac663203f8a4",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-hero-body-shader.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "c88a0a7871000000540901002b0030140000000000000000049e05000000000002000000b41e976830a79d6f70000000f55670767100000080358c907000000030ba2c30710000001c000000000000001c000000000000001800000068000000000000004a00000010ba5290700000002b0000008800000001000000000000000200000000000000010000006c000000609100907000000080c404907000000000000000000000000000000000000000"
+      },
+      "hero-shader-compiled-data": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:48:33.613836+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x70902ef080",
+          "length": 320,
+          "sha256": "79169b25fe61b459b097e1a2bc077bdb578a6269cdfa4c91da05cc99291cdd77",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-hero-shader-compiled-data.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "b031db00710000002b000000000000000200000000000000040000000000000000000000000000002b000000020000000000000000000000010000000000000000000000ffffffffffffffffffffffffffffffffffffffff00000000d0070000ffffffff01000000000000000001000000000000000000002b000000000000000000000000000000010000000000000070493b30710000002b00000004000000010000000000000002000000000000007000ac21710000004c0000000000000002000000000000000400000000000000d09b4e907000000070b82c30710000001c000000000000001c000000000000001800000000000000000000004a0000005347616d654865726f4d6174657269616c456469746f7200010000000000803f010000004a00000000000000000000002b0000000000803f0000000000000000"
+      },
+      "body-shader-name-struct": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:49:00.446285+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x70900091e0",
+          "length": 40,
+          "sha256": "6a1e8607c0b42be3795505fc337509f643405f31fb73429cc4d7b4d72945f84e",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-body-shader-name-struct.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "70803c30710000001c000000000000001c000000000000001800000000000000000000002b000000"
+      },
+      "body-shader-name": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:49:00.813802+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x71303c8070",
+          "length": 100,
+          "sha256": "fc8353935d2eef804bbdf48f2ea49099de4d9489b64b3f68c085a929002e9488",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-body-shader-name.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "535f47616d655f4865726f2f4865726f5f426174746c655f4c4f4432000000007879e4bd8de7a7bb7ae7bca9e694bee4b88de8a681e58aa877e4baaee5baa600b0343b30710000007097393071000000a0e7f62171000000000000000000000002000000"
+      },
+      "vlm-config-static-b8": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:42:49.128579+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x75b10bddc0",
+          "length": 160,
+          "sha256": "cc398ecaabae377b8307a9a2ab62d803d73da2efbc418091e3371c00adfe8e5f",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-vlm-config-static-b8.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "007e0cb1750000001101000001010000c089b4e6710000002300000000000000703d0cb175000000240000000000000012010000130100001401000015010000160100001701000018010000190100001a0100001b0100001c0100001d0100001e0100001f0100002001000021010000220100002301000024010000250100002601000000000000c03d0cb1750000002600000000000000008ab4e671000000"
+      },
+      "global-keyword-state-pointer": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:49:12.125439+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x71781d8550",
+          "length": 8,
+          "sha256": "25b3b403d805907e44893ceec79390bd257f9de7a46da88fb3c6220e63d7be4a",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-global-keyword-state-pointer.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "30fac82071000000"
+      },
+      "global-keyword-state": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:49:12.469353+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x7120c8fa30",
+          "length": 360,
+          "sha256": "807c2bcb2bece6511959f7570bcbbc79b411342309975fcc67468c1cdd3653cd",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-global-keyword-state.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "d88b0a78710000001900000001000000e0005021710000001900000000000000c6000000000000000002000000000000000000000000000010095021710000001900000000000000c600000000000000000200000000000030fdd520710000001900000000000000d815000000000000002c000000000000000000000000000023000000000000002400000000000000a300000000000000ae00000000000000ae00000000000000ae00000000000000c500000000000000c500000000000000c600000000000000000000000000000098000000000000009c000000000000007c0f0000000000003c120000000000003c120000000000003c12000000000000d415000000000000d415000000000000d81500000000000000000000000000000000000005d482b4ce7cfb5b055dcc020100010100000000702e013071000000190000000000000002000000000000000400000000000000702e0130710000008048032071000000"
+      },
+      "global-keyword-bits": {
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-28T03:49:12.825135+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x7130012e70",
+          "length": 16,
+          "sha256": "a15a89733093afdf630e0b837dcd5b69a471e7c04fd24cd9343b97f0f699a1e9",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-global-keyword-bits.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "00000000000000000001000000000000"
+      }
+    },
+    "retainedModelAssociation": {
+      "qualitySlot": 4,
+      "fileNameLod": "LOD3",
+      "shaderNameLod": "LOD2",
+      "registry": {
+        "slot": 4,
+        "logicalPath": "Prefab_Characters/Prefab_Hero/169_HouYi/16900_HouYi_LOD3",
+        "canonicalPath": "shared/prefab_characters/prefab_hero/169_houyi/16900_houyi_lod3",
+        "fullRegistryKey": "8da9b96f7ffe1494",
+        "registryPresent": true,
+        "fileKey": "398fadbacb2a6733",
+        "pathId": "975311899539361508",
+        "packageObjectPresent": true,
+        "type": "GameObject",
+        "name": null,
+        "retainedFileTypeCounts": {
+          "Animation": 2,
+          "GameObject": 49,
+          "MeshFilter": 1,
+          "MeshRenderer": 1,
+          "SkinnedMeshRenderer": 1,
+          "Transform": 49
+        }
+      },
+      "rigUrl": "/assets/native/heroes/hou-yi.rig.json",
+      "rigSha256": "d0fffcb12c38a50087a87631e6f107e7af94e1131dfb6875dfc287a8ef338091",
+      "qualification": "Observed model name matches retained actual GameObject and current rig renderer file. No newly acquired publisher7 bytes or unobserved byte equality asserted."
+    },
+    "globalKeywords": {
+      "entries": [
+        {
+          "index": 0,
+          "name": "SPOT",
+          "enabled": false
+        },
+        {
+          "index": 1,
+          "name": "DIRECTIONAL",
+          "enabled": false
+        },
+        {
+          "index": 2,
+          "name": "DIRECTIONAL_COOKIE",
+          "enabled": false
+        },
+        {
+          "index": 3,
+          "name": "POINT",
+          "enabled": false
+        },
+        {
+          "index": 4,
+          "name": "POINT_COOKIE",
+          "enabled": false
+        },
+        {
+          "index": 5,
+          "name": "SHADOWS_DEPTH",
+          "enabled": false
+        },
+        {
+          "index": 6,
+          "name": "SHADOWS_SCREEN",
+          "enabled": false
+        },
+        {
+          "index": 7,
+          "name": "SHADOWS_CUBE",
+          "enabled": false
+        },
+        {
+          "index": 8,
+          "name": "SHADOWS_SOFT",
+          "enabled": false
+        },
+        {
+          "index": 9,
+          "name": "SHADOWS_SPLIT_SPHERES",
+          "enabled": false
+        },
+        {
+          "index": 10,
+          "name": "SHADOWS_SINGLE_CASCADE",
+          "enabled": false
+        },
+        {
+          "index": 11,
+          "name": "LIGHTMAP_ON",
+          "enabled": false
+        },
+        {
+          "index": 12,
+          "name": "DIRLIGHTMAP_COMBINED",
+          "enabled": false
+        },
+        {
+          "index": 13,
+          "name": "DYNAMICLIGHTMAP_ON",
+          "enabled": false
+        },
+        {
+          "index": 14,
+          "name": "LIGHTMAP_SHADOW_MIXING",
+          "enabled": false
+        },
+        {
+          "index": 15,
+          "name": "SHADOWS_SHADOWMASK",
+          "enabled": false
+        },
+        {
+          "index": 16,
+          "name": "_USE_SHADOWMASK",
+          "enabled": false
+        },
+        {
+          "index": 17,
+          "name": "LIGHTPROBE_SH",
+          "enabled": false
+        },
+        {
+          "index": 18,
+          "name": "FOG_LINEAR",
+          "enabled": false
+        },
+        {
+          "index": 19,
+          "name": "FOG_EXP",
+          "enabled": false
+        },
+        {
+          "index": 20,
+          "name": "FOG_EXP2",
+          "enabled": false
+        },
+        {
+          "index": 21,
+          "name": "_EMISSION",
+          "enabled": false
+        },
+        {
+          "index": 22,
+          "name": "VERTEXLIGHT_ON",
+          "enabled": false
+        },
+        {
+          "index": 23,
+          "name": "SOFTPARTICLES_ON",
+          "enabled": false
+        },
+        {
+          "index": 24,
+          "name": "UNITY_HDR_ON",
+          "enabled": false
+        },
+        {
+          "index": 25,
+          "name": "LOD_FADE_CROSSFADE",
+          "enabled": false
+        },
+        {
+          "index": 26,
+          "name": "INSTANCING_ON",
+          "enabled": false
+        },
+        {
+          "index": 27,
+          "name": "PROCEDURAL_INSTANCING_ON",
+          "enabled": false
+        },
+        {
+          "index": 28,
+          "name": "DOTS_INSTANCING_ON",
+          "enabled": false
+        },
+        {
+          "index": 29,
+          "name": "UNITY_SINGLE_PASS_STEREO",
+          "enabled": false
+        },
+        {
+          "index": 30,
+          "name": "ETC1_EXTERNAL_ALPHA",
+          "enabled": false
+        },
+        {
+          "index": 31,
+          "name": "STEREO_INSTANCING_ON",
+          "enabled": false
+        },
+        {
+          "index": 32,
+          "name": "STEREO_MULTIVIEW_ON",
+          "enabled": false
+        },
+        {
+          "index": 33,
+          "name": "STEREO_CUBEMAP_RENDER_ON",
+          "enabled": false
+        },
+        {
+          "index": 34,
+          "name": "EDITOR_VISUALIZATION",
+          "enabled": false
+        },
+        {
+          "index": 35,
+          "name": "_USE_UNIFORM_LIGHTMAP",
+          "enabled": false
+        },
+        {
+          "index": 36,
+          "name": "_USE_DIRECTIONAL_LIGHTMAP",
+          "enabled": false
+        },
+        {
+          "index": 37,
+          "name": "_USE_LIGHT_PROBE",
+          "enabled": false
+        },
+        {
+          "index": 38,
+          "name": "_USE_VOLUMETRIC_LIGHTMAP",
+          "enabled": false
+        },
+        {
+          "index": 39,
+          "name": "GEOM_TYPE_LEAF",
+          "enabled": false
+        },
+        {
+          "index": 40,
+          "name": "GEOM_TYPE_FROND",
+          "enabled": false
+        },
+        {
+          "index": 41,
+          "name": "GEOM_TYPE_BRANCH_DETAIL",
+          "enabled": false
+        },
+        {
+          "index": 42,
+          "name": "GEOM_TYPE_BRANCH",
+          "enabled": false
+        },
+        {
+          "index": 43,
+          "name": "GEOM_TYPE_MESH",
+          "enabled": false
+        },
+        {
+          "index": 44,
+          "name": "EFFECT_BUMP",
+          "enabled": false
+        },
+        {
+          "index": 45,
+          "name": "EFFECT_HUE_VARIATION",
+          "enabled": false
+        },
+        {
+          "index": 46,
+          "name": "EFFECT_BILLBOARD",
+          "enabled": false
+        },
+        {
+          "index": 47,
+          "name": "EFFECT_EXTRA_TEX",
+          "enabled": false
+        },
+        {
+          "index": 48,
+          "name": "EFFECT_SUBSURFACE",
+          "enabled": false
+        },
+        {
+          "index": 49,
+          "name": "_WINDQUALITY_NONE",
+          "enabled": false
+        },
+        {
+          "index": 50,
+          "name": "_WINDQUALITY_FASTEST",
+          "enabled": false
+        },
+        {
+          "index": 51,
+          "name": "_WINDQUALITY_FAST",
+          "enabled": false
+        },
+        {
+          "index": 52,
+          "name": "_WINDQUALITY_BETTER",
+          "enabled": false
+        },
+        {
+          "index": 53,
+          "name": "_WINDQUALITY_BEST",
+          "enabled": false
+        },
+        {
+          "index": 54,
+          "name": "_WINDQUALITY_PALM",
+          "enabled": false
+        },
+        {
+          "index": 55,
+          "name": "BILLBOARD_FACE_CAMERA_POS",
+          "enabled": false
+        },
+        {
+          "index": 56,
+          "name": "_USE_SCREEN_SPACE_IRRADIANCE",
+          "enabled": false
+        },
+        {
+          "index": 57,
+          "name": "_SUPPORT_SIMD_GROUP_INTRINSICS",
+          "enabled": false
+        },
+        {
+          "index": 58,
+          "name": "_ALPHATEST_ON",
+          "enabled": false
+        },
+        {
+          "index": 59,
+          "name": "_LIGHT_GRID_ON",
+          "enabled": false
+        },
+        {
+          "index": 60,
+          "name": "_LIGHT_GRID_ORTHOGRAPHIC_PROJECTION",
+          "enabled": false
+        },
+        {
+          "index": 61,
+          "name": "_SHADOW_FILTER_FIXED_SIZE_1_TAP",
+          "enabled": false
+        },
+        {
+          "index": 62,
+          "name": "_SHADOW_FILTER_FIXED_SIZE_4_TAP",
+          "enabled": false
+        },
+        {
+          "index": 63,
+          "name": "_SGAME_VFX_LINEAR_COLOR_SPACE",
+          "enabled": false
+        },
+        {
+          "index": 64,
+          "name": "_LOW_GRAPHICS_SETTING",
+          "enabled": false
+        },
+        {
+          "index": 65,
+          "name": "_YARP_THREE_LIGHTS",
+          "enabled": false
+        },
+        {
+          "index": 66,
+          "name": "_YARP_TWO_LIGHTS",
+          "enabled": false
+        },
+        {
+          "index": 67,
+          "name": "_LOW_DEVICE",
+          "enabled": false
+        },
+        {
+          "index": 68,
+          "name": "YARP_EDITOR",
+          "enabled": false
+        },
+        {
+          "index": 69,
+          "name": "_ENABLE_SCREEN_SPACE_SHADOW_MASK",
+          "enabled": false
+        },
+        {
+          "index": 70,
+          "name": "_ENABLE_MULTIPLE_LIGHT_SHADOW",
+          "enabled": false
+        },
+        {
+          "index": 71,
+          "name": "_ENABLE_DOMAINLIGHT_SHADOW",
+          "enabled": false
+        },
+        {
+          "index": 72,
+          "name": "_UseHeroCloudShadow",
+          "enabled": true
+        }
+      ],
+      "enabledNames": [
+        "_UseHeroCloudShadow"
+      ],
+      "effectTexGloballyRegistered": false,
+      "noiseTexGloballyRegistered": false,
+      "captures": {
+        "global-keyword-registry-pointer": {
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T03:53:11.090093+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x7178196850",
+            "length": 8,
+            "sha256": "c9dcc9b8ba3cdbd94e6438debc3407af6ebecb2a543b1fe68eba953f8810cc6b",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-global-keyword-registry-pointer.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          },
+          "bytesHex": "8048032071000000"
+        },
+        "global-keyword-registry": {
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T03:53:11.351857+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x7120034880",
+            "length": 72,
+            "sha256": "069208a64a235348a0b61598ceb1848b92347ed0cb56ec0bef595c79d3455536",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-global-keyword-registry.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          },
+          "bytesHex": "3049032071000000f80f0000490000000c0100001900000060b903207100000019000000000000004900000000000000000200000000000000000000000000000000000000000000"
+        },
+        "global-keyword-names": {
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T03:53:11.667056+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x712003b960",
+            "length": 2920,
+            "sha256": "4077001e13e1193ea3765509d2e064762391fbb45ca87ea0a0c1b7508aa11f7e",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-global-keyword-names.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          },
+          "bytesHex": "53504f54000000000000000000000000000000000000000014000000000000000100000019000000444952454354494f4e414c000000000000000000000000000d000000000000000100000019000000444952454354494f4e414c5f434f4f4b494500000000000006000000000000000100000019000000504f494e540000000000000000000000000000000000000013000000000000000100000019000000504f494e545f434f4f4b49450000000000000000000000000c000000000000000100000019000000534841444f57535f444550544800000000000000000000000b000000000000000100000019000000534841444f57535f53435245454e000000000000000000000a000000000000000100000019000000534841444f57535f435542450000000000000000000000000c000000000000000100000019000000534841444f57535f534f46540000000000000000000000000c000000000000000100000019000000534841444f57535f53504c49545f5350484552455300000003000000000000000100000019000000534841444f57535f53494e474c455f434153434144450000020000000000000001000000190000004c494748544d41505f4f4e000000000000000000000000000d0000000000000001000000190000004449524c494748544d41505f434f4d42494e4544000000000400000000000000010000001900000044594e414d49434c494748544d41505f4f4e000000000000060000000000000001000000190000004c494748544d41505f534841444f575f4d4958494e47000002000000000000000100000019000000534841444f57535f534841444f574d41534b000000000000060000000000000001000000190000005f5553455f534841444f574d41534b000000000000000000090000000000000001000000190000004c4947485450524f42455f534800000000000000000000000b000000000000000100000019000000464f475f4c494e45415200000000000000000000000000000e000000000000000100000019000000464f475f455850000000000000000000000000000000000011000000000000000100000019000000464f475f4558503200000000000000000000000000000000100000000000000001000000190000005f454d495353494f4e0000000000000000000000000000000f0000000000000001000000190000005645525445584c494748545f4f4e000000000000000000000a000000000000000100000019000000534f46545041525449434c45535f4f4e000000000000000008000000000000000100000019000000554e4954595f4844525f4f4e0000000000000000000000000c0000000000000001000000190000004c4f445f464144455f43524f53534641444500000000000006000000000000000100000019000000494e5354414e43494e475f4f4e00000000000000000000000b00000000000000010000001900000050524f4345445552414c5f494e5354414e43494e475f4f4e00000000000000000100000019000000444f54535f494e5354414e43494e475f4f4e00000000000006000000000000000100000019000000554e4954595f53494e474c455f504153535f53544552454f00000000000000000100000019000000455443315f45585445524e414c5f414c50484100000000000500000000000000010000001900000053544552454f5f494e5354414e43494e475f4f4e000000000400000000000000010000001900000053544552454f5f4d554c5449564945575f4f4e00000000000500000000000000010000001900000053544552454f5f435542454d41505f52454e4445525f4f4e00000000000000000100000019000000454449544f525f56495355414c495a4154494f4e00000000040000000000000001000000190000005f5553455f554e49464f524d5f4c494748544d415000000003000000000000000100000019000000503d00307100000019000000000000001900000000000000180000000000000000000000190000005f5553455f4c494748545f50524f42450000000000000000080000000000000001000000190000005f5553455f564f4c554d45545249435f4c494748544d41500000000000000000010000001900000047454f4d5f545950455f4c454146000000000000000000000a00000000000000010000001900000047454f4d5f545950455f46524f4e440000000000000000000900000000000000010000001900000047454f4d5f545950455f4252414e43485f44455441494c000100000000000000010000001900000047454f4d5f545950455f4252414e434800000000000000000800000000000000010000001900000047454f4d5f545950455f4d455348000000000000000000000a0000000000000001000000190000004546464543545f42554d50000000000000000000000000000d0000000000000001000000190000004546464543545f4855455f564152494154494f4e00000000040000000000000001000000190000004546464543545f42494c4c424f4152440000000000000000080000000000000001000000190000004546464543545f45585452415f5445580000000000000000080000000000000001000000190000004546464543545f5355425355524641434500000000000000070000000000000001000000190000005f57494e445155414c4954595f4e4f4e4500000000000000070000000000000001000000190000005f57494e445155414c4954595f4641535445535400000000040000000000000001000000190000005f57494e445155414c4954595f4641535400000000000000070000000000000001000000190000005f57494e445155414c4954595f4245545445520000000000050000000000000001000000190000005f57494e445155414c4954595f4245535400000000000000070000000000000001000000190000005f57494e445155414c4954595f50414c4d0000000000000007000000000000000100000019000000b03d003071000000190000000000000019000000000000001800000000000000000000001900000070442130710000001c000000000000001c0000000000000018000000000000000000000019000000906b3130710000001e000000000000001e00000000000000180000000000000000000000190000005f414c504841544553545f4f4e00000000000000000000000b0000000000000001000000190000005f4c494748545f475249445f4f4e000000000000000000000a000000000000000100000019000000b0af3130710000002300000000000000230000000000000018000000000000000000000019000000b0663130710000001f000000000000001f0000000000000018000000000000000000000019000000f0653130710000001f000000000000001f000000000000001800000000000000000000001900000090653130710000001d000000000000001d00000000000000180000000000000000000000190000005f4c4f575f47524150484943535f53455454494e47000000030000000000000001000000190000005f594152505f54485245455f4c4947485453000000000000060000000000000001000000190000005f594152505f54574f5f4c49474854530000000000000000080000000000000001000000190000005f4c4f575f444556494345000000000000000000000000000d000000000000000100000019000000594152505f454449544f52000000000000000000000000000d00000000000000010000001900000050af313071000000200000000000000020000000000000001800000000000000000000001900000030653130710000001d000000000000001d0000000000000018000000000000000000000019000000d0643130710000001a000000000000001a00000000000000180000000000000000000000190000005f5573654865726f436c6f7564536861646f77000000000005000000000000000100000019000000"
+        },
+        "global-keyword-bit-header": {
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T03:53:12.131444+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x7120c8fb88",
+            "length": 24,
+            "sha256": "64a39e9cc531b9ffb56cdfbdaff1f1f449dba947c67314f9571ab87a030d3043",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-global-keyword-bit-header.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          },
+          "bytesHex": "702e01307100000080480320710000000200000000000000"
+        },
+        "global-keyword-all-bits": {
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-28T03:53:12.406667+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x7130012e70",
+            "length": 16,
+            "sha256": "a15a89733093afdf630e0b837dcd5b69a471e7c04fd24cd9343b97f0f699a1e9",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/body-render-route/tutorial-global-keyword-all-bits.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          },
+          "bytesHex": "00000000000000000001000000000000"
+        }
+      }
+    }
+  }
+}

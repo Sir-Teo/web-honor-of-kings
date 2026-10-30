@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "scope": "Prepared original P1E2 self equality plusbuff169920 signed>=3 stages; not universal aggregate admission",
+  "codeVersion": "12.1.1.6",
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/hou-yi-passive.json",
+      "sha256": "9505bd3d80a8151e0335f143cd6210c0559c51f6f1f71298877f5e7142577262"
+    },
+    {
+      "url": "/reference/native-combat/angela-s2-passive-mark-gate.json",
+      "sha256": "5e4eff754106ece79bb2c9d1a96e2430ab50b4765cf6e204639f6a4e7523294d"
+    },
+    {
+      "url": "/reference/native-projectiles/angela-s1-fly-admission.json",
+      "sha256": "b38cf2bce33d3158e3676698816a766b2880709107a9ec5de5924f1c26cbb4c8"
+    }
+  ],
+  "sourceStages": {
+    "self": "bOnlySelf113 true;2c55ca4..cdc requires valid self handle then compares candidate pointerandgeneration exactly. It writes component2e equality result.",
+    "buff": "2c56eb8 reads literal120=true,C0=169920,C4=5,C8=3,no reference overrides.22cc51c validatescandidateActor/Buff200 handles;2fd9f08 scans firstmatchingvalidcontext and returns70layers,missing0.22cd330 operator5 is signed>=. Failedcheck clears2e;passdoesnotrestorefalse.",
+    "ordering": "Selfstage occursbeforeaggregate helpercall2c565e8 to4ac6eb0. ELFrelocationbinds2c56eb8 but freshslotbindingstillseparate; helperfixtures invokeactualbodydirectly.",
+    "remainingAggregate": "Other optionalfilterstages/overrides andtailfilters mustnotrejectorrestore. Thisproofdoesnotemulatewholeaggregate; itdoesnotturnpresentlayersintoautomaticcastadmission."
+  },
+  "fixtures": [
+    {
+      "preparedSelfAndCandidateSame": true,
+      "matching169920Layers": 0,
+      "selfStageResult": true,
+      "selectedStagesResult": false
+    },
+    {
+      "preparedSelfAndCandidateSame": true,
+      "matching169920Layers": 1,
+      "selfStageResult": true,
+      "selectedStagesResult": false
+    },
+    {
+      "preparedSelfAndCandidateSame": true,
+      "matching169920Layers": 2,
+      "selfStageResult": true,
+      "selectedStagesResult": false
+    },
+    {
+      "preparedSelfAndCandidateSame": true,
+      "matching169920Layers": 3,
+      "selfStageResult": true,
+      "selectedStagesResult": true
+    },
+    {
+      "preparedSelfAndCandidateSame": true,
+      "matching169920Layers": 4,
+      "selfStageResult": true,
+      "selectedStagesResult": true
+    },
+    {
+      "preparedSelfAndCandidateSame": false,
+      "matching169920Layers": 0,
+      "selfStageResult": false,
+      "selectedStagesResult": false
+    },
+    {
+      "preparedSelfAndCandidateSame": false,
+      "matching169920Layers": 1,
+      "selfStageResult": false,
+      "selectedStagesResult": false
+    },
+    {
+      "preparedSelfAndCandidateSame": false,
+      "matching169920Layers": 2,
+      "selfStageResult": false,
+      "selectedStagesResult": false
+    },
+    {
+      "preparedSelfAndCandidateSame": false,
+      "matching169920Layers": 3,
+      "selfStageResult": false,
+      "selectedStagesResult": false
+    },
+    {
+      "preparedSelfAndCandidateSame": false,
+      "matching169920Layers": 4,
+      "selfStageResult": false,
+      "selectedStagesResult": false
+    }
+  ],
+  "code": [
+    {
+      "rva": "0x2c55ca0",
+      "length": 64,
+      "sha256": "0b67e4fd7e3073a97de7c9d5270b2a14f96a30bca0b1d7a0aaffeb9cedcf188a",
+      "bytesHex": "08004039e8010034a80240f9a80100b4090d40b9aa0a40b93f010a6b210100548a0240f98b0a40b91f010aebe8179f1a3f010b6be9179f1a0801090a68ba0039"
+    },
+    {
+      "rva": "0x2c56eb8",
+      "length": 300,
+      "sha256": "b5f825e8c519ff65b916b95d82fcd262065ef07805424208b686eb7cc814441e",
+      "bytesHex": "fe5fbda9f65701a9f44f02a9c8ef0090f30300aaa0009052f40301aa2006a07208e544f900013fd6600240f908f44439a80010370080049108004039480100353700001408f20090620a40f90380049141048052084544f900013fd608004039e8050034600240f917f2009009f444398902203708100391150140b969031836620a40f903000391e83e44f96104805200013fd6e80300aa600240f909f44439160140b989022836620a40f903200391e83e44f9a104805200013fd60f000014620a40f903100391e83e44f98104805200013fd6e80300aa600240f909f44439150140b9e9fc1f3708000391160140b9c9fd2f3700200391a8ef0090030040b9e00314aae103152ae203162a08dd44f900013fd6400000377fba0039f44f42a9f65741a9fe5fc3a8c0035fd6"
+    },
+    {
+      "rva": "0x22cc51c",
+      "length": 156,
+      "sha256": "dba1391c295d11ed863d854c5e83dcf8ab8407972c4275f99afb5cfb5eba72fe",
+      "bytesHex": "ff8300d1fe4f01a9080040f9e30f00b9c80300b4090d40b90a0840b93f010a6b41030054000141f9200300b4090c40b9080942b93f01086b8102005408410190f303012ae103022ae2031f2a080941f900013fd6e803002ae0031f2a690600513f110071e80b00b928010054e83b01d0e1230091e2330091e003132a080d45f900013fd602000014e0031f2afe4f41a900000012ff830091c0035fd6"
+    },
+    {
+      "rva": "0x2fd9f08",
+      "length": 108,
+      "sha256": "37432aac40f24c3db4a24f0050908184347be4bfce975292cdfbc235112a5992",
+      "bytesHex": "092440f9086440b9e8020034e8031faa29210091060000140a6440b908050091296100911f010aebe20100542a815ff84affffb44b0d40b92c0140b97f010c6bc1feff544b1140b97f01016b61feff54620000364bd941390bfeff35407140b9c0035fd6e0031f2ac0035fd6"
+    },
+    {
+      "rva": "0x22cd330",
+      "length": 144,
+      "sha256": "ceb25845fa45fa39c131f1c00d975a98be832111b444f7f5cceeff8ad09427a5",
+      "bytesHex": "080400511f110071880100544971fff029152b918a0000102b6968384a090b8b40011fd6280040b9490040b91f01096be0a79f1ac0035fd6e0031f2ac0035fd6280040b9490040b91f01096be0c79f1ac0035fd6280040b9490040b91f01096be0179f1ac0035fd6280040b9490040b91f01096be0d79f1ac0035fd6280040b9490040b91f01096be0b79f1ac0035fd6"
+    },
+    {
+      "rva": "0x2c565d8",
+      "length": 24,
+      "sha256": "b812154a09a822ca7b164b1e5c02b9becb405bfcc91fae9569d1762d4b3b45e5",
+      "bytesHex": "88f30090e00313aae10314aa085947f900013fd688f30090"
+    }
+  ],
+  "fixtureContract": {
+    "originalARM64": true,
+    "selfSliceEntry": "literalbOnlySelfalreadyloadedtrue;preparedvalidselfhandle",
+    "onlyCallStub": "debugno-op",
+    "queryCountComparator": "originalinstructions plusretainedinitializedjumpbytes",
+    "targetCalls": 0,
+    "wholeAggregate": false
+  },
+  "limits": [
+    "Thisdoesnotestablishsame-tickselfcombineorderingor synchronouschildinstallation.",
+    "Firstmatchingcontextreturn is sourcebehavior, notsumofindependentstackobjects.",
+    "Actualgen/actor/contextownership andoverrides remain callerinputs."
+  ]
+}

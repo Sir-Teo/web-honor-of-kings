@@ -1,0 +1,1522 @@
+{
+  "schemaVersion": 1,
+  "entityManifestSha256": "d044c640d02e04434e44c416874be892530188ccfa3498caf8ddfa7a291226ca",
+  "entities": {
+    "tower-blue": {
+      "sourcePrefab": "PVP_P_TowerBlue_0_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "20886baaf2747976",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/20886baaf2747976.bin",
+            "sha256": "9369b53fe3c245fb932755dbdd1872853a5877b33ea8ff92776e0e9913c838ea",
+            "bytes": 3845,
+            "actorName": "防御塔",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_TowerBlue_0_LOD1",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_TowerBlue_0_LOD1",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_TowerBlue_0_LOD2",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_TowerBlue_0_LOD3",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_TowerBlue_0_LOD4",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_TowerBlue_0_LOD0"
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "20886baaf2747976.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_TowerBlue_0_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "tower-red": {
+      "sourcePrefab": "PVP_P_TowerRed_0_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "6d3e0adcdfb20012",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/6d3e0adcdfb20012.bin",
+            "sha256": "c955ac7fc47a10fb271802e09bb47f230020e4f4d62d4b41fef1245a9f21c491",
+            "bytes": 3838,
+            "actorName": "防御塔",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_TowerRed_0_LOD1",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_TowerRed_0_LOD1",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_TowerRed_0_LOD2",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_TowerRed_0_LOD3",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_TowerRed_0_LOD4",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_TowerRed_0_LOD0"
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "6d3e0adcdfb20012.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_TowerRed_0_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "station-blue": {
+      "sourcePrefab": "PVP_P_StationBlue_0_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "e071fda1b2177941",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/e071fda1b2177941.bin",
+            "sha256": "5e3c5ffc48ee09fa3a6686bcb0b3dda926d934d12c23d6dc1eb782bdc8aca013",
+            "bytes": 3091,
+            "actorName": "基地",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationBlue_0_LOD1",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationBlue_0_LOD1",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationBlue_0_LOD2",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationBlue_0_LOD3",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationBlue_0_LOD4",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationBlue_0_LOD0"
+            ],
+            "soundBanks": [],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "e071fda1b2177941.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationBlue_0_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "station-red": {
+      "sourcePrefab": "PVP_P_StationRed_0_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "ad6c4eae1f14e8f8",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/ad6c4eae1f14e8f8.bin",
+            "sha256": "e2562bea2952b3413b53bd8fafea175a5c35b737769e52fc3ccc4ff4110cc467",
+            "bytes": 3257,
+            "actorName": "基地",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationRed_0_LOD1",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationRed_0_LOD1",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationRed_0_LOD2",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationRed_0_LOD3",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationRed_0_LOD4",
+              "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationRed_0_LOD0"
+            ],
+            "soundBanks": [],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "ad6c4eae1f14e8f8.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Organ/NewTower/LOD/PVP_P_StationRed_0_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_supercannonsoldier1_low-336dd22c8124a806": {
+      "sourcePrefab": "Mst_SuperCannonSoldier1_LOD3",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "094a34f3fb4aa1c1",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/094a34f3fb4aa1c1.bin",
+            "sha256": "a56c06583da2e05ca7b504a9d9d33694b22742c0e674e725cbe0a01916d457cf",
+            "bytes": 34413,
+            "actorName": "PVE  yeguai_bear",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/2024_New_SuperSoldier1/Mst_SuperCannonSoldier1_LOD1",
+              "Prefab_Characters/Prefab_Soldier/2024_New_SuperSoldier1/Mst_SuperCannonSoldier1_LOD1",
+              "Prefab_Characters/Prefab_Soldier/2024_New_SuperSoldier1/Mst_SuperCannonSoldier1_LOD1",
+              "Prefab_Characters/Prefab_Soldier/2024_New_SuperSoldier1/Mst_SuperCannonSoldier1_LOD2",
+              "Prefab_Characters/Prefab_Soldier/2024_New_SuperSoldier1/Mst_SuperCannonSoldier1_LOD3",
+              null
+            ],
+            "soundBanks": [],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "094a34f3fb4aa1c1.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/2024_New_SuperSoldier1/Mst_SuperCannonSoldier1_LOD3"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_bingxianwarrior02_2023_low-d74447a82546902d": {
+      "sourcePrefab": "Mst_Bingxianwarrior02_2023_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "9122606c239977b0",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/9122606c239977b0.bin",
+            "sha256": "877f24e1df4fda2a89036f9260244748fb45fa3805768afcd8729a550e606caf",
+            "bytes": 105803,
+            "actorName": "soldier1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior02_2023_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior02_2023_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "9122606c239977b0.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior02_2023_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "bfb7c9938dae0b0c",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/bfb7c9938dae0b0c.bin",
+            "sha256": "6ea8cac03dd8353df9490b3d251bb9182af4557a61b53886bf1496d5a7d7177c",
+            "bytes": 105830,
+            "actorName": "Mst_Bingxianwarrior1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior02_2023_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior02_2023_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "bfb7c9938dae0b0c.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior02_2023_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_bingxianwizard01_2023_low-777dfae7c56714bf": {
+      "sourcePrefab": "Mst_Bingxianwizard01_2023_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "751da8cd87c05bc7",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/751da8cd87c05bc7.bin",
+            "sha256": "a5d34535fa10b88eccf7913029f1dd663ab6880ebf9e8747b85ca7844385ad9d",
+            "bytes": 5443,
+            "actorName": "PVE_ wizard1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD4",
+              "\n    "
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "751da8cd87c05bc7.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "1a355733a8b1c50d",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/1a355733a8b1c50d.bin",
+            "sha256": "fdf286a2548cbb089c2b7b2d8f290ea30699fff4372abe8b4a0bf58fdabf8db1",
+            "bytes": 104653,
+            "actorName": "PVE_ wizard1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "1a355733a8b1c50d.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "540657b206347710",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/540657b206347710.bin",
+            "sha256": "aa943fa489a3220f367d3d7b5536681829e907be5ed915dfd76264894a0233bb",
+            "bytes": 105665,
+            "actorName": "PVE_ wizard2",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard01_2023_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard01_2023_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "540657b206347710.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard01_2023_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_bingxianwizard02_2023_low-bf3c6e908d872ef8": {
+      "sourcePrefab": "Mst_Bingxianwizard02_2023_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "5fee3998adbbefd3",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/5fee3998adbbefd3.bin",
+            "sha256": "42291412f71724a44310e5ece3841792200ef2f5c4d0fd05c79165be3a83dd6b",
+            "bytes": 105699,
+            "actorName": "PVE_ wizard2",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard02_2023_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard02_2023_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "5fee3998adbbefd3.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard02_2023_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "911a5798a3cbacec",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/911a5798a3cbacec.bin",
+            "sha256": "3d7091518f69eb3f43449fa207fc6ec1e21262bf800044b9e3a53375d8b3fc26",
+            "bytes": 104692,
+            "actorName": "PVE_ wizard1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard02_2023_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard02_2023_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "911a5798a3cbacec.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard02_2023_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_bingxianwarrior01_mid-11113b74e36aec04": {
+      "sourcePrefab": "Mst_Bingxianwarrior01_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "caf3ddd7987544a4",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/caf3ddd7987544a4.bin",
+            "sha256": "2dd0e87b94c77fbfea97e32d09756c90378d82e3dcdf0e0a1ee0283fe2f765ac",
+            "bytes": 104345,
+            "actorName": "soldier1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_Bingxianwarrior01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_Bingxianwarrior01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_Bingxianwarrior01_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_Bingxianwarrior01_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_Bingxianwarrior01_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "caf3ddd7987544a4.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_Bingxianwarrior01_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_Bingxianwarrior01_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "083ae7347a663778",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/083ae7347a663778.bin",
+            "sha256": "8345f9961177af5b8f9c85b3fe26fe7091a6ee2579072f08be03cb902ca4cf4f",
+            "bytes": 106238,
+            "actorName": "soldier1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_Bingxianwarrior01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_Bingxianwarrior01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_Bingxianwarrior01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_Bingxianwarrior01_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_Bingxianwarrior01_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "083ae7347a663778.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior01/Mst_Bingxianwarrior01_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_bingxianwarrior01_2023_low-6e21ababbc239dd2": {
+      "sourcePrefab": "Mst_Bingxianwarrior01_2023_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "1a3d6007680b5c70",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/1a3d6007680b5c70.bin",
+            "sha256": "24ac608e2ad7d6fdaa09cbdf61fa82b8055d01c13c7bebdf4d8ad31c6edc12d4",
+            "bytes": 105803,
+            "actorName": "soldier1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior01_2023_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior01_2023_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "1a3d6007680b5c70.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior01_2023_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "b410cdd566dcfcbf",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/b410cdd566dcfcbf.bin",
+            "sha256": "eec3a02f7753e8c4813e88753a4fffed670994ade78fd20309b1d0a88a10c3b0",
+            "bytes": 105825,
+            "actorName": "Mst_Bingxianwarrior1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior01_2023_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior01_2023_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "b410cdd566dcfcbf.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior01_2023_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_bingxianwarrior02_2023_low-3098a1f662afa2a6": {
+      "sourcePrefab": "Mst_Bingxianwarrior02_2023_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "9122606c239977b0",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/9122606c239977b0.bin",
+            "sha256": "877f24e1df4fda2a89036f9260244748fb45fa3805768afcd8729a550e606caf",
+            "bytes": 105803,
+            "actorName": "soldier1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior02_2023_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior02_2023_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "9122606c239977b0.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior02_2023_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "bfb7c9938dae0b0c",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/bfb7c9938dae0b0c.bin",
+            "sha256": "6ea8cac03dd8353df9490b3d251bb9182af4557a61b53886bf1496d5a7d7177c",
+            "bytes": 105830,
+            "actorName": "Mst_Bingxianwarrior1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior02_2023_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior02_2023_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "bfb7c9938dae0b0c.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior02_2023_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_bingxianwizard02_low-5314c5c6216db207": {
+      "sourcePrefab": "Mst_Bingxianwizard02_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "aa55f465b858f833",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/aa55f465b858f833.bin",
+            "sha256": "310bfc4a486f02c0d954d4e65be39d00c418057baa9cb25ba2627e0f49a6320e",
+            "bytes": 102706,
+            "actorName": "PVE_ wizard2",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "aa55f465b858f833.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "881fb3e9dad4439c",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/881fb3e9dad4439c.bin",
+            "sha256": "fa4f165a6dfc63d6c4fef7cbabff64680f9121eb417a2b7416ba0e75a6e666ff",
+            "bytes": 105610,
+            "actorName": "PVE_ wizard2",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "881fb3e9dad4439c.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "850ebc54377b8b9b",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/850ebc54377b8b9b.bin",
+            "sha256": "d32c181f11d602df446cd671a84885a773938e5d77dd43ba8de11363828f3148",
+            "bytes": 102662,
+            "actorName": "PVE_ wizard2",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02_2/Mst_Bingxianwizard02_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02_2/Mst_Bingxianwizard02_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02_2/Mst_Bingxianwizard02_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02_2/Mst_Bingxianwizard02_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02_2/Mst_Bingxianwizard02_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "850ebc54377b8b9b.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02_2/Mst_Bingxianwizard02_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02_2/Mst_Bingxianwizard02_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "4755971b3535df77",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/4755971b3535df77.bin",
+            "sha256": "205d48933a2ffa5f91938edde11ae544a8ce60710c1c610f47a5fd73e56ba01a",
+            "bytes": 2792,
+            "actorName": "PVE_ wizard2",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD4",
+              "\n    "
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "4755971b3535df77.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "c56e6ed97716fce7",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/c56e6ed97716fce7.bin",
+            "sha256": "9559e33ecefd483ea394d7df549ec407831cd32d609f4f863621abd5007ccf5d",
+            "bytes": 102706,
+            "actorName": "PVE_ wizard2",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02_1/Mst_Bingxianwizard02_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02_1/Mst_Bingxianwizard02_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02_1/Mst_Bingxianwizard02_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02_1/Mst_Bingxianwizard02_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02_1/Mst_Bingxianwizard02_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "c56e6ed97716fce7.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02_1/Mst_Bingxianwizard02_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02_1/Mst_Bingxianwizard02_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "64b866d276d6c8bd",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/64b866d276d6c8bd.bin",
+            "sha256": "205d48933a2ffa5f91938edde11ae544a8ce60710c1c610f47a5fd73e56ba01a",
+            "bytes": 2792,
+            "actorName": "PVE_ wizard2",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD4",
+              "\n    "
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "64b866d276d6c8bd.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard02/Mst_Bingxianwizard02_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_bingxianwizard01_2023_low-7e8206956c9321c8": {
+      "sourcePrefab": "Mst_Bingxianwizard01_2023_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "751da8cd87c05bc7",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/751da8cd87c05bc7.bin",
+            "sha256": "a5d34535fa10b88eccf7913029f1dd663ab6880ebf9e8747b85ca7844385ad9d",
+            "bytes": 5443,
+            "actorName": "PVE_ wizard1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD4",
+              "\n    "
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "751da8cd87c05bc7.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "1a355733a8b1c50d",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/1a355733a8b1c50d.bin",
+            "sha256": "fdf286a2548cbb089c2b7b2d8f290ea30699fff4372abe8b4a0bf58fdabf8db1",
+            "bytes": 104653,
+            "actorName": "PVE_ wizard1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "1a355733a8b1c50d.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard01_2023_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "540657b206347710",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/540657b206347710.bin",
+            "sha256": "aa943fa489a3220f367d3d7b5536681829e907be5ed915dfd76264894a0233bb",
+            "bytes": 105665,
+            "actorName": "PVE_ wizard2",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard01_2023_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard01_2023_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "540657b206347710.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard01_2023_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_bingxianwizard02_2023_low-dd523d962fa07c6a": {
+      "sourcePrefab": "Mst_Bingxianwizard02_2023_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "5fee3998adbbefd3",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/5fee3998adbbefd3.bin",
+            "sha256": "42291412f71724a44310e5ece3841792200ef2f5c4d0fd05c79165be3a83dd6b",
+            "bytes": 105699,
+            "actorName": "PVE_ wizard2",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard02_2023_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard02_2023_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "5fee3998adbbefd3.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwizard02_2023_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "911a5798a3cbacec",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/911a5798a3cbacec.bin",
+            "sha256": "3d7091518f69eb3f43449fa207fc6ec1e21262bf800044b9e3a53375d8b3fc26",
+            "bytes": 104692,
+            "actorName": "PVE_ wizard1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard02_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard02_2023_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard02_2023_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "911a5798a3cbacec.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwizard02_2023_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_supercannonsoldier2_low-53e30f51e17caf45": {
+      "sourcePrefab": "Mst_SuperCannonSoldier2_LOD3",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "0948c3d5fb33c09d",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/0948c3d5fb33c09d.bin",
+            "sha256": "2c31d521f0f5cfd95a337f372a31b04e95b92be186e08c99ed2b8dd5118d66e8",
+            "bytes": 35094,
+            "actorName": "PVE  yeguai_bear",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/2024_New_SuperSoldier2/Mst_SuperCannonSoldier2_LOD1",
+              "Prefab_Characters/Prefab_Soldier/2024_New_SuperSoldier2/Mst_SuperCannonSoldier2_LOD1",
+              "Prefab_Characters/Prefab_Soldier/2024_New_SuperSoldier2/Mst_SuperCannonSoldier2_LOD1",
+              "Prefab_Characters/Prefab_Soldier/2024_New_SuperSoldier2/Mst_SuperCannonSoldier2_LOD2",
+              "Prefab_Characters/Prefab_Soldier/2024_New_SuperSoldier2/Mst_SuperCannonSoldier2_LOD3",
+              null
+            ],
+            "soundBanks": [],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "0948c3d5fb33c09d.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/2024_New_SuperSoldier2/Mst_SuperCannonSoldier2_LOD3"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_bingxianwizard01_mid-5b551a5969299296": {
+      "sourcePrefab": "Mst_Bingxianwizard01_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "44b07bdf1612b0b6",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/44b07bdf1612b0b6.bin",
+            "sha256": "ccb3a37f147030f5288d665b793aa6c08635cd77a06bf93e9b012de605ef856d",
+            "bytes": 2886,
+            "actorName": "PVE_ wizard1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD4",
+              "\n    "
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "44b07bdf1612b0b6.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "67b0064bd5d836a1",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/67b0064bd5d836a1.bin",
+            "sha256": "ccb3a37f147030f5288d665b793aa6c08635cd77a06bf93e9b012de605ef856d",
+            "bytes": 2886,
+            "actorName": "PVE_ wizard1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD4",
+              "\n    "
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "67b0064bd5d836a1.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "8a87d554988cef5b",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/8a87d554988cef5b.bin",
+            "sha256": "b4a957c51b6de0948e1f2f6b00ed7e6b58c2837b034f1922157920acefad602d",
+            "bytes": 104192,
+            "actorName": "PVE_ wizard1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "8a87d554988cef5b.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "06621ee1f4fd55ce",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/06621ee1f4fd55ce.bin",
+            "sha256": "7794439223e2c2057caaf7d2f62a670ce792603019d7e109f46b9ea31ef294b1",
+            "bytes": 104647,
+            "actorName": "PVE_ wizard1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "06621ee1f4fd55ce.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "a5e2e2ecd72e2b74",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/a5e2e2ecd72e2b74.bin",
+            "sha256": "22c58e0c41ce849c1a3ba74b8258f31a2780bc36a850378f205946ca9e923ad3",
+            "bytes": 104197,
+            "actorName": "PVE_ wizard1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01_1/Mst_Bingxianwizard01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01_1/Mst_Bingxianwizard01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01_1/Mst_Bingxianwizard01_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01_1/Mst_Bingxianwizard01_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01_1/Mst_Bingxianwizard01_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "a5e2e2ecd72e2b74.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01_1/Mst_Bingxianwizard01_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01_1/Mst_Bingxianwizard01_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "25fdf7ed57cf391f",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/25fdf7ed57cf391f.bin",
+            "sha256": "240c5709809f39fe4f76629e6a7c0b40bea7e730b25124ea1fd23c9e65452045",
+            "bytes": 104153,
+            "actorName": "PVE_ wizard1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01_2/Mst_Bingxianwizard01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01_2/Mst_Bingxianwizard01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01_2/Mst_Bingxianwizard01_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01_2/Mst_Bingxianwizard01_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01_2/Mst_Bingxianwizard01_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "25fdf7ed57cf391f.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01_2/Mst_Bingxianwizard01_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01_2/Mst_Bingxianwizard01_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "3c9600baae3fa4be",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/3c9600baae3fa4be.bin",
+            "sha256": "441b069298cf12b8f19f154696f4e5b2066e6ce16656f741df73554fa2de2ac7",
+            "bytes": 3330,
+            "actorName": "Mst_100_Soldier",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD4",
+              "\n    "
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "3c9600baae3fa4be.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwizard01/Mst_Bingxianwizard01_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_supersoldier1_lowlow-2e116779fc865f97": {
+      "sourcePrefab": "Mst_SuperSoldier1_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "0a92f66e58a2b148",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/0a92f66e58a2b148.bin",
+            "sha256": "2e6f8ff89df6785206ea1d6e285d66e40853edeba19f0d4138e937553c3816b9",
+            "bytes": 106464,
+            "actorName": "PVE  yeguai_bear",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_SuperSoldier1/Mst_SuperSoldier1_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_SuperSoldier1/Mst_SuperSoldier1_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_SuperSoldier1/Mst_SuperSoldier1_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_SuperSoldier1/Mst_SuperSoldier1_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_SuperSoldier1/Mst_SuperSoldier1_LOD4",
+              null
+            ],
+            "soundBanks": [],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "0a92f66e58a2b148.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_SuperSoldier1/Mst_SuperSoldier1_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_SuperSoldier1/Mst_SuperSoldier1_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_bingxianwarrior02_low-98dec148ca977869": {
+      "sourcePrefab": "Mst_Bingxianwarrior02_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "0aa9032c5899feb7",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/0aa9032c5899feb7.bin",
+            "sha256": "7452bdc7b73a99e34fd7978843d6a3ea35e23668425cc746c040c02db8c27e8f",
+            "bytes": 104362,
+            "actorName": "Mst_Bingxianwarrior1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_Bingxianwarrior02_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_Bingxianwarrior02_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_Bingxianwarrior02_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_Bingxianwarrior02_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_Bingxianwarrior02_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "0aa9032c5899feb7.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_Bingxianwarrior02_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_Bingxianwarrior02_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "a65fce64349259cf",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/a65fce64349259cf.bin",
+            "sha256": "43a7d03e49e523fa695a8af935ec1cfd4db2a774238e3329d4b5755acc997cac",
+            "bytes": 105829,
+            "actorName": "Mst_Bingxianwarrior1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_Bingxianwarrior02_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_Bingxianwarrior02_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_Bingxianwarrior02_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_Bingxianwarrior02_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_Bingxianwarrior02_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "a65fce64349259cf.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Bingxianwarrior02/Mst_Bingxianwarrior02_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_bingxianwarrior01_2023_low-674b14cdd5f7fdbb": {
+      "sourcePrefab": "Mst_Bingxianwarrior01_2023_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "1a3d6007680b5c70",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/1a3d6007680b5c70.bin",
+            "sha256": "24ac608e2ad7d6fdaa09cbdf61fa82b8055d01c13c7bebdf4d8ad31c6edc12d4",
+            "bytes": 105803,
+            "actorName": "soldier1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior01_2023_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior01_2023_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "1a3d6007680b5c70.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Red/Mst_Bingxianwarrior01_2023_LOD4"
+            }
+          ]
+        },
+        {
+          "source": {
+            "key": "b410cdd566dcfcbf",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/b410cdd566dcfcbf.bin",
+            "sha256": "eec3a02f7753e8c4813e88753a4fffed670994ade78fd20309b1d0a88a10c3b0",
+            "bytes": 105825,
+            "actorName": "Mst_Bingxianwarrior1",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior01_2023_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior01_2023_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior01_2023_LOD4",
+              null
+            ],
+            "soundBanks": [
+              "Object"
+            ],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "b410cdd566dcfcbf.xml",
+          "matchingSlots": [
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Skin/2023_zhanchang/Blue/Mst_Bingxianwarrior01_2023_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_supersoldier2_lowlow-fe8935236c4ff150": {
+      "sourcePrefab": "Mst_SuperSoldier2_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "0af8aa2158648cf4",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/0af8aa2158648cf4.bin",
+            "sha256": "85cb9e3c3d72a7a646bd6b49f0fe24469176c2bb74314af05348a9b9e413d333",
+            "bytes": 106469,
+            "actorName": "PVE  yeguai_bear",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_SuperSoldier2/Mst_SuperSoldier2_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_SuperSoldier2/Mst_SuperSoldier2_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_SuperSoldier2/Mst_SuperSoldier2_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_SuperSoldier2/Mst_SuperSoldier2_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_SuperSoldier2/Mst_SuperSoldier2_LOD4",
+              null
+            ],
+            "soundBanks": [],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "0af8aa2158648cf4.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_SuperSoldier2/Mst_SuperSoldier2_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_SuperSoldier2/Mst_SuperSoldier2_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_truck1_mid-5e06df79cce34be4": {
+      "sourcePrefab": "Mst_Truck1_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "8ad858eb18141cae",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/8ad858eb18141cae.bin",
+            "sha256": "fa7f94fbec29fcf51ce097cbf5a3bc4ff28a0b5deb42b58a76385c7f3c1c14de",
+            "bytes": 104856,
+            "actorName": "Soldier_Truck_actorinfo",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Truck1/Mst_Truck1_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Truck1/Mst_Truck1_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Truck1/Mst_Truck1_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Truck1/Mst_Truck1_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_Truck1/Mst_Truck1_LOD4",
+              null
+            ],
+            "soundBanks": [],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "8ad858eb18141cae.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Truck1/Mst_Truck1_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Truck1/Mst_Truck1_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_truck2_lowlow-135bb699e1af0e43": {
+      "sourcePrefab": "Mst_Truck2_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "aaedda36b8bc5ffc",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/aaedda36b8bc5ffc.bin",
+            "sha256": "fae2b54ba996ce942f5587c14718ad3afb0d642fe53621c0e07e51249037b90c",
+            "bytes": 105304,
+            "actorName": "Soldier_Truck_Red_actorinfo",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Truck2/Mst_Truck2_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Truck2/Mst_Truck2_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Truck2/Mst_Truck2_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Truck2/Mst_Truck2_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_Truck2/Mst_Truck2_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_Truck2/Mst_Truck2_LOD1"
+            ],
+            "soundBanks": [],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "aaedda36b8bc5ffc.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Truck2/Mst_Truck2_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Truck2/Mst_Truck2_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_thrower2_lod4-efb25fcf5d139344": {
+      "sourcePrefab": "Mst_Thrower2_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "ca5f70ffd80dd825",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/ca5f70ffd80dd825.bin",
+            "sha256": "40984c0b8b8f8fc1388443c417b2129b3d80c505d7911ef2be67fd7745ac2923",
+            "bytes": 105555,
+            "actorName": "Soldier_Truck_Red_actorinfo",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Thrower2/Mst_Thrower2_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Thrower2/Mst_Thrower2_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Thrower2/Mst_Thrower2_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Thrower2/Mst_Thrower2_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_Thrower2/Mst_Thrower2_LOD4",
+              null
+            ],
+            "soundBanks": [],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "ca5f70ffd80dd825.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Thrower2/Mst_Thrower2_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Thrower2/Mst_Thrower2_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    },
+    "mst_thrower1_lod4-80b935929253f240": {
+      "sourcePrefab": "Mst_Thrower1_LOD4",
+      "actorInfoCandidates": [
+        {
+          "source": {
+            "key": "eaf9ab5478b19dda",
+            "file": "/Users/teodev/Developer/hok-reference/volume-0/eaf9ab5478b19dda.bin",
+            "sha256": "0f0dcc0863bd54fd3c520212bac82808ba0f5d5a14011e387885f6bce0e6a6c2",
+            "bytes": 105156,
+            "actorName": "Soldier_Truck_actorinfo",
+            "artPrefabLod": [
+              "Prefab_Characters/Prefab_Soldier/Mst_Thrower1/Mst_Thrower1_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Thrower1/Mst_Thrower1_LOD1",
+              "Prefab_Characters/Prefab_Soldier/Mst_Thrower1/Mst_Thrower1_LOD3",
+              "Prefab_Characters/Prefab_Soldier/Mst_Thrower1/Mst_Thrower1_LOD4",
+              "Prefab_Characters/Prefab_Soldier/Mst_Thrower1/Mst_Thrower1_LOD4",
+              null
+            ],
+            "soundBanks": [],
+            "rootType": "Assets.Scripts.GameLogic.CActorInfo"
+          },
+          "xml": "eaf9ab5478b19dda.xml",
+          "matchingSlots": [
+            {
+              "index": 3,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Thrower1/Mst_Thrower1_LOD4"
+            },
+            {
+              "index": 4,
+              "path": "Prefab_Characters/Prefab_Soldier/Mst_Thrower1/Mst_Thrower1_LOD4"
+            }
+          ]
+        }
+      ],
+      "status": "Exact LOD-path basename association only; complete path-to-GUID registry resolution pending"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "logicalPath": "UGUI/SystemRes/012_Battle/Part/Form_Battle_Part_KillNotify.prefab",
+  "metadataLiteralIndex": 53292,
+  "metadataSha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+  "canonicalRegistryPath": "HOK/Common/UGUI/SystemRes/012_Battle/Part/Form_Battle_Part_KillNotify",
+  "registryKey": "ffbebfc94d63e459",
+  "registryValueHex": "f81463b9aa4bc24d9c907f46f262361e",
+  "registrySha256": "b1a05dcd1166bb893b6cac4b0b609fab1161969f07bc0fc683d60d66ba590dbc",
+  "source": {
+    "fileKey": "f81463b9aa4bc24d",
+    "rootGameObjectPathId": "2177036262584586396",
+    "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+  },
+  "sourceLayoutSha256": "1249eb631e745b655917a4bb3bc84159ddd30ff7b9198565ca09a5ccacd90ba3",
+  "animationsSha256": "21d0c2504b1d4cf4941fea59faa86ec4449e0ed23d8699375a167a732bb97e5f",
+  "artManifestSha256": "ca83c20c3217dd778f20680527aa55aaeda718177cf4f6c9ca7b0bfc001dac4f",
+  "limits": [
+    "Normal form identity is exact; active mode/hotfix and hero-exclusive alternate form selection remain qualified.",
+    "Source root initialized reference geometry is a canonical derivation; runtime notification offset/preset/animation may alter it."
+  ]
+}

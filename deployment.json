@@ -1,0 +1,5 @@
+{
+  "sourceCommit": "62bb780dcdce51e641c2d883dbb2708df0aaf3b7",
+  "tests": 2368,
+  "localVerification": "npm ci; npm test; npm run build:pages; node scripts/verify-pages-build.mjs"
+}

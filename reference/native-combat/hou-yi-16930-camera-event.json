@@ -1,0 +1,1385 @@
+{
+  "schemaVersion": 1,
+  "scope": "Selected authored camera tracks plus original Watch event forwarding and actual managed indicator completion; concrete camera consumers separate.",
+  "tracks": [
+    {
+      "index": 9,
+      "typeHash": "0x273e4a99",
+      "eventClass": "AGE::SkillIndicatorCameraAgeFailDuration",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 829,
+          "startMs": 0,
+          "durationMs": 300,
+          "properties": []
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "typeHash": "0x822a9f4",
+      "eventClass": "AGE::SkillIndicatorCameraAgeEventTick",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [
+        {
+          "id": 4,
+          "value": true
+        }
+      ],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 2582,
+          "startMs": 0,
+          "durationMs": 0,
+          "properties": []
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "typeHash": "0x273e4a99",
+      "eventClass": "AGE::SkillIndicatorCameraAgeFailDuration",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 2620,
+          "startMs": 0,
+          "durationMs": 570,
+          "properties": []
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "typeHash": "0x822a9f4",
+      "eventClass": "AGE::SkillIndicatorCameraAgeEventTick",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 2658,
+          "startMs": 570,
+          "durationMs": 0,
+          "properties": []
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "typeHash": "0xd395bf8b",
+      "eventClass": "AGE::WatchCameraFollowBulletDuration",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 2696,
+          "startMs": 0,
+          "durationMs": 12000,
+          "properties": [
+            {
+              "name": "srcId",
+              "value": 0,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 76,
+              "sourceByteOffset": 2708,
+              "rawHex": "0000000000"
+            },
+            {
+              "name": "targetId",
+              "value": 2,
+              "propertyIndex": 1,
+              "nativeType": "int32",
+              "nativeFieldOffset": 80,
+              "sourceByteOffset": 2718,
+              "rawHex": "0002000000"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "typeHash": "0xe6b8da5",
+      "eventClass": "AGE::SetMiniCameraDuration",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 85,
+          "startMs": 0,
+          "durationMs": 2000,
+          "properties": [
+            {
+              "name": "srcId",
+              "value": 0,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 76,
+              "sourceByteOffset": 97,
+              "rawHex": "0000000000"
+            },
+            {
+              "name": "targetId",
+              "value": 1,
+              "propertyIndex": 1,
+              "nativeType": "int32",
+              "nativeFieldOffset": 80,
+              "sourceByteOffset": 107,
+              "rawHex": "0001000000"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "watchFixtures": [
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": false,
+        "sourceValid": false,
+        "targetValid": false,
+        "subscription": 0,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": false,
+        "sourceValid": false,
+        "targetValid": false,
+        "subscription": 0,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": false,
+        "sourceValid": false,
+        "targetValid": false,
+        "subscription": 7,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": false,
+        "sourceValid": false,
+        "targetValid": false,
+        "subscription": 7,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": false,
+        "sourceValid": false,
+        "targetValid": true,
+        "subscription": 0,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": false,
+        "sourceValid": false,
+        "targetValid": true,
+        "subscription": 0,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": false,
+        "sourceValid": false,
+        "targetValid": true,
+        "subscription": 7,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": false,
+        "sourceValid": false,
+        "targetValid": true,
+        "subscription": 7,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": false,
+        "sourceValid": true,
+        "targetValid": false,
+        "subscription": 0,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": false,
+        "sourceValid": true,
+        "targetValid": false,
+        "subscription": 0,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": false,
+        "sourceValid": true,
+        "targetValid": false,
+        "subscription": 7,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": false,
+        "sourceValid": true,
+        "targetValid": false,
+        "subscription": 7,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": false,
+        "sourceValid": true,
+        "targetValid": true,
+        "subscription": 0,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": false,
+        "sourceValid": true,
+        "targetValid": true,
+        "subscription": 0,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": false,
+        "sourceValid": true,
+        "targetValid": true,
+        "subscription": 7,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": false,
+        "sourceValid": true,
+        "targetValid": true,
+        "subscription": 7,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": true,
+        "sourceValid": false,
+        "targetValid": false,
+        "subscription": 0,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": true,
+        "sourceValid": false,
+        "targetValid": false,
+        "subscription": 0,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": true,
+        "sourceValid": false,
+        "targetValid": false,
+        "subscription": 7,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": true,
+        "sourceValid": false,
+        "targetValid": false,
+        "subscription": 7,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": true,
+        "sourceValid": false,
+        "targetValid": true,
+        "subscription": 0,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": true,
+        "sourceValid": false,
+        "targetValid": true,
+        "subscription": 0,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": true,
+        "sourceValid": false,
+        "targetValid": true,
+        "subscription": 7,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": true,
+        "sourceValid": false,
+        "targetValid": true,
+        "subscription": 7,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": true,
+        "sourceValid": true,
+        "targetValid": false,
+        "subscription": 0,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": true,
+        "sourceValid": true,
+        "targetValid": false,
+        "subscription": 0,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": true,
+        "sourceValid": true,
+        "targetValid": false,
+        "subscription": 7,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": true,
+        "sourceValid": true,
+        "targetValid": false,
+        "subscription": 7,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": true,
+        "sourceValid": true,
+        "targetValid": true,
+        "subscription": 0,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 456
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": true,
+        "sourceValid": true,
+        "targetValid": true,
+        "subscription": 0,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 456
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": true,
+        "sourceValid": true,
+        "targetValid": true,
+        "subscription": 7,
+        "suppressed": false
+      },
+      "trace": [
+        {
+          "subscription": 7,
+          "phase": 1,
+          "payload": [
+            123,
+            456,
+            16930
+          ]
+        }
+      ],
+      "cachedTarget": 456
+    },
+    {
+      "input": {
+        "phase": "enter",
+        "contextValid": true,
+        "sourceValid": true,
+        "targetValid": true,
+        "subscription": 7,
+        "suppressed": true
+      },
+      "trace": [
+        {
+          "subscription": 7,
+          "phase": 1,
+          "payload": [
+            123,
+            456,
+            16930
+          ]
+        }
+      ],
+      "cachedTarget": 456
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": false,
+        "sourceValid": false,
+        "targetValid": false,
+        "subscription": 0,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": false,
+        "sourceValid": false,
+        "targetValid": false,
+        "subscription": 0,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": false,
+        "sourceValid": false,
+        "targetValid": false,
+        "subscription": 7,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": false,
+        "sourceValid": false,
+        "targetValid": false,
+        "subscription": 7,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": false,
+        "sourceValid": false,
+        "targetValid": true,
+        "subscription": 0,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": false,
+        "sourceValid": false,
+        "targetValid": true,
+        "subscription": 0,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": false,
+        "sourceValid": false,
+        "targetValid": true,
+        "subscription": 7,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": false,
+        "sourceValid": false,
+        "targetValid": true,
+        "subscription": 7,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": false,
+        "sourceValid": true,
+        "targetValid": false,
+        "subscription": 0,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": false,
+        "sourceValid": true,
+        "targetValid": false,
+        "subscription": 0,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": false,
+        "sourceValid": true,
+        "targetValid": false,
+        "subscription": 7,
+        "suppressed": false
+      },
+      "trace": [
+        {
+          "subscription": 7,
+          "phase": 2,
+          "payload": [
+            123,
+            654
+          ]
+        }
+      ],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": false,
+        "sourceValid": true,
+        "targetValid": false,
+        "subscription": 7,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": false,
+        "sourceValid": true,
+        "targetValid": true,
+        "subscription": 0,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": false,
+        "sourceValid": true,
+        "targetValid": true,
+        "subscription": 0,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": false,
+        "sourceValid": true,
+        "targetValid": true,
+        "subscription": 7,
+        "suppressed": false
+      },
+      "trace": [
+        {
+          "subscription": 7,
+          "phase": 2,
+          "payload": [
+            123,
+            654
+          ]
+        }
+      ],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": false,
+        "sourceValid": true,
+        "targetValid": true,
+        "subscription": 7,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": true,
+        "sourceValid": false,
+        "targetValid": false,
+        "subscription": 0,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": true,
+        "sourceValid": false,
+        "targetValid": false,
+        "subscription": 0,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": true,
+        "sourceValid": false,
+        "targetValid": false,
+        "subscription": 7,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": true,
+        "sourceValid": false,
+        "targetValid": false,
+        "subscription": 7,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": true,
+        "sourceValid": false,
+        "targetValid": true,
+        "subscription": 0,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": true,
+        "sourceValid": false,
+        "targetValid": true,
+        "subscription": 0,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": true,
+        "sourceValid": false,
+        "targetValid": true,
+        "subscription": 7,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": true,
+        "sourceValid": false,
+        "targetValid": true,
+        "subscription": 7,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": true,
+        "sourceValid": true,
+        "targetValid": false,
+        "subscription": 0,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": true,
+        "sourceValid": true,
+        "targetValid": false,
+        "subscription": 0,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": true,
+        "sourceValid": true,
+        "targetValid": false,
+        "subscription": 7,
+        "suppressed": false
+      },
+      "trace": [
+        {
+          "subscription": 7,
+          "phase": 2,
+          "payload": [
+            123,
+            654
+          ]
+        }
+      ],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": true,
+        "sourceValid": true,
+        "targetValid": false,
+        "subscription": 7,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": true,
+        "sourceValid": true,
+        "targetValid": true,
+        "subscription": 0,
+        "suppressed": false
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": true,
+        "sourceValid": true,
+        "targetValid": true,
+        "subscription": 0,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": true,
+        "sourceValid": true,
+        "targetValid": true,
+        "subscription": 7,
+        "suppressed": false
+      },
+      "trace": [
+        {
+          "subscription": 7,
+          "phase": 2,
+          "payload": [
+            123,
+            654
+          ]
+        }
+      ],
+      "cachedTarget": 654
+    },
+    {
+      "input": {
+        "phase": "leave",
+        "contextValid": true,
+        "sourceValid": true,
+        "targetValid": true,
+        "subscription": 7,
+        "suppressed": true
+      },
+      "trace": [],
+      "cachedTarget": 654
+    }
+  ],
+  "indicatorFixtures": [
+    {
+      "input": {
+        "kind": "event",
+        "slot": 0,
+        "agePhase": 0
+      },
+      "trace": [
+        [
+          0,
+          512,
+          1,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "kind": "event",
+        "slot": 0,
+        "agePhase": 1
+      },
+      "trace": [
+        [
+          0,
+          512,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "kind": "event",
+        "slot": 0,
+        "agePhase": 2
+      },
+      "trace": [
+        [
+          0,
+          512,
+          1,
+          2,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "kind": "event",
+        "slot": 0,
+        "agePhase": 4294967295
+      },
+      "trace": [
+        [
+          0,
+          512,
+          1,
+          4294967295,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "kind": "event",
+        "slot": 3,
+        "agePhase": 0
+      },
+      "trace": [
+        [
+          3,
+          512,
+          1,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "kind": "event",
+        "slot": 3,
+        "agePhase": 1
+      },
+      "trace": [
+        [
+          3,
+          512,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "kind": "event",
+        "slot": 3,
+        "agePhase": 2
+      },
+      "trace": [
+        [
+          3,
+          512,
+          1,
+          2,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "kind": "event",
+        "slot": 3,
+        "agePhase": 4294967295
+      },
+      "trace": [
+        [
+          3,
+          512,
+          1,
+          4294967295,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "kind": "fail",
+        "slot": 0,
+        "agePhase": 0
+      },
+      "trace": [
+        [
+          0,
+          4096,
+          1,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "kind": "fail",
+        "slot": 0,
+        "agePhase": 1
+      },
+      "trace": [
+        [
+          0,
+          4096,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "kind": "fail",
+        "slot": 0,
+        "agePhase": 2
+      },
+      "trace": [
+        [
+          0,
+          4096,
+          1,
+          2,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "kind": "fail",
+        "slot": 0,
+        "agePhase": 4294967295
+      },
+      "trace": [
+        [
+          0,
+          4096,
+          1,
+          4294967295,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "kind": "fail",
+        "slot": 3,
+        "agePhase": 0
+      },
+      "trace": [
+        [
+          3,
+          4096,
+          1,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "kind": "fail",
+        "slot": 3,
+        "agePhase": 1
+      },
+      "trace": [
+        [
+          3,
+          4096,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "kind": "fail",
+        "slot": 3,
+        "agePhase": 2
+      },
+      "trace": [
+        [
+          3,
+          4096,
+          1,
+          2,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "kind": "fail",
+        "slot": 3,
+        "agePhase": 4294967295
+      },
+      "trace": [
+        [
+          3,
+          4096,
+          1,
+          4294967295,
+          0
+        ]
+      ]
+    }
+  ],
+  "sourceCode": [
+    {
+      "name": "Watch descriptor getter/maker binding",
+      "rva": "0x2acd988",
+      "length": 112,
+      "bytesHex": "ff0301d1fe0b00f9f65702a9f44f03a9961401b0c00a41f9c00c00b5002d80528ee2699448f900f0f30300aa086146f9080100b4a12dffd0e00313aa21f82291e2031faae3031faa0409805200013fd688f7009029ff00b0d30a01f9084946f9295145f968b200f920013fd6680240f9",
+      "sha256": "f48ef99e44d6d1302dfa25eed9dcd4eeed404a41e3131e1ac9365818408ee168"
+    },
+    {
+      "name": "Watch factory",
+      "rva": "0x3a0df10",
+      "length": 196,
+      "bytesHex": "fe5fbda9f65701a9f44f02a9f30308aae88a00d0f40300aa081946f900013fd6c97e00f0288500b029010791f50300aa08b547f9365d40a900013fd6e88a00d0e40300aae00315aae10314aae20316aae30317aa08ed46f90509805200013fd60800eed27f7e00a9680a00f9800100b4488200f0f40300aa084143f9e00313aae10314aa00013fd6880e40b9680a00b9880a40b908050011880a00b9f44f42a9f65741a9fe5fc3a8c0035fd67f7e00a97f0a00f9a3579797098b00d0217544f920001fd6",
+      "sha256": "272678984d09931b227ae9a3c6eef9cbe90757cd7527fbb546ea6425e56851db"
+    },
+    {
+      "name": "Watch constructor and Enter",
+      "rva": "0x2acdcac",
+      "length": 492,
+      "bytesHex": "fe0f1ef8f44f01a9f30300aad796fd97a8e100f008612891680200f9e00313aa7078d297c8e1009008c11591680200f9e00313aa6b78d297f44f41a9fe0742f8c0035fd6f40300aae00313aa97ebff97e00314aa5458d497f40300aae00313aaeb96fd97e00314aa4f58d497ff0301d1fe0b00f9f65702a9f44f03a928ff00b0f50301aaf30300aa085d45f900013fd609f700f0a80240f90a0001d0293940f900e940f948bd47f9210140f900013fd6080040f9280900b4080d40b9f40300aa090840b91f01096b81080054600a40f9b60240f90850413903400191e800083648fe00b021008052e20313aa083d44f900013fd6e30300aa080001f0610040b9e00316aa080142f900013fd6f60300aa600a40f9b50240f90850413903300191e800003648fe00b0e1031f2ae20313aa083d44f900013fd6e30300aa080001f0610040b9e00315aa08f941f900013fd6080040f9280400b4080d40b9f50300aa090840b91f01096b81030054c00240f9400300b4080c40b9c90a40b91f01096bc1020054e800019008c942f900013fd6603e00b9613a40b9a80240f9890240f9083540b9297941b9e8030029e90b00b94101003408f700f0e90601b0e30300912200805208bd41f9080140f9000140f928e147f900013fd6f44f43a9f65742a9fe0b40f9ff030191c0035fd6",
+      "sha256": "b6fd350d3fed78438030e0d9f0e95435bd672c9f0281e2c3be6f2e85fa22a246"
+    },
+    {
+      "name": "Watch Leave and Reset",
+      "rva": "0x2acdea4",
+      "length": 248,
+      "bytesHex": "fe0f1ef8f44f01a908fc00b0f30300aa20008052f40301aac01ba07208e544f900013fd628ff00b0e00313aae10314aa086d45f900013fd66802413988000034f44f41a9fe0742f8c0035fd6600a40f9940240f90850413968000037003001910700001448fe00b003300191e1031f2ae20313aa083d44f900013fd6080001f0010040b9e00314aa08f941f900013fd6080040f968fdffb4090d40b90a0840b93f010a6be1fcff5461264729083540b9e827012961fcff3408f700f0e90601b0e32300914200805208bd41f9080140f9000140f928e147f900013fd6d9ffff1728ff00b002e947f940001fd61f3c00b91f000139c0035fd6",
+      "sha256": "808dcaf937931836c9c7102eafa4a619efa232a3cc9920318ed3e7ba430d0077"
+    },
+    {
+      "name": "Watch subscription initialization",
+      "rva": "0x2acdbb4",
+      "length": 104,
+      "bytesHex": "fe0f1ef8f44f01a928ff00b0f30300aa08b547f900013fd6e80401d0f40300aa082146f900013fd6a001003608f700f0e90601b061e20091e20314aae30313aa08bd41f9f44f41a9080140f924c947f9000140f9fe0742f880001fd6f44f41a9fe0742f8c0035fd6",
+      "sha256": "b69f30fea32b01807f1575a1c9b8f8b4003a704d2e01625837a1e8c553939759"
+    },
+    {
+      "name": "target virtualID getter",
+      "rva": "0x2fa2dc8",
+      "length": 8,
+      "bytesHex": "003040b9c0035fd6",
+      "sha256": "615cc4d4d19713a7b9ea6b3843c274d040126c740088a3e2d95ffe19ba04c269"
+    },
+    {
+      "name": "Watch exact placement",
+      "rva": "0x3a78650",
+      "length": 28,
+      "bytesHex": "e00301aa617c00d021c03f9124ce9317088800d002a147f940001fd6",
+      "sha256": "2590ee9a0d6c9688937ec821f9f08a195cd447c6c78fd3fcf3d3b33879654f6e"
+    }
+  ],
+  "managedCode": [
+    {
+      "name": "indicator actual host admission",
+      "rva": "0x6295748",
+      "length": 272,
+      "bytesHex": "fd7bbca9f85f01a9fd030091f65702a9f44f03a937a40490f303022af403012af503002ae8326539e8010035367b04b021008052d682209138008052e00316aaa4684795c042009121008052a1684795607b04d02100805200c010919d684795f8322539e8390490e003152a21008052e2031faa081542f900013fd6287b04b029520490f50301aa021944f928cd46f900013fd6e0020036e8390490e00315aae1031faa082542f900013fd620020036687b04d029530490001942f928ad47f900013fd6000200b4e83904d0811e0012e203132ae3031faaf44f43a9f65742a9f85f41a904b543f9fd7bc4a880001fd6f44f43a9f65742a9f85f41a9fd7bc4a8c0035fd60097fd900078349159684795",
+      "sha256": "d5a6cc373c46abae9b95ec49ba989236c82dbd4b701ed1024738186afedc1cef"
+    },
+    {
+      "name": "fail actual host admission",
+      "rva": "0x6295a9c",
+      "length": 272,
+      "bytesHex": "fd7bbca9f85f01a9fd030091f65702a9f44f03a937a40490f303022af403012af503002ae8826539e8010035367b04b021008052d682209138008052e00316aacf674795c042009121008052cc674795607b04d02100805200c01091c8674795f8822539e8390490e003152a21008052e2031faa081542f900013fd6287b04b029520490f50301aa021944f928cd46f900013fd6e0020036e8390490e00315aae1031faa082542f900013fd620020036687b04d029530490001942f928ad47f900013fd6000200b4e83904d0811e0012e203132ae3031faaf44f43a9f65742a9f85f41a904bd43f9fd7bc4a880001fd6f44f43a9f65742a9f85f41a9fd7bc4a8c0035fd60097fd900078349184674795",
+      "sha256": "e0da75d6359855e39fcc58fd59da13880b771887bd0aed699babd8de6e024a3e"
+    },
+    {
+      "name": "indicator completion forwarding",
+      "rva": "0x5bef52c",
+      "length": 32,
+      "bytesHex": "286f0490e403022a0240805223008052e5031f2ae6031faa07fd43f9e0001fd6",
+      "sha256": "b5b23819062264d0875b845cc14e7e8f9aaad92196a092827da3a5a6e3dc3759"
+    },
+    {
+      "name": "fail completion forwarding",
+      "rva": "0x5bef5d8",
+      "length": 32,
+      "bytesHex": "286f0490e403022a0200825223008052e5031f2ae6031faa07fd43f9e0001fd6",
+      "sha256": "3076bd6e1beb2ba758c1094f3f50e0af18018eeaf0aa5ee401644f7399f73c10"
+    }
+  ],
+  "nativeSlots": {
+    "0x49bdc90": "0x3a0dfc8",
+    "0x4b6f8e8": "0x3a0df10",
+    "0x49e81c0": "0x3a78660",
+    "0x4b7af40": "0x3a78650",
+    "0x4a06ff0": "0x2acdcac",
+    "0x4705620": "0x2acde98",
+    "0x4705628": "0x2ac8bf0",
+    "0x4705630": "0x2acdf84",
+    "0x4ab2fc0": "0x2acdd18",
+    "0x4ad03f0": "0x2d272a8",
+    "0x4ad0400": "0x2d27310",
+    "0x4ae9590": "0x2fa2dc8",
+    "0x4baafc0": "0x3cdd028"
+  },
+  "managedSlots": {
+    "0xe9d1428": "0x5ba381c",
+    "0xe9d1448": "0x5ba3a88",
+    "0xe9d3768": "0x5bef52c",
+    "0xe9d3778": "0x5bef5d8",
+    "0xe9d37f8": "0x5bf0de8"
+  },
+  "fixtureSource": {
+    "path": "/Users/teodev/Developer/web-honor-of-kings/tools/extraction/native_hou_yi_16930_camera_event_fixtures.py",
+    "sha256": "39b514ff27cb4cf58bc95006c221f9072221c40d105ee044953f980e746eafde"
+  },
+  "nativeImageSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40",
+  "managedImageSha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86",
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/hou-yi-16930-flight.json",
+      "sha256": "b485cfe1be92624f1f1448e8296ca299215eb9d0234f90f353f8626241933d1d"
+    },
+    {
+      "url": "/reference/native-combat/hou-yi-16930-cleanup.json",
+      "sha256": "7ac9028806c80b00ccd88779c4377a34fff94abc4fce9f4847e26e00bc0959da"
+    }
+  ],
+  "limits": [
+    "Tracks20..23 belong to child9cef8032ce9a85d0, not root0f72e931bd67af13. Exact same-time ordering/condition4 dispatch remains an independent action-phase admission.",
+    "Original Watch Enter/Leave instructions run against explicit source/target/context generation-valid handles; bag lookup and Action actor lookup are prepared supplied boundaries. Subscription38 is supplied; actual registered subscriber and native-to-managed transport dispatch are separate. No native invocation or live camera observation.",
+    "Watch target is Action virtualobject2, not ActorRoot2 assumed by numeric alias; getter reads that object30. Enter caches target ID even when subscription0. Leave needs source validity only, uses cached ID and honors event40 suppression. No continuous Update callback action.",
+    "Indicator managed actual handlers require valid source ActorLinker and ActorHelper.IsHostCtrlActor, then system singleton. Helpers begin after actual callback admission and return FinishEventComponent request arguments, not accepted camera offset/release. Exact native indicator producer/slot/default binding is not closed here.",
+    "Watch spectator and host MiniCamera concrete camera motion/lifecycle are in separate proofs; no gameplay camera transform change, inferred start-time blending, overwrite arbitration or actual frame/pool claim."
+  ]
+}

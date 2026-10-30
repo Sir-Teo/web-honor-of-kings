@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "authority": "Exact ELF slots and original Self wrapper argument forwarding; no receiver allocation/activation executed.",
+  "dependency": {
+    "url": "/reference/native-entities/jungle-born-self-request.json",
+    "sha256": "2bf26b8257ccfbacef7d5c4e477bcc2a09068e293a760f2d9a14211d4395f926"
+  },
+  "slots": {
+    "0x4aec330": "0x2fdb7a0",
+    "0x4aec340": "0x2fdb874",
+    "0x4aec480": "0x2fdd9dc",
+    "0x4a49800": "0x22bc788",
+    "0x4a49808": "0x22bc91c",
+    "0x4ad03f0": "0x2d272a8"
+  },
+  "source": [
+    {
+      "rva": "0x2fdb7a0",
+      "length": 64,
+      "bytesHex": "ff4301d1f44f04a90800eed2f403042affff01a9e30300b9e8fb02a988d800b0ff4300f8ffa300f808a141f9e50b00b9e3630091e4030091e50307aa00013fd6",
+      "sha256": "4399aa9ae4300062ca544e1d5704b615761451893761d037df187c7a4215c862"
+    },
+    {
+      "rva": "0x36e7c84",
+      "length": 52,
+      "bytesHex": "e80300aaea0f40f9e32740b929a000b006014039289941f9e1e30c91e7030191e0030aaae20318aae403172ae503152a00013fd6",
+      "sha256": "dfaa30ddf703e9cd47869a69a0f06b61ad60f60dec2580d33aab19168c22f6e7"
+    }
+  ],
+  "facts": [
+    "Dispatcher4aec330 is Selfwrapper2fdb7a0, not Targetwrapper4aec310.",
+    "Selfwrapper stores incomingW3 combineID asfirstint ofstackparameter, W5atparameter+8, preservesX1targethandle/X2parenthandle and calls4aec340\u21922fdb874 withthat parameterX4.",
+    "Positive-ID/validtarget/validparentguard in dependentfixture therefore belongs to this exactSelfroute. Its allocator4aec480\u21922fdd9dc receives the same target and parent references."
+  ],
+  "limits": [
+    "Source binding only; actual allocation/readmission/activation and full Tick upstream callbacks remain required.",
+    "No Target84 candidate-dispatch substitution or genericself-buffpromise."
+  ]
+}

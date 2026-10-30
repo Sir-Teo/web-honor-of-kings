@@ -1,0 +1,276 @@
+{
+  "capturedAt": "2026-10-27",
+  "apkVersionMatch": "unverified",
+  "assets": [
+    {
+      "hero": "arthur",
+      "source": "https://world.honorofkings.com/zlkdatasys/ip/hero/en//image/20221207/16703947254748.jpg",
+      "sourcePage": "https://world.honorofkings.com/zlkdatasys/ip/hero/en/166.html",
+      "path": "public/assets/heroes/arthur-splash.jpg",
+      "bytes": 328574,
+      "sha256": "97894b4e4d127dec4bd5deabea71763c264a9d345a07b7bccb6bfa07a2ee8e1f",
+      "region": "global-world-ip-site",
+      "kind": "splash"
+    },
+    {
+      "hero": "arthur",
+      "source": "https://world.honorofkings.com/zlkdatasys/ip/hero/en//image/20221207/16703947681142.png",
+      "sourcePage": "https://world.honorofkings.com/zlkdatasys/ip/hero/en/166.html",
+      "path": "public/assets/heroes/arthur-render.png",
+      "bytes": 826522,
+      "sha256": "0c08da21987945f674f5de489503f9e5250a8772e5f2b7fa36e4062860417845",
+      "region": "global-world-ip-site",
+      "kind": "framed-hero-composition"
+    },
+    {
+      "hero": "angela",
+      "source": "https://world.honorofkings.com/zlkdatasys/ip/hero/en//image/20230217/16766156937993.jpg",
+      "sourcePage": "https://world.honorofkings.com/zlkdatasys/ip/hero/en/142.html",
+      "path": "public/assets/heroes/angela-splash.jpg",
+      "bytes": 288732,
+      "sha256": "89c31db188489992c67a8d0b572164f72bb057f3d4cc3afaa727f275506f5131",
+      "region": "global-world-ip-site",
+      "kind": "splash"
+    },
+    {
+      "hero": "angela",
+      "source": "https://world.honorofkings.com/zlkdatasys/ip/hero/en//image/20230217/16766156653545.png",
+      "sourcePage": "https://world.honorofkings.com/zlkdatasys/ip/hero/en/142.html",
+      "path": "public/assets/heroes/angela-render.png",
+      "bytes": 182415,
+      "sha256": "3ec1b9ac7562da5d6f71fe8eae8793251d2704cf4cb50a41b0e9cb51b855c3ed",
+      "region": "global-world-ip-site",
+      "kind": "framed-hero-composition"
+    },
+    {
+      "hero": "hou-yi",
+      "source": "https://world.honorofkings.com/zlkdatasys/ip/hero/en//image/20221207/16703951573581.jpg",
+      "sourcePage": "https://world.honorofkings.com/zlkdatasys/ip/hero/en/169.html",
+      "path": "public/assets/heroes/hou-yi-splash.jpg",
+      "bytes": 350733,
+      "sha256": "34e42b0b809a4057e1e3b9f9e42e07e762be9d2c7b8862de56e9fda04ef31ef9",
+      "region": "global-world-ip-site",
+      "kind": "splash"
+    },
+    {
+      "hero": "hou-yi",
+      "source": "https://world.honorofkings.com/zlkdatasys/ip/hero/en//image/20221207/16703951488689.png",
+      "sourcePage": "https://world.honorofkings.com/zlkdatasys/ip/hero/en/169.html",
+      "path": "public/assets/heroes/hou-yi-render.png",
+      "bytes": 868645,
+      "sha256": "a8a80bfb3f45e870be218d557cc06ae303ca109d0ef1867b041d13935c23e28e",
+      "region": "global-world-ip-site",
+      "kind": "framed-hero-composition"
+    },
+    {
+      "hero": "arthur",
+      "source": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/16600.png",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=166#/hero-detail",
+      "path": "public/assets/heroes/arthur-skill-0.png",
+      "bytes": 35472,
+      "sha256": "ff3f05297383fb62734ebf966fee5af85123b35d9657de0e3f2be7537a651c5c",
+      "region": "global",
+      "kind": "skill-icon"
+    },
+    {
+      "hero": "arthur",
+      "source": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/16610.png",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=166#/hero-detail",
+      "path": "public/assets/heroes/arthur-skill-1.png",
+      "bytes": 33286,
+      "sha256": "53031466ffe4ca0e1f84370d6ea77ed9bb2c15e47e66bcdafcf8fe56d80b8ad7",
+      "region": "global",
+      "kind": "skill-icon"
+    },
+    {
+      "hero": "arthur",
+      "source": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/16620.png",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=166#/hero-detail",
+      "path": "public/assets/heroes/arthur-skill-2.png",
+      "bytes": 33091,
+      "sha256": "7869894c025503f200419dafbefe385bd1cbe641d22ca522c685ec7b871a961a",
+      "region": "global",
+      "kind": "skill-icon"
+    },
+    {
+      "hero": "arthur",
+      "source": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/16630.png",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=166#/hero-detail",
+      "path": "public/assets/heroes/arthur-skill-3.png",
+      "bytes": 32706,
+      "sha256": "4f3dbc941c5c83540688e43af40e1bc3e6202a3e25211f9c83ec4db5c46c1f98",
+      "region": "global",
+      "kind": "skill-icon"
+    },
+    {
+      "hero": "arthur",
+      "source": "https://camp.honorofkings.com/social/game/src/image_hero_cover_1275*718/6CCHNHXG.jpg?imageMogr2/thumbnail/1080x",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=166#/hero-detail",
+      "path": "public/assets/heroes/arthur-cover.jpg",
+      "bytes": 93826,
+      "sha256": "2d23788b53a875337827b1873b2104bd27f4e83de0eb5fafeda65a23ba07b5f9",
+      "region": "global",
+      "kind": "global-cover"
+    },
+    {
+      "hero": "arthur",
+      "source": "https://www.honorofkings.com/img/hero/166.jpg",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=166#/hero-detail",
+      "path": "public/assets/heroes/arthur-portrait.jpg",
+      "bytes": 17530,
+      "sha256": "e3b0ee135fe73ca554915f3e6b4d80919102f36d54db3e2fd171b738f65bb25e",
+      "region": "global",
+      "kind": "global-homepage-portrait"
+    },
+    {
+      "hero": "arthur",
+      "source": "https://www.honorofkings.com/img/hero/m/166.png",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=166#/hero-detail",
+      "path": "public/assets/heroes/arthur-portrait-mobile.jpg",
+      "bytes": 10796,
+      "sha256": "3297a9cca9752cdc522bb5539c0ab2c1997a88daceb630bec3c02ea3e8474e9f",
+      "region": "global",
+      "kind": "global-mobile-portrait"
+    },
+    {
+      "hero": "angela",
+      "source": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/14200.png",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=142#/hero-detail",
+      "path": "public/assets/heroes/angela-skill-0.png",
+      "bytes": 29239,
+      "sha256": "8cbf6850b0bc4d9a777d084439c66c618a70730019ce64ed561c6b93481ca483",
+      "region": "global",
+      "kind": "skill-icon"
+    },
+    {
+      "hero": "angela",
+      "source": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/14210.png",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=142#/hero-detail",
+      "path": "public/assets/heroes/angela-skill-1.png",
+      "bytes": 30776,
+      "sha256": "924688b09372043840dddc5c9fe850605f1a735a322a14c8b94f5e75806dcf9b",
+      "region": "global",
+      "kind": "skill-icon"
+    },
+    {
+      "hero": "angela",
+      "source": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/14220.png",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=142#/hero-detail",
+      "path": "public/assets/heroes/angela-skill-2.png",
+      "bytes": 29652,
+      "sha256": "36ac694123159ecf4181d89bee910b8c96680740626919e74c6413df2a9b0777",
+      "region": "global",
+      "kind": "skill-icon"
+    },
+    {
+      "hero": "angela",
+      "source": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/14230.png",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=142#/hero-detail",
+      "path": "public/assets/heroes/angela-skill-3.png",
+      "bytes": 35668,
+      "sha256": "e959d9eba045ff1fa490c8bf637167a9de2d5fda17a075ba2fcc83f7e37158c4",
+      "region": "global",
+      "kind": "skill-icon"
+    },
+    {
+      "hero": "angela",
+      "source": "https://camp.honorofkings.com/social/game/src/image_hero_cover_1275*718/uWglQpp7.jpg?imageMogr2/thumbnail/1080x",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=142#/hero-detail",
+      "path": "public/assets/heroes/angela-cover.jpg",
+      "bytes": 277037,
+      "sha256": "817d3066b8dc328225b97d220051c12fd22ffcca68cdd387888d9337865f09ae",
+      "region": "global",
+      "kind": "global-cover"
+    },
+    {
+      "hero": "angela",
+      "source": "https://www.honorofkings.com/img/hero/142.jpg",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=142#/hero-detail",
+      "path": "public/assets/heroes/angela-portrait.jpg",
+      "bytes": 50002,
+      "sha256": "f9096e0cf4ec8e29a2e5ed6eb24c1b1cbc9003afaff3f693ff2368dfdd9338fb",
+      "region": "global",
+      "kind": "global-homepage-portrait"
+    },
+    {
+      "hero": "angela",
+      "source": "https://www.honorofkings.com/img/hero/m/142.png",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=142#/hero-detail",
+      "path": "public/assets/heroes/angela-portrait-mobile.jpg",
+      "bytes": 11201,
+      "sha256": "88ad488897c790c43407d5a43d6a1d1a1bc3fd7dc548d842072425e6d94f10d0",
+      "region": "global",
+      "kind": "global-mobile-portrait"
+    },
+    {
+      "hero": "hou-yi",
+      "source": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/16900.png",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=169#/hero-detail",
+      "path": "public/assets/heroes/hou-yi-skill-0.png",
+      "bytes": 26266,
+      "sha256": "12c84c4a4f973e2d700a0f453dcba04036ddf1b4fd0258d45f128692aa095846",
+      "region": "global",
+      "kind": "skill-icon"
+    },
+    {
+      "hero": "hou-yi",
+      "source": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/16910.png",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=169#/hero-detail",
+      "path": "public/assets/heroes/hou-yi-skill-1.png",
+      "bytes": 28416,
+      "sha256": "dcb489b5772b7967fe40b26d1f1726a09b4f687ca326146793104238b92a8bd8",
+      "region": "global",
+      "kind": "skill-icon"
+    },
+    {
+      "hero": "hou-yi",
+      "source": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/16920.png",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=169#/hero-detail",
+      "path": "public/assets/heroes/hou-yi-skill-2.png",
+      "bytes": 31440,
+      "sha256": "1f1f4f106b283cc24208bd267f249074005ae021595dc94c0130e58288ef0765",
+      "region": "global",
+      "kind": "skill-icon"
+    },
+    {
+      "hero": "hou-yi",
+      "source": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/16930.png",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=169#/hero-detail",
+      "path": "public/assets/heroes/hou-yi-skill-3.png",
+      "bytes": 28344,
+      "sha256": "61044eec0054f5614628c6f009694fd6f1e4be52bbe25509afe1d704b6406cdb",
+      "region": "global",
+      "kind": "skill-icon"
+    },
+    {
+      "hero": "hou-yi",
+      "source": "https://camp.honorofkings.com/social/game/src/image_hero_cover_1275*718/Dxizap1o.jpg?imageMogr2/thumbnail/1080x",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=169#/hero-detail",
+      "path": "public/assets/heroes/hou-yi-cover.jpg",
+      "bytes": 98674,
+      "sha256": "4f938f00b5b329550e3f6432b75ad771b247dd262d4e9fb61dc2fae82ea87858",
+      "region": "global",
+      "kind": "global-cover"
+    },
+    {
+      "hero": "hou-yi",
+      "source": "https://www.honorofkings.com/img/hero/169.jpg",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=169#/hero-detail",
+      "path": "public/assets/heroes/hou-yi-portrait.jpg",
+      "bytes": 17969,
+      "sha256": "97dd4a4d50ed49ad54c65df8228ae978e9d3678a003f4ad6e1bd812a6d2b9daf",
+      "region": "global",
+      "kind": "global-homepage-portrait"
+    },
+    {
+      "hero": "hou-yi",
+      "source": "https://www.honorofkings.com/img/hero/m/169.png",
+      "sourcePage": "https://camp.honorofkings.com/h5/app/index.html?lang=en&from=official&heroId=169#/hero-detail",
+      "path": "public/assets/heroes/hou-yi-portrait-mobile.jpg",
+      "bytes": 11274,
+      "sha256": "365ba93923dba7250bc41d1a0ae6772658c30c71d1b9e333eb19a86d40f6d5e6",
+      "region": "global",
+      "kind": "global-mobile-portrait"
+    }
+  ]
+}

@@ -1,0 +1,1078 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original40fe684 accepted world branch with actual ground BOOL and explicit caller output seeds; not height-provider geometry or live ActorRoot getterbinding.",
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/arthur-indexed-position-store.json",
+      "sha256": "e564c9f1a2f2a79c8fec9ee63a6b07fbdfef7fd89c45243a3de531a0e1a49022"
+    },
+    {
+      "url": "/reference/native-combat/arthur-position-ground-outcome.json",
+      "sha256": "e1a3070c652a89cd17d54c2d40650d8ef88182fcbc6d011fca798d1818b86e36"
+    }
+  ],
+  "emulation": {
+    "targetInvocations": 0,
+    "fixtures": [
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": false,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 0,
+        "groundHeightProvider": 0,
+        "groundAccepted": false,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 0,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 0,
+        "callerMaterialAfter": 27,
+        "storedTransformB0": 0,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": false,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 0,
+        "groundHeightProvider": 0,
+        "groundAccepted": false,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 23,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 23,
+        "callerMaterialAfter": 27,
+        "storedTransformB0": 23,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": false,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 0,
+        "groundHeightProvider": 0,
+        "groundAccepted": true,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 0,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 0,
+        "callerMaterialAfter": 0,
+        "storedTransformB0": 0,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": false,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 0,
+        "groundHeightProvider": 0,
+        "groundAccepted": true,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 23,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 0,
+        "callerMaterialAfter": 0,
+        "storedTransformB0": 0,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": false,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 0,
+        "groundHeightProvider": 50,
+        "groundAccepted": false,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 0,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 0,
+        "callerMaterialAfter": 27,
+        "storedTransformB0": 0,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": false,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 0,
+        "groundHeightProvider": 50,
+        "groundAccepted": false,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 23,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 23,
+        "callerMaterialAfter": 27,
+        "storedTransformB0": 23,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": false,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 0,
+        "groundHeightProvider": 50,
+        "groundAccepted": true,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 0,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 50,
+        "callerMaterialAfter": 0,
+        "storedTransformB0": 50,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": false,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 0,
+        "groundHeightProvider": 50,
+        "groundAccepted": true,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 23,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 50,
+        "callerMaterialAfter": 0,
+        "storedTransformB0": 50,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": true,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 37,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 0,
+        "groundHeightProvider": 0,
+        "groundAccepted": false,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 0,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 0,
+        "callerMaterialAfter": 27,
+        "storedTransformB0": 0,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": true,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 37,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 0,
+        "groundHeightProvider": 0,
+        "groundAccepted": false,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 23,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 23,
+        "callerMaterialAfter": 27,
+        "storedTransformB0": 23,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": true,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 37,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 0,
+        "groundHeightProvider": 0,
+        "groundAccepted": true,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 0,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 0,
+        "callerMaterialAfter": 0,
+        "storedTransformB0": 0,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": true,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 37,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 0,
+        "groundHeightProvider": 0,
+        "groundAccepted": true,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 23,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 0,
+        "callerMaterialAfter": 0,
+        "storedTransformB0": 0,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": true,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 37,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 0,
+        "groundHeightProvider": 50,
+        "groundAccepted": false,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 0,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 0,
+        "callerMaterialAfter": 27,
+        "storedTransformB0": 0,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": true,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 37,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 0,
+        "groundHeightProvider": 50,
+        "groundAccepted": false,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 23,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 23,
+        "callerMaterialAfter": 27,
+        "storedTransformB0": 23,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": true,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 37,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 0,
+        "groundHeightProvider": 50,
+        "groundAccepted": true,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 0,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 50,
+        "callerMaterialAfter": 0,
+        "storedTransformB0": 50,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": true,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 37,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 0,
+        "groundHeightProvider": 50,
+        "groundAccepted": true,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 23,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 50,
+        "callerMaterialAfter": 0,
+        "storedTransformB0": 50,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": false,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 1,
+        "groundHeightProvider": 0,
+        "groundAccepted": false,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 0,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 0,
+        "callerMaterialAfter": 27,
+        "storedTransformB0": 0,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": false,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 1,
+        "groundHeightProvider": 0,
+        "groundAccepted": false,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 23,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 23,
+        "callerMaterialAfter": 27,
+        "storedTransformB0": 23,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": false,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 1,
+        "groundHeightProvider": 0,
+        "groundAccepted": true,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 0,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 0,
+        "callerMaterialAfter": 0,
+        "storedTransformB0": 0,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": false,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 1,
+        "groundHeightProvider": 0,
+        "groundAccepted": true,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 23,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 0,
+        "callerMaterialAfter": 0,
+        "storedTransformB0": 0,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": false,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 1,
+        "groundHeightProvider": 50,
+        "groundAccepted": false,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 0,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 0,
+        "callerMaterialAfter": 27,
+        "storedTransformB0": 0,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": false,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 1,
+        "groundHeightProvider": 50,
+        "groundAccepted": false,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 23,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 23,
+        "callerMaterialAfter": 27,
+        "storedTransformB0": 23,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": false,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 1,
+        "groundHeightProvider": 50,
+        "groundAccepted": true,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 0,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 50,
+        "callerMaterialAfter": 0,
+        "storedTransformB0": 50,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": false,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 1,
+        "groundHeightProvider": 50,
+        "groundAccepted": true,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 23,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 50,
+        "callerMaterialAfter": 0,
+        "storedTransformB0": 50,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": true,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 37,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 1,
+        "groundHeightProvider": 0,
+        "groundAccepted": false,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 0,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 0,
+        "callerMaterialAfter": 27,
+        "storedTransformB0": 0,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": true,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 37,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 1,
+        "groundHeightProvider": 0,
+        "groundAccepted": false,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 23,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 23,
+        "callerMaterialAfter": 27,
+        "storedTransformB0": 23,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": true,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 37,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 1,
+        "groundHeightProvider": 0,
+        "groundAccepted": true,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 0,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 0,
+        "callerMaterialAfter": 0,
+        "storedTransformB0": 0,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": true,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 37,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 1,
+        "groundHeightProvider": 0,
+        "groundAccepted": true,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 23,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 0,
+        "callerMaterialAfter": 0,
+        "storedTransformB0": 0,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": true,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 37,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 1,
+        "groundHeightProvider": 50,
+        "groundAccepted": false,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 0,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 0,
+        "callerMaterialAfter": 27,
+        "storedTransformB0": 0,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": true,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 37,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 1,
+        "groundHeightProvider": 50,
+        "groundAccepted": false,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 23,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 23,
+        "callerMaterialAfter": 27,
+        "storedTransformB0": 23,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": true,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 37,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 1,
+        "groundHeightProvider": 50,
+        "groundAccepted": true,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 0,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 50,
+        "callerMaterialAfter": 0,
+        "storedTransformB0": 50,
+        "notifications": [
+          "position-change-notification"
+        ]
+      },
+      {
+        "current": {
+          "x": 100,
+          "y": 37,
+          "z": 200
+        },
+        "candidate": {
+          "x": 1090,
+          "y": 99,
+          "z": 200
+        },
+        "resolvedOwnerLockYFlag": true,
+        "nativePositionAfter": {
+          "x": 1090,
+          "y": 37,
+          "z": 200
+        },
+        "nativeReturn": 0,
+        "entityMode": 1,
+        "groundHeightProvider": 50,
+        "groundAccepted": true,
+        "previousTransformB0": 17,
+        "callerHeightSeed": 23,
+        "callerMaterialSeed": 27,
+        "callerHeightAfter": 50,
+        "callerMaterialAfter": 0,
+        "storedTransformB0": 50,
+        "notifications": [
+          "position-change-notification"
+        ]
+      }
+    ],
+    "providers": [
+      "Worldvalidatortrue",
+      "Groundcallbackexplicitheight/meta0 and BOOL",
+      "Nonmutating positionnotification recorder"
+    ]
+  },
+  "findings": [
+    "Physical candidateXYZ is stored even when the ground callback returnsfalse.",
+    "Falsecallback preserves caller X5 material and X6 height outputs; B0 is updated from the preserved height, not previousB0 and not the ignored callback output.",
+    "Truecallback replaces X5/X6 with returned material0/height, and B0 uses that height.",
+    "MoveActor source380dcb4 seeds sp30 height from actual transformA8(rawB0); source380dd10 seeds sp14 material/frame. Those exact current getterinputs remain caller obligations."
+  ],
+  "code": [
+    {
+      "rva": "0x40fe684",
+      "length": 564,
+      "sha256": "6a1546f651b262026bc5a17719b7693020a9d1e3d43d889ad97bef18566438f1",
+      "bytesHex": "ff0302d1fe1b00f9fa6704a9f85f05a9f65706a9f44f07a9e85600f0f803022af903012af40303aae10304aae203192a082547f9e303182af50306aaf30305aaf70304aaf60300aa00013fd640040036f8020036e95200b0c00240f9a80240b96a024039299141f918e041b9e80b00b9ea83003920013fd6a84a00d0e403002ae1230091e2830091e00317aae303182a081946f900013fd6a0000036e80b40b9e9834039a80200b969020039e85600f0e00316aae10315aae20313aae30314aae40317aa081947f900013fd6e0031f2a52000014884500d0092080520b00eed2081d40f9e95b0079e95600f0080140f9298947f90a0940b9080140f9ffff00a9ea2b00b9eba301a924030012e0830091e7230091e10316aae20314aae30317aae5031f2ae6031f2a20013fd6f703002ae00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6390080529a4a0090f928a072b7040036f8020036e95200b0c00240f9a80240b96a024039299141f917e041b9e80b00b9eaf3003920013fd6a84a00d0e403002ae0830091e1230091e2f30091e303172a081946f900013fd6a0000036e80b40b9e9f34039a80200b969020039e85600f0e4830091e00316aae10315aae20313aae30314aa081947f900013fd620008052480345f9e1830091e028a07200013fd6480345f920070011e183009100013fd620008052f44f47a9f65746a9f85f45a9fa6744a9fe1b40f9ff030291c0035fd6"
+    },
+    {
+      "rva": "0x40fded8",
+      "length": 424,
+      "sha256": "7859f37361f5e3eacbbb9959a3ae64808244aa77e3be0c36986ce3221709c822",
+      "bytesHex": "fe0f1df8f65701a9f44f02a9080040f9f50304aaf40300aaf60302aaf30301aa08cd433948030034a8324039693040391f01096b81000054680440b9a80600b91300001468344039c8000034610440b9a836403948010034a10600b90c000014885700f0e00303aa089547f900013fd6e103002aa836403908ffff35885700f0e00315aa088d47f900013fd6880240f9092940b9e9000034082540f9095140b9c9000034091940f9290540790400001408c1009105000014e9031faa080940f90a03805228210a9b000140f9c10240397eba8497880240f9092940b9e9000034082540f9095140b9c9000034091940f9290540790400001408c1009105000014e9031faa080940f90a03805228210a9b000140f9e10315aa22008052080040f9089d40f900013fd6880240f9092940b9e9000034082540f9095140b9c9000034091940f9290540790400001408c1009105000014e9031faa080940f90a03805228210a9b140140f9610240b9801640f9200100b4080c40b9893240b91f01096ba1000054080040f9085140f900013fd6e103002a81b200b9f44f42a9f65741a9fe0743f8c0035fd6"
+    },
+    {
+      "rva": "0x389a7e4",
+      "length": 184,
+      "sha256": "0c02886c665b25f23541e49f189daacef920bd4b9b3e7b76944d7ba5d90f5693",
+      "bytesHex": "ff0301d1fe0b00f9f65702a9f44f03a9c895009036304039f403022af50301aaf30300aa08fd41f900013fd608304039df02086b61010054c895009082020012e00313aae10315aaf44f43a9f65742a903ad41f9fe0b40f9ff03019160001fd6a836403988000034a00240f9a10a40b905000014a89a00d0e00315aa087d47f900013fd6680240f9e00300f9e10b00b982020012e1030091e00313aa089940f900013fd6f44f43a9f65742a9fe0b40f9ff030191c0035fd6"
+    },
+    {
+      "rva": "0x3899fcc",
+      "length": 204,
+      "sha256": "d3a9eb584ad8dc75ce4484992a9de2960bc1bf4da48efef83498a6b87e28a1ef",
+      "bytesHex": "fe0f1df8f65701a9f44f02a9d69500b0f303022af50301aaf40300aac8fe41f900013fd6a80240b9090040b93f01086ba1010054080840b9a90a40b91f01096b21010054080440b9a90640b91f01096ba1000054f44f42a9f65741a9fe0743f8c0035fd6c8fe41f9e00314aa00013fd6a80240b9e10315aa090040b90a0840b9e00314aaab0a40b93f01086bc8950090e9079f1a5f010b6b080d42f9ea079f1a36010a2a00013fd6c895009062020012e00314aae103162af44f42a9f65741a903bd41f9fe0743f860001fd6"
+    },
+    {
+      "rva": "0x389aa50",
+      "length": 12,
+      "sha256": "3b590aaf951ea5e3b3013a034293ad8af429744b1335abb4a01acd6f0d6a9bb4",
+      "bytesHex": "c8950090012542f920001fd6"
+    },
+    {
+      "rva": "0x389aa8c",
+      "length": 8,
+      "sha256": "dc0647a8f63aacbe9d6b7a7bf9b54950de74e29f82066e71731415b61d501071",
+      "bytesHex": "003040f9c0035fd6"
+    },
+    {
+      "rva": "0x389aa68",
+      "length": 12,
+      "sha256": "560d7c00b4fb0701eca457ce983e042bfad55f027e6344ceb672cd275a4529dd",
+      "bytesHex": "c8950090023542f940001fd6"
+    },
+    {
+      "rva": "0x389aa9c",
+      "length": 24,
+      "sha256": "85765ef81718ffcb8fd22768fcf1278d0c326b9c2a7c284c2a76b98a1ce8baf3",
+      "bytesHex": "083040f9290840b92a0040f9090900b90a0100f9c0035fd6"
+    },
+    {
+      "rva": "0x222c9a0",
+      "length": 312,
+      "sha256": "791daf2b1bd1ed4a6d8b1df7cd84aa537ca86764aabb3a82a2957545dcf84060",
+      "bytesHex": "ff4301d1fe1300f9f65703a9f44f04a908e8423988080034344901d0f50300aaf303012a88fe41f900013fd6083040391f01336b8007005488fe41f9e00315aa00013fd6284901d016304039e00315aae103132a083541f900013fd6284901d0e00315aa08cd41f900013fd6b40a40f9b40500b4880e40b9a91a40b91f01096b2105005495aa40f9f6a30039f3a70039b50400b4a80e40b9895a41b91f01096b21040054684101900900eed2ffff00a9084143f9e90f00f9e0230091e10314aa00013fd6880e40b9894d01b0a0420091e81300b929f145f9880a40b908050011880a00b9e1a30091e223009120013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f44f44a9f65743a9fe1340f9ff430191c0035fd6"
+    }
+  ]
+}

@@ -1,0 +1,2303 @@
+{
+  "schemaVersion": 1,
+  "scope": "Final common native search center predicate only; attack-start/execution/hit gates and surrounding eligibility are separate",
+  "codeVersion": "12.1.1.6",
+  "dependency": {
+    "path": "public/reference/native-combat/attack-metric-profile.json",
+    "sha256": "93eca8bca412bff091d88898f72caa84b3033b068dc164fe2c2f0d3cc936b89d"
+  },
+  "sourceConfiguredRanges": {
+    "142": 6500,
+    "166": 2800,
+    "169": 8250
+  },
+  "capture": {
+    "receipt": {
+      "authority": "passive observation of selected running Android process",
+      "timeUtc": "2026-10-28T00:58:38.070497+00:00",
+      "serial": "emulator-5554",
+      "package": "com.levelinfinite.sgameGlobal.midaspay",
+      "pid": 3236,
+      "address": "0x72fe5eec50",
+      "length": 2200,
+      "sha256": "ce7a3613f20f2e07ea4fd26680d20061cb0a2a373d202548d2c5e8a9f9225587",
+      "method": "existing su0 procfs read; no ptrace or target invocation",
+      "output": "/Users/teodev/Developer/hok-reference/android-runtime/field-offsets/attack-distance-a.bin",
+      "limits": [
+        "Addresses and pointer values are specific to this process lifetime.",
+        "Bytes may change while reading; no freeze or atomic snapshot claimed."
+      ]
+    },
+    "codeBytesHex": "fe0f1ef8f44f01a9080040f9f303022af40301aa094942b9e9000034083541f9095140b9c9000034091940f929054079040000140841099105000014e9031faa080940f90a03805228210a9b000140f9080040f9084940f900013fd6880240f9f40300aa094942b9e9000034083541f9095140b9c9000034091940f929054079040000140841099105000014e9031faa080940f90a03805228210a9b000140f9737e339b080040f9084940f900013fd6880a40b9090840b98a0240b90b0040b90801094b49010b4b087d289b2821299b7f0208ebf44f41a9e0379f1afe0742f8c0035fd6",
+    "codeSha256": "c38af784dd3572f560d6c02b807c62ff22f71f62dd7179e823a9c21b1fe22d74",
+    "rva": "0x3728c50",
+    "bytes": 228
+  },
+  "arithmetic": {
+    "pointInputs": "Prepared signed32 XYZ from valid actor transform virtual90 incommon native frame; Y ignored",
+    "delta": "SUBW wraps signed32 independently forX/Z",
+    "squares": "SMULL signed32 range anddelta components\u219264bit; SMADDL sumsdelta squares",
+    "comparison": "unsigned rangeSquared>=distanceSquared (inclusive)",
+    "fullDomain": "Each delta square<=2^62; sum<=2^63, no64bit sum overflow. Rawcoordinate subtraction maywrap; exact lowlevelhelper reproducesit, ordinaryguard rejectsit.",
+    "ordinaryGuard": "Both points signed32; range0..INT32_MAX; commonFrame=true; mathematical X/Z differences mustfit signed32. Effective slotrange iscallerprovided inclany nativeextensions/overrides."
+  },
+  "fixtures": [
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        1500,
+        0,
+        0
+      ],
+      "effectiveSlotRangeRaw": 1500,
+      "wrappedDeltaX": -1500,
+      "wrappedDeltaZ": 0,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "2250000",
+      "rangeSquaredUnsigned": "2250000",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        1501,
+        0,
+        0
+      ],
+      "effectiveSlotRangeRaw": 1500,
+      "wrappedDeltaX": -1501,
+      "wrappedDeltaZ": 0,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "2253001",
+      "rangeSquaredUnsigned": "2250000",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        123,
+        0,
+        -789
+      ],
+      "candidateRaw": [
+        123,
+        2147483647,
+        -2289
+      ],
+      "effectiveSlotRangeRaw": 1500,
+      "wrappedDeltaX": 0,
+      "wrappedDeltaZ": 1500,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "2250000",
+      "rangeSquaredUnsigned": "2250000",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        1499,
+        0,
+        1
+      ],
+      "effectiveSlotRangeRaw": 1500,
+      "wrappedDeltaX": -1499,
+      "wrappedDeltaZ": -1,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "2247002",
+      "rangeSquaredUnsigned": "2250000",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        1500,
+        0,
+        1
+      ],
+      "effectiveSlotRangeRaw": 1500,
+      "wrappedDeltaX": -1500,
+      "wrappedDeltaZ": -1,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "2250001",
+      "rangeSquaredUnsigned": "2250000",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        2800,
+        0,
+        0
+      ],
+      "effectiveSlotRangeRaw": 2800,
+      "wrappedDeltaX": -2800,
+      "wrappedDeltaZ": 0,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "7840000",
+      "rangeSquaredUnsigned": "7840000",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        2801,
+        0,
+        0
+      ],
+      "effectiveSlotRangeRaw": 2800,
+      "wrappedDeltaX": -2801,
+      "wrappedDeltaZ": 0,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "7845601",
+      "rangeSquaredUnsigned": "7840000",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        123,
+        0,
+        -789
+      ],
+      "candidateRaw": [
+        123,
+        2147483647,
+        -3589
+      ],
+      "effectiveSlotRangeRaw": 2800,
+      "wrappedDeltaX": 0,
+      "wrappedDeltaZ": 2800,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "7840000",
+      "rangeSquaredUnsigned": "7840000",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        2799,
+        0,
+        1
+      ],
+      "effectiveSlotRangeRaw": 2800,
+      "wrappedDeltaX": -2799,
+      "wrappedDeltaZ": -1,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "7834402",
+      "rangeSquaredUnsigned": "7840000",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        2800,
+        0,
+        1
+      ],
+      "effectiveSlotRangeRaw": 2800,
+      "wrappedDeltaX": -2800,
+      "wrappedDeltaZ": -1,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "7840001",
+      "rangeSquaredUnsigned": "7840000",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        6000,
+        0,
+        0
+      ],
+      "effectiveSlotRangeRaw": 6000,
+      "wrappedDeltaX": -6000,
+      "wrappedDeltaZ": 0,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "36000000",
+      "rangeSquaredUnsigned": "36000000",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        6001,
+        0,
+        0
+      ],
+      "effectiveSlotRangeRaw": 6000,
+      "wrappedDeltaX": -6001,
+      "wrappedDeltaZ": 0,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "36012001",
+      "rangeSquaredUnsigned": "36000000",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        123,
+        0,
+        -789
+      ],
+      "candidateRaw": [
+        123,
+        2147483647,
+        -6789
+      ],
+      "effectiveSlotRangeRaw": 6000,
+      "wrappedDeltaX": 0,
+      "wrappedDeltaZ": 6000,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "36000000",
+      "rangeSquaredUnsigned": "36000000",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        5999,
+        0,
+        1
+      ],
+      "effectiveSlotRangeRaw": 6000,
+      "wrappedDeltaX": -5999,
+      "wrappedDeltaZ": -1,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "35988002",
+      "rangeSquaredUnsigned": "36000000",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        6000,
+        0,
+        1
+      ],
+      "effectiveSlotRangeRaw": 6000,
+      "wrappedDeltaX": -6000,
+      "wrappedDeltaZ": -1,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "36000001",
+      "rangeSquaredUnsigned": "36000000",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        6500,
+        0,
+        0
+      ],
+      "effectiveSlotRangeRaw": 6500,
+      "wrappedDeltaX": -6500,
+      "wrappedDeltaZ": 0,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "42250000",
+      "rangeSquaredUnsigned": "42250000",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        6501,
+        0,
+        0
+      ],
+      "effectiveSlotRangeRaw": 6500,
+      "wrappedDeltaX": -6501,
+      "wrappedDeltaZ": 0,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "42263001",
+      "rangeSquaredUnsigned": "42250000",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        123,
+        0,
+        -789
+      ],
+      "candidateRaw": [
+        123,
+        2147483647,
+        -7289
+      ],
+      "effectiveSlotRangeRaw": 6500,
+      "wrappedDeltaX": 0,
+      "wrappedDeltaZ": 6500,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "42250000",
+      "rangeSquaredUnsigned": "42250000",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        6499,
+        0,
+        1
+      ],
+      "effectiveSlotRangeRaw": 6500,
+      "wrappedDeltaX": -6499,
+      "wrappedDeltaZ": -1,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "42237002",
+      "rangeSquaredUnsigned": "42250000",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        6500,
+        0,
+        1
+      ],
+      "effectiveSlotRangeRaw": 6500,
+      "wrappedDeltaX": -6500,
+      "wrappedDeltaZ": -1,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "42250001",
+      "rangeSquaredUnsigned": "42250000",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        7000,
+        0,
+        0
+      ],
+      "effectiveSlotRangeRaw": 7000,
+      "wrappedDeltaX": -7000,
+      "wrappedDeltaZ": 0,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "49000000",
+      "rangeSquaredUnsigned": "49000000",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        7001,
+        0,
+        0
+      ],
+      "effectiveSlotRangeRaw": 7000,
+      "wrappedDeltaX": -7001,
+      "wrappedDeltaZ": 0,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "49014001",
+      "rangeSquaredUnsigned": "49000000",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        123,
+        0,
+        -789
+      ],
+      "candidateRaw": [
+        123,
+        2147483647,
+        -7789
+      ],
+      "effectiveSlotRangeRaw": 7000,
+      "wrappedDeltaX": 0,
+      "wrappedDeltaZ": 7000,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "49000000",
+      "rangeSquaredUnsigned": "49000000",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        6999,
+        0,
+        1
+      ],
+      "effectiveSlotRangeRaw": 7000,
+      "wrappedDeltaX": -6999,
+      "wrappedDeltaZ": -1,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "48986002",
+      "rangeSquaredUnsigned": "49000000",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        7000,
+        0,
+        1
+      ],
+      "effectiveSlotRangeRaw": 7000,
+      "wrappedDeltaX": -7000,
+      "wrappedDeltaZ": -1,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "49000001",
+      "rangeSquaredUnsigned": "49000000",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        8250,
+        0,
+        0
+      ],
+      "effectiveSlotRangeRaw": 8250,
+      "wrappedDeltaX": -8250,
+      "wrappedDeltaZ": 0,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "68062500",
+      "rangeSquaredUnsigned": "68062500",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        8251,
+        0,
+        0
+      ],
+      "effectiveSlotRangeRaw": 8250,
+      "wrappedDeltaX": -8251,
+      "wrappedDeltaZ": 0,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "68079001",
+      "rangeSquaredUnsigned": "68062500",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        123,
+        0,
+        -789
+      ],
+      "candidateRaw": [
+        123,
+        2147483647,
+        -9039
+      ],
+      "effectiveSlotRangeRaw": 8250,
+      "wrappedDeltaX": 0,
+      "wrappedDeltaZ": 8250,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "68062500",
+      "rangeSquaredUnsigned": "68062500",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        8249,
+        0,
+        1
+      ],
+      "effectiveSlotRangeRaw": 8250,
+      "wrappedDeltaX": -8249,
+      "wrappedDeltaZ": -1,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "68046002",
+      "rangeSquaredUnsigned": "68062500",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        8250,
+        0,
+        1
+      ],
+      "effectiveSlotRangeRaw": 8250,
+      "wrappedDeltaX": -8250,
+      "wrappedDeltaZ": -1,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "68062501",
+      "rangeSquaredUnsigned": "68062500",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        0,
+        1,
+        0
+      ],
+      "effectiveSlotRangeRaw": 0,
+      "wrappedDeltaX": 0,
+      "wrappedDeltaZ": 0,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "0",
+      "rangeSquaredUnsigned": "0",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        3,
+        0,
+        4
+      ],
+      "effectiveSlotRangeRaw": 5,
+      "wrappedDeltaX": -3,
+      "wrappedDeltaZ": -4,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "25",
+      "rangeSquaredUnsigned": "25",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        3,
+        0,
+        5
+      ],
+      "effectiveSlotRangeRaw": 5,
+      "wrappedDeltaX": -3,
+      "wrappedDeltaZ": -5,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "34",
+      "rangeSquaredUnsigned": "25",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        3,
+        0,
+        4
+      ],
+      "effectiveSlotRangeRaw": -5,
+      "wrappedDeltaX": -3,
+      "wrappedDeltaZ": -4,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "25",
+      "rangeSquaredUnsigned": "25",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        -2147483648,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        2147483647,
+        0,
+        0
+      ],
+      "effectiveSlotRangeRaw": 1,
+      "wrappedDeltaX": 1,
+      "wrappedDeltaZ": 0,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "1",
+      "rangeSquaredUnsigned": "1",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        -2147483648,
+        0,
+        -2147483648
+      ],
+      "candidateRaw": [
+        0,
+        0,
+        0
+      ],
+      "effectiveSlotRangeRaw": 2147483647,
+      "wrappedDeltaX": -2147483648,
+      "wrappedDeltaZ": -2147483648,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "9223372036854775808",
+      "rangeSquaredUnsigned": "4611686014132420609",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        2147483647,
+        0,
+        2147483647
+      ],
+      "candidateRaw": [
+        0,
+        0,
+        0
+      ],
+      "effectiveSlotRangeRaw": 2147483647,
+      "wrappedDeltaX": 2147483647,
+      "wrappedDeltaZ": 2147483647,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "9223372028264841218",
+      "rangeSquaredUnsigned": "4611686014132420609",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        0,
+        0,
+        0
+      ],
+      "candidateRaw": [
+        -2147483648,
+        0,
+        -2147483648
+      ],
+      "effectiveSlotRangeRaw": -2147483648,
+      "wrappedDeltaX": -2147483648,
+      "wrappedDeltaZ": -2147483648,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "9223372036854775808",
+      "rangeSquaredUnsigned": "4611686018427387904",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -1117754326,
+        1134059654,
+        -574189204
+      ],
+      "candidateRaw": [
+        -1558001785,
+        -860460675,
+        -1810728375
+      ],
+      "effectiveSlotRangeRaw": 1899999105,
+      "wrappedDeltaX": 440247459,
+      "wrappedDeltaZ": 1236539171,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "1722846946573323922",
+      "rangeSquaredUnsigned": "3609996599000801025",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        182210975,
+        212911588,
+        1422235997
+      ],
+      "candidateRaw": [
+        -1800151418,
+        1046980958,
+        1955007453
+      ],
+      "effectiveSlotRangeRaw": -586611216,
+      "wrappedDeltaX": 1982362393,
+      "wrappedDeltaZ": -532771456,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "4213606081509046385",
+      "rangeSquaredUnsigned": "344112718736998656",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -2016526049,
+        51081968,
+        -776549961
+      ],
+      "candidateRaw": [
+        722227773,
+        -1839940985,
+        1468574990
+      ],
+      "effectiveSlotRangeRaw": -2027566079,
+      "wrappedDeltaX": 1556213474,
+      "wrappedDeltaZ": 2049842345,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "6623654016014247701",
+      "rangeSquaredUnsigned": "4111024204711434241",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        1861828182,
+        -1215126334,
+        -1617198090
+      ],
+      "candidateRaw": [
+        1745950664,
+        820311671,
+        1220223948
+      ],
+      "effectiveSlotRangeRaw": -2147250022,
+      "wrappedDeltaX": 115877518,
+      "wrappedDeltaZ": 1457545258,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "2137865778296126888",
+      "rangeSquaredUnsigned": "4610682656979000484",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        -1176815218,
+        57294692,
+        691468701
+      ],
+      "candidateRaw": [
+        -1827245536,
+        1898512696,
+        -258466642
+      ],
+      "effectiveSlotRangeRaw": 2066513259,
+      "wrappedDeltaX": 650430318,
+      "wrappedDeltaZ": 949935343,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "1325436754454108773",
+      "rangeSquaredUnsigned": "4270477049622801081",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        911007821,
+        1397277706,
+        -1416064200
+      ],
+      "candidateRaw": [
+        1541412610,
+        440660739,
+        1214255047
+      ],
+      "effectiveSlotRangeRaw": 1111233169,
+      "wrappedDeltaX": -630404789,
+      "wrappedDeltaZ": 1664648049,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "3168463325033640922",
+      "rangeSquaredUnsigned": "1234839155885782561",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        1965854136,
+        636271082,
+        -1139815448
+      ],
+      "candidateRaw": [
+        -1365699967,
+        -968493537,
+        855266279
+      ],
+      "effectiveSlotRangeRaw": -1564000251,
+      "wrappedDeltaX": -963413193,
+      "wrappedDeltaZ": -1995081727,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "4908516077855757778",
+      "rangeSquaredUnsigned": "2446096785128063001",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -825572131,
+        -249567191,
+        1495348543
+      ],
+      "candidateRaw": [
+        1429876085,
+        417809393,
+        -689665742
+      ],
+      "effectiveSlotRangeRaw": -986963875,
+      "wrappedDeltaX": 2039519080,
+      "wrappedDeltaZ": -2109953011,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "8611539786312012521",
+      "rangeSquaredUnsigned": "974097690555015625",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -286564028,
+        -890379302,
+        575760261
+      ],
+      "candidateRaw": [
+        1096520204,
+        -248660341,
+        -1565492213
+      ],
+      "effectiveSlotRangeRaw": 877273573,
+      "wrappedDeltaX": -1383084232,
+      "wrappedDeltaZ": 2141252474,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "6497884150218150500",
+      "rangeSquaredUnsigned": "769608921884186329",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -1607536958,
+        -735561834,
+        55235797
+      ],
+      "candidateRaw": [
+        -1117907992,
+        653086710,
+        -1469115992
+      ],
+      "effectiveSlotRangeRaw": 1176098457,
+      "wrappedDeltaX": -489628966,
+      "wrappedDeltaZ": 1524351789,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "2563384900973729677",
+      "rangeSquaredUnsigned": "1383207580557780849",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        1286319902,
+        1117945371,
+        -44157791
+      ],
+      "candidateRaw": [
+        1002619129,
+        -2057391386,
+        1627918335
+      ],
+      "effectiveSlotRangeRaw": 765056865,
+      "wrappedDeltaX": 283700773,
+      "wrappedDeltaZ": -1672076126,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "2876324699739965405",
+      "rangeSquaredUnsigned": "585312006683628225",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        796244221,
+        -223961865,
+        887160268
+      ],
+      "candidateRaw": [
+        -1295922558,
+        1210305629,
+        1727524343
+      ],
+      "effectiveSlotRangeRaw": -1781744887,
+      "wrappedDeltaX": 2092166779,
+      "wrappedDeltaZ": -840364075,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "5083373609701840466",
+      "rangeSquaredUnsigned": "3174614842350642769",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -381454516,
+        -587589211,
+        -1964779975
+      ],
+      "candidateRaw": [
+        -2145456851,
+        -958923034,
+        -1082698468
+      ],
+      "effectiveSlotRangeRaw": 1731973581,
+      "wrappedDeltaX": 1764002335,
+      "wrappedDeltaZ": -882081507,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "3889772022876843274",
+      "rangeSquaredUnsigned": "2999732485281963561",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -1306266166,
+        1267608281,
+        2078108841
+      ],
+      "candidateRaw": [
+        -1311978489,
+        1028075953,
+        1537547588
+      ],
+      "effectiveSlotRangeRaw": 1883751703,
+      "wrappedDeltaX": 5712323,
+      "wrappedDeltaZ": 540561253,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "292239098878986338",
+      "rangeSquaredUnsigned": "3548520478555400209",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        -788491861,
+        -2004900698,
+        133144103
+      ],
+      "candidateRaw": [
+        -585240231,
+        1728486401,
+        -1634597636
+      ],
+      "effectiveSlotRangeRaw": 910698493,
+      "wrappedDeltaX": -203251630,
+      "wrappedDeltaZ": 1767741739,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "3166222080900401021",
+      "rangeSquaredUnsigned": "829371745152471049",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        29537436,
+        484831346,
+        1269303619
+      ],
+      "candidateRaw": [
+        -1557308454,
+        1814693469,
+        551534996
+      ],
+      "effectiveSlotRangeRaw": 1527174742,
+      "wrappedDeltaX": 1586845890,
+      "wrappedDeltaZ": 717768623,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "3033271674773208229",
+      "rangeSquaredUnsigned": "2332262692602766564",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        546210558,
+        -735115058,
+        -653109981
+      ],
+      "candidateRaw": [
+        1499786296,
+        -1760958009,
+        1027342865
+      ],
+      "effectiveSlotRangeRaw": -96311428,
+      "wrappedDeltaX": -953575738,
+      "wrappedDeltaZ": -1680452846,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "3733228455731744360",
+      "rangeSquaredUnsigned": "9275891163399184",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -460471485,
+        -1333473300,
+        -1710626662
+      ],
+      "candidateRaw": [
+        301451655,
+        -283665474,
+        214613271
+      ],
+      "effectiveSlotRangeRaw": 380217110,
+      "wrappedDeltaX": -761923140,
+      "wrappedDeltaZ": -1925239933,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "4287075670885304089",
+      "rangeSquaredUnsigned": "144565050736752100",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        147324040,
+        -718357976,
+        -29795123
+      ],
+      "candidateRaw": [
+        492166141,
+        -498585359,
+        2097052316
+      ],
+      "effectiveSlotRangeRaw": 1476531703,
+      "wrappedDeltaX": -344842101,
+      "wrappedDeltaZ": -2126847439,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "4642396103402952922",
+      "rangeSquaredUnsigned": "2180145869964080209",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -783728055,
+        -1492756839,
+        732534080
+      ],
+      "candidateRaw": [
+        -422204751,
+        -1339925547,
+        -578231306
+      ],
+      "effectiveSlotRangeRaw": -232655638,
+      "wrappedDeltaX": -361523304,
+      "wrappedDeltaZ": 1310765386,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "1848804996470805412",
+      "rangeSquaredUnsigned": "54128645893187044",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        871214931,
+        155849314,
+        -1903859217
+      ],
+      "candidateRaw": [
+        -1482761856,
+        1554304218,
+        -713406623
+      ],
+      "effectiveSlotRangeRaw": 43946514,
+      "wrappedDeltaX": -1940990509,
+      "wrappedDeltaZ": -1190452594,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "5184621534589407917",
+      "rangeSquaredUnsigned": "1931296092752196",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        1410128152,
+        746050567,
+        -437464632
+      ],
+      "candidateRaw": [
+        -1736219314,
+        1010691897,
+        -2085702836
+      ],
+      "effectiveSlotRangeRaw": -1713466919,
+      "wrappedDeltaX": -1148619830,
+      "wrappedDeltaZ": 1648238204,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "4036016690994374516",
+      "rangeSquaredUnsigned": "2935968882507352561",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        900300563,
+        1360660096,
+        -1196757599
+      ],
+      "candidateRaw": [
+        -698446079,
+        -1954836134,
+        12386244
+      ],
+      "effectiveSlotRangeRaw": 1411831267,
+      "wrappedDeltaX": 1598746642,
+      "wrappedDeltaZ": -1209143843,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "4018019658371084813",
+      "rangeSquaredUnsigned": "1993267526478825289",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -160609768,
+        1615923303,
+        -1309584012
+      ],
+      "candidateRaw": [
+        1886165072,
+        1239676360,
+        -1344359760
+      ],
+      "effectiveSlotRangeRaw": -1319154853,
+      "wrappedDeltaX": -2046774840,
+      "wrappedDeltaZ": 34775748,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "4190496598305985104",
+      "rangeSquaredUnsigned": "1740169526193451609",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -1323757965,
+        -1101217821,
+        1149389530
+      ],
+      "candidateRaw": [
+        1389462652,
+        191515011,
+        -1306789505
+      ],
+      "effectiveSlotRangeRaw": 2000009733,
+      "wrappedDeltaX": 1581746679,
+      "wrappedDeltaZ": -1838788261,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "5883064825318933162",
+      "rangeSquaredUnsigned": "4000038932094731289",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -346923199,
+        1038329129,
+        392507365
+      ],
+      "candidateRaw": [
+        51740460,
+        1359026993,
+        1049079694
+      ],
+      "effectiveSlotRangeRaw": -894389666,
+      "wrappedDeltaX": -398663659,
+      "wrappedDeltaZ": -656572329,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "590019936215752522",
+      "rangeSquaredUnsigned": "799932874647591556",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        -260205098,
+        2073651021,
+        1293720879
+      ],
+      "candidateRaw": [
+        566550121,
+        577309816,
+        -685636576
+      ],
+      "effectiveSlotRangeRaw": 1682163560,
+      "wrappedDeltaX": -826755219,
+      "wrappedDeltaZ": 1979357455,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "4601380126807814986",
+      "rangeSquaredUnsigned": "2829674242591873600",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        1223841426,
+        -1412781530,
+        173519353
+      ],
+      "candidateRaw": [
+        1031640592,
+        -2099181139,
+        429232245
+      ],
+      "effectiveSlotRangeRaw": -373927005,
+      "wrappedDeltaX": 192200834,
+      "wrappedDeltaZ": -255712892,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "102330243725299220",
+      "rangeSquaredUnsigned": "139821405068270025",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        -1715379184,
+        900101145,
+        -1935226456
+      ],
+      "candidateRaw": [
+        1664001499,
+        -1208810486,
+        -2101557998
+      ],
+      "effectiveSlotRangeRaw": 732386989,
+      "wrappedDeltaX": 915586613,
+      "wrappedDeltaZ": 166331542,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "865965027768909533",
+      "rangeSquaredUnsigned": "536390701656486121",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -60273394,
+        821481770,
+        543602623
+      ],
+      "candidateRaw": [
+        -1829937501,
+        -2027092834,
+        1567944945
+      ],
+      "effectiveSlotRangeRaw": 884625097,
+      "wrappedDeltaX": 1769664107,
+      "wrappedDeltaZ": -1024342322,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "4180988244244459133",
+      "rangeSquaredUnsigned": "782561562242259409",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        1187018183,
+        555668040,
+        -887059796
+      ],
+      "candidateRaw": [
+        2107047351,
+        1234549820,
+        -1521846215
+      ],
+      "effectiveSlotRangeRaw": 1135894011,
+      "wrappedDeltaX": -920029168,
+      "wrappedDeltaZ": 634786419,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "1249407467717615785",
+      "rangeSquaredUnsigned": "1290255204225668121",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        47219647,
+        686854970,
+        358531689
+      ],
+      "candidateRaw": [
+        1419439785,
+        777164183,
+        -1014590430
+      ],
+      "effectiveSlotRangeRaw": -1987218274,
+      "wrappedDeltaX": -1372220138,
+      "wrappedDeltaZ": 1373122119,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "3768452460819789205",
+      "rangeSquaredUnsigned": "3949036468519539076",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        952741469,
+        1062174893,
+        1115524550
+      ],
+      "candidateRaw": [
+        -71655389,
+        -567660641,
+        -2037848705
+      ],
+      "effectiveSlotRangeRaw": -895442155,
+      "wrappedDeltaX": 1024396858,
+      "wrappedDeltaZ": -1141594041,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "2352625877126981845",
+      "rangeSquaredUnsigned": "801816652951044025",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -805348208,
+        -1548828500,
+        1729342196
+      ],
+      "candidateRaw": [
+        1026642914,
+        -803088367,
+        570046642
+      ],
+      "effectiveSlotRangeRaw": 1062759710,
+      "wrappedDeltaX": -1831991122,
+      "wrappedDeltaZ": 1159295554,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "4700157652610985800",
+      "rangeSquaredUnsigned": "1129458201199284100",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -1833446468,
+        -273133817,
+        -282083268
+      ],
+      "candidateRaw": [
+        168316071,
+        -230221673,
+        -1009131343
+      ],
+      "effectiveSlotRangeRaw": 1307536471,
+      "wrappedDeltaX": -2001762539,
+      "wrappedDeltaZ": 727048075,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "4535652165904932146",
+      "rangeSquaredUnsigned": "1709651622995133841",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        1057520920,
+        1777482129,
+        720505818
+      ],
+      "candidateRaw": [
+        1931500731,
+        1343250930,
+        -1328720419
+      ],
+      "effectiveSlotRangeRaw": 1717757751,
+      "wrappedDeltaX": -873979811,
+      "wrappedDeltaZ": 2049226237,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "4963168880444775890",
+      "rangeSquaredUnsigned": "2950691691120578001",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -1749610520,
+        -721104102,
+        -811521036
+      ],
+      "candidateRaw": [
+        -1671656862,
+        -1352481568,
+        1803803500
+      ],
+      "effectiveSlotRangeRaw": -229851535,
+      "wrappedDeltaX": -77953658,
+      "wrappedDeltaZ": 1679642760,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "2827276574015998564",
+      "rangeSquaredUnsigned": "52831728141856225",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        1745044993,
+        -527065963,
+        -1063337838
+      ],
+      "candidateRaw": [
+        -69642101,
+        -2005910254,
+        -727604304
+      ],
+      "effectiveSlotRangeRaw": -1495602376,
+      "wrappedDeltaX": 1814687094,
+      "wrappedDeltaZ": -335733534,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "3405806254982293992",
+      "rangeSquaredUnsigned": "2236826467096845376",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -984982708,
+        -317313215,
+        -792236541
+      ],
+      "candidateRaw": [
+        1658051987,
+        1139432226,
+        1505802825
+      ],
+      "effectiveSlotRangeRaw": 1816642144,
+      "wrappedDeltaX": 1651932601,
+      "wrappedDeltaZ": 1996927930,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "6716602475860710101",
+      "rangeSquaredUnsigned": "3300188679356916736",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        1534754422,
+        445273939,
+        1972796247
+      ],
+      "candidateRaw": [
+        -2022775712,
+        860082194,
+        2073703792
+      ],
+      "effectiveSlotRangeRaw": 1296529966,
+      "wrappedDeltaX": -737437162,
+      "wrappedDeltaZ": -100907545,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "553995900536541269",
+      "rangeSquaredUnsigned": "1680989952735961156",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        -1085189204,
+        1006332114,
+        -1344375231
+      ],
+      "candidateRaw": [
+        -439068892,
+        352036100,
+        -1907959162
+      ],
+      "effectiveSlotRangeRaw": -749405812,
+      "wrappedDeltaX": -646120312,
+      "wrappedDeltaZ": 563583931,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "735098304860390105",
+      "rangeSquaredUnsigned": "561609071059379344",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -321928639,
+        1112622754,
+        -911982074
+      ],
+      "candidateRaw": [
+        -1308147263,
+        1478171621,
+        1250523966
+      ],
+      "effectiveSlotRangeRaw": 1605955253,
+      "wrappedDeltaX": 986218624,
+      "wrappedDeltaZ": 2132461256,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "5520018182665550912",
+      "rangeSquaredUnsigned": "2579092274638294009",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -622286250,
+        1912601993,
+        -1201038511
+      ],
+      "candidateRaw": [
+        1647837907,
+        -285050825,
+        961585402
+      ],
+      "effectiveSlotRangeRaw": -1291732097,
+      "wrappedDeltaX": 2024843139,
+      "wrappedDeltaZ": 2132343383,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "8646878040579258010",
+      "rangeSquaredUnsigned": "1668571810420017409",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        1310630585,
+        -1224006691,
+        830678962
+      ],
+      "candidateRaw": [
+        -614248957,
+        -1278377648,
+        -629143897
+      ],
+      "effectiveSlotRangeRaw": 603794623,
+      "wrappedDeltaX": 1924879542,
+      "wrappedDeltaZ": 1459822859,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "5836244030869063645",
+      "rangeSquaredUnsigned": "364567946763712129",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -1731795749,
+        650422431,
+        227695504
+      ],
+      "candidateRaw": [
+        185972209,
+        974602238,
+        503080577
+      ],
+      "effectiveSlotRangeRaw": -1547036554,
+      "wrappedDeltaX": -1917767958,
+      "wrappedDeltaZ": -275385073,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "3753670879162705093",
+      "rangeSquaredUnsigned": "2393322099412194916",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        1436640763,
+        -28453335,
+        -867349241
+      ],
+      "candidateRaw": [
+        604324425,
+        94327455,
+        -248454045
+      ],
+      "effectiveSlotRangeRaw": -1343541190,
+      "wrappedDeltaX": 832316338,
+      "wrappedDeltaZ": -618895196,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "1075781750133608660",
+      "rangeSquaredUnsigned": "1805102929226616100",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        -781316071,
+        2041646033,
+        1468665177
+      ],
+      "candidateRaw": [
+        -361999597,
+        -518548449,
+        1165299370
+      ],
+      "effectiveSlotRangeRaw": -1321236679,
+      "wrappedDeltaX": -419316474,
+      "wrappedDeltaZ": 303365807,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "267857118224553925",
+      "rangeSquaredUnsigned": "1745666361934949041",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        1512148802,
+        -677958080,
+        -1378144075
+      ],
+      "candidateRaw": [
+        -1683899366,
+        137166919,
+        -906737899
+      ],
+      "effectiveSlotRangeRaw": -1477506101,
+      "wrappedDeltaX": -1098919128,
+      "wrappedDeltaZ": -471406176,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "1429847032655223360",
+      "rangeSquaredUnsigned": "2183024278492222201",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        922745075,
+        -1007798397,
+        1790994159
+      ],
+      "candidateRaw": [
+        -548320771,
+        -358692332,
+        453239406
+      ],
+      "effectiveSlotRangeRaw": 1614031357,
+      "wrappedDeltaX": 1471065846,
+      "wrappedDeltaZ": 1337754753,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "3953622502441786725",
+      "rangeSquaredUnsigned": "2605097221379261449",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        185897267,
+        824198107,
+        -761960095
+      ],
+      "candidateRaw": [
+        1676420431,
+        1463841598,
+        -962188668
+      ],
+      "effectiveSlotRangeRaw": 2088847009,
+      "wrappedDeltaX": -1490523164,
+      "wrappedDeltaZ": 200228573,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "2261750783866187225",
+      "rangeSquaredUnsigned": "4363281827008246081",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        381531202,
+        1731753684,
+        -1194659506
+      ],
+      "candidateRaw": [
+        -321579443,
+        -1041820588,
+        -1225032209
+      ],
+      "effectiveSlotRangeRaw": 1821006726,
+      "wrappedDeltaX": 703110645,
+      "wrappedDeltaZ": 30372703,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "495287080199842234",
+      "rangeSquaredUnsigned": "3316065496137239076",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        1024521336,
+        -1166894688,
+        921141935
+      ],
+      "candidateRaw": [
+        -507682471,
+        174959393,
+        -1989460172
+      ],
+      "effectiveSlotRangeRaw": 625678421,
+      "wrappedDeltaX": 1532203807,
+      "wrappedDeltaZ": -1384365189,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "4264115482700298970",
+      "rangeSquaredUnsigned": "391473486505053241",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -1178016930,
+        -989235518,
+        -814003750
+      ],
+      "candidateRaw": [
+        -1515873105,
+        -165077472,
+        -1832720878
+      ],
+      "effectiveSlotRangeRaw": -127624998,
+      "wrappedDeltaX": 337856175,
+      "wrappedDeltaZ": 1018717128,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "1151931381866199009",
+      "rangeSquaredUnsigned": "16288140114500004",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        511835589,
+        -772814200,
+        -2016267853
+      ],
+      "candidateRaw": [
+        494872320,
+        -1793161016,
+        1123271258
+      ],
+      "effectiveSlotRangeRaw": 598665273,
+      "wrappedDeltaX": 16963269,
+      "wrappedDeltaZ": 1155428185,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "1335302043187560586",
+      "rangeSquaredUnsigned": "358400109096164529",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        2047557308,
+        -1036690627,
+        -1398375274
+      ],
+      "candidateRaw": [
+        -964768458,
+        -994078004,
+        -972182198
+      ],
+      "effectiveSlotRangeRaw": 578500799,
+      "wrappedDeltaX": -1282641530,
+      "wrappedDeltaZ": -426193076,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "1826809832511082676",
+      "rangeSquaredUnsigned": "334663174443638401",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -1560257252,
+        -2006606609,
+        1932983763
+      ],
+      "candidateRaw": [
+        -742570563,
+        1128543655,
+        596597383
+      ],
+      "effectiveSlotRangeRaw": 415767837,
+      "wrappedDeltaX": -817686689,
+      "wrappedDeltaZ": 1336386380,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "2454540078017287121",
+      "rangeSquaredUnsigned": "172862894283658569",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        1339538900,
+        -517415974,
+        625849018
+      ],
+      "candidateRaw": [
+        1134696953,
+        -1959277328,
+        -1819111873
+      ],
+      "effectiveSlotRangeRaw": 151316611,
+      "wrappedDeltaX": 204841947,
+      "wrappedDeltaZ": -1850006405,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "3464483921791774834",
+      "rangeSquaredUnsigned": "22896716764525321",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        1966623155,
+        -805817810,
+        -909576960
+      ],
+      "candidateRaw": [
+        870822937,
+        670686206,
+        2119058321
+      ],
+      "effectiveSlotRangeRaw": -1010031059,
+      "wrappedDeltaX": 1095800218,
+      "wrappedDeltaZ": 1266332015,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "2804374889982807749",
+      "rangeSquaredUnsigned": "1020162740144661481",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        913196185,
+        -1507683002,
+        2002563949
+      ],
+      "candidateRaw": [
+        -728593323,
+        1474934542,
+        -620546263
+      ],
+      "effectiveSlotRangeRaw": -429403773,
+      "wrappedDeltaX": 1641789508,
+      "wrappedDeltaZ": -1671857084,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "5490578897899865120",
+      "rangeSquaredUnsigned": "184387600266635529",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -1884598703,
+        156824398,
+        2016179729
+      ],
+      "candidateRaw": [
+        1383676379,
+        1894415687,
+        -151250933
+      ],
+      "effectiveSlotRangeRaw": 959482814,
+      "wrappedDeltaX": 1026692214,
+      "wrappedDeltaZ": -2127536634,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "5580509031300271752",
+      "rangeSquaredUnsigned": "920607270361358596",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -793907616,
+        838497286,
+        -1846630852
+      ],
+      "candidateRaw": [
+        -292898495,
+        -959879524,
+        -2136308962
+      ],
+      "effectiveSlotRangeRaw": -1713598480,
+      "wrappedDeltaX": -501009121,
+      "wrappedDeltaZ": 289678110,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "334923546738364741",
+      "rangeSquaredUnsigned": "2936419750658310400",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        -731007516,
+        -1505811783,
+        -1367188682
+      ],
+      "candidateRaw": [
+        503043355,
+        -2137294320,
+        -1048171559
+      ],
+      "effectiveSlotRangeRaw": 990183936,
+      "wrappedDeltaX": -1234050871,
+      "wrappedDeltaZ": -319017123,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "1624653476983055770",
+      "rangeSquaredUnsigned": "980464227112452096",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        12525542,
+        -1604562021,
+        -1091656493
+      ],
+      "candidateRaw": [
+        -1975662985,
+        -488491452,
+        1488062064
+      ],
+      "effectiveSlotRangeRaw": -249121546,
+      "wrappedDeltaX": 1988188527,
+      "wrappedDeltaZ": 1715248739,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "6894971855535519850",
+      "rangeSquaredUnsigned": "62061544681430116",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        1282636643,
+        582520536,
+        902281020
+      ],
+      "candidateRaw": [
+        -159172457,
+        -1140366196,
+        -2011435167
+      ],
+      "effectiveSlotRangeRaw": 1382356781,
+      "wrappedDeltaX": 1441809100,
+      "wrappedDeltaZ": -1381251109,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "3986668106956539881",
+      "rangeSquaredUnsigned": "1910910269976681961",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -1855465442,
+        123745586,
+        1166603877
+      ],
+      "candidateRaw": [
+        1800768193,
+        -990183439,
+        -828248772
+      ],
+      "effectiveSlotRangeRaw": -2018901215,
+      "wrappedDeltaX": 638733661,
+      "wrappedDeltaZ": 1994852649,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "4387417780916780122",
+      "rangeSquaredUnsigned": "4075962115928476225",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        2010908465,
+        1884287101,
+        -205454333
+      ],
+      "candidateRaw": [
+        2042229018,
+        -1454640861,
+        -1082130605
+      ],
+      "effectiveSlotRangeRaw": 1083873101,
+      "wrappedDeltaX": -31320553,
+      "wrappedDeltaZ": 876676272,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "769542262928043793",
+      "rangeSquaredUnsigned": "1174780899071356201",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        304461805,
+        1832210422,
+        694219310
+      ],
+      "candidateRaw": [
+        -660748893,
+        998068912,
+        -164869702
+      ],
+      "effectiveSlotRangeRaw": 450059173,
+      "wrappedDeltaX": 965210698,
+      "wrappedDeltaZ": 859089012,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "1669665622072783348",
+      "rangeSquaredUnsigned": "202553259201443929",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -1909430886,
+        -1025681025,
+        -1916080444
+      ],
+      "candidateRaw": [
+        1816204189,
+        -132423216,
+        -1868867058
+      ],
+      "effectiveSlotRangeRaw": 1922821491,
+      "wrappedDeltaX": 569332221,
+      "wrappedDeltaZ": -47213386,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "326368281686377837",
+      "rangeSquaredUnsigned": "3697242486251463081",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        -549094739,
+        -1058372687,
+        2080516186
+      ],
+      "candidateRaw": [
+        -421705221,
+        1539702916,
+        1164572492
+      ],
+      "effectiveSlotRangeRaw": -639852500,
+      "wrappedDeltaX": -127389518,
+      "wrappedDeltaZ": 915943694,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "855180939874637960",
+      "rangeSquaredUnsigned": "409411221756250000",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -1620515787,
+        1665967264,
+        1275175362
+      ],
+      "candidateRaw": [
+        1495315778,
+        -52275418,
+        -477817397
+      ],
+      "effectiveSlotRangeRaw": 1748683667,
+      "wrappedDeltaX": 1179135731,
+      "wrappedDeltaZ": 1752992759,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "4463344685227336442",
+      "rangeSquaredUnsigned": "3057894567232566889",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -2065592397,
+        -30231086,
+        1891023339
+      ],
+      "candidateRaw": [
+        -965550667,
+        510462138,
+        -704212030
+      ],
+      "effectiveSlotRangeRaw": -954959048,
+      "wrappedDeltaX": -1100041730,
+      "wrappedDeltaZ": -1699731927,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "4099180431404526229",
+      "rangeSquaredUnsigned": "911946783357066304",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -109379229,
+        1210785528,
+        1579244689
+      ],
+      "candidateRaw": [
+        456329751,
+        -384458309,
+        1405125978
+      ],
+      "effectiveSlotRangeRaw": 125754619,
+      "wrappedDeltaX": -565708980,
+      "wrappedDeltaZ": 174118711,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "350343975572941921",
+      "rangeSquaredUnsigned": "15814224199835161",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        1713222267,
+        -952196949,
+        -789081634
+      ],
+      "candidateRaw": [
+        1234753638,
+        -1148988888,
+        -1871596153
+      ],
+      "effectiveSlotRangeRaw": 1785520588,
+      "wrappedDeltaX": 478468629,
+      "wrappedDeltaZ": 1082514519,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "1400769912782941002",
+      "rangeSquaredUnsigned": "3188083770171865744",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        -1549578850,
+        -709100892,
+        85681362
+      ],
+      "candidateRaw": [
+        979927883,
+        -1062208507,
+        -986159931
+      ],
+      "effectiveSlotRangeRaw": 334454064,
+      "wrappedDeltaX": 1765460563,
+      "wrappedDeltaZ": 1071841293,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "4265694756888188818",
+      "rangeSquaredUnsigned": "111859520926116096",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        423895434,
+        1278967034,
+        1908969664
+      ],
+      "candidateRaw": [
+        627578971,
+        2069659444,
+        1471437124
+      ],
+      "effectiveSlotRangeRaw": 2116251075,
+      "wrappedDeltaX": -203683537,
+      "wrappedDeltaZ": 437532540,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "232921706803681969",
+      "rangeSquaredUnsigned": "4478518612438655625",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        1088526066,
+        -1016093807,
+        -1117099748
+      ],
+      "candidateRaw": [
+        299789870,
+        -2056374734,
+        525582684
+      ],
+      "effectiveSlotRangeRaw": 1482689440,
+      "wrappedDeltaX": 788736196,
+      "wrappedDeltaZ": -1642682432,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "3320510359281985040",
+      "rangeSquaredUnsigned": "2198367975487513600",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -1971055110,
+        -194830428,
+        1138782829
+      ],
+      "candidateRaw": [
+        -182224077,
+        -146388775,
+        -1493923732
+      ],
+      "effectiveSlotRangeRaw": -1352939293,
+      "wrappedDeltaX": -1788831033,
+      "wrappedDeltaZ": -1662260735,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "5963027215746587314",
+      "rangeSquaredUnsigned": "1830444730543339849",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        -1531807314,
+        1498408697,
+        903887889
+      ],
+      "candidateRaw": [
+        -1491222557,
+        -829499939,
+        1948720936
+      ],
+      "effectiveSlotRangeRaw": 635341854,
+      "wrappedDeltaX": -40584757,
+      "wrappedDeltaZ": -1044833047,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "1093323218604053258",
+      "rangeSquaredUnsigned": "403659271444157316",
+      "inSearchReach": false
+    },
+    {
+      "originRaw": [
+        1621020924,
+        59353067,
+        102492280
+      ],
+      "candidateRaw": [
+        1444323444,
+        -1409574989,
+        -629026435
+      ],
+      "effectiveSlotRangeRaw": 1213626919,
+      "wrappedDeltaX": 176697480,
+      "wrappedDeltaZ": 731518715,
+      "deltaWrapped": false,
+      "distanceSquaredUnsigned": "566341629833601625",
+      "rangeSquaredUnsigned": "1472890298521432561",
+      "inSearchReach": true
+    },
+    {
+      "originRaw": [
+        -544661680,
+        -1799164833,
+        -942939252
+      ],
+      "candidateRaw": [
+        -1743748226,
+        -1757442863,
+        1382813677
+      ],
+      "effectiveSlotRangeRaw": 41913268,
+      "wrappedDeltaX": 1199086546,
+      "wrappedDeltaZ": 1969214367,
+      "deltaWrapped": true,
+      "distanceSquaredUnsigned": "5315613767997420805",
+      "rangeSquaredUnsigned": "1756722034439824",
+      "inSearchReach": false
+    }
+  ],
+  "fixtureContract": {
+    "engine": "Originalcomplete3728c50 ARM64 inhostUnicorn",
+    "stubs": [
+      "Each transformvirtual90 returnsanexplicitprepared nativepositionpointer"
+    ],
+    "actualActorState": false,
+    "targetCalls": 0
+  },
+  "limits": [
+    "Passingthispredicate alone doesnotadmit targetteam/state/visibility/type/priority/LOS orcast-start.",
+    "No targetcollisionradius isadded; separateMoveToCommonAttackTargetWithRange andrequest routesretain their own geometry/contextpolicy.",
+    "No Unity\u2192raw quantization orcell/parenttransform conversion inferred.",
+    "Configuredranges arebaseinputs, notunconditional effective slotranges.",
+    "Negative rawrange isa validmachine control that gets squared, butisrejected byordinarysearch-reachwrapper."
+  ]
+}

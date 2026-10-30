@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "authority": "Original numeric state50 setter\u2192Monster168\u2192computed2F0 dispatch, bounded ARM64 fixtures and independently retained actual Jaguar2F0. HP0 producer/current168 selection not supplied.",
+  "dependencies": [
+    {
+      "url": "/reference/native-entities/jungle-death-respawn-stages.json",
+      "sha256": "6a1a284ace02849faf454b97998f472daff56e6cec7496b214bcd278a01c4eae"
+    }
+  ],
+  "code": [
+    {
+      "rva": "0x2cfe09c",
+      "length": 188,
+      "bytesHex": "fe57bea9f44f01a988ea0090f40300aae0029052f303012a4012a07208f544f900013fd680030036c8f700d008410691898640f9150140f9280940f989f700b0a00240f9013540b928cd42f900013fd6888640f989f700b0a00240f9085140b91f050071280543f9e1179f1a00013fd688f700b0a00240f9e103132a08fd42f900013fd688f700b0a00240f9082543f900013fd668f10090808640f9e103132ae2031f2af44f41a9e3031f2ae4031f2a05b141f9fe57c2a8a0001fd6",
+      "sha256": "56e51c5cb8f73d183c366e0baef6e0170a4c0b800e4c0cf990ea9375728abce0"
+    },
+    {
+      "rva": "0x358aa04",
+      "length": 704,
+      "bytesHex": "ff8301d1fe6702a9f85f03a9f65704a9f44f05a928a60090f40300aa60038052f603012ae1330039e1330091082945f9002ca072f303042af703032af503022a00013fd6815240b93f600071600f00543f640071a101005475020037885644b928020034df720071880e005428008052490080520821d61a0920a2721f01096a210100546d0000143f700071c1000054b3000037df62007160000054df060071c10c0054883a59391f010071c01a577af603961adf0a00712106005408ad00b0e00314aa086140f900013fd680050036885240b909ad0090e00314aa0121005128b944f900013fd6080040f9880400b4090d40b90a0840b93f010a6b01040054084540f9081944b91fe1007188030054290080522821c89a094080d20900c4f20920e0f21f0109eaa002005428a100b029ad00d0eaa800d0e123009108f947f9209d41f9298a8052983a45b9080140f9e90b00b9080140f908d141f9198140b9488d41f900013fd6a00000b4080440b92903184b3f01086b0306005408ad00b0e2020012e00314aae103162a08a940f900013fd6880a40f909000012f61300b9013140b9e95300394101003428a100d009b10090e34300912204805208bd41f9080140f9000140f928e147f900013fd6df1200710101005428a100b008f947f9080140f9080140f908d141f9088140b9883e05b9885240b91f01166be0010054890a40f988da0929285940b928020034df7a1e7220040054880240f9a3020012814e40b964020012e00314aae203162a08b540f900013fd6f44f45a9f65744a9f85f43a9fe6742a9ff830191c0035fd628b940f9175540f9d7fdffb4e90e40b908b140b93f01086b41fdff5428a60090a0008052e1730091a01da072ff730039082545f900013fd6e8734039ffa60239e8aa0239dfffff17880a40f909b940f9285540f9a8fbffb40a0d40b929b140b95f01096b21fbff541ff10339d7ffff17",
+      "sha256": "c5733c0c90589571f9be67d222c804fb98a3f368d82719cbebeb8f5f00567919"
+    },
+    {
+      "rva": "0x35a0088",
+      "length": 192,
+      "bytesHex": "ff0301d1fe5702a9f44f03a948ac00d0f403022af503012af30300aa08f942f900013fd668025c3969c25d390801092ac8010035f40000349501003548ac00f0e00313aa08f142f900013fd6e0000036680240f99f020071e1079f1ae00313aa08bd40f900013fd69f5e007168e21991e9179f1a615646b9ff1300b9e80700f9e9530039ff1b00b94101003488a0009049b000d0e32300916200805208bd41f9080140f9000140f928e147f900013fd6f44f43a9fe5742a9ff030191c0035fd6",
+      "sha256": "80666c584648a6b575ab87a38621c964ffa32b0b6277b38d4f3a909f7e4aaef9"
+    },
+    {
+      "rva": "0x35a0148",
+      "length": 12,
+      "bytesHex": "48ac00f0058943f9a0001fd6",
+      "sha256": "7d0dfea81474f6cc448ccfb89dd4b0b6f235cbbe0866402f4c0dda49337e83c5"
+    },
+    {
+      "rva": "0x358c898",
+      "length": 376,
+      "bytesHex": "ff8301d1fe1300f9f85f03a9f65704a9f44f05a908a600d0f60300aac0048052f703012ae1030091002ca072082945f9f303042af503032af403022ae203003900013fd69f060071a00000549f720071a1000054080c805207000014c80b805205000014ff060071e1000054d4000035e80b8052c90240f9e00316aa287968f800013fd608a100f0f70316aaaab100b062008052e303142ae4031f2a08f947f9e90e41f8180140f9203540b9080340f908d141f9015d40b9484d45f900013fd6090340f90a00eed2e80240f9ff7f00a920f541f9ea0b00f9680100b4090d40b9ca1a40b93f010a6be1000054c082c13ce80300f9e083803c090940b929050011090900b968ae00f0a90200126a020012f41b00b908d945f9e9730039ea770039e2030091e10317aa00013fd6e00340f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f44f45a9f65744a9f85f43a9fe1340f9ff830191c0035fd6",
+      "sha256": "30393c09a36a834474204174209006d7ebdc24258d56e59283efd6246239c9bd"
+    },
+    {
+      "rva": "0x359fc24",
+      "length": 664,
+      "bytesHex": "fe5fbda9f65701a9f44f02a9f30300aa68a500f0f40300aa20019052a02fa072690e41f8080945f921d1009100013fd6614646b96101003488a000b049b000f003b300d04200805263f0179108bd41f9080140f9000140f928e147f900013fd6809a43f9000100b4080c40b9893a47b91f01096b8100005408aa0090084d41f900013fd6880240f9e00314aa088140f900013fd695a00090161c0012df720071b5fa47f9280d005428008052092080520821d61a0980a2721f01096a600c005488ca40f9a80400b4080d40b9899a41b91f01096b2104005488b65439e8030035a80240f9080140f9086d42f9172d40f9570300b4e90e40b9086140b93f01086bc1020054e82640f9880200b4090d40b9ea5240b93f010a6b01020054090940f9c90100b42a0d40b9081940b95f01086b4101005408b100b0817647b9205940b9087943f9215d00b900013fd6e82640f9080940f9166100b9df7200716807005428008052092080520821d61a0980a2721f01096aa006005488ca40f9680600b4090d40b98a9a41b93f010a6be105005489b65439a9050035a90240f9290140f92a6d42f94b2d40f90b0500b46b0d40b94a6140b97f010a6b81040054015d40b93f0c0071800100543f0400716102005428dd41f9892e43f9004540f988b000b0223141b9233541b9243941b9253d41b91200001428dd41f9892e43f9004540f988b000b0225d42b9235942b9245542b9254d42b90900001428dd41f9892e43f9004540f988b000b0224541b9234941b9244d41b9255141b908dd44f926008052e7031f2a00013fd668ac0090e00314aa087940f900013fd6a80240f98b121b91892e43f9e10313aa8a025b39080140f929c103915f01007129018b9a00c541f9c8b00090f44f42a9f65741a9220140b9037145f9fe5fc3a8",
+      "sha256": "5576badddf89d2ccd1037c4965048c4e2cad9c36d4c4337805be8dccd7affc4e"
+    }
+  ],
+  "originalSlots": {
+    "0x4b2a360": "0x358aa04",
+    "0x48ae978": "0x35a0148",
+    "0x4b2b710": "0x35a0088",
+    "0x4b2a5f0": "0x358c898",
+    "0x48aeb00": "0x359fec0",
+    "0x4b2b6e0": "0x359fc24",
+    "0x4b2b0f0": "0x3598154"
+  },
+  "fixtures": [
+    {
+      "oldState": 0,
+      "requestedState": 1,
+      "afterState50": 1,
+      "calls": [
+        {
+          "kind": "new-state1-slot2f0",
+          "receiver": "0x10000000",
+          "state50": 1
+        }
+      ],
+      "actorType": 1,
+      "preparedNonmutatingStateHook": true,
+      "stopBeforeBasePostDispatchObservers": true,
+      "controllerSlotImplementationsRecorded": true,
+      "targetCalls": 0
+    },
+    {
+      "oldState": 2,
+      "requestedState": 1,
+      "afterState50": 1,
+      "calls": [
+        {
+          "kind": "new-state1-slot2f0",
+          "receiver": "0x10000000",
+          "state50": 1
+        }
+      ],
+      "actorType": 1,
+      "preparedNonmutatingStateHook": true,
+      "stopBeforeBasePostDispatchObservers": true,
+      "controllerSlotImplementationsRecorded": true,
+      "targetCalls": 0
+    },
+    {
+      "oldState": 7,
+      "requestedState": 1,
+      "afterState50": 1,
+      "calls": [
+        {
+          "kind": "new-state1-slot2f0",
+          "receiver": "0x10000000",
+          "state50": 1
+        }
+      ],
+      "actorType": 1,
+      "preparedNonmutatingStateHook": true,
+      "stopBeforeBasePostDispatchObservers": true,
+      "controllerSlotImplementationsRecorded": true,
+      "targetCalls": 0
+    },
+    {
+      "oldState": 1,
+      "requestedState": 1,
+      "afterState50": 1,
+      "calls": [],
+      "actorType": 1,
+      "preparedNonmutatingStateHook": true,
+      "stopBeforeBasePostDispatchObservers": true,
+      "controllerSlotImplementationsRecorded": true,
+      "targetCalls": 0
+    },
+    {
+      "oldState": 24,
+      "requestedState": 1,
+      "afterState50": 24,
+      "calls": [],
+      "actorType": 1,
+      "preparedNonmutatingStateHook": true,
+      "stopBeforeBasePostDispatchObservers": true,
+      "controllerSlotImplementationsRecorded": true,
+      "targetCalls": 0
+    },
+    {
+      "oldState": 28,
+      "requestedState": 1,
+      "afterState50": 1,
+      "calls": [
+        {
+          "kind": "new-state1-slot2f0",
+          "receiver": "0x10000000",
+          "state50": 1
+        }
+      ],
+      "actorType": 1,
+      "preparedNonmutatingStateHook": true,
+      "stopBeforeBasePostDispatchObservers": true,
+      "controllerSlotImplementationsRecorded": true,
+      "targetCalls": 0
+    },
+    {
+      "oldState": 1,
+      "requestedState": 0,
+      "afterState50": 0,
+      "calls": [
+        {
+          "kind": "old1-new0-slot2f8",
+          "receiver": "0x10000000",
+          "state50": 0
+        }
+      ],
+      "actorType": 1,
+      "preparedNonmutatingStateHook": true,
+      "stopBeforeBasePostDispatchObservers": true,
+      "controllerSlotImplementationsRecorded": true,
+      "targetCalls": 0
+    },
+    {
+      "oldState": 0,
+      "requestedState": 28,
+      "afterState50": 28,
+      "calls": [
+        {
+          "kind": "new1c-slot300",
+          "receiver": "0x10000000",
+          "state50": 28
+        }
+      ],
+      "actorType": 1,
+      "preparedNonmutatingStateHook": true,
+      "stopBeforeBasePostDispatchObservers": true,
+      "controllerSlotImplementationsRecorded": true,
+      "targetCalls": 0
+    },
+    {
+      "oldState": 0,
+      "requestedState": 5,
+      "afterState50": 5,
+      "calls": [],
+      "actorType": 1,
+      "preparedNonmutatingStateHook": true,
+      "stopBeforeBasePostDispatchObservers": true,
+      "controllerSlotImplementationsRecorded": true,
+      "targetCalls": 0
+    }
+  ],
+  "contract": {
+    "entry": "ObjAgent SetCurBehavior source2cfe09c tails4b2a360\u2192358aa04 with supplied numericstate; source profiling prelude is separate.",
+    "setter": "358aa04 admits ordinary request, returns early on currentstate24 and certain guarded states. If newstate differs, writes old/new to4C/50 at358ac08. ActorType1 takesvirtual168 at358ac34.",
+    "monster": "Ctor-selected Monster virtual168\u219235a0148\u21924b2b710\u219235a0088 first calls shared358c898 through4b2a5f0.",
+    "computed": "Shared358c898 selects index5E for newstate1,60 for newstate1C,5F only old1\u2192new0. The LDR[vptr,index,LSL3] selects2F0,300,2F8 respectively.",
+    "emit": "Actual selected current Jaguar2F0 source359fc24 is retained by GD. Its source reaches owner event14 emitter3598154 as established in dependency.",
+    "duplicate": "An unchanged state1\u21921 request does not call168 through this setter; parent child-completion callbacks remain separately non-idempotent.",
+    "numericOnly": "This proof does not assign all CoreDef ObjBehaviMode names. Numeric1 route is tied to the actual event14 emitter, not inferred from an XML name."
+  },
+  "fixtureContract": {
+    "originalInstructions": true,
+    "sourcePaths": [
+      "358aa04",
+      "35a0088 prefix",
+      "358c898 indexed-call prefix"
+    ],
+    "actorType": 1,
+    "nonmutatingExternalStateHook": true,
+    "profilingEndpointsRecordOnly": true,
+    "finalSlotRecorders": true,
+    "stopBeforePostDispatchObservers": true,
+    "targetCalls": 0
+  },
+  "admission": {
+    "numericState1ToDeathEmitterSource": true,
+    "computedIndexResolved": true,
+    "actualJaguar2F0Identity": true,
+    "actualJaguar168Identity": false,
+    "hpZeroRequestsState1": false,
+    "currentStateTransitionExecuted": false,
+    "fullCampRespawn": false
+  },
+  "remaining": [
+    "HP0 or hurt pipeline\u2192SetBehavior numeric1 request remains unjoined. HP setter2fd186c emits event95/localobserverkind5; that alone is not camp event14.",
+    "Source original ctor selects Monster168 body, but current heap-vtable slot168 has not been freshly read; no current runtime override inference in either direction.",
+    "External hook/reentrant state mutations, profiling/special-state gates, and full post-dispatch observers remain explicit stage limits.",
+    "State transition requests and authored BT method declarations are not observed deaths.",
+    "Existing sealed stage/selection/propagation proofs unchanged; no Game or native-state mutations."
+  ]
+}

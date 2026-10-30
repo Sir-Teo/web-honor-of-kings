@@ -1,0 +1,1552 @@
+{
+  "schemaVersion": 1,
+  "authority": "Offline unchanged original ARM64 conditional forward traversal, complete Tick runner, distance wrapper/whole predicate/comparator, TickBase and native indexed result getter/setter. No target calls/hooks/writes.",
+  "sourceTracks": [
+    {
+      "index": 9,
+      "typeHash": "0xd7ed222f",
+      "eventClass": "AGE::MoveActorDuration",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 700,
+          "startMs": 150,
+          "durationMs": 200,
+          "properties": [
+            {
+              "name": "actorId",
+              "value": 0,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 160,
+              "sourceByteOffset": 712,
+              "rawHex": "0000000000"
+            },
+            {
+              "name": "destId",
+              "value": 1,
+              "propertyIndex": 7,
+              "nativeType": "int32",
+              "nativeFieldOffset": 172,
+              "sourceByteOffset": 722,
+              "rawHex": "0001000000"
+            },
+            {
+              "name": "bMoveToRealTimePosition",
+              "value": true,
+              "propertyIndex": 8,
+              "nativeType": "bool",
+              "nativeFieldOffset": 328,
+              "sourceByteOffset": 732,
+              "rawHex": "0001"
+            },
+            {
+              "name": "moveDistance",
+              "value": -1000,
+              "propertyIndex": 9,
+              "nativeType": "int32",
+              "nativeFieldOffset": 176,
+              "sourceByteOffset": 739,
+              "rawHex": "0018fcffff"
+            },
+            {
+              "name": "realTargetEnableDistance",
+              "value": -1000,
+              "propertyIndex": 10,
+              "nativeType": "int32",
+              "nativeFieldOffset": 180,
+              "sourceByteOffset": 749,
+              "rawHex": "0018fcffff"
+            },
+            {
+              "name": "maxMoveDistance",
+              "value": 16000,
+              "propertyIndex": 12,
+              "nativeType": "int32",
+              "nativeFieldOffset": 188,
+              "sourceByteOffset": 759,
+              "rawHex": "00803e0000"
+            },
+            {
+              "name": "realTimeMoveProtectTime",
+              "value": 66,
+              "propertyIndex": 14,
+              "nativeType": "int32",
+              "nativeFieldOffset": 192,
+              "sourceByteOffset": 769,
+              "rawHex": "0042000000"
+            },
+            {
+              "name": "forceMoveProjectPos",
+              "value": true,
+              "propertyIndex": 15,
+              "nativeType": "bool",
+              "nativeFieldOffset": 330,
+              "sourceByteOffset": 779,
+              "rawHex": "0001"
+            },
+            {
+              "name": "realTimeMoveProtectDis",
+              "value": 10000,
+              "propertyIndex": 16,
+              "nativeType": "int32",
+              "nativeFieldOffset": 196,
+              "sourceByteOffset": 786,
+              "rawHex": "0010270000"
+            },
+            {
+              "name": "moveSpeed",
+              "value": 25000,
+              "propertyIndex": 20,
+              "nativeType": "int32",
+              "nativeFieldOffset": 212,
+              "sourceByteOffset": 796,
+              "rawHex": "00a8610000"
+            },
+            {
+              "name": "bNoYRot",
+              "value": true,
+              "propertyIndex": 30,
+              "nativeType": "bool",
+              "nativeFieldOffset": 333,
+              "sourceByteOffset": 806,
+              "rawHex": "0001"
+            },
+            {
+              "name": "useLCCD",
+              "value": true,
+              "propertyIndex": 35,
+              "nativeType": "bool",
+              "nativeFieldOffset": 337,
+              "sourceByteOffset": 813,
+              "rawHex": "0001"
+            },
+            {
+              "name": "IgnoreCollision",
+              "value": true,
+              "propertyIndex": 37,
+              "nativeType": "bool",
+              "nativeFieldOffset": 339,
+              "sourceByteOffset": 820,
+              "rawHex": "0001"
+            },
+            {
+              "name": "bContinuousFowDetection",
+              "value": true,
+              "propertyIndex": 49,
+              "nativeType": "bool",
+              "nativeFieldOffset": 349,
+              "sourceByteOffset": 827,
+              "rawHex": "0001"
+            },
+            {
+              "name": "bUseFlushMoveOptimization",
+              "value": true,
+              "propertyIndex": 81,
+              "nativeType": "bool",
+              "nativeFieldOffset": 362,
+              "sourceByteOffset": 834,
+              "rawHex": "0001"
+            },
+            {
+              "name": "optSearchRaidus",
+              "value": 1000,
+              "propertyIndex": 82,
+              "nativeType": "int32",
+              "nativeFieldOffset": 312,
+              "sourceByteOffset": 841,
+              "rawHex": "00e8030000"
+            },
+            {
+              "name": "bIgnoreYDir",
+              "value": true,
+              "propertyIndex": 88,
+              "nativeType": "bool",
+              "nativeFieldOffset": 366,
+              "sourceByteOffset": 851,
+              "rawHex": "0001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "typeHash": "0xc4cb4eb9",
+      "eventClass": "AGE::FilterTargetDistance",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [
+        {
+          "id": 9,
+          "value": true
+        }
+      ],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 889,
+          "startMs": 0,
+          "durationMs": 0,
+          "properties": [
+            {
+              "name": "sourceId",
+              "value": 0,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 72,
+              "sourceByteOffset": 901,
+              "rawHex": "0000000000"
+            },
+            {
+              "name": "targetId",
+              "value": 1,
+              "propertyIndex": 2,
+              "nativeType": "int32",
+              "nativeFieldOffset": 76,
+              "sourceByteOffset": 911,
+              "rawHex": "0001000000"
+            },
+            {
+              "name": "distance",
+              "value": 4000,
+              "propertyIndex": 4,
+              "nativeType": "int32",
+              "nativeFieldOffset": 80,
+              "sourceByteOffset": 921,
+              "rawHex": "00a00f0000"
+            },
+            {
+              "name": "operatorType",
+              "value": 1,
+              "propertyIndex": 5,
+              "nativeType": "int32",
+              "nativeFieldOffset": 84,
+              "sourceByteOffset": 931,
+              "rawHex": "0001000000"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "typeHash": "0x353f4812",
+      "eventClass": "AGE::HitTriggerTick",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [
+        {
+          "id": 10,
+          "value": true
+        }
+      ],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 1201,
+          "startMs": 0,
+          "durationMs": 0,
+          "properties": [
+            {
+              "name": "targetId",
+              "value": 0,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 88,
+              "sourceByteOffset": 1213,
+              "rawHex": "0000000000"
+            },
+            {
+              "name": "TargetSkillCombine_1",
+              "value": 166300,
+              "propertyIndex": 14,
+              "nativeType": "int32",
+              "nativeFieldOffset": 132,
+              "sourceByteOffset": 1223,
+              "rawHex": "009c890200"
+            },
+            {
+              "name": "TargetSkillCombine_2",
+              "value": 166130,
+              "propertyIndex": 15,
+              "nativeType": "int32",
+              "nativeFieldOffset": 136,
+              "sourceByteOffset": 1233,
+              "rawHex": "00f2880200"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "distanceTemplateEqualToA4Track31": true,
+  "fixtures": [
+    {
+      "name": "fresh-wait-move-then-same-pass",
+      "passes": [
+        {
+          "delta": 150,
+          "rootMs": 150,
+          "move9Result": false,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            99999,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": true,
+          "published": {
+            "10": false,
+            "14": false
+          },
+          "trace": [],
+          "tracks": {
+            "10": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "14": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        },
+        {
+          "delta": 1,
+          "rootMs": 151,
+          "move9Result": false,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            99999,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": false,
+          "published": {
+            "10": false,
+            "14": false
+          },
+          "trace": [],
+          "tracks": {
+            "10": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "14": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        },
+        {
+          "delta": 66,
+          "rootMs": 217,
+          "move9Result": true,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            99999,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": true,
+          "published": {
+            "10": true,
+            "14": false
+          },
+          "trace": [
+            [
+              "update",
+              10,
+              66
+            ],
+            [
+              "enter",
+              10
+            ],
+            [
+              "update",
+              14,
+              66
+            ],
+            [
+              "enter",
+              14
+            ]
+          ],
+          "tracks": {
+            "10": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "14": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            }
+          }
+        },
+        {
+          "delta": 66,
+          "rootMs": 283,
+          "move9Result": false,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            6000,
+            0,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": true,
+          "published": {
+            "10": true,
+            "14": false
+          },
+          "trace": [],
+          "tracks": {
+            "10": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "14": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "late-cross350",
+      "passes": [
+        {
+          "delta": 350,
+          "rootMs": 350,
+          "move9Result": false,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            6000,
+            0,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": true,
+          "published": {
+            "10": false,
+            "14": false
+          },
+          "trace": [],
+          "tracks": {
+            "10": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "14": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        },
+        {
+          "delta": 1,
+          "rootMs": 351,
+          "move9Result": true,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            99999,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": true,
+          "published": {
+            "10": true,
+            "14": false
+          },
+          "trace": [
+            [
+              "update",
+              10,
+              1
+            ],
+            [
+              "enter",
+              10
+            ],
+            [
+              "update",
+              14,
+              1
+            ],
+            [
+              "enter",
+              14
+            ]
+          ],
+          "tracks": {
+            "10": {
+              "current": 1,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "14": {
+              "current": 1,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            }
+          }
+        },
+        {
+          "delta": 66,
+          "rootMs": 417,
+          "move9Result": true,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            99999,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": false,
+          "published": {
+            "10": true,
+            "14": false
+          },
+          "trace": [],
+          "tracks": {
+            "10": {
+              "current": 1,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "14": {
+              "current": 1,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "first-false-consumed",
+      "passes": [
+        {
+          "delta": 66,
+          "rootMs": 217,
+          "move9Result": true,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            4000,
+            0,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": true,
+          "published": {
+            "10": false,
+            "14": false
+          },
+          "trace": [
+            [
+              "update",
+              10,
+              66
+            ],
+            [
+              "enter",
+              10
+            ]
+          ],
+          "tracks": {
+            "10": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "14": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        },
+        {
+          "delta": 66,
+          "rootMs": 283,
+          "move9Result": true,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            99999,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": true,
+          "published": {
+            "10": false,
+            "14": false
+          },
+          "trace": [],
+          "tracks": {
+            "10": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "14": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "zero-activation-retained",
+      "passes": [
+        {
+          "delta": 0,
+          "rootMs": 151,
+          "move9Result": true,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            99999,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": true,
+          "published": {
+            "10": false,
+            "14": false
+          },
+          "trace": [
+            [
+              "update",
+              10,
+              0
+            ]
+          ],
+          "tracks": {
+            "10": {
+              "current": 0,
+              "previous": 0,
+              "starts": 1,
+              "active": true,
+              "finished": false
+            },
+            "14": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        },
+        {
+          "delta": 0,
+          "rootMs": 151,
+          "move9Result": false,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            99999,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": true,
+          "published": {
+            "10": false,
+            "14": false
+          },
+          "trace": [
+            [
+              "update",
+              10,
+              0
+            ]
+          ],
+          "tracks": {
+            "10": {
+              "current": 0,
+              "previous": 0,
+              "starts": 1,
+              "active": true,
+              "finished": false
+            },
+            "14": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        },
+        {
+          "delta": 17,
+          "rootMs": 168,
+          "move9Result": false,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            99999,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": false,
+          "published": {
+            "10": true,
+            "14": false
+          },
+          "trace": [
+            [
+              "update",
+              10,
+              17
+            ],
+            [
+              "enter",
+              10
+            ],
+            [
+              "update",
+              14,
+              17
+            ],
+            [
+              "enter",
+              14
+            ]
+          ],
+          "tracks": {
+            "10": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "14": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid-target-consumed-no-publication",
+      "passes": [
+        {
+          "delta": 66,
+          "rootMs": 217,
+          "move9Result": true,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            99999,
+            0
+          ],
+          "validTargetGeneration": false,
+          "incomingDirty": true,
+          "published": {
+            "10": false,
+            "14": false
+          },
+          "trace": [
+            [
+              "update",
+              10,
+              66
+            ],
+            [
+              "enter",
+              10
+            ]
+          ],
+          "tracks": {
+            "10": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "14": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        },
+        {
+          "delta": 66,
+          "rootMs": 283,
+          "move9Result": true,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            99999,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": true,
+          "published": {
+            "10": false,
+            "14": false
+          },
+          "trace": [],
+          "tracks": {
+            "10": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "14": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "dirty-false-no-admission",
+      "passes": [
+        {
+          "delta": 1,
+          "rootMs": 151,
+          "move9Result": true,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            99999,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": false,
+          "published": {
+            "10": false,
+            "14": false
+          },
+          "trace": [],
+          "tracks": {
+            "10": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "14": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        },
+        {
+          "delta": 1,
+          "rootMs": 152,
+          "move9Result": true,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            99999,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": true,
+          "published": {
+            "10": true,
+            "14": false
+          },
+          "trace": [
+            [
+              "update",
+              10,
+              1
+            ],
+            [
+              "enter",
+              10
+            ],
+            [
+              "update",
+              14,
+              1
+            ],
+            [
+              "enter",
+              14
+            ]
+          ],
+          "tracks": {
+            "10": {
+              "current": 1,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "14": {
+              "current": 1,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ongoing-false-then-true-at350",
+      "passes": [
+        {
+          "delta": 66,
+          "rootMs": 216,
+          "move9Result": false,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            6000,
+            0,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": false,
+          "published": {
+            "10": false,
+            "14": false
+          },
+          "trace": [],
+          "tracks": {
+            "10": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "14": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        },
+        {
+          "delta": 66,
+          "rootMs": 282,
+          "move9Result": false,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            6000,
+            0,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": false,
+          "published": {
+            "10": false,
+            "14": false
+          },
+          "trace": [],
+          "tracks": {
+            "10": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "14": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        },
+        {
+          "delta": 68,
+          "rootMs": 350,
+          "move9Result": true,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            99999,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": true,
+          "published": {
+            "10": true,
+            "14": false
+          },
+          "trace": [
+            [
+              "update",
+              10,
+              68
+            ],
+            [
+              "enter",
+              10
+            ],
+            [
+              "update",
+              14,
+              68
+            ],
+            [
+              "enter",
+              14
+            ]
+          ],
+          "tracks": {
+            "10": {
+              "current": 68,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "14": {
+              "current": 68,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "native-move9-setter-to-direct",
+      "passes": [
+        {
+          "delta": 150,
+          "rootMs": 150,
+          "move9Result": false,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            0,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": false,
+          "published": {
+            "10": false,
+            "14": false
+          },
+          "trace": [],
+          "tracks": {
+            "10": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "14": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        },
+        {
+          "delta": 0,
+          "rootMs": 151,
+          "move9Result": true,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            0,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": true,
+          "published": {
+            "10": false,
+            "14": false
+          },
+          "trace": [
+            [
+              "update",
+              10,
+              0
+            ]
+          ],
+          "tracks": {
+            "10": {
+              "current": 0,
+              "previous": 0,
+              "starts": 1,
+              "active": true,
+              "finished": false
+            },
+            "14": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        },
+        {
+          "delta": 0,
+          "rootMs": 151,
+          "move9Result": true,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            0,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": false,
+          "published": {
+            "10": false,
+            "14": false
+          },
+          "trace": [
+            [
+              "update",
+              10,
+              0
+            ]
+          ],
+          "tracks": {
+            "10": {
+              "current": 0,
+              "previous": 0,
+              "starts": 1,
+              "active": true,
+              "finished": false
+            },
+            "14": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        },
+        {
+          "delta": 1,
+          "rootMs": 152,
+          "move9Result": false,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            0,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": true,
+          "published": {
+            "10": true,
+            "14": false
+          },
+          "trace": [
+            [
+              "update",
+              10,
+              1
+            ],
+            [
+              "enter",
+              10
+            ],
+            [
+              "update",
+              14,
+              1
+            ],
+            [
+              "enter",
+              14
+            ]
+          ],
+          "tracks": {
+            "10": {
+              "current": 1,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "14": {
+              "current": 1,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            }
+          }
+        },
+        {
+          "delta": 66,
+          "rootMs": 218,
+          "move9Result": false,
+          "source": [
+            0,
+            0,
+            0
+          ],
+          "target": [
+            3999,
+            0,
+            0
+          ],
+          "validTargetGeneration": true,
+          "incomingDirty": false,
+          "published": {
+            "10": true,
+            "14": false
+          },
+          "trace": [],
+          "tracks": {
+            "10": {
+              "current": 1,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "14": {
+              "current": 1,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "code": [
+    {
+      "rva": "0x2d27144",
+      "length": 192,
+      "bytesHex": "ffc300d1fe5701a9f44f02a9290040f9f30301aaf50300aaf40308aa227500b9094042b93f01026b4a000054a24202b968ec00d0a0420691e10313aa08bd47f900013fd6680240f96aec00d0a9ce41b9a0c206910b208052e1030091087540b9e2330091e90f00b9492547f9e82f002920013fd60900eed2680240f99f7e00a9890a00f9680100b4090d40b96a0a40b93f010a6be1000054090940b9880200f96082c03c290500118082803c090900b9f44f42a9fe5741a9ffc30091c0035fd6",
+      "sha256": "e7fab5ef83d1cc534fa6fcd9a85d4b4063ceda5501d749090d26f060931706dd"
+    },
+    {
+      "rva": "0x2d280d0",
+      "length": 296,
+      "bytesHex": "ff8300d1fe4f01a968ec00b0290040f913c00691e2230091e3330091e00313aa21d10191084d47f9ff0f00b900013fd6e803002a002080520060a072e8000036e80f40b91f05003180000054690240f9280d088b000540b9fe4f41a9ff830091c0035fd6ff0301d1fe5f01a9f65702a9f44f03a968ec00b0290040f917c00691f503032af30300aaf403022a21d10191084d47f9e2230091e3330091e00317aaf603042aff0f00b900013fd640030036e80f40b91f050031e0020054e90240f98a020012280d088b091140393f010a6ba100005409194039ca0200123f010a6ba0010054df0200720960a0522a60a0522b0080524911891abf0200720a2080524a119f1a6bd608398a0200334901092a090500b9f44f43a9f65742a9fe5f41a9ff030191c0035fd6",
+      "sha256": "eabe7c7d1d0f959d27e6da70a314e9f37de35ae21e341d31c0ff0e1b214d2f6d"
+    },
+    {
+      "rva": "0x2d26e90",
+      "length": 684,
+      "bytesHex": "ff0302d1fd7b02a9fc6f03a9fa6704a9f85f05a9f65706a9f44f07a948e90090f30300aa80009052e11700b9e15300914000a07208e144f9940090525400a07200013fd677ae41b9684641b908050011684601b97711003469e248392911003548e400d049e400d0f8031faa5ce90090940600115df600b008c941f93b00805229bd41f91a0140f9360140f979ca40f93503188ba80240f908f14139080100347f0317ebc20e005468e248397b07009118630091c8feff347100001488f744f9e003142a00013fd640020036286b78f8400340f9017540b9a8c742f900013fd648ed00b0206b78f8084147f900013fd6e103002a400340f9a8c742f900013fd648f600b0400340f9082543f900013fd6206b78f8080840f9081140791f3900724006005448ed00b0085147f900013fd680fb073768d6483988070034206b78f808ec413928070035087040b9e806003548ed00b0f60700f9083147f900013fd6286b78f8f603002a611240b9087540b9e81b00b901010034e80740f9e363009142008052000140f908f400f008e147f900013fd696038037d6030037c87e1853f60740f91f0d007101040054286b78f809ed4139a9030035000940f968eb00f0087941f900013fd60003003648ed00b0e00313aae10315aa62008052086942f900013fd61100001408ec4139a8f5ff3448ed0090e11740b908e946f900013fd6a8ffff17286b78f82900805209e1013948ed0090206b78f8c1220853082147f900013fd6f60740f9206b78f808ec413988f3ff34086840b9690a41b92101080b48ed009008e946f900013fd6206b78f848ed0090084147f9156840b900013fd6bf02006bedf1ff5448ed0090206b78f8082947f900013fd68affff17684641b9080500517fd60839f65746a9684601b9f44f47a9f85f45a9fa6744a9fc6f43a9fd7b42a9ff030291c0035fd6",
+      "sha256": "ccb3aac92d342c299b64994de28a43bf82a7dfef0874409de7a93ac2542dbf42"
+    },
+    {
+      "rva": "0x2d202ec",
+      "length": 1232,
+      "bytesHex": "ff0302d1fd7b02a9fc6f03a9fa6704a9f85f05a9f65706a9f44f07a9080840f9f30300aa090940b93f39007200060054f6031faaf7031faa3500805298ed009099ed00909aed009008000014680a40f9f7060091d6220091090940b92a394092ff020aeb02040054297d1e530831009149000034080140f9146976b8602a40f908e341f900013fd634feff379f02006beafdff54602a40f9e103142a28f341f900013fd6080040f928fdffb4f40300aa602a40f9485b42f9e10314aa00013fd6880240f909000712b566490a08e1413948000035c0fb8736680a40f93600805205000014f6031f2a03000014f6031f2a35008052692a40f9e00308aa2a0d40f90b8c45b84a0940f957a941396b0500346082c53cf763003901210091e90300f9e083803c0800261e2a0d40b95f01086b81000054280940b908050011280900b9e8ec00f008e943f9e203009100013fd6f303002ae00340f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6330a0837681e0012a80b0037bf0200720920a0520a60a052e8031f2aeb031f2a4911891a2a00805256140037a4000014090940b90bb941392a3900124b0a0034ea080034f8031faaf9031faa9aed00909bed00909ced00900b0000140801188b0811403928140034680a40f93907009118230091090940b92a3940923f030aebe2060054297d1e530831009149000034080140f9146978b8602a40f948e341f900013fd634feff379f02006beafdff54602a40f9e103142a68f341f900013fd6080040f9280300b4f40300aa602a40f9885b42f9e10314aa00013fd677000034087c185328fcff34680a40f9090940b908310091297d1e5349000034080140f9000d80370801188b09000012081140393f01086b600c0054880240f908e1413948faff345f000014680a40f9090940b908310091297d1e5329f9ff34080140f9c7ffff17e8031f2ae9031f2aeb031f2a6a0a0253560b003456000014bf0200720920a0520c60a052e8031f2aea031f2aeb031f2a8911891a510000146a0a0253490000148a080034f9031faafa031faa380080529bed00909ced00909ded00900b0000140801198b08114039880a0035680a40f95a07009139230091090940b92a3940925f030aeb82060054297d1e530831009149000034080140f9146979b8602a40f968e341f900013fd634feff379f02006beafdff54602a40f9e103142a88f341f900013fd6080040f9680300b4f40300aa602a40f9a85b42f9e10314aa00013fd6880240f908e1413928fcff3500fc873777000034087c1853a8060034680a40f9090940b908310091297d1e5349000034080140f90801198b09000012081140393f01086bc1050054080018121823480acfffff17680a40f9090940b908310091297d1e53e9f8ff34080140f9c5ffff17380080520a030012020000140a2008530960a05228008052760000362b00a05202000014eb031f2af44f47a929010b2af65746a929210a2af85f45a92001082afa6744a9fc6f43a9fd7b42a9ff030291c0035fd6eb031f2a0960a052280080522a008052f1ffff17e8031f2aeb031f2a0960a0522a008052ecffff17ea031f2ae9031f2aeb031f2ae8ffff17bf0200720920a0520a60a052e8031f2aeb031f2a4911891a2a008052e0ffff17ff7f00a9ff0b00f9",
+      "sha256": "63c0f3c10b92b8e2919f10abac1850bab1229cd3be034e640a1b0270b20cc624"
+    },
+    {
+      "rva": "0x2d1ffe0",
+      "length": 360,
+      "bytesHex": "ff0301d1fe5702a9f44f03a9f30300aa08e4413928020034680a40f9f403012a08b14139c8050034687240b9290080528a0200127f3600f90805001169b207786aea0139687200b9f44f43a9fe5742a9ff030191c0035fd6c8e90090742a40f90900eed2ffff00a9084143f9e90f00f9e0230091e10313aa00013fd6682a412989ed009008050011296942f9ea1300b9680a00b9e1230091e00314aa6200805220013fd6e00740f900fdffb4080c40b9e91340b91f01096b81fcff54080840b908050071080800b901fcff54080040f9080940f900013fd6dcffff17c8e90090752a40f90900eed2ffff00a9084143f9e90f00f9e0230091e10313aa00013fd6682a412989ed009008050011296142f9ea1300b9680a00b983020012e1230091e00315aa22008052e4031f2a20013fd6e00740f9a0f7ffb4080c40b9e91340b91f01096b21f7ff54080840b908050071080800b9a1f6ff54080040f9080940f900013fd6b1ffff17",
+      "sha256": "7492b70dd054c7bdc63ee1184155c27be8b0144dba26ce462b761fb0358d114f"
+    },
+    {
+      "rva": "0x2d1f36c",
+      "length": 964,
+      "bytesHex": "081840b989ed00908aed0090298137914ac137910b6840b9083900121f05007128018a9a012c0d29020140f940001fd6ff8301d1fe1300f9f85f03a9f65704a9f44f05a9081840b9f303012af50300aa16700091097d1e5369000035e80316aa02000014c80240f9080140f9083140b91f01136bcc190054f40315aa970e45f888025cf8ea0e40f90bad41394a0940f958a941396b0f003449000034d60240f9c00240f9a96e40b90a3040b95f01136b6a0000543f010a6bcd000054eb2241b97f010a6b4c0600547f01136b0c0600547804003408b1413928040034c8e900b00900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00317aa2200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9080040f9e10314aa085940f900013fd648f500d0a0d20091e10316aa08a544f900013fd6c00240f9a96e40b90a3040b9083440b908010a0b1f01136b2a0e00543f01086bec0d005448f500d0b7d20091e00317aae10316aa08dd44f900013fd61f040031e00c005498040034a80a40f908b1413928040034c8e900b0b82a40f90900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00318aa4200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9e10314aa080040f9086140f900013fd648f500d0e00317aae10316aa08b544f900013fd63600001449000034d60240f9c00240f9093040b93f01136b8a000054aa6e40b95f01096bcd000054ea2241b95f01096b8c0500545f01136b4c0500547804003408b1413928040034c8e900b00900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00317aa6200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9080040f9e10314aa085940f900013fd628008052a8f20139a83640b9093900123f05007121020054a98e43f8087d1e531f010071a802899a000140f9083040b91f01136b8d000054890240f9292141b93301130b090040f96202084be10314aa286940f900013fd6f44f45a9f65744a9f85f43a9fe1340f9ff830191c0035fd6",
+      "sha256": "69e5aab2c58205054dfc7a6ba91a1bbbd9a46a8661ae67db3c6426080ba08e70"
+    },
+    {
+      "rva": "0x2d20180",
+      "length": 320,
+      "bytesHex": "ff8301d1fe1300f9f85f03a9f65704a9f44f05a908ec413928040034f40300aaf30300aa884e43b81f39007280020054f6031faaf7031faa9812009195720091090340f9087d1e531f010071e10315aa0803899a006976f8080040f9086140f900013fd6880240b9f7060091d662009109394092ff0209eb43feff5448f500b0e00314aa08c544f900013fd6680a40f908b14139080100347fee0139f44f45a9f65744a9f85f43a9fe1340f9ff830191c0035fd6c8e90090742a40f90900eed2ffff00a9084143f9e90f00f9e0230091e10313aa00013fd6682a412989ed009063ea413908050011296142f9ea1300b9680a00b9e1230091e00314aae2031f2ae4031f2a20013fd6e00740f960fcffb4080c40b9e91340b91f01096be1fbff54080840b908050071080800b961fbff54080040f9080940f900013fd6d7ffff17",
+      "sha256": "3e131994c681b4fee25714fa8d8696095a20b4865ced4b3ba90bd0407a0ef59b"
+    },
+    {
+      "rva": "0x2d20bcc",
+      "length": 164,
+      "bytesHex": "0a1840b948390072e0010054090840f94a7d1e532bad413909050051087000916b0100344a000034080140f90a038052297daa9b086969f8092146290001090bc0035fd6e0031f2ac0035fd64a000034080140f90a038052297daa9b086969f8003140b9c0035fd601e40139c0035fd6080840f909a541396900003420008052c0035fd609a141396900003420008052c0035fd608a941391f010071e0079f1ac0035fd6",
+      "sha256": "b23dd4a05a72639c66efd40ce2c4f3ee2e59c232d385e95ac102ccac30dfda9a"
+    },
+    {
+      "rva": "0x2a99f88",
+      "length": 72,
+      "bytesHex": "fe0f1ef8f44f01a9f40300aaf30301aa888641f8086540f900013fd6a90101f0680240f9e10314aa02000012f44f41a90320085304401053256142f9e00308aafe0742f8a0001fd6",
+      "sha256": "411f144e1374fadc480654609fc738250a9855a60f7fdc1bf92f5cd60b01506b"
+    },
+    {
+      "rva": "0x2ab355c",
+      "length": 1084,
+      "bytesHex": "fe5fbda9f65701a9f44f02a9c8fc00f0f40300aa20009052f30301aac005a07208e544f900013fd6800a40f9750240f90868413903200191e800003608ff00f0e1031f2ae20314aa083d44f900013fd6e30300aaf70001b0610040b9e00315aae8fa41f900013fd6080040f9280500b4080d40b9f50300aa090840b91f01096b81040054800a40f9760240f90868413903300191e800103608ff00f041008052e20314aa083d44f900013fd6e30300aa610040b9e00316aae8fa41f900013fd6080040f9680200b4080d40b9e20300aa090840b91f01096bc1010054e8ff00d0e00314aae10315aa088d45f900013fd6e8ff00b0e00314aae10313aaf44f42a9f65741a9020543f9fe5fc3a840001fd6f44f42a9f65741a9fe5fc3a8c0035fd6e8ff00d0027d45f940001fd608d04039092080520960a0720001092ac0035fd6e8ff00d0028545f940001fd6ff0301d1fe5f01a9f65702a9f44f03a9480040f9481600b4090d40b9f40302aa4a0840b93f010a6ba1150054f50301aa290040f9491500b4290d40b9aa0a40b93f010a6bc1140054f30300aa094942b9e9000034083541f9095140b9c9000034091940f929054079040000140841099105000014e9031faa080940f90a03805228210a9bf70401f0000140f9e8fe41f900013fd6a80240f9f60300aa094942b9e9000034083541f9095140b9c9000034091940f929054079040000140841099105000014e9031faa080940f90a03805228210a9b000140f9e8fe41f900013fd6c8324039e10300aa093040391f01096ba0000054c8364039480100342834403908010034c80240b9290040b9ca0a40b92b0840b90001094b41010b4b05000014e80901b0e00316aa08d547f900013fd6087c209b600a40f9297c219b0901098b0868413903400191e90700f92801203608ff00f081008052e20313aa083d44f900013fd6e30300aa600a40f908684139760080b903600191e800083608ff00f021008052e20313aa084544f900013fd6e30300aa6800403988010034a80240f900ad40f9200100b4090c40b9086141b93f01086ba1000054080040f9087940f900013fd6d6c2208b600a40f90868413903640191e800183608ff00f061008052e20313aa084544f900013fd6e30300aa6800403988010034880240f900ad40f9200100b4090c40b9086141b93f01086ba1000054080040f9087940f900013fd6d6c2208b600a40f9c87e169b0968413903500191e80300f9e900283608ff00f0a1008052e20313aa083d44f900013fd6e30300aa680040b91f0500710b040054600a40f90868413903500191e800283608ff00f0a1008052e20313aa083d44f900013fd6e30300aa680040b91f1500716c020054600a40f90868413903500191e800283608ff00f0a1008052e20313aa083d44f900013fd6e30300aaa8fc00f0600040b9e1230091e2030091081145f900013fd60800001268d20039f44f43a9f65742a9fe5f41a9ff030191c0035fd6",
+      "sha256": "6d0a552366902ab6e00bbe498119af7951745f0957a6e3373dad52c43d862585"
+    },
+    {
+      "rva": "0x22cd3c0",
+      "length": 144,
+      "bytesHex": "080400511f110071880100544971fff029292b918a0000102b6968384a090b8b40011fd6280040f9490040f91f0109ebe0a79f1ac0035fd6e0031f2ac0035fd6280040f9490040f91f0109ebe0c79f1ac0035fd6280040f9490040f91f0109ebe0179f1ac0035fd6280040f9490040f91f0109ebe0d79f1ac0035fd6280040f9490040f91f0109ebe0b79f1ac0035fd6",
+      "sha256": "3b655d2a9a084c18e8c4acd66b07d1d58c1ef61c4b05193cd967f9ecbc526c1f"
+    },
+    {
+      "rva": "0x283e020",
+      "length": 148,
+      "bytesHex": "fe57bea9f44f01a9a8130190f40303aaf30300aa012400f9085145f900013fd6880240f9e10300aae00314aa085d40f900013fd6600000362800805268ae0139881301d008f942f900013fd6880240f9e10300aae00314aa085d40f900013fd640010037a81301f0082541f900013fd6880240f9e10300aae00314aa085d40f900013fd6600000362800805268b20139a81001b0",
+      "sha256": "6d176b3baa092394848070e23ae8a90fe6120f0c5ae555179c4049fa018c1462"
+    },
+    {
+      "rva": "0x2ab3ac0",
+      "length": 156,
+      "bytesHex": "fe0f1ef8f44f01a9541501b0801243f9000400b5002d8052424a6a9428fa00b0f30300aa086146f9080100b42131ff90e00313aa21d43f91e2031faae3031faa0407805200013fd648f800b0e9ff00b0931203f9082d43f929f942f968b200f920013fd6680240f9e10300aae00313aae2031f2a080940f900013fd6680240f9e00313aa080d40f900013fd6801243f9f44f41a9fe0742f8c0035fd6",
+      "sha256": "3336f47a46709677a4d7d2512c9b40e5c9c9e7280c6b3db24538a5bb7fd9730d"
+    },
+    {
+      "rva": "0x2a99ee0",
+      "length": 168,
+      "bytesHex": "fe0f1ef8f44f01a9141601d0801a45f9a00300b5002c80523ab16a94e8fa00f0f30300aa08b145f9080100b4412fffd0e00313aa21481f91e2031faae3031faa0407805200013fd6880001f0931a05f9084545f900013fd6680240f9e10300aae00313aae2031f2a080940f900013fd6680240f9e00313aa080d40f900013fd6801a45f9f44f41a9fe0742f8c0035fd6081601d0001945f9c0035fd6a80001f001fd42f920001fd6",
+      "sha256": "7f98e4b6a4dc106c38f88adbf910a1f36236ec63c777d37d738bdaf7cce505b8"
+    }
+  ],
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/arthur-16630.json",
+      "sha256": "548a64dbe8adef03de0698f16d97f3f349b67eb302f138fe6bbe9dd69bed18f4"
+    },
+    {
+      "url": "/reference/native-combat/arthur-s1-charged.json",
+      "sha256": "8c9ac547b480f61a892ead52635bff35ea26994a110423cea1dda91c877a8fbd"
+    },
+    {
+      "url": "/reference/native-combat/arthur-predicate-lifecycle.json",
+      "sha256": "4a3257c9b6795a3842ac1836b06943014af07b994a7f6585e934c3bd9ccb6d79"
+    },
+    {
+      "url": "/reference/native-combat/arthur-direct-track-lifecycle.json",
+      "sha256": "d19c35e92b3697a575542e3e60824ed038ed1c36685e13e50254a1d593139008"
+    },
+    {
+      "url": "/reference/native-combat/arthur-ultimate-move.json",
+      "sha256": "047f40ee875b65b63856b3c0abfb0287000ed0bb5dadc5d430d6a46752182208"
+    }
+  ],
+  "emulation": {
+    "passes": 24,
+    "actual": [
+      "ConditionalAction2d26e90",
+      "Tick runner2d1f36c",
+      "distancewrapper2ab355c",
+      "wholepred2ab36a8",
+      "comparator22cd3c0",
+      "TickBase2a99f88",
+      "resultgetter2d280d0/setter2d28134"
+    ],
+    "prepared": [
+      "Arraylookup/index hostcallback, loggeroff, valid source actor handle and explicit valid/invalid target generation, point getteridentity in samecell0, unrelated tracks markedfinished",
+      "Move9 result supplied before conditional pass; final coherent fixture uses original setter to derive dirty235. Physical Move9 Enter/normal/Leave not executed here.",
+      "Tick14 actual Enter callback recorded; HitTrigger allocation/target/child admission not executed. Source166300\u2192166130 authored request order separately retained."
+    ]
+  },
+  "conclusions": {
+    "initial": "Registered track resultfalse/valid from immutable predicate registration proof",
+    "sampling": "10 is conditional Tick0, not repeated Duration. First positive Tick consumes it, even false distance or wrapper earlyreturn. No retry on later proximity/target return.",
+    "dirty": "Native setter compares resultvalue and specialflag16; selected unchangedvalid/specialflags means changed Move9value marks235. Conditional newstart requiresdirty; activezero-start continueswithoutdirty. Distance10 publication can dirty table and admit later14 in same pass. Stageclears235 onexit.",
+    "samePass": "10 and14 each use full effectiveAction108delta as first local clock, not rootage or root\u2212150. Positive10 publication can deliver14 in same source forwardpass.",
+    "zero": "Move9true at\u03940 starts10; no Tickentry/publication. Laterfalse9 does not cancelactive10; nextpositive can publish10true/deliver14. Do not require current9true when consuming actual14 delivery.",
+    "targetLoss": "Original wrapper invalidsource/target returns beforeTickBase publication; runner stillconsumes10. Defaultfalse retained; targetreturn doesnotrerun. Alreadyfinishedtracksignorelaterloss.",
+    "strictDistance": "Samecell/commonframe signed32 XZdifferences, signed64 wrapping squaredsum <16000000; exact4000false,Yignored; omittedradiusflagsfalse."
+  },
+  "limits": [
+    "PhysicalMove9result publication after Enter/normal/Leave, targetcommands/projection, parentroot rate and globalActionpass remain external. Samples at150/350/351 supply actual9result, not an inferred elapsed-time impact.",
+    "Wholewindow skip/rescaledMove9window, cancellation, reentrant actor/result mutation, dynamic template/resultflag changes and externalreset unsupported.",
+    "Fresh coherent driver assumes each selected conditional pass is observed; it derives Move9 dirty from changed value. A lower helper accepts actualincomingdirty for isolated source seams. Unrelated dirtycannotunlock10 while9false orafteritsconsumption in this selected coherentgraph.",
+    "HitTrigger14 callback delivery is distinct from successful target/buff admission. Authored request order only; noHPmutation or fabricated child startup.",
+    "Current position packets and valid samecell/commonframe policy are provider obligations; differentcell conversion and parameter/radius overrides are not modeled."
+  ]
+}

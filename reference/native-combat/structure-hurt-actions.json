@@ -1,0 +1,1509 @@
+{
+  "schemaVersion": 1,
+  "codeVersion": "12.1.1.6",
+  "scope": "Prepared ordinary hero/lane-minion secondary exclusion, actual primary row amount/startup declarations, conditional secondary requests",
+  "source": {
+    "url": "/reference/native-entities/structure-combat.json",
+    "sha256": "875fd2702b98b52c04447918977db75dbf4ccc6d2e4d99a3ec222a44e623773d"
+  },
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/structure-release-schedule.json",
+      "sha256": "dbac747814dc76876c9cd42d1efe7ebd3041c77c89c663fee63835826f3cf280"
+    },
+    {
+      "url": "/reference/native-combat/structure-branches.json",
+      "sha256": "1265c4d3a16e9aa6990d0a4235b47b90243fe4f9770c080ecf49707af8df79d4"
+    },
+    {
+      "url": "/reference/native-combat/structure-ramp.json",
+      "sha256": "1a700d43b1b4e7dba042be3f29ce9a141f0a9b2b37a4596a2827dd4ce94f8449"
+    },
+    {
+      "url": "/reference/native-combat/basic-attack-amount.json",
+      "sha256": "a330b9686219750daf46c46633fb9c6021a3158d9fef5672ffc4f8701af0efbe"
+    },
+    {
+      "url": "/reference/native-combat/arthur-s1-combat.json",
+      "sha256": "567ddca63ba823cf2e5322b89956dbd88092b19ef412f336a7ac9f51de4eaf48"
+    },
+    {
+      "url": "/reference/native-combat/hou-yi-passive-aggregate.json",
+      "sha256": "482831ca4f7d49917dc4603738a49fbbee0c37a3c5b3d9c2c5d526000b0bf7ea"
+    },
+    {
+      "url": "/reference/native-combat/hou-yi-passive-dispatch.json",
+      "sha256": "9652881f1439fe993645588986114c191991b9861891ba6356bdf53643f1ad66"
+    },
+    {
+      "url": "/reference/native-combat/child-action-schedule.json",
+      "sha256": "501e4d9e89598fef50ec7b7d9d56bf21a000bada93d1a729d9ccb40a9f876080"
+    }
+  ],
+  "profiles": [
+    {
+      "combineId": 50000,
+      "functionType": 0,
+      "parameters": [
+        0,
+        0,
+        10000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "growthGroups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rawDuration": 0,
+      "bAgeImmeExcute": 0,
+      "bAgeImmeStop": 0,
+      "programKey": "ecb81a089eb32bca",
+      "programSha256": "53f72d384ab0f6810cdbf646000d20897c7d3a284b7314c12c14083e691586df",
+      "declaredActionMs": 1200,
+      "skillFuncInstantTrack": 3,
+      "skillFuncInstantStartMs": 2,
+      "tracks": [
+        {
+          "index": 0,
+          "eventClass": "AGE::FilterTargetType",
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "propertyIndex": 0,
+                  "name": "targetId",
+                  "value": 1,
+                  "sourceByteOffset": 103
+                },
+                {
+                  "propertyIndex": 1,
+                  "name": "bFilterHero",
+                  "value": true,
+                  "sourceByteOffset": 113
+                },
+                {
+                  "propertyIndex": 5,
+                  "name": "bFilterMonsterNonAdvanced",
+                  "value": true,
+                  "sourceByteOffset": 120
+                },
+                {
+                  "propertyIndex": 6,
+                  "name": "bFilterMonsterAdvanced",
+                  "value": true,
+                  "sourceByteOffset": 127
+                },
+                {
+                  "propertyIndex": 7,
+                  "name": "bFilterMonsterSoldier",
+                  "value": true,
+                  "sourceByteOffset": 134
+                },
+                {
+                  "propertyIndex": 8,
+                  "name": "bFilterMonsterCreep",
+                  "value": true,
+                  "sourceByteOffset": 141
+                },
+                {
+                  "propertyIndex": 9,
+                  "name": "bFilterMonsterBoss",
+                  "value": true,
+                  "sourceByteOffset": 148
+                },
+                {
+                  "propertyIndex": 12,
+                  "name": "bFilterOrgan",
+                  "value": true,
+                  "sourceByteOffset": 155
+                },
+                {
+                  "propertyIndex": 13,
+                  "name": "bFilterEye",
+                  "value": true,
+                  "sourceByteOffset": 162
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "eventClass": "AGE::SkillFuncInstant",
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 2,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "eventClass": "AGE::HitTriggerTick",
+          "flags": 0,
+          "conditions": [
+            {
+              "id": 0,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "propertyIndex": 0,
+                  "name": "targetId",
+                  "value": 0,
+                  "sourceByteOffset": 506
+                },
+                {
+                  "propertyIndex": 1,
+                  "name": "objId",
+                  "value": 1,
+                  "sourceByteOffset": 516
+                },
+                {
+                  "propertyIndex": 5,
+                  "name": "lastHit",
+                  "value": true,
+                  "sourceByteOffset": 526
+                },
+                {
+                  "propertyIndex": 14,
+                  "name": "TargetSkillCombine_1",
+                  "value": 5000091,
+                  "sourceByteOffset": 533
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "eventClass": "AGE::FilterTargetType",
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "propertyIndex": 0,
+                  "name": "targetId",
+                  "value": 1,
+                  "sourceByteOffset": 581
+                },
+                {
+                  "propertyIndex": 1,
+                  "name": "bFilterHero",
+                  "value": true,
+                  "sourceByteOffset": 591
+                },
+                {
+                  "propertyIndex": 2,
+                  "name": "bFilterCallActor",
+                  "value": true,
+                  "sourceByteOffset": 598
+                },
+                {
+                  "propertyIndex": 12,
+                  "name": "bFilterOrgan",
+                  "value": true,
+                  "sourceByteOffset": 605
+                },
+                {
+                  "propertyIndex": 13,
+                  "name": "bFilterEye",
+                  "value": true,
+                  "sourceByteOffset": 612
+                },
+                {
+                  "propertyIndex": 42,
+                  "name": "bFilterConfigID",
+                  "value": true,
+                  "sourceByteOffset": 619
+                },
+                {
+                  "propertyIndex": 43,
+                  "name": "configIds",
+                  "value": [
+                    52700
+                  ],
+                  "sourceByteOffset": 626
+                },
+                {
+                  "propertyIndex": 44,
+                  "name": "bAnd",
+                  "value": true,
+                  "sourceByteOffset": 640
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "eventClass": "AGE::HitTriggerTick",
+          "flags": 0,
+          "conditions": [
+            {
+              "id": 5,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "propertyIndex": 0,
+                  "name": "targetId",
+                  "value": 0,
+                  "sourceByteOffset": 690
+                },
+                {
+                  "propertyIndex": 1,
+                  "name": "objId",
+                  "value": 1,
+                  "sourceByteOffset": 700
+                },
+                {
+                  "propertyIndex": 5,
+                  "name": "lastHit",
+                  "value": true,
+                  "sourceByteOffset": 710
+                },
+                {
+                  "propertyIndex": 14,
+                  "name": "TargetSkillCombine_1",
+                  "value": 5000092,
+                  "sourceByteOffset": 717
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "conditionalRequests": [
+        {
+          "trackId": 4,
+          "flags": 0,
+          "conditions": [
+            {
+              "id": 0,
+              "value": true
+            }
+          ],
+          "startMs": 0,
+          "combineId": 5000091,
+          "targetId": 0,
+          "objId": 1
+        },
+        {
+          "trackId": 6,
+          "flags": 0,
+          "conditions": [
+            {
+              "id": 5,
+              "value": true
+            }
+          ],
+          "startMs": 0,
+          "combineId": 5000092,
+          "targetId": 0,
+          "objId": 1
+        }
+      ]
+    },
+    {
+      "combineId": 500009,
+      "functionType": 0,
+      "parameters": [
+        0,
+        0,
+        10000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "growthGroups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rawDuration": 0,
+      "bAgeImmeExcute": 0,
+      "bAgeImmeStop": 0,
+      "programKey": "6f33ce94ddaf184d",
+      "programSha256": "3eb7c360b3e19cdc421d4c76fa58133792b207e11a72897f6294251ca104ea17",
+      "declaredActionMs": 1200,
+      "skillFuncInstantTrack": 4,
+      "skillFuncInstantStartMs": 2,
+      "tracks": [
+        {
+          "index": 0,
+          "eventClass": "AGE::FilterTargetType",
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "propertyIndex": 0,
+                  "name": "targetId",
+                  "value": 1,
+                  "sourceByteOffset": 103
+                },
+                {
+                  "propertyIndex": 4,
+                  "name": "bCheckCallAsHero",
+                  "value": true,
+                  "sourceByteOffset": 113
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "eventClass": "AGE::FilterTargetType",
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "propertyIndex": 0,
+                  "name": "targetId",
+                  "value": 1,
+                  "sourceByteOffset": 158
+                },
+                {
+                  "propertyIndex": 1,
+                  "name": "bFilterHero",
+                  "value": true,
+                  "sourceByteOffset": 168
+                },
+                {
+                  "propertyIndex": 5,
+                  "name": "bFilterMonsterNonAdvanced",
+                  "value": true,
+                  "sourceByteOffset": 175
+                },
+                {
+                  "propertyIndex": 6,
+                  "name": "bFilterMonsterAdvanced",
+                  "value": true,
+                  "sourceByteOffset": 182
+                },
+                {
+                  "propertyIndex": 7,
+                  "name": "bFilterMonsterSoldier",
+                  "value": true,
+                  "sourceByteOffset": 189
+                },
+                {
+                  "propertyIndex": 8,
+                  "name": "bFilterMonsterCreep",
+                  "value": true,
+                  "sourceByteOffset": 196
+                },
+                {
+                  "propertyIndex": 9,
+                  "name": "bFilterMonsterBoss",
+                  "value": true,
+                  "sourceByteOffset": 203
+                },
+                {
+                  "propertyIndex": 12,
+                  "name": "bFilterOrgan",
+                  "value": true,
+                  "sourceByteOffset": 210
+                },
+                {
+                  "propertyIndex": 13,
+                  "name": "bFilterEye",
+                  "value": true,
+                  "sourceByteOffset": 217
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "eventClass": "AGE::SkillFuncInstant",
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 2,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "eventClass": "AGE::HitTriggerTick",
+          "flags": 1,
+          "conditions": [
+            {
+              "id": 1,
+              "value": true
+            },
+            {
+              "id": 0,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "propertyIndex": 0,
+                  "name": "targetId",
+                  "value": 0,
+                  "sourceByteOffset": 566
+                },
+                {
+                  "propertyIndex": 1,
+                  "name": "objId",
+                  "value": 1,
+                  "sourceByteOffset": 576
+                },
+                {
+                  "propertyIndex": 5,
+                  "name": "lastHit",
+                  "value": true,
+                  "sourceByteOffset": 586
+                },
+                {
+                  "propertyIndex": 14,
+                  "name": "TargetSkillCombine_1",
+                  "value": 5000091,
+                  "sourceByteOffset": 593
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "eventClass": "AGE::FilterTargetType",
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "propertyIndex": 0,
+                  "name": "targetId",
+                  "value": 1,
+                  "sourceByteOffset": 641
+                },
+                {
+                  "propertyIndex": 1,
+                  "name": "bFilterHero",
+                  "value": true,
+                  "sourceByteOffset": 651
+                },
+                {
+                  "propertyIndex": 2,
+                  "name": "bFilterCallActor",
+                  "value": true,
+                  "sourceByteOffset": 658
+                },
+                {
+                  "propertyIndex": 12,
+                  "name": "bFilterOrgan",
+                  "value": true,
+                  "sourceByteOffset": 665
+                },
+                {
+                  "propertyIndex": 13,
+                  "name": "bFilterEye",
+                  "value": true,
+                  "sourceByteOffset": 672
+                },
+                {
+                  "propertyIndex": 42,
+                  "name": "bFilterConfigID",
+                  "value": true,
+                  "sourceByteOffset": 679
+                },
+                {
+                  "propertyIndex": 43,
+                  "name": "configIds",
+                  "value": [
+                    52700
+                  ],
+                  "sourceByteOffset": 686
+                },
+                {
+                  "propertyIndex": 44,
+                  "name": "bAnd",
+                  "value": true,
+                  "sourceByteOffset": 700
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "eventClass": "AGE::HitTriggerTick",
+          "flags": 0,
+          "conditions": [
+            {
+              "id": 6,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "propertyIndex": 0,
+                  "name": "targetId",
+                  "value": 0,
+                  "sourceByteOffset": 750
+                },
+                {
+                  "propertyIndex": 1,
+                  "name": "objId",
+                  "value": 1,
+                  "sourceByteOffset": 760
+                },
+                {
+                  "propertyIndex": 5,
+                  "name": "lastHit",
+                  "value": true,
+                  "sourceByteOffset": 770
+                },
+                {
+                  "propertyIndex": 14,
+                  "name": "TargetSkillCombine_1",
+                  "value": 5000092,
+                  "sourceByteOffset": 777
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "conditionalRequests": [
+        {
+          "trackId": 5,
+          "flags": 1,
+          "conditions": [
+            {
+              "id": 1,
+              "value": true
+            },
+            {
+              "id": 0,
+              "value": true
+            }
+          ],
+          "startMs": 0,
+          "combineId": 5000091,
+          "targetId": 0,
+          "objId": 1
+        },
+        {
+          "trackId": 7,
+          "flags": 0,
+          "conditions": [
+            {
+              "id": 6,
+              "value": true
+            }
+          ],
+          "startMs": 0,
+          "combineId": 5000092,
+          "targetId": 0,
+          "objId": 1
+        }
+      ]
+    },
+    {
+      "combineId": 50001,
+      "functionType": 0,
+      "parameters": [
+        0,
+        0,
+        10000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "growthGroups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rawDuration": 0,
+      "bAgeImmeExcute": 0,
+      "bAgeImmeStop": 0,
+      "programKey": "fde494898ff0d058",
+      "programSha256": "3c76cff41d48ba599e61be3648addfd0fffbe8b799ac4d55d6ad196517222f88",
+      "declaredActionMs": 1200,
+      "skillFuncInstantTrack": 3,
+      "skillFuncInstantStartMs": 2,
+      "tracks": [
+        {
+          "index": 0,
+          "eventClass": "AGE::FilterTargetType",
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "propertyIndex": 0,
+                  "name": "targetId",
+                  "value": 1,
+                  "sourceByteOffset": 103
+                },
+                {
+                  "propertyIndex": 1,
+                  "name": "bFilterHero",
+                  "value": true,
+                  "sourceByteOffset": 113
+                },
+                {
+                  "propertyIndex": 5,
+                  "name": "bFilterMonsterNonAdvanced",
+                  "value": true,
+                  "sourceByteOffset": 120
+                },
+                {
+                  "propertyIndex": 6,
+                  "name": "bFilterMonsterAdvanced",
+                  "value": true,
+                  "sourceByteOffset": 127
+                },
+                {
+                  "propertyIndex": 7,
+                  "name": "bFilterMonsterSoldier",
+                  "value": true,
+                  "sourceByteOffset": 134
+                },
+                {
+                  "propertyIndex": 8,
+                  "name": "bFilterMonsterCreep",
+                  "value": true,
+                  "sourceByteOffset": 141
+                },
+                {
+                  "propertyIndex": 9,
+                  "name": "bFilterMonsterBoss",
+                  "value": true,
+                  "sourceByteOffset": 148
+                },
+                {
+                  "propertyIndex": 12,
+                  "name": "bFilterOrgan",
+                  "value": true,
+                  "sourceByteOffset": 155
+                },
+                {
+                  "propertyIndex": 13,
+                  "name": "bFilterEye",
+                  "value": true,
+                  "sourceByteOffset": 162
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "eventClass": "AGE::SkillFuncInstant",
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 2,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "eventClass": "AGE::HitTriggerTick",
+          "flags": 0,
+          "conditions": [
+            {
+              "id": 0,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "propertyIndex": 0,
+                  "name": "targetId",
+                  "value": 0,
+                  "sourceByteOffset": 506
+                },
+                {
+                  "propertyIndex": 1,
+                  "name": "objId",
+                  "value": 1,
+                  "sourceByteOffset": 516
+                },
+                {
+                  "propertyIndex": 5,
+                  "name": "lastHit",
+                  "value": true,
+                  "sourceByteOffset": 526
+                },
+                {
+                  "propertyIndex": 14,
+                  "name": "TargetSkillCombine_1",
+                  "value": 50000910,
+                  "sourceByteOffset": 533
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "eventClass": "AGE::FilterTargetType",
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "propertyIndex": 0,
+                  "name": "targetId",
+                  "value": 1,
+                  "sourceByteOffset": 581
+                },
+                {
+                  "propertyIndex": 1,
+                  "name": "bFilterHero",
+                  "value": true,
+                  "sourceByteOffset": 591
+                },
+                {
+                  "propertyIndex": 2,
+                  "name": "bFilterCallActor",
+                  "value": true,
+                  "sourceByteOffset": 598
+                },
+                {
+                  "propertyIndex": 12,
+                  "name": "bFilterOrgan",
+                  "value": true,
+                  "sourceByteOffset": 605
+                },
+                {
+                  "propertyIndex": 13,
+                  "name": "bFilterEye",
+                  "value": true,
+                  "sourceByteOffset": 612
+                },
+                {
+                  "propertyIndex": 42,
+                  "name": "bFilterConfigID",
+                  "value": true,
+                  "sourceByteOffset": 619
+                },
+                {
+                  "propertyIndex": 43,
+                  "name": "configIds",
+                  "value": [
+                    52700
+                  ],
+                  "sourceByteOffset": 626
+                },
+                {
+                  "propertyIndex": 44,
+                  "name": "bAnd",
+                  "value": true,
+                  "sourceByteOffset": 640
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "eventClass": "AGE::HitTriggerTick",
+          "flags": 0,
+          "conditions": [
+            {
+              "id": 5,
+              "value": true
+            }
+          ],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "propertyIndex": 0,
+                  "name": "targetId",
+                  "value": 0,
+                  "sourceByteOffset": 690
+                },
+                {
+                  "propertyIndex": 1,
+                  "name": "objId",
+                  "value": 1,
+                  "sourceByteOffset": 700
+                },
+                {
+                  "propertyIndex": 5,
+                  "name": "lastHit",
+                  "value": true,
+                  "sourceByteOffset": 710
+                },
+                {
+                  "propertyIndex": 14,
+                  "name": "TargetSkillCombine_1",
+                  "value": 50000920,
+                  "sourceByteOffset": 717
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "conditionalRequests": [
+        {
+          "trackId": 4,
+          "flags": 0,
+          "conditions": [
+            {
+              "id": 0,
+              "value": true
+            }
+          ],
+          "startMs": 0,
+          "combineId": 50000910,
+          "targetId": 0,
+          "objId": 1
+        },
+        {
+          "trackId": 6,
+          "flags": 0,
+          "conditions": [
+            {
+              "id": 5,
+              "value": true
+            }
+          ],
+          "startMs": 0,
+          "combineId": 50000920,
+          "targetId": 0,
+          "objId": 1
+        }
+      ]
+    },
+    {
+      "combineId": 5000091,
+      "functionType": 0,
+      "parameters": [
+        1,
+        30,
+        0,
+        0,
+        0,
+        0,
+        18,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "growthGroups": [
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rawDuration": 0,
+      "bAgeImmeExcute": 0,
+      "bAgeImmeStop": 0,
+      "programKey": "eec078779ce0efee",
+      "programSha256": "d112dde717dcc9547a6946ce406b234056b4a4986f07fb6f3f9e3a2d8c9db243",
+      "declaredActionMs": 1200,
+      "skillFuncInstantTrack": 2,
+      "skillFuncInstantStartMs": 2,
+      "tracks": [
+        {
+          "index": 2,
+          "eventClass": "AGE::SkillFuncInstant",
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 2,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        }
+      ],
+      "conditionalRequests": []
+    },
+    {
+      "combineId": 5000092,
+      "functionType": 0,
+      "parameters": [
+        1,
+        80,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "growthGroups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rawDuration": 0,
+      "bAgeImmeExcute": 1,
+      "bAgeImmeStop": 0,
+      "programKey": "eec078779ce0efee",
+      "programSha256": "d112dde717dcc9547a6946ce406b234056b4a4986f07fb6f3f9e3a2d8c9db243",
+      "declaredActionMs": 1200,
+      "skillFuncInstantTrack": 2,
+      "skillFuncInstantStartMs": 2,
+      "tracks": [
+        {
+          "index": 2,
+          "eventClass": "AGE::SkillFuncInstant",
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 2,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        }
+      ],
+      "conditionalRequests": []
+    },
+    {
+      "combineId": 50000910,
+      "functionType": 0,
+      "parameters": [
+        1,
+        30,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "growthGroups": [
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rawDuration": 0,
+      "bAgeImmeExcute": 0,
+      "bAgeImmeStop": 0,
+      "programKey": "3f1a0fb18de120e3",
+      "programSha256": "d112dde717dcc9547a6946ce406b234056b4a4986f07fb6f3f9e3a2d8c9db243",
+      "declaredActionMs": 1200,
+      "skillFuncInstantTrack": 2,
+      "skillFuncInstantStartMs": 2,
+      "tracks": [
+        {
+          "index": 2,
+          "eventClass": "AGE::SkillFuncInstant",
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 2,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        }
+      ],
+      "conditionalRequests": []
+    },
+    {
+      "combineId": 50000920,
+      "functionType": 0,
+      "parameters": [
+        1,
+        80,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "growthGroups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rawDuration": 0,
+      "bAgeImmeExcute": 1,
+      "bAgeImmeStop": 0,
+      "programKey": "3f1a0fb18de120e3",
+      "programSha256": "d112dde717dcc9547a6946ce406b234056b4a4986f07fb6f3f9e3a2d8c9db243",
+      "declaredActionMs": 1200,
+      "skillFuncInstantTrack": 2,
+      "skillFuncInstantStartMs": 2,
+      "tracks": [
+        {
+          "index": 2,
+          "eventClass": "AGE::SkillFuncInstant",
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 2,
+              "durationMs": 0,
+              "properties": []
+            }
+          ]
+        }
+      ],
+      "conditionalRequests": []
+    }
+  ],
+  "filterFixtures": [
+    {
+      "family": 30,
+      "actorType": 0,
+      "cfgId": 169,
+      "preparedSelfAndCandidateSame": true,
+      "matching169920Layers": 0,
+      "selfStageResult": true,
+      "selectedStagesResult": false
+    },
+    {
+      "family": 30,
+      "actorType": 1,
+      "cfgId": 1670,
+      "preparedSelfAndCandidateSame": true,
+      "matching169920Layers": 0,
+      "selfStageResult": true,
+      "selectedStagesResult": false
+    },
+    {
+      "family": 30,
+      "actorType": 1,
+      "cfgId": 52700,
+      "preparedSelfAndCandidateSame": true,
+      "matching169920Layers": 0,
+      "selfStageResult": true,
+      "selectedStagesResult": false
+    },
+    {
+      "family": 80,
+      "actorType": 0,
+      "cfgId": 169,
+      "preparedSelfAndCandidateSame": true,
+      "matching169920Layers": 0,
+      "selfStageResult": true,
+      "selectedStagesResult": false
+    },
+    {
+      "family": 80,
+      "actorType": 1,
+      "cfgId": 1670,
+      "preparedSelfAndCandidateSame": true,
+      "matching169920Layers": 0,
+      "selfStageResult": true,
+      "selectedStagesResult": false
+    },
+    {
+      "family": 80,
+      "actorType": 1,
+      "cfgId": 52700,
+      "preparedSelfAndCandidateSame": true,
+      "matching169920Layers": 0,
+      "selfStageResult": true,
+      "selectedStagesResult": true
+    }
+  ],
+  "primaryTickFixtures": [
+    {
+      "eventFamily": "Tick",
+      "startMs": 0,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 0,
+      "events": []
+    },
+    {
+      "eventFamily": "Tick",
+      "startMs": 0,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 1,
+      "events": []
+    },
+    {
+      "eventFamily": "Tick",
+      "startMs": 0,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 2,
+      "events": []
+    },
+    {
+      "eventFamily": "Tick",
+      "startMs": 0,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 3,
+      "events": [
+        [
+          "enter",
+          3
+        ]
+      ]
+    },
+    {
+      "eventFamily": "Tick",
+      "startMs": 0,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 66,
+      "events": [
+        [
+          "enter",
+          66
+        ]
+      ]
+    }
+  ],
+  "amountFixtures": [
+    {
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "physicalAttackSnapshot": 510,
+      "coefficient": 10000,
+      "rawBaseline": 510
+    },
+    {
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 9999,
+      "baseTermEnabled": true,
+      "selector": 0,
+      "flat": 0,
+      "physicalAttackSnapshot": 510,
+      "coefficient": 10000,
+      "rawBaseline": 510
+    },
+    {
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 100,
+      "baseTermEnabled": true,
+      "selector": 0,
+      "flat": 0,
+      "physicalAttackSnapshot": 333,
+      "coefficient": 16000,
+      "rawBaseline": 532
+    },
+    {
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": true,
+      "selector": 0,
+      "flat": 0,
+      "physicalAttackSnapshot": 420,
+      "coefficient": 10000,
+      "rawBaseline": 420
+    }
+  ],
+  "code": [
+    {
+      "rva": "0x2c559c4",
+      "length": 16384,
+      "bytesHex": "ff8301d1fe6f01a9fa6702a9f85f03a9f65704a9f44f05a9c8ef00b0f30300aa40009052f40302aa2006a072f50301aa08e544f900013fd6880240f9686700b4080d40b9890a40b91f01096be1660054600240f916f200b008fc4439a800183700ac049108004039280100350f000014620a40f903ac0491c84644f96106805200013fd60800403908010034880240f908ad40f909a543b908a143b93f01086b4a0000547fba0039600240f908f84439a800103700940491080040392801003544000014620a40f903940491c84644f94105805200013fd608004039a8070034c8ea00d008f947f9170140f9e80240f9086d42f9002d40f9880240f9090040f901410191283941f900013fd6890240f9e00f00b9285940b91f1100716101005428ad40f9280100b40a0d40b9296141b95f01096ba100005409515c396900003409e55b3929170034600240f909f844396901203708980491170140394902183608f200b0620a40f90320019161058052087544f900013fd60c000014620a40f903980491c84644f98105805200013fd6e80300aa600240f909f844391701403909fe1f3700200191c8f600f0e1330091ff020071f7079f1a086d43f900013fd61f040031e8179f1ae802084a68ba003988f300b0e00313aae10314aa088947f900013fd6600240f908ec4439280218370054049108004039a8020034880240f900ad40f9201300b4090c40b9086141b93f01086ba1120054a8f600b008a940f900013fd60800001268ba00398f000014620a40f903540491c84644f96102805200013fd608004039a8fdff35600240f908ec4439a8000837004c049108004039a802003508000014620a40f9034c0491c84644f92102805200013fd608004039a8010035600240f908ec4439680010370050049106000014620a40f903500491c84644f94102805200013fd608004039c8060034600240f908ec443968000837004c049106000014620a40f9034c0491c84644f92102805200013fd608004039e8010034a80240f9a80100b4090d40b9aa0a40b93f010a6b210100548a0240f98b0a40b91f010aebe8179f1a3f010b6be9179f1a0801090a68ba0039600240f908ec4439680010370050049106000014620a40f903500491c84644f94102805200013fd60800403908090034a80240f9c80800b4090d40b9aa0a40b93f010a6b410800548a0240f91f010aeb210300548b0a40b93f010b6bc10200542800805268ba003939000014a80240f9680100b4080d40b9a90a40b91f01096be100005488f300b0e00313aae10315aae20314aa084947f900013fd688f300b0e00313aae10314aa086147f900013fd627000014cbea00f06b2542f94c5940b94a6105916b0140f99f0500714b018b9a6a0140f9aa0300b44c0d40b96b0940b99f010b6b210300544b4943f94a9946b97f0108ebe8179f1a5f01096be9179f1a0801090a68ba003911000014093943f9e9e8ffb42a0d40b9087946b95f01086b61e8ff54e80240f921410191086d42f9002d40f9080040f9083941f900013fd6e00f00b93affff177fba0039600240f908ec4439a800203700580491080040392801003515000014620a40f903580491c84644f98102805200013fd608004039c8010034880240f900ad40f9600100b4090c40b9086141b93f01086be1000054a8f600d061008052081140f900013fd6400000367fba0039600240f908ec4439a8002837005c0491080040392801003515000014620a40f9035c0491c84644f9a102805200013fd608004039c8010034880240f900ad40f9600100b4090c40b9086141b93f01086be1000054a8f600d041008052081140f900013fd6400000367fba0039600240f908f44439a800303700840491080040392801003517000014620a40f903840491c84644f9c104805200013fd60800403908020034880240f9caea00f008b940f9094540b908a100914a2142f93f010071e9fa00904801889a080140f9000140f9282540f900013fd6400000357fba0039600240f908fc4439a800103700a80491080040392801003513000014620a40f903a80491c84644f94106805200013fd60800403988010034890240f928ad40f9280100b40a0d40b9296141b95f01096ba1000054085140b91f050071410000547fba0039600240f908044539a800003700c80491080040392801003512000014620a40f903c80491c84644f90108805200013fd60800403968010034880240f9094141f9090100b4290d40b90a8942b93f010a6b8100005408214e39480000347fba0039600240f90800c539a800f83700c40491080040392801003518000014620a40f903c40491c84644f9e107805200013fd60800403928020034880240f9004141f9c00100b4090c40b90a8942b93f010a6b41010054085d40b9a9f400b01f050071280080520115881a281542f900013fd6400000367fba0039a80240f9280600b4080d40b9a90a40b91f01096b81020054600240f908f04439680020370070049106000014620a40f903700491c84644f98103805200013fd60800403908010034c8f700b0800240f9e10315aa082147f900013fd6400000367fba0039a80240f9080300b4080d40b9a90a40b91f01096b81020054600240f908f04439680028370074049106000014620a40f903740491c84644f9a103805200013fd60800403908010034c8f700b0800240f9e10315aa082147f900013fd6400000377fba0039600240f908fc4439a800203700b0049108004039280100352f000014620a40f903b00491c84644f98106805200013fd60800403908050034880240f9095940b9a9040035c9ea00d008ad40f9299d47f90a4540b9081540f9290140f95f310071088104910981899a280140f9280100b40a0d40b9290940b95f01096ba1000054084540b91f010071f5079f1a02000014f5031f2a600240f908fc44396800283700b4049106000014620a40f903b40491c84644f9a106805200013fd6080040391f010071e8179f1abf02086b400000547fba0039600240f908fc4439a800303700b80491080040392801003554000014620a40f903b80491c84644f9c106805200013fd608004039a8090034890240f9690900b4280d40b98a0a40b91f010a6be1080054280141f9a80800b40a0d40b9290942b95f01096b21080054096540b929070034f5031faaf7031faa3800805219f200900d00001400400391080040b90923da1a1f01096a2c210054880240f9f7060091b5620091080141f9096540b9ff0209eb020500541a2540f9486b75f8e8feffb44903158b0a0d40b9290940b95f01096b41feff54085940f908feffb409d141393f090071a1fdff54600240f91bdd413909fcc4396900f8370030039106000014620a40f903300391283f44f9e106805200013fd6080040b91f011b6be0fbff54486b75f8600240f9085940f9090045391ad9413989fa0736620a40f903400391283f44f90107805200013fd6cfffff17e8031f2a69ba40393f010071e9079f1a0801090a68ba0039600240f908f04439a800303700780491080040392801003519000014620a40f903780491c84644f9c103805200013fd60800403948020034600240f9880240f909f0c439155d40b96900f83700e002910700001408f20090620a40f903e00291e1038052083d44f900013fd6080040b9bf02086b400000547fba0039600240f908f44439a8000037007c049108004039280100354f000014620a40f9037c0491c84644f90104805200013fd60800403908090034c9ea00d0880240f9292542f90b6105910a5940b9290140f95f0500716a01899a490140f9a90200b42b0d40b94a0940b97f010a6b21020054600240f935f946b908f444396800083700f002910700001408f20090620a40f903f0029121048052083d44f900013fd6080040b9bf02086b60050054880240f909ad40f9e90400b42a0d40b90b6141b95f010b6b6104005422f141b95f0400710b040054c9ea00b0cafa00d029f947f9015d40b9487d44f9290140f9290140f929dd41f9204540f900013fd6080040f9880200b4090d40b90a0840b93f010a6b01020054600240f9151941b909f444396900083700f002910700001408f20090620a40f903f0029121048052083d44f900013fd6080040b9bf02086b400000547fba0039600240f908044539a800183700d0049108004039280100350e000014620a40f903d00491c84644f96108805200013fd608004039e8000034c8f700b0800240f908a947f900013fd6400000367fba003988f30090e00313aae10314aa085947f900013fd688f30090e00313aae10314aa085147f900013fd688f30090e00313aae10314aa087147f900013fd688f30090e00313aae10314aa087947f900013fd688f30090e00313aae10314aa088147f900013fd688f30090e00313aae10314aa089147f900013fd688f30090e00313aae10314aa089947f900013fd688f30090e00313aae10314aa08a147f900013fd688f30090e00313aae10314aa08a947f900013fd6600240f908084539a800303700e00491080040392801003512000014620a40f903e00491c84644f9c109805200013fd60800403968010034890240f9287941f9080100b40a0d40b929f942b95f01096b8100005408bd4339480000347fba0039f44f45a9f65744a9f85f43a9fa6742a9fe6f41a9ff830191c0035fd62800805226ffff17fe4fbfa988f3009029008052f30300aa083147f909b8003900013fd660ba4039fe4fc1a8c0035fd6ff4301d1fe5703a9f44f04a90800eed2f30300aa000040f9ffff01a9f50302aaf40301aae81700f908ec443968003037006004910700001408f20090620a40f903600491084544f9c102805200013fd60800403908030034c9ea00d0880240f9caf300b0293946f900e940f948d547f9210140f9e263009100013fd6e80f40f9680200b4090d40b9eb2340b93f010b6b600a0054aa0240f91f010aeb41020054ac0a40b9e9030b2a7f010c6b800900540d000014600240f9950240f908e444398802003700a0029118000014aa0240f9aa0000b5e82340b9a90a40b91f01096b80070054a082c03cea0f00f9e003823c0a0700b4480d40b90900261e1f01096bc106005449210091e8030aaa2b00001408f20090620a40f903a00291083d44f9e1031f2a00013fd6c8f300d0010040b908f941f9e00315aa00013fd6e80f40f9f50300aa0a0040f9e92340b91f010aeb81000054aa0a40b93f010a6b80030054880100b40a0d40b95f01096b21010054090940b929050071090900b9a1000054090140f9290940f9e00308aa20013fd6a082c03ca80240f90900261ee003823ce80f00f9480100b40a0d40b95f01096b61010054092100912a0140b94a0500112a0100b9e92340b905000014880000b5f3031f2a76000014e8030aaa0a0d40b95f01096b61020054c8f300d00900eed2ff7f00a908a144f9e90b00f9150140f9f50100b4a90e40b90a0940b93f010a6b410100540081c03cf50300f9e083803ca80a40b908050011a80a00b904000014f3031f2a53000014f5031faac9ea00d0880240f9caf300b0293940f900e940f948bd47f9210140f900013fd6140040f9f40500b4880e40b9090840b91f01096b61050054889a40f9280500b4090d40b98a3a41b93f010a6ba10400540aad40f96a0400b44a0d40b90b6141b95f010b6be1030054ea0b40b9bf0208eb610000545f01096b40030054950100b4a80e40b91f010a6b21010054a80a40b908050071a80a00b9a1000054a80240f9080940f9e00315aa00013fd689e20491889a40f92001c03de80300f9e083803c080100b4090d40b90a00261e3f010a6b81000054090940b929050011090900b988f30090083147f9e1030091e2630091e00313aa00013fd668ba4039e00340f91f010071f3079f1a800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e80f40f9a80100b40a0d40b9e92340b95f01096b21010054090940b929050071090900b9a1000054090140f9290940f9e00308aa20013fd6e003132af44f44a9fe5743a9ff430191c0035fd6ff7f00a9ff0b00f9cf48ce97ffff01a9ff1700f9cc48ce97f30300aae0030091b85a039402000014f30300aae0630091b45a0394e00313aac834ce97ff0301d1fe5f01a9f65702a9f44f03a9c8ef0090f30300aa60009052f50302aa2006a072f40301aa08e544f900013fd6880240f9681000b4080d40b9890a40b91f01096be10f0054a80240f9a80f00b4080d40b9a90a40b91f01096b210f0054600240f908f04439a80010370068049108004039480100353500001408f20090620a40f90368049141038052084544f900013fd608004039a8050034a80240f9680500b4090d40b9aa0a40b93f010a6be104005469f900b029612991175d40b9290140f9290140f9205941f9890240f90a0040f936714139483140f900013fd60a0040f9e91e0012482941f9c80200b40b0d40b94a5942b97f010a6b410200543f01166b4002005489f600b0f61e103300410091e1130091e2230091e3330091289946f9f60700b9ff0f00b900013fd6e0070036e80f40b91f050031810000543b0000143f01166b21070054600240f908f04439a8001837006c049108004039480100353700001408f20090620a40f9036c049161038052084544f900013fd608004039e8050034a80240f9a80500b4090d40b9aa0a40b93f010a6b2105005469f900b029612991155d40b9290140f9290140f9205941f9890240f90a0040f934714139483140f900013fd60a0040f9a91e0012482941f9080300b40b0d40b94a5942b97f010a6b810200543f01146be001005489f600b0b41e103300410091e1130091e2230091e3330091289946f9f40700b9ff0f00b900013fd620010036e80f40b91f050031c0000054e0031f2a7fba0039060000143f01146b80ffff5468ba40391f010071e0079f1af44f43a9f65742a9fe5f41a9ff030191c0035fd6fe0f1ef8f44f01a9c8ef0090f30300aa80009052f40301aa2006a07208e544f900013fd6600240f908f4c439a800f8370088049108004039480100350e00001408f20090620a40f903880491e1048052084544f900013fd608004039c8000034a8ef00d0e00314aa080146f900013fd620050036600240f908f84439a8000037008c049108004039480100350e00001408f20090620a40f9038c049101058052084544f900013fd608004039c8000034a8ef00d0e00314aa080546f900013fd6a0020036600240f908f84439a80008370090049108004039480100350f00001408f20090620a40f90390049121058052084544f900013fd608004039e8000034a8ef00d0e00314aa080946f900013fd6400000377fba0039f44f41a9fe0742f8c0035fd6fe5fbda9f65701a9f44f02a9c8ef0090f30300aaa0009052f40301aa2006a07208e544f900013fd6600240f908f44439a80010370080049108004039480100353700001408f20090620a40f90380049141048052084544f900013fd608004039e8050034600240f917f2009009f444398902203708100391150140b969031836620a40f903000391e83e44f96104805200013fd6e80300aa600240f909f44439160140b989022836620a40f903200391e83e44f9a104805200013fd60f000014620a40f903100391e83e44f98104805200013fd6e80300aa600240f909f44439150140b9e9fc1f3708000391160140b9c9fd2f3700200391a8ef0090030040b9e00314aae103152ae203162a08dd44f900013fd6400000377fba0039f44f42a9f65741a9fe5fc3a8c0035fd6fe57bea9f44f01a9c8ef0090f30300aac0009052f40301aa2006a07208e544f900013fd6600240f908e44439a800083700100491080040394801003516000014e8f100f0620a40f90310049121008052084544f900013fd608004039c8010034880240f9095940b9e92f00343f1100712101005409ad40f9e90000b42a0d40b9086141b95f01086b6100005428515c39a82e0035600240f908e44439a800103700140491080040394801003515000014e8f100f0620a40f90314049141008052084544f900013fd608004039a8010034950240f9a85a40b91f11007121010054a8ae40f9082c00b4090d40b9aa6241b93f010a6b812b005408515c39e8100034600240f908e44439a8002037001c049108004039480100350e000014e8f100f0620a40f9031c049181008052084544f900013fd608004039c8000034a8ef00b0e00314aa083d45f900013fd6c028003668b24039a8000034880240f9085940b91f1d007100280054600240f908e84439a800203700380491080040394801003524000014e8f100f0620a40f90338049181018052084544f900013fd60800403988030034880240f9095940b93f09007101030054600240f9086540f909f0443915b146396900083700d0029107000014e8f100f0620a40f903d0029121038052083d44f900013fd668f300f0020040b9632a40b9e00313aae103152a086947f900013fd60800001268ba0039e0220036600240f908e84439a8002837003c049108004039480100350d000014e8f100f0620a40f9033c0491a1018052084544f900013fd608004039a8000034880240f9085940b91f0d007160200054600240f908e84439a80030370040049108004039480100350d000014e8f100f0620a40f903400491c1018052084544f900013fd608004039a8000034880240f9085940b91f2d0071001e005468b64039c8000034a8ef00b0e00314aa08a145f900013fd6201d0037c9ea00b0880240f9292542f90a5940b908610591290140f95f0500711501899aa80240f9081c00b4090d40b9aa0a40b93f010a6b811b0054082d43f9481b00b4600240f908e44439880228370020049118000014600240f908e44439680018370018049107000014e8f100f0620a40f90318049161008052084544f900013fd608004039e8180034a8ae40f908e55b39881800356affff17e8f100f0620a40f903200491a1008052084544f900013fd608004039c8000034a80240f9082d43f9083143391f0d0071c1160054600240f908e44439680030370024049107000014e8f100f0620a40f903240491c1008052084544f900013fd608004039c8000034a80240f9082d43f9083143391f0d007180140054600240f908e4c4396800f8370028049107000014e8f100f0620a40f903280491e1008052084544f900013fd60800403928010034880240f9095940b93f050071a1000054086540f908c945391f050071e0110054600240f908e8443968000037002c049107000014e8f100f0620a40f9032c049101018052084544f900013fd60800403988010034880240f9095940b93f05007101010054086540f909c945393f0900718100005408a940f908054439e80e0034600240f908e84439680008370030049107000014e8f100f0620a40f90330049121018052084544f900013fd60800403988010034880240f9095940b93f05007101010054086540f909c945393f0900718100005408a940f908054439e80b0035600240f908e84439680010370034049107000014e8f100f0620a40f90334049141018052084544f900013fd60800403928010034880240f9095940b93f050071a1000054086540f908c945391f0d007140090054600240f908e844396800183700b0029107000014e8f100f0620a40f903b0029161018052083d44f900013fd6080040b91f0500714b020054600240f908e844396800183700b0029107000014e8f100f0620a40f903b0029161018052083d44f900013fd6a80240f9090080b9082d43f9083943392825c89a68050037600240f908e8c4396800f8370044049107000014e8f100f0620a40f903440491e1018052084544f900013fd60800403928010034880240f9095940b93f050071a1000054086540f908c945391f190071c0020054600240f908ec4439680000370048049107000014e8f100f0620a40f90348049101028052084544f900013fd60800403948010034880240f9095940b93f050071c1000054086540f908c945391f1d0071410000547fba0039f44f41a9fe57c2a8c0035fd67f040071ab0000546824c11a6800003620008052c0035fd64824c11a1f010072e8179f1a5f040071e0b3881ac0035fd6fe0f1ef8f44f01a9f30300aa000040f9f40301aa08004539a800083700bc0491080040394801003543000014e8f100f0620a40f903bc049121078052084544f900013fd60800403968070034600240f908004539680010370050039107000014e8f100f0620a40f90350039141078052083d44f900013fd6080040b91f050071ab050054600240f908004539680010370050039107000014e8f100f0620a40f90350039141078052083d44f900013fd6080040b91fcd0071ec030054880240f9600240f908c540f90900453914210491690010370050039107000014e8f100f0620a40f90350039141078052083d44f900013fd6080080b9090680520951099b200d40f9800100b4090680520851099b090c40b9082140b93f01086bc100005468f300b0089545f900013fd64000f8367fba0039f44f41a9fe0742f8c0035fd6fe0f1ef8f44f01a9f30300aa000040f9f40301aa08004539a800183700c00491080040394801003526000014e8f100f0620a40f903c0049161078052084544f900013fd608004039c8030034880240f908c540f9002540f9400100b4090c40b9085140b93f01086bc1000054080040f9083540f900013fd6f403002a0200001434008052600240f908004539680020370060039107000014e8f100f0620a40f90360039181078052083d44f900013fd6080040b99f02086b400000547fba0039f44f41a9fe0742f8c0035fd6ff0301d1fe5702a9f44f03a9f30300aa000040f9f40301aa08004539a800283700700391080040b94801f83652000014e8f100f0620a40f903700391a1078052083d44f900013fd6080040b94809f837600240f908004539680028370070039107000014e8f100f0620a40f903700391a1078052083d44f900013fd6080040b91f3d00718c070054600240f90900eed2880240f9ffff00a90a004539e90f00f914b940f96a0028370070039107000014e8f100f0620a40f903700391083d44f9a107805200013fd6080040b9c9f300b00a0380520a510a9b299144f91f4100714a0103914831899a140140f9740000b5090940b9090400340081c03cf40700f9e003813c940300b4880e40b91500261e1f01156b810000548922412929050011890a00b91f01156b0101005468f300f0800e40f9088942f900013fd61f0400714b0000547fba0039880e40b91f01156b21010054880a40b908050071880a00b9a1000054880240f9080940f9e00314aa00013fd6f44f43a9fe5742a9ff030191c0035fd60945ce97f30300aae0230091b3bdff97e00313aa0931ce97ff0301d1fe5f01a9f65702a9f44f03a9f30300aa000040f9f40301aaf6f100f008f84439a8002837009c049108004039280100353d000014620a40f9039c0491c84644f9a105805200013fd608004039c8060034600240f908f844396805303700a00191081c40b908060034c9ea00b0880240f9f70314aa29c946f90a5940b908610591290140f95f1100710901899a280140f9080300b40a0d40b9f70314aa290940b95f01096b61020054093943f9c90000b4290d40b9f70314aa0a7946b93f010a6b80010054092d5c39f70314aa29010034092d43f9f70314aac90000b4290d40b90a6146b9086119913f010a6b1701949a600240f908f84439a801303715a0019112000014e8f100f0620a40f903a00191c1058052087544f900013fd6081c40b948faff35f5031f2a15000014e8f100f0620a40f903a00191c1058052087544f900013fd6f50300aae80240f9c9ef00f00041019128e946f900013fd6c8f600b0e00f00b9e1330091e00315aa086d43f900013fd61f040031f5179f1a600240f908f8c439a800f83700a0049108004039280100353a000014620a40f903a00491c84644f9e105805200013fd60800403968060034600240f908fc44390805003700200291081c40b9a8050034c9ea00b0880240f929c946f90b6105910a5940b9290140f95f1100716a01899a490140f9a90200b42b0d40b94a0940b97f010a6b210200542a3943f9aa0000b44a0d40b92b7946b95f010b6b600100542a2d5c392a0100342a2d43f9ea0000b4480d40b92a6146b9296119911f010a6b2801949a080140f9600240f91441019109fc4439a90100370120029112000014e8f100f0620a40f9032002910106805208ad44f900013fd6081c40b9a8faff35f4031f2a0d000014e8f100f0620a40f9032002910106805208ad44f900013fd6e10300aa28fc00f0e00314aa083545f900013fd614000052600240f908fc44398801083700a404910800403908020034a802140a480000367fba0039f44f43a9f65742a9fe5f41a9ff030191c0035fd6620a40f903a40491c84644f92106805200013fd60800403948feff35a802142a48fe0737f2ffff17fe0f1ef8f44f01a9f30300aa000040f9f40301aa08004539680030370080039107000014e8f100f0620a40f903800391c1078052083d44f900013fd6080040b91f050071cb020054a8ef00b0e00314aa083946f900013fd6680240f9f403002a09014539690030370081039108000014e9f100f0620a40f903810391e00308aac1078052293d44f920013fd6080040b99f02086be8179f1a68ba0039f44f41a9fe0742f8c0035fd6fe0f1ef8f44f01a9f30300aa000040f9f40301aa08044539a800083700cc0491080040394801003538000014e8f100f0620a40f903cc049121088052084544f900013fd60800403908060034890240f9c90500b4280d40b98a0a40b91f010a6b41050054285940b92a5140b91f110071ea0f00b96101005428ad40f9280100b40a0d40b9296141b95f01096ba100005409515c396900003409e55b39c9030034c8ea00b0e9fb00d0e1330091080540f9080140f9002540f928f546f900013fd6200200b4e80300aa600240f90904453914a14539690010370090039107000014e8f100f0620a40f90390039141088052083d44f900013fd6080040b91f01146b400000547fba0039f44f41a9fe0742f8c0035fd6093943f949fcffb42a0d40b9087946b95f01086bc1fbff54285140b9e80f00b9dbffff17fe0f1df8f65701a9f44f02a9a8ef00f0f30300aae0009052f40301aa2006a07208e544f900013fd6600240f908044539a800303700d40491080040394801003537000014e8f100f0620a40f903d40491c1088052084544f900013fd608004039e8050034600240f9080845396800003708d0039109000014e8f100f0620a40f903d0039101098052083d44f900013fd6e80300aa600240f90904c539150140b96900f83708c0039109000014e8f100f0620a40f903c00391e1088052083d44f900013fd6e80300aa600240f909084539160140b96900083700e0039107000014e8f100d0620a40f903e0039121098052083d44f900013fd688ef00d0030040b9e00314aae103152ae203162a08ad44f900013fd6400000377fba0039f44f42a9f65741a9fe0743f8c0035fd6ffc301d1fd7b01a9fc6f02a9fa6703a9f85f04a9f65705a9f44f06a9280040f9881500b4080d40b9f40301aa290840b91f01096be1140054f30300aa000040f908084539a800103700d8049108004039480100359f000014e8f100d0620a40f903d8049141098052084544f900013fd608004039e8120034600240f9f5f100d009084539a901203708f00391160140b989022836620a40f903000491a83e44f9a109805200013fd6e80300aa600240f9090845390c000014620a40f903f00391a83e44f98109805200013fd6e80300aa600240f909084539160140b9c9fd2f3708000491080140b9e80f00b96900183700dc049107000014e8f100d0620a40f903dc049161098052084544f900013fd648f900f00861299109004039170140f9e80240f9490a0034890240f90a09805208c541f9295d40b91f2003d529210a9b8a1c835234010a8b8a18835238010a8b28e958b91f0100710803949a0a0140b9e8179f1a6a0b00340a1583520b1d83523a010a8b0a198352f9031faa3b010b8b3c010a8b1d03805215fb009009000014680340b9390700911f0100710803949a090140b9e8179f1a3f0309eb2209005468000036ea03192a04000014890340f9297979b82a01190b4b7dbd9b490340f92b696bf8ebfdffb4ea030a2a6b0d40b91f2003d54a251d9b4a0940b97f010a6b01fdff5468000036e803192a04000014880340f9087979b80801190b087dbd9bea0240f940e941f9286968f8016540b9a81244f900013fd6080040f928fbffb4090d40b90a0840b93f010a6ba1faff5496000034092148b9df02096b00040054e90f40b9e9f9ff34082548b9e90f40b93f01086b61f9ff5419000014890240f90afb009000e941f9216540b9481144f900013fd6080040f9480200b4090d40b90a0840b93f010a6bc1010054b6000034082148b9df02086b410000547fba0039e80f40b9e8000034080040f9e90f40b9082548b93f01086b410000547fba0039f44f46a9f65745a9f85f44a9fa6743a9fc6f42a9fd7b41a9ffc30191c0035fd6fe57bea9f44f01a9f50300aaf30300aaf40303aaa00e41f8610200f9620a00b91f0003eba0020054800100b4080c40b9691a40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd608f00090e00315aa084143f9f40100b4e10314aa00013fd6880e40b906000014b40100b4880e40b9691a40b91f01096b20010054681a00b9880a40b908050011880a00b904000014e1031faa00013fd67f1a00b9f44f41a9fe57c2a8c0035fd6fe4fbfa9f30300aae80300aa600e41f8800100b4090c40b9081940b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd67f7e00a97f0a00f9fe4fc1a8c0035fd67f7e00a97f0a00f97a42ce97fe4fbfa9f30300aae80300aa600e41f8800100b4090c40b9081940b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd67f7e00a97f0a00f9fe4fc1a8c0035fd67f7e00a97f0a00f96342ce97ff0301d1fe0b00f9f65702a9f44f03a936080190c03243f9c00c00b5002d8052c3b7639408ed0090f30300aa086146f9080100b48123fff0e00313aa21282d91e2031faae3031faa040d805200013fd628eb0090c9f20090d33203f9084d43f929f942f968b200f920013fd6680240f9e10300aae00313aae2031f2a080940f900013fd600108052a9b7639401ed009021403091694ecc97c8ef00f0e121ff90f40300aa00400091216c1e91082d45f900013fd6e8ef0090e00314aaa1068052081d47f900013fd6e8c900f0e003009108410991ff0b00b9e80300f93f4ecc97e8c900f008610b91e80300f9e00300913a4ecc97e8c900f008a11691e80300f9e0030091354ecc970002805288b7639408ed0090f50300aa08c145f9880000b4e1030091e00315aa00013fd6a80a40b9c9ef00f080820091f50f00f908050011292941f9a80a00b9e163009120013fd6e00f40f9200100b4080840b9080500511f010071080800b98c000054080040f9080540f900013fd6e00300910a57dc9728008052e00313aae10314aa884a00b9680240f9086140f900013fd6680240f9e00313aa080d40f900013fd6c03243f9f44f43a9f65742a9fe0b40f9ff030191c0035fd6f141ce97f30300aae06300912d27fd970c000014f30300aae0030091e44cdc97e00313aaed2dce97f30300aae0030091784adc97e00313aae82dce97f30300aae0030091e756dc97e00313aae32dce9728080190003143f9c0035fd668f300d001bd47f920001fd6fe0f1ef8f44f01a968f300d0f30300aa08b947f900013fd688f800f0f40300aa082146f900013fd6a0010036c8ea009089fa00d061d20091e20314aae30313aa08bd41f9f44f41a9080140f924c947f9000140f9fe0742f880001fd6f44f41a9fe0742f8c0035fd668f300d001c547f920001fd6083440b948010034c9ea00908afa00d0e20301aae103082a29bd41f943d147f9290140f9200140f960001fd6c0035fd668f300d002cd47f940001fd6013440b901010034c8ea009089fa00d008bd41f922d947f9080140f9000140f940001fd6c0035fd668f300d001d547f920001fd6003440b9c0035fd668f300d001dd47f920001fd6fe0f1ef8f44f01a9a8ef00d0f40300aa20008052f30301aa2006a07208e544f900013fd668f300d080e20091e10313aa081147f900013fd6c8f20090e00314aae10313aaf44f41a9020543f9fe0742f840001fd668f300d002e547f940001fd608cc407900050832c0035fd668f300d002ed47f940001fd6fe4fbfa9a8f20090f30300aa083545f900013fd668f300d060e20091e10300aa022147f9fe4fc1a840001fd668f300d001f547f920001fd6fe4fbfa9a8f20090f30300aa083d45f900013fd668f300d060e20091012947f9fe4fc1a820001fd668f300d001fd47f920001fd668f300d000e00091011947f920001fd668f300f0010540f920001fd6fe0f1ef8f44f01a9f30300aa0a6df79728d500b008e10991680200f9e00313aa654dcc97c8d600b07ffe04a908011691680200f90800eed2682e00f9e00313aa5d4dcc97f44f41a9fe0742f8c0035fd6f40300aa60e20091cafeff97e00313aacc05f997e00314aa442dce97f40300aae00313aa246df797e00314aa3f2dce97fe0f1ef8f44f01a9a8f20090f30301aaf40300aa081d45f900013fd668f300d080e20091e10313aae30314aaf44f41a9e2031f2a04b147f9fe0742f880001fd668f300f0020d40f940001fd6080840f9081c00f9c0035fd668f300f0011540f920001fd668f300d000e00091034147f960001fd668f300f0031d40f960001fd6fe0f1ef8f44f01a9c8d600b0f30300aa08011691080000f9274dcc97f40313aa808e44f8800100b4080c40b9695240b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e00313aa9f7e00a99f0a00f9f44f41a9fe0742f88a05f9179f7e00a99f0a00f9fc40ce97f40300aa60e2009180feff97e00313aa8205f997e00314aaf540ce97fe4fbfa9f30300aad9ffff97e00313aafe4fc1a8e8b66314fe57bea9f44f01a968ea00f0f403012af30300aa08a13c91080000f9e1000037c8d600b0f50313aa08a11991a88603f8140310371e00001460ea00f0e104805200a03c91e2031f2ae04ccc9780ea009000c00291600200f901058052e2031f2ada4ccc97c8d600b0f50313aa08a11991a88603f8f4001037c0d600b0a18e815200a01991e2031f2ad04ccc970800001400e4006f600203ad600202ad600201ad600200ade00313aa000a0094f44f41a9fe57c2a8c0035fd601000014f40300aa608201912593e99760820091bf7e00a9bf0a00f96ff2ff97e00313aa970a6394e00314aaba2cce97f40300aae00313aa4a066394e00314aab52cce97fe0f1bf8fa6701a9f85f02a9f65703a9f44f04a9f30300aa081c40b995f800f068030034f6031faaf7031faad8f100f0080000149f7e00a9f70600919f0a00f9d6a20091681e40b9ff0208eb020200547a0240f908c345f95903168b34230091e00314aa00013fd63f2700b9282340b928feff344803168b3f2300b900210091a81a47f900013fd6ebffff177f1e00b9681a40b9a8000034a81a47f97f1a00b9e00313aa00013fd67f7e00a97f0a00f9f44f44a9f65743a9f85f42a9fa6741a9fe0745f8c0035fd67f7e00a97f0a00f97b40ce973fff00a93f0f00f97840ce97fe0f1ef8f44f01a9140801f0800641f9000400b5002d8052dab5639408ed0090f30300aa086146f9080100b4e11fff90e00313aa21980791e2031faae3031faa0410805200013fd608eb00f029fd0090930601f9081146f9296942f968b200f920013fd6680240f9e10300aae00313aae2031f2a080940f900013fd6680240f9e00313aa080d40f900013fd6800641f9f44f41a9fe0742f8c0035fd6080801f0000541f9c0035fd668f300f0012940f920001fd6fe57bea9f44f01a9f50300aaf30300aaf40303aaa00e42f8a1021ff8a2821fb81f0003eba0020054800100b4080c40b9692a40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd608f00090e00315aa084143f9f40100b4e10314aa00013fd6880e40b906000014b40100b4880e40b9692a40b91f01096b20010054682a00b9880a40b908050011880a00b904000014e1031faa00013fd67f2a00b9f44f41a9fe57c2a8c0035fd6ffc300d1fe4f02a908f00090f30300aa0900ecd2e0030091ff0b00b9084143f9e90b00f900013fd668f300f0e003c03de90b40f9e00313aa084940f96082833c692600f900013fd6fe4f42a9ffc30091c0035fd6ff0301d1fe5702a9f44f03a9f40300aaf30300aa15f00090800e42f89f021ff89f821fb8a00200b4080c40b9692a40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6a84243f9e00314aae1031faa00013fd6e90b40f90800ecd27f2a00b928ed40b3020000140800ecd2a94243f9e0030091e1031faaff0b00b9e80b00f920013fd628f100d0e003c03de90b40f9608201917f7e05a908fd47f96082833c692600f900013fd6f44f43a9fe5742a9ff030191c0035fd668f300f0014140f920001fd6ff0301d1fe5702a9f44f03a9081840b9a8000034f44f43a9fe5742a9ff030191c0035fd6f30300aa000840f908f04a39a800103700700791080040b948010035f5ffff17e8f100d0621240f903700791410c8052083d44f900013fd6080040b9a8fdff34681e40f968fdffb4097141f929fdffb42a0d40b90be942b95f010b6ba1fcff5429c940b969fcff34082941f9caf300900b0380523f41007108b940f94a9144f91f2003d528210b9b0801039108318a9a140140f9740000b5090940b9a9faff340081c03cf40700f9e003813c34faffb4880e40b91500261e1f01156b810000548922412929050011890a00b91f01156b6101005488924239e800003480f20091080040f9080940f900013fd6e803002a02000014881240b9685a00b9880e40b91f01156b61f7ff54880a40b908050071880a00b9e1f6ff54880240f9080940f9e00314aa00013fd6b2ffff177e3fce97f30300aae023009128b8ff97e00313aa7e2bce97fe0f1ff8081840b9e1000034e8000035080840f909fdca398901f837004108911700001488000034e0031f2afe0741f8c0035fd6080840f909f94a392901103700e107910e000014e9f100b0021040f903410891e00308aae10f805206000014e9f100b0021040f903e10791e00308aa410e8052293d44f920013fd6000040b9fe0741f8c0035fd6fe0f1ff8081840b9e1000034e8000035080840f909014b3989010037005108911700001488000034e0031f2afe0741f8c0035fd6080840f909f94a392901183700f107910e000014e9f100b0021040f903510891e00308aa0110805206000014e9f100b0021040f903f10791e00308aa610e8052293d44f920013fd6000040b9fe0741f8c0035fd6ff8300d1fe0b00f921010034081840b928010035080840f909014b39e901083708410491000140f91b000014081840b9a8000034e0031faae8030091ff7f00a915000014080840f909f94a3929012037000d4ff810000014e9f100b0021040f903410491e00308aa2110805206000014e9f100b0021040f903c10391e00308aa810e8052295d44f920013fd6e80300aa000040f9010540f9fe0b40f9ff830091c0035fd6fe0f1ff8081840b9e1000034e8000035080840f909fd4a3989013037003108911700001488000034e0031f2afe0741f8c0035fd6080840f909f94a392901083700d107910e000014e9f100b0021040f903310891e00308aac10f805206000014e9f100b0021040f903d10791e00308aa210e8052293d44f920013fd6000040b9fe0741f8c0035fd6fe0f1ff8081840b9a100003448010034e0031f2afe0741f8c0035fd668010034080840f909754439a9012837002504911e000014080840f909014b39c901183700410a9119000014080840f909f94a39e9013037002d0a9114000014e9f100b0021040f903250491e00308aaa10380520c000014e9f100b0021040f903410a91e00308aa6110805206000014e9f100b0021040f9032d0a91e00308aac10e8052294544f920013fd6080040391f010071e0079f1afe0741f8c0035fd6fe0f1ff8081840b9e1000034e8000035080840f909014b398901283700490a911700001488000034e0031f2afe0741f8c0035fd6080840f909fd4a392901003700350a910e000014e9f100b0021040f903490a91e00308aaa110805206000014e9f100b0021040f903350a91e00308aa010f8052294544f920013fd6080040391f010071e0079f1afe0741f8c0035fd6fe0f1ff8081840b9e1000034e8000035080840f909014b398901203700450a911700001488000034e0031f2afe0741f8c0035fd6080840f909f9ca392901f83700310a910e000014e9f100b0021040f903450a91e00308aa8110805206000014e9f100b0021040f903310a91e00308aae10e8052294544f920013fd6080040391f010071e0079f1afe0741f8c0035fd6fe0f1ff8081840b9e1000034e8000035080840f909014b398901303700610891170000148800003400008012fe0741f8c0035fd6080840f909fd4a3929010837000108910e000014e9f100b0021040f903610891e00308aac110805206000014e9f100b0021040f903010891e00308aa210f8052293d44f920013fd6000040b9fe0741f8c0035fd6fe0f1ff8081840b9e1000034e8000035080840f90901cb398901f837007108911700001488000034e0031f2afe0741f8c0035fd6080840f909fd4a3929011837001108910e000014e9f100b0021040f903710891e00308aae110805206000014e9f100b0021040f903110891e00308aa610f8052293d44f920013fd6000040b9fe0741f8c0035fd6fe0f1ff8081840b9e1000034e8000035080840f909014b3989011037003d0a91170000148800003420008052fe0741f8c0035fd6080840f909f94a392901283700290a910e000014e9f100b0021040f9033d0a91e00308aa4110805206000014e9f100b0021040f903290a91e00308aaa10e8052294544f920013fd6080040391f010071e0079f1afe0741f8c0035fd6ffc301d1fe6f02a9fa6703a9f85f04a9f65705a9f44f06a9081c40f9f30307aaf803062af40300aaf90305aafa0304aaf50303aaf70302aa097141f9f60301aa690e00b4290d40b908e942b93f01086be10d005468f300d0e00314aae103182a088940f900013fd61f0400710b0d0054a8f300f0e103002a600240f908f941f900013fd6080040f9280c00b4080d40b9fb0300aa090840b91f01096b810b005468f300d0e00314aae103182a089140f900013fd61f080071800500541f04007160010054400a0035680340f9094942b909020034083541f9095140b929020034091940f9290540790f000014680340f9094942b929010034083541f9095140b929060034091940f9290540792f0000140841099107000014084109912e000014e9031faa080940f90a03805228210a9bc9f700b0000140f928fd41f900013fd6881e40f909304039087141f9095102390934403909550239090840b90a0040f9099100b90a4500f9680340f9094942b9e9000034083541f9095140b9c9000034091940f929054079040000140841099105000014e9031faa080940f90a03805228210a9b891e40f9080140f9297141f90a6149f8084940f92ae109f8284d00f913000014e9031faa080940f90a03805228210a9bc9f700b0000140f928fd41f900013fd6881e40f909304039087141f9095102390934403909550239090840b90a0040f9099100b90a4500f988f800f0e0031faa098d43f9e823009120013fd6db0240f9e00740f9683340f9696b40b91f0100ebc1000054ea1340b93f010a6b61000054e00308aa19000014a80100b40a0d40b95f01096b41010054090940b929050071090900b9c1000054090140f9290940f9e00308aa20013fd6e00740f9e003c13c603300f96083863c000100b4080c40b90900261e1f01096b81000054080840b908050011080800b9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd688f800f0e0031faa097541f9e823009120013fd6c80240f9e00740f91b3140f9680741f9691342b91f0100ebc1000054ea1340b93f010a6b61000054e00308aa19000014a80100b40a0d40b95f01096b41010054090940b929050071090900b9c1000054090140f9290940f9e00308aa20013fd6e00740f9e003c13c600701f96087803d000100b4080c40b90900261e1f01096b81000054080840b908050011080800b9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6",
+      "sha256": "dd23ca2b3dea012cee62059e324f8e115c5fd5be13cf2c28e5399ebaa4f5abe1"
+    },
+    {
+      "rva": "0x3603df0",
+      "length": 60,
+      "bytesHex": "090040f92a0040b90b1c40b94b010034e80300aae0031faa2b7960b87f010a6bc00000540b1d40b9000400911f000beb43ffff5400008012c0035fd6",
+      "sha256": "d5e2b654191cb06d1e816d08600c7643ac36d91334818d3a35e85b16178b66aa"
+    },
+    {
+      "rva": "0x2d1f39c",
+      "length": 916,
+      "bytesHex": "ff8301d1fe1300f9f85f03a9f65704a9f44f05a9081840b9f303012af50300aa16700091097d1e5369000035e80316aa02000014c80240f9080140f9083140b91f01136bcc190054f40315aa970e45f888025cf8ea0e40f90bad41394a0940f958a941396b0f003449000034d60240f9c00240f9a96e40b90a3040b95f01136b6a0000543f010a6bcd000054eb2241b97f010a6b4c0600547f01136b0c0600547804003408b1413928040034c8e900b00900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00317aa2200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9080040f9e10314aa085940f900013fd648f500d0a0d20091e10316aa08a544f900013fd6c00240f9a96e40b90a3040b9083440b908010a0b1f01136b2a0e00543f01086bec0d005448f500d0b7d20091e00317aae10316aa08dd44f900013fd61f040031e00c005498040034a80a40f908b1413928040034c8e900b0b82a40f90900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00318aa4200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9e10314aa080040f9086140f900013fd648f500d0e00317aae10316aa08b544f900013fd63600001449000034d60240f9c00240f9093040b93f01136b8a000054aa6e40b95f01096bcd000054ea2241b95f01096b8c0500545f01136b4c0500547804003408b1413928040034c8e900b00900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00317aa6200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9080040f9e10314aa085940f900013fd628008052a8f20139a83640b9093900123f05007121020054a98e43f8087d1e531f010071a802899a000140f9083040b91f01136b8d000054890240f9292141b93301130b090040f96202084be10314aa286940f900013fd6f44f45a9f65744a9f85f43a9fe1340f9ff830191c0035fd6",
+      "sha256": "b89e0617b8319f8104c7f90c77be7af582c997cfa6dfb792ea5b60604fcbdbc0"
+    }
+  ],
+  "conclusion": {
+    "primary": "50000/500009/50001 physicalfunc0 selector0 flat0 Param2=10000,allotherparameters0. Normalpremodifierbaseline AD*preparedCoefficient/10000;Param9=0 meansnoD4/property36term. Hero source-ramp canmodifycoefficientbeforethiscalculator.",
+    "secondary": "Additionalphysicalfunction0packets,notcontroldebuffsorprimaryADedits.5000091selector1/flat30/Param6=18/Param7=3;50000910selector1/flat30;both30rowshaveParam1growthgroup3;5000092and50000920selector1/flat80only. Do notadmitbare30percentwithoutgrowthgroup3andoptionaltermconsumers.",
+    "ordinaryEligibility": "WholeFilterTargetTypeaggregateoriginalcode withselectedliteralflags/defaults rejectsordinaryActorType0hero andActorType1/staticMonsterType1laneunitforbothsecondaryfilterfamilies.80familypositivecontroladmitsresolvedconfig52700type1;noordinaryminionIDremapto52700isassumed.",
+    "startup": "Allprimaryrowsimmediate0;SkillFuncInstantauthored2,freshcurrent2waits,current3executes. Supportedcontextoverride0 andfreshActionborninsnapshotwaitnextnormalmanagerpass.80secondaryrowsimmediate1 canreceivecompletecurrentFrameSynchr58 beforemanagerinsertion;notparentovershoot.",
+    "ordering": "Tracks arevisitedauthoredorder,buttime0secondaryconditionalTickcanrunbeforeprimaryTick2iffirstpositivepass<=2;noautomaticinstantimpactHPcommit.",
+    "conditionalRequests": "Primary50000/500009 target5000091/92;50001target50000910/20.FullIDsretained."
+  },
+  "fixtureContract": {
+    "filterOriginalWholeAggregate": true,
+    "filterOriginalCategoryAndVectorSearch": true,
+    "filterStubs": [
+      "debugno-op",
+      "family80contextconfig-remapperreturns explicitpreparedresolvedcfgId"
+    ],
+    "preparedFlags": "Literal sourceflags,no referenceoverrides;default111/112true,dc/ec\u22121,f43,otherflags0;validpreparedactor/controller/static/gen;emptyglobalfallbackhandles",
+    "amountOriginalCompleteCalculator": true,
+    "amountOptionalInputs": "Preparednormalnooptionalterms;getterinputs explicit;coefficient/D4varied",
+    "targetCalls": 0
+  },
+  "limits": [
+    "Not finalHPdamage:armor/protection/ramp/cancel/critical/shield/category/output/recipient pipeline remainsseparate.",
+    "Onlyordinarytype0hero/type1staticMonsterType1laneunitnarroweligibilityadmitted;othermonsters/summons/configoverridesunclaimed.",
+    "Actionduration/manageractualdriver,clock/rate,rootimmediateflaginstallationandcontextoverridearecalleradmissions.",
+    "Conditionalrequestdoesnotestablishacceptedtarget/combineapplication."
+  ]
+}

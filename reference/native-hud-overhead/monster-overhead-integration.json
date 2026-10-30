@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "sourceVersion": "12.1.1.6",
+  "authority": "Additive prepared monster HUD production integration snapshot and explicit battlefield-only historical supersession. Source proofs remain immutable.",
+  "dependencies": [
+    {
+      "name": "historicalJungleIntegration",
+      "path": "public/reference/native-entities/jungle-alternate-integration.json",
+      "sha256": "0da78eb448cda8ffa415c76e1b93420b56d1b46f649077deaeb8953db22f1826"
+    },
+    {
+      "name": "monsterInputs",
+      "path": "public/reference/native-hud-overhead/monster-policy.json",
+      "sha256": "539ae851e6dbcec66afc756e0e4fa45a6518e6b14a381934dc1111cce4eb03b2"
+    },
+    {
+      "name": "monsterGeometry",
+      "path": "public/reference/native-hud-overhead/monster-sprite-mesh.json",
+      "sha256": "13f21c3538b81eaa7d2e7d1770cc8ff65e45136832830b5d3a993998a34456cd"
+    },
+    {
+      "name": "currentTriangleTemplate",
+      "path": "public/reference/native-hud-overhead/monster-sprite-template-current.json",
+      "sha256": "b6cc0c1f61bb4a86de5c268576c04d781581240b957aca7f5fd4eebca5b4443e"
+    },
+    {
+      "name": "currentMode",
+      "path": "public/reference/native-hud-overhead/monster-mode-current.json",
+      "sha256": "5a6b3dffd6cd028f7e547bf466a67a253d8e0084f861a9919092ae343517b5ce"
+    }
+  ],
+  "historicalJungleDependenciesUnchanged": [
+    {
+      "name": "primaryAssets",
+      "path": "public/reference/native-entities/jungle-assets.json",
+      "sha256": "bd18c49f00b3578914d543f0275f2ebc287613d6da3e4a0b14849192bd117270"
+    },
+    {
+      "name": "effectMaterials",
+      "path": "public/reference/native-entities/jungle-effect-materials.json",
+      "sha256": "618a4483115db5420af27486e35e63b3bab85e634284b343d244725c71bde548"
+    },
+    {
+      "name": "effectUniformLayout",
+      "path": "public/reference/native-entities/jungle-effect-uniform-layout.json",
+      "sha256": "7bcbed63f2fbae3aa540dd2bd345728dec9516dad2155c2439ffcbbf1093fa9c"
+    },
+    {
+      "name": "alternateConfigured",
+      "path": "public/reference/native-jungle-config/alternate/configured-actors.json",
+      "sha256": "c7dab32be7e89a496c7be545262054fb3d0c08f47080b0214ee8c007b4854ba8"
+    },
+    {
+      "name": "alternateAssets",
+      "path": "public/reference/native-entities/jungle-alternate-assets.json",
+      "sha256": "dacde46f32ff2d18ed19c5b83ed79667a0a3eb91a5f391fcc8c7593ac20f6f57"
+    },
+    {
+      "name": "alternateManifest",
+      "path": "public/assets/native/jungle-alternate/manifest.json",
+      "sha256": "5aa0e490deb512dbe21a5a8ce7776bfeb2c1e27ad30de09777c7b759babe0f1d"
+    },
+    {
+      "name": "currentMapSelection",
+      "path": "public/reference/native-jungle-config/current-map-selection.json",
+      "sha256": "97c3bb74206318899a7a12799d0ee73827d7389dc27f347a3be3cc12aff486c3"
+    }
+  ],
+  "historicalConsumersUnchanged": [
+    {
+      "role": "registry",
+      "path": "src/native-jungle-configured-registry.ts",
+      "sha256": "00b5d97bf55456a8ed2755d98de5c85a51228ae66cd329dd9ca5955815268ea5"
+    },
+    {
+      "role": "configured",
+      "path": "src/native-jungle-configured.ts",
+      "sha256": "28a2b41bcb85d75851fcffd57f1ebb24481395d8d9aeffd3c2de4a67ca2b2c83"
+    },
+    {
+      "role": "loader",
+      "path": "src/native-jungle.ts",
+      "sha256": "b1edc88e2248bfa8f16471798163e21a64f669418411fcbf1b2cd67e324aa0d5"
+    },
+    {
+      "role": "game",
+      "path": "src/game.ts",
+      "sha256": "2a5606188f981fe3e9fced47167ee9f62f730b4412e807103b37c0b1e062c8c2"
+    },
+    {
+      "role": "eligibility",
+      "path": "src/native-jungle-hou-yi-16930-eligibility.ts",
+      "sha256": "b23110352a1ebe4f63e3d697fb980a8e45be22ff7fe8a28366add8d73365e3c2"
+    },
+    {
+      "role": "effects",
+      "path": "src/native-jungle-effects.ts",
+      "sha256": "aaf9715311292532d263a52d912f726b2ca43771ccdeca7433fb5a714be6147d"
+    },
+    {
+      "role": "primaryConfiguredProfile",
+      "path": "src/native-jungle-configured-profile.ts",
+      "sha256": "f85abc3d2ca6c8f4299cd43df2653d9201bd82f632783c4ac6c039915096e9bf"
+    },
+    {
+      "role": "alternateConfiguredProfile",
+      "path": "src/native-jungle-alternate-configured-profile.ts",
+      "sha256": "b4cab073667a00f7c3ba0ccdf5a096f1e12fb099e55f87fd8687ae1ca4c79302"
+    },
+    {
+      "role": "primaryAssetProfile",
+      "path": "src/native-jungle-asset-profile.ts",
+      "sha256": "c486f58967d691fa25b9da51a0024c12bf48fbcd05c297725c67ac32fbf9cfa1"
+    },
+    {
+      "role": "alternateAssetProfile",
+      "path": "src/native-jungle-alternate-asset-profile.ts",
+      "sha256": "185c9d4d0f64bc76e6c306b219076de618e5a142712022c4d60da760f8353d42"
+    },
+    {
+      "role": "mapSelectionProfile",
+      "path": "src/native-jungle-map-selection-profile.ts",
+      "sha256": "b9d879374d41dfc52da7d0feae1ce54b0c61f9f293360c798b6f5f97656e08c6"
+    }
+  ],
+  "implementation": [
+    {
+      "role": "renderer",
+      "path": "src/native-monster-overhead.ts",
+      "sha256": "c32624abacc2d9c250d0fc7fe9904d59e7a7da49bdd7a7284e40681184c44551"
+    },
+    {
+      "role": "battlefield",
+      "path": "src/native-battlefield.ts",
+      "sha256": "4440cb89d091cb60b564a7de8af0e86ad0cc17361833fcae3e4c197b80317270"
+    },
+    {
+      "role": "planner",
+      "path": "src/native-monster-overhead-planner.ts",
+      "sha256": "37ebdb9348a90e64138d70d61a34d344b37098a46ee423f1e23ef0e64c3763e0"
+    },
+    {
+      "role": "mesh",
+      "path": "src/native-monster-sprite-mesh.ts",
+      "sha256": "553c6b0b1b89ad42ec80502e995a5729982fc9d26d007805dc2906fcd71d6890"
+    },
+    {
+      "role": "selector",
+      "path": "src/native-monster-overhead-selection.ts",
+      "sha256": "44950ed2130d5c5f294ee757be5889f02adbd419139e0eb259b461b089655c2d"
+    },
+    {
+      "role": "inputProfile",
+      "path": "src/native-monster-overhead-profile.ts",
+      "sha256": "09bfe83b365c28d6a9f9c1427e1e29fb73f0d2c3fc6f334236bb11ec94871dfe"
+    },
+    {
+      "role": "meshProfile",
+      "path": "src/native-monster-overhead-mesh-profile.ts",
+      "sha256": "d504ab08b70df806a3d4792badd593f5e415e2e82d35c85e81197deb926f6ddc"
+    },
+    {
+      "role": "currentModeProfile",
+      "path": "src/native-monster-overhead-mode-profile.ts",
+      "sha256": "f04306890abb5d58104b1c85fe2a8a837c21d1369ea0a4909664e27ff2621b2f"
+    }
+  ],
+  "supersessions": [
+    {
+      "path": "src/native-battlefield.ts",
+      "historical": {
+        "proofPath": "public/reference/native-entities/jungle-alternate-integration.json",
+        "proofSha256": "0da78eb448cda8ffa415c76e1b93420b56d1b46f649077deaeb8953db22f1826",
+        "collection": "implementation",
+        "role": "battlefield",
+        "sha256": "2ac4881264f01e6acc542ba6d5f02b54a7949cfc67f7f938e7736eddaf3753b1"
+      },
+      "current": {
+        "role": "battlefield",
+        "path": "src/native-battlefield.ts",
+        "sha256": "4440cb89d091cb60b564a7de8af0e86ad0cc17361833fcae3e4c197b80317270"
+      },
+      "reason": "Add separate exact monster Sprite3D mesh planner/Canvas adapter after configured native-monster identity. The previous jungle asset/combat consumer seal remains historical evidence; other eleven consumers are unchanged."
+    }
+  ],
+  "integration": {
+    "scope": "Configured monster overhead bars only; original small/big/two-boss assets and mesh topology under explicit browser admissions.",
+    "geometry": "Retains local original mesh and atlas UV, converts to top-left exported PNG basis, prepared orthographic50 screen projection.",
+    "hpFillAdapter": "Raw browser current HP / maximum HP; original multibar/first-bar quantization is not claimed.",
+    "visibilityAdapter": "Existing browser wounded-visibility policy; original visibility lifecycle is not claimed.",
+    "currentModeInterpretation": "Current source-getter inputs only, with source hotfix/getter execution and actual HUD history qualified in the separate mode proof.",
+    "browserPolicies": [
+      "Production renderer/compositing and wounded visibility adapter are implementation choices, not native callback observations.",
+      "Resolved Sprite3D fill is supplied by the production single-bar adapter; upstream multibar/first-bar quantization remains separate.",
+      "Current mode evidence is separately pinned; stored current context source values are not an invoked getter or active HUD instance history."
+    ]
+  },
+  "admission": {
+    "historicalProofsRewritten": false,
+    "battlefieldSupersessionExplicit": true,
+    "productionImplementationSnapshot": true,
+    "sourceGeometryBound": true,
+    "currentStaticTemplateBound": true,
+    "nativeHudRenderParity": false,
+    "completePrefabOrMaterialRendering": false,
+    "nativeSpawnAndAiCompletion": false
+  },
+  "generator": {
+    "path": "tools/extraction/build_native_monster_overhead_integration.py",
+    "sha256": "624edfad7139d7465004e72d8bddfe3599d3dd832354887e8b5171b2bfc5c952"
+  },
+  "limits": [
+    "This seals an implementation snapshot; caller/browser policies do not become native producer or active-rendering proofs.",
+    "Only src/native-battlefield.ts supersedes a member of the historical twelve-consumer seal. Every other historical member and all seven historical dependencies remain checked byte-for-byte.",
+    "Future implementation changes need a separately named addendum; this generator refuses replacing a differing seal."
+  ]
+}

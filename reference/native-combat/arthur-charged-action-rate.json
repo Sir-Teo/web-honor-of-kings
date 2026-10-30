@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "scope": "Prepared Arthur16603 ordinary-config c8zero root rate and nonlegacy Spell1; no live installed-path admission",
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/arthur-s1-combat.json",
+      "sha256": "567ddca63ba823cf2e5322b89956dbd88092b19ef412f336a7ac9f51de4eaf48"
+    },
+    {
+      "url": "/reference/native-combat/basic-attack-action-speed.json",
+      "sha256": "10179e4025b7ac8f482060e337dc74f931093ca737241d4968c69622c70e2151"
+    },
+    {
+      "url": "/reference/native-combat/basic-attack-cycle.json",
+      "sha256": "5cce9131f2a369e22b7afd1ebbedd9bfd0182070ef6c60c87f92e185f6ccb5c9"
+    },
+    {
+      "url": "/reference/native-combat/angela-s1-animation.json",
+      "sha256": "91bf999c28c7fef79b04b9d680130787f58a6a6a15a7162e493fb13d53da130d"
+    }
+  ],
+  "skillRow": {
+    "index": 475,
+    "recordSize": 1088,
+    "sourceKey": "d98d347e2b0c0ac5",
+    "sourceSha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+    "rowSha256": "3ad122311e41dcb60434eace198d3cb6091917a4ed77242779111a529ad70f06",
+    "bytesHex": "db4000000000000000000000000000000000000000000000000000000000000054e181e0ed6f9069284e84e0ed6f9069d06700588563d94ad06700588563d94a74e1030fc633494474e1030fc6334944d06700588563d94a000000000000000000000000000000000000000000000000000000000000000049f8a0f10008960e00000000000000000000000000000000000000000000000049f8a0f10067350e49f8a0f10078350e000000000000000000000000000000000000000000000000e80300000000000049f8a0f100e2960e00000000000000000100000100000000000000000000000000000000701700001027000070170000201c00001027000000000000d4300000c4090000581b000001000000901a0000102700000000000001010200000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000c37d9f4f6053519f49f8a0f1001b960e49f8a0f10096960e000000000000000084819f4f6053519f49f8a0f1001b960e49f8a0f10096960e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d2000000d20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f10033960e49f8a0f10047960e49f8a0f10056960e49f8a0f1005d960e49f8a0f10071960e49f8a0f1009a960e49f8a0f10031390e49f8a0f10051380e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f10031390e49f8a0f10031390e49f8a0f10031390e49f8a0f10031390e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000",
+    "skillId": 16603,
+    "noInfluenceAnimationByte": 0
+  },
+  "program": {
+    "key": "028a0b0570c683ff",
+    "sha256": "c0448eb0327d8c61be2107d5fb86b08059371ae78b2226cce37cf4e284801119",
+    "rootDurationMs": 1200,
+    "animationTrack": {
+      "index": 8,
+      "typeHash": "0x9ff39e9b",
+      "eventClass": "AGE::PlayAnimDuration",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 614,
+          "startMs": 0,
+          "durationMs": 1200,
+          "properties": [
+            {
+              "name": "targetId",
+              "value": 0,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 96,
+              "sourceByteOffset": 626,
+              "rawHex": "0000000000"
+            },
+            {
+              "name": "clipName",
+              "value": "Spell1",
+              "propertyIndex": 1,
+              "nativeType": "StringId",
+              "nativeFieldOffset": 80,
+              "sourceByteOffset": 636,
+              "rawHex": "00060000005370656c6c31"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "clip": {
+    "name": "Spell1",
+    "source": {
+      "file_key": "55ec29e827abdc69",
+      "path_id": "-2767625264955089997",
+      "sha256": "7256826dd232b96ae0529a6bac7371293659ee71c6278b07e3bcdaf019f56bf0"
+    },
+    "raw_file": "arthur-Spell1-55ec29e827abdc69.raw.json",
+    "file": "arthur-Spell1-55ec29e827abdc69.json",
+    "duration": 1.2000000476837158,
+    "track_count": 113,
+    "validation": {
+      "streamed_scalar_curves": 41,
+      "dense_scalar_curves": 190,
+      "constant_scalar_curves": 166,
+      "bindings": 119,
+      "resolved_tracks": 113,
+      "unresolved_tracks": 6,
+      "streamed_endpoint_checks": 29,
+      "max_streamed_endpoint_error": 5.666140723281643e-09,
+      "max_quaternion_norm_error": 0.000986252155077194,
+      "quantized_dense_samples": 7220
+    },
+    "rawJsonSha256": "e8d32279996f18fa4633bcf5a4a158e2ce742af33ddb84aafa56e18741f4244e",
+    "decodedJsonSha256": "8544481ab302d38a4b335efbc731cb6119eef76763ff0423c631f9583e6f57e7",
+    "legacy": false,
+    "startSeconds": 0.0,
+    "stopSeconds": 1.2000000476837158
+  },
+  "code": [
+    {
+      "name": "ordinary dispatch",
+      "rva": "0x2d2c7a8",
+      "length": 40,
+      "bytesHex": "8200003428ed009004a943f980001fd628ed009002a143f940001fd628ed0090041144f980001fd6",
+      "sha256": "8d513d1482054f8304008bb0d7e7f456c011f9bc6bea894ccd31dcbf39a800c1"
+    },
+    {
+      "name": "row-backed original rate tail",
+      "rva": "0x2d2b914",
+      "length": 144,
+      "bytesHex": "880240f921008052e2031f2a08c540f9004142f948a745f900013fd6694640f90800150b490200b48a0240f92df400d02b614539e2031f2ae3031f2a4ab940f97f050071f403881a4c4540b94a1540f9218141399f01007108038a9aaa1d40f9000140f940013fd60800140b2aed00b009e284520801090b601640f9087d4093e12300914a8142f9e8a700a940013fd6",
+      "sha256": "4bb3c4099d6a27e4d5633b95917ad7add68fc7c96775a4e26457fe4d90388733"
+    }
+  ],
+  "fixtures": [
+    {
+      "effectiveProperty18": 1400,
+      "preparedNormalized27": 0,
+      "auxiliary150Return": 0,
+      "numerator": 11400,
+      "denominator": 10000
+    },
+    {
+      "effectiveProperty18": 0,
+      "preparedNormalized27": 0,
+      "auxiliary150Return": 0,
+      "numerator": 10000,
+      "denominator": 10000
+    },
+    {
+      "effectiveProperty18": 1400,
+      "preparedNormalized27": 500,
+      "auxiliary150Return": 100,
+      "numerator": 12000,
+      "denominator": 10000
+    },
+    {
+      "effectiveProperty18": -9900,
+      "preparedNormalized27": 0,
+      "auxiliary150Return": 0,
+      "numerator": 100,
+      "denominator": 10000
+    },
+    {
+      "effectiveProperty18": 2147483647,
+      "preparedNormalized27": 1,
+      "auxiliary150Return": 0,
+      "numerator": -2147473648,
+      "denominator": 10000
+    }
+  ],
+  "contract": {
+    "route": "Under admitted ordinary-config virtuala8, common start2d2a324 routes473c840\u21922d2c7c4\u21922d2c7a8; c8zero selects2d2b6fc. That producer has no16600 whitelist; exact16603 row158zero participates. Actual config class/c8/current slot override remain prepared inputs.",
+    "arithmetic": "P27 normalizes as signed32(P27*10000)/signed32(P27+coefficient14*decodedB4+base18), denominator0 gives0. P18+normalized27 suppressed only if row158==1; all selected basic rows have0. Add filtered auxiliary150 return and10000, signed32 then sign extend to ratio numerator; denominator10000.",
+    "animation": "Unconditional ordinary track8 target0 Spell1 start0 duration1200. Omitted fields inherit authenticated PlayAnim constructor defaults: playSpeed1,applyActionSpeed true,loopfalse,speedRatio1; actual managed installed consumer remains prepared. Nonlegacy speedType0 does not apply clip/event length normalization.",
+    "consistency": "For prepared P18=1400,P27=0,aux150=0 and no slot duration override, ratio11400/10000 with delta66 truncates to75ms. This agrees with reported active A4 local75ms only as arithmetic consistency; it does not prove selected inputs."
+  },
+  "limits": [
+    "Full ordinary producer getter/aux callbacks are prepared, not native observed values. Tail fixtures stub only those returns and setter recording. Generic immutable source proof supplies independent normalized27, setter comparison, Action clock and complete managed calculator fixtures.",
+    "No alias16600 is used and generic selected-root whitelist is unchanged.",
+    "Current slot120,c8,current effective properties/config/B4,initialized minimum,Action controller,Animator install/clip clamp and later speed mutations are caller admissions.",
+    "Zero/negative rates, alternate producer, pause/resume and arbitrary overrides are outside prepared helper."
+  ]
+}

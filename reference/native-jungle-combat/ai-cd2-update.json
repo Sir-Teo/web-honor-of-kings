@@ -1,0 +1,629 @@
+{
+  "schemaVersion": 1,
+  "authority": "Exact source-selected nonnull658/CD2/max-reached/far-stamp prepared branch; paused source-typed Jaguar observation, no executed AI cadence.",
+  "dependencies": [
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/src/native-jungle-ai-cd2-update.ts",
+      "sha256": "8763a391d332e83d01c9a01acf8588f9da00bfa61cc04a176c794951b19f5780"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-jungle-combat/ai-update.json",
+      "sha256": "22a5767c27109c5fa9d83cfa5ea6644026f0dd4528cf7a852f81d6d58159d53c"
+    }
+  ],
+  "code": {
+    "rva": "0x2d1acd4",
+    "bytesHex": "fe0f1cf8f85f01a9f65702a9f44f03a9a8e400b0a9e90090f30300aac00b9052f403012a4012a07208f947f9180140f9080340f908ad41f90101119128e144f900013fd668724339c80b003568764339880b0034691e4439490000347f1e04393f0100716c8640f9f6079f1a2c0a00b4880d40b96a1241b91f010a6ba1090054080340f98a0940f90bd141f94f3540b94d5940b96e5d40b9bf791d72f5010e0b80040054aee400d04a610591bf050071ce2542f9ce0140f957018e9aea0240f94a0200b44e0d40b9ef0a40b9df010f6bc10100544e2d43f96b8140b96e0900b4cf054439cf0c0034a905003508ad41f9e9f5009000b1119128e946f900013fd6080c40b915000014bf090071e10200546904003508ad41f9e9f5009000b1119128e946f900013fd6081040b90b0000148a5140b95f5d0071210300540903003508ad41f9e9f5009000b1119128e946f900013fd6080840b9a90ac81a28d5081b880200350e000014ff0f00b908ad41f9e9f5009000b1119128e946f900013fd6081440b9a90ac81a28d5081b1f010071e8179f1ac802082ae8010036a8eb00d0e00313aae103142a08e540f900013fd6a8ed00b0e00313aa083146f900013fd6f44f43a9f65742a9f85f41a9fe0744f8c0035fd6e80240f9c8feffb4090d40b9ea0a40b93f010a6b41feff54094943f909feffb4290d40b9089946b93f01086be0fcff54ebffff17bf09007120f8ff5449c946b94ccd46b93f0100718901891aff27012949faff34490940f90aad41f9294d40b94a4144b96901096b2955895a3f010a6b4af9ff5408dd41f9e1230091e2330091084540f900010d917c9dfc97080340f940f8073609d141f9ea0b40b9295d40b95501090bbdffff17bf09007180f4ff54c93543393f0900718101005489a543b98ca143b93f010c6baafbff5408ad41f9e9f5009000b1119128e946f900013fd6081840b9b3ffff17cc3d43399f05007161faff543f05007121faff54c93943393fbd0071c8f9ff542c0080528921c99acc0180d20c00d0f23f010cea00f9ff5408ad41f9e9f5009000b1119128e946f900013fd6082040b99effff17",
+    "sha256": "30900ec27caf5a174d1c77fab4703d41ad6768897b3048b15db9a29791662aea"
+  },
+  "fixtures": [
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 27852,
+        "logical80": 18048690,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": true,
+        "force107": false,
+        "actor34": 105,
+        "logicalFrame5c": 273465,
+        "period14": 6
+      },
+      "output": {
+        "treeUpdateCalls": 1,
+        "postUpdateCalls": 1,
+        "force107": false
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 27852,
+        "logical80": 18048690,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": true,
+        "force107": true,
+        "actor34": 105,
+        "logicalFrame5c": 273465,
+        "period14": 6
+      },
+      "output": {
+        "treeUpdateCalls": 1,
+        "postUpdateCalls": 1,
+        "force107": false
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 27852,
+        "logical80": 18048690,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": true,
+        "force107": false,
+        "actor34": 105,
+        "logicalFrame5c": 273466,
+        "period14": 6
+      },
+      "output": {
+        "treeUpdateCalls": 0,
+        "postUpdateCalls": 1,
+        "force107": false
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 27852,
+        "logical80": 18048690,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": true,
+        "force107": true,
+        "actor34": 105,
+        "logicalFrame5c": 273466,
+        "period14": 6
+      },
+      "output": {
+        "treeUpdateCalls": 1,
+        "postUpdateCalls": 1,
+        "force107": false
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 27852,
+        "logical80": 18048690,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": true,
+        "force107": false,
+        "actor34": 4294967295,
+        "logicalFrame5c": 1,
+        "period14": 3
+      },
+      "output": {
+        "treeUpdateCalls": 1,
+        "postUpdateCalls": 1,
+        "force107": false
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 27852,
+        "logical80": 18048690,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": true,
+        "force107": true,
+        "actor34": 4294967295,
+        "logicalFrame5c": 1,
+        "period14": 3
+      },
+      "output": {
+        "treeUpdateCalls": 1,
+        "postUpdateCalls": 1,
+        "force107": false
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 27852,
+        "logical80": 18048690,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": true,
+        "force107": false,
+        "actor34": 0,
+        "logicalFrame5c": 0,
+        "period14": 0
+      },
+      "output": {
+        "treeUpdateCalls": 1,
+        "postUpdateCalls": 1,
+        "force107": false
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 27852,
+        "logical80": 18048690,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": true,
+        "force107": true,
+        "actor34": 0,
+        "logicalFrame5c": 0,
+        "period14": 0
+      },
+      "output": {
+        "treeUpdateCalls": 1,
+        "postUpdateCalls": 1,
+        "force107": false
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 27852,
+        "logical80": 18048690,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": true,
+        "force107": false,
+        "actor34": 1,
+        "logicalFrame5c": 0,
+        "period14": 0
+      },
+      "output": {
+        "treeUpdateCalls": 0,
+        "postUpdateCalls": 1,
+        "force107": false
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 27852,
+        "logical80": 18048690,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": true,
+        "force107": true,
+        "actor34": 1,
+        "logicalFrame5c": 0,
+        "period14": 0
+      },
+      "output": {
+        "treeUpdateCalls": 1,
+        "postUpdateCalls": 1,
+        "force107": false
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 27852,
+        "logical80": 18048690,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": true,
+        "force107": false,
+        "actor34": 1,
+        "logicalFrame5c": 0,
+        "period14": 1
+      },
+      "output": {
+        "treeUpdateCalls": 1,
+        "postUpdateCalls": 1,
+        "force107": false
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 27852,
+        "logical80": 18048690,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": true,
+        "force107": true,
+        "actor34": 1,
+        "logicalFrame5c": 0,
+        "period14": 1
+      },
+      "output": {
+        "treeUpdateCalls": 1,
+        "postUpdateCalls": 1,
+        "force107": false
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 27852,
+        "logical80": 18048690,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": true,
+        "force107": false,
+        "actor34": 8,
+        "logicalFrame5c": 3,
+        "period14": 7
+      },
+      "output": {
+        "treeUpdateCalls": 0,
+        "postUpdateCalls": 1,
+        "force107": false
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 27852,
+        "logical80": 18048690,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": true,
+        "force107": true,
+        "actor34": 8,
+        "logicalFrame5c": 3,
+        "period14": 7
+      },
+      "output": {
+        "treeUpdateCalls": 1,
+        "postUpdateCalls": 1,
+        "force107": false
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 27852,
+        "logical80": 18048690,
+        "threshold440": 3000,
+        "disabledDc": true,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": true,
+        "force107": true,
+        "actor34": 105,
+        "logicalFrame5c": 273465,
+        "period14": 6
+      },
+      "output": {
+        "treeUpdateCalls": 0,
+        "postUpdateCalls": 0,
+        "force107": true
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 27852,
+        "logical80": 18048690,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": false,
+        "controllerHandleValid": true,
+        "force107": false,
+        "actor34": 105,
+        "logicalFrame5c": 273465,
+        "period14": 6
+      },
+      "output": {
+        "treeUpdateCalls": 0,
+        "postUpdateCalls": 0,
+        "force107": false
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 27852,
+        "logical80": 18048690,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": false,
+        "force107": false,
+        "actor34": 105,
+        "logicalFrame5c": 273465,
+        "period14": 6
+      },
+      "output": {
+        "treeUpdateCalls": 0,
+        "postUpdateCalls": 1,
+        "force107": false
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 27852,
+        "logical80": 18048690,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": false,
+        "force107": true,
+        "actor34": 105,
+        "logicalFrame5c": 273465,
+        "period14": 6
+      },
+      "output": {
+        "treeUpdateCalls": 0,
+        "postUpdateCalls": 1,
+        "force107": false
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 100,
+        "logical80": 3100,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": true,
+        "force107": false,
+        "actor34": 1,
+        "logicalFrame5c": 5,
+        "period14": 6
+      },
+      "output": {
+        "treeUpdateCalls": 1,
+        "postUpdateCalls": 1,
+        "force107": false
+      }
+    },
+    {
+      "input": {
+        "ordinaryMonsterType1": true,
+        "controller658Present": true,
+        "byte101": 0,
+        "byteCd": 2,
+        "controller3a0": 2000,
+        "controller3a4": 2000,
+        "controller6c8": 101,
+        "controller6cc": 0,
+        "actorStamp4c": 4294967280,
+        "logical80": 4096,
+        "threshold440": 3000,
+        "disabledDc": false,
+        "resourceEnabledDd": true,
+        "controllerHandleValid": true,
+        "force107": false,
+        "actor34": 1,
+        "logicalFrame5c": 5,
+        "period14": 6
+      },
+      "output": {
+        "treeUpdateCalls": 1,
+        "postUpdateCalls": 1,
+        "force107": false
+      }
+    }
+  ],
+  "captures": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-jag-agent-scheduler-1029-fr/summary.json",
+      "sha256": "efb77b1eb4da7bda1cefea3ddc5aecb2ebad2eee239b9279b78f8ea13b85c1aa"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-jag-scheduler-branch101-1029-ft/summary.json",
+      "sha256": "2f1d2f28932943d45e607cb37851f8304625f986e0fc97fd61df33cd30d94dfa"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-jag-scheduler-CD-1029-fu/summary.json",
+      "sha256": "ccc8920feb6bab22bc1aa939ae622bb0ef9b536025704efa46cd8745af5de58b"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-jag-scheduler-CD2-pair-1029-fw/summary.json",
+      "sha256": "177346e4b558ff126848edfdc941fd744367c212c24db9f087fcda1830e6feb5"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-jag-scheduler-fallback-inputs-1029-fz/summary.json",
+      "sha256": "bdcecc39f0c78af0c8265b833edb3f401ab9b7226cfcfd0205f6028ec52c948d"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-jag-scheduler-actor34-1029-gb/summary.json",
+      "sha256": "db2187c12be11f610ca2c1cda669f34a2d49431f4da76d28eb5c8969d02a8a66"
+    }
+  ],
+  "observation": {
+    "cfg": 266008,
+    "difficultyAdmitted": false,
+    "actorGeneration": 81,
+    "agentGeneration": 28,
+    "controllerGeneration": 21,
+    "frame5c": 273465,
+    "frameRunning": false,
+    "rawActor34": 105,
+    "logical80": 18048690,
+    "actor4c": 27852,
+    "threshold440": 3000,
+    "byte101": 0,
+    "byteCd": 2,
+    "controller3a0": 2000,
+    "controller3a4": 2000,
+    "controller6c8": 101,
+    "controller6cc": 0,
+    "period14": 6,
+    "conditionalDecision": {
+      "treeUpdateCalls": 1,
+      "postUpdateCalls": 1,
+      "force107": false
+    },
+    "scope": "If source controller update were called at this paused snapshot; no actual tree update or attack observed."
+  },
+  "emulation": {
+    "targetCalls": 0,
+    "calleeStubs": [
+      "profiling",
+      "BaseAgent tree counts only",
+      "ObjAgent post counts only"
+    ],
+    "originalWholeVirtual80": true
+  },
+  "limits": [
+    "Pointee658 role/class is unknown; source offsets and widths alone are retained.",
+    "Source field34 is raw actor DWORD; semantic name is not inferred by this addendum.",
+    "Near-stamp callback branch, other101/CD/CF/CE states and controller lifespan branch reject instead of selecting a guessed default.",
+    "Period is an input; current6 does not establish all monster AI cadence or upstream visitation rate.",
+    "No XML methods, accepted target/use/cast or completion-time release is supplied by this scheduling helper."
+  ]
+}

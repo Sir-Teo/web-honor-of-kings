@@ -1,0 +1,2941 @@
+{
+  "schemaVersion": 1,
+  "scope": "Selected ordinary realtime optimized destination caller; resolved frame0 search/height/world outputs are explicit input boundaries. No whole native search/geometry/height/physics call executed in these caller fixtures.",
+  "order": [
+    "False optimized search skips height and preserves previous94; true resolves2384f1c outputHeight thenstores94.",
+    "2384f1c boolean is ignored; its outputheight is consumed. Suppliedpointinitialized=true usesdirectYwrite.",
+    "Common380d970 alwaysresets1ac=0, regardless searchsuccess.",
+    "Source15c bIgnoreAreaLimit=false gives worldvalidatorflags0/0; C5doesnotcontrolthisadmission.",
+    "Worldvalidatortrue preservesC5/1ad; false invokes410156c withcurrentphysical andcurrent94,flags0/0/0.",
+    "Worldprojectortrue storesresult94 andsets1ac1,preservingC5/1ad; false clearsC5andsets1ad1.",
+    "SelectedIgnoreY16e=true clearsdestinationY aftertheworldstage.",
+    "No selected projectionfalse/searchfalse branch requestscompletion; normalstep/protection/completionstage follows."
+  ],
+  "admissions": [
+    "Eventkind0, MoveType0 realtime path, force14a=true, flush16a=true, other16b=false, radius2200,nofieldreferences",
+    "Initializedcommonframe0search/current/old94/worldpoints",
+    "Groundoutputfrom2384f1cfullyresolved,evenwhenitsboolfalse; noidentityheightassumption",
+    "Worldvalidator/projector suppliedsourceoutputs; selectedIgnoreYtrue",
+    "No interveningnativecallbacks mutatecontextpoint/flags; movement/completionhandledseparately"
+  ],
+  "emulation": {
+    "engine": "Unicorn ARM64 host-only",
+    "targetInvocations": 0,
+    "actual": "Originalselectedsuccess/false destinationstore+commonflags+IgnoreYinstructionpaths",
+    "stubs": [
+      "Worldvalidator/projector recordexactargumentsandreturnexplicitfixtureoutputs",
+      "Temporaryeventrefdestruction no-op storage model; no actor mutation admitted"
+    ],
+    "fixtures": [
+      {
+        "searchSuccess": false,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": 0,
+        "worldAccepted": true,
+        "worldProjectionSuccess": false,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": false,
+        "destinationAfterSearch": [
+          -16813,
+          19,
+          -17192
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16813,
+              19,
+              -17192
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16813,
+            0,
+            -17192
+          ],
+          "ignoreCollisionC5": false,
+          "special1ac": false,
+          "failedWorldProjection1ad": false
+        }
+      },
+      {
+        "searchSuccess": false,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": 0,
+        "worldAccepted": true,
+        "worldProjectionSuccess": false,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": true,
+        "destinationAfterSearch": [
+          -16813,
+          19,
+          -17192
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16813,
+              19,
+              -17192
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16813,
+            0,
+            -17192
+          ],
+          "ignoreCollisionC5": true,
+          "special1ac": false,
+          "failedWorldProjection1ad": false
+        }
+      },
+      {
+        "searchSuccess": false,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": 0,
+        "worldAccepted": false,
+        "worldProjectionSuccess": true,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": false,
+        "destinationAfterSearch": [
+          -16813,
+          19,
+          -17192
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16813,
+              19,
+              -17192
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          },
+          {
+            "stage": "world-projection",
+            "current": [
+              -16813,
+              0,
+              -17192
+            ],
+            "destination": [
+              -16813,
+              19,
+              -17192
+            ],
+            "flags": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16000,
+            0,
+            -15500
+          ],
+          "ignoreCollisionC5": false,
+          "special1ac": true,
+          "failedWorldProjection1ad": false
+        }
+      },
+      {
+        "searchSuccess": false,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": 0,
+        "worldAccepted": false,
+        "worldProjectionSuccess": true,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": true,
+        "destinationAfterSearch": [
+          -16813,
+          19,
+          -17192
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16813,
+              19,
+              -17192
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          },
+          {
+            "stage": "world-projection",
+            "current": [
+              -16813,
+              0,
+              -17192
+            ],
+            "destination": [
+              -16813,
+              19,
+              -17192
+            ],
+            "flags": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16000,
+            0,
+            -15500
+          ],
+          "ignoreCollisionC5": true,
+          "special1ac": true,
+          "failedWorldProjection1ad": false
+        }
+      },
+      {
+        "searchSuccess": false,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": 0,
+        "worldAccepted": false,
+        "worldProjectionSuccess": false,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": false,
+        "destinationAfterSearch": [
+          -16813,
+          19,
+          -17192
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16813,
+              19,
+              -17192
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          },
+          {
+            "stage": "world-projection",
+            "current": [
+              -16813,
+              0,
+              -17192
+            ],
+            "destination": [
+              -16813,
+              19,
+              -17192
+            ],
+            "flags": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16813,
+            0,
+            -17192
+          ],
+          "ignoreCollisionC5": false,
+          "special1ac": false,
+          "failedWorldProjection1ad": true
+        }
+      },
+      {
+        "searchSuccess": false,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": 0,
+        "worldAccepted": false,
+        "worldProjectionSuccess": false,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": true,
+        "destinationAfterSearch": [
+          -16813,
+          19,
+          -17192
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16813,
+              19,
+              -17192
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          },
+          {
+            "stage": "world-projection",
+            "current": [
+              -16813,
+              0,
+              -17192
+            ],
+            "destination": [
+              -16813,
+              19,
+              -17192
+            ],
+            "flags": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16813,
+            0,
+            -17192
+          ],
+          "ignoreCollisionC5": false,
+          "special1ac": false,
+          "failedWorldProjection1ad": true
+        }
+      },
+      {
+        "searchSuccess": true,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": -37,
+        "worldAccepted": true,
+        "worldProjectionSuccess": false,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": false,
+        "destinationAfterSearch": [
+          -16119,
+          -37,
+          -15768
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16119,
+              -37,
+              -15768
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16119,
+            0,
+            -15768
+          ],
+          "ignoreCollisionC5": false,
+          "special1ac": false,
+          "failedWorldProjection1ad": false
+        }
+      },
+      {
+        "searchSuccess": true,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": -37,
+        "worldAccepted": true,
+        "worldProjectionSuccess": false,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": true,
+        "destinationAfterSearch": [
+          -16119,
+          -37,
+          -15768
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16119,
+              -37,
+              -15768
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16119,
+            0,
+            -15768
+          ],
+          "ignoreCollisionC5": true,
+          "special1ac": false,
+          "failedWorldProjection1ad": false
+        }
+      },
+      {
+        "searchSuccess": true,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": -37,
+        "worldAccepted": false,
+        "worldProjectionSuccess": true,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": false,
+        "destinationAfterSearch": [
+          -16119,
+          -37,
+          -15768
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16119,
+              -37,
+              -15768
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          },
+          {
+            "stage": "world-projection",
+            "current": [
+              -16813,
+              0,
+              -17192
+            ],
+            "destination": [
+              -16119,
+              -37,
+              -15768
+            ],
+            "flags": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16000,
+            0,
+            -15500
+          ],
+          "ignoreCollisionC5": false,
+          "special1ac": true,
+          "failedWorldProjection1ad": false
+        }
+      },
+      {
+        "searchSuccess": true,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": -37,
+        "worldAccepted": false,
+        "worldProjectionSuccess": true,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": true,
+        "destinationAfterSearch": [
+          -16119,
+          -37,
+          -15768
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16119,
+              -37,
+              -15768
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          },
+          {
+            "stage": "world-projection",
+            "current": [
+              -16813,
+              0,
+              -17192
+            ],
+            "destination": [
+              -16119,
+              -37,
+              -15768
+            ],
+            "flags": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16000,
+            0,
+            -15500
+          ],
+          "ignoreCollisionC5": true,
+          "special1ac": true,
+          "failedWorldProjection1ad": false
+        }
+      },
+      {
+        "searchSuccess": true,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": -37,
+        "worldAccepted": false,
+        "worldProjectionSuccess": false,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": false,
+        "destinationAfterSearch": [
+          -16119,
+          -37,
+          -15768
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16119,
+              -37,
+              -15768
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          },
+          {
+            "stage": "world-projection",
+            "current": [
+              -16813,
+              0,
+              -17192
+            ],
+            "destination": [
+              -16119,
+              -37,
+              -15768
+            ],
+            "flags": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16119,
+            0,
+            -15768
+          ],
+          "ignoreCollisionC5": false,
+          "special1ac": false,
+          "failedWorldProjection1ad": true
+        }
+      },
+      {
+        "searchSuccess": true,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": -37,
+        "worldAccepted": false,
+        "worldProjectionSuccess": false,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": true,
+        "destinationAfterSearch": [
+          -16119,
+          -37,
+          -15768
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16119,
+              -37,
+              -15768
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          },
+          {
+            "stage": "world-projection",
+            "current": [
+              -16813,
+              0,
+              -17192
+            ],
+            "destination": [
+              -16119,
+              -37,
+              -15768
+            ],
+            "flags": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16119,
+            0,
+            -15768
+          ],
+          "ignoreCollisionC5": false,
+          "special1ac": false,
+          "failedWorldProjection1ad": true
+        }
+      },
+      {
+        "searchSuccess": true,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": 0,
+        "worldAccepted": true,
+        "worldProjectionSuccess": false,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": false,
+        "destinationAfterSearch": [
+          -16119,
+          0,
+          -15768
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16119,
+              0,
+              -15768
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16119,
+            0,
+            -15768
+          ],
+          "ignoreCollisionC5": false,
+          "special1ac": false,
+          "failedWorldProjection1ad": false
+        }
+      },
+      {
+        "searchSuccess": true,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": 0,
+        "worldAccepted": true,
+        "worldProjectionSuccess": false,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": true,
+        "destinationAfterSearch": [
+          -16119,
+          0,
+          -15768
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16119,
+              0,
+              -15768
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16119,
+            0,
+            -15768
+          ],
+          "ignoreCollisionC5": true,
+          "special1ac": false,
+          "failedWorldProjection1ad": false
+        }
+      },
+      {
+        "searchSuccess": true,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": 0,
+        "worldAccepted": false,
+        "worldProjectionSuccess": true,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": false,
+        "destinationAfterSearch": [
+          -16119,
+          0,
+          -15768
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16119,
+              0,
+              -15768
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          },
+          {
+            "stage": "world-projection",
+            "current": [
+              -16813,
+              0,
+              -17192
+            ],
+            "destination": [
+              -16119,
+              0,
+              -15768
+            ],
+            "flags": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16000,
+            0,
+            -15500
+          ],
+          "ignoreCollisionC5": false,
+          "special1ac": true,
+          "failedWorldProjection1ad": false
+        }
+      },
+      {
+        "searchSuccess": true,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": 0,
+        "worldAccepted": false,
+        "worldProjectionSuccess": true,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": true,
+        "destinationAfterSearch": [
+          -16119,
+          0,
+          -15768
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16119,
+              0,
+              -15768
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          },
+          {
+            "stage": "world-projection",
+            "current": [
+              -16813,
+              0,
+              -17192
+            ],
+            "destination": [
+              -16119,
+              0,
+              -15768
+            ],
+            "flags": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16000,
+            0,
+            -15500
+          ],
+          "ignoreCollisionC5": true,
+          "special1ac": true,
+          "failedWorldProjection1ad": false
+        }
+      },
+      {
+        "searchSuccess": true,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": 0,
+        "worldAccepted": false,
+        "worldProjectionSuccess": false,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": false,
+        "destinationAfterSearch": [
+          -16119,
+          0,
+          -15768
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16119,
+              0,
+              -15768
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          },
+          {
+            "stage": "world-projection",
+            "current": [
+              -16813,
+              0,
+              -17192
+            ],
+            "destination": [
+              -16119,
+              0,
+              -15768
+            ],
+            "flags": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16119,
+            0,
+            -15768
+          ],
+          "ignoreCollisionC5": false,
+          "special1ac": false,
+          "failedWorldProjection1ad": true
+        }
+      },
+      {
+        "searchSuccess": true,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": 0,
+        "worldAccepted": false,
+        "worldProjectionSuccess": false,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": true,
+        "destinationAfterSearch": [
+          -16119,
+          0,
+          -15768
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16119,
+              0,
+              -15768
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          },
+          {
+            "stage": "world-projection",
+            "current": [
+              -16813,
+              0,
+              -17192
+            ],
+            "destination": [
+              -16119,
+              0,
+              -15768
+            ],
+            "flags": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16119,
+            0,
+            -15768
+          ],
+          "ignoreCollisionC5": false,
+          "special1ac": false,
+          "failedWorldProjection1ad": true
+        }
+      },
+      {
+        "searchSuccess": true,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": 50,
+        "worldAccepted": true,
+        "worldProjectionSuccess": false,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": false,
+        "destinationAfterSearch": [
+          -16119,
+          50,
+          -15768
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16119,
+              50,
+              -15768
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16119,
+            0,
+            -15768
+          ],
+          "ignoreCollisionC5": false,
+          "special1ac": false,
+          "failedWorldProjection1ad": false
+        }
+      },
+      {
+        "searchSuccess": true,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": 50,
+        "worldAccepted": true,
+        "worldProjectionSuccess": false,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": true,
+        "destinationAfterSearch": [
+          -16119,
+          50,
+          -15768
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16119,
+              50,
+              -15768
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16119,
+            0,
+            -15768
+          ],
+          "ignoreCollisionC5": true,
+          "special1ac": false,
+          "failedWorldProjection1ad": false
+        }
+      },
+      {
+        "searchSuccess": true,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": 50,
+        "worldAccepted": false,
+        "worldProjectionSuccess": true,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": false,
+        "destinationAfterSearch": [
+          -16119,
+          50,
+          -15768
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16119,
+              50,
+              -15768
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          },
+          {
+            "stage": "world-projection",
+            "current": [
+              -16813,
+              0,
+              -17192
+            ],
+            "destination": [
+              -16119,
+              50,
+              -15768
+            ],
+            "flags": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16000,
+            0,
+            -15500
+          ],
+          "ignoreCollisionC5": false,
+          "special1ac": true,
+          "failedWorldProjection1ad": false
+        }
+      },
+      {
+        "searchSuccess": true,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": 50,
+        "worldAccepted": false,
+        "worldProjectionSuccess": true,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": true,
+        "destinationAfterSearch": [
+          -16119,
+          50,
+          -15768
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16119,
+              50,
+              -15768
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          },
+          {
+            "stage": "world-projection",
+            "current": [
+              -16813,
+              0,
+              -17192
+            ],
+            "destination": [
+              -16119,
+              50,
+              -15768
+            ],
+            "flags": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16000,
+            0,
+            -15500
+          ],
+          "ignoreCollisionC5": true,
+          "special1ac": true,
+          "failedWorldProjection1ad": false
+        }
+      },
+      {
+        "searchSuccess": true,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": 50,
+        "worldAccepted": false,
+        "worldProjectionSuccess": false,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": false,
+        "destinationAfterSearch": [
+          -16119,
+          50,
+          -15768
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16119,
+              50,
+              -15768
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          },
+          {
+            "stage": "world-projection",
+            "current": [
+              -16813,
+              0,
+              -17192
+            ],
+            "destination": [
+              -16119,
+              50,
+              -15768
+            ],
+            "flags": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16119,
+            0,
+            -15768
+          ],
+          "ignoreCollisionC5": false,
+          "special1ac": false,
+          "failedWorldProjection1ad": true
+        }
+      },
+      {
+        "searchSuccess": true,
+        "searchPosition": [
+          -16119,
+          37,
+          -15768
+        ],
+        "previousDestination": [
+          -16813,
+          19,
+          -17192
+        ],
+        "outputHeight": 50,
+        "worldAccepted": false,
+        "worldProjectionSuccess": false,
+        "worldProjectionPosition": [
+          -16000,
+          50,
+          -15500
+        ],
+        "previousC5": true,
+        "destinationAfterSearch": [
+          -16119,
+          50,
+          -15768
+        ],
+        "calls": [
+          {
+            "stage": "world-validation",
+            "point": [
+              -16119,
+              50,
+              -15768
+            ],
+            "flags": [
+              0,
+              0
+            ]
+          },
+          {
+            "stage": "world-projection",
+            "current": [
+              -16813,
+              0,
+              -17192
+            ],
+            "destination": [
+              -16119,
+              50,
+              -15768
+            ],
+            "flags": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "result": {
+          "destination94": [
+            -16119,
+            0,
+            -15768
+          ],
+          "ignoreCollisionC5": false,
+          "special1ac": false,
+          "failedWorldProjection1ad": true
+        }
+      }
+    ]
+  },
+  "code": [
+    {
+      "label": "Optimized success height and store94",
+      "rva": "0x380e870",
+      "length": 140,
+      "sha256": "62c8129e1894fbe4d729490396b04d84780d09fe7d86a1e97d4592d036a40b3d",
+      "instructions": [
+        {
+          "rva": "0x380e870",
+          "mnemonic": "cbz",
+          "operands": "w8, #0x380d970"
+        },
+        {
+          "rva": "0x380e874",
+          "mnemonic": "ldr",
+          "operands": "x8, [x23]"
+        },
+        {
+          "rva": "0x380e878",
+          "mnemonic": "str",
+          "operands": "wzr, [sp, #0x40]"
+        },
+        {
+          "rva": "0x380e87c",
+          "mnemonic": "ldr",
+          "operands": "x0, [x8, #0x2f0]"
+        },
+        {
+          "rva": "0x380e880",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4b5b000"
+        },
+        {
+          "rva": "0x380e884",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x320]"
+        },
+        {
+          "rva": "0x380e888",
+          "mnemonic": "ldr",
+          "operands": "w25, [x0, #0x1e0]"
+        },
+        {
+          "rva": "0x380e88c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x380e890",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4a54000"
+        },
+        {
+          "rva": "0x380e894",
+          "mnemonic": "mov",
+          "operands": "w3, w0"
+        },
+        {
+          "rva": "0x380e898",
+          "mnemonic": "add",
+          "operands": "x0, sp, #0x18"
+        },
+        {
+          "rva": "0x380e89c",
+          "mnemonic": "add",
+          "operands": "x1, sp, #0x40"
+        },
+        {
+          "rva": "0x380e8a0",
+          "mnemonic": "mov",
+          "operands": "w2, w25"
+        },
+        {
+          "rva": "0x380e8a4",
+          "mnemonic": "mov",
+          "operands": "w4, wzr"
+        },
+        {
+          "rva": "0x380e8a8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xc20]"
+        },
+        {
+          "rva": "0x380e8ac",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x380e8b0",
+          "mnemonic": "ldrb",
+          "operands": "w8, [sp, #0x25]"
+        },
+        {
+          "rva": "0x380e8b4",
+          "mnemonic": "ldr",
+          "operands": "w1, [sp, #0x40]"
+        },
+        {
+          "rva": "0x380e8b8",
+          "mnemonic": "cbz",
+          "operands": "w8, #0x380e8c8"
+        },
+        {
+          "rva": "0x380e8bc",
+          "mnemonic": "mov",
+          "operands": "w8, #1"
+        },
+        {
+          "rva": "0x380e8c0",
+          "mnemonic": "str",
+          "operands": "w1, [sp, #0x1c]"
+        },
+        {
+          "rva": "0x380e8c4",
+          "mnemonic": "b",
+          "operands": "#0x380e8dc"
+        },
+        {
+          "rva": "0x380e8c8",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4bf0000"
+        },
+        {
+          "rva": "0x380e8cc",
+          "mnemonic": "add",
+          "operands": "x0, sp, #0x18"
+        },
+        {
+          "rva": "0x380e8d0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xf18]"
+        },
+        {
+          "rva": "0x380e8d4",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x380e8d8",
+          "mnemonic": "ldrb",
+          "operands": "w8, [sp, #0x25]"
+        },
+        {
+          "rva": "0x380e8dc",
+          "mnemonic": "ldrb",
+          "operands": "w9, [sp, #0x24]"
+        },
+        {
+          "rva": "0x380e8e0",
+          "mnemonic": "strb",
+          "operands": "w8, [x19, #0xa1]"
+        },
+        {
+          "rva": "0x380e8e4",
+          "mnemonic": "ldr",
+          "operands": "x10, [sp, #0x18]"
+        },
+        {
+          "rva": "0x380e8e8",
+          "mnemonic": "ldr",
+          "operands": "w8, [sp, #0x20]"
+        },
+        {
+          "rva": "0x380e8ec",
+          "mnemonic": "strb",
+          "operands": "w9, [x19, #0xa0]"
+        },
+        {
+          "rva": "0x380e8f0",
+          "mnemonic": "stur",
+          "operands": "x10, [x19, #0x94]"
+        },
+        {
+          "rva": "0x380e8f4",
+          "mnemonic": "str",
+          "operands": "w8, [x19, #0x9c]"
+        },
+        {
+          "rva": "0x380e8f8",
+          "mnemonic": "b",
+          "operands": "#0x380d970"
+        }
+      ]
+    },
+    {
+      "label": "Common flags and world validation/projector",
+      "rva": "0x380d970",
+      "length": 284,
+      "sha256": "90fc43259ca7cffb74479301677428bc9dd8f2fb8033fd73f8415fa8019fe6b0",
+      "instructions": [
+        {
+          "rva": "0x380d970",
+          "mnemonic": "ldr",
+          "operands": "x8, [x19, #0xe8]"
+        },
+        {
+          "rva": "0x380d974",
+          "mnemonic": "mov",
+          "operands": "w2, wzr"
+        },
+        {
+          "rva": "0x380d978",
+          "mnemonic": "ldr",
+          "operands": "w9, [x19, #8]"
+        },
+        {
+          "rva": "0x380d97c",
+          "mnemonic": "add",
+          "operands": "x25, x19, #0x94"
+        },
+        {
+          "rva": "0x380d980",
+          "mnemonic": "strb",
+          "operands": "wzr, [x19, #0x1ac]"
+        },
+        {
+          "rva": "0x380d984",
+          "mnemonic": "add",
+          "operands": "x26, x8, #0x2f0"
+        },
+        {
+          "rva": "0x380d988",
+          "mnemonic": "cbnz",
+          "operands": "w9, #0x380d9c4"
+        },
+        {
+          "rva": "0x380d98c",
+          "mnemonic": "ldr",
+          "operands": "x0, [x19]"
+        },
+        {
+          "rva": "0x380d990",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x0, #0x179]"
+        },
+        {
+          "rva": "0x380d994",
+          "mnemonic": "tbnz",
+          "operands": "w8, #0, #0x380d9a0"
+        },
+        {
+          "rva": "0x380d998",
+          "mnemonic": "add",
+          "operands": "x0, x0, #0x15c"
+        },
+        {
+          "rva": "0x380d99c",
+          "mnemonic": "b",
+          "operands": "#0x380d9b8"
+        },
+        {
+          "rva": "0x380d9a0",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4a96000"
+        },
+        {
+          "rva": "0x380d9a4",
+          "mnemonic": "ldr",
+          "operands": "x2, [x19, #0x10]"
+        },
+        {
+          "rva": "0x380d9a8",
+          "mnemonic": "add",
+          "operands": "x3, x0, #0x15c"
+        },
+        {
+          "rva": "0x380d9ac",
+          "mnemonic": "mov",
+          "operands": "w1, #0x30"
+        },
+        {
+          "rva": "0x380d9b0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x888]"
+        },
+        {
+          "rva": "0x380d9b4",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x380d9b8",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x0]"
+        },
+        {
+          "rva": "0x380d9bc",
+          "mnemonic": "cmp",
+          "operands": "w8, #0"
+        },
+        {
+          "rva": "0x380d9c0",
+          "mnemonic": "cset",
+          "operands": "w2, ne"
+        },
+        {
+          "rva": "0x380d9c4",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4bdd000"
+        },
+        {
+          "rva": "0x380d9c8",
+          "mnemonic": "mov",
+          "operands": "x0, x26"
+        },
+        {
+          "rva": "0x380d9cc",
+          "mnemonic": "mov",
+          "operands": "x1, x25"
+        },
+        {
+          "rva": "0x380d9d0",
+          "mnemonic": "mov",
+          "operands": "w3, wzr"
+        },
+        {
+          "rva": "0x380d9d4",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xe48]"
+        },
+        {
+          "rva": "0x380d9d8",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x380d9dc",
+          "mnemonic": "tbnz",
+          "operands": "w0, #0, #0x380da84"
+        },
+        {
+          "rva": "0x380d9e0",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x49b0000"
+        },
+        {
+          "rva": "0x380d9e4",
+          "mnemonic": "mov",
+          "operands": "w9, #1"
+        },
+        {
+          "rva": "0x380d9e8",
+          "mnemonic": "mov",
+          "operands": "x11, #0x7000000000000000"
+        },
+        {
+          "rva": "0x380d9ec",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x38]"
+        },
+        {
+          "rva": "0x380d9f0",
+          "mnemonic": "stur",
+          "operands": "xzr, [sp, #0x45]"
+        },
+        {
+          "rva": "0x380d9f4",
+          "mnemonic": "str",
+          "operands": "xzr, [sp, #0x40]"
+        },
+        {
+          "rva": "0x380d9f8",
+          "mnemonic": "ldr",
+          "operands": "x10, [x23]"
+        },
+        {
+          "rva": "0x380d9fc",
+          "mnemonic": "strb",
+          "operands": "w9, [sp, #0x4d]"
+        },
+        {
+          "rva": "0x380da00",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8]"
+        },
+        {
+          "rva": "0x380da04",
+          "mnemonic": "add",
+          "operands": "x1, x10, #0x2f0"
+        },
+        {
+          "rva": "0x380da08",
+          "mnemonic": "ldr",
+          "operands": "w9, [x8, #8]"
+        },
+        {
+          "rva": "0x380da0c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8]"
+        },
+        {
+          "rva": "0x380da10",
+          "mnemonic": "stp",
+          "operands": "xzr, x11, [sp, #0x20]"
+        },
+        {
+          "rva": "0x380da14",
+          "mnemonic": "adrp",
+          "operands": "x11, #0x4bdd000"
+        },
+        {
+          "rva": "0x380da18",
+          "mnemonic": "str",
+          "operands": "xzr, [sp, #0x18]"
+        },
+        {
+          "rva": "0x380da1c",
+          "mnemonic": "str",
+          "operands": "w9, [sp, #0x48]"
+        },
+        {
+          "rva": "0x380da20",
+          "mnemonic": "str",
+          "operands": "x8, [sp, #0x40]"
+        },
+        {
+          "rva": "0x380da24",
+          "mnemonic": "ldr",
+          "operands": "x8, [x11, #0xf10]"
+        },
+        {
+          "rva": "0x380da28",
+          "mnemonic": "add",
+          "operands": "x0, sp, #0x40"
+        },
+        {
+          "rva": "0x380da2c",
+          "mnemonic": "add",
+          "operands": "x7, sp, #0x18"
+        },
+        {
+          "rva": "0x380da30",
+          "mnemonic": "mov",
+          "operands": "x2, x24"
+        },
+        {
+          "rva": "0x380da34",
+          "mnemonic": "mov",
+          "operands": "x3, x25"
+        },
+        {
+          "rva": "0x380da38",
+          "mnemonic": "mov",
+          "operands": "w4, wzr"
+        },
+        {
+          "rva": "0x380da3c",
+          "mnemonic": "mov",
+          "operands": "w5, wzr"
+        },
+        {
+          "rva": "0x380da40",
+          "mnemonic": "mov",
+          "operands": "w6, wzr"
+        },
+        {
+          "rva": "0x380da44",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x380da48",
+          "mnemonic": "mov",
+          "operands": "w26, w0"
+        },
+        {
+          "rva": "0x380da4c",
+          "mnemonic": "add",
+          "operands": "x0, sp, #0x18"
+        },
+        {
+          "rva": "0x380da50",
+          "mnemonic": "bl",
+          "operands": "#0x35b96e4"
+        },
+        {
+          "rva": "0x380da54",
+          "mnemonic": "mov",
+          "operands": "w8, #1"
+        },
+        {
+          "rva": "0x380da58",
+          "mnemonic": "tbz",
+          "operands": "w26, #0, #0x380da7c"
+        },
+        {
+          "rva": "0x380da5c",
+          "mnemonic": "ldrh",
+          "operands": "w9, [sp, #0x4c]"
+        },
+        {
+          "rva": "0x380da60",
+          "mnemonic": "strb",
+          "operands": "w8, [x19, #0x1ac]"
+        },
+        {
+          "rva": "0x380da64",
+          "mnemonic": "ldr",
+          "operands": "x10, [sp, #0x40]"
+        },
+        {
+          "rva": "0x380da68",
+          "mnemonic": "ldr",
+          "operands": "w11, [sp, #0x48]"
+        },
+        {
+          "rva": "0x380da6c",
+          "mnemonic": "strh",
+          "operands": "w9, [x19, #0xa0]"
+        },
+        {
+          "rva": "0x380da70",
+          "mnemonic": "str",
+          "operands": "x10, [x25]"
+        },
+        {
+          "rva": "0x380da74",
+          "mnemonic": "str",
+          "operands": "w11, [x25, #8]"
+        },
+        {
+          "rva": "0x380da78",
+          "mnemonic": "b",
+          "operands": "#0x380da84"
+        },
+        {
+          "rva": "0x380da7c",
+          "mnemonic": "strb",
+          "operands": "wzr, [x19, #0xc5]"
+        },
+        {
+          "rva": "0x380da80",
+          "mnemonic": "strb",
+          "operands": "w8, [x19, #0x1ad]"
+        },
+        {
+          "rva": "0x380da84",
+          "mnemonic": "ldr",
+          "operands": "w8, [x19, #8]"
+        },
+        {
+          "rva": "0x380da88",
+          "mnemonic": "cbz",
+          "operands": "w8, #0x380e09c"
+        }
+      ]
+    },
+    {
+      "label": "Selected IgnoreY after world stage",
+      "rva": "0x380e09c",
+      "length": 92,
+      "sha256": "cd4f72ab2d3d824ff2110b16b094cd9e0b051af60dfde21802215b77acf28289",
+      "instructions": [
+        {
+          "rva": "0x380e09c",
+          "mnemonic": "ldr",
+          "operands": "x0, [x19]"
+        },
+        {
+          "rva": "0x380e0a0",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x0, #0x17e]"
+        },
+        {
+          "rva": "0x380e0a4",
+          "mnemonic": "tbnz",
+          "operands": "w8, #0, #0x380e0b0"
+        },
+        {
+          "rva": "0x380e0a8",
+          "mnemonic": "add",
+          "operands": "x0, x0, #0x16e"
+        },
+        {
+          "rva": "0x380e0ac",
+          "mnemonic": "b",
+          "operands": "#0x380e0c8"
+        },
+        {
+          "rva": "0x380e0b0",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4a96000"
+        },
+        {
+          "rva": "0x380e0b4",
+          "mnemonic": "ldr",
+          "operands": "x2, [x19, #0x10]"
+        },
+        {
+          "rva": "0x380e0b8",
+          "mnemonic": "add",
+          "operands": "x3, x0, #0x16e"
+        },
+        {
+          "rva": "0x380e0bc",
+          "mnemonic": "mov",
+          "operands": "w1, #0x58"
+        },
+        {
+          "rva": "0x380e0c0",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x888]"
+        },
+        {
+          "rva": "0x380e0c4",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x380e0c8",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x0]"
+        },
+        {
+          "rva": "0x380e0cc",
+          "mnemonic": "cbz",
+          "operands": "w8, #0x380da8c"
+        },
+        {
+          "rva": "0x380e0d0",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x19, #0xa1]"
+        },
+        {
+          "rva": "0x380e0d4",
+          "mnemonic": "cbz",
+          "operands": "w8, #0x380e0e0"
+        },
+        {
+          "rva": "0x380e0d8",
+          "mnemonic": "str",
+          "operands": "wzr, [x19, #0x98]"
+        },
+        {
+          "rva": "0x380e0dc",
+          "mnemonic": "b",
+          "operands": "#0x380da8c"
+        },
+        {
+          "rva": "0x380e0e0",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4bf0000"
+        },
+        {
+          "rva": "0x380e0e4",
+          "mnemonic": "mov",
+          "operands": "x0, x25"
+        },
+        {
+          "rva": "0x380e0e8",
+          "mnemonic": "mov",
+          "operands": "w1, wzr"
+        },
+        {
+          "rva": "0x380e0ec",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xf18]"
+        },
+        {
+          "rva": "0x380e0f0",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x380e0f4",
+          "mnemonic": "b",
+          "operands": "#0x380da8c"
+        }
+      ]
+    },
+    {
+      "label": "Search caller and successbyte",
+      "rva": "0x380e724",
+      "length": 176,
+      "sha256": "150016a1585458d47d6dc47a953fac20c100e0cfe75f7b01b1f3fdfac492ab54",
+      "instructions": [
+        {
+          "rva": "0x380e724",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x0]"
+        },
+        {
+          "rva": "0x380e728",
+          "mnemonic": "cbz",
+          "operands": "w8, #0x380d958"
+        },
+        {
+          "rva": "0x380e72c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x23]"
+        },
+        {
+          "rva": "0x380e730",
+          "mnemonic": "adrp",
+          "operands": "x9, #0x4a54000"
+        },
+        {
+          "rva": "0x380e734",
+          "mnemonic": "add",
+          "operands": "x1, sp, #0x50"
+        },
+        {
+          "rva": "0x380e738",
+          "mnemonic": "mov",
+          "operands": "w2, wzr"
+        },
+        {
+          "rva": "0x380e73c",
+          "mnemonic": "add",
+          "operands": "x0, x8, #0x2f0"
+        },
+        {
+          "rva": "0x380e740",
+          "mnemonic": "ldr",
+          "operands": "x8, [x9, #0xb08]"
+        },
+        {
+          "rva": "0x380e744",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x380e748",
+          "mnemonic": "tbnz",
+          "operands": "w0, #0, #0x380d958"
+        },
+        {
+          "rva": "0x380e74c",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x49b0000"
+        },
+        {
+          "rva": "0x380e750",
+          "mnemonic": "mov",
+          "operands": "w9, #1"
+        },
+        {
+          "rva": "0x380e754",
+          "mnemonic": "mov",
+          "operands": "x0, x19"
+        },
+        {
+          "rva": "0x380e758",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x38]"
+        },
+        {
+          "rva": "0x380e75c",
+          "mnemonic": "strb",
+          "operands": "wzr, [sp, #0x30]"
+        },
+        {
+          "rva": "0x380e760",
+          "mnemonic": "stur",
+          "operands": "xzr, [sp, #0x1d]"
+        },
+        {
+          "rva": "0x380e764",
+          "mnemonic": "str",
+          "operands": "xzr, [sp, #0x18]"
+        },
+        {
+          "rva": "0x380e768",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8]"
+        },
+        {
+          "rva": "0x380e76c",
+          "mnemonic": "strb",
+          "operands": "w9, [sp, #0x25]"
+        },
+        {
+          "rva": "0x380e770",
+          "mnemonic": "ldr",
+          "operands": "w9, [x8, #8]"
+        },
+        {
+          "rva": "0x380e774",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8]"
+        },
+        {
+          "rva": "0x380e778",
+          "mnemonic": "str",
+          "operands": "w9, [sp, #0x20]"
+        },
+        {
+          "rva": "0x380e77c",
+          "mnemonic": "str",
+          "operands": "x8, [sp, #0x18]"
+        },
+        {
+          "rva": "0x380e780",
+          "mnemonic": "bl",
+          "operands": "#0x380e964"
+        },
+        {
+          "rva": "0x380e784",
+          "mnemonic": "mov",
+          "operands": "w8, w0"
+        },
+        {
+          "rva": "0x380e788",
+          "mnemonic": "ldr",
+          "operands": "x0, [x19, #0xe8]"
+        },
+        {
+          "rva": "0x380e78c",
+          "mnemonic": "tbz",
+          "operands": "w8, #0, #0x380e818"
+        },
+        {
+          "rva": "0x380e790",
+          "mnemonic": "bl",
+          "operands": "#0x22428ec"
+        },
+        {
+          "rva": "0x380e794",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4b4b000"
+        },
+        {
+          "rva": "0x380e798",
+          "mnemonic": "mov",
+          "operands": "x3, x0"
+        },
+        {
+          "rva": "0x380e79c",
+          "mnemonic": "add",
+          "operands": "x1, sp, #0x18"
+        },
+        {
+          "rva": "0x380e7a0",
+          "mnemonic": "add",
+          "operands": "x2, sp, #0x50"
+        },
+        {
+          "rva": "0x380e7a4",
+          "mnemonic": "mov",
+          "operands": "x0, x19"
+        },
+        {
+          "rva": "0x380e7a8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x148]"
+        },
+        {
+          "rva": "0x380e7ac",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x380e7b0",
+          "mnemonic": "and",
+          "operands": "w8, w0, #1"
+        },
+        {
+          "rva": "0x380e7b4",
+          "mnemonic": "strb",
+          "operands": "w8, [sp, #0x30]"
+        },
+        {
+          "rva": "0x380e7b8",
+          "mnemonic": "b",
+          "operands": "#0x380e870"
+        },
+        {
+          "rva": "0x380e7bc",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4a96000"
+        },
+        {
+          "rva": "0x380e7c0",
+          "mnemonic": "ldr",
+          "operands": "x2, [x19, #0x10]"
+        },
+        {
+          "rva": "0x380e7c4",
+          "mnemonic": "add",
+          "operands": "x3, x0, #0x12c"
+        },
+        {
+          "rva": "0x380e7c8",
+          "mnemonic": "mov",
+          "operands": "w1, #0x47"
+        },
+        {
+          "rva": "0x380e7cc",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x878]"
+        },
+        {
+          "rva": "0x380e7d0",
+          "mnemonic": "blr",
+          "operands": "x8"
+        }
+      ]
+    },
+    {
+      "label": "Output height resolver bool ignored by caller",
+      "rva": "0x2384f1c",
+      "length": 392,
+      "sha256": "8d49bc9f4578dccd1bc4aada248869cd7f6645ff5190ff38b07d41841d42246b",
+      "instructions": [
+        {
+          "rva": "0x2384f1c",
+          "mnemonic": "sub",
+          "operands": "sp, sp, #0x60"
+        },
+        {
+          "rva": "0x2384f20",
+          "mnemonic": "stp",
+          "operands": "x30, x25, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2384f24",
+          "mnemonic": "stp",
+          "operands": "x24, x23, [sp, #0x30]"
+        },
+        {
+          "rva": "0x2384f28",
+          "mnemonic": "stp",
+          "operands": "x22, x21, [sp, #0x40]"
+        },
+        {
+          "rva": "0x2384f2c",
+          "mnemonic": "stp",
+          "operands": "x20, x19, [sp, #0x50]"
+        },
+        {
+          "rva": "0x2384f30",
+          "mnemonic": "adrp",
+          "operands": "x24, #0x4a43000"
+        },
+        {
+          "rva": "0x2384f34",
+          "mnemonic": "mov",
+          "operands": "w22, w4"
+        },
+        {
+          "rva": "0x2384f38",
+          "mnemonic": "mov",
+          "operands": "w21, w3"
+        },
+        {
+          "rva": "0x2384f3c",
+          "mnemonic": "mov",
+          "operands": "w23, w2"
+        },
+        {
+          "rva": "0x2384f40",
+          "mnemonic": "mov",
+          "operands": "x19, x1"
+        },
+        {
+          "rva": "0x2384f44",
+          "mnemonic": "mov",
+          "operands": "x20, x0"
+        },
+        {
+          "rva": "0x2384f48",
+          "mnemonic": "ldr",
+          "operands": "x8, [x24, #0xa88]"
+        },
+        {
+          "rva": "0x2384f4c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2384f50",
+          "mnemonic": "adrp",
+          "operands": "x25, #0x4b3b000"
+        },
+        {
+          "rva": "0x2384f54",
+          "mnemonic": "ldr",
+          "operands": "x8, [x25, #0xd80]"
+        },
+        {
+          "rva": "0x2384f58",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2384f5c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0]"
+        },
+        {
+          "rva": "0x2384f60",
+          "mnemonic": "cbz",
+          "operands": "x8, #0x2384fb0"
+        },
+        {
+          "rva": "0x2384f64",
+          "mnemonic": "ldr",
+          "operands": "w8, [x8, #0xc]"
+        },
+        {
+          "rva": "0x2384f68",
+          "mnemonic": "ldr",
+          "operands": "w9, [x0, #8]"
+        },
+        {
+          "rva": "0x2384f6c",
+          "mnemonic": "cmp",
+          "operands": "w8, w9"
+        },
+        {
+          "rva": "0x2384f70",
+          "mnemonic": "b.ne",
+          "operands": "#0x2384fb0"
+        },
+        {
+          "rva": "0x2384f74",
+          "mnemonic": "ldr",
+          "operands": "x8, [x24, #0xa88]"
+        },
+        {
+          "rva": "0x2384f78",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2384f7c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x25, #0xd80]"
+        },
+        {
+          "rva": "0x2384f80",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2384f84",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0]"
+        },
+        {
+          "rva": "0x2384f88",
+          "mnemonic": "ldr",
+          "operands": "x9, [x8, #0x10]"
+        },
+        {
+          "rva": "0x2384f8c",
+          "mnemonic": "cbz",
+          "operands": "x9, #0x2384fb0"
+        },
+        {
+          "rva": "0x2384f90",
+          "mnemonic": "ldr",
+          "operands": "w9, [x9, #0xc]"
+        },
+        {
+          "rva": "0x2384f94",
+          "mnemonic": "ldr",
+          "operands": "w8, [x8, #0x18]"
+        },
+        {
+          "rva": "0x2384f98",
+          "mnemonic": "cmp",
+          "operands": "w9, w8"
+        },
+        {
+          "rva": "0x2384f9c",
+          "mnemonic": "b.ne",
+          "operands": "#0x2384fb0"
+        },
+        {
+          "rva": "0x2384fa0",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x20, #0xd]"
+        },
+        {
+          "rva": "0x2384fa4",
+          "mnemonic": "cbz",
+          "operands": "w8, #0x2384ff4"
+        },
+        {
+          "rva": "0x2384fa8",
+          "mnemonic": "ldr",
+          "operands": "w0, [x20, #4]"
+        },
+        {
+          "rva": "0x2384fac",
+          "mnemonic": "b",
+          "operands": "#0x2385004"
+        },
+        {
+          "rva": "0x2384fb0",
+          "mnemonic": "ldrb",
+          "operands": "w8, [x20, #0xd]"
+        },
+        {
+          "rva": "0x2384fb4",
+          "mnemonic": "cbz",
+          "operands": "w8, #0x2384fc0"
+        },
+        {
+          "rva": "0x2384fb8",
+          "mnemonic": "ldr",
+          "operands": "w0, [x20, #4]"
+        },
+        {
+          "rva": "0x2384fbc",
+          "mnemonic": "b",
+          "operands": "#0x2384fd0"
+        },
+        {
+          "rva": "0x2384fc0",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4bf0000"
+        },
+        {
+          "rva": "0x2384fc4",
+          "mnemonic": "mov",
+          "operands": "x0, x20"
+        },
+        {
+          "rva": "0x2384fc8",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xf28]"
+        },
+        {
+          "rva": "0x2384fcc",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2384fd0",
+          "mnemonic": "mov",
+          "operands": "w8, wzr"
+        },
+        {
+          "rva": "0x2384fd4",
+          "mnemonic": "str",
+          "operands": "w0, [x19]"
+        },
+        {
+          "rva": "0x2384fd8",
+          "mnemonic": "ldp",
+          "operands": "x20, x19, [sp, #0x50]"
+        },
+        {
+          "rva": "0x2384fdc",
+          "mnemonic": "mov",
+          "operands": "w0, w8"
+        },
+        {
+          "rva": "0x2384fe0",
+          "mnemonic": "ldp",
+          "operands": "x22, x21, [sp, #0x40]"
+        },
+        {
+          "rva": "0x2384fe4",
+          "mnemonic": "ldp",
+          "operands": "x24, x23, [sp, #0x30]"
+        },
+        {
+          "rva": "0x2384fe8",
+          "mnemonic": "ldp",
+          "operands": "x30, x25, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2384fec",
+          "mnemonic": "add",
+          "operands": "sp, sp, #0x60"
+        },
+        {
+          "rva": "0x2384ff0",
+          "mnemonic": "ret",
+          "operands": ""
+        },
+        {
+          "rva": "0x2384ff4",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4bf0000"
+        },
+        {
+          "rva": "0x2384ff8",
+          "mnemonic": "mov",
+          "operands": "x0, x20"
+        },
+        {
+          "rva": "0x2384ffc",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xf28]"
+        },
+        {
+          "rva": "0x2385000",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2385004",
+          "mnemonic": "str",
+          "operands": "w0, [x19]"
+        },
+        {
+          "rva": "0x2385008",
+          "mnemonic": "ldr",
+          "operands": "x8, [x24, #0xa88]"
+        },
+        {
+          "rva": "0x238500c",
+          "mnemonic": "stp",
+          "operands": "xzr, xzr, [sp, #8]"
+        },
+        {
+          "rva": "0x2385010",
+          "mnemonic": "str",
+          "operands": "wzr, [sp, #0x18]"
+        },
+        {
+          "rva": "0x2385014",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2385018",
+          "mnemonic": "ldr",
+          "operands": "x8, [x25, #0xd80]"
+        },
+        {
+          "rva": "0x238501c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2385020",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4b2c000"
+        },
+        {
+          "rva": "0x2385024",
+          "mnemonic": "ldr",
+          "operands": "x9, [x0]"
+        },
+        {
+          "rva": "0x2385028",
+          "mnemonic": "add",
+          "operands": "x1, sp, #8"
+        },
+        {
+          "rva": "0x238502c",
+          "mnemonic": "add",
+          "operands": "x3, sp, #0x10"
+        },
+        {
+          "rva": "0x2385030",
+          "mnemonic": "mov",
+          "operands": "x2, x20"
+        },
+        {
+          "rva": "0x2385034",
+          "mnemonic": "mov",
+          "operands": "w4, w23"
+        },
+        {
+          "rva": "0x2385038",
+          "mnemonic": "ldr",
+          "operands": "x0, [x9, #0x10]"
+        },
+        {
+          "rva": "0x238503c",
+          "mnemonic": "mov",
+          "operands": "w5, w22"
+        },
+        {
+          "rva": "0x2385040",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x698]"
+        },
+        {
+          "rva": "0x2385044",
+          "mnemonic": "mov",
+          "operands": "w6, w21"
+        },
+        {
+          "rva": "0x2385048",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x238504c",
+          "mnemonic": "ldr",
+          "operands": "x22, [sp, #8]"
+        },
+        {
+          "rva": "0x2385050",
+          "mnemonic": "cbz",
+          "operands": "x22, #0x2385098"
+        },
+        {
+          "rva": "0x2385054",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4a54000"
+        },
+        {
+          "rva": "0x2385058",
+          "mnemonic": "add",
+          "operands": "x1, sp, #0x10"
+        },
+        {
+          "rva": "0x238505c",
+          "mnemonic": "add",
+          "operands": "x2, sp, #8"
+        },
+        {
+          "rva": "0x2385060",
+          "mnemonic": "mov",
+          "operands": "x20, x0"
+        },
+        {
+          "rva": "0x2385064",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xcc0]"
+        },
+        {
+          "rva": "0x2385068",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x238506c",
+          "mnemonic": "adrp",
+          "operands": "x8, #0x4bb9000"
+        },
+        {
+          "rva": "0x2385070",
+          "mnemonic": "mov",
+          "operands": "w21, w0"
+        },
+        {
+          "rva": "0x2385074",
+          "mnemonic": "ldr",
+          "operands": "x0, [x20]"
+        },
+        {
+          "rva": "0x2385078",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0x528]"
+        },
+        {
+          "rva": "0x238507c",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2385080",
+          "mnemonic": "ldr",
+          "operands": "x0, [x0]"
+        },
+        {
+          "rva": "0x2385084",
+          "mnemonic": "mov",
+          "operands": "w1, w21"
+        },
+        {
+          "rva": "0x2385088",
+          "mnemonic": "ldr",
+          "operands": "x8, [x0]"
+        },
+        {
+          "rva": "0x238508c",
+          "mnemonic": "ldr",
+          "operands": "x8, [x8, #0xa8]"
+        },
+        {
+          "rva": "0x2385090",
+          "mnemonic": "blr",
+          "operands": "x8"
+        },
+        {
+          "rva": "0x2385094",
+          "mnemonic": "str",
+          "operands": "w0, [x19]"
+        },
+        {
+          "rva": "0x2385098",
+          "mnemonic": "cmp",
+          "operands": "x22, #0"
+        },
+        {
+          "rva": "0x238509c",
+          "mnemonic": "cset",
+          "operands": "w8, ne"
+        },
+        {
+          "rva": "0x23850a0",
+          "mnemonic": "b",
+          "operands": "#0x2384fd8"
+        }
+      ]
+    }
+  ]
+}

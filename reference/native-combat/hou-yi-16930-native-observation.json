@@ -1,0 +1,1171 @@
+{
+  "schemaVersion": 1,
+  "scope": "Guarded selected native HouYi16930 practice casts, two preimpact physical points, separate firstcast control/cleanup snapshot, and enabled Actor-drain gate. No Game changes.",
+  "version": {
+    "originalResourceVersion": "12.1.1.6",
+    "runtime": "Current patched practice client, hero UI aliasSolarus, PID3236; no whole-package or regular5v5 balance parity claim",
+    "settings": "Original highlighted CooldownON preserved; actualrank1 andreadytrue/CD0. This is not regularcooldown timing."
+  },
+  "captures": [
+    {
+      "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-u1-before-1029-cr",
+      "summarySha256": "29b8eb49a407dde7bc31ed8b7d102225d84e6323f50c35c793ba4a529ba10d62",
+      "ptLoadSha256": "95604346ee67ceaae001facb6a579d62757dbb6f7120421491c8139191df31db",
+      "stableUsedBytes": true,
+      "usedMappingsEqual": true,
+      "mapsEqual": false
+    },
+    {
+      "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-u1-learned-1029-cs",
+      "summarySha256": "aaddd97306019ef85408e563dd76e3f2e80eca0cf2ce2cd515d9115ba44923c7",
+      "ptLoadSha256": "1eebec3c76ae426e441a020d664a0e2739a6f77121ed34c60b04de24bb3c3b6e",
+      "stableUsedBytes": true,
+      "usedMappingsEqual": true,
+      "mapsEqual": true
+    },
+    {
+      "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-u1-cast-frozen-1029-ct",
+      "summarySha256": "c3e14d6fdcc7bf69bff84fa1624285486003c261f5f1dd8fa4d1c3bbc5f78563",
+      "ptLoadSha256": "9f42f4fe08ad87faca6b39bff0e682bff451e32712f512e47c7dc2d2807dcef7",
+      "stableUsedBytes": true,
+      "usedMappingsEqual": true,
+      "mapsEqual": false
+    },
+    {
+      "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-u1-manager-1029-cu",
+      "summarySha256": "86d653ccfdc73d6d33c2f24a51f913d858f0252b6b8411ed234536a48e4ec2fa",
+      "ptLoadSha256": "24a7a67cf718acebd5d3242379253fb5e87602174295d79e9c44866917edbc7d",
+      "stableUsedBytes": true,
+      "usedMappingsEqual": true,
+      "mapsEqual": false
+    },
+    {
+      "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-u1-flight-1029-cw",
+      "summarySha256": "7c5c77accf7ff069de90282aaabaf83a8b18e2f4ccca6f913c68ec502f3b1a64",
+      "ptLoadSha256": "85675384fe8b84684b65614df79c70ef527e51833cc28bf1239a649e024030e9",
+      "stableUsedBytes": true,
+      "usedMappingsEqual": true,
+      "mapsEqual": true
+    },
+    {
+      "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-u1-control-1029-db",
+      "summarySha256": "c790194097d679adfc8161789b2b4e6c575810aee12525ec5f2b4d170c321ad0",
+      "ptLoadSha256": "269f7007b69ab2b82ef6c4a74e8f44f506e0dc830b04c3fcd831fc4a8d974865",
+      "stableUsedBytes": true,
+      "usedMappingsEqual": true,
+      "mapsEqual": true
+    },
+    {
+      "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-actor-drain-gate-1029-dc",
+      "summarySha256": "2385ff0675fc78afa57de22c0b0fd78d0ee35fd25473837e322c0c69fb96bd6a",
+      "ptLoadSha256": "e23a2b193dff7afc69bc757051211f37598392497dd7ec1854919e682ba60c09",
+      "stableUsedBytes": true,
+      "usedMappingsEqual": true,
+      "mapsEqual": true
+    },
+    {
+      "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-u1-cast-frozen-1029-dd",
+      "summarySha256": "c810db441da23e4011cfed66f8baf22a93deeb91fd5a166f3961992997ae96be",
+      "ptLoadSha256": "8d12110df467da2cf5ee982801c88787f8e66fb9604ce00cfc6cdecac5b97519",
+      "stableUsedBytes": true,
+      "usedMappingsEqual": true,
+      "mapsEqual": true
+    },
+    {
+      "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-u1-early-1029-de",
+      "summarySha256": "77fd2e32921d54f0f1ad3fc150176233fbb87be49e8bc517039e6641e44e0d5f",
+      "ptLoadSha256": "0133a458e2eec6dd9e61fab9c9a3ba3984a09ad4ce1aa7250adc14f968b6e459",
+      "stableUsedBytes": true,
+      "usedMappingsEqual": true,
+      "mapsEqual": true
+    },
+    {
+      "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-u1-early-manager-1029-df",
+      "summarySha256": "e5a4647f7ec0ca868db37e451afd6a34cbb346cd7fb5fe28f538cce21698e155",
+      "ptLoadSha256": "a307de59de6268c0f11a702e458f15ae51504d2a672e6af608c407e34d6ab12a",
+      "stableUsedBytes": true,
+      "usedMappingsEqual": true,
+      "mapsEqual": true
+    },
+    {
+      "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-u1-first-flight-manager-1029-dg",
+      "summarySha256": "6bcf530b793d501a40b10d2d9c786f310ffc4aab43bd5655520f2b9fd9a1c6e9",
+      "ptLoadSha256": "5acf8250e3e2b7a7d8546583ae2cda12399ff15ce09dcdbca01d3f74aa13bc37",
+      "stableUsedBytes": true,
+      "usedMappingsEqual": true,
+      "mapsEqual": true
+    },
+    {
+      "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-u1-first-motion-1029-dh",
+      "summarySha256": "0c4826c7458058fabe243499c094733895b648d4d66b3c437adf127c1df13bce",
+      "ptLoadSha256": "57fc6dc2dd177f7de61dca3eb6586b4b92776487cae2535ded110ad5c57c1cc7",
+      "stableUsedBytes": true,
+      "usedMappingsEqual": true,
+      "mapsEqual": true
+    },
+    {
+      "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-u1-first-point-1029-di",
+      "summarySha256": "78bbb8eddc6781857e46a10060581e0762949a207cb5722d635381a8528aac12",
+      "ptLoadSha256": "e4d55c56ce2c30179471872e891a7af731193d0582ded5f21436bbee878a5bf6",
+      "stableUsedBytes": true,
+      "usedMappingsEqual": true,
+      "mapsEqual": true
+    },
+    {
+      "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-u1-second-point-1029-dj",
+      "summarySha256": "892718c1885233eb04ef0996a8c92cc2df752e55ad1cc741eab28c05de75aa38",
+      "ptLoadSha256": "3811c5d2bd6df79dc9eb69ccfc783dbe23c3878d031cc8d2940f1d3ca75d76b6",
+      "stableUsedBytes": true,
+      "usedMappingsEqual": true,
+      "mapsEqual": true
+    },
+    {
+      "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-position-getters-1029-dk",
+      "summarySha256": "cff8cde6871bb88f7bb805221de3490e632cb53694687d3dae8859c9f6d41d6d",
+      "ptLoadSha256": "1bcd00ce59294ea2ff88449577666d3d2288c22bcd4fdbb0073f741dc6b2ce22",
+      "stableUsedBytes": true,
+      "usedMappingsEqual": true,
+      "mapsEqual": true
+    }
+  ],
+  "assetJoins": [
+    {
+      "key": "0f72e931bd67af13",
+      "path": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/U1",
+      "casePolicy": "Exact preserved source spelling, no lowercasing",
+      "hash": "0xd50ce53548e19eeb",
+      "sourceSha256": "c8f0ea5f9ed4e89042e605dbba5129b609eca6fd059edb3becb8153bcbd6d920",
+      "actual": {
+        "index": 46,
+        "pointer": "0x6ee89924c0",
+        "generation": 13987,
+        "template": "0x706efc4a04",
+        "nameHash": "0xd50ce53548e19eeb",
+        "duration": 1200,
+        "trackCount": 20,
+        "clock148": 792,
+        "delta108": 66,
+        "rate": [
+          10000,
+          10000
+        ],
+        "actors": [
+          {
+            "pointer": "0x6ee8ac4fb8",
+            "generation": 2393
+          }
+        ],
+        "trackArray": "0x6ee7618e44",
+        "runtimeTrackCount": 19
+      }
+    },
+    {
+      "key": "9cef8032ce9a85d0",
+      "path": "prefab_characters/prefab_hero/169_HouYi/skill/u1b1",
+      "casePolicy": "Exact preserved source spelling, no lowercasing",
+      "hash": "0xadc69bafbdff352d",
+      "sourceSha256": "4b37819b660b2c4453f1f12661a6aa6f69292a2ec3d0f30a8cc42acd497bc95d",
+      "actual": {
+        "index": 49,
+        "pointer": "0x6ee886fd60",
+        "generation": 13993,
+        "template": "0x71e86ef66c",
+        "nameHash": "0xadc69bafbdff352d",
+        "duration": 12500,
+        "trackCount": 24,
+        "clock148": 462,
+        "delta108": 66,
+        "rate": [
+          1,
+          1
+        ],
+        "actors": [
+          {
+            "pointer": "0x6ee8ac4fb8",
+            "generation": 2393
+          },
+          {
+            "pointer": "0x0",
+            "generation": 0
+          },
+          {
+            "pointer": "0x6ee8af1f90",
+            "generation": 2419
+          },
+          {
+            "pointer": "0x6ee8a67090",
+            "generation": 2421
+          }
+        ],
+        "trackArray": "0x6ee7838e10",
+        "runtimeTrackCount": 24
+      }
+    },
+    {
+      "key": "3389885481b86da2",
+      "path": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/U1E9",
+      "casePolicy": "Exact preserved source spelling, no lowercasing",
+      "hash": "0xf0959657869d414d",
+      "sourceSha256": "75dc8c80028f77795f3d65aae9b1919dcc85387829dbb307ff5fadee938469d0",
+      "actual": {
+        "index": 51,
+        "pointer": "0x6ee8969900",
+        "generation": 13996,
+        "template": "0x71bd016958",
+        "nameHash": "0xf0959657869d414d",
+        "duration": 2000,
+        "trackCount": 8
+      }
+    },
+    {
+      "key": "a83f76c1da320760",
+      "path": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/U1E20",
+      "casePolicy": "Exact preserved source spelling, no lowercasing",
+      "hash": "0x4028dea7d94ec651",
+      "sourceSha256": "ca6a313d3f7ac4eab25a771418f3ed502ad1f03796f7261da678ff3e62d50d71",
+      "actual": {
+        "index": 52,
+        "pointer": "0x6ee87df340",
+        "generation": 13997,
+        "template": "0x71bd017718",
+        "nameHash": "0x4028dea7d94ec651",
+        "duration": 2000,
+        "trackCount": 1
+      }
+    },
+    {
+      "key": "3bab1097898b71fb",
+      "path": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/U1E1",
+      "casePolicy": "Exact preserved source spelling, no lowercasing",
+      "hash": "0x2fcfa83d4c675d83",
+      "sourceSha256": "30d500d437713dfd32fa9569937e1ceb72ffd9bd4da41d963540a0bef329c09d",
+      "actual": {
+        "index": 53,
+        "pointer": "0x6ee88dc940",
+        "generation": 13998,
+        "template": "0x71bd017978",
+        "nameHash": "0x2fcfa83d4c675d83",
+        "duration": 2000,
+        "trackCount": 16
+      }
+    },
+    {
+      "key": "b871610aea04f79e",
+      "path": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/U1E2",
+      "casePolicy": "Exact preserved source spelling, no lowercasing",
+      "hash": "0xf1cd6bcf8bd372d3",
+      "sourceSha256": "e0653d4a0124b65096dd4d3afd41b466c92c9215818321285fe2808fac1d2b9e",
+      "actual": {
+        "index": 54,
+        "pointer": "0x6ee8969030",
+        "generation": 13999,
+        "template": "0x71bd018d10",
+        "nameHash": "0xf1cd6bcf8bd372d3",
+        "duration": 1000,
+        "trackCount": 2
+      }
+    }
+  ],
+  "motionSamples": [
+    {
+      "capture": "houyi-u1-first-point-1029-di",
+      "rootAction": "0x6ee88ddcc0",
+      "rootGeneration": 14024,
+      "rootTime": 396,
+      "rootRatio": [
+        10000,
+        10000
+      ],
+      "child": "0x6ee88dc940",
+      "childGeneration": 14027,
+      "childTime": 66,
+      "childDelta": 66,
+      "childRatio": [
+        1,
+        1
+      ],
+      "frame": 273463,
+      "source": {
+        "actor": "0x6ee8ac4fb8",
+        "generation": 2393,
+        "cfg": 169,
+        "type": 0,
+        "transform": "0x6ee8ac49a0",
+        "transformGeneration": 2385,
+        "index": 0,
+        "pointHex": "219fffff00000000ebb8ffff00010000",
+        "forwardHex": "a2030000000000006f0100000001"
+      },
+      "sourcePosition": {
+        "x": -24799,
+        "y": 0,
+        "z": -18197
+      },
+      "sourceForward": {
+        "x": 930,
+        "y": 0,
+        "z": 367
+      },
+      "projectile": {
+        "actor": "0x6ee8af1f90",
+        "generation": 2427,
+        "cfg": 0,
+        "type": 5,
+        "transform": "0x6ee8af1978",
+        "transformGeneration": 2419,
+        "index": 0,
+        "pointHex": "24a5ffff000000004bbbffff00010000",
+        "forwardHex": "a2030000000000006f0100000001"
+      },
+      "position": {
+        "x": -23260,
+        "y": 0,
+        "z": -17589
+      },
+      "projectileForward": {
+        "x": 930,
+        "y": 0,
+        "z": 367
+      },
+      "destination": {
+        "x": 347744,
+        "y": 0,
+        "z": 128818
+      },
+      "storedDirection": {
+        "x": 372078,
+        "y": 0,
+        "z": 146831
+      },
+      "previous228": 66,
+      "speed": 17500,
+      "template133": 0,
+      "actualMethods": {
+        "0x18": "0x2eff104",
+        "0xa8": "0x2eff39c",
+        "0xb0": "0x2eff11c",
+        "0xb8": "0x2ac8bec",
+        "0xc0": "0x2eff244",
+        "0xc8": "0x2ac8c0c",
+        "0xd0": "0x2eff2a4",
+        "0xd8": "0x2ac8c2c",
+        "0xe0": "0x2ac8c3c"
+      },
+      "rootContextPointer": "0x6ee8871358",
+      "rootContextGeneration": 12576,
+      "rootContextC8": 3,
+      "config64": 0,
+      "configVirtualA8Rva": "0x2d2c7a8",
+      "levelD72": 0,
+      "selectedTracks": [
+        {
+          "index": 1,
+          "trackId74": 1,
+          "runtime": "0x6ee88255f0",
+          "generation": 58293,
+          "active7b": 1,
+          "eligible79": 1,
+          "finished7c": 0,
+          "resultFields68_78": "42000000000000000100000001000000"
+        },
+        {
+          "index": 3,
+          "trackId74": 3,
+          "runtime": "0x6ee87b0980",
+          "generation": 58295,
+          "active7b": 1,
+          "eligible79": 1,
+          "finished7c": 0,
+          "resultFields68_78": "42000000000000000100000003000000",
+          "eventCount": 1,
+          "event": "0x6ee87b9ef0",
+          "eventGeneration": 2383,
+          "template": "0x71e86f0008",
+          "eventVptr": "0x72f990a740",
+          "motion": {
+            "component": "0x6ee87b9f28",
+            "target": "0x6ee8af1f90",
+            "targetGeneration": 2427,
+            "context": "0x6ee87b57e8",
+            "destination48Hex": "604e05000000000032f701000001",
+            "storedDirectionE8Hex": "6ead0500000000008f3d02000001",
+            "field108": 0,
+            "previous228": 66,
+            "effective1ec": 17500,
+            "completion1e5": 0,
+            "template133": 0,
+            "actualMethods": {
+              "0x18": "0x2eff104",
+              "0xa8": "0x2eff39c",
+              "0xb0": "0x2eff11c",
+              "0xb8": "0x2ac8bec",
+              "0xc0": "0x2eff244",
+              "0xc8": "0x2ac8c0c",
+              "0xd0": "0x2eff2a4",
+              "0xd8": "0x2ac8c2c",
+              "0xe0": "0x2ac8c3c"
+            },
+            "currentHostPhysical": {
+              "actor": "0x6ee8ac4fb8",
+              "generation": 2393,
+              "cfg": 169,
+              "type": 0,
+              "transform": "0x6ee8ac49a0",
+              "transformGeneration": 2385,
+              "index": 0,
+              "pointHex": "219fffff00000000ebb8ffff00010000",
+              "forwardHex": "a2030000000000006f0100000001"
+            },
+            "source": "0x6ee8ac4fb8",
+            "sourceGeneration": 2393,
+            "sourcePhysical": {
+              "actor": "0x6ee8ac4fb8",
+              "generation": 2393,
+              "cfg": 169,
+              "type": 0,
+              "transform": "0x6ee8ac49a0",
+              "transformGeneration": 2385,
+              "index": 0,
+              "pointHex": "219fffff00000000ebb8ffff00010000",
+              "forwardHex": "a2030000000000006f0100000001"
+            },
+            "targetPhysical": {
+              "actor": "0x6ee8af1f90",
+              "generation": 2427,
+              "cfg": 0,
+              "type": 5,
+              "transform": "0x6ee8af1978",
+              "transformGeneration": 2419,
+              "index": 0,
+              "pointHex": "24a5ffff000000004bbbffff00010000",
+              "forwardHex": "a2030000000000006f0100000001"
+            }
+          }
+        },
+        {
+          "index": 4,
+          "trackId74": 4,
+          "runtime": "0x6ee87d9828",
+          "generation": 58296,
+          "active7b": 1,
+          "eligible79": 1,
+          "finished7c": 0,
+          "resultFields68_78": "42000000000000000100000004000000",
+          "eventCount": 7,
+          "event": "0x6ee873a8f8",
+          "eventGeneration": 94,
+          "template": "0x71e86f0210",
+          "eventVptr": "0x72f990c128"
+        },
+        {
+          "index": 8,
+          "trackId74": 8,
+          "runtime": "0x6ee89c3488",
+          "generation": 58300,
+          "active7b": 0,
+          "eligible79": 1,
+          "finished7c": 0,
+          "resultFields68_78": "00000000000000000000000008000000",
+          "eventCount": 1,
+          "event": "0x6ee87d99e0",
+          "eventGeneration": 2209,
+          "template": "0x71e86f1cf8",
+          "eventVptr": "0x72f9938808"
+        },
+        {
+          "index": 11,
+          "trackId74": 11,
+          "runtime": "0x6ee87b4dd0",
+          "generation": 58303,
+          "active7b": 0,
+          "eligible79": 1,
+          "finished7c": 0,
+          "resultFields68_78": "0000000000000000000000000b000000",
+          "eventCount": 1,
+          "event": "0x6ee8738f98",
+          "eventGeneration": 101,
+          "template": "0x71e86f2380",
+          "eventVptr": "0x72f990c128"
+        },
+        {
+          "index": 12,
+          "trackId74": 12,
+          "runtime": "0x6ee877c6f8",
+          "generation": 58304,
+          "active7b": 0,
+          "eligible79": 1,
+          "finished7c": 0,
+          "resultFields68_78": "0000000000000000000000000c000000"
+        },
+        {
+          "index": 13,
+          "trackId74": 13,
+          "runtime": "0x6ee88c7bd0",
+          "generation": 58305,
+          "active7b": 0,
+          "eligible79": 1,
+          "finished7c": 0,
+          "resultFields68_78": "0000000000000000000000000d000000"
+        },
+        {
+          "index": 14,
+          "trackId74": 14,
+          "runtime": "0x6ee87b4900",
+          "generation": 58306,
+          "active7b": 0,
+          "eligible79": 1,
+          "finished7c": 0,
+          "resultFields68_78": "0000000000000000000000000e000000"
+        }
+      ]
+    },
+    {
+      "capture": "houyi-u1-second-point-1029-dj",
+      "rootAction": "0x6ee88ddcc0",
+      "rootGeneration": 14024,
+      "rootTime": 528,
+      "rootRatio": [
+        10000,
+        10000
+      ],
+      "child": "0x6ee88dc940",
+      "childGeneration": 14027,
+      "childTime": 198,
+      "childDelta": 66,
+      "childRatio": [
+        1,
+        1
+      ],
+      "frame": 273465,
+      "source": {
+        "actor": "0x6ee8ac4fb8",
+        "generation": 2393,
+        "cfg": 169,
+        "type": 0,
+        "transform": "0x6ee8ac49a0",
+        "transformGeneration": 2385,
+        "index": 0,
+        "pointHex": "219fffff00000000ebb8ffff00010000",
+        "forwardHex": "a2030000000000006f0100000001"
+      },
+      "sourcePosition": {
+        "x": -24799,
+        "y": 0,
+        "z": -18197
+      },
+      "sourceForward": {
+        "x": 930,
+        "y": 0,
+        "z": 367
+      },
+      "projectile": {
+        "actor": "0x6ee8af1f90",
+        "generation": 2427,
+        "cfg": 0,
+        "type": 5,
+        "transform": "0x6ee8af1978",
+        "transformGeneration": 2419,
+        "index": 0,
+        "pointHex": "88adffff000000009bbeffff00010000",
+        "forwardHex": "a2030000000000006f0100000001"
+      },
+      "position": {
+        "x": -21112,
+        "y": 0,
+        "z": -16741
+      },
+      "projectileForward": {
+        "x": 930,
+        "y": 0,
+        "z": 367
+      },
+      "destination": {
+        "x": 347744,
+        "y": 0,
+        "z": 128818
+      },
+      "storedDirection": {
+        "x": 372078,
+        "y": 0,
+        "z": 146831
+      },
+      "previous228": 198,
+      "speed": 17500,
+      "template133": 0,
+      "actualMethods": {
+        "0x18": "0x2eff104",
+        "0xa8": "0x2eff39c",
+        "0xb0": "0x2eff11c",
+        "0xb8": "0x2ac8bec",
+        "0xc0": "0x2eff244",
+        "0xc8": "0x2ac8c0c",
+        "0xd0": "0x2eff2a4",
+        "0xd8": "0x2ac8c2c",
+        "0xe0": "0x2ac8c3c"
+      },
+      "rootContextPointer": "0x6ee8871358",
+      "rootContextGeneration": 12576,
+      "rootContextC8": 3,
+      "config64": 0,
+      "configVirtualA8Rva": "0x2d2c7a8",
+      "levelD72": 0,
+      "selectedTracks": [
+        {
+          "index": 1,
+          "trackId74": 1,
+          "runtime": "0x6ee88255f0",
+          "generation": 58293,
+          "active7b": 1,
+          "eligible79": 1,
+          "finished7c": 0,
+          "resultFields68_78": "c6000000840000000100000001000000"
+        },
+        {
+          "index": 3,
+          "trackId74": 3,
+          "runtime": "0x6ee87b0980",
+          "generation": 58295,
+          "active7b": 1,
+          "eligible79": 1,
+          "finished7c": 0,
+          "resultFields68_78": "c6000000840000000100000003000000",
+          "eventCount": 1,
+          "event": "0x6ee87b9ef0",
+          "eventGeneration": 2383,
+          "template": "0x71e86f0008",
+          "eventVptr": "0x72f990a740",
+          "motion": {
+            "component": "0x6ee87b9f28",
+            "target": "0x6ee8af1f90",
+            "targetGeneration": 2427,
+            "context": "0x6ee87b57e8",
+            "destination48Hex": "604e05000000000032f701000001",
+            "storedDirectionE8Hex": "6ead0500000000008f3d02000001",
+            "field108": 0,
+            "previous228": 198,
+            "effective1ec": 17500,
+            "completion1e5": 0,
+            "template133": 0,
+            "actualMethods": {
+              "0x18": "0x2eff104",
+              "0xa8": "0x2eff39c",
+              "0xb0": "0x2eff11c",
+              "0xb8": "0x2ac8bec",
+              "0xc0": "0x2eff244",
+              "0xc8": "0x2ac8c0c",
+              "0xd0": "0x2eff2a4",
+              "0xd8": "0x2ac8c2c",
+              "0xe0": "0x2ac8c3c"
+            },
+            "currentHostPhysical": {
+              "actor": "0x6ee8ac4fb8",
+              "generation": 2393,
+              "cfg": 169,
+              "type": 0,
+              "transform": "0x6ee8ac49a0",
+              "transformGeneration": 2385,
+              "index": 0,
+              "pointHex": "219fffff00000000ebb8ffff00010000",
+              "forwardHex": "a2030000000000006f0100000001"
+            },
+            "source": "0x6ee8ac4fb8",
+            "sourceGeneration": 2393,
+            "sourcePhysical": {
+              "actor": "0x6ee8ac4fb8",
+              "generation": 2393,
+              "cfg": 169,
+              "type": 0,
+              "transform": "0x6ee8ac49a0",
+              "transformGeneration": 2385,
+              "index": 0,
+              "pointHex": "219fffff00000000ebb8ffff00010000",
+              "forwardHex": "a2030000000000006f0100000001"
+            },
+            "targetPhysical": {
+              "actor": "0x6ee8af1f90",
+              "generation": 2427,
+              "cfg": 0,
+              "type": 5,
+              "transform": "0x6ee8af1978",
+              "transformGeneration": 2419,
+              "index": 0,
+              "pointHex": "88adffff000000009bbeffff00010000",
+              "forwardHex": "a2030000000000006f0100000001"
+            }
+          }
+        },
+        {
+          "index": 4,
+          "trackId74": 4,
+          "runtime": "0x6ee87d9828",
+          "generation": 58296,
+          "active7b": 1,
+          "eligible79": 1,
+          "finished7c": 0,
+          "resultFields68_78": "c6000000840000000100000004000000",
+          "eventCount": 7,
+          "event": "0x6ee873a8f8",
+          "eventGeneration": 94,
+          "template": "0x71e86f0210",
+          "eventVptr": "0x72f990c128"
+        },
+        {
+          "index": 8,
+          "trackId74": 8,
+          "runtime": "0x6ee89c3488",
+          "generation": 58300,
+          "active7b": 0,
+          "eligible79": 1,
+          "finished7c": 0,
+          "resultFields68_78": "00000000000000000000000008000000",
+          "eventCount": 1,
+          "event": "0x6ee87d99e0",
+          "eventGeneration": 2209,
+          "template": "0x71e86f1cf8",
+          "eventVptr": "0x72f9938808"
+        },
+        {
+          "index": 11,
+          "trackId74": 11,
+          "runtime": "0x6ee87b4dd0",
+          "generation": 58303,
+          "active7b": 0,
+          "eligible79": 1,
+          "finished7c": 0,
+          "resultFields68_78": "0000000000000000000000000b000000",
+          "eventCount": 1,
+          "event": "0x6ee8738f98",
+          "eventGeneration": 101,
+          "template": "0x71e86f2380",
+          "eventVptr": "0x72f990c128"
+        },
+        {
+          "index": 12,
+          "trackId74": 12,
+          "runtime": "0x6ee877c6f8",
+          "generation": 58304,
+          "active7b": 0,
+          "eligible79": 1,
+          "finished7c": 0,
+          "resultFields68_78": "0000000000000000000000000c000000"
+        },
+        {
+          "index": 13,
+          "trackId74": 13,
+          "runtime": "0x6ee88c7bd0",
+          "generation": 58305,
+          "active7b": 0,
+          "eligible79": 1,
+          "finished7c": 0,
+          "resultFields68_78": "0000000000000000000000000d000000"
+        },
+        {
+          "index": 14,
+          "trackId74": 14,
+          "runtime": "0x6ee87b4900",
+          "generation": 58306,
+          "active7b": 0,
+          "eligible79": 1,
+          "finished7c": 0,
+          "resultFields68_78": "0000000000000000000000000e000000"
+        }
+      ]
+    }
+  ],
+  "firstCastImpact": {
+    "rootCurrent792": 792,
+    "childTime": 462,
+    "control": {
+      "action": "0x6ee8969900",
+      "generation": 13996,
+      "templateNameHash": "0xf0959657869d414d",
+      "templateDuration2000": 2000,
+      "actionDuration120": 1000,
+      "current148": 66,
+      "delta108": 66,
+      "rate": [
+        1,
+        1
+      ],
+      "actors": [
+        {
+          "index": 0,
+          "pointer": "0x6ee8ac4fb8",
+          "generation": 2393,
+          "generationValid": true,
+          "cfg": 169,
+          "type": 0,
+          "camp": 1
+        },
+        {
+          "index": 1,
+          "pointer": "0x6ee8cfa5f8",
+          "generation": 18,
+          "generationValid": true,
+          "cfg": 620,
+          "type": 0,
+          "camp": 2,
+          "controller": "0x6ee8ac1cf0",
+          "controllerGeneration": 8,
+          "controlState50": 0
+        }
+      ],
+      "tracks": [
+        {
+          "index": 0,
+          "trackId74": 0,
+          "active7b": 1,
+          "eligible79": 1,
+          "finished7c": 1,
+          "timeFields68_70": "420000000000000001000000"
+        },
+        {
+          "index": 1,
+          "trackId74": 1,
+          "active7b": 0,
+          "eligible79": 1,
+          "finished7c": 1,
+          "timeFields68_70": "420000000000000001000000"
+        },
+        {
+          "index": 2,
+          "trackId74": 2,
+          "active7b": 1,
+          "eligible79": 1,
+          "finished7c": 0,
+          "timeFields68_70": "420000000000000001000000"
+        },
+        {
+          "index": 3,
+          "trackId74": 3,
+          "active7b": 1,
+          "eligible79": 1,
+          "finished7c": 0,
+          "timeFields68_70": "420000000000000001000000",
+          "event": "0x6ee8903508",
+          "eventGeneration": 942,
+          "template": "0x71bd016f40",
+          "methods": {
+            "0x18": "0x2e7f664",
+            "0xb0": "0x2e7f67c",
+            "0xc0": "0x2e8048c"
+          }
+        },
+        {
+          "index": 4,
+          "trackId74": 4,
+          "active7b": 1,
+          "eligible79": 1,
+          "finished7c": 0,
+          "timeFields68_70": "420000000000000001000000"
+        },
+        {
+          "index": 5,
+          "trackId74": 5,
+          "active7b": 1,
+          "eligible79": 1,
+          "finished7c": 1,
+          "timeFields68_70": "420000000000000001000000"
+        },
+        {
+          "index": 6,
+          "trackId74": 6,
+          "active7b": 1,
+          "eligible79": 1,
+          "finished7c": 0,
+          "timeFields68_70": "420000000000000001000000"
+        },
+        {
+          "index": 7,
+          "trackId74": 7,
+          "active7b": 1,
+          "eligible79": 1,
+          "finished7c": 0,
+          "timeFields68_70": "420000000000000001000000"
+        }
+      ],
+      "bagCount": 4
+    },
+    "tracks": [
+      {
+        "index": 1,
+        "trackId74": 1,
+        "runtime": "0x6ee8897ca0",
+        "generation": 58013,
+        "active7b": 0,
+        "eligible79": 1,
+        "finished7c": 0,
+        "resultFields68_78": "ce0100008c0100000100000001000000"
+      },
+      {
+        "index": 3,
+        "trackId74": 3,
+        "runtime": "0x6ee8779968",
+        "generation": 58015,
+        "active7b": 0,
+        "eligible79": 1,
+        "finished7c": 0,
+        "resultFields68_78": "ce0100008c0100000100000003000000",
+        "eventCount": 1,
+        "event": "0x6ee87ba508",
+        "eventGeneration": 2373,
+        "template": "0x71e86f0008",
+        "eventVptr": "0x72f990a740",
+        "motion": {
+          "component": "0x6ee87ba540",
+          "target": "0x0",
+          "targetGeneration": 0,
+          "context": "0x0",
+          "destination48Hex": "604e05000000000032f701000001",
+          "storedDirectionE8Hex": "6ead0500000000008f3d02000001",
+          "field108": 0,
+          "previous228": 462,
+          "effective1ec": 17500,
+          "completion1e5": 0,
+          "template133": 0,
+          "actualMethods": {
+            "0x18": "0x2eff104",
+            "0xa8": "0x2eff39c",
+            "0xb0": "0x2eff11c",
+            "0xb8": "0x2ac8bec",
+            "0xc0": "0x2eff244",
+            "0xc8": "0x2ac8c0c"
+          },
+          "currentHostPhysical": {
+            "actor": "0x6ee8ac4fb8",
+            "generation": 2393,
+            "cfg": 169,
+            "type": 0,
+            "transform": "0x6ee8ac49a0",
+            "transformGeneration": 2385,
+            "index": 0,
+            "pointHex": "219fffff00000000ebb8ffff00010000",
+            "forwardHex": "a2030000000000006f0100000001"
+          }
+        }
+      },
+      {
+        "index": 4,
+        "trackId74": 4,
+        "runtime": "0x6ee87b3640",
+        "generation": 58016,
+        "active7b": 0,
+        "eligible79": 1,
+        "finished7c": 0,
+        "resultFields68_78": "ce0100008c0100000100000004000000",
+        "eventCount": 7,
+        "event": "0x6ee87bd8d8",
+        "eventGeneration": 78,
+        "template": "0x71e86f0210",
+        "eventVptr": "0x72f990c128"
+      },
+      {
+        "index": 8,
+        "trackId74": 8,
+        "runtime": "0x6ee877ab88",
+        "generation": 58020,
+        "active7b": 1,
+        "eligible79": 1,
+        "finished7c": 0,
+        "resultFields68_78": "42000000000000000100000008000000",
+        "eventCount": 1,
+        "event": "0x6ee87bdca0",
+        "eventGeneration": 2201,
+        "template": "0x71e86f1cf8",
+        "eventVptr": "0x72f9938808"
+      },
+      {
+        "index": 9,
+        "trackId74": 9,
+        "runtime": "0x6ee889c8e8",
+        "generation": 58021,
+        "active7b": 0,
+        "eligible79": 1,
+        "finished7c": 1,
+        "resultFields68_78": "42000000000000000100000009000000",
+        "eventCount": 1,
+        "event": "0x6ee87b8070",
+        "eventGeneration": 1946,
+        "template": "0x71e86f1f20",
+        "eventVptr": "0x72f992b100"
+      },
+      {
+        "index": 11,
+        "trackId74": 11,
+        "runtime": "0x6ee87b2248",
+        "generation": 58023,
+        "active7b": 1,
+        "eligible79": 1,
+        "finished7c": 0,
+        "resultFields68_78": "4200000000000000010000000b000000",
+        "eventCount": 1,
+        "event": "0x6ee873d050",
+        "eventGeneration": 85,
+        "template": "0x71e86f2380",
+        "eventVptr": "0x72f990c128"
+      },
+      {
+        "index": 12,
+        "trackId74": 12,
+        "runtime": "0x6ee88c71d0",
+        "generation": 58024,
+        "active7b": 0,
+        "eligible79": 1,
+        "finished7c": 1,
+        "resultFields68_78": "4200000000000000010000000c000000"
+      },
+      {
+        "index": 13,
+        "trackId74": 13,
+        "runtime": "0x6ee87dd398",
+        "generation": 58025,
+        "active7b": 0,
+        "eligible79": 1,
+        "finished7c": 1,
+        "resultFields68_78": "4200000000000000010000000d000000"
+      },
+      {
+        "index": 14,
+        "trackId74": 14,
+        "runtime": "0x6ee877c8f8",
+        "generation": 58026,
+        "active7b": 0,
+        "eligible79": 1,
+        "finished7c": 1,
+        "resultFields68_78": "4200000000000000010000000e000000"
+      },
+      {
+        "index": 17,
+        "trackId74": 17,
+        "runtime": "0x6ee87b0c90",
+        "generation": 58029,
+        "active7b": 0,
+        "eligible79": 1,
+        "finished7c": 1,
+        "resultFields68_78": "42000000000000000100000011000000",
+        "eventCount": 1,
+        "event": "0x6ee87b71f0",
+        "eventGeneration": 6626,
+        "template": "0x71e86f2c08",
+        "eventVptr": "0x72f9947700"
+      }
+    ],
+    "clearedMotionHandleQualification": "Source-compatible currentpost-impact snapshot; no null-pointer dereference or invented live motion receiver.",
+    "hostGenerationSummaryCorrection": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-u1-flight-1029-cw/summary-host-generation-correction.json",
+      "sha256": "d4298e2ec9ace674835af02676fe63ce0cd83563d48c4432901d456c8781eb42",
+      "correct2393": true
+    }
+  },
+  "actorDrain": {
+    "capture": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-actor-drain-gate-1029-dc",
+    "root3b8Pointer": "0x6ee8e900f0",
+    "generation": 1,
+    "byte38a": 1,
+    "byte38b": 0,
+    "enabled": true,
+    "source": "Guarded3dd3da0 first0x80 reads these root3b8 bytes"
+  },
+  "positionGetterBinding": {
+    "capture": "houyi-position-getters-1029-dk",
+    "dispatch4b523f8": "0x389aa50",
+    "leaf4b52448": "0x389aa8c",
+    "field": "ActualgetterreturnsTransform60 taggedpointpointer; Sourceforwardfallback readsTransform90 taggedpoint inline."
+  },
+  "policy": {
+    "helper": "src/native-hou-yi-16930-observed-profile.ts",
+    "helperSha256": "47244965a3edb530d9a4e5308c14b0d8a13986a37f4be0ec81f78c7406cd5d87",
+    "selectedRootRate": [
+      1,
+      1
+    ],
+    "selectedChildRate": [
+      1,
+      1
+    ],
+    "actualStoredRootRate": [
+      10000,
+      10000
+    ],
+    "actualStoredChildRate": [
+      1,
+      1
+    ],
+    "admission": "Explicit frozen patched practice reference; sourceauxiliary producer/setterminimum/latemutation/futurecast invariance remain separate."
+  },
+  "uiReceipts": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-advance-past-release-1029-dg.json",
+      "sha256": "2b5c3e9ef1a1a7f0bb7673a6582765cd515955bd057102d44a8af6ec8b756699"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-advance-second-point-1029-dj.json",
+      "sha256": "d0d9db37d20eaef955e4effa35be8bc395f96a50b6ec0707e74ad3edd7dd89f4"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-advance-to-flight-1029-df.json",
+      "sha256": "3710ddf3477e1f0c78fc6dfd755f0c7b08316335249377a29d6e7fbc1d7c4d9b"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-confirm-1029-r.json",
+      "sha256": "60054f61cca3361d4b45090c866fb9859c0e2729e801c0aac16c7bc74a2e6ee6"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-early-device-sequence-1029-de.json",
+      "sha256": "804617eaffcb21c3a0a639aff8bf760d6163fe35a1707794c253bd7600325245"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-select-solarus-1029-q.json",
+      "sha256": "1ed1978ae990b7f8dc1db6d8391d9c58a19394a5aab041c7cdb31ce18364ae05"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-separate-from-target-1029-x.json",
+      "sha256": "85c31f722df4060377572bcdd9c299183af7237cc50d264994ffcdf995a917cd"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-u1-pause-frozen-1029-ct.json",
+      "sha256": "7991328f6ce0112c4ee1fdf0a899748228980502cce7083d1422667a038838c1"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-u1-tap-1029-ct.json",
+      "sha256": "f600f9d444d1387f1e229c975d340f38967ee4097b9aa28904304c4c928ed4ad"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/houyi-unpause-cast-1029-ct.json",
+      "sha256": "4b7879ffd59602e6233e5f53a14faad7829e69cdc3ef556b54db836e7fcb5b91"
+    }
+  ],
+  "remainingState": {
+    "nativePaused": true,
+    "rootTime": 528,
+    "childTime": 198,
+    "frame": 273465,
+    "hero": 169,
+    "hostGeneration": 2393,
+    "noCooldownOriginalON": true
+  },
+  "limits": [
+    "All process reads sequential, generation/used-byte/end/PID/mapping guarded; they are not atomic and do not excludeABA/intermediatechanges. Nativefunctioncalls/hooks/writes0.",
+    "Actualframe66 clocks and twoendpointpositions constrain a preparedtwo-step source replay. They do not close every physicsreceiver/world/navigation/observer branch or full birth-event instrumentation.",
+    "Firstsourcephysicalforward sampled after firstmotion; exactat-entryforward notregisterobserved. StoredE8/currentFWD/native400000rescale andcachedorigin/currentFWD500offset match as sourceconsistency, not an observed entrycall.",
+    "The two preimpact points are thirdcast.1000controlAction is a separatefirstcast; no same-cast trajectory-to-impact atomicreplay claim.",
+    "U1E9 installedActionduration1000 andForbidtrackactive are observed. SelectedcombineID/currentparameter source notdecoded, exactstunwearoff/finalcontrollercounter mutation notmeasured.",
+    "CV failedonNULL-followprecondition beforeanyNULLread; CX failedonzeromethodcount precondition; neither isaccepted. CWtop-levelhostGeneration loopshadow corrected by immutableaddendum; rawhosthandle/sourcephysicalcorrect2393.",
+    "SeparateADBdriver precheck latency paused firsttwo casts afterimpact. BoundedprevalidatedSDKtap sequences obtainedearlythirdcast; hostwaitsare scheduling only, nevernativeeventclock or arrivalshortcuts.",
+    "No Game edits or blanket currentclient/originalresource equivalence. No unprovedzeroC8 route or per-framepositionteleport inferred."
+  ],
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/hou-yi-16930-flight.json",
+      "sha256": "b485cfe1be92624f1f1448e8296ca299215eb9d0234f90f353f8626241933d1d"
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-16930-impact.json",
+      "sha256": "73853cb5709a8a5f83cd19b9eb405ade3c0fbf74ad405d2cad73be8aa1b2f85c"
+    },
+    {
+      "path": "public/reference/native-combat/frame-synchr-schedule.json",
+      "sha256": "105510133df208c1d4f1ff999946c33bb9eb85d1174de9e7f5fe48353b269b9e"
+    }
+  ]
+}

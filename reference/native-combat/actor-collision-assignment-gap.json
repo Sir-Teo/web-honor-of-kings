@@ -1,0 +1,430 @@
+{
+  "schemaVersion": 1,
+  "authority": "Bounded offline source gap receipt; no ActorInfo-to-runtime shape assignment or universal negative claim.",
+  "nativeImage": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40",
+    "manifestSha256": "f3062b8ccbf9b3868a78739d902ce86e87a8e3cdf71805bd80febae42d4a4da6"
+  },
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/collision-resource-route.json",
+      "sha256": "f1b88176f93fbd239785dfd588f1f86dd05f96f03ce3e0d8a55ab394c2370084"
+    },
+    {
+      "url": "/reference/native-combat/collision-geometry-policy.json",
+      "sha256": "141a31d6b97145f70213398e433b7a2c7b7bd093f158b788dcf0948ac9ef77b3"
+    },
+    {
+      "url": "/reference/native-combat/shape-installation-policy.json",
+      "sha256": "e6fc06a28ac2531aa79b7b828dd92475875b052e41a8047f30013b1894fdc1eb"
+    },
+    {
+      "url": "/reference/native-combat/actor-collision-config.json",
+      "sha256": "4d4d7be1145c9f5bb24017d14c6a1da877d82fe9b86f43a4826e71e406159c40"
+    }
+  ],
+  "nativeActorInfoFields": {
+    "schemaPath": "/Users/teodev/Developer/hok-reference/recovered/attack-actorinfo-schema/schemas.json",
+    "schemaSha256": "8b5a6a3cc534299aae1ecae8948c29e955e9b954bb96d7f9464f338e36acaa8b",
+    "members": [
+      {
+        "name": "collisionType",
+        "memberPointer": "0x7383847bf0",
+        "ownerDescriptorPointer": "0x7373c17a90",
+        "nativeFieldOffset": 176,
+        "typeInfoPointer": "0x74238cf910",
+        "nativeValueTypeName": null,
+        "flagsRaw": "0x18000"
+      },
+      {
+        "name": "iCollisionCenter",
+        "memberPointer": "0x7383847020",
+        "ownerDescriptorPointer": "0x7373c17a90",
+        "nativeFieldOffset": 180,
+        "typeInfoPointer": "0x74237f9710",
+        "nativeValueTypeName": null,
+        "flagsRaw": "0x18000"
+      },
+      {
+        "name": "iCollisionSize",
+        "memberPointer": "0x7383848610",
+        "ownerDescriptorPointer": "0x7373c17a90",
+        "nativeFieldOffset": 192,
+        "typeInfoPointer": "0x74237f9710",
+        "nativeValueTypeName": null,
+        "flagsRaw": "0x18000"
+      }
+    ]
+  },
+  "search": {
+    "executableIntervals": [
+      {
+        "start": "0x2100000",
+        "endExclusive": "0x4540000",
+        "sha256": "16f117e03a4abec804e792c8bcc41decff2b535b1fa721b0558790b36eb736a6"
+      }
+    ],
+    "scope": "Mapped executable bytes intersected with RVA[2100000,4540000). Fixed4byte alignment. Only two explicit instruction-pattern queries; not a full dataflow/xref analysis.",
+    "sphereHelper": {
+      "slot": "0x4a4b988",
+      "originalRelocationTarget": "0x22db67c",
+      "candidateRule": "64-bit unsigned LDR immediate988, preceding28bytes contain ADRP page4a4b000, Capstone contiguous48byte window. Syntactic candidates; page/base/indirect flow beyond window not exhaustively resolved.",
+      "count": 10,
+      "candidates": [
+        {
+          "rva": "0x2228460",
+          "bytesHex": "fe1300f9f44f03a9084101f0f30301aaf40300aae00301aa4100805209c544f9e823009120013fd6e00740f94a490190",
+          "instructions": [
+            "2228444: str x30, [sp, #0x20]",
+            "2228448: stp x20, x19, [sp, #0x30]",
+            "222844c: adrp x8, #0x4a4b000",
+            "2228450: mov x19, x1",
+            "2228454: mov x20, x0",
+            "2228458: mov x0, x1",
+            "222845c: mov w1, #2",
+            "2228460: ldr x9, [x8, #0x988]",
+            "2228464: add x8, sp, #8",
+            "2228468: blr x9",
+            "222846c: ldr x0, [sp, #8]",
+            "2228470: adrp x10, #0x4b50000"
+          ]
+        },
+        {
+          "rva": "0x2a77b28",
+          "bytesHex": "fd03152a19030014680240f9a9fe009041008052f51300b900c10b9129c544f9e8e3009120013fd6e01f40f9c90601b0",
+          "instructions": [
+            "2a77b0c: mov w29, w21",
+            "2a77b10: b #0x2a78774",
+            "2a77b14: ldr x8, [x19]",
+            "2a77b18: adrp x9, #0x4a4b000",
+            "2a77b1c: mov w1, #2",
+            "2a77b20: str w21, [sp, #0x10]",
+            "2a77b24: add x0, x8, #0x2f0",
+            "2a77b28: ldr x9, [x9, #0x988]",
+            "2a77b2c: add x8, sp, #0x38",
+            "2a77b30: blr x9",
+            "2a77b34: ldr x0, [sp, #0x38]",
+            "2a77b38: adrp x9, #0x4b50000"
+          ]
+        },
+        {
+          "rva": "0x2e42d18",
+          "bytesHex": "f50316aaec030014680e42f849e000b04100805200c10b91e823009129c544f920013fd6800a40f908a0413903900191",
+          "instructions": [
+            "2e42cfc: mov x21, x22",
+            "2e42d00: b #0x2e43cb0",
+            "2e42d04: ldr x8, [x19, #0x20]!",
+            "2e42d08: adrp x9, #0x4a4b000",
+            "2e42d0c: mov w1, #2",
+            "2e42d10: add x0, x8, #0x2f0",
+            "2e42d14: add x8, sp, #8",
+            "2e42d18: ldr x9, [x9, #0x988]",
+            "2e42d1c: blr x9",
+            "2e42d20: ldr x0, [x20, #0x10]",
+            "2e42d24: ldrb w8, [x0, #0x68]",
+            "2e42d28: add x3, x0, #0x64"
+          ]
+        },
+        {
+          "rva": "0x32c55c4",
+          "bytesHex": "f60300aa0200001436c10091c80240f929bc00d04100805200c10b9129c544f9e823009120013fd648b700f04ac400f0",
+          "instructions": [
+            "32c55a8: mov x22, x0",
+            "32c55ac: b #0x32c55b4",
+            "32c55b0: add x22, x9, #0x30",
+            "32c55b4: ldr x8, [x22]",
+            "32c55b8: adrp x9, #0x4a4b000",
+            "32c55bc: mov w1, #2",
+            "32c55c0: add x0, x8, #0x2f0",
+            "32c55c4: ldr x9, [x9, #0x988]",
+            "32c55c8: add x8, sp, #8",
+            "32c55cc: blr x9",
+            "32c55d0: adrp x8, #0x49b0000",
+            "32c55d4: adrp x10, #0x4b50000"
+          ]
+        },
+        {
+          "rva": "0x32cbb88",
+          "bytesHex": "ff630039ff230039ff03003920013fd6e83740f909bc009000c10b9129c544f9e84301914100805220013fd6e02b40f9",
+          "instructions": [
+            "32cbb6c: strb wzr, [sp, #0x18]",
+            "32cbb70: strb wzr, [sp, #8]",
+            "32cbb74: strb wzr, [sp]",
+            "32cbb78: blr x9",
+            "32cbb7c: ldr x8, [sp, #0x68]",
+            "32cbb80: adrp x9, #0x4a4b000",
+            "32cbb84: add x0, x8, #0x2f0",
+            "32cbb88: ldr x9, [x9, #0x988]",
+            "32cbb8c: add x8, sp, #0x50",
+            "32cbb90: mov w1, #2",
+            "32cbb94: blr x9",
+            "32cbb98: ldr x0, [sp, #0x50]"
+          ]
+        },
+        {
+          "rva": "0x359bd24",
+          "bytesHex": "ea2700f929ed41b9890500343f050071e128005489a5009000c10b9129c544f9e82300914100805220013fd60800eed2",
+          "instructions": [
+            "359bd08: str x10, [sp, #0x48]",
+            "359bd0c: ldr w9, [x9, #0x1ec]",
+            "359bd10: cbz w9, #0x359bdc0",
+            "359bd14: cmp w9, #1",
+            "359bd18: b.ne #0x359c234",
+            "359bd1c: adrp x9, #0x4a4b000",
+            "359bd20: add x0, x8, #0x2f0",
+            "359bd24: ldr x9, [x9, #0x988]",
+            "359bd28: add x8, sp, #8",
+            "359bd2c: mov w1, #2",
+            "359bd30: blr x9",
+            "359bd34: mov x8, #0x7000000000000000"
+          ]
+        },
+        {
+          "rva": "0x359c3e4",
+          "bytesHex": "01e0a07208e547f900013fd6680a40f969a500f04100805200c10b9129c544f9e823009120013fd6680a40f9e00740f9",
+          "instructions": [
+            "359c3c8: movk w1, #0x700, lsl #16",
+            "359c3cc: ldr x8, [x8, #0xfc8]",
+            "359c3d0: blr x8",
+            "359c3d4: ldr x8, [x19, #0x10]",
+            "359c3d8: adrp x9, #0x4a4b000",
+            "359c3dc: mov w1, #2",
+            "359c3e0: add x0, x8, #0x2f0",
+            "359c3e4: ldr x9, [x9, #0x988]",
+            "359c3e8: add x8, sp, #8",
+            "359c3ec: blr x9",
+            "359c3f0: ldr x8, [x19, #0x10]",
+            "359c3f4: ldr x0, [sp, #8]"
+          ]
+        },
+        {
+          "rva": "0x359c49c",
+          "bytesHex": "01e0a07208e547f900013fd62800805269a500f04100805268f6193929c544f9680e41f800c10b91e863009120013fd6",
+          "instructions": [
+            "359c480: movk w1, #0x700, lsl #16",
+            "359c484: ldr x8, [x8, #0xfc8]",
+            "359c488: blr x8",
+            "359c48c: mov w8, #1",
+            "359c490: adrp x9, #0x4a4b000",
+            "359c494: mov w1, #2",
+            "359c498: strb w8, [x19, #0x67d]",
+            "359c49c: ldr x9, [x9, #0x988]",
+            "359c4a0: ldr x8, [x19, #0x10]!",
+            "359c4a4: add x0, x8, #0x2f0",
+            "359c4a8: add x8, sp, #0x18",
+            "359c4ac: blr x9"
+          ]
+        },
+        {
+          "rva": "0x359c5ec",
+          "bytesHex": "01e0a07208e547f900013fd6f40313aa69a500f041008052880e41f829c544f900c10b91e863009120013fd6880240f9",
+          "instructions": [
+            "359c5d0: movk w1, #0x700, lsl #16",
+            "359c5d4: ldr x8, [x8, #0xfc8]",
+            "359c5d8: blr x8",
+            "359c5dc: mov x20, x19",
+            "359c5e0: adrp x9, #0x4a4b000",
+            "359c5e4: mov w1, #2",
+            "359c5e8: ldr x8, [x20, #0x10]!",
+            "359c5ec: ldr x9, [x9, #0x988]",
+            "359c5f0: add x0, x8, #0x2f0",
+            "359c5f4: add x8, sp, #0x18",
+            "359c5f8: blr x9",
+            "359c5fc: ldr x8, [x20]"
+          ]
+        },
+        {
+          "rva": "0x359c73c",
+          "bytesHex": "01e0a07208e547f900013fd62800805269a500f04100805268f6193929c544f9680e41f800c10b91e863009120013fd6",
+          "instructions": [
+            "359c720: movk w1, #0x700, lsl #16",
+            "359c724: ldr x8, [x8, #0xfc8]",
+            "359c728: blr x8",
+            "359c72c: mov w8, #1",
+            "359c730: adrp x9, #0x4a4b000",
+            "359c734: mov w1, #2",
+            "359c738: strb w8, [x19, #0x67d]",
+            "359c73c: ldr x9, [x9, #0x988]",
+            "359c740: ldr x8, [x19, #0x10]!",
+            "359c744: add x0, x8, #0x2f0",
+            "359c748: add x8, sp, #0x18",
+            "359c74c: blr x9"
+          ]
+        }
+      ]
+    },
+    "pairLoad": {
+      "rule": "LDP decoded with literal+B0; candidate pair-encoding prefilter; all element widths retained for inventory count. Narrow review selected W-register pairs whose printed base is notSP.",
+      "totalCount": 1973,
+      "completeInventorySha256": "cb1eedc1f627336981906dab56c6c75722981f46a241d3ada663cac426a6a027",
+      "reviewedNonStackIntegerCandidates": [
+        {
+          "rva": "0x25806d0",
+          "operands": "w20, w8, [x0, #0xb0]"
+        },
+        {
+          "rva": "0x28013fc",
+          "operands": "w8, w9, [x20, #0xb0]"
+        },
+        {
+          "rva": "0x2ebd1b4",
+          "operands": "w8, w9, [x20, #0xb0]"
+        },
+        {
+          "rva": "0x31c0988",
+          "operands": "w8, w9, [x29, #0xb0]"
+        },
+        {
+          "rva": "0x3543e88",
+          "operands": "w10, w9, [x19, #0xb0]"
+        },
+        {
+          "rva": "0x388ba84",
+          "operands": "w15, w13, [x0, #0xb0]"
+        },
+        {
+          "rva": "0x388bae0",
+          "operands": "w8, w9, [x19, #0xb0]"
+        },
+        {
+          "rva": "0x388c6cc",
+          "operands": "w11, w9, [x19, #0xb0]"
+        },
+        {
+          "rva": "0x3891e1c",
+          "operands": "w9, w12, [x20, #0xb0]"
+        },
+        {
+          "rva": "0x3891f00",
+          "operands": "w10, w11, [x19, #0xb0]"
+        },
+        {
+          "rva": "0x3891f8c",
+          "operands": "w9, w12, [x20, #0xb0]"
+        },
+        {
+          "rva": "0x3891f90",
+          "operands": "w10, w11, [x19, #0xb0]"
+        },
+        {
+          "rva": "0x3892010",
+          "operands": "w9, w10, [x19, #0xb0]"
+        },
+        {
+          "rva": "0x3892174",
+          "operands": "w9, w12, [x20, #0xb0]"
+        },
+        {
+          "rva": "0x38a6000",
+          "operands": "w24, w25, [x20, #0xb0]"
+        },
+        {
+          "rva": "0x41a3f38",
+          "operands": "w10, w11, [x3, #0xb0]"
+        },
+        {
+          "rva": "0x42536d0",
+          "operands": "w25, w23, [x26, #0xb0]"
+        }
+      ],
+      "qualification": "Stack/vector/64-bit pairs and register-indirect/other offsets are not fully traced. An offset match is not a CActorInfo type identity. This query only closes the scalar-load inventory blind spot for these explicit W pair candidates."
+    }
+  },
+  "code": [
+    {
+      "name": "ActorRoot ordinary pre-init constructs Entity",
+      "rva": "0x387b944",
+      "length": 864,
+      "bytesHex": "ff0302d1fe2b00f9f65706a9f44f07a9a8890090f30300aa08f947f9080140f9080140f9005941f9080040f9083140f900013fd6f68e00b00800eed2140040f9ff7f02a9c94243f9e81b00f9e0830091e10313aa20013fd6682a4129898e00b00805001129ad45f9ea2b00b9680a00b9e083009120013fd6f503002a0800eed2c94243f9ffff00a9e80f00f9e0230091e10313aa20013fd6682a4129898e00b00805001129b145f9ea1300b9680a00b9e023009120013fd6889500d0e203002a09bd43f9e8e30091e00314aae103152a20013fd6687a41f9e01f40f969fa42b91f0100ebc1000054ea4340b93f010a6b61000054e00308aa1a000014a80100b40a0d40b95f01096b41010054090940b929050071090900b9c1000054090140f9290940f9e00308aa20013fd6e01f40f968e20b91e003c43c607a01f90001803d000100b4080c40b90900261e1f01096b81000054080840b908050011080800b9800100b4080c40b9e94340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e00740f9ffff03a9ff2700f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e01340f9800100b4080c40b9e92b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c8970090e0031faa096d41f9e8e3009120013fd6688641f9e01f40f9691243b91f0100ebc1000054ea4340b93f010a6b61000054e00308aa19000014a80100b40a0d40b95f01096b41010054090940b929050071090900b9c1000054090140f9290940f9e00308aa20013fd6e01f40f9e003c43c608601f960c6803d000100b4080c40b90900261e1f01096b81000054080840b908050011080800b9800100b4080c40b9e94340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6748641f90800eed2c94243f9ffff03a9e82700f9e0e30091e10313aa20013fd6682a4129a99200f008050011299147f9ea4300b9680a00b9e1e30091e00314aa20013fd6e01f40f9800100b4080c40b9e94340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f44f47a9f65746a9fe2b40f9ff030291c0035fd6f30300aae0e30091",
+      "sha256": "bff6fb445777bba90cdf8f20d11c04c2b723626705c4d7c2efd26fb8b6bf776c"
+    },
+    {
+      "name": "ActorRoot display init event4 boundary",
+      "rva": "0x388093c",
+      "length": 40,
+      "bytesHex": "c13240b9f75700a9f35301a9e1000034480340f9e303009182008052000140f928e347f900013fd6",
+      "sha256": "c63d599c6bc3f0afcb20fb334c6b420495f7793cdf7df946b01d0db06dfb52a2"
+    },
+    {
+      "name": "Entity shape property initialized empty",
+      "rva": "0x392bf7c",
+      "length": 92,
+      "bytesHex": "ff0301d1fe5702a9f44f03a988910090f503012ae103032af40302aaf30300aa087942f900013fd6680240f975da02b9e00313aae10314aa084540f900013fd6288400b08990009060820191083d42f9010140f9282143f900013fd6",
+      "sha256": "e93b7ba13056770c9ed492c67dfaabddce47f3a11da0c690e4227aa2c3e37d97"
+    },
+    {
+      "name": "Scripted CreateCollisionSphere center/radius inputs",
+      "rva": "0x2228440",
+      "length": 116,
+      "bytesHex": "ff0301d1fe1300f9f44f03a9084101f0f30301aaf40300aae00301aa4100805209c544f9e823009120013fd6e00740f94a490190891e40b98b4241f808c04039094000b9493543f90b1c00f90801003208c0003920013fd6e80740f98a2240b909c140390a8500b92901003209c10039600240f9",
+      "sha256": "8a1a490015136c570790d63135d1b0841cc1c32f9c3030d1e3ab8b440ccec6ea"
+    },
+    {
+      "name": "SCollisionComponent shape inputs and kind branch",
+      "rva": "0x2ca0f58",
+      "length": 48,
+      "bytesHex": "882e40b91f0d0071600500541f090071800a00541f050071c11d005468f60090094546f9e8630091e0031faa20013fd6",
+      "sha256": "fe45ca237e51af86fbc946576bc4055a731879f7a5a7bb88c9857d9e3705dde9"
+    },
+    {
+      "name": "SCollisionComponent own center/sizeX sphere writes",
+      "rva": "0x2ca10cc",
+      "length": 96,
+      "bytesHex": "e00f40f96af500f0893a40b98b1a40f908c04039094000b9493543f90b1c00f90801003208c0003920013fd6f50f40f90800eed28a3e40b9ff0300f9a9c24039ffa300a9e82340b9aa8600b9ab0e40b9290100327f01086ba9c2003921010054",
+      "sha256": "2d0e0f3459efb7e3fa1c501118691ff565ace3cde8c76a3628b3a2897433c73b"
+    },
+    {
+      "name": "Distinct controller-selected Entity sphere writer",
+      "rva": "0x359c3d4",
+      "length": 64,
+      "bytesHex": "680a40f969a500f04100805200c10b9129c544f9e823009120013fd6680a40f9e00740f9086540f909c04039080542b929010032088400b909c00039e91340b9",
+      "sha256": "a9dbd0782bc50bafede54c0cf2a825f59cab3dd3f68ad955f8d56fc97b52d8bc"
+    },
+    {
+      "name": "Separate cfg packet writes ActorStaticData204/1f8",
+      "rva": "0x2a1ccd8",
+      "length": 48,
+      "bytesHex": "680240f9893a40b9801a40fd0a110891090d02b9400100fd804242fc680240f9892e40b9f44f42a900fd00fd090102b9",
+      "sha256": "b44a7bf8f8ee639d92a5bf071468f443820ba2a179a20c248bbe1d0417cae0be"
+    }
+  ],
+  "findings": [
+    {
+      "status": "source-bound",
+      "claim": "Native CActorInfo reflected collision fields areB0/B4/C0. ManagedCActorInfo offsetsC0/D0/DC and stCActorInfoCC/D0/DC are distinct layouts."
+    },
+    {
+      "status": "unresolved",
+      "claim": "ActorRoot+b0 asset and Entity+2f0 are source-bound, but selected field transfer into the query-selected current shape is not joined."
+    },
+    {
+      "status": "source-bound-conditional",
+      "claim": "SCollisionComponent own type2/Pos/Size.x creates sphere and writes localcenter/radius without /2. No selected ActorInfo\u2192that component or body-shape installation is established."
+    },
+    {
+      "status": "qualified-distinct-writer",
+      "claim": "359c3d4 requests Sphere through owner Entity+2f0 and writes radius84 from ownerStatic204.2a1ccd8..cd04 copies a separate cfg packet30..38\u2192static204..20c,24..2c\u2192static1f8..200. Controller route, selected property mode/index/layer and target-body query role remain unjoined. It is not admitted as an override of the selected normal body collider."
+    },
+    {
+      "status": "unresolved-next-seed",
+      "claim": "Event4 from388093c..960 dispatches ActorRoot+30 through3cdd028, selected recipientvirtual48. charged_routes owns contract and native_arthur sole coordinated passive capture. Listener identity/branch and its exact parameter/reflection suppliers are the concrete next seed."
+    }
+  ],
+  "admission": {
+    "actualActorInfoInstallerEstablished": false,
+    "effectiveCurrentNativeShapeAdmitted": false,
+    "newRuntimeHelper": false,
+    "gameChanges": false,
+    "targetCalls": 0,
+    "targetWrites": 0,
+    "newLiveReads": 0
+  },
+  "limits": [
+    "A matching configured radius and observed finalshape cannot prove constructor causality, selected body layer or absence of later mutation.",
+    "Same Sphere allocator or owner Entity does not prove identical indexed property selection, ordinary actor lifecycle or query role.",
+    "Literal helper slot and selected pairload queries exclude aliases, longer register propagation, reflection/parameter interpreters, resource graphs and uninspected ranges. No universal absence claim.",
+    "No scaling relation to render/model/battleScale or inferred radius multiplier. Existing configured browser choice remains qualified.",
+    "Default actor graph/listener, ordinary constructor notification ordering and selected actual geometry overrides remain open."
+  ]
+}

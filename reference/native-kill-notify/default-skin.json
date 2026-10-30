@@ -1,0 +1,1310 @@
+{
+  "schemaVersion": 1,
+  "authority": "Source SkinSubView fallback prefix/suffix constants and exact retained full64 Sprite prefab joins.",
+  "requestedEffectId": 0,
+  "requestedBg1RegistryKey": "a0ebf94df2b4727c",
+  "requestedBg1AbsentFromRetainedRegistry": true,
+  "fallbackPrefix": "UGUI/SystemRes/019_Mall/Sprite/KillSkin/1000/",
+  "sourceLayoutSha256": "1249eb631e745b655917a4bb3bc84159ddd30ff7b9198565ca09a5ccacd90ba3",
+  "assets": [
+    {
+      "name": "Bg1",
+      "logicalPath": "UGUI/SystemRes/019_Mall/Sprite/KillSkin/1000/Bg1",
+      "registryKey": "d1aacb6f2363736a",
+      "registryValueHex": "726835d860abd05adc327be2b1f5b706",
+      "prefab": {
+        "fileKey": "726835d860abd05a",
+        "pathId": "484125629323358940",
+        "sha256": "14dc1341e6388083a4d02bf63d2fc2342612f24e4ec659235b8f2187ab4eb4e5"
+      },
+      "sprite": {
+        "fileKey": "8690cb10147ec71b",
+        "pathId": "-4438209411911763067",
+        "sha256": "05751eb93a619bae37102f79589edc46179ddb77c6be4fe747a727d0c6c2b629",
+        "rect": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 256.0,
+          "height": 48.0
+        },
+        "border": {
+          "x": 100.0,
+          "y": 20.0,
+          "z": 100.0,
+          "w": 20.0
+        },
+        "textureRect": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 256.0,
+          "height": 48.0
+        },
+        "textureRectOffset": {
+          "x": 0.0,
+          "y": 0.0
+        }
+      },
+      "texture": {
+        "fileKey": "8690cb10147ec71b",
+        "pathId": "3458852166349011620",
+        "sha256": "05751eb93a619bae37102f79589edc46179ddb77c6be4fe747a727d0c6c2b629",
+        "stream": {
+          "key": "7735d8bcc55f14f6",
+          "sha256": "3d451af93ffe1e90e1e33488d7f97491529fc34d87afe39a364920b9ca6c5d13",
+          "offset": 0,
+          "size": 12288
+        }
+      },
+      "sourceSpritePng": "/assets/native/kill-notify/default-skin-Bg1.png",
+      "sourceSpritePngSha256": "f2e4d2816535eee21b4e3976799f0f6324a48aed3506a4ab01122a65ca92246e",
+      "runtime": {
+        "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg",
+        "imageSource": {
+          "fileKey": "f81463b9aa4bc24d",
+          "pathId": "3649213736423293732",
+          "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+        },
+        "rect": {
+          "m_GameObject": {
+            "m_FileID": 2,
+            "m_PathID": "3488297203951025521"
+          },
+          "m_LocalRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "m_LocalPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "m_LocalScale": {
+            "x": 0.9999980330467224,
+            "y": 0.9999980330467224,
+            "z": 0.9999980330467224
+          },
+          "m_Children": [],
+          "m_Father": {
+            "m_FileID": 2,
+            "m_PathID": "-1932371440616578087"
+          },
+          "m_AnchorMin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "m_AnchorMax": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "m_AnchoredPosition": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "m_SizeDelta": {
+            "x": 400.0,
+            "y": 52.0
+          },
+          "m_Pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "authoredActiveChain": [
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "png": "/assets/native/kill-notify/runtime-Bg1.png",
+        "sha256": "a731dce34a92aed67f40b95938abcefec418cbf4fef917225daaef552dc35f5d",
+        "dimensions": [
+          400,
+          52
+        ],
+        "imageType": 1,
+        "color": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "effects": [],
+        "quads": [
+          {
+            "cell": [
+              0,
+              0
+            ],
+            "target": [
+              0.0,
+              32.0,
+              100.0,
+              20.0
+            ],
+            "atlasBottomLeft": [
+              0.0,
+              0.0,
+              100.0,
+              20.0
+            ]
+          },
+          {
+            "cell": [
+              0,
+              1
+            ],
+            "target": [
+              0.0,
+              20.0,
+              100.0,
+              12.0
+            ],
+            "atlasBottomLeft": [
+              0.0,
+              20.0,
+              100.0,
+              8.0
+            ]
+          },
+          {
+            "cell": [
+              0,
+              2
+            ],
+            "target": [
+              0.0,
+              0.0,
+              100.0,
+              20.0
+            ],
+            "atlasBottomLeft": [
+              0.0,
+              28.0,
+              100.0,
+              20.0
+            ]
+          },
+          {
+            "cell": [
+              1,
+              0
+            ],
+            "target": [
+              100.0,
+              32.0,
+              200.0,
+              20.0
+            ],
+            "atlasBottomLeft": [
+              100.0,
+              0.0,
+              56.0,
+              20.0
+            ]
+          },
+          {
+            "cell": [
+              1,
+              1
+            ],
+            "target": [
+              100.0,
+              20.0,
+              200.0,
+              12.0
+            ],
+            "atlasBottomLeft": [
+              100.0,
+              20.0,
+              56.0,
+              8.0
+            ]
+          },
+          {
+            "cell": [
+              1,
+              2
+            ],
+            "target": [
+              100.0,
+              0.0,
+              200.0,
+              20.0
+            ],
+            "atlasBottomLeft": [
+              100.0,
+              28.0,
+              56.0,
+              20.0
+            ]
+          },
+          {
+            "cell": [
+              2,
+              0
+            ],
+            "target": [
+              300.0,
+              32.0,
+              100.0,
+              20.0
+            ],
+            "atlasBottomLeft": [
+              156.0,
+              0.0,
+              100.0,
+              20.0
+            ]
+          },
+          {
+            "cell": [
+              2,
+              1
+            ],
+            "target": [
+              300.0,
+              20.0,
+              100.0,
+              12.0
+            ],
+            "atlasBottomLeft": [
+              156.0,
+              20.0,
+              100.0,
+              8.0
+            ]
+          },
+          {
+            "cell": [
+              2,
+              2
+            ],
+            "target": [
+              300.0,
+              0.0,
+              100.0,
+              20.0
+            ],
+            "atlasBottomLeft": [
+              156.0,
+              28.0,
+              100.0,
+              20.0
+            ]
+          }
+        ],
+        "geometry": {
+          "paddingLeftBottomRightTop": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "adjustedBorderLeftBottomRightTop": [
+            100.0,
+            20.0,
+            100.0,
+            20.0
+          ],
+          "effectivePixelsPerUnit": 1.0,
+          "sourceBorderLeftBottomRightTop": [
+            100.0,
+            20.0,
+            100.0,
+            20.0
+          ],
+          "targetBandsX": [
+            0.0,
+            100.0,
+            300.0,
+            400.0
+          ],
+          "targetBandsY": [
+            0.0,
+            20.0,
+            32.0,
+            52.0
+          ],
+          "atlasBandsX": [
+            0.0,
+            100.0,
+            156.0,
+            256.0
+          ],
+          "atlasBandsY": [
+            0.0,
+            20.0,
+            28.0,
+            48.0
+          ]
+        },
+        "includesInheritedAlpha": false
+      }
+    },
+    {
+      "name": "BlueBg2",
+      "logicalPath": "UGUI/SystemRes/019_Mall/Sprite/KillSkin/1000/BlueBg2",
+      "registryKey": "acb5eb895ee18214",
+      "registryValueHex": "d8f3fd250ae042061d7c3c44ee7fd85d",
+      "prefab": {
+        "fileKey": "d8f3fd250ae04206",
+        "pathId": "6762295501820558365",
+        "sha256": "e89c1339c89964d37c10bac965b6ce77bac04b15ac642c2ee9d141a91906df4d"
+      },
+      "sprite": {
+        "fileKey": "80cddce2d267b6b4",
+        "pathId": "-3574407715235845653",
+        "sha256": "f1d797623e541769b39a5cb04609ce6cc3cd118857c9277464938839bcc8390c",
+        "rect": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 256.0,
+          "height": 76.0
+        },
+        "border": {
+          "x": 0.0,
+          "y": 28.0,
+          "z": 0.0,
+          "w": 46.0
+        },
+        "textureRect": {
+          "x": 9.01291275024414,
+          "y": 6.076120376586914,
+          "width": 232.97418212890625,
+          "height": 69.92388153076172
+        },
+        "textureRectOffset": {
+          "x": 9.01291275024414,
+          "y": 6.076120376586914
+        }
+      },
+      "texture": {
+        "fileKey": "80cddce2d267b6b4",
+        "pathId": "4629549812090850173",
+        "sha256": "f1d797623e541769b39a5cb04609ce6cc3cd118857c9277464938839bcc8390c",
+        "stream": {
+          "key": "f6811ecb244e498f",
+          "sha256": "e63e272238f9d5a4e4cbf6874aa0fcf63b71a52ff89180addc05294d135d94d5",
+          "offset": 0,
+          "size": 19456
+        }
+      },
+      "sourceSpritePng": "/assets/native/kill-notify/default-skin-BlueBg2.png",
+      "sourceSpritePngSha256": "ff183c776a3a901533bc1bd444bb761e8f015ee675057bf60b19d1fa1bd8614a",
+      "runtime": {
+        "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg_Blue",
+        "imageSource": {
+          "fileKey": "f81463b9aa4bc24d",
+          "pathId": "4918336399841060934",
+          "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+        },
+        "rect": {
+          "m_GameObject": {
+            "m_FileID": 2,
+            "m_PathID": "-8020638018571225747"
+          },
+          "m_LocalRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "m_LocalPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "m_LocalScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "m_Children": [],
+          "m_Father": {
+            "m_FileID": 2,
+            "m_PathID": "-1932371440616578087"
+          },
+          "m_AnchorMin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "m_AnchorMax": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "m_AnchoredPosition": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "m_SizeDelta": {
+            "x": 400.0,
+            "y": 52.0
+          },
+          "m_Pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "authoredActiveChain": [
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "png": "/assets/native/kill-notify/runtime-BlueBg2.png",
+        "sha256": "59a8539ecad15682bcb92710ba7b4ee4e4380180c59cd6df7cc00aa6e55269d7",
+        "dimensions": [
+          262,
+          52
+        ],
+        "imageType": 1,
+        "color": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "effects": [],
+        "quads": [
+          {
+            "cell": [
+              1,
+              0
+            ],
+            "target": [
+              0.0,
+              32.32432432432432,
+              262.0,
+              13.599555299088763
+            ],
+            "atlasBottomLeft": [
+              0.0,
+              6.076120376586914,
+              256.0,
+              21.923879623413086
+            ]
+          },
+          {
+            "cell": [
+              1,
+              2
+            ],
+            "target": [
+              0.0,
+              -1.9073486328125e-06,
+              262.0,
+              32.324326231672956
+            ],
+            "atlasBottomLeft": [
+              0.0,
+              30.0,
+              256.0,
+              46.00000190734863
+            ]
+          }
+        ],
+        "geometry": {
+          "paddingLeftBottomRightTop": [
+            9.01291275024414,
+            6.076120376586914,
+            14.01290512084961,
+            -1.9073486328125e-06
+          ],
+          "adjustedBorderLeftBottomRightTop": [
+            0.0,
+            19.675675675675677,
+            0.0,
+            32.32432432432432
+          ],
+          "effectivePixelsPerUnit": 1.0,
+          "sourceBorderLeftBottomRightTop": [
+            0.0,
+            28.0,
+            0.0,
+            46.0
+          ],
+          "targetBandsX": [
+            9.01291275024414,
+            0.0,
+            262.0,
+            247.9870948791504
+          ],
+          "targetBandsY": [
+            6.076120376586914,
+            19.675675675675677,
+            19.675675675675677,
+            52.00000190734863
+          ],
+          "atlasBandsX": [
+            9.01291275024414,
+            0.0,
+            256.0,
+            241.9870948791504
+          ],
+          "atlasBandsY": [
+            6.076120376586914,
+            28.0,
+            30.0,
+            76.00000190734863
+          ]
+        },
+        "includesInheritedAlpha": false
+      },
+      "campRuntime": {
+        "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg2/KillNotify_ShangYeHua",
+        "imageSource": {
+          "fileKey": "f81463b9aa4bc24d",
+          "pathId": "7589288257246151320",
+          "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+        },
+        "rect": {
+          "m_GameObject": {
+            "m_FileID": 2,
+            "m_PathID": "-6466329921735893499"
+          },
+          "m_LocalRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "m_LocalPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "m_LocalScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "m_Children": [],
+          "m_Father": {
+            "m_FileID": 2,
+            "m_PathID": "-6154873936007480549"
+          },
+          "m_AnchorMin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "m_AnchorMax": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "m_AnchoredPosition": {
+            "x": 0.0,
+            "y": -1.5
+          },
+          "m_SizeDelta": {
+            "x": 256.0,
+            "y": 122.0
+          },
+          "m_Pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "authoredActiveChain": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "png": "/assets/native/kill-notify/runtime-camp-BlueBg2.png",
+        "sha256": "d50fcfd9f6bc520a68162aa0f4de03e6364c027a90a447d5d4ec7651f604f6d9",
+        "dimensions": [
+          256,
+          122
+        ],
+        "imageType": 1,
+        "color": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "effects": [],
+        "quads": [
+          {
+            "cell": [
+              1,
+              0
+            ],
+            "target": [
+              0.0,
+              94.0,
+              256.0,
+              21.923879623413086
+            ],
+            "atlasBottomLeft": [
+              0.0,
+              6.076120376586914,
+              256.0,
+              21.923879623413086
+            ]
+          },
+          {
+            "cell": [
+              1,
+              2
+            ],
+            "target": [
+              0.0,
+              -1.9073486328125e-06,
+              256.0,
+              46.00000190734863
+            ],
+            "atlasBottomLeft": [
+              0.0,
+              30.0,
+              256.0,
+              46.00000190734863
+            ]
+          }
+        ],
+        "geometry": {
+          "paddingLeftBottomRightTop": [
+            9.01291275024414,
+            6.076120376586914,
+            14.01290512084961,
+            -1.9073486328125e-06
+          ],
+          "adjustedBorderLeftBottomRightTop": [
+            0.0,
+            28.0,
+            0.0,
+            46.0
+          ],
+          "effectivePixelsPerUnit": 1.0,
+          "sourceBorderLeftBottomRightTop": [
+            0.0,
+            28.0,
+            0.0,
+            46.0
+          ],
+          "targetBandsX": [
+            9.01291275024414,
+            0.0,
+            256.0,
+            241.9870948791504
+          ],
+          "targetBandsY": [
+            6.076120376586914,
+            28.0,
+            76.0,
+            122.00000190734863
+          ],
+          "atlasBandsX": [
+            9.01291275024414,
+            0.0,
+            256.0,
+            241.9870948791504
+          ],
+          "atlasBandsY": [
+            6.076120376586914,
+            28.0,
+            30.0,
+            76.00000190734863
+          ]
+        },
+        "includesInheritedAlpha": false
+      }
+    },
+    {
+      "name": "RedBg2",
+      "logicalPath": "UGUI/SystemRes/019_Mall/Sprite/KillSkin/1000/RedBg2",
+      "registryKey": "c13a2ae3b3cdda85",
+      "registryValueHex": "6184f919130a070393a47d56235fceb3",
+      "prefab": {
+        "fileKey": "6184f919130a0703",
+        "pathId": "-5490346290338487149",
+        "sha256": "a92ee00629a84c098710b36ff14892e3834a5151ca0f9f7a4269d3468d051455"
+      },
+      "sprite": {
+        "fileKey": "75829d5e87b9e886",
+        "pathId": "-4083790844315157043",
+        "sha256": "7c8da2911aef3db93f718f188c2e13e53745a08d20c8d4daeac9c3015b436e9e",
+        "rect": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 256.0,
+          "height": 76.0
+        },
+        "border": {
+          "x": 0.0,
+          "y": 28.0,
+          "z": 0.0,
+          "w": 46.0
+        },
+        "textureRect": {
+          "x": 9.01291275024414,
+          "y": 6.076120376586914,
+          "width": 232.97418212890625,
+          "height": 69.92388153076172
+        },
+        "textureRectOffset": {
+          "x": 9.01291275024414,
+          "y": 6.076120376586914
+        }
+      },
+      "texture": {
+        "fileKey": "75829d5e87b9e886",
+        "pathId": "-8709604471731483557",
+        "sha256": "7c8da2911aef3db93f718f188c2e13e53745a08d20c8d4daeac9c3015b436e9e",
+        "stream": {
+          "key": "9534a77da75e31b2",
+          "sha256": "c435f7edb23cb98770b2b2143d041b92b8dd5d9b1ed7fa4973c1dded1072c98d",
+          "offset": 0,
+          "size": 19456
+        }
+      },
+      "sourceSpritePng": "/assets/native/kill-notify/default-skin-RedBg2.png",
+      "sourceSpritePngSha256": "f253342e35adf2ce2023c51367a1864e1ac06c53771f405201458231448de43c",
+      "runtime": {
+        "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg_Red",
+        "imageSource": {
+          "fileKey": "f81463b9aa4bc24d",
+          "pathId": "2284991486498224602",
+          "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+        },
+        "rect": {
+          "m_GameObject": {
+            "m_FileID": 2,
+            "m_PathID": "5772045257997251190"
+          },
+          "m_LocalRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "m_LocalPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "m_LocalScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "m_Children": [],
+          "m_Father": {
+            "m_FileID": 2,
+            "m_PathID": "-1932371440616578087"
+          },
+          "m_AnchorMin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "m_AnchorMax": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "m_AnchoredPosition": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "m_SizeDelta": {
+            "x": 400.0,
+            "y": 52.0
+          },
+          "m_Pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "authoredActiveChain": [
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "png": "/assets/native/kill-notify/runtime-RedBg2.png",
+        "sha256": "ecc747b55a928896291fabdc0994d7c14f01e68fd7e25302cef1dc67c0d8bc02",
+        "dimensions": [
+          262,
+          52
+        ],
+        "imageType": 1,
+        "color": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "effects": [],
+        "quads": [
+          {
+            "cell": [
+              1,
+              0
+            ],
+            "target": [
+              0.0,
+              32.32432432432432,
+              262.0,
+              13.599555299088763
+            ],
+            "atlasBottomLeft": [
+              0.0,
+              6.076120376586914,
+              256.0,
+              21.923879623413086
+            ]
+          },
+          {
+            "cell": [
+              1,
+              2
+            ],
+            "target": [
+              0.0,
+              -1.9073486328125e-06,
+              262.0,
+              32.324326231672956
+            ],
+            "atlasBottomLeft": [
+              0.0,
+              30.0,
+              256.0,
+              46.00000190734863
+            ]
+          }
+        ],
+        "geometry": {
+          "paddingLeftBottomRightTop": [
+            9.01291275024414,
+            6.076120376586914,
+            14.01290512084961,
+            -1.9073486328125e-06
+          ],
+          "adjustedBorderLeftBottomRightTop": [
+            0.0,
+            19.675675675675677,
+            0.0,
+            32.32432432432432
+          ],
+          "effectivePixelsPerUnit": 1.0,
+          "sourceBorderLeftBottomRightTop": [
+            0.0,
+            28.0,
+            0.0,
+            46.0
+          ],
+          "targetBandsX": [
+            9.01291275024414,
+            0.0,
+            262.0,
+            247.9870948791504
+          ],
+          "targetBandsY": [
+            6.076120376586914,
+            19.675675675675677,
+            19.675675675675677,
+            52.00000190734863
+          ],
+          "atlasBandsX": [
+            9.01291275024414,
+            0.0,
+            256.0,
+            241.9870948791504
+          ],
+          "atlasBandsY": [
+            6.076120376586914,
+            28.0,
+            30.0,
+            76.00000190734863
+          ]
+        },
+        "includesInheritedAlpha": false
+      },
+      "campRuntime": {
+        "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg2/KillNotify_ShangYeHua",
+        "imageSource": {
+          "fileKey": "f81463b9aa4bc24d",
+          "pathId": "7589288257246151320",
+          "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+        },
+        "rect": {
+          "m_GameObject": {
+            "m_FileID": 2,
+            "m_PathID": "-6466329921735893499"
+          },
+          "m_LocalRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "m_LocalPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "m_LocalScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "m_Children": [],
+          "m_Father": {
+            "m_FileID": 2,
+            "m_PathID": "-6154873936007480549"
+          },
+          "m_AnchorMin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "m_AnchorMax": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "m_AnchoredPosition": {
+            "x": 0.0,
+            "y": -1.5
+          },
+          "m_SizeDelta": {
+            "x": 256.0,
+            "y": 122.0
+          },
+          "m_Pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "authoredActiveChain": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "png": "/assets/native/kill-notify/runtime-camp-RedBg2.png",
+        "sha256": "23018efb928bb0613faf09d79dc3c2f12c438b977103758f0ab2471a97e12a6e",
+        "dimensions": [
+          256,
+          122
+        ],
+        "imageType": 1,
+        "color": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "effects": [],
+        "quads": [
+          {
+            "cell": [
+              1,
+              0
+            ],
+            "target": [
+              0.0,
+              94.0,
+              256.0,
+              21.923879623413086
+            ],
+            "atlasBottomLeft": [
+              0.0,
+              6.076120376586914,
+              256.0,
+              21.923879623413086
+            ]
+          },
+          {
+            "cell": [
+              1,
+              2
+            ],
+            "target": [
+              0.0,
+              -1.9073486328125e-06,
+              256.0,
+              46.00000190734863
+            ],
+            "atlasBottomLeft": [
+              0.0,
+              30.0,
+              256.0,
+              46.00000190734863
+            ]
+          }
+        ],
+        "geometry": {
+          "paddingLeftBottomRightTop": [
+            9.01291275024414,
+            6.076120376586914,
+            14.01290512084961,
+            -1.9073486328125e-06
+          ],
+          "adjustedBorderLeftBottomRightTop": [
+            0.0,
+            28.0,
+            0.0,
+            46.0
+          ],
+          "effectivePixelsPerUnit": 1.0,
+          "sourceBorderLeftBottomRightTop": [
+            0.0,
+            28.0,
+            0.0,
+            46.0
+          ],
+          "targetBandsX": [
+            9.01291275024414,
+            0.0,
+            256.0,
+            241.9870948791504
+          ],
+          "targetBandsY": [
+            6.076120376586914,
+            28.0,
+            76.0,
+            122.00000190734863
+          ],
+          "atlasBandsX": [
+            9.01291275024414,
+            0.0,
+            256.0,
+            241.9870948791504
+          ],
+          "atlasBandsY": [
+            6.076120376586914,
+            28.0,
+            30.0,
+            76.00000190734863
+          ]
+        },
+        "includesInheritedAlpha": false
+      }
+    },
+    {
+      "name": "BlueBg3",
+      "logicalPath": "UGUI/SystemRes/019_Mall/Sprite/KillSkin/1000/BlueBg3",
+      "registryKey": "adb5eb899ff82425",
+      "registryValueHex": "c5c2eb12f7fa3b6ffcb37d6330a40391",
+      "prefab": {
+        "fileKey": "c5c2eb12f7fa3b6f",
+        "pathId": "-7997367985545300996",
+        "sha256": "8fa0067ce9783886c982c25826f3234977a2e91da8257976f83483ce6cb0680c"
+      },
+      "sprite": {
+        "fileKey": "3a44b435684f6c24",
+        "pathId": "-1509588589393455550",
+        "sha256": "7cffaf64961868273c866433971d5eb9dae9e09a971697e601a1b0bbab33afb0",
+        "rect": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 256.0,
+          "height": 76.0
+        },
+        "border": {
+          "x": 0.0,
+          "y": 28.0,
+          "z": 0.0,
+          "w": 46.0
+        },
+        "textureRect": {
+          "x": 9.01291275024414,
+          "y": 0.0,
+          "width": 239.97418212890625,
+          "height": 76.0
+        },
+        "textureRectOffset": {
+          "x": 9.01291275024414,
+          "y": 0.0
+        }
+      },
+      "texture": {
+        "fileKey": "3a44b435684f6c24",
+        "pathId": "5283164921544735865",
+        "sha256": "7cffaf64961868273c866433971d5eb9dae9e09a971697e601a1b0bbab33afb0",
+        "stream": {
+          "key": "d07e3a10820524df",
+          "sha256": "a715c491c7e90b2435ef02280c45fe4a796cefaed2b86371048bfb5752c0a0dd",
+          "offset": 0,
+          "size": 19456
+        }
+      },
+      "sourceSpritePng": "/assets/native/kill-notify/default-skin-BlueBg3.png",
+      "sourceSpritePngSha256": "768e485fd652356fb0066531186f614221b25f6ef680f987e6ed226d3694ed5c"
+    },
+    {
+      "name": "RedBg3",
+      "logicalPath": "UGUI/SystemRes/019_Mall/Sprite/KillSkin/1000/RedBg3",
+      "registryKey": "c03a2ae312bc41d1",
+      "registryValueHex": "79573c110b87583c259aedfef45633e0",
+      "prefab": {
+        "fileKey": "79573c110b87583c",
+        "pathId": "-2291392175152457179",
+        "sha256": "2ca16c0efb509c957cf799a22650919eb048b1760e67aafe2c99a91fc9f4a013"
+      },
+      "sprite": {
+        "fileKey": "d15cdad1a39044c0",
+        "pathId": "4272172539356799594",
+        "sha256": "59c0b5cd6f749309a6ab0d9b55f32edf0a17d2daba4dc29fb50afab6f920fab3",
+        "rect": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 256.0,
+          "height": 76.0
+        },
+        "border": {
+          "x": 0.0,
+          "y": 28.0,
+          "z": 0.0,
+          "w": 46.0
+        },
+        "textureRect": {
+          "x": 9.01291275024414,
+          "y": 0.0,
+          "width": 239.97418212890625,
+          "height": 76.0
+        },
+        "textureRectOffset": {
+          "x": 9.01291275024414,
+          "y": 0.0
+        }
+      },
+      "texture": {
+        "fileKey": "d15cdad1a39044c0",
+        "pathId": "4336971444814172547",
+        "sha256": "59c0b5cd6f749309a6ab0d9b55f32edf0a17d2daba4dc29fb50afab6f920fab3",
+        "stream": {
+          "key": "4b70c7e439e5535a",
+          "sha256": "d7f872e3147311d51456911c9395513a21df15730f133cbd693a9e70ba812c0f",
+          "offset": 0,
+          "size": 19456
+        }
+      },
+      "sourceSpritePng": "/assets/native/kill-notify/default-skin-RedBg3.png",
+      "sourceSpritePngSha256": "6a3a69092e5c42f67f0b236a3ac4a9e80e56ccb28d42f880e295e9be23149a35"
+    },
+    {
+      "name": "BlueBg4",
+      "logicalPath": "UGUI/SystemRes/019_Mall/Sprite/KillSkin/1000/BlueBg4",
+      "registryKey": "aab5eb89588dd6bb",
+      "registryValueHex": "4848fd909a9b019dc9fcb1fd9bf9f845",
+      "prefab": {
+        "fileKey": "4848fd909a9b019d",
+        "pathId": "5042054231212817609",
+        "sha256": "397cd4ca47d5a3c767ea9b8ba70b457cf07930c1a1aff83146770cfa0226e512"
+      },
+      "sprite": {
+        "fileKey": "a9a170645bb5a4ab",
+        "pathId": "1073479208039030128",
+        "sha256": "41579c1450f22ecdf7e0769f0a82d5cfd0da4678d8c1a45979283027fab5144f",
+        "rect": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 256.0,
+          "height": 76.0
+        },
+        "border": {
+          "x": 0.0,
+          "y": 28.0,
+          "z": 0.0,
+          "w": 46.0
+        },
+        "textureRect": {
+          "x": 5.012912750244141,
+          "y": 0.0,
+          "width": 245.97418212890625,
+          "height": 74.98709106445312
+        },
+        "textureRectOffset": {
+          "x": 5.012912750244141,
+          "y": 0.0
+        }
+      },
+      "texture": {
+        "fileKey": "a9a170645bb5a4ab",
+        "pathId": "-6970278616678071741",
+        "sha256": "41579c1450f22ecdf7e0769f0a82d5cfd0da4678d8c1a45979283027fab5144f",
+        "stream": {
+          "key": "42db8b3bd0c81b0a",
+          "sha256": "33ee9812d1365341bdd9ca69dce835d7bd0a54c8c7b3b1436d17550198e7932e",
+          "offset": 0,
+          "size": 19456
+        }
+      },
+      "sourceSpritePng": "/assets/native/kill-notify/default-skin-BlueBg4.png",
+      "sourceSpritePngSha256": "d31d312031c67b20830d7e20753fe5e29be314cb7ce5cca99e7109165a0924f4"
+    },
+    {
+      "name": "RedBg4",
+      "logicalPath": "UGUI/SystemRes/019_Mall/Sprite/KillSkin/1000/RedBg4",
+      "registryKey": "c73a2ae37560529f",
+      "registryValueHex": "35705b8ac7fa51faea906dbbe90dd2ab",
+      "prefab": {
+        "fileKey": "35705b8ac7fa51fa",
+        "pathId": "-6065770450591575830",
+        "sha256": "698dbd411a38b0a13049ddb1dff855d4ce2ffa6390ba458f7f4d499b0849bfba"
+      },
+      "sprite": {
+        "fileKey": "5cf907d30ea1bcc5",
+        "pathId": "4080614861342097304",
+        "sha256": "0fb8f1434c77739e406a3cb6470801e1351d12c845b9a1f1ac48167283ccb6a2",
+        "rect": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 256.0,
+          "height": 76.0
+        },
+        "border": {
+          "x": 0.0,
+          "y": 28.0,
+          "z": 0.0,
+          "w": 46.0
+        },
+        "textureRect": {
+          "x": 5.012912750244141,
+          "y": 0.0,
+          "width": 245.97418212890625,
+          "height": 74.98709106445312
+        },
+        "textureRectOffset": {
+          "x": 5.012912750244141,
+          "y": 0.0
+        }
+      },
+      "texture": {
+        "fileKey": "5cf907d30ea1bcc5",
+        "pathId": "5383620755628642749",
+        "sha256": "0fb8f1434c77739e406a3cb6470801e1351d12c845b9a1f1ac48167283ccb6a2",
+        "stream": {
+          "key": "477a8691b54bc340",
+          "sha256": "2b6dd3f962d7588a82c85255fbc389c278a3b0966564dc5c88273e5a84844bdd",
+          "offset": 0,
+          "size": 19456
+        }
+      },
+      "sourceSpritePng": "/assets/native/kill-notify/default-skin-RedBg4.png",
+      "sourceSpritePngSha256": "439c82ef902ba1275fdffd0982c303053157751e26d235122c68839bb6288add"
+    }
+  ],
+  "consumer": {
+    "setKillSkinBgRva": "0x63c6970",
+    "skinBgProbeRva": "0x63c6b0c",
+    "fallbackRva": "0x63c6b14..b48",
+    "mainBg1Target": "m_bg1Image+8 \u2192 KillNotify_Sub/KillNotify_Bg, explicitly hidden by PrePlayAni0x63c756c; not the selected visible BG7.",
+    "camp2Targets": "m_bgBlueImage+20/m_bgRedImage+10 \u2192 KillNotify_Bg_Blue/Red",
+    "camp3Targets": "m_bgBlueImage2+28/m_bgRedImage2+18 \u2192 KillNotify_Bg_Blue2/Red2",
+    "campCompanionTarget": "SetKillSkinBg0x63c6d5c..da4 selects array0/1/2 from honorlevel1/2/3, thus firstbloodlevel1\u2192BlueBg2/RedBg2. SetCampBg0x63c734c and base UseCampBigBgImage0x63c6688=false select m_campBgImage+30 small child KillNotify_Bg2/KillNotify_ShangYeHua; hide big sibling."
+  },
+  "limits": [
+    "Configured effect0 and retained built-in registry only. A loaded external resource override can change resource-existence/fallback selection.",
+    "Native Image tint/geometry and chosen small camp-child art are rendered; parent CanvasGroup/animation, mask-child state, source runtime clipping and global UI state remain separate.",
+    "Source LOD/camp/default effect selection is explicit and not inferred from color names."
+  ]
+}

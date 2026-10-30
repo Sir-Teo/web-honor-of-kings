@@ -1,0 +1,1097 @@
+{
+  "schemaVersion": 1,
+  "authority": "Named native loader, exact retained/passive table equality and bounded original linker instructions; no skill invocation",
+  "sourceTable": {
+    "id": 62,
+    "key": "d98d347e2b0c0ac5",
+    "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+    "size": 4161016,
+    "recordSize": 1088,
+    "sourcePath": "/Users/teodev/Developer/hok-reference/volume-0/d98d347e2b0c0ac5.bin"
+  },
+  "resident": {
+    "pointer": {
+      "authority": "passive observation of selected running Android process",
+      "timeUtc": "2026-10-27T22:52:06.856025+00:00",
+      "serial": "emulator-5554",
+      "package": "com.levelinfinite.sgameGlobal.midaspay",
+      "pid": 3236,
+      "address": "0x73237fa890",
+      "length": 8,
+      "sha256": "75681e42d17a0c60124d29f6ff6c4b45f448f29c6f52d0a18c049737469706ee",
+      "method": "existing su0 procfs read; no ptrace or target invocation",
+      "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-cost-table62-pointer.bin",
+      "limits": [
+        "Addresses and pointer values are specific to this process lifetime.",
+        "Bytes may change while reading; no freeze or atomic snapshot claimed."
+      ]
+    },
+    "object": {
+      "authority": "passive observation of selected running Android process",
+      "timeUtc": "2026-10-27T22:52:13.634408+00:00",
+      "serial": "emulator-5554",
+      "package": "com.levelinfinite.sgameGlobal.midaspay",
+      "pid": 3236,
+      "address": "0x72ffbcc790",
+      "length": 64,
+      "sha256": "7584ee6feb9708907d5d7e452456f31260bcaf23afc515ba4b34411189e82c88",
+      "method": "existing su0 procfs read; no ptrace or target invocation",
+      "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-cost-table62-object.bin",
+      "limits": [
+        "Addresses and pointer values are specific to this process lifetime.",
+        "Bytes may change while reading; no freeze or atomic snapshot claimed."
+      ]
+    },
+    "parts": [
+      {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T22:52:28.342723+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x706809f48c",
+        "length": 1048576,
+        "sha256": "616584d4ef5189d802380856976eabe55b39bdd575a24bd9405b3bb79cfb957d",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-cost-table62-resident-part0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T22:52:28.732221+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x706819f48c",
+        "length": 1048576,
+        "sha256": "35171458fa67fec0fe42a4544f6262cc74c3cb8469ba09c42878d341e834337e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-cost-table62-resident-part1.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T22:52:28.395506+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x706829f48c",
+        "length": 1048576,
+        "sha256": "536fcd6a7da084eb0a49be00683af81ee87e1f8fa17899172dc4e67af7fce46e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-cost-table62-resident-part2.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T22:52:28.289473+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x706839f48c",
+        "length": 1015288,
+        "sha256": "fbb14494a1d778fb0b7af4c9ad0ca56af9e7dea4c52d2c6e75f46d3d166b3ba6",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-cost-table62-resident-part3.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    ]
+  },
+  "methods": [
+    {
+      "rva": "0x6b9cd7c",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T22:53:17.522216+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71553bcd7c",
+        "length": 388,
+        "sha256": "d12113626894b854a2c7b14b11de2fd5bace195db3fa1be15ceb34df2c1ac91b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-cost-linker-live.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sourceBytesEqual": true,
+      "instructions": [
+        {
+          "rva": "0x6b9cd7c",
+          "bytes": "fd7bbca9",
+          "operation": "stp x29, x30, [sp, #-0x40]!"
+        },
+        {
+          "rva": "0x6b9cd80",
+          "bytes": "f70b00f9",
+          "operation": "str x23, [sp, #0x10]"
+        },
+        {
+          "rva": "0x6b9cd84",
+          "bytes": "fd030091",
+          "operation": "mov x29, sp"
+        },
+        {
+          "rva": "0x6b9cd88",
+          "bytes": "f65702a9",
+          "operation": "stp x22, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0x6b9cd8c",
+          "bytes": "f44f03a9",
+          "operation": "stp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0x6b9cd90",
+          "bytes": "965c0490",
+          "operation": "adrp x22, #0xf72c000"
+        },
+        {
+          "rva": "0x6b9cd94",
+          "bytes": "f303032a",
+          "operation": "mov w19, w3"
+        },
+        {
+          "rva": "0x6b9cd98",
+          "bytes": "f50302aa",
+          "operation": "mov x21, x2"
+        },
+        {
+          "rva": "0x6b9cd9c",
+          "bytes": "f40300aa",
+          "operation": "mov x20, x0"
+        },
+        {
+          "rva": "0x6b9cda0",
+          "bytes": "c8b25439",
+          "operation": "ldrb w8, [x22, #0x52c]"
+        },
+        {
+          "rva": "0x6b9cda4",
+          "bytes": "e8000035",
+          "operation": "cbnz w8, #0x6b9cdc0"
+        },
+        {
+          "rva": "0x6b9cda8",
+          "bytes": "e03204d0",
+          "operation": "adrp x0, #0xf1fa000"
+        },
+        {
+          "rva": "0x6b9cdac",
+          "bytes": "21008052",
+          "operation": "mov w1, #1"
+        },
+        {
+          "rva": "0x6b9cdb0",
+          "bytes": "00802091",
+          "operation": "add x0, x0, #0x820"
+        },
+        {
+          "rva": "0x6b9cdb4",
+          "bytes": "37008052",
+          "operation": "mov w23, #1"
+        },
+        {
+          "rva": "0x6b9cdb8",
+          "bytes": "0f86ed95",
+          "operation": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0x6b9cdbc",
+          "bytes": "d7b21439",
+          "operation": "strb w23, [x22, #0x52c]"
+        },
+        {
+          "rva": "0x6b9cdc0",
+          "bytes": "950800b4",
+          "operation": "cbz x21, #0x6b9ced0"
+        },
+        {
+          "rva": "0x6b9cdc4",
+          "bytes": "a00e42f9",
+          "operation": "ldr x0, [x21, #0x418]"
+        },
+        {
+          "rva": "0x6b9cdc8",
+          "bytes": "a00800b4",
+          "operation": "cbz x0, #0x6b9cedc"
+        },
+        {
+          "rva": "0x6b9cdcc",
+          "bytes": "a8f103b0",
+          "operation": "adrp x8, #0xe9d1000"
+        },
+        {
+          "rva": "0x6b9cdd0",
+          "bytes": "e1031faa",
+          "operation": "mov x1, xzr"
+        },
+        {
+          "rva": "0x6b9cdd4",
+          "bytes": "083141f9",
+          "operation": "ldr x8, [x8, #0x260]"
+        },
+        {
+          "rva": "0x6b9cdd8",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x6b9cddc",
+          "bytes": "80010036",
+          "operation": "tbz w0, #0, #0x6b9ce0c"
+        },
+        {
+          "rva": "0x6b9cde0",
+          "bytes": "88da4539",
+          "operation": "ldrb w8, [x20, #0x176]"
+        },
+        {
+          "rva": "0x6b9cde4",
+          "bytes": "1f090071",
+          "operation": "cmp w8, #2"
+        },
+        {
+          "rva": "0x6b9cde8",
+          "bytes": "80040054",
+          "operation": "b.eq #0x6b9ce78"
+        },
+        {
+          "rva": "0x6b9cdec",
+          "bytes": "1f050071",
+          "operation": "cmp w8, #1"
+        },
+        {
+          "rva": "0x6b9cdf0",
+          "bytes": "a0010054",
+          "operation": "b.eq #0x6b9ce24"
+        },
+        {
+          "rva": "0x6b9cdf4",
+          "bytes": "c8000035",
+          "operation": "cbnz w8, #0x6b9ce0c"
+        },
+        {
+          "rva": "0x6b9cdf8",
+          "bytes": "887a41b9",
+          "operation": "ldr w8, [x20, #0x178]"
+        },
+        {
+          "rva": "0x6b9cdfc",
+          "bytes": "6a060051",
+          "operation": "sub w10, w19, #1"
+        },
+        {
+          "rva": "0x6b9ce00",
+          "bytes": "897e41b9",
+          "operation": "ldr w9, [x20, #0x17c]"
+        },
+        {
+          "rva": "0x6b9ce04",
+          "bytes": "20210a1b",
+          "operation": "madd w0, w9, w10, w8"
+        },
+        {
+          "rva": "0x6b9ce08",
+          "bytes": "02000014",
+          "operation": "b #0x6b9ce10"
+        },
+        {
+          "rva": "0x6b9ce0c",
+          "bytes": "e0031f2a",
+          "operation": "mov w0, wzr"
+        },
+        {
+          "rva": "0x6b9ce10",
+          "bytes": "f44f43a9",
+          "operation": "ldp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0x6b9ce14",
+          "bytes": "f65742a9",
+          "operation": "ldp x22, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0x6b9ce18",
+          "bytes": "f70b40f9",
+          "operation": "ldr x23, [sp, #0x10]"
+        },
+        {
+          "rva": "0x6b9ce1c",
+          "bytes": "fd7bc4a8",
+          "operation": "ldp x29, x30, [sp], #0x40"
+        },
+        {
+          "rva": "0x6b9ce20",
+          "bytes": "c0035fd6",
+          "operation": "ret "
+        },
+        {
+          "rva": "0x6b9ce24",
+          "bytes": "a00e42f9",
+          "operation": "ldr x0, [x21, #0x418]"
+        },
+        {
+          "rva": "0x6b9ce28",
+          "bytes": "000600b4",
+          "operation": "cbz x0, #0x6b9cee8"
+        },
+        {
+          "rva": "0x6b9ce2c",
+          "bytes": "a8f103b0",
+          "operation": "adrp x8, #0xe9d1000"
+        },
+        {
+          "rva": "0x6b9ce30",
+          "bytes": "e1031faa",
+          "operation": "mov x1, xzr"
+        },
+        {
+          "rva": "0x6b9ce34",
+          "bytes": "08e140f9",
+          "operation": "ldr x8, [x8, #0x1c0]"
+        },
+        {
+          "rva": "0x6b9ce38",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x6b9ce3c",
+          "bytes": "68060051",
+          "operation": "sub w8, w19, #1"
+        },
+        {
+          "rva": "0x6b9ce40",
+          "bytes": "897e81b9",
+          "operation": "ldrsw x9, [x20, #0x17c]"
+        },
+        {
+          "rva": "0x6b9ce44",
+          "bytes": "087c289b",
+          "operation": "smull x8, w0, w8"
+        },
+        {
+          "rva": "0x6b9ce48",
+          "bytes": "087d099b",
+          "operation": "mul x8, x8, x9"
+        },
+        {
+          "rva": "0x6b9ce4c",
+          "bytes": "69298bd2",
+          "operation": "mov x9, #0x594b"
+        },
+        {
+          "rva": "0x6b9ce50",
+          "bytes": "c910a7f2",
+          "operation": "movk x9, #0x3886, lsl #16"
+        },
+        {
+          "rva": "0x6b9ce54",
+          "bytes": "c9bad8f2",
+          "operation": "movk x9, #0xc5d6, lsl #32"
+        },
+        {
+          "rva": "0x6b9ce58",
+          "bytes": "a98de6f2",
+          "operation": "movk x9, #0x346d, lsl #48"
+        },
+        {
+          "rva": "0x6b9ce5c",
+          "bytes": "087d499b",
+          "operation": "smulh x8, x8, x9"
+        },
+        {
+          "rva": "0x6b9ce60",
+          "bytes": "897a41b9",
+          "operation": "ldr w9, [x20, #0x178]"
+        },
+        {
+          "rva": "0x6b9ce64",
+          "bytes": "0afd7fd3",
+          "operation": "lsr x10, x8, #0x3f"
+        },
+        {
+          "rva": "0x6b9ce68",
+          "bytes": "08fd4bd3",
+          "operation": "lsr x8, x8, #0xb"
+        },
+        {
+          "rva": "0x6b9ce6c",
+          "bytes": "08010a0b",
+          "operation": "add w8, w8, w10"
+        },
+        {
+          "rva": "0x6b9ce70",
+          "bytes": "2001080b",
+          "operation": "add w0, w9, w8"
+        },
+        {
+          "rva": "0x6b9ce74",
+          "bytes": "e7ffff17",
+          "operation": "b #0x6b9ce10"
+        },
+        {
+          "rva": "0x6b9ce78",
+          "bytes": "a00e42f9",
+          "operation": "ldr x0, [x21, #0x418]"
+        },
+        {
+          "rva": "0x6b9ce7c",
+          "bytes": "c00300b4",
+          "operation": "cbz x0, #0x6b9cef4"
+        },
+        {
+          "rva": "0x6b9ce80",
+          "bytes": "a8f103b0",
+          "operation": "adrp x8, #0xe9d1000"
+        },
+        {
+          "rva": "0x6b9ce84",
+          "bytes": "e1031faa",
+          "operation": "mov x1, xzr"
+        },
+        {
+          "rva": "0x6b9ce88",
+          "bytes": "08dd40f9",
+          "operation": "ldr x8, [x8, #0x1b8]"
+        },
+        {
+          "rva": "0x6b9ce8c",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x6b9ce90",
+          "bytes": "887a81b9",
+          "operation": "ldrsw x8, [x20, #0x178]"
+        },
+        {
+          "rva": "0x6b9ce94",
+          "bytes": "6a060051",
+          "operation": "sub w10, w19, #1"
+        },
+        {
+          "rva": "0x6b9ce98",
+          "bytes": "897e81b9",
+          "operation": "ldrsw x9, [x20, #0x17c]"
+        },
+        {
+          "rva": "0x6b9ce9c",
+          "bytes": "4a7d4093",
+          "operation": "sxtw x10, w10"
+        },
+        {
+          "rva": "0x6b9cea0",
+          "bytes": "28210a9b",
+          "operation": "madd x8, x9, x10, x8"
+        },
+        {
+          "rva": "0x6b9cea4",
+          "bytes": "097c4093",
+          "operation": "sxtw x9, w0"
+        },
+        {
+          "rva": "0x6b9cea8",
+          "bytes": "087d099b",
+          "operation": "mul x8, x8, x9"
+        },
+        {
+          "rva": "0x6b9ceac",
+          "bytes": "69298bd2",
+          "operation": "mov x9, #0x594b"
+        },
+        {
+          "rva": "0x6b9ceb0",
+          "bytes": "c910a7f2",
+          "operation": "movk x9, #0x3886, lsl #16"
+        },
+        {
+          "rva": "0x6b9ceb4",
+          "bytes": "c9bad8f2",
+          "operation": "movk x9, #0xc5d6, lsl #32"
+        },
+        {
+          "rva": "0x6b9ceb8",
+          "bytes": "a98de6f2",
+          "operation": "movk x9, #0x346d, lsl #48"
+        },
+        {
+          "rva": "0x6b9cebc",
+          "bytes": "087d499b",
+          "operation": "smulh x8, x8, x9"
+        },
+        {
+          "rva": "0x6b9cec0",
+          "bytes": "09fd7fd3",
+          "operation": "lsr x9, x8, #0x3f"
+        },
+        {
+          "rva": "0x6b9cec4",
+          "bytes": "08fd4bd3",
+          "operation": "lsr x8, x8, #0xb"
+        },
+        {
+          "rva": "0x6b9cec8",
+          "bytes": "0001090b",
+          "operation": "add w0, w8, w9"
+        },
+        {
+          "rva": "0x6b9cecc",
+          "bytes": "d1ffff17",
+          "operation": "b #0x6b9ce10"
+        },
+        {
+          "rva": "0x6b9ced0",
+          "bytes": "8050fdf0",
+          "operation": "adrp x0, #0x15af000"
+        },
+        {
+          "rva": "0x6b9ced4",
+          "bytes": "00240491",
+          "operation": "add x0, x0, #0x109"
+        },
+        {
+          "rva": "0x6b9ced8",
+          "bytes": "dce9eb95",
+          "operation": "bl #0xe697648"
+        },
+        {
+          "rva": "0x6b9cedc",
+          "bytes": "404afdf0",
+          "operation": "adrp x0, #0x14e7000"
+        },
+        {
+          "rva": "0x6b9cee0",
+          "bytes": "00d03491",
+          "operation": "add x0, x0, #0xd34"
+        },
+        {
+          "rva": "0x6b9cee4",
+          "bytes": "d9e9eb95",
+          "operation": "bl #0xe697648"
+        },
+        {
+          "rva": "0x6b9cee8",
+          "bytes": "e049fd90",
+          "operation": "adrp x0, #0x14d8000"
+        },
+        {
+          "rva": "0x6b9ceec",
+          "bytes": "00741091",
+          "operation": "add x0, x0, #0x41d"
+        },
+        {
+          "rva": "0x6b9cef0",
+          "bytes": "d6e9eb95",
+          "operation": "bl #0xe697648"
+        },
+        {
+          "rva": "0x6b9cef4",
+          "bytes": "e049fd90",
+          "operation": "adrp x0, #0x14d8000"
+        },
+        {
+          "rva": "0x6b9cef8",
+          "bytes": "00881091",
+          "operation": "add x0, x0, #0x422"
+        },
+        {
+          "rva": "0x6b9cefc",
+          "bytes": "d3e9eb95",
+          "operation": "bl #0xe697648"
+        }
+      ]
+    },
+    {
+      "rva": "0x6b9ccc0",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T22:53:17.530675+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71553bccc0",
+        "length": 128,
+        "sha256": "6e5f812f5a7b1268a3bb81234375997c6cccf4555a296858d739a8d62c5241f1",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-cost-init-live.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sourceBytesEqual": true,
+      "instructions": [
+        {
+          "rva": "0x6b9ccc0",
+          "bytes": "fd7bbea9",
+          "operation": "stp x29, x30, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0x6b9ccc4",
+          "bytes": "f30b00f9",
+          "operation": "str x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x6b9ccc8",
+          "bytes": "fd030091",
+          "operation": "mov x29, sp"
+        },
+        {
+          "rva": "0x6b9cccc",
+          "bytes": "011c00b9",
+          "operation": "str w1, [x0, #0x1c]"
+        },
+        {
+          "rva": "0x6b9ccd0",
+          "bytes": "021000f9",
+          "operation": "str x2, [x0, #0x20]"
+        },
+        {
+          "rva": "0x6b9ccd4",
+          "bytes": "020300b4",
+          "operation": "cbz x2, #0x6b9cd34"
+        },
+        {
+          "rva": "0x6b9ccd8",
+          "bytes": "483040b9",
+          "operation": "ldr w8, [x2, #0x30]"
+        },
+        {
+          "rva": "0x6b9ccdc",
+          "bytes": "f30300aa",
+          "operation": "mov x19, x0"
+        },
+        {
+          "rva": "0x6b9cce0",
+          "bytes": "082800b9",
+          "operation": "str w8, [x0, #0x28]"
+        },
+        {
+          "rva": "0x6b9cce4",
+          "bytes": "408840f9",
+          "operation": "ldr x0, [x2, #0x110]"
+        },
+        {
+          "rva": "0x6b9cce8",
+          "bytes": "000100b4",
+          "operation": "cbz x0, #0x6b9cd08"
+        },
+        {
+          "rva": "0x6b9ccec",
+          "bytes": "e3000037",
+          "operation": "tbnz w3, #0, #0x6b9cd08"
+        },
+        {
+          "rva": "0x6b9ccf0",
+          "bytes": "68f303f0",
+          "operation": "adrp x8, #0xea0b000"
+        },
+        {
+          "rva": "0x6b9ccf4",
+          "bytes": "e10313aa",
+          "operation": "mov x1, x19"
+        },
+        {
+          "rva": "0x6b9ccf8",
+          "bytes": "e2031faa",
+          "operation": "mov x2, xzr"
+        },
+        {
+          "rva": "0x6b9ccfc",
+          "bytes": "08c547f9",
+          "operation": "ldr x8, [x8, #0xf88]"
+        },
+        {
+          "rva": "0x6b9cd00",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x6b9cd04",
+          "bytes": "611e40b9",
+          "operation": "ldr w1, [x19, #0x1c]"
+        },
+        {
+          "rva": "0x6b9cd08",
+          "bytes": "e8ef03f0",
+          "operation": "adrp x8, #0xe99b000"
+        },
+        {
+          "rva": "0x6b9cd0c",
+          "bytes": "60c20091",
+          "operation": "add x0, x19, #0x30"
+        },
+        {
+          "rva": "0x6b9cd10",
+          "bytes": "e2031faa",
+          "operation": "mov x2, xzr"
+        },
+        {
+          "rva": "0x6b9cd14",
+          "bytes": "08a541f9",
+          "operation": "ldr x8, [x8, #0x348]"
+        },
+        {
+          "rva": "0x6b9cd18",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x6b9cd1c",
+          "bytes": "60000036",
+          "operation": "tbz w0, #0, #0x6b9cd28"
+        },
+        {
+          "rva": "0x6b9cd20",
+          "bytes": "28008052",
+          "operation": "mov w8, #1"
+        },
+        {
+          "rva": "0x6b9cd24",
+          "bytes": "68621239",
+          "operation": "strb w8, [x19, #0x498]"
+        },
+        {
+          "rva": "0x6b9cd28",
+          "bytes": "f30b40f9",
+          "operation": "ldr x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x6b9cd2c",
+          "bytes": "fd7bc2a8",
+          "operation": "ldp x29, x30, [sp], #0x20"
+        },
+        {
+          "rva": "0x6b9cd30",
+          "bytes": "c0035fd6",
+          "operation": "ret "
+        },
+        {
+          "rva": "0x6b9cd34",
+          "bytes": "804bfdd0",
+          "operation": "adrp x0, #0x150e000"
+        },
+        {
+          "rva": "0x6b9cd38",
+          "bytes": "00000e91",
+          "operation": "add x0, x0, #0x380"
+        },
+        {
+          "rva": "0x6b9cd3c",
+          "bytes": "43eaeb95",
+          "operation": "bl #0xe697648"
+        }
+      ]
+    },
+    {
+      "rva": "0x53f6134",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T22:53:17.514010+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7153c16134",
+        "length": 104,
+        "sha256": "6594ca57c3d36ab72f467c51f83be1e300d8d28b6cb87b2ba43ff9e206b9ef3b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-cost-loader-live.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sourceBytesEqual": true,
+      "instructions": [
+        {
+          "rva": "0x53f6134",
+          "bytes": "fd7bbea9",
+          "operation": "stp x29, x30, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0x53f6138",
+          "bytes": "f44f01a9",
+          "operation": "stp x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x53f613c",
+          "bytes": "fd030091",
+          "operation": "mov x29, sp"
+        },
+        {
+          "rva": "0x53f6140",
+          "bytes": "68ad04d0",
+          "operation": "adrp x8, #0xe9a4000"
+        },
+        {
+          "rva": "0x53f6144",
+          "bytes": "f30300aa",
+          "operation": "mov x19, x0"
+        },
+        {
+          "rva": "0x53f6148",
+          "bytes": "217c4093",
+          "operation": "sxtw x1, w1"
+        },
+        {
+          "rva": "0x53f614c",
+          "bytes": "c0078052",
+          "operation": "mov w0, #0x3e"
+        },
+        {
+          "rva": "0x53f6150",
+          "bytes": "e2031faa",
+          "operation": "mov x2, xzr"
+        },
+        {
+          "rva": "0x53f6154",
+          "bytes": "08e546f9",
+          "operation": "ldr x8, [x8, #0xdc8]"
+        },
+        {
+          "rva": "0x53f6158",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x53f615c",
+          "bytes": "f40300aa",
+          "operation": "mov x20, x0"
+        },
+        {
+          "rva": "0x53f6160",
+          "bytes": "c00000b4",
+          "operation": "cbz x0, #0x53f6178"
+        },
+        {
+          "rva": "0x53f6164",
+          "bytes": "e00313aa",
+          "operation": "mov x0, x19"
+        },
+        {
+          "rva": "0x53f6168",
+          "bytes": "e10314aa",
+          "operation": "mov x1, x20"
+        },
+        {
+          "rva": "0x53f616c",
+          "bytes": "02888052",
+          "operation": "mov w2, #0x440"
+        },
+        {
+          "rva": "0x53f6170",
+          "bytes": "7ae18195",
+          "operation": "bl #0xb46e758"
+        },
+        {
+          "rva": "0x53f6174",
+          "bytes": "05000014",
+          "operation": "b #0x53f6188"
+        },
+        {
+          "rva": "0x53f6178",
+          "bytes": "e00313aa",
+          "operation": "mov x0, x19"
+        },
+        {
+          "rva": "0x53f617c",
+          "bytes": "e1031f2a",
+          "operation": "mov w1, wzr"
+        },
+        {
+          "rva": "0x53f6180",
+          "bytes": "02888052",
+          "operation": "mov w2, #0x440"
+        },
+        {
+          "rva": "0x53f6184",
+          "bytes": "45e18195",
+          "operation": "bl #0xb46e698"
+        },
+        {
+          "rva": "0x53f6188",
+          "bytes": "9f0200f1",
+          "operation": "cmp x20, #0"
+        },
+        {
+          "rva": "0x53f618c",
+          "bytes": "f44f41a9",
+          "operation": "ldp x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x53f6190",
+          "bytes": "e0079f1a",
+          "operation": "cset w0, ne"
+        },
+        {
+          "rva": "0x53f6194",
+          "bytes": "fd7bc2a8",
+          "operation": "ldp x29, x30, [sp], #0x20"
+        },
+        {
+          "rva": "0x53f6198",
+          "bytes": "c0035fd6",
+          "operation": "ret "
+        }
+      ]
+    }
+  ],
+  "registeredOffsetsSha256": "2aa11039178838fdab0bb57f2c8be2f388278d12cf58bef6240ed9b700ea3ede",
+  "rosterSha256": "5cbb1b2b1b33f3e41e14b399b6f5e88b80f034ccb36b280c96159e415bd6feee",
+  "skills": {
+    "16610": {
+      "baseCost": 0,
+      "growthPerRank": 0,
+      "autoCost": 0,
+      "energyType": 0,
+      "calculationType": 0,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "row": 476,
+        "byteOffset": 518040,
+        "stride": 1088
+      }
+    },
+    "16620": {
+      "baseCost": 0,
+      "growthPerRank": 0,
+      "autoCost": 0,
+      "energyType": 0,
+      "calculationType": 0,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "row": 477,
+        "byteOffset": 519128,
+        "stride": 1088
+      }
+    },
+    "16630": {
+      "baseCost": 0,
+      "growthPerRank": 0,
+      "autoCost": 0,
+      "energyType": 0,
+      "calculationType": 0,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "row": 478,
+        "byteOffset": 520216,
+        "stride": 1088
+      }
+    },
+    "14210": {
+      "baseCost": 40,
+      "growthPerRank": 0,
+      "autoCost": 0,
+      "energyType": 0,
+      "calculationType": 0,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "row": 339,
+        "byteOffset": 368984,
+        "stride": 1088
+      }
+    },
+    "14220": {
+      "baseCost": 60,
+      "growthPerRank": 10,
+      "autoCost": 0,
+      "energyType": 0,
+      "calculationType": 0,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "row": 340,
+        "byteOffset": 370072,
+        "stride": 1088
+      }
+    },
+    "14230": {
+      "baseCost": 90,
+      "growthPerRank": 0,
+      "autoCost": 0,
+      "energyType": 0,
+      "calculationType": 0,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "row": 341,
+        "byteOffset": 371160,
+        "stride": 1088
+      }
+    },
+    "16910": {
+      "baseCost": 50,
+      "growthPerRank": 0,
+      "autoCost": 0,
+      "energyType": 0,
+      "calculationType": 0,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "row": 500,
+        "byteOffset": 544152,
+        "stride": 1088
+      }
+    },
+    "16920": {
+      "baseCost": 40,
+      "growthPerRank": 0,
+      "autoCost": 0,
+      "energyType": 0,
+      "calculationType": 0,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "row": 501,
+        "byteOffset": 545240,
+        "stride": 1088
+      }
+    },
+    "16930": {
+      "baseCost": 130,
+      "growthPerRank": 15,
+      "autoCost": 0,
+      "energyType": 0,
+      "calculationType": 0,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "row": 502,
+        "byteOffset": 546328,
+        "stride": 1088
+      }
+    }
+  },
+  "path": [
+    "SkillLinker.Init passes this+0x30 as output buffer to slot0xe99b348 \u2192 named skillDatabin.FindByKey0x53f6134.",
+    "Named loader passes tableID62 and copies1088 bytes; the retained table matches every resident byte.",
+    "SkillEnergyCost checks ActorLinker.ValueLinkerComponent.ShouldCostEnergy, otherwise returns0.",
+    "Numerical calculationType0 reads cfg+326/+328/+332 and returns baseCost + growth*(rank-1) with integer arithmetic."
+  ],
+  "limits": [
+    "This is the original linker/ordinary numerical cost branch, not observation of an active skill cast.",
+    "Battle cost modifiers, multi-stage costs/refunds, dispatch timing, server/patch overrides and percent/current-energy branches remain separate.",
+    "Configured resource classes for the three heroes are proved separately in native-equipment/energy-factory.json.",
+    "Code/meta match APK.6; startup resource patch.7 was present. Only this specifically compared table is asserted equal."
+  ]
+}

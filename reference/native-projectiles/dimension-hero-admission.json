@@ -1,0 +1,679 @@
+{
+  "schemaVersion": 1,
+  "authority": "Named shipped managed loader, registered field offsets, complete retained TDR/resident equality, every indexed row and positive native membership consumer. No target calls, writes, hooks or UI.",
+  "scope": "Conditional original contextID142/localSkin0 default visual track admission; active AGE actor-context installation and selected quality remain separate.",
+  "sourceVersion": "12.1.1.6",
+  "metadataSha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+  "namedTable": {
+    "name": "ResDimensionHeroCfg",
+    "nativePath": "Databin/Public_Client/Actor/ResDimensionHeroCfg.bytes",
+    "nativeTableId": 863,
+    "recordSize": 112,
+    "recordCount": 10,
+    "sourceKey": "b4c49d14065425bb",
+    "sourceSha256": "0c1af19a4174e73b32b8d3c2106685f60446c46d39e7e777a82d08fa75cd96ce",
+    "sourceByteLength": 1648,
+    "residentEqualsRetainedSource": true,
+    "nativeWrapperPointer": "0x72ffbf0b28",
+    "residentAddress": "0x706b3f6b94",
+    "rawSourceHex": "73746472e77f41d4110000004d53455308000000700000000a0000006161616161616161616161616161616161616161616161616161616161616161000000000000000000000000000000005554462d38000000000000000000000000000000000000000000000000000000396266613832663030663264643939393266356537313765376530313534613100000000f804000000000000020000004502000001000000000000000100000000000000d02e49b9864832104e2d4bb986483210010c000000000000744443699a41c2cc00f8060600000000110212a1003e0100f5e2000000000000110212a1004301000000000000000000110212a1004701000000000000000000050000004502000002000000000000000100000000000000adb867be864832102bb769be86483210010c00000000000011cbe6a0ad41c2cc403a160600000000110212a1004e0100f5e2000000000000110212a1005301000000000000000000110212a10047010000000000000000000800000046020000010000000000000001000000000000008a4286c386483210084188c386483210010e000000000000ae518ad8c041c2cc2046070600000000110212a1005701005be3000000000000110212a1004301000000000000000000110212a1005c010000000000000000000b000000460200000200000000000000010000000000000058b895c848c816f6d6b697c848c816f6010e000000000000fc8b93d715d985cb6088160600000000110212a1006301005be3000000000000110212a1005301000000000000000000110212a1005c010000000000000000000d00000048020000010000000000000001000000000000009669ffcb48c816f60000000000000000010d000000000000bae555a722d985cb101f070600000000110212a100680100f5e2000000000000110212a1004301000000000000000000110212a1006d010000000000000000000e00000048020000020000000000000001000000000000003542b4cd48c816f60000000000000000010d0000000000009912370f29d985cb5061160600000000110212a100740100f5e2000000000000110212a1005301000000000000000000110212a1006d010000000000000000000f0000004902000001000000000000000100000000000000d41a69cf48c816f652196bcf48c816f60110000000000000783f18772fd985cb4094070600000000110212a1007901005be3000000000000110212a1004301000000000000000000110212a1007e0100000000000000000010000000490200000200000000000000010000000000000073f31dd148c816f6f1f11fd148c816f60110000000000000576cf9de35d985cb80d6160600000000110212a1008501005be3000000000000110212a1005301000000000000000000110212a1007e01000000000000000000130000004702000001000000000000000100000000000000507d3cd648c816f60000000000000000010f000000000000f4f29c1649d985cb306d070600000000110212a1008a01005be3000000000000110212a1004301000000000000000000110212a1008f01000000000000000000140000004702000002000000000000000100000000000000fa1ac7fb48c816f60000000000000000010f0000000000001ecef603d6d985cb70af160600000000110212a1009701005be3000000000000110212a1005301000000000000000000110212a1008f01000000000000000000367593e99f8d8efe333035383130306d00000000fe2b18159e35e79d4d616c6500000000766c03dc7195a8904865726f5f5975616e4c697557617272696f7200bc3345a0a75d693833303538313030660000000053dcf3d23c1e959346656d616c650000449e20875ba0cf98333035383230306d00000000e246e0283f4f56374865726f5f5975616e4c69754d61676500000000c23ef38a6c9e017433303538323030660000000030196ceda48aefad333035383430306d0000000069ba04eac2ac118e4865726f5f5975616e4c697541726368657200001524a5aad911f29533303538343030660000000021d5113474e3c0db333035383530306d00000000b0e6972f819ccdb84865726f5f5975616e4c6975537570706f727400752c33ca0a9f4491333035383530306600000000ab564913f0325070333035383330306d000000007cd50ad51f27a13a4865726f5f5975616e4c6975417373617373696e00000000c6418916432da892333035383330306600000000",
+    "wrapperHeaderHex": "f8ae8af9720000b435000000d8000000f0fa99b3730000b470000000000000005f0300000400000024bcad5b73e84ee2946b3f6b70000000700600000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000902b7f33730000b400000000902a7a326fd480ecacffff6b0a0000000a00000028b08af9720000b4",
+    "indexedEntriesHex": "02000000010000002c6c3f6b7000000005000000000000009c6c3f6b7000000008000000000000000c6d3f6b700000000b000000740000b47c6d3f6b700000000d000000730000b4ec6d3f6b700000000e000000000000005c6e3f6b700000000f00000000000000cc6e3f6b7000000010000000000000003c6f3f6b700000001300000000000000ac6f3f6b7000000014000000000000001c703f6b70000000",
+    "loader": {
+      "type": "ResDimensionHeroCfgDatabin",
+      "name": "FindByKey",
+      "rva": "0x53f0dac",
+      "methodIndex": 167173,
+      "token": "0x60052d8",
+      "tableArgument": 863,
+      "copySizeArgument": 112,
+      "callee": "_DatabinTableFuncs.DT_FindByKey_Wrapper",
+      "calleeRva": "0x54aaffc",
+      "bytesHex": "fd7bbea9f44f01a9fd030091a8ad0490f30300aae103012ae06b8052e2031faa08e546f900013fd6f40300aac00000b4e00313aae10314aa020e80525cf681950600001400e4006f608202ad608201ad608200ad6002803d9f0200f1f44f41a9e0079f1afd7bc2a8c0035fd6",
+      "sha256": "4fd49c3f1dbd1dd07dec83a619f730294e865307620bd7817facd2d8713524db",
+      "runtimeEqualsOriginalLibrary": true
+    },
+    "schema": {
+      "typeDefinitionIndex": 15329,
+      "fields": [
+        {
+          "name": "dwID",
+          "metadataFieldIndex": 82108,
+          "metadataTypeIndex": 92931,
+          "registeredManagedOffset": 8,
+          "rawRowOffset": 0
+        },
+        {
+          "name": "dwHeroID",
+          "metadataFieldIndex": 82109,
+          "metadataTypeIndex": 92931,
+          "registeredManagedOffset": 12,
+          "rawRowOffset": 4
+        },
+        {
+          "name": "bGender",
+          "metadataFieldIndex": 82110,
+          "metadataTypeIndex": 39679,
+          "registeredManagedOffset": 16,
+          "rawRowOffset": 8
+        },
+        {
+          "name": "dwPropertyID",
+          "metadataFieldIndex": 82111,
+          "metadataTypeIndex": 92931,
+          "registeredManagedOffset": 20,
+          "rawRowOffset": 12
+        },
+        {
+          "name": "bJobOrder",
+          "metadataFieldIndex": 82112,
+          "metadataTypeIndex": 39679,
+          "registeredManagedOffset": 24,
+          "rawRowOffset": 16
+        },
+        {
+          "name": "strIdJobName",
+          "metadataFieldIndex": 82113,
+          "metadataTypeIndex": 90007,
+          "registeredManagedOffset": 32,
+          "rawRowOffset": 24
+        },
+        {
+          "name": "strIdJobDesc",
+          "metadataFieldIndex": 82114,
+          "metadataTypeIndex": 90007,
+          "registeredManagedOffset": 40,
+          "rawRowOffset": 32
+        },
+        {
+          "name": "bIsDefaultJob",
+          "metadataFieldIndex": 82115,
+          "metadataTypeIndex": 39679,
+          "registeredManagedOffset": 48,
+          "rawRowOffset": 40
+        },
+        {
+          "name": "bWeaponType",
+          "metadataFieldIndex": 82116,
+          "metadataTypeIndex": 39679,
+          "registeredManagedOffset": 49,
+          "rawRowOffset": 41
+        },
+        {
+          "name": "strIdWeaponName",
+          "metadataFieldIndex": 82117,
+          "metadataTypeIndex": 90007,
+          "registeredManagedOffset": 56,
+          "rawRowOffset": 48
+        },
+        {
+          "name": "dwWeaponUnitId",
+          "metadataFieldIndex": 82118,
+          "metadataTypeIndex": 92931,
+          "registeredManagedOffset": 64,
+          "rawRowOffset": 56
+        },
+        {
+          "name": "strIdImagePath",
+          "metadataFieldIndex": 82119,
+          "metadataTypeIndex": 90004,
+          "registeredManagedOffset": 72,
+          "rawRowOffset": 64
+        },
+        {
+          "name": "dwIconID",
+          "metadataFieldIndex": 82120,
+          "metadataTypeIndex": 92931,
+          "registeredManagedOffset": 80,
+          "rawRowOffset": 72
+        },
+        {
+          "name": "strIdSoundVoPostfix",
+          "metadataFieldIndex": 82121,
+          "metadataTypeIndex": 90004,
+          "registeredManagedOffset": 88,
+          "rawRowOffset": 80
+        },
+        {
+          "name": "strIdSoundSfxPostfix",
+          "metadataFieldIndex": 82122,
+          "metadataTypeIndex": 90004,
+          "registeredManagedOffset": 96,
+          "rawRowOffset": 88
+        },
+        {
+          "name": "strIdSoundBankPrefix",
+          "metadataFieldIndex": 82123,
+          "metadataTypeIndex": 90004,
+          "registeredManagedOffset": 104,
+          "rawRowOffset": 96
+        },
+        {
+          "name": "strIdShowTryPostfix",
+          "metadataFieldIndex": 82124,
+          "metadataTypeIndex": 90004,
+          "registeredManagedOffset": 112,
+          "rawRowOffset": 104
+        }
+      ],
+      "registeredOffsetsHex": "080000000c000000100000001400000018000000200000002800000030000000310000003800000040000000480000005000000058000000600000006800000070000000",
+      "rawProjection": "Registered value-type offsets include the same8-byte prefix; all17 fields match candidate raw offsets+8. Native predicate independently reads raw+4, joined to dwHeroID."
+    }
+  },
+  "rows": [
+    {
+      "index": 0,
+      "sourceByteOffset": 152,
+      "dwID": 2,
+      "dwHeroID": 581,
+      "nativeRowPointer": "0x706b3f6c2c",
+      "rowSha256": "70d7dea0acc4430b8c952c3efdaa6d47d4c5e19f441153d17e5880fd5c1490d4"
+    },
+    {
+      "index": 1,
+      "sourceByteOffset": 264,
+      "dwID": 5,
+      "dwHeroID": 581,
+      "nativeRowPointer": "0x706b3f6c9c",
+      "rowSha256": "3df5b73ca1df5a0c9b27e759bc0e920d6bb5bc17d8b3f30273a0d75a60164673"
+    },
+    {
+      "index": 2,
+      "sourceByteOffset": 376,
+      "dwID": 8,
+      "dwHeroID": 582,
+      "nativeRowPointer": "0x706b3f6d0c",
+      "rowSha256": "b9181837dbd37ca75fb863929bca754dca27e77e1d762b9bab07df7410a02bb2"
+    },
+    {
+      "index": 3,
+      "sourceByteOffset": 488,
+      "dwID": 11,
+      "dwHeroID": 582,
+      "nativeRowPointer": "0x706b3f6d7c",
+      "rowSha256": "c9c1ac7f509335c6bb011ef6857c66be11dfddec3c46fa80e9cff31c858eb00f"
+    },
+    {
+      "index": 4,
+      "sourceByteOffset": 600,
+      "dwID": 13,
+      "dwHeroID": 584,
+      "nativeRowPointer": "0x706b3f6dec",
+      "rowSha256": "89eccaf2c29317ec3d754e019c5fd4dfad406eae23c3f543aa0309406289dcfe"
+    },
+    {
+      "index": 5,
+      "sourceByteOffset": 712,
+      "dwID": 14,
+      "dwHeroID": 584,
+      "nativeRowPointer": "0x706b3f6e5c",
+      "rowSha256": "12cd69dd59efd41c1d4950ae56f0edca76cd1618b219af5ab96243e2ffc5d621"
+    },
+    {
+      "index": 6,
+      "sourceByteOffset": 824,
+      "dwID": 15,
+      "dwHeroID": 585,
+      "nativeRowPointer": "0x706b3f6ecc",
+      "rowSha256": "78a18ae7e99ec878879d729937398b7d6da6af3c4dc2dd36e1bc5b3b19685a8f"
+    },
+    {
+      "index": 7,
+      "sourceByteOffset": 936,
+      "dwID": 16,
+      "dwHeroID": 585,
+      "nativeRowPointer": "0x706b3f6f3c",
+      "rowSha256": "10dd0172fdf4ab015fc30c5c21c90f40c14d8df10e8d8fd276b70afc32b8c55c"
+    },
+    {
+      "index": 8,
+      "sourceByteOffset": 1048,
+      "dwID": 19,
+      "dwHeroID": 583,
+      "nativeRowPointer": "0x706b3f6fac",
+      "rowSha256": "5491474e723651052470162ed6efad5ecccaffde8a2097d25b6019cab74c6b3a"
+    },
+    {
+      "index": 9,
+      "sourceByteOffset": 1160,
+      "dwID": 20,
+      "dwHeroID": 583,
+      "nativeRowPointer": "0x706b3f701c",
+      "rowSha256": "015d4b5ea23626b7348ce79cce42eb35497a272e3914907bc048c81a2e4277a4"
+    }
+  ],
+  "predicate": {
+    "rva": "0x22f3390",
+    "global": "0x49b0488",
+    "count": "Wrappervirtual18\u21922955620 initializes then reads+B4.",
+    "row": "Wrapper4aa8498\u219229c0868 dispatchesvirtual20\u2192295567c; entrystride16, rowpointer+8 from wrapper+98 backing array.",
+    "test": "For each indexed row, compare uint32 at row+4(dwHeroID) with incoming contextId. Return true on equality; otherwise false after all10 rows.",
+    "heroIds": [
+      581,
+      582,
+      583,
+      584,
+      585
+    ],
+    "doesNotCompare": "dwID at row+0 is not the tested field."
+  },
+  "specialBranchFixtures": [
+    {
+      "contextId": 142,
+      "contextType": 0,
+      "tablePredicate": false,
+      "takeSpecialBranch": false
+    },
+    {
+      "contextId": 142,
+      "contextType": 4,
+      "tablePredicate": false,
+      "takeSpecialBranch": false
+    },
+    {
+      "contextId": 142,
+      "contextType": 1,
+      "tablePredicate": false,
+      "takeSpecialBranch": false
+    },
+    {
+      "contextId": 581,
+      "contextType": 0,
+      "tablePredicate": true,
+      "takeSpecialBranch": true
+    },
+    {
+      "contextId": 581,
+      "contextType": 4,
+      "tablePredicate": true,
+      "takeSpecialBranch": true
+    },
+    {
+      "contextId": 581,
+      "contextType": 1,
+      "tablePredicate": true,
+      "takeSpecialBranch": false
+    },
+    {
+      "contextId": 2,
+      "contextType": 0,
+      "tablePredicate": false,
+      "takeSpecialBranch": false
+    }
+  ],
+  "ordinaryDefaultFixtures": [
+    {
+      "kind": 11,
+      "ids": [
+        14211
+      ],
+      "effectiveSkinKey": 14200,
+      "allowed": true
+    },
+    {
+      "kind": 11,
+      "ids": [
+        14208,
+        14211
+      ],
+      "effectiveSkinKey": 14200,
+      "allowed": true
+    },
+    {
+      "kind": 11,
+      "ids": [
+        14207,
+        14208,
+        14211
+      ],
+      "effectiveSkinKey": 14200,
+      "allowed": true
+    },
+    {
+      "kind": 9,
+      "ids": [
+        14211
+      ],
+      "effectiveSkinKey": 14200,
+      "allowed": false
+    }
+  ],
+  "configuredDefaultAdmission": {
+    "contextId": 142,
+    "localSkin": 0,
+    "effectiveSkinKey": 14200,
+    "tablePredicate": false,
+    "specialBranchTakenForTypes0And4": false,
+    "ordinaryBranch": true,
+    "kind": 11,
+    "ids": [
+      14211
+    ],
+    "allowed": true,
+    "sourceProgramKey": "a5b800ab978faeec",
+    "sourceProgramSha256": "0be1604aa131c7c349b88968fa675382288cd8ab2c3aeed9acc2b4e7d46fafb8",
+    "sourceTrackIndex": 4,
+    "meaning": "For these explicit original default inputs, kind11/list[14211] is allowed by ordinary blacklist membership. This closes the DimensionHero special-branch blocker; it is not observation of an active default-skin cast."
+  },
+  "predecessors": [
+    {
+      "path": "/reference/native-projectiles/skin-track-subset.json",
+      "sha256": "9de98a48a2c6214fcaf4fb0dee6c8f3ec6910a432bc2df4c8538111d4dfc6c0b"
+    },
+    {
+      "path": "/assets/native/projectiles/angela-s1/manifest.json",
+      "sha256": "ce1966808ba6f857da6e8abd48c13036ccf0e596d4f78f6fce69fedc20171544"
+    }
+  ],
+  "code": [
+    {
+      "name": "dimension-special-predicate",
+      "rva": "0x22f3390",
+      "length": 144,
+      "sha256": "cfbc935d0a658b1d4e16a2bcd7cef8865f0ede98c4546cc8b1bb265166400607",
+      "bytesHex": "fe5fbda9f65701a9f44f02a9e83501b0f303002a084542f9140140f9880240f9e00314aa080d40f900013fd660020034f5031f2ab73d01b0e84e42f9e00314aae103152a00013fd6080440b91f01136bf6179f1a40010054880240f9e00314aab5060011080d40f900013fd6bf02006b43feff5402000014f6031f2ae003162af44f42a9f65741a9fe5fc3a8c0035fd6",
+      "runtimeEqualsRetainedLiveCode": true,
+      "assembly": [
+        "22f3390: stp x30, x23, [sp, #-0x30]!",
+        "22f3394: stp x22, x21, [sp, #0x10]",
+        "22f3398: stp x20, x19, [sp, #0x20]",
+        "22f339c: adrp x8, #0x49b0000",
+        "22f33a0: mov w19, w0",
+        "22f33a4: ldr x8, [x8, #0x488]",
+        "22f33a8: ldr x20, [x8]",
+        "22f33ac: ldr x8, [x20]",
+        "22f33b0: mov x0, x20",
+        "22f33b4: ldr x8, [x8, #0x18]",
+        "22f33b8: blr x8",
+        "22f33bc: cbz w0, #0x22f3408",
+        "22f33c0: mov w21, wzr",
+        "22f33c4: adrp x23, #0x4aa8000",
+        "22f33c8: ldr x8, [x23, #0x498]",
+        "22f33cc: mov x0, x20",
+        "22f33d0: mov w1, w21",
+        "22f33d4: blr x8",
+        "22f33d8: ldr w8, [x0, #4]",
+        "22f33dc: cmp w8, w19",
+        "22f33e0: cset w22, eq",
+        "22f33e4: b.eq #0x22f340c",
+        "22f33e8: ldr x8, [x20]",
+        "22f33ec: mov x0, x20",
+        "22f33f0: add w21, w21, #1",
+        "22f33f4: ldr x8, [x8, #0x18]",
+        "22f33f8: blr x8",
+        "22f33fc: cmp w21, w0",
+        "22f3400: b.lo #0x22f33c8",
+        "22f3404: b #0x22f340c",
+        "22f3408: mov w22, wzr",
+        "22f340c: mov w0, w22",
+        "22f3410: ldp x20, x19, [sp, #0x20]",
+        "22f3414: ldp x22, x21, [sp, #0x10]",
+        "22f3418: ldp x30, x23, [sp], #0x30",
+        "22f341c: ret "
+      ]
+    },
+    {
+      "name": "dimension-get-by-index-body",
+      "rva": "0x29c0868",
+      "length": 12,
+      "sha256": "35eb8f15b3bf9a2eafb4775cd56324e915a0e09d19abc8c6a2ba982d3e1fb074",
+      "bytesHex": "080040f9021140f940001fd6",
+      "runtimeEqualsRetainedLiveCode": true,
+      "assembly": [
+        "29c0868: ldr x8, [x0]",
+        "29c086c: ldr x2, [x8, #0x20]",
+        "29c0870: br x2"
+      ]
+    },
+    {
+      "name": "dimension-table-virtual-0x18-body",
+      "rva": "0x2955620",
+      "length": 32,
+      "sha256": "162037cf0d63a1a75470c965c03feaa8f040a863a48855141f38b3801bba480e",
+      "bytesHex": "fe4fbfa9080040f9f30300aa087940f900013fd660b640b9fe4fc1a8c0035fd6",
+      "runtimeEqualsRetainedLiveCode": true,
+      "assembly": [
+        "2955620: stp x30, x19, [sp, #-0x10]!",
+        "2955624: ldr x8, [x0]",
+        "2955628: mov x19, x0",
+        "295562c: ldr x8, [x8, #0xf0]",
+        "2955630: blr x8",
+        "2955634: ldr w0, [x19, #0xb4]",
+        "2955638: ldp x30, x19, [sp], #0x10",
+        "295563c: ret "
+      ]
+    },
+    {
+      "name": "dimension-table-virtual-0x20-body",
+      "rva": "0x295567c",
+      "length": 52,
+      "sha256": "41466a564cba9a088fef152a3ae755bc7f6294f91436c0d5b15b3fed630a621f",
+      "bytesHex": "fe0f1ef8f44f01a9080040f9f303012af40300aa087940f900013fd6884e40f90851338bf44f41a9000540f9fe0742f8c0035fd6",
+      "runtimeEqualsRetainedLiveCode": true,
+      "assembly": [
+        "295567c: str x30, [sp, #-0x20]!",
+        "2955680: stp x20, x19, [sp, #0x10]",
+        "2955684: ldr x8, [x0]",
+        "2955688: mov w19, w1",
+        "295568c: mov x20, x0",
+        "2955690: ldr x8, [x8, #0xf0]",
+        "2955694: blr x8",
+        "2955698: ldr x8, [x20, #0x98]",
+        "295569c: add x8, x8, w19, uxtw #4",
+        "29556a0: ldp x20, x19, [sp, #0x10]",
+        "29556a4: ldr x0, [x8, #8]",
+        "29556a8: ldr x30, [sp], #0x20",
+        "29556ac: ret "
+      ]
+    }
+  ],
+  "captures": [
+    {
+      "name": "dimension-registered-offsets",
+      "address": "0x715d5d7478",
+      "length": 68,
+      "sha256": "1e4afc391533d3d93072a01d7bafbf74e01afe76fabf44a5ec5c1c818ce3f94b",
+      "receiptSha256": "ef39e88419caae819f2dd28dfb5515a7d1ebf93d4fc62e72ed0ac1c087f994bd",
+      "timeUtc": "2026-10-28T06:35:13.910384+00:00"
+    },
+    {
+      "name": "dimension-managed-find-resource-pointer",
+      "address": "0x715d1c4dc8",
+      "length": 8,
+      "sha256": "3ecaf6d609fbfdea043aa586c1299551a525785c0051e53d87421ee1f6e46f6c",
+      "receiptSha256": "eb80d5afdb562b590c97ad13053ac5c60476083bef2efff7b45da4bada1c3371",
+      "timeUtc": "2026-10-28T06:39:16.526702+00:00"
+    },
+    {
+      "name": "dimension-managed-loader-runtime",
+      "address": "0x7153c10dac",
+      "length": 108,
+      "sha256": "4fd49c3f1dbd1dd07dec83a619f730294e865307620bd7817facd2d8713524db",
+      "receiptSha256": "1321137aa9cfc8f55ff16df9116520243b75b59c3741f84f3de7246e6e852856",
+      "timeUtc": "2026-10-28T06:39:16.250804+00:00"
+    },
+    {
+      "name": "dimension-wrapper-holder",
+      "address": "0x72ff876488",
+      "length": 8,
+      "sha256": "e6be304426c4589fdaf1a455c0a54068afa9790fcca088f9510d5713fbd0084a",
+      "receiptSha256": "0e5204c78444a8948ac4cfd37c24b0c041bce2843d431d7a3042f7c337636557",
+      "timeUtc": "2026-10-28T06:35:11.697099+00:00"
+    },
+    {
+      "name": "dimension-wrapper-pointer",
+      "address": "0x72ff9f6368",
+      "length": 8,
+      "sha256": "898f898e21b39d118d239c26b643a472eb16acb6e3a81872d09509c344894623",
+      "receiptSha256": "19acd58f28da1e9a66b1c6f592f714fe034db86f98efa57e51d7d80d3308e54e",
+      "timeUtc": "2026-10-28T06:35:12.097197+00:00"
+    },
+    {
+      "name": "dimension-wrapper-header",
+      "address": "0x72ffbf0b28",
+      "length": 192,
+      "sha256": "af67e25b7728412a14dc9d4a8653f08024f93f905b6c235dfdf272ab2978d249",
+      "receiptSha256": "13b456034b7b06819206563ac939aeb18b7e68803dd33339781a2ec3785fa2c1",
+      "timeUtc": "2026-10-28T06:35:12.616905+00:00"
+    },
+    {
+      "name": "dimension-native-path",
+      "address": "0x73b399faf0",
+      "length": 53,
+      "sha256": "fa759264365826a0d4207c0ff306f78e93d33b50673866cf4c8e1e6cce37ead8",
+      "receiptSha256": "472cd56a6bda3b5c101748d50f848e541c4fe4996aa49518d82173f24f940be9",
+      "timeUtc": "2026-10-28T06:35:13.313795+00:00"
+    },
+    {
+      "name": "dimension-resident-buffer",
+      "address": "0x706b3f6b94",
+      "length": 1648,
+      "sha256": "0c1af19a4174e73b32b8d3c2106685f60446c46d39e7e777a82d08fa75cd96ce",
+      "receiptSha256": "c0c78a3717e90817a65c69afc5b1c87d2308e77ca45a2a132112263f5305de27",
+      "timeUtc": "2026-10-28T06:35:12.983780+00:00"
+    },
+    {
+      "name": "dimension-index-array",
+      "address": "0x73337f2b90",
+      "length": 160,
+      "sha256": "20414f019e12eb77627cbcc3687fafc60d8581e47aa574ba824229d0fe054369",
+      "receiptSha256": "3d1449f43f5632879be9f1bb74d9f44e8dd13ff3093edd7c27ec891dd8a985c5",
+      "timeUtc": "2026-10-28T06:36:47.559346+00:00"
+    },
+    {
+      "name": "dimension-indexed-row-0",
+      "address": "0x706b3f6c2c",
+      "length": 112,
+      "sha256": "70d7dea0acc4430b8c952c3efdaa6d47d4c5e19f441153d17e5880fd5c1490d4",
+      "receiptSha256": "d31f946059da11b082cd8a2718526329d62628ca62f7c3434360b6ccc5160df3",
+      "timeUtc": "2026-10-28T06:36:47.813974+00:00"
+    },
+    {
+      "name": "dimension-indexed-row-1",
+      "address": "0x706b3f6c9c",
+      "length": 112,
+      "sha256": "3df5b73ca1df5a0c9b27e759bc0e920d6bb5bc17d8b3f30273a0d75a60164673",
+      "receiptSha256": "0408daa6c65fe19b9a9a47d369a86c8993002ae6c359352b09c4e2ba0d9046ec",
+      "timeUtc": "2026-10-28T06:36:48.094870+00:00"
+    },
+    {
+      "name": "dimension-indexed-row-2",
+      "address": "0x706b3f6d0c",
+      "length": 112,
+      "sha256": "b9181837dbd37ca75fb863929bca754dca27e77e1d762b9bab07df7410a02bb2",
+      "receiptSha256": "805864194c831be6854fe0f26254734451a7b5d05f96c7732b523a094f3d38f4",
+      "timeUtc": "2026-10-28T06:36:48.345779+00:00"
+    },
+    {
+      "name": "dimension-indexed-row-3",
+      "address": "0x706b3f6d7c",
+      "length": 112,
+      "sha256": "c9c1ac7f509335c6bb011ef6857c66be11dfddec3c46fa80e9cff31c858eb00f",
+      "receiptSha256": "62d02e5f1458a0744443082217ebf2663d83dee46cadfdef9062c733daa333e5",
+      "timeUtc": "2026-10-28T06:36:48.597886+00:00"
+    },
+    {
+      "name": "dimension-indexed-row-4",
+      "address": "0x706b3f6dec",
+      "length": 112,
+      "sha256": "89eccaf2c29317ec3d754e019c5fd4dfad406eae23c3f543aa0309406289dcfe",
+      "receiptSha256": "d981f019c5ef1ee52819c0499bb3a4a460629bbdf93d74e7f74b6f3635c8dd90",
+      "timeUtc": "2026-10-28T06:36:48.825817+00:00"
+    },
+    {
+      "name": "dimension-indexed-row-5",
+      "address": "0x706b3f6e5c",
+      "length": 112,
+      "sha256": "12cd69dd59efd41c1d4950ae56f0edca76cd1618b219af5ab96243e2ffc5d621",
+      "receiptSha256": "5485c6a4b139a2810a5e27d403af01c448087240f064c9ff476848149613f0b5",
+      "timeUtc": "2026-10-28T06:36:49.094453+00:00"
+    },
+    {
+      "name": "dimension-indexed-row-6",
+      "address": "0x706b3f6ecc",
+      "length": 112,
+      "sha256": "78a18ae7e99ec878879d729937398b7d6da6af3c4dc2dd36e1bc5b3b19685a8f",
+      "receiptSha256": "d40501a20043b81c3db452da25d172ebc53ef2361d819b0f78f9e82c07e84587",
+      "timeUtc": "2026-10-28T06:36:49.330640+00:00"
+    },
+    {
+      "name": "dimension-indexed-row-7",
+      "address": "0x706b3f6f3c",
+      "length": 112,
+      "sha256": "10dd0172fdf4ab015fc30c5c21c90f40c14d8df10e8d8fd276b70afc32b8c55c",
+      "receiptSha256": "517ea9bf644da676ac502a565d82cbf9dba537bb91e2f8ee79633069b37f5579",
+      "timeUtc": "2026-10-28T06:36:49.615011+00:00"
+    },
+    {
+      "name": "dimension-indexed-row-8",
+      "address": "0x706b3f6fac",
+      "length": 112,
+      "sha256": "5491474e723651052470162ed6efad5ecccaffde8a2097d25b6019cab74c6b3a",
+      "receiptSha256": "a388501ec00f316a2313c2e60370d489665de48e2ecf1e47684da3a714d686d5",
+      "timeUtc": "2026-10-28T06:36:49.901137+00:00"
+    },
+    {
+      "name": "dimension-indexed-row-9",
+      "address": "0x706b3f701c",
+      "length": 112,
+      "sha256": "015d4b5ea23626b7348ce79cce42eb35497a272e3914907bc048c81a2e4277a4",
+      "receiptSha256": "57dad31da51f1503e08c4fbd4178618e4bc211cac290d5ed24cf5290863fe29f",
+      "timeUtc": "2026-10-28T06:36:50.145036+00:00"
+    },
+    {
+      "name": "dimension-special-predicate",
+      "address": "0x72fd1b9390",
+      "length": 144,
+      "sha256": "cfbc935d0a658b1d4e16a2bcd7cef8865f0ede98c4546cc8b1bb265166400607",
+      "receiptSha256": "5a98b64dfac1ef06d4ad457a3289165a18f821ac41239d3e023189c4da9ea50d",
+      "timeUtc": "2026-10-28T06:35:14.683739+00:00"
+    },
+    {
+      "name": "dimension-get-by-index-body",
+      "address": "0x72fd886868",
+      "length": 2048,
+      "sha256": "4290a0f11e07fc67c98c861620376c67eb58ddda7399b7d4bf6840091d4cb57c",
+      "receiptSha256": "d26e19dafeb298991601577d2816ce4ca62a177d917373e32dab8d5a96e13c97",
+      "timeUtc": "2026-10-28T06:35:14.429728+00:00"
+    },
+    {
+      "name": "dimension-table-virtual-0x18-body",
+      "address": "0x72fd81b620",
+      "length": 384,
+      "sha256": "9601d73fec5eaf3055350a8ecd13f2706122a415e005ea3a5750734f45577482",
+      "receiptSha256": "00a18bf64d294d492342054bce39a2fa920cb452a3b567dde8e33ca4a4326159",
+      "timeUtc": "2026-10-28T06:36:46.764093+00:00"
+    },
+    {
+      "name": "dimension-table-virtual-0x20-body",
+      "address": "0x72fd81b67c",
+      "length": 384,
+      "sha256": "f8f19454546f2732098192688ee99d52be6c11cd81a64d2a2358dc5fa3d4aaa3",
+      "receiptSha256": "5cbc18478880122bd2985e8a1ddff7c13e372cad195ef16397fd7e0a8ea8f15f",
+      "timeUtc": "2026-10-28T06:36:47.314925+00:00"
+    },
+    {
+      "name": "dimension-get-by-index-pointer",
+      "address": "0x72ff96e498",
+      "length": 8,
+      "sha256": "14502fd3ca89bf2fc1924d96d91a20eb2846aac5b72b0a3702be753b6158b2fd",
+      "receiptSha256": "12a7a6f8eea97e3a6d57e8780dfcbe23baac53e04c4eb12123d04935cfbd8c91",
+      "timeUtc": "2026-10-28T06:35:14.191353+00:00"
+    },
+    {
+      "name": "dimension-table-virtual-0x20-pointer",
+      "address": "0x72f98aaf18",
+      "length": 8,
+      "sha256": "d0d3fe112b2648a9ac9cc95732cc667335571684f2e0f1bf680ef30172a0e741",
+      "receiptSha256": "060abf2ceb60c6b8a3b18e0bb5870127f56f5d6054e76abae90f2e24db0badff",
+      "timeUtc": "2026-10-28T06:36:47.071706+00:00"
+    }
+  ],
+  "limits": [
+    "Full resident equality ties these rows to retained original.6 despite other runtime resources receiving startup.7 updates; no.7 file is substituted.",
+    "Current/original table membership is established; later table replacement or unrelated provider overrides are not silently excluded.",
+    "Selected live AGE context construction/localSkin and selected particle quality/LOD remain unobserved. The requested contextID142/localSkin0 is an explicit profile input.",
+    "Mixed high-ID lists, avatar categories and other kind-bit combinations remain outside this ordinary low-ID subset.",
+    "Particle shader/lifetime/update/trajectory and rendering fidelity are separate from track eligibility. No application rendering/game code changed."
+  ]
+}

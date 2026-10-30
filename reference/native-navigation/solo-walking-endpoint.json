@@ -1,0 +1,1893 @@
+{
+  "schema": 1,
+  "authority": "Fresh bounded Solo Practice passive endpoints, exact installed source-code equality and explicit source traversal; no query invocation",
+  "context": {
+    "pid": 3236,
+    "root": "0x6ee72ab000",
+    "host": "0x6ee8d00438",
+    "generation": 14,
+    "hero": 169,
+    "modeQualification": "Solo Practice supplied by ordinary UI context; not PvP baseline",
+    "cameraDependency": {
+      "url": "/reference/native-camera/solo-houyi-state.json",
+      "sha256": "414e3b3633380d9a86f47bcaa909a791c621bed5720ccca104a8da59a32c7613"
+    },
+    "atomic": false
+  },
+  "movementFallback": {
+    "entity": "0x6ee8cffee0",
+    "entityModeByteE5": 0,
+    "entityExtension138": "0x0",
+    "world": "0x6ee8e86298",
+    "callbackRva": "0x2baa4c0",
+    "sourceRoute": "world+128 callback\u21922baa4c0\u21922baa4a0\u2192root+280 passed to3546be0\u2192[root+2b0] virtual70 actual37102a0. This reads own+68 owner+a8 context stack;25307d4 returns chosen24-byte stack handle at index3. Its virtual58 actual2a0e744 returns frame ref at owner +index*40.",
+    "threadQualification": "virtual60 actual2a0e770\u219240a5490 uses pthread_getspecific wrapper2bad7e4; fallback40a53c0 returns thread identity comparison &1. The thread0/1 fallback selects an index CELL atowner+98/9c, whose W value then indexes40-byte context slots. That stored index was not captured here. Context array slots0/1 were inspected but cannot admit the selected context. No native TLS getter invoked.",
+    "bothContextSlotEndpoints": [
+      {
+        "backend": {
+          "index": 0,
+          "context": "0x6ee8e842b8",
+          "backend": "0x6ee8e84280",
+          "vtable": "0x72f986da40",
+          "fn": "0x72fd8d8b10",
+          "rva": "0x2a12b10"
+        },
+        "count": 0,
+        "items": []
+      },
+      {
+        "backend": {
+          "index": 1,
+          "context": "0x706ebfbce8",
+          "backend": "0x706ebfbcb0",
+          "vtable": "0x72f986da40",
+          "fn": "0x72fd8d8b10",
+          "rva": "0x2a12b10"
+        },
+        "count": 0,
+        "items": []
+      }
+    ],
+    "positiveReceiver": "The inspected context-array slots0/1 have virtual78 actual2a12b10, matching retained LimitMoveSceneManager-compatible source. They are not yet admitted as the current selected context. Type label is source correlation; no runtime reflection class-name assertion.",
+    "listQualification": "Both cached item lists were empty at endpoint. Preprocessing2a13588 may populate the list during a query. Empty endpoint is not proof of unrestricted movement or no collision."
+  },
+  "navigation": {
+    "worldHandleOffset": "0x70",
+    "sNavigation": "0x6ee8e846d0",
+    "primaryNavMeshInstance": "0x6ee8d1d758",
+    "extraNavMeshInstance": "0x6ee8d1d7a8",
+    "instances": [
+      {
+        "instance": 0,
+        "key": 0,
+        "mesh": "0x6ee8d1dc00",
+        "vertexCount": 1132,
+        "indexCount": 3969,
+        "layerCount": 1323,
+        "flags1acTo1af": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "regionId": 0,
+        "enabled": 1,
+        "validForAll": 1
+      },
+      {
+        "instance": 0,
+        "key": 5,
+        "mesh": "0x6ee8d20450",
+        "vertexCount": 16,
+        "indexCount": 42,
+        "layerCount": 14,
+        "flags1acTo1af": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "regionId": 5,
+        "enabled": 1,
+        "validForAll": 1
+      },
+      {
+        "instance": 0,
+        "key": 6,
+        "mesh": "0x6ee8d20048",
+        "vertexCount": 16,
+        "indexCount": 42,
+        "layerCount": 14,
+        "flags1acTo1af": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "regionId": 6,
+        "enabled": 1,
+        "validForAll": 1
+      },
+      {
+        "instance": 0,
+        "key": 13,
+        "mesh": "0x6ee8d1e410",
+        "vertexCount": 8,
+        "indexCount": 18,
+        "layerCount": 6,
+        "flags1acTo1af": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "regionId": 13,
+        "enabled": 1,
+        "validForAll": 0
+      },
+      {
+        "instance": 0,
+        "key": 14,
+        "mesh": "0x6ee8d1e008",
+        "vertexCount": 8,
+        "indexCount": 18,
+        "layerCount": 6,
+        "flags1acTo1af": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "regionId": 14,
+        "enabled": 1,
+        "validForAll": 0
+      },
+      {
+        "instance": 1,
+        "key": 2,
+        "mesh": "0x6ee8d1e818",
+        "vertexCount": 81,
+        "indexCount": 258,
+        "layerCount": 86,
+        "flags1acTo1af": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "regionId": 2,
+        "enabled": 1,
+        "validForAll": 1
+      },
+      {
+        "instance": 1,
+        "key": 5,
+        "mesh": "0x6ee8d20450",
+        "vertexCount": 16,
+        "indexCount": 42,
+        "layerCount": 14,
+        "flags1acTo1af": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "regionId": 5,
+        "enabled": 1,
+        "validForAll": 1
+      },
+      {
+        "instance": 1,
+        "key": 6,
+        "mesh": "0x6ee8d20048",
+        "vertexCount": 16,
+        "indexCount": 42,
+        "layerCount": 14,
+        "flags1acTo1af": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "regionId": 6,
+        "enabled": 1,
+        "validForAll": 1
+      }
+    ],
+    "primaryGroundMismatch": "Current key0 primary SNavMesh has1132vertices/1323triangles, differing from packaged lowest-artist Nav980vertices/1131triangles. Current loaded sidecar/component VID identity is not established.",
+    "frameKey": "Source35b1384 binary-searches32-byte entries by integer key;35b3e58 supplies tagged input byte12. This is distinct from regionId/region-mask test35b3eb4..cc.",
+    "limits": "Installation endpoints do not bind a walking query to either NavMeshInstance or to primary key0; actor radius, wallNav choice, active cuts and pathfinding remain unproved."
+  },
+  "admission": {
+    "currentMovementFallbackImplementationEstablished": false,
+    "currentMovementQueryExecuted": false,
+    "exactThreadSelectedContextIdentityEstablished": false,
+    "currentPrimaryNavInstanceEstablished": true,
+    "currentPrimaryGroundMatchesRetainedLowestArtistGround": false,
+    "walkingPrimaryNavVsNav2SelectionEstablished": false,
+    "actorRadiusAndCutsEstablished": false
+  },
+  "sourceCode": [
+    {
+      "name": "movement-fallback",
+      "rva": "0x40fe284",
+      "length": 176,
+      "sha256": "8fa5d160ca6a5087ba6665e51575836775e7733440da858ab4152d4fad679bbc",
+      "bytesHex": "fe5fbda9f65701a9f44f02a9e85200b0f303042af40303aaf60300aaf50302aaf70301aa000040f9e10316aa080942f9e20317aae30315aae40314aae503132a00013fd6c0020036284a00b0084545f900013fd6e85100b008d946f900013fd6080040f900013fd6080040f9e10316aae30315aae40314aae503132ae20317aa001d41f9f44f42a9080040f9f65741a9063d40f9fe5fc3a8c0001fd6f44f42a9e0031f2af65741a9fe5fc3a8c0035fd6",
+      "assembly": [
+        "40fe284: stp x30, x23, [sp, #-0x30]!",
+        "40fe288: stp x22, x21, [sp, #0x10]",
+        "40fe28c: stp x20, x19, [sp, #0x20]",
+        "40fe290: adrp x8, #0x4b5b000",
+        "40fe294: mov w19, w4",
+        "40fe298: mov x20, x3",
+        "40fe29c: mov x22, x0",
+        "40fe2a0: mov x21, x2",
+        "40fe2a4: mov x23, x1",
+        "40fe2a8: ldr x0, [x0]",
+        "40fe2ac: mov x1, x22",
+        "40fe2b0: ldr x8, [x8, #0x410]",
+        "40fe2b4: mov x2, x23",
+        "40fe2b8: mov x3, x21",
+        "40fe2bc: mov x4, x20",
+        "40fe2c0: mov w5, w19",
+        "40fe2c4: blr x8",
+        "40fe2c8: tbz w0, #0, #0x40fe320",
+        "40fe2cc: adrp x8, #0x4a43000",
+        "40fe2d0: ldr x8, [x8, #0xa88]",
+        "40fe2d4: blr x8",
+        "40fe2d8: adrp x8, #0x4b3b000",
+        "40fe2dc: ldr x8, [x8, #0xdb0]",
+        "40fe2e0: blr x8",
+        "40fe2e4: ldr x8, [x0]",
+        "40fe2e8: blr x8",
+        "40fe2ec: ldr x8, [x0]",
+        "40fe2f0: mov x1, x22",
+        "40fe2f4: mov x3, x21",
+        "40fe2f8: mov x4, x20",
+        "40fe2fc: mov w5, w19",
+        "40fe300: mov x2, x23",
+        "40fe304: ldr x0, [x8, #0x238]",
+        "40fe308: ldp x20, x19, [sp, #0x20]",
+        "40fe30c: ldr x8, [x0]",
+        "40fe310: ldp x22, x21, [sp, #0x10]",
+        "40fe314: ldr x6, [x8, #0x78]",
+        "40fe318: ldp x30, x23, [sp], #0x30",
+        "40fe31c: br x6",
+        "40fe320: ldp x20, x19, [sp, #0x20]",
+        "40fe324: mov w0, wzr",
+        "40fe328: ldp x22, x21, [sp, #0x10]",
+        "40fe32c: ldp x30, x23, [sp], #0x30",
+        "40fe330: ret "
+      ]
+    },
+    {
+      "name": "world-callback-stub",
+      "rva": "0x2baa4c0",
+      "length": 12,
+      "sha256": "ae34004251bc57b10174782842129bd9a6b4aea8b5b6e3c493c0773f14e89d0d",
+      "bytesHex": "a8f800b000c142f900001fd6",
+      "assembly": [
+        "2baa4c0: adrp x8, #0x4abf000",
+        "2baa4c4: ldr x0, [x8, #0x580]",
+        "2baa4c8: br x0"
+      ]
+    },
+    {
+      "name": "world-callback-body",
+      "rva": "0x2baa4a0",
+      "length": 32,
+      "sha256": "f10c626474248a880c679e84c575e9b550cd90f1f28185bab83bdaadbdde89a4",
+      "bytesHex": "c8fe00b008612991080140f9080140f900010a91e8fb00b0014d42f920001fd6",
+      "assembly": [
+        "2baa4a0: adrp x8, #0x4b83000",
+        "2baa4a4: add x8, x8, #0xa58",
+        "2baa4a8: ldr x8, [x8]",
+        "2baa4ac: ldr x8, [x8]",
+        "2baa4b0: add x0, x8, #0x280",
+        "2baa4b4: adrp x8, #0x4b27000",
+        "2baa4b8: ldr x1, [x8, #0x498]",
+        "2baa4bc: br x1"
+      ]
+    },
+    {
+      "name": "root-adapter",
+      "rva": "0x3546be0",
+      "length": 16,
+      "sha256": "5dbdffdba0179ff6d924ee2946400b9313fea4e98853890dd2a3ff8f21d2c1f9",
+      "bytesHex": "001840f9080040f9013940f920001fd6",
+      "assembly": [
+        "3546be0: ldr x0, [x0, #0x30]",
+        "3546be4: ldr x8, [x0]",
+        "3546be8: ldr x1, [x8, #0x70]",
+        "3546bec: br x1"
+      ]
+    },
+    {
+      "name": "adapter-current-context",
+      "rva": "0x37102a0",
+      "length": 44,
+      "sha256": "7c35728ea5cb922f151ffc1a5e87dbef2c7b9adcfa906e949fb1cd8442d7c968",
+      "bytesHex": "fe0f1ff8a89a00d0093440f9205540f9086544f900013fd6000040f9080040f9012d40f9fe0741f820001fd6",
+      "assembly": [
+        "37102a0: str x30, [sp, #-0x10]!",
+        "37102a4: adrp x8, #0x4a66000",
+        "37102a8: ldr x9, [x0, #0x68]",
+        "37102ac: ldr x0, [x9, #0xa8]",
+        "37102b0: ldr x8, [x8, #0x8c8]",
+        "37102b4: blr x8",
+        "37102b8: ldr x0, [x0]",
+        "37102bc: ldr x8, [x0]",
+        "37102c0: ldr x1, [x8, #0x58]",
+        "37102c4: ldr x30, [sp], #0x10",
+        "37102c8: br x1"
+      ]
+    },
+    {
+      "name": "context-stack-index",
+      "rva": "0x25307d4",
+      "length": 20,
+      "sha256": "17d6f740d8a845d80a5d57560da9e416a6200c40f745fe8d8d46899992830b44",
+      "bytesHex": "080040b9090380520801099b00210091c0035fd6",
+      "assembly": [
+        "25307d4: ldr w8, [x0]",
+        "25307d8: mov w9, #0x18",
+        "25307dc: madd x8, x8, x9, x0",
+        "25307e0: add x0, x8, #8",
+        "25307e4: ret "
+      ]
+    },
+    {
+      "name": "context-slot-ref",
+      "rva": "0x2a0e744",
+      "length": 32,
+      "sha256": "c6fd0d04471b2a189a7c9c73e2f27edc3f0d8fcd07bba74d0c9c0d40cadf17ea",
+      "bytesHex": "fe4fbfa9084c40a9083140f900013fd608058052004ca89bfe4fc1a8c0035fd6",
+      "assembly": [
+        "2a0e744: stp x30, x19, [sp, #-0x10]!",
+        "2a0e748: ldp x8, x19, [x0]",
+        "2a0e74c: ldr x8, [x8, #0x60]",
+        "2a0e750: blr x8",
+        "2a0e754: mov w8, #0x28",
+        "2a0e758: umaddl x0, w0, w8, x19",
+        "2a0e75c: ldp x30, x19, [sp], #0x10",
+        "2a0e760: ret "
+      ]
+    },
+    {
+      "name": "context-slot-index",
+      "rva": "0x2a0e770",
+      "length": 20,
+      "sha256": "c249ac06f1d05b5b193dcdc8653001797abbf0448bc3e193ad097d555b7c6b4f",
+      "bytesHex": "480e01b0090440f920e10191011140f920001fd6",
+      "assembly": [
+        "2a0e770: adrp x8, #0x4bd7000",
+        "2a0e774: ldr x9, [x0, #8]",
+        "2a0e778: add x0, x9, #0x78",
+        "2a0e77c: ldr x1, [x8, #0x20]",
+        "2a0e780: br x1"
+      ]
+    },
+    {
+      "name": "thread-index",
+      "rva": "0x40a5490",
+      "length": 100,
+      "sha256": "4c57bc554269ed3d8436dcf04258acc23dafc3bf8e2c94471f1c070dafc8e4b6",
+      "bytesHex": "fe57bea9f44f01a9c85000d013b00091f40300aae00313aa088943f900013fd6f50300aa800100b5885900b0e00314aa08f947f900013fd6c85000d0894a208b35810091e00313aae10315aa088143f900013fd6f44f41a9a00240b9fe57c2a8c0035fd6",
+      "assembly": [
+        "40a5490: stp x30, x21, [sp, #-0x20]!",
+        "40a5494: stp x20, x19, [sp, #0x10]",
+        "40a5498: adrp x8, #0x4abf000",
+        "40a549c: add x19, x0, #0x2c",
+        "40a54a0: mov x20, x0",
+        "40a54a4: mov x0, x19",
+        "40a54a8: ldr x8, [x8, #0x710]",
+        "40a54ac: blr x8",
+        "40a54b0: mov x21, x0",
+        "40a54b4: cbnz x0, #0x40a54e4",
+        "40a54b8: adrp x8, #0x4bd6000",
+        "40a54bc: mov x0, x20",
+        "40a54c0: ldr x8, [x8, #0xff0]",
+        "40a54c4: blr x8",
+        "40a54c8: adrp x8, #0x4abf000",
+        "40a54cc: add x9, x20, w0, uxtw #2",
+        "40a54d0: add x21, x9, #0x20",
+        "40a54d4: mov x0, x19",
+        "40a54d8: mov x1, x21",
+        "40a54dc: ldr x8, [x8, #0x700]",
+        "40a54e0: blr x8",
+        "40a54e4: ldp x20, x19, [sp, #0x10]",
+        "40a54e8: ldr w0, [x21]",
+        "40a54ec: ldp x30, x21, [sp], #0x20",
+        "40a54f0: ret "
+      ]
+    },
+    {
+      "name": "thread-parity",
+      "rva": "0x40a53c0",
+      "length": 28,
+      "sha256": "c3ccf6310be298c56b1c38efe3f9f8b83085e1913282bd9d535522f1f67dcad2",
+      "bytesHex": "fe0f1ff8885900d0080940f900013fd600000012fe0741f8c0035fd6",
+      "assembly": [
+        "40a53c0: str x30, [sp, #-0x10]!",
+        "40a53c4: adrp x8, #0x4bd7000",
+        "40a53c8: ldr x8, [x8, #0x10]",
+        "40a53cc: blr x8",
+        "40a53d0: and w0, w0, #1",
+        "40a53d4: ldr x30, [sp], #0x10",
+        "40a53d8: ret "
+      ]
+    },
+    {
+      "name": "pthread-get-specific-wrapper",
+      "rva": "0x2bad7e4",
+      "length": 20,
+      "sha256": "413afe724690531a207fc547031f45885a03e01b94112ae00488d2d268f9a51f",
+      "bytesHex": "fe0f1ff8000040b9b9646694fe0741f8c0035fd6",
+      "assembly": [
+        "2bad7e4: str x30, [sp, #-0x10]!",
+        "2bad7e8: ldr w0, [x0]",
+        "2bad7ec: bl #0x4546ad0",
+        "2bad7f0: ldr x30, [sp], #0x10",
+        "2bad7f4: ret "
+      ]
+    },
+    {
+      "name": "receiver-query",
+      "rva": "0x2a12b10",
+      "length": 124,
+      "sha256": "03efabff08d7068681854ebf2194da6a5bb695261dcd7ddf6bc1617deacd2bfa",
+      "bytesHex": "fe0f1cf8f85f01a9f65702a9f44f03a9c8040190f60302aaf70301aae10302aae20303aaf303052a082146f9f40304aaf50303aaf80300aa00013fd6c8040190e00318aae10317aae20316aae30315aae40314aae503132a061145f9f44f43a9f65742a9f85f41a9fe0744f8c0001fd6c804019006a945f9c0001fd6",
+      "assembly": [
+        "2a12b10: str x30, [sp, #-0x40]!",
+        "2a12b14: stp x24, x23, [sp, #0x10]",
+        "2a12b18: stp x22, x21, [sp, #0x20]",
+        "2a12b1c: stp x20, x19, [sp, #0x30]",
+        "2a12b20: adrp x8, #0x4aaa000",
+        "2a12b24: mov x22, x2",
+        "2a12b28: mov x23, x1",
+        "2a12b2c: mov x1, x2",
+        "2a12b30: mov x2, x3",
+        "2a12b34: mov w19, w5",
+        "2a12b38: ldr x8, [x8, #0xc40]",
+        "2a12b3c: mov x20, x4",
+        "2a12b40: mov x21, x3",
+        "2a12b44: mov x24, x0",
+        "2a12b48: blr x8",
+        "2a12b4c: adrp x8, #0x4aaa000",
+        "2a12b50: mov x0, x24",
+        "2a12b54: mov x1, x23",
+        "2a12b58: mov x2, x22",
+        "2a12b5c: mov x3, x21",
+        "2a12b60: mov x4, x20",
+        "2a12b64: mov w5, w19",
+        "2a12b68: ldr x6, [x8, #0xa20]",
+        "2a12b6c: ldp x20, x19, [sp, #0x30]",
+        "2a12b70: ldp x22, x21, [sp, #0x20]",
+        "2a12b74: ldp x24, x23, [sp, #0x10]",
+        "2a12b78: ldr x30, [sp], #0x40",
+        "2a12b7c: br x6",
+        "2a12b80: adrp x8, #0x4aaa000",
+        "2a12b84: ldr x6, [x8, #0xb50]",
+        "2a12b88: br x6"
+      ]
+    },
+    {
+      "name": "receiver-items",
+      "rva": "0x2a11740",
+      "length": 204,
+      "sha256": "5f89418c47070d530550a9a6782a6b18a0479c2b1ad9e4e7eae55be7ba761f42",
+      "bytesHex": "fe0f1bf8fa6701a9f85f02a9f65703a9f44f04a9f30304aa082c40b988040034f403052af50300aaf60303aaf70302aaf80301aaf9031faafa031faa06000014a82e40b95a070091396300915f0308ebc2020054a80a40f9006979f820ffffb40801198b090c40b9080940b93f01086b81feff54080040f9e10318aae20317aae30316aae403142a083d40f900013fd680fd0737a80a40f9e0031f2a086979f8085940b903000014e8031f2a20008052680200b9f44f44a9f65743a9f85f42a9fa6741a9fe0745f8c0035fd6",
+      "assembly": [
+        "2a11740: str x30, [sp, #-0x50]!",
+        "2a11744: stp x26, x25, [sp, #0x10]",
+        "2a11748: stp x24, x23, [sp, #0x20]",
+        "2a1174c: stp x22, x21, [sp, #0x30]",
+        "2a11750: stp x20, x19, [sp, #0x40]",
+        "2a11754: mov x19, x4",
+        "2a11758: ldr w8, [x0, #0x2c]",
+        "2a1175c: cbz w8, #0x2a117ec",
+        "2a11760: mov w20, w5",
+        "2a11764: mov x21, x0",
+        "2a11768: mov x22, x3",
+        "2a1176c: mov x23, x2",
+        "2a11770: mov x24, x1",
+        "2a11774: mov x25, xzr",
+        "2a11778: mov x26, xzr",
+        "2a1177c: b #0x2a11794",
+        "2a11780: ldr w8, [x21, #0x2c]",
+        "2a11784: add x26, x26, #1",
+        "2a11788: add x25, x25, #0x18",
+        "2a1178c: cmp x26, x8",
+        "2a11790: b.hs #0x2a117e8",
+        "2a11794: ldr x8, [x21, #0x10]",
+        "2a11798: ldr x0, [x8, x25]",
+        "2a1179c: cbz x0, #0x2a11780",
+        "2a117a0: add x8, x8, x25",
+        "2a117a4: ldr w9, [x0, #0xc]",
+        "2a117a8: ldr w8, [x8, #8]",
+        "2a117ac: cmp w9, w8",
+        "2a117b0: b.ne #0x2a11780",
+        "2a117b4: ldr x8, [x0]",
+        "2a117b8: mov x1, x24",
+        "2a117bc: mov x2, x23",
+        "2a117c0: mov x3, x22",
+        "2a117c4: mov w4, w20",
+        "2a117c8: ldr x8, [x8, #0x78]",
+        "2a117cc: blr x8",
+        "2a117d0: tbnz w0, #0, #0x2a11780",
+        "2a117d4: ldr x8, [x21, #0x10]",
+        "2a117d8: mov w0, wzr",
+        "2a117dc: ldr x8, [x8, x25]",
+        "2a117e0: ldr w8, [x8, #0x58]",
+        "2a117e4: b #0x2a117f0",
+        "2a117e8: mov w8, wzr",
+        "2a117ec: mov w0, #1",
+        "2a117f0: str w8, [x19]",
+        "2a117f4: ldp x20, x19, [sp, #0x40]",
+        "2a117f8: ldp x22, x21, [sp, #0x30]",
+        "2a117fc: ldp x24, x23, [sp, #0x20]",
+        "2a11800: ldp x26, x25, [sp, #0x10]",
+        "2a11804: ldr x30, [sp], #0x50",
+        "2a11808: ret "
+      ]
+    },
+    {
+      "name": "navigation-handle",
+      "rva": "0x37140fc",
+      "length": 8,
+      "sha256": "12ac2b437bb218a632b30c2a67f503b28b8727115973b111be80e281e7d07d53",
+      "bytesHex": "00c00191c0035fd6",
+      "assembly": [
+        "37140fc: add x0, x0, #0x70",
+        "3714100: ret "
+      ]
+    },
+    {
+      "name": "mesh-frame-key-search",
+      "rva": "0x35b1384",
+      "length": 108,
+      "sha256": "5902379b9824ce1fe0a91e1bb4ee585654f379cde2fc16af6548d86e6180effa",
+      "bytesHex": "081c40b9680000b988020034e9031f2a050000146a0000b9e8030a2a5f01096bc90100542a01080b0c0040f94a7d01534be97bd38b696bb82c0040b99f010b6babfeff547f010c6bca00005449050011ea03082af1ffff17e0031f2ac0035fd6200080526a0000b9c0035fd6",
+      "assembly": [
+        "35b1384: ldr w8, [x0, #0x1c]",
+        "35b1388: str w8, [x3]",
+        "35b138c: cbz w8, #0x35b13dc",
+        "35b1390: mov w9, wzr",
+        "35b1394: b #0x35b13a8",
+        "35b1398: str w10, [x3]",
+        "35b139c: mov w8, w10",
+        "35b13a0: cmp w10, w9",
+        "35b13a4: b.ls #0x35b13dc",
+        "35b13a8: add w10, w9, w8",
+        "35b13ac: ldr x12, [x0]",
+        "35b13b0: lsr w10, w10, #1",
+        "35b13b4: lsl x11, x10, #5",
+        "35b13b8: ldr w11, [x12, x11]",
+        "35b13bc: ldr w12, [x1]",
+        "35b13c0: cmp w12, w11",
+        "35b13c4: b.lt #0x35b1398",
+        "35b13c8: cmp w11, w12",
+        "35b13cc: b.ge #0x35b13e4",
+        "35b13d0: add w9, w10, #1",
+        "35b13d4: mov w10, w8",
+        "35b13d8: b #0x35b139c",
+        "35b13dc: mov w0, wzr",
+        "35b13e0: ret ",
+        "35b13e4: mov w0, #1",
+        "35b13e8: str w10, [x3]",
+        "35b13ec: ret "
+      ]
+    },
+    {
+      "name": "height-mesh-filter",
+      "rva": "0x35b3e24",
+      "length": 256,
+      "sha256": "bc6b272aee10b0721f29581bf7f27397ada40f0f1ef684500589c79374042d1f",
+      "bytesHex": "ff4302d1fd7b03a9fc6f04a9fa6705a9f85f06a9f65707a9f44f08a9c8ab00b018400091f90302aafa0300aaf70303aaf30301aa49304039e1930091086142f9e2a30091e3630091e00318aae51b0229f603042ae92700b9ff1b00b900013fd6e81b40b91f0000721c119f5a9f07003180040054080340f91b151c8b688f40f809e94739e903003409ed47390901003508e14739290080522821c81ae91340b90801090a1f050071cb020054280b40b92ab000d0290340f9e10317aae80a00b9e90200f9600340f9484d42f900013fd680010036680340f929b000d0e10317aae203162ae31740b900c940f9281941f900013fd6600000b4600200f94a000014",
+      "assembly": [
+        "35b3e24: sub sp, sp, #0x90",
+        "35b3e28: stp x29, x30, [sp, #0x30]",
+        "35b3e2c: stp x28, x27, [sp, #0x40]",
+        "35b3e30: stp x26, x25, [sp, #0x50]",
+        "35b3e34: stp x24, x23, [sp, #0x60]",
+        "35b3e38: stp x22, x21, [sp, #0x70]",
+        "35b3e3c: stp x20, x19, [sp, #0x80]",
+        "35b3e40: adrp x8, #0x4b2c000",
+        "35b3e44: add x24, x0, #0x10",
+        "35b3e48: mov x25, x2",
+        "35b3e4c: mov x26, x0",
+        "35b3e50: mov x23, x3",
+        "35b3e54: mov x19, x1",
+        "35b3e58: ldrb w9, [x2, #0xc]",
+        "35b3e5c: add x1, sp, #0x24",
+        "35b3e60: ldr x8, [x8, #0x4c0]",
+        "35b3e64: add x2, sp, #0x28",
+        "35b3e68: add x3, sp, #0x18",
+        "35b3e6c: mov x0, x24",
+        "35b3e70: stp w5, w6, [sp, #0x10]",
+        "35b3e74: mov w22, w4",
+        "35b3e78: str w9, [sp, #0x24]",
+        "35b3e7c: str wzr, [sp, #0x18]",
+        "35b3e80: blr x8",
+        "35b3e84: ldr w8, [sp, #0x18]",
+        "35b3e88: tst w0, #1",
+        "35b3e8c: csinv w28, w8, wzr, ne",
+        "35b3e90: cmn w28, #1",
+        "35b3e94: b.eq #0x35b3f24",
+        "35b3e98: ldr x8, [x24]",
+        "35b3e9c: add x27, x8, x28, lsl #5",
+        "35b3ea0: ldr x8, [x27, #8]!",
+        "35b3ea4: ldrb w9, [x8, #0x1fa]",
+        "35b3ea8: cbz w9, #0x35b3f24",
+        "35b3eac: ldrb w9, [x8, #0x1fb]",
+        "35b3eb0: cbnz w9, #0x35b3ed0",
+        "35b3eb4: ldrb w8, [x8, #0x1f8]",
+        "35b3eb8: mov w9, #1",
+        "35b3ebc: lsl w8, w9, w8",
+        "35b3ec0: ldr w9, [sp, #0x10]",
+        "35b3ec4: and w8, w8, w9",
+        "35b3ec8: cmp w8, #1",
+        "35b3ecc: b.lt #0x35b3f24",
+        "35b3ed0: ldr w8, [x25, #8]",
+        "35b3ed4: adrp x10, #0x4bb9000",
+        "35b3ed8: ldr x9, [x25]",
+        "35b3edc: mov x1, x23",
+        "35b3ee0: str w8, [x23, #8]",
+        "35b3ee4: str x9, [x23]",
+        "35b3ee8: ldr x0, [x27]",
+        "35b3eec: ldr x8, [x10, #0x498]",
+        "35b3ef0: blr x8",
+        "35b3ef4: tbz w0, #0, #0x35b3f24",
+        "35b3ef8: ldr x8, [x27]",
+        "35b3efc: adrp x9, #0x4bb9000",
+        "35b3f00: mov x1, x23",
+        "35b3f04: mov w2, w22",
+        "35b3f08: ldr w3, [sp, #0x14]",
+        "35b3f0c: ldr x0, [x8, #0x190]",
+        "35b3f10: ldr x8, [x9, #0x230]",
+        "35b3f14: blr x8",
+        "35b3f18: cbz x0, #0x35b3f24",
+        "35b3f1c: str x0, [x19]",
+        "35b3f20: b #0x35b4048"
+      ]
+    }
+  ],
+  "captures": {
+    "solo-nav-query-s6-1028-f-backend0-head.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:38.427716+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8e84280",
+        "length": 56,
+        "sha256": "8ab052e86f455740cf1208b9116c85c99e4da004c583564287380ff9c8d4339b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-backend0-head.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "40da86f9720000b4010000000100000000000000000000000000000000000000000000000000006000000000000000000400000000000000"
+    },
+    "solo-nav-query-s6-1028-f-backend0-vt.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:37.529396+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8e84280",
+        "length": 8,
+        "sha256": "d7f0b70404b40c3c06cfca1394437393e67a389fdc48f313bfe5de28a17b8827",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-backend0-vt.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "40da86f9720000b4"
+    },
+    "solo-nav-query-s6-1028-f-backend0-vt78-code.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:37.795225+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd8d8b10",
+        "length": 128,
+        "sha256": "0ad3645a2580b05e1cfb8e94019d63c37a1143d1b401117e2dc6081524dce328",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-backend0-vt78-code.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "fe0f1cf8f85f01a9f65702a9f44f03a9c8040190f60302aaf70301aae10302aae20303aaf303052a082146f9f40304aaf50303aaf80300aa00013fd6c8040190e00318aae10317aae20316aae30315aae40314aae503132a061145f9f44f43a9f65742a9f85f41a9fe0744f8c0001fd6c804019006a945f9c0001fd6fe0f1cf8"
+    },
+    "solo-nav-query-s6-1028-f-backend0-vt78.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:37.661319+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72f986dab8",
+        "length": 8,
+        "sha256": "b57f09f8992c889db80ab9bd44104ae5456a08fdf542e89a7eb95958acbce58b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-backend0-vt78.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "108b8dfd72000000"
+    },
+    "solo-nav-query-s6-1028-f-backend1-head.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:38.560535+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x706ebfbcb0",
+        "length": 56,
+        "sha256": "8ab052e86f455740cf1208b9116c85c99e4da004c583564287380ff9c8d4339b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-backend1-head.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "40da86f9720000b4010000000100000000000000000000000000000000000000000000000000006000000000000000000400000000000000"
+    },
+    "solo-nav-query-s6-1028-f-backend1-vt.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:38.041899+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x706ebfbcb0",
+        "length": 8,
+        "sha256": "d7f0b70404b40c3c06cfca1394437393e67a389fdc48f313bfe5de28a17b8827",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-backend1-vt.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "40da86f9720000b4"
+    },
+    "solo-nav-query-s6-1028-f-backend1-vt78-code.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:38.296142+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd8d8b10",
+        "length": 128,
+        "sha256": "0ad3645a2580b05e1cfb8e94019d63c37a1143d1b401117e2dc6081524dce328",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-backend1-vt78-code.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "fe0f1cf8f85f01a9f65702a9f44f03a9c8040190f60302aaf70301aae10302aae20303aaf303052a082146f9f40304aaf50303aaf80300aa00013fd6c8040190e00318aae10317aae20316aae30315aae40314aae503132a061145f9f44f43a9f65742a9f85f41a9fe0744f8c0001fd6c804019006a945f9c0001fd6fe0f1cf8"
+    },
+    "solo-nav-query-s6-1028-f-backend1-vt78.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:38.169026+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72f986dab8",
+        "length": 8,
+        "sha256": "b57f09f8992c889db80ab9bd44104ae5456a08fdf542e89a7eb95958acbce58b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-backend1-vt78.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "108b8dfd72000000"
+    },
+    "solo-nav-query-s6-1028-f-bridge-owner.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:35.927859+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee72f65c0",
+        "length": 8,
+        "sha256": "7e6461ac9d388f96edbd601228c8e0625ecaf0276094b9adad0480e37cc83c3f",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-bridge-owner.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "ecf5bf6e700000b4"
+    },
+    "solo-nav-query-s6-1028-f-callbackcell.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:35.152417+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8e863c0",
+        "length": 8,
+        "sha256": "8a5e81d5d30d397ee2ff8da2334cabbade4c65bfd4869453ecc16c82e9a76117",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-callbackcell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "c004a7fd72000000"
+    },
+    "solo-nav-query-s6-1028-f-callbackcode.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:35.280367+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fda704c0",
+        "length": 96,
+        "sha256": "c438ff40d971702ac1e2ef27dfa7792c3278c54ac35860d7a07a7e7015f1c2ba",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-callbackcode.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "a8f800b000c142f900001fd6c8fe00b008612991080140f9080140f908d141f9008140b9c0035fd6a8f800b000c542f900001fd6fe4fbfa928f000b069fc00b008f947f9130140f9680240f9000142f928e540f900013fd6680240f9f303002a"
+    },
+    "solo-nav-query-s6-1028-f-child-vt70-code.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:35.801346+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fe5d62a0",
+        "length": 96,
+        "sha256": "d32fb3c977ccc57de5ae5ea838b2adf9b3fd83cb8d1dcacb5391753ddffe3b96",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-child-vt70-code.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "fe0f1ff8a89a00d0093440f9205540f9086544f900013fd6000040f9080040f9012d40f9fe0741f820001fd648a100f0018544f920001fd6fe0f1ef8f44f01a948a100f0f40300aa003440f9f303032a083943f900013fd648a100f07f020072"
+    },
+    "solo-nav-query-s6-1028-f-child-vt70.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:35.676886+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72f986e7c8",
+        "length": 8,
+        "sha256": "d0113969c5c269144fd0d4cc4f05c073430f97137b1aaa3b3fc840752e7964b3",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-child-vt70.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "a0625dfe72000000"
+    },
+    "solo-nav-query-s6-1028-f-child-vtable-cell.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:35.532385+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee72f6558",
+        "length": 8,
+        "sha256": "d49ec40e17cb90f5525cc2d2a4b033c15ae1d11cb92b65618d342fa5568d1439",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-child-vtable-cell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "58e786f9720000b4"
+    },
+    "solo-nav-query-s6-1028-f-context-two-slots.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:37.271349+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x706ebff5ec",
+        "length": 80,
+        "sha256": "0f5848010fd7c4a157097d3d7b1203be10429c691603be08c1cf1d993f8a195d",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-context-two-slots.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "b842e8e86e0000b401000000b842e8e847bd17b7b1ffff7b00b02ae76e0000b40101000000000000e8bcbf6e700000b401000000e8b8ba6a174340b1afffff7b00c09f6e700000b40000000000000000"
+    },
+    "solo-nav-query-s6-1028-f-context0-238.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:37.402791+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8e844f0",
+        "length": 8,
+        "sha256": "ad80cec65b76fd506fab392f210cf21aa79ad9f5010b9ba7e527997536804f36",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-context0-238.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "8042e8e86e0000b4"
+    },
+    "solo-nav-query-s6-1028-f-context1-238.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:37.921502+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x706ebfbf20",
+        "length": 8,
+        "sha256": "8a47e42c4f96a90993cd16f02ae03477d7c3df0d5b0947b6ba6e19b13560ea48",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-context1-238.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "b0bcbf6e700000b4"
+    },
+    "solo-nav-query-s6-1028-f-entityhandle.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:34.717778+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8d00728",
+        "length": 16,
+        "sha256": "9dbbae52cb3fbeecc8754b02f68a5623e189354a3aef52cc13d62d33d1163684",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-entityhandle.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "e0fecfe86e0000b40e000000e0facae8"
+    },
+    "solo-nav-query-s6-1028-f-entityhead.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:34.881481+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8cffee0",
+        "length": 336,
+        "sha256": "99d7facbb45d28ac7ed44ba13339be9ec38ca26a6b2adab790fcd888e0a703c0",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-entityhead.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "103786f9720000b4160000000e000000b842e8e86e0000b401000000b842e8e847bd17b7b1ffff7b010000000000000000000000000000000000000000000000000000000000007030fecfe86e0000b40100000030facae8cf0130b7b1ffff7b010000000000000000000000000000000000000000000000000000000000007088fecfe86e0000b40100000088facae8770130b7b1ffff7b38ccbee86e0000b40800000038c8bae8c73341b7b1ffff7be8fccfe86e0000b41a000000e8f8cae8170330b7b1ffff7b000000000000000000000000000000000000000000000070000000010000000000000000000000000000000001010000000001000000000008000000000000003804d0e86e0000b40e0000003800d0e8c7fb2fb7b1ffff7b000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000070"
+    },
+    "solo-nav-query-s6-1028-f-hosthandle.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:34.436235+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8eaaac8",
+        "length": 16,
+        "sha256": "7c2aa8ef363e0fce005395cccd0dcb9ec96bfe001fb8f8d2b35456fa333db538",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-hosthandle.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "3804d0e86e0000b40e0000003800d0e8"
+    },
+    "solo-nav-query-s6-1028-f-hosthandleend.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:38.828069+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8eaaac8",
+        "length": 16,
+        "sha256": "7c2aa8ef363e0fce005395cccd0dcb9ec96bfe001fb8f8d2b35456fa333db538",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-hosthandleend.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "3804d0e86e0000b40e0000003800d0e8"
+    },
+    "solo-nav-query-s6-1028-f-hosthead.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:34.583227+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8d00438",
+        "length": 96,
+        "sha256": "ae587b8e3460605d5373fc57f364c496ce93f34e5780f632df1ddf2ca58ec521",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-hosthead.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "406486f9720000b4ac0000000e00000000000000000000000000000000000000000000000000006000000000000000004303000008000000000000000000000000000000000000000000000000000000a9000000000000000000000001000000"
+    },
+    "solo-nav-query-s6-1028-f-owner-stack.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:36.049947+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x706ebff694",
+        "length": 8,
+        "sha256": "2ff4229645988e67b2d4aeebdf1296947f8533fae5a4cea6dcf0c6ff051545d3",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-owner-stack.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "68672fe76e0000b4"
+    },
+    "solo-nav-query-s6-1028-f-player.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:34.292274+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee72e26fc",
+        "length": 8,
+        "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-player.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "e8a9eae86e0000b4"
+    },
+    "solo-nav-query-s6-1028-f-root280-child30.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:35.403920+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee72ab2b0",
+        "length": 8,
+        "sha256": "87c96e651f4c6d2fd6bc8a8b8d8210b7e2a6a65f860937086787ad85f575ed63",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-root280-child30.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "58652fe76e0000b4"
+    },
+    "solo-nav-query-s6-1028-f-rootcell.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:34.014404+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffac6f50",
+        "length": 8,
+        "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-rootcell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "00b02ae76e0000b4"
+    },
+    "solo-nav-query-s6-1028-f-rootcellend.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:38.697294+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffac6f50",
+        "length": 8,
+        "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-rootcellend.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "00b02ae76e0000b4"
+    },
+    "solo-nav-query-s6-1028-f-rootctx.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:34.158105+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee72ab2c8",
+        "length": 8,
+        "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-rootctx.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "54262ee76e0000b4"
+    },
+    "solo-nav-query-s6-1028-f-selected-head.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:36.889427+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee72f6850",
+        "length": 64,
+        "sha256": "e181787b2e15ace587bfbd2219c601b1f102b6d2556a9661f19904cf31fa1838",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-selected-head.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "10aeadf9720000b4ecf5bf6e700000b400000000e8f0ba6a130a40b1afffff6b4cb8048008010080000000000000000000000000000000000000000000000060"
+    },
+    "solo-nav-query-s6-1028-f-selected-vt.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:36.487438+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee72f6850",
+        "length": 8,
+        "sha256": "3f7cd1de92dc5d1ebd5fdecc43e8eca4b003c993c3835486865d924f6e5ceb95",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-selected-vt.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "10aeadf9720000b4"
+    },
+    "solo-nav-query-s6-1028-f-selected-vt58-code.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:36.760324+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd8d4744",
+        "length": 96,
+        "sha256": "3f589276e7a44152f902999856ac955c87949c782f11808c95a07f7905297423",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-selected-vt58-code.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "fe4fbfa9084c40a9083140f900013fd608058052004ca89bfe4fc1a8c0035fd6e804019001f142f920001fd6480e01b0090440f920e10191011140f920001fd6e804019001f942f920001fd620008052c0035fd6e8040190010143f920001fd6"
+    },
+    "solo-nav-query-s6-1028-f-selected-vt58.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:36.613531+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72f9adae68",
+        "length": 8,
+        "sha256": "f5574b07948a68ec54c14c8b3f8a60fcf76a2d838481103dadd4e9f1da055541",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-selected-vt58.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "44478dfd72000000"
+    },
+    "solo-nav-query-s6-1028-f-selected-vt60-code.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:37.137411+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd8d4770",
+        "length": 96,
+        "sha256": "1bf98086f18a914ada5fae37bb2a3ede83df7ecd35695460ca649550e0aa66a2",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-selected-vt60-code.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "480e01b0090440f920e10191011140f920001fd6e804019001f942f920001fd620008052c0035fd6e8040190010143f920001fd6fe0f1ef8f44f01a9085040a9f30301aa083140f900013fd6680901b0e103002ae00314aae20313aaf44f41a9"
+    },
+    "solo-nav-query-s6-1028-f-selected-vt60.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:37.007407+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72f9adae70",
+        "length": 8,
+        "sha256": "211ae505f15fff0253f8d650a551e81846d1f3117b6438c46220d1886989ab66",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-selected-vt60.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "70478dfd72000000"
+    },
+    "solo-nav-query-s6-1028-f-stack-index.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:36.179445+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee72f6768",
+        "length": 4,
+        "sha256": "9d9f290527a6be626a8f5985b26e19b237b44872b03631811df4416fc1713178",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-stack-index.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "03000000"
+    },
+    "solo-nav-query-s6-1028-f-stack-selected-handle.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:36.357663+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee72f67b8",
+        "length": 16,
+        "sha256": "a58fdafe66e895ca981af5b0cfc9f72e3340e9f3b49ea422d8f5f151b94074fb",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-stack-selected-handle.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "50682fe76e0000b40000000050682ae2"
+    },
+    "solo-nav-query-s6-1028-f-worldcell.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:43:35.021438+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffc33438",
+        "length": 8,
+        "sha256": "801597578779a402f4fd819baece3199be15efdc23273b4e524f26672db82b1c",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-query-s6-1028-f-worldcell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "9862e8e86e0000b4"
+    },
+    "solo-nav-meshes-1028-f-callbackcell.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:31.438913+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8e863c0",
+        "length": 8,
+        "sha256": "8a5e81d5d30d397ee2ff8da2334cabbade4c65bfd4869453ecc16c82e9a76117",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-callbackcell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "c004a7fd72000000"
+    },
+    "solo-nav-meshes-1028-f-callbackcode.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:31.565159+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fda704c0",
+        "length": 96,
+        "sha256": "c438ff40d971702ac1e2ef27dfa7792c3278c54ac35860d7a07a7e7015f1c2ba",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-callbackcode.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "a8f800b000c142f900001fd6c8fe00b008612991080140f9080140f908d141f9008140b9c0035fd6a8f800b000c542f900001fd6fe4fbfa928f000b069fc00b008f947f9130140f9680240f9000142f928e540f900013fd6680240f9f303002a"
+    },
+    "solo-nav-meshes-1028-f-entityhandle.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:31.042935+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8d00728",
+        "length": 16,
+        "sha256": "9dbbae52cb3fbeecc8754b02f68a5623e189354a3aef52cc13d62d33d1163684",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-entityhandle.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "e0fecfe86e0000b40e000000e0facae8"
+    },
+    "solo-nav-meshes-1028-f-entityhead.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:31.177158+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8cffee0",
+        "length": 336,
+        "sha256": "99d7facbb45d28ac7ed44ba13339be9ec38ca26a6b2adab790fcd888e0a703c0",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-entityhead.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "103786f9720000b4160000000e000000b842e8e86e0000b401000000b842e8e847bd17b7b1ffff7b010000000000000000000000000000000000000000000000000000000000007030fecfe86e0000b40100000030facae8cf0130b7b1ffff7b010000000000000000000000000000000000000000000000000000000000007088fecfe86e0000b40100000088facae8770130b7b1ffff7b38ccbee86e0000b40800000038c8bae8c73341b7b1ffff7be8fccfe86e0000b41a000000e8f8cae8170330b7b1ffff7b000000000000000000000000000000000000000000000070000000010000000000000000000000000000000001010000000001000000000008000000000000003804d0e86e0000b40e0000003800d0e8c7fb2fb7b1ffff7b000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000070"
+    },
+    "solo-nav-meshes-1028-f-hosthandle.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:30.755874+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8eaaac8",
+        "length": 16,
+        "sha256": "7c2aa8ef363e0fce005395cccd0dcb9ec96bfe001fb8f8d2b35456fa333db538",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-hosthandle.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "3804d0e86e0000b40e0000003800d0e8"
+    },
+    "solo-nav-meshes-1028-f-hosthandleend.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:33.856808+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8eaaac8",
+        "length": 16,
+        "sha256": "7c2aa8ef363e0fce005395cccd0dcb9ec96bfe001fb8f8d2b35456fa333db538",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-hosthandleend.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "3804d0e86e0000b40e0000003800d0e8"
+    },
+    "solo-nav-meshes-1028-f-hosthead.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:30.909169+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8d00438",
+        "length": 96,
+        "sha256": "ff36804b5fae6978bf337649bffa49f12c726a95c3e2075f410be79280ccd4eb",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-hosthead.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "406486f9720000b4ab0000000e00000000000000000000000000000000000000000000000000006000000000000000004303000008000000000000000000000000000000000000000000000000000000a9000000000000000000000001000000"
+    },
+    "solo-nav-meshes-1028-f-instance0-entries.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:32.327027+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee74da5bc",
+        "length": 160,
+        "sha256": "51b6f18c56cd26b5d2650711436183c481a1e954a20480c58feec893efbc498b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-instance0-entries.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "000000007100000000dcd1e86e0000b40b00000000d8d0e8ff232eb7b1ffff7b05000000710000005004d2e86e0000b4010000005000d2e8affb2db7b1ffff7b06000000b1ffff7b4800d2e86e0000b4020000004800d2e8b7ff2db7b1ffff7b0d000000adffffeb10e4d1e86e0000b40900000010e0d0e8ef1b2eb7b1ffff7b0e0000007200000008e0d1e86e0000b40a00000008e0d0e8f71f2eb7b1ffff7b"
+    },
+    "solo-nav-meshes-1028-f-instance0-head.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:31.946033+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8d1d758",
+        "length": 96,
+        "sha256": "b15ccc8147e7c7b895022cf03035e782c39d6956783735bd8f261c6a60b48552",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-instance0-head.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "a02c86f9720000b40100000002000000bca54de76e0000b400000000b8a048e2435ab2b8b1ffff6b10000000050000000000000000000000000000000000000000000000000000600000000000000000a02c86f9720000b40100000001000000"
+    },
+    "solo-nav-meshes-1028-f-instance0-header.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:32.196619+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8d1d758",
+        "length": 64,
+        "sha256": "7956a53906d84b85fb7097ee33d99a057fa9761dfc499ef90397d2e01c725087",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-instance0-header.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "a02c86f9720000b40100000002000000bca54de76e0000b400000000b8a048e2435ab2b8b1ffff6b100000000500000000000000000000000000000000000000"
+    },
+    "solo-nav-meshes-1028-f-instance0-mesh0-head.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:32.458363+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8d1dc00",
+        "length": 520,
+        "sha256": "24ee052685ac4a6b52af1676febe83254fd731f80e24a9c36f45dede90c0b705",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-instance0-mesh0-head.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "802a86f9720000b4050000000b0000002ced52e76e0000b40000000028e852e2d312adb8b1ffff6b6c0400006c04000020af52e76e0000b40000000020aa52e2df50adb8b1ffff6b810f0000810f0000000000000000000000000000000000000000000000000060000000000000000038bd6ee76e0000b40000000038b86ae2c74291b8b1ffff6b2b0500002b0500000500000000000000202453e76e0000b400000000202052e2dfdbacb8b1ffff6b1000000001000000d82353e76e0000b400000000d82252e227dcacb8b1ffff6b1000000001000000e07770e76e0000b400000000e07270e21f888fb8b1ffff6bd4030000d4030000e83f78e76e0000b400000000e83a78e217c087b8b1ffff6b410d0000410d000000000000000000000000000000000000000000000000006000000000000000005ccb49e76e0000b40000000058ca48e2a334b6b8b1ffff6b6b0400006b040000f47478e76e0000b400000000f07078e20b8b87b8b1ffff6b2b0500002b0500002e16ffff2e16ffffe8d00100e8d00100a00f000000000000784bd1e86e0000b40b000000784ad0e887b42eb7b1ffff7b000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000000000101000000000000000000000000"
+    },
+    "solo-nav-meshes-1028-f-instance0-mesh1-head.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:32.593141+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8d20450",
+        "length": 520,
+        "sha256": "1e995affb4c1bbdc9dcc21bb6949f9ef808dbd9c10e49022841f73c16db6e680",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-instance0-mesh1-head.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "802a86f9720000b40500000001000000cc4e4fe76e0000b400000000c84a4ae233b1b0b8b1ffff6b100000001000000054bb4ce76e0000b40000000050ba48e2ab44b3b8b1ffff6b300000002a0000000000000000000000000000000000000000000000000000600000000000000000bc8865e76e0000b400000000b88860e243779ab8b1ffff6b140000000e0000000100000000000000b4a24de76e0000b400000000b0a248e24b5db2b8b1ffff6b10000000010000001cbc4ce76e0000b40000000018b848e2e343b3b8b1ffff6b1000000001000000d0326fe76e0000b400000000d0326ae22fcd90b8b1ffff6b100000001000000098336fe76e0000b40000000098326ae267cc90b8b1ffff6b2a0000002a0000000000000000000000000000000000000000000000000000600000000000000000e03b6fe76e0000b400000000e03a6ae21fc490b8b1ffff6b0e0000000e0000009cf64fe76e0000b40000000098f24ae26309b0b8b1ffff6b0e0000000e000000ba90fdff2490fdffde4a00007a4a0000a00f000000000000d8d6d1e86e0000b401000000d8d2d0e827292eb7b1ffff7b000000000000010000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000005000101000000000000000000000000"
+    },
+    "solo-nav-meshes-1028-f-instance0-mesh2-head.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:32.719645+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8d20048",
+        "length": 520,
+        "sha256": "e09ec536ced378ad51bd25cd2213ae958b2a08bda8daa93cc32ce5886dcf7390",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-instance0-mesh2-head.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "802a86f9720000b40500000002000000c4494fe76e0000b400000000c0484ae23bb6b0b8b1ffff6b10000000100000007c524fe76e0000b40000000078524ae283adb0b8b1ffff6b2c0000002a0000000000000000000000000000000000000000000000000000600000000000000000840850e76e0000b400000000800850e27bf7afb8b1ffff6b100000000e0000000100000000000000140950e76e0000b400000000100850e2ebf6afb8b1ffff6b1000000001000000cc0850e76e0000b400000000c80850e233f7afb8b1ffff6b100000000100000064644fe76e0000b40000000060604ae29b9bb0b8b1ffff6b1000000010000000cc514fe76e0000b400000000c8504ae233aeb0b8b1ffff6b2a0000002a000000000000000000000000000000000000000000000000000060000000000000000074674be76e0000b40000000070624ae28b98b4b8b1ffff6b0e0000000e000000300c50e76e0000b400000000300850e2cff3afb8b1ffff6b0e0000000e0000009a24020094250200de4a00007a4a0000a00f000000000000f0c8d1e86e0000b402000000f0c8d0e80f372eb7b1ffff7b000000000000010000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000006000101000000000000000000000000"
+    },
+    "solo-nav-meshes-1028-f-instance0-mesh3-head.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:32.849255+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8d1e410",
+        "length": 520,
+        "sha256": "bc62ca6e867dbd2e2c22a6874a331e196054c072873786ac9850b534add96fac",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-instance0-mesh3-head.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "802a86f9720000b40400000009000000d0a052e76e0000b400000000d0a052e22f5fadb8b1ffff6b080000000800000098a152e76e0000b40000000098a052e2675eadb8b1ffff6b12000000120000000000000000000000000000000000000000000000000000600000000000000000e8a152e76e0000b400000000e8a052e2175eadb8b1ffff6b1000000006000000010000000000000078a252e76e0000b40000000078a252e2875dadb8b1ffff6b100000000100000030a252e76e0000b40000000030a252e2cf5dadb8b1ffff6b100000000100000018356fe76e0000b40000000018306ae2e7ca90b8b1ffff6b080000000800000080356fe76e0000b40000000080306ae27fca90b8b1ffff6b1200000012000000000000000000000000000000000000000000000000000060000000000000000004c066e76e0000b40000000000c062e2fb3f99b8b1ffff6b060000000600000080a552e76e0000b40000000080a052e27f5aadb8b1ffff6b06000000060000001665ffffee0900006a0a00009c0a0000a00f0000000000004867d1e86e0000b4090000004862d0e8b7982eb7b1ffff7b00000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000d000100000000000000000000000000"
+    },
+    "solo-nav-meshes-1028-f-instance0-mesh4-head.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:32.964852+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8d1e008",
+        "length": 520,
+        "sha256": "b4574bd95c5e8caa5a697c152210b8bcef66e8b181c4091dc5a0a319992238dd",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-instance0-mesh4-head.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "802a86f9720000b4040000000a000000d8a752e76e0000b400000000d8a252e22758adb8b1ffff6b0800000008000000a0a852e76e0000b400000000a0a852e25f57adb8b1ffff6b12000000120000000000000000000000000000000000000000000000000000600000000000000000f0a852e76e0000b400000000f0a852e20f57adb8b1ffff6b1000000006000000010000000000000080a952e76e0000b40000000080a852e27f56adb8b1ffff6b100000000100000038a952e76e0000b40000000038a852e2c756adb8b1ffff6b100000000100000038a84de76e0000b40000000038a848e2c757b2b8b1ffff6b0800000008000000a0a84de76e0000b400000000a0a848e25f57b2b8b1ffff6b12000000120000000000000000000000000000000000000000000000000000600000000000000000a4a752e76e0000b400000000a0a252e25b58adb8b1ffff6b06000000060000009cac52e76e0000b40000000098a852e26353adb8b1ffff6b0600000006000000e4900000a8ebffff6a0a00009c0a0000a00f0000000000006059d1e86e0000b40a0000006058d0e89fa62eb7b1ffff7b00000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000e000100000000000000000000000000"
+    },
+    "solo-nav-meshes-1028-f-instance1-entries.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:33.213547+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee730b2c0",
+        "length": 96,
+        "sha256": "229bab931f18450282f72f0df5b21fbfea3d414911aca298e750467c0a99a213",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-instance1-entries.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "02000000720000b418e8d1e86e0000b40800000018e8d0e8e7172eb7b1ffff7b05000000720000b45004d2e86e0000b4010000005000d2e8affb2db7b1ffff7b060000006e0000b44800d2e86e0000b4020000004800d2e8b7ff2db7b1ffff7b"
+    },
+    "solo-nav-meshes-1028-f-instance1-head.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:32.067113+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8d1d7a8",
+        "length": 96,
+        "sha256": "660d3b0e436f957bc1f72fa576e7ef69086e952aecd1c148c18d4571e927282e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-instance1-head.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "a02c86f9720000b40100000001000000c0b230e76e0000b400000000c0b230e23f4dcfb8b1ffff6b10000000030000000000000000000000000000000000000000000000000000600000000000000000802a86f9720000b4040000000c000000"
+    },
+    "solo-nav-meshes-1028-f-instance1-header.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:33.087442+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8d1d7a8",
+        "length": 64,
+        "sha256": "73d4f82e8b14517c24466ea6bb95fc08263e79e028edea9db6d8c7aed249fb6b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-instance1-header.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "a02c86f9720000b40100000001000000c0b230e76e0000b400000000c0b230e23f4dcfb8b1ffff6b100000000300000000000000000000000000000000000000"
+    },
+    "solo-nav-meshes-1028-f-instance1-mesh0-head.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:33.339608+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8d1e818",
+        "length": 520,
+        "sha256": "76f7cbda502827ec35a9fa81546cc343ca9100570b3a937ffdba31a73c8d10a4",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-instance1-mesh0-head.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "802a86f9720000b40400000008000000b88950e76e0000b400000000b88850e24776afb8b1ffff6b51000000510000008c8d50e76e0000b400000000888850e27372afb8b1ffff6b020100000201000000000000000000000000000000000000000000000000006000000000000000009c9150e76e0000b400000000989050e2636eafb8b1ffff6b56000000560000000100000000000000449350e76e0000b400000000409250e2bb6cafb8b1ffff6b1000000001000000fc9250e76e0000b400000000f89250e2036dafb8b1ffff6b100000000100000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000004c9650e76e0000b400000000489250e2b369afb8b1ffff6b56000000560000002e16ffff2e16ffffb6d00100b6d00100a00f0000000000003075d1e86e0000b4080000003070d0e8cf8a2eb7b1ffff7b010000000100000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000002000101000000000000000000000000"
+    },
+    "solo-nav-meshes-1028-f-instance1-mesh1-head.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:33.468460+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8d20450",
+        "length": 520,
+        "sha256": "1e995affb4c1bbdc9dcc21bb6949f9ef808dbd9c10e49022841f73c16db6e680",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-instance1-mesh1-head.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "802a86f9720000b40500000001000000cc4e4fe76e0000b400000000c84a4ae233b1b0b8b1ffff6b100000001000000054bb4ce76e0000b40000000050ba48e2ab44b3b8b1ffff6b300000002a0000000000000000000000000000000000000000000000000000600000000000000000bc8865e76e0000b400000000b88860e243779ab8b1ffff6b140000000e0000000100000000000000b4a24de76e0000b400000000b0a248e24b5db2b8b1ffff6b10000000010000001cbc4ce76e0000b40000000018b848e2e343b3b8b1ffff6b1000000001000000d0326fe76e0000b400000000d0326ae22fcd90b8b1ffff6b100000001000000098336fe76e0000b40000000098326ae267cc90b8b1ffff6b2a0000002a0000000000000000000000000000000000000000000000000000600000000000000000e03b6fe76e0000b400000000e03a6ae21fc490b8b1ffff6b0e0000000e0000009cf64fe76e0000b40000000098f24ae26309b0b8b1ffff6b0e0000000e000000ba90fdff2490fdffde4a00007a4a0000a00f000000000000d8d6d1e86e0000b401000000d8d2d0e827292eb7b1ffff7b000000000000010000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000005000101000000000000000000000000"
+    },
+    "solo-nav-meshes-1028-f-instance1-mesh2-head.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:33.596732+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8d20048",
+        "length": 520,
+        "sha256": "e09ec536ced378ad51bd25cd2213ae958b2a08bda8daa93cc32ce5886dcf7390",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-instance1-mesh2-head.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "802a86f9720000b40500000002000000c4494fe76e0000b400000000c0484ae23bb6b0b8b1ffff6b10000000100000007c524fe76e0000b40000000078524ae283adb0b8b1ffff6b2c0000002a0000000000000000000000000000000000000000000000000000600000000000000000840850e76e0000b400000000800850e27bf7afb8b1ffff6b100000000e0000000100000000000000140950e76e0000b400000000100850e2ebf6afb8b1ffff6b1000000001000000cc0850e76e0000b400000000c80850e233f7afb8b1ffff6b100000000100000064644fe76e0000b40000000060604ae29b9bb0b8b1ffff6b1000000010000000cc514fe76e0000b400000000c8504ae233aeb0b8b1ffff6b2a0000002a000000000000000000000000000000000000000000000000000060000000000000000074674be76e0000b40000000070624ae28b98b4b8b1ffff6b0e0000000e000000300c50e76e0000b400000000300850e2cff3afb8b1ffff6b0e0000000e0000009a24020094250200de4a00007a4a0000a00f000000000000f0c8d1e86e0000b402000000f0c8d0e80f372eb7b1ffff7b000000000000010000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000060000000000000000006000101000000000000000000000000"
+    },
+    "solo-nav-meshes-1028-f-navigation-head.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:31.820687+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8e846d0",
+        "length": 160,
+        "sha256": "e49ac51791ac8a137ae671a8847d8eb865d82b1ca46e91b94af27db814cd726e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-navigation-head.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "282d86f9720000b4020000000100000058d7d1e86e0000b40200000058d2d0e8a7282eb7b1ffff7ba8d7d1e86e0000b401000000a8d2d0e857282eb7b1ffff7b38bbd1e86e0000b40300000038bad0e8c7442eb7b1ffff7b0000000000000000000000000000000000000000000000600000000000000000641445e76e0000b400000000601040e29bebbab8b1ffff6b2000000019000000ac7650e76e0000b4"
+    },
+    "solo-nav-meshes-1028-f-player.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:30.609232+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee72e26fc",
+        "length": 8,
+        "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-player.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "e8a9eae86e0000b4"
+    },
+    "solo-nav-meshes-1028-f-rootcell.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:30.204532+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffac6f50",
+        "length": 8,
+        "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-rootcell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "00b02ae76e0000b4"
+    },
+    "solo-nav-meshes-1028-f-rootcellend.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:33.730170+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffac6f50",
+        "length": 8,
+        "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-rootcellend.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "00b02ae76e0000b4"
+    },
+    "solo-nav-meshes-1028-f-rootctx.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:30.450386+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee72ab2c8",
+        "length": 8,
+        "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-rootctx.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "54262ee76e0000b4"
+    },
+    "solo-nav-meshes-1028-f-world-navigation-handle.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:31.695808+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x6ee8e86308",
+        "length": 16,
+        "sha256": "260ddd5ea87f94d238ca548080af9422b2d0e3be99339450b09762d0c204f63a",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-world-navigation-handle.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "d046e8e86e0000b401000000d042e8e8"
+    },
+    "solo-nav-meshes-1028-f-worldcell.bin.json": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T22:44:31.299855+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffc33438",
+        "length": 8,
+        "sha256": "801597578779a402f4fd819baece3199be15efdc23273b4e524f26672db82b1c",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/angela-passive-mark/solo-nav-meshes-1028-f-worldcell.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "9862e8e86e0000b4"
+    }
+  }
+}

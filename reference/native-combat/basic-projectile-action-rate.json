@@ -1,0 +1,2557 @@
+{
+  "schemaVersion": 1,
+  "authority": "Pinned ordinary basic SpawnBullet records, own registered template defaults, actual child rate dispatch and original native arithmetic/store fixtures. No target execution or observed projectile.",
+  "sourceIdentity": {
+    "gameCoreSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "schema": {
+    "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-native-schemas/schemas.json",
+    "sha256": "3d21aac799c8d380433c6054be0c8d1d352e1aace92c0d1ae1dc515856a3545f",
+    "properties": [
+      {
+        "propertyIndex": 22,
+        "name": "bAgeImmeExcute",
+        "memberPointer": "0x73838b42b0",
+        "ownerDescriptorPointer": "0x7373db56d0",
+        "memberTypeInfoPointer": "0x74237ef510",
+        "nativeFieldOffset": 357,
+        "flagsRaw": "0x18000",
+        "nativeValueTypeName": "bool",
+        "nativeValueTypeHash": "0x5427470",
+        "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+      },
+      {
+        "propertyIndex": 23,
+        "name": "bAttackSpdAffectPlaySpeed",
+        "memberPointer": "0x73838b2c30",
+        "ownerDescriptorPointer": "0x7373db56d0",
+        "memberTypeInfoPointer": "0x74237ef510",
+        "nativeFieldOffset": 358,
+        "flagsRaw": "0x18000",
+        "nativeValueTypeName": "bool",
+        "nativeValueTypeHash": "0x5427470",
+        "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+      },
+      {
+        "propertyIndex": 24,
+        "name": "playSpeedScaleRatio",
+        "memberPointer": "0x73838b31d0",
+        "ownerDescriptorPointer": "0x7373db56d0",
+        "memberTypeInfoPointer": "0x74237f8210",
+        "nativeFieldOffset": 300,
+        "flagsRaw": "0x18000",
+        "nativeValueTypeName": "int32",
+        "nativeValueTypeHash": "0xedf2fc57",
+        "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+      },
+      {
+        "propertyIndex": 25,
+        "name": "SetPlaySpeedType",
+        "memberPointer": "0x73838b44f0",
+        "ownerDescriptorPointer": "0x7373db56d0",
+        "memberTypeInfoPointer": "0x74237f8210",
+        "nativeFieldOffset": 304,
+        "flagsRaw": "0x18000",
+        "nativeValueTypeName": "int32",
+        "nativeValueTypeHash": "0xedf2fc57",
+        "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+      }
+    ]
+  },
+  "selectedRoots": [
+    {
+      "rootSkillId": 14200,
+      "programKey": "64ac7ba7961928ee",
+      "spawn": {
+        "track": 6,
+        "eventClass": "AGE::SpawnBulletTick",
+        "startMs": 200,
+        "durationMs": 0,
+        "properties": {
+          "targetId": 0,
+          "ActionName": "prefab_characters/prefab_hero/142_caiwenji/skill/a1b1",
+          "SpecialActionName": "prefab_characters/prefab_hero/142_caiwenji/skill/a1b2",
+          "bDestroyedBySpecialBullet": true
+        }
+      },
+      "conditionalChildFamily": "ordinaryA1B1",
+      "strengthenedAndSpecialExcluded": true
+    },
+    {
+      "rootSkillId": 14201,
+      "programKey": "e7262f3455fb7be3",
+      "spawn": {
+        "track": 6,
+        "eventClass": "AGE::SpawnBulletTick",
+        "startMs": 200,
+        "durationMs": 0,
+        "properties": {
+          "targetId": 0,
+          "ActionName": "prefab_characters/prefab_hero/142_caiwenji/skill/a1b1",
+          "SpecialActionName": "prefab_characters/prefab_hero/142_caiwenji/skill/a1b2",
+          "bDestroyedBySpecialBullet": true
+        }
+      },
+      "conditionalChildFamily": "ordinaryA1B1",
+      "strengthenedAndSpecialExcluded": true
+    },
+    {
+      "rootSkillId": 14202,
+      "programKey": "66b4d916148e4104",
+      "spawn": {
+        "track": 6,
+        "eventClass": "AGE::SpawnBulletTick",
+        "startMs": 200,
+        "durationMs": 0,
+        "properties": {
+          "targetId": 0,
+          "ActionName": "prefab_characters/prefab_hero/142_caiwenji/skill/a1b1",
+          "SpecialActionName": "prefab_characters/prefab_hero/142_caiwenji/skill/a1b2",
+          "bDestroyedBySpecialBullet": true
+        }
+      },
+      "conditionalChildFamily": "ordinaryA1B1",
+      "strengthenedAndSpecialExcluded": true
+    },
+    {
+      "rootSkillId": 16900,
+      "programKey": "9b5b2ef5a9c4f41a",
+      "spawn": {
+        "track": 9,
+        "eventClass": "AGE::SpawnBulletTick",
+        "startMs": 200,
+        "durationMs": 0,
+        "properties": {
+          "targetId": 0,
+          "bStrengthenBullet": true,
+          "ActionName": "prefab_characters/prefab_hero/169_HouYi/skill/a1b1",
+          "StrengthenActionName": "prefab_characters/prefab_hero/169_HouYi/skill/a1b10",
+          "SpecialActionName": "prefab_characters/prefab_hero/169_HouYi/skill/a1b2",
+          "bDestroyedBySpecialBullet": true
+        }
+      },
+      "conditionalChildFamily": "ordinaryA1B1",
+      "strengthenedAndSpecialExcluded": true
+    },
+    {
+      "rootSkillId": 16901,
+      "programKey": "980e5a3d4aa1fe88",
+      "spawn": {
+        "track": 9,
+        "eventClass": "AGE::SpawnBulletTick",
+        "startMs": 200,
+        "durationMs": 0,
+        "properties": {
+          "targetId": 0,
+          "bStrengthenBullet": true,
+          "ActionName": "prefab_characters/prefab_hero/169_HouYi/skill/a1b1",
+          "StrengthenActionName": "prefab_characters/prefab_hero/169_HouYi/skill/a1b10",
+          "SpecialActionName": "prefab_characters/prefab_hero/169_HouYi/skill/a1b2",
+          "bDestroyedBySpecialBullet": true
+        }
+      },
+      "conditionalChildFamily": "ordinaryA1B1",
+      "strengthenedAndSpecialExcluded": true
+    }
+  ],
+  "defaults": {
+    "bAttackSpdAffectPlaySpeed": 0,
+    "playSpeedScaleRatio": 0,
+    "SetPlaySpeedType": 0,
+    "bAgeImmeExcute": 0
+  },
+  "pointerFixups": {
+    "0x4ae8a50": "0x2f90864",
+    "0x476db20": "0x2f85d74",
+    "0x4ae8420": "0x2f85c18",
+    "0x476db68": "0x2f85694",
+    "0x4ae83c8": "0x2f854c4",
+    "0x4ad0540": "0x2d28908",
+    "0x4ad0460": "0x2d27844"
+  },
+  "code": [
+    {
+      "name": "isolated explicit zero selector caller",
+      "rva": "0x2db6300",
+      "length": 100,
+      "sha256": "074bc076909aff0f5fd6f6000348bc3adab36349ba8b8c4126f6d93fccd6afe6",
+      "instructions": [
+        {
+          "rva": "0x2db6300",
+          "operation": "stp x30, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2db6304",
+          "operation": "stp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0x2db6308",
+          "operation": "ldrb w8, [x0, #0x28]"
+        },
+        {
+          "rva": "0x2db630c",
+          "operation": "cbz w8, #0x2db639c"
+        },
+        {
+          "rva": "0x2db6310",
+          "operation": "adrp x8, #0x4b6c000"
+        },
+        {
+          "rva": "0x2db6314",
+          "operation": "mov x19, x0"
+        },
+        {
+          "rva": "0x2db6318",
+          "operation": "mov x0, xzr"
+        },
+        {
+          "rva": "0x2db631c",
+          "operation": "mov x20, x1"
+        },
+        {
+          "rva": "0x2db6320",
+          "operation": "ldr x9, [x8, #0x710]"
+        },
+        {
+          "rva": "0x2db6324",
+          "operation": "add x8, sp, #8"
+        },
+        {
+          "rva": "0x2db6328",
+          "operation": "blr x9"
+        },
+        {
+          "rva": "0x2db632c",
+          "operation": "mov x21, x19"
+        },
+        {
+          "rva": "0x2db6330",
+          "operation": "adrp x9, #0x4ae8000"
+        },
+        {
+          "rva": "0x2db6334",
+          "operation": "ldr x0, [sp, #8]"
+        },
+        {
+          "rva": "0x2db6338",
+          "operation": "ldr x8, [x21, #0x10]!"
+        },
+        {
+          "rva": "0x2db633c",
+          "operation": "ldr w2, [x8, #0x34]"
+        },
+        {
+          "rva": "0x2db6340",
+          "operation": "ldr x8, [x9, #0xa50]"
+        },
+        {
+          "rva": "0x2db6344",
+          "operation": "mov w1, wzr"
+        },
+        {
+          "rva": "0x2db6348",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2db634c",
+          "operation": "adrp x8, #0x4bd7000"
+        },
+        {
+          "rva": "0x2db6350",
+          "operation": "ldr x8, [x8, #0x298]"
+        },
+        {
+          "rva": "0x2db6354",
+          "operation": "add x1, sp, #8"
+        },
+        {
+          "rva": "0x2db6358",
+          "operation": "mov x0, x20"
+        },
+        {
+          "rva": "0x2db635c",
+          "operation": "mov x2, x21"
+        },
+        {
+          "rva": "0x2db6360",
+          "operation": "blr x8"
+        }
+      ]
+    },
+    {
+      "name": "selector initializer copies incomingw1",
+      "rva": "0x2f90864",
+      "length": 404,
+      "sha256": "91ccc79e261c2a3cd4dd6b37905b2a7ebcdc7bca7cc9cc77421a946f4528790b",
+      "instructions": [
+        {
+          "rva": "0x2f90864",
+          "operation": "sub sp, sp, #0x30"
+        },
+        {
+          "rva": "0x2f90868",
+          "operation": "stp x30, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2f9086c",
+          "operation": "stp x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2f90870",
+          "operation": "adrp x9, #0x49af000"
+        },
+        {
+          "rva": "0x2f90874",
+          "operation": "adrp x8, #0x4bb7000"
+        },
+        {
+          "rva": "0x2f90878",
+          "operation": "mov w19, w1"
+        },
+        {
+          "rva": "0x2f9087c",
+          "operation": "mov x20, x0"
+        },
+        {
+          "rva": "0x2f90880",
+          "operation": "ldr x9, [x9, #0xff0]"
+        },
+        {
+          "rva": "0x2f90884",
+          "operation": "stp w1, w2, [x0, #0x54]"
+        },
+        {
+          "rva": "0x2f90888",
+          "operation": "ldr x8, [x8, #0xac0]"
+        },
+        {
+          "rva": "0x2f9088c",
+          "operation": "mov w1, w2"
+        },
+        {
+          "rva": "0x2f90890",
+          "operation": "ldr x9, [x9]"
+        },
+        {
+          "rva": "0x2f90894",
+          "operation": "ldr x9, [x9]"
+        },
+        {
+          "rva": "0x2f90898",
+          "operation": "ldr x0, [x9, #0x388]"
+        },
+        {
+          "rva": "0x2f9089c",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2f908a0",
+          "operation": "mov x21, x0"
+        },
+        {
+          "rva": "0x2f908a4",
+          "operation": "ldr x0, [x20, #0x60]"
+        },
+        {
+          "rva": "0x2f908a8",
+          "operation": "ldr w8, [x20, #0x68]"
+        },
+        {
+          "rva": "0x2f908ac",
+          "operation": "ldr x9, [x21]"
+        },
+        {
+          "rva": "0x2f908b0",
+          "operation": "ldr w10, [x21, #8]"
+        },
+        {
+          "rva": "0x2f908b4",
+          "operation": "cmp x0, x9"
+        },
+        {
+          "rva": "0x2f908b8",
+          "operation": "ccmp w8, w10, #0, eq"
+        },
+        {
+          "rva": "0x2f908bc",
+          "operation": "b.eq #0x2f90924"
+        },
+        {
+          "rva": "0x2f908c0",
+          "operation": "cbz x0, #0x2f908ec"
+        },
+        {
+          "rva": "0x2f908c4",
+          "operation": "ldr w9, [x0, #0xc]"
+        },
+        {
+          "rva": "0x2f908c8",
+          "operation": "cmp w9, w8"
+        },
+        {
+          "rva": "0x2f908cc",
+          "operation": "b.ne #0x2f908ec"
+        },
+        {
+          "rva": "0x2f908d0",
+          "operation": "ldr w8, [x0, #8]"
+        },
+        {
+          "rva": "0x2f908d4",
+          "operation": "subs w8, w8, #1"
+        },
+        {
+          "rva": "0x2f908d8",
+          "operation": "str w8, [x0, #8]"
+        },
+        {
+          "rva": "0x2f908dc",
+          "operation": "b.ne #0x2f908ec"
+        },
+        {
+          "rva": "0x2f908e0",
+          "operation": "ldr x8, [x0]"
+        },
+        {
+          "rva": "0x2f908e4",
+          "operation": "ldr x8, [x8, #0x10]"
+        },
+        {
+          "rva": "0x2f908e8",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2f908ec",
+          "operation": "ldr x0, [x21]"
+        },
+        {
+          "rva": "0x2f908f0",
+          "operation": "str x0, [x20, #0x60]"
+        },
+        {
+          "rva": "0x2f908f4",
+          "operation": "ldr x8, [x21, #8]"
+        },
+        {
+          "rva": "0x2f908f8",
+          "operation": "str x8, [x20, #0x68]"
+        },
+        {
+          "rva": "0x2f908fc",
+          "operation": "ldr x9, [x21, #0x10]"
+        },
+        {
+          "rva": "0x2f90900",
+          "operation": "str x9, [x20, #0x70]"
+        },
+        {
+          "rva": "0x2f90904",
+          "operation": "cbz x0, #0x2f90924"
+        },
+        {
+          "rva": "0x2f90908",
+          "operation": "ldr w9, [x0, #0xc]"
+        },
+        {
+          "rva": "0x2f9090c",
+          "operation": "cmp w9, w8"
+        },
+        {
+          "rva": "0x2f90910",
+          "operation": "b.ne #0x2f90930"
+        },
+        {
+          "rva": "0x2f90914",
+          "operation": "ldr w8, [x0, #8]"
+        },
+        {
+          "rva": "0x2f90918",
+          "operation": "add w8, w8, #1"
+        },
+        {
+          "rva": "0x2f9091c",
+          "operation": "str w8, [x0, #8]"
+        },
+        {
+          "rva": "0x2f90920",
+          "operation": "ldr x0, [x20, #0x60]"
+        },
+        {
+          "rva": "0x2f90924",
+          "operation": "cbz x0, #0x2f90958"
+        },
+        {
+          "rva": "0x2f90928",
+          "operation": "ldr w9, [x0, #0xc]"
+        },
+        {
+          "rva": "0x2f9092c",
+          "operation": "ldr w8, [x20, #0x68]"
+        },
+        {
+          "rva": "0x2f90930",
+          "operation": "cmp w9, w8"
+        },
+        {
+          "rva": "0x2f90934",
+          "operation": "b.ne #0x2f90958"
+        },
+        {
+          "rva": "0x2f90938",
+          "operation": "ldr w8, [x0, #0x248]"
+        },
+        {
+          "rva": "0x2f9093c",
+          "operation": "cbz w8, #0x2f90980"
+        },
+        {
+          "rva": "0x2f90940",
+          "operation": "ldr x8, [x0, #0x268]"
+        },
+        {
+          "rva": "0x2f90944",
+          "operation": "ldr w9, [x8, #0x50]"
+        },
+        {
+          "rva": "0x2f90948",
+          "operation": "cbz w9, #0x2f90988"
+        },
+        {
+          "rva": "0x2f9094c",
+          "operation": "ldr x9, [x8, #0x30]"
+        },
+        {
+          "rva": "0x2f90950",
+          "operation": "ldrh w9, [x9, #2]"
+        },
+        {
+          "rva": "0x2f90954",
+          "operation": "b #0x2f9098c"
+        },
+        {
+          "rva": "0x2f90958",
+          "operation": "adrp x10, #0x49b0000"
+        },
+        {
+          "rva": "0x2f9095c",
+          "operation": "mov w8, wzr"
+        },
+        {
+          "rva": "0x2f90960",
+          "operation": "mov w9, #1"
+        },
+        {
+          "rva": "0x2f90964",
+          "operation": "ldr x10, [x10, #0x38]"
+        },
+        {
+          "rva": "0x2f90968",
+          "operation": "ldr x10, [x10]"
+        },
+        {
+          "rva": "0x2f9096c",
+          "operation": "ldr x11, [x10]"
+        },
+        {
+          "rva": "0x2f90970",
+          "operation": "ldr w10, [x10, #8]"
+        },
+        {
+          "rva": "0x2f90974",
+          "operation": "str x11, [sp]"
+        },
+        {
+          "rva": "0x2f90978",
+          "operation": "str w10, [sp, #8]"
+        },
+        {
+          "rva": "0x2f9097c",
+          "operation": "b #0x2f909c0"
+        },
+        {
+          "rva": "0x2f90980",
+          "operation": "add x8, x0, #0x250"
+        },
+        {
+          "rva": "0x2f90984",
+          "operation": "b #0x2f90998"
+        },
+        {
+          "rva": "0x2f90988",
+          "operation": "mov x9, xzr"
+        },
+        {
+          "rva": "0x2f9098c",
+          "operation": "ldr x8, [x8, #0x10]"
+        },
+        {
+          "rva": "0x2f90990",
+          "operation": "mov w10, #0x18"
+        },
+        {
+          "rva": "0x2f90994",
+          "operation": "madd x8, x9, x10, x8"
+        },
+        {
+          "rva": "0x2f90998",
+          "operation": "adrp x9, #0x4b52000"
+        },
+        {
+          "rva": "0x2f9099c",
+          "operation": "ldr x0, [x8]"
+        },
+        {
+          "rva": "0x2f909a0",
+          "operation": "ldr x8, [x9, #0x3f8]"
+        },
+        {
+          "rva": "0x2f909a4",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2f909a8",
+          "operation": "ldr x10, [x0]"
+        },
+        {
+          "rva": "0x2f909ac",
+          "operation": "ldr w11, [x0, #8]"
+        },
+        {
+          "rva": "0x2f909b0",
+          "operation": "ldrb w8, [x0, #0xc]"
+        },
+        {
+          "rva": "0x2f909b4",
+          "operation": "ldrb w9, [x0, #0xd]"
+        },
+        {
+          "rva": "0x2f909b8",
+          "operation": "str x10, [sp]"
+        },
+        {
+          "rva": "0x2f909bc",
+          "operation": "str w11, [sp, #8]"
+        },
+        {
+          "rva": "0x2f909c0",
+          "operation": "ldr x10, [sp]"
+        },
+        {
+          "rva": "0x2f909c4",
+          "operation": "strb w8, [x20, #0x1c]"
+        },
+        {
+          "rva": "0x2f909c8",
+          "operation": "ldr w8, [sp, #8]"
+        },
+        {
+          "rva": "0x2f909cc",
+          "operation": "strb w9, [x20, #0x1d]"
+        },
+        {
+          "rva": "0x2f909d0",
+          "operation": "mov w9, #1"
+        },
+        {
+          "rva": "0x2f909d4",
+          "operation": "strb wzr, [x20, #0xea]"
+        },
+        {
+          "rva": "0x2f909d8",
+          "operation": "str x10, [x20, #0x10]"
+        },
+        {
+          "rva": "0x2f909dc",
+          "operation": "str w8, [x20, #0x18]"
+        },
+        {
+          "rva": "0x2f909e0",
+          "operation": "str w9, [x20, #0x5c]"
+        },
+        {
+          "rva": "0x2f909e4",
+          "operation": "str w19, [x20, #0xc8]"
+        },
+        {
+          "rva": "0x2f909e8",
+          "operation": "ldp x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2f909ec",
+          "operation": "ldp x30, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2f909f0",
+          "operation": "add sp, sp, #0x30"
+        },
+        {
+          "rva": "0x2f909f4",
+          "operation": "ret "
+        }
+      ]
+    },
+    {
+      "name": "template selected defaults",
+      "rva": "0x36a2758",
+      "length": 84,
+      "sha256": "4618c605e5d86fc5087b3e7efdbb959dafb3ad0be8937c30c4579b0a4cfb4b48",
+      "instructions": [
+        {
+          "rva": "0x36a2758",
+          "operation": "add x8, x19, #0x124"
+        },
+        {
+          "rva": "0x36a275c",
+          "operation": "str d1, [x19, #0x118]"
+        },
+        {
+          "rva": "0x36a2760",
+          "operation": "str wzr, [x19, #0x178]"
+        },
+        {
+          "rva": "0x36a2764",
+          "operation": "str q0, [x9]"
+        },
+        {
+          "rva": "0x36a2768",
+          "operation": "add x9, x19, #0x148"
+        },
+        {
+          "rva": "0x36a276c",
+          "operation": "ldr q0, [x10, #0xf00]"
+        },
+        {
+          "rva": "0x36a2770",
+          "operation": "stp q2, q2, [x8]"
+        },
+        {
+          "rva": "0x36a2774",
+          "operation": "str wzr, [x8, #0x20]"
+        },
+        {
+          "rva": "0x36a2778",
+          "operation": "mov w8, #0x10"
+        },
+        {
+          "rva": "0x36a277c",
+          "operation": "mov w10, #1"
+        },
+        {
+          "rva": "0x36a2780",
+          "operation": "str q0, [x9]"
+        },
+        {
+          "rva": "0x36a2784",
+          "operation": "add x9, x19, #0x15c"
+        },
+        {
+          "rva": "0x36a2788",
+          "operation": "str w8, [x19, #0x158]"
+        },
+        {
+          "rva": "0x36a278c",
+          "operation": "add x8, x19, #0x169"
+        },
+        {
+          "rva": "0x36a2790",
+          "operation": "str w10, [x19, #0x120]"
+        },
+        {
+          "rva": "0x36a2794",
+          "operation": "str wzr, [x9, #8]"
+        },
+        {
+          "rva": "0x36a2798",
+          "operation": "str xzr, [x9]"
+        },
+        {
+          "rva": "0x36a279c",
+          "operation": "add x9, x19, #0x171"
+        },
+        {
+          "rva": "0x36a27a0",
+          "operation": "strb w10, [x19, #0x168]"
+        },
+        {
+          "rva": "0x36a27a4",
+          "operation": "str xzr, [x8]"
+        },
+        {
+          "rva": "0x36a27a8",
+          "operation": "str xzr, [x9]"
+        }
+      ]
+    },
+    {
+      "name": "false attack-speed flag and type producer",
+      "rva": "0x2a60c54",
+      "length": 160,
+      "sha256": "9d138c1342062249ca36cb5c48813152788e6a2e91bef718b1d66f442834e9f3",
+      "instructions": [
+        {
+          "rva": "0x2a60c54",
+          "operation": "ldr x0, [x26]"
+        },
+        {
+          "rva": "0x2a60c58",
+          "operation": "ldrsb w8, [x0, #0x177]"
+        },
+        {
+          "rva": "0x2a60c5c",
+          "operation": "add x3, x0, #0x166"
+        },
+        {
+          "rva": "0x2a60c60",
+          "operation": "tbz w8, #0x1f, #0x2a60c7c"
+        },
+        {
+          "rva": "0x2a60c64",
+          "operation": "adrp x8, #0x4a96000"
+        },
+        {
+          "rva": "0x2a60c68",
+          "operation": "ldr x8, [x8, #0x888]"
+        },
+        {
+          "rva": "0x2a60c6c",
+          "operation": "mov w1, #0x17"
+        },
+        {
+          "rva": "0x2a60c70",
+          "operation": "mov x2, x20"
+        },
+        {
+          "rva": "0x2a60c74",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2a60c78",
+          "operation": "mov x3, x0"
+        },
+        {
+          "rva": "0x2a60c7c",
+          "operation": "ldrb w8, [x3]"
+        },
+        {
+          "rva": "0x2a60c80",
+          "operation": "cbz w8, #0x2a60cb4"
+        },
+        {
+          "rva": "0x2a60c84",
+          "operation": "ldr x0, [x26]"
+        },
+        {
+          "rva": "0x2a60c88",
+          "operation": "ldrb w8, [x0, #0x178]"
+        },
+        {
+          "rva": "0x2a60c8c",
+          "operation": "add x3, x0, #0x12c"
+        },
+        {
+          "rva": "0x2a60c90",
+          "operation": "tbz w8, #0, #0x2a60cac"
+        },
+        {
+          "rva": "0x2a60c94",
+          "operation": "adrp x8, #0x4a96000"
+        },
+        {
+          "rva": "0x2a60c98",
+          "operation": "ldr x8, [x8, #0x878]"
+        },
+        {
+          "rva": "0x2a60c9c",
+          "operation": "mov w1, #0x18"
+        },
+        {
+          "rva": "0x2a60ca0",
+          "operation": "mov x2, x20"
+        },
+        {
+          "rva": "0x2a60ca4",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2a60ca8",
+          "operation": "mov x3, x0"
+        },
+        {
+          "rva": "0x2a60cac",
+          "operation": "ldr w9, [x3]"
+        },
+        {
+          "rva": "0x2a60cb0",
+          "operation": "b #0x2a60cb8"
+        },
+        {
+          "rva": "0x2a60cb4",
+          "operation": "mov w9, wzr"
+        },
+        {
+          "rva": "0x2a60cb8",
+          "operation": "ldr x8, [sp, #0x30]"
+        },
+        {
+          "rva": "0x2a60cbc",
+          "operation": "str w9, [x8, #0x38]"
+        },
+        {
+          "rva": "0x2a60cc0",
+          "operation": "ldr x0, [x26]"
+        },
+        {
+          "rva": "0x2a60cc4",
+          "operation": "ldrb w9, [x0, #0x178]"
+        },
+        {
+          "rva": "0x2a60cc8",
+          "operation": "add x3, x0, #0x130"
+        },
+        {
+          "rva": "0x2a60ccc",
+          "operation": "tbz w9, #1, #0x2a60cec"
+        },
+        {
+          "rva": "0x2a60cd0",
+          "operation": "adrp x8, #0x4a96000"
+        },
+        {
+          "rva": "0x2a60cd4",
+          "operation": "ldr x8, [x8, #0x878]"
+        },
+        {
+          "rva": "0x2a60cd8",
+          "operation": "mov w1, #0x19"
+        },
+        {
+          "rva": "0x2a60cdc",
+          "operation": "mov x2, x20"
+        },
+        {
+          "rva": "0x2a60ce0",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2a60ce4",
+          "operation": "mov x3, x0"
+        },
+        {
+          "rva": "0x2a60ce8",
+          "operation": "ldr x8, [sp, #0x30]"
+        },
+        {
+          "rva": "0x2a60cec",
+          "operation": "ldr w9, [x3]"
+        },
+        {
+          "rva": "0x2a60cf0",
+          "operation": "str w9, [x8, #0x3c]"
+        }
+      ]
+    },
+    {
+      "name": "request installation before virtualF0",
+      "rva": "0x3d827cc",
+      "length": 96,
+      "sha256": "988edb33ef00ccf7e6a1a581245c7dc6e29533cc4283f827b3011d387ce92335",
+      "instructions": [
+        {
+          "rva": "0x3d827cc",
+          "operation": "ldr x8, [x21]"
+        },
+        {
+          "rva": "0x3d827d0",
+          "operation": "add x1, x20, #0x90"
+        },
+        {
+          "rva": "0x3d827d4",
+          "operation": "ldrb w8, [x8, #0x13]"
+        },
+        {
+          "rva": "0x3d827d8",
+          "operation": "strb w8, [x22, #0x60]"
+        },
+        {
+          "rva": "0x3d827dc",
+          "operation": "ldr x8, [x21]"
+        },
+        {
+          "rva": "0x3d827e0",
+          "operation": "ldr x9, [x19]"
+        },
+        {
+          "rva": "0x3d827e4",
+          "operation": "ldr w8, [x8, #0x38]"
+        },
+        {
+          "rva": "0x3d827e8",
+          "operation": "str w8, [x9, #0x64]"
+        },
+        {
+          "rva": "0x3d827ec",
+          "operation": "ldr x8, [x21]"
+        },
+        {
+          "rva": "0x3d827f0",
+          "operation": "ldr x9, [x19]"
+        },
+        {
+          "rva": "0x3d827f4",
+          "operation": "ldr w8, [x8, #0x3c]"
+        },
+        {
+          "rva": "0x3d827f8",
+          "operation": "str w8, [x9, #0xac]"
+        },
+        {
+          "rva": "0x3d827fc",
+          "operation": "ldr x8, [x21]"
+        },
+        {
+          "rva": "0x3d82800",
+          "operation": "ldr x9, [x19]"
+        },
+        {
+          "rva": "0x3d82804",
+          "operation": "ldrb w8, [x8, #0x79]"
+        },
+        {
+          "rva": "0x3d82808",
+          "operation": "strb w8, [x9, #0xa8]"
+        },
+        {
+          "rva": "0x3d8280c",
+          "operation": "ldr x22, [x19]"
+        },
+        {
+          "rva": "0x3d82810",
+          "operation": "ldr x8, [x21]"
+        },
+        {
+          "rva": "0x3d82814",
+          "operation": "ldr x9, [x22]"
+        },
+        {
+          "rva": "0x3d82818",
+          "operation": "add x2, x8, #0x60"
+        },
+        {
+          "rva": "0x3d8281c",
+          "operation": "ldr x8, [x9, #0xf0]"
+        },
+        {
+          "rva": "0x3d82820",
+          "operation": "mov x0, x22"
+        },
+        {
+          "rva": "0x3d82824",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3d82828",
+          "operation": "tbz w0, #0, #0x3d82890"
+        }
+      ]
+    },
+    {
+      "name": "BulletContext exact virtualF0",
+      "rva": "0x2f854c4",
+      "length": 464,
+      "sha256": "9dec0ae6c4ab766dd1485ba1c5a8968953154a5ccb96a2748ff106038deec411",
+      "instructions": [
+        {
+          "rva": "0x2f854c4",
+          "operation": "sub sp, sp, #0x50"
+        },
+        {
+          "rva": "0x2f854c8",
+          "operation": "stp x30, x23, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2f854cc",
+          "operation": "stp x22, x21, [sp, #0x30]"
+        },
+        {
+          "rva": "0x2f854d0",
+          "operation": "stp x20, x19, [sp, #0x40]"
+        },
+        {
+          "rva": "0x2f854d4",
+          "operation": "adrp x23, #0x4a4e000"
+        },
+        {
+          "rva": "0x2f854d8",
+          "operation": "mov x19, x0"
+        },
+        {
+          "rva": "0x2f854dc",
+          "operation": "mov w0, #3"
+        },
+        {
+          "rva": "0x2f854e0",
+          "operation": "mov w22, #3"
+        },
+        {
+          "rva": "0x2f854e4",
+          "operation": "movk w0, #0xea, lsl #16"
+        },
+        {
+          "rva": "0x2f854e8",
+          "operation": "mov x21, x2"
+        },
+        {
+          "rva": "0x2f854ec",
+          "operation": "ldr x8, [x23, #0x9c8]"
+        },
+        {
+          "rva": "0x2f854f0",
+          "operation": "mov x20, x1"
+        },
+        {
+          "rva": "0x2f854f4",
+          "operation": "movk w22, #0xea, lsl #16"
+        },
+        {
+          "rva": "0x2f854f8",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2f854fc",
+          "operation": "adrp x8, #0x4ae8000"
+        },
+        {
+          "rva": "0x2f85500",
+          "operation": "ldr x0, [x19, #0x48]"
+        },
+        {
+          "rva": "0x2f85504",
+          "operation": "mov x1, x21"
+        },
+        {
+          "rva": "0x2f85508",
+          "operation": "ldr x8, [x8, #0x9c8]"
+        },
+        {
+          "rva": "0x2f8550c",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2f85510",
+          "operation": "ldr x21, [x19, #0x48]"
+        },
+        {
+          "rva": "0x2f85514",
+          "operation": "ldr x9, [x20]"
+        },
+        {
+          "rva": "0x2f85518",
+          "operation": "ldr x0, [x21, #0x148]"
+        },
+        {
+          "rva": "0x2f8551c",
+          "operation": "ldr w8, [x21, #0x150]"
+        },
+        {
+          "rva": "0x2f85520",
+          "operation": "cmp x0, x9"
+        },
+        {
+          "rva": "0x2f85524",
+          "operation": "b.ne #0x2f85534"
+        },
+        {
+          "rva": "0x2f85528",
+          "operation": "ldr w9, [x20, #8]"
+        },
+        {
+          "rva": "0x2f8552c",
+          "operation": "cmp w8, w9"
+        },
+        {
+          "rva": "0x2f85530",
+          "operation": "b.eq #0x2f85594"
+        },
+        {
+          "rva": "0x2f85534",
+          "operation": "cbz x0, #0x2f85560"
+        },
+        {
+          "rva": "0x2f85538",
+          "operation": "ldr w9, [x0, #0xc]"
+        },
+        {
+          "rva": "0x2f8553c",
+          "operation": "cmp w9, w8"
+        },
+        {
+          "rva": "0x2f85540",
+          "operation": "b.ne #0x2f85560"
+        },
+        {
+          "rva": "0x2f85544",
+          "operation": "ldr w8, [x0, #8]"
+        },
+        {
+          "rva": "0x2f85548",
+          "operation": "subs w8, w8, #1"
+        },
+        {
+          "rva": "0x2f8554c",
+          "operation": "str w8, [x0, #8]"
+        },
+        {
+          "rva": "0x2f85550",
+          "operation": "b.ne #0x2f85560"
+        },
+        {
+          "rva": "0x2f85554",
+          "operation": "ldr x8, [x0]"
+        },
+        {
+          "rva": "0x2f85558",
+          "operation": "ldr x8, [x8, #0x10]"
+        },
+        {
+          "rva": "0x2f8555c",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2f85560",
+          "operation": "ldr x8, [x20]"
+        },
+        {
+          "rva": "0x2f85564",
+          "operation": "str x8, [x21, #0x148]"
+        },
+        {
+          "rva": "0x2f85568",
+          "operation": "ldr x9, [x20, #8]"
+        },
+        {
+          "rva": "0x2f8556c",
+          "operation": "str x9, [x21, #0x150]"
+        },
+        {
+          "rva": "0x2f85570",
+          "operation": "ldr x10, [x20, #0x10]"
+        },
+        {
+          "rva": "0x2f85574",
+          "operation": "str x10, [x21, #0x158]"
+        },
+        {
+          "rva": "0x2f85578",
+          "operation": "cbz x8, #0x2f85594"
+        },
+        {
+          "rva": "0x2f8557c",
+          "operation": "ldr w10, [x8, #0xc]"
+        },
+        {
+          "rva": "0x2f85580",
+          "operation": "cmp w10, w9"
+        },
+        {
+          "rva": "0x2f85584",
+          "operation": "b.ne #0x2f85594"
+        },
+        {
+          "rva": "0x2f85588",
+          "operation": "ldr w9, [x8, #8]"
+        },
+        {
+          "rva": "0x2f8558c",
+          "operation": "add w9, w9, #1"
+        },
+        {
+          "rva": "0x2f85590",
+          "operation": "str w9, [x8, #8]"
+        },
+        {
+          "rva": "0x2f85594",
+          "operation": "ldr x8, [x19, #0x48]"
+        },
+        {
+          "rva": "0x2f85598",
+          "operation": "mov w9, #1"
+        },
+        {
+          "rva": "0x2f8559c",
+          "operation": "strb w9, [x8, #0x1ee]"
+        },
+        {
+          "rva": "0x2f855a0",
+          "operation": "ldr x8, [x19, #0x90]"
+        },
+        {
+          "rva": "0x2f855a4",
+          "operation": "cbz x8, #0x2f855cc"
+        },
+        {
+          "rva": "0x2f855a8",
+          "operation": "ldr w9, [x8, #0xc]"
+        },
+        {
+          "rva": "0x2f855ac",
+          "operation": "ldr w10, [x19, #0x98]"
+        },
+        {
+          "rva": "0x2f855b0",
+          "operation": "cmp w9, w10"
+        },
+        {
+          "rva": "0x2f855b4",
+          "operation": "b.ne #0x2f855c8"
+        },
+        {
+          "rva": "0x2f855b8",
+          "operation": "ldrb w8, [x8, #0x7b]"
+        },
+        {
+          "rva": "0x2f855bc",
+          "operation": "cmp w8, #0"
+        },
+        {
+          "rva": "0x2f855c0",
+          "operation": "cset w8, ne"
+        },
+        {
+          "rva": "0x2f855c4",
+          "operation": "b #0x2f855cc"
+        },
+        {
+          "rva": "0x2f855c8",
+          "operation": "mov w8, wzr"
+        },
+        {
+          "rva": "0x2f855cc",
+          "operation": "ldr x9, [x19, #0x48]"
+        },
+        {
+          "rva": "0x2f855d0",
+          "operation": "adrp x10, #0x4ad0000"
+        },
+        {
+          "rva": "0x2f855d4",
+          "operation": "mov x0, x19"
+        },
+        {
+          "rva": "0x2f855d8",
+          "operation": "mov x1, x20"
+        },
+        {
+          "rva": "0x2f855dc",
+          "operation": "strb w8, [x9, #0x1f5]"
+        },
+        {
+          "rva": "0x2f855e0",
+          "operation": "ldr x10, [x10, #0x648]"
+        },
+        {
+          "rva": "0x2f855e4",
+          "operation": "ldr w8, [x19, #0x68]"
+        },
+        {
+          "rva": "0x2f855e8",
+          "operation": "ldr x9, [x19, #0x48]"
+        },
+        {
+          "rva": "0x2f855ec",
+          "operation": "str w8, [x9, #0x1d8]"
+        },
+        {
+          "rva": "0x2f855f0",
+          "operation": "blr x10"
+        },
+        {
+          "rva": "0x2f855f4",
+          "operation": "mov w20, w0"
+        },
+        {
+          "rva": "0x2f855f8",
+          "operation": "tbz w0, #0, #0x2f85670"
+        },
+        {
+          "rva": "0x2f855fc",
+          "operation": "ldr x8, [x19, #0x28]"
+        },
+        {
+          "rva": "0x2f85600",
+          "operation": "cbz x8, #0x2f8567c"
+        },
+        {
+          "rva": "0x2f85604",
+          "operation": "ldr w9, [x8, #0xc]"
+        },
+        {
+          "rva": "0x2f85608",
+          "operation": "ldr w10, [x19, #0x30]"
+        },
+        {
+          "rva": "0x2f8560c",
+          "operation": "cmp w9, w10"
+        },
+        {
+          "rva": "0x2f85610",
+          "operation": "b.ne #0x2f8567c"
+        },
+        {
+          "rva": "0x2f85614",
+          "operation": "ldrb w9, [x19, #0xa8]"
+        },
+        {
+          "rva": "0x2f85618",
+          "operation": "adrp x10, #0x49f0000"
+        },
+        {
+          "rva": "0x2f8561c",
+          "operation": "add x10, x10, #0xb30"
+        },
+        {
+          "rva": "0x2f85620",
+          "operation": "add x1, sp, #8"
+        },
+        {
+          "rva": "0x2f85624",
+          "operation": "strb w9, [x8, #0x23b]"
+        },
+        {
+          "rva": "0x2f85628",
+          "operation": "adrp x9, #0x4bdc000"
+        },
+        {
+          "rva": "0x2f8562c",
+          "operation": "ldr x8, [x19, #0x28]"
+        },
+        {
+          "rva": "0x2f85630",
+          "operation": "ldp x2, x3, [x10]"
+        },
+        {
+          "rva": "0x2f85634",
+          "operation": "add x21, x8, #0x60"
+        },
+        {
+          "rva": "0x2f85638",
+          "operation": "ldr x8, [x9, #0x868]"
+        },
+        {
+          "rva": "0x2f8563c",
+          "operation": "mov x0, x21"
+        },
+        {
+          "rva": "0x2f85640",
+          "operation": "stp x19, x2, [sp, #8]"
+        },
+        {
+          "rva": "0x2f85644",
+          "operation": "str x3, [sp, #0x18]"
+        },
+        {
+          "rva": "0x2f85648",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2f8564c",
+          "operation": "cmn w0, #1"
+        },
+        {
+          "rva": "0x2f85650",
+          "operation": "b.ne #0x2f8567c"
+        },
+        {
+          "rva": "0x2f85654",
+          "operation": "adrp x8, #0x4bda000"
+        },
+        {
+          "rva": "0x2f85658",
+          "operation": "add x1, sp, #8"
+        },
+        {
+          "rva": "0x2f8565c",
+          "operation": "add x2, sp, #0x10"
+        },
+        {
+          "rva": "0x2f85660",
+          "operation": "mov x0, x21"
+        },
+        {
+          "rva": "0x2f85664",
+          "operation": "ldr x8, [x8, #0x18]"
+        },
+        {
+          "rva": "0x2f85668",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2f8566c",
+          "operation": "b #0x2f8567c"
+        },
+        {
+          "rva": "0x2f85670",
+          "operation": "ldr x8, [x23, #0x9c8]"
+        },
+        {
+          "rva": "0x2f85674",
+          "operation": "add w0, w22, #1"
+        },
+        {
+          "rva": "0x2f85678",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2f8567c",
+          "operation": "and w0, w20, #1"
+        },
+        {
+          "rva": "0x2f85680",
+          "operation": "ldp x20, x19, [sp, #0x40]"
+        },
+        {
+          "rva": "0x2f85684",
+          "operation": "ldp x22, x21, [sp, #0x30]"
+        },
+        {
+          "rva": "0x2f85688",
+          "operation": "ldp x30, x23, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2f8568c",
+          "operation": "add sp, sp, #0x50"
+        },
+        {
+          "rva": "0x2f85690",
+          "operation": "ret "
+        }
+      ]
+    },
+    {
+      "name": "child virtuala8 rate consumer",
+      "rva": "0x2f85c18",
+      "length": 360,
+      "sha256": "01d9f4d0d8c96fccc8345394f5c49943636148f8144ff3ba02dcc0f964cd2f0c",
+      "instructions": [
+        {
+          "rva": "0x2f85c18",
+          "operation": "sub sp, sp, #0x40"
+        },
+        {
+          "rva": "0x2f85c1c",
+          "operation": "str x30, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2f85c20",
+          "operation": "stp x22, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2f85c24",
+          "operation": "stp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0x2f85c28",
+          "operation": "adrp x8, #0x4a4e000"
+        },
+        {
+          "rva": "0x2f85c2c",
+          "operation": "mov x19, x0"
+        },
+        {
+          "rva": "0x2f85c30",
+          "operation": "mov w0, #5"
+        },
+        {
+          "rva": "0x2f85c34",
+          "operation": "mov w22, w3"
+        },
+        {
+          "rva": "0x2f85c38",
+          "operation": "movk w0, #0xea, lsl #16"
+        },
+        {
+          "rva": "0x2f85c3c",
+          "operation": "mov w20, w2"
+        },
+        {
+          "rva": "0x2f85c40",
+          "operation": "ldr x8, [x8, #0x9c8]"
+        },
+        {
+          "rva": "0x2f85c44",
+          "operation": "mov x21, x1"
+        },
+        {
+          "rva": "0x2f85c48",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2f85c4c",
+          "operation": "ldr x8, [x19, #0x28]"
+        },
+        {
+          "rva": "0x2f85c50",
+          "operation": "cbz x8, #0x2f85d24"
+        },
+        {
+          "rva": "0x2f85c54",
+          "operation": "ldr w8, [x8, #0xc]"
+        },
+        {
+          "rva": "0x2f85c58",
+          "operation": "ldr w9, [x19, #0x30]"
+        },
+        {
+          "rva": "0x2f85c5c",
+          "operation": "cmp w8, w9"
+        },
+        {
+          "rva": "0x2f85c60",
+          "operation": "b.ne #0x2f85d24"
+        },
+        {
+          "rva": "0x2f85c64",
+          "operation": "cmp w22, #1"
+        },
+        {
+          "rva": "0x2f85c68",
+          "operation": "b.lt #0x2f85cac"
+        },
+        {
+          "rva": "0x2f85c6c",
+          "operation": "ldr x8, [x21]"
+        },
+        {
+          "rva": "0x2f85c70",
+          "operation": "adrp x9, #0x4ac4000"
+        },
+        {
+          "rva": "0x2f85c74",
+          "operation": "mov w1, #1"
+        },
+        {
+          "rva": "0x2f85c78",
+          "operation": "mov w2, wzr"
+        },
+        {
+          "rva": "0x2f85c7c",
+          "operation": "ldr x8, [x8, #0x188]"
+        },
+        {
+          "rva": "0x2f85c80",
+          "operation": "ldr x0, [x8, #0x480]"
+        },
+        {
+          "rva": "0x2f85c84",
+          "operation": "ldr x8, [x9, #0xb48]"
+        },
+        {
+          "rva": "0x2f85c88",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2f85c8c",
+          "operation": "mov w8, #0x8bad"
+        },
+        {
+          "rva": "0x2f85c90",
+          "operation": "mul w9, w0, w22"
+        },
+        {
+          "rva": "0x2f85c94",
+          "operation": "movk w8, #0x68db, lsl #16"
+        },
+        {
+          "rva": "0x2f85c98",
+          "operation": "smull x8, w9, w8"
+        },
+        {
+          "rva": "0x2f85c9c",
+          "operation": "lsr x9, x8, #0x3f"
+        },
+        {
+          "rva": "0x2f85ca0",
+          "operation": "asr x8, x8, #0x2c"
+        },
+        {
+          "rva": "0x2f85ca4",
+          "operation": "add w22, w8, w9"
+        },
+        {
+          "rva": "0x2f85ca8",
+          "operation": "b #0x2f85cb0"
+        },
+        {
+          "rva": "0x2f85cac",
+          "operation": "mov w22, wzr"
+        },
+        {
+          "rva": "0x2f85cb0",
+          "operation": "ldr x8, [x21]"
+        },
+        {
+          "rva": "0x2f85cb4",
+          "operation": "adrp x10, #0x49b0000"
+        },
+        {
+          "rva": "0x2f85cb8",
+          "operation": "mov w1, wzr"
+        },
+        {
+          "rva": "0x2f85cbc",
+          "operation": "mov w2, w20"
+        },
+        {
+          "rva": "0x2f85cc0",
+          "operation": "mov w3, #1"
+        },
+        {
+          "rva": "0x2f85cc4",
+          "operation": "ldr x8, [x8, #0x170]"
+        },
+        {
+          "rva": "0x2f85cc8",
+          "operation": "ldr w9, [x8, #0x44]"
+        },
+        {
+          "rva": "0x2f85ccc",
+          "operation": "add x8, x8, #0x28"
+        },
+        {
+          "rva": "0x2f85cd0",
+          "operation": "ldr x10, [x10, #0x440]"
+        },
+        {
+          "rva": "0x2f85cd4",
+          "operation": "cmp w9, #0"
+        },
+        {
+          "rva": "0x2f85cd8",
+          "operation": "adrp x9, #0x4bb1000"
+        },
+        {
+          "rva": "0x2f85cdc",
+          "operation": "csel x8, x10, x8, eq"
+        },
+        {
+          "rva": "0x2f85ce0",
+          "operation": "ldr x8, [x8]"
+        },
+        {
+          "rva": "0x2f85ce4",
+          "operation": "ldr x0, [x8]"
+        },
+        {
+          "rva": "0x2f85ce8",
+          "operation": "ldr x8, [x9, #0x38]"
+        },
+        {
+          "rva": "0x2f85cec",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2f85cf0",
+          "operation": "adds w8, w0, w22"
+        },
+        {
+          "rva": "0x2f85cf4",
+          "operation": "b.eq #0x2f85d24"
+        },
+        {
+          "rva": "0x2f85cf8",
+          "operation": "ldr w9, [x19, #0xac]"
+        },
+        {
+          "rva": "0x2f85cfc",
+          "operation": "ldr x0, [x19, #0x28]"
+        },
+        {
+          "rva": "0x2f85d00",
+          "operation": "cbz w9, #0x2f85d38"
+        },
+        {
+          "rva": "0x2f85d04",
+          "operation": "adrp x10, #0x4ad0000"
+        },
+        {
+          "rva": "0x2f85d08",
+          "operation": "mov w9, #0x2710"
+        },
+        {
+          "rva": "0x2f85d0c",
+          "operation": "add w8, w8, w9"
+        },
+        {
+          "rva": "0x2f85d10",
+          "operation": "mov x1, sp"
+        },
+        {
+          "rva": "0x2f85d14",
+          "operation": "sxtw x8, w8"
+        },
+        {
+          "rva": "0x2f85d18",
+          "operation": "ldr x10, [x10, #0x500]"
+        },
+        {
+          "rva": "0x2f85d1c",
+          "operation": "stp x8, x9, [sp]"
+        },
+        {
+          "rva": "0x2f85d20",
+          "operation": "blr x10"
+        },
+        {
+          "rva": "0x2f85d24",
+          "operation": "ldp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0x2f85d28",
+          "operation": "ldp x22, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2f85d2c",
+          "operation": "ldr x30, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2f85d30",
+          "operation": "add sp, sp, #0x40"
+        },
+        {
+          "rva": "0x2f85d34",
+          "operation": "ret "
+        },
+        {
+          "rva": "0x2f85d38",
+          "operation": "ldr w9, [x0, #0x120]"
+        },
+        {
+          "rva": "0x2f85d3c",
+          "operation": "mov w10, #0x2710"
+        },
+        {
+          "rva": "0x2f85d40",
+          "operation": "add w8, w8, w10"
+        },
+        {
+          "rva": "0x2f85d44",
+          "operation": "ldr x30, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2f85d48",
+          "operation": "ldp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0x2f85d4c",
+          "operation": "mul w9, w9, w10"
+        },
+        {
+          "rva": "0x2f85d50",
+          "operation": "mov w2, wzr"
+        },
+        {
+          "rva": "0x2f85d54",
+          "operation": "ldp x22, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2f85d58",
+          "operation": "mov w3, wzr"
+        },
+        {
+          "rva": "0x2f85d5c",
+          "operation": "mov w4, wzr"
+        },
+        {
+          "rva": "0x2f85d60",
+          "operation": "sdiv w1, w9, w8"
+        },
+        {
+          "rva": "0x2f85d64",
+          "operation": "adrp x8, #0x4ad0000"
+        },
+        {
+          "rva": "0x2f85d68",
+          "operation": "ldr x5, [x8, #0x460]"
+        },
+        {
+          "rva": "0x2f85d6c",
+          "operation": "add sp, sp, #0x40"
+        },
+        {
+          "rva": "0x2f85d70",
+          "operation": "br x5"
+        },
+        {
+          "rva": "0x2f85d74",
+          "operation": "adrp x8, #0x4ae8000"
+        },
+        {
+          "rva": "0x2f85d78",
+          "operation": "ldr x4, [x8, #0x420]"
+        },
+        {
+          "rva": "0x2f85d7c",
+          "operation": "br x4"
+        }
+      ]
+    },
+    {
+      "name": "Action constructor calls reset",
+      "rva": "0x2d253bc",
+      "length": 16,
+      "sha256": "ae2d6a0faa7918d5b328ae6841a00640f3aa88dd12520fcb67593f77c934662c",
+      "instructions": [
+        {
+          "rva": "0x2d253bc",
+          "operation": "adrp x8, #0x4ad0000"
+        },
+        {
+          "rva": "0x2d253c0",
+          "operation": "ldr x8, [x8, #0x540]"
+        },
+        {
+          "rva": "0x2d253c4",
+          "operation": "mov x0, x19"
+        },
+        {
+          "rva": "0x2d253c8",
+          "operation": "blr x8"
+        }
+      ]
+    },
+    {
+      "name": "Action reset ratio alias",
+      "rva": "0x2d28908",
+      "length": 132,
+      "sha256": "e69496a1978c9bbd1d95fa407e03b77adf3fe1b6f71622cac7f4021f8515ff67",
+      "instructions": [
+        {
+          "rva": "0x2d28908",
+          "operation": "stp x30, x23, [sp, #-0x30]!"
+        },
+        {
+          "rva": "0x2d2890c",
+          "operation": "stp x22, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2d28910",
+          "operation": "stp x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2d28914",
+          "operation": "adrp x8, #0x49b0000"
+        },
+        {
+          "rva": "0x2d28918",
+          "operation": "mov x20, x0"
+        },
+        {
+          "rva": "0x2d2891c",
+          "operation": "mov x19, x0"
+        },
+        {
+          "rva": "0x2d28920",
+          "operation": "mov w11, #0x1000000"
+        },
+        {
+          "rva": "0x2d28924",
+          "operation": "mov w10, #0x10000"
+        },
+        {
+          "rva": "0x2d28928",
+          "operation": "adrp x21, #0x4a58000"
+        },
+        {
+          "rva": "0x2d2892c",
+          "operation": "ldr x8, [x8, #0x10]"
+        },
+        {
+          "rva": "0x2d28930",
+          "operation": "ldr x0, [x20, #0x38]!"
+        },
+        {
+          "rva": "0x2d28934",
+          "operation": "add x12, x20, #0x1ff"
+        },
+        {
+          "rva": "0x2d28938",
+          "operation": "ldr x8, [x8]"
+        },
+        {
+          "rva": "0x2d2893c",
+          "operation": "ldr x9, [x8]"
+        },
+        {
+          "rva": "0x2d28940",
+          "operation": "str x9, [x20, #0x18]"
+        },
+        {
+          "rva": "0x2d28944",
+          "operation": "adrp x9, #0x49b0000"
+        },
+        {
+          "rva": "0x2d28948",
+          "operation": "ldr x9, [x9, #0x28]"
+        },
+        {
+          "rva": "0x2d2894c",
+          "operation": "ldr x8, [x8, #8]"
+        },
+        {
+          "rva": "0x2d28950",
+          "operation": "str w11, [x12]"
+        },
+        {
+          "rva": "0x2d28954",
+          "operation": "mov w11, #0x1388"
+        },
+        {
+          "rva": "0x2d28958",
+          "operation": "str w10, [x20, #0x1f8]"
+        },
+        {
+          "rva": "0x2d2895c",
+          "operation": "ldr x9, [x9]"
+        },
+        {
+          "rva": "0x2d28960",
+          "operation": "str wzr, [x20, #0xd0]"
+        },
+        {
+          "rva": "0x2d28964",
+          "operation": "str x8, [x20, #0x20]"
+        },
+        {
+          "rva": "0x2d28968",
+          "operation": "mov w10, #-1"
+        },
+        {
+          "rva": "0x2d2896c",
+          "operation": "str w11, [x20, #0xe8]"
+        },
+        {
+          "rva": "0x2d28970",
+          "operation": "ldr x8, [x9]"
+        },
+        {
+          "rva": "0x2d28974",
+          "operation": "str x8, [x20, #0xd8]"
+        },
+        {
+          "rva": "0x2d28978",
+          "operation": "ldr x8, [x9, #8]"
+        },
+        {
+          "rva": "0x2d2897c",
+          "operation": "str w10, [x20, #0x108]"
+        },
+        {
+          "rva": "0x2d28980",
+          "operation": "strb wzr, [x20, #0x1fc]"
+        },
+        {
+          "rva": "0x2d28984",
+          "operation": "str wzr, [x20, #0x110]"
+        },
+        {
+          "rva": "0x2d28988",
+          "operation": "str x8, [x20, #0xe0]"
+        }
+      ]
+    },
+    {
+      "name": "ActionManager fresh setup",
+      "rva": "0x3503620",
+      "length": 76,
+      "sha256": "fb0d4e33f5920bb342c2310245b4f4303718ea14a3ab7f59e13bc956c22a9e9a",
+      "instructions": [
+        {
+          "rva": "0x3503620",
+          "operation": "adrp x8, #0x4b6c000"
+        },
+        {
+          "rva": "0x3503624",
+          "operation": "ldr x9, [x8, #0x2f8]"
+        },
+        {
+          "rva": "0x3503628",
+          "operation": "add x8, sp, #0x10"
+        },
+        {
+          "rva": "0x350362c",
+          "operation": "mov x0, xzr"
+        },
+        {
+          "rva": "0x3503630",
+          "operation": "blr x9"
+        },
+        {
+          "rva": "0x3503634",
+          "operation": "adrp x8, #0x4ad0000"
+        },
+        {
+          "rva": "0x3503638",
+          "operation": "ldr x0, [sp, #0x10]"
+        },
+        {
+          "rva": "0x350363c",
+          "operation": "ldr w2, [x21, #0x1c]"
+        },
+        {
+          "rva": "0x3503640",
+          "operation": "ldr x8, [x8, #0x330]"
+        },
+        {
+          "rva": "0x3503644",
+          "operation": "ldr w9, [sp, #8]"
+        },
+        {
+          "rva": "0x3503648",
+          "operation": "and w3, w24, #1"
+        },
+        {
+          "rva": "0x350364c",
+          "operation": "and w1, w9, #1"
+        },
+        {
+          "rva": "0x3503650",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3503654",
+          "operation": "adrp x8, #0x4ad0000"
+        },
+        {
+          "rva": "0x3503658",
+          "operation": "ldr x0, [sp, #0x10]"
+        },
+        {
+          "rva": "0x350365c",
+          "operation": "ldr x8, [x8, #0x3a0]"
+        },
+        {
+          "rva": "0x3503660",
+          "operation": "add x1, sp, #0x28"
+        },
+        {
+          "rva": "0x3503664",
+          "operation": "mov x2, x21"
+        },
+        {
+          "rva": "0x3503668",
+          "operation": "blr x8"
+        }
+      ]
+    },
+    {
+      "name": "common start rate before gated initial update",
+      "rva": "0x2d2a31c",
+      "length": 136,
+      "sha256": "57fda84b1bc69dd244228152a51cf3646bd0fef2d7af75205913cf060b806b12",
+      "instructions": [
+        {
+          "rva": "0x2d2a31c",
+          "operation": "ldr x22, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2d2a320",
+          "operation": "ldr x9, [x20]"
+        },
+        {
+          "rva": "0x2d2a324",
+          "operation": "ldr w2, [x8, #0xc8]"
+        },
+        {
+          "rva": "0x2d2a328",
+          "operation": "ldr w3, [x20, #0x64]"
+        },
+        {
+          "rva": "0x2d2a32c",
+          "operation": "ldr x8, [x9, #0xa8]"
+        },
+        {
+          "rva": "0x2d2a330",
+          "operation": "mov x0, x20"
+        },
+        {
+          "rva": "0x2d2a334",
+          "operation": "mov x1, x21"
+        },
+        {
+          "rva": "0x2d2a338",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2d2a33c",
+          "operation": "adrp x8, #0x4ad0000"
+        },
+        {
+          "rva": "0x2d2a340",
+          "operation": "ldr x8, [x8, #0x688]"
+        },
+        {
+          "rva": "0x2d2a344",
+          "operation": "mov x0, x20"
+        },
+        {
+          "rva": "0x2d2a348",
+          "operation": "mov x1, x21"
+        },
+        {
+          "rva": "0x2d2a34c",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2d2a350",
+          "operation": "ldr x8, [x20]"
+        },
+        {
+          "rva": "0x2d2a354",
+          "operation": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0x2d2a358",
+          "operation": "mov x0, x20"
+        },
+        {
+          "rva": "0x2d2a35c",
+          "operation": "mov x1, x21"
+        },
+        {
+          "rva": "0x2d2a360",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2d2a364",
+          "operation": "ldrb w8, [x20, #0x60]"
+        },
+        {
+          "rva": "0x2d2a368",
+          "operation": "cbnz w8, #0x2d2a384"
+        },
+        {
+          "rva": "0x2d2a36c",
+          "operation": "ldr x8, [x22]"
+        },
+        {
+          "rva": "0x2d2a370",
+          "operation": "adrp x9, #0x4b37000"
+        },
+        {
+          "rva": "0x2d2a374",
+          "operation": "ldr x0, [x8, #0x400]"
+        },
+        {
+          "rva": "0x2d2a378",
+          "operation": "ldr x8, [x9, #0x438]"
+        },
+        {
+          "rva": "0x2d2a37c",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2d2a380",
+          "operation": "tbz w0, #0, #0x2d2a3a4"
+        },
+        {
+          "rva": "0x2d2a384",
+          "operation": "ldr x8, [x22]"
+        },
+        {
+          "rva": "0x2d2a388",
+          "operation": "adrp x9, #0x4ad0000"
+        },
+        {
+          "rva": "0x2d2a38c",
+          "operation": "ldr x10, [sp, #0x30]"
+        },
+        {
+          "rva": "0x2d2a390",
+          "operation": "ldr x8, [x8, #0x3a0]"
+        },
+        {
+          "rva": "0x2d2a394",
+          "operation": "ldr x0, [x10]"
+        },
+        {
+          "rva": "0x2d2a398",
+          "operation": "ldr w1, [x8, #0x58]"
+        },
+        {
+          "rva": "0x2d2a39c",
+          "operation": "ldr x8, [x9, #0x380]"
+        },
+        {
+          "rva": "0x2d2a3a0",
+          "operation": "blr x8"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "kind": "factorDoesNotReadProperty18",
+      "factor": 0,
+      "result": 0
+    },
+    {
+      "kind": "factorDoesNotReadProperty18",
+      "factor": -1,
+      "result": 0
+    },
+    {
+      "kind": "factorDoesNotReadProperty18",
+      "factor": -2147483648,
+      "result": 0
+    },
+    {
+      "kind": "auxiliaryContributionBranch",
+      "auxiliary150Return": 0,
+      "sumZero": true,
+      "finalPC": "0x2f85d24"
+    },
+    {
+      "kind": "auxiliaryContributionBranch",
+      "auxiliary150Return": 500,
+      "sumZero": false,
+      "finalPC": "0x2f85cf8"
+    },
+    {
+      "kind": "auxiliaryContributionBranch",
+      "auxiliary150Return": -500,
+      "sumZero": false,
+      "finalPC": "0x2f85cf8"
+    },
+    {
+      "kind": "resetAliasStores",
+      "oldPair": [
+        14300,
+        10000
+      ],
+      "preparedGlobalPair": [
+        1,
+        1
+      ],
+      "installedPair": [
+        1,
+        1
+      ],
+      "qualification": "Prepared original source stores, not proof initialized global value."
+    }
+  ],
+  "contract": {
+    "source": "All five ranged roots omit selected rate/immediate fields. Defaultfalse flag166 makes enter pass request38=0 without consulting scale12c. DefaultSetPlaySpeedType130=0 suppliesrequest3c. Dispatcher installs64/AC before childvirtualF0.",
+    "child": "BulletContextvirtuala8\u21922f85d74\u21924ae8420=2f85c18. Factor64<1 setsproperty18contribution0 without invokinggetter. It queries independently filteredauxiliary150 withw1=0,w2=executionContextc8,w3=1. Sum0 returns without settingratio orrescalingduration; nonzerosum/type0 rescalesduration, typeNonzero callsratiosetter.",
+    "reset": "Constructorcallsreset2d28908;resetreads global49b0028, then x20=this+38 alias stores toinstalled110/118 at2d28970..88. Saved50/58 usesseparateglobal49b0010. Literal102ba50 onlyinitializes0/1before reset and mustnotbe substituted for installedrate.",
+    "inheritance": "Selectedfalse spawnflag doesnotcopy parentAction110/118. Parentexecutioncontextcopy isnotActionclockratioinheritance. Underfreshunitreset/nochildauxiliary/nootherwriter, childclockrate stays1/1 independently ofrootspeed.",
+    "timing": "Rootrelease200 usesrootActionratio;freshchild normalUpdate usesitsownActionratio. Initializationimmediateflag/contextd72 andfixedmanagerpassremainseparate dependencies. Subsequentdurationadjustment2f85944 callsdurationmethod2d27844, notActionUpdate."
+  },
+  "admission": {
+    "ownTemplateFalseFactorAndZeroType": true,
+    "property18Skipped": true,
+    "noParentRatioCopiedInSelectedRatePath": true,
+    "conditionalZeroAuxKeepsResetRate": true,
+    "initializedUnitResetPair": true,
+    "currentChildAuxiliary150Return": false,
+    "opcode60ToZeroSelectorCaller": false,
+    "currentNativeProjectileOrActualClock": false,
+    "wholeAttackCadence": false
+  },
+  "emulation": {
+    "calleeStubs": 0,
+    "targetCalls": 0,
+    "isolatedOriginalConstructorAndConsumerInstructions": true
+  },
+  "helper": {
+    "path": "src/native-basic-projectile-action-rate.ts",
+    "sha256": "24233fb02da86622efde779e00549a7c104d5b1b86cace41acb2a7f2775734b7"
+  },
+  "dependencies": {
+    "basic-attack-cycle": {
+      "url": "/reference/native-combat/basic-attack-cycle.json",
+      "sha256": "5cce9131f2a369e22b7afd1ebbedd9bfd0182070ef6c60c87f92e185f6ccb5c9"
+    },
+    "basic-attack-action-speed": {
+      "url": "/reference/native-combat/basic-attack-action-speed.json",
+      "sha256": "10179e4025b7ac8f482060e337dc74f931093ca737241d4968c69622c70e2151"
+    },
+    "child-action-startup": {
+      "url": "/reference/native-combat/child-action-startup.json",
+      "sha256": "6a5d41a88504117699204082216d36147f855aad6bd774c1233ed8da4d1dd4d4"
+    },
+    "child-action-schedule": {
+      "url": "/reference/native-combat/child-action-schedule.json",
+      "sha256": "501e4d9e89598fef50ec7b7d9d56bf21a000bada93d1a729d9ccb40a9f876080"
+    },
+    "angela-s1-spawn-context": {
+      "url": "/reference/native-combat/angela-s1-spawn-context.json",
+      "sha256": "0dea71cdd73bf0637a159717a32486ffa2a7cd60f4df76f88976fadacde360af"
+    }
+  },
+  "limits": [
+    "Only actual ordinary A1B1 selection; strengthened/special/reflected/replaced/reused actions and context overrides excluded.",
+    "Zero child auxiliary150 must be admitted separately; its query flags differ from the parentroot stage.",
+    "Runtime globalresetpair and absence oflaterwriters require explicit admission.",
+    "No direct target function call, damage/collision observation, actual callbackordering or world-time impact measurement."
+  ],
+  "resetGlobalObservation": {
+    "snapshotPath": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/snapshot.json",
+    "snapshotSha256": "616c7536508b2687c247919a8db3abcd4023fb52ae57f088b6b8831236cef3be",
+    "sourcePairs": {
+      "literal": {
+        "rawInt64Pair": [
+          0,
+          1
+        ],
+        "hex": "00000000000000000100000000000000"
+      },
+      "installed-reset": {
+        "rawInt64Pair": [
+          1,
+          1
+        ],
+        "hex": "01000000000000000100000000000000"
+      },
+      "saved-reset": {
+        "rawInt64Pair": [
+          0,
+          1
+        ],
+        "hex": "00000000000000000100000000000000"
+      }
+    },
+    "allUsedAnchorsStable": true,
+    "reads": [
+      {
+        "name": "action-reset-code",
+        "address": "0x72fdbee908",
+        "bytes": 144,
+        "sha256": "90cbb7dd5b5e59484ce3dff2e1bae3d79716c0464f31defd473f42fe38bdf88e",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/action-reset-code.bin.json"
+      },
+      {
+        "name": "bullet-rate-code",
+        "address": "0x72fde4bc18",
+        "bytes": 256,
+        "sha256": "6a536cdef19c6269f312370d9d66af9d49116979128063eea1ac165092418b37",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/bullet-rate-code.bin.json"
+      },
+      {
+        "name": "literal-pair",
+        "address": "0x72fbef1a50",
+        "bytes": 16,
+        "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/literal-pair.bin.json"
+      },
+      {
+        "name": "installed-reset-alias",
+        "address": "0x72ff876028",
+        "bytes": 8,
+        "sha256": "6bcfd092dee70f2d3c672e3f1b1878e7c46acd54e9180a8c4b2fd9bc5290dde1",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/installed-reset-alias.bin.json"
+      },
+      {
+        "name": "installed-reset-pointer",
+        "address": "0x72ffabe150",
+        "bytes": 8,
+        "sha256": "aecface222b5c52e934da5cd4f4f7dddc161bf40a3aae811502d339084c410c8",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/installed-reset-pointer.bin.json"
+      },
+      {
+        "name": "installed-reset-pair",
+        "address": "0x72ffac7188",
+        "bytes": 16,
+        "sha256": "814dd7b9784d57c15b9c2972e9b4fd6cf7e164f8162a934bdb2452a413dab1f7",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/installed-reset-pair.bin.json"
+      },
+      {
+        "name": "saved-reset-alias",
+        "address": "0x72ff876010",
+        "bytes": 8,
+        "sha256": "7c86231be1f9814f158956809101623771af6e5631171d5922b0f844fc7af109",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/saved-reset-alias.bin.json"
+      },
+      {
+        "name": "saved-reset-pointer",
+        "address": "0x72ffabe158",
+        "bytes": 8,
+        "sha256": "e38c6a1c511283e4e16f3ff64847649cbfcfb798aaf932a6bb2b78e142505673",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/saved-reset-pointer.bin.json"
+      },
+      {
+        "name": "saved-reset-pair",
+        "address": "0x72ffac7178",
+        "bytes": 16,
+        "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/saved-reset-pair.bin.json"
+      },
+      {
+        "name": "action-reset-code-end",
+        "address": "0x72fdbee908",
+        "bytes": 144,
+        "sha256": "90cbb7dd5b5e59484ce3dff2e1bae3d79716c0464f31defd473f42fe38bdf88e",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/action-reset-code-end.bin.json"
+      },
+      {
+        "name": "bullet-rate-code-end",
+        "address": "0x72fde4bc18",
+        "bytes": 256,
+        "sha256": "6a536cdef19c6269f312370d9d66af9d49116979128063eea1ac165092418b37",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/bullet-rate-code-end.bin.json"
+      },
+      {
+        "name": "literal-pair-end",
+        "address": "0x72fbef1a50",
+        "bytes": 16,
+        "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/literal-pair-end.bin.json"
+      },
+      {
+        "name": "installed-reset-alias-end",
+        "address": "0x72ff876028",
+        "bytes": 8,
+        "sha256": "6bcfd092dee70f2d3c672e3f1b1878e7c46acd54e9180a8c4b2fd9bc5290dde1",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/installed-reset-alias-end.bin.json"
+      },
+      {
+        "name": "installed-reset-pointer-end",
+        "address": "0x72ffabe150",
+        "bytes": 8,
+        "sha256": "aecface222b5c52e934da5cd4f4f7dddc161bf40a3aae811502d339084c410c8",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/installed-reset-pointer-end.bin.json"
+      },
+      {
+        "name": "installed-reset-pair-end",
+        "address": "0x72ffac7188",
+        "bytes": 16,
+        "sha256": "814dd7b9784d57c15b9c2972e9b4fd6cf7e164f8162a934bdb2452a413dab1f7",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/installed-reset-pair-end.bin.json"
+      },
+      {
+        "name": "saved-reset-alias-end",
+        "address": "0x72ff876010",
+        "bytes": 8,
+        "sha256": "7c86231be1f9814f158956809101623771af6e5631171d5922b0f844fc7af109",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/saved-reset-alias-end.bin.json"
+      },
+      {
+        "name": "saved-reset-pointer-end",
+        "address": "0x72ffabe158",
+        "bytes": 8,
+        "sha256": "e38c6a1c511283e4e16f3ff64847649cbfcfb798aaf932a6bb2b78e142505673",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/saved-reset-pointer-end.bin.json"
+      },
+      {
+        "name": "saved-reset-pair-end",
+        "address": "0x72ffac7178",
+        "bytes": 16,
+        "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/saved-reset-pair-end.bin.json"
+      }
+    ],
+    "limits": [
+      "Source-bound globals only; no selected child/action/mode inference.",
+      "Raw signed64 pair interpretations require owning source analysis.",
+      "Passive sequential reads; end equality cannot exclude ABA."
+    ]
+  }
+}

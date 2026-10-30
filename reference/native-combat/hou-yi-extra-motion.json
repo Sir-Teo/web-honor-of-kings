@@ -1,0 +1,1515 @@
+{
+  "schemaVersion": 1,
+  "codeVersion": "12.1.1.6",
+  "scope": "Prepared ordinary extra birth/destination/retarget and typed source wrapper/leaf clocks, not successful hit or whole callback parity",
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/hou-yi-s1-bezier.json",
+      "sha256": "20dd4d656cc8bacd9f226f7677f5c0c9a909f6a2acef9526d564b378fa87a384"
+    },
+    {
+      "url": "/reference/native-combat/hou-yi-s1.json",
+      "sha256": "2517ece85e512b662a28c97942daa4faed02d65955f023e24d45923a8036dd6e"
+    },
+    {
+      "url": "/reference/native-combat/hou-yi-s1-extra-query.json",
+      "sha256": "8ea38cb0f01319aae47f1a0c2b1119fb2d5e70be0e52d186cde71afde1cff221"
+    },
+    {
+      "url": "/reference/native-combat/hou-yi-s1-sector.json",
+      "sha256": "047b6a5d01f53c42b3609bf922808674ad8be129107b7dc5c72df16cc22019ad"
+    },
+    {
+      "url": "/reference/native-combat/basic-attack-destination.json",
+      "sha256": "af5c75efb2265eae74be056ce7554e6e3b68cc2a3ae4f22e1ce179c1d7a6d2a1"
+    },
+    {
+      "url": "/reference/native-combat/child-action-startup.json",
+      "sha256": "6a5d41a88504117699204082216d36147f855aad6bd774c1233ed8da4d1dd4d4"
+    },
+    {
+      "url": "/reference/native-combat/child-action-schedule.json",
+      "sha256": "501e4d9e89598fef50ec7b7d9d56bf21a000bada93d1a729d9ccb40a9f876080"
+    },
+    {
+      "url": "/reference/native-combat/hou-yi-passive-producers.json",
+      "sha256": "c92635bd4a85f4ae8fd6f89dfb8e3bd6bea92f506058bfb92d4ac94909548bc3"
+    }
+  ],
+  "motion": {
+    "a4b11": {
+      "programName": "a4b11",
+      "programKey": "7c8fe19e8ed97a17",
+      "sourceSha256": "cbc0460f5430e2a4762b934e97eba416828ca492d4660a5a64c0e26a81af0016",
+      "actionDurationMs": 10000,
+      "targetId": 2,
+      "destId": 1,
+      "birthTranslationRaw": [
+        -300,
+        1700,
+        0
+      ],
+      "objectSpaceId": 0,
+      "objectWindowMs": [
+        0,
+        10000
+      ],
+      "moveWindowMs": [
+        0,
+        9966
+      ],
+      "speedRaw": 16000,
+      "controlXRaw": 3000,
+      "birthConditions": [],
+      "motionConditions": [],
+      "motionTrack": 4,
+      "birthTrack": 1
+    },
+    "a4b12": {
+      "programName": "a4b12",
+      "programKey": "ff09952b4d4a7c50",
+      "sourceSha256": "9175e649722340deed7b2f6664cb023e88578f35df9c82d3adc68c42ef262275",
+      "actionDurationMs": 10000,
+      "targetId": 2,
+      "destId": 1,
+      "birthTranslationRaw": [
+        -300,
+        1700,
+        0
+      ],
+      "objectSpaceId": 0,
+      "objectWindowMs": [
+        0,
+        10000
+      ],
+      "moveWindowMs": [
+        0,
+        9966
+      ],
+      "speedRaw": 16000,
+      "controlXRaw": -3000,
+      "birthConditions": [],
+      "motionConditions": [],
+      "motionTrack": 4,
+      "birthTrack": 1
+    },
+    "a4b11s1": {
+      "programName": "a4b11s1",
+      "programKey": "9e995383ec2c02b5",
+      "sourceSha256": "cd51658b051bd1df30876435d655d1010ecc8cb6ed0e98e339503320d2d8465f",
+      "actionDurationMs": 5000,
+      "targetId": 2,
+      "destId": 1,
+      "birthTranslationRaw": [
+        -300,
+        1700,
+        0
+      ],
+      "objectSpaceId": 0,
+      "objectWindowMs": [
+        0,
+        3000
+      ],
+      "moveWindowMs": [
+        0,
+        3000
+      ],
+      "speedRaw": 16000,
+      "controlXRaw": 3000,
+      "birthConditions": [],
+      "motionConditions": [],
+      "motionTrack": 4,
+      "birthTrack": 1
+    },
+    "a4b11s2": {
+      "programName": "a4b11s2",
+      "programKey": "9dd66b5cef2cabe3",
+      "sourceSha256": "3bd8a9e5bbbb022380c523d53db5345a36df3dd401ac4791568d0ddc7f558b04",
+      "actionDurationMs": 5000,
+      "targetId": 2,
+      "destId": 1,
+      "birthTranslationRaw": [
+        -300,
+        1700,
+        0
+      ],
+      "objectSpaceId": 0,
+      "objectWindowMs": [
+        0,
+        3000
+      ],
+      "moveWindowMs": [
+        0,
+        3000
+      ],
+      "speedRaw": 16000,
+      "controlXRaw": 2000,
+      "birthConditions": [],
+      "motionConditions": [],
+      "motionTrack": 4,
+      "birthTrack": 1
+    },
+    "a4b11s3": {
+      "programName": "a4b11s3",
+      "programKey": "9c91f513ee6728c3",
+      "sourceSha256": "d17cf475364aceb98e602f7f030bdc0a838d161d871c3ae71f2260a61d045758",
+      "actionDurationMs": 5000,
+      "targetId": 2,
+      "destId": 1,
+      "birthTranslationRaw": [
+        -300,
+        1700,
+        0
+      ],
+      "objectSpaceId": 0,
+      "objectWindowMs": [
+        0,
+        3000
+      ],
+      "moveWindowMs": [
+        0,
+        3000
+      ],
+      "speedRaw": 16000,
+      "controlXRaw": 1000,
+      "birthConditions": [],
+      "motionConditions": [],
+      "motionTrack": 4,
+      "birthTrack": 1
+    },
+    "a4b12s1": {
+      "programName": "a4b12s1",
+      "programKey": "ddf36d9a2f6c1f54",
+      "sourceSha256": "068dff83e29450d6287ec0a29fc9f63599a536cb2cf71294433649d1603319f1",
+      "actionDurationMs": 5000,
+      "targetId": 2,
+      "destId": 1,
+      "birthTranslationRaw": [
+        -300,
+        1700,
+        0
+      ],
+      "objectSpaceId": 0,
+      "objectWindowMs": [
+        0,
+        3000
+      ],
+      "moveWindowMs": [
+        0,
+        3000
+      ],
+      "speedRaw": 14000,
+      "controlXRaw": -3000,
+      "birthConditions": [],
+      "motionConditions": [],
+      "motionTrack": 4,
+      "birthTrack": 1
+    },
+    "a4b12s2": {
+      "programName": "a4b12s2",
+      "programKey": "de75cdc0ac2f9aae",
+      "sourceSha256": "2d6c652afc74855d80823fb7f743aea5143f66444151dc3d3c40bfb9388808bf",
+      "actionDurationMs": 5000,
+      "targetId": 2,
+      "destId": 1,
+      "birthTranslationRaw": [
+        -300,
+        1700,
+        0
+      ],
+      "objectSpaceId": 0,
+      "objectWindowMs": [
+        0,
+        3000
+      ],
+      "moveWindowMs": [
+        0,
+        3000
+      ],
+      "speedRaw": 16000,
+      "controlXRaw": -2000,
+      "birthConditions": [],
+      "motionConditions": [],
+      "motionTrack": 4,
+      "birthTrack": 1
+    },
+    "a4b12s3": {
+      "programName": "a4b12s3",
+      "programKey": "df793f092d64394e",
+      "sourceSha256": "7482cb6d45ad1e4f14c0a18dfee8b3d57f6f7142d93c531a8a2a2516f62af172",
+      "actionDurationMs": 5000,
+      "targetId": 2,
+      "destId": 1,
+      "birthTranslationRaw": [
+        -300,
+        1700,
+        0
+      ],
+      "objectSpaceId": 0,
+      "objectWindowMs": [
+        0,
+        3000
+      ],
+      "moveWindowMs": [
+        0,
+        3000
+      ],
+      "speedRaw": 16000,
+      "controlXRaw": -1000,
+      "birthConditions": [
+        {
+          "id": 0,
+          "value": false
+        }
+      ],
+      "motionConditions": [
+        {
+          "id": 0,
+          "value": false
+        }
+      ],
+      "motionTrack": 4,
+      "birthTrack": 1
+    }
+  },
+  "alternateMotion": [
+    {
+      "programName": "a4b12s3",
+      "programKey": "df793f092d64394e",
+      "sourceSha256": "7482cb6d45ad1e4f14c0a18dfee8b3d57f6f7142d93c531a8a2a2516f62af172",
+      "actionDurationMs": 5000,
+      "targetId": 3,
+      "destId": 1,
+      "birthTranslationRaw": [
+        0,
+        0,
+        0
+      ],
+      "objectSpaceId": 0,
+      "objectWindowMs": [
+        0,
+        3000
+      ],
+      "moveWindowMs": [
+        0,
+        3000
+      ],
+      "speedRaw": 16000,
+      "controlXRaw": -1000,
+      "birthConditions": [
+        {
+          "id": 0,
+          "value": true
+        }
+      ],
+      "motionConditions": [
+        {
+          "id": 0,
+          "value": true
+        }
+      ],
+      "motionTrack": 12,
+      "birthTrack": 9
+    }
+  ],
+  "fanout": {
+    "a4b11s": {
+      "programKey": "afceb5bd1d212ac8",
+      "sourceSha256": "d4c289b33a2758fd1617933c84d41c1e86ab712ea00f31be20f8c63bddd6982a",
+      "actionDurationMs": 400,
+      "events": [
+        {
+          "track": 0,
+          "conditions": [],
+          "localMs": 0,
+          "childProgramName": "a4b11s1",
+          "immediate": true,
+          "targetId": 0,
+          "destroyedBySpecialBullet": true,
+          "rawFields": {
+            "targetId": 0,
+            "ActionName": "prefab_characters/prefab_hero/169_HouYi/skill/a4b11s1",
+            "bAgeImmeExcute": true,
+            "bDestroyedBySpecialBullet": true
+          }
+        },
+        {
+          "track": 1,
+          "conditions": [],
+          "localMs": 100,
+          "childProgramName": "a4b11s2",
+          "immediate": true,
+          "targetId": 0,
+          "destroyedBySpecialBullet": true,
+          "rawFields": {
+            "targetId": 0,
+            "ActionName": "prefab_characters/prefab_hero/169_HouYi/skill/a4b11s2",
+            "bAgeImmeExcute": true,
+            "bDestroyedBySpecialBullet": true
+          }
+        },
+        {
+          "track": 2,
+          "conditions": [],
+          "localMs": 200,
+          "childProgramName": "a4b11s3",
+          "immediate": true,
+          "targetId": 0,
+          "destroyedBySpecialBullet": true,
+          "rawFields": {
+            "targetId": 0,
+            "ActionName": "prefab_characters/prefab_hero/169_HouYi/skill/a4b11s3",
+            "bAgeImmeExcute": true,
+            "bDestroyedBySpecialBullet": true
+          }
+        }
+      ]
+    },
+    "a4b12s": {
+      "programKey": "0ce2657a5eaefc98",
+      "sourceSha256": "f5481cfe46275a2f59106c8805c78af5429db212156328796367943a1af233b3",
+      "actionDurationMs": 400,
+      "events": [
+        {
+          "track": 0,
+          "conditions": [],
+          "localMs": 0,
+          "childProgramName": "a4b12s1",
+          "immediate": true,
+          "targetId": 0,
+          "destroyedBySpecialBullet": true,
+          "rawFields": {
+            "targetId": 0,
+            "ActionName": "prefab_characters/prefab_hero/169_HouYi/skill/a4b12s1",
+            "bAgeImmeExcute": true,
+            "bDestroyedBySpecialBullet": true
+          }
+        },
+        {
+          "track": 1,
+          "conditions": [],
+          "localMs": 100,
+          "childProgramName": "a4b12s2",
+          "immediate": true,
+          "targetId": 0,
+          "destroyedBySpecialBullet": true,
+          "rawFields": {
+            "targetId": 0,
+            "ActionName": "prefab_characters/prefab_hero/169_HouYi/skill/a4b12s2",
+            "bAgeImmeExcute": true,
+            "bDestroyedBySpecialBullet": true
+          }
+        },
+        {
+          "track": 2,
+          "conditions": [],
+          "localMs": 200,
+          "childProgramName": "a4b12s3",
+          "immediate": true,
+          "targetId": 0,
+          "destroyedBySpecialBullet": true,
+          "rawFields": {
+            "targetId": 0,
+            "ActionName": "prefab_characters/prefab_hero/169_HouYi/skill/a4b12s3",
+            "bAgeImmeExcute": true,
+            "bDestroyedBySpecialBullet": true
+          }
+        }
+      ]
+    }
+  },
+  "wrapperPrograms": [
+    {
+      "name": "a4b11s",
+      "logicalPath": "prefab_characters/prefab_hero/169_HouYi/skill/a4b11s",
+      "key": "afceb5bd1d212ac8",
+      "sourceSha256": "d4c289b33a2758fd1617933c84d41c1e86ab712ea00f31be20f8c63bddd6982a",
+      "declaredDurationMs": 400,
+      "events": [
+        {
+          "track": 0,
+          "conditions": [],
+          "localMs": 0,
+          "childProgramName": "a4b11s1",
+          "immediate": true,
+          "targetId": 0,
+          "destroyedBySpecialBullet": true,
+          "rawFields": {
+            "targetId": 0,
+            "ActionName": "prefab_characters/prefab_hero/169_HouYi/skill/a4b11s1",
+            "bAgeImmeExcute": true,
+            "bDestroyedBySpecialBullet": true
+          }
+        },
+        {
+          "track": 1,
+          "conditions": [],
+          "localMs": 100,
+          "childProgramName": "a4b11s2",
+          "immediate": true,
+          "targetId": 0,
+          "destroyedBySpecialBullet": true,
+          "rawFields": {
+            "targetId": 0,
+            "ActionName": "prefab_characters/prefab_hero/169_HouYi/skill/a4b11s2",
+            "bAgeImmeExcute": true,
+            "bDestroyedBySpecialBullet": true
+          }
+        },
+        {
+          "track": 2,
+          "conditions": [],
+          "localMs": 200,
+          "childProgramName": "a4b11s3",
+          "immediate": true,
+          "targetId": 0,
+          "destroyedBySpecialBullet": true,
+          "rawFields": {
+            "targetId": 0,
+            "ActionName": "prefab_characters/prefab_hero/169_HouYi/skill/a4b11s3",
+            "bAgeImmeExcute": true,
+            "bDestroyedBySpecialBullet": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "a4b12s",
+      "logicalPath": "prefab_characters/prefab_hero/169_HouYi/skill/a4b12s",
+      "key": "0ce2657a5eaefc98",
+      "sourceSha256": "f5481cfe46275a2f59106c8805c78af5429db212156328796367943a1af233b3",
+      "declaredDurationMs": 400,
+      "events": [
+        {
+          "track": 0,
+          "conditions": [],
+          "localMs": 0,
+          "childProgramName": "a4b12s1",
+          "immediate": true,
+          "targetId": 0,
+          "destroyedBySpecialBullet": true,
+          "rawFields": {
+            "targetId": 0,
+            "ActionName": "prefab_characters/prefab_hero/169_HouYi/skill/a4b12s1",
+            "bAgeImmeExcute": true,
+            "bDestroyedBySpecialBullet": true
+          }
+        },
+        {
+          "track": 1,
+          "conditions": [],
+          "localMs": 100,
+          "childProgramName": "a4b12s2",
+          "immediate": true,
+          "targetId": 0,
+          "destroyedBySpecialBullet": true,
+          "rawFields": {
+            "targetId": 0,
+            "ActionName": "prefab_characters/prefab_hero/169_HouYi/skill/a4b12s2",
+            "bAgeImmeExcute": true,
+            "bDestroyedBySpecialBullet": true
+          }
+        },
+        {
+          "track": 2,
+          "conditions": [],
+          "localMs": 200,
+          "childProgramName": "a4b12s3",
+          "immediate": true,
+          "targetId": 0,
+          "destroyedBySpecialBullet": true,
+          "rawFields": {
+            "targetId": 0,
+            "ActionName": "prefab_characters/prefab_hero/169_HouYi/skill/a4b12s3",
+            "bAgeImmeExcute": true,
+            "bDestroyedBySpecialBullet": true
+          }
+        }
+      ]
+    }
+  ],
+  "endpointFixtures": [
+    {
+      "targetRaw": [
+        0,
+        0,
+        0
+      ],
+      "targetBulletHeightRaw": 0,
+      "targetRoot380Raw": 0,
+      "zeroOffsetResult": [
+        0,
+        0,
+        0
+      ],
+      "endpointRaw": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "targetRaw": [
+        0,
+        0,
+        0
+      ],
+      "targetBulletHeightRaw": 1600,
+      "targetRoot380Raw": 0,
+      "zeroOffsetResult": [
+        0,
+        0,
+        0
+      ],
+      "endpointRaw": [
+        0,
+        1600,
+        0
+      ]
+    },
+    {
+      "targetRaw": [
+        0,
+        0,
+        0
+      ],
+      "targetBulletHeightRaw": 1700,
+      "targetRoot380Raw": 300,
+      "zeroOffsetResult": [
+        0,
+        0,
+        0
+      ],
+      "endpointRaw": [
+        0,
+        2000,
+        0
+      ]
+    },
+    {
+      "targetRaw": [
+        0,
+        0,
+        0
+      ],
+      "targetBulletHeightRaw": -200,
+      "targetRoot380Raw": 50,
+      "zeroOffsetResult": [
+        0,
+        0,
+        0
+      ],
+      "endpointRaw": [
+        0,
+        -150,
+        0
+      ]
+    },
+    {
+      "targetRaw": [
+        0,
+        0,
+        0
+      ],
+      "targetBulletHeightRaw": 2147483647,
+      "targetRoot380Raw": 1,
+      "zeroOffsetResult": [
+        0,
+        0,
+        0
+      ],
+      "endpointRaw": [
+        0,
+        -2147483648,
+        0
+      ]
+    },
+    {
+      "targetRaw": [
+        100,
+        5,
+        200
+      ],
+      "targetBulletHeightRaw": 0,
+      "targetRoot380Raw": 0,
+      "zeroOffsetResult": [
+        100,
+        5,
+        200
+      ],
+      "endpointRaw": [
+        100,
+        5,
+        200
+      ]
+    },
+    {
+      "targetRaw": [
+        100,
+        5,
+        200
+      ],
+      "targetBulletHeightRaw": 1600,
+      "targetRoot380Raw": 0,
+      "zeroOffsetResult": [
+        100,
+        5,
+        200
+      ],
+      "endpointRaw": [
+        100,
+        1605,
+        200
+      ]
+    },
+    {
+      "targetRaw": [
+        100,
+        5,
+        200
+      ],
+      "targetBulletHeightRaw": 1700,
+      "targetRoot380Raw": 300,
+      "zeroOffsetResult": [
+        100,
+        5,
+        200
+      ],
+      "endpointRaw": [
+        100,
+        2005,
+        200
+      ]
+    },
+    {
+      "targetRaw": [
+        100,
+        5,
+        200
+      ],
+      "targetBulletHeightRaw": -200,
+      "targetRoot380Raw": 50,
+      "zeroOffsetResult": [
+        100,
+        5,
+        200
+      ],
+      "endpointRaw": [
+        100,
+        -145,
+        200
+      ]
+    },
+    {
+      "targetRaw": [
+        100,
+        5,
+        200
+      ],
+      "targetBulletHeightRaw": 2147483647,
+      "targetRoot380Raw": 1,
+      "zeroOffsetResult": [
+        100,
+        5,
+        200
+      ],
+      "endpointRaw": [
+        100,
+        -2147483643,
+        200
+      ]
+    },
+    {
+      "targetRaw": [
+        -12345,
+        700,
+        8900
+      ],
+      "targetBulletHeightRaw": 0,
+      "targetRoot380Raw": 0,
+      "zeroOffsetResult": [
+        -12345,
+        700,
+        8900
+      ],
+      "endpointRaw": [
+        -12345,
+        700,
+        8900
+      ]
+    },
+    {
+      "targetRaw": [
+        -12345,
+        700,
+        8900
+      ],
+      "targetBulletHeightRaw": 1600,
+      "targetRoot380Raw": 0,
+      "zeroOffsetResult": [
+        -12345,
+        700,
+        8900
+      ],
+      "endpointRaw": [
+        -12345,
+        2300,
+        8900
+      ]
+    },
+    {
+      "targetRaw": [
+        -12345,
+        700,
+        8900
+      ],
+      "targetBulletHeightRaw": 1700,
+      "targetRoot380Raw": 300,
+      "zeroOffsetResult": [
+        -12345,
+        700,
+        8900
+      ],
+      "endpointRaw": [
+        -12345,
+        2700,
+        8900
+      ]
+    },
+    {
+      "targetRaw": [
+        -12345,
+        700,
+        8900
+      ],
+      "targetBulletHeightRaw": -200,
+      "targetRoot380Raw": 50,
+      "zeroOffsetResult": [
+        -12345,
+        700,
+        8900
+      ],
+      "endpointRaw": [
+        -12345,
+        550,
+        8900
+      ]
+    },
+    {
+      "targetRaw": [
+        -12345,
+        700,
+        8900
+      ],
+      "targetBulletHeightRaw": 2147483647,
+      "targetRoot380Raw": 1,
+      "zeroOffsetResult": [
+        -12345,
+        700,
+        8900
+      ],
+      "endpointRaw": [
+        -12345,
+        -2147482948,
+        8900
+      ]
+    }
+  ],
+  "capture": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/schemas.json",
+    "sha256": "a4a42c59022615eb4b591905432292940fc37f1795decef9d3a1caa86b4ba66c",
+    "snapshot": {
+      "pid": 3236,
+      "label": "hou-yi-extra-endpoint-1028-a",
+      "authority": "One exact canonical endpoint zero binding and its source consumer only; no target invocation/write/hook/UI or heap scan.",
+      "tables": {
+        "canonicalZero": {
+          "address": "0x72ffac70ec",
+          "hex": "000000000000000000000000e803"
+        }
+      },
+      "stableUsedBytes": true,
+      "changedRanges": [],
+      "host": {
+        "root": "0x6ee72ab000",
+        "actor": "0x6ee8d00438",
+        "generation": 14,
+        "cfgId": 169
+      },
+      "mapsSha256": "7717c0877a860184916d610ef448aabcff16191cff340150433afac1adfb3a50",
+      "captures": [
+        {
+          "name": "source-0x3c51e94",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:27.874733+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72feb17e94",
+            "length": 124,
+            "sha256": "aaf922fe6cea2bbd90cb79adc7da047a9a51d7ea2374481fc6ecd07235e92ad1",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/000-source-0x3c51e94.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "source-0x25cae60",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:27.997997+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72fd490e60",
+            "length": 108,
+            "sha256": "e7042c451e592334ddc5876146863661ac1857f9fb6e3904ad7fbf2e3367fc68",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/001-source-0x25cae60.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "source-0x3f3dd64",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:28.127818+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72fee03d64",
+            "length": 180,
+            "sha256": "f53b3430507ade709ba6a1ee5899c352b1da1a7fb78dd59f89abe55843ace2a3",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/002-source-0x3f3dd64.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "root-cell",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:28.261963+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72ffac6f50",
+            "length": 8,
+            "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/003-root-cell.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "root-context",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:28.389277+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee72ab2c8",
+            "length": 8,
+            "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/004-root-context.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "host-node",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:28.520570+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee72e26fc",
+            "length": 8,
+            "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/005-host-node.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "host-handle",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:28.651219+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee8eaaac8",
+            "length": 16,
+            "sha256": "7c2aa8ef363e0fce005395cccd0dcb9ec96bfe001fb8f8d2b35456fa333db538",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/006-host-handle.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "actor-generation",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:28.782759+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee8d00444",
+            "length": 4,
+            "sha256": "01b4f6bd5d6a06a7b74a8565ceb4f845afe0ae96a0ac05cf5e86066bf7b538ec",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/007-actor-generation.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "actor-cfg-type",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:28.910254+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee8d00488",
+            "length": 12,
+            "sha256": "814cba8cb3ce15c4f7d965b98fff29f0a76eb6e05c79bcb37e9a4141b238754b",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/008-actor-cfg-type.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "canonical-zero-alias",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:29.032811+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72ff876038",
+            "length": 8,
+            "sha256": "38491a233775eef9327f14a3464aabac19a70ab4120e935ec2d19df7942068ab",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/009-canonical-zero-alias.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "canonical-zero-pointer",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:29.156355+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72ffabe178",
+            "length": 8,
+            "sha256": "cdc95fcde10ecf5e1c9c1ae82e42ba3dfa45a82e6a4980c76ca22bd11b47368b",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/010-canonical-zero-pointer.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "canonical-zero-value",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:29.279059+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72ffac70ec",
+            "length": 14,
+            "sha256": "09720471bb8a6ca9b4f5067e8df549d92fd8e2f2677f368c1c9d6be24a89f7af",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/011-canonical-zero-value.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "endpoint-source-0x22cd690",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:29.401284+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72fd193690",
+            "length": 532,
+            "sha256": "3d87f3417499b73da630d50837a9955c7a041c1333fd883df93b4fbf0d2dd754",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/012-endpoint-source-0x22cd690.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "endpoint-source-0x2f03f68",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:29.521423+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72fddc9f68",
+            "length": 296,
+            "sha256": "cecc21fb921fa87d4fa14607e291cd39fa2fa1910f5ed3ffb693efb57a146f4a",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/013-endpoint-source-0x2f03f68.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "endpoint-source-0x2f01ddc",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:29.641431+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72fddc7ddc",
+            "length": 596,
+            "sha256": "122461fbd526408c21f9f7cd4f51de87198418cc578e5763b704fa6679ef3bea",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/014-endpoint-source-0x2f01ddc.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-source-0x3c51e94",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:29.771081+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72feb17e94",
+            "length": 124,
+            "sha256": "aaf922fe6cea2bbd90cb79adc7da047a9a51d7ea2374481fc6ecd07235e92ad1",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/015-end-source-0x3c51e94.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-source-0x25cae60",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:29.887553+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72fd490e60",
+            "length": 108,
+            "sha256": "e7042c451e592334ddc5876146863661ac1857f9fb6e3904ad7fbf2e3367fc68",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/016-end-source-0x25cae60.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-source-0x3f3dd64",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:30.002665+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72fee03d64",
+            "length": 180,
+            "sha256": "f53b3430507ade709ba6a1ee5899c352b1da1a7fb78dd59f89abe55843ace2a3",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/017-end-source-0x3f3dd64.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-root-cell",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:30.119025+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72ffac6f50",
+            "length": 8,
+            "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/018-end-root-cell.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-root-context",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:30.241655+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee72ab2c8",
+            "length": 8,
+            "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/019-end-root-context.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-host-node",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:30.357707+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee72e26fc",
+            "length": 8,
+            "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/020-end-host-node.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-host-handle",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:30.472934+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee8eaaac8",
+            "length": 16,
+            "sha256": "7c2aa8ef363e0fce005395cccd0dcb9ec96bfe001fb8f8d2b35456fa333db538",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/021-end-host-handle.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-actor-generation",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:30.588061+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee8d00444",
+            "length": 4,
+            "sha256": "01b4f6bd5d6a06a7b74a8565ceb4f845afe0ae96a0ac05cf5e86066bf7b538ec",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/022-end-actor-generation.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-actor-cfg-type",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:30.701298+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee8d00488",
+            "length": 12,
+            "sha256": "814cba8cb3ce15c4f7d965b98fff29f0a76eb6e05c79bcb37e9a4141b238754b",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/023-end-actor-cfg-type.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-canonical-zero-alias",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:30.821889+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72ff876038",
+            "length": 8,
+            "sha256": "38491a233775eef9327f14a3464aabac19a70ab4120e935ec2d19df7942068ab",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/024-end-canonical-zero-alias.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-canonical-zero-pointer",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:30.936638+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72ffabe178",
+            "length": 8,
+            "sha256": "cdc95fcde10ecf5e1c9c1ae82e42ba3dfa45a82e6a4980c76ca22bd11b47368b",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/025-end-canonical-zero-pointer.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-canonical-zero-value",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:31.050177+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72ffac70ec",
+            "length": 14,
+            "sha256": "09720471bb8a6ca9b4f5067e8df549d92fd8e2f2677f368c1c9d6be24a89f7af",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/026-end-canonical-zero-value.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-endpoint-source-0x22cd690",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:31.167231+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72fd193690",
+            "length": 532,
+            "sha256": "3d87f3417499b73da630d50837a9955c7a041c1333fd883df93b4fbf0d2dd754",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/027-end-endpoint-source-0x22cd690.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-endpoint-source-0x2f03f68",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:31.287645+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72fddc9f68",
+            "length": 296,
+            "sha256": "cecc21fb921fa87d4fa14607e291cd39fa2fa1910f5ed3ffb693efb57a146f4a",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/028-end-endpoint-source-0x2f03f68.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-endpoint-source-0x2f01ddc",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:24:31.403546+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72fddc7ddc",
+            "length": 596,
+            "sha256": "122461fbd526408c21f9f7cd4f51de87198418cc578e5763b704fa6679ef3bea",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-endpoint-1028-a/029-end-endpoint-source-0x2f01ddc.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        }
+      ],
+      "limits": [
+        "Sequential passive end equality is not atomic and cannot exclude ABA.",
+        "Canonical zero binding only; current S1 execution is not inferred."
+      ]
+    },
+    "collector": {
+      "path": "tools/extraction/capture_native_hou_yi_extra_endpoint.py",
+      "sha256": "5e30e5f66aef3f6c86ae661d3966a627d9d5f1311085cbb84927eed5a3d11593"
+    }
+  },
+  "code": [
+    {
+      "label": "Zero-offset target-center producer",
+      "rva": "0x22cd690",
+      "length": 532,
+      "bytesHex": "ff4302d1fe5f06a9f65707a9f44f08a9374401b0f40300aa200040f9f503032af30302aae8fe41f900013fd6093701f0680240b9291d40f90000c03d360140f9e013803dc90240b91f01096b21010054680a40b9c90a40b91f01096ba1000054680640b9c90640b91f01096b800c0054284401b0800240f9084d42f900013fd6080040f9090840b9e81b00f9e93b00b9d5030036800240f9e8fe41f900013fd6e80300aa0934403989000034000140f9010940b905000014094901f0e00308aa297d47f920013fd6e92348290afc60d30b4901f008010a4bea4b40b92901004be0c30091097d60b34801014b6a9541f9017d8052e91b00f9ffa3062940013fd6e01b00f9e13b00b9e837413988000034e02340f9e14b40b905000014084901f0e0030191087d47f900013fd6e83b01b0e00300f9e10b00b9e0030091e1c30091e20313aa083145f9e3031f2a00013fd608208052e00b00f9e11b00b9e0430091e1730191e2830091e85b0079283c01f0c90a40b9e3ff9f52ca0240f9ff730139082946f9e92b00b9ea1300f900013fd6a0000037e80b40f9e91b40b9e81300f9e92b00b9e91340b9ea2340b9e87341393f010a6be8b3003941010054e91b40b9ea2b40b93f010a6bc1000054e91740b9ea2740b93f010a6be9179f1a02000014e9031f2aea1340f9e8330139e82b40b9e9370139ea2300f9e84b00b9e00744a9f44f48a9f65747a9fe5f46a9ff430291c0035fd6",
+      "sha256": "3d87f3417499b73da630d50837a9955c7a041c1333fd883df93b4fbf0d2dd754"
+    },
+    {
+      "label": "Target ActorInfo/root height",
+      "rva": "0x2f03f68",
+      "length": 296,
+      "bytesHex": "ff8300d1fe4f01a9085040f9880800b4090d40b9f30300aa0aa840b93f010a6be1070054690a40b929010034095940f9e90100b42a0d40b90bb940b95f010b6b4101005429d940b909000014600240f908c44339280320370080039108004039e80500351d000014e9031f2a0a8143b96b4a40b94901090b2a010b0b696a40f96a4a00b9c90400b42a0d40b96bda40b95f010b6b410400540a5940f98a0200b44b0d40b90cb940b97f010c6be10100544ad940b90e00001488dc00d0620a40f90380039181018052084544f900013fd60800403948020035685240f9095940f9a9faffb5e2ffff17ea031f2a0b8143b90dde00b02c0d41b920c10391083540b9e10300916a010a0ba9b541f9e2330091ec0f00b9e82b002920013fd6fe4f41a9ff830091c0035fd6",
+      "sha256": "cecc21fb921fa87d4fa14607e291cd39fa2fa1910f5ed3ffb693efb57a146f4a"
+    },
+    {
+      "label": "Changed-end refresh and setter without duration reset",
+      "rva": "0x2f01ddc",
+      "length": 596,
+      "bytesHex": "680a40b948070035600240f908d443396800003700b8039107000014a8dc00b0620a40f903b8039101058052084544f900013fd608004039a8050034685240f9767640f9094942b9e9000034083541f9095140b9c9000034091940f929054079040000140841099105000014e9031faa080940f90a03805228210a9b000140f9080040f9084d40f900013fd6c8364139f50300aac800003568e700f0e00315aa08bd41f900013fd680270036c84240b9a90240b9ca4a40b9ab0a40b90001094b41010b4b087c209b297c219b0001098b08d341f900013fd61f000071687280b909149f1a297d4093682608a9685e40f9094942b9e9000034083541f9095140b9c9000034091940f929054079040000141541099105000014e9031faa080940f90a03805235210a9b685240f9094942b9e9000034083541f9095140b9c9000034091940f929054079040000141641099105000014e9031faa080940f90a03805236210a9b680a40b9c800003468d500f0e3031f2a081d40f9170140f91f000014600240f908c8433968000037175002910d000014a8dc00b0620a40f90350029101028052087d44f900013fd6680a40b9f70300aa68000034e3031f2a0f000014600240f908c44339680030370088039107000014a8dc00b0620a40f903880391c1018052084544f900013fd6080040391f010071e3079f1a48da00b0e00315aae10316aae20317aa082d45f900013fd628fc60d3e9de00f02afc68d3604204f8e00313aa614e00b968420139288d43f96a46013900013fd608da00b0607640f9614244f8e3031f2a62c244f8081543f900013fd6",
+      "sha256": "122461fbd526408c21f9f7cd4f51de87198418cc578e5763b704fa6679ef3bea"
+    },
+    {
+      "label": "CBezier endpoint conditional setter",
+      "rva": "0x223a574",
+      "length": 344,
+      "bytesHex": "ff8301d1e2fb00a9fa6702a9f85f03a9f65704a9f44f05a908704139f503032af70302aaf30300aaf60301aa1440019149fc60d3e10300f91f01296ba000005468764139fa1e5892c8010034ba0100b4685240b91f01166bc1030054685a40b91f01176b61030054685640b9c9fe60d31f01096be8079f1aa802003615000014c8050034782a40f9795a40b9fa0000b5a84d01d0e0030091087d47f900013fd6f60300aaf703012adf02186b210100543f03176be100005408ff60d3c9fe60d31f01096be8079f1a4800003795020036e833403961324139e9374039ea0340f968720139eb0b40b91f01016b697601398a0200f98b0a00b9a0000054a84d01d0e00314aa089d47f900013fd6484001b0e00313aa08fd42f900013fd6f44f45a9f65744a9f85f43a9fa6742a9fe0b40f9ff830191c0035fd6a84d01d0e00314aa087d47f900013fd6f80300aaf90301aadafaffb5cfffff17",
+      "sha256": "6a2d94750be3db1b076e310b070a1dcb7c376355f719097e1b8853098513ffb7"
+    },
+    {
+      "label": "Whole ordinary CBezier constructor/rebuild",
+      "rva": "0x2239b0c",
+      "length": 1540,
+      "bytesHex": "ff4302d1fe1b00f9fc6f04a9fa6705a9f85f06a9f65707a9f44f08a9f30300aa0910433908e04239ff1300f9ff2b00b90905003428080034f4031f2af5031f2a197d805268e64239e80a0034774a40f9769a40b975c249f874a640b9685640f969b240b96ae242396a170034e9fe60d3aafe60d32d010a4bcb0080526c4640b908fd60d3ad050d0b4b7d0b1bad01080b2801080b4a05094b29010c4b4a010c0b6809084b6b5640b9ad010c4b4a050a0b08010c0b29751e534a791f53ac751e5308010b0b6a261129683210294601001468190034f4031f2af5031f2a177d805268e64239281c0034754a40f9749a40b969c249f868a640b96ae242398a240034684640b9aafe60d329fd60d36b5640b929010a4b4a01084b2905090b4a050a0b0801090b29010a4b6801084b69aa1029688200b92c0100146a224a296b2648296c4a40b9e0830091017d80520801094b695a40b94a010b4bab4d01f00a7d60b328010c4b699541f9ea1300f9ffa3042920013fd6a84d01f0e01300f9e12b00b9e0830091410b805208a541f900013fd6f40300aaf50301aa19fc60d368e6423968f5ff35682a40b9b84d01f0e0430091017d8052097d191b0a7d141b087d151b2a7d60b3095f41f9e81b00b9ea0b00f920013fd6ea274429683640b9eb2b40b96c364829297d081b4a7d081b687d081b6b4a40b99601000b2a7d60b309fc60d3b701090b095f41f97a01010be0030091017d8052ea0300f9e80b00b920013fd6682e40b90afc60d3ea020a0bd702000b5603010be0430091097d191b017d80520b7d141b577d60b3087d151b2b7d60b3095f41f9e81b00b9eb0b00f920013fd6ea274429683a40b9eb2b40b96c364a29297d081b4a7d081b687d081b6b5a40b99a01000b2a7d60b309fc60d3bb01090b095f41f97c01010be0030091017d8052ea0300f9e80b00b920013fd6683240b90afc60d36a030a0b097d191b0b7d141b9403010b087d151b5503000be0430091017d80522b7d60b3095f41f9557d60b3e81b00b9eb0b00f920013fd6ea274429683e40b9eb2b40b96c364a29297d081b4a7d081b687d081b6b5a40b92a7d60b3095f41f99801000b0cfc60d37a01010be0030091017d8052b9010c0bea0300f9e80b00b920013fd608fc60d34903010b2a03080b0803000b487d60b36ae24239eae8ff35ea02154b6b4240b9cd008052ac06174b4a050a0b4a01080be802080baf7e0d1b8c010b0bee020b4b4a010b4be809084b6f5240b98c050c0bce751e5308010b0b8b791f534a751e5308010f0b6c4a40b98d7e0d1b6b3a0d298b06164b682a0c29ce02090b68010c0bcb02144bad090e4bca020c4b6b050b0b0805080b6901090b6b5a40b929010c4bac010c0b4a751e5308791f5329751e538b010b0b682a0f296b260e297b0000146a224a296b2648296c4a40b9e0830091017d80520801094b695a40b94a010b4bab4d01f00a7d60b328010c4b699541f9ea1300f9ffa3042920013fd6a84d01f0e01300f9e12b00b9e0830091410b805208a541f900013fd6f40300aaf50301aa17fc60d368e6423928e4ff35682a40b9b64d01f0e0430091017d8052097d171b0a7d141b087d151b2a7d60b3c95e41f9e81b00b9ea0b00f920013fd6ea274429683640b9eb2b40b96c364829297d081b4a7d081b687d081b6b4a40b99801000b2a7d60b309fc60d3b901090bc95e41f97a01010be0030091017d8052ea0300f9e80b00b920013fd6682e40b90afc60d32a030a0b097d171b0b7d141b5403010b087d151b1503000be0430091017d80522b7d60b3c95e41f9557d60b3e81b00b9eb0b00f920013fd6ea274429683a40b9eb2b40b96c364a29297d081b4a7d081b687d081b6b5a40b92a7d60b3c95e41f99601000b0cfc60d37801010be0030091017d8052b7010c0bea0300f9e80b00b920013fd608fc60d3c902000bea02080b0803010b497d60b36ae24239cadbff356a4240b92901154b6b5240b90801144b2905090b6d4a40b9ac020a4b4a01090b6a010a4b0805080b8c050c0b8b020d4b29010c4bad01080b6b050b0b6a6200b908010b4b69b20c296c5a40b968ae0e2989010d4b697200b9f44f48a9f65747a9f85f46a9fa6745a9fc6f44a9fe1b40f9ff430291c0035fd6",
+      "sha256": "35585b811d328bb981fb931502f4608e68cf00fb83518516cf36873fd067acba"
+    },
+    {
+      "label": "Extra request immediate getter",
+      "rva": "0x2c59354",
+      "length": 136,
+      "bytesHex": "fe0f1ff8081840b9e1000034e8000035080840f909014b398901283700490a911700001488000034e0031f2afe0741f8c0035fd6080840f909fd4a392901003700350a910e000014e9f100b0021040f903490a91e00308aaa110805206000014e9f100b0021040f903350a91e00308aa010f8052294544f920013fd6080040391f010071e0079f1a",
+      "sha256": "e854cbbb2af5649f8e9281a1704f558ddb810356bf5b11f322ad1d9c90445fe6"
+    },
+    {
+      "label": "Extra request immediate copy",
+      "rva": "0x2c59a78",
+      "length": 88,
+      "bytesHex": "c80240f969f300d0e00314aae103182a1a6504a9297940f9c80240f91f410039c80240f91f450039c80240f91f2100b920013fd668f300d0c90240f90a000012e00314aae103182a087140f92a4d003900013fd668f300d0",
+      "sha256": "9a822ddc3ff1351afcd7fd63e47509c68ba0b57218e5bcbcf79941d2412ab294"
+    }
+  ],
+  "slots": {
+    "0x4a4aa58": "0x22cd690",
+    "0x4ae0718": "0x2f03f68",
+    "0x4a43628": "0x223a574",
+    "0x4a435f8": "0x2239b0c",
+    "0x4ac7140": "0x2c59614",
+    "0x4ac70f0": "0x2c59354"
+  },
+  "helpers": [
+    {
+      "path": "src/native-hou-yi-extra-motion.ts",
+      "sha256": "17d43220c71a18cfb44ab61dda5a8892c426dc7d2f25f6b5578f4b96867f9f5a"
+    }
+  ],
+  "contract": {
+    "birth": "Selectedleaf objectSpace0 andtranslation\u2212300,1700,0 useactualsourceActionactor0physicalposeatevententer throughpreviousboundSpawnObjectordinarybasis. ParentId omitted/default\u22121 differsA4queryparent0; noextraobjectfollowclaim. modifyScalingtrue doesnotalterboundpositionformula.",
+    "destination": "SelectedBezier destId1\u2192actualtargetphysicalprimaryposition. Omittedoffset94zero matchesfreshcanonicalzero and22cd690 returns targetpositiondirectly. UnlikeMove0basicdestination, noActorInfocollisionsizeXnear-surfaceoffset. 2f03f68 withselectedskipheightfalse addsvalidActorInfo+d8 andActorRoot380 to endpointY usingADDW32.",
+    "retarget": "DefaultFixEndfalse/noDistanceScale: onchangedtarget endpoint branch2f01ddc..2030 re-runs22cd690, addsheight, calls223a574 w3false; changedendpointreaches4a435f8=2239b0c, recomputingcontrolsfrom ORIGINALstart. Itdoesnotwritecontextduration6c there. KeepinitialXZchordduration while movingtarget changesend/curve.",
+    "arrival": "Existingkernelclocks: noaccelerationduration=int32(trunc(initialfloorSqrtXZ*1000/speed)); exactendpoint time is sampledwithoutparameterexhaustion. Strictrequested>duration setsflag; duration0 canflagatentry. ThisdoesnotproveacceptedHitTrigger callback, whichalsoownsblock/end/targetvalidity/updateconditions.",
+    "fanout": "Freshtypedwrappers a4b11s/a4b12s declare400ms andlocal0/100/200childrenEXPLICITimmediatetrue. A4HitTriggerDurationouterspawn alsoEXPLICITimmediatetrue, getter2c59354/88 readsDurationtemplate28d and2c59aa8..c4 copiesrequest13\u2192sharedcontext60/startup. Thus acceptedordinarywrapperinitialupdatecaninline0child, withfullcurrentFrameDelta perimmediatecallee, notovershoot. Normalmanagerfixedsnapshotexcludesfreshentriesuntilnextpass; callback/reentrancybranchadmissionremainscallerowned.",
+    "skin": "a4b12s3normalobject2/birthoffset\u22123001700requirescondition0false. Condition0true target3/offset0 alternative retainedseparately. Caller mustadmitactualFilterTargetType result; do notmergeorapplyboth."
+  },
+  "auditCorrection": {
+    "priorAnalysisOnly": "Suggested false immediate onS1extra wrapper children wasincorrect. Originaltypedrecords explicitly true forALLsix. Main A4B00 omittedfalse remainsdifferent andunchanged.",
+    "oldImmutableProofs": "No old artifact bytes changed; wrappers newly retained here."
+  },
+  "admission": {
+    "preparedEndpointAndHeight": true,
+    "typedWrapperAndLeafProfile": true,
+    "ordinaryRetargetKeepsInitialClock": true,
+    "wholeNativeExtraFlight": false
+  },
+  "emulation": {
+    "endpoint": "Wholeoriginal22cd690zero-offset +whole2f03f68height. Onlyactualphysicalgetterreplacedwithpreparedidentitypacket;validActorInfo/gen andcontextnotificationnull. No targetcalls.",
+    "bezier": "Existingimmutable348originalconstructor/evaluator/clockfixtures reused asdependency."
+  },
+  "limits": [
+    "NoGame/view/nativecalls/writes/hooks/UI.",
+    "Actualtarget/sourcegeneration,physicalselector/commoncell/height/root380/currentcondition remaincallerowned.",
+    "No actualcurrentheight/current0root380 defaultinvented; browsermayselectexplicitconfigured/noverticaleffectpolicy.",
+    "No guaranteedarrival/hit/death/targetremoval/callback/nativeframecadence; sourceactionlocalwindowsnotwallclock."
+  ]
+}

@@ -1,0 +1,1755 @@
+{
+  "schemaVersion": 1,
+  "sourceVersion": "official Android APK12.1.1.6",
+  "apkSha256": "1704febca36a0540b23780a7cf76bba5af9fff37f846444b4f8b55be11387e6f",
+  "heroActorInfoJoinSha256": "c9dfb498a05f5423d32b6fa2cb4bfe84fe2abdd00be333ea81f8a6e93ec4c340",
+  "scope": "Basic target search metrics; attack execution/start and hit distance remain separate unproved consumers.",
+  "skillSource": {
+    "key": "d98d347e2b0c0ac5",
+    "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+    "recordSize": 1088,
+    "fieldOffsets": {
+      "bImmediateUse": 137,
+      "bRangeAppointType": 216,
+      "iRangeRadius": 228,
+      "iMaxAttackDistance": 244,
+      "iGreaterAttackDistance": 248,
+      "iMaxSearchDistance": 252,
+      "iMaxSearchDistanceGrowthValue": 256,
+      "iMaxChaseDistance": 260,
+      "bSkillUseRule": 288,
+      "bSkillTargetRule": 289
+    },
+    "registeredOffsetsSha256": "ca4e94b8c900a8c1dd76772fd457d68498aaeeff4f0c4bafbe56600731f421da",
+    "nativeTable62EqualityLedger": "/reference/native-skills/energy-cost-profile.json"
+  },
+  "heroes": {
+    "142": {
+      "heroSource": {
+        "tableKey": "02cdbf7c50706834",
+        "sha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+        "row": 36,
+        "byteOffset": 34712,
+        "stride": 960
+      },
+      "basicSkill": {
+        "id": 14200,
+        "sourceRowIndex": 333,
+        "sourceByteOffset": 362456,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 6500,
+        "iGreaterAttackDistance": 8500,
+        "iMaxSearchDistance": 10000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 12500,
+        "bSkillUseRule": 1,
+        "bSkillTargetRule": 1
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/142-302cceb702fb5312.xml",
+        "sha256": "09de984dccb34adba575b08dbba01e81f4fd7bbe7e7dfbe4f574e9b40067333a",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 400,
+          "z": 400
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "166": {
+      "heroSource": {
+        "tableKey": "02cdbf7c50706834",
+        "sha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+        "row": 51,
+        "byteOffset": 49112,
+        "stride": 960
+      },
+      "basicSkill": {
+        "id": 16600,
+        "sourceRowIndex": 472,
+        "sourceByteOffset": 513688,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 2800,
+        "iGreaterAttackDistance": 4000,
+        "iMaxSearchDistance": 8500,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 12500,
+        "bSkillUseRule": 1,
+        "bSkillTargetRule": 1
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/166-509d47ee62b10830.xml",
+        "sha256": "e957ed632259546aa9b7cedafb7ab56ade538e0e46e4dfdf340994eeb3c32643",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 400,
+          "z": 400
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "169": {
+      "heroSource": {
+        "tableKey": "02cdbf7c50706834",
+        "sha256": "2120e789fbed0e185bf7a00a85dd01ca2d5b43459406e90aed4e0bb2ffffe627",
+        "row": 54,
+        "byteOffset": 51992,
+        "stride": 960
+      },
+      "basicSkill": {
+        "id": 16900,
+        "sourceRowIndex": 494,
+        "sourceByteOffset": 537624,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 8250,
+        "iGreaterAttackDistance": 9450,
+        "iMaxSearchDistance": 10000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 12500,
+        "bSkillUseRule": 1,
+        "bSkillTargetRule": 1
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/169-104f95ed6254c70a.xml",
+        "sha256": "1c94db478a9335ba91956dc1966ba639907976f0c05f7dbcb771df182c79d85a",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 500,
+          "y": 400,
+          "z": 400
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    }
+  },
+  "minions": {
+    "166000:1": {
+      "cfgId": 166000,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2060,
+      "basicSkill": {
+        "id": 10010,
+        "sourceRowIndex": 15,
+        "sourceByteOffset": 16472,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 1500,
+        "iGreaterAttackDistance": 1500,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 1,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/b410cdd566dcfcbf.xml",
+        "sha256": "eec3a02f7753e8c4813e88753a4fffed670994ade78fd20309b1d0a88a10c3b0",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660014:1": {
+      "cfgId": 1660014,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2081,
+      "basicSkill": {
+        "id": 10012,
+        "sourceRowIndex": 17,
+        "sourceByteOffset": 18648,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 7000,
+        "iGreaterAttackDistance": 7000,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/540657b206347710.xml",
+        "sha256": "aa943fa489a3220f367d3d7b5536681829e907be5ed915dfd76264894a0233bb",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660002:1": {
+      "cfgId": 1660002,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2063,
+      "basicSkill": {
+        "id": 10010,
+        "sourceRowIndex": 15,
+        "sourceByteOffset": 16472,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 1500,
+        "iGreaterAttackDistance": 1500,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 1,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/b410cdd566dcfcbf.xml",
+        "sha256": "eec3a02f7753e8c4813e88753a4fffed670994ade78fd20309b1d0a88a10c3b0",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "166001:1": {
+      "cfgId": 166001,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2072,
+      "basicSkill": {
+        "id": 10012,
+        "sourceRowIndex": 17,
+        "sourceByteOffset": 18648,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 7000,
+        "iGreaterAttackDistance": 7000,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/540657b206347710.xml",
+        "sha256": "aa943fa489a3220f367d3d7b5536681829e907be5ed915dfd76264894a0233bb",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "166002:1": {
+      "cfgId": 166002,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2084,
+      "basicSkill": {
+        "id": 10020,
+        "sourceRowIndex": 25,
+        "sourceByteOffset": 27352,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 7000,
+        "iGreaterAttackDistance": 7000,
+        "iMaxSearchDistance": 6500,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 1
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/ca5f70ffd80dd825.xml",
+        "sha256": "40984c0b8b8f8fc1388443c417b2129b3d80c505d7911ef2be67fd7745ac2923",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 500,
+          "y": 400,
+          "z": 400
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660025:1": {
+      "cfgId": 1660025,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2088,
+      "basicSkill": {
+        "id": 100145,
+        "sourceRowIndex": 2425,
+        "sourceByteOffset": 2638552,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 7000,
+        "iGreaterAttackDistance": 7000,
+        "iMaxSearchDistance": 6500,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 1
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/aaedda36b8bc5ffc.xml",
+        "sha256": "fae2b54ba996ce942f5587c14718ad3afb0d642fe53621c0e07e51249037b90c",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 500,
+          "y": 400,
+          "z": 400
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660000:1": {
+      "cfgId": 1660000,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2061,
+      "basicSkill": {
+        "id": 10010,
+        "sourceRowIndex": 15,
+        "sourceByteOffset": 16472,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 1500,
+        "iGreaterAttackDistance": 1500,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 1,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/bfb7c9938dae0b0c.xml",
+        "sha256": "6ea8cac03dd8353df9490b3d251bb9182af4557a61b53886bf1496d5a7d7177c",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660012:1": {
+      "cfgId": 1660012,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2073,
+      "basicSkill": {
+        "id": 100121,
+        "sourceRowIndex": 1996,
+        "sourceByteOffset": 2171800,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 6000,
+        "iGreaterAttackDistance": 6000,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/5fee3998adbbefd3.xml",
+        "sha256": "42291412f71724a44310e5ece3841792200ef2f5c4d0fd05c79165be3a83dd6b",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "166100:1": {
+      "cfgId": 166100,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2065,
+      "basicSkill": {
+        "id": 10010,
+        "sourceRowIndex": 15,
+        "sourceByteOffset": 16472,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 1500,
+        "iGreaterAttackDistance": 1500,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 1,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/bfb7c9938dae0b0c.xml",
+        "sha256": "6ea8cac03dd8353df9490b3d251bb9182af4557a61b53886bf1496d5a7d7177c",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660016:1": {
+      "cfgId": 1660016,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2074,
+      "basicSkill": {
+        "id": 10012,
+        "sourceRowIndex": 17,
+        "sourceByteOffset": 18648,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 7000,
+        "iGreaterAttackDistance": 7000,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/5fee3998adbbefd3.xml",
+        "sha256": "42291412f71724a44310e5ece3841792200ef2f5c4d0fd05c79165be3a83dd6b",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660021:1": {
+      "cfgId": 1660021,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2085,
+      "basicSkill": {
+        "id": 10020,
+        "sourceRowIndex": 25,
+        "sourceByteOffset": 27352,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 7000,
+        "iGreaterAttackDistance": 7000,
+        "iMaxSearchDistance": 6500,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 1
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/ca5f70ffd80dd825.xml",
+        "sha256": "40984c0b8b8f8fc1388443c417b2129b3d80c505d7911ef2be67fd7745ac2923",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 500,
+          "y": 400,
+          "z": 400
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660026:1": {
+      "cfgId": 1660026,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2089,
+      "basicSkill": {
+        "id": 1001451,
+        "sourceRowIndex": 2426,
+        "sourceByteOffset": 2639640,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 7000,
+        "iGreaterAttackDistance": 7000,
+        "iMaxSearchDistance": 6500,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 1
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/aaedda36b8bc5ffc.xml",
+        "sha256": "fae2b54ba996ce942f5587c14718ad3afb0d642fe53621c0e07e51249037b90c",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 500,
+          "y": 400,
+          "z": 400
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "16600010:1": {
+      "cfgId": 16600010,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2062,
+      "basicSkill": {
+        "id": 10010,
+        "sourceRowIndex": 15,
+        "sourceByteOffset": 16472,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 1500,
+        "iGreaterAttackDistance": 1500,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 1,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/a65fce64349259cf.xml",
+        "sha256": "43a7d03e49e523fa695a8af935ec1cfd4db2a774238e3329d4b5755acc997cac",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660013:1": {
+      "cfgId": 1660013,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2080,
+      "basicSkill": {
+        "id": 10012,
+        "sourceRowIndex": 17,
+        "sourceByteOffset": 18648,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 7000,
+        "iGreaterAttackDistance": 7000,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/881fb3e9dad4439c.xml",
+        "sha256": "fa4f165a6dfc63d6c4fef7cbabff64680f9121eb417a2b7416ba0e75a6e666ff",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660003:1": {
+      "cfgId": 1660003,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2064,
+      "basicSkill": {
+        "id": 10010,
+        "sourceRowIndex": 15,
+        "sourceByteOffset": 16472,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 1500,
+        "iGreaterAttackDistance": 1500,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 1,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/a65fce64349259cf.xml",
+        "sha256": "43a7d03e49e523fa695a8af935ec1cfd4db2a774238e3329d4b5755acc997cac",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660018:1": {
+      "cfgId": 1660018,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2083,
+      "basicSkill": {
+        "id": 10012,
+        "sourceRowIndex": 17,
+        "sourceByteOffset": 18648,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 7000,
+        "iGreaterAttackDistance": 7000,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/881fb3e9dad4439c.xml",
+        "sha256": "fa4f165a6dfc63d6c4fef7cbabff64680f9121eb417a2b7416ba0e75a6e666ff",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "166003:1": {
+      "cfgId": 166003,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2066,
+      "basicSkill": {
+        "id": 10010,
+        "sourceRowIndex": 15,
+        "sourceByteOffset": 16472,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 1500,
+        "iGreaterAttackDistance": 1500,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 1,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/1a3d6007680b5c70.xml",
+        "sha256": "24ac608e2ad7d6fdaa09cbdf61fa82b8055d01c13c7bebdf4d8ad31c6edc12d4",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660043:1": {
+      "cfgId": 1660043,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2079,
+      "basicSkill": {
+        "id": 10012,
+        "sourceRowIndex": 17,
+        "sourceByteOffset": 18648,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 7000,
+        "iGreaterAttackDistance": 7000,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/1a355733a8b1c50d.xml",
+        "sha256": "fdf286a2548cbb089c2b7b2d8f290ea30699fff4372abe8b4a0bf58fdabf8db1",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660032:1": {
+      "cfgId": 1660032,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2069,
+      "basicSkill": {
+        "id": 10010,
+        "sourceRowIndex": 15,
+        "sourceByteOffset": 16472,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 1500,
+        "iGreaterAttackDistance": 1500,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 1,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/1a3d6007680b5c70.xml",
+        "sha256": "24ac608e2ad7d6fdaa09cbdf61fa82b8055d01c13c7bebdf4d8ad31c6edc12d4",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "166004:1": {
+      "cfgId": 166004,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2075,
+      "basicSkill": {
+        "id": 10012,
+        "sourceRowIndex": 17,
+        "sourceByteOffset": 18648,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 7000,
+        "iGreaterAttackDistance": 7000,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/1a355733a8b1c50d.xml",
+        "sha256": "fdf286a2548cbb089c2b7b2d8f290ea30699fff4372abe8b4a0bf58fdabf8db1",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "166005:1": {
+      "cfgId": 166005,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2086,
+      "basicSkill": {
+        "id": 10020,
+        "sourceRowIndex": 25,
+        "sourceByteOffset": 27352,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 7000,
+        "iGreaterAttackDistance": 7000,
+        "iMaxSearchDistance": 6500,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 1
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/eaf9ab5478b19dda.xml",
+        "sha256": "0f0dcc0863bd54fd3c520212bac82808ba0f5d5a14011e387885f6bce0e6a6c2",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 500,
+          "y": 400,
+          "z": 400
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660027:1": {
+      "cfgId": 1660027,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2090,
+      "basicSkill": {
+        "id": 100145,
+        "sourceRowIndex": 2425,
+        "sourceByteOffset": 2638552,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 7000,
+        "iGreaterAttackDistance": 7000,
+        "iMaxSearchDistance": 6500,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 1
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/8ad858eb18141cae.xml",
+        "sha256": "fa7f94fbec29fcf51ce097cbf5a3bc4ff28a0b5deb42b58a76385c7f3c1c14de",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 500,
+          "y": 400,
+          "z": 400
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660030:1": {
+      "cfgId": 1660030,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2067,
+      "basicSkill": {
+        "id": 10010,
+        "sourceRowIndex": 15,
+        "sourceByteOffset": 16472,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 1500,
+        "iGreaterAttackDistance": 1500,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 1,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/9122606c239977b0.xml",
+        "sha256": "877f24e1df4fda2a89036f9260244748fb45fa3805768afcd8729a550e606caf",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660041:1": {
+      "cfgId": 1660041,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2076,
+      "basicSkill": {
+        "id": 100121,
+        "sourceRowIndex": 1996,
+        "sourceByteOffset": 2171800,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 6000,
+        "iGreaterAttackDistance": 6000,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/911a5798a3cbacec.xml",
+        "sha256": "3d7091518f69eb3f43449fa207fc6ec1e21262bf800044b9e3a53375d8b3fc26",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "166103:1": {
+      "cfgId": 166103,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2071,
+      "basicSkill": {
+        "id": 10010,
+        "sourceRowIndex": 15,
+        "sourceByteOffset": 16472,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 1500,
+        "iGreaterAttackDistance": 1500,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 1,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/9122606c239977b0.xml",
+        "sha256": "877f24e1df4fda2a89036f9260244748fb45fa3805768afcd8729a550e606caf",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660046:1": {
+      "cfgId": 1660046,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2077,
+      "basicSkill": {
+        "id": 10012,
+        "sourceRowIndex": 17,
+        "sourceByteOffset": 18648,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 7000,
+        "iGreaterAttackDistance": 7000,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/911a5798a3cbacec.xml",
+        "sha256": "3d7091518f69eb3f43449fa207fc6ec1e21262bf800044b9e3a53375d8b3fc26",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660051:1": {
+      "cfgId": 1660051,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2087,
+      "basicSkill": {
+        "id": 10020,
+        "sourceRowIndex": 25,
+        "sourceByteOffset": 27352,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 7000,
+        "iGreaterAttackDistance": 7000,
+        "iMaxSearchDistance": 6500,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 1
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/eaf9ab5478b19dda.xml",
+        "sha256": "0f0dcc0863bd54fd3c520212bac82808ba0f5d5a14011e387885f6bce0e6a6c2",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 500,
+          "y": 400,
+          "z": 400
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660028:1": {
+      "cfgId": 1660028,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2091,
+      "basicSkill": {
+        "id": 1001451,
+        "sourceRowIndex": 2426,
+        "sourceByteOffset": 2639640,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 7000,
+        "iGreaterAttackDistance": 7000,
+        "iMaxSearchDistance": 6500,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 1
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/8ad858eb18141cae.xml",
+        "sha256": "fa7f94fbec29fcf51ce097cbf5a3bc4ff28a0b5deb42b58a76385c7f3c1c14de",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 500,
+          "y": 400,
+          "z": 400
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660031:1": {
+      "cfgId": 1660031,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2068,
+      "basicSkill": {
+        "id": 10010,
+        "sourceRowIndex": 15,
+        "sourceByteOffset": 16472,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 1500,
+        "iGreaterAttackDistance": 1500,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 1,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/083ae7347a663778.xml",
+        "sha256": "8345f9961177af5b8f9c85b3fe26fe7091a6ee2579072f08be03cb902ca4cf4f",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660042:1": {
+      "cfgId": 1660042,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2078,
+      "basicSkill": {
+        "id": 10012,
+        "sourceRowIndex": 17,
+        "sourceByteOffset": 18648,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 7000,
+        "iGreaterAttackDistance": 7000,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 0,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/06621ee1f4fd55ce.xml",
+        "sha256": "7794439223e2c2057caaf7d2f62a670ce792603019d7e109f46b9ea31ef294b1",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    },
+    "1660033:1": {
+      "cfgId": 1660033,
+      "difficulty": 1,
+      "monsterSourceRowIndex": 2070,
+      "basicSkill": {
+        "id": 10010,
+        "sourceRowIndex": 15,
+        "sourceByteOffset": 16472,
+        "bImmediateUse": 0,
+        "bRangeAppointType": 1,
+        "iRangeRadius": 0,
+        "iMaxAttackDistance": 1500,
+        "iGreaterAttackDistance": 1500,
+        "iMaxSearchDistance": 15000,
+        "iMaxSearchDistanceGrowthValue": 0,
+        "iMaxChaseDistance": 0,
+        "bSkillUseRule": 1,
+        "bSkillTargetRule": 0
+      },
+      "actorInfo": {
+        "path": "/reference/native-actorinfo/083ae7347a663778.xml",
+        "sha256": "8345f9961177af5b8f9c85b3fe26fe7091a6ee2579072f08be03cb902ca4cf4f",
+        "collisionType": 2,
+        "sourceEnum": "Sphere",
+        "iCollisionCenter": {
+          "x": 0,
+          "y": 200,
+          "z": 0
+        },
+        "iCollisionSize": {
+          "x": 400,
+          "y": 600,
+          "z": 600
+        },
+        "geometryQualification": "Raw source center/size; exact ActorInfo\u2192sphere radius/center initialization remains unproved. Do not silently interpret size.x as radius or diameter."
+      }
+    }
+  },
+  "nativeConsumers": {
+    "commonSearcherRva": "0x2209fa0",
+    "getRangeChain": [
+      "0x358add0 validates actor skill component at+0x170",
+      "0x36877a8 maps requestedslot<16 to handle at SkillComponent+c0+24*slot; uses valid slot+1e0 override config or slot+e0 base config, requiring config+88 DataRef valid. 0x36878bc reads returned config+88 rawrowpointer then raw+f4.",
+      "With bypassflagfalse, adds per-slot extension from SkillComponent+0x5c8 map; invalidslot returns100.",
+      "Common searcher passes requestedslot0 and bypassflagfalse, then supplies returned integer directly as target-selector range."
+    ],
+    "configInstallLedger": {
+      "path": "/reference/native-combat/basic-attack-cooldown.json",
+      "sha256": "ac50fe8fb8bdc5b193d344348d4e732de0dcc037cd0b90cdb8fae1871d828fa9",
+      "field": "currentSlotConfigInstaller",
+      "qualification": "Exact ordinary table62 source row\u2192config+88 DataRef\u2192Slot+e0 proved by separate consumer ledger; slot+1e0 override is a qualified dynamic path."
+    },
+    "broadphase": {
+      "rva": "0x35c57c0",
+      "operation": "Grid query bounds use packed X/Z plus/minus incoming integer range, without range normalization; broadphase alone does not establish final eligibility."
+    },
+    "inclusion": {
+      "rva": "0x3728c50",
+      "operation": "Read both actor transforms virtual0x90, X at0/Z at8; return unsigned(square(int32(limit))) >= unsigned(int64(dx)*dx+int64(dz)*dz), so equality passes.",
+      "scope": "Exact center-distance predicate called by target filter0x36f1b78 via slot4b3c2b8. Argument binding is proved: selector36f3c7c/sp+38 points to maxAttackRange slotsp+2ac; visitor2b129cc incoming+38\u2192local+c0\u2192callback outgoing+8; wrapper36f20a4 preserves it; targetfilter36f1d50 loads it at frame+78 then passesw2 into predicate3728c50."
+    },
+    "attackStartBoundary": {
+      "status": "controller range gate located; selected context flags/profile chain still qualified",
+      "moveToCommonAttackNode": {
+        "sourceClass": "MoveToCommonAttackTargetWithRangeNodeRuntime",
+        "constructorRva": "0x277672c",
+        "vtableRva": "0x4640b28",
+        "methodRva": "0x2775f88",
+        "formula": "27764f4 obtains slot0 configured max distance;2776508..18 adds target ActorRoot+158 controller virtualf0;277655c..74 compares X/Z distance squared against the squared sum, inclusive. Outside branch calls owner controller virtual1e0 with target position and returns flow2; inside branch returns flow0.",
+        "targetValueConsumer": "Hero/Monster controller virtualf0\u2192358af48\u2192358ae9c selects contained collision handle from Physics::Entity atActorRoot+2f0. For a VCollisionSphere, its virtuala8 is the effective radius getter, proved through actual slot4b50d00. Missing handle returns0.",
+        "qualification": "Proves inclusive configuredRange+targetEffectiveSphereRadius move threshold when contained shape isSphere. Selected ActorInfo\u2192component/shape assignment and selected ordinary blueprint-node execution remain unbound; this node alone does not prove attack commit or hit reach."
+      },
+      "defaultMode": "Exact DefaultAttackMode factory reaches constructor2fc666c and vtable4772360. Method2fc5da0 obtains configured slot0 range and tests3728c50, then changes target through4aeb1d0\u21922fc65dc. This setter stores targetID+1f0 and calls virtualc8\u21922fc62d4, which emits an event. These operations establish target intent, not the actual cast-start condition.",
+      "skillComponent": "Bounded3689814 method obtains slot config and builds a command through4ae8a80\u21922f90a50; no final execution-distance claim is made from this command construction.",
+      "rejectedCandidate": "Controller3588c00 region includes a range predicate35890fc\u21923728c50 before replacing a command target handle, conditional on raw skill flags+d8/+120. This is not identified as ordinary attack execution. AttackState2cf9e50 reads a separate profile+d8 and includes a distance gate; its profile identity/ordinary-path selection are unbound.",
+      "integrationRule": "Keep search radius separate from attack-start/hit distance until the actual execution caller and selected branch are proved.",
+      "physicsEntity": {
+        "sourceClass": "Physics::Entity",
+        "descriptorPointer": "0x7373c12150",
+        "constructorRva": "0x392bd2c",
+        "vtableRva": "0x48ff570",
+        "factory": "descriptor+160\u219239b8874\u21924b6c100\u219239b87bc\u2192initializer\u2192392bd2c; ActorRoot387b944\u219235c79b0 installs selected returned handle atActorRoot+2f0.",
+        "correction": "The earlier exploratory ShapeWrapper family label was unproved and incorrect; this object is named Physics::Entity."
+      },
+      "sphereBinding": {
+        "effectiveRadiusVirtual": "VCollisionSphere vtable48f3198+a8\u21923888cbc\u2192actual slot4b50d00\u21923888c9c; returns+88 afterupdate.",
+        "update": "3888c9c\u21924b505f8\u21923884edc; dirty update calls spherevirtual180\u2192388aa78\u2192actual4b50f40\u2192388aa38, which copies84\u219288 then performs transform/synchronization work.",
+        "sourceFactory": {
+          "class": "SCollisionComponent",
+          "schemaSha256": "1dd84182a478955cc3893bd2d977f0a370a4fd1b2789ddbf465cf58b69d86685",
+          "fieldOffsets": {
+            "shapeType": 44,
+            "Pos": 48,
+            "Size": 60,
+            "Size2": 72
+          },
+          "createShapeRva": "0x2ca0e8c",
+          "case2": "Reads shapeType+2c==2; factory4b6cca8\u219239cab14 is exact registered VCollisionSphere allocator. CopiesPos+30..38\u2192sphere+38..40 and writesSize.x+3c\u2192radius+84 at2ca1100..1114, no division.",
+          "sourceNameProof": "Retained passive assert literals identify Framework/src/Collision/SCollisionComponent.cpp and CreateShape.",
+          "qualification": "This proves component-to-sphere initialization, not selected ActorInfo\u2192SCollisionComponent or direct selected actor\u2192sphere assignment."
+        }
+      },
+      "controllerRangeGate": {
+        "slotGateRva": "0x2faaeac",
+        "componentGateRva": "0x36852d8",
+        "callChain": "controller358f274..2ac\u21924b35988\u219236852d8\u21924ae9dd8\u21922faaeac; false result tries fallback4ae9de8\u21922fab83c; bothfalse returnfalse.",
+        "successContinuation": "358f2b0 calls4b35b28\u219236864c4\u21924b35e88\u21923688b1c. It selects command+54 slot, validates handle/config, stores a context sequence+188 and activeflag+1aa and dispatches its source continuation. This links range evaluation to request acceptance; no hit is observed.",
+        "selectedInputBranch": "Ordinary config installer2d2b558 copies raw+d8 bRangeAppointType\u2192config+a8 at2d2b5dc..5e0; all9 selected basic rows have1. The slotgate uses config+a8 to reach the target-range branch.",
+        "formula": "In main target-range branch,2fab28c obtains effective max range including native slotextension. If context+ee iszero, scales range by integer12000/10000. Adds target effective radius via controllerf0 or Entity collisionhandle.a8 (2fab694..69c). For slot0, adds per-target map value fromSkillComponent+500 via368c0a0 (missingkey0), interpreting returned32bit value unsigned at2fab6c4. Compares center X/Z squared distance inclusively at2fab6fc..700.",
+        "flagsAndLimits": [
+          "Context+ea can bypass slot0 range; helper2fac3c8 via4ae9ed8 can accept early.",
+          "Normal pooled SGSkill::SkillUseParam reset sets+ee=0, selecting20percent allowance unless later overridden; its semantic source name remains unbound.",
+          "Applicability helper2fac320 and target/team/state rules remain additional gates.",
+          "Fallback2fab83c can modify or accept a target after initial range gate fails; selected ordinary fallback behavior remains qualified.",
+          "No final numeric attack-start distance is exported until actor geometry and context initialization are bound."
+        ],
+        "separateDirectRoute": "SkillComponent3689814 normal non-immediate branch calls derived controller virtual2e0 then36864c4 directly at3689e94..ac. Hero virtual2e0 resolves35a605c; Monster resolves3598104. No general requirement that every skill execution traverses controller358f274 range gate is claimed. Selecting the ordinary basic input/AI route remains required."
+      },
+      "skillParameterIdentity": {
+        "class": "SGSkill::SkillUseParam",
+        "descriptorPointer": "0x7373c29990",
+        "factory": "descriptor+160\u219239c1ca8\u2192slot4b6c710\u219239c1bf0; exact same pool used bySkillComponent3689bfc..c08",
+        "constructor": "2f90dd8\u21922f90bd4; installs476ded8",
+        "normalPoolInitialization": "Builder3689c04 passesowner/context0. Allocator39c1bf0\u219239b4d0c\u2192451b514 passes0 to spawn hook, which invokes parameter virtual28\u21922f90830\u2192actual slot4ae8a20\u21922f90570. It writes+ea=0 at2f905ec and+ee=0 at2f90760. Builder2f90a50 also resets+ea=0.",
+        "selectedBasicConfig": "All9 selected source basics raw+89 bImmediateUse==0, asserted from original bytes.",
+        "limits": [
+          "Builder3689d78 can overwrite+ea with its incoming stackbool. Selected caller argument remains unbound.",
+          "Only immediate-use raw+89!=0 branch sets+ee=1 at3689df0. The selected9 basics use0, so this local builder does not set+ee; later request/copy overrides remain possible.",
+          "Semantic source names of private flags+ea/+ee are unproved; offsets and code effects are retained."
+        ]
+      }
+    },
+    "otherPredicate": "0x3728aa8/0x3728dc4 uses source forward vector and delta; it is a directional predicate, not a sphere-radius adjustment.",
+    "sphere": {
+      "sourceClass": "VCollisionSphere",
+      "descriptorPointer": "0x7373c2f2d0",
+      "actualConstructorRva": "0x3888a20",
+      "actualVtableRva": "0x48f3198",
+      "constructor": "Default500 copied to private fields+0x84/+0x88. Bounds routine0x3888cc8 uses+0x84 as radius: lower=center\u2212radius and width=2*radius.",
+      "effectiveBoundGetter": "virtual0xa8\u21920x3888cbc\u2192actual slot4b50d00\u21920x3888c9c calls update3884edc then returns+0x88. virtual0xa0\u21923888c90\u21924b50cf0\u21923888c88 returns source shape type2. Previous fall-through mapping corrected by actual trampoline-pointer read.",
+      "qualification": "This proves private radius field use, not that selected ActorInfo size.x initializes it; default500 is not exported as selected radius."
+    }
+  },
+  "captures": [
+    {
+      "name": "attack-search-common-method-region",
+      "address": "0x72fd0cff94",
+      "length": 8192,
+      "sha256": "431d75a878bd07ad3f7cb1aa551293998f72c8a66abb50f03ee401e855aad668"
+    },
+    {
+      "name": "attack-range-a-body",
+      "address": "0x72fe450dd0",
+      "length": 1500,
+      "sha256": "aba5bf316f2a58da870b91c447ac57591d4040e93e08f289851ccfcc8a9804f2"
+    },
+    {
+      "name": "attack-range-skill-base",
+      "address": "0x72fe54d8bc",
+      "length": 1800,
+      "sha256": "d0aaa5d02a74b68335c78bef508cda82e7a432a1b09f4c3c6f528d211ca07ff4"
+    },
+    {
+      "name": "attack-skill-config-getter",
+      "address": "0x72fe54d7a8",
+      "length": 1800,
+      "sha256": "ee62de4feee46228d285b3382abd9b29d9b27a300aba9563f7a67d2ee071ef2e"
+    },
+    {
+      "name": "attack-inclusion-query",
+      "address": "0x72fe48b7c0",
+      "length": 6000,
+      "sha256": "63ffe41ef03043c733ebb9d93a459b0a6603028e9d1a02ce507bd3e9f57641a7"
+    },
+    {
+      "name": "attack-target-filter-core",
+      "address": "0x72fe5b7b78",
+      "length": 7000,
+      "sha256": "9c7bd7ce893d11937565ab371cd6ddc8f777950d5ca70a55d0aec6faf493c141"
+    },
+    {
+      "name": "attack-distance-a",
+      "address": "0x72fe5eec50",
+      "length": 2200,
+      "sha256": "ce7a3613f20f2e07ea4fd26680d20061cb0a2a373d202548d2c5e8a9f9225587"
+    },
+    {
+      "name": "attack-distance-b",
+      "address": "0x72fe5eeaa8",
+      "length": 2200,
+      "sha256": "dede0a455d802cd4aa6ffdd656695cd61e24f0d6712d8d3774dd67d0f30e4f84"
+    },
+    {
+      "name": "attack-generic-query-visitor",
+      "address": "0x72fd9d89cc",
+      "length": 20480,
+      "sha256": "7b6215a2b557d0e51110307ba7435e16f859584175f49ce2f1c5f7abb88817ea"
+    },
+    {
+      "name": "attack-sphere-functor-method-0",
+      "address": "0x72fe74ea20",
+      "length": 1000,
+      "sha256": "62b8514fbee1b0d151ae620fe8f4da6b114de5e34bbff8f34d107db7c304911e"
+    },
+    {
+      "name": "attack-sphere-actual-vtable",
+      "address": "0x72ff7b9198",
+      "length": 384,
+      "sha256": "151880fe11f7ac79c353f46e0498b585bf097fdc8066a08374d1d45336386595"
+    },
+    {
+      "name": "attack-sphere-method-region",
+      "address": "0x72fe74ead4",
+      "length": 16384,
+      "sha256": "0fc15763d28f97b8de46dd5bca6a806e9b15fd595be8649e1cb0f173086fc39a"
+    },
+    {
+      "name": "attack-default-mode-region",
+      "address": "0x72fde89100",
+      "length": 24576,
+      "sha256": "97d2e1db9f04cabc2bf05a12b2b307061b2ee292f381834eab07180de04e86e2"
+    },
+    {
+      "name": "attack-default-target-setter",
+      "address": "0x72fde8c5dc",
+      "length": 2500,
+      "sha256": "a7c0018cadb6f289023ece1c900ca529ab49305bcf3795bbe7179a9ff5368da5"
+    },
+    {
+      "name": "attack-controller-start-gate",
+      "address": "0x72fe44ec00",
+      "length": 5120,
+      "sha256": "ea1eccb32b505609170fb83bd8bd6eccf01f20b826704dd651c77cdddc6428c9"
+    },
+    {
+      "name": "attack-skill-start-candidate",
+      "address": "0x72fde45c00",
+      "length": 6144,
+      "sha256": "a4a17105c7b3f04a367a7c6cd8f3fcdc2c7e87a982380f5df4f4c210d3b73464"
+    },
+    {
+      "name": "attack-state-start-candidate",
+      "address": "0x72fdbc3f00",
+      "length": 5120,
+      "sha256": "e2613a809a8af4cc08aa86839084900459cd23847cfb11a0c9becc253bdadeb1"
+    },
+    {
+      "name": "attack-move-range-node-methods",
+      "address": "0x72fd63b8c0",
+      "length": 4352,
+      "sha256": "247065d314a2942bcf1162c7c1abdbfe4044076be2a1b3d0e66533f57041a2a3"
+    },
+    {
+      "name": "attack-move-range-node-vtable",
+      "address": "0x72ff506b28",
+      "length": 320,
+      "sha256": "bead09048b590d45e2db06df2f265306738aead1dd207a53e6dd3f9378af0a61"
+    },
+    {
+      "name": "attack-controller-virtualf0",
+      "address": "0x72fe450f48",
+      "length": 1500,
+      "sha256": "42602d7d1fb518d9f1436d1bd8a346c6bfa8ef1608e1a67bed62097daee447fb"
+    },
+    {
+      "name": "attack-base-radius-slot-body",
+      "address": "0x72fe450e9c",
+      "length": 650,
+      "sha256": "819347d43e6ca1e0e09d9b7ef952258079d6d0b7c18c5beff0a38d24dce829d0"
+    },
+    {
+      "name": "attack-hero-radius-virtual-body",
+      "address": "0x72fe450f48",
+      "length": 650,
+      "sha256": "55ed0de9eb7ac741f377001df472e0acddf0acf8cac1bec8c2b450fbb6066ad8"
+    },
+    {
+      "name": "attack-monster-radius-virtual-body",
+      "address": "0x72fe450f48",
+      "length": 650,
+      "sha256": "55ed0de9eb7ac741f377001df472e0acddf0acf8cac1bec8c2b450fbb6066ad8"
+    },
+    {
+      "name": "attack-physics-position-actual90",
+      "address": "0x72fe761244",
+      "length": 1400,
+      "sha256": "82d9aacee58b5c498d94acf0af663bbb9a80096e27e616b7f2cec2b73046ac24"
+    },
+    {
+      "name": "attack-physics-position-world",
+      "address": "0x72fe760a5c",
+      "length": 600,
+      "sha256": "fff67636384f8ad39b5bc6ebb95d625abdb22a150b6075d5a55096bf06aaa230"
+    },
+    {
+      "name": "attack-sphere-bound-a8-actual",
+      "address": "0x72fe74ec9c",
+      "length": 800,
+      "sha256": "9c25d185f86378d23d7fccc6661900fd16375de5270dc8966dd9524b4752f76a"
+    },
+    {
+      "name": "attack-sphere-update-bridge",
+      "address": "0x72fe74aedc",
+      "length": 1400,
+      "sha256": "d96f058e28d547701865194e08570d2fbe2498cf219232adee953f26eb67d94d"
+    },
+    {
+      "name": "attack-sphere-update-virtual180",
+      "address": "0x72fe750a78",
+      "length": 140,
+      "sha256": "aca1c7086a5a83389eefaacef35c24c07f6a1db95e9b09104c14a8a52dcf7bb9"
+    },
+    {
+      "name": "attack-sphere-update-virtual180-actual",
+      "address": "0x72fe750a38",
+      "length": 500,
+      "sha256": "ed19dd680bbb6d6708869cb7c68faa379260b1aa9c0e2747edbf24f2dd12e14b"
+    },
+    {
+      "name": "attack-component-create-shape",
+      "address": "0x72fdb66e8c",
+      "length": 1536,
+      "sha256": "5bdad065c52a2bd5571018039df1180bef53884d70394a5b1025badb0996962a"
+    },
+    {
+      "name": "attack-physics-entity-actual-ctor",
+      "address": "0x72fe7f1d2c",
+      "length": 1400,
+      "sha256": "d8815d286ec7ae5425aa3457f995f34cc18c974da9ceca26942e973070b2a96f"
+    },
+    {
+      "name": "attack-skill-slot-range-gate",
+      "address": "0x72fde70eac",
+      "length": 2368,
+      "sha256": "a73e612bd86cef89afd3313570e6d4bf531224dd00e4cd80951235c8b9b49664"
+    },
+    {
+      "name": "attack-skill-gate-applicability",
+      "address": "0x72fde72320",
+      "length": 1400,
+      "sha256": "ec000b0bcbc8a5d2e0bc9fb31b3bd630ffc008edaf079d5c26d2d4da421e3ebe"
+    },
+    {
+      "name": "attack-skill-range-basic-padding",
+      "address": "0x72fe5520a0",
+      "length": 1400,
+      "sha256": "cf8c5e08552bec910c0a77ded53f908352abfa369d3fc9535d4318484ad738a0"
+    },
+    {
+      "name": "attack-controller-commit-region",
+      "address": "0x72fe454f80",
+      "length": 4096,
+      "sha256": "1bff76bcb62bb62e2aa57ad81ba7ff3b5982d603d456e4d9ffd094b48be91490"
+    },
+    {
+      "name": "attack-slot-commit-target",
+      "address": "0x72fe54c4c4",
+      "length": 9216,
+      "sha256": "611884294e1b5eba42faea08ed66c56d8ce191dc2064499faf2854f8d6333345"
+    },
+    {
+      "name": "attack-final-execute",
+      "address": "0x72fe54eb1c",
+      "length": 8192,
+      "sha256": "f23bbfef8dc5a30b6f9f3a77ca9d7df104e9330f80d79c715d8d6bee95dd68db"
+    },
+    {
+      "name": "attack-sphere-bound-a8-actual-slot",
+      "address": "0x72ffa16d00",
+      "length": 8,
+      "sha256": "4267a15c7735e76f629d6ce434601c94e7544406eae8f8b94e65c1b0b62ae412"
+    },
+    {
+      "name": "attack-sphere-update-virtual180-actual-slot",
+      "address": "0x72ffa16f40",
+      "length": 8,
+      "sha256": "f7fdf78a72f41273a3b3cbacf56176377633ca931b5f8d810a26e3146c2371f2"
+    },
+    {
+      "name": "attack-param-pool-initializer-pair",
+      "address": "0x72ff8a8d90",
+      "length": 16,
+      "sha256": "ac7b088f859da764f54728e1bfb98c00f61a3b3499a10bb79455880b198fed18"
+    },
+    {
+      "name": "attack-param-pool-allocate",
+      "address": "0x72fe87ad0c",
+      "length": 2400,
+      "sha256": "f5289692aff2c4dc71682731506946a19ced4b39e2d21aa08235ac6c8bcd44db"
+    },
+    {
+      "name": "attack-param-pool-spawn-hook",
+      "address": "0x72ff3e1514",
+      "length": 500,
+      "sha256": "f31809b89b6b8875d35adfd1675be626b79cb308840c660a6d0c456209109c88"
+    },
+    {
+      "name": "attack-param-clear-slot",
+      "address": "0x72ff9aea20",
+      "length": 8,
+      "sha256": "3c1a6582cab38879810de9180a3db2aaaa324a7faea059bc1993f0667a831703"
+    },
+    {
+      "name": "attack-param-clear-body",
+      "address": "0x72fde56570",
+      "length": 900,
+      "sha256": "c3c15923893477a99f71e2aba095bba8bf11fc22f2c8842bd2e01a55fc09af41"
+    },
+    {
+      "name": "attack-skillcommand-build",
+      "address": "0x72fde56a50",
+      "length": 2500,
+      "sha256": "0fecac59eac1e08f7759440603e78a1f2c0c5dfb7ef1d3baf598234c09c66817"
+    },
+    {
+      "name": "attack-skill-use-param-factory",
+      "address": "0x72fe887ca8",
+      "length": 100,
+      "sha256": "26d43803bbcc843db1b53b2e2fc20549e286b593d4cf6ea00c16459963c7b163"
+    },
+    {
+      "name": "attack-skill-use-param-allocator",
+      "address": "0x72fe887bf0",
+      "length": 300,
+      "sha256": "4ec08e58d38bfabe4a2484ba55bded73428edbb1852acb374aaabe7bdf89e7c1"
+    },
+    {
+      "name": "attack-skill-use-param-actual-ctor",
+      "address": "0x72fde56dd8",
+      "length": 1400,
+      "sha256": "4e5d506a1d53604d34d56e065ef327cae95a62934d3f36acff74e578ad0f2b21"
+    },
+    {
+      "name": "attack-skill-param-vtable",
+      "address": "0x72ff633ed8",
+      "length": 176,
+      "sha256": "f6d004e0ea89a5126dd415190c98d27b9f34427d44347722f1888ad205e42427"
+    },
+    {
+      "name": "attack-hero-controller-context-actual",
+      "address": "0x72fe46c05c",
+      "length": 1600,
+      "sha256": "f294395c31ae21496c2324f7124e55bd3a3608100ca8a3c30daaf7f499d35ff8"
+    },
+    {
+      "name": "attack-monster-controller-context-actual",
+      "address": "0x72fe45e104",
+      "length": 1600,
+      "sha256": "045dd1f6a87688d87239096ce6f71d4c211668f7ef188859d83ed395201b86d2"
+    },
+    {
+      "name": "attack-physics-entity-factory",
+      "address": "0x72fe87e874",
+      "length": 100,
+      "sha256": "ab1f141f2c91c3f746d570e120256d261cd2ab6a8a1b4b5df7dc90e34370e5ff"
+    },
+    {
+      "name": "attack-physics-entity-allocator",
+      "address": "0x72fe87e7bc",
+      "length": 300,
+      "sha256": "3049a31504b8077e41c6847d6ed7d82becd8478b80236f4a8abfd8a097722f4e"
+    },
+    {
+      "name": "attack-physics-entity-initializer",
+      "address": "0x72fe92f1c8",
+      "length": 100,
+      "sha256": "039c09480db56dfa0a3621635b3f63c654759cb6a2d56ebf5d2115673560be60"
+    },
+    {
+      "name": "attack-physics-entity-placement",
+      "address": "0x72fe92f1b8",
+      "length": 100,
+      "sha256": "2efeec727f64b46250d5e862e3820fec0cc3af41fe322eb32288f45e83c48435"
+    },
+    {
+      "name": "attack-shape-assert-a",
+      "address": "0x72fbf91bbe",
+      "length": 256,
+      "sha256": "8cc390d579a6afeeca7e6d61c8fae0e0b6f99dd1740fbad96e8138cbcf39d2a7"
+    },
+    {
+      "name": "attack-shape-assert-b",
+      "address": "0x72fbf6d332",
+      "length": 256,
+      "sha256": "e77acf25d1f9b51123ac18ea1453353c3b6f2f383e565f2b6808dbc5529fc031"
+    }
+  ],
+  "limits": [
+    "No active battle targeting observed. Source code/meta match retained6; runtime assets had auto-patch7 elsewhere.",
+    "Raw attack ranges are not automatically a final attack-commit/hit distance, and search/range extensions or skill replacements may change them.",
+    "PhysicsTransform48f43e8 virtual90 resolves389b244, refreshes dirty+bb with valid parent+28 transform virtualc0 and returns389aa5c/cache+a0; virtual1f0 returnslocal+60. Display normalization/root-parent policy remains a separate join before claiming identical browser range coordinates.",
+    "Selected ActorInfo\u2192SCollisionComponent and actor/PhysicsEntity collision assignment remain unbound. Sphere-specific radius padding is proved in controller range evaluation, but other shape/mode/context paths remain qualified."
+  ]
+}

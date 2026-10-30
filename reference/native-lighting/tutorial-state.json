@@ -1,0 +1,5689 @@
+{
+  "schemaVersion": 1,
+  "authority": "passive selected tutorial process memory plus unchanged source code; no native calls/writes/UI input",
+  "originalSourceApkVersion": "12.1.1.6",
+  "runtimeQualification": "Tutorial runtime after separately reported patch7 update. Do not generalize to every original6 battle or assume all patched resources equal original APK. Selected method-byte comparisons are explicit.",
+  "pid": 3236,
+  "capturePeriod": {
+    "first": "2026-10-28T03:35:38.515270+00:00",
+    "last": "2026-10-28T03:48:51.942282+00:00",
+    "nonAtomic": true
+  },
+  "pipeline": {
+    "pointer": "0x72f3523d20",
+    "runtimeType": "Yarp.YARenderPipeline",
+    "initialFrameId": 977004,
+    "finalFrameId": 991959,
+    "materialSystemInitialized": true,
+    "managerClassCellRva": "0xf1acc78",
+    "managerCurrentFieldOffset": "0x18"
+  },
+  "mainCamera": {
+    "bundle": "0x7039b7ae40",
+    "camera": "0x70b0422e70",
+    "cameraData": "0x703a2c4bd0",
+    "renderer": "0x7055201e70",
+    "cameraName": "Main Camera",
+    "rendererType": 6
+  },
+  "world": {
+    "managerRuntimeType": "SGameWorldDataManager",
+    "worldData": "0x71723d1e80",
+    "volume": "0x703987ad70",
+    "settings": "0x7039b9ecc0",
+    "componentDictionary": "0x703987ad20",
+    "commonSetting": {
+      "entryIndex": 11,
+      "key": "0x730b80e900",
+      "pointer": "0x7055200e80",
+      "type": {
+        "class": "0x740388b570",
+        "name": "CommonSetting",
+        "namespace": "Yarp"
+      }
+    },
+    "exposureSetting": {
+      "entryIndex": 8,
+      "key": "0x730b80e3f0",
+      "pointer": "0x703a389120",
+      "type": {
+        "class": "0x7403887ba0",
+        "name": "ExposureSetting",
+        "namespace": "Yarp"
+      }
+    },
+    "common": {
+      "ColorSpaceMode": 0,
+      "ColorSpaceName": "Gamma",
+      "ScreenPercentage": 1.0
+    },
+    "exposure": {
+      "Mode": 0,
+      "ModeName": "Fixed",
+      "ExposureValue": 0.0,
+      "LegacyExposureColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "sourceBindings": {
+      "cameraKey": -20904,
+      "cameraWorldBundle": "0x7039b7abe0",
+      "cameraRendererBundle": "0x7039b7ae40"
+    }
+  },
+  "lighting": {
+    "managedInstance": "0x730b75fc80",
+    "runtimeClass": "CustomLighting",
+    "baseClass": "UnityService.Rendering.Lighting.CustomLighting",
+    "singletonClassCellRva": "0xf1a2ed8",
+    "nativeComponent": "0x7121c8ae10",
+    "nativeGameObject": "0x7121c88b90",
+    "nativeTransform": "0x7121c88c40",
+    "YALightProxy": "0x71d3f0a330",
+    "worldDominantLight": "0x71d3f0a330",
+    "observedFields": {
+      "mainLightColor": [
+        1.0,
+        0.8750000596046448,
+        0.6310000419616699,
+        0.0
+      ],
+      "mainLightIntensity": 2.5,
+      "heroMainLightMultiply": 0.5,
+      "heroEnvColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "heroEnvIntensity": 1.0
+    },
+    "PropertyIDGenerated": true,
+    "isAutoStartLighting": true,
+    "MainLightDirID": 1085,
+    "transformChainChildToRoot": [
+      {
+        "index": 1,
+        "parent": 0,
+        "rawHex": "0100f0410100a841010048420000000070a18a3e2861393f26ca05bf0306b8be00000000000000000000000000000000",
+        "position": [
+          30.000001907348633,
+          21.000001907348633,
+          50.000003814697266
+        ],
+        "quaternion": [
+          0.27076292037963867,
+          0.7241387367248535,
+          -0.5226157903671265,
+          -0.35942086577415466
+        ],
+        "scale": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "index": 0,
+        "parent": -1,
+        "rawHex": "000000000000000000000000000000000000000000000000000000000000803f0000803f0000803f0000803f00000000",
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ],
+    "liveQuaternionBitsEqualAuthoredHigh": true,
+    "liveHeroLightingFieldsEqualAuthoredHigh": true
+  },
+  "sourcePredictedGlobals": {
+    "_HeroEnvColor": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "_HeroEvnIntensity": 1.0,
+    "_HeroMainLightColor": [
+      1.25,
+      1.0937501192092896,
+      0.7887500524520874,
+      0.0
+    ],
+    "_MainLightDir": [
+      0.8035510778427124,
+      0.5622569918632507,
+      0.19537901878356934,
+      0
+    ],
+    "g_ExposureScale": [
+      0,
+      0,
+      0,
+      -1
+    ],
+    "g_ColorMatrixColumnMajor": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      -1
+    ]
+  },
+  "references": [
+    {
+      "path": "public/reference/native-lighting/config.json",
+      "sha256": "b6fc66bca10599570ca164eb5fc9230ffd08d1aca9ce30ab6290753656d07903"
+    },
+    {
+      "path": "public/reference/native-lighting/main-light-direction.json",
+      "sha256": "22a46bab62c3dca193e99474b2d0759e0f6fa9f2df7a4ecbae844c60eabe44fa"
+    },
+    {
+      "path": "public/reference/native-lighting/shader-globals.json",
+      "sha256": "4ec785f9181c4f375a954ffbe0dfed9c868e52a7b1f2f98d633746e109935e38"
+    }
+  ],
+  "code": [
+    {
+      "name": "RenderPipelineManager.get_currentPipeline",
+      "rva": "0xbf01a28",
+      "length": 92,
+      "sha256": "c3a8a301e32c31a1e8a45c47a733e96854dcb463caf67f0a02eea0880d7cff54",
+      "runtimeMatchesSource": true,
+      "assembly": [
+        {
+          "rva": "0xbf01a28",
+          "instruction": "stp x29, x30, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0xbf01a2c",
+          "instruction": "stp x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0xbf01a30",
+          "instruction": "mov x29, sp"
+        },
+        {
+          "rva": "0xbf01a34",
+          "instruction": "adrp x19, #0xf7ab000"
+        },
+        {
+          "rva": "0xbf01a38",
+          "instruction": "ldrb w8, [x19, #0x2cc]"
+        },
+        {
+          "rva": "0xbf01a3c",
+          "instruction": "cbnz w8, #0xbf01a58"
+        },
+        {
+          "rva": "0xbf01a40",
+          "instruction": "adrp x0, #0xf1ac000"
+        },
+        {
+          "rva": "0xbf01a44",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xbf01a48",
+          "instruction": "add x0, x0, #0xc78"
+        },
+        {
+          "rva": "0xbf01a4c",
+          "instruction": "mov w20, #1"
+        },
+        {
+          "rva": "0xbf01a50",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xbf01a54",
+          "instruction": "strb w20, [x19, #0x2cc]"
+        },
+        {
+          "rva": "0xbf01a58",
+          "instruction": "adrp x19, #0xf1ac000"
+        },
+        {
+          "rva": "0xbf01a5c",
+          "instruction": "ldr x0, [x19, #0xc78]"
+        },
+        {
+          "rva": "0xbf01a60",
+          "instruction": "ldr w8, [x0, #0xe0]"
+        },
+        {
+          "rva": "0xbf01a64",
+          "instruction": "cbnz w8, #0xbf01a70"
+        },
+        {
+          "rva": "0xbf01a68",
+          "instruction": "bl #0xe727500"
+        },
+        {
+          "rva": "0xbf01a6c",
+          "instruction": "ldr x0, [x19, #0xc78]"
+        },
+        {
+          "rva": "0xbf01a70",
+          "instruction": "ldr x8, [x0, #0xb8]"
+        },
+        {
+          "rva": "0xbf01a74",
+          "instruction": "ldp x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0xbf01a78",
+          "instruction": "ldr x0, [x8, #0x18]"
+        },
+        {
+          "rva": "0xbf01a7c",
+          "instruction": "ldp x29, x30, [sp], #0x20"
+        },
+        {
+          "rva": "0xbf01a80",
+          "instruction": "ret "
+        }
+      ]
+    },
+    {
+      "name": "CustomLighting.get_instance",
+      "rva": "0xc28b294",
+      "length": 76,
+      "sha256": "42acb30c3e25e3ccbe4bfe470e28b35a8ed2802c10a5df0ff5976f8aa8eb5281",
+      "runtimeMatchesSource": true,
+      "assembly": [
+        {
+          "rva": "0xc28b294",
+          "instruction": "stp x29, x30, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0xc28b298",
+          "instruction": "stp x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc28b29c",
+          "instruction": "mov x29, sp"
+        },
+        {
+          "rva": "0xc28b2a0",
+          "instruction": "adrp x19, #0xf7b2000"
+        },
+        {
+          "rva": "0xc28b2a4",
+          "instruction": "ldrb w8, [x19, #0x58]"
+        },
+        {
+          "rva": "0xc28b2a8",
+          "instruction": "cbnz w8, #0xc28b2c4"
+        },
+        {
+          "rva": "0xc28b2ac",
+          "instruction": "adrp x0, #0xf1a2000"
+        },
+        {
+          "rva": "0xc28b2b0",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc28b2b4",
+          "instruction": "add x0, x0, #0xed8"
+        },
+        {
+          "rva": "0xc28b2b8",
+          "instruction": "mov w20, #1"
+        },
+        {
+          "rva": "0xc28b2bc",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc28b2c0",
+          "instruction": "strb w20, [x19, #0x58]"
+        },
+        {
+          "rva": "0xc28b2c4",
+          "instruction": "adrp x8, #0xf1a2000"
+        },
+        {
+          "rva": "0xc28b2c8",
+          "instruction": "ldp x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc28b2cc",
+          "instruction": "ldr x8, [x8, #0xed8]"
+        },
+        {
+          "rva": "0xc28b2d0",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc28b2d4",
+          "instruction": "ldr x0, [x8]"
+        },
+        {
+          "rva": "0xc28b2d8",
+          "instruction": "ldp x29, x30, [sp], #0x20"
+        },
+        {
+          "rva": "0xc28b2dc",
+          "instruction": "ret "
+        }
+      ]
+    },
+    {
+      "name": "WorldDataManager.GetInstance",
+      "rva": "0xc60e5f8",
+      "length": 152,
+      "sha256": "b5e051b84c2014219f94e5196097419d14ed407f112e35488d873d0fe15ba142",
+      "runtimeMatchesSource": true,
+      "assembly": [
+        {
+          "rva": "0xc60e5f8",
+          "instruction": "stp x29, x30, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0xc60e5fc",
+          "instruction": "stp x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc60e600",
+          "instruction": "mov x29, sp"
+        },
+        {
+          "rva": "0xc60e604",
+          "instruction": "adrp x19, #0xf701000"
+        },
+        {
+          "rva": "0xc60e608",
+          "instruction": "ldrb w8, [x19, #0x7ac]"
+        },
+        {
+          "rva": "0xc60e60c",
+          "instruction": "cbnz w8, #0xc60e638"
+        },
+        {
+          "rva": "0xc60e610",
+          "instruction": "adrp x0, #0xf1a3000"
+        },
+        {
+          "rva": "0xc60e614",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc60e618",
+          "instruction": "add x0, x0, #0x748"
+        },
+        {
+          "rva": "0xc60e61c",
+          "instruction": "mov w20, #1"
+        },
+        {
+          "rva": "0xc60e620",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc60e624",
+          "instruction": "adrp x0, #0xf1b5000"
+        },
+        {
+          "rva": "0xc60e628",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc60e62c",
+          "instruction": "add x0, x0, #0x7f0"
+        },
+        {
+          "rva": "0xc60e630",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc60e634",
+          "instruction": "strb w20, [x19, #0x7ac]"
+        },
+        {
+          "rva": "0xc60e638",
+          "instruction": "adrp x20, #0xf1b5000"
+        },
+        {
+          "rva": "0xc60e63c",
+          "instruction": "ldr x8, [x20, #0x7f0]"
+        },
+        {
+          "rva": "0xc60e640",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc60e644",
+          "instruction": "ldr x0, [x8]"
+        },
+        {
+          "rva": "0xc60e648",
+          "instruction": "cbnz x0, #0xc60e684"
+        },
+        {
+          "rva": "0xc60e64c",
+          "instruction": "adrp x8, #0xf1a3000"
+        },
+        {
+          "rva": "0xc60e650",
+          "instruction": "ldr x0, [x8, #0x748]"
+        },
+        {
+          "rva": "0xc60e654",
+          "instruction": "bl #0xe715d98"
+        },
+        {
+          "rva": "0xc60e658",
+          "instruction": "adrp x8, #0xec75000"
+        },
+        {
+          "rva": "0xc60e65c",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc60e660",
+          "instruction": "mov x19, x0"
+        },
+        {
+          "rva": "0xc60e664",
+          "instruction": "ldr x8, [x8, #0x5b8]"
+        },
+        {
+          "rva": "0xc60e668",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc60e66c",
+          "instruction": "ldr x8, [x20, #0x7f0]"
+        },
+        {
+          "rva": "0xc60e670",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc60e674",
+          "instruction": "str x19, [x8]"
+        },
+        {
+          "rva": "0xc60e678",
+          "instruction": "ldr x8, [x20, #0x7f0]"
+        },
+        {
+          "rva": "0xc60e67c",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc60e680",
+          "instruction": "ldr x0, [x8]"
+        },
+        {
+          "rva": "0xc60e684",
+          "instruction": "ldp x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc60e688",
+          "instruction": "ldp x29, x30, [sp], #0x20"
+        },
+        {
+          "rva": "0xc60e68c",
+          "instruction": "ret "
+        }
+      ]
+    },
+    {
+      "name": "CameraExtensions.GetWorldData",
+      "rva": "0xc4fb3b4",
+      "length": 76,
+      "sha256": "b2fa67e0c9fa9da50a28dcd5cec0a0a73fe1129c3ad2248ba72e499c473fbde3",
+      "runtimeMatchesSource": true,
+      "assembly": [
+        {
+          "rva": "0xc4fb3b4",
+          "instruction": "stp x29, x30, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0xc4fb3b8",
+          "instruction": "str x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc4fb3bc",
+          "instruction": "mov x29, sp"
+        },
+        {
+          "rva": "0xc4fb3c0",
+          "instruction": "adrp x8, #0xec75000"
+        },
+        {
+          "rva": "0xc4fb3c4",
+          "instruction": "mov x19, x0"
+        },
+        {
+          "rva": "0xc4fb3c8",
+          "instruction": "mov x0, xzr"
+        },
+        {
+          "rva": "0xc4fb3cc",
+          "instruction": "ldr x8, [x8, #0x558]"
+        },
+        {
+          "rva": "0xc4fb3d0",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc4fb3d4",
+          "instruction": "cbz x0, #0xc4fb3f4"
+        },
+        {
+          "rva": "0xc4fb3d8",
+          "instruction": "adrp x8, #0xec75000"
+        },
+        {
+          "rva": "0xc4fb3dc",
+          "instruction": "mov x1, x19"
+        },
+        {
+          "rva": "0xc4fb3e0",
+          "instruction": "ldr x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc4fb3e4",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc4fb3e8",
+          "instruction": "ldr x3, [x8, #0x550]"
+        },
+        {
+          "rva": "0xc4fb3ec",
+          "instruction": "ldp x29, x30, [sp], #0x20"
+        },
+        {
+          "rva": "0xc4fb3f0",
+          "instruction": "br x3"
+        },
+        {
+          "rva": "0xc4fb3f4",
+          "instruction": "adrp x0, #0x15af000"
+        },
+        {
+          "rva": "0xc4fb3f8",
+          "instruction": "add x0, x0, #0x109"
+        },
+        {
+          "rva": "0xc4fb3fc",
+          "instruction": "bl #0xe697648"
+        }
+      ]
+    },
+    {
+      "name": "WorldDataManager.GetWorldData",
+      "rva": "0xc60e3a0",
+      "length": 600,
+      "sha256": "9b45cbbdd5ee8831b2763314941e33c4d9c5cb571d60ec1e8dfb6d729aa0a233",
+      "runtimeMatchesSource": true,
+      "assembly": [
+        {
+          "rva": "0xc60e3a0",
+          "instruction": "stp x29, x30, [sp, #-0x40]!"
+        },
+        {
+          "rva": "0xc60e3a4",
+          "instruction": "str x23, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc60e3a8",
+          "instruction": "mov x29, sp"
+        },
+        {
+          "rva": "0xc60e3ac",
+          "instruction": "stp x22, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0xc60e3b0",
+          "instruction": "stp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0xc60e3b4",
+          "instruction": "adrp x22, #0xf701000"
+        },
+        {
+          "rva": "0xc60e3b8",
+          "instruction": "mov x20, x1"
+        },
+        {
+          "rva": "0xc60e3bc",
+          "instruction": "mov x19, x0"
+        },
+        {
+          "rva": "0xc60e3c0",
+          "instruction": "ldrb w8, [x22, #0x7a8]"
+        },
+        {
+          "rva": "0xc60e3c4",
+          "instruction": "cbnz w8, #0xc60e42c"
+        },
+        {
+          "rva": "0xc60e3c8",
+          "instruction": "adrp x21, #0xf1d7000"
+        },
+        {
+          "rva": "0xc60e3cc",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc60e3d0",
+          "instruction": "add x21, x21, #0xb08"
+        },
+        {
+          "rva": "0xc60e3d4",
+          "instruction": "mov w23, #1"
+        },
+        {
+          "rva": "0xc60e3d8",
+          "instruction": "mov x0, x21"
+        },
+        {
+          "rva": "0xc60e3dc",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc60e3e0",
+          "instruction": "add x0, x21, #0x18"
+        },
+        {
+          "rva": "0xc60e3e4",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc60e3e8",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc60e3ec",
+          "instruction": "add x0, x21, #0x20"
+        },
+        {
+          "rva": "0xc60e3f0",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc60e3f4",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc60e3f8",
+          "instruction": "adrp x21, #0xf203000"
+        },
+        {
+          "rva": "0xc60e3fc",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc60e400",
+          "instruction": "add x21, x21, #0x8f0"
+        },
+        {
+          "rva": "0xc60e404",
+          "instruction": "mov x0, x21"
+        },
+        {
+          "rva": "0xc60e408",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc60e40c",
+          "instruction": "add x0, x21, #0x10"
+        },
+        {
+          "rva": "0xc60e410",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc60e414",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc60e418",
+          "instruction": "adrp x0, #0xf1c2000"
+        },
+        {
+          "rva": "0xc60e41c",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc60e420",
+          "instruction": "add x0, x0, #0x610"
+        },
+        {
+          "rva": "0xc60e424",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc60e428",
+          "instruction": "strb w23, [x22, #0x7a8]"
+        },
+        {
+          "rva": "0xc60e42c",
+          "instruction": "cbz x20, #0xc60e598"
+        },
+        {
+          "rva": "0xc60e430",
+          "instruction": "adrp x23, #0xec33000"
+        },
+        {
+          "rva": "0xc60e434",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc60e438",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc60e43c",
+          "instruction": "ldr x8, [x23, #0x468]"
+        },
+        {
+          "rva": "0xc60e440",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc60e444",
+          "instruction": "adrp x8, #0xf203000"
+        },
+        {
+          "rva": "0xc60e448",
+          "instruction": "adrp x22, #0xecfa000"
+        },
+        {
+          "rva": "0xc60e44c",
+          "instruction": "mov w21, w0"
+        },
+        {
+          "rva": "0xc60e450",
+          "instruction": "ldr x0, [x8, #0x900]"
+        },
+        {
+          "rva": "0xc60e454",
+          "instruction": "ldr x8, [x22, #0x98]"
+        },
+        {
+          "rva": "0xc60e458",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc60e45c",
+          "instruction": "cbz x0, #0xc60e5a4"
+        },
+        {
+          "rva": "0xc60e460",
+          "instruction": "adrp x8, #0xec71000"
+        },
+        {
+          "rva": "0xc60e464",
+          "instruction": "mov x1, x20"
+        },
+        {
+          "rva": "0xc60e468",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc60e46c",
+          "instruction": "ldr x8, [x8, #0xec0]"
+        },
+        {
+          "rva": "0xc60e470",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc60e474",
+          "instruction": "tbz w0, #0, #0xc60e4bc"
+        },
+        {
+          "rva": "0xc60e478",
+          "instruction": "adrp x8, #0xf203000"
+        },
+        {
+          "rva": "0xc60e47c",
+          "instruction": "ldr x0, [x8, #0x8f0]"
+        },
+        {
+          "rva": "0xc60e480",
+          "instruction": "ldr x8, [x22, #0x98]"
+        },
+        {
+          "rva": "0xc60e484",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc60e488",
+          "instruction": "mov x22, x0"
+        },
+        {
+          "rva": "0xc60e48c",
+          "instruction": "ldr x8, [x23, #0x468]"
+        },
+        {
+          "rva": "0xc60e490",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc60e494",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc60e498",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc60e49c",
+          "instruction": "cbz x22, #0xc60e5bc"
+        },
+        {
+          "rva": "0xc60e4a0",
+          "instruction": "adrp x8, #0xec71000"
+        },
+        {
+          "rva": "0xc60e4a4",
+          "instruction": "mov w1, w0"
+        },
+        {
+          "rva": "0xc60e4a8",
+          "instruction": "mov x0, x22"
+        },
+        {
+          "rva": "0xc60e4ac",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc60e4b0",
+          "instruction": "ldr x8, [x8, #0xd98]"
+        },
+        {
+          "rva": "0xc60e4b4",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc60e4b8",
+          "instruction": "cbnz x0, #0xc60e584"
+        },
+        {
+          "rva": "0xc60e4bc",
+          "instruction": "ldr x0, [x19, #8]"
+        },
+        {
+          "rva": "0xc60e4c0",
+          "instruction": "cbz x0, #0xc60e5b0"
+        },
+        {
+          "rva": "0xc60e4c4",
+          "instruction": "adrp x8, #0xf1d7000"
+        },
+        {
+          "rva": "0xc60e4c8",
+          "instruction": "adrp x9, #0xed43000"
+        },
+        {
+          "rva": "0xc60e4cc",
+          "instruction": "mov w1, w21"
+        },
+        {
+          "rva": "0xc60e4d0",
+          "instruction": "ldr x2, [x8, #0xb08]"
+        },
+        {
+          "rva": "0xc60e4d4",
+          "instruction": "ldr x8, [x9, #0x350]"
+        },
+        {
+          "rva": "0xc60e4d8",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc60e4dc",
+          "instruction": "ldr x22, [x19, #8]"
+        },
+        {
+          "rva": "0xc60e4e0",
+          "instruction": "tbz w0, #0, #0xc60e514"
+        },
+        {
+          "rva": "0xc60e4e4",
+          "instruction": "cbz x22, #0xc60e5c8"
+        },
+        {
+          "rva": "0xc60e4e8",
+          "instruction": "adrp x8, #0xf1d7000"
+        },
+        {
+          "rva": "0xc60e4ec",
+          "instruction": "adrp x9, #0xed42000"
+        },
+        {
+          "rva": "0xc60e4f0",
+          "instruction": "mov x0, x22"
+        },
+        {
+          "rva": "0xc60e4f4",
+          "instruction": "mov w1, w21"
+        },
+        {
+          "rva": "0xc60e4f8",
+          "instruction": "ldr x2, [x8, #0xb20]"
+        },
+        {
+          "rva": "0xc60e4fc",
+          "instruction": "ldr x8, [x9, #0x2d8]"
+        },
+        {
+          "rva": "0xc60e500",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc60e504",
+          "instruction": "cbnz x0, #0xc60e580"
+        },
+        {
+          "rva": "0xc60e508",
+          "instruction": "adrp x0, #0x150e000"
+        },
+        {
+          "rva": "0xc60e50c",
+          "instruction": "add x0, x0, #0x3a5"
+        },
+        {
+          "rva": "0xc60e510",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0xc60e514",
+          "instruction": "adrp x8, #0xf1c2000"
+        },
+        {
+          "rva": "0xc60e518",
+          "instruction": "ldr x0, [x8, #0x610]"
+        },
+        {
+          "rva": "0xc60e51c",
+          "instruction": "bl #0xe715d98"
+        },
+        {
+          "rva": "0xc60e520",
+          "instruction": "adrp x8, #0xec75000"
+        },
+        {
+          "rva": "0xc60e524",
+          "instruction": "mov x1, x20"
+        },
+        {
+          "rva": "0xc60e528",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc60e52c",
+          "instruction": "mov x23, x0"
+        },
+        {
+          "rva": "0xc60e530",
+          "instruction": "ldr x8, [x8, #0x5a0]"
+        },
+        {
+          "rva": "0xc60e534",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc60e538",
+          "instruction": "cbz x22, #0xc60e5d4"
+        },
+        {
+          "rva": "0xc60e53c",
+          "instruction": "adrp x8, #0xf1d7000"
+        },
+        {
+          "rva": "0xc60e540",
+          "instruction": "adrp x9, #0xed43000"
+        },
+        {
+          "rva": "0xc60e544",
+          "instruction": "mov x0, x22"
+        },
+        {
+          "rva": "0xc60e548",
+          "instruction": "mov w1, w21"
+        },
+        {
+          "rva": "0xc60e54c",
+          "instruction": "mov x2, x23"
+        },
+        {
+          "rva": "0xc60e550",
+          "instruction": "ldr x3, [x8, #0xb28]"
+        },
+        {
+          "rva": "0xc60e554",
+          "instruction": "ldr x8, [x9, #0x368]"
+        },
+        {
+          "rva": "0xc60e558",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc60e55c",
+          "instruction": "ldr x0, [x19, #8]"
+        },
+        {
+          "rva": "0xc60e560",
+          "instruction": "cbz x0, #0xc60e5e0"
+        },
+        {
+          "rva": "0xc60e564",
+          "instruction": "adrp x8, #0xf1d7000"
+        },
+        {
+          "rva": "0xc60e568",
+          "instruction": "adrp x9, #0xed42000"
+        },
+        {
+          "rva": "0xc60e56c",
+          "instruction": "mov w1, w21"
+        },
+        {
+          "rva": "0xc60e570",
+          "instruction": "ldr x2, [x8, #0xb20]"
+        },
+        {
+          "rva": "0xc60e574",
+          "instruction": "ldr x8, [x9, #0x2d8]"
+        },
+        {
+          "rva": "0xc60e578",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc60e57c",
+          "instruction": "cbz x0, #0xc60e5ec"
+        },
+        {
+          "rva": "0xc60e580",
+          "instruction": "ldr x0, [x0, #0x10]"
+        },
+        {
+          "rva": "0xc60e584",
+          "instruction": "ldp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0xc60e588",
+          "instruction": "ldp x22, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0xc60e58c",
+          "instruction": "ldr x23, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc60e590",
+          "instruction": "ldp x29, x30, [sp], #0x40"
+        },
+        {
+          "rva": "0xc60e594",
+          "instruction": "ret "
+        },
+        {
+          "rva": "0xc60e598",
+          "instruction": "adrp x0, #0x15af000"
+        },
+        {
+          "rva": "0xc60e59c",
+          "instruction": "add x0, x0, #0x109"
+        },
+        {
+          "rva": "0xc60e5a0",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0xc60e5a4",
+          "instruction": "adrp x0, #0x150e000"
+        },
+        {
+          "rva": "0xc60e5a8",
+          "instruction": "add x0, x0, #0x380"
+        },
+        {
+          "rva": "0xc60e5ac",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0xc60e5b0",
+          "instruction": "adrp x0, #0x15a7000"
+        },
+        {
+          "rva": "0xc60e5b4",
+          "instruction": "add x0, x0, #0xc53"
+        },
+        {
+          "rva": "0xc60e5b8",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0xc60e5bc",
+          "instruction": "adrp x0, #0x1552000"
+        },
+        {
+          "rva": "0xc60e5c0",
+          "instruction": "add x0, x0, #0x78f"
+        },
+        {
+          "rva": "0xc60e5c4",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0xc60e5c8",
+          "instruction": "adrp x0, #0x1533000"
+        },
+        {
+          "rva": "0xc60e5cc",
+          "instruction": "add x0, x0, #0xc6a"
+        },
+        {
+          "rva": "0xc60e5d0",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0xc60e5d4",
+          "instruction": "adrp x0, #0x14fe000"
+        },
+        {
+          "rva": "0xc60e5d8",
+          "instruction": "add x0, x0, #0x467"
+        },
+        {
+          "rva": "0xc60e5dc",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0xc60e5e0",
+          "instruction": "adrp x0, #0x15af000"
+        },
+        {
+          "rva": "0xc60e5e4",
+          "instruction": "add x0, x0, #0x10d"
+        },
+        {
+          "rva": "0xc60e5e8",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0xc60e5ec",
+          "instruction": "adrp x0, #0x14d8000"
+        },
+        {
+          "rva": "0xc60e5f0",
+          "instruction": "add x0, x0, #0x422"
+        },
+        {
+          "rva": "0xc60e5f4",
+          "instruction": "bl #0xe697648"
+        }
+      ]
+    },
+    {
+      "name": "YARenderSettings.GetSetting",
+      "rva": "0xc55b018",
+      "length": 784,
+      "sha256": "677f410f19bd8e26322b1fd07b75a0b47fd34a0e7139cb53a8ce9f9d4673a151",
+      "runtimeMatchesSource": true,
+      "assembly": [
+        {
+          "rva": "0xc55b018",
+          "instruction": "sub sp, sp, #0x60"
+        },
+        {
+          "rva": "0xc55b01c",
+          "instruction": "stp x29, x30, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc55b020",
+          "instruction": "add x29, sp, #0x10"
+        },
+        {
+          "rva": "0xc55b024",
+          "instruction": "stp x26, x25, [sp, #0x20]"
+        },
+        {
+          "rva": "0xc55b028",
+          "instruction": "stp x24, x23, [sp, #0x30]"
+        },
+        {
+          "rva": "0xc55b02c",
+          "instruction": "stp x22, x21, [sp, #0x40]"
+        },
+        {
+          "rva": "0xc55b030",
+          "instruction": "stp x20, x19, [sp, #0x50]"
+        },
+        {
+          "rva": "0xc55b034",
+          "instruction": "adrp x22, #0xf6d8000"
+        },
+        {
+          "rva": "0xc55b038",
+          "instruction": "mov x19, x1"
+        },
+        {
+          "rva": "0xc55b03c",
+          "instruction": "mov x20, x0"
+        },
+        {
+          "rva": "0xc55b040",
+          "instruction": "ldrb w8, [x22, #0xae0]"
+        },
+        {
+          "rva": "0xc55b044",
+          "instruction": "cbnz w8, #0xc55b090"
+        },
+        {
+          "rva": "0xc55b048",
+          "instruction": "adrp x0, #0xf18d000"
+        },
+        {
+          "rva": "0xc55b04c",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc55b050",
+          "instruction": "add x0, x0, #0xe08"
+        },
+        {
+          "rva": "0xc55b054",
+          "instruction": "mov w23, #1"
+        },
+        {
+          "rva": "0xc55b058",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc55b05c",
+          "instruction": "adrp x21, #0xf1da000"
+        },
+        {
+          "rva": "0xc55b060",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc55b064",
+          "instruction": "add x21, x21, #0x998"
+        },
+        {
+          "rva": "0xc55b068",
+          "instruction": "mov x0, x21"
+        },
+        {
+          "rva": "0xc55b06c",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc55b070",
+          "instruction": "add x0, x21, #8"
+        },
+        {
+          "rva": "0xc55b074",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc55b078",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc55b07c",
+          "instruction": "adrp x0, #0xed59000"
+        },
+        {
+          "rva": "0xc55b080",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc55b084",
+          "instruction": "add x0, x0, #0xe20"
+        },
+        {
+          "rva": "0xc55b088",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc55b08c",
+          "instruction": "strb w23, [x22, #0xae0]"
+        },
+        {
+          "rva": "0xc55b090",
+          "instruction": "ldr x0, [x20, #0x30]"
+        },
+        {
+          "rva": "0xc55b094",
+          "instruction": "str xzr, [sp, #8]"
+        },
+        {
+          "rva": "0xc55b098",
+          "instruction": "cbz x0, #0xc55b2f8"
+        },
+        {
+          "rva": "0xc55b09c",
+          "instruction": "adrp x8, #0xf1da000"
+        },
+        {
+          "rva": "0xc55b0a0",
+          "instruction": "adrp x9, #0xed48000"
+        },
+        {
+          "rva": "0xc55b0a4",
+          "instruction": "add x2, sp, #8"
+        },
+        {
+          "rva": "0xc55b0a8",
+          "instruction": "mov x1, x19"
+        },
+        {
+          "rva": "0xc55b0ac",
+          "instruction": "ldr x3, [x8, #0x998]"
+        },
+        {
+          "rva": "0xc55b0b0",
+          "instruction": "ldr x8, [x9, #0x3f0]"
+        },
+        {
+          "rva": "0xc55b0b4",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc55b0b8",
+          "instruction": "adrp x22, #0xed59000"
+        },
+        {
+          "rva": "0xc55b0bc",
+          "instruction": "ldr x21, [sp, #8]"
+        },
+        {
+          "rva": "0xc55b0c0",
+          "instruction": "ldr x0, [x22, #0xe20]"
+        },
+        {
+          "rva": "0xc55b0c4",
+          "instruction": "ldr w8, [x0, #0xe0]"
+        },
+        {
+          "rva": "0xc55b0c8",
+          "instruction": "cbnz w8, #0xc55b0d0"
+        },
+        {
+          "rva": "0xc55b0cc",
+          "instruction": "bl #0xe727500"
+        },
+        {
+          "rva": "0xc55b0d0",
+          "instruction": "adrp x24, #0xf6d1000"
+        },
+        {
+          "rva": "0xc55b0d4",
+          "instruction": "ldrb w8, [x24, #0x8fc]"
+        },
+        {
+          "rva": "0xc55b0d8",
+          "instruction": "cbz w8, #0xc55b0e8"
+        },
+        {
+          "rva": "0xc55b0dc",
+          "instruction": "adrp x23, #0xec33000"
+        },
+        {
+          "rva": "0xc55b0e0",
+          "instruction": "cbnz x21, #0xc55b108"
+        },
+        {
+          "rva": "0xc55b0e4",
+          "instruction": "b #0xc55b12c"
+        },
+        {
+          "rva": "0xc55b0e8",
+          "instruction": "adrp x0, #0xed59000"
+        },
+        {
+          "rva": "0xc55b0ec",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc55b0f0",
+          "instruction": "add x0, x0, #0xe20"
+        },
+        {
+          "rva": "0xc55b0f4",
+          "instruction": "mov w23, #1"
+        },
+        {
+          "rva": "0xc55b0f8",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc55b0fc",
+          "instruction": "strb w23, [x24, #0x8fc]"
+        },
+        {
+          "rva": "0xc55b100",
+          "instruction": "adrp x23, #0xec33000"
+        },
+        {
+          "rva": "0xc55b104",
+          "instruction": "cbz x21, #0xc55b12c"
+        },
+        {
+          "rva": "0xc55b108",
+          "instruction": "ldr x0, [x22, #0xe20]"
+        },
+        {
+          "rva": "0xc55b10c",
+          "instruction": "ldr w8, [x0, #0xe0]"
+        },
+        {
+          "rva": "0xc55b110",
+          "instruction": "cbnz w8, #0xc55b118"
+        },
+        {
+          "rva": "0xc55b114",
+          "instruction": "bl #0xe727500"
+        },
+        {
+          "rva": "0xc55b118",
+          "instruction": "ldr x8, [x23, #0x498]"
+        },
+        {
+          "rva": "0xc55b11c",
+          "instruction": "mov x0, x21"
+        },
+        {
+          "rva": "0xc55b120",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc55b124",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc55b128",
+          "instruction": "tbnz w0, #0, #0xc55b2d8"
+        },
+        {
+          "rva": "0xc55b12c",
+          "instruction": "ldr x0, [x22, #0xe20]"
+        },
+        {
+          "rva": "0xc55b130",
+          "instruction": "ldr x21, [x20, #0x28]"
+        },
+        {
+          "rva": "0xc55b134",
+          "instruction": "ldr w8, [x0, #0xe0]"
+        },
+        {
+          "rva": "0xc55b138",
+          "instruction": "cbz w8, #0xc55b14c"
+        },
+        {
+          "rva": "0xc55b13c",
+          "instruction": "ldrb w8, [x24, #0x8fc]"
+        },
+        {
+          "rva": "0xc55b140",
+          "instruction": "cbz w8, #0xc55b158"
+        },
+        {
+          "rva": "0xc55b144",
+          "instruction": "cbnz x21, #0xc55b174"
+        },
+        {
+          "rva": "0xc55b148",
+          "instruction": "b #0xc55b2d8"
+        },
+        {
+          "rva": "0xc55b14c",
+          "instruction": "bl #0xe727500"
+        },
+        {
+          "rva": "0xc55b150",
+          "instruction": "ldrb w8, [x24, #0x8fc]"
+        },
+        {
+          "rva": "0xc55b154",
+          "instruction": "cbnz w8, #0xc55b144"
+        },
+        {
+          "rva": "0xc55b158",
+          "instruction": "adrp x0, #0xed59000"
+        },
+        {
+          "rva": "0xc55b15c",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc55b160",
+          "instruction": "add x0, x0, #0xe20"
+        },
+        {
+          "rva": "0xc55b164",
+          "instruction": "mov w25, #1"
+        },
+        {
+          "rva": "0xc55b168",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc55b16c",
+          "instruction": "strb w25, [x24, #0x8fc]"
+        },
+        {
+          "rva": "0xc55b170",
+          "instruction": "cbz x21, #0xc55b2d8"
+        },
+        {
+          "rva": "0xc55b174",
+          "instruction": "ldr x0, [x22, #0xe20]"
+        },
+        {
+          "rva": "0xc55b178",
+          "instruction": "ldr w8, [x0, #0xe0]"
+        },
+        {
+          "rva": "0xc55b17c",
+          "instruction": "cbnz w8, #0xc55b184"
+        },
+        {
+          "rva": "0xc55b180",
+          "instruction": "bl #0xe727500"
+        },
+        {
+          "rva": "0xc55b184",
+          "instruction": "ldr x8, [x23, #0x498]"
+        },
+        {
+          "rva": "0xc55b188",
+          "instruction": "mov x0, x21"
+        },
+        {
+          "rva": "0xc55b18c",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc55b190",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc55b194",
+          "instruction": "tbz w0, #0, #0xc55b2d8"
+        },
+        {
+          "rva": "0xc55b198",
+          "instruction": "ldr x0, [x20, #0x28]"
+        },
+        {
+          "rva": "0xc55b19c",
+          "instruction": "cbz x0, #0xc55b304"
+        },
+        {
+          "rva": "0xc55b1a0",
+          "instruction": "adrp x8, #0xec32000"
+        },
+        {
+          "rva": "0xc55b1a4",
+          "instruction": "mov x1, x19"
+        },
+        {
+          "rva": "0xc55b1a8",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc55b1ac",
+          "instruction": "ldr x8, [x8, #0xed8]"
+        },
+        {
+          "rva": "0xc55b1b0",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc55b1b4",
+          "instruction": "adrp x25, #0xf18d000"
+        },
+        {
+          "rva": "0xc55b1b8",
+          "instruction": "cbz x0, #0xc55b1d4"
+        },
+        {
+          "rva": "0xc55b1bc",
+          "instruction": "ldr x9, [x0]"
+        },
+        {
+          "rva": "0xc55b1c0",
+          "instruction": "ldr x8, [x25, #0xe08]"
+        },
+        {
+          "rva": "0xc55b1c4",
+          "instruction": "ldrb w11, [x9, #0x130]"
+        },
+        {
+          "rva": "0xc55b1c8",
+          "instruction": "ldrb w10, [x8, #0x130]"
+        },
+        {
+          "rva": "0xc55b1cc",
+          "instruction": "cmp w11, w10"
+        },
+        {
+          "rva": "0xc55b1d0",
+          "instruction": "b.hs #0xc55b1dc"
+        },
+        {
+          "rva": "0xc55b1d4",
+          "instruction": "mov x21, xzr"
+        },
+        {
+          "rva": "0xc55b1d8",
+          "instruction": "b #0xc55b1f0"
+        },
+        {
+          "rva": "0xc55b1dc",
+          "instruction": "ldr x9, [x9, #0xc8]"
+        },
+        {
+          "rva": "0xc55b1e0",
+          "instruction": "add x9, x9, x10, lsl #3"
+        },
+        {
+          "rva": "0xc55b1e4",
+          "instruction": "ldur x9, [x9, #-8]"
+        },
+        {
+          "rva": "0xc55b1e8",
+          "instruction": "cmp x9, x8"
+        },
+        {
+          "rva": "0xc55b1ec",
+          "instruction": "csel x21, x0, xzr, eq"
+        },
+        {
+          "rva": "0xc55b1f0",
+          "instruction": "ldr x0, [x22, #0xe20]"
+        },
+        {
+          "rva": "0xc55b1f4",
+          "instruction": "str x21, [sp, #8]"
+        },
+        {
+          "rva": "0xc55b1f8",
+          "instruction": "ldr w8, [x0, #0xe0]"
+        },
+        {
+          "rva": "0xc55b1fc",
+          "instruction": "cbz w8, #0xc55b210"
+        },
+        {
+          "rva": "0xc55b200",
+          "instruction": "ldrb w8, [x24, #0x8fc]"
+        },
+        {
+          "rva": "0xc55b204",
+          "instruction": "cbz w8, #0xc55b21c"
+        },
+        {
+          "rva": "0xc55b208",
+          "instruction": "cbnz x21, #0xc55b238"
+        },
+        {
+          "rva": "0xc55b20c",
+          "instruction": "b #0xc55b25c"
+        },
+        {
+          "rva": "0xc55b210",
+          "instruction": "bl #0xe727500"
+        },
+        {
+          "rva": "0xc55b214",
+          "instruction": "ldrb w8, [x24, #0x8fc]"
+        },
+        {
+          "rva": "0xc55b218",
+          "instruction": "cbnz w8, #0xc55b208"
+        },
+        {
+          "rva": "0xc55b21c",
+          "instruction": "adrp x0, #0xed59000"
+        },
+        {
+          "rva": "0xc55b220",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc55b224",
+          "instruction": "add x0, x0, #0xe20"
+        },
+        {
+          "rva": "0xc55b228",
+          "instruction": "mov w26, #1"
+        },
+        {
+          "rva": "0xc55b22c",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc55b230",
+          "instruction": "strb w26, [x24, #0x8fc]"
+        },
+        {
+          "rva": "0xc55b234",
+          "instruction": "cbz x21, #0xc55b25c"
+        },
+        {
+          "rva": "0xc55b238",
+          "instruction": "ldr x0, [x22, #0xe20]"
+        },
+        {
+          "rva": "0xc55b23c",
+          "instruction": "ldr w8, [x0, #0xe0]"
+        },
+        {
+          "rva": "0xc55b240",
+          "instruction": "cbnz w8, #0xc55b248"
+        },
+        {
+          "rva": "0xc55b244",
+          "instruction": "bl #0xe727500"
+        },
+        {
+          "rva": "0xc55b248",
+          "instruction": "ldr x8, [x23, #0x498]"
+        },
+        {
+          "rva": "0xc55b24c",
+          "instruction": "mov x0, x21"
+        },
+        {
+          "rva": "0xc55b250",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc55b254",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc55b258",
+          "instruction": "tbnz w0, #0, #0xc55b2b4"
+        },
+        {
+          "rva": "0xc55b25c",
+          "instruction": "ldr x0, [x20, #0x28]"
+        },
+        {
+          "rva": "0xc55b260",
+          "instruction": "cbz x0, #0xc55b31c"
+        },
+        {
+          "rva": "0xc55b264",
+          "instruction": "adrp x8, #0xec32000"
+        },
+        {
+          "rva": "0xc55b268",
+          "instruction": "mov x1, x19"
+        },
+        {
+          "rva": "0xc55b26c",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc55b270",
+          "instruction": "ldr x8, [x8, #0xf98]"
+        },
+        {
+          "rva": "0xc55b274",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc55b278",
+          "instruction": "cbz x0, #0xc55b294"
+        },
+        {
+          "rva": "0xc55b27c",
+          "instruction": "ldr x9, [x0]"
+        },
+        {
+          "rva": "0xc55b280",
+          "instruction": "ldr x8, [x25, #0xe08]"
+        },
+        {
+          "rva": "0xc55b284",
+          "instruction": "ldrb w11, [x9, #0x130]"
+        },
+        {
+          "rva": "0xc55b288",
+          "instruction": "ldrb w10, [x8, #0x130]"
+        },
+        {
+          "rva": "0xc55b28c",
+          "instruction": "cmp w11, w10"
+        },
+        {
+          "rva": "0xc55b290",
+          "instruction": "b.hs #0xc55b29c"
+        },
+        {
+          "rva": "0xc55b294",
+          "instruction": "mov x8, xzr"
+        },
+        {
+          "rva": "0xc55b298",
+          "instruction": "b #0xc55b2b0"
+        },
+        {
+          "rva": "0xc55b29c",
+          "instruction": "ldr x9, [x9, #0xc8]"
+        },
+        {
+          "rva": "0xc55b2a0",
+          "instruction": "add x9, x9, x10, lsl #3"
+        },
+        {
+          "rva": "0xc55b2a4",
+          "instruction": "ldur x9, [x9, #-8]"
+        },
+        {
+          "rva": "0xc55b2a8",
+          "instruction": "cmp x9, x8"
+        },
+        {
+          "rva": "0xc55b2ac",
+          "instruction": "csel x8, x0, xzr, eq"
+        },
+        {
+          "rva": "0xc55b2b0",
+          "instruction": "str x8, [sp, #8]"
+        },
+        {
+          "rva": "0xc55b2b4",
+          "instruction": "ldr x0, [x20, #0x30]"
+        },
+        {
+          "rva": "0xc55b2b8",
+          "instruction": "cbz x0, #0xc55b310"
+        },
+        {
+          "rva": "0xc55b2bc",
+          "instruction": "adrp x8, #0xf1da000"
+        },
+        {
+          "rva": "0xc55b2c0",
+          "instruction": "adrp x9, #0xed48000"
+        },
+        {
+          "rva": "0xc55b2c4",
+          "instruction": "ldr x2, [sp, #8]"
+        },
+        {
+          "rva": "0xc55b2c8",
+          "instruction": "mov x1, x19"
+        },
+        {
+          "rva": "0xc55b2cc",
+          "instruction": "ldr x3, [x8, #0x9a0]"
+        },
+        {
+          "rva": "0xc55b2d0",
+          "instruction": "ldr x8, [x9, #0x408]"
+        },
+        {
+          "rva": "0xc55b2d4",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc55b2d8",
+          "instruction": "ldp x20, x19, [sp, #0x50]"
+        },
+        {
+          "rva": "0xc55b2dc",
+          "instruction": "ldp x22, x21, [sp, #0x40]"
+        },
+        {
+          "rva": "0xc55b2e0",
+          "instruction": "ldp x24, x23, [sp, #0x30]"
+        },
+        {
+          "rva": "0xc55b2e4",
+          "instruction": "ldp x26, x25, [sp, #0x20]"
+        },
+        {
+          "rva": "0xc55b2e8",
+          "instruction": "ldp x29, x30, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc55b2ec",
+          "instruction": "ldr x0, [sp, #8]"
+        },
+        {
+          "rva": "0xc55b2f0",
+          "instruction": "add sp, sp, #0x60"
+        },
+        {
+          "rva": "0xc55b2f4",
+          "instruction": "ret "
+        },
+        {
+          "rva": "0xc55b2f8",
+          "instruction": "adrp x0, #0x15af000"
+        },
+        {
+          "rva": "0xc55b2fc",
+          "instruction": "add x0, x0, #0x109"
+        },
+        {
+          "rva": "0xc55b300",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0xc55b304",
+          "instruction": "adrp x0, #0x14e7000"
+        },
+        {
+          "rva": "0xc55b308",
+          "instruction": "add x0, x0, #0xd30"
+        },
+        {
+          "rva": "0xc55b30c",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0xc55b310",
+          "instruction": "adrp x0, #0x1552000"
+        },
+        {
+          "rva": "0xc55b314",
+          "instruction": "add x0, x0, #0x793"
+        },
+        {
+          "rva": "0xc55b318",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0xc55b31c",
+          "instruction": "adrp x0, #0x1560000"
+        },
+        {
+          "rva": "0xc55b320",
+          "instruction": "add x0, x0, #0x519"
+        },
+        {
+          "rva": "0xc55b324",
+          "instruction": "bl #0xe697648"
+        }
+      ]
+    },
+    {
+      "name": "MaterialSystem.SetupPerFrame",
+      "rva": "0xc601578",
+      "length": 2436,
+      "sha256": "804848d3316f9a351588350d01d679d37eb6e33843208da1c2382ee976231e0d",
+      "runtimeMatchesSource": true,
+      "assembly": [
+        {
+          "rva": "0xc601578",
+          "instruction": "str d14, [sp, #-0xa0]!"
+        },
+        {
+          "rva": "0xc60157c",
+          "instruction": "stp d13, d12, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc601580",
+          "instruction": "stp d11, d10, [sp, #0x20]"
+        },
+        {
+          "rva": "0xc601584",
+          "instruction": "stp d9, d8, [sp, #0x30]"
+        },
+        {
+          "rva": "0xc601588",
+          "instruction": "stp x29, x30, [sp, #0x40]"
+        },
+        {
+          "rva": "0xc60158c",
+          "instruction": "add x29, sp, #0x40"
+        },
+        {
+          "rva": "0xc601590",
+          "instruction": "stp x28, x27, [sp, #0x50]"
+        },
+        {
+          "rva": "0xc601594",
+          "instruction": "stp x26, x25, [sp, #0x60]"
+        },
+        {
+          "rva": "0xc601598",
+          "instruction": "stp x24, x23, [sp, #0x70]"
+        },
+        {
+          "rva": "0xc60159c",
+          "instruction": "stp x22, x21, [sp, #0x80]"
+        },
+        {
+          "rva": "0xc6015a0",
+          "instruction": "stp x20, x19, [sp, #0x90]"
+        },
+        {
+          "rva": "0xc6015a4",
+          "instruction": "sub sp, sp, #0x6d0"
+        },
+        {
+          "rva": "0xc6015a8",
+          "instruction": "adrp x19, #0xf701000"
+        },
+        {
+          "rva": "0xc6015ac",
+          "instruction": "mov x22, x4"
+        },
+        {
+          "rva": "0xc6015b0",
+          "instruction": "mov x23, x3"
+        },
+        {
+          "rva": "0xc6015b4",
+          "instruction": "mov x26, x2"
+        },
+        {
+          "rva": "0xc6015b8",
+          "instruction": "mov x21, x1"
+        },
+        {
+          "rva": "0xc6015bc",
+          "instruction": "mov x20, x0"
+        },
+        {
+          "rva": "0xc6015c0",
+          "instruction": "ldrb w8, [x19, #0x77c]"
+        },
+        {
+          "rva": "0xc6015c4",
+          "instruction": "sub x28, x29, #0xd0"
+        },
+        {
+          "rva": "0xc6015c8",
+          "instruction": "cbnz w8, #0xc601614"
+        },
+        {
+          "rva": "0xc6015cc",
+          "instruction": "adrp x0, #0xf1a2000"
+        },
+        {
+          "rva": "0xc6015d0",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc6015d4",
+          "instruction": "add x0, x0, #0x8c8"
+        },
+        {
+          "rva": "0xc6015d8",
+          "instruction": "mov w24, #1"
+        },
+        {
+          "rva": "0xc6015dc",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc6015e0",
+          "instruction": "adrp x0, #0xf1a9000"
+        },
+        {
+          "rva": "0xc6015e4",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc6015e8",
+          "instruction": "add x0, x0, #0x828"
+        },
+        {
+          "rva": "0xc6015ec",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc6015f0",
+          "instruction": "adrp x0, #0xf1b1000"
+        },
+        {
+          "rva": "0xc6015f4",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc6015f8",
+          "instruction": "add x0, x0, #0xe08"
+        },
+        {
+          "rva": "0xc6015fc",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc601600",
+          "instruction": "adrp x0, #0xf2f4000"
+        },
+        {
+          "rva": "0xc601604",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc601608",
+          "instruction": "add x0, x0, #0xd10"
+        },
+        {
+          "rva": "0xc60160c",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc601610",
+          "instruction": "strb w24, [x19, #0x77c]"
+        },
+        {
+          "rva": "0xc601614",
+          "instruction": "movi v0.2d, #0000000000000000"
+        },
+        {
+          "rva": "0xc601618",
+          "instruction": "stur q0, [x28, #0x6c]"
+        },
+        {
+          "rva": "0xc60161c",
+          "instruction": "stp q0, q0, [x29, #-0x80]"
+        },
+        {
+          "rva": "0xc601620",
+          "instruction": "stur q0, [x29, #-0x90]"
+        },
+        {
+          "rva": "0xc601624",
+          "instruction": "stur q0, [x28, #0x2c]"
+        },
+        {
+          "rva": "0xc601628",
+          "instruction": "stp q0, q0, [x29, #-0xc0]"
+        },
+        {
+          "rva": "0xc60162c",
+          "instruction": "stur q0, [x29, #-0xd0]"
+        },
+        {
+          "rva": "0xc601630",
+          "instruction": "str q0, [sp, #0x630]"
+        },
+        {
+          "rva": "0xc601634",
+          "instruction": "str q0, [sp, #0x620]"
+        },
+        {
+          "rva": "0xc601638",
+          "instruction": "str q0, [sp, #0x610]"
+        },
+        {
+          "rva": "0xc60163c",
+          "instruction": "str q0, [sp, #0x600]"
+        },
+        {
+          "rva": "0xc601640",
+          "instruction": "cbz x23, #0xc601e9c"
+        },
+        {
+          "rva": "0xc601644",
+          "instruction": "adrp x8, #0xec70000"
+        },
+        {
+          "rva": "0xc601648",
+          "instruction": "mov x0, x23"
+        },
+        {
+          "rva": "0xc60164c",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc601650",
+          "instruction": "ldr x8, [x8, #0x480]"
+        },
+        {
+          "rva": "0xc601654",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601658",
+          "instruction": "cbz x0, #0xc601ea8"
+        },
+        {
+          "rva": "0xc60165c",
+          "instruction": "adrp x8, #0xec70000"
+        },
+        {
+          "rva": "0xc601660",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc601664",
+          "instruction": "mov x23, x0"
+        },
+        {
+          "rva": "0xc601668",
+          "instruction": "ldr x8, [x8, #0x820]"
+        },
+        {
+          "rva": "0xc60166c",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601670",
+          "instruction": "fmov s13, s0"
+        },
+        {
+          "rva": "0xc601674",
+          "instruction": "adrp x8, #0xe947000"
+        },
+        {
+          "rva": "0xc601678",
+          "instruction": "ldp s0, s1, [x23, #0x48]"
+        },
+        {
+          "rva": "0xc60167c",
+          "instruction": "ldp s2, s3, [x23, #0x50]"
+        },
+        {
+          "rva": "0xc601680",
+          "instruction": "ldr x8, [x8, #0x4e0]"
+        },
+        {
+          "rva": "0xc601684",
+          "instruction": "mov x0, xzr"
+        },
+        {
+          "rva": "0xc601688",
+          "instruction": "fmov s4, s13"
+        },
+        {
+          "rva": "0xc60168c",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601690",
+          "instruction": "cbz x26, #0xc601eb4"
+        },
+        {
+          "rva": "0xc601694",
+          "instruction": "adrp x8, #0xec74000"
+        },
+        {
+          "rva": "0xc601698",
+          "instruction": "mov x0, x26"
+        },
+        {
+          "rva": "0xc60169c",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc6016a0",
+          "instruction": "fmov s9, s0"
+        },
+        {
+          "rva": "0xc6016a4",
+          "instruction": "fmov s10, s1"
+        },
+        {
+          "rva": "0xc6016a8",
+          "instruction": "fmov s11, s2"
+        },
+        {
+          "rva": "0xc6016ac",
+          "instruction": "ldr x8, [x8, #0xcc0]"
+        },
+        {
+          "rva": "0xc6016b0",
+          "instruction": "fmov s12, s3"
+        },
+        {
+          "rva": "0xc6016b4",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc6016b8",
+          "instruction": "cbz x0, #0xc601ec0"
+        },
+        {
+          "rva": "0xc6016bc",
+          "instruction": "adrp x8, #0xec70000"
+        },
+        {
+          "rva": "0xc6016c0",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc6016c4",
+          "instruction": "ldr x8, [x8, #0x3e0]"
+        },
+        {
+          "rva": "0xc6016c8",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc6016cc",
+          "instruction": "cbz x0, #0xc601ecc"
+        },
+        {
+          "rva": "0xc6016d0",
+          "instruction": "ldr w8, [x0, #0x30]"
+        },
+        {
+          "rva": "0xc6016d4",
+          "instruction": "cbz w8, #0xc6016f4"
+        },
+        {
+          "rva": "0xc6016d8",
+          "instruction": "cbz x21, #0xc601ef0"
+        },
+        {
+          "rva": "0xc6016dc",
+          "instruction": "ldr w8, [x21, #0x11c]"
+        },
+        {
+          "rva": "0xc6016e0",
+          "instruction": "fmov s0, #1.00000000"
+        },
+        {
+          "rva": "0xc6016e4",
+          "instruction": "fmov s1, #3.00000000"
+        },
+        {
+          "rva": "0xc6016e8",
+          "instruction": "cmp w8, #2"
+        },
+        {
+          "rva": "0xc6016ec",
+          "instruction": "fcsel s8, s1, s0, eq"
+        },
+        {
+          "rva": "0xc6016f0",
+          "instruction": "b #0xc6016f8"
+        },
+        {
+          "rva": "0xc6016f4",
+          "instruction": "fmov s8, #-1.00000000"
+        },
+        {
+          "rva": "0xc6016f8",
+          "instruction": "adrp x25, #0xf1a9000"
+        },
+        {
+          "rva": "0xc6016fc",
+          "instruction": "ldr x0, [x25, #0x828]"
+        },
+        {
+          "rva": "0xc601700",
+          "instruction": "ldr w8, [x0, #0xe0]"
+        },
+        {
+          "rva": "0xc601704",
+          "instruction": "cbnz w8, #0xc60170c"
+        },
+        {
+          "rva": "0xc601708",
+          "instruction": "bl #0xe727500"
+        },
+        {
+          "rva": "0xc60170c",
+          "instruction": "cbz x20, #0xc601ed8"
+        },
+        {
+          "rva": "0xc601710",
+          "instruction": "ldr x8, [x25, #0x828]"
+        },
+        {
+          "rva": "0xc601714",
+          "instruction": "fmov s14, #-1.00000000"
+        },
+        {
+          "rva": "0xc601718",
+          "instruction": "adrp x19, #0xec36000"
+        },
+        {
+          "rva": "0xc60171c",
+          "instruction": "fmov s3, s8"
+        },
+        {
+          "rva": "0xc601720",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc601724",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc601728",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc60172c",
+          "instruction": "fadd s2, s11, s14"
+        },
+        {
+          "rva": "0xc601730",
+          "instruction": "fadd s1, s10, s14"
+        },
+        {
+          "rva": "0xc601734",
+          "instruction": "fadd s0, s9, s14"
+        },
+        {
+          "rva": "0xc601738",
+          "instruction": "ldr w1, [x8, #0x6c]"
+        },
+        {
+          "rva": "0xc60173c",
+          "instruction": "ldr x8, [x19, #0x1c0]"
+        },
+        {
+          "rva": "0xc601740",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601744",
+          "instruction": "adrp x8, #0xec70000"
+        },
+        {
+          "rva": "0xc601748",
+          "instruction": "mov x0, x23"
+        },
+        {
+          "rva": "0xc60174c",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc601750",
+          "instruction": "ldr x8, [x8, #0x828]"
+        },
+        {
+          "rva": "0xc601754",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601758",
+          "instruction": "ldr x8, [x25, #0x828]"
+        },
+        {
+          "rva": "0xc60175c",
+          "instruction": "adrp x9, #0xe9fd000"
+        },
+        {
+          "rva": "0xc601760",
+          "instruction": "mov x0, xzr"
+        },
+        {
+          "rva": "0xc601764",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc601768",
+          "instruction": "ldr w24, [x8, #0x70]"
+        },
+        {
+          "rva": "0xc60176c",
+          "instruction": "ldr x8, [x9, #0x1a0]"
+        },
+        {
+          "rva": "0xc601770",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601774",
+          "instruction": "ldr x8, [x19, #0x1c0]"
+        },
+        {
+          "rva": "0xc601778",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc60177c",
+          "instruction": "mov w1, w24"
+        },
+        {
+          "rva": "0xc601780",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc601784",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601788",
+          "instruction": "ldr x8, [x25, #0x828]"
+        },
+        {
+          "rva": "0xc60178c",
+          "instruction": "adrp x19, #0xec36000"
+        },
+        {
+          "rva": "0xc601790",
+          "instruction": "fmov s0, s13"
+        },
+        {
+          "rva": "0xc601794",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc601798",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc60179c",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc6017a0",
+          "instruction": "ldr w1, [x8, #0x78]"
+        },
+        {
+          "rva": "0xc6017a4",
+          "instruction": "ldr x8, [x19, #0x1a8]"
+        },
+        {
+          "rva": "0xc6017a8",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc6017ac",
+          "instruction": "fmov s0, #1.00000000"
+        },
+        {
+          "rva": "0xc6017b0",
+          "instruction": "ldr x8, [x25, #0x828]"
+        },
+        {
+          "rva": "0xc6017b4",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc6017b8",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc6017bc",
+          "instruction": "fdiv s13, s0, s13"
+        },
+        {
+          "rva": "0xc6017c0",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc6017c4",
+          "instruction": "ldr w1, [x8, #0x7c]"
+        },
+        {
+          "rva": "0xc6017c8",
+          "instruction": "ldr x8, [x19, #0x1a8]"
+        },
+        {
+          "rva": "0xc6017cc",
+          "instruction": "fmov s0, s13"
+        },
+        {
+          "rva": "0xc6017d0",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc6017d4",
+          "instruction": "ldr x8, [x25, #0x828]"
+        },
+        {
+          "rva": "0xc6017d8",
+          "instruction": "fmov s0, s13"
+        },
+        {
+          "rva": "0xc6017dc",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc6017e0",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc6017e4",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc6017e8",
+          "instruction": "ldr w1, [x8, #0x80]"
+        },
+        {
+          "rva": "0xc6017ec",
+          "instruction": "ldr x8, [x19, #0x1a8]"
+        },
+        {
+          "rva": "0xc6017f0",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc6017f4",
+          "instruction": "fcmp s8, s14"
+        },
+        {
+          "rva": "0xc6017f8",
+          "instruction": "adrp x9, #0xec36000"
+        },
+        {
+          "rva": "0xc6017fc",
+          "instruction": "adrp x10, #0xec36000"
+        },
+        {
+          "rva": "0xc601800",
+          "instruction": "add x9, x9, #0x200"
+        },
+        {
+          "rva": "0xc601804",
+          "instruction": "add x10, x10, #0x1d8"
+        },
+        {
+          "rva": "0xc601808",
+          "instruction": "adrp x8, #0xf2f4000"
+        },
+        {
+          "rva": "0xc60180c",
+          "instruction": "csel x9, x9, x10, eq"
+        },
+        {
+          "rva": "0xc601810",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc601814",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc601818",
+          "instruction": "ldr x1, [x8, #0xd10]"
+        },
+        {
+          "rva": "0xc60181c",
+          "instruction": "ldr x8, [x9]"
+        },
+        {
+          "rva": "0xc601820",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601824",
+          "instruction": "adrp x8, #0xec70000"
+        },
+        {
+          "rva": "0xc601828",
+          "instruction": "mov x0, x23"
+        },
+        {
+          "rva": "0xc60182c",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc601830",
+          "instruction": "ldr x8, [x8, #0x830]"
+        },
+        {
+          "rva": "0xc601834",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601838",
+          "instruction": "ldr x0, [x25, #0x828]"
+        },
+        {
+          "rva": "0xc60183c",
+          "instruction": "fmov s13, s0"
+        },
+        {
+          "rva": "0xc601840",
+          "instruction": "stur x26, [x29, #-0x38]"
+        },
+        {
+          "rva": "0xc601844",
+          "instruction": "ldr w8, [x0, #0xe0]"
+        },
+        {
+          "rva": "0xc601848",
+          "instruction": "cbnz w8, #0xc601854"
+        },
+        {
+          "rva": "0xc60184c",
+          "instruction": "bl #0xe727500"
+        },
+        {
+          "rva": "0xc601850",
+          "instruction": "ldr x0, [x25, #0x828]"
+        },
+        {
+          "rva": "0xc601854",
+          "instruction": "ldr x8, [x0, #0xb8]"
+        },
+        {
+          "rva": "0xc601858",
+          "instruction": "fadd s0, s13, s14"
+        },
+        {
+          "rva": "0xc60185c",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc601860",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc601864",
+          "instruction": "add x27, sp, #0x400"
+        },
+        {
+          "rva": "0xc601868",
+          "instruction": "ldr w1, [x8, #0x74]"
+        },
+        {
+          "rva": "0xc60186c",
+          "instruction": "ldr x8, [x19, #0x1a8]"
+        },
+        {
+          "rva": "0xc601870",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601874",
+          "instruction": "adrp x26, #0xec75000"
+        },
+        {
+          "rva": "0xc601878",
+          "instruction": "fmov s0, s8"
+        },
+        {
+          "rva": "0xc60187c",
+          "instruction": "add x8, sp, #0x5c0"
+        },
+        {
+          "rva": "0xc601880",
+          "instruction": "mov x0, xzr"
+        },
+        {
+          "rva": "0xc601884",
+          "instruction": "ldr x9, [x26, #0x150]"
+        },
+        {
+          "rva": "0xc601888",
+          "instruction": "blr x9"
+        },
+        {
+          "rva": "0xc60188c",
+          "instruction": "adrp x8, #0xec71000"
+        },
+        {
+          "rva": "0xc601890",
+          "instruction": "fmov s0, s9"
+        },
+        {
+          "rva": "0xc601894",
+          "instruction": "fmov s1, s10"
+        },
+        {
+          "rva": "0xc601898",
+          "instruction": "fmov s2, s11"
+        },
+        {
+          "rva": "0xc60189c",
+          "instruction": "fmov s3, s12"
+        },
+        {
+          "rva": "0xc6018a0",
+          "instruction": "mov x0, xzr"
+        },
+        {
+          "rva": "0xc6018a4",
+          "instruction": "ldr x9, [x8, #0x348]"
+        },
+        {
+          "rva": "0xc6018a8",
+          "instruction": "add x8, sp, #0x580"
+        },
+        {
+          "rva": "0xc6018ac",
+          "instruction": "blr x9"
+        },
+        {
+          "rva": "0xc6018b0",
+          "instruction": "ldr q0, [sp, #0x5c0]"
+        },
+        {
+          "rva": "0xc6018b4",
+          "instruction": "adrp x24, #0xec31000"
+        },
+        {
+          "rva": "0xc6018b8",
+          "instruction": "ldr q1, [sp, #0x5d0]"
+        },
+        {
+          "rva": "0xc6018bc",
+          "instruction": "add x8, sp, #0x540"
+        },
+        {
+          "rva": "0xc6018c0",
+          "instruction": "ldr q2, [sp, #0x5e0]"
+        },
+        {
+          "rva": "0xc6018c4",
+          "instruction": "add x0, sp, #0x500"
+        },
+        {
+          "rva": "0xc6018c8",
+          "instruction": "ldr q3, [sp, #0x5f0]"
+        },
+        {
+          "rva": "0xc6018cc",
+          "instruction": "str q0, [sp, #0x500]"
+        },
+        {
+          "rva": "0xc6018d0",
+          "instruction": "str q1, [sp, #0x510]"
+        },
+        {
+          "rva": "0xc6018d4",
+          "instruction": "ldr q0, [sp, #0x580]"
+        },
+        {
+          "rva": "0xc6018d8",
+          "instruction": "ldr q1, [sp, #0x590]"
+        },
+        {
+          "rva": "0xc6018dc",
+          "instruction": "str q2, [sp, #0x520]"
+        },
+        {
+          "rva": "0xc6018e0",
+          "instruction": "str q3, [sp, #0x530]"
+        },
+        {
+          "rva": "0xc6018e4",
+          "instruction": "ldr q2, [sp, #0x5a0]"
+        },
+        {
+          "rva": "0xc6018e8",
+          "instruction": "ldr q3, [sp, #0x5b0]"
+        },
+        {
+          "rva": "0xc6018ec",
+          "instruction": "add x1, sp, #0x4c0"
+        },
+        {
+          "rva": "0xc6018f0",
+          "instruction": "ldr x9, [x24, #0x608]"
+        },
+        {
+          "rva": "0xc6018f4",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc6018f8",
+          "instruction": "str q0, [sp, #0x4c0]"
+        },
+        {
+          "rva": "0xc6018fc",
+          "instruction": "str q1, [sp, #0x4d0]"
+        },
+        {
+          "rva": "0xc601900",
+          "instruction": "str q2, [sp, #0x4e0]"
+        },
+        {
+          "rva": "0xc601904",
+          "instruction": "str q3, [sp, #0x4f0]"
+        },
+        {
+          "rva": "0xc601908",
+          "instruction": "blr x9"
+        },
+        {
+          "rva": "0xc60190c",
+          "instruction": "adrp x19, #0xf1b1000"
+        },
+        {
+          "rva": "0xc601910",
+          "instruction": "add x8, sp, #0x46d"
+        },
+        {
+          "rva": "0xc601914",
+          "instruction": "ldr q0, [sp, #0x540]"
+        },
+        {
+          "rva": "0xc601918",
+          "instruction": "ldr q1, [sp, #0x550]"
+        },
+        {
+          "rva": "0xc60191c",
+          "instruction": "ldr x0, [x19, #0xe08]"
+        },
+        {
+          "rva": "0xc601920",
+          "instruction": "ldr q2, [sp, #0x560]"
+        },
+        {
+          "rva": "0xc601924",
+          "instruction": "ldur q3, [x8, #0xff]"
+        },
+        {
+          "rva": "0xc601928",
+          "instruction": "stp q0, q1, [x29, #-0x90]"
+        },
+        {
+          "rva": "0xc60192c",
+          "instruction": "ldr w8, [x0, #0xe0]"
+        },
+        {
+          "rva": "0xc601930",
+          "instruction": "stur q2, [x29, #-0x70]"
+        },
+        {
+          "rva": "0xc601934",
+          "instruction": "stur q3, [x28, #0x6c]"
+        },
+        {
+          "rva": "0xc601938",
+          "instruction": "cbnz w8, #0xc601944"
+        },
+        {
+          "rva": "0xc60193c",
+          "instruction": "bl #0xe727500"
+        },
+        {
+          "rva": "0xc601940",
+          "instruction": "ldr x0, [x19, #0xe08]"
+        },
+        {
+          "rva": "0xc601944",
+          "instruction": "ldr x8, [x0, #0xb8]"
+        },
+        {
+          "rva": "0xc601948",
+          "instruction": "adrp x23, #0xec36000"
+        },
+        {
+          "rva": "0xc60194c",
+          "instruction": "ldp q0, q1, [x29, #-0x90]"
+        },
+        {
+          "rva": "0xc601950",
+          "instruction": "add x2, sp, #0x480"
+        },
+        {
+          "rva": "0xc601954",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc601958",
+          "instruction": "mov x3, xzr"
+        },
+        {
+          "rva": "0xc60195c",
+          "instruction": "str s8, [sp, #0x4bc]"
+        },
+        {
+          "rva": "0xc601960",
+          "instruction": "str q0, [sp, #0x480]"
+        },
+        {
+          "rva": "0xc601964",
+          "instruction": "ldur q2, [x29, #-0x70]"
+        },
+        {
+          "rva": "0xc601968",
+          "instruction": "str q1, [sp, #0x490]"
+        },
+        {
+          "rva": "0xc60196c",
+          "instruction": "ldur q3, [x28, #0x6c]"
+        },
+        {
+          "rva": "0xc601970",
+          "instruction": "ldr w1, [x8, #0x27c]"
+        },
+        {
+          "rva": "0xc601974",
+          "instruction": "ldr x8, [x23, #0x1d0]"
+        },
+        {
+          "rva": "0xc601978",
+          "instruction": "str q2, [sp, #0x4a0]"
+        },
+        {
+          "rva": "0xc60197c",
+          "instruction": "stur q3, [x27, #0xac]"
+        },
+        {
+          "rva": "0xc601980",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601984",
+          "instruction": "fmov s0, s8"
+        },
+        {
+          "rva": "0xc601988",
+          "instruction": "ldr x9, [x26, #0x150]"
+        },
+        {
+          "rva": "0xc60198c",
+          "instruction": "add x8, sp, #0x540"
+        },
+        {
+          "rva": "0xc601990",
+          "instruction": "mov x0, xzr"
+        },
+        {
+          "rva": "0xc601994",
+          "instruction": "blr x9"
+        },
+        {
+          "rva": "0xc601998",
+          "instruction": "adrp x8, #0xec71000"
+        },
+        {
+          "rva": "0xc60199c",
+          "instruction": "fmov s0, s13"
+        },
+        {
+          "rva": "0xc6019a0",
+          "instruction": "mov x0, xzr"
+        },
+        {
+          "rva": "0xc6019a4",
+          "instruction": "ldr x9, [x8, #0x340]"
+        },
+        {
+          "rva": "0xc6019a8",
+          "instruction": "add x8, sp, #0x440"
+        },
+        {
+          "rva": "0xc6019ac",
+          "instruction": "blr x9"
+        },
+        {
+          "rva": "0xc6019b0",
+          "instruction": "ldr q0, [sp, #0x540]"
+        },
+        {
+          "rva": "0xc6019b4",
+          "instruction": "add x8, sp, #0x400"
+        },
+        {
+          "rva": "0xc6019b8",
+          "instruction": "ldr q1, [sp, #0x550]"
+        },
+        {
+          "rva": "0xc6019bc",
+          "instruction": "add x0, sp, #0x3c0"
+        },
+        {
+          "rva": "0xc6019c0",
+          "instruction": "ldr q2, [sp, #0x560]"
+        },
+        {
+          "rva": "0xc6019c4",
+          "instruction": "add x1, sp, #0x380"
+        },
+        {
+          "rva": "0xc6019c8",
+          "instruction": "ldr q3, [sp, #0x570]"
+        },
+        {
+          "rva": "0xc6019cc",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc6019d0",
+          "instruction": "stp q0, q1, [sp, #0x3c0]"
+        },
+        {
+          "rva": "0xc6019d4",
+          "instruction": "ldr q0, [sp, #0x440]"
+        },
+        {
+          "rva": "0xc6019d8",
+          "instruction": "ldr q1, [sp, #0x450]"
+        },
+        {
+          "rva": "0xc6019dc",
+          "instruction": "stp q2, q3, [sp, #0x3e0]"
+        },
+        {
+          "rva": "0xc6019e0",
+          "instruction": "ldr q2, [sp, #0x460]"
+        },
+        {
+          "rva": "0xc6019e4",
+          "instruction": "ldr q3, [sp, #0x470]"
+        },
+        {
+          "rva": "0xc6019e8",
+          "instruction": "ldr x9, [x24, #0x608]"
+        },
+        {
+          "rva": "0xc6019ec",
+          "instruction": "stp q0, q1, [sp, #0x380]"
+        },
+        {
+          "rva": "0xc6019f0",
+          "instruction": "stp q2, q3, [sp, #0x3a0]"
+        },
+        {
+          "rva": "0xc6019f4",
+          "instruction": "blr x9"
+        },
+        {
+          "rva": "0xc6019f8",
+          "instruction": "ldr x8, [x19, #0xe08]"
+        },
+        {
+          "rva": "0xc6019fc",
+          "instruction": "add x2, sp, #0x340"
+        },
+        {
+          "rva": "0xc601a00",
+          "instruction": "ldur q0, [x27, #0x2c]"
+        },
+        {
+          "rva": "0xc601a04",
+          "instruction": "add x27, sp, #0x300"
+        },
+        {
+          "rva": "0xc601a08",
+          "instruction": "ldr q1, [sp, #0x420]"
+        },
+        {
+          "rva": "0xc601a0c",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc601a10",
+          "instruction": "ldr q2, [sp, #0x410]"
+        },
+        {
+          "rva": "0xc601a14",
+          "instruction": "mov x3, xzr"
+        },
+        {
+          "rva": "0xc601a18",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc601a1c",
+          "instruction": "stur q0, [x28, #0x2c]"
+        },
+        {
+          "rva": "0xc601a20",
+          "instruction": "ldr q0, [sp, #0x400]"
+        },
+        {
+          "rva": "0xc601a24",
+          "instruction": "str s8, [sp, #0x37c]"
+        },
+        {
+          "rva": "0xc601a28",
+          "instruction": "stp q2, q1, [x29, #-0xc0]"
+        },
+        {
+          "rva": "0xc601a2c",
+          "instruction": "ldur q1, [x28, #0x2c]"
+        },
+        {
+          "rva": "0xc601a30",
+          "instruction": "ldur q3, [x29, #-0xb0]"
+        },
+        {
+          "rva": "0xc601a34",
+          "instruction": "stur q0, [x29, #-0xd0]"
+        },
+        {
+          "rva": "0xc601a38",
+          "instruction": "ldr w1, [x8, #0x280]"
+        },
+        {
+          "rva": "0xc601a3c",
+          "instruction": "stp q0, q2, [sp, #0x340]"
+        },
+        {
+          "rva": "0xc601a40",
+          "instruction": "ldr x8, [x23, #0x1d0]"
+        },
+        {
+          "rva": "0xc601a44",
+          "instruction": "stur q1, [x27, #0x6c]"
+        },
+        {
+          "rva": "0xc601a48",
+          "instruction": "str q3, [sp, #0x360]"
+        },
+        {
+          "rva": "0xc601a4c",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601a50",
+          "instruction": "adrp x24, #0xf6d2000"
+        },
+        {
+          "rva": "0xc601a54",
+          "instruction": "ldrb w8, [x24, #0xfc]"
+        },
+        {
+          "rva": "0xc601a58",
+          "instruction": "cbnz w8, #0xc601a74"
+        },
+        {
+          "rva": "0xc601a5c",
+          "instruction": "adrp x0, #0xed5b000"
+        },
+        {
+          "rva": "0xc601a60",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc601a64",
+          "instruction": "add x0, x0, #0x8e8"
+        },
+        {
+          "rva": "0xc601a68",
+          "instruction": "mov w26, #1"
+        },
+        {
+          "rva": "0xc601a6c",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc601a70",
+          "instruction": "strb w26, [x24, #0xfc]"
+        },
+        {
+          "rva": "0xc601a74",
+          "instruction": "adrp x8, #0xed5b000"
+        },
+        {
+          "rva": "0xc601a78",
+          "instruction": "ldr x9, [x19, #0xe08]"
+        },
+        {
+          "rva": "0xc601a7c",
+          "instruction": "ldr x10, [x23, #0x1d0]"
+        },
+        {
+          "rva": "0xc601a80",
+          "instruction": "add x2, sp, #0x300"
+        },
+        {
+          "rva": "0xc601a84",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc601a88",
+          "instruction": "mov x3, xzr"
+        },
+        {
+          "rva": "0xc601a8c",
+          "instruction": "ldr x8, [x8, #0x8e8]"
+        },
+        {
+          "rva": "0xc601a90",
+          "instruction": "ldr x9, [x9, #0xb8]"
+        },
+        {
+          "rva": "0xc601a94",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc601a98",
+          "instruction": "ldr w1, [x9, #0x284]"
+        },
+        {
+          "rva": "0xc601a9c",
+          "instruction": "ldr q0, [x8, #0x60]"
+        },
+        {
+          "rva": "0xc601aa0",
+          "instruction": "ldur q1, [x8, #0x6c]"
+        },
+        {
+          "rva": "0xc601aa4",
+          "instruction": "str q0, [sp, #0x320]"
+        },
+        {
+          "rva": "0xc601aa8",
+          "instruction": "stur q1, [x27, #0x2c]"
+        },
+        {
+          "rva": "0xc601aac",
+          "instruction": "ldp q0, q1, [x8, #0x40]"
+        },
+        {
+          "rva": "0xc601ab0",
+          "instruction": "mov w8, #-0x40800000"
+        },
+        {
+          "rva": "0xc601ab4",
+          "instruction": "str w8, [sp, #0x33c]"
+        },
+        {
+          "rva": "0xc601ab8",
+          "instruction": "stp q0, q1, [sp, #0x300]"
+        },
+        {
+          "rva": "0xc601abc",
+          "instruction": "blr x10"
+        },
+        {
+          "rva": "0xc601ac0",
+          "instruction": "and x9, x22, #3"
+        },
+        {
+          "rva": "0xc601ac4",
+          "instruction": "and x10, x22, #7"
+        },
+        {
+          "rva": "0xc601ac8",
+          "instruction": "and x11, x22, #0xf"
+        },
+        {
+          "rva": "0xc601acc",
+          "instruction": "and x12, x22, #0x3ff"
+        },
+        {
+          "rva": "0xc601ad0",
+          "instruction": "ldr x8, [x25, #0x828]"
+        },
+        {
+          "rva": "0xc601ad4",
+          "instruction": "adrp x26, #0xec36000"
+        },
+        {
+          "rva": "0xc601ad8",
+          "instruction": "ucvtf d0, x9"
+        },
+        {
+          "rva": "0xc601adc",
+          "instruction": "ucvtf d1, x10"
+        },
+        {
+          "rva": "0xc601ae0",
+          "instruction": "ucvtf d2, x11"
+        },
+        {
+          "rva": "0xc601ae4",
+          "instruction": "ucvtf d3, x12"
+        },
+        {
+          "rva": "0xc601ae8",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc601aec",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc601af0",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc601af4",
+          "instruction": "fcvt s0, d0"
+        },
+        {
+          "rva": "0xc601af8",
+          "instruction": "fcvt s1, d1"
+        },
+        {
+          "rva": "0xc601afc",
+          "instruction": "fcvt s2, d2"
+        },
+        {
+          "rva": "0xc601b00",
+          "instruction": "fcvt s3, d3"
+        },
+        {
+          "rva": "0xc601b04",
+          "instruction": "ldr w1, [x8, #0x68]"
+        },
+        {
+          "rva": "0xc601b08",
+          "instruction": "ldr x8, [x26, #0x1c0]"
+        },
+        {
+          "rva": "0xc601b0c",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601b10",
+          "instruction": "cbz x21, #0xc601ee4"
+        },
+        {
+          "rva": "0xc601b14",
+          "instruction": "ldp s0, s1, [x21, #0x20]"
+        },
+        {
+          "rva": "0xc601b18",
+          "instruction": "fmov s2, #1.00000000"
+        },
+        {
+          "rva": "0xc601b1c",
+          "instruction": "ldr x8, [x25, #0x828]"
+        },
+        {
+          "rva": "0xc601b20",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc601b24",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc601b28",
+          "instruction": "scvtf s0, s0"
+        },
+        {
+          "rva": "0xc601b2c",
+          "instruction": "scvtf s1, s1"
+        },
+        {
+          "rva": "0xc601b30",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc601b34",
+          "instruction": "fdiv s8, s2, s0"
+        },
+        {
+          "rva": "0xc601b38",
+          "instruction": "ldr w1, [x8, #0x64]"
+        },
+        {
+          "rva": "0xc601b3c",
+          "instruction": "ldr x8, [x26, #0x1c0]"
+        },
+        {
+          "rva": "0xc601b40",
+          "instruction": "fdiv s9, s2, s1"
+        },
+        {
+          "rva": "0xc601b44",
+          "instruction": "fmov s2, s8"
+        },
+        {
+          "rva": "0xc601b48",
+          "instruction": "fmov s3, s9"
+        },
+        {
+          "rva": "0xc601b4c",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601b50",
+          "instruction": "ldr x8, [x25, #0x828]"
+        },
+        {
+          "rva": "0xc601b54",
+          "instruction": "movi d2, #0000000000000000"
+        },
+        {
+          "rva": "0xc601b58",
+          "instruction": "ldr s0, [x21, #0x114]"
+        },
+        {
+          "rva": "0xc601b5c",
+          "instruction": "movi d3, #0000000000000000"
+        },
+        {
+          "rva": "0xc601b60",
+          "instruction": "ldr s1, [x21, #0x118]"
+        },
+        {
+          "rva": "0xc601b64",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc601b68",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc601b6c",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc601b70",
+          "instruction": "fmul s0, s8, s0"
+        },
+        {
+          "rva": "0xc601b74",
+          "instruction": "fmul s1, s9, s1"
+        },
+        {
+          "rva": "0xc601b78",
+          "instruction": "ldr w1, [x8, #0x60]"
+        },
+        {
+          "rva": "0xc601b7c",
+          "instruction": "ldr x8, [x26, #0x1c0]"
+        },
+        {
+          "rva": "0xc601b80",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601b84",
+          "instruction": "ldr x8, [x25, #0x828]"
+        },
+        {
+          "rva": "0xc601b88",
+          "instruction": "adrp x9, #0xec74000"
+        },
+        {
+          "rva": "0xc601b8c",
+          "instruction": "mov x0, x21"
+        },
+        {
+          "rva": "0xc601b90",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc601b94",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc601b98",
+          "instruction": "ldr w22, [x8, #0xa4]"
+        },
+        {
+          "rva": "0xc601b9c",
+          "instruction": "ldr x8, [x9, #0x978]"
+        },
+        {
+          "rva": "0xc601ba0",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601ba4",
+          "instruction": "movi d3, #0000000000000000"
+        },
+        {
+          "rva": "0xc601ba8",
+          "instruction": "ldr x8, [x26, #0x1c0]"
+        },
+        {
+          "rva": "0xc601bac",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc601bb0",
+          "instruction": "mov w1, w22"
+        },
+        {
+          "rva": "0xc601bb4",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc601bb8",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601bbc",
+          "instruction": "ldr x8, [x25, #0x828]"
+        },
+        {
+          "rva": "0xc601bc0",
+          "instruction": "adrp x19, #0xec74000"
+        },
+        {
+          "rva": "0xc601bc4",
+          "instruction": "mov x0, x21"
+        },
+        {
+          "rva": "0xc601bc8",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc601bcc",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc601bd0",
+          "instruction": "ldr x9, [x19, #0x980]"
+        },
+        {
+          "rva": "0xc601bd4",
+          "instruction": "ldr w22, [x8, #0xa8]"
+        },
+        {
+          "rva": "0xc601bd8",
+          "instruction": "add x8, sp, #0x400"
+        },
+        {
+          "rva": "0xc601bdc",
+          "instruction": "blr x9"
+        },
+        {
+          "rva": "0xc601be0",
+          "instruction": "ldr q0, [sp, #0x400]"
+        },
+        {
+          "rva": "0xc601be4",
+          "instruction": "add x2, sp, #0x2c0"
+        },
+        {
+          "rva": "0xc601be8",
+          "instruction": "ldr q1, [sp, #0x410]"
+        },
+        {
+          "rva": "0xc601bec",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc601bf0",
+          "instruction": "ldr q2, [sp, #0x420]"
+        },
+        {
+          "rva": "0xc601bf4",
+          "instruction": "mov w1, w22"
+        },
+        {
+          "rva": "0xc601bf8",
+          "instruction": "ldr q3, [sp, #0x430]"
+        },
+        {
+          "rva": "0xc601bfc",
+          "instruction": "mov x3, xzr"
+        },
+        {
+          "rva": "0xc601c00",
+          "instruction": "ldr x8, [x23, #0x1d0]"
+        },
+        {
+          "rva": "0xc601c04",
+          "instruction": "stp q0, q1, [sp, #0x2c0]"
+        },
+        {
+          "rva": "0xc601c08",
+          "instruction": "stp q2, q3, [sp, #0x2e0]"
+        },
+        {
+          "rva": "0xc601c0c",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601c10",
+          "instruction": "ldr x8, [x25, #0x828]"
+        },
+        {
+          "rva": "0xc601c14",
+          "instruction": "adrp x9, #0xec74000"
+        },
+        {
+          "rva": "0xc601c18",
+          "instruction": "mov x0, x21"
+        },
+        {
+          "rva": "0xc601c1c",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc601c20",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc601c24",
+          "instruction": "ldr x9, [x9, #0x988]"
+        },
+        {
+          "rva": "0xc601c28",
+          "instruction": "ldr w22, [x8, #0xb4]"
+        },
+        {
+          "rva": "0xc601c2c",
+          "instruction": "add x8, sp, #0x280"
+        },
+        {
+          "rva": "0xc601c30",
+          "instruction": "blr x9"
+        },
+        {
+          "rva": "0xc601c34",
+          "instruction": "ldp q0, q1, [sp, #0x280]"
+        },
+        {
+          "rva": "0xc601c38",
+          "instruction": "add x2, sp, #0x240"
+        },
+        {
+          "rva": "0xc601c3c",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc601c40",
+          "instruction": "mov w1, w22"
+        },
+        {
+          "rva": "0xc601c44",
+          "instruction": "mov x3, xzr"
+        },
+        {
+          "rva": "0xc601c48",
+          "instruction": "ldp q2, q3, [sp, #0x2a0]"
+        },
+        {
+          "rva": "0xc601c4c",
+          "instruction": "stp q0, q1, [sp, #0x240]"
+        },
+        {
+          "rva": "0xc601c50",
+          "instruction": "ldr x8, [x23, #0x1d0]"
+        },
+        {
+          "rva": "0xc601c54",
+          "instruction": "stp q2, q3, [sp, #0x260]"
+        },
+        {
+          "rva": "0xc601c58",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601c5c",
+          "instruction": "ldr x8, [x25, #0x828]"
+        },
+        {
+          "rva": "0xc601c60",
+          "instruction": "mov x0, x21"
+        },
+        {
+          "rva": "0xc601c64",
+          "instruction": "ldr x9, [x19, #0x980]"
+        },
+        {
+          "rva": "0xc601c68",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc601c6c",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc601c70",
+          "instruction": "ldr w22, [x8, #0xac]"
+        },
+        {
+          "rva": "0xc601c74",
+          "instruction": "add x8, sp, #0x200"
+        },
+        {
+          "rva": "0xc601c78",
+          "instruction": "blr x9"
+        },
+        {
+          "rva": "0xc601c7c",
+          "instruction": "ldp q0, q1, [sp, #0x200]"
+        },
+        {
+          "rva": "0xc601c80",
+          "instruction": "adrp x19, #0xec31000"
+        },
+        {
+          "rva": "0xc601c84",
+          "instruction": "add x8, sp, #0x1c0"
+        },
+        {
+          "rva": "0xc601c88",
+          "instruction": "add x0, sp, #0x600"
+        },
+        {
+          "rva": "0xc601c8c",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc601c90",
+          "instruction": "str q0, [sp, #0x600]"
+        },
+        {
+          "rva": "0xc601c94",
+          "instruction": "ldp q2, q3, [sp, #0x220]"
+        },
+        {
+          "rva": "0xc601c98",
+          "instruction": "str q1, [sp, #0x610]"
+        },
+        {
+          "rva": "0xc601c9c",
+          "instruction": "str q2, [sp, #0x620]"
+        },
+        {
+          "rva": "0xc601ca0",
+          "instruction": "ldr x9, [x19, #0x548]"
+        },
+        {
+          "rva": "0xc601ca4",
+          "instruction": "str q3, [sp, #0x630]"
+        },
+        {
+          "rva": "0xc601ca8",
+          "instruction": "blr x9"
+        },
+        {
+          "rva": "0xc601cac",
+          "instruction": "ldp q0, q1, [sp, #0x1c0]"
+        },
+        {
+          "rva": "0xc601cb0",
+          "instruction": "add x2, sp, #0x180"
+        },
+        {
+          "rva": "0xc601cb4",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc601cb8",
+          "instruction": "mov w1, w22"
+        },
+        {
+          "rva": "0xc601cbc",
+          "instruction": "mov x3, xzr"
+        },
+        {
+          "rva": "0xc601cc0",
+          "instruction": "ldp q2, q3, [sp, #0x1e0]"
+        },
+        {
+          "rva": "0xc601cc4",
+          "instruction": "stp q0, q1, [sp, #0x180]"
+        },
+        {
+          "rva": "0xc601cc8",
+          "instruction": "ldr x8, [x23, #0x1d0]"
+        },
+        {
+          "rva": "0xc601ccc",
+          "instruction": "stp q2, q3, [sp, #0x1a0]"
+        },
+        {
+          "rva": "0xc601cd0",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601cd4",
+          "instruction": "adrp x8, #0xf1a2000"
+        },
+        {
+          "rva": "0xc601cd8",
+          "instruction": "ldr x9, [x25, #0x828]"
+        },
+        {
+          "rva": "0xc601cdc",
+          "instruction": "ldur x24, [x29, #-0x38]"
+        },
+        {
+          "rva": "0xc601ce0",
+          "instruction": "ldr x0, [x8, #0x8c8]"
+        },
+        {
+          "rva": "0xc601ce4",
+          "instruction": "ldr x8, [x9, #0xb8]"
+        },
+        {
+          "rva": "0xc601ce8",
+          "instruction": "ldr w9, [x0, #0xe0]"
+        },
+        {
+          "rva": "0xc601cec",
+          "instruction": "ldr w22, [x8, #0xb0]"
+        },
+        {
+          "rva": "0xc601cf0",
+          "instruction": "cbnz w9, #0xc601cf8"
+        },
+        {
+          "rva": "0xc601cf4",
+          "instruction": "bl #0xe727500"
+        },
+        {
+          "rva": "0xc601cf8",
+          "instruction": "adrp x8, #0xec71000"
+        },
+        {
+          "rva": "0xc601cfc",
+          "instruction": "mov x0, x21"
+        },
+        {
+          "rva": "0xc601d00",
+          "instruction": "mov w1, wzr"
+        },
+        {
+          "rva": "0xc601d04",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc601d08",
+          "instruction": "ldr x9, [x8, #0x490]"
+        },
+        {
+          "rva": "0xc601d0c",
+          "instruction": "add x8, sp, #0x140"
+        },
+        {
+          "rva": "0xc601d10",
+          "instruction": "blr x9"
+        },
+        {
+          "rva": "0xc601d14",
+          "instruction": "ldp q0, q1, [sp, #0x140]"
+        },
+        {
+          "rva": "0xc601d18",
+          "instruction": "add x8, sp, #0x100"
+        },
+        {
+          "rva": "0xc601d1c",
+          "instruction": "add x0, sp, #0x600"
+        },
+        {
+          "rva": "0xc601d20",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc601d24",
+          "instruction": "str q0, [sp, #0x600]"
+        },
+        {
+          "rva": "0xc601d28",
+          "instruction": "ldp q2, q3, [sp, #0x160]"
+        },
+        {
+          "rva": "0xc601d2c",
+          "instruction": "str q1, [sp, #0x610]"
+        },
+        {
+          "rva": "0xc601d30",
+          "instruction": "str q2, [sp, #0x620]"
+        },
+        {
+          "rva": "0xc601d34",
+          "instruction": "ldr x9, [x19, #0x548]"
+        },
+        {
+          "rva": "0xc601d38",
+          "instruction": "str q3, [sp, #0x630]"
+        },
+        {
+          "rva": "0xc601d3c",
+          "instruction": "blr x9"
+        },
+        {
+          "rva": "0xc601d40",
+          "instruction": "ldp q0, q1, [sp, #0x100]"
+        },
+        {
+          "rva": "0xc601d44",
+          "instruction": "add x2, sp, #0xc0"
+        },
+        {
+          "rva": "0xc601d48",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc601d4c",
+          "instruction": "mov w1, w22"
+        },
+        {
+          "rva": "0xc601d50",
+          "instruction": "mov x3, xzr"
+        },
+        {
+          "rva": "0xc601d54",
+          "instruction": "ldp q2, q3, [sp, #0x120]"
+        },
+        {
+          "rva": "0xc601d58",
+          "instruction": "stp q0, q1, [sp, #0xc0]"
+        },
+        {
+          "rva": "0xc601d5c",
+          "instruction": "ldr x8, [x23, #0x1d0]"
+        },
+        {
+          "rva": "0xc601d60",
+          "instruction": "stp q2, q3, [sp, #0xe0]"
+        },
+        {
+          "rva": "0xc601d64",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601d68",
+          "instruction": "ldr x8, [x25, #0x828]"
+        },
+        {
+          "rva": "0xc601d6c",
+          "instruction": "adrp x9, #0xec71000"
+        },
+        {
+          "rva": "0xc601d70",
+          "instruction": "mov x0, x21"
+        },
+        {
+          "rva": "0xc601d74",
+          "instruction": "mov w1, wzr"
+        },
+        {
+          "rva": "0xc601d78",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc601d7c",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc601d80",
+          "instruction": "ldr x9, [x9, #0x470]"
+        },
+        {
+          "rva": "0xc601d84",
+          "instruction": "ldr w22, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc601d88",
+          "instruction": "add x8, sp, #0x80"
+        },
+        {
+          "rva": "0xc601d8c",
+          "instruction": "blr x9"
+        },
+        {
+          "rva": "0xc601d90",
+          "instruction": "ldp q0, q1, [sp, #0x80]"
+        },
+        {
+          "rva": "0xc601d94",
+          "instruction": "add x8, sp, #0x40"
+        },
+        {
+          "rva": "0xc601d98",
+          "instruction": "add x0, sp, #0x600"
+        },
+        {
+          "rva": "0xc601d9c",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc601da0",
+          "instruction": "str q0, [sp, #0x600]"
+        },
+        {
+          "rva": "0xc601da4",
+          "instruction": "ldp q2, q3, [sp, #0xa0]"
+        },
+        {
+          "rva": "0xc601da8",
+          "instruction": "str q1, [sp, #0x610]"
+        },
+        {
+          "rva": "0xc601dac",
+          "instruction": "str q2, [sp, #0x620]"
+        },
+        {
+          "rva": "0xc601db0",
+          "instruction": "ldr x9, [x19, #0x548]"
+        },
+        {
+          "rva": "0xc601db4",
+          "instruction": "str q3, [sp, #0x630]"
+        },
+        {
+          "rva": "0xc601db8",
+          "instruction": "blr x9"
+        },
+        {
+          "rva": "0xc601dbc",
+          "instruction": "ldp q0, q1, [sp, #0x40]"
+        },
+        {
+          "rva": "0xc601dc0",
+          "instruction": "mov x2, sp"
+        },
+        {
+          "rva": "0xc601dc4",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc601dc8",
+          "instruction": "mov w1, w22"
+        },
+        {
+          "rva": "0xc601dcc",
+          "instruction": "mov x3, xzr"
+        },
+        {
+          "rva": "0xc601dd0",
+          "instruction": "ldp q2, q3, [sp, #0x60]"
+        },
+        {
+          "rva": "0xc601dd4",
+          "instruction": "stp q0, q1, [sp]"
+        },
+        {
+          "rva": "0xc601dd8",
+          "instruction": "ldr x8, [x23, #0x1d0]"
+        },
+        {
+          "rva": "0xc601ddc",
+          "instruction": "stp q2, q3, [sp, #0x20]"
+        },
+        {
+          "rva": "0xc601de0",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601de4",
+          "instruction": "adrp x8, #0xec74000"
+        },
+        {
+          "rva": "0xc601de8",
+          "instruction": "mov x0, x21"
+        },
+        {
+          "rva": "0xc601dec",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc601df0",
+          "instruction": "ldr x8, [x8, #0x9c8]"
+        },
+        {
+          "rva": "0xc601df4",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601df8",
+          "instruction": "adrp x8, #0xe9fd000"
+        },
+        {
+          "rva": "0xc601dfc",
+          "instruction": "mov x0, xzr"
+        },
+        {
+          "rva": "0xc601e00",
+          "instruction": "ldr x8, [x8, #0x1a0]"
+        },
+        {
+          "rva": "0xc601e04",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601e08",
+          "instruction": "adrp x8, #0xec74000"
+        },
+        {
+          "rva": "0xc601e0c",
+          "instruction": "mov x0, x21"
+        },
+        {
+          "rva": "0xc601e10",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc601e14",
+          "instruction": "fmov s8, s0"
+        },
+        {
+          "rva": "0xc601e18",
+          "instruction": "fmov s9, s1"
+        },
+        {
+          "rva": "0xc601e1c",
+          "instruction": "fmov s10, s2"
+        },
+        {
+          "rva": "0xc601e20",
+          "instruction": "ldr x8, [x8, #0x9b8]"
+        },
+        {
+          "rva": "0xc601e24",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601e28",
+          "instruction": "ldr x8, [x25, #0x828]"
+        },
+        {
+          "rva": "0xc601e2c",
+          "instruction": "scvtf s3, w0"
+        },
+        {
+          "rva": "0xc601e30",
+          "instruction": "fmov s0, s8"
+        },
+        {
+          "rva": "0xc601e34",
+          "instruction": "fmov s1, s9"
+        },
+        {
+          "rva": "0xc601e38",
+          "instruction": "fmov s2, s10"
+        },
+        {
+          "rva": "0xc601e3c",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc601e40",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xc601e44",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc601e48",
+          "instruction": "ldr w1, [x8, #0xbc]"
+        },
+        {
+          "rva": "0xc601e4c",
+          "instruction": "ldr x8, [x26, #0x1c0]"
+        },
+        {
+          "rva": "0xc601e50",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601e54",
+          "instruction": "adrp x8, #0xec75000"
+        },
+        {
+          "rva": "0xc601e58",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0xc601e5c",
+          "instruction": "mov x1, x24"
+        },
+        {
+          "rva": "0xc601e60",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc601e64",
+          "instruction": "ldr x8, [x8, #0x198]"
+        },
+        {
+          "rva": "0xc601e68",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc601e6c",
+          "instruction": "add sp, sp, #0x6d0"
+        },
+        {
+          "rva": "0xc601e70",
+          "instruction": "ldp x20, x19, [sp, #0x90]"
+        },
+        {
+          "rva": "0xc601e74",
+          "instruction": "ldp x22, x21, [sp, #0x80]"
+        },
+        {
+          "rva": "0xc601e78",
+          "instruction": "ldp x24, x23, [sp, #0x70]"
+        },
+        {
+          "rva": "0xc601e7c",
+          "instruction": "ldp x26, x25, [sp, #0x60]"
+        },
+        {
+          "rva": "0xc601e80",
+          "instruction": "ldp x28, x27, [sp, #0x50]"
+        },
+        {
+          "rva": "0xc601e84",
+          "instruction": "ldp x29, x30, [sp, #0x40]"
+        },
+        {
+          "rva": "0xc601e88",
+          "instruction": "ldp d9, d8, [sp, #0x30]"
+        },
+        {
+          "rva": "0xc601e8c",
+          "instruction": "ldp d11, d10, [sp, #0x20]"
+        },
+        {
+          "rva": "0xc601e90",
+          "instruction": "ldp d13, d12, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc601e94",
+          "instruction": "ldr d14, [sp], #0xa0"
+        },
+        {
+          "rva": "0xc601e98",
+          "instruction": "ret "
+        },
+        {
+          "rva": "0xc601e9c",
+          "instruction": "adrp x0, #0x15af000"
+        },
+        {
+          "rva": "0xc601ea0",
+          "instruction": "add x0, x0, #0x109"
+        },
+        {
+          "rva": "0xc601ea4",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0xc601ea8",
+          "instruction": "adrp x0, #0x150e000"
+        },
+        {
+          "rva": "0xc601eac",
+          "instruction": "add x0, x0, #0x380"
+        },
+        {
+          "rva": "0xc601eb0",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0xc601eb4",
+          "instruction": "adrp x0, #0x1592000"
+        },
+        {
+          "rva": "0xc601eb8",
+          "instruction": "add x0, x0, #0xcc1"
+        },
+        {
+          "rva": "0xc601ebc",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0xc601ec0",
+          "instruction": "adrp x0, #0x150e000"
+        },
+        {
+          "rva": "0xc601ec4",
+          "instruction": "add x0, x0, #0x384"
+        },
+        {
+          "rva": "0xc601ec8",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0xc601ecc",
+          "instruction": "adrp x0, #0x14d8000"
+        },
+        {
+          "rva": "0xc601ed0",
+          "instruction": "add x0, x0, #0x418"
+        },
+        {
+          "rva": "0xc601ed4",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0xc601ed8",
+          "instruction": "adrp x0, #0x1533000"
+        },
+        {
+          "rva": "0xc601edc",
+          "instruction": "add x0, x0, #0xc6a"
+        },
+        {
+          "rva": "0xc601ee0",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0xc601ee4",
+          "instruction": "adrp x0, #0x1566000"
+        },
+        {
+          "rva": "0xc601ee8",
+          "instruction": "add x0, x0, #0xf70"
+        },
+        {
+          "rva": "0xc601eec",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0xc601ef0",
+          "instruction": "adrp x0, #0x1560000"
+        },
+        {
+          "rva": "0xc601ef4",
+          "instruction": "add x0, x0, #0x519"
+        },
+        {
+          "rva": "0xc601ef8",
+          "instruction": "bl #0xe697648"
+        }
+      ]
+    },
+    {
+      "name": "ExposureSetting.GetExposureScale",
+      "rva": "0xc563040",
+      "length": 60,
+      "sha256": "6be0a481684e7d62a403e9ef6d43ce5bbb1e992b86495bdd844521317fc876f1",
+      "runtimeMatchesSource": true,
+      "assembly": [
+        {
+          "rva": "0xc563040",
+          "instruction": "stp x29, x30, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0xc563044",
+          "instruction": "str x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc563048",
+          "instruction": "mov x29, sp"
+        },
+        {
+          "rva": "0xc56304c",
+          "instruction": "adrp x8, #0xec70000"
+        },
+        {
+          "rva": "0xc563050",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc563054",
+          "instruction": "mov x19, x0"
+        },
+        {
+          "rva": "0xc563058",
+          "instruction": "ldr x8, [x8, #0x818]"
+        },
+        {
+          "rva": "0xc56305c",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc563060",
+          "instruction": "fmov s0, #1.00000000"
+        },
+        {
+          "rva": "0xc563064",
+          "instruction": "tbnz w0, #0, #0xc563070"
+        },
+        {
+          "rva": "0xc563068",
+          "instruction": "ldr s0, [x19, #0x34]"
+        },
+        {
+          "rva": "0xc56306c",
+          "instruction": "bl #0xe7ab500"
+        },
+        {
+          "rva": "0xc563070",
+          "instruction": "ldr x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc563074",
+          "instruction": "ldp x29, x30, [sp], #0x20"
+        },
+        {
+          "rva": "0xc563078",
+          "instruction": "ret "
+        }
+      ]
+    },
+    {
+      "name": "ExposureSetting.IsAutoExposureEnable",
+      "rva": "0xc562fb4",
+      "length": 140,
+      "sha256": "a551e94e7e50b3d6781abd9ec2de5b869ad3be85001707c0d3547925eb233661",
+      "runtimeMatchesSource": true,
+      "assembly": [
+        {
+          "rva": "0xc562fb4",
+          "instruction": "stp x29, x30, [sp, #-0x30]!"
+        },
+        {
+          "rva": "0xc562fb8",
+          "instruction": "str x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc562fbc",
+          "instruction": "mov x29, sp"
+        },
+        {
+          "rva": "0xc562fc0",
+          "instruction": "stp x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0xc562fc4",
+          "instruction": "adrp x20, #0xf7b7000"
+        },
+        {
+          "rva": "0xc562fc8",
+          "instruction": "mov x19, x0"
+        },
+        {
+          "rva": "0xc562fcc",
+          "instruction": "ldrb w8, [x20, #0xd48]"
+        },
+        {
+          "rva": "0xc562fd0",
+          "instruction": "cbnz w8, #0xc562fec"
+        },
+        {
+          "rva": "0xc562fd4",
+          "instruction": "adrp x0, #0xf1b3000"
+        },
+        {
+          "rva": "0xc562fd8",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc562fdc",
+          "instruction": "add x0, x0, #0xbd8"
+        },
+        {
+          "rva": "0xc562fe0",
+          "instruction": "mov w21, #1"
+        },
+        {
+          "rva": "0xc562fe4",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc562fe8",
+          "instruction": "strb w21, [x20, #0xd48]"
+        },
+        {
+          "rva": "0xc562fec",
+          "instruction": "ldr w8, [x19, #0x30]"
+        },
+        {
+          "rva": "0xc562ff0",
+          "instruction": "cmp w8, #1"
+        },
+        {
+          "rva": "0xc562ff4",
+          "instruction": "b.ne #0xc56302c"
+        },
+        {
+          "rva": "0xc562ff8",
+          "instruction": "adrp x8, #0xf1b3000"
+        },
+        {
+          "rva": "0xc562ffc",
+          "instruction": "ldr x0, [x8, #0xbd8]"
+        },
+        {
+          "rva": "0xc563000",
+          "instruction": "ldr w8, [x0, #0xe0]"
+        },
+        {
+          "rva": "0xc563004",
+          "instruction": "cbnz w8, #0xc56300c"
+        },
+        {
+          "rva": "0xc563008",
+          "instruction": "bl #0xe727500"
+        },
+        {
+          "rva": "0xc56300c",
+          "instruction": "adrp x8, #0xec71000"
+        },
+        {
+          "rva": "0xc563010",
+          "instruction": "ldr x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc563014",
+          "instruction": "ldp x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0xc563018",
+          "instruction": "mov w0, #0xe"
+        },
+        {
+          "rva": "0xc56301c",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc563020",
+          "instruction": "ldr x2, [x8, #0xb00]"
+        },
+        {
+          "rva": "0xc563024",
+          "instruction": "ldp x29, x30, [sp], #0x30"
+        },
+        {
+          "rva": "0xc563028",
+          "instruction": "br x2"
+        },
+        {
+          "rva": "0xc56302c",
+          "instruction": "ldp x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0xc563030",
+          "instruction": "mov w0, wzr"
+        },
+        {
+          "rva": "0xc563034",
+          "instruction": "ldr x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc563038",
+          "instruction": "ldp x29, x30, [sp], #0x30"
+        },
+        {
+          "rva": "0xc56303c",
+          "instruction": "ret "
+        }
+      ]
+    },
+    {
+      "name": "CustomLighting.SetHeroLighting",
+      "rva": "0xc28e6a4",
+      "length": 268,
+      "sha256": "9999cdf5a7f5b2bb1f4d566828b21d15e96071b9165aa84479a22f3bcb389176",
+      "runtimeMatchesSource": true,
+      "assembly": [
+        {
+          "rva": "0xc28e6a4",
+          "instruction": "stp x29, x30, [sp, #-0x30]!"
+        },
+        {
+          "rva": "0xc28e6a8",
+          "instruction": "stp x22, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc28e6ac",
+          "instruction": "mov x29, sp"
+        },
+        {
+          "rva": "0xc28e6b0",
+          "instruction": "stp x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0xc28e6b4",
+          "instruction": "adrp x21, #0xf7b1000"
+        },
+        {
+          "rva": "0xc28e6b8",
+          "instruction": "adrp x19, #0xf2f3000"
+        },
+        {
+          "rva": "0xc28e6bc",
+          "instruction": "mov x20, x0"
+        },
+        {
+          "rva": "0xc28e6c0",
+          "instruction": "add x19, x19, #0xfe8"
+        },
+        {
+          "rva": "0xc28e6c4",
+          "instruction": "ldrb w8, [x21, #0xf68]"
+        },
+        {
+          "rva": "0xc28e6c8",
+          "instruction": "cbnz w8, #0xc28e708"
+        },
+        {
+          "rva": "0xc28e6cc",
+          "instruction": "add x0, x19, #0x10"
+        },
+        {
+          "rva": "0xc28e6d0",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc28e6d4",
+          "instruction": "mov w22, #1"
+        },
+        {
+          "rva": "0xc28e6d8",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc28e6dc",
+          "instruction": "mov x0, x19"
+        },
+        {
+          "rva": "0xc28e6e0",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc28e6e4",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc28e6e8",
+          "instruction": "adrp x0, #0xf2f4000"
+        },
+        {
+          "rva": "0xc28e6ec",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc28e6f0",
+          "instruction": "add x0, x0, #0"
+        },
+        {
+          "rva": "0xc28e6f4",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc28e6f8",
+          "instruction": "add x0, x19, #8"
+        },
+        {
+          "rva": "0xc28e6fc",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xc28e700",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xc28e704",
+          "instruction": "strb w22, [x21, #0xf68]"
+        },
+        {
+          "rva": "0xc28e708",
+          "instruction": "adrp x8, #0xf2f4000"
+        },
+        {
+          "rva": "0xc28e70c",
+          "instruction": "adrp x9, #0xec2e000"
+        },
+        {
+          "rva": "0xc28e710",
+          "instruction": "ldr x1, [x20, #0x258]"
+        },
+        {
+          "rva": "0xc28e714",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0xc28e718",
+          "instruction": "ldr x0, [x8]"
+        },
+        {
+          "rva": "0xc28e71c",
+          "instruction": "ldr x8, [x9, #0x198]"
+        },
+        {
+          "rva": "0xc28e720",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc28e724",
+          "instruction": "adrp x8, #0xec2e000"
+        },
+        {
+          "rva": "0xc28e728",
+          "instruction": "ldr s0, [x20, #0x240]"
+        },
+        {
+          "rva": "0xc28e72c",
+          "instruction": "ldr x0, [x19, #8]"
+        },
+        {
+          "rva": "0xc28e730",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc28e734",
+          "instruction": "ldr x8, [x8, #0x148]"
+        },
+        {
+          "rva": "0xc28e738",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc28e73c",
+          "instruction": "adrp x21, #0xec2e000"
+        },
+        {
+          "rva": "0xc28e740",
+          "instruction": "ldr s0, [x20, #0x244]"
+        },
+        {
+          "rva": "0xc28e744",
+          "instruction": "ldr s1, [x20, #0x248]"
+        },
+        {
+          "rva": "0xc28e748",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc28e74c",
+          "instruction": "ldr s2, [x20, #0x24c]"
+        },
+        {
+          "rva": "0xc28e750",
+          "instruction": "ldr s3, [x20, #0x250]"
+        },
+        {
+          "rva": "0xc28e754",
+          "instruction": "ldr x0, [x19]"
+        },
+        {
+          "rva": "0xc28e758",
+          "instruction": "ldr x8, [x21, #0x178]"
+        },
+        {
+          "rva": "0xc28e75c",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc28e760",
+          "instruction": "adrp x22, #0xe947000"
+        },
+        {
+          "rva": "0xc28e764",
+          "instruction": "ldr s0, [x20, #0x110]"
+        },
+        {
+          "rva": "0xc28e768",
+          "instruction": "ldr s1, [x20, #0x114]"
+        },
+        {
+          "rva": "0xc28e76c",
+          "instruction": "mov x0, xzr"
+        },
+        {
+          "rva": "0xc28e770",
+          "instruction": "ldr s2, [x20, #0x118]"
+        },
+        {
+          "rva": "0xc28e774",
+          "instruction": "ldr s3, [x20, #0x11c]"
+        },
+        {
+          "rva": "0xc28e778",
+          "instruction": "ldr s4, [x20, #0x120]"
+        },
+        {
+          "rva": "0xc28e77c",
+          "instruction": "ldr x8, [x22, #0x4e0]"
+        },
+        {
+          "rva": "0xc28e780",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc28e784",
+          "instruction": "ldr s4, [x20, #0x254]"
+        },
+        {
+          "rva": "0xc28e788",
+          "instruction": "mov x0, xzr"
+        },
+        {
+          "rva": "0xc28e78c",
+          "instruction": "ldr x8, [x22, #0x4e0]"
+        },
+        {
+          "rva": "0xc28e790",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc28e794",
+          "instruction": "ldr x0, [x19, #0x10]"
+        },
+        {
+          "rva": "0xc28e798",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc28e79c",
+          "instruction": "ldr x2, [x21, #0x178]"
+        },
+        {
+          "rva": "0xc28e7a0",
+          "instruction": "ldp x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0xc28e7a4",
+          "instruction": "ldp x22, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0xc28e7a8",
+          "instruction": "ldp x29, x30, [sp], #0x30"
+        },
+        {
+          "rva": "0xc28e7ac",
+          "instruction": "br x2"
+        }
+      ]
+    },
+    {
+      "name": "CustomLighting.SetLighting.direction",
+      "rva": "0xc28bce0",
+      "length": 80,
+      "sha256": "106a3edda6e459fdc938d64e6ed10e15242e0562e0d2847d126de2faeab61d36",
+      "runtimeMatchesSource": true,
+      "assembly": [
+        {
+          "rva": "0xc28bce0",
+          "instruction": "adrp x8, #0xec32000"
+        },
+        {
+          "rva": "0xc28bce4",
+          "instruction": "ldr w21, [x19, #0x290]"
+        },
+        {
+          "rva": "0xc28bce8",
+          "instruction": "ldr x8, [x8, #0xc58]"
+        },
+        {
+          "rva": "0xc28bcec",
+          "instruction": "mov x0, x19"
+        },
+        {
+          "rva": "0xc28bcf0",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc28bcf4",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc28bcf8",
+          "instruction": "cbz x0, #0xc28bfd0"
+        },
+        {
+          "rva": "0xc28bcfc",
+          "instruction": "adrp x8, #0xec34000"
+        },
+        {
+          "rva": "0xc28bd00",
+          "instruction": "ldr x8, [x8, #0x790]"
+        },
+        {
+          "rva": "0xc28bd04",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc28bd08",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc28bd0c",
+          "instruction": "adrp x8, #0xec2e000"
+        },
+        {
+          "rva": "0xc28bd10",
+          "instruction": "fneg s0, s0"
+        },
+        {
+          "rva": "0xc28bd14",
+          "instruction": "fneg s1, s1"
+        },
+        {
+          "rva": "0xc28bd18",
+          "instruction": "fneg s2, s2"
+        },
+        {
+          "rva": "0xc28bd1c",
+          "instruction": "ldr x8, [x8, #0x170]"
+        },
+        {
+          "rva": "0xc28bd20",
+          "instruction": "movi d3, #0000000000000000"
+        },
+        {
+          "rva": "0xc28bd24",
+          "instruction": "mov w0, w21"
+        },
+        {
+          "rva": "0xc28bd28",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc28bd2c",
+          "instruction": "blr x8"
+        }
+      ]
+    }
+  ],
+  "retainedReadReceipts": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/pipeline-manager-class.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/pipeline-manager-class.bin.json",
+      "sha256": "3b859cb4ad0d2f83511f392c48ab4673c10ef16f5331bde07dc2c19e061e90a7",
+      "address": "0x715d9ccc78",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:37:19.021457+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/pipeline-manager-statics.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/pipeline-manager-statics.bin.json",
+      "sha256": "ba1f106d70110caa0d43687ee8f5df9b00b5544c4702c38bf98499137764db20",
+      "address": "0x73738bab48",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:37:19.163166+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/current-pipeline.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/current-pipeline.bin.json",
+      "sha256": "d1b7f46fbbe451d186e09b5c0b18e63067d58182a36de934101d729ff12187af",
+      "address": "0x71e6b4acc8",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:37:19.300857+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/pipeline-object.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/pipeline-object.bin.json",
+      "sha256": "1b71d0c91a15dec81e085ad4d8a6033ce673ea82a851e80ebd8cc3701122d8d3",
+      "address": "0x72f3523d20",
+      "length": 144,
+      "timeUtc": "2026-10-28T03:37:20.071961+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/pipeline-end-anchor.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/pipeline-end-anchor.bin.json",
+      "sha256": "d1cbb964ea0f77b9fe5b3e6c32263bd6fab8d4c0350349afed638665fbeb2967",
+      "address": "0x72f3523d20",
+      "length": 80,
+      "timeUtc": "2026-10-28T03:46:12.784754+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/bundle-1.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/bundle-1.bin.json",
+      "sha256": "276328ee67121a0b968bad3a2281109ae968fdea239239c588fa85b4e493a2b3",
+      "address": "0x7039b7ae40",
+      "length": 32,
+      "timeUtc": "2026-10-28T03:38:38.728256+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/end-main-camera-bundle.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/end-main-camera-bundle.bin.json",
+      "sha256": "276328ee67121a0b968bad3a2281109ae968fdea239239c588fa85b4e493a2b3",
+      "address": "0x7039b7ae40",
+      "length": 32,
+      "timeUtc": "2026-10-28T03:46:13.597978+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/main-worldbundle.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/main-worldbundle.bin.json",
+      "sha256": "b80daeb4a492afa97ceec0140f87da48267acd113a49be11f4c4de3484d6646b",
+      "address": "0x7039b7abe0",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:40:23.299193+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/main-worlddata.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/main-worlddata.bin.json",
+      "sha256": "51dab50b58a1938f26d9f5da56eb2226c1f3227f35a07dc795294fd3dc7c41a5",
+      "address": "0x71723d1e80",
+      "length": 176,
+      "timeUtc": "2026-10-28T03:40:23.754516+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/end-world-volume.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/end-world-volume.bin.json",
+      "sha256": "708c02bb94f561293846ac090e35821e5eb5392c8870639bee31f8e647e3bac6",
+      "address": "0x71723d1ed0",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:46:13.118163+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/main-volume-object.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/main-volume-object.bin.json",
+      "sha256": "732f982af2e5aa22a7c1accd3517eb73cd6255cc5b8b39b8da2df875aacfcc4b",
+      "address": "0x703987ad70",
+      "length": 80,
+      "timeUtc": "2026-10-28T03:41:12.324436+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/main-settings-object.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/main-settings-object.bin.json",
+      "sha256": "fc2ef249917587604bec668510b952fb230739a91a264ee018597c21b8ba136a",
+      "address": "0x7039b9ecc0",
+      "length": 56,
+      "timeUtc": "2026-10-28T03:41:12.819802+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/live-CommonSetting.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/live-CommonSetting.bin.json",
+      "sha256": "55c2f0582c7d892a1ec70513c53adeba9af04187dba83b4c9a732f3b9d2f3f78",
+      "address": "0x7055200e80",
+      "length": 144,
+      "timeUtc": "2026-10-28T03:41:17.505730+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/live-ExposureSetting.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/live-ExposureSetting.bin.json",
+      "sha256": "2ed10136f4d227a9be97a1b5957ee42c53f24943c4b8baa85587e028017b1126",
+      "address": "0x703a389120",
+      "length": 144,
+      "timeUtc": "2026-10-28T03:41:16.352957+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/end-CommonSetting.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/end-CommonSetting.bin.json",
+      "sha256": "22b6f43bd8d27738d3213f29e96b62d01d9d6c0ab4f9732aaae803186f51eab7",
+      "address": "0x7055200eb0",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:46:13.809179+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/end-ExposureSetting.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/end-ExposureSetting.bin.json",
+      "sha256": "20c33ed2bade063e8829cffeb4ef537486fd678957e592f7c865ac29b5ff8f25",
+      "address": "0x703a389150",
+      "length": 40,
+      "timeUtc": "2026-10-28T03:46:14.037887+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/customlighting-object.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/customlighting-object.bin.json",
+      "sha256": "b203e5aa10df958c3107073523bef9b4f40e84ba6b122e0a28551f137976abdc",
+      "address": "0x730b75fc80",
+      "length": 736,
+      "timeUtc": "2026-10-28T03:35:38.656640+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-end-full-object.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-end-full-object.bin.json",
+      "sha256": "d651bd258236335e698963c2845c810ec5447d130a1ee81010feb0eeb54b1267",
+      "address": "0x730b75fc80",
+      "length": 768,
+      "timeUtc": "2026-10-28T03:46:34.122773+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/customlighting-instance.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/customlighting-instance.bin.json",
+      "sha256": "c67d8e65d1456fefe4164ae2c3587a02053b24d71a4ac877112285862cf0c516",
+      "address": "0x75b10dd800",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:35:38.515270+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/end-light-singleton.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/end-light-singleton.bin.json",
+      "sha256": "c67d8e65d1456fefe4164ae2c3587a02053b24d71a4ac877112285862cf0c516",
+      "address": "0x75b10dd800",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:46:13.368282+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-native-component.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-native-component.bin.json",
+      "sha256": "926a9f4a773e704c3c0e3b60b6a494d0421c4bc675c5a5225e26ca4d765dee0f",
+      "address": "0x730b75fc88",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:43:15.527583+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-native-gameobject.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-native-gameobject.bin.json",
+      "sha256": "f1adbb200e68fce5591757a225c68822cebd85d54687e1e2d6c10141e2ba80ac",
+      "address": "0x7121c8ae40",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:43:15.701922+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-native-transform.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-native-transform.bin.json",
+      "sha256": "e5a7ba71219a20da22d29338e646dfc7658893237c398465a295865a3cb5ce90",
+      "address": "0x7121c88788",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:43:16.079122+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-hierarchy-header.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-hierarchy-header.bin.json",
+      "sha256": "9fc51007541333d61eedb4c6673895b2b896ebb687666e2b4e832ffd99b43071",
+      "address": "0x7121cf8b40",
+      "length": 48,
+      "timeUtc": "2026-10-28T03:43:16.418107+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-native-transform-header.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-native-transform-header.bin.json",
+      "sha256": "bba9a0edb33bf93205add70ef296f7cad67759353a1c8e197e58bbaf854b328f",
+      "address": "0x7121c88c40",
+      "length": 72,
+      "timeUtc": "2026-10-28T03:43:16.249063+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-transform-record-1.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-transform-record-1.bin.json",
+      "sha256": "caa3426d271aa8eb3ce18bc4011740fce1e5b81be965347d9023720f031cefd2",
+      "address": "0x7121cf8c00",
+      "length": 48,
+      "timeUtc": "2026-10-28T03:43:16.636185+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-transform-record-0.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-transform-record-0.bin.json",
+      "sha256": "558e8ded110babbc5b49b9e3f7e29887dd623a36fbfd2de7488a29294d60d73e",
+      "address": "0x7121cf8bd0",
+      "length": 48,
+      "timeUtc": "2026-10-28T03:43:17.038771+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-end-transform-record.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-end-transform-record.bin.json",
+      "sha256": "caa3426d271aa8eb3ce18bc4011740fce1e5b81be965347d9023720f031cefd2",
+      "address": "0x7121cf8c00",
+      "length": 48,
+      "timeUtc": "2026-10-28T03:46:34.417472+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-end-parent-record.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-end-parent-record.bin.json",
+      "sha256": "558e8ded110babbc5b49b9e3f7e29887dd623a36fbfd2de7488a29294d60d73e",
+      "address": "0x7121cf8bd0",
+      "length": 48,
+      "timeUtc": "2026-10-28T03:46:34.657662+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-transform-parent-1.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-transform-parent-1.bin.json",
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "address": "0x7121d023b4",
+      "length": 4,
+      "timeUtc": "2026-10-28T03:43:16.830059+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-transform-parent-0.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/lighting-transform-parent-0.bin.json",
+      "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+      "address": "0x7121d023b0",
+      "length": 4,
+      "timeUtc": "2026-10-28T03:43:17.323054+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-RenderPipelineManager.get_currentPipeline.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-RenderPipelineManager.get_currentPipeline.bin.json",
+      "sha256": "c3a8a301e32c31a1e8a45c47a733e96854dcb463caf67f0a02eea0880d7cff54",
+      "address": "0x715a721a28",
+      "length": 92,
+      "timeUtc": "2026-10-28T03:48:49.008797+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-CustomLighting.get_instance.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-CustomLighting.get_instance.bin.json",
+      "sha256": "42acb30c3e25e3ccbe4bfe470e28b35a8ed2802c10a5df0ff5976f8aa8eb5281",
+      "address": "0x715aaab294",
+      "length": 76,
+      "timeUtc": "2026-10-28T03:48:49.324048+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-WorldDataManager.GetInstance.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-WorldDataManager.GetInstance.bin.json",
+      "sha256": "b5e051b84c2014219f94e5196097419d14ed407f112e35488d873d0fe15ba142",
+      "address": "0x715ae2e5f8",
+      "length": 152,
+      "timeUtc": "2026-10-28T03:48:49.598857+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-CameraExtensions.GetWorldData.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-CameraExtensions.GetWorldData.bin.json",
+      "sha256": "b2fa67e0c9fa9da50a28dcd5cec0a0a73fe1129c3ad2248ba72e499c473fbde3",
+      "address": "0x715ad1b3b4",
+      "length": 76,
+      "timeUtc": "2026-10-28T03:48:49.864890+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-WorldDataManager.GetWorldData.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-WorldDataManager.GetWorldData.bin.json",
+      "sha256": "9b45cbbdd5ee8831b2763314941e33c4d9c5cb571d60ec1e8dfb6d729aa0a233",
+      "address": "0x715ae2e3a0",
+      "length": 600,
+      "timeUtc": "2026-10-28T03:48:50.129273+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-YARenderSettings.GetSetting.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-YARenderSettings.GetSetting.bin.json",
+      "sha256": "677f410f19bd8e26322b1fd07b75a0b47fd34a0e7139cb53a8ce9f9d4673a151",
+      "address": "0x715ad7b018",
+      "length": 784,
+      "timeUtc": "2026-10-28T03:48:50.372836+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-MaterialSystem.SetupPerFrame.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-MaterialSystem.SetupPerFrame.bin.json",
+      "sha256": "804848d3316f9a351588350d01d679d37eb6e33843208da1c2382ee976231e0d",
+      "address": "0x715ae21578",
+      "length": 2436,
+      "timeUtc": "2026-10-28T03:48:50.683019+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-ExposureSetting.GetExposureScale.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-ExposureSetting.GetExposureScale.bin.json",
+      "sha256": "6be0a481684e7d62a403e9ef6d43ce5bbb1e992b86495bdd844521317fc876f1",
+      "address": "0x715ad83040",
+      "length": 60,
+      "timeUtc": "2026-10-28T03:48:50.993573+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-ExposureSetting.IsAutoExposureEnable.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-ExposureSetting.IsAutoExposureEnable.bin.json",
+      "sha256": "a551e94e7e50b3d6781abd9ec2de5b869ad3be85001707c0d3547925eb233661",
+      "address": "0x715ad82fb4",
+      "length": 140,
+      "timeUtc": "2026-10-28T03:48:51.423360+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-CustomLighting.SetHeroLighting.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-CustomLighting.SetHeroLighting.bin.json",
+      "sha256": "9999cdf5a7f5b2bb1f4d566828b21d15e96071b9165aa84479a22f3bcb389176",
+      "address": "0x715aaae6a4",
+      "length": 268,
+      "timeUtc": "2026-10-28T03:48:51.730136+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-CustomLighting.SetLighting.direction.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/tutorial-code-CustomLighting.SetLighting.direction.bin.json",
+      "sha256": "106a3edda6e459fdc938d64e6ed10e15242e0562e0d2847d126de2faeab61d36",
+      "address": "0x715aaabce0",
+      "length": 80,
+      "timeUtc": "2026-10-28T03:48:51.942282+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/getterclass-header.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/getterclass-header.bin.json",
+      "sha256": "b82bdab99ce1ed688434942855d0a9d80900578ee1ee66327831a64124cb1bfb",
+      "address": "0x7403869aa0",
+      "length": 64,
+      "timeUtc": "2026-10-28T03:36:09.566257+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/instanceclass-header.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/instanceclass-header.bin.json",
+      "sha256": "390e14a2d41f8825e604b86f1a8051e8f034a6fb414ebb44c3d4dda8526d1b7e",
+      "address": "0x7403866320",
+      "length": 64,
+      "timeUtc": "2026-10-28T03:36:09.719902+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/current-pipeline-classptr.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/current-pipeline-classptr.bin.json",
+      "sha256": "6eb74741a22ca12833fbdc76761dbfbe6f49d627f7a8973101c3bfb209bee5b0",
+      "address": "0x72f3523d20",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:37:19.458709+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/current-pipeline-classhead.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/current-pipeline-classhead.bin.json",
+      "sha256": "a67b84cedbb68a660d46c45f43a3f4cfad3bfa57677bdb3e4ed77f5368e01670",
+      "address": "0x7403878680",
+      "length": 32,
+      "timeUtc": "2026-10-28T03:37:19.608478+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/bundle-dict-classptr.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/bundle-dict-classptr.bin.json",
+      "sha256": "890d872765a781a77d4c8d7b44f0cd561cf786622b0e83f3a7468a264b5b53cc",
+      "address": "0x72f3523cd0",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:37:44.772163+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/bundle-dict-classhead.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/bundle-dict-classhead.bin.json",
+      "sha256": "d12f1159f28289faa69eff57bd606abb23f212a7adb0e90c495d56016a950a7d",
+      "address": "0x7454eea8b0",
+      "length": 32,
+      "timeUtc": "2026-10-28T03:37:44.935816+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/renderer-bundle-dictionary.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/renderer-bundle-dictionary.bin.json",
+      "sha256": "f1dd18251c7b2966d4f3ba99a31a98410038b8ca05456f1b0bb739637f2db971",
+      "address": "0x72f3523cd0",
+      "length": 80,
+      "timeUtc": "2026-10-28T03:37:44.624259+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/bundle-entries-header.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/bundle-entries-header.bin.json",
+      "sha256": "ad611fd075cf7d30b2fa0c363769b0d8b104832f74c2dc57ed58857e25352ec8",
+      "address": "0x730b7106c0",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:38:03.138809+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/bundle-entries-data.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/bundle-entries-data.bin.json",
+      "sha256": "43cc6eb18fc11c951e7751d6d35a80846f04d344fdebd2c6bfbb832fcae7d642",
+      "address": "0x730b7106d8",
+      "length": 72,
+      "timeUtc": "2026-10-28T03:38:03.291338+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/worldmanager-instance.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/worldmanager-instance.bin.json",
+      "sha256": "9809a742266fea153606a8cca33c8f6d28431cac351693887eff470579fec709",
+      "address": "0x75b10dd9c0",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:40:08.560157+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/worldmanager-classptr.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/worldmanager-classptr.bin.json",
+      "sha256": "a44aa12182fb0ea40d39d4c8d4eb3c2068d6e1669b8fd6329f0d1962f42dde8a",
+      "address": "0x75b10cadd0",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:40:08.716022+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/worldmanager-classhead.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/worldmanager-classhead.bin.json",
+      "sha256": "18eb5790e4f7231a9bb3b6eb063f35007e113a08df2bd486568b752cfb2f7daf",
+      "address": "0x74037f34b0",
+      "length": 32,
+      "timeUtc": "2026-10-28T03:40:08.857844+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/worlddata-dictionary.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/worlddata-dictionary.bin.json",
+      "sha256": "98b665c3ff9431d50128519040296ee4e2449a4f2d3131b3348d5fc6e5095aaf",
+      "address": "0x75b10a5b40",
+      "length": 80,
+      "timeUtc": "2026-10-28T03:40:09.171755+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/worlddata-entries-header.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/worlddata-entries-header.bin.json",
+      "sha256": "5a99254b0d74ba99c32d96c036be51880d47145c861f89f8be6e1c571b0393b9",
+      "address": "0x730b710660",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:40:09.321361+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/worlddata-entries.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/worlddata-entries.bin.json",
+      "sha256": "b8e4a94e3abf24e7376c590e81adc6aea25ffd344b5fa3436f20e6b693f46e62",
+      "address": "0x730b710678",
+      "length": 72,
+      "timeUtc": "2026-10-28T03:40:09.473845+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/main-world-classptr.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/main-world-classptr.bin.json",
+      "sha256": "0e1b7cc2e0789feb870841062b5c2d17beea2bc976e0bbcfde580570388c8f28",
+      "address": "0x71723d1e80",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:40:23.464732+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/main-world-classhead.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/main-world-classhead.bin.json",
+      "sha256": "b3af2051600851f142e67484d8639471faf92961b84350cc30e9428125731659",
+      "address": "0x7373950810",
+      "length": 32,
+      "timeUtc": "2026-10-28T03:40:23.610093+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/camera-data-1.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/camera-data-1.bin.json",
+      "sha256": "8c3e9b6a25593ca7b16029c8dffdab57d1fcebed62f759ae5ff7b573885bcf70",
+      "address": "0x703a2c4bd0",
+      "length": 336,
+      "timeUtc": "2026-10-28T03:38:39.458884+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/camera-name-1-header.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/camera-name-1-header.bin.json",
+      "sha256": "a4213f120164f64c074791576427abc29a2ec2cecd0f51e11c58b13d48f28901",
+      "address": "0x7039bf60c0",
+      "length": 12,
+      "timeUtc": "2026-10-28T03:38:39.597125+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/camera-name-1-text.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/camera-name-1-text.bin.json",
+      "sha256": "d07842eef5bb1ca548988f5068fab28c91b74c69610a3a98d97251f03263c75e",
+      "address": "0x7039bf60cc",
+      "length": 22,
+      "timeUtc": "2026-10-28T03:38:39.736447+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/renderer-1-classptr.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/renderer-1-classptr.bin.json",
+      "sha256": "fc3640b2f5590ddd157a598c842f7b4466e6e9ebb0d6193888acb31524580168",
+      "address": "0x7055201e70",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:38:39.178014+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/renderer-1-classhead.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/renderer-1-classhead.bin.json",
+      "sha256": "0e9f777fbedf2216caa41de76c726427ce9b6f6d4a62eae37e5bfb0753c97e4a",
+      "address": "0x731383df30",
+      "length": 32,
+      "timeUtc": "2026-10-28T03:38:39.318713+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/main-settings-dictionary.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/main-settings-dictionary.bin.json",
+      "sha256": "e44e09ea1aef51e90f43f73352d8cda40e08bf9bd7cc41f0432df05ee9b5dc9d",
+      "address": "0x703987ad20",
+      "length": 48,
+      "timeUtc": "2026-10-28T03:41:13.114592+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/main-settings-entry-header.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/main-settings-entry-header.bin.json",
+      "sha256": "0f4565bfc662dccce8badf2ebc899b7366fc02aca0205de63ae3d80ba3455d95",
+      "address": "0x7039cd61b0",
+      "length": 24,
+      "timeUtc": "2026-10-28T03:41:13.306782+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/main-settings-entries.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/main-settings-entries.bin.json",
+      "sha256": "c922637773d185e4ef148caa558097aecf76ce9fc4ca2099d7cb777c792a2ecf",
+      "address": "0x7039cd61c8",
+      "length": 408,
+      "timeUtc": "2026-10-28T03:41:13.495664+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/setting-8-classptr.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/setting-8-classptr.bin.json",
+      "sha256": "3052c18c8c22c24405d9ad56ec93ed6c46df84104d8873047a18d22b4d5c66b5",
+      "address": "0x703a389120",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:41:16.053729+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/setting-8-classhead.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/setting-8-classhead.bin.json",
+      "sha256": "57a830b3874bbdaa5067feeddbdf58fde569887327a7b403496acd4a26c42a4e",
+      "address": "0x7403887ba0",
+      "length": 32,
+      "timeUtc": "2026-10-28T03:41:16.206719+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/setting-11-classptr.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/setting-11-classptr.bin.json",
+      "sha256": "1152323c6265eedf52f256e4b704dd45ece2e1f003fa5ca321dcd5c4cd9fd885",
+      "address": "0x7055200e80",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:41:17.188985+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/setting-11-classhead.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/setting-11-classhead.bin.json",
+      "sha256": "29d7a33e4065a5c4d36c96fe7d3da2466070d17f85e32b4221c3171b457b911f",
+      "address": "0x740388b570",
+      "length": 32,
+      "timeUtc": "2026-10-28T03:41:17.345340+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/field-offset-pointer-29802.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/field-offset-pointer-29802.bin.json",
+      "sha256": "06b7fd85ace2429c594051cd1d82f0f6ea9ec120e033adbed177e1a96ebfab66",
+      "address": "0x71726fdc58",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:43:40.345071+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/field-offsets-29802.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/field-offsets-29802.bin.json",
+      "sha256": "998f68f68ebe58b701b14c44dcdf81651f40e893b76491e0d86efa5996d36193",
+      "address": "0x715d678500",
+      "length": 12,
+      "timeUtc": "2026-10-28T03:43:40.549605+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/field-offset-pointer-45873.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/field-offset-pointer-45873.bin.json",
+      "sha256": "c73af3beada8e61cf093b952e4a1d97e6df6f951d8ba92a1cef10c5dccd0a254",
+      "address": "0x717271d290",
+      "length": 8,
+      "timeUtc": "2026-10-28T03:40:24.168136+00:00"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/field-offsets-45873.bin",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/tutorial-render-state/field-offsets-45873.bin.json",
+      "sha256": "b64c21de611969717997c7ac03141afbd62be9c0dfafaafd2ea9f27229abefb0",
+      "address": "0x715d6d6754",
+      "length": 96,
+      "timeUtc": "2026-10-28T03:40:24.296845+00:00"
+    }
+  ],
+  "limits": [
+    "Observed values are selected tutorial CPU objects and fields. SourcePredictedGlobals are deterministic setter/getter results from those inputs, not direct shader-global storage or GPU uniform reads.",
+    "The tutorial main camera and world are joined by the same exact Camera pointer/key in current renderer and world dictionaries; unrelated UI Camera_Form is excluded.",
+    "Runtime hotfix/patch7 and tutorial selection are qualified separately from original6 assets and ordinary battle admission.",
+    "Separate per-draw property blocks, subsequent writers, thread command-buffer scheduling and other cameras can affect final GPU state; these were not directly observed here.",
+    "The native light rotation equals authoredHIGH fixture bit-for-bit; vector arithmetic reference uses hostFPCR0 as previously documented.",
+    "Snapshots were not atomic. Pointers are process-lifetime specific; stable endpoint anchors and advancing pipeline frame IDs are retained.",
+    "This capture performed no target function invocation, process mutation, legal consent or UI action."
+  ]
+}

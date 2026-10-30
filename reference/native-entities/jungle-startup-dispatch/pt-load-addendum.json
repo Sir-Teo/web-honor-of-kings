@@ -1,0 +1,552 @@
+{
+  "summarySha256": "3d26c3df0b47a087cb99f1e2507f7fc677cdce19704b98120c54c2deba9cd05d",
+  "moduleReceipts": [
+    {
+      "name": "source-0x2c48d6c",
+      "rva": "0x2c48d6c",
+      "length": 64,
+      "sha256": "b9ee1df1ce61586edb8eca6764d7df08bba00313db3452a6fece15b7d9e3a9c2",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "source-0x2c48f88",
+      "rva": "0x2c48f88",
+      "length": 32,
+      "sha256": "26f9bf97dd00da3273523b6e8f420ab9b8315b4f0778fc22a147d86acab6f2a6",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "source-0x2c4971c",
+      "rva": "0x2c4971c",
+      "length": 64,
+      "sha256": "dd798a400aaddabc3242e3b2f1646fdbeb1f8bb33752aee78c2f5d9c46600700",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "source-0x2d272a8",
+      "rva": "0x2d272a8",
+      "length": 32,
+      "sha256": "a4dce1b173b128c59c3b596cd76c2ad4b829574fe996e7a6aca23bda2a955e8d",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "root-got",
+      "rva": "0x49afff0",
+      "length": 8,
+      "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5",
+      "segment": {
+        "vaddr": "0x454c220",
+        "memsz": 4615584,
+        "filesz": 4615584,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "root-alias",
+      "rva": "0x4b83a58",
+      "length": 8,
+      "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "root-cell",
+      "rva": "0x4c00f50",
+      "length": 8,
+      "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": false
+    },
+    {
+      "name": "source-constructor36b9e68",
+      "rva": "0x36b9e68",
+      "length": 64,
+      "sha256": "79e9a54b0c0518dafae48c301c210d46fd52846fbeba70a07fb65c5464d40891",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "module-vtable48bedd8",
+      "rva": "0x48bedd8",
+      "length": 248,
+      "sha256": "cb990e6651aeb32901f4987c7dea75fb277d5d9a05d48c0eed5d4869d0c3dcd0",
+      "segment": {
+        "vaddr": "0x454c220",
+        "memsz": 4615584,
+        "filesz": 4615584,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "selected-slot-0xc8-source",
+      "rva": "0x36b7904",
+      "length": 32,
+      "sha256": "d308e6cf62f7189b354316c694649bfe765ba461b1ccd8ab97baf8c31ca148ce",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "selected-slot-0xd8-source",
+      "rva": "0x36b8a74",
+      "length": 32,
+      "sha256": "3b93ef65e9ed7686a112606afeb41b58be8bf9cf06993c63382324fca0d3cb10",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "selected-slot-0xe0-source",
+      "rva": "0x36b6e8c",
+      "length": 32,
+      "sha256": "f7ceb3fcf48fd7079f1231d6404957266873b7f02b7f06e5c352b158f73ecbaf",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "selected-slot-0xe8-source",
+      "rva": "0x36b80d4",
+      "length": 32,
+      "sha256": "97b2c6f6e53ebebb0871a3f988083d15f8ba11fe75468e9523e891d332b3b7c9",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "startup-thunk-cell-0x4b38470",
+      "rva": "0x4b38470",
+      "length": 8,
+      "sha256": "b691a268b97325dda5b29150059ccc00805a1416df8e2cbdcdec5f3d0f0ee14c",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "startup-thunk-cell-target-0x4b38470",
+      "rva": "0x36b77d0",
+      "length": 64,
+      "sha256": "6f68975f59676b9c201ec05986851112a69797beadbd529917a205a7f69e0249",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "startup-thunk-cell-0x4b38590",
+      "rva": "0x4b38590",
+      "length": 8,
+      "sha256": "130f7322f78abe81407ceb069c9d0972dbffbdd7dfa055f1fe007ec654b572f9",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "startup-thunk-cell-target-0x4b38590",
+      "rva": "0x36b8498",
+      "length": 64,
+      "sha256": "75226c1a476a97fed372723cbb9edc68afa035aafb762a030c93a0d4c2d7d5f2",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "startup-thunk-cell-0x4b38440",
+      "rva": "0x4b38440",
+      "length": 8,
+      "sha256": "58539e1bcafac6547d5678ee49585b159234ad398e3e26613e62fa0cf02dc43d",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "startup-thunk-cell-target-0x4b38440",
+      "rva": "0x36b6e60",
+      "length": 64,
+      "sha256": "d4710d2b1b29ef1d2add15986f0d65c18b2f1fe081fa2d835b864a619c62f744",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "startup-thunk-cell-0x4b38550",
+      "rva": "0x4b38550",
+      "length": 8,
+      "sha256": "6ca6d2e8e42ef96769bb60db8cd5c945ce01087cd03f9ee14f06f205b735304d",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "startup-thunk-cell-target-0x4b38550",
+      "rva": "0x36b8078",
+      "length": 64,
+      "sha256": "c0602783a27c10ee196fbde567b55804df91e028d6ee335a8f3f03224dc7acfb",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "source-0x2c48d6c-end",
+      "rva": "0x2c48d6c",
+      "length": 64,
+      "sha256": "b9ee1df1ce61586edb8eca6764d7df08bba00313db3452a6fece15b7d9e3a9c2",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "source-0x2c48f88-end",
+      "rva": "0x2c48f88",
+      "length": 32,
+      "sha256": "26f9bf97dd00da3273523b6e8f420ab9b8315b4f0778fc22a147d86acab6f2a6",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "source-0x2c4971c-end",
+      "rva": "0x2c4971c",
+      "length": 64,
+      "sha256": "dd798a400aaddabc3242e3b2f1646fdbeb1f8bb33752aee78c2f5d9c46600700",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "source-0x2d272a8-end",
+      "rva": "0x2d272a8",
+      "length": 32,
+      "sha256": "a4dce1b173b128c59c3b596cd76c2ad4b829574fe996e7a6aca23bda2a955e8d",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "root-got-end",
+      "rva": "0x49afff0",
+      "length": 8,
+      "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5",
+      "segment": {
+        "vaddr": "0x454c220",
+        "memsz": 4615584,
+        "filesz": 4615584,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "root-alias-end",
+      "rva": "0x4b83a58",
+      "length": 8,
+      "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "root-cell-end",
+      "rva": "0x4c00f50",
+      "length": 8,
+      "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": false
+    },
+    {
+      "name": "source-constructor36b9e68-end",
+      "rva": "0x36b9e68",
+      "length": 64,
+      "sha256": "79e9a54b0c0518dafae48c301c210d46fd52846fbeba70a07fb65c5464d40891",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "module-vtable48bedd8-end",
+      "rva": "0x48bedd8",
+      "length": 248,
+      "sha256": "cb990e6651aeb32901f4987c7dea75fb277d5d9a05d48c0eed5d4869d0c3dcd0",
+      "segment": {
+        "vaddr": "0x454c220",
+        "memsz": 4615584,
+        "filesz": 4615584,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "selected-slot-0xc8-source-end",
+      "rva": "0x36b7904",
+      "length": 32,
+      "sha256": "d308e6cf62f7189b354316c694649bfe765ba461b1ccd8ab97baf8c31ca148ce",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "selected-slot-0xd8-source-end",
+      "rva": "0x36b8a74",
+      "length": 32,
+      "sha256": "3b93ef65e9ed7686a112606afeb41b58be8bf9cf06993c63382324fca0d3cb10",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "selected-slot-0xe0-source-end",
+      "rva": "0x36b6e8c",
+      "length": 32,
+      "sha256": "f7ceb3fcf48fd7079f1231d6404957266873b7f02b7f06e5c352b158f73ecbaf",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "selected-slot-0xe8-source-end",
+      "rva": "0x36b80d4",
+      "length": 32,
+      "sha256": "97b2c6f6e53ebebb0871a3f988083d15f8ba11fe75468e9523e891d332b3b7c9",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "startup-thunk-cell-0x4b38470-end",
+      "rva": "0x4b38470",
+      "length": 8,
+      "sha256": "b691a268b97325dda5b29150059ccc00805a1416df8e2cbdcdec5f3d0f0ee14c",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "startup-thunk-cell-target-0x4b38470-end",
+      "rva": "0x36b77d0",
+      "length": 64,
+      "sha256": "6f68975f59676b9c201ec05986851112a69797beadbd529917a205a7f69e0249",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "startup-thunk-cell-0x4b38590-end",
+      "rva": "0x4b38590",
+      "length": 8,
+      "sha256": "130f7322f78abe81407ceb069c9d0972dbffbdd7dfa055f1fe007ec654b572f9",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "startup-thunk-cell-target-0x4b38590-end",
+      "rva": "0x36b8498",
+      "length": 64,
+      "sha256": "75226c1a476a97fed372723cbb9edc68afa035aafb762a030c93a0d4c2d7d5f2",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "startup-thunk-cell-0x4b38440-end",
+      "rva": "0x4b38440",
+      "length": 8,
+      "sha256": "58539e1bcafac6547d5678ee49585b159234ad398e3e26613e62fa0cf02dc43d",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "startup-thunk-cell-target-0x4b38440-end",
+      "rva": "0x36b6e60",
+      "length": 64,
+      "sha256": "d4710d2b1b29ef1d2add15986f0d65c18b2f1fe081fa2d835b864a619c62f744",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "startup-thunk-cell-0x4b38550-end",
+      "rva": "0x4b38550",
+      "length": 8,
+      "sha256": "6ca6d2e8e42ef96769bb60db8cd5c945ce01087cd03f9ee14f06f205b735304d",
+      "segment": {
+        "vaddr": "0x49b6fc0",
+        "memsz": 4241784,
+        "filesz": 2391944,
+        "flags": 6
+      },
+      "fileBacked": true
+    },
+    {
+      "name": "startup-thunk-cell-target-0x4b38550-end",
+      "rva": "0x36b8078",
+      "length": 64,
+      "sha256": "c0602783a27c10ee196fbde567b55804df91e028d6ee335a8f3f03224dc7acfb",
+      "segment": {
+        "vaddr": "0x1f41100",
+        "memsz": 39874848,
+        "filesz": 39874848,
+        "flags": 5
+      },
+      "fileBacked": true
+    }
+  ],
+  "qualification": "Module spans only. Heap fields guarded by readable mappings and generation/owner joins in summary; not mapped into ELF PT_LOAD."
+}

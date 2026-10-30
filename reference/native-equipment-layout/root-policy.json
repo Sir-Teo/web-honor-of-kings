@@ -1,0 +1,3041 @@
+{
+  "schemaVersion": 1,
+  "authority": "Retained source RectTransforms, shipped Canvas consumers and bounded passive icall-pointer caches; no UI mutation.",
+  "sourceLayoutSha256": "c6579056c7cea21d31b49c6791bead245693a60e7476a68f031f13c7a504fd4c",
+  "nativeLibrarySha256": "85e7f264d19b79e356666b431e51d0f8a541062c7579d7baa53bd9d10fe39a31",
+  "form": {
+    "reference": {
+      "x": 1280.0,
+      "y": 720.0
+    },
+    "fullScreenBG": 0,
+    "isModal": 0,
+    "canvas": {
+      "source": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "-8525996782227729378",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "type": "Canvas",
+      "script": null,
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-2757645521433294103"
+        },
+        "m_Enabled": 1,
+        "m_RenderMode": 1,
+        "m_Camera": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        },
+        "m_PlaneDistance": 100.0,
+        "m_PixelPerfect": true,
+        "m_ReceivesEvents": true,
+        "m_OverrideSorting": false,
+        "m_OverridePixelPerfect": false,
+        "m_SortingBucketNormalizedSize": 0.0,
+        "m_VertexColorAlwaysGammaSpace": false,
+        "m_AdditionalShaderChannelsFlag": 25,
+        "m_UpdateRectTransformForStandalone": 0,
+        "m_SortingLayerID": 0,
+        "m_SortingOrder": 0,
+        "m_TargetDisplay": 0
+      }
+    },
+    "canvasScaler": {
+      "source": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "-2731163301429937226",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "type": "MonoBehaviour",
+      "script": "CanvasScaler",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-2757645521433294103"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "-8797238614672040712"
+        },
+        "m_Name": "",
+        "m_UiScaleMode": 1,
+        "m_ReferencePixelsPerUnit": 100.0,
+        "m_ScaleFactor": 1.0,
+        "m_ReferenceResolution": {
+          "x": 1280.0,
+          "y": 720.0
+        },
+        "m_ScreenMatchMode": 0,
+        "m_MatchWidthOrHeight": 0.0,
+        "m_PhysicalUnit": 3,
+        "m_FallbackScreenDPI": 96.0,
+        "m_DefaultSpriteDPI": 96.0,
+        "m_DynamicPixelsPerUnit": 1.0,
+        "m_PresetInfoIsWorld": 0
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "a9f107c3dbd457ed:1427442367449352119",
+      "source": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "1427442367449352119",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "gameObject": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "-2757645521433294103",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "path": "Form_Battle_Equip",
+      "name": "Form_Battle_Equip",
+      "activeChain": [
+        true
+      ],
+      "ancestors": [],
+      "rect": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-2757645521433294103"
+        },
+        "m_LocalRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_Children": [
+          {
+            "m_FileID": 2,
+            "m_PathID": "-4843793534993682034"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "-9140938527057948865"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "6410109852288473144"
+          }
+        ],
+        "m_Father": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        },
+        "m_AnchorMin": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_AnchorMax": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_AnchoredPosition": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_SizeDelta": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Pivot": {
+          "x": 0.0,
+          "y": 0.0
+        }
+      },
+      "referenceBounds": {
+        "coordinateSystem": "bottom-left form logical units",
+        "unscaledLocalSize": {
+          "x": 1280.0,
+          "y": 720.0
+        },
+        "corners": [
+          {
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "x": 1280.0,
+            "y": 0.0
+          },
+          {
+            "x": 1280.0,
+            "y": 720.0
+          },
+          {
+            "x": 0.0,
+            "y": 720.0
+          }
+        ],
+        "bounds": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 1280.0,
+          "height": 720.0
+        },
+        "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+      },
+      "components": [
+        {
+          "source": {
+            "fileKey": "a9f107c3dbd457ed",
+            "pathId": "-2295613140546975006",
+            "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+          },
+          "script": "CUISpecialLangStatus",
+          "data": {
+            "m_Enabled": 1,
+            "currentIndex": 1,
+            "disabled": 0,
+            "statuses": [
+              {
+                "key": "Normal",
+                "Priority": 0
+              },
+              {
+                "key": "Arabic",
+                "Priority": 0
+              }
+            ],
+            "autoSwitchType": 1,
+            "autoSwitchTiming": 0,
+            "autoSwitchName": "Arabic"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a9f107c3dbd457ed:6410109852288473144",
+      "source": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "6410109852288473144",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "gameObject": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "3334432288749867694",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "path": "Form_Battle_Equip/Center",
+      "name": "Center",
+      "activeChain": [
+        true,
+        true
+      ],
+      "ancestors": [
+        "a9f107c3dbd457ed:1427442367449352119"
+      ],
+      "rect": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "3334432288749867694"
+        },
+        "m_LocalRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": [
+          {
+            "m_FileID": 2,
+            "m_PathID": "-317670846045426336"
+          }
+        ],
+        "m_Father": {
+          "m_FileID": 2,
+          "m_PathID": "1427442367449352119"
+        },
+        "m_AnchorMin": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_AnchorMax": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "m_AnchoredPosition": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_SizeDelta": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "referenceBounds": {
+        "coordinateSystem": "bottom-left form logical units",
+        "unscaledLocalSize": {
+          "x": 1280.0,
+          "y": 720.0
+        },
+        "corners": [
+          {
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "x": 1280.0,
+            "y": 0.0
+          },
+          {
+            "x": 1280.0,
+            "y": 720.0
+          },
+          {
+            "x": 0.0,
+            "y": 720.0
+          }
+        ],
+        "bounds": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 1280.0,
+          "height": 720.0
+        },
+        "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+      },
+      "components": []
+    },
+    {
+      "id": "a9f107c3dbd457ed:-317670846045426336",
+      "source": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "-317670846045426336",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "gameObject": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "6161894028124715743",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "path": "Form_Battle_Equip/Center/Panel_Main",
+      "name": "Panel_Main",
+      "activeChain": [
+        true,
+        true,
+        true
+      ],
+      "ancestors": [
+        "a9f107c3dbd457ed:1427442367449352119",
+        "a9f107c3dbd457ed:6410109852288473144"
+      ],
+      "rect": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "6161894028124715743"
+        },
+        "m_LocalRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": [
+          {
+            "m_FileID": 2,
+            "m_PathID": "8482695659564836021"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "-8120378737618809056"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "-6394078840986551975"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "8704218392422583558"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "-4497129297125107366"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "-4085388270722928272"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "1594025778103619590"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "-6242343674244700942"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "16093872073894341"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "-661762160350350346"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "-1980785938293890739"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "-2872231151596899771"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "115478371942374744"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "-8398175465270673724"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "-6038693794956759698"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "642654438622305390"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "-4920917509550104651"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "-1854376788711604434"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "-7969150717535133012"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "-51195513984551404"
+          }
+        ],
+        "m_Father": {
+          "m_FileID": 2,
+          "m_PathID": "6410109852288473144"
+        },
+        "m_AnchorMin": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchorMax": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchoredPosition": {
+          "x": -3.0269000490079634e-05,
+          "y": -325.6000061035156
+        },
+        "m_SizeDelta": {
+          "x": 1280.0,
+          "y": 650.0
+        },
+        "m_Pivot": {
+          "x": 0.5,
+          "y": 0.0
+        }
+      },
+      "referenceBounds": {
+        "coordinateSystem": "bottom-left form logical units",
+        "unscaledLocalSize": {
+          "x": 1280.0,
+          "y": 650.0
+        },
+        "corners": [
+          {
+            "x": -3.0269000490079634e-05,
+            "y": 34.399993896484375
+          },
+          {
+            "x": 1279.9999697309995,
+            "y": 34.399993896484375
+          },
+          {
+            "x": 1279.9999697309995,
+            "y": 684.3999938964844
+          },
+          {
+            "x": -3.0269000490079634e-05,
+            "y": 684.3999938964844
+          }
+        ],
+        "bounds": {
+          "x": -3.0269000490079634e-05,
+          "y": 34.399993896484375,
+          "width": 1280.0,
+          "height": 650.0
+        },
+        "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+      },
+      "components": [
+        {
+          "source": {
+            "fileKey": "a9f107c3dbd457ed",
+            "pathId": "1630321214041748472",
+            "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+          },
+          "script": "CanvasGroup",
+          "data": {
+            "m_Enabled": 1,
+            "m_Alpha": 1.0,
+            "m_Interactable": true,
+            "m_BlocksRaycasts": true,
+            "m_IgnoreParentGroups": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "a9f107c3dbd457ed:-8120378737618809056",
+      "source": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "-8120378737618809056",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "gameObject": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "9122335855459361964",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "path": "Form_Battle_Equip/Center/Panel_Main/BG",
+      "name": "BG",
+      "activeChain": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "ancestors": [
+        "a9f107c3dbd457ed:1427442367449352119",
+        "a9f107c3dbd457ed:6410109852288473144",
+        "a9f107c3dbd457ed:-317670846045426336"
+      ],
+      "rect": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "9122335855459361964"
+        },
+        "m_LocalRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": [
+          {
+            "m_FileID": 2,
+            "m_PathID": "1096931540435742435"
+          }
+        ],
+        "m_Father": {
+          "m_FileID": 2,
+          "m_PathID": "-317670846045426336"
+        },
+        "m_AnchorMin": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_AnchorMax": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "m_AnchoredPosition": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_SizeDelta": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "referenceBounds": {
+        "coordinateSystem": "bottom-left form logical units",
+        "unscaledLocalSize": {
+          "x": 1280.0,
+          "y": 650.0
+        },
+        "corners": [
+          {
+            "x": -3.0269000490079634e-05,
+            "y": 34.399993896484375
+          },
+          {
+            "x": 1279.9999697309995,
+            "y": 34.399993896484375
+          },
+          {
+            "x": 1279.9999697309995,
+            "y": 684.3999938964844
+          },
+          {
+            "x": -3.0269000490079634e-05,
+            "y": 684.3999938964844
+          }
+        ],
+        "bounds": {
+          "x": -3.0269000490079634e-05,
+          "y": 34.399993896484375,
+          "width": 1280.0,
+          "height": 650.0
+        },
+        "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+      },
+      "components": [
+        {
+          "source": {
+            "fileKey": "a9f107c3dbd457ed",
+            "pathId": "-7913854543222749288",
+            "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+          },
+          "script": "GradientColor",
+          "data": {
+            "m_Enabled": 1,
+            "direction": 0,
+            "colorTop": {
+              "r": 0.08235294371843338,
+              "g": 0.14901961386203766,
+              "b": 0.23137255012989044,
+              "a": 0.501960813999176
+            },
+            "colorBottom": {
+              "r": 0.08235294371843338,
+              "g": 0.14901961386203766,
+              "b": 0.23137255012989044,
+              "a": 0.6980392336845398
+            },
+            "colorLeft": {
+              "r": 1.0,
+              "g": 0.0,
+              "b": 0.0,
+              "a": 1.0
+            },
+            "colorRight": {
+              "r": 0.0,
+              "g": 0.0,
+              "b": 1.0,
+              "a": 1.0
+            },
+            "m_fitRectTransform": 0
+          }
+        },
+        {
+          "source": {
+            "fileKey": "a9f107c3dbd457ed",
+            "pathId": "-3435904673142106833",
+            "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+          },
+          "script": "CanvasGroup",
+          "data": {
+            "m_Enabled": 1,
+            "m_Alpha": 1.0,
+            "m_Interactable": true,
+            "m_BlocksRaycasts": true,
+            "m_IgnoreParentGroups": false
+          }
+        },
+        {
+          "source": {
+            "fileKey": "a9f107c3dbd457ed",
+            "pathId": "-3980156264946212027",
+            "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+          },
+          "script": "CUIMirror",
+          "data": {
+            "m_Enabled": 1,
+            "m_isSpecialMirror": 0,
+            "m_MirrorType": 2
+          }
+        },
+        {
+          "source": {
+            "fileKey": "a9f107c3dbd457ed",
+            "pathId": "-4355613702596347733",
+            "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+          },
+          "script": "CUIImage",
+          "data": {
+            "m_Enabled": 1,
+            "m_Material": {
+              "m_FileID": 0,
+              "m_PathID": "0"
+            },
+            "m_Color": {
+              "r": 1.0,
+              "g": 1.0,
+              "b": 1.0,
+              "a": 1.0
+            },
+            "m_RaycastTarget": 1,
+            "m_RaycastPadding": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 0.0
+            },
+            "m_Maskable": 1,
+            "m_Sprite": {
+              "m_FileID": 0,
+              "m_PathID": "0"
+            },
+            "m_Type": 1,
+            "m_PreserveAspect": 0,
+            "m_FillCenter": 1,
+            "m_FillMethod": 4,
+            "m_FillAmount": 1.0,
+            "m_FillClockwise": 1,
+            "m_FillOrigin": 0,
+            "m_UseSpriteMesh": 0,
+            "m_isNotUseCustomMatPool": 0,
+            "m_PixelsPerUnitMultiplier": 1.0,
+            "uilodComp": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Global_Bg_Diban2.png",
+              "lod3Name": "GolbalB_g_Dbian2",
+              "lod3Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD3/012_Battle_GroupCommon_Atlas_LOD3.asset",
+              "lod2Name": "GolbalB_g_Dbian2",
+              "lod2Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD2/012_Battle_GroupCommon_Atlas_LOD2.asset",
+              "isSingleSprite": 0
+            },
+            "uiNormalLodComp": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "IsDynamicSet": 0,
+            "mImageRaycastType": 0,
+            "mLodType": 1,
+            "imageBinding": {
+              "serializedSpritePPtr": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "serializedSprite": null,
+              "lod": {
+                "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Global_Bg_Diban2.png",
+                "lod3Name": "GolbalB_g_Dbian2",
+                "lod3Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD3/012_Battle_GroupCommon_Atlas_LOD3.asset",
+                "lod2Name": "GolbalB_g_Dbian2",
+                "lod2Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD2/012_Battle_GroupCommon_Atlas_LOD2.asset",
+                "isSingleSprite": 0
+              },
+              "normalLod": {
+                "lod3Obj": {
+                  "m_FileID": 0,
+                  "m_PathID": "0"
+                },
+                "lod2Path": ""
+              },
+              "candidates": [
+                {
+                  "association": "serialized LOD3 atlas basename + exact sprite name; resource-path resolver not independently validated",
+                  "sprite": {
+                    "fileKey": "c00b04b6922498ec",
+                    "pathId": "4914230195697833055",
+                    "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+                  },
+                  "name": "GolbalB_g_Dbian2",
+                  "texture": "/assets/native/equipment-layout/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+                  "textureSource": {
+                    "fileKey": "c00b04b6922498ec",
+                    "pathId": "-850767072266832180",
+                    "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+                  },
+                  "rect": {
+                    "x": 884.0,
+                    "y": 458.0,
+                    "width": 10.0,
+                    "height": 10.0
+                  },
+                  "textureRect": {
+                    "x": 884.0,
+                    "y": 458.0,
+                    "width": 10.0,
+                    "height": 10.0
+                  },
+                  "textureRectOffset": {
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  "atlasRectOffset": {
+                    "x": -1.0,
+                    "y": -1.0
+                  },
+                  "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                  },
+                  "border": {
+                    "x": 7.0,
+                    "y": 6.0,
+                    "z": 1.0,
+                    "w": 1.0
+                  },
+                  "pixelsToUnits": 100.0,
+                  "settingsRaw": 64,
+                  "renderDataKey": [
+                    {
+                      "data[0]": 2649087085,
+                      "data[1]": 1179366935,
+                      "data[2]": 93394594,
+                      "data[3]": 162040794
+                    },
+                    21301290
+                  ],
+                  "limits": [
+                    "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "source": {
+            "fileKey": "a9f107c3dbd457ed",
+            "pathId": "-2922114126400179687",
+            "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+          },
+          "script": "CUIEventScript",
+          "data": {
+            "m_Enabled": 1,
+            "m_widgets": [],
+            "m_widgetsEnumType": "",
+            "m_onDownEventID": 0,
+            "m_onUpEventID": 0,
+            "m_onHoldStartEventID": 0,
+            "m_onHoldEventID": 0,
+            "m_onHoldEndEventID": 0,
+            "m_onDragStartEventID": 0,
+            "m_onDragEventID": 0,
+            "m_onDragEndEventID": 0,
+            "m_onDropEventID": 0,
+            "m_onDoubleClickEventID": 0,
+            "m_onClickEventID": 0,
+            "m_triggerer": {
+              "m_triggerDatas": []
+            },
+            "m_closeFormWhenClicked": 0,
+            "m_isDispatchDragEventForBelongList": 1,
+            "m_isDispatchClickEventForBelongList": 1,
+            "m_onDownWwiseEvents": [],
+            "m_onClickedWwiseEvents": [],
+            "m_onDoubleClickedWwiseEvents": [],
+            "c_holdTimeValue": 1.0,
+            "c_doubleClickValue": 0.20000000298023224,
+            "autoUpWhenApplicationPause": 0,
+            "m_parentScrollRect": {
+              "m_FileID": 0,
+              "m_PathID": "0"
+            },
+            "m_dragEventRespondMode": 0,
+            "m_passEventType": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "a9f107c3dbd457ed:7232762209046868022",
+      "source": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "7232762209046868022",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "gameObject": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "-1313579842831889677",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "path": "Form_Battle_Equip/Center/Panel_Main/Frame/Image",
+      "name": "Image",
+      "activeChain": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "ancestors": [
+        "a9f107c3dbd457ed:1427442367449352119",
+        "a9f107c3dbd457ed:6410109852288473144",
+        "a9f107c3dbd457ed:-317670846045426336",
+        "a9f107c3dbd457ed:-6038693794956759698"
+      ],
+      "rect": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-1313579842831889677"
+        },
+        "m_LocalRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": [],
+        "m_Father": {
+          "m_FileID": 2,
+          "m_PathID": "-6038693794956759698"
+        },
+        "m_AnchorMin": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_AnchorMax": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "m_AnchoredPosition": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_SizeDelta": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "referenceBounds": {
+        "coordinateSystem": "bottom-left form logical units",
+        "unscaledLocalSize": {
+          "x": 1280.0,
+          "y": 650.0
+        },
+        "corners": [
+          {
+            "x": -3.0269000490079634e-05,
+            "y": 34.399932861328125
+          },
+          {
+            "x": 1279.9999697309995,
+            "y": 34.399932861328125
+          },
+          {
+            "x": 1279.9999697309995,
+            "y": 684.3999328613281
+          },
+          {
+            "x": -3.0269000490079634e-05,
+            "y": 684.3999328613281
+          }
+        ],
+        "bounds": {
+          "x": -3.0269000490079634e-05,
+          "y": 34.399932861328125,
+          "width": 1280.0,
+          "height": 650.0
+        },
+        "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+      },
+      "components": [
+        {
+          "source": {
+            "fileKey": "a9f107c3dbd457ed",
+            "pathId": "6299382892676101557",
+            "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+          },
+          "script": "GradientColor",
+          "data": {
+            "m_Enabled": 1,
+            "direction": 0,
+            "colorTop": {
+              "r": 0.24243079125881195,
+              "g": 0.3920760452747345,
+              "b": 0.5588235259056091,
+              "a": 1.0
+            },
+            "colorBottom": {
+              "r": 0.18468856811523438,
+              "g": 0.3141198754310608,
+              "b": 0.4485294222831726,
+              "a": 1.0
+            },
+            "colorLeft": {
+              "r": 1.0,
+              "g": 0.0,
+              "b": 0.0,
+              "a": 1.0
+            },
+            "colorRight": {
+              "r": 0.0,
+              "g": 0.0,
+              "b": 1.0,
+              "a": 1.0
+            },
+            "m_fitRectTransform": 0
+          }
+        },
+        {
+          "source": {
+            "fileKey": "a9f107c3dbd457ed",
+            "pathId": "-8460467949065258103",
+            "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+          },
+          "script": "CUIMirror",
+          "data": {
+            "m_Enabled": 1,
+            "m_isSpecialMirror": 0,
+            "m_MirrorType": 2
+          }
+        },
+        {
+          "source": {
+            "fileKey": "a9f107c3dbd457ed",
+            "pathId": "677650197763421753",
+            "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+          },
+          "script": "CUIImage",
+          "data": {
+            "m_Enabled": 1,
+            "m_Material": {
+              "m_FileID": 0,
+              "m_PathID": "0"
+            },
+            "m_Color": {
+              "r": 1.0,
+              "g": 1.0,
+              "b": 1.0,
+              "a": 1.0
+            },
+            "m_RaycastTarget": 1,
+            "m_RaycastPadding": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 0.0
+            },
+            "m_Maskable": 1,
+            "m_Sprite": {
+              "m_FileID": 0,
+              "m_PathID": "0"
+            },
+            "m_Type": 1,
+            "m_PreserveAspect": 0,
+            "m_FillCenter": 1,
+            "m_FillMethod": 4,
+            "m_FillAmount": 1.0,
+            "m_FillClockwise": 1,
+            "m_FillOrigin": 0,
+            "m_UseSpriteMesh": 0,
+            "m_isNotUseCustomMatPool": 0,
+            "m_PixelsPerUnitMultiplier": 1.0,
+            "uilodComp": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Global_Bg_Frame1.png",
+              "lod3Name": "GolbalB_g_Farme1",
+              "lod3Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD3/012_Battle_GroupCommon_Atlas_LOD3.asset",
+              "lod2Name": "GolbalB_g_Farme1",
+              "lod2Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD2/012_Battle_GroupCommon_Atlas_LOD2.asset",
+              "isSingleSprite": 0
+            },
+            "uiNormalLodComp": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "IsDynamicSet": 0,
+            "mImageRaycastType": 0,
+            "mLodType": 1,
+            "imageBinding": {
+              "serializedSpritePPtr": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "serializedSprite": null,
+              "lod": {
+                "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Global_Bg_Frame1.png",
+                "lod3Name": "GolbalB_g_Farme1",
+                "lod3Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD3/012_Battle_GroupCommon_Atlas_LOD3.asset",
+                "lod2Name": "GolbalB_g_Farme1",
+                "lod2Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD2/012_Battle_GroupCommon_Atlas_LOD2.asset",
+                "isSingleSprite": 0
+              },
+              "normalLod": {
+                "lod3Obj": {
+                  "m_FileID": 0,
+                  "m_PathID": "0"
+                },
+                "lod2Path": ""
+              },
+              "candidates": [
+                {
+                  "association": "serialized LOD3 atlas basename + exact sprite name; resource-path resolver not independently validated",
+                  "sprite": {
+                    "fileKey": "c00b04b6922498ec",
+                    "pathId": "-4092694905699283693",
+                    "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+                  },
+                  "name": "GolbalB_g_Farme1",
+                  "texture": "/assets/native/equipment-layout/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+                  "textureSource": {
+                    "fileKey": "c00b04b6922498ec",
+                    "pathId": "-850767072266832180",
+                    "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+                  },
+                  "rect": {
+                    "x": 902.0,
+                    "y": 458.0,
+                    "width": 10.0,
+                    "height": 10.0
+                  },
+                  "textureRect": {
+                    "x": 902.0,
+                    "y": 458.0,
+                    "width": 10.0,
+                    "height": 10.0
+                  },
+                  "textureRectOffset": {
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  "atlasRectOffset": {
+                    "x": -1.0,
+                    "y": -1.0
+                  },
+                  "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                  },
+                  "border": {
+                    "x": 5.0,
+                    "y": 5.0,
+                    "z": 1.0,
+                    "w": 1.0
+                  },
+                  "pixelsToUnits": 100.0,
+                  "settingsRaw": 64,
+                  "renderDataKey": [
+                    {
+                      "data[0]": 2649087085,
+                      "data[1]": 1179366935,
+                      "data[2]": 93394594,
+                      "data[3]": 162040794
+                    },
+                    21301396
+                  ],
+                  "limits": [
+                    "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "a9f107c3dbd457ed:-3506558464819073855",
+      "source": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "-3506558464819073855",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "gameObject": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "-6530122986599111930",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "path": "Form_Battle_Equip/Center/Panel_Main/Bg/Bg",
+      "name": "Bg",
+      "activeChain": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "ancestors": [
+        "a9f107c3dbd457ed:1427442367449352119",
+        "a9f107c3dbd457ed:6410109852288473144",
+        "a9f107c3dbd457ed:-317670846045426336",
+        "a9f107c3dbd457ed:8482695659564836021"
+      ],
+      "rect": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-6530122986599111930"
+        },
+        "m_LocalRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": [],
+        "m_Father": {
+          "m_FileID": 2,
+          "m_PathID": "8482695659564836021"
+        },
+        "m_AnchorMin": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_AnchorMax": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "m_AnchoredPosition": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_SizeDelta": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "referenceBounds": {
+        "coordinateSystem": "bottom-left form logical units",
+        "unscaledLocalSize": {
+          "x": 1280.0,
+          "y": 746.1240844726562
+        },
+        "corners": [
+          {
+            "x": -3.0269000490079634e-05,
+            "y": -13.062042236328125
+          },
+          {
+            "x": 1279.9999697309995,
+            "y": -13.062042236328125
+          },
+          {
+            "x": 1279.9999697309995,
+            "y": 733.0620422363281
+          },
+          {
+            "x": -3.0269000490079634e-05,
+            "y": 733.0620422363281
+          }
+        ],
+        "bounds": {
+          "x": -3.0269000490079634e-05,
+          "y": -13.062042236328125,
+          "width": 1280.0,
+          "height": 746.1240844726562
+        },
+        "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+      },
+      "components": [
+        {
+          "source": {
+            "fileKey": "a9f107c3dbd457ed",
+            "pathId": "-1925320811894944324",
+            "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+          },
+          "script": "CUIImage",
+          "data": {
+            "m_Enabled": 1,
+            "m_Material": {
+              "m_FileID": 0,
+              "m_PathID": "0"
+            },
+            "m_Color": {
+              "r": 0.0,
+              "g": 0.0,
+              "b": 0.0,
+              "a": 0.501960813999176
+            },
+            "m_RaycastTarget": 1,
+            "m_RaycastPadding": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 0.0
+            },
+            "m_Maskable": 1,
+            "m_Sprite": {
+              "m_FileID": 0,
+              "m_PathID": "0"
+            },
+            "m_Type": 0,
+            "m_PreserveAspect": 0,
+            "m_FillCenter": 1,
+            "m_FillMethod": 4,
+            "m_FillAmount": 1.0,
+            "m_FillClockwise": 1,
+            "m_FillOrigin": 0,
+            "m_UseSpriteMesh": 0,
+            "m_isNotUseCustomMatPool": 0,
+            "m_PixelsPerUnitMultiplier": 1.0,
+            "uilodComp": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Battle_commoncolor1.png",
+              "lod3Name": "Btatlec_ommnocolro1",
+              "lod3Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD3/012_Battle_GroupCommon_Atlas_LOD3.asset",
+              "lod2Name": "Btatlec_ommnocolro1",
+              "lod2Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD2/012_Battle_GroupCommon_Atlas_LOD2.asset",
+              "isSingleSprite": 0
+            },
+            "uiNormalLodComp": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "IsDynamicSet": 0,
+            "mImageRaycastType": 0,
+            "mLodType": 1,
+            "imageBinding": {
+              "serializedSpritePPtr": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "serializedSprite": null,
+              "lod": {
+                "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Battle_commoncolor1.png",
+                "lod3Name": "Btatlec_ommnocolro1",
+                "lod3Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD3/012_Battle_GroupCommon_Atlas_LOD3.asset",
+                "lod2Name": "Btatlec_ommnocolro1",
+                "lod2Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD2/012_Battle_GroupCommon_Atlas_LOD2.asset",
+                "isSingleSprite": 0
+              },
+              "normalLod": {
+                "lod3Obj": {
+                  "m_FileID": 0,
+                  "m_PathID": "0"
+                },
+                "lod2Path": ""
+              },
+              "candidates": [
+                {
+                  "association": "serialized LOD3 atlas basename + exact sprite name; resource-path resolver not independently validated",
+                  "sprite": {
+                    "fileKey": "c00b04b6922498ec",
+                    "pathId": "-4874282747650527627",
+                    "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+                  },
+                  "name": "Btatlec_ommnocolro1",
+                  "texture": "/assets/native/equipment-layout/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+                  "textureSource": {
+                    "fileKey": "c00b04b6922498ec",
+                    "pathId": "-850767072266832180",
+                    "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+                  },
+                  "rect": {
+                    "x": 1393.0,
+                    "y": 962.0,
+                    "width": 4.0,
+                    "height": 4.0
+                  },
+                  "textureRect": {
+                    "x": 1393.0,
+                    "y": 962.0,
+                    "width": 4.0,
+                    "height": 4.0
+                  },
+                  "textureRectOffset": {
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  "atlasRectOffset": {
+                    "x": -1.0,
+                    "y": -1.0
+                  },
+                  "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                  },
+                  "border": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                  },
+                  "pixelsToUnits": 100.0,
+                  "settingsRaw": 64,
+                  "renderDataKey": [
+                    {
+                      "data[0]": 2649087085,
+                      "data[1]": 1179366935,
+                      "data[2]": 93394594,
+                      "data[3]": 162040794
+                    },
+                    21301358
+                  ],
+                  "limits": [
+                    "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "a9f107c3dbd457ed:8482695659564836021",
+      "source": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "8482695659564836021",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "gameObject": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "205601704187262500",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "path": "Form_Battle_Equip/Center/Panel_Main/Bg",
+      "name": "Bg",
+      "activeChain": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "ancestors": [
+        "a9f107c3dbd457ed:1427442367449352119",
+        "a9f107c3dbd457ed:6410109852288473144",
+        "a9f107c3dbd457ed:-317670846045426336"
+      ],
+      "rect": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "205601704187262500"
+        },
+        "m_LocalRotation": {
+          "x": -0.0,
+          "y": -0.0,
+          "z": -0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": [
+          {
+            "m_FileID": 2,
+            "m_PathID": "-3506558464819073855"
+          },
+          {
+            "m_FileID": 2,
+            "m_PathID": "-9113559294684567700"
+          }
+        ],
+        "m_Father": {
+          "m_FileID": 2,
+          "m_PathID": "-317670846045426336"
+        },
+        "m_AnchorMin": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_AnchorMax": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "m_AnchoredPosition": {
+          "x": 0.0,
+          "y": 0.600006103515625
+        },
+        "m_SizeDelta": {
+          "x": 0.0,
+          "y": 96.12408447265625
+        },
+        "m_Pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "referenceBounds": {
+        "coordinateSystem": "bottom-left form logical units",
+        "unscaledLocalSize": {
+          "x": 1280.0,
+          "y": 746.1240844726562
+        },
+        "corners": [
+          {
+            "x": -3.0269000490079634e-05,
+            "y": -13.062042236328125
+          },
+          {
+            "x": 1279.9999697309995,
+            "y": -13.062042236328125
+          },
+          {
+            "x": 1279.9999697309995,
+            "y": 733.0620422363281
+          },
+          {
+            "x": -3.0269000490079634e-05,
+            "y": 733.0620422363281
+          }
+        ],
+        "bounds": {
+          "x": -3.0269000490079634e-05,
+          "y": -13.062042236328125,
+          "width": 1280.0,
+          "height": 746.1240844726562
+        },
+        "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+      },
+      "components": [
+        {
+          "source": {
+            "fileKey": "a9f107c3dbd457ed",
+            "pathId": "2981718349065922837",
+            "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+          },
+          "script": "CUIFullScreenAdapter",
+          "data": {
+            "m_Enabled": 1,
+            "m_widgets": [],
+            "m_widgetsEnumType": "",
+            "m_pauseWhenDisabled": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "a9f107c3dbd457ed:1594025778103619590",
+      "source": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "1594025778103619590",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "gameObject": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "-1117884909444216230",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "path": "Form_Battle_Equip/Center/Panel_Main/Panel_EquipItemSimple",
+      "name": "Panel_EquipItemSimple",
+      "activeChain": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "ancestors": [
+        "a9f107c3dbd457ed:1427442367449352119",
+        "a9f107c3dbd457ed:6410109852288473144",
+        "a9f107c3dbd457ed:-317670846045426336"
+      ],
+      "rect": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "-1117884909444216230"
+        },
+        "m_LocalRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": [
+          {
+            "m_FileID": 2,
+            "m_PathID": "-571511533772120635"
+          }
+        ],
+        "m_Father": {
+          "m_FileID": 2,
+          "m_PathID": "-317670846045426336"
+        },
+        "m_AnchorMin": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchorMax": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "m_AnchoredPosition": {
+          "x": -6.0,
+          "y": 48.70001220703125
+        },
+        "m_SizeDelta": {
+          "x": 910.0,
+          "y": 531.0
+        },
+        "m_Pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "referenceBounds": {
+        "coordinateSystem": "bottom-left form logical units",
+        "unscaledLocalSize": {
+          "x": 910.0,
+          "y": 531.0
+        },
+        "corners": [
+          {
+            "x": 178.9999697309995,
+            "y": 142.60000610351562
+          },
+          {
+            "x": 1088.9999697309995,
+            "y": 142.60000610351562
+          },
+          {
+            "x": 1088.9999697309995,
+            "y": 673.6000061035156
+          },
+          {
+            "x": 178.9999697309995,
+            "y": 673.6000061035156
+          }
+        ],
+        "bounds": {
+          "x": 178.9999697309995,
+          "y": 142.60000610351562,
+          "width": 910.0,
+          "height": 531.0
+        },
+        "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+      },
+      "components": [
+        {
+          "source": {
+            "fileKey": "a9f107c3dbd457ed",
+            "pathId": "5479061206503321207",
+            "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+          },
+          "script": "ScrollRect",
+          "data": {
+            "m_Enabled": 1,
+            "m_Content": {
+              "m_FileID": 2,
+              "m_PathID": "-7563728780898069344"
+            },
+            "m_Horizontal": 0,
+            "m_Vertical": 1,
+            "m_MovementType": 1,
+            "m_Elasticity": 0.10000000149011612,
+            "m_Inertia": 1,
+            "m_DecelerationRate": 0.13500000536441803,
+            "m_ScrollSensitivity": 1.0,
+            "m_Viewport": {
+              "m_FileID": 0,
+              "m_PathID": "0"
+            },
+            "m_HorizontalScrollbar": {
+              "m_FileID": 0,
+              "m_PathID": "0"
+            },
+            "m_VerticalScrollbar": {
+              "m_FileID": 0,
+              "m_PathID": "0"
+            },
+            "m_HorizontalScrollbarVisibility": 0,
+            "m_VerticalScrollbarVisibility": 0,
+            "m_HorizontalScrollbarSpacing": 0.0,
+            "m_VerticalScrollbarSpacing": 0.0,
+            "m_OnValueChanged": {
+              "m_PersistentCalls": {
+                "m_Calls": []
+              }
+            }
+          }
+        },
+        {
+          "source": {
+            "fileKey": "a9f107c3dbd457ed",
+            "pathId": "-3370466816237516492",
+            "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+          },
+          "script": "CUIImage",
+          "data": {
+            "m_Enabled": 1,
+            "m_Material": {
+              "m_FileID": 0,
+              "m_PathID": "0"
+            },
+            "m_Color": {
+              "r": 1.0,
+              "g": 1.0,
+              "b": 1.0,
+              "a": 1.0
+            },
+            "m_RaycastTarget": 1,
+            "m_RaycastPadding": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 0.0
+            },
+            "m_Maskable": 1,
+            "m_Sprite": {
+              "m_FileID": 0,
+              "m_PathID": "0"
+            },
+            "m_Type": 0,
+            "m_PreserveAspect": 0,
+            "m_FillCenter": 1,
+            "m_FillMethod": 4,
+            "m_FillAmount": 1.0,
+            "m_FillClockwise": 1,
+            "m_FillOrigin": 0,
+            "m_UseSpriteMesh": 0,
+            "m_isNotUseCustomMatPool": 0,
+            "m_PixelsPerUnitMultiplier": 1.0,
+            "uilodComp": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Battle_commoncolor1.png",
+              "lod3Name": "Btatlec_ommnocolro1",
+              "lod3Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD3/012_Battle_GroupCommon_Atlas_LOD3.asset",
+              "lod2Name": "Btatlec_ommnocolro1",
+              "lod2Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD2/012_Battle_GroupCommon_Atlas_LOD2.asset",
+              "isSingleSprite": 0
+            },
+            "uiNormalLodComp": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "IsDynamicSet": 0,
+            "mImageRaycastType": 0,
+            "mLodType": 1,
+            "imageBinding": {
+              "serializedSpritePPtr": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "serializedSprite": null,
+              "lod": {
+                "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Battle_commoncolor1.png",
+                "lod3Name": "Btatlec_ommnocolro1",
+                "lod3Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD3/012_Battle_GroupCommon_Atlas_LOD3.asset",
+                "lod2Name": "Btatlec_ommnocolro1",
+                "lod2Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD2/012_Battle_GroupCommon_Atlas_LOD2.asset",
+                "isSingleSprite": 0
+              },
+              "normalLod": {
+                "lod3Obj": {
+                  "m_FileID": 0,
+                  "m_PathID": "0"
+                },
+                "lod2Path": ""
+              },
+              "candidates": [
+                {
+                  "association": "serialized LOD3 atlas basename + exact sprite name; resource-path resolver not independently validated",
+                  "sprite": {
+                    "fileKey": "c00b04b6922498ec",
+                    "pathId": "-4874282747650527627",
+                    "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+                  },
+                  "name": "Btatlec_ommnocolro1",
+                  "texture": "/assets/native/equipment-layout/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+                  "textureSource": {
+                    "fileKey": "c00b04b6922498ec",
+                    "pathId": "-850767072266832180",
+                    "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+                  },
+                  "rect": {
+                    "x": 1393.0,
+                    "y": 962.0,
+                    "width": 4.0,
+                    "height": 4.0
+                  },
+                  "textureRect": {
+                    "x": 1393.0,
+                    "y": 962.0,
+                    "width": 4.0,
+                    "height": 4.0
+                  },
+                  "textureRectOffset": {
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  "atlasRectOffset": {
+                    "x": -1.0,
+                    "y": -1.0
+                  },
+                  "pivot": {
+                    "x": 0.5,
+                    "y": 0.5
+                  },
+                  "border": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                  },
+                  "pixelsToUnits": 100.0,
+                  "settingsRaw": 64,
+                  "renderDataKey": [
+                    {
+                      "data[0]": 2649087085,
+                      "data[1]": 1179366935,
+                      "data[2]": 93394594,
+                      "data[3]": 162040794
+                    },
+                    21301358
+                  ],
+                  "limits": [
+                    "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "matchScreen": {
+    "proofUrl": "/reference/native-hud-layout/runtime-policy.json",
+    "proofSha256": "0a3df9cd200ad7cc4a3751c8fdd2b43c7631da016469c29e808e06168baa2c22",
+    "rule": "min(viewportWidth/1280,viewportHeight/720) for fullScreenBG0; CanvasScaler sets Canvas.scaleFactor"
+  },
+  "root": {
+    "rule": "root sizeDelta = effective Canvas pixelWidth/scaleFactor, pixelHeight/scaleFactor",
+    "nativeCanvasScaleOffset": "0x1cc",
+    "nativeRectSizeDeltaOffset": "0xe0",
+    "divideInstructions": [
+      "0x1761884",
+      "0x176188c"
+    ],
+    "setterCall": "0x17618a8 -> 0x9c7144",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "anchorMin": [
+      0,
+      0
+    ],
+    "anchorMax": [
+      0,
+      0
+    ],
+    "viewportQualification": "Full effective Canvas pixelRect assumed when mapping to browser full viewport; camera sub-rect/target display overrides remain separate."
+  },
+  "fullscreenBackdrop": {
+    "path": "Form_Battle_Equip/Center/Panel_Main/Bg",
+    "childImagePath": "Form_Battle_Equip/Center/Panel_Main/Bg/Bg",
+    "component": {
+      "source": {
+        "fileKey": "a9f107c3dbd457ed",
+        "pathId": "2981718349065922837",
+        "sha256": "8d71dece861a1381f060142652464eab3abcee8c5219096d1d75d0e35e6b5f19"
+      },
+      "script": "CUIFullScreenAdapter",
+      "data": {
+        "m_Enabled": 1,
+        "m_widgets": [],
+        "m_widgetsEnumType": "",
+        "m_pauseWhenDisabled": 0
+      }
+    },
+    "originalSize": {
+      "x": 1280.0,
+      "y": 746.1240844726562
+    },
+    "rule": "cover=max(rootLogicalWidth/originalWidth,rootLogicalHeight/originalHeight); setparentRectSize=originalSize*cover; centerworldpositiononformroot; compensateinheritedscale toformworldscale",
+    "initialize": "Cacheoriginalrectwidth/height; setpivot,anchorMin,anchorMax to(.5,.5)",
+    "sourceImageColor": {
+      "r": 0.0,
+      "g": 0.0,
+      "b": 0.0,
+      "a": 0.501960813999176
+    },
+    "sourceImageColor32": [
+      0,
+      0,
+      0,
+      128
+    ],
+    "sourceRaycastTarget": 1,
+    "canonicalPng": "/assets/native/equipment-chrome/Bg_Bg.png",
+    "qualification": "Backdrop exception to raw fixed-stage equivalence. Native adapter grows cover background; pointer consumer/global controller suppression remains separate."
+  },
+  "fixedDescendant": {
+    "path": "Form_Battle_Equip/Center/Panel_Main",
+    "width": 1280,
+    "height": 650,
+    "anchorMin": [
+      0.5,
+      0.5
+    ],
+    "anchorMax": [
+      0.5,
+      0.5
+    ],
+    "pivot": [
+      0.5,
+      0
+    ],
+    "anchoredPosition": {
+      "x": -3.0269000490079634e-05,
+      "y": -325.6000061035156
+    },
+    "result": "Main panel and all checked source descendants keep authored local sizes. Center stretches logical root, but Main is fixed; source catalog content width935.1500244 and List686.1500244 retain7columns.",
+    "equivalentAdapter": "Scale authored1280x720 stage by fitScale and center it within viewport. For checked fixed Main descendants excluding runtime adapters this equals anchoring within expanded logical root.",
+    "canonicalChrome": "Main BG/Frame unchanged local1280x650; source nine-slice grids and canonical component-order rasters remain same local dimensions. Separate Bg/Bg black eventmask uses fullscreen cover adapter and must not be confined tofixedstage."
+  },
+  "inputBoundary": {
+    "sourceIsModal": 0,
+    "sourceBgEventMaskPath": "Form_Battle_Equip/Center/Panel_Main/Bg/Bg",
+    "qualification": "Nonmodal flag does not imply pointer passthrough: fullscreen-adapted Bg/Bg is source raycastTarget1. Global shop-open input/controller suppression, precise EventSystem dispatch and keyboard policy not yet traced."
+  },
+  "code": [
+    {
+      "name": "Canvas.set_scaleFactor native",
+      "rva": "0xb3e040",
+      "sha256": "e3cec1e33c81305a645b428cfb7899f72587c04ddc4269bb95153676c26bce52",
+      "instructions": [
+        {
+          "rva": "0xb3e040",
+          "op": "sub sp, sp, #0x30"
+        },
+        {
+          "rva": "0xb3e044",
+          "op": "stp x30, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0xb3e048",
+          "op": "cbz x0, #0xb3e0f4"
+        },
+        {
+          "rva": "0xb3e04c",
+          "op": "ldr x19, [x0, #8]"
+        },
+        {
+          "rva": "0xb3e050",
+          "op": "cbz x19, #0xb3e0f4"
+        },
+        {
+          "rva": "0xb3e054",
+          "op": "ldr x8, [x19, #0x1c0]"
+        },
+        {
+          "rva": "0xb3e058",
+          "op": "cbnz x8, #0xb3e0e8"
+        },
+        {
+          "rva": "0xb3e05c",
+          "op": "mov w8, #0xb717"
+        },
+        {
+          "rva": "0xb3e060",
+          "op": "movk w8, #0x38d1, lsl #16"
+        },
+        {
+          "rva": "0xb3e064",
+          "op": "fmov s1, w8"
+        },
+        {
+          "rva": "0xb3e068",
+          "op": "fmax s0, s0, s1"
+        },
+        {
+          "rva": "0xb3e06c",
+          "op": "ldr s1, [x19, #0x1cc]"
+        },
+        {
+          "rva": "0xb3e070",
+          "op": "fcmp s0, s0"
+        },
+        {
+          "rva": "0xb3e074",
+          "op": "fccmp s0, s1, #4, vc"
+        },
+        {
+          "rva": "0xb3e078",
+          "op": "b.eq #0xb3e0e8"
+        },
+        {
+          "rva": "0xb3e07c",
+          "op": "mov x0, x19"
+        },
+        {
+          "rva": "0xb3e080",
+          "op": "mov w1, #1"
+        },
+        {
+          "rva": "0xb3e084",
+          "op": "mov w2, #1"
+        },
+        {
+          "rva": "0xb3e088",
+          "op": "str s0, [x19, #0x1cc]"
+        },
+        {
+          "rva": "0xb3e08c",
+          "op": "bl #0x1760f9c"
+        },
+        {
+          "rva": "0xb3e090",
+          "op": "ldr x8, [x19, #0x30]"
+        },
+        {
+          "rva": "0xb3e094",
+          "op": "adrp x9, #0x1c81000"
+        },
+        {
+          "rva": "0xb3e098",
+          "op": "add x9, x9, #0x440"
+        },
+        {
+          "rva": "0xb3e09c",
+          "op": "ldr x10, [x8, #0x30]"
+        },
+        {
+          "rva": "0xb3e0a0",
+          "op": "ldr x11, [x8, #0x40]"
+        },
+        {
+          "rva": "0xb3e0a4",
+          "op": "ldp w8, w9, [x9]"
+        },
+        {
+          "rva": "0xb3e0a8",
+          "op": "add x10, x10, #8"
+        },
+        {
+          "rva": "0xb3e0ac",
+          "op": "lsl x11, x11, #4"
+        },
+        {
+          "rva": "0xb3e0b0",
+          "op": "ldur w12, [x10, #-8]"
+        },
+        {
+          "rva": "0xb3e0b4",
+          "op": "sub x11, x11, #0x10"
+        },
+        {
+          "rva": "0xb3e0b8",
+          "op": "sub w12, w12, w8"
+        },
+        {
+          "rva": "0xb3e0bc",
+          "op": "cmp w12, w9"
+        },
+        {
+          "rva": "0xb3e0c0",
+          "op": "b.lo #0xb3e0cc"
+        },
+        {
+          "rva": "0xb3e0c4",
+          "op": "add x10, x10, #0x10"
+        },
+        {
+          "rva": "0xb3e0c8",
+          "op": "b #0xb3e0b0"
+        },
+        {
+          "rva": "0xb3e0cc",
+          "op": "adrp x1, #0x1d7c000"
+        },
+        {
+          "rva": "0xb3e0d0",
+          "op": "ldr x0, [x10]"
+        },
+        {
+          "rva": "0xb3e0d4",
+          "op": "add x1, x1, #0x210"
+        },
+        {
+          "rva": "0xb3e0d8",
+          "op": "add x2, sp, #8"
+        },
+        {
+          "rva": "0xb3e0dc",
+          "op": "stp xzr, xzr, [sp, #8]"
+        },
+        {
+          "rva": "0xb3e0e0",
+          "op": "str xzr, [sp, #0x18]"
+        },
+        {
+          "rva": "0xb3e0e4",
+          "op": "bl #0xf85890"
+        },
+        {
+          "rva": "0xb3e0e8",
+          "op": "ldp x30, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0xb3e0ec",
+          "op": "add sp, sp, #0x30"
+        },
+        {
+          "rva": "0xb3e0f0",
+          "op": "ret "
+        },
+        {
+          "rva": "0xb3e0f4",
+          "op": "bl #0x10a5238"
+        }
+      ]
+    },
+    {
+      "name": "Canvas.UpdateCanvasRectTransform binding",
+      "rva": "0xb3f744",
+      "sha256": "2686155fe6b0579c91443569a1de352aa1ced6ec23c23879896752a9c4330668",
+      "instructions": [
+        {
+          "rva": "0xb3f744",
+          "op": "str x30, [sp, #-0x10]!"
+        },
+        {
+          "rva": "0xb3f748",
+          "op": "cbz x0, #0xb3f768"
+        },
+        {
+          "rva": "0xb3f74c",
+          "op": "ldr x0, [x0, #8]"
+        },
+        {
+          "rva": "0xb3f750",
+          "op": "cbz x0, #0xb3f768"
+        },
+        {
+          "rva": "0xb3f754",
+          "op": "tst w1, #0xff"
+        },
+        {
+          "rva": "0xb3f758",
+          "op": "mov w2, wzr"
+        },
+        {
+          "rva": "0xb3f75c",
+          "op": "cset w1, ne"
+        },
+        {
+          "rva": "0xb3f760",
+          "op": "ldr x30, [sp], #0x10"
+        },
+        {
+          "rva": "0xb3f764",
+          "op": "b #0x1760f9c"
+        },
+        {
+          "rva": "0xb3f768",
+          "op": "bl #0x10a5238"
+        },
+        {
+          "rva": "0xb3f76c",
+          "op": "bl #0x10a4598"
+        },
+        {
+          "rva": "0xb3f770",
+          "op": "ret "
+        }
+      ]
+    },
+    {
+      "name": "Canvas.UpdateRectTransform setup",
+      "rva": "0x1760f9c",
+      "sha256": "54c91a8d3591aa458e3f8aa9590a1ed15650008b83495f480caf14d0a734eeb4",
+      "instructions": [
+        {
+          "rva": "0x1760f9c",
+          "op": "sub sp, sp, #0x120"
+        },
+        {
+          "rva": "0x1760fa0",
+          "op": "stp d9, d8, [sp, #0xb0]"
+        },
+        {
+          "rva": "0x1760fa4",
+          "op": "stp x29, x30, [sp, #0xc0]"
+        },
+        {
+          "rva": "0x1760fa8",
+          "op": "stp x28, x27, [sp, #0xd0]"
+        },
+        {
+          "rva": "0x1760fac",
+          "op": "stp x26, x25, [sp, #0xe0]"
+        },
+        {
+          "rva": "0x1760fb0",
+          "op": "stp x24, x23, [sp, #0xf0]"
+        },
+        {
+          "rva": "0x1760fb4",
+          "op": "stp x22, x21, [sp, #0x100]"
+        },
+        {
+          "rva": "0x1760fb8",
+          "op": "stp x20, x19, [sp, #0x110]"
+        },
+        {
+          "rva": "0x1760fbc",
+          "op": "ldr x8, [x0, #0x30]"
+        },
+        {
+          "rva": "0x1760fc0",
+          "op": "mov w19, w2"
+        },
+        {
+          "rva": "0x1760fc4",
+          "op": "mov x20, x0"
+        },
+        {
+          "rva": "0x1760fc8",
+          "op": "mov w22, w1"
+        },
+        {
+          "rva": "0x1760fcc",
+          "op": "ldr x10, [x8, #0x30]"
+        },
+        {
+          "rva": "0x1760fd0",
+          "op": "cbz x10, #0x176100c"
+        },
+        {
+          "rva": "0x1760fd4",
+          "op": "ldr x12, [x8, #0x40]"
+        },
+        {
+          "rva": "0x1760fd8",
+          "op": "cbz x12, #0x176100c"
+        },
+        {
+          "rva": "0x1760fdc",
+          "op": "adrp x11, #0x1c80000"
+        },
+        {
+          "rva": "0x1760fe0",
+          "op": "add x10, x10, #8"
+        },
+        {
+          "rva": "0x1760fe4",
+          "op": "add x11, x11, #0x1b0"
+        },
+        {
+          "rva": "0x1760fe8",
+          "op": "lsl x12, x12, #4"
+        },
+        {
+          "rva": "0x1760fec",
+          "op": "ldp w9, w11, [x11]"
+        },
+        {
+          "rva": "0x1760ff0",
+          "op": "ldur w13, [x10, #-8]"
+        },
+        {
+          "rva": "0x1760ff4",
+          "op": "sub w13, w13, w9"
+        },
+        {
+          "rva": "0x1760ff8",
+          "op": "cmp w13, w11"
+        },
+        {
+          "rva": "0x1760ffc",
+          "op": "b.lo #0x17611ac"
+        },
+        {
+          "rva": "0x1761000",
+          "op": "add x10, x10, #0x10"
+        },
+        {
+          "rva": "0x1761004",
+          "op": "subs x12, x12, #0x10"
+        },
+        {
+          "rva": "0x1761008",
+          "op": "b.ne #0x1760ff0"
+        },
+        {
+          "rva": "0x176100c",
+          "op": "mov x21, xzr"
+        },
+        {
+          "rva": "0x1761010",
+          "op": "ldr w9, [x8, #0x50]"
+        },
+        {
+          "rva": "0x1761014",
+          "op": "ldr w8, [x20, #0x3c]"
+        },
+        {
+          "rva": "0x1761018",
+          "op": "cmp w9, #0x1f"
+        },
+        {
+          "rva": "0x176101c",
+          "op": "cset w9, ne"
+        },
+        {
+          "rva": "0x1761020",
+          "op": "cmp w8, #1"
+        },
+        {
+          "rva": "0x1761024",
+          "op": "b.hi #0x1761aec"
+        },
+        {
+          "rva": "0x1761028",
+          "op": "cbz x21, #0x1761aec"
+        },
+        {
+          "rva": "0x176102c",
+          "op": "ldr x10, [x20, #0x1c0]"
+        },
+        {
+          "rva": "0x1761030",
+          "op": "cbnz x10, #0x1761aec"
+        },
+        {
+          "rva": "0x1761034",
+          "op": "ldrb w10, [x20, #0x39]"
+        },
+        {
+          "rva": "0x1761038",
+          "op": "orr w9, w9, w19"
+        },
+        {
+          "rva": "0x176103c",
+          "op": "cmp w10, #0"
+        },
+        {
+          "rva": "0x1761040",
+          "op": "cset w10, eq"
+        },
+        {
+          "rva": "0x1761044",
+          "op": "orn w9, w10, w9"
+        },
+        {
+          "rva": "0x1761048",
+          "op": "tbnz w9, #0, #0x1761aec"
+        },
+        {
+          "rva": "0x176104c",
+          "op": "adrp x26, #0x1d41000"
+        }
+      ]
+    },
+    {
+      "name": "Canvas.UpdateRectTransform anchors-pivot",
+      "rva": "0x1761308",
+      "sha256": "d091c840eaaa72ef37577aba4f7e398a8b35ea49286b76133ecdfe9d0adec93b",
+      "instructions": [
+        {
+          "rva": "0x1761308",
+          "op": "adrp x23, #0x2c9000"
+        },
+        {
+          "rva": "0x176130c",
+          "op": "mov x0, x21"
+        },
+        {
+          "rva": "0x1761310",
+          "op": "add x23, x23, #0xb88"
+        },
+        {
+          "rva": "0x1761314",
+          "op": "mov x1, x23"
+        },
+        {
+          "rva": "0x1761318",
+          "op": "bl #0x9c6cd8"
+        },
+        {
+          "rva": "0x176131c",
+          "op": "mov x0, x21"
+        },
+        {
+          "rva": "0x1761320",
+          "op": "mov x1, x23"
+        },
+        {
+          "rva": "0x1761324",
+          "op": "bl #0x9c6e40"
+        },
+        {
+          "rva": "0x1761328",
+          "op": "movi v0.2s, #0x3f, lsl #24"
+        },
+        {
+          "rva": "0x176132c",
+          "op": "add x1, sp, #0x60"
+        },
+        {
+          "rva": "0x1761330",
+          "op": "mov x0, x21"
+        },
+        {
+          "rva": "0x1761334",
+          "op": "str d0, [sp, #0x60]"
+        },
+        {
+          "rva": "0x1761338",
+          "op": "bl #0x9c72ac"
+        },
+        {
+          "rva": "0x176133c",
+          "op": "mov x0, x20"
+        },
+        {
+          "rva": "0x1761340",
+          "op": "bl #0x1761b34"
+        }
+      ]
+    },
+    {
+      "name": "Canvas.UpdateRectTransform display extents",
+      "rva": "0x176145c",
+      "sha256": "4f641f1de08049f82340fb1bd936e5575935b65b924a8fa38172a3c055429cad",
+      "instructions": [
+        {
+          "rva": "0x176145c",
+          "op": "ldrsb w25, [x20, #0x1e2]"
+        },
+        {
+          "rva": "0x1761460",
+          "op": "cmp w25, #7"
+        },
+        {
+          "rva": "0x1761464",
+          "op": "b.hi #0x1761490"
+        },
+        {
+          "rva": "0x1761468",
+          "op": "adrp x8, #0x1d7b000"
+        },
+        {
+          "rva": "0x176146c",
+          "op": "ldr x8, [x8, #0xc00]"
+        },
+        {
+          "rva": "0x1761470",
+          "op": "add x9, x8, w25, uxtw #3"
+        },
+        {
+          "rva": "0x1761474",
+          "op": "ldr s9, [x9, #0xc54]"
+        },
+        {
+          "rva": "0x1761478",
+          "op": "fcmp s9, #0.0"
+        },
+        {
+          "rva": "0x176147c",
+          "op": "b.eq #0x1761490"
+        },
+        {
+          "rva": "0x1761480",
+          "op": "add x8, x8, x25, lsl #3"
+        },
+        {
+          "rva": "0x1761484",
+          "op": "ldr s1, [x20, #0x1cc]"
+        },
+        {
+          "rva": "0x1761488",
+          "op": "ldr s8, [x8, #0xc58]"
+        },
+        {
+          "rva": "0x176148c",
+          "op": "b #0x176187c"
+        },
+        {
+          "rva": "0x1761490",
+          "op": "adrp x8, #0x1d3f000"
+        },
+        {
+          "rva": "0x1761494",
+          "op": "cmp w25, #1"
+        },
+        {
+          "rva": "0x1761498",
+          "op": "ldr x24, [x8, #0x1b0]"
+        },
+        {
+          "rva": "0x176149c",
+          "op": "b.lt #0x176184c"
+        },
+        {
+          "rva": "0x17614a0",
+          "op": "adrp x8, #0x1d58000"
+        },
+        {
+          "rva": "0x17614a4",
+          "op": "ldr x0, [x8, #0x680]"
+        },
+        {
+          "rva": "0x17614a8",
+          "op": "cbz x0, #0x176182c"
+        },
+        {
+          "rva": "0x17614ac",
+          "op": "ldr x8, [x0]"
+        },
+        {
+          "rva": "0x17614b0",
+          "op": "ldr x8, [x8, #0x18]"
+        },
+        {
+          "rva": "0x17614b4",
+          "op": "blr x8"
+        },
+        {
+          "rva": "0x17614b8",
+          "op": "b #0x1761830"
+        }
+      ]
+    },
+    {
+      "name": "Canvas.UpdateRectTransform divide and setSizeDelta",
+      "rva": "0x176182c",
+      "sha256": "7dca2eca1df849dae079deda8eacdc2ca0118c3ab6e212c5f7cda047bc3e7b53",
+      "instructions": [
+        {
+          "rva": "0x176182c",
+          "op": "mov w0, #1"
+        },
+        {
+          "rva": "0x1761830",
+          "op": "cmp w0, w25"
+        },
+        {
+          "rva": "0x1761834",
+          "op": "b.le #0x176184c"
+        },
+        {
+          "rva": "0x1761838",
+          "op": "mov w0, w25"
+        },
+        {
+          "rva": "0x176183c",
+          "op": "bl #0x115b708"
+        },
+        {
+          "rva": "0x1761840",
+          "op": "cbz x0, #0x176184c"
+        },
+        {
+          "rva": "0x1761844",
+          "op": "ldp w25, w0, [x0, #0x18]"
+        },
+        {
+          "rva": "0x1761848",
+          "op": "b #0x1761870"
+        },
+        {
+          "rva": "0x176184c",
+          "op": "ldr x8, [x24]"
+        },
+        {
+          "rva": "0x1761850",
+          "op": "mov x0, x24"
+        },
+        {
+          "rva": "0x1761854",
+          "op": "ldr x8, [x8, #0xc0]"
+        },
+        {
+          "rva": "0x1761858",
+          "op": "blr x8"
+        },
+        {
+          "rva": "0x176185c",
+          "op": "ldr x8, [x24]"
+        },
+        {
+          "rva": "0x1761860",
+          "op": "mov w25, w0"
+        },
+        {
+          "rva": "0x1761864",
+          "op": "mov x0, x24"
+        },
+        {
+          "rva": "0x1761868",
+          "op": "ldr x8, [x8, #0xc8]"
+        },
+        {
+          "rva": "0x176186c",
+          "op": "blr x8"
+        },
+        {
+          "rva": "0x1761870",
+          "op": "ldr s1, [x20, #0x1cc]"
+        },
+        {
+          "rva": "0x1761874",
+          "op": "scvtf s9, w25"
+        },
+        {
+          "rva": "0x1761878",
+          "op": "scvtf s8, w0"
+        },
+        {
+          "rva": "0x176187c",
+          "op": "fmov s0, s1"
+        },
+        {
+          "rva": "0x1761880",
+          "op": "str q0, [sp, #0x30]"
+        },
+        {
+          "rva": "0x1761884",
+          "op": "fdiv s0, s9, s1"
+        },
+        {
+          "rva": "0x1761888",
+          "op": "ldp s2, s3, [x21, #0xe0]"
+        },
+        {
+          "rva": "0x176188c",
+          "op": "fdiv s1, s8, s1"
+        },
+        {
+          "rva": "0x1761890",
+          "op": "fcmp s2, s0"
+        },
+        {
+          "rva": "0x1761894",
+          "op": "fccmp s3, s1, #0, eq"
+        },
+        {
+          "rva": "0x1761898",
+          "op": "stp s0, s1, [sp, #0xa8]"
+        },
+        {
+          "rva": "0x176189c",
+          "op": "b.eq #0x17618ac"
+        },
+        {
+          "rva": "0x17618a0",
+          "op": "add x1, sp, #0xa8"
+        },
+        {
+          "rva": "0x17618a4",
+          "op": "mov x0, x21"
+        },
+        {
+          "rva": "0x17618a8",
+          "op": "bl #0x9c7144"
+        }
+      ]
+    },
+    {
+      "name": "RectTransform.set_sizeDelta binding",
+      "rva": "0x9c7124",
+      "sha256": "a08487be477e9af1e186d7f17a6e4f449a425e2b908a1add36cfffe8c2b03d89",
+      "instructions": [
+        {
+          "rva": "0x9c7124",
+          "op": "str x30, [sp, #-0x10]!"
+        },
+        {
+          "rva": "0x9c7128",
+          "op": "cbz x0, #0x9c713c"
+        },
+        {
+          "rva": "0x9c712c",
+          "op": "ldr x0, [x0, #8]"
+        },
+        {
+          "rva": "0x9c7130",
+          "op": "cbz x0, #0x9c713c"
+        },
+        {
+          "rva": "0x9c7134",
+          "op": "ldr x30, [sp], #0x10"
+        },
+        {
+          "rva": "0x9c7138",
+          "op": "b #0x9c7144"
+        },
+        {
+          "rva": "0x9c713c",
+          "op": "bl #0x10a5238"
+        },
+        {
+          "rva": "0x9c7140",
+          "op": "bl #0x10a4598"
+        }
+      ]
+    },
+    {
+      "name": "RectTransform.SetSizeDelta native",
+      "rva": "0x9c7144",
+      "sha256": "f75ff797d8dde58ed55900f32a36a05719a6f67b5828a7095feb3fdfeb91b0b9",
+      "instructions": [
+        {
+          "rva": "0x9c7144",
+          "op": "stp x30, x21, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0x9c7148",
+          "op": "stp x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x9c714c",
+          "op": "adrp x21, #0x1d7c000"
+        },
+        {
+          "rva": "0x9c7150",
+          "op": "mov x20, x1"
+        },
+        {
+          "rva": "0x9c7154",
+          "op": "mov w1, #1"
+        },
+        {
+          "rva": "0x9c7158",
+          "op": "mov x19, x0"
+        },
+        {
+          "rva": "0x9c715c",
+          "op": "ldr w8, [x21, #0x2e8]"
+        },
+        {
+          "rva": "0x9c7160",
+          "op": "add w8, w8, #1"
+        },
+        {
+          "rva": "0x9c7164",
+          "op": "str w8, [x21, #0x2e8]"
+        },
+        {
+          "rva": "0x9c7168",
+          "op": "bl #0xf85610"
+        },
+        {
+          "rva": "0x9c716c",
+          "op": "ldr s0, [x19, #0xe0]"
+        },
+        {
+          "rva": "0x9c7170",
+          "op": "ldr s1, [x20]"
+        },
+        {
+          "rva": "0x9c7174",
+          "op": "fmov w9, s0"
+        },
+        {
+          "rva": "0x9c7178",
+          "op": "fmov w8, s1"
+        },
+        {
+          "rva": "0x9c717c",
+          "op": "eor w10, w8, w9"
+        },
+        {
+          "rva": "0x9c7180",
+          "op": "tbnz w10, #0x1f, #0x9c71b4"
+        },
+        {
+          "rva": "0x9c7184",
+          "op": "mov w10, #-0x80000000"
+        },
+        {
+          "rva": "0x9c7188",
+          "op": "cmp w9, #0"
+        },
+        {
+          "rva": "0x9c718c",
+          "op": "sub w11, w10, w9"
+        },
+        {
+          "rva": "0x9c7190",
+          "op": "sub w10, w10, w8"
+        },
+        {
+          "rva": "0x9c7194",
+          "op": "csel w9, w11, w9, lt"
+        },
+        {
+          "rva": "0x9c7198",
+          "op": "cmp w8, #0"
+        },
+        {
+          "rva": "0x9c719c",
+          "op": "csel w8, w10, w8, lt"
+        },
+        {
+          "rva": "0x9c71a0",
+          "op": "subs w8, w9, w8"
+        },
+        {
+          "rva": "0x9c71a4",
+          "op": "cneg w8, w8, mi"
+        },
+        {
+          "rva": "0x9c71a8",
+          "op": "cmp w8, #0xa"
+        },
+        {
+          "rva": "0x9c71ac",
+          "op": "b.ls #0x9c71bc"
+        },
+        {
+          "rva": "0x9c71b0",
+          "op": "b #0x9c7200"
+        },
+        {
+          "rva": "0x9c71b4",
+          "op": "fcmp s0, s1"
+        },
+        {
+          "rva": "0x9c71b8",
+          "op": "b.ne #0x9c7200"
+        },
+        {
+          "rva": "0x9c71bc",
+          "op": "ldr s0, [x19, #0xe4]"
+        },
+        {
+          "rva": "0x9c71c0",
+          "op": "ldr s1, [x20, #4]"
+        },
+        {
+          "rva": "0x9c71c4",
+          "op": "fmov w9, s0"
+        },
+        {
+          "rva": "0x9c71c8",
+          "op": "fmov w8, s1"
+        },
+        {
+          "rva": "0x9c71cc",
+          "op": "eor w10, w8, w9"
+        },
+        {
+          "rva": "0x9c71d0",
+          "op": "tbnz w10, #0x1f, #0x9c723c"
+        },
+        {
+          "rva": "0x9c71d4",
+          "op": "mov w10, #-0x80000000"
+        },
+        {
+          "rva": "0x9c71d8",
+          "op": "cmp w9, #0"
+        },
+        {
+          "rva": "0x9c71dc",
+          "op": "sub w11, w10, w9"
+        },
+        {
+          "rva": "0x9c71e0",
+          "op": "sub w10, w10, w8"
+        },
+        {
+          "rva": "0x9c71e4",
+          "op": "csel w9, w11, w9, lt"
+        },
+        {
+          "rva": "0x9c71e8",
+          "op": "cmp w8, #0"
+        },
+        {
+          "rva": "0x9c71ec",
+          "op": "csel w8, w10, w8, lt"
+        },
+        {
+          "rva": "0x9c71f0",
+          "op": "subs w8, w9, w8"
+        },
+        {
+          "rva": "0x9c71f4",
+          "op": "cneg w8, w8, mi"
+        },
+        {
+          "rva": "0x9c71f8",
+          "op": "cmp w8, #0xb"
+        },
+        {
+          "rva": "0x9c71fc",
+          "op": "b.lo #0x9c7244"
+        },
+        {
+          "rva": "0x9c7200",
+          "op": "ldr x8, [x20]"
+        },
+        {
+          "rva": "0x9c7204",
+          "op": "mov x0, x19"
+        },
+        {
+          "rva": "0x9c7208",
+          "op": "mov w1, #1"
+        },
+        {
+          "rva": "0x9c720c",
+          "op": "mov w20, #1"
+        },
+        {
+          "rva": "0x9c7210",
+          "op": "str x8, [x19, #0xe0]"
+        },
+        {
+          "rva": "0x9c7214",
+          "op": "bl #0xf83cf4"
+        },
+        {
+          "rva": "0x9c7218",
+          "op": "adrp x8, #0x1d86000"
+        },
+        {
+          "rva": "0x9c721c",
+          "op": "ldrb w8, [x8, #0x678]"
+        },
+        {
+          "rva": "0x9c7220",
+          "op": "cmp w8, #1"
+        },
+        {
+          "rva": "0x9c7224",
+          "op": "b.ne #0x9c7248"
+        },
+        {
+          "rva": "0x9c7228",
+          "op": "mov x0, x19"
+        },
+        {
+          "rva": "0x9c722c",
+          "op": "mov w1, #1"
+        },
+        {
+          "rva": "0x9c7230",
+          "op": "mov w20, #1"
+        },
+        {
+          "rva": "0x9c7234",
+          "op": "bl #0xebfa34"
+        },
+        {
+          "rva": "0x9c7238",
+          "op": "b #0x9c7248"
+        },
+        {
+          "rva": "0x9c723c",
+          "op": "fcmp s0, s1"
+        }
+      ]
+    }
+  ],
+  "managedCodeFiles": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/shop-root-layout-code-annotated.json",
+      "sha256": "15559bcd7563b84f773565ef09eaae6c3c4d03126a82d16781240dd83e4190da"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/shop-root-setcamera-annotated.json",
+      "sha256": "29f3bbc0ebff288b010aa8db05c31eb6d865056d0cdab121e3b01f8b6e4fe086"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/shop-fullscreen-adapter-code-annotated.json",
+      "sha256": "3de48605cfd7145186d952eac42bfcbe4ede152362c64a017939e0f6506e5ac2"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/shop-fullscreen-adapter-entry-code.json",
+      "sha256": "77e4f25fc266d0651dfec6b4f4d4a7d468632a9256d4ee861ce040fcc52171c8"
+    }
+  ],
+  "receipts": [
+    "/Users/teodev/Developer/hok-reference/recovered/shop-canvas-native-icall-caches.bin.json",
+    "/Users/teodev/Developer/hok-reference/recovered/shop-root-set-size-cache.bin.json"
+  ],
+  "limits": [
+    "Static source and engine fallback only; current active camera, display and hotfix overrides not observed.",
+    "Native Canvas pixel snapping/float32 rounding can differ below a pixel from browser double precision. Fullscreen adapter background is a runtime exception to raw fixed-stage geometry.",
+    "No source width mutation of fixed Main or Simple catalog is proved; root expansion alone does not authorize more columns.",
+    "No outside-panel battle pointer/keyboard interactivity is inferred solely from m_isModal0."
+  ]
+}

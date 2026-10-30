@@ -1,0 +1,356 @@
+{
+  "schemaVersion": 1,
+  "apkVersion": "12.1.1.6",
+  "apkSha256": "1704febca36a0540b23780a7cf76bba5af9fff37f846444b4f8b55be11387e6f",
+  "quality": "Authored ArtPrefabLOD slot4; active native quality selection unobserved.",
+  "models": [
+    {
+      "id": "hero-105",
+      "nativeHeroId": 105,
+      "name": "Lian Po",
+      "aliasConfigIds": [
+        105,
+        158,
+        512,
+        516,
+        520,
+        535,
+        544,
+        548,
+        552
+      ],
+      "url": "/assets/native/full-roster/hero-105.model.json",
+      "sha256": "567e86baacdc71d3473f2849173b6982d79eba845c44df4144912eb0e28f8b62",
+      "bytes": 278292,
+      "nodes": 41,
+      "renderers": 3,
+      "skinnedRenderers": 2,
+      "clipCount": 21,
+      "decodedClips": 21,
+      "fullyBoundTransformClips": 17,
+      "clipsWithUnsupportedPropertyTracks": 0
+    },
+    {
+      "id": "hero-106",
+      "nativeHeroId": 106,
+      "name": "Xiao Qiao",
+      "aliasConfigIds": [
+        106
+      ],
+      "url": "/assets/native/full-roster/hero-106.model.json",
+      "sha256": "fb105b3c0cc03e39426df127ba8d6d5f41a1fcb676f71c1ff445029970633917",
+      "bytes": 197634,
+      "nodes": 43,
+      "renderers": 2,
+      "skinnedRenderers": 1,
+      "clipCount": 10,
+      "decodedClips": 10,
+      "fullyBoundTransformClips": 10,
+      "clipsWithUnsupportedPropertyTracks": 0
+    },
+    {
+      "id": "hero-109",
+      "nativeHeroId": 109,
+      "name": "Daji",
+      "aliasConfigIds": [
+        109
+      ],
+      "url": "/assets/native/full-roster/hero-109.model.json",
+      "sha256": "a46b830652faeeea0e595fa9801c3b7a7dcb5a2ed180116000199e0e019eb5fc",
+      "bytes": 268541,
+      "nodes": 40,
+      "renderers": 2,
+      "skinnedRenderers": 1,
+      "clipCount": 10,
+      "decodedClips": 10,
+      "fullyBoundTransformClips": 0,
+      "clipsWithUnsupportedPropertyTracks": 0
+    },
+    {
+      "id": "hero-110",
+      "nativeHeroId": 110,
+      "name": "Garuda",
+      "aliasConfigIds": [
+        110
+      ],
+      "url": "/assets/native/full-roster/hero-110.model.json",
+      "sha256": "dc1aba5f59ca57198692a0b58ddf2801c88818fe8a6aac156c19cba40cb7ded5",
+      "bytes": 426608,
+      "nodes": 81,
+      "renderers": 5,
+      "skinnedRenderers": 4,
+      "clipCount": 20,
+      "decodedClips": 20,
+      "fullyBoundTransformClips": 4,
+      "clipsWithUnsupportedPropertyTracks": 0
+    },
+    {
+      "id": "hero-112",
+      "nativeHeroId": 112,
+      "name": "Luban No.7",
+      "aliasConfigIds": [
+        112
+      ],
+      "url": "/assets/native/full-roster/hero-112.model.json",
+      "sha256": "e708382d4c6f03c6ae1b3acfa18d3bb0fcfbdf5caa06f86f1aec5de9fc7c17ef",
+      "bytes": 174351,
+      "nodes": 42,
+      "renderers": 2,
+      "skinnedRenderers": 1,
+      "clipCount": 10,
+      "decodedClips": 10,
+      "fullyBoundTransformClips": 10,
+      "clipsWithUnsupportedPropertyTracks": 0
+    },
+    {
+      "id": "hero-114",
+      "nativeHeroId": 114,
+      "name": "Liu Shan",
+      "aliasConfigIds": [
+        114
+      ],
+      "url": "/assets/native/full-roster/hero-114.model.json",
+      "sha256": "f74d4dd06dc534babeed29f1aed2f84ab9a0065885e147553db4bfe2941b5f62",
+      "bytes": 198400,
+      "nodes": 32,
+      "renderers": 1,
+      "skinnedRenderers": 1,
+      "clipCount": 13,
+      "decodedClips": 13,
+      "fullyBoundTransformClips": 13,
+      "clipsWithUnsupportedPropertyTracks": 0
+    },
+    {
+      "id": "hero-117",
+      "nativeHeroId": 117,
+      "name": "Wuyan",
+      "aliasConfigIds": [
+        117
+      ],
+      "url": "/assets/native/full-roster/hero-117.model.json",
+      "sha256": "5d0394b5de6f4109722f94028a161455848f37f28979ad6919225dc9841086c3",
+      "bytes": 207811,
+      "nodes": 45,
+      "renderers": 2,
+      "skinnedRenderers": 1,
+      "clipCount": 17,
+      "decodedClips": 17,
+      "fullyBoundTransformClips": 10,
+      "clipsWithUnsupportedPropertyTracks": 0
+    },
+    {
+      "id": "hero-118",
+      "nativeHeroId": 118,
+      "name": "Sun Bin",
+      "aliasConfigIds": [
+        118
+      ],
+      "url": "/assets/native/full-roster/hero-118.model.json",
+      "sha256": "8e673fb2fac7aa3adcf673d74975889fba94155f35306988e41fa0969868a338",
+      "bytes": 221485,
+      "nodes": 36,
+      "renderers": 2,
+      "skinnedRenderers": 1,
+      "clipCount": 14,
+      "decodedClips": 14,
+      "fullyBoundTransformClips": 13,
+      "clipsWithUnsupportedPropertyTracks": 14
+    },
+    {
+      "id": "hero-123",
+      "nativeHeroId": 123,
+      "name": "Lu Bu",
+      "aliasConfigIds": [
+        123
+      ],
+      "url": "/assets/native/full-roster/hero-123.model.json",
+      "sha256": "731cf2a167779aa9cd392b9de9531610d268a10178c345d65242ee6123ef90c3",
+      "bytes": 224221,
+      "nodes": 50,
+      "renderers": 2,
+      "skinnedRenderers": 1,
+      "clipCount": 17,
+      "decodedClips": 17,
+      "fullyBoundTransformClips": 15,
+      "clipsWithUnsupportedPropertyTracks": 0
+    },
+    {
+      "id": "hero-129",
+      "nativeHeroId": 129,
+      "name": "Dian Wei",
+      "aliasConfigIds": [
+        129
+      ],
+      "url": "/assets/native/full-roster/hero-129.model.json",
+      "sha256": "db4ee592f10f8e1129909a979605c537943c3f2934dfa1d2fb0dbf8b7e17e204",
+      "bytes": 178538,
+      "nodes": 35,
+      "renderers": 2,
+      "skinnedRenderers": 1,
+      "clipCount": 12,
+      "decodedClips": 12,
+      "fullyBoundTransformClips": 12,
+      "clipsWithUnsupportedPropertyTracks": 0
+    },
+    {
+      "id": "hero-152",
+      "nativeHeroId": 152,
+      "name": "Wang Zhaojun",
+      "aliasConfigIds": [
+        152
+      ],
+      "url": "/assets/native/full-roster/hero-152.model.json",
+      "sha256": "2c9361b6dfcd0aa1506c5d84101a96d1c20f460b6cd74b210e7d4acfb73e9616",
+      "bytes": 186625,
+      "nodes": 40,
+      "renderers": 2,
+      "skinnedRenderers": 1,
+      "clipCount": 11,
+      "decodedClips": 11,
+      "fullyBoundTransformClips": 11,
+      "clipsWithUnsupportedPropertyTracks": 0
+    },
+    {
+      "id": "hero-153",
+      "nativeHeroId": 153,
+      "name": "Gao Changgong",
+      "aliasConfigIds": [
+        153
+      ],
+      "url": "/assets/native/full-roster/hero-153.model.json",
+      "sha256": "6d391bef82484b90f98bc6c335f00e3901f887c68e669bbd9ce9384062a654ea",
+      "bytes": 198138,
+      "nodes": 36,
+      "renderers": 2,
+      "skinnedRenderers": 1,
+      "clipCount": 15,
+      "decodedClips": 15,
+      "fullyBoundTransformClips": 15,
+      "clipsWithUnsupportedPropertyTracks": 0
+    },
+    {
+      "id": "hero-167",
+      "nativeHeroId": 167,
+      "name": "Wukong",
+      "aliasConfigIds": [
+        167
+      ],
+      "url": "/assets/native/full-roster/hero-167.model.json",
+      "sha256": "9f8e46207994c49305e76834050f1c2274d1a554b4bfe1849be2e7960c5c1c67",
+      "bytes": 341478,
+      "nodes": 40,
+      "renderers": 2,
+      "skinnedRenderers": 1,
+      "clipCount": 15,
+      "decodedClips": 15,
+      "fullyBoundTransformClips": 0,
+      "clipsWithUnsupportedPropertyTracks": 11
+    },
+    {
+      "id": "hero-174",
+      "nativeHeroId": 174,
+      "name": "Consort Yu",
+      "aliasConfigIds": [
+        174
+      ],
+      "url": "/assets/native/full-roster/hero-174.model.json",
+      "sha256": "6c381591b343a923b89eb8dd56737243074c0295cde50bbe7b2c5bd02597aa80",
+      "bytes": 268070,
+      "nodes": 54,
+      "renderers": 2,
+      "skinnedRenderers": 1,
+      "clipCount": 11,
+      "decodedClips": 11,
+      "fullyBoundTransformClips": 10,
+      "clipsWithUnsupportedPropertyTracks": 0
+    },
+    {
+      "id": "hero-184",
+      "nativeHeroId": 184,
+      "name": "Cai Yan",
+      "aliasConfigIds": [
+        184
+      ],
+      "url": "/assets/native/full-roster/hero-184.model.json",
+      "sha256": "c6b05322eb63160156a3bbde1a10f90b217245de08e903e38a43a4a213fe8d04",
+      "bytes": 211027,
+      "nodes": 52,
+      "renderers": 3,
+      "skinnedRenderers": 2,
+      "clipCount": 11,
+      "decodedClips": 11,
+      "fullyBoundTransformClips": 11,
+      "clipsWithUnsupportedPropertyTracks": 0
+    },
+    {
+      "id": "hero-193",
+      "nativeHeroId": 193,
+      "name": "Kaizer",
+      "aliasConfigIds": [
+        193
+      ],
+      "url": "/assets/native/full-roster/hero-193.model.json",
+      "sha256": "bfbce6d7be4b205e1bb87c75c613975de716012adf924089c4eb4d76a56f5e26",
+      "bytes": 329094,
+      "nodes": 52,
+      "renderers": 3,
+      "skinnedRenderers": 2,
+      "clipCount": 26,
+      "decodedClips": 26,
+      "fullyBoundTransformClips": 9,
+      "clipsWithUnsupportedPropertyTracks": 0
+    },
+    {
+      "id": "hero-537",
+      "nativeHeroId": 537,
+      "name": "Devara",
+      "aliasConfigIds": [
+        537
+      ],
+      "url": "/assets/native/full-roster/hero-537.model.json",
+      "sha256": "66a3eb8849f711b54cac2552c4d630c31ffcfddd3a5733bc4b9741bc3f629819",
+      "bytes": 311601,
+      "nodes": 66,
+      "renderers": 2,
+      "skinnedRenderers": 1,
+      "clipCount": 24,
+      "decodedClips": 24,
+      "fullyBoundTransformClips": 8,
+      "clipsWithUnsupportedPropertyTracks": 19
+    },
+    {
+      "id": "hero-538",
+      "nativeHeroId": 538,
+      "name": "Ying",
+      "aliasConfigIds": [
+        538
+      ],
+      "url": "/assets/native/full-roster/hero-538.model.json",
+      "sha256": "40d5c88d502d2c3fe842101b6fac0ff4dc018b27f5d8e274c726fc715d450c4d",
+      "bytes": 251971,
+      "nodes": 49,
+      "renderers": 2,
+      "skinnedRenderers": 1,
+      "clipCount": 39,
+      "decodedClips": 39,
+      "fullyBoundTransformClips": 37,
+      "clipsWithUnsupportedPropertyTracks": 0
+    }
+  ],
+  "existingHeroAssets": {
+    "excludedNativeHeroIds": [
+      142,
+      166,
+      169
+    ],
+    "manifestUrl": "/assets/native/heroes/manifest.json"
+  },
+  "manifestUrl": "/assets/native/full-roster/manifest.json",
+  "manifestSha256": "3cac5f5a7ff4c708b17f42b24eebd0f823eac877619974ee6a0f4698e19a879e",
+  "limits": [
+    "Default retained models only; no hero kits, playability, skins or active roster availability inferred.",
+    "Exact source bindpose/weight/TRS values retained without rest correction or renormalization. Source rest residuals remain in validation.",
+    "Clip sampling follows existing verified decoder; unresolved paths, unsupported layouts and property tracks remain explicit. Unsupported clips are not synthesized.",
+    "Material native shader parameters retained; rendering/effects parity and runtime controller state selection remain separate."
+  ]
+}

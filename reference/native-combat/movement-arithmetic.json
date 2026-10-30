@@ -1,0 +1,5088 @@
+{
+  "schemaVersion": 1,
+  "authority": "Isolated host ARM64 Unicorn execution of retained instruction bytes; no target function calls or observed battle execution",
+  "unicornVersion": "2.1.4",
+  "emulatorFloatingPointControl": {
+    "fpcr": 0,
+    "rounding": "nearest, ties to even (FPCR0)",
+    "runtimeFpcrObserved": false
+  },
+  "sourceRanges": [
+    {
+      "name": "movement-vector-step",
+      "rva": "0x43514c8",
+      "length": 148,
+      "sha256": "0169d0b59bb93f272ae437c71f171f6fabe963b75eb2c419bd579e45eb1d0fe2",
+      "sliceOffset": 0,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T21:32:11.915796+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff2174c8",
+        "length": 512,
+        "sha256": "ba60c4423ab3db577d655e9a1bf38e7984679e147a24b4d7c68a648522746ed6",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-vector-step.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "movement-vector-rescale",
+      "rva": "0x4334f84",
+      "length": 216,
+      "sha256": "02014236b9b050942d81b569a17f8be3a988a19a9b23af0047575c9c1d7e42c7",
+      "sliceOffset": 0,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T21:32:33.172280+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff1faf84",
+        "length": 384,
+        "sha256": "2cbbae024ea0081aba4f0deda91c26ee61239dd6cf4970c8647b203f4ffb9984",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-vector-rescale.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "movement-length-square-root",
+      "rva": "0x434f9f0",
+      "length": 76,
+      "sha256": "15fdb89c4155abdf06f314eed8c33c8e32137906df672a08469e9fa84f5b0c99",
+      "sliceOffset": 0,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T21:36:03.873429+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff2159f0",
+        "length": 512,
+        "sha256": "c89df01ba82985794ea42b43f0bbf8e06d761e883005b04cf3ef50de94edc831",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-length-square-root.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "movement-state-code",
+      "rva": "0x26a1968",
+      "length": 40,
+      "sha256": "e7d212a7575a6a6bf6e334902a22c4efb015ef26021d76a080806835ba647035",
+      "sliceOffset": 1704,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T21:31:46.268914+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd5672c0",
+        "length": 8192,
+        "sha256": "ad99f5238539076dca69e6ab876f88f783a583bc46da191d7bc9e960b942464e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-state-code.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "name": "movement-shared-display-buffer-production-region",
+      "rva": "0x3f3995c",
+      "length": 44,
+      "sha256": "78b91c806ff884477e8efe1ff7e8401a23a136ad7463642a6a5ab0baf380da4c",
+      "sliceOffset": 428,
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:43:49.782863+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fedff7b0",
+        "length": 912,
+        "sha256": "d886ea32e21a252a5203374b75959853c020985f1daf18e15798278a209789a1",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-shared-display-buffer-production-region.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    }
+  ],
+  "moveTowards": [
+    {
+      "current": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        3,
+        4,
+        0
+      ],
+      "travelRaw": 5,
+      "expected": [
+        3,
+        4,
+        0
+      ]
+    },
+    {
+      "current": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        3,
+        4,
+        0
+      ],
+      "travelRaw": 2,
+      "expected": [
+        1,
+        2,
+        0
+      ]
+    },
+    {
+      "current": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        -3,
+        -4,
+        0
+      ],
+      "travelRaw": 2,
+      "expected": [
+        -1,
+        -2,
+        0
+      ]
+    },
+    {
+      "current": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        1,
+        1,
+        1
+      ],
+      "travelRaw": 1,
+      "expected": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "current": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        1000,
+        0,
+        1000
+      ],
+      "travelRaw": 127,
+      "expected": [
+        90,
+        0,
+        90
+      ]
+    },
+    {
+      "current": [
+        10,
+        20,
+        30
+      ],
+      "target": [
+        100,
+        200,
+        300
+      ],
+      "travelRaw": 0,
+      "expected": [
+        10,
+        20,
+        30
+      ]
+    },
+    {
+      "current": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        3,
+        4,
+        0
+      ],
+      "travelRaw": -2,
+      "expected": [
+        -1,
+        -2,
+        0
+      ]
+    },
+    {
+      "current": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        33554432,
+        0,
+        0
+      ],
+      "travelRaw": 0,
+      "expected": [
+        33554432,
+        0,
+        0
+      ]
+    },
+    {
+      "current": [
+        2147483647,
+        0,
+        0
+      ],
+      "target": [
+        -2147483648,
+        0,
+        0
+      ],
+      "travelRaw": 1,
+      "expected": [
+        -2147483648,
+        0,
+        0
+      ]
+    },
+    {
+      "current": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        100000,
+        100000,
+        0
+      ],
+      "travelRaw": 50000,
+      "expected": [
+        35355,
+        35355,
+        0
+      ]
+    },
+    {
+      "current": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        16777215,
+        0,
+        0
+      ],
+      "travelRaw": 1,
+      "expected": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "current": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        16777216,
+        0,
+        0
+      ],
+      "travelRaw": 1,
+      "expected": [
+        -1,
+        0,
+        0
+      ]
+    },
+    {
+      "current": [
+        -195997,
+        -152735,
+        188194
+      ],
+      "target": [
+        -2693,
+        -152284,
+        -47455
+      ],
+      "travelRaw": 242,
+      "expected": [
+        -195844,
+        -152735,
+        188007
+      ]
+    },
+    {
+      "current": [
+        131842,
+        -56879,
+        167139
+      ],
+      "target": [
+        110333,
+        171502,
+        -159385
+      ],
+      "travelRaw": 234,
+      "expected": [
+        131829,
+        -56745,
+        166948
+      ]
+    },
+    {
+      "current": [
+        -143030,
+        7003,
+        80571
+      ],
+      "target": [
+        -163046,
+        -69296,
+        148524
+      ],
+      "travelRaw": 85,
+      "expected": [
+        -143046,
+        6941,
+        80626
+      ]
+    },
+    {
+      "current": [
+        -162649,
+        94680,
+        -175436
+      ],
+      "target": [
+        73149,
+        -182186,
+        -131959
+      ],
+      "travelRaw": 534,
+      "expected": [
+        -162305,
+        94276,
+        -175373
+      ]
+    },
+    {
+      "current": [
+        -195951,
+        37685,
+        198910
+      ],
+      "target": [
+        -15083,
+        78101,
+        -64063
+      ],
+      "travelRaw": 36,
+      "expected": [
+        -195931,
+        37690,
+        198881
+      ]
+    },
+    {
+      "current": [
+        113352,
+        186436,
+        160552
+      ],
+      "target": [
+        30973,
+        -184658,
+        -193519
+      ],
+      "travelRaw": 152,
+      "expected": [
+        113328,
+        186327,
+        160448
+      ]
+    },
+    {
+      "current": [
+        -43766,
+        -34974,
+        33369
+      ],
+      "target": [
+        -66546,
+        -6409,
+        170052
+      ],
+      "travelRaw": 269,
+      "expected": [
+        -43809,
+        -34920,
+        33629
+      ]
+    },
+    {
+      "current": [
+        155278,
+        95356,
+        198569
+      ],
+      "target": [
+        103220,
+        -51517,
+        -184034
+      ],
+      "travelRaw": 477,
+      "expected": [
+        155218,
+        95186,
+        198127
+      ]
+    },
+    {
+      "current": [
+        -179008,
+        160744,
+        -192953
+      ],
+      "target": [
+        16974,
+        -148954,
+        199326
+      ],
+      "travelRaw": 458,
+      "expected": [
+        -178841,
+        160480,
+        -192618
+      ]
+    },
+    {
+      "current": [
+        130163,
+        -49221,
+        -19516
+      ],
+      "target": [
+        186545,
+        -189784,
+        144104
+      ],
+      "travelRaw": 216,
+      "expected": [
+        130218,
+        -49357,
+        -19357
+      ]
+    },
+    {
+      "current": [
+        160252,
+        162354,
+        47408
+      ],
+      "target": [
+        48054,
+        -25834,
+        41737
+      ],
+      "travelRaw": 500,
+      "expected": [
+        159996,
+        161925,
+        47395
+      ]
+    },
+    {
+      "current": [
+        35716,
+        -174102,
+        152447
+      ],
+      "target": [
+        -139941,
+        34519,
+        57739
+      ],
+      "travelRaw": 62,
+      "expected": [
+        35678,
+        -174057,
+        152427
+      ]
+    },
+    {
+      "current": [
+        -189849,
+        -147747,
+        -157149
+      ],
+      "target": [
+        -106209,
+        141128,
+        -17135
+      ],
+      "travelRaw": 232,
+      "expected": [
+        -189791,
+        -147545,
+        -157051
+      ]
+    },
+    {
+      "current": [
+        -139704,
+        -40843,
+        -175662
+      ],
+      "target": [
+        -49784,
+        116537,
+        131072
+      ],
+      "travelRaw": 63,
+      "expected": [
+        -139688,
+        -40815,
+        -175608
+      ]
+    },
+    {
+      "current": [
+        136087,
+        57306,
+        32486
+      ],
+      "target": [
+        183081,
+        -188751,
+        18114
+      ],
+      "travelRaw": 82,
+      "expected": [
+        136102,
+        57226,
+        32481
+      ]
+    },
+    {
+      "current": [
+        -107800,
+        175355,
+        33103
+      ],
+      "target": [
+        -56237,
+        195528,
+        191927
+      ],
+      "travelRaw": 248,
+      "expected": [
+        -107724,
+        175385,
+        33337
+      ]
+    },
+    {
+      "current": [
+        -160494,
+        153774,
+        -23438
+      ],
+      "target": [
+        -96311,
+        77932,
+        116390
+      ],
+      "travelRaw": 173,
+      "expected": [
+        -160429,
+        153698,
+        -23297
+      ]
+    },
+    {
+      "current": [
+        43038,
+        1604,
+        150840
+      ],
+      "target": [
+        124198,
+        -195925,
+        30035
+      ],
+      "travelRaw": 52,
+      "expected": [
+        43055,
+        1562,
+        150814
+      ]
+    },
+    {
+      "current": [
+        -9355,
+        156359,
+        177250
+      ],
+      "target": [
+        31468,
+        -97613,
+        137378
+      ],
+      "travelRaw": 25,
+      "expected": [
+        -9351,
+        156335,
+        177246
+      ]
+    },
+    {
+      "current": [
+        -14040,
+        -146267,
+        99720
+      ],
+      "target": [
+        -47683,
+        -195221,
+        -132935
+      ],
+      "travelRaw": 435,
+      "expected": [
+        -14101,
+        -146356,
+        99299
+      ]
+    },
+    {
+      "current": [
+        -97048,
+        163824,
+        -192306
+      ],
+      "target": [
+        6031,
+        188730,
+        -126805
+      ],
+      "travelRaw": 173,
+      "expected": [
+        -96905,
+        163859,
+        -192215
+      ]
+    },
+    {
+      "current": [
+        61486,
+        -48457,
+        -168171
+      ],
+      "target": [
+        125302,
+        170162,
+        149978
+      ],
+      "travelRaw": 279,
+      "expected": [
+        61532,
+        -48301,
+        -167944
+      ]
+    },
+    {
+      "current": [
+        54393,
+        4131,
+        183840
+      ],
+      "target": [
+        -169539,
+        61469,
+        15142
+      ],
+      "travelRaw": 190,
+      "expected": [
+        54244,
+        4169,
+        183728
+      ]
+    },
+    {
+      "current": [
+        106391,
+        3717,
+        78318
+      ],
+      "target": [
+        7775,
+        -170713,
+        24401
+      ],
+      "travelRaw": 33,
+      "expected": [
+        106375,
+        3689,
+        78309
+      ]
+    },
+    {
+      "current": [
+        1292,
+        -39490,
+        123524
+      ],
+      "target": [
+        -97732,
+        17846,
+        192054
+      ],
+      "travelRaw": 354,
+      "expected": [
+        1029,
+        -39338,
+        123706
+      ]
+    },
+    {
+      "current": [
+        -174020,
+        140652,
+        130536
+      ],
+      "target": [
+        -47002,
+        -1659,
+        -70671
+      ],
+      "travelRaw": 309,
+      "expected": [
+        -173878,
+        140493,
+        130312
+      ]
+    },
+    {
+      "current": [
+        125868,
+        -13804,
+        -761
+      ],
+      "target": [
+        25253,
+        84254,
+        -93244
+      ],
+      "travelRaw": 108,
+      "expected": [
+        125803,
+        -13741,
+        -820
+      ]
+    },
+    {
+      "current": [
+        -28036,
+        48864,
+        -129612
+      ],
+      "target": [
+        94364,
+        -158546,
+        32289
+      ],
+      "travelRaw": 590,
+      "expected": [
+        -27787,
+        48442,
+        -129283
+      ]
+    },
+    {
+      "current": [
+        182904,
+        -16543,
+        -100808
+      ],
+      "target": [
+        96922,
+        -7987,
+        -137442
+      ],
+      "travelRaw": 223,
+      "expected": [
+        182700,
+        -16523,
+        -100895
+      ]
+    },
+    {
+      "current": [
+        58034,
+        -142558,
+        -31512
+      ],
+      "target": [
+        -105642,
+        160091,
+        -1227
+      ],
+      "travelRaw": 592,
+      "expected": [
+        57753,
+        -142039,
+        -31460
+      ]
+    },
+    {
+      "current": [
+        -55734,
+        -173937,
+        168467
+      ],
+      "target": [
+        195741,
+        -30921,
+        101686
+      ],
+      "travelRaw": 314,
+      "expected": [
+        -55468,
+        -173786,
+        168396
+      ]
+    },
+    {
+      "current": [
+        -14544,
+        23783,
+        136668
+      ],
+      "target": [
+        -131758,
+        30862,
+        -184986
+      ],
+      "travelRaw": 12,
+      "expected": [
+        -14548,
+        23783,
+        136657
+      ]
+    },
+    {
+      "current": [
+        93752,
+        -133948,
+        194216
+      ],
+      "target": [
+        -194062,
+        -161952,
+        37026
+      ],
+      "travelRaw": 18,
+      "expected": [
+        93736,
+        -133950,
+        194207
+      ]
+    },
+    {
+      "current": [
+        -109672,
+        -5844,
+        163877
+      ],
+      "target": [
+        129319,
+        -10895,
+        196794
+      ],
+      "travelRaw": 7,
+      "expected": [
+        -109665,
+        -5844,
+        163878
+      ]
+    },
+    {
+      "current": [
+        117426,
+        26570,
+        -182689
+      ],
+      "target": [
+        -187552,
+        -110897,
+        179046
+      ],
+      "travelRaw": 44,
+      "expected": [
+        117399,
+        26558,
+        -182657
+      ]
+    },
+    {
+      "current": [
+        162430,
+        -54674,
+        120656
+      ],
+      "target": [
+        -35929,
+        105069,
+        141331
+      ],
+      "travelRaw": 445,
+      "expected": [
+        162085,
+        -54396,
+        120692
+      ]
+    },
+    {
+      "current": [
+        180984,
+        -55268,
+        -113002
+      ],
+      "target": [
+        -95524,
+        177575,
+        99710
+      ],
+      "travelRaw": 291,
+      "expected": [
+        180792,
+        -55106,
+        -112854
+      ]
+    },
+    {
+      "current": [
+        70083,
+        173423,
+        145646
+      ],
+      "target": [
+        -38921,
+        -103607,
+        -4846
+      ],
+      "travelRaw": 400,
+      "expected": [
+        69952,
+        173091,
+        145466
+      ]
+    },
+    {
+      "current": [
+        -72384,
+        -51830,
+        -24127
+      ],
+      "target": [
+        188967,
+        129881,
+        -46463
+      ],
+      "travelRaw": 363,
+      "expected": [
+        -72087,
+        -51623,
+        -24152
+      ]
+    },
+    {
+      "current": [
+        -74150,
+        -156334,
+        134727
+      ],
+      "target": [
+        5151,
+        -36287,
+        100200
+      ],
+      "travelRaw": 424,
+      "expected": [
+        -73923,
+        -155990,
+        134628
+      ]
+    },
+    {
+      "current": [
+        -4517,
+        28124,
+        -30312
+      ],
+      "target": [
+        117245,
+        -27085,
+        117486
+      ],
+      "travelRaw": 562,
+      "expected": [
+        -4174,
+        27968,
+        -29895
+      ]
+    },
+    {
+      "current": [
+        -69099,
+        116761,
+        16139
+      ],
+      "target": [
+        76646,
+        152724,
+        -83419
+      ],
+      "travelRaw": 525,
+      "expected": [
+        -68674,
+        116866,
+        15849
+      ]
+    },
+    {
+      "current": [
+        136712,
+        198838,
+        -45517
+      ],
+      "target": [
+        -175591,
+        -176108,
+        49419
+      ],
+      "travelRaw": 219,
+      "expected": [
+        136574,
+        198673,
+        -45475
+      ]
+    },
+    {
+      "current": [
+        54113,
+        -28295,
+        -19000
+      ],
+      "target": [
+        158977,
+        -49633,
+        -71446
+      ],
+      "travelRaw": 563,
+      "expected": [
+        54608,
+        -28396,
+        -19248
+      ]
+    },
+    {
+      "current": [
+        -175863,
+        -25201,
+        113675
+      ],
+      "target": [
+        179401,
+        152056,
+        165780
+      ],
+      "travelRaw": 128,
+      "expected": [
+        -175749,
+        -25144,
+        113692
+      ]
+    },
+    {
+      "current": [
+        -69382,
+        -76278,
+        159649
+      ],
+      "target": [
+        41,
+        137886,
+        173927
+      ],
+      "travelRaw": 335,
+      "expected": [
+        -69279,
+        -75960,
+        159670
+      ]
+    },
+    {
+      "current": [
+        53969,
+        -10871,
+        -34126
+      ],
+      "target": [
+        -59355,
+        -56520,
+        -157420
+      ],
+      "travelRaw": 67,
+      "expected": [
+        53925,
+        -10889,
+        -34174
+      ]
+    },
+    {
+      "current": [
+        98827,
+        146183,
+        81413
+      ],
+      "target": [
+        -174892,
+        24072,
+        133524
+      ],
+      "travelRaw": 365,
+      "expected": [
+        98499,
+        146036,
+        81476
+      ]
+    },
+    {
+      "current": [
+        -111577,
+        -39624,
+        -74564
+      ],
+      "target": [
+        -98143,
+        -149359,
+        82132
+      ],
+      "travelRaw": 337,
+      "expected": [
+        -111553,
+        -39817,
+        -74289
+      ]
+    },
+    {
+      "current": [
+        -95533,
+        39607,
+        37090
+      ],
+      "target": [
+        -163723,
+        149002,
+        -71129
+      ],
+      "travelRaw": 438,
+      "expected": [
+        -95710,
+        39892,
+        36808
+      ]
+    },
+    {
+      "current": [
+        25678,
+        -140994,
+        192559
+      ],
+      "target": [
+        126818,
+        -187722,
+        -24232
+      ],
+      "travelRaw": 371,
+      "expected": [
+        25832,
+        -141065,
+        192229
+      ]
+    },
+    {
+      "current": [
+        -74720,
+        -119581,
+        179623
+      ],
+      "target": [
+        -60549,
+        127241,
+        -58338
+      ],
+      "travelRaw": 129,
+      "expected": [
+        -74715,
+        -119488,
+        179534
+      ]
+    },
+    {
+      "current": [
+        -17359,
+        39054,
+        -141116
+      ],
+      "target": [
+        198955,
+        170455,
+        -110460
+      ],
+      "travelRaw": 563,
+      "expected": [
+        -16881,
+        39344,
+        -141048
+      ]
+    },
+    {
+      "current": [
+        99493,
+        1133,
+        29684
+      ],
+      "target": [
+        -118855,
+        84912,
+        175549
+      ],
+      "travelRaw": 576,
+      "expected": [
+        99037,
+        1308,
+        29989
+      ]
+    },
+    {
+      "current": [
+        19204,
+        183683,
+        34482
+      ],
+      "target": [
+        164071,
+        60694,
+        -80611
+      ],
+      "travelRaw": 386,
+      "expected": [
+        19456,
+        183469,
+        34282
+      ]
+    },
+    {
+      "current": [
+        -84832,
+        171099,
+        197209
+      ],
+      "target": [
+        173694,
+        145927,
+        -169338
+      ],
+      "travelRaw": 474,
+      "expected": [
+        -84559,
+        171072,
+        196822
+      ]
+    },
+    {
+      "current": [
+        197708,
+        -123705,
+        -71734
+      ],
+      "target": [
+        89005,
+        -134098,
+        91914
+      ],
+      "travelRaw": 457,
+      "expected": [
+        197455,
+        -123729,
+        -71354
+      ]
+    },
+    {
+      "current": [
+        182389,
+        -196626,
+        -29403
+      ],
+      "target": [
+        35336,
+        -148223,
+        -9748
+      ],
+      "travelRaw": 456,
+      "expected": [
+        181959,
+        -196485,
+        -29346
+      ]
+    },
+    {
+      "current": [
+        -181826,
+        -24431,
+        9013
+      ],
+      "target": [
+        -192560,
+        189365,
+        124956
+      ],
+      "travelRaw": 260,
+      "expected": [
+        -181837,
+        -24203,
+        9137
+      ]
+    },
+    {
+      "current": [
+        33793,
+        -91782,
+        -180316
+      ],
+      "target": [
+        -80795,
+        155949,
+        -168967
+      ],
+      "travelRaw": 337,
+      "expected": [
+        33652,
+        -91476,
+        -180302
+      ]
+    },
+    {
+      "current": [
+        -95391,
+        186124,
+        147729
+      ],
+      "target": [
+        28429,
+        -13872,
+        -150424
+      ],
+      "travelRaw": 495,
+      "expected": [
+        -95230,
+        185863,
+        147340
+      ]
+    },
+    {
+      "current": [
+        -25456,
+        -113998,
+        113353
+      ],
+      "target": [
+        36207,
+        178431,
+        128945
+      ],
+      "travelRaw": 344,
+      "expected": [
+        -25385,
+        -113662,
+        113371
+      ]
+    },
+    {
+      "current": [
+        321,
+        -154253,
+        -15331
+      ],
+      "target": [
+        196027,
+        -107460,
+        70186
+      ],
+      "travelRaw": 204,
+      "expected": [
+        504,
+        -154209,
+        -15251
+      ]
+    },
+    {
+      "current": [
+        -14143,
+        -6420,
+        37111
+      ],
+      "target": [
+        63782,
+        72510,
+        73705
+      ],
+      "travelRaw": 562,
+      "expected": [
+        -13768,
+        -6040,
+        37287
+      ]
+    },
+    {
+      "current": [
+        -66708,
+        -173334,
+        -174768
+      ],
+      "target": [
+        63674,
+        75367,
+        -179446
+      ],
+      "travelRaw": 600,
+      "expected": [
+        -66429,
+        -172803,
+        -174778
+      ]
+    },
+    {
+      "current": [
+        111733,
+        -128731,
+        16937
+      ],
+      "target": [
+        -1504,
+        35497,
+        84604
+      ],
+      "travelRaw": 532,
+      "expected": [
+        111447,
+        -128316,
+        17108
+      ]
+    },
+    {
+      "current": [
+        585,
+        -162365,
+        172821
+      ],
+      "target": [
+        -28916,
+        -181216,
+        54786
+      ],
+      "travelRaw": 475,
+      "expected": [
+        471,
+        -162438,
+        172366
+      ]
+    },
+    {
+      "current": [
+        151656,
+        94688,
+        43017
+      ],
+      "target": [
+        -57336,
+        -52364,
+        26296
+      ],
+      "travelRaw": 435,
+      "expected": [
+        151301,
+        94438,
+        42989
+      ]
+    },
+    {
+      "current": [
+        40181,
+        -56191,
+        16946
+      ],
+      "target": [
+        165634,
+        -180361,
+        -97630
+      ],
+      "travelRaw": 216,
+      "expected": [
+        40310,
+        -56318,
+        16828
+      ]
+    },
+    {
+      "current": [
+        75667,
+        -175196,
+        169651
+      ],
+      "target": [
+        -18748,
+        82950,
+        180404
+      ],
+      "travelRaw": 256,
+      "expected": [
+        75579,
+        -174956,
+        169661
+      ]
+    },
+    {
+      "current": [
+        10510,
+        79198,
+        -156408
+      ],
+      "target": [
+        177705,
+        -14468,
+        99864
+      ],
+      "travelRaw": 597,
+      "expected": [
+        10822,
+        79023,
+        -155930
+      ]
+    },
+    {
+      "current": [
+        -151994,
+        52729,
+        162269
+      ],
+      "target": [
+        -70167,
+        -4405,
+        -118794
+      ],
+      "travelRaw": 163,
+      "expected": [
+        -151949,
+        52698,
+        162115
+      ]
+    },
+    {
+      "current": [
+        109948,
+        185642,
+        -199466
+      ],
+      "target": [
+        -56893,
+        172105,
+        50047
+      ],
+      "travelRaw": 187,
+      "expected": [
+        109844,
+        185634,
+        -199311
+      ]
+    },
+    {
+      "current": [
+        -94019,
+        116225,
+        166000
+      ],
+      "target": [
+        -95461,
+        112507,
+        60253
+      ],
+      "travelRaw": 459,
+      "expected": [
+        -94025,
+        116209,
+        165541
+      ]
+    },
+    {
+      "current": [
+        130204,
+        -138706,
+        -125501
+      ],
+      "target": [
+        28786,
+        32253,
+        -78423
+      ],
+      "travelRaw": 58,
+      "expected": [
+        130175,
+        -138657,
+        -125488
+      ]
+    },
+    {
+      "current": [
+        15755,
+        -24497,
+        134191
+      ],
+      "target": [
+        -31402,
+        92354,
+        -3076
+      ],
+      "travelRaw": 147,
+      "expected": [
+        15718,
+        -24405,
+        134083
+      ]
+    },
+    {
+      "current": [
+        56611,
+        -76663,
+        -92316
+      ],
+      "target": [
+        -177246,
+        -170492,
+        -177868
+      ],
+      "travelRaw": 364,
+      "expected": [
+        56291,
+        -76791,
+        -92433
+      ]
+    },
+    {
+      "current": [
+        -139346,
+        -84236,
+        41323
+      ],
+      "target": [
+        179712,
+        -157003,
+        120472
+      ],
+      "travelRaw": 499,
+      "expected": [
+        -138873,
+        -84344,
+        41440
+      ]
+    },
+    {
+      "current": [
+        152753,
+        -175444,
+        -22190
+      ],
+      "target": [
+        -181200,
+        -70219,
+        -119875
+      ],
+      "travelRaw": 498,
+      "expected": [
+        152295,
+        -175300,
+        -22324
+      ]
+    },
+    {
+      "current": [
+        87951,
+        -127276,
+        137856
+      ],
+      "target": [
+        94520,
+        137786,
+        -64121
+      ],
+      "travelRaw": 594,
+      "expected": [
+        87963,
+        -126804,
+        137496
+      ]
+    },
+    {
+      "current": [
+        184724,
+        2922,
+        -3735
+      ],
+      "target": [
+        80782,
+        -8191,
+        -70003
+      ],
+      "travelRaw": 174,
+      "expected": [
+        184578,
+        2906,
+        -3828
+      ]
+    },
+    {
+      "current": [
+        -107667,
+        -101254,
+        155374
+      ],
+      "target": [
+        -80292,
+        64289,
+        -126639
+      ],
+      "travelRaw": 223,
+      "expected": [
+        -107648,
+        -101142,
+        155182
+      ]
+    },
+    {
+      "current": [
+        161909,
+        -84224,
+        25038
+      ],
+      "target": [
+        -179179,
+        -101820,
+        187637
+      ],
+      "travelRaw": 370,
+      "expected": [
+        161575,
+        -84241,
+        25197
+      ]
+    },
+    {
+      "current": [
+        46496,
+        -11192,
+        66991
+      ],
+      "target": [
+        -96300,
+        161786,
+        -115107
+      ],
+      "travelRaw": 187,
+      "expected": [
+        46404,
+        -11080,
+        66873
+      ]
+    },
+    {
+      "current": [
+        -11824,
+        -174356,
+        31548
+      ],
+      "target": [
+        119344,
+        -35608,
+        78297
+      ],
+      "travelRaw": 294,
+      "expected": [
+        -11628,
+        -174148,
+        31618
+      ]
+    },
+    {
+      "current": [
+        -74358,
+        -196960,
+        -45940
+      ],
+      "target": [
+        -92803,
+        -29908,
+        4899
+      ],
+      "travelRaw": 232,
+      "expected": [
+        -74382,
+        -196739,
+        -45873
+      ]
+    },
+    {
+      "current": [
+        160336,
+        -184569,
+        195366
+      ],
+      "target": [
+        159904,
+        184634,
+        -87906
+      ],
+      "travelRaw": 323,
+      "expected": [
+        160336,
+        -184313,
+        195169
+      ]
+    },
+    {
+      "current": [
+        110103,
+        37313,
+        45348
+      ],
+      "target": [
+        -171781,
+        -123811,
+        -176610
+      ],
+      "travelRaw": 438,
+      "expected": [
+        109789,
+        37134,
+        45101
+      ]
+    },
+    {
+      "current": [
+        13557,
+        -112643,
+        2857
+      ],
+      "target": [
+        106418,
+        -87020,
+        -160452
+      ],
+      "travelRaw": 595,
+      "expected": [
+        13848,
+        -112563,
+        2345
+      ]
+    },
+    {
+      "current": [
+        -156938,
+        64831,
+        -140365
+      ],
+      "target": [
+        116432,
+        33920,
+        -129074
+      ],
+      "travelRaw": 570,
+      "expected": [
+        -156372,
+        64767,
+        -140342
+      ]
+    },
+    {
+      "current": [
+        95493,
+        -96109,
+        65961
+      ],
+      "target": [
+        124214,
+        108963,
+        98567
+      ],
+      "travelRaw": 242,
+      "expected": [
+        95526,
+        -95872,
+        65999
+      ]
+    },
+    {
+      "current": [
+        77436,
+        -195470,
+        48934
+      ],
+      "target": [
+        105765,
+        -149236,
+        195131
+      ],
+      "travelRaw": 411,
+      "expected": [
+        77511,
+        -195348,
+        49319
+      ]
+    },
+    {
+      "current": [
+        118444,
+        84194,
+        -185052
+      ],
+      "target": [
+        125510,
+        17175,
+        145076
+      ],
+      "travelRaw": 487,
+      "expected": [
+        118454,
+        84097,
+        -184575
+      ]
+    },
+    {
+      "current": [
+        93882,
+        -3160,
+        -92067
+      ],
+      "target": [
+        56592,
+        -2914,
+        -93669
+      ],
+      "travelRaw": 489,
+      "expected": [
+        93393,
+        -3157,
+        -92088
+      ]
+    },
+    {
+      "current": [
+        141671,
+        -127261,
+        451
+      ],
+      "target": [
+        -35788,
+        -75842,
+        -84324
+      ],
+      "travelRaw": 417,
+      "expected": [
+        141307,
+        -127156,
+        277
+      ]
+    },
+    {
+      "current": [
+        116134,
+        74252,
+        -59283
+      ],
+      "target": [
+        -29920,
+        186742,
+        -148023
+      ],
+      "travelRaw": 404,
+      "expected": [
+        115846,
+        74474,
+        -59458
+      ]
+    },
+    {
+      "current": [
+        -139212,
+        155474,
+        193508
+      ],
+      "target": [
+        72786,
+        194543,
+        128558
+      ],
+      "travelRaw": 447,
+      "expected": [
+        -138791,
+        155552,
+        193379
+      ]
+    },
+    {
+      "current": [
+        66833,
+        14134,
+        -6446
+      ],
+      "target": [
+        -106567,
+        -11198,
+        -25651
+      ],
+      "travelRaw": 452,
+      "expected": [
+        66388,
+        14069,
+        -6495
+      ]
+    },
+    {
+      "current": [
+        -112383,
+        -190687,
+        -67976
+      ],
+      "target": [
+        -76075,
+        75928,
+        -132043
+      ],
+      "travelRaw": 145,
+      "expected": [
+        -112364,
+        -190547,
+        -68010
+      ]
+    },
+    {
+      "current": [
+        4465,
+        65006,
+        -124042
+      ],
+      "target": [
+        -156660,
+        62989,
+        -81461
+      ],
+      "travelRaw": 104,
+      "expected": [
+        4364,
+        65005,
+        -124015
+      ]
+    },
+    {
+      "current": [
+        -186080,
+        163623,
+        -146551
+      ],
+      "target": [
+        58403,
+        100769,
+        -27503
+      ],
+      "travelRaw": 434,
+      "expected": [
+        -185700,
+        163525,
+        -146366
+      ]
+    },
+    {
+      "current": [
+        162086,
+        -60965,
+        -55859
+      ],
+      "target": [
+        55779,
+        -110911,
+        137697
+      ],
+      "travelRaw": 147,
+      "expected": [
+        162017,
+        -60997,
+        -55733
+      ]
+    },
+    {
+      "current": [
+        -103618,
+        134167,
+        33673
+      ],
+      "target": [
+        33642,
+        35677,
+        -184387
+      ],
+      "travelRaw": 447,
+      "expected": [
+        -103396,
+        134007,
+        33320
+      ]
+    },
+    {
+      "current": [
+        -937,
+        -99089,
+        -42264
+      ],
+      "target": [
+        -141405,
+        -169058,
+        177042
+      ],
+      "travelRaw": 72,
+      "expected": [
+        -975,
+        -99108,
+        -42205
+      ]
+    },
+    {
+      "current": [
+        43486,
+        -20125,
+        193894
+      ],
+      "target": [
+        4450,
+        -113284,
+        -147778
+      ],
+      "travelRaw": 505,
+      "expected": [
+        43431,
+        -20257,
+        193410
+      ]
+    },
+    {
+      "current": [
+        93050,
+        99941,
+        112230
+      ],
+      "target": [
+        -474,
+        678,
+        63749
+      ],
+      "travelRaw": 422,
+      "expected": [
+        92777,
+        99652,
+        112089
+      ]
+    },
+    {
+      "current": [
+        -15895,
+        -19098,
+        9580
+      ],
+      "target": [
+        -123461,
+        -117092,
+        -102690
+      ],
+      "travelRaw": 520,
+      "expected": [
+        -16199,
+        -19375,
+        9262
+      ]
+    },
+    {
+      "current": [
+        -38267,
+        -197289,
+        195600
+      ],
+      "target": [
+        184230,
+        -147437,
+        -134785
+      ],
+      "travelRaw": 75,
+      "expected": [
+        -38225,
+        -197280,
+        195538
+      ]
+    },
+    {
+      "current": [
+        18539,
+        60497,
+        94885
+      ],
+      "target": [
+        54693,
+        -192083,
+        -44600
+      ],
+      "travelRaw": 476,
+      "expected": [
+        18598,
+        60084,
+        94657
+      ]
+    },
+    {
+      "current": [
+        20401,
+        -169813,
+        98523
+      ],
+      "target": [
+        82998,
+        -87052,
+        -99766
+      ],
+      "travelRaw": 329,
+      "expected": [
+        20493,
+        -169691,
+        98232
+      ]
+    },
+    {
+      "current": [
+        80491,
+        50167,
+        85649
+      ],
+      "target": [
+        -142462,
+        45385,
+        -150522
+      ],
+      "travelRaw": 348,
+      "expected": [
+        80252,
+        50162,
+        85396
+      ]
+    },
+    {
+      "current": [
+        40829,
+        91308,
+        -146928
+      ],
+      "target": [
+        -176008,
+        -134659,
+        195681
+      ],
+      "travelRaw": 455,
+      "expected": [
+        40616,
+        91087,
+        -146592
+      ]
+    },
+    {
+      "current": [
+        114106,
+        57917,
+        129068
+      ],
+      "target": [
+        92862,
+        68376,
+        -38096
+      ],
+      "travelRaw": 598,
+      "expected": [
+        114031,
+        57954,
+        128476
+      ]
+    },
+    {
+      "current": [
+        -44701,
+        -35747,
+        182078
+      ],
+      "target": [
+        108564,
+        -186628,
+        118483
+      ],
+      "travelRaw": 353,
+      "expected": [
+        -44460,
+        -35984,
+        181978
+      ]
+    },
+    {
+      "current": [
+        132489,
+        -31428,
+        175007
+      ],
+      "target": [
+        164064,
+        -79464,
+        145402
+      ],
+      "travelRaw": 184,
+      "expected": [
+        132579,
+        -31565,
+        174923
+      ]
+    },
+    {
+      "current": [
+        -41756,
+        -15060,
+        -178387
+      ],
+      "target": [
+        -137555,
+        -143440,
+        114096
+      ],
+      "travelRaw": 212,
+      "expected": [
+        -41817,
+        -15142,
+        -178201
+      ]
+    },
+    {
+      "current": [
+        -133994,
+        -29149,
+        33781
+      ],
+      "target": [
+        153172,
+        -83719,
+        102129
+      ],
+      "travelRaw": 464,
+      "expected": [
+        -133550,
+        -29233,
+        33887
+      ]
+    },
+    {
+      "current": [
+        197208,
+        -157444,
+        -147751
+      ],
+      "target": [
+        130868,
+        121006,
+        -41583
+      ],
+      "travelRaw": 446,
+      "expected": [
+        197111,
+        -157037,
+        -147596
+      ]
+    },
+    {
+      "current": [
+        -26520,
+        59034,
+        -151555
+      ],
+      "target": [
+        85255,
+        112526,
+        -173668
+      ],
+      "travelRaw": 457,
+      "expected": [
+        -26114,
+        59228,
+        -151635
+      ]
+    },
+    {
+      "current": [
+        100294,
+        -167208,
+        6642
+      ],
+      "target": [
+        -69035,
+        14921,
+        149187
+      ],
+      "travelRaw": 95,
+      "expected": [
+        100238,
+        -167148,
+        6689
+      ]
+    },
+    {
+      "current": [
+        65396,
+        198724,
+        -62381
+      ],
+      "target": [
+        6073,
+        10473,
+        -119532
+      ],
+      "travelRaw": 304,
+      "expected": [
+        65308,
+        198445,
+        -62466
+      ]
+    },
+    {
+      "current": [
+        136683,
+        68911,
+        196130
+      ],
+      "target": [
+        63609,
+        180082,
+        184839
+      ],
+      "travelRaw": 86,
+      "expected": [
+        136636,
+        68983,
+        196123
+      ]
+    },
+    {
+      "current": [
+        76783,
+        -33006,
+        -44266
+      ],
+      "target": [
+        -152246,
+        -153518,
+        -77400
+      ],
+      "travelRaw": 170,
+      "expected": [
+        76634,
+        -33085,
+        -44288
+      ]
+    },
+    {
+      "current": [
+        -145128,
+        164655,
+        -172068
+      ],
+      "target": [
+        -142973,
+        189520,
+        -88872
+      ],
+      "travelRaw": 548,
+      "expected": [
+        -145114,
+        164812,
+        -171543
+      ]
+    },
+    {
+      "current": [
+        139396,
+        44795,
+        169416
+      ],
+      "target": [
+        -118216,
+        74500,
+        -36772
+      ],
+      "travelRaw": 71,
+      "expected": [
+        139341,
+        44801,
+        169372
+      ]
+    },
+    {
+      "current": [
+        -130182,
+        -48351,
+        34629
+      ],
+      "target": [
+        -192905,
+        -89497,
+        34495
+      ],
+      "travelRaw": 442,
+      "expected": [
+        -130552,
+        -48593,
+        34628
+      ]
+    },
+    {
+      "current": [
+        55867,
+        -191102,
+        -193491
+      ],
+      "target": [
+        91265,
+        13688,
+        186052
+      ],
+      "travelRaw": 107,
+      "expected": [
+        55876,
+        -191051,
+        -193397
+      ]
+    },
+    {
+      "current": [
+        -39777,
+        -38520,
+        197193
+      ],
+      "target": [
+        53389,
+        -194202,
+        102621
+      ],
+      "travelRaw": 255,
+      "expected": [
+        -39661,
+        -38714,
+        197075
+      ]
+    },
+    {
+      "current": [
+        -52308,
+        39726,
+        127114
+      ],
+      "target": [
+        -197546,
+        -73731,
+        61438
+      ],
+      "travelRaw": 515,
+      "expected": [
+        -52690,
+        39427,
+        126941
+      ]
+    },
+    {
+      "current": [
+        -63664,
+        -39425,
+        -160956
+      ],
+      "target": [
+        -74879,
+        27183,
+        -163844
+      ],
+      "travelRaw": 392,
+      "expected": [
+        -63729,
+        -39039,
+        -160973
+      ]
+    },
+    {
+      "current": [
+        -86788,
+        -189964,
+        47790
+      ],
+      "target": [
+        91346,
+        -2861,
+        -189019
+      ],
+      "travelRaw": 312,
+      "expected": [
+        -86629,
+        -189797,
+        47579
+      ]
+    },
+    {
+      "current": [
+        182692,
+        196710,
+        -173035
+      ],
+      "target": [
+        -198149,
+        46049,
+        150638
+      ],
+      "travelRaw": 567,
+      "expected": [
+        182278,
+        196546,
+        -172683
+      ]
+    },
+    {
+      "current": [
+        -117649,
+        196464,
+        169366
+      ],
+      "target": [
+        176494,
+        -12244,
+        -75136
+      ],
+      "travelRaw": 537,
+      "expected": [
+        -117286,
+        196207,
+        169065
+      ]
+    },
+    {
+      "current": [
+        -169335,
+        -18415,
+        -109644
+      ],
+      "target": [
+        -198084,
+        92212,
+        21302
+      ],
+      "travelRaw": 175,
+      "expected": [
+        -169364,
+        -18304,
+        -109512
+      ]
+    },
+    {
+      "current": [
+        97214,
+        161532,
+        -192085
+      ],
+      "target": [
+        162597,
+        187936,
+        63183
+      ],
+      "travelRaw": 274,
+      "expected": [
+        97282,
+        161559,
+        -191821
+      ]
+    },
+    {
+      "current": [
+        -25450,
+        -61806,
+        -76744
+      ],
+      "target": [
+        194230,
+        7748,
+        107055
+      ],
+      "travelRaw": 61,
+      "expected": [
+        -25405,
+        -61792,
+        -76706
+      ]
+    },
+    {
+      "current": [
+        70965,
+        -119965,
+        87475
+      ],
+      "target": [
+        -89361,
+        -161296,
+        165119
+      ],
+      "travelRaw": 41,
+      "expected": [
+        70929,
+        -119974,
+        87492
+      ]
+    },
+    {
+      "current": [
+        -191530,
+        189501,
+        85122
+      ],
+      "target": [
+        -167566,
+        -196431,
+        6946
+      ],
+      "travelRaw": 396,
+      "expected": [
+        -191506,
+        189114,
+        85044
+      ]
+    },
+    {
+      "current": [
+        166904,
+        44087,
+        -104559
+      ],
+      "target": [
+        75074,
+        104085,
+        129237
+      ],
+      "travelRaw": 193,
+      "expected": [
+        166835,
+        44132,
+        -104384
+      ]
+    },
+    {
+      "current": [
+        -85375,
+        5493,
+        167830
+      ],
+      "target": [
+        5220,
+        -152927,
+        -64695
+      ],
+      "travelRaw": 467,
+      "expected": [
+        -85232,
+        5243,
+        167463
+      ]
+    },
+    {
+      "current": [
+        95559,
+        50448,
+        -104
+      ],
+      "target": [
+        -57947,
+        14286,
+        -56968
+      ],
+      "travelRaw": 582,
+      "expected": [
+        95026,
+        50322,
+        -301
+      ]
+    },
+    {
+      "current": [
+        -81739,
+        -17454,
+        35034
+      ],
+      "target": [
+        22732,
+        -58350,
+        -153435
+      ],
+      "travelRaw": 478,
+      "expected": [
+        -81511,
+        -17543,
+        34623
+      ]
+    },
+    {
+      "current": [
+        157952,
+        12931,
+        190056
+      ],
+      "target": [
+        -158041,
+        -115576,
+        184071
+      ],
+      "travelRaw": 406,
+      "expected": [
+        157576,
+        12778,
+        190049
+      ]
+    },
+    {
+      "current": [
+        15505,
+        180065,
+        -93707
+      ],
+      "target": [
+        69553,
+        136455,
+        -91679
+      ],
+      "travelRaw": 440,
+      "expected": [
+        15847,
+        179789,
+        -93694
+      ]
+    },
+    {
+      "current": [
+        127908,
+        115378,
+        -84837
+      ],
+      "target": [
+        45449,
+        189933,
+        149872
+      ],
+      "travelRaw": 37,
+      "expected": [
+        127896,
+        115389,
+        -84804
+      ]
+    },
+    {
+      "current": [
+        -120057,
+        119631,
+        198080
+      ],
+      "target": [
+        -68337,
+        3211,
+        -157433
+      ],
+      "travelRaw": 491,
+      "expected": [
+        -119990,
+        119480,
+        197618
+      ]
+    },
+    {
+      "current": [
+        21291,
+        -93169,
+        83616
+      ],
+      "target": [
+        156712,
+        115435,
+        -5831
+      ],
+      "travelRaw": 234,
+      "expected": [
+        21411,
+        -92984,
+        83537
+      ]
+    },
+    {
+      "current": [
+        -168871,
+        -162239,
+        -8181
+      ],
+      "target": [
+        -49269,
+        -166838,
+        -101401
+      ],
+      "travelRaw": 6,
+      "expected": [
+        -168866,
+        -162239,
+        -8185
+      ]
+    },
+    {
+      "current": [
+        38126,
+        -106812,
+        163988
+      ],
+      "target": [
+        164013,
+        -144317,
+        84468
+      ],
+      "travelRaw": 277,
+      "expected": [
+        38353,
+        -106880,
+        163845
+      ]
+    },
+    {
+      "current": [
+        62419,
+        11438,
+        8993
+      ],
+      "target": [
+        -68675,
+        123534,
+        -121212
+      ],
+      "travelRaw": 486,
+      "expected": [
+        62124,
+        11690,
+        8700
+      ]
+    },
+    {
+      "current": [
+        -175766,
+        -133581,
+        -178730
+      ],
+      "target": [
+        173871,
+        -48615,
+        -117118
+      ],
+      "travelRaw": 417,
+      "expected": [
+        -175367,
+        -133484,
+        -178660
+      ]
+    },
+    {
+      "current": [
+        69097,
+        16990,
+        104959
+      ],
+      "target": [
+        68505,
+        77053,
+        156120
+      ],
+      "travelRaw": 335,
+      "expected": [
+        69094,
+        17245,
+        105176
+      ]
+    },
+    {
+      "current": [
+        99225,
+        -71580,
+        46042
+      ],
+      "target": [
+        -66667,
+        34806,
+        -89904
+      ],
+      "travelRaw": 568,
+      "expected": [
+        98831,
+        -71328,
+        45719
+      ]
+    },
+    {
+      "current": [
+        -104499,
+        11651,
+        5246
+      ],
+      "target": [
+        -749,
+        -166426,
+        146356
+      ],
+      "travelRaw": 53,
+      "expected": [
+        -104477,
+        11613,
+        5276
+      ]
+    },
+    {
+      "current": [
+        -131156,
+        18890,
+        21965
+      ],
+      "target": [
+        195351,
+        -87510,
+        46703
+      ],
+      "travelRaw": 260,
+      "expected": [
+        -130909,
+        18810,
+        21984
+      ]
+    },
+    {
+      "current": [
+        59882,
+        81899,
+        -64311
+      ],
+      "target": [
+        18751,
+        58164,
+        117354
+      ],
+      "travelRaw": 248,
+      "expected": [
+        59828,
+        81868,
+        -64071
+      ]
+    },
+    {
+      "current": [
+        119612,
+        110905,
+        45611
+      ],
+      "target": [
+        55218,
+        -22240,
+        -195507
+      ],
+      "travelRaw": 452,
+      "expected": [
+        119509,
+        110692,
+        45226
+      ]
+    },
+    {
+      "current": [
+        -107439,
+        -52713,
+        8007
+      ],
+      "target": [
+        -27558,
+        -99255,
+        109957
+      ],
+      "travelRaw": 474,
+      "expected": [
+        -107164,
+        -52873,
+        8358
+      ]
+    },
+    {
+      "current": [
+        -96445,
+        180344,
+        -40968
+      ],
+      "target": [
+        -71780,
+        -111282,
+        -158376
+      ],
+      "travelRaw": 588,
+      "expected": [
+        -96399,
+        179800,
+        -41187
+      ]
+    },
+    {
+      "current": [
+        -2279,
+        19769,
+        -143593
+      ],
+      "target": [
+        -37009,
+        -37825,
+        -188372
+      ],
+      "travelRaw": 133,
+      "expected": [
+        -2336,
+        19674,
+        -143667
+      ]
+    },
+    {
+      "current": [
+        -1897988628,
+        -831035177,
+        -26114792
+      ],
+      "target": [
+        -655509417,
+        -664711369,
+        1859419574
+      ],
+      "travelRaw": 532245968,
+      "expected": [
+        -1518322290,
+        -741712864,
+        387017282
+      ]
+    },
+    {
+      "current": [
+        1765077026,
+        -623389142,
+        -1240396828
+      ],
+      "target": [
+        -906345044,
+        1155819690,
+        1701326729
+      ],
+      "travelRaw": -963174793,
+      "expected": [
+        -1235930448,
+        320685321,
+        -856973666
+      ]
+    },
+    {
+      "current": [
+        1379129837,
+        1381754644,
+        -812027062
+      ],
+      "target": [
+        114211349,
+        1960309995,
+        1250321207
+      ],
+      "travelRaw": -952914259,
+      "expected": [
+        -1332313556,
+        -94095521,
+        764120491
+      ]
+    },
+    {
+      "current": [
+        -124401607,
+        2043832987,
+        1039289544
+      ],
+      "target": [
+        -1787830811,
+        626060390,
+        1238414643
+      ],
+      "travelRaw": -688457105,
+      "expected": [
+        -809990845,
+        -862182226,
+        1663106052
+      ]
+    },
+    {
+      "current": [
+        -985506607,
+        -2057089606,
+        581731635
+      ],
+      "target": [
+        -803728519,
+        1329920787,
+        -1960402183
+      ],
+      "travelRaw": 734442166,
+      "expected": [
+        -103167233,
+        2064128816,
+        1386910342
+      ]
+    },
+    {
+      "current": [
+        1939629238,
+        1787120089,
+        386900668
+      ],
+      "target": [
+        219339037,
+        -464444492,
+        270928579
+      ],
+      "travelRaw": 846904793,
+      "expected": [
+        -1603380047,
+        -1918738404,
+        1723943215
+      ]
+    },
+    {
+      "current": [
+        8072113,
+        -347211900,
+        -727821886
+      ],
+      "target": [
+        2073808486,
+        879933344,
+        1294658731
+      ],
+      "travelRaw": 282689928,
+      "expected": [
+        2073808486,
+        879933344,
+        1294658731
+      ]
+    },
+    {
+      "current": [
+        -2044761211,
+        -1385765457,
+        -1997399292
+      ],
+      "target": [
+        -776180480,
+        1583736122,
+        -1459610305
+      ],
+      "travelRaw": 1167529599,
+      "expected": [
+        -2044761211,
+        -1385765457,
+        -1997399292
+      ]
+    },
+    {
+      "current": [
+        -1430907072,
+        -1116230440,
+        1645396588
+      ],
+      "target": [
+        -1088365487,
+        -300440670,
+        -489460360
+      ],
+      "travelRaw": 1831279680,
+      "expected": [
+        -372488118,
+        -182530138,
+        -1477298098
+      ]
+    },
+    {
+      "current": [
+        -810964210,
+        -1988051544,
+        -1749641415
+      ],
+      "target": [
+        -336077676,
+        229262369,
+        -1104324239
+      ],
+      "travelRaw": 992286302,
+      "expected": [
+        -1720356436,
+        -1525959817,
+        -481903940
+      ]
+    },
+    {
+      "current": [
+        -1138788696,
+        -838786244,
+        -702137998
+      ],
+      "target": [
+        -1844361900,
+        -289622719,
+        -1462477818
+      ],
+      "travelRaw": 978978756,
+      "expected": [
+        170370690,
+        -1246585265,
+        1677779559
+      ]
+    },
+    {
+      "current": [
+        2024377491,
+        2017316457,
+        603559396
+      ],
+      "target": [
+        -1561592166,
+        1178340099,
+        -1830330789
+      ],
+      "travelRaw": 113481042,
+      "expected": [
+        2024377491,
+        2017316457,
+        603559396
+      ]
+    },
+    {
+      "current": [
+        223328493,
+        -752077449,
+        -691685453
+      ],
+      "target": [
+        999848594,
+        2077558902,
+        -333709936
+      ],
+      "travelRaw": -1956606051,
+      "expected": [
+        -1670928383,
+        677644822,
+        1710656397
+      ]
+    },
+    {
+      "current": [
+        1626296123,
+        1339425919,
+        -1943878814
+      ],
+      "target": [
+        664419148,
+        -716836417,
+        2000471404
+      ],
+      "travelRaw": -1207701594,
+      "expected": [
+        996236710,
+        -1068171883,
+        -1301857591
+      ]
+    },
+    {
+      "current": [
+        -337993679,
+        1090656082,
+        -2022145731
+      ],
+      "target": [
+        1622699325,
+        -670116003,
+        -1103905507
+      ],
+      "travelRaw": -1878077497,
+      "expected": [
+        -337993679,
+        1090656082,
+        -2022145731
+      ]
+    },
+    {
+      "current": [
+        818330969,
+        -513660764,
+        1641761244
+      ],
+      "target": [
+        1729938288,
+        472092177,
+        258423821
+      ],
+      "travelRaw": 782114370,
+      "expected": [
+        818330969,
+        -513660764,
+        1641761244
+      ]
+    },
+    {
+      "current": [
+        487177836,
+        -328879625,
+        2099963576
+      ],
+      "target": [
+        676304395,
+        623682530,
+        -41431806
+      ],
+      "travelRaw": 856499057,
+      "expected": [
+        -1278714167,
+        200324714,
+        -1792602350
+      ]
+    },
+    {
+      "current": [
+        -1962556126,
+        1285484417,
+        -1717519169
+      ],
+      "target": [
+        -1876359051,
+        1971681161,
+        -1934829172
+      ],
+      "travelRaw": -1240504055,
+      "expected": [
+        -1962556126,
+        1285484417,
+        -1717519169
+      ]
+    },
+    {
+      "current": [
+        -24287100,
+        760677495,
+        540945339
+      ],
+      "target": [
+        1806103705,
+        -2139677141,
+        -1879094838
+      ],
+      "travelRaw": 125177422,
+      "expected": [
+        561919895,
+        -1754683183,
+        666760796
+      ]
+    },
+    {
+      "current": [
+        -976667448,
+        476936278,
+        -267738622
+      ],
+      "target": [
+        138396504,
+        -540679424,
+        554675972
+      ],
+      "travelRaw": 960341715,
+      "expected": [
+        -976667448,
+        476936278,
+        -267738622
+      ]
+    },
+    {
+      "current": [
+        935157400,
+        800006361,
+        -955084849
+      ],
+      "target": [
+        914003034,
+        -2096059468,
+        164423573
+      ],
+      "travelRaw": 2079486565,
+      "expected": [
+        935157400,
+        800006361,
+        -955084849
+      ]
+    },
+    {
+      "current": [
+        2130337404,
+        2016649080,
+        -573948210
+      ],
+      "target": [
+        -757326994,
+        -704690692,
+        -977054728
+      ],
+      "travelRaw": 263254180,
+      "expected": [
+        2130337404,
+        2016649080,
+        -573948210
+      ]
+    },
+    {
+      "current": [
+        -294794390,
+        918826534,
+        -657232319
+      ],
+      "target": [
+        1504239597,
+        -1680512239,
+        -1480413147
+      ],
+      "travelRaw": -127588601,
+      "expected": [
+        565760484,
+        -1356719866,
+        204473756
+      ]
+    },
+    {
+      "current": [
+        1436635237,
+        835950417,
+        1479034767
+      ],
+      "target": [
+        -1458034039,
+        905608441,
+        1041549513
+      ],
+      "travelRaw": -209542373,
+      "expected": [
+        1436635237,
+        835950417,
+        1479034767
+      ]
+    },
+    {
+      "current": [
+        1536808389,
+        1593867335,
+        -477065969
+      ],
+      "target": [
+        113180811,
+        -127782512,
+        -1169750433
+      ],
+      "travelRaw": -208337924,
+      "expected": [
+        1536808389,
+        1593867335,
+        -477065969
+      ]
+    },
+    {
+      "current": [
+        -811867012,
+        -2021061232,
+        596997739
+      ],
+      "target": [
+        2007437908,
+        -298319220,
+        717221744
+      ],
+      "travelRaw": 1496051855,
+      "expected": [
+        -811867012,
+        -2021061232,
+        596997739
+      ]
+    },
+    {
+      "current": [
+        -1683621515,
+        408588645,
+        752664538
+      ],
+      "target": [
+        141820946,
+        -1629566094,
+        -1206242857
+      ],
+      "travelRaw": 1452024873,
+      "expected": [
+        141820946,
+        -1629566094,
+        -1206242857
+      ]
+    },
+    {
+      "current": [
+        -1268928429,
+        -1500115379,
+        -1748997495
+      ],
+      "target": [
+        1871113532,
+        -478910689,
+        -1955840717
+      ],
+      "travelRaw": 1067482014,
+      "expected": [
+        -1268928429,
+        -1500115379,
+        -1748997495
+      ]
+    },
+    {
+      "current": [
+        -1377801057,
+        -680999171,
+        1200854308
+      ],
+      "target": [
+        -654481803,
+        1295374152,
+        1657855258
+      ],
+      "travelRaw": -835335713,
+      "expected": [
+        1153948809,
+        1014428146,
+        880310112
+      ]
+    },
+    {
+      "current": [
+        1801778477,
+        1468073482,
+        345266741
+      ],
+      "target": [
+        453457804,
+        515667147,
+        -1425366363
+      ],
+      "travelRaw": -286508261,
+      "expected": [
+        1801778477,
+        1468073482,
+        345266741
+      ]
+    },
+    {
+      "current": [
+        1527006970,
+        1938458594,
+        -2050240820
+      ],
+      "target": [
+        2023742465,
+        -1240333170,
+        -900056991
+      ],
+      "travelRaw": 1512839675,
+      "expected": [
+        1527006970,
+        1938458594,
+        -2050240820
+      ]
+    },
+    {
+      "current": [
+        -73833644,
+        -1502129931,
+        -1597551048
+      ],
+      "target": [
+        -1834062792,
+        -683024783,
+        779756909
+      ],
+      "travelRaw": -1625987760,
+      "expected": [
+        1504603207,
+        -1891270524,
+        -62856521
+      ]
+    },
+    {
+      "current": [
+        -828550572,
+        857527306,
+        -1311446285
+      ],
+      "target": [
+        -40204028,
+        1058081936,
+        -306361521
+      ],
+      "travelRaw": -1792360816,
+      "expected": [
+        -828550572,
+        857527306,
+        -1311446285
+      ]
+    },
+    {
+      "current": [
+        1477521123,
+        1748698675,
+        991908791
+      ],
+      "target": [
+        885146563,
+        -573590928,
+        1609339734
+      ],
+      "travelRaw": -364084451,
+      "expected": [
+        1477521123,
+        1748698675,
+        991908791
+      ]
+    },
+    {
+      "current": [
+        -1756289765,
+        742917766,
+        -1751048802
+      ],
+      "target": [
+        -1639875544,
+        1293500679,
+        -463506510
+      ],
+      "travelRaw": -1725717886,
+      "expected": [
+        -1756289765,
+        742917766,
+        -1751048802
+      ]
+    },
+    {
+      "current": [
+        1143871149,
+        1570721619,
+        -1870967005
+      ],
+      "target": [
+        258709254,
+        -1231653673,
+        -2033542110
+      ],
+      "travelRaw": -938535973,
+      "expected": [
+        1960615720,
+        1406447192,
+        -1003083639
+      ]
+    },
+    {
+      "current": [
+        612717822,
+        450193461,
+        2020296052
+      ],
+      "target": [
+        1753646040,
+        681242004,
+        2044077793
+      ],
+      "travelRaw": 1399243320,
+      "expected": [
+        1840826227,
+        10576257,
+        1384263640
+      ]
+    },
+    {
+      "current": [
+        -1664289027,
+        1288890534,
+        -1804920523
+      ],
+      "target": [
+        1870813714,
+        1664296103,
+        -2103998139
+      ],
+      "travelRaw": 1982644974,
+      "expected": [
+        -109795650,
+        -832991371,
+        -328552034
+      ]
+    },
+    {
+      "current": [
+        -1655434033,
+        -1930230577,
+        528805798
+      ],
+      "target": [
+        -1580835949,
+        1118414269,
+        1116478359
+      ],
+      "travelRaw": -822267148,
+      "expected": [
+        -1842290343,
+        1292917145,
+        -358676546
+      ]
+    },
+    {
+      "current": [
+        -613249304,
+        2127072107,
+        -1999120310
+      ],
+      "target": [
+        -937654647,
+        711696612,
+        -1047149704
+      ],
+      "travelRaw": 1679430289,
+      "expected": [
+        -613249304,
+        2127072107,
+        -1999120310
+      ]
+    },
+    {
+      "current": [
+        -805232344,
+        1691404354,
+        -61676452
+      ],
+      "target": [
+        1182516240,
+        -185979412,
+        187268120
+      ],
+      "travelRaw": -1073548277,
+      "expected": [
+        -805232344,
+        1691404354,
+        -61676452
+      ]
+    },
+    {
+      "current": [
+        1057387419,
+        1036740976,
+        1086809759
+      ],
+      "target": [
+        -1947227154,
+        1333787454,
+        1245565433
+      ],
+      "travelRaw": -1413325544,
+      "expected": [
+        1057387419,
+        1036740976,
+        1086809759
+      ]
+    },
+    {
+      "current": [
+        -219925609,
+        -1975938490,
+        1653381896
+      ],
+      "target": [
+        213289806,
+        -445559948,
+        595864576
+      ],
+      "travelRaw": 697459752,
+      "expected": [
+        876229362,
+        -1658599447,
+        314694689
+      ]
+    },
+    {
+      "current": [
+        -63351287,
+        270058519,
+        -1628731179
+      ],
+      "target": [
+        648137913,
+        1927951532,
+        2014384647
+      ],
+      "travelRaw": -284828203,
+      "expected": [
+        -780776314,
+        -1588270943,
+        126839741
+      ]
+    },
+    {
+      "current": [
+        -1688454974,
+        -887576756,
+        -1142137315
+      ],
+      "target": [
+        -365686878,
+        -964399011,
+        557796337
+      ],
+      "travelRaw": 1435600551,
+      "expected": [
+        -1688454974,
+        -887576756,
+        -1142137315
+      ]
+    },
+    {
+      "current": [
+        1675150234,
+        588258609,
+        309072280
+      ],
+      "target": [
+        1029774674,
+        -938633247,
+        249820468
+      ],
+      "travelRaw": -1127647681,
+      "expected": [
+        1675150234,
+        588258609,
+        309072280
+      ]
+    },
+    {
+      "current": [
+        -1922032989,
+        1708237780,
+        -332199261
+      ],
+      "target": [
+        -433161651,
+        -232809249,
+        1860536532
+      ],
+      "travelRaw": 1587383574,
+      "expected": [
+        -433161651,
+        -232809249,
+        1860536532
+      ]
+    },
+    {
+      "current": [
+        -308595834,
+        454284698,
+        2008319100
+      ],
+      "target": [
+        1646678845,
+        -120043382,
+        -1873402386
+      ],
+      "travelRaw": 460591349,
+      "expected": [
+        1882717130,
+        1901250836,
+        535398960
+      ]
+    }
+  ],
+  "travel": [
+    {
+      "speedRaw": 3850,
+      "deltaMs": 33,
+      "expected": 127
+    },
+    {
+      "speedRaw": 3600,
+      "deltaMs": 66,
+      "expected": 237
+    },
+    {
+      "speedRaw": 3700,
+      "deltaMs": 1000,
+      "expected": 3700
+    },
+    {
+      "speedRaw": 1200,
+      "deltaMs": 1,
+      "expected": 1
+    },
+    {
+      "speedRaw": 3850,
+      "deltaMs": 0,
+      "expected": 0
+    },
+    {
+      "speedRaw": 3850,
+      "deltaMs": -33,
+      "expected": -127
+    },
+    {
+      "speedRaw": 2147483647,
+      "deltaMs": 2,
+      "expected": 0
+    },
+    {
+      "speedRaw": -2147483648,
+      "deltaMs": -1,
+      "expected": -2147483
+    },
+    {
+      "speedRaw": -427238140,
+      "deltaMs": -976094444,
+      "expected": -1213714
+    },
+    {
+      "speedRaw": 1608876964,
+      "deltaMs": -729118196,
+      "expected": -31419
+    },
+    {
+      "speedRaw": -1622148610,
+      "deltaMs": -182365140,
+      "expected": -276541
+    },
+    {
+      "speedRaw": -323252448,
+      "deltaMs": -682656778,
+      "expected": -1528829
+    },
+    {
+      "speedRaw": -113176903,
+      "deltaMs": -1022194406,
+      "expected": 431580
+    },
+    {
+      "speedRaw": -195399778,
+      "deltaMs": 1389162069,
+      "expected": -1011616
+    },
+    {
+      "speedRaw": -453908125,
+      "deltaMs": 1788725441,
+      "expected": -1200796
+    },
+    {
+      "speedRaw": -895225261,
+      "deltaMs": -1102053272,
+      "expected": -1500876
+    },
+    {
+      "speedRaw": -391764584,
+      "deltaMs": -617963271,
+      "expected": 1409913
+    },
+    {
+      "speedRaw": 1807303807,
+      "deltaMs": -949524644,
+      "expected": -1992509
+    },
+    {
+      "speedRaw": -1715323071,
+      "deltaMs": -1278237377,
+      "expected": -1574865
+    },
+    {
+      "speedRaw": -349430014,
+      "deltaMs": 1136716813,
+      "expected": 1699965
+    },
+    {
+      "speedRaw": 1833763252,
+      "deltaMs": -940753931,
+      "expected": -642048
+    },
+    {
+      "speedRaw": 576062835,
+      "deltaMs": -589773362,
+      "expected": 1081205
+    },
+    {
+      "speedRaw": 479658737,
+      "deltaMs": 276780355,
+      "expected": 621726
+    },
+    {
+      "speedRaw": 294319382,
+      "deltaMs": 1304924677,
+      "expected": -1181264
+    },
+    {
+      "speedRaw": 1283922160,
+      "deltaMs": 200747091,
+      "expected": 1262654
+    },
+    {
+      "speedRaw": -146395295,
+      "deltaMs": -1355373819,
+      "expected": -771772
+    },
+    {
+      "speedRaw": 572167041,
+      "deltaMs": 354764160,
+      "expected": 498107
+    },
+    {
+      "speedRaw": 60543606,
+      "deltaMs": -460091414,
+      "expected": 1220561
+    },
+    {
+      "speedRaw": 1403004876,
+      "deltaMs": -1889509464,
+      "expected": 811520
+    },
+    {
+      "speedRaw": -622573236,
+      "deltaMs": 1216580562,
+      "expected": 1693738
+    },
+    {
+      "speedRaw": 666114238,
+      "deltaMs": -1684836657,
+      "expected": -1134844
+    },
+    {
+      "speedRaw": -1871365795,
+      "deltaMs": -1572654002,
+      "expected": -1330291
+    },
+    {
+      "speedRaw": 1818968264,
+      "deltaMs": -864346108,
+      "expected": -1713503
+    },
+    {
+      "speedRaw": 803062022,
+      "deltaMs": -99978386,
+      "expected": -1791319
+    },
+    {
+      "speedRaw": -886520260,
+      "deltaMs": -1233568305,
+      "expected": 1469093
+    },
+    {
+      "speedRaw": -1221525035,
+      "deltaMs": 1613387889,
+      "expected": -499841
+    },
+    {
+      "speedRaw": 2030301615,
+      "deltaMs": 487492953,
+      "expected": 1225681
+    },
+    {
+      "speedRaw": -1719746195,
+      "deltaMs": -643741276,
+      "expected": -2065105
+    },
+    {
+      "speedRaw": -1702656633,
+      "deltaMs": -771013767,
+      "expected": -286690
+    },
+    {
+      "speedRaw": 152106695,
+      "deltaMs": 1940240496,
+      "expected": -1676804
+    },
+    {
+      "speedRaw": -702357834,
+      "deltaMs": -1093204500,
+      "expected": 895016
+    },
+    {
+      "speedRaw": -810461969,
+      "deltaMs": -1294069337,
+      "expected": 412370
+    },
+    {
+      "speedRaw": -1044704462,
+      "deltaMs": -62100732,
+      "expected": 583676
+    },
+    {
+      "speedRaw": 2071412411,
+      "deltaMs": 115774049,
+      "expected": -2013828
+    },
+    {
+      "speedRaw": -186477326,
+      "deltaMs": 1312602291,
+      "expected": -1170991
+    },
+    {
+      "speedRaw": -35178519,
+      "deltaMs": -1048734036,
+      "expected": 132191
+    },
+    {
+      "speedRaw": 771705519,
+      "deltaMs": 1600510554,
+      "expected": -110868
+    },
+    {
+      "speedRaw": 470902133,
+      "deltaMs": 379461559,
+      "expected": -672222
+    },
+    {
+      "speedRaw": -848441725,
+      "deltaMs": 560285101,
+      "expected": -930292
+    },
+    {
+      "speedRaw": -78568764,
+      "deltaMs": -1673431818,
+      "expected": -2021902
+    },
+    {
+      "speedRaw": 1083581986,
+      "deltaMs": 1212420512,
+      "expected": 124262
+    },
+    {
+      "speedRaw": -1501235441,
+      "deltaMs": 294561649,
+      "expected": 1194186
+    },
+    {
+      "speedRaw": -32265257,
+      "deltaMs": -953406435,
+      "expected": -742954
+    },
+    {
+      "speedRaw": -61869962,
+      "deltaMs": -187357849,
+      "expected": -1676096
+    },
+    {
+      "speedRaw": -1550196090,
+      "deltaMs": 593016364,
+      "expected": -1248972
+    },
+    {
+      "speedRaw": 1896316929,
+      "deltaMs": -1359427889,
+      "expected": -519485
+    },
+    {
+      "speedRaw": 140432743,
+      "deltaMs": -1074576980,
+      "expected": 497780
+    },
+    {
+      "speedRaw": 585830452,
+      "deltaMs": -1304554486,
+      "expected": -821382
+    },
+    {
+      "speedRaw": 945767302,
+      "deltaMs": 1994360465,
+      "expected": 1627874
+    },
+    {
+      "speedRaw": -1288534010,
+      "deltaMs": -1364941882,
+      "expected": -41351
+    },
+    {
+      "speedRaw": 1409103000,
+      "deltaMs": 1261867546,
+      "expected": -1882847
+    },
+    {
+      "speedRaw": 1374628608,
+      "deltaMs": -115309154,
+      "expected": 854821
+    },
+    {
+      "speedRaw": -685642081,
+      "deltaMs": 133345851,
+      "expected": 403344
+    },
+    {
+      "speedRaw": 1860017499,
+      "deltaMs": -4995774,
+      "expected": -891643
+    },
+    {
+      "speedRaw": 818342822,
+      "deltaMs": -1974472912,
+      "expected": 260450
+    },
+    {
+      "speedRaw": 1895342845,
+      "deltaMs": -1052861510,
+      "expected": -711222
+    },
+    {
+      "speedRaw": 637895965,
+      "deltaMs": -682466379,
+      "expected": 44782
+    },
+    {
+      "speedRaw": -470616331,
+      "deltaMs": -865670351,
+      "expected": 1272064
+    },
+    {
+      "speedRaw": 234574038,
+      "deltaMs": 22809763,
+      "expected": -1850310
+    },
+    {
+      "speedRaw": -1372701444,
+      "deltaMs": 987224869,
+      "expected": 176055
+    },
+    {
+      "speedRaw": 1402904521,
+      "deltaMs": 1064140229,
+      "expected": 1286281
+    },
+    {
+      "speedRaw": 92604024,
+      "deltaMs": 21392198,
+      "expected": 1491332
+    },
+    {
+      "speedRaw": -875351392,
+      "deltaMs": -1804035502,
+      "expected": -1860536
+    },
+    {
+      "speedRaw": 1078013476,
+      "deltaMs": -1690630368,
+      "expected": 1052033
+    },
+    {
+      "speedRaw": -1418460135,
+      "deltaMs": 1893961638,
+      "expected": -1917870
+    },
+    {
+      "speedRaw": 1384429177,
+      "deltaMs": -2060322982,
+      "expected": -656415
+    },
+    {
+      "speedRaw": -623404826,
+      "deltaMs": -1935914181,
+      "expected": -1918656
+    },
+    {
+      "speedRaw": 6689320,
+      "deltaMs": -501549968,
+      "expected": -1643769
+    },
+    {
+      "speedRaw": 336943775,
+      "deltaMs": -1273607535,
+      "expected": 569657
+    },
+    {
+      "speedRaw": 486252097,
+      "deltaMs": -1666244126,
+      "expected": -805890
+    },
+    {
+      "speedRaw": -1371706848,
+      "deltaMs": 1398300569,
+      "expected": -938062
+    },
+    {
+      "speedRaw": 6563579,
+      "deltaMs": -1307420307,
+      "expected": 1071111
+    },
+    {
+      "speedRaw": -1779733494,
+      "deltaMs": 2049052231,
+      "expected": -1853390
+    },
+    {
+      "speedRaw": -1471061677,
+      "deltaMs": -870573500,
+      "expected": -1030469
+    },
+    {
+      "speedRaw": 1210049610,
+      "deltaMs": 1004190466,
+      "expected": 1359337
+    },
+    {
+      "speedRaw": 1261691374,
+      "deltaMs": -1293832163,
+      "expected": 1046624
+    },
+    {
+      "speedRaw": -2134974288,
+      "deltaMs": 1641697534,
+      "expected": 1769598
+    },
+    {
+      "speedRaw": -1701557898,
+      "deltaMs": -553913917,
+      "expected": -1295119
+    },
+    {
+      "speedRaw": 595257332,
+      "deltaMs": 115504547,
+      "expected": 1085027
+    },
+    {
+      "speedRaw": 1806900282,
+      "deltaMs": -817924663,
+      "expected": 1137552
+    },
+    {
+      "speedRaw": 1747330132,
+      "deltaMs": -683857258,
+      "expected": 2085818
+    },
+    {
+      "speedRaw": 1695408283,
+      "deltaMs": 1936767528,
+      "expected": -1003768
+    },
+    {
+      "speedRaw": -864162625,
+      "deltaMs": 502710202,
+      "expected": -1448442
+    },
+    {
+      "speedRaw": -1787287452,
+      "deltaMs": -646249626,
+      "expected": 577061
+    },
+    {
+      "speedRaw": -1257551655,
+      "deltaMs": -1368377394,
+      "expected": 2024488
+    },
+    {
+      "speedRaw": -1445556263,
+      "deltaMs": 1806192885,
+      "expected": -1330414
+    },
+    {
+      "speedRaw": -1646899575,
+      "deltaMs": 1360590543,
+      "expected": 1167664
+    },
+    {
+      "speedRaw": 1182444003,
+      "deltaMs": -1682728883,
+      "expected": 1115480
+    },
+    {
+      "speedRaw": -1272895605,
+      "deltaMs": 1048879212,
+      "expected": -1000370
+    },
+    {
+      "speedRaw": 1185527803,
+      "deltaMs": -1213586955,
+      "expected": 449998
+    },
+    {
+      "speedRaw": 1956816348,
+      "deltaMs": -1361991947,
+      "expected": 131163
+    },
+    {
+      "speedRaw": -174526722,
+      "deltaMs": -851357245,
+      "expected": -1952814
+    },
+    {
+      "speedRaw": -184323821,
+      "deltaMs": 2060702062,
+      "expected": 1467226
+    },
+    {
+      "speedRaw": -963054232,
+      "deltaMs": 706624907,
+      "expected": 431425
+    },
+    {
+      "speedRaw": 275685558,
+      "deltaMs": 1211046895,
+      "expected": -1281016
+    },
+    {
+      "speedRaw": -1523504378,
+      "deltaMs": -1666628293,
+      "expected": 1642301
+    },
+    {
+      "speedRaw": 226570992,
+      "deltaMs": -28753181,
+      "expected": -282981
+    },
+    {
+      "speedRaw": -1153706100,
+      "deltaMs": 135193511,
+      "expected": 1574092
+    }
+  ],
+  "display": [
+    {
+      "raw": [
+        0,
+        1000,
+        -1000
+      ],
+      "expectedFloat32Bits": [
+        0,
+        1065353216,
+        3212836864
+      ]
+    },
+    {
+      "raw": [
+        1,
+        -1,
+        100000
+      ],
+      "expectedFloat32Bits": [
+        981668463,
+        3129152111,
+        1120403457
+      ]
+    },
+    {
+      "raw": [
+        2147483647,
+        -2147483648,
+        16777217
+      ],
+      "expectedFloat32Bits": [
+        1241715311,
+        3389198959,
+        1182995055
+      ]
+    },
+    {
+      "raw": [
+        -832871953,
+        -1069574969,
+        -1591192729
+      ],
+      "expectedFloat32Bits": [
+        3377157760,
+        3380777016,
+        3384949958
+      ]
+    },
+    {
+      "raw": [
+        -892275253,
+        -1009701148,
+        -651663652
+      ],
+      "expectedFloat32Bits": [
+        3378108213,
+        3379987027,
+        3374258427
+      ]
+    },
+    {
+      "raw": [
+        -1609003157,
+        1539117164,
+        1317231306
+      ],
+      "expectedFloat32Bits": [
+        3385092442,
+        1237049706,
+        1235274619
+      ]
+    },
+    {
+      "raw": [
+        2091580733,
+        897723031,
+        -741737070
+      ],
+      "expectedFloat32Bits": [
+        1241469414,
+        1230711729,
+        3375699602
+      ]
+    },
+    {
+      "raw": [
+        1857176537,
+        156238575,
+        -919515101
+      ],
+      "expectedFloat32Bits": [
+        1239594181,
+        1209570213,
+        3378544050
+      ]
+    },
+    {
+      "raw": [
+        326347202,
+        -2110591101,
+        1944086707
+      ],
+      "expectedFloat32Bits": [
+        1218402663,
+        3389051389,
+        1240289462
+      ]
+    },
+    {
+      "raw": [
+        667503311,
+        1940351575,
+        -1915465411
+      ],
+      "expectedFloat32Bits": [
+        1227028213,
+        1240259582,
+        3387544141
+      ]
+    },
+    {
+      "raw": [
+        890564375,
+        -616745128,
+        1222049198
+      ],
+      "expectedFloat32Bits": [
+        1230597190,
+        3373699731,
+        1234513162
+      ]
+    },
+    {
+      "raw": [
+        -2044854685,
+        1657929543,
+        -57488213
+      ],
+      "expectedFloat32Bits": [
+        3388579254,
+        1238000205,
+        3344994359
+      ]
+    },
+    {
+      "raw": [
+        2029324819,
+        -1596497096,
+        -1419291209
+      ],
+      "expectedFloat32Bits": [
+        1240971367,
+        3384992394,
+        3383574747
+      ]
+    },
+    {
+      "raw": [
+        -290459588,
+        1050002637,
+        -528606994
+      ],
+      "expectedFloat32Bits": [
+        3364737907,
+        1233136789,
+        3372289521
+      ]
+    },
+    {
+      "raw": [
+        -421361851,
+        687384161,
+        -90308453
+      ],
+      "expectedFloat32Bits": [
+        3368926780,
+        1227346308,
+        3350225467
+      ]
+    },
+    {
+      "raw": [
+        2023138288,
+        1135813482,
+        1684505043
+      ],
+      "expectedFloat32Bits": [
+        1240921875,
+        1233823276,
+        1238212809
+      ]
+    },
+    {
+      "raw": [
+        1445569276,
+        389310615,
+        -818989283
+      ],
+      "expectedFloat32Bits": [
+        1236301323,
+        1220417493,
+        3376935638
+      ]
+    },
+    {
+      "raw": [
+        -2131272163,
+        1428849020,
+        1668116149
+      ],
+      "expectedFloat32Bits": [
+        3389134113,
+        1236167561,
+        1238081697
+      ]
+    },
+    {
+      "raw": [
+        -805241143,
+        1837907195,
+        -1300500187
+      ],
+      "expectedFloat32Bits": [
+        3376715667,
+        1239440026,
+        3382624418
+      ]
+    },
+    {
+      "raw": [
+        1150271559,
+        535568244,
+        -552245532
+      ],
+      "expectedFloat32Bits": [
+        1233938941,
+        1224917253,
+        3372667736
+      ]
+    },
+    {
+      "raw": [
+        -2024082470,
+        1123367379,
+        289504125
+      ],
+      "expectedFloat32Bits": [
+        3388413076,
+        1233723708,
+        1217223685
+      ]
+    },
+    {
+      "raw": [
+        1146632842,
+        847515074,
+        660688878
+      ],
+      "expectedFloat32Bits": [
+        1233909831,
+        1229908402,
+        1226919183
+      ]
+    },
+    {
+      "raw": [
+        -790299889,
+        387423062,
+        -1254470056
+      ],
+      "expectedFloat32Bits": [
+        3376476607,
+        1220357091,
+        3382256177
+      ]
+    },
+    {
+      "raw": [
+        557226175,
+        1016200882,
+        1077438372
+      ],
+      "expectedFloat32Bits": [
+        1225263779,
+        1232607375,
+        1233356275
+      ]
+    },
+    {
+      "raw": [
+        1398536965,
+        1070136776,
+        -508408159
+      ],
+      "expectedFloat32Bits": [
+        1235925064,
+        1233297863,
+        3371712262
+      ]
+    },
+    {
+      "raw": [
+        -717378961,
+        -2144739574,
+        207582661
+      ],
+      "expectedFloat32Bits": [
+        3375309872,
+        3389187983,
+        1212856235
+      ]
+    },
+    {
+      "raw": [
+        1636990394,
+        98419999,
+        175205549
+      ],
+      "expectedFloat32Bits": [
+        1237832691,
+        1203780097,
+        1210784100
+      ]
+    },
+    {
+      "raw": [
+        -573345710,
+        942604209,
+        1852105383
+      ],
+      "expectedFloat32Bits": [
+        3373005340,
+        1231429828,
+        1239553611
+      ]
+    },
+    {
+      "raw": [
+        1325657003,
+        430053182,
+        -440218065
+      ],
+      "expectedFloat32Bits": [
+        1235342024,
+        1221721255,
+        3369530179
+      ]
+    },
+    {
+      "raw": [
+        1909723444,
+        -391882545,
+        -1844681778
+      ],
+      "expectedFloat32Bits": [
+        1240014556,
+        3367983443,
+        3386977871
+      ]
+    },
+    {
+      "raw": [
+        1891325780,
+        -1993745513,
+        1368274288
+      ],
+      "expectedFloat32Bits": [
+        1239867375,
+        3388170381,
+        1235682963
+      ]
+    },
+    {
+      "raw": [
+        -451523808,
+        -268443868,
+        -83806761
+      ],
+      "expectedFloat32Bits": [
+        3369891963,
+        3364033404,
+        3349393250
+      ]
+    },
+    {
+      "raw": [
+        674235729,
+        -668744976,
+        -1306661472
+      ],
+      "expectedFloat32Bits": [
+        1227135932,
+        3374531728,
+        3382673709
+      ]
+    }
+  ],
+  "squareRoot": [
+    {
+      "inputBits": "0",
+      "outputUnsigned32": 0
+    },
+    {
+      "inputBits": "1",
+      "outputUnsigned32": 1
+    },
+    {
+      "inputBits": "2",
+      "outputUnsigned32": 1
+    },
+    {
+      "inputBits": "3",
+      "outputUnsigned32": 1
+    },
+    {
+      "inputBits": "4",
+      "outputUnsigned32": 2
+    },
+    {
+      "inputBits": "15",
+      "outputUnsigned32": 3
+    },
+    {
+      "inputBits": "16",
+      "outputUnsigned32": 4
+    },
+    {
+      "inputBits": "17",
+      "outputUnsigned32": 4
+    },
+    {
+      "inputBits": "4611686014132420609",
+      "outputUnsigned32": 2147483647
+    },
+    {
+      "inputBits": "4611686018427387904",
+      "outputUnsigned32": 2147483648
+    },
+    {
+      "inputBits": "9223372036854775807",
+      "outputUnsigned32": 3037000499
+    },
+    {
+      "inputBits": "9223372036854775808",
+      "outputUnsigned32": 0
+    },
+    {
+      "inputBits": "18446744073709551615",
+      "outputUnsigned32": 0
+    }
+  ],
+  "limits": [
+    "Navigation/collision follows this point step and may shorten displacement.",
+    "This emulates arithmetic only; selected actor components, modifiers, packed cells, parent transforms and scheduler are separate.",
+    "All integer wrapping and conditional branches execute source bytes in host emulation, not an approximate float normalization."
+  ]
+}

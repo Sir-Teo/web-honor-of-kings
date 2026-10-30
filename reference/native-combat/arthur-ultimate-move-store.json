@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 1,
+  "scope": "U1 unchanged MoveActor class normalstore + selectedvalidLeave explicitB0 correction; no Game/currentactor claim",
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/arthur-ultimate-move.json",
+      "sha256": "047f40ee875b65b63856b3c0abfb0287000ed0bb5dadc5d430d6a46752182208"
+    },
+    {
+      "url": "/reference/native-combat/arthur-ultimate-move-adapter.json",
+      "sha256": "3557b271b177861975dc3040a6fcc0ace8c55c00f50ad7dec489fa07371f9aad"
+    },
+    {
+      "url": "/reference/native-combat/arthur-position-c5-dispatch.json",
+      "sha256": "857d1a18e373f59fde00525420f6c1ee484054d22cc5f91e10c2b977c1240e96"
+    },
+    {
+      "url": "/reference/native-combat/arthur-position-ground-output-seeds.json",
+      "sha256": "51d228fe1cb812b620995a7edad22b6a96d90923a2cbeb43f168ee0780d92806"
+    },
+    {
+      "url": "/reference/native-combat/arthur-five-map-ground.json",
+      "sha256": "7b9098c8ae2e5a47eca020e72706b9ec6d0ee41158ce7791a4565845bedc8200"
+    },
+    {
+      "url": "/reference/native-combat/arthur-s1-leave-position.json",
+      "sha256": "6074f659ef83ecca753bf04d928a5b1899b47523f636145fa12fecbcc7497efd"
+    }
+  ],
+  "storeFixtures": [
+    {
+      "current": {
+        "x": 100,
+        "y": 37,
+        "z": 200
+      },
+      "candidate": {
+        "x": 1090,
+        "y": 99,
+        "z": 200
+      },
+      "resolvedOwnerLockYFlag": false,
+      "nativePositionAfter": {
+        "x": 1090,
+        "y": 99,
+        "z": 200
+      },
+      "nativeReturn": 0,
+      "entityMode": 1,
+      "groundHeightProvider": 999,
+      "groundAccepted": false,
+      "previousTransformB0": 17,
+      "ignoreCollisionC5": true,
+      "callerHeightSeed": 73,
+      "callerMaterialSeed": 27,
+      "callerHeightAfter": 73,
+      "callerMaterialAfter": 27,
+      "storedTransformB0": 73,
+      "notifications": [
+        "ground-callback",
+        "position-change-notification"
+      ]
+    },
+    {
+      "current": {
+        "x": 100,
+        "y": 37,
+        "z": 200
+      },
+      "candidate": {
+        "x": 1090,
+        "y": 99,
+        "z": 200
+      },
+      "resolvedOwnerLockYFlag": false,
+      "nativePositionAfter": {
+        "x": 1090,
+        "y": 99,
+        "z": 200
+      },
+      "nativeReturn": 0,
+      "entityMode": 1,
+      "groundHeightProvider": 0,
+      "groundAccepted": true,
+      "previousTransformB0": 17,
+      "ignoreCollisionC5": true,
+      "callerHeightSeed": 73,
+      "callerMaterialSeed": 27,
+      "callerHeightAfter": 0,
+      "callerMaterialAfter": 0,
+      "storedTransformB0": 0,
+      "notifications": [
+        "ground-callback",
+        "position-change-notification"
+      ]
+    },
+    {
+      "current": {
+        "x": 100,
+        "y": 37,
+        "z": 200
+      },
+      "candidate": {
+        "x": 1090,
+        "y": 99,
+        "z": 200
+      },
+      "resolvedOwnerLockYFlag": false,
+      "nativePositionAfter": {
+        "x": 1090,
+        "y": 99,
+        "z": 200
+      },
+      "nativeReturn": 0,
+      "entityMode": 1,
+      "groundHeightProvider": 999,
+      "groundAccepted": true,
+      "previousTransformB0": 17,
+      "ignoreCollisionC5": false,
+      "callerHeightSeed": 73,
+      "callerMaterialSeed": 27,
+      "callerHeightAfter": 73,
+      "callerMaterialAfter": 27,
+      "storedTransformB0": 73,
+      "notifications": [
+        "position-change-notification"
+      ]
+    }
+  ],
+  "leaveFixtures": [
+    {
+      "current": [
+        100,
+        37,
+        200
+      ],
+      "destination": [
+        1090,
+        99,
+        200
+      ],
+      "resolvedHeight": 0,
+      "contextDestinationAfter": [
+        1090,
+        0,
+        200
+      ],
+      "calls": [
+        {
+          "kind": "height",
+          "point": [
+            1090,
+            99,
+            200
+          ]
+        },
+        {
+          "kind": "dimensionChange",
+          "value": 0
+        },
+        {
+          "kind": "physicalCommitRequest",
+          "point": [
+            1090,
+            0,
+            200
+          ],
+          "flag": 0,
+          "transformBaseHeightAtCommit": 0
+        }
+      ],
+      "transformBaseHeightAfter": 0,
+      "entityMode": 0,
+      "previousTransformBaseHeight": 73
+    },
+    {
+      "current": [
+        100,
+        37,
+        200
+      ],
+      "destination": [
+        1090,
+        99,
+        200
+      ],
+      "resolvedHeight": 50,
+      "contextDestinationAfter": [
+        1090,
+        50,
+        200
+      ],
+      "calls": [
+        {
+          "kind": "height",
+          "point": [
+            1090,
+            99,
+            200
+          ]
+        },
+        {
+          "kind": "dimensionChange",
+          "value": 0
+        },
+        {
+          "kind": "physicalCommitRequest",
+          "point": [
+            1090,
+            50,
+            200
+          ],
+          "flag": 0,
+          "transformBaseHeightAtCommit": 50
+        }
+      ],
+      "transformBaseHeightAfter": 50,
+      "entityMode": 0,
+      "previousTransformBaseHeight": 73
+    },
+    {
+      "current": [
+        100,
+        37,
+        200
+      ],
+      "destination": [
+        1090,
+        99,
+        200
+      ],
+      "resolvedHeight": -30,
+      "contextDestinationAfter": [
+        1090,
+        -30,
+        200
+      ],
+      "calls": [
+        {
+          "kind": "height",
+          "point": [
+            1090,
+            99,
+            200
+          ]
+        },
+        {
+          "kind": "dimensionChange",
+          "value": 0
+        },
+        {
+          "kind": "physicalCommitRequest",
+          "point": [
+            1090,
+            -30,
+            200
+          ],
+          "flag": 0,
+          "transformBaseHeightAtCommit": -30
+        }
+      ],
+      "transformBaseHeightAfter": -30,
+      "entityMode": 0,
+      "previousTransformBaseHeight": 73
+    },
+    {
+      "current": [
+        100,
+        37,
+        200
+      ],
+      "destination": [
+        1090,
+        99,
+        200
+      ],
+      "resolvedHeight": 0,
+      "contextDestinationAfter": [
+        1090,
+        0,
+        200
+      ],
+      "calls": [
+        {
+          "kind": "height",
+          "point": [
+            1090,
+            99,
+            200
+          ]
+        },
+        {
+          "kind": "dimensionChange",
+          "value": 0
+        },
+        {
+          "kind": "physicalCommitRequest",
+          "point": [
+            1090,
+            0,
+            200
+          ],
+          "flag": 0,
+          "transformBaseHeightAtCommit": 0
+        }
+      ],
+      "transformBaseHeightAfter": 0,
+      "entityMode": 1,
+      "previousTransformBaseHeight": 73
+    },
+    {
+      "current": [
+        100,
+        37,
+        200
+      ],
+      "destination": [
+        1090,
+        99,
+        200
+      ],
+      "resolvedHeight": 50,
+      "contextDestinationAfter": [
+        1090,
+        50,
+        200
+      ],
+      "calls": [
+        {
+          "kind": "height",
+          "point": [
+            1090,
+            99,
+            200
+          ]
+        },
+        {
+          "kind": "dimensionChange",
+          "value": 0
+        },
+        {
+          "kind": "physicalCommitRequest",
+          "point": [
+            1090,
+            50,
+            200
+          ],
+          "flag": 0,
+          "transformBaseHeightAtCommit": 50
+        }
+      ],
+      "transformBaseHeightAfter": 50,
+      "entityMode": 1,
+      "previousTransformBaseHeight": 73
+    },
+    {
+      "current": [
+        100,
+        37,
+        200
+      ],
+      "destination": [
+        1090,
+        99,
+        200
+      ],
+      "resolvedHeight": -30,
+      "contextDestinationAfter": [
+        1090,
+        -30,
+        200
+      ],
+      "calls": [
+        {
+          "kind": "height",
+          "point": [
+            1090,
+            99,
+            200
+          ]
+        },
+        {
+          "kind": "dimensionChange",
+          "value": 0
+        },
+        {
+          "kind": "physicalCommitRequest",
+          "point": [
+            1090,
+            -30,
+            200
+          ],
+          "flag": 0,
+          "transformBaseHeightAtCommit": -30
+        }
+      ],
+      "transformBaseHeightAfter": -30,
+      "entityMode": 1,
+      "previousTransformBaseHeight": 73
+    }
+  ],
+  "code": [
+    {
+      "name": "Normal rawB0/frame seeds",
+      "rva": "0x380dc90",
+      "length": 136,
+      "bytesHex": "01010054080040f941b140b9085540f900013fd6e80240f9094942b90200001440b140b9e03300b9e9000034083541f9095140b9c9000034091940f929054079040000140841099105000014e9031faa080940f90a03805228210a9b000140f9289a00b008fd41f900013fd6e89900d009304039e1630091e00313aa081540f9e953003900013fd6",
+      "sha256": "4c484f7b4efaa1d19627b4b7801e4a699816ee47bdb8a5b3f6209a8f958b0ee5"
+    },
+    {
+      "name": "Normal C5 physicaldispatch",
+      "rva": "0x380e274",
+      "length": 40,
+      "bytesHex": "689e00f062164339e4430191e5530091e6c30091e0031aaa084147f9e30318aa00013fd6e23340b9",
+      "sha256": "b73e1beb83a975e97101be7715bb33b857f637f25f50094c5b5f4579ff1635cc"
+    },
+    {
+      "name": "SelectedvalidLeave rawB0 update",
+      "rva": "0x38129ec",
+      "length": 128,
+      "bytesHex": "e20b40b9c01640f9600100b4080c40b9c93240b91f01096be1000054080040f9e103022a085140f900013fd6e20b40b902000014e003022ae88c00b0e10315aa08f947f9c0b200b9080140f9080140f9004d41f9080040f9081541f900013fd668864239e10b40b968000034619a00b905000014e89e00d0e00314aa088d47f9",
+      "sha256": "818ddb67f87033e7717f86ac02e114368f27333eb9e52dd975a55d24d7cb953d"
+    },
+    {
+      "name": "SelectedvalidLeave physicalrequest flagfalse",
+      "rva": "0x3812e50",
+      "length": 64,
+      "bytesHex": "687640f92afc60d3e92341392bfc68d3604209f8619e00b9e00308aae103092a6a8202396b8602397140d797607640f9e10314aae2031f2a48b1b59776fdff17",
+      "sha256": "2563319897df172e82132b70244edd209aa28c9e3f4a333cb0040b9976ccf75c"
+    }
+  ],
+  "findings": [
+    "U1 immutableprogram uses same AGE::MoveActorDuration class/default literal type0/trajectory0/IgnoreCollisiontrue already joined inadapterproof; normal tail loads actualC5, no skill-ID branch.",
+    "Normalcaller starts outputs from actualrawB0 and initializedframe0. SourceC5true groundcallbackfalse preservescallerheight/material seeds, stillstoresXYZ.",
+    "SourceC5false requests no groundcallback.",
+    "Selectedvalid381221c Leave resolvesgroundheight into sp8, writes rawB0 at3812a30 (no parenttransformguard), then physicalcommit flagfalse at3812e88. Do not duplicate ground query OR restore preLeaveB0.",
+    "OriginalwholeLeave fixtures record finalB0 from thesame existing physicaltransform, proving0/50/\u221230 height updates before commit."
+  ],
+  "emulation": {
+    "engine": "BoundedofflineoriginalARM64Unicorn",
+    "targetCalls": 0,
+    "store": "Whole40fe684\u219240fded8 physicalreceiver with actual BOOL and explicitcaller outputseeds; callbacksrecord only.",
+    "leave": "Whole381221c selectedvalidbranch+41017d0, explicitheightquery/admittedpoint predicates; recordsactualB0store andcommitrequest."
+  },
+  "limits": [
+    "Actual currenttransformB0 seed remains caller input. Preparedadapter default0 is chosenbrowserseed; supply constructor thirdarg for otheractualseeds.",
+    "External actorbaseheight changes betweenadapter updates are unadmitted; adaptermustberecreated/resynchronized bycaller.",
+    "C5false navigation/special1ac anddifferentframe/parentreceiver routes remainunsupported."
+  ]
+}

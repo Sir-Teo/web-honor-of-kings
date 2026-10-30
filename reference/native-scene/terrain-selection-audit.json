@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "authority": "Retained frame inspection, packaged reference graph, historical tutorial CPU evidence and current browser consumer audit; no live UI/calls/reads or asset changes.",
+  "sources": {
+    "highArtistGraph": {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-lighting/artist-reference-proof.json",
+      "sha256": "134f80dc0d7db2b5d779a8057972039bf8ec09f52154c33b708983f6194839aa"
+    },
+    "tutorialQuality": {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-lighting/tutorial-quality.json",
+      "sha256": "414784b7cbff3b5e43a723147b211808722adb39b3ec70edfcda61b85e14db36"
+    },
+    "tutorialLighting": {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-lighting/tutorial-state.json",
+      "sha256": "fd5ab4fdd9cbe9d7290f4effe4d7d6da32b271dd6de04967b5b478c59dcdf8d6"
+    },
+    "lowManifest": {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/assets/native/map-full/manifest.json",
+      "sha256": "10e0642005d79ac7aa0e4f3b5c0a1282a8620ad6a1f450cabe3515cd9dd8bab8"
+    },
+    "highManifest": {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/assets/native/map-high/manifest.json",
+      "sha256": "61427d44aa8ae41b3f07528333c4a68361e9c56e3f67adbff3b19163e04f9473"
+    },
+    "battlefieldConsumer": {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/src/native-battlefield.ts",
+      "sha256": "da10643afa38603426d5f98a4bd734991c226d8ccff1ff78c28ad3d34a7f62a3"
+    },
+    "mapLoader": {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/src/native-assets.ts",
+      "sha256": "8af0c9f67a59dd1c76685abdf3c028c75f1f7d992242dc1c1d3445965cfd6cc9"
+    },
+    "nativeFrame": {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-cast-01/frame-04.png",
+      "sha256": "ead97cc1444982c92670be9b4c9809cd5374ca6645cf7806a43ae796e70febdc"
+    },
+    "browserFrame": {
+      "path": "/Users/teodev/Developer/hok-reference/browser-proof/native-angela-source-cards.png",
+      "sha256": "a1b54a762a3c6e598ea97444c4967571167328ef02d4b8fa6a5c37fd8fa62584"
+    }
+  },
+  "frameComparison": {
+    "paired": false,
+    "nativeFrameDimensions": [
+      1706,
+      1016
+    ],
+    "browserFrameDimensions": [
+      1600,
+      900
+    ],
+    "nativeVisibleRegion": "lane between stone walls/foliage, combat target and companion present",
+    "browserVisibleRegion": "blue fountain/base courtyard, isolated hero and source particle cards",
+    "validObservation": "Both contain related valley stone/foliage vocabulary, but different map regions, cast moments, targets and viewport/HUD composition prevent geometric, color or scale parity conclusions.",
+    "invalidInference": "Screenshot difference alone cannot select LOW vs HIGH, diagnose art scaling, or prove actual tutorial mesh identity."
+  },
+  "positiveBindings": {
+    "browserCurrentTerrain": {
+      "sourceKey": "b4656865e637bd37",
+      "profile": "LOW SceneMesh_Export",
+      "manifestObjectCount": 275,
+      "consumer": "NativeBattlefield.load calls loadNativeMap withoutvariant; loaderdefaultlow\u2192/assets/native/map-full/."
+    },
+    "packagedNamedHighArtist": {
+      "name": "ART_Valley_01_High_Artist",
+      "domFileKey": "ff179b6c4dcd50e6",
+      "prefabAssets4": {
+        "ordinal": 4,
+        "chunkIndex": 2,
+        "localIndex": 0,
+        "fileKey": "180d2e4ecac9edbb",
+        "pathId": "-1109128703366196595",
+        "type": "GameObject",
+        "name": "SceneMesh_Export",
+        "sourceSha256": "390aa1841129c158796ef6ae5e7fa9e47cf3d91bc69d1ddf070bd5af5166ec6c"
+      },
+      "flattenedOrdinalLoader": "Source-verified byartist-reference-proof.json; oldscene-reference statement that indexing isuntraced isstale.",
+      "highManifestObjectCount": 397
+    },
+    "historicalTutorialSettings": {
+      "qualitySettingsLevel": 0,
+      "worldGraphicSettingLevel": 4,
+      "worldIsGraphicSettingLow": false,
+      "globalMaximumLOD": 2147483647,
+      "lighting": "Historical selectedmainworld matchesauthored HIGH lightinputs. These are settings/light relationships, not terrainrenderer/PPtr identity."
+    }
+  },
+  "unclosedBindings": [
+    "Actual tutorial selectedartist logicalpath/DOM resource\u2192instantiatedSceneMesh renderer and Mesh resource/pathID.",
+    "LOW b465 geometry\u2192that selectedartist/quality branch. Noexisting retainedpositivejoin.",
+    "Historical HouYi tutorial world/settings receipts\u2192later Angela castframe04 sameeffectiveworld/art selection; PID sameness or matching lighting alone isinsufficient."
+  ],
+  "nextSourceObligation": {
+    "preferred": "Retain the selected tutorial terrain MeshFilter/Renderer under actual loaded scene root, join sharedMesh/runtime instanceID to exact packaged Mesh identity/source file+pathID, then join its instantiated prefab/root to actual artist DOM reference.",
+    "alternative": "Trace selected tutorial levelrow/commonartistpath plus native quality-specific artist/prefab selection consumer and loaded resource identity all the way to a verified retained mesh PPtr.",
+    "requiredDistinctions": [
+      "Unityqualitylevel0, WorldGraphicSetting4, modelLOD filename and terrainartistHigh/Low are distinct selectors.",
+      "Artist lighting values may match multiple scenes; do not use them as a unique geometry key.",
+      "Keep root/SceneMesh transform hierarchy and original units; do notfit a guessed outer scale.",
+      "Compare equivalent camera/location/action endpoints only after the source-selected art identity is bound."
+    ]
+  },
+  "decision": {
+    "lowCorrectlyBoundToActualTutorial": false,
+    "meaning": "No positivebinding established; this is an evidence gap, not proofLOWiswrong.",
+    "switchToHighAuthorizedByThisAudit": false,
+    "arbitraryTransformFitAuthorized": false
+  },
+  "limits": [
+    "The current native runtime was disconnected/reconnected; all old PID/address observations are historical and no pointers were reused.",
+    "Assets/code from retainedAPK.6 differ in authority frompatchedtutorial.7 resources.",
+    "No Game/renderer/maps were edited."
+  ]
+}

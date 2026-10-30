@@ -1,0 +1,1146 @@
+{
+  "schemaVersion": 1,
+  "authority": "Named loader126/184 + whole paired public resident/source equality + all24 registered field offsets; a new source-identity addendum, not installed monster passive execution.",
+  "sourceVersion": "Official Android12.1.1.6/revision5193994",
+  "sourceExecutables": {
+    "retainedGameCoreExecutable": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+      "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+    },
+    "originalILExecutable": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/libil2cpp-valid.so",
+      "sha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86"
+    }
+  },
+  "dependencies": {
+    "arthur-passive.json": {
+      "url": "/reference/native-combat/arthur-passive.json",
+      "sha256": "f244a9b65d6c4459d42fec8a0a85a1bc596db104cd0b7cc4c145fd2dcc842ed8"
+    },
+    "jungle-born-programs.json": {
+      "url": "/reference/native-entities/jungle-born-programs.json",
+      "sha256": "1dff27c24232312993e4a1d96dce1f126c1dfcea6c894463dba8cb117d782c08"
+    }
+  },
+  "namedLoader": {
+    "method": [
+      "Scripts.Base.dll",
+      "",
+      "skillPassiveDatabin",
+      "FindByKey",
+      167552,
+      100684883,
+      88053752
+    ],
+    "rva": "0x53f97f8",
+    "nativeTableId": 126,
+    "copyBytes": 184,
+    "bytesHex": "fd7bbea9f44f01a9fd03009148ad04f0f30300aa217c4093c00f8052e2031faa08e546f900013fd6f40300aac00000b4e00313aae10314aa02178052c9d381950900001400e4006f7f5a00f9608204ad608203ad608202ad608201ad608200ad6002803d9f0200f1f44f41a9e0079f1afd7bc2a8c0035fd6",
+    "sha256": "fa3c80cbef9526b4cffbb1c479ace1ad19365e39f3c291f3cc9938676b23503a",
+    "historicalQualification": "Named metadata method/index plus original instructions close numeric loader126/184. Current native DataMgr126 resident bytes were not compared to packaged candidate table."
+  },
+  "captures": {
+    "resident": {
+      "summary": {
+        "url": "/reference/native-jungle-config/passive-table126/resident/summary.json",
+        "length": 23791,
+        "sha256": "39ec8179941e2faebc9e3cd98f28edaab4d2c6a072f85f5229b1c0551c415c7c"
+      },
+      "artifacts": {
+        "frame-generation-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/frame-generation-end.bin",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450"
+        },
+        "frame-generation.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/frame-generation.bin",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450"
+        },
+        "frame-paused-body48-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/frame-paused-body48-end.bin",
+          "length": 64,
+          "sha256": "d65c003116974f972be7ddf32588e253e572e1c82d9a6535ef387a1bc2fda970"
+        },
+        "frame-paused-body48.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/frame-paused-body48.bin",
+          "length": 64,
+          "sha256": "d65c003116974f972be7ddf32588e253e572e1c82d9a6535ef387a1bc2fda970"
+        },
+        "frame-pointer-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/frame-pointer-end.bin",
+          "length": 16,
+          "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3"
+        },
+        "frame-pointer.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/frame-pointer.bin",
+          "length": 16,
+          "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3"
+        },
+        "full-pair-addendum.json": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/full-pair-addendum.json",
+          "length": 476,
+          "sha256": "1db12d8ef1e7157266b2edfdff1fdba07bbefa8b4d0bd51456a315ff445fd7d3"
+        },
+        "game-desk-static-members-cell-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/game-desk-static-members-cell-end.bin",
+          "length": 8,
+          "sha256": "53df3f7c7798647636ead138055c1e1e690de56cd5aff63aa43f5706a2289613"
+        },
+        "game-desk-static-members-cell.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/game-desk-static-members-cell.bin",
+          "length": 8,
+          "sha256": "53df3f7c7798647636ead138055c1e1e690de56cd5aff63aa43f5706a2289613"
+        },
+        "game-desk-static-members-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/game-desk-static-members-end.bin",
+          "length": 48,
+          "sha256": "06028c7ac99f3c65573aae944f40c68ea28f664f9c5986c0433a6338b64516b3"
+        },
+        "game-desk-static-members.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/game-desk-static-members.bin",
+          "length": 48,
+          "sha256": "06028c7ac99f3c65573aae944f40c68ea28f664f9c5986c0433a6338b64516b3"
+        },
+        "host-cfg-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/host-cfg-end.bin",
+          "length": 4,
+          "sha256": "234f3db4e7f169f0a5e5f0f1f227f564549474dae6748451d5a3359d73e036bc"
+        },
+        "host-cfg.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/host-cfg.bin",
+          "length": 4,
+          "sha256": "234f3db4e7f169f0a5e5f0f1f227f564549474dae6748451d5a3359d73e036bc"
+        },
+        "host-context-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/host-context-end.bin",
+          "length": 8,
+          "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587"
+        },
+        "host-context.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/host-context.bin",
+          "length": 8,
+          "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587"
+        },
+        "host-generation-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/host-generation-end.bin",
+          "length": 4,
+          "sha256": "f9927170cd601e42a3d5e504b3cff17a35625dcb76a42f7cd14904687de6338c"
+        },
+        "host-generation.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/host-generation.bin",
+          "length": 4,
+          "sha256": "f9927170cd601e42a3d5e504b3cff17a35625dcb76a42f7cd14904687de6338c"
+        },
+        "host-handle-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/host-handle-end.bin",
+          "length": 16,
+          "sha256": "373cb66883d1247c98d4c57c4893b29a62c5da367cd21f666c8ac3abb8d521ea"
+        },
+        "host-handle.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/host-handle.bin",
+          "length": 16,
+          "sha256": "373cb66883d1247c98d4c57c4893b29a62c5da367cd21f666c8ac3abb8d521ea"
+        },
+        "host-holder-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/host-holder-end.bin",
+          "length": 8,
+          "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e"
+        },
+        "host-holder.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/host-holder.bin",
+          "length": 8,
+          "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e"
+        },
+        "host-skill-generation-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/host-skill-generation-end.bin",
+          "length": 4,
+          "sha256": "29374cfdd45d8433713bb3252954e48841401c4ee254a651cfffd2287f5360de"
+        },
+        "host-skill-generation.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/host-skill-generation.bin",
+          "length": 4,
+          "sha256": "29374cfdd45d8433713bb3252954e48841401c4ee254a651cfffd2287f5360de"
+        },
+        "host-skill-handle-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/host-skill-handle-end.bin",
+          "length": 16,
+          "sha256": "827676b9bdc8a9d9c9ee66294addc82d03148845f1efc5956f8b59f966063273"
+        },
+        "host-skill-handle.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/host-skill-handle.bin",
+          "length": 16,
+          "sha256": "827676b9bdc8a9d9c9ee66294addc82d03148845f1efc5956f8b59f966063273"
+        },
+        "maps-end.txt": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/maps-end.txt",
+          "length": 546788,
+          "sha256": "ecf2ac70e3305e6c527ad9e82ccf2271dba8f8463270a7f0a8fc3a526d57f3ce"
+        },
+        "maps-start.txt": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/maps-start.txt",
+          "length": 546788,
+          "sha256": "ecf2ac70e3305e6c527ad9e82ccf2271dba8f8463270a7f0a8fc3a526d57f3ce"
+        },
+        "passive-data-wrapper-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/passive-data-wrapper-end.bin",
+          "length": 32,
+          "sha256": "3a7ff8bda3ba1aa49aa6799a22042564d1e6fce7a983b95f0adea388f8e5da1a"
+        },
+        "passive-data-wrapper.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/passive-data-wrapper.bin",
+          "length": 32,
+          "sha256": "3a7ff8bda3ba1aa49aa6799a22042564d1e6fce7a983b95f0adea388f8e5da1a"
+        },
+        "pt-load-addendum.json": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/pt-load-addendum.json",
+          "length": 8364,
+          "sha256": "ac0e33f43ea0170a7996f83d8dade65e28c2cb4b8a5ddfb16cb2a6ef1c139a3d"
+        },
+        "root-alias-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/root-alias-end.bin",
+          "length": 8,
+          "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7"
+        },
+        "root-alias.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/root-alias.bin",
+          "length": 8,
+          "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7"
+        },
+        "root-cell-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/root-cell-end.bin",
+          "length": 8,
+          "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08"
+        },
+        "root-cell.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/root-cell.bin",
+          "length": 8,
+          "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08"
+        },
+        "root-got-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/root-got-end.bin",
+          "length": 8,
+          "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5"
+        },
+        "root-got.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/root-got.bin",
+          "length": 8,
+          "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5"
+        },
+        "slot3-generation-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/slot3-generation-end.bin",
+          "length": 4,
+          "sha256": "f7a05e4e8e6b7f0ab2df7b03ad73ed894377c31b90bfbc5a88f3b5cadd3a760c"
+        },
+        "slot3-generation.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/slot3-generation.bin",
+          "length": 4,
+          "sha256": "f7a05e4e8e6b7f0ab2df7b03ad73ed894377c31b90bfbc5a88f3b5cadd3a760c"
+        },
+        "slot3-handle-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/slot3-handle-end.bin",
+          "length": 16,
+          "sha256": "6c5a9bdc5ed7f270829c241bba4dacb7ffd602fec15cdef3042ac677577630de"
+        },
+        "slot3-handle.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/slot3-handle.bin",
+          "length": 16,
+          "sha256": "6c5a9bdc5ed7f270829c241bba4dacb7ffd602fec15cdef3042ac677577630de"
+        },
+        "source-0x2c48d6c-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/source-0x2c48d6c-end.bin",
+          "length": 64,
+          "sha256": "b9ee1df1ce61586edb8eca6764d7df08bba00313db3452a6fece15b7d9e3a9c2"
+        },
+        "source-0x2c48d6c.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/source-0x2c48d6c.bin",
+          "length": 64,
+          "sha256": "b9ee1df1ce61586edb8eca6764d7df08bba00313db3452a6fece15b7d9e3a9c2"
+        },
+        "source-0x2c48f88-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/source-0x2c48f88-end.bin",
+          "length": 32,
+          "sha256": "26f9bf97dd00da3273523b6e8f420ab9b8315b4f0778fc22a147d86acab6f2a6"
+        },
+        "source-0x2c48f88.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/source-0x2c48f88.bin",
+          "length": 32,
+          "sha256": "26f9bf97dd00da3273523b6e8f420ab9b8315b4f0778fc22a147d86acab6f2a6"
+        },
+        "source-0x2c4971c-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/source-0x2c4971c-end.bin",
+          "length": 64,
+          "sha256": "dd798a400aaddabc3242e3b2f1646fdbeb1f8bb33752aee78c2f5d9c46600700"
+        },
+        "source-0x2c4971c.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/source-0x2c4971c.bin",
+          "length": 64,
+          "sha256": "dd798a400aaddabc3242e3b2f1646fdbeb1f8bb33752aee78c2f5d9c46600700"
+        },
+        "source-0x2d272a8-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/source-0x2d272a8-end.bin",
+          "length": 32,
+          "sha256": "a4dce1b173b128c59c3b596cd76c2ad4b829574fe996e7a6aca23bda2a955e8d"
+        },
+        "source-0x2d272a8.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/source-0x2d272a8.bin",
+          "length": 32,
+          "sha256": "a4dce1b173b128c59c3b596cd76c2ad4b829574fe996e7a6aca23bda2a955e8d"
+        },
+        "summary.json": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/summary.json",
+          "length": 23791,
+          "sha256": "39ec8179941e2faebc9e3cd98f28edaab4d2c6a072f85f5229b1c0551c415c7c"
+        },
+        "table126-header-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-header-end.bin",
+          "length": 224,
+          "sha256": "b573035deccedb59d03cb9d1686107814e4ce461b7671c3ab5bfdd3819f9a527"
+        },
+        "table126-header.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-header.bin",
+          "length": 224,
+          "sha256": "b573035deccedb59d03cb9d1686107814e4ce461b7671c3ab5bfdd3819f9a527"
+        },
+        "table126-raw-chunk-0-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-0-end.bin",
+          "length": 65536,
+          "sha256": "e1afe5794167569c4677de5d0e9cc10cf824ec6c51329b6207d4df2d674e7f10"
+        },
+        "table126-raw-chunk-0.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-0.bin",
+          "length": 65536,
+          "sha256": "e1afe5794167569c4677de5d0e9cc10cf824ec6c51329b6207d4df2d674e7f10"
+        },
+        "table126-raw-chunk-131072-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-131072-end.bin",
+          "length": 65536,
+          "sha256": "7b69bbe792a5e943a66d5528867b1362144f47b407720224f8deaea294f05360"
+        },
+        "table126-raw-chunk-131072.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-131072.bin",
+          "length": 65536,
+          "sha256": "7b69bbe792a5e943a66d5528867b1362144f47b407720224f8deaea294f05360"
+        },
+        "table126-raw-chunk-196608-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-196608-end.bin",
+          "length": 65536,
+          "sha256": "9e6023f90fdbef4e69a1cb2b11799257d93626aa58070d5618ac290ab39971e7"
+        },
+        "table126-raw-chunk-196608.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-196608.bin",
+          "length": 65536,
+          "sha256": "9e6023f90fdbef4e69a1cb2b11799257d93626aa58070d5618ac290ab39971e7"
+        },
+        "table126-raw-chunk-262144-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-262144-end.bin",
+          "length": 65536,
+          "sha256": "ca1c4c92bf4497376ec3ac71ab8770b105a3d6007bbc3d91f2a02bd9e8a3878d"
+        },
+        "table126-raw-chunk-262144.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-262144.bin",
+          "length": 65536,
+          "sha256": "ca1c4c92bf4497376ec3ac71ab8770b105a3d6007bbc3d91f2a02bd9e8a3878d"
+        },
+        "table126-raw-chunk-327680-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-327680-end.bin",
+          "length": 65536,
+          "sha256": "9b8118556b92cecf4c4806b6db74ecbe6959307f3c87c16ac4e95a894309efd4"
+        },
+        "table126-raw-chunk-327680.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-327680.bin",
+          "length": 65536,
+          "sha256": "9b8118556b92cecf4c4806b6db74ecbe6959307f3c87c16ac4e95a894309efd4"
+        },
+        "table126-raw-chunk-393216-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-393216-end.bin",
+          "length": 48604,
+          "sha256": "dd2e00d28543dee134881683f1115d31ae6841fe4c4c7d55fc2f084fcc087ec0"
+        },
+        "table126-raw-chunk-393216.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-393216.bin",
+          "length": 48604,
+          "sha256": "dd2e00d28543dee134881683f1115d31ae6841fe4c4c7d55fc2f084fcc087ec0"
+        },
+        "table126-raw-chunk-65536-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-65536-end.bin",
+          "length": 65536,
+          "sha256": "e6d6bac34558ba7b4915b5d3bcd2a85ee5ca7598169615a5862c85ab79bf98f3"
+        },
+        "table126-raw-chunk-65536.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-65536.bin",
+          "length": 65536,
+          "sha256": "e6d6bac34558ba7b4915b5d3bcd2a85ee5ca7598169615a5862c85ab79bf98f3"
+        },
+        "table126-raw-full-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-full-end.bin",
+          "length": 441820,
+          "sha256": "771a61c90305f1e92ab12754692ba57c37433ab9369411d35b38a5ea85c7d3ec"
+        },
+        "table126-raw-full.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-full.bin",
+          "length": 441820,
+          "sha256": "771a61c90305f1e92ab12754692ba57c37433ab9369411d35b38a5ea85c7d3ec"
+        },
+        "table126-raw-header152-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-header152-end.bin",
+          "length": 152,
+          "sha256": "69809e049ae0b4d090c9fb2d55e75120792dce5133731a746b1dafe3791cd65b"
+        },
+        "table126-raw-header152.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-header152.bin",
+          "length": 152,
+          "sha256": "69809e049ae0b4d090c9fb2d55e75120792dce5133731a746b1dafe3791cd65b"
+        },
+        "table126-route-source-0x2f46944-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-route-source-0x2f46944-end.bin",
+          "length": 96,
+          "sha256": "f289c0de0d3c14bf6f0cbde93b09453f8f756f5255673140ffb987da685c7c9e"
+        },
+        "table126-route-source-0x2f46944.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-route-source-0x2f46944.bin",
+          "length": 96,
+          "sha256": "f289c0de0d3c14bf6f0cbde93b09453f8f756f5255673140ffb987da685c7c9e"
+        },
+        "table126-route-source-0x409c5a4-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-route-source-0x409c5a4-end.bin",
+          "length": 96,
+          "sha256": "e3a08a646a690871ebb585c3c0e98f410d9cd1eb3d340b9ca26e03e20ed714d7"
+        },
+        "table126-route-source-0x409c5a4.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-route-source-0x409c5a4.bin",
+          "length": 96,
+          "sha256": "e3a08a646a690871ebb585c3c0e98f410d9cd1eb3d340b9ca26e03e20ed714d7"
+        },
+        "table126-selected50028-row-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-selected50028-row-end.bin",
+          "length": 184,
+          "sha256": "23dd000d2ca4b4815b3f5333184fb781654051c2c7d94966f480232ecda8c88c"
+        },
+        "table126-selected50028-row.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/resident/table126-selected50028-row.bin",
+          "length": 184,
+          "sha256": "23dd000d2ca4b4815b3f5333184fb781654051c2c7d94966f480232ecda8c88c"
+        }
+      }
+    },
+    "registration": {
+      "summary": {
+        "url": "/reference/native-jungle-config/passive-table126/registration/summary.json",
+        "length": 23335,
+        "sha256": "c8e3ea15ea59015ca376be27bcdf654834cde075fe0f762a6355f0d566c6de10"
+      },
+      "artifacts": {
+        "ResSkillPassiveCfgInfo-field-offsets24-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/ResSkillPassiveCfgInfo-field-offsets24-end.bin",
+          "length": 96,
+          "sha256": "9c58ba374410f77f95624f002c276b0e0482a0ad3b77942c2dc544a84be91f05"
+        },
+        "ResSkillPassiveCfgInfo-field-offsets24.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/ResSkillPassiveCfgInfo-field-offsets24.bin",
+          "length": 96,
+          "sha256": "9c58ba374410f77f95624f002c276b0e0482a0ad3b77942c2dc544a84be91f05"
+        },
+        "frame-generation-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/frame-generation-end.bin",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450"
+        },
+        "frame-generation.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/frame-generation.bin",
+          "length": 4,
+          "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450"
+        },
+        "frame-paused-body48-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/frame-paused-body48-end.bin",
+          "length": 64,
+          "sha256": "d65c003116974f972be7ddf32588e253e572e1c82d9a6535ef387a1bc2fda970"
+        },
+        "frame-paused-body48.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/frame-paused-body48.bin",
+          "length": 64,
+          "sha256": "d65c003116974f972be7ddf32588e253e572e1c82d9a6535ef387a1bc2fda970"
+        },
+        "frame-pointer-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/frame-pointer-end.bin",
+          "length": 16,
+          "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3"
+        },
+        "frame-pointer.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/frame-pointer.bin",
+          "length": 16,
+          "sha256": "edeb9c68c216f5a761a919f1ff4f7d496b96caf745b7a9db161208ce6a1a16f3"
+        },
+        "host-cfg-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/host-cfg-end.bin",
+          "length": 4,
+          "sha256": "234f3db4e7f169f0a5e5f0f1f227f564549474dae6748451d5a3359d73e036bc"
+        },
+        "host-cfg.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/host-cfg.bin",
+          "length": 4,
+          "sha256": "234f3db4e7f169f0a5e5f0f1f227f564549474dae6748451d5a3359d73e036bc"
+        },
+        "host-context-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/host-context-end.bin",
+          "length": 8,
+          "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587"
+        },
+        "host-context.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/host-context.bin",
+          "length": 8,
+          "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587"
+        },
+        "host-generation-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/host-generation-end.bin",
+          "length": 4,
+          "sha256": "f9927170cd601e42a3d5e504b3cff17a35625dcb76a42f7cd14904687de6338c"
+        },
+        "host-generation.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/host-generation.bin",
+          "length": 4,
+          "sha256": "f9927170cd601e42a3d5e504b3cff17a35625dcb76a42f7cd14904687de6338c"
+        },
+        "host-handle-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/host-handle-end.bin",
+          "length": 16,
+          "sha256": "373cb66883d1247c98d4c57c4893b29a62c5da367cd21f666c8ac3abb8d521ea"
+        },
+        "host-handle.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/host-handle.bin",
+          "length": 16,
+          "sha256": "373cb66883d1247c98d4c57c4893b29a62c5da367cd21f666c8ac3abb8d521ea"
+        },
+        "host-holder-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/host-holder-end.bin",
+          "length": 8,
+          "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e"
+        },
+        "host-holder.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/host-holder.bin",
+          "length": 8,
+          "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e"
+        },
+        "host-skill-generation-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/host-skill-generation-end.bin",
+          "length": 4,
+          "sha256": "29374cfdd45d8433713bb3252954e48841401c4ee254a651cfffd2287f5360de"
+        },
+        "host-skill-generation.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/host-skill-generation.bin",
+          "length": 4,
+          "sha256": "29374cfdd45d8433713bb3252954e48841401c4ee254a651cfffd2287f5360de"
+        },
+        "host-skill-handle-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/host-skill-handle-end.bin",
+          "length": 16,
+          "sha256": "827676b9bdc8a9d9c9ee66294addc82d03148845f1efc5956f8b59f966063273"
+        },
+        "host-skill-handle.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/host-skill-handle.bin",
+          "length": 16,
+          "sha256": "827676b9bdc8a9d9c9ee66294addc82d03148845f1efc5956f8b59f966063273"
+        },
+        "il-code-registration-installed-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/il-code-registration-installed-end.bin",
+          "length": 8,
+          "sha256": "6c4386e0d4d299cbff0030bd215c6f78bc5e479fa63b0391d6ba5cf78d603143"
+        },
+        "il-code-registration-installed.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/il-code-registration-installed.bin",
+          "length": 8,
+          "sha256": "6c4386e0d4d299cbff0030bd215c6f78bc5e479fa63b0391d6ba5cf78d603143"
+        },
+        "il-codegen-callback-slot-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/il-codegen-callback-slot-end.bin",
+          "length": 8,
+          "sha256": "ed97d60a4fe8013a493fd293227b1bb95eb592e564ebcc24bc61eafc6c328b62"
+        },
+        "il-codegen-callback-slot.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/il-codegen-callback-slot.bin",
+          "length": 8,
+          "sha256": "ed97d60a4fe8013a493fd293227b1bb95eb592e564ebcc24bc61eafc6c328b62"
+        },
+        "il-field-offset-pointer-index13302-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/il-field-offset-pointer-index13302-end.bin",
+          "length": 8,
+          "sha256": "bdeb00102e3517225ab6a9d715517dc7772153b9f33c1f51b73ed9d2f1b244c4"
+        },
+        "il-field-offset-pointer-index13302.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/il-field-offset-pointer-index13302.bin",
+          "length": 8,
+          "sha256": "bdeb00102e3517225ab6a9d715517dc7772153b9f33c1f51b73ed9d2f1b244c4"
+        },
+        "il-metadata-registration-installed-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/il-metadata-registration-installed-end.bin",
+          "length": 8,
+          "sha256": "3a2d557161fdcb2e9d308d0140cb259a712667e292055c4483cd3eab50563815"
+        },
+        "il-metadata-registration-installed.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/il-metadata-registration-installed.bin",
+          "length": 8,
+          "sha256": "3a2d557161fdcb2e9d308d0140cb259a712667e292055c4483cd3eab50563815"
+        },
+        "il-registration-fields-c0-f8-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/il-registration-fields-c0-f8-end.bin",
+          "length": 56,
+          "sha256": "be948171c8a3044873f7a45b9108aff64f747c5bd769eb89592cc658e4d14a8f"
+        },
+        "il-registration-fields-c0-f8.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/il-registration-fields-c0-f8.bin",
+          "length": 56,
+          "sha256": "be948171c8a3044873f7a45b9108aff64f747c5bd769eb89592cc658e4d14a8f"
+        },
+        "il-secondary-metadata-registration-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/il-secondary-metadata-registration-end.bin",
+          "length": 8,
+          "sha256": "3a2d557161fdcb2e9d308d0140cb259a712667e292055c4483cd3eab50563815"
+        },
+        "il-secondary-metadata-registration.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/il-secondary-metadata-registration.bin",
+          "length": 8,
+          "sha256": "3a2d557161fdcb2e9d308d0140cb259a712667e292055c4483cd3eab50563815"
+        },
+        "il-source-0x3cbd264-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/il-source-0x3cbd264-end.bin",
+          "length": 60,
+          "sha256": "747f850836cff297b155b28d4b17b317a0ce83e189fde7235c1c393aa46b3f35"
+        },
+        "il-source-0x3cbd264.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/il-source-0x3cbd264.bin",
+          "length": 60,
+          "sha256": "747f850836cff297b155b28d4b17b317a0ce83e189fde7235c1c393aa46b3f35"
+        },
+        "il-source-0x53f97f8-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/il-source-0x53f97f8-end.bin",
+          "length": 120,
+          "sha256": "fa3c80cbef9526b4cffbb1c479ace1ad19365e39f3c291f3cc9938676b23503a"
+        },
+        "il-source-0x53f97f8.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/il-source-0x53f97f8.bin",
+          "length": 120,
+          "sha256": "fa3c80cbef9526b4cffbb1c479ace1ad19365e39f3c291f3cc9938676b23503a"
+        },
+        "maps-end.txt": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/maps-end.txt",
+          "length": 546788,
+          "sha256": "6ec0e715ba1cf2ac4b50a0e3e6841d1759cdbe3ec19da742c524e02f653683fb"
+        },
+        "maps-start.txt": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/maps-start.txt",
+          "length": 546788,
+          "sha256": "6ec0e715ba1cf2ac4b50a0e3e6841d1759cdbe3ec19da742c524e02f653683fb"
+        },
+        "pt-load-addendum.json": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/pt-load-addendum.json",
+          "length": 11300,
+          "sha256": "c0e6d824c980d3f2e54dcd01d996fad6fcc0e482bfc13a4440c9656f05f5b12d"
+        },
+        "root-alias-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/root-alias-end.bin",
+          "length": 8,
+          "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7"
+        },
+        "root-alias.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/root-alias.bin",
+          "length": 8,
+          "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7"
+        },
+        "root-cell-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/root-cell-end.bin",
+          "length": 8,
+          "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08"
+        },
+        "root-cell.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/root-cell.bin",
+          "length": 8,
+          "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08"
+        },
+        "root-got-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/root-got-end.bin",
+          "length": 8,
+          "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5"
+        },
+        "root-got.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/root-got.bin",
+          "length": 8,
+          "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5"
+        },
+        "slot3-generation-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/slot3-generation-end.bin",
+          "length": 4,
+          "sha256": "f7a05e4e8e6b7f0ab2df7b03ad73ed894377c31b90bfbc5a88f3b5cadd3a760c"
+        },
+        "slot3-generation.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/slot3-generation.bin",
+          "length": 4,
+          "sha256": "f7a05e4e8e6b7f0ab2df7b03ad73ed894377c31b90bfbc5a88f3b5cadd3a760c"
+        },
+        "slot3-handle-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/slot3-handle-end.bin",
+          "length": 16,
+          "sha256": "6c5a9bdc5ed7f270829c241bba4dacb7ffd602fec15cdef3042ac677577630de"
+        },
+        "slot3-handle.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/slot3-handle.bin",
+          "length": 16,
+          "sha256": "6c5a9bdc5ed7f270829c241bba4dacb7ffd602fec15cdef3042ac677577630de"
+        },
+        "source-0x2c48d6c-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/source-0x2c48d6c-end.bin",
+          "length": 64,
+          "sha256": "b9ee1df1ce61586edb8eca6764d7df08bba00313db3452a6fece15b7d9e3a9c2"
+        },
+        "source-0x2c48d6c.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/source-0x2c48d6c.bin",
+          "length": 64,
+          "sha256": "b9ee1df1ce61586edb8eca6764d7df08bba00313db3452a6fece15b7d9e3a9c2"
+        },
+        "source-0x2c48f88-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/source-0x2c48f88-end.bin",
+          "length": 32,
+          "sha256": "26f9bf97dd00da3273523b6e8f420ab9b8315b4f0778fc22a147d86acab6f2a6"
+        },
+        "source-0x2c48f88.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/source-0x2c48f88.bin",
+          "length": 32,
+          "sha256": "26f9bf97dd00da3273523b6e8f420ab9b8315b4f0778fc22a147d86acab6f2a6"
+        },
+        "source-0x2c4971c-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/source-0x2c4971c-end.bin",
+          "length": 64,
+          "sha256": "dd798a400aaddabc3242e3b2f1646fdbeb1f8bb33752aee78c2f5d9c46600700"
+        },
+        "source-0x2c4971c.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/source-0x2c4971c.bin",
+          "length": 64,
+          "sha256": "dd798a400aaddabc3242e3b2f1646fdbeb1f8bb33752aee78c2f5d9c46600700"
+        },
+        "source-0x2d272a8-end.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/source-0x2d272a8-end.bin",
+          "length": 32,
+          "sha256": "a4dce1b173b128c59c3b596cd76c2ad4b829574fe996e7a6aca23bda2a955e8d"
+        },
+        "source-0x2d272a8.bin": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/source-0x2d272a8.bin",
+          "length": 32,
+          "sha256": "a4dce1b173b128c59c3b596cd76c2ad4b829574fe996e7a6aca23bda2a955e8d"
+        },
+        "summary.json": {
+          "url": "/reference/native-jungle-config/passive-table126/registration/summary.json",
+          "length": 23335,
+          "sha256": "c8e3ea15ea59015ca376be27bcdf654834cde075fe0f762a6355f0d566c6de10"
+        }
+      }
+    }
+  },
+  "table": {
+    "nativeId": 126,
+    "sourceKey": "cc02015efe411ace",
+    "length": 441820,
+    "sha256": "771a61c90305f1e92ab12754692ba57c37433ab9369411d35b38a5ea85c7d3ec",
+    "rowCount": 1657,
+    "stride": 184,
+    "headerBytes": 152,
+    "chunks": [
+      {
+        "offset": 0,
+        "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-0.bin",
+        "length": 65536,
+        "sha256": "e1afe5794167569c4677de5d0e9cc10cf824ec6c51329b6207d4df2d674e7f10"
+      },
+      {
+        "offset": 65536,
+        "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-65536.bin",
+        "length": 65536,
+        "sha256": "e6d6bac34558ba7b4915b5d3bcd2a85ee5ca7598169615a5862c85ab79bf98f3"
+      },
+      {
+        "offset": 131072,
+        "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-131072.bin",
+        "length": 65536,
+        "sha256": "7b69bbe792a5e943a66d5528867b1362144f47b407720224f8deaea294f05360"
+      },
+      {
+        "offset": 196608,
+        "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-196608.bin",
+        "length": 65536,
+        "sha256": "9e6023f90fdbef4e69a1cb2b11799257d93626aa58070d5618ac290ab39971e7"
+      },
+      {
+        "offset": 262144,
+        "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-262144.bin",
+        "length": 65536,
+        "sha256": "ca1c4c92bf4497376ec3ac71ab8770b105a3d6007bbc3d91f2a02bd9e8a3878d"
+      },
+      {
+        "offset": 327680,
+        "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-327680.bin",
+        "length": 65536,
+        "sha256": "9b8118556b92cecf4c4806b6db74ecbe6959307f3c87c16ac4e95a894309efd4"
+      },
+      {
+        "offset": 393216,
+        "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-chunk-393216.bin",
+        "length": 48604,
+        "sha256": "dd2e00d28543dee134881683f1115d31ae6841fe4c4c7d55fc2f084fcc087ec0"
+      }
+    ],
+    "wholeStart": {
+      "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-full.bin",
+      "length": 441820,
+      "sha256": "771a61c90305f1e92ab12754692ba57c37433ab9369411d35b38a5ea85c7d3ec"
+    },
+    "wholeEnd": {
+      "url": "/reference/native-jungle-config/passive-table126/resident/table126-raw-full-end.bin",
+      "length": 441820,
+      "sha256": "771a61c90305f1e92ab12754692ba57c37433ab9369411d35b38a5ea85c7d3ec"
+    },
+    "selectedPublicFallbackOnly": true
+  },
+  "metadata": {
+    "sha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+    "typeDefinitionIndex": 13302,
+    "fieldStart": 69854,
+    "fieldCountIncludingConstant": 24,
+    "parts": {
+      "typedef13302": {
+        "url": "/reference/native-jungle-config/passive-table126/typedef13302.bin",
+        "sourceOffset": 46868096,
+        "length": 88,
+        "sha256": "191f61bb35adeb06d7f3246a71ffd409e14e1534d9634e6565141a4a5befeb4d"
+      },
+      "fields69854-69877": {
+        "url": "/reference/native-jungle-config/passive-table126/fields69854-69877.bin",
+        "sourceOffset": 38066076,
+        "length": 288,
+        "sha256": "05fa41546fbb3ec8534d657244ea1d8afd6e8f2498df014148e76eb187862eb8"
+      }
+    },
+    "fields": [
+      {
+        "metadataFieldIndex": 69854,
+        "name": "astPassiveConditon_length",
+        "metadataTypeIndex": 72073,
+        "token": "0x40030bf",
+        "registeredOffset": 0,
+        "nameStringIndex": 2303100,
+        "nameSourceOffset": 5965588,
+        "nameBytesHex": "61737450617373697665436f6e6469746f6e5f6c656e67746800",
+        "nameSha256": "62db3c0cdd8566376157199e68a1baba4807935e4549e2d43076d28270e3c934",
+        "role": "Static constant; excluded from serialized-instance offset comparison."
+      },
+      {
+        "metadataFieldIndex": 69855,
+        "name": "iCfgID",
+        "metadataTypeIndex": 72048,
+        "token": "0x40030c0",
+        "registeredOffset": 8,
+        "nameStringIndex": 2284081,
+        "nameSourceOffset": 5946569,
+        "nameBytesHex": "69436667494400",
+        "nameSha256": "579edca06910779ed9faf0479fdc937016d82eecb12815b74de0c5066d343a8e",
+        "serializedOffset": 0
+      },
+      {
+        "metadataFieldIndex": 69856,
+        "name": "iCoolDown",
+        "metadataTypeIndex": 72048,
+        "token": "0x40030c1",
+        "registeredOffset": 12,
+        "nameStringIndex": 2295963,
+        "nameSourceOffset": 5958451,
+        "nameBytesHex": "69436f6f6c446f776e00",
+        "nameSha256": "22f6eced3e4efef5b728935efbfffdd91993e440285aee71fe564d1f4e53baa2",
+        "serializedOffset": 4
+      },
+      {
+        "metadataFieldIndex": 69857,
+        "name": "bShowAsElite",
+        "metadataTypeIndex": 39679,
+        "token": "0x40030c2",
+        "registeredOffset": 16,
+        "nameStringIndex": 2303126,
+        "nameSourceOffset": 5965614,
+        "nameBytesHex": "6253686f774173456c69746500",
+        "nameSha256": "9224f459b2ffc4776abc82429b3a3012577c3b7202d91a237b931fe4791e0589",
+        "serializedOffset": 8
+      },
+      {
+        "metadataFieldIndex": 69858,
+        "name": "iSkillType",
+        "metadataTypeIndex": 72048,
+        "token": "0x40030c3",
+        "registeredOffset": 20,
+        "nameStringIndex": 2303139,
+        "nameSourceOffset": 5965627,
+        "nameBytesHex": "69536b696c6c5479706500",
+        "nameSha256": "c74ba041e44f7a280eb7d785bebefe89300a80476c4bbaa2f9469f47b5e14497",
+        "serializedOffset": 12
+      },
+      {
+        "metadataFieldIndex": 69859,
+        "name": "strIdPassiveName",
+        "metadataTypeIndex": 90004,
+        "token": "0x40030c4",
+        "registeredOffset": 24,
+        "nameStringIndex": 2303150,
+        "nameSourceOffset": 5965638,
+        "nameBytesHex": "7374724964506173736976654e616d6500",
+        "nameSha256": "365e6422bf55e1424a47d28952dde67242d736bf74342ed3e92a679be8d1e871",
+        "serializedOffset": 16
+      },
+      {
+        "metadataFieldIndex": 69860,
+        "name": "strIdPassiveDesc",
+        "metadataTypeIndex": 90004,
+        "token": "0x40030c5",
+        "registeredOffset": 32,
+        "nameStringIndex": 2303167,
+        "nameSourceOffset": 5965655,
+        "nameBytesHex": "7374724964506173736976654465736300",
+        "nameSha256": "411ffcacd89de542fb3c289ba6338243b66288c870cd4ed7e8b4197d2dcd0d93",
+        "serializedOffset": 24
+      },
+      {
+        "metadataFieldIndex": 69861,
+        "name": "strIdActionName",
+        "metadataTypeIndex": 90004,
+        "token": "0x40030c6",
+        "registeredOffset": 40,
+        "nameStringIndex": 2302670,
+        "nameSourceOffset": 5965158,
+        "nameBytesHex": "7374724964416374696f6e4e616d6500",
+        "nameSha256": "d9dd1112fcc25fed8ea4ab2dd89474c17837bc7f0d7a07979d7c3cd65be247e7",
+        "serializedOffset": 32
+      },
+      {
+        "metadataFieldIndex": 69862,
+        "name": "dwPassiveEventType",
+        "metadataTypeIndex": 92931,
+        "token": "0x40030c7",
+        "registeredOffset": 48,
+        "nameStringIndex": 2303184,
+        "nameSourceOffset": 5965672,
+        "nameBytesHex": "6477506173736976654576656e745479706500",
+        "nameSha256": "5235b664e78059f42ba11faf0b5aa11d2c0eff5ffbb819804d5b046d80cc8e9e",
+        "serializedOffset": 40
+      },
+      {
+        "metadataFieldIndex": 69863,
+        "name": "iPassiveEventParam1",
+        "metadataTypeIndex": 72048,
+        "token": "0x40030c8",
+        "registeredOffset": 52,
+        "nameStringIndex": 2303203,
+        "nameSourceOffset": 5965691,
+        "nameBytesHex": "69506173736976654576656e74506172616d3100",
+        "nameSha256": "b19089d6cfc4071be0a911198a029633c7a7cceb5292bcbee05fe16bfc2cf3d2",
+        "serializedOffset": 44
+      },
+      {
+        "metadataFieldIndex": 69864,
+        "name": "iPassiveEventParam2",
+        "metadataTypeIndex": 72048,
+        "token": "0x40030c9",
+        "registeredOffset": 56,
+        "nameStringIndex": 2303223,
+        "nameSourceOffset": 5965711,
+        "nameBytesHex": "69506173736976654576656e74506172616d3200",
+        "nameSha256": "49c0c973f993bce70b80981eece5918a131b61e1ef1f86f527b09ca2e521a811",
+        "serializedOffset": 48
+      },
+      {
+        "metadataFieldIndex": 69865,
+        "name": "iPassiveEventParam3",
+        "metadataTypeIndex": 72048,
+        "token": "0x40030ca",
+        "registeredOffset": 60,
+        "nameStringIndex": 2303243,
+        "nameSourceOffset": 5965731,
+        "nameBytesHex": "69506173736976654576656e74506172616d3300",
+        "nameSha256": "24d664745fbe1ff727da20ca9cd79e0a68f6b51263b124b9c9877f045866cc48",
+        "serializedOffset": 52
+      },
+      {
+        "metadataFieldIndex": 69866,
+        "name": "iPassiveEventParam4",
+        "metadataTypeIndex": 72048,
+        "token": "0x40030cb",
+        "registeredOffset": 64,
+        "nameStringIndex": 2303263,
+        "nameSourceOffset": 5965751,
+        "nameBytesHex": "69506173736976654576656e74506172616d3400",
+        "nameSha256": "69ebca94cce1eaaa9671fb587141c8c0a062629d4afbf579e54538cc7095874c",
+        "serializedOffset": 56
+      },
+      {
+        "metadataFieldIndex": 69867,
+        "name": "iPassiveEventParam5",
+        "metadataTypeIndex": 72048,
+        "token": "0x40030cc",
+        "registeredOffset": 68,
+        "nameStringIndex": 2303283,
+        "nameSourceOffset": 5965771,
+        "nameBytesHex": "69506173736976654576656e74506172616d3500",
+        "nameSha256": "d0dd2d8866f71293f964c1e4a5c9d6f5815ceb16f7a5a4d4ddfacf8dfb246958",
+        "serializedOffset": 60
+      },
+      {
+        "metadataFieldIndex": 69868,
+        "name": "iPassiveEventParam6",
+        "metadataTypeIndex": 72048,
+        "token": "0x40030cd",
+        "registeredOffset": 72,
+        "nameStringIndex": 2303303,
+        "nameSourceOffset": 5965791,
+        "nameBytesHex": "69506173736976654576656e74506172616d3600",
+        "nameSha256": "118c43f54eaf9c1dfbf178d9a96d5523f9f4e6ded1396c17f5098b3b95273cef",
+        "serializedOffset": 64
+      },
+      {
+        "metadataFieldIndex": 69869,
+        "name": "iPassiveEventParam7",
+        "metadataTypeIndex": 72048,
+        "token": "0x40030ce",
+        "registeredOffset": 76,
+        "nameStringIndex": 2303323,
+        "nameSourceOffset": 5965811,
+        "nameBytesHex": "69506173736976654576656e74506172616d3700",
+        "nameSha256": "d28697ca777bb7cd5b15b4d91ce762f24d695f571b25c909a61341d28e633eee",
+        "serializedOffset": 68
+      },
+      {
+        "metadataFieldIndex": 69870,
+        "name": "bPassiveConditonMode",
+        "metadataTypeIndex": 39679,
+        "token": "0x40030cf",
+        "registeredOffset": 80,
+        "nameStringIndex": 2303343,
+        "nameSourceOffset": 5965831,
+        "nameBytesHex": "6250617373697665436f6e6469746f6e4d6f646500",
+        "nameSha256": "a0e705e513bbfb68795e15402e001e450a6cf2007403cb69c614971b6b3912a9",
+        "serializedOffset": 72
+      },
+      {
+        "metadataFieldIndex": 69871,
+        "name": "astPassiveConditon_bytes",
+        "metadataTypeIndex": 118500,
+        "token": "0x40030d0",
+        "registeredOffset": 84,
+        "nameStringIndex": 2303364,
+        "nameSourceOffset": 5965852,
+        "nameBytesHex": "61737450617373697665436f6e6469746f6e5f627974657300",
+        "nameSha256": "6b6845bbe89dc692c46109a0557ca569fa6b11e58f91dfc59468c69088633b34",
+        "serializedOffset": 76
+      },
+      {
+        "metadataFieldIndex": 69872,
+        "name": "bAgeImmeExcute",
+        "metadataTypeIndex": 39679,
+        "token": "0x40030d1",
+        "registeredOffset": 172,
+        "nameStringIndex": 2297031,
+        "nameSourceOffset": 5959519,
+        "nameBytesHex": "62416765496d6d6545786375746500",
+        "nameSha256": "b135bc2b2b7248c6524321fd1e06c995418141628570385e0dc8627c62c84d52",
+        "serializedOffset": 164
+      },
+      {
+        "metadataFieldIndex": 69873,
+        "name": "bPassiveExposing",
+        "metadataTypeIndex": 39679,
+        "token": "0x40030d2",
+        "registeredOffset": 173,
+        "nameStringIndex": 2303389,
+        "nameSourceOffset": 5965877,
+        "nameBytesHex": "62506173736976654578706f73696e6700",
+        "nameSha256": "432186f12314805ed73b5bbf9c212285ff21b466ff839f7717bd32ad8c81c738",
+        "serializedOffset": 165
+      },
+      {
+        "metadataFieldIndex": 69874,
+        "name": "bNotResetCondition",
+        "metadataTypeIndex": 39679,
+        "token": "0x40030d3",
+        "registeredOffset": 174,
+        "nameStringIndex": 2303406,
+        "nameSourceOffset": 5965894,
+        "nameBytesHex": "624e6f745265736574436f6e646974696f6e00",
+        "nameSha256": "389b57b237e9408fcd10ab62bc11fbece6d7c8bdcbd1edfe55db0d710da6ebbc",
+        "serializedOffset": 166
+      },
+      {
+        "metadataFieldIndex": 69875,
+        "name": "strIdPassiveAffix",
+        "metadataTypeIndex": 90004,
+        "token": "0x40030d4",
+        "registeredOffset": 176,
+        "nameStringIndex": 2303425,
+        "nameSourceOffset": 5965913,
+        "nameBytesHex": "737472496450617373697665416666697800",
+        "nameSha256": "0ba2fc2d76ecee17fe35ca9981d8e5aa2cb1aedf8df654599e551f8a9ea64f6e",
+        "serializedOffset": 168
+      },
+      {
+        "metadataFieldIndex": 69876,
+        "name": "dwBindSkinID",
+        "metadataTypeIndex": 92931,
+        "token": "0x40030d5",
+        "registeredOffset": 184,
+        "nameStringIndex": 2303443,
+        "nameSourceOffset": 5965931,
+        "nameBytesHex": "647742696e64536b696e494400",
+        "nameSha256": "04dc466f7c0882ff51a7c09dd1397cbcc0e29930ea0edf3631505e76f6a887c8",
+        "serializedOffset": 176
+      },
+      {
+        "metadataFieldIndex": 69877,
+        "name": "dwTogetherUpdateGroupID",
+        "metadataTypeIndex": 92931,
+        "token": "0x40030d6",
+        "registeredOffset": 188,
+        "nameStringIndex": 2303456,
+        "nameSourceOffset": 5965944,
+        "nameBytesHex": "6477546f67657468657255706461746547726f7570494400",
+        "nameSha256": "1993a7b31a94e5b0843947c9887d05d4580845297b538f5769ee4048152d4d44",
+        "serializedOffset": 180
+      }
+    ],
+    "registeredInstanceToSerializedOffsetBias": 8,
+    "nativeFieldTypesFollowed": false
+  },
+  "passive50028": {
+    "id": 50028,
+    "rowIndex": 261,
+    "rowOffset": 48176,
+    "rowSha256": "23dd000d2ca4b4815b3f5333184fb781654051c2c7d94966f480232ecda8c88c",
+    "cooldownRaw": 0,
+    "eventType": 1,
+    "eventParams": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "conditionMode": 0,
+    "conditionBytesHex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "ageImmediateRaw": 1,
+    "passiveExposingRaw": 0,
+    "notResetConditionRaw": 0,
+    "sharingGroupId": 0,
+    "actionStaticStringIdHex": "0x1402d00ee4c03c1",
+    "actionDictionaryOffset": 327860,
+    "actionPath": "Prefab_Characters/Prefab_Hero/commonresource/R0"
+  },
+  "limits": [
+    "No current monster-owned passive context or current installation was sampled.",
+    "The observed public wrapper has null override10/flag18zero. Mode-specific per-lookup overrides remain external.",
+    "Registered offsets establish field positions, not native type-pointer/enum semantics or final consumer behavior.",
+    "Action construction, rate, event delivery, born control, actual query/collision gating and removal require their separate consumers.",
+    "The earlier born-program proof is retained byte-for-byte with its historical candidate wording; this addendum resolves only source/table/offset identity."
+  ]
+}

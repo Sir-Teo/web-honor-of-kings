@@ -1,0 +1,2273 @@
+{
+  "schemaVersion": 1,
+  "sourceVersion": "12.1.1.6",
+  "scope": "Typed original named bTowerWarmerAlways\u2192nativee4 plus selected kind1 authored map flags and prepared true-context counter target-change; not whole native mode/counter lifecycle",
+  "dependencies": [
+    {
+      "url": "/reference/native-camera/level-table-policy.json",
+      "sha256": "ada7b2ad0fe9a598d4a2f1a4534214799bacdd448d2c2f665440eb17cf269626"
+    },
+    {
+      "url": "/reference/native-combat/structure-counter-lifecycle.json",
+      "sha256": "86031566a9a447f5e12a432ffff777c3f80635ad08a05d42e16f43506c7b8954"
+    },
+    {
+      "url": "/reference/native-combat/structure-counter-config.json",
+      "sha256": "09d24147b4be59f01074cc5eff63f1a3c9f04584453e5a7e0a842263c98b42e3"
+    }
+  ],
+  "capture": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/structure-context-flags-1028-c/schemas.json",
+    "sha256": "dcac395046cfe6e963d55d1501d22ab2c13bd688a9a9e412ff15bedd35b60f39",
+    "allUsedBytesStable": true,
+    "registeredGameplayFields": [
+      {
+        "name": "wOriginalGoldCoinInBattle",
+        "rawOffset": 0,
+        "registeredOffset": 8
+      },
+      {
+        "name": "bIsOpenExpCompensate",
+        "rawOffset": 2,
+        "registeredOffset": 10
+      },
+      {
+        "name": "bIsOpenCoinCompensate",
+        "rawOffset": 3,
+        "registeredOffset": 11
+      },
+      {
+        "name": "bCompensateLevelDiffType",
+        "rawOffset": 4,
+        "registeredOffset": 12
+      },
+      {
+        "name": "bExtraSkillLogicSlot",
+        "rawOffset": 5,
+        "registeredOffset": 13
+      },
+      {
+        "name": "iHeroBornAgeDelayTime",
+        "rawOffset": 8,
+        "registeredOffset": 16
+      },
+      {
+        "name": "iMapWidth",
+        "rawOffset": 12,
+        "registeredOffset": 20
+      },
+      {
+        "name": "strIdMapPath",
+        "rawOffset": 16,
+        "registeredOffset": 24
+      },
+      {
+        "name": "strIdMirrorMapPath",
+        "rawOffset": 24,
+        "registeredOffset": 32
+      },
+      {
+        "name": "strIdBigMapPath",
+        "rawOffset": 32,
+        "registeredOffset": 40
+      },
+      {
+        "name": "strIdMirrorBigMapPath",
+        "rawOffset": 40,
+        "registeredOffset": 48
+      },
+      {
+        "name": "iMapHeight",
+        "rawOffset": 48,
+        "registeredOffset": 56
+      },
+      {
+        "name": "fMapFowScale",
+        "rawOffset": 52,
+        "registeredOffset": 60
+      },
+      {
+        "name": "fBigMapFowScale",
+        "rawOffset": 56,
+        "registeredOffset": 64
+      },
+      {
+        "name": "dwSoulAllocID",
+        "rawOffset": 60,
+        "registeredOffset": 68
+      },
+      {
+        "name": "astExpCompensateDetail_bytes",
+        "rawOffset": 64,
+        "registeredOffset": 72
+      },
+      {
+        "name": "astCoinCompensateDetail_bytes",
+        "rawOffset": 104,
+        "registeredOffset": 112
+      },
+      {
+        "name": "iExtraSkillId",
+        "rawOffset": 144,
+        "registeredOffset": 152
+      },
+      {
+        "name": "iExtraSkill2Id",
+        "rawOffset": 148,
+        "registeredOffset": 156
+      },
+      {
+        "name": "iExtraSkill3Id",
+        "rawOffset": 152,
+        "registeredOffset": 160
+      },
+      {
+        "name": "iExtraSkill4Id",
+        "rawOffset": 156,
+        "registeredOffset": 164
+      },
+      {
+        "name": "iExtraPassiveSkillId1",
+        "rawOffset": 160,
+        "registeredOffset": 168
+      },
+      {
+        "name": "iExtraPassiveSkillId2",
+        "rawOffset": 164,
+        "registeredOffset": 172
+      },
+      {
+        "name": "bExtraSkill2LogicSlot",
+        "rawOffset": 168,
+        "registeredOffset": 176
+      },
+      {
+        "name": "bExtraSkill3LogicSlot",
+        "rawOffset": 169,
+        "registeredOffset": 177
+      },
+      {
+        "name": "bExtraSkill4LogicSlot",
+        "rawOffset": 170,
+        "registeredOffset": 178
+      },
+      {
+        "name": "bCameraFlip",
+        "rawOffset": 171,
+        "registeredOffset": 179
+      },
+      {
+        "name": "bCameraRotate",
+        "rawOffset": 172,
+        "registeredOffset": 180
+      },
+      {
+        "name": "bBattleEquipLimit",
+        "rawOffset": 173,
+        "registeredOffset": 181
+      },
+      {
+        "name": "dwAddWinCondStarId",
+        "rawOffset": 176,
+        "registeredOffset": 184
+      },
+      {
+        "name": "strIdPreloadActorList",
+        "rawOffset": 184,
+        "registeredOffset": 192
+      },
+      {
+        "name": "dwAddLoseCondStarId",
+        "rawOffset": 192,
+        "registeredOffset": 200
+      },
+      {
+        "name": "dwSoulConfigId",
+        "rawOffset": 196,
+        "registeredOffset": 204
+      },
+      {
+        "name": "iSoldierActivateCountDelay1",
+        "rawOffset": 200,
+        "registeredOffset": 208
+      },
+      {
+        "name": "iSoldierActivateCountDelay2",
+        "rawOffset": 204,
+        "registeredOffset": 212
+      },
+      {
+        "name": "iSoldierActivateDelay",
+        "rawOffset": 208,
+        "registeredOffset": 216
+      },
+      {
+        "name": "bBirthLevelConfig",
+        "rawOffset": 212,
+        "registeredOffset": 220
+      },
+      {
+        "name": "dwCooldownReduceUpperLimit",
+        "rawOffset": 216,
+        "registeredOffset": 224
+      },
+      {
+        "name": "dwDynamicPropertyCfg",
+        "rawOffset": 220,
+        "registeredOffset": 228
+      },
+      {
+        "name": "dwCompensateExpBuffID",
+        "rawOffset": 224,
+        "registeredOffset": 232
+      },
+      {
+        "name": "dwCompensateGoldBuffID",
+        "rawOffset": 228,
+        "registeredOffset": 236
+      },
+      {
+        "name": "strIdMusicStartEvent",
+        "rawOffset": 232,
+        "registeredOffset": 240
+      },
+      {
+        "name": "strIdBankResourceName",
+        "rawOffset": 240,
+        "registeredOffset": 248
+      },
+      {
+        "name": "bSupportCameraDrag",
+        "rawOffset": 248,
+        "registeredOffset": 256
+      },
+      {
+        "name": "bHorizonMethod",
+        "rawOffset": 249,
+        "registeredOffset": 257
+      },
+      {
+        "name": "bIsEnableShopHorizonTab",
+        "rawOffset": 250,
+        "registeredOffset": 258
+      },
+      {
+        "name": "bIsEnableOrnamentSlot",
+        "rawOffset": 251,
+        "registeredOffset": 259
+      },
+      {
+        "name": "iOrnamentSkillId",
+        "rawOffset": 252,
+        "registeredOffset": 260
+      },
+      {
+        "name": "bEnableEquipExtraActiveSkill",
+        "rawOffset": 256,
+        "registeredOffset": 264
+      },
+      {
+        "name": "bTowerWarmerAlways",
+        "rawOffset": 257,
+        "registeredOffset": 265
+      },
+      {
+        "name": "iFakeSightRange",
+        "rawOffset": 260,
+        "registeredOffset": 268
+      },
+      {
+        "name": "iItemSellDiscount",
+        "rawOffset": 264,
+        "registeredOffset": 272
+      },
+      {
+        "name": "strIdForbidEquip",
+        "rawOffset": 272,
+        "registeredOffset": 280
+      },
+      {
+        "name": "strIdBelongEquip",
+        "rawOffset": 280,
+        "registeredOffset": 288
+      },
+      {
+        "name": "strIdForbidShopEquip",
+        "rawOffset": 288,
+        "registeredOffset": 296
+      },
+      {
+        "name": "strIdForbidReplaceShopEquip",
+        "rawOffset": 296,
+        "registeredOffset": 304
+      },
+      {
+        "name": "strIdPriceRaiseEquip",
+        "rawOffset": 304,
+        "registeredOffset": 312
+      },
+      {
+        "name": "strIdPriceRaiseRatio",
+        "rawOffset": 312,
+        "registeredOffset": 320
+      },
+      {
+        "name": "bUseShenfuEquipSys",
+        "rawOffset": 320,
+        "registeredOffset": 328
+      },
+      {
+        "name": "bUseColorfulHud",
+        "rawOffset": 321,
+        "registeredOffset": 329
+      },
+      {
+        "name": "bIntimacyBuffGroupID",
+        "rawOffset": 322,
+        "registeredOffset": 330
+      },
+      {
+        "name": "dwOriginalPriceSellTime",
+        "rawOffset": 324,
+        "registeredOffset": 332
+      },
+      {
+        "name": "iViewPortWidth",
+        "rawOffset": 328,
+        "registeredOffset": 336
+      },
+      {
+        "name": "iViewPortHeight",
+        "rawOffset": 332,
+        "registeredOffset": 340
+      },
+      {
+        "name": "bJungleEquipLevelNotShareIncome",
+        "rawOffset": 336,
+        "registeredOffset": 344
+      },
+      {
+        "name": "bAidEquipLevelNotShareIncome",
+        "rawOffset": 337,
+        "registeredOffset": 345
+      },
+      {
+        "name": "dwAidNotShareIncomeLastTime",
+        "rawOffset": 340,
+        "registeredOffset": 348
+      },
+      {
+        "name": "iDyingMoveSpeed",
+        "rawOffset": 344,
+        "registeredOffset": 352
+      },
+      {
+        "name": "bShowTrainingHelper",
+        "rawOffset": 348,
+        "registeredOffset": 356
+      },
+      {
+        "name": "bForceHideBoardCast",
+        "rawOffset": 349,
+        "registeredOffset": 357
+      },
+      {
+        "name": "strIdHeroAILogicGraph",
+        "rawOffset": 352,
+        "registeredOffset": 360
+      }
+    ],
+    "selectorJump": {
+      "rva": "0x10fa95d",
+      "hex": "000a141a242e343a404b555b"
+    },
+    "nativeSoloObservation": {
+      "pointer": "0x6ee8e93700",
+      "e4": 1,
+      "rawContext54And58": [
+        12,
+        7
+      ]
+    },
+    "staticTable": {
+      "pointer": "0x72ffbc9cb0",
+      "hex": "d8f186f9720000b431000000c800000090d786b3730000b41804000000000000040000000400000006f4bd6fdb6416128c4d0168700000007025010002000000",
+      "tableId": 4,
+      "fullResidentEquality": true,
+      "sourceSha256": "853d7346688aa3043a762fde3673a36fe34204de85fb31c44e850e23b81c4f21"
+    }
+  },
+  "typedFlag": {
+    "typeName": "ResData.ResDT_LevelGamePlayInfo",
+    "typeDefinitionIndex": 13426,
+    "metadataFieldIndex": 70877,
+    "fieldName": "bTowerWarmerAlways",
+    "rawOffset": 257,
+    "registeredOffset": 265,
+    "boxedOffsetBias": 8,
+    "nativeContextOffset": 228,
+    "counterGetterOffset": 212,
+    "writer": "36a66a0 LDRB sourcex2+101;CMP0/CSETne;STRB nativeContext+e4.36a53d0returnscontext+10."
+  },
+  "configuredByMap": {
+    "20001": {
+      "mapId": 20001,
+      "sourceRow": 0,
+      "sourceByteOffset": 152,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "25001": {
+      "mapId": 25001,
+      "sourceRow": 1,
+      "sourceByteOffset": 1200,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "25002": {
+      "mapId": 25002,
+      "sourceRow": 2,
+      "sourceByteOffset": 2248,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "25003": {
+      "mapId": 25003,
+      "sourceRow": 3,
+      "sourceByteOffset": 3296,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20008": {
+      "mapId": 20008,
+      "sourceRow": 4,
+      "sourceByteOffset": 4344,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20020": {
+      "mapId": 20020,
+      "sourceRow": 5,
+      "sourceByteOffset": 5392,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20002": {
+      "mapId": 20002,
+      "sourceRow": 6,
+      "sourceByteOffset": 6440,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20011": {
+      "mapId": 20011,
+      "sourceRow": 7,
+      "sourceByteOffset": 7488,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20013": {
+      "mapId": 20013,
+      "sourceRow": 8,
+      "sourceByteOffset": 8536,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "5173": {
+      "mapId": 5173,
+      "sourceRow": 9,
+      "sourceByteOffset": 9584,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20066": {
+      "mapId": 20066,
+      "sourceRow": 10,
+      "sourceByteOffset": 10632,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20067": {
+      "mapId": 20067,
+      "sourceRow": 11,
+      "sourceByteOffset": 11680,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "200829": {
+      "mapId": 200829,
+      "sourceRow": 12,
+      "sourceByteOffset": 12728,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20068": {
+      "mapId": 20068,
+      "sourceRow": 13,
+      "sourceByteOffset": 13776,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20201": {
+      "mapId": 20201,
+      "sourceRow": 14,
+      "sourceByteOffset": 14824,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20851": {
+      "mapId": 20851,
+      "sourceRow": 15,
+      "sourceByteOffset": 15872,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20852": {
+      "mapId": 20852,
+      "sourceRow": 16,
+      "sourceByteOffset": 16920,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "27011": {
+      "mapId": 27011,
+      "sourceRow": 17,
+      "sourceByteOffset": 17968,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20086": {
+      "mapId": 20086,
+      "sourceRow": 18,
+      "sourceByteOffset": 19016,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20087": {
+      "mapId": 20087,
+      "sourceRow": 19,
+      "sourceByteOffset": 20064,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20088": {
+      "mapId": 20088,
+      "sourceRow": 20,
+      "sourceByteOffset": 21112,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20089": {
+      "mapId": 20089,
+      "sourceRow": 21,
+      "sourceByteOffset": 22160,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20168": {
+      "mapId": 20168,
+      "sourceRow": 22,
+      "sourceByteOffset": 23208,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20111": {
+      "mapId": 20111,
+      "sourceRow": 23,
+      "sourceByteOffset": 24256,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20211": {
+      "mapId": 20211,
+      "sourceRow": 24,
+      "sourceByteOffset": 25304,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20301": {
+      "mapId": 20301,
+      "sourceRow": 25,
+      "sourceByteOffset": 26352,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20016": {
+      "mapId": 20016,
+      "sourceRow": 26,
+      "sourceByteOffset": 27400,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20099": {
+      "mapId": 20099,
+      "sourceRow": 27,
+      "sourceByteOffset": 28448,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20999": {
+      "mapId": 20999,
+      "sourceRow": 28,
+      "sourceByteOffset": 29496,
+      "bTowerWarmerAlways": 0,
+      "nativeContextE4": false,
+      "matchesRetainedPvp16Scene": false
+    },
+    "21000": {
+      "mapId": 21000,
+      "sourceRow": 29,
+      "sourceByteOffset": 30544,
+      "bTowerWarmerAlways": 0,
+      "nativeContextE4": false,
+      "matchesRetainedPvp16Scene": false
+    },
+    "21001": {
+      "mapId": 21001,
+      "sourceRow": 30,
+      "sourceByteOffset": 31592,
+      "bTowerWarmerAlways": 0,
+      "nativeContextE4": false,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20052": {
+      "mapId": 20052,
+      "sourceRow": 31,
+      "sourceByteOffset": 32640,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20053": {
+      "mapId": 20053,
+      "sourceRow": 32,
+      "sourceByteOffset": 33688,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20054": {
+      "mapId": 20054,
+      "sourceRow": 33,
+      "sourceByteOffset": 34736,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20040": {
+      "mapId": 20040,
+      "sourceRow": 34,
+      "sourceByteOffset": 35784,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20041": {
+      "mapId": 20041,
+      "sourceRow": 35,
+      "sourceByteOffset": 36832,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20042": {
+      "mapId": 20042,
+      "sourceRow": 36,
+      "sourceByteOffset": 37880,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20043": {
+      "mapId": 20043,
+      "sourceRow": 37,
+      "sourceByteOffset": 38928,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20044": {
+      "mapId": 20044,
+      "sourceRow": 38,
+      "sourceByteOffset": 39976,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20045": {
+      "mapId": 20045,
+      "sourceRow": 39,
+      "sourceByteOffset": 41024,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20046": {
+      "mapId": 20046,
+      "sourceRow": 40,
+      "sourceByteOffset": 42072,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20047": {
+      "mapId": 20047,
+      "sourceRow": 41,
+      "sourceByteOffset": 43120,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20048": {
+      "mapId": 20048,
+      "sourceRow": 42,
+      "sourceByteOffset": 44168,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20151": {
+      "mapId": 20151,
+      "sourceRow": 43,
+      "sourceByteOffset": 45216,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "21999": {
+      "mapId": 21999,
+      "sourceRow": 44,
+      "sourceByteOffset": 46264,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "21111": {
+      "mapId": 21111,
+      "sourceRow": 45,
+      "sourceByteOffset": 47312,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "60001": {
+      "mapId": 60001,
+      "sourceRow": 46,
+      "sourceByteOffset": 48360,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20411": {
+      "mapId": 20411,
+      "sourceRow": 47,
+      "sourceByteOffset": 49408,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20412": {
+      "mapId": 20412,
+      "sourceRow": 48,
+      "sourceByteOffset": 50456,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20413": {
+      "mapId": 20413,
+      "sourceRow": 49,
+      "sourceByteOffset": 51504,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20414": {
+      "mapId": 20414,
+      "sourceRow": 50,
+      "sourceByteOffset": 52552,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20222": {
+      "mapId": 20222,
+      "sourceRow": 51,
+      "sourceByteOffset": 53600,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "1010": {
+      "mapId": 1010,
+      "sourceRow": 52,
+      "sourceByteOffset": 54648,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "1011": {
+      "mapId": 1011,
+      "sourceRow": 53,
+      "sourceByteOffset": 55696,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20031": {
+      "mapId": 20031,
+      "sourceRow": 54,
+      "sourceByteOffset": 56744,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20032": {
+      "mapId": 20032,
+      "sourceRow": 55,
+      "sourceByteOffset": 57792,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20033": {
+      "mapId": 20033,
+      "sourceRow": 56,
+      "sourceByteOffset": 58840,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20331": {
+      "mapId": 20331,
+      "sourceRow": 57,
+      "sourceByteOffset": 59888,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20332": {
+      "mapId": 20332,
+      "sourceRow": 58,
+      "sourceByteOffset": 60936,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20910": {
+      "mapId": 20910,
+      "sourceRow": 59,
+      "sourceByteOffset": 61984,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20911": {
+      "mapId": 20911,
+      "sourceRow": 60,
+      "sourceByteOffset": 63032,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20912": {
+      "mapId": 20912,
+      "sourceRow": 61,
+      "sourceByteOffset": 64080,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20913": {
+      "mapId": 20913,
+      "sourceRow": 62,
+      "sourceByteOffset": 65128,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "1020": {
+      "mapId": 1020,
+      "sourceRow": 63,
+      "sourceByteOffset": 66176,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "60002": {
+      "mapId": 60002,
+      "sourceRow": 64,
+      "sourceByteOffset": 67224,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": true
+    },
+    "20223": {
+      "mapId": 20223,
+      "sourceRow": 65,
+      "sourceByteOffset": 68272,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20812": {
+      "mapId": 20812,
+      "sourceRow": 66,
+      "sourceByteOffset": 69320,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    },
+    "20021": {
+      "mapId": 20021,
+      "sourceRow": 67,
+      "sourceByteOffset": 70368,
+      "bTowerWarmerAlways": 1,
+      "nativeContextE4": true,
+      "matchesRetainedPvp16Scene": false
+    }
+  },
+  "selectedSceneEquivalent": {
+    "mapIds": [
+      20011,
+      20041,
+      20042,
+      20043,
+      20044,
+      20045,
+      20052,
+      20086,
+      20087,
+      20088,
+      20089,
+      20111,
+      20151,
+      20211,
+      20301,
+      20411,
+      20412,
+      20413,
+      20414,
+      20910,
+      20911,
+      20912,
+      20913,
+      21999,
+      27011,
+      60001,
+      60002
+    ],
+    "all27ContextE4True": true,
+    "uniqueActiveMapIdObserved": false
+  },
+  "configuredResetWhenNoTargetByCfg": {
+    "1690": {
+      "difficulty": 1,
+      "bTargetForbidSelResetContiAttak": 0
+    },
+    "1691": {
+      "difficulty": 1,
+      "bTargetForbidSelResetContiAttak": 0
+    },
+    "1696": {
+      "difficulty": 1,
+      "bTargetForbidSelResetContiAttak": 0
+    },
+    "1697": {
+      "difficulty": 1,
+      "bTargetForbidSelResetContiAttak": 0
+    },
+    "1698": {
+      "difficulty": 1,
+      "bTargetForbidSelResetContiAttak": 0
+    },
+    "92": {
+      "difficulty": 1,
+      "bTargetForbidSelResetContiAttak": 0
+    },
+    "1693": {
+      "difficulty": 1,
+      "bTargetForbidSelResetContiAttak": 0
+    },
+    "1694": {
+      "difficulty": 1,
+      "bTargetForbidSelResetContiAttak": 0
+    },
+    "1699": {
+      "difficulty": 1,
+      "bTargetForbidSelResetContiAttak": 0
+    },
+    "16100": {
+      "difficulty": 1,
+      "bTargetForbidSelResetContiAttak": 0
+    },
+    "16101": {
+      "difficulty": 1,
+      "bTargetForbidSelResetContiAttak": 0
+    },
+    "95": {
+      "difficulty": 1,
+      "bTargetForbidSelResetContiAttak": 0
+    }
+  },
+  "trueContextTargetChangeFixtures": [
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 1
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 99,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 1
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 100,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 1
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 101,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 1
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": true,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 1
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": false,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 1
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": true,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": false,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": true,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 99,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": false,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": true,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 100,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": false,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": true,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 101,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": false,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": true,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": true,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": false,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": true,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": false,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": false,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": false,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": false,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 99,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": false,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 100,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": false,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 101,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": false,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": true,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": false,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": false,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": true,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": true,
+      "dxRaw": 99,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": true,
+      "dxRaw": 100,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": true,
+      "dxRaw": 101,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": true,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": true,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": true,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": false,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": false,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 99,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": false,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 100,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 101,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": true,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 0,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": false,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 1
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 99,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 1
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 100,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 1
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 101,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 1
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": true,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 1
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": false,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 1
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": true,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 4,
+      "finalLast720": 800,
+      "rememberedTargetCleared": false,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": true,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 99,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 4,
+      "finalLast720": 800,
+      "rememberedTargetCleared": false,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": true,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 100,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 4,
+      "finalLast720": 800,
+      "rememberedTargetCleared": false,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": true,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 101,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 4,
+      "finalLast720": 800,
+      "rememberedTargetCleared": false,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": true,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": true,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 4,
+      "finalLast720": 800,
+      "rememberedTargetCleared": false,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": true,
+      "newMatchesRemembered": true,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": false,
+      "finalCount654": 4,
+      "finalLast720": 800,
+      "rememberedTargetCleared": false,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": false,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": false,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 99,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": false,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 100,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": false,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 101,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": false,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": true,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": false,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": false,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": true,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": true,
+      "dxRaw": 99,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": true,
+      "dxRaw": 100,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": true,
+      "dxRaw": 101,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": true,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": true,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": true,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": false,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 4,
+      "finalLast720": 800,
+      "rememberedTargetCleared": false,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 99,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 4,
+      "finalLast720": 800,
+      "rememberedTargetCleared": false,
+      "countNotifications": [],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 100,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 101,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": true,
+      "oldTargetVisibleToOwner": true,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 0
+    },
+    {
+      "count654": 4,
+      "last720": 800,
+      "newHandleValid": false,
+      "newMatchesRemembered": false,
+      "oldHandleValid": true,
+      "resetWhenNoTarget7d": false,
+      "dxRaw": 0,
+      "dzRaw": 0,
+      "cachedReach": 100,
+      "oldValidControllerState1With3d5False": false,
+      "oldTargetVisibleToOwner": false,
+      "finalCount654": 0,
+      "finalLast720": 800,
+      "rememberedTargetCleared": true,
+      "countNotifications": [
+        0
+      ],
+      "targetChangedEvents": 0
+    }
+  ],
+  "sourceCode": [
+    {
+      "name": "Raw gameplay flag normalized into native context",
+      "rva": "0x36a66a0",
+      "length": 16,
+      "sha256": "e9b461d2a244b1296e1af8fafe87d2db66bb615966c7bf57f148f51a35a921d2",
+      "bytesHex": "680644391f010071e8079f1a88920339"
+    },
+    {
+      "name": "Native mode\u2192common/gameplay pair selection",
+      "rva": "0x36a7de4",
+      "length": 496,
+      "sha256": "d92174cdba44158f73331b41a137aa0906c927e6d772e74b5f2ae38ce080016e",
+      "bytesHex": "ff8300d1fe4f01a9f30302aa080400511f2d0071e10f00b9480e005489d2fef0297525918a0000102b6968384a090b8b40011fd6489800d009a000b0e1330091082d43f9000140f928ad43f900013fd60920009108c00a915b000014489800d009a000b0e1330091083143f9000140f928dd42f900013fd60920009108000c9151000014489800d009a00090083543f9000140f928dd45f937000014489800d009a000b0e1330091083943f9000140f928f541f900013fd60920009108400b9141000014489800d009a00090e1330091083d43f9000140f928d545f900013fd60940009108800b9137000014489800d009a000b0084143f9000140f9288541f91d000014489800d009a000b0087543f9000140f928ed42f917000014489800d009a00090088543f9000140f928dd46f911000014489800d009a00090e133009108b143f9000140f9283d44f900013fd6e8031faa092000911f0000f11c000014489800d009a000b0088943f9000140f9282542f9e133009100013fd60920009108800a9110000014489800d009a00090088d43f9000140f928e545f906000014489800d009a0009008a943f9000140f928e546f9e133009100013fd60920009108600a911f0000f1e803889ae903899a692200a9fe4f41a9ff830091c0035fd6e8031faae9031faafaffff17ff0302d1"
+    },
+    {
+      "name": "Native context init selects pair",
+      "rva": "0x36a8738",
+      "length": 108,
+      "sha256": "ebc1fda89006dd13b5c277d50ae9c2c309c33168de66b1c57784207e77cdddac",
+      "bytesHex": "ffc301d1fffb00a9fc6f02a9fa6703a9f85f04a9f65705a9f44f06a968a400f0f703022af403012af30300aae2030091e003032a084545f9e103042afb3f40f9f903072afc7340b9f503062afa03052af603042af803032ae41f00b9ff0300f900013fd677da0a2928208052"
+    },
+    {
+      "name": "Pair forwarded to context initializer",
+      "rva": "0x36a88f8",
+      "length": 40,
+      "sha256": "8546c55f4e6b6e1149fe0b6ef9b58d7516451f4db4754883a6bacace775fc859",
+      "bytesHex": "570100b468a400f0e00313aae10317aae20316aae303142a08dd40f900013fd628008052689e0339"
+    },
+    {
+      "name": "Context initializer arguments",
+      "rva": "0x36a62bc",
+      "length": 40,
+      "sha256": "969cd8dba35fb9095a0933835017718d404c4c30d2ab6c6be7f2d9bdad6da01a",
+      "bytesHex": "ff8301d1fe6702a9f85f03a9f65704a9f44f05a9f30302aaf40300aa589d00f0611600b4c8aa0090"
+    },
+    {
+      "name": "Native kind1 lookup forwards to static table virtual10",
+      "rva": "0x29d5870",
+      "length": 20,
+      "sha256": "a91d6ae07841d0f6be1dda2fb23cea3f640b57492855969a642fad1d361f7f88",
+      "bytesHex": "080040f9e2031faa210040b9030940f960001fd6"
+    },
+    {
+      "name": "Whole target-change callback",
+      "rva": "0x3dd0860",
+      "length": 1924,
+      "sha256": "436fd9b4ba358f788e1f87a41b5d017cc884b3e4893eeb478473fe2243d8a06f",
+      "bytesHex": "ffc302d1fe6707a9f85f08a9f65709a9f44f0aa9f30300aae86300d0f40300aa00019052f60301aae02fa072690e41f8080945f9f50302aa21d1009100013fd60800eed2c90240f9ffff05a9e83700f9690100b42a0d40b9cb0a40b95f010b6be1000054c082c03ce92f00f9e003863c2a0940b94a0500112a0900b9a90240f9ff7f04a9e82b00f9690100b4280d40b9aa0a40b91f010a6be1000054a082c03ce92300f9e083843c280940b908050011280900b9c86a00d008d146f9e1630191e2030191e00314aa00013fd6e02340f9800100b4080c40b9e94b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e02f40f9ff7f04a9ff2b00f9800100b4080c40b9e96340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c80240f9ffff05a9ff3700f9a80000b4080d40b9c90a40b91f01096b20040054802e43f9a90240f9886246b91f0009eb81000054a90a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6a80240f9882e03f9a90640f9893203f9aa0a40f98a3603f9e80000b40a0d40b95f01096b81000054090940b929050011090900b9e85e00f0296b00f008f947f9985646b9170140f9e80240f9000142f9287d40f900013fd609504339c80240f929070034880400b4090d40b9ca0a40b93f010a6b010400548a2e43f91f010aeb810000548a6246b93f010a6b00130054eb0240f90900eed26a0240f9ffff00a960f541f9e90f00f96a0a00b44b0d40b98c1a40b97f010c6be10900548082c13ce9230091ea0700f935610091e003813c480940b908050011480900b90a00eed2c80240f9ff7f02a9ea1b00f9c80800b54f000014886e43f908f5413908060034802e43f99f5606b9200f00b4080c40b995621991896246b9968219911f01096ba10d0054080840b908050071080800b9210d0054080040f9080940f900013fd665000014480d00b4090d40b9ca0a40b93f010a6bc10c0054085940b9880c0034802e43f99f5606b9600200b4080c40b995621991896246b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd648640090e00315aae1031faa084143f900013fd69f6206b996821c914c000014a80240f908faffb4090d40b9aa0a40b93f010a6b81f9ff54094942b9c9120034083541f9095140b9a9120034091940f92905407993000014ea230091ff7f02a955610091e91b00f9090d40b9ca0a40b93f010a6be1000054c9aa40a9a80200f9e9ab02a9090940b929050011090900b9686c00b0088146f9e2230091e10313aa00013fd6a00240f9800100b4080c40b9e92b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6bf7e00a9bf0a00f9e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6802e43f99f5606b9a00100b496821991080c40b995621991c90240b91f01096ba0f2ff5448640090e00315aae1031faa084143f900013fd6df0200b9885646b91f01186b20090054ec5e00f0e90240f90a00eed28cf147f9ffff00a96b0240f9ea0f00f920f541f9890140f96b0100b46c0d40b98d1a40b99f010d6be10000548082c13ceb0700f9e003813c6c0940b98c0500116c0900b9ff7f02a9ea1b00f9ea2300912b0140f9ab0100b46c0d40b92d0940b99f010d6b21010054eb1300f92c0540f9ec1700f9290940f9e91b00f9690940b929050011690900b9696c00b054610091e83b00b9297946f9e2230091e10313aa20013fd6e01340f9800100b4080c40b9e92b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e00740f99f7e00a99f0a00f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f44f4aa9f65749a9f85f48a9fe6747a9ffc30291c0035fd60841099105000014e9031faa080940f90a03805228210a9b196c00d0000140f928ff41f900013fd6680240f9f60300aa094942b9e9000034083541f9095140b9c9000034091940f929054079040000140841099105000014e9031faa080940f90a03805228210a9b000140f928ff41f900013fd6c8324039e10300aa093040391f01096ba0000054c8364039480100342834403908010034c80240b9290040b9ca0a40b92b0840b90001094b41010b4b0500001408710090e00316aa08d547f900013fd6087c209b899a43f92a7c219b08010a8b1f0109ebcadfff54a00240f908ac40f9480100b4090d40b90a6041b93f010a6bc1000054095140b93f0500716100005408554f3948deff34e86b00f0e10313aa082147f900013fd6a0dd073667ffff1704000014bf7e00a9bf0a00f9b55f8897ffff00a9ff0f00f9b25f88979f7e00a99f0a00f9af5f8897f30300aae00315aa09000014ffff05a9ff3700f9a95f8897ff7f04a9ff2b00f9a65f8897f30300aae00314aa9271bd97e023009105000014f30300aae00301918d71bd97e06301918b71bd97e00313aa9f4b8897286f00f0034944f960001fd6"
+    },
+    {
+      "name": "Counter attempt flag path",
+      "rva": "0x3dd05f0",
+      "length": 132,
+      "sha256": "25c5a8c6ee25e5c72f69c95a76fb25af1f12790d186e131f52e46fe12091e040",
+      "bytesHex": "e85e00f0296b00f008f947f9975646b9160140f9c80240f9000142f9287d40f900013fd60850433988020035c80240f9892247b98a2647b908d141f9088140b90801094b1f010a6b89010054280080520c000014c86a00d0e00314aae103152af44f46a9f65745a9fe5f44a9022944f9ffc3019140001fd6885646b908050011885606b9"
+    },
+    {
+      "name": "Other initializer stores prepared w24 to e4",
+      "rva": "0x36a8d7c",
+      "length": 44,
+      "sha256": "bb025127d9fd48acc34c2d93d4013f3fd47bd2159e4c64ff31d5ccedcbf1c2d7",
+      "bytesHex": "c8ee49397fca03397f7204397f5615391f0100717fd600b9e8079f1a7f7603397fe200b97892033968c60339"
+    },
+    {
+      "name": "Controller raw3d5 setter",
+      "rva": "0x358b330",
+      "length": 8,
+      "sha256": "e6bc38ad757a4187b0fac693e4aeafe967b510af42264c7a95c040bb2ac5a487",
+      "bytesHex": "01540f39c0035fd6"
+    }
+  ],
+  "sourceContract": {
+    "kind1": "Registered12Bjump mapsinputkind1\u219236a7e18, staticalias49b1658\u21924b2ffd8\u2192table4. Source row common+8/gameplay+2b0 returned as pair.36a8738 callsselectorwithinputkind,mapID;pairforwarded36a8904..14 into36a62bc x1common/x2gameplay.",
+    "modeBoundary": "Conditional authored kind1/mapID pipeline, not arbitrarycurrentmode. Entirefreshstatic table4 equals originalsource. NativeSolo observed rawcontext54/58=[12,7],e4=1; not a currentordinaryPvPclaim. All27exactretainedPVP16design/artistrows separately haveflag1.",
+    "attempt": "Trueflag skips timeout reset inexistingcounterhelper. It still incrementsADDW and honorsseparateRoot3b8forceOne; actualacceptance/d0snapshot is unchanged.",
+    "targetChange": "Validnewhandle matchingremembered658 pointer/gen preservescount. Validnewdifferent emits target-changeevent then clears654/658, preserving720. Invalidnew firstrecordsoldtarget658. Withrow7dtrue,invalidold,outsideOR EQUALcachedreach,rawstatepredicate orfailedvisibility itclears654/658. Otherwiseoldtargetcanremainrememberedandcountpreserved. Countchangenotification iffactualcountchanged.",
+    "ordering": "Callbackrunsbeforecurrenttarget60replacement. Source setter suppressessamecurrenttargetpointer/gen callback. Caller mustreproduceactualtargettransitions,notinvokeitperattack.",
+    "rawState": "Controller50==1/3d5false remainsraw. Exactsetter358b330 writescallerbyte to3d5; boundedslotcallersclearit butnonebindsemanticname/stateenum. Noalias tobrowserdead admitted."
+  },
+  "hostExecution": {
+    "fixtures": 60,
+    "actual": "Whole original3dd0860true-context path, comparisons/copy/reset/notification arguments. Original getter/setters not target invoked.",
+    "stubs": [
+      "Debug",
+      "Base target callback no-op",
+      "Referenceclear bookkeeping",
+      "Prepared physicalpositiongetter/visibility",
+      "Notifications captured without subscribers"
+    ],
+    "targetCalls": 0
+  },
+  "admission": {
+    "namedFlag": true,
+    "configuredKind1MapBranch": true,
+    "preparedTrueTargetChange": true,
+    "currentOrdinaryPvpObserved": false,
+    "controllerState50Meaning": false,
+    "wholeCounterLifecycle": false
+  },
+  "limits": [
+    "Actualinputkind/mapIDandwrapper/config overrides remaincallerowned. CurrentSolo e4true doesnot establish ordinaryPvPinstance.",
+    "Controller50enum/3d5meaning and death/reset dispatch unclosed. No universalunit.dead alias.",
+    "Primaryposition/commoncell/cachedreach/targetvisibility/handlevalidity/equality andinterveningcallbacks remainexplicitguards.",
+    "No oldproof,Game/view changes or native calls/writes/hooks/UI."
+  ]
+}

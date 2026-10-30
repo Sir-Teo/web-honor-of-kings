@@ -1,0 +1,1014 @@
+{
+  "schemaVersion": 1,
+  "authority": "All-five exact original base fly AGE properties, shared source-bound template factory/managed Info/cache consumers and host-only native arithmetic. No active particle observation.",
+  "dependencies": {
+    "public/reference/native-projectiles/angela-s1-fly-admission.json": "b38cf2bce33d3158e3676698816a766b2880709107a9ec5de5924f1c26cbb4c8",
+    "public/reference/native-projectiles/angela-s3-particle-transform.json": "fb4c555b3534cb9c6908f98dfd1394bfecc6085cf04272f582da8617d233b85d",
+    "public/assets/native/projectiles/angela-s1/manifest.json": "ce1966808ba6f857da6e8abd48c13036ccf0e596d4f78f6fce69fedc20171544",
+    "public/reference/native-projectiles/particle-initial-color.json": "c92076c87e369d544ea096b277dc18c674966bd12c49c3eeef30f06650671846"
+  },
+  "branches": [
+    {
+      "branch": 1,
+      "programKey": "a5b800ab978faeec",
+      "sourceSha256": "0be1604aa131c7c349b88968fa675382288cd8ab2c3aeed9acc2b4e7d46fafb8",
+      "trackIndex": 4,
+      "event": {
+        "index": 0,
+        "sourceByteOffset": 724,
+        "startMs": 200,
+        "durationMs": 700,
+        "properties": [
+          {
+            "name": "targetId",
+            "value": 2,
+            "propertyIndex": 0,
+            "nativeType": "int32",
+            "nativeFieldOffset": 292,
+            "sourceByteOffset": 736,
+            "rawHex": "0002000000"
+          },
+          {
+            "name": "resourceName",
+            "value": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_fly_spell01",
+            "propertyIndex": 8,
+            "nativeType": "StringId",
+            "nativeFieldOffset": 112,
+            "sourceByteOffset": 746,
+            "rawHex": "00470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f666c795f7370656c6c3031"
+          },
+          {
+            "name": "applyActionSpeedToParticle",
+            "value": false,
+            "propertyIndex": 50,
+            "nativeType": "bool",
+            "nativeFieldOffset": 467,
+            "sourceByteOffset": 827,
+            "rawHex": "0000"
+          }
+        ]
+      },
+      "baseAdmitted": true,
+      "omittedScaling": true,
+      "omittedRootScale": true
+    },
+    {
+      "branch": 2,
+      "programKey": "260d81fcd49d9f05",
+      "sourceSha256": "b2fa33079f54eaf4e621c39a027c210a755a87ea94cb3d801155b0b91fd2c34f",
+      "trackIndex": 8,
+      "event": {
+        "index": 0,
+        "sourceByteOffset": 1203,
+        "startMs": 200,
+        "durationMs": 700,
+        "properties": [
+          {
+            "name": "targetId",
+            "value": 2,
+            "propertyIndex": 0,
+            "nativeType": "int32",
+            "nativeFieldOffset": 292,
+            "sourceByteOffset": 1215,
+            "rawHex": "0002000000"
+          },
+          {
+            "name": "resourceName",
+            "value": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_fly_spell01",
+            "propertyIndex": 8,
+            "nativeType": "StringId",
+            "nativeFieldOffset": 112,
+            "sourceByteOffset": 1225,
+            "rawHex": "00470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f666c795f7370656c6c3031"
+          },
+          {
+            "name": "applyActionSpeedToParticle",
+            "value": false,
+            "propertyIndex": 50,
+            "nativeType": "bool",
+            "nativeFieldOffset": 467,
+            "sourceByteOffset": 1306,
+            "rawHex": "0000"
+          }
+        ]
+      },
+      "baseAdmitted": true,
+      "omittedScaling": true,
+      "omittedRootScale": true
+    },
+    {
+      "branch": 3,
+      "programKey": "a7c05e1a15f0a5a0",
+      "sourceSha256": "adeb506f1255d400cab13432b661ceb56d118b20a7e1aa3e449a029f71fbaf3c",
+      "trackIndex": 7,
+      "event": {
+        "index": 0,
+        "sourceByteOffset": 1098,
+        "startMs": 200,
+        "durationMs": 700,
+        "properties": [
+          {
+            "name": "targetId",
+            "value": 2,
+            "propertyIndex": 0,
+            "nativeType": "int32",
+            "nativeFieldOffset": 292,
+            "sourceByteOffset": 1110,
+            "rawHex": "0002000000"
+          },
+          {
+            "name": "resourceName",
+            "value": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_fly_spell01",
+            "propertyIndex": 8,
+            "nativeType": "StringId",
+            "nativeFieldOffset": 112,
+            "sourceByteOffset": 1120,
+            "rawHex": "00470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f666c795f7370656c6c3031"
+          },
+          {
+            "name": "applyActionSpeedToParticle",
+            "value": false,
+            "propertyIndex": 50,
+            "nativeType": "bool",
+            "nativeFieldOffset": 467,
+            "sourceByteOffset": 1201,
+            "rawHex": "0000"
+          }
+        ]
+      },
+      "baseAdmitted": true,
+      "omittedScaling": true,
+      "omittedRootScale": true
+    },
+    {
+      "branch": 4,
+      "programKey": "2056efae521b5b0a",
+      "sourceSha256": "3e54c3a9520f8f843a714f135f8f10059eb398c61faf898eaf0c82352dde4666",
+      "trackIndex": 8,
+      "event": {
+        "index": 0,
+        "sourceByteOffset": 1203,
+        "startMs": 200,
+        "durationMs": 700,
+        "properties": [
+          {
+            "name": "targetId",
+            "value": 2,
+            "propertyIndex": 0,
+            "nativeType": "int32",
+            "nativeFieldOffset": 292,
+            "sourceByteOffset": 1215,
+            "rawHex": "0002000000"
+          },
+          {
+            "name": "resourceName",
+            "value": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_fly_spell01",
+            "propertyIndex": 8,
+            "nativeType": "StringId",
+            "nativeFieldOffset": 112,
+            "sourceByteOffset": 1225,
+            "rawHex": "00470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f666c795f7370656c6c3031"
+          },
+          {
+            "name": "applyActionSpeedToParticle",
+            "value": false,
+            "propertyIndex": 50,
+            "nativeType": "bool",
+            "nativeFieldOffset": 467,
+            "sourceByteOffset": 1306,
+            "rawHex": "0000"
+          }
+        ]
+      },
+      "baseAdmitted": true,
+      "omittedScaling": true,
+      "omittedRootScale": true
+    },
+    {
+      "branch": 5,
+      "programKey": "a18740cc93c05468",
+      "sourceSha256": "5807197ea4c722c4d9821c1e0483b8427210d7736361be66301db3486280eadf",
+      "trackIndex": 8,
+      "event": {
+        "index": 0,
+        "sourceByteOffset": 1203,
+        "startMs": 200,
+        "durationMs": 700,
+        "properties": [
+          {
+            "name": "targetId",
+            "value": 2,
+            "propertyIndex": 0,
+            "nativeType": "int32",
+            "nativeFieldOffset": 292,
+            "sourceByteOffset": 1215,
+            "rawHex": "0002000000"
+          },
+          {
+            "name": "resourceName",
+            "value": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_fly_spell01",
+            "propertyIndex": 8,
+            "nativeType": "StringId",
+            "nativeFieldOffset": 112,
+            "sourceByteOffset": 1225,
+            "rawHex": "00470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f666c795f7370656c6c3031"
+          },
+          {
+            "name": "applyActionSpeedToParticle",
+            "value": false,
+            "propertyIndex": 50,
+            "nativeType": "bool",
+            "nativeFieldOffset": 467,
+            "sourceByteOffset": 1306,
+            "rawHex": "0000"
+          }
+        ]
+      },
+      "baseAdmitted": true,
+      "omittedScaling": true,
+      "omittedRootScale": true
+    }
+  ],
+  "defaults": {
+    "scaling": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "rootScale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "computedInfoScale": 1.0,
+    "dynamicScale": 1,
+    "constructorLiteral": {
+      "rva": "0x102dc50",
+      "bytesHex": "0000000000000000000000000000803f"
+    },
+    "binding": "Shared TriggerParticle template/factory and registered managed Info offsets are inherited from S3 particle-transform proof. Constructor3513f40 stores q2 at100 (itslastlane supplies scalingX10c) and unitq1at110 (scalingY/Z,rootScaleX/Y);120stores1(rootZ).180/184 growths andoverridebits1f5 arezero. Exact complete2c8ad50 zero-growth source path returns1. Later dynamic property/context overrides remain excluded explicitly."
+  },
+  "freshCache": "CPooledGameObjectScript\u2192PoolObjectComponentsCache lazy initial-state validflag8 andarray10 from S3 proof cache startSize/lifetime/speed plus Transform.localScale. AGE callback5c29d9c..e28 multiplies those by Info.scalingXYZ. AllselectedS1defaults1 retain authoredinputs; separate rootScale andInfo.scale stages arealso1 on stated nooverride/zero-growthbranch. No missing1.6 multiplier is established.",
+  "particles": [
+    {
+      "lod": "_LOD3",
+      "fileKey": "6e1203b87c33eea5",
+      "fileSha256": "d9d35c5ad36c62a62ad4ec2c8956ad16fa4d83816f1602c3e772d6ef3fde19ed",
+      "particlePathId": "1718203919487607467",
+      "rendererPathId": "5989222876702325226",
+      "transformChain": [
+        {
+          "pathId": "-8494418937320973562",
+          "m_LocalPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "m_LocalRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "m_LocalScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "m_Father": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "pathId": "-4706409354105135674",
+          "m_LocalPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -0.21699999272823334
+          },
+          "m_LocalRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "m_LocalScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "m_Father": {
+            "m_FileID": 1,
+            "m_PathID": "-8494418937320973562"
+          }
+        }
+      ],
+      "moveWithTransform": 0,
+      "scalingMode": 2,
+      "authoredStartSize": 0.4000000059604645,
+      "authoredStartLifetime": 2.0,
+      "authoredStartSpeed": -0.009999999776482582,
+      "freshStage": {
+        "startSize": 0.4000000059604645,
+        "startLifetime": 2.0,
+        "startSpeed": -0.009999999776482582,
+        "particleLocalScale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "sourceStartColorFloat": [
+        0.779411792755127,
+        0.779411792755127,
+        0.779411792755127,
+        1.0
+      ],
+      "conditionalPackedInitialColor": [
+        199,
+        199,
+        199,
+        255
+      ],
+      "rendererFields": {
+        "m_RenderMode": 1,
+        "m_RenderAlignment": 0,
+        "m_LengthScale": 1.2000000476837158,
+        "m_VelocityScale": 0.0,
+        "m_CameraVelocityScale": 0.0,
+        "m_MinParticleSize": 0.0,
+        "m_MaxParticleSize": 1.0
+      },
+      "conditionalTransformCache": {
+        "effectiveTransformSelector": 0,
+        "cachedMatrix3c": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.21699999272823334,
+          1.0
+        ],
+        "cachedLossyScale148": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "cachedParticleScale154": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "finalRendererMatrix": false
+      }
+    },
+    {
+      "lod": "_LOD3",
+      "fileKey": "6e1203b87c33eea5",
+      "fileSha256": "d9d35c5ad36c62a62ad4ec2c8956ad16fa4d83816f1602c3e772d6ef3fde19ed",
+      "particlePathId": "6155186706872319781",
+      "rendererPathId": "4043042267945699750",
+      "transformChain": [
+        {
+          "pathId": "-8494418937320973562",
+          "m_LocalPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "m_LocalRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "m_LocalScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "m_Father": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "pathId": "-4706409354105135674",
+          "m_LocalPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -0.21699999272823334
+          },
+          "m_LocalRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "m_LocalScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "m_Father": {
+            "m_FileID": 1,
+            "m_PathID": "-8494418937320973562"
+          }
+        },
+        {
+          "pathId": "-6930045547145203773",
+          "m_LocalPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.753000020980835
+          },
+          "m_LocalRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "m_LocalScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "m_Father": {
+            "m_FileID": 1,
+            "m_PathID": "-4706409354105135674"
+          }
+        }
+      ],
+      "moveWithTransform": 0,
+      "scalingMode": 2,
+      "authoredStartSize": 1.399999976158142,
+      "authoredStartLifetime": 2.0,
+      "authoredStartSpeed": 0.009999999776482582,
+      "freshStage": {
+        "startSize": 1.399999976158142,
+        "startLifetime": 2.0,
+        "startSpeed": 0.009999999776482582,
+        "particleLocalScale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "sourceStartColorFloat": [
+        0.7647058963775635,
+        0.3528039753437042,
+        0.1293252557516098,
+        0.4970000088214874
+      ],
+      "conditionalPackedInitialColor": [
+        195,
+        90,
+        33,
+        127
+      ],
+      "rendererFields": {
+        "m_RenderMode": 1,
+        "m_RenderAlignment": 0,
+        "m_LengthScale": 2.799999952316284,
+        "m_VelocityScale": 0.0,
+        "m_CameraVelocityScale": 0.0,
+        "m_MinParticleSize": 0.0,
+        "m_MaxParticleSize": 1.0
+      },
+      "conditionalTransformCache": {
+        "effectiveTransformSelector": 0,
+        "cachedMatrix3c": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.5360000133514404,
+          1.0
+        ],
+        "cachedLossyScale148": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "cachedParticleScale154": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "finalRendererMatrix": false
+      }
+    },
+    {
+      "lod": "_LOD4",
+      "fileKey": "55debcd1e775fd87",
+      "fileSha256": "f0e413211cac15c30b342f3e8165d67f3221674d276e525ebf151dedc9bcf881",
+      "particlePathId": "-5160307832499739303",
+      "rendererPathId": "-7937415529632636040",
+      "transformChain": [
+        {
+          "pathId": "401666108776072713",
+          "m_LocalPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "m_LocalRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "m_LocalScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "m_Father": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "pathId": "-4602543717412359539",
+          "m_LocalPosition": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -0.21699999272823334
+          },
+          "m_LocalRotation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0,
+            "w": 1.0
+          },
+          "m_LocalScale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "m_Father": {
+            "m_FileID": 2,
+            "m_PathID": "401666108776072713"
+          }
+        }
+      ],
+      "moveWithTransform": 0,
+      "scalingMode": 2,
+      "authoredStartSize": 0.8500000238418579,
+      "authoredStartLifetime": 2.0,
+      "authoredStartSpeed": -0.009999999776482582,
+      "freshStage": {
+        "startSize": 0.8500000238418579,
+        "startLifetime": 2.0,
+        "startSpeed": -0.009999999776482582,
+        "particleLocalScale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "sourceStartColorFloat": [
+        0.8014705777168274,
+        0.8014705777168274,
+        0.8014705777168274,
+        0.609000027179718
+      ],
+      "conditionalPackedInitialColor": [
+        204,
+        204,
+        204,
+        155
+      ],
+      "rendererFields": {
+        "m_RenderMode": 1,
+        "m_RenderAlignment": 0,
+        "m_LengthScale": 1.2000000476837158,
+        "m_VelocityScale": 0.0,
+        "m_CameraVelocityScale": 0.0,
+        "m_MinParticleSize": 0.0,
+        "m_MaxParticleSize": 1.0
+      },
+      "conditionalTransformCache": {
+        "effectiveTransformSelector": 0,
+        "cachedMatrix3c": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.21699999272823334,
+          1.0
+        ],
+        "cachedLossyScale148": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "cachedParticleScale154": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "finalRendererMatrix": false
+      }
+    }
+  ],
+  "conclusion": {
+    "allFiveBaseFlyScalingDefaultOne": true,
+    "ordinaryInfoScaleOne": true,
+    "freshLod4StartSize": 0.8500000238418579,
+    "ageSizeMultiplier": 1,
+    "ageRootMultiplier": 1,
+    "activeLodObserved": false,
+    "finalBirthOrCurrentParticleProved": false,
+    "finalBillboardSizeProved": false
+  },
+  "cacheScope": "Each sourcePS hasmoveWithTransform0 andscalingMode2. Hostfixtures execute159e0a8 with explicit effective selector0 andcomplete authoredroot\u2192PS hierarchy. cached148and154areunit; cached3cbasisdoesnotgainhierarchyscale. Selector0isconditional, notrenamedsimulationSpace; activeeffective selector andactualparent/pool state remainunobserved. Renderer mode1/color/billboard/sorting/lengthScale/draw matrices remainseparate.",
+  "colorScope": "Constant source-startColor packing reuses exact Unity15f4438 bound inparticle-initial-color proof. LOD4[204,204,204,155] conditionalinitialbytes preserve existing sourceprofile. LOD3results areinitialpackedcolors only; their ColorModules/finalcurrentcolor are notpromoted to LOD4white-gradientadmission.",
+  "lodScope": "LOD4isexplicitcurrentbrowserchoice. AvailableLOD3hasauthoredsizes.4and1.4, recordedasdistinctsourceinputs, notadmittednativecaptureLOD. No source screenshot-fit multiplier.",
+  "code": [
+    {
+      "name": "template default scaling/rootScale constructor",
+      "image": "libGameCore-live-code.so",
+      "rva": "0x3513f10",
+      "sha256": "8dca5461023412b8aa1f96f62ae0dbd293e39207557f8d89ec6f57e6ca6f7cb5",
+      "bytesHex": "c8d8fed00af0a752e0e7076f6992049101f6034fcbd8feb00215c33d6a2201b9cad8fed008008012200100fd6035c03d620608ad4189c23dcad8feb02081823c682e01b92181833c40d5c23d01e4006f6af2059168a601b9684e07912081843ce0e5002f7ffe13a9410500ad6aa206917f9a00f9203d00fd29008052410500ad41b1813c6a6207917f4a01b9090100b9695e0739410500ad5ff101b8",
+      "assembly": [
+        "3513f10 adrp x8, #0x102d000",
+        "3513f14 mov w10, #0x3f800000",
+        "3513f18 movi v0.2d, #0xffffffffffffffff",
+        "3513f1c add x9, x19, #0x124",
+        "3513f20 fmov v1.4s, #1.00000000",
+        "3513f24 adrp x11, #0x102c000",
+        "3513f28 ldr q2, [x8, #0xc50]",
+        "3513f2c str w10, [x19, #0x120]",
+        "3513f30 adrp x10, #0x102d000",
+        "3513f34 mov w8, #-1",
+        "3513f38 str d0, [x9]",
+        "3513f3c ldr q0, [x11, #0xd0]",
+        "3513f40 stp q2, q1, [x19, #0x100]",
+        "3513f44 ldr q1, [x10, #0xa20]",
+        "3513f48 adrp x10, #0x102c000",
+        "3513f4c stur q0, [x9, #0x28]",
+        "3513f50 str w8, [x19, #0x12c]",
+        "3513f54 stur q1, [x9, #0x38]",
+        "3513f58 ldr q0, [x10, #0xb50]",
+        "3513f5c movi v1.2d, #0000000000000000",
+        "3513f60 add x10, x19, #0x17c",
+        "3513f64 str w8, [x19, #0x1a4]",
+        "3513f68 add x8, x19, #0x1d3",
+        "3513f6c stur q0, [x9, #0x48]",
+        "3513f70 movi d0, #0x000000ffffffff",
+        "3513f74 stp xzr, xzr, [x19, #0x138]",
+        "3513f78 stp q1, q1, [x10]",
+        "3513f7c add x10, x19, #0x1a8",
+        "3513f80 str xzr, [x19, #0x130]",
+        "3513f84 str d0, [x9, #0x78]",
+        "3513f88 mov w9, #1",
+        "3513f8c stp q1, q1, [x10]",
+        "3513f90 stur q1, [x10, #0x1b]",
+        "3513f94 add x10, x19, #0x1d8",
+        "3513f98 str wzr, [x19, #0x148]",
+        "3513f9c str w9, [x8]",
+        "3513fa0 strb w9, [x19, #0x1d7]",
+        "3513fa4 stp q1, q1, [x10]",
+        "3513fa8 stur wzr, [x10, #0x1f]"
+      ]
+    },
+    {
+      "name": "complete ordinary scale producer",
+      "image": "libGameCore-live-code.so",
+      "rva": "0x2c8ad50",
+      "sha256": "8e9bfd52e7569649c0a9d42fcbb30e900c155707b88511d86f4f9ca04b773eca",
+      "bytesHex": "e923bb6dfd7b01a9f85f02a9f65703a9f44f04a9ff4309d108e4002f480040f9281900b4090d40b9f40302aa4a0840b93f010a6b81180054099940f9491800b4290d40b9083941b93f01086bc1170054f30300aa000840f9f70301aa08d4473903000691e800183668f0009061078052e20313aa083d44f900013fd6e30300aa680040b91f0500710b050054880240f92af200d00b03805208e4002f099940f908c940b94a9144f929b940f91f41007109250b9b2901039128318a9a150140f9750000b5090940b9290f00340081c03ce8070591f51f01f900f18f3c950e00b4a80e40b91800261e1f01186b81000054a80a40b908050011a80a00b9a80e40b91f01186b61010054a892423968010034a0f20091080040f9080940f900013fd6f603002a0600001408e4002f6000001408e4002f54000014b61240b929e900d0e80240f92af200b0292546f900e940f948c547f9210140f900013fd6f70300aa000040f9600600b4080c40b9e90a40b91f01096be1050054080040f9083940f900013fd660050036e80240f9280500b4085940f9a99999528999b9724a018052086d4e39097d099b29fd63d328a10a1b08040034890240f929c940b9290500113f01086b60030054e0030091f6030091ad840894880240f9c062009101c10491adfed597e803009100a10591e10317aa7eb9f797880240f901610491e0030091f6030091a4fed597c0c20091e10314aaf0bdf69788f200f0084147f9e003009100013fd6f603002ae003009197b9f797600a40f908d4473903000691e800183668f00090083d44f961078052e20313aa00013fd6e30300aa680040b9c9060051087d091b0900885289c3a8720001221e2101271ea80e40b90018211e01e4002f0828211e1f01186b21010054a80a40b908050071a80a00b9a1000054a80240f9080940f9e00315aa00013fd6600a40f908d4473903100691e800203648f000f081078052e20313aa083d44f900013fd6e30300aa680040b91f0500714b030054880240f9600a40f900a941bd0800885288c3a8720310069100d8215e0101271e08d447390918211ee800203648f000f081078052e20313aa083d44f900013fd6e30300aa600040bd0800885288c3a87200d8215e0101271e2009201e0018211e0829201e00102e1e0029201eff430991f44f44a9f65743a9f85f42a9fd7b41a9e923c56cc0035fd6",
+      "assembly": [
+        "2c8ad50 stp d9, d8, [sp, #-0x50]!",
+        "2c8ad54 stp x29, x30, [sp, #0x10]",
+        "2c8ad58 stp x24, x23, [sp, #0x20]",
+        "2c8ad5c stp x22, x21, [sp, #0x30]",
+        "2c8ad60 stp x20, x19, [sp, #0x40]",
+        "2c8ad64 sub sp, sp, #0x250",
+        "2c8ad68 movi d8, #0000000000000000",
+        "2c8ad6c ldr x8, [x2]",
+        "2c8ad70 cbz x8, #0x2c8b094",
+        "2c8ad74 ldr w9, [x8, #0xc]",
+        "2c8ad78 mov x20, x2",
+        "2c8ad7c ldr w10, [x2, #8]",
+        "2c8ad80 cmp w9, w10",
+        "2c8ad84 b.ne #0x2c8b094",
+        "2c8ad88 ldr x9, [x8, #0x130]",
+        "2c8ad8c cbz x9, #0x2c8b094",
+        "2c8ad90 ldr w9, [x9, #0xc]",
+        "2c8ad94 ldr w8, [x8, #0x138]",
+        "2c8ad98 cmp w9, w8",
+        "2c8ad9c b.ne #0x2c8b094",
+        "2c8ada0 mov x19, x0",
+        "2c8ada4 ldr x0, [x0, #0x10]",
+        "2c8ada8 mov x23, x1",
+        "2c8adac ldrb w8, [x0, #0x1f5]",
+        "2c8adb0 add x3, x0, #0x180",
+        "2c8adb4 tbz w8, #3, #0x2c8add0",
+        "2c8adb8 adrp x8, #0x4a96000",
+        "2c8adbc mov w1, #0x3b",
+        "2c8adc0 mov x2, x19",
+        "2c8adc4 ldr x8, [x8, #0x878]",
+        "2c8adc8 blr x8",
+        "2c8adcc mov x3, x0",
+        "2c8add0 ldr w8, [x3]",
+        "2c8add4 cmp w8, #1",
+        "2c8add8 b.lt #0x2c8ae78",
+        "2c8addc ldr x8, [x20]",
+        "2c8ade0 adrp x10, #0x4ad0000",
+        "2c8ade4 mov w11, #0x18",
+        "2c8ade8 movi d8, #0000000000000000",
+        "2c8adec ldr x9, [x8, #0x130]",
+        "2c8adf0 ldr w8, [x8, #0xc8]",
+        "2c8adf4 ldr x10, [x10, #0x920]",
+        "2c8adf8 ldr x9, [x9, #0x170]",
+        "2c8adfc cmp w8, #0x10",
+        "2c8ae00 madd x9, x8, x11, x9",
+        "2c8ae04 add x9, x9, #0xc0",
+        "2c8ae08 csel x8, x9, x10, lo",
+        "2c8ae0c ldr x21, [x8]",
+        "2c8ae10 cbnz x21, #0x2c8ae1c",
+        "2c8ae14 ldr w9, [x8, #8]",
+        "2c8ae18 cbz w9, #0x2c8affc",
+        "2c8ae1c ldur q0, [x8, #8]",
+        "2c8ae20 add x8, sp, #0x141",
+        "2c8ae24 str x21, [sp, #0x238]",
+        "2c8ae28 stur q0, [x8, #0xff]",
+        "2c8ae2c cbz x21, #0x2c8affc",
+        "2c8ae30 ldr w8, [x21, #0xc]",
+        "2c8ae34 fmov w24, s0",
+        "2c8ae38 cmp w8, w24",
+        "2c8ae3c b.ne #0x2c8ae4c",
+        "2c8ae40 ldr w8, [x21, #8]",
+        "2c8ae44 add w8, w8, #1",
+        "2c8ae48 str w8, [x21, #8]",
+        "2c8ae4c ldr w8, [x21, #0xc]",
+        "2c8ae50 cmp w8, w24",
+        "2c8ae54 b.ne #0x2c8ae80",
+        "2c8ae58 ldrb w8, [x21, #0xa4]",
+        "2c8ae5c cbz w8, #0x2c8ae88",
+        "2c8ae60 add x0, x21, #0x3c",
+        "2c8ae64 ldr x8, [x0]",
+        "2c8ae68 ldr x8, [x8, #0x10]",
+        "2c8ae6c blr x8",
+        "2c8ae70 mov w22, w0",
+        "2c8ae74 b #0x2c8ae8c",
+        "2c8ae78 movi d8, #0000000000000000",
+        "2c8ae7c b #0x2c8affc",
+        "2c8ae80 movi d8, #0000000000000000",
+        "2c8ae84 b #0x2c8afd4",
+        "2c8ae88 ldr w22, [x21, #0x10]",
+        "2c8ae8c adrp x9, #0x49b0000",
+        "2c8ae90 ldr x8, [x23]",
+        "2c8ae94 adrp x10, #0x4acf000",
+        "2c8ae98 ldr x9, [x9, #0xc48]",
+        "2c8ae9c ldr x0, [x8, #0x1d0]",
+        "2c8aea0 ldr x8, [x10, #0xf88]",
+        "2c8aea4 ldr x1, [x9]",
+        "2c8aea8 blr x8",
+        "2c8aeac mov x23, x0",
+        "2c8aeb0 ldr x0, [x0]",
+        "2c8aeb4 cbz x0, #0x2c8af80",
+        "2c8aeb8 ldr w8, [x0, #0xc]",
+        "2c8aebc ldr w9, [x23, #8]",
+        "2c8aec0 cmp w8, w9",
+        "2c8aec4 b.ne #0x2c8af80",
+        "2c8aec8 ldr x8, [x0]",
+        "2c8aecc ldr x8, [x8, #0x70]",
+        "2c8aed0 blr x8",
+        "2c8aed4 tbz w0, #0, #0x2c8af80",
+        "2c8aed8 ldr x8, [x23]",
+        "2c8aedc cbz x8, #0x2c8af80",
+        "2c8aee0 ldr x8, [x8, #0xb0]",
+        "2c8aee4 mov w9, #0xcccd",
+        "2c8aee8 movk w9, #0xcccc, lsl #16",
+        "2c8aeec mov w10, #0xa",
+        "2c8aef0 ldrb w8, [x8, #0x39b]",
+        "2c8aef4 mul x9, x8, x9",
+        "2c8aef8 lsr x9, x9, #0x23",
+        "2c8aefc msub w8, w9, w10, w8",
+        "2c8af00 cbz w8, #0x2c8af80",
+        "2c8af04 ldr x9, [x20]",
+        "2c8af08 ldr w9, [x9, #0xc8]",
+        "2c8af0c add w9, w9, #1",
+        "2c8af10 cmp w9, w8",
+        "2c8af14 b.eq #0x2c8af80",
+        "2c8af18 mov x0, sp",
+        "2c8af1c mov x22, sp",
+        "2c8af20 bl #0x2eac1d4",
+        "2c8af24 ldr x8, [x20]",
+        "2c8af28 add x0, x22, #0x18",
+        "2c8af2c add x1, x8, #0x130",
+        "2c8af30 bl #0x220a9e4",
+        "2c8af34 mov x8, sp",
+        "2c8af38 add x0, x8, #0x168",
+        "2c8af3c mov x1, x23",
+        "2c8af40 bl #0x2a79538",
+        "2c8af44 ldr x8, [x20]",
+        "2c8af48 add x1, x8, #0x118",
+        "2c8af4c mov x0, sp",
+        "2c8af50 mov x22, sp",
+        "2c8af54 bl #0x220a9e4",
+        "2c8af58 add x0, x22, #0x30",
+        "2c8af5c mov x1, x20",
+        "2c8af60 bl #0x2a3a720",
+        "2c8af64 adrp x8, #0x4add000",
+        "2c8af68 ldr x8, [x8, #0xe80]",
+        "2c8af6c mov x0, sp",
+        "2c8af70 blr x8",
+        "2c8af74 mov w22, w0",
+        "2c8af78 mov x0, sp",
+        "2c8af7c bl #0x2a795d8",
+        "2c8af80 ldr x0, [x19, #0x10]",
+        "2c8af84 ldrb w8, [x0, #0x1f5]",
+        "2c8af88 add x3, x0, #0x180",
+        "2c8af8c tbz w8, #3, #0x2c8afa8",
+        "2c8af90 adrp x8, #0x4a96000",
+        "2c8af94 ldr x8, [x8, #0x878]",
+        "2c8af98 mov w1, #0x3b",
+        "2c8af9c mov x2, x19",
+        "2c8afa0 blr x8",
+        "2c8afa4 mov x3, x0",
+        "2c8afa8 ldr w8, [x3]",
+        "2c8afac sub w9, w22, #1",
+        "2c8afb0 mul w8, w8, w9",
+        "2c8afb4 mov w9, #0x4000",
+        "2c8afb8 movk w9, #0x461c, lsl #16",
+        "2c8afbc scvtf s0, w8",
+        "2c8afc0 fmov s1, w9",
+        "2c8afc4 ldr w8, [x21, #0xc]",
+        "2c8afc8 fdiv s0, s0, s1",
+        "2c8afcc movi d1, #0000000000000000",
+        "2c8afd0 fadd s8, s0, s1",
+        "2c8afd4 cmp w8, w24",
+        "2c8afd8 b.ne #0x2c8affc",
+        "2c8afdc ldr w8, [x21, #8]",
+        "2c8afe0 subs w8, w8, #1",
+        "2c8afe4 str w8, [x21, #8]",
+        "2c8afe8 b.ne #0x2c8affc",
+        "2c8afec ldr x8, [x21]",
+        "2c8aff0 ldr x8, [x8, #0x10]",
+        "2c8aff4 mov x0, x21",
+        "2c8aff8 blr x8",
+        "2c8affc ldr x0, [x19, #0x10]",
+        "2c8b000 ldrb w8, [x0, #0x1f5]",
+        "2c8b004 add x3, x0, #0x184",
+        "2c8b008 tbz w8, #4, #0x2c8b024",
+        "2c8b00c adrp x8, #0x4a96000",
+        "2c8b010 mov w1, #0x3c",
+        "2c8b014 mov x2, x19",
+        "2c8b018 ldr x8, [x8, #0x878]",
+        "2c8b01c blr x8",
+        "2c8b020 mov x3, x0",
+        "2c8b024 ldr w8, [x3]",
+        "2c8b028 cmp w8, #1",
+        "2c8b02c b.lt #0x2c8b094",
+        "2c8b030 ldr x8, [x20]",
+        "2c8b034 ldr x0, [x19, #0x10]",
+        "2c8b038 ldr s0, [x8, #0x1a8]",
+        "2c8b03c mov w8, #0x4000",
+        "2c8b040 movk w8, #0x461c, lsl #16",
+        "2c8b044 add x3, x0, #0x184",
+        "2c8b048 scvtf s0, s0",
+        "2c8b04c fmov s1, w8",
+        "2c8b050 ldrb w8, [x0, #0x1f5]",
+        "2c8b054 fdiv s9, s0, s1",
+        "2c8b058 tbz w8, #4, #0x2c8b074",
+        "2c8b05c adrp x8, #0x4a96000",
+        "2c8b060 mov w1, #0x3c",
+        "2c8b064 mov x2, x19",
+        "2c8b068 ldr x8, [x8, #0x878]",
+        "2c8b06c blr x8",
+        "2c8b070 mov x3, x0",
+        "2c8b074 ldr s0, [x3]",
+        "2c8b078 mov w8, #0x4000",
+        "2c8b07c movk w8, #0x461c, lsl #16",
+        "2c8b080 scvtf s0, s0",
+        "2c8b084 fmov s1, w8",
+        "2c8b088 fmul s0, s9, s0",
+        "2c8b08c fdiv s0, s0, s1",
+        "2c8b090 fadd s8, s8, s0",
+        "2c8b094 fmov s0, #1.00000000",
+        "2c8b098 fadd s0, s8, s0",
+        "2c8b09c add sp, sp, #0x250",
+        "2c8b0a0 ldp x20, x19, [sp, #0x40]",
+        "2c8b0a4 ldp x22, x21, [sp, #0x30]",
+        "2c8b0a8 ldp x24, x23, [sp, #0x20]",
+        "2c8b0ac ldp x29, x30, [sp, #0x10]",
+        "2c8b0b0 ldp d9, d8, [sp], #0x50",
+        "2c8b0b4 ret "
+      ]
+    },
+    {
+      "name": "template scaling to Info ac",
+      "image": "libGameCore-live-code.so",
+      "rva": "0x2c89048",
+      "sha256": "dca1c187c11b0705f4e636d9350f1d6d10c9f6afc9437684860d89d2cd0fa2fe",
+      "bytesHex": "03300491e86f073908c047390801203668f000b0084d44f981028052e20314aa00013fd6e30300aaa00340f9c8b20291690840b96a0040f9030c0791090900b90a0100f9",
+      "assembly": [
+        "2c89048 add x3, x0, #0x10c",
+        "2c8904c strb w8, [sp, #0x1db]",
+        "2c89050 ldrb w8, [x0, #0x1f0]",
+        "2c89054 tbz w8, #4, #0x2c89074",
+        "2c89058 adrp x8, #0x4a96000",
+        "2c8905c ldr x8, [x8, #0x898]",
+        "2c89060 mov w1, #0x14",
+        "2c89064 mov x2, x20",
+        "2c89068 blr x8",
+        "2c8906c mov x3, x0",
+        "2c89070 ldr x0, [x29]",
+        "2c89074 add x8, x22, #0xac",
+        "2c89078 ldr w9, [x3, #8]",
+        "2c8907c ldr x10, [x3]",
+        "2c89080 add x3, x0, #0x1c3",
+        "2c89084 str w9, [x8, #8]",
+        "2c89088 str x10, [x8]"
+      ]
+    },
+    {
+      "name": "computed Info.scale and dynamicScale1",
+      "image": "libGameCore-live-code.so",
+      "rva": "0x2c894a8",
+      "sha256": "bd4d431b20d1bd726471597110119e4d85b6987dd84464cf5e28fc253a89dc14",
+      "bytesHex": "08f200906900403908ed41f9e97f0739e00314aae10315aae20313aa00013fd608f0a752a00340f9e05701bde85b01b9",
+      "assembly": [
+        "2c894a8 adrp x8, #0x4ac9000",
+        "2c894ac ldrb w9, [x3]",
+        "2c894b0 ldr x8, [x8, #0x3d8]",
+        "2c894b4 strb w9, [sp, #0x1df]",
+        "2c894b8 mov x0, x20",
+        "2c894bc mov x1, x21",
+        "2c894c0 mov x2, x19",
+        "2c894c4 blr x8",
+        "2c894c8 mov w8, #0x3f800000",
+        "2c894cc ldr x0, [x29]",
+        "2c894d0 str s0, [sp, #0x154]",
+        "2c894d4 str w8, [sp, #0x158]"
+      ]
+    },
+    {
+      "name": "rootScale to Info d0",
+      "image": "libGameCore-live-code.so",
+      "rva": "0x2c89b60",
+      "sha256": "286d085f65b404a6ed247dab16a3842448456aa60941c9b6735bdda3af3ff272",
+      "bytesHex": "03600491e887073908d847390801283668f000b0084d44f9a1088052e20314aa00013fd6e30300aaa00340f9c8420391690840b96a0040f903940791090900b90a0100f9",
+      "assembly": [
+        "2c89b60 add x3, x0, #0x118",
+        "2c89b64 strb w8, [sp, #0x1e1]",
+        "2c89b68 ldrb w8, [x0, #0x1f6]",
+        "2c89b6c tbz w8, #5, #0x2c89b8c",
+        "2c89b70 adrp x8, #0x4a96000",
+        "2c89b74 ldr x8, [x8, #0x898]",
+        "2c89b78 mov w1, #0x45",
+        "2c89b7c mov x2, x20",
+        "2c89b80 blr x8",
+        "2c89b84 mov x3, x0",
+        "2c89b88 ldr x0, [x29]",
+        "2c89b8c add x8, x22, #0xd0",
+        "2c89b90 ldr w9, [x3, #8]",
+        "2c89b94 ldr x10, [x3]",
+        "2c89b98 add x3, x0, #0x1e5",
+        "2c89b9c str w9, [x8, #8]",
+        "2c89ba0 str x10, [x8]"
+      ]
+    }
+  ],
+  "limits": [
+    "Ordinary14200basefly andabsence585510/585511/585512 follows retained fly-admission proof. No newtrackvisibility inference.",
+    "Fresh unchanged prefab cache, no dynamicAGEoverride/reset/poolmutation, successfulnormalcallback andexplicitselector0 areconditions.",
+    "Mode1billboard geometry/stretch/particleage/distribution/currentbirth/count/finalGPUstate areunclosed. No sharedGame/renderfiles edited."
+  ]
+}

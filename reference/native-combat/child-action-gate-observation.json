@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "authority": "Source-bound sequential passive native guided5v5 observation; no native getter call, child creation, attack input, write, hook or scan.",
+  "scenario": "Parent observed active guided5v5; ordinary PvP mode naming remains unadmitted.",
+  "sourceProof": {
+    "url": "/reference/native-combat/child-action-schedule.json",
+    "sha256": "501e4d9e89598fef50ec7b7d9d56bf21a000bada93d1a729d9ccb40a9f876080"
+  },
+  "collector": {
+    "path": "tools/extraction/capture_native_child_action_gate.py",
+    "sha256": "3d4f250787b5a9c2f57dc05eefe6a4e118365b96bdee13ab6755c9c980291f1c"
+  },
+  "privateCapture": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/source-child-gate-1028-a.json",
+    "sha256": "1661de5e6715843f06d72deccbe5c5eb379cd1af1ee865e1e22320de813667da",
+    "usedReceiptDigests": [
+      {
+        "name": "code-d72-getter",
+        "length": 8,
+        "sha256": "4553b87ad783b10ec5489ca5b9e2131e94670a802b13f310a7e419b5347a4fd2"
+      },
+      {
+        "name": "getter-slot",
+        "length": 8,
+        "sha256": "d4754356936c56de85cffcc8022ba27dd1089df98413c397b8d6f9a6c5a765a3"
+      },
+      {
+        "name": "code-root-mode-context-call",
+        "length": 56,
+        "sha256": "6953f2df7055d9f9e610a79993548747735b2db1a5c11a2a9b5bd0dbd39de819"
+      },
+      {
+        "name": "root-alias",
+        "length": 8,
+        "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5"
+      },
+      {
+        "name": "root-holder",
+        "length": 8,
+        "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7"
+      },
+      {
+        "name": "root-cell",
+        "length": 8,
+        "sha256": "eaaf49a44817693495f573bbf455e514830169617da90457022d998193603a10"
+      },
+      {
+        "name": "root-raw-mode",
+        "length": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+      },
+      {
+        "name": "root-level-context-handle",
+        "length": 16,
+        "sha256": "edb0deeffba87e1902bac93e597c4d6a6a0a975f936878833f79de3f2f79ad14"
+      },
+      {
+        "name": "level-context-object-generation",
+        "length": 4,
+        "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450"
+      },
+      {
+        "name": "host-context-pointer",
+        "length": 8,
+        "sha256": "43ac481b53660c9b770cb70470ab16f8b082745cbbcabe891fd24a4402e61a62"
+      },
+      {
+        "name": "host-player-pointer",
+        "length": 8,
+        "sha256": "12a3e584b861915580730d923c2217e4b8069379ba3a0f19ca6591abf7dce39b"
+      },
+      {
+        "name": "host-actor-handle",
+        "length": 16,
+        "sha256": "d82b2da92f107078392a4031b898a02f2db39f352d9e29fccb7b0ba0c51a5c52"
+      },
+      {
+        "name": "host-actor-identity",
+        "length": 80,
+        "sha256": "d53ea6a708288bd213a7941fff0e61ab373aa6b27c222aefc301801ebcbb93f3"
+      },
+      {
+        "name": "frame-pointer",
+        "length": 8,
+        "sha256": "6b8558b059eae88b77c837e552755d0686d51fe8f81dec6573d8b26a8f3a4c7d"
+      },
+      {
+        "name": "frame-begin",
+        "length": 44,
+        "sha256": "ee6d1c45e472b11cc5ca9769b85cb5d3667827fa9c363b6e9f05daf0bfe16684"
+      },
+      {
+        "name": "context-d72",
+        "length": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+      },
+      {
+        "name": "frame-end",
+        "length": 44,
+        "sha256": "cd480197385912f75c3fffe0ef7cfceaa56c3fa4483dc583f35bce37c587da15"
+      },
+      {
+        "name": "end-code-d72-getter",
+        "length": 8,
+        "sha256": "4553b87ad783b10ec5489ca5b9e2131e94670a802b13f310a7e419b5347a4fd2"
+      },
+      {
+        "name": "end-getter-slot",
+        "length": 8,
+        "sha256": "d4754356936c56de85cffcc8022ba27dd1089df98413c397b8d6f9a6c5a765a3"
+      },
+      {
+        "name": "end-code-root-mode-context-call",
+        "length": 56,
+        "sha256": "6953f2df7055d9f9e610a79993548747735b2db1a5c11a2a9b5bd0dbd39de819"
+      },
+      {
+        "name": "end-root-alias",
+        "length": 8,
+        "sha256": "166dae8a8e2bf9d85fb8ee21534e39399a9dc9a306e1c361a32b228565be60e5"
+      },
+      {
+        "name": "end-root-holder",
+        "length": 8,
+        "sha256": "ec871ca92b4698f67e430c419f921c463a4f0ee7e1280b108a592534a23327d7"
+      },
+      {
+        "name": "end-root-cell",
+        "length": 8,
+        "sha256": "eaaf49a44817693495f573bbf455e514830169617da90457022d998193603a10"
+      },
+      {
+        "name": "end-root-raw-mode",
+        "length": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+      },
+      {
+        "name": "end-root-level-context-handle",
+        "length": 16,
+        "sha256": "edb0deeffba87e1902bac93e597c4d6a6a0a975f936878833f79de3f2f79ad14"
+      },
+      {
+        "name": "end-level-context-object-generation",
+        "length": 4,
+        "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450"
+      },
+      {
+        "name": "end-host-context-pointer",
+        "length": 8,
+        "sha256": "43ac481b53660c9b770cb70470ab16f8b082745cbbcabe891fd24a4402e61a62"
+      },
+      {
+        "name": "end-host-player-pointer",
+        "length": 8,
+        "sha256": "12a3e584b861915580730d923c2217e4b8069379ba3a0f19ca6591abf7dce39b"
+      },
+      {
+        "name": "end-host-actor-handle",
+        "length": 16,
+        "sha256": "d82b2da92f107078392a4031b898a02f2db39f352d9e29fccb7b0ba0c51a5c52"
+      },
+      {
+        "name": "end-host-actor-identity",
+        "length": 80,
+        "sha256": "d53ea6a708288bd213a7941fff0e61ab373aa6b27c222aefc301801ebcbb93f3"
+      },
+      {
+        "name": "end-frame-pointer",
+        "length": 8,
+        "sha256": "6b8558b059eae88b77c837e552755d0686d51fe8f81dec6573d8b26a8f3a4c7d"
+      },
+      {
+        "name": "end-context-d72",
+        "length": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+      }
+    ],
+    "qualification": "Private native pointers/host handle bytes remain outside public source profile; only receipt digests and qualified summary are exposed."
+  },
+  "observation": {
+    "rawRootMode310": 0,
+    "contextD72Byte": 0,
+    "getterReturnsBit0": false,
+    "contextAndHostGenerationChecksPassed": true,
+    "hostHeroCfgId": 142,
+    "stableUsedIdentityGateAndCodeBytes": true,
+    "frameIntervalMs": [
+      66,
+      66
+    ],
+    "frameBracket": [
+      4025,
+      4030
+    ],
+    "logicalClockBracketMs": [
+      265650,
+      265980
+    ]
+  },
+  "conclusion": {
+    "currentGuidedContextImmediateOverrideFalse": true,
+    "rawMode0NamesOrdinaryPvP": false,
+    "universalOrFutureContextValue": false,
+    "atomicCastTimeObservation": false,
+    "childOrImpactTimingMeasured": false
+  },
+  "limits": [
+    "Sequential stable byte rereads cannot exclude intermediate/ABA changes or provide atomic event-time state.",
+    "Current guided5v5 rawmode and override do not bind a universal ordinaryPvP mode enum or all future casts.",
+    "No getter invoked, no child/attack/action was triggered and no absolute impact timing measured."
+  ]
+}

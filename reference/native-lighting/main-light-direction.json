@@ -1,0 +1,2772 @@
+{
+  "schemaVersion": 1,
+  "apkVersion": "12.1.1.6",
+  "scope": "authored selected HIGH artist source; final active battle light remains unbound",
+  "sourceLibraries": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/libil2cpp-valid.so",
+      "sha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/libunity-valid.so",
+      "sha256": "85e7f264d19b79e356666b431e51d0f8a541062c7579d7baa53bd9d10fe39a31"
+    }
+  ],
+  "metadataSha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+  "artistDom": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/artist-dom-decoded.json",
+    "sha256": "6da0abcd0e35d4f24fc92e772c3b4355f17b6e7b873b1e34652d4f2550ab1cb5",
+    "payloadPath": "/Users/teodev/Developer/hok-reference/recovered/ff179b6c4dcd50e6-TextAsset.bin",
+    "payloadSha256": "534c17b4075af4a570f51f2f6d89edefc0d5db36290dcf098f39a923955c171f",
+    "hierarchy": [
+      {
+        "name": "Artist",
+        "objectNodeOffset": 0,
+        "transform": {
+          "offset": 192,
+          "size": 180,
+          "nodeName": "T",
+          "attributes": {
+            "P": {
+              "rawHex": "000000000000000000000000",
+              "byteOffset": 228,
+              "length": 12,
+              "littleEndianInt32View": [
+                0,
+                0,
+                0
+              ]
+            },
+            "R1": {
+              "rawHex": "00000000000000000000000040420f00",
+              "byteOffset": 256,
+              "length": 16,
+              "littleEndianInt32View": [
+                0,
+                0,
+                0,
+                1000000
+              ]
+            },
+            "S": {
+              "rawHex": "e8030000e8030000e8030000",
+              "byteOffset": 288,
+              "length": 12,
+              "littleEndianInt32View": [
+                1000,
+                1000,
+                1000
+              ]
+            },
+            "L": {
+              "rawHex": "30",
+              "byteOffset": 316,
+              "length": 1,
+              "utf8": "0"
+            },
+            "Tag": {
+              "rawHex": "556e746167676564",
+              "byteOffset": 336,
+              "length": 8,
+              "utf8": "Untagged",
+              "littleEndianInt32View": [
+                1635020373,
+                1684367207
+              ]
+            },
+            "A": {
+              "rawHex": "54727565",
+              "byteOffset": 360,
+              "length": 4,
+              "utf8": "True",
+              "littleEndianInt32View": [
+                1702195796
+              ]
+            }
+          },
+          "contentHex": "",
+          "children": []
+        }
+      },
+      {
+        "name": "Directional Light",
+        "objectNodeOffset": 3172,
+        "transform": {
+          "offset": 3240,
+          "size": 180,
+          "nodeName": "T",
+          "attributes": {
+            "P": {
+              "rawHex": "307500000852000050c30000",
+              "byteOffset": 3276,
+              "length": 12,
+              "littleEndianInt32View": [
+                30000,
+                21000,
+                50000
+              ]
+            },
+            "R1": {
+              "rawHex": "ab210400ab0c0b008806f8ff0384faff",
+              "byteOffset": 3304,
+              "length": 16,
+              "littleEndianInt32View": [
+                270763,
+                724139,
+                -522616,
+                -359421
+              ]
+            },
+            "S": {
+              "rawHex": "000000000000000000000000",
+              "byteOffset": 3336,
+              "length": 12,
+              "littleEndianInt32View": [
+                0,
+                0,
+                0
+              ]
+            },
+            "L": {
+              "rawHex": "30",
+              "byteOffset": 3364,
+              "length": 1,
+              "utf8": "0"
+            },
+            "Tag": {
+              "rawHex": "556e746167676564",
+              "byteOffset": 3384,
+              "length": 8,
+              "utf8": "Untagged",
+              "littleEndianInt32View": [
+                1635020373,
+                1684367207
+              ]
+            },
+            "A": {
+              "rawHex": "54727565",
+              "byteOffset": 3408,
+              "length": 4,
+              "utf8": "True",
+              "littleEndianInt32View": [
+                1702195796
+              ]
+            }
+          },
+          "contentHex": "",
+          "children": []
+        }
+      }
+    ],
+    "lightComponents": [
+      "Camera",
+      "CustomLighting",
+      "Animation",
+      "PositionColorMaskGenerator",
+      "CameraData"
+    ]
+  },
+  "R1Binding": {
+    "slotRva": "0xf2c2e78",
+    "encodedUsage": "0xa00147cf",
+    "literalIndex": 41959,
+    "text": "R1",
+    "rawQuaternion": [
+      270763,
+      724139,
+      -522616,
+      -359421
+    ],
+    "componentOrder": [
+      "x",
+      "y",
+      "z",
+      "w"
+    ],
+    "scalarMultiplierBits": "0x358637bd",
+    "scalarMultiplier": 9.999999974752427e-07,
+    "setter": "UnityEngine.Transform.set_rotation (world)",
+    "absentR1AndPresentR": "R is tried first; R1 high-precision fallback runs only if R is absent. Selected source has R1 and no R.",
+    "notThisLoader": "UnityService.TransformSerializerPolicy uses LP/lr and localRotation; it is not the selected P/R1 DOM route."
+  },
+  "nativeIcall": {
+    "name": "UnityEngine.Transform::set_rotation_Injected",
+    "nameArrayRva": "0x1c030c8",
+    "functionArrayRva": "0x1c0a918",
+    "count": 3850,
+    "index": 2850,
+    "nameCellRva": "0x1c089d8",
+    "functionCellRva": "0x1c10228",
+    "targetRva": "0x9c7ab0",
+    "registrationLoopRva": "0x1844bec"
+  },
+  "shaderNameBinding": {
+    "literalSlotRva": "0xf2f44e8",
+    "encodedUsage": "0xa002114d",
+    "literalIndex": 67750,
+    "value": "_MainLightDir",
+    "fieldOffset": "0x290",
+    "fieldName": "_MainLightDirID",
+    "literalCapture": {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/main-light-name-cell.bin",
+      "sha256": "99f7a2a3726da20c9de5eb9b178bef80873158ecb0696aac979f8e985122489e",
+      "receipt": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/main-light-name-cell.bin.json"
+    },
+    "registeredFieldSource": {
+      "path": "public/reference/native-lighting/config.json",
+      "sha256": "b6fc66bca10599570ca164eb5fc9230ffd08d1aca9ce30ab6290753656d07903"
+    }
+  },
+  "pointerBindings": [
+    {
+      "slotRva": "0xe9da730",
+      "targetRva": "0x5d94ee8"
+    },
+    {
+      "slotRva": "0xe9da720",
+      "targetRva": "0x5d94de0"
+    },
+    {
+      "slotRva": "0xe9da5e8",
+      "targetRva": "0x5d929a4"
+    },
+    {
+      "slotRva": "0xea26e88",
+      "targetRva": "0x6bf2430"
+    },
+    {
+      "slotRva": "0xec347a8",
+      "targetRva": "0xbedc0f0"
+    },
+    {
+      "slotRva": "0xec34790",
+      "targetRva": "0xbedbfe8"
+    },
+    {
+      "slotRva": "0xec31a70",
+      "targetRva": "0xbeb7b44"
+    },
+    {
+      "slotRva": "0xec347f8",
+      "targetRva": "0xbedc2f8"
+    },
+    {
+      "slotRva": "0xe9e2650",
+      "targetRva": "0x5f03968"
+    }
+  ],
+  "code": [
+    {
+      "library": "libil2cpp-valid.so",
+      "name": "CustomLighting.ShaderPropertyToID.base",
+      "rva": "0xc28b584",
+      "length": 24,
+      "sha256": "d476861102a93ade7bb2b07ae13fd77ba5d126ad278dc0423ce948e4a93bd6c7",
+      "passiveVerification": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-CustomLighting.ShaderPropertyToID.base.bin",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-CustomLighting.ShaderPropertyToID.base.bin.json",
+        "sha256": "d476861102a93ade7bb2b07ae13fd77ba5d126ad278dc0423ce948e4a93bd6c7",
+        "timeUtc": "2026-10-28T02:43:39.326789+00:00",
+        "sourceBytesEqual": true
+      },
+      "assembly": [
+        {
+          "rva": "0xc28b584",
+          "instruction": "adrp x22, #0xf7b1000"
+        },
+        {
+          "rva": "0xc28b588",
+          "instruction": "adrp x20, #0xf2f4000"
+        },
+        {
+          "rva": "0xc28b58c",
+          "instruction": "adrp x21, #0xf2f3000"
+        },
+        {
+          "rva": "0xc28b590",
+          "instruction": "mov x19, x0"
+        },
+        {
+          "rva": "0xc28b594",
+          "instruction": "add x20, x20, #0x4e0"
+        },
+        {
+          "rva": "0xc28b598",
+          "instruction": "add x21, x21, #0x170"
+        }
+      ]
+    },
+    {
+      "library": "libil2cpp-valid.so",
+      "name": "CustomLighting.ShaderPropertyToID.MainLightDirID",
+      "rva": "0xc28b7e0",
+      "length": 20,
+      "sha256": "1ec8fedcef4ab9500a2d984994378dca75c01a0c6f258de3eab8a611c4f3d30d",
+      "passiveVerification": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-CustomLighting.ShaderPropertyToID.MainLightDirID.bin",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-CustomLighting.ShaderPropertyToID.MainLightDirID.bin.json",
+        "sha256": "1ec8fedcef4ab9500a2d984994378dca75c01a0c6f258de3eab8a611c4f3d30d",
+        "timeUtc": "2026-10-28T02:43:39.591469+00:00",
+        "sourceBytesEqual": true
+      },
+      "assembly": [
+        {
+          "rva": "0xc28b7e0",
+          "instruction": "ldr x8, [x22, #0xfa8]"
+        },
+        {
+          "rva": "0xc28b7e4",
+          "instruction": "ldr x0, [x20, #8]"
+        },
+        {
+          "rva": "0xc28b7e8",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc28b7ec",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc28b7f0",
+          "instruction": "str w0, [x19, #0x290]"
+        }
+      ]
+    },
+    {
+      "library": "libil2cpp-valid.so",
+      "name": "GameSerializer.DeserializeObject.R1",
+      "rva": "0x5f03bf0",
+      "length": 116,
+      "sha256": "44e0fe3e48d5d070d16239c1e4929bbe6b1d08b30e167955e813b6eccb48f0a3",
+      "passiveVerification": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-GameSerializer.DeserializeObject.R1.bin",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-GameSerializer.DeserializeObject.R1.bin.json",
+        "sha256": "44e0fe3e48d5d070d16239c1e4929bbe6b1d08b30e167955e813b6eccb48f0a3",
+        "timeUtc": "2026-10-28T02:41:45.900980+00:00",
+        "sourceBytesEqual": true
+      },
+      "assembly": [
+        {
+          "rva": "0x5f03bf0",
+          "instruction": "ldr x0, [x26, #0x548]"
+        },
+        {
+          "rva": "0x5f03bf4",
+          "instruction": "ldr w8, [x0, #0xe0]"
+        },
+        {
+          "rva": "0x5f03bf8",
+          "instruction": "cbnz w8, #0x5f03c00"
+        },
+        {
+          "rva": "0x5f03bfc",
+          "instruction": "bl #0xb46f9dc"
+        },
+        {
+          "rva": "0x5f03c00",
+          "instruction": "adrp x8, #0xf2c2000"
+        },
+        {
+          "rva": "0x5f03c04",
+          "instruction": "ldr x1, [x8, #0xe78]"
+        },
+        {
+          "rva": "0x5f03c08",
+          "instruction": "ldr x8, [x24, #0x700]"
+        },
+        {
+          "rva": "0x5f03c0c",
+          "instruction": "mov x0, x21"
+        },
+        {
+          "rva": "0x5f03c10",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0x5f03c14",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0x5f03c18",
+          "instruction": "mov x23, x0"
+        },
+        {
+          "rva": "0x5f03c1c",
+          "instruction": "cbz x0, #0x5f03c64"
+        },
+        {
+          "rva": "0x5f03c20",
+          "instruction": "cbz x19, #0x5f04088"
+        },
+        {
+          "rva": "0x5f03c24",
+          "instruction": "ldr x8, [x28, #0xfa0]"
+        },
+        {
+          "rva": "0x5f03c28",
+          "instruction": "mov x0, x19"
+        },
+        {
+          "rva": "0x5f03c2c",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0x5f03c30",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0x5f03c34",
+          "instruction": "adrp x8, #0xe9da000"
+        },
+        {
+          "rva": "0x5f03c38",
+          "instruction": "mov x22, x0"
+        },
+        {
+          "rva": "0x5f03c3c",
+          "instruction": "ldr x8, [x8, #0x730]"
+        },
+        {
+          "rva": "0x5f03c40",
+          "instruction": "mov x0, x23"
+        },
+        {
+          "rva": "0x5f03c44",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0x5f03c48",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0x5f03c4c",
+          "instruction": "cbz x22, #0x5f04094"
+        },
+        {
+          "rva": "0x5f03c50",
+          "instruction": "adrp x8, #0xec34000"
+        },
+        {
+          "rva": "0x5f03c54",
+          "instruction": "ldr x8, [x8, #0x7a8]"
+        },
+        {
+          "rva": "0x5f03c58",
+          "instruction": "mov x0, x22"
+        },
+        {
+          "rva": "0x5f03c5c",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0x5f03c60",
+          "instruction": "blr x8"
+        }
+      ]
+    },
+    {
+      "library": "libil2cpp-valid.so",
+      "name": "StreamSceneLoader.CreateGameObjectSelf.parentBeforeDeserialize",
+      "rva": "0x5b66588",
+      "length": 140,
+      "sha256": "785850d9fc48e83801bfec1318209a21f027f7da87a5682a42ad5eb35746c74c",
+      "passiveVerification": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-StreamSceneLoader.CreateGameObjectSelf.parentBeforeDeserialize.bin",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-StreamSceneLoader.CreateGameObjectSelf.parentBeforeDeserialize.bin.json",
+        "sha256": "785850d9fc48e83801bfec1318209a21f027f7da87a5682a42ad5eb35746c74c",
+        "timeUtc": "2026-10-28T02:41:46.136534+00:00",
+        "sourceBytesEqual": true
+      },
+      "assembly": [
+        {
+          "rva": "0x5b66588",
+          "instruction": "mov x22, x0"
+        },
+        {
+          "rva": "0x5b6658c",
+          "instruction": "ldr x8, [x24, #0xfa0]"
+        },
+        {
+          "rva": "0x5b66590",
+          "instruction": "mov x0, x21"
+        },
+        {
+          "rva": "0x5b66594",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0x5b66598",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0x5b6659c",
+          "instruction": "cbz x22, #0x5b66724"
+        },
+        {
+          "rva": "0x5b665a0",
+          "instruction": "adrp x8, #0xec34000"
+        },
+        {
+          "rva": "0x5b665a4",
+          "instruction": "mov x1, x0"
+        },
+        {
+          "rva": "0x5b665a8",
+          "instruction": "mov x0, x22"
+        },
+        {
+          "rva": "0x5b665ac",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0x5b665b0",
+          "instruction": "ldr x8, [x8, #0x7f8]"
+        },
+        {
+          "rva": "0x5b665b4",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0x5b665b8",
+          "instruction": "ldr x8, [x24, #0xfa0]"
+        },
+        {
+          "rva": "0x5b665bc",
+          "instruction": "mov x0, x23"
+        },
+        {
+          "rva": "0x5b665c0",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0x5b665c4",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0x5b665c8",
+          "instruction": "cbz x0, #0x5b66700"
+        },
+        {
+          "rva": "0x5b665cc",
+          "instruction": "adrp x8, #0xec34000"
+        },
+        {
+          "rva": "0x5b665d0",
+          "instruction": "fmov s0, s8"
+        },
+        {
+          "rva": "0x5b665d4",
+          "instruction": "fmov s1, s9"
+        },
+        {
+          "rva": "0x5b665d8",
+          "instruction": "fmov s2, s10"
+        },
+        {
+          "rva": "0x5b665dc",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0x5b665e0",
+          "instruction": "ldr x8, [x8, #0x7e8]"
+        },
+        {
+          "rva": "0x5b665e4",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0x5b665e8",
+          "instruction": "adrp x8, #0xf1a5000"
+        },
+        {
+          "rva": "0x5b665ec",
+          "instruction": "ldr x0, [x8, #0x548]"
+        },
+        {
+          "rva": "0x5b665f0",
+          "instruction": "ldr w8, [x0, #0xe0]"
+        },
+        {
+          "rva": "0x5b665f4",
+          "instruction": "cbnz w8, #0x5b665fc"
+        },
+        {
+          "rva": "0x5b665f8",
+          "instruction": "bl #0xb46f9dc"
+        },
+        {
+          "rva": "0x5b665fc",
+          "instruction": "adrp x8, #0xe9e2000"
+        },
+        {
+          "rva": "0x5b66600",
+          "instruction": "mov x0, x19"
+        },
+        {
+          "rva": "0x5b66604",
+          "instruction": "mov x1, x23"
+        },
+        {
+          "rva": "0x5b66608",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0x5b6660c",
+          "instruction": "ldr x8, [x8, #0x650]"
+        },
+        {
+          "rva": "0x5b66610",
+          "instruction": "blr x8"
+        }
+      ]
+    },
+    {
+      "library": "libil2cpp-valid.so",
+      "name": "UnityBasetypeSerializer.BytesToQuaternionHighPrecision",
+      "rva": "0x5d94ee8",
+      "length": 152,
+      "sha256": "77e94ede41b11ecda67c6937830206739fd00b147b7a5145eb2bf22e90bb39b1",
+      "passiveVerification": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-UnityBasetypeSerializer.BytesToQuaternionHighPrecision.bin",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-UnityBasetypeSerializer.BytesToQuaternionHighPrecision.bin.json",
+        "sha256": "77e94ede41b11ecda67c6937830206739fd00b147b7a5145eb2bf22e90bb39b1",
+        "timeUtc": "2026-10-28T02:41:46.384619+00:00",
+        "sourceBytesEqual": true
+      },
+      "assembly": [
+        {
+          "rva": "0x5d94ee8",
+          "instruction": "str d10, [sp, #-0x40]!"
+        },
+        {
+          "rva": "0x5d94eec",
+          "instruction": "stp d9, d8, [sp, #0x10]"
+        },
+        {
+          "rva": "0x5d94ef0",
+          "instruction": "stp x29, x30, [sp, #0x20]"
+        },
+        {
+          "rva": "0x5d94ef4",
+          "instruction": "add x29, sp, #0x20"
+        },
+        {
+          "rva": "0x5d94ef8",
+          "instruction": "stp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0x5d94efc",
+          "instruction": "adrp x20, #0xe9da000"
+        },
+        {
+          "rva": "0x5d94f00",
+          "instruction": "mov w1, wzr"
+        },
+        {
+          "rva": "0x5d94f04",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0x5d94f08",
+          "instruction": "mov x19, x0"
+        },
+        {
+          "rva": "0x5d94f0c",
+          "instruction": "ldr x8, [x20, #0x720]"
+        },
+        {
+          "rva": "0x5d94f10",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0x5d94f14",
+          "instruction": "ldr x8, [x20, #0x720]"
+        },
+        {
+          "rva": "0x5d94f18",
+          "instruction": "mov x0, x19"
+        },
+        {
+          "rva": "0x5d94f1c",
+          "instruction": "mov w1, #4"
+        },
+        {
+          "rva": "0x5d94f20",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0x5d94f24",
+          "instruction": "fmov s8, s0"
+        },
+        {
+          "rva": "0x5d94f28",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0x5d94f2c",
+          "instruction": "ldr x8, [x20, #0x720]"
+        },
+        {
+          "rva": "0x5d94f30",
+          "instruction": "mov x0, x19"
+        },
+        {
+          "rva": "0x5d94f34",
+          "instruction": "mov w1, #8"
+        },
+        {
+          "rva": "0x5d94f38",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0x5d94f3c",
+          "instruction": "fmov s9, s0"
+        },
+        {
+          "rva": "0x5d94f40",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0x5d94f44",
+          "instruction": "ldr x8, [x20, #0x720]"
+        },
+        {
+          "rva": "0x5d94f48",
+          "instruction": "mov x0, x19"
+        },
+        {
+          "rva": "0x5d94f4c",
+          "instruction": "mov w1, #0xc"
+        },
+        {
+          "rva": "0x5d94f50",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0x5d94f54",
+          "instruction": "fmov s10, s0"
+        },
+        {
+          "rva": "0x5d94f58",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0x5d94f5c",
+          "instruction": "fmov s3, s0"
+        },
+        {
+          "rva": "0x5d94f60",
+          "instruction": "fmov s0, s8"
+        },
+        {
+          "rva": "0x5d94f64",
+          "instruction": "fmov s1, s9"
+        },
+        {
+          "rva": "0x5d94f68",
+          "instruction": "fmov s2, s10"
+        },
+        {
+          "rva": "0x5d94f6c",
+          "instruction": "ldp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0x5d94f70",
+          "instruction": "ldp x29, x30, [sp, #0x20]"
+        },
+        {
+          "rva": "0x5d94f74",
+          "instruction": "ldp d9, d8, [sp, #0x10]"
+        },
+        {
+          "rva": "0x5d94f78",
+          "instruction": "ldr d10, [sp], #0x40"
+        },
+        {
+          "rva": "0x5d94f7c",
+          "instruction": "ret "
+        }
+      ]
+    },
+    {
+      "library": "libil2cpp-valid.so",
+      "name": "UnityBasetypeSerializer.ReadFloatHighPrecision",
+      "rva": "0x5d94de0",
+      "length": 52,
+      "sha256": "65e02a7fa916bb64d8adb0250cf729ea1bac693374b8158d5b3c6b675fffd5b0",
+      "passiveVerification": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-UnityBasetypeSerializer.ReadFloatHighPrecision.bin",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-UnityBasetypeSerializer.ReadFloatHighPrecision.bin.json",
+        "sha256": "65e02a7fa916bb64d8adb0250cf729ea1bac693374b8158d5b3c6b675fffd5b0",
+        "timeUtc": "2026-10-28T02:41:46.622854+00:00",
+        "sourceBytesEqual": true
+      },
+      "assembly": [
+        {
+          "rva": "0x5d94de0",
+          "instruction": "stp x29, x30, [sp, #-0x10]!"
+        },
+        {
+          "rva": "0x5d94de4",
+          "instruction": "mov x29, sp"
+        },
+        {
+          "rva": "0x5d94de8",
+          "instruction": "adrp x8, #0xe9da000"
+        },
+        {
+          "rva": "0x5d94dec",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0x5d94df0",
+          "instruction": "ldr x8, [x8, #0x5e8]"
+        },
+        {
+          "rva": "0x5d94df4",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0x5d94df8",
+          "instruction": "mov w8, #0x37bd"
+        },
+        {
+          "rva": "0x5d94dfc",
+          "instruction": "scvtf s0, w0"
+        },
+        {
+          "rva": "0x5d94e00",
+          "instruction": "movk w8, #0x3586, lsl #16"
+        },
+        {
+          "rva": "0x5d94e04",
+          "instruction": "fmov s1, w8"
+        },
+        {
+          "rva": "0x5d94e08",
+          "instruction": "fmul s0, s0, s1"
+        },
+        {
+          "rva": "0x5d94e0c",
+          "instruction": "ldp x29, x30, [sp], #0x10"
+        },
+        {
+          "rva": "0x5d94e10",
+          "instruction": "ret "
+        }
+      ]
+    },
+    {
+      "library": "libil2cpp-valid.so",
+      "name": "UnityBasetypeSerializer.ReadInt",
+      "rva": "0x5d929a4",
+      "length": 112,
+      "sha256": "d0d6853afd3e77d0c23f8fbb18456c3fe8459cb82b3eb0f9b8375d26db06d483",
+      "passiveVerification": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-UnityBasetypeSerializer.ReadInt.bin",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-UnityBasetypeSerializer.ReadInt.bin.json",
+        "sha256": "d0d6853afd3e77d0c23f8fbb18456c3fe8459cb82b3eb0f9b8375d26db06d483",
+        "timeUtc": "2026-10-28T02:41:46.955916+00:00",
+        "sourceBytesEqual": true
+      },
+      "assembly": [
+        {
+          "rva": "0x5d929a4",
+          "instruction": "stp x29, x30, [sp, #-0x30]!"
+        },
+        {
+          "rva": "0x5d929a8",
+          "instruction": "stp x22, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0x5d929ac",
+          "instruction": "mov x29, sp"
+        },
+        {
+          "rva": "0x5d929b0",
+          "instruction": "stp x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x5d929b4",
+          "instruction": "adrp x21, #0xf719000"
+        },
+        {
+          "rva": "0x5d929b8",
+          "instruction": "mov w19, w1"
+        },
+        {
+          "rva": "0x5d929bc",
+          "instruction": "mov x20, x0"
+        },
+        {
+          "rva": "0x5d929c0",
+          "instruction": "ldrb w8, [x21, #0x800]"
+        },
+        {
+          "rva": "0x5d929c4",
+          "instruction": "cbnz w8, #0x5d929f0"
+        },
+        {
+          "rva": "0x5d929c8",
+          "instruction": "adrp x0, #0xf20f000"
+        },
+        {
+          "rva": "0x5d929cc",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0x5d929d0",
+          "instruction": "add x0, x0, #0x2c8"
+        },
+        {
+          "rva": "0x5d929d4",
+          "instruction": "mov w22, #1"
+        },
+        {
+          "rva": "0x5d929d8",
+          "instruction": "bl #0xb46fa18"
+        },
+        {
+          "rva": "0x5d929dc",
+          "instruction": "adrp x0, #0xed59000"
+        },
+        {
+          "rva": "0x5d929e0",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0x5d929e4",
+          "instruction": "add x0, x0, #0xd58"
+        },
+        {
+          "rva": "0x5d929e8",
+          "instruction": "bl #0xb46fa18"
+        },
+        {
+          "rva": "0x5d929ec",
+          "instruction": "strb w22, [x21, #0x800]"
+        },
+        {
+          "rva": "0x5d929f0",
+          "instruction": "adrp x8, #0xea26000"
+        },
+        {
+          "rva": "0x5d929f4",
+          "instruction": "mov x0, x20"
+        },
+        {
+          "rva": "0x5d929f8",
+          "instruction": "mov w1, w19"
+        },
+        {
+          "rva": "0x5d929fc",
+          "instruction": "mov x2, xzr"
+        },
+        {
+          "rva": "0x5d92a00",
+          "instruction": "ldp x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x5d92a04",
+          "instruction": "ldp x22, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0x5d92a08",
+          "instruction": "ldr x3, [x8, #0xe88]"
+        },
+        {
+          "rva": "0x5d92a0c",
+          "instruction": "ldp x29, x30, [sp], #0x30"
+        },
+        {
+          "rva": "0x5d92a10",
+          "instruction": "br x3"
+        }
+      ]
+    },
+    {
+      "library": "libil2cpp-valid.so",
+      "name": "BinDomBitConverter.ToInt32",
+      "rva": "0x6bf2430",
+      "length": 56,
+      "sha256": "337b976a3ab2b870ae74f8158ca6463eecddca22247f2ee56a16d7b06ebd626c",
+      "passiveVerification": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-BinDomBitConverter.ToInt32.bin",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-BinDomBitConverter.ToInt32.bin.json",
+        "sha256": "337b976a3ab2b870ae74f8158ca6463eecddca22247f2ee56a16d7b06ebd626c",
+        "timeUtc": "2026-10-28T02:41:47.219963+00:00",
+        "sourceBytesEqual": true
+      },
+      "assembly": [
+        {
+          "rva": "0x6bf2430",
+          "instruction": "stp x29, x30, [sp, #-0x10]!"
+        },
+        {
+          "rva": "0x6bf2434",
+          "instruction": "mov x29, sp"
+        },
+        {
+          "rva": "0x6bf2438",
+          "instruction": "cbz x0, #0x6bf2458"
+        },
+        {
+          "rva": "0x6bf243c",
+          "instruction": "ldr w8, [x0, #0x10]"
+        },
+        {
+          "rva": "0x6bf2440",
+          "instruction": "cmp w8, w1"
+        },
+        {
+          "rva": "0x6bf2444",
+          "instruction": "b.ls #0x6bf2464"
+        },
+        {
+          "rva": "0x6bf2448",
+          "instruction": "add x8, x0, w1, sxtw"
+        },
+        {
+          "rva": "0x6bf244c",
+          "instruction": "ldr w0, [x8, #0x18]"
+        },
+        {
+          "rva": "0x6bf2450",
+          "instruction": "ldp x29, x30, [sp], #0x10"
+        },
+        {
+          "rva": "0x6bf2454",
+          "instruction": "ret "
+        },
+        {
+          "rva": "0x6bf2458",
+          "instruction": "adrp x0, #0x15af000"
+        },
+        {
+          "rva": "0x6bf245c",
+          "instruction": "add x0, x0, #0x109"
+        },
+        {
+          "rva": "0x6bf2460",
+          "instruction": "bl #0xe697648"
+        },
+        {
+          "rva": "0x6bf2464",
+          "instruction": "bl #0xe697658"
+        }
+      ]
+    },
+    {
+      "library": "libil2cpp-valid.so",
+      "name": "Transform.get_forward",
+      "rva": "0xbedbfe8",
+      "length": 156,
+      "sha256": "04d40410139b062207d3075a81eb6b49c34c841ba32430c175d69ed203ce93fd",
+      "passiveVerification": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-Transform.get_forward.bin",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-Transform.get_forward.bin.json",
+        "sha256": "04d40410139b062207d3075a81eb6b49c34c841ba32430c175d69ed203ce93fd",
+        "timeUtc": "2026-10-28T02:41:47.557260+00:00",
+        "sourceBytesEqual": true
+      },
+      "assembly": [
+        {
+          "rva": "0xbedbfe8",
+          "instruction": "stp d11, d10, [sp, #-0x40]!"
+        },
+        {
+          "rva": "0xbedbfec",
+          "instruction": "stp d9, d8, [sp, #0x10]"
+        },
+        {
+          "rva": "0xbedbff0",
+          "instruction": "stp x29, x30, [sp, #0x20]"
+        },
+        {
+          "rva": "0xbedbff4",
+          "instruction": "add x29, sp, #0x20"
+        },
+        {
+          "rva": "0xbedbff8",
+          "instruction": "stp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0xbedbffc",
+          "instruction": "adrp x8, #0xec34000"
+        },
+        {
+          "rva": "0xbedc000",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xbedc004",
+          "instruction": "ldr x8, [x8, #0x7a0]"
+        },
+        {
+          "rva": "0xbedc008",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xbedc00c",
+          "instruction": "adrp x19, #0xf6f2000"
+        },
+        {
+          "rva": "0xbedc010",
+          "instruction": "fmov s8, s0"
+        },
+        {
+          "rva": "0xbedc014",
+          "instruction": "fmov s9, s1"
+        },
+        {
+          "rva": "0xbedc018",
+          "instruction": "fmov s10, s2"
+        },
+        {
+          "rva": "0xbedc01c",
+          "instruction": "fmov s11, s3"
+        },
+        {
+          "rva": "0xbedc020",
+          "instruction": "ldrb w8, [x19, #0xa50]"
+        },
+        {
+          "rva": "0xbedc024",
+          "instruction": "cbnz w8, #0xbedc040"
+        },
+        {
+          "rva": "0xbedc028",
+          "instruction": "adrp x0, #0xed5a000"
+        },
+        {
+          "rva": "0xbedc02c",
+          "instruction": "mov w1, #1"
+        },
+        {
+          "rva": "0xbedc030",
+          "instruction": "add x0, x0, #0x6f8"
+        },
+        {
+          "rva": "0xbedc034",
+          "instruction": "mov w20, #1"
+        },
+        {
+          "rva": "0xbedc038",
+          "instruction": "bl #0xe6fe5f4"
+        },
+        {
+          "rva": "0xbedc03c",
+          "instruction": "strb w20, [x19, #0xa50]"
+        },
+        {
+          "rva": "0xbedc040",
+          "instruction": "adrp x8, #0xed5a000"
+        },
+        {
+          "rva": "0xbedc044",
+          "instruction": "adrp x9, #0xec31000"
+        },
+        {
+          "rva": "0xbedc048",
+          "instruction": "fmov s0, s8"
+        },
+        {
+          "rva": "0xbedc04c",
+          "instruction": "fmov s1, s9"
+        },
+        {
+          "rva": "0xbedc050",
+          "instruction": "ldp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0xbedc054",
+          "instruction": "fmov s2, s10"
+        },
+        {
+          "rva": "0xbedc058",
+          "instruction": "fmov s3, s11"
+        },
+        {
+          "rva": "0xbedc05c",
+          "instruction": "ldr x8, [x8, #0x6f8]"
+        },
+        {
+          "rva": "0xbedc060",
+          "instruction": "mov x0, xzr"
+        },
+        {
+          "rva": "0xbedc064",
+          "instruction": "ldp x29, x30, [sp, #0x20]"
+        },
+        {
+          "rva": "0xbedc068",
+          "instruction": "ldr x8, [x8, #0xb8]"
+        },
+        {
+          "rva": "0xbedc06c",
+          "instruction": "ldp d9, d8, [sp, #0x10]"
+        },
+        {
+          "rva": "0xbedc070",
+          "instruction": "ldp s4, s5, [x8, #0x48]"
+        },
+        {
+          "rva": "0xbedc074",
+          "instruction": "ldr x1, [x9, #0xa70]"
+        },
+        {
+          "rva": "0xbedc078",
+          "instruction": "ldr s6, [x8, #0x50]"
+        },
+        {
+          "rva": "0xbedc07c",
+          "instruction": "ldp d11, d10, [sp], #0x40"
+        },
+        {
+          "rva": "0xbedc080",
+          "instruction": "br x1"
+        }
+      ]
+    },
+    {
+      "library": "libil2cpp-valid.so",
+      "name": "Quaternion.multiplyVector",
+      "rva": "0xbeb7b44",
+      "length": 164,
+      "sha256": "4424cb16240753f319b352c3ec387a677452a983eba61e61420407cdabf894ed",
+      "passiveVerification": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-Quaternion.multiplyVector.bin",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-Quaternion.multiplyVector.bin.json",
+        "sha256": "4424cb16240753f319b352c3ec387a677452a983eba61e61420407cdabf894ed",
+        "timeUtc": "2026-10-28T02:41:47.806917+00:00",
+        "sourceBytesEqual": true
+      },
+      "assembly": [
+        {
+          "rva": "0xbeb7b44",
+          "instruction": "fadd s16, s1, s1"
+        },
+        {
+          "rva": "0xbeb7b48",
+          "instruction": "fadd s17, s2, s2"
+        },
+        {
+          "rva": "0xbeb7b4c",
+          "instruction": "fadd s18, s0, s0"
+        },
+        {
+          "rva": "0xbeb7b50",
+          "instruction": "fmov s7, #1.00000000"
+        },
+        {
+          "rva": "0xbeb7b54",
+          "instruction": "fmul s19, s1, s16"
+        },
+        {
+          "rva": "0xbeb7b58",
+          "instruction": "fmul s2, s2, s17"
+        },
+        {
+          "rva": "0xbeb7b5c",
+          "instruction": "fmul s20, s0, s18"
+        },
+        {
+          "rva": "0xbeb7b60",
+          "instruction": "fmul s21, s0, s16"
+        },
+        {
+          "rva": "0xbeb7b64",
+          "instruction": "fmul s0, s0, s17"
+        },
+        {
+          "rva": "0xbeb7b68",
+          "instruction": "fmul s22, s3, s17"
+        },
+        {
+          "rva": "0xbeb7b6c",
+          "instruction": "fmul s1, s1, s17"
+        },
+        {
+          "rva": "0xbeb7b70",
+          "instruction": "fmul s16, s3, s16"
+        },
+        {
+          "rva": "0xbeb7b74",
+          "instruction": "fmul s3, s3, s18"
+        },
+        {
+          "rva": "0xbeb7b78",
+          "instruction": "fadd s17, s19, s2"
+        },
+        {
+          "rva": "0xbeb7b7c",
+          "instruction": "fadd s2, s20, s2"
+        },
+        {
+          "rva": "0xbeb7b80",
+          "instruction": "fadd s19, s20, s19"
+        },
+        {
+          "rva": "0xbeb7b84",
+          "instruction": "fsub s18, s21, s22"
+        },
+        {
+          "rva": "0xbeb7b88",
+          "instruction": "fadd s21, s21, s22"
+        },
+        {
+          "rva": "0xbeb7b8c",
+          "instruction": "fadd s22, s0, s16"
+        },
+        {
+          "rva": "0xbeb7b90",
+          "instruction": "fsub s0, s0, s16"
+        },
+        {
+          "rva": "0xbeb7b94",
+          "instruction": "fadd s16, s1, s3"
+        },
+        {
+          "rva": "0xbeb7b98",
+          "instruction": "fsub s17, s7, s17"
+        },
+        {
+          "rva": "0xbeb7b9c",
+          "instruction": "fsub s2, s7, s2"
+        },
+        {
+          "rva": "0xbeb7ba0",
+          "instruction": "fsub s1, s1, s3"
+        },
+        {
+          "rva": "0xbeb7ba4",
+          "instruction": "fmul s3, s5, s18"
+        },
+        {
+          "rva": "0xbeb7ba8",
+          "instruction": "fmul s18, s4, s21"
+        },
+        {
+          "rva": "0xbeb7bac",
+          "instruction": "fmul s0, s4, s0"
+        },
+        {
+          "rva": "0xbeb7bb0",
+          "instruction": "fsub s7, s7, s19"
+        },
+        {
+          "rva": "0xbeb7bb4",
+          "instruction": "fmul s16, s5, s16"
+        },
+        {
+          "rva": "0xbeb7bb8",
+          "instruction": "fmul s4, s4, s17"
+        },
+        {
+          "rva": "0xbeb7bbc",
+          "instruction": "fmul s2, s5, s2"
+        },
+        {
+          "rva": "0xbeb7bc0",
+          "instruction": "fmul s5, s6, s22"
+        },
+        {
+          "rva": "0xbeb7bc4",
+          "instruction": "fmul s1, s6, s1"
+        },
+        {
+          "rva": "0xbeb7bc8",
+          "instruction": "fadd s16, s0, s16"
+        },
+        {
+          "rva": "0xbeb7bcc",
+          "instruction": "fadd s0, s3, s4"
+        },
+        {
+          "rva": "0xbeb7bd0",
+          "instruction": "fmul s3, s6, s7"
+        },
+        {
+          "rva": "0xbeb7bd4",
+          "instruction": "fadd s4, s18, s2"
+        },
+        {
+          "rva": "0xbeb7bd8",
+          "instruction": "fadd s0, s5, s0"
+        },
+        {
+          "rva": "0xbeb7bdc",
+          "instruction": "fadd s2, s16, s3"
+        },
+        {
+          "rva": "0xbeb7be0",
+          "instruction": "fadd s1, s1, s4"
+        },
+        {
+          "rva": "0xbeb7be4",
+          "instruction": "ret "
+        }
+      ]
+    },
+    {
+      "library": "libil2cpp-valid.so",
+      "name": "CustomLighting.SetLighting.direction",
+      "rva": "0xc28bce0",
+      "length": 80,
+      "sha256": "106a3edda6e459fdc938d64e6ed10e15242e0562e0d2847d126de2faeab61d36",
+      "passiveVerification": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-CustomLighting.SetLighting.direction.bin",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-CustomLighting.SetLighting.direction.bin.json",
+        "sha256": "106a3edda6e459fdc938d64e6ed10e15242e0562e0d2847d126de2faeab61d36",
+        "timeUtc": "2026-10-28T02:41:48.116522+00:00",
+        "sourceBytesEqual": true
+      },
+      "assembly": [
+        {
+          "rva": "0xc28bce0",
+          "instruction": "adrp x8, #0xec32000"
+        },
+        {
+          "rva": "0xc28bce4",
+          "instruction": "ldr w21, [x19, #0x290]"
+        },
+        {
+          "rva": "0xc28bce8",
+          "instruction": "ldr x8, [x8, #0xc58]"
+        },
+        {
+          "rva": "0xc28bcec",
+          "instruction": "mov x0, x19"
+        },
+        {
+          "rva": "0xc28bcf0",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc28bcf4",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc28bcf8",
+          "instruction": "cbz x0, #0xc28bfd0"
+        },
+        {
+          "rva": "0xc28bcfc",
+          "instruction": "adrp x8, #0xec34000"
+        },
+        {
+          "rva": "0xc28bd00",
+          "instruction": "ldr x8, [x8, #0x790]"
+        },
+        {
+          "rva": "0xc28bd04",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc28bd08",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0xc28bd0c",
+          "instruction": "adrp x8, #0xec2e000"
+        },
+        {
+          "rva": "0xc28bd10",
+          "instruction": "fneg s0, s0"
+        },
+        {
+          "rva": "0xc28bd14",
+          "instruction": "fneg s1, s1"
+        },
+        {
+          "rva": "0xc28bd18",
+          "instruction": "fneg s2, s2"
+        },
+        {
+          "rva": "0xc28bd1c",
+          "instruction": "ldr x8, [x8, #0x170]"
+        },
+        {
+          "rva": "0xc28bd20",
+          "instruction": "movi d3, #0000000000000000"
+        },
+        {
+          "rva": "0xc28bd24",
+          "instruction": "mov w0, w21"
+        },
+        {
+          "rva": "0xc28bd28",
+          "instruction": "mov x1, xzr"
+        },
+        {
+          "rva": "0xc28bd2c",
+          "instruction": "blr x8"
+        }
+      ]
+    },
+    {
+      "library": "libunity-valid.so",
+      "name": "UnityEngineCoreModule.icallRegistration",
+      "rva": "0x1844bec",
+      "length": 176,
+      "sha256": "9f0f9835a3a9b6467d8ad528b0e08d1584d9ecbf55e7a02138f545e1446478e5",
+      "passiveVerification": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-UnityEngineCoreModule.icallRegistration.bin",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-UnityEngineCoreModule.icallRegistration.bin.json",
+        "sha256": "9f0f9835a3a9b6467d8ad528b0e08d1584d9ecbf55e7a02138f545e1446478e5",
+        "timeUtc": "2026-10-28T02:41:48.410996+00:00",
+        "sourceBytesEqual": true
+      },
+      "assembly": [
+        {
+          "rva": "0x1844bec",
+          "instruction": "stp x30, x27, [sp, #-0x50]!"
+        },
+        {
+          "rva": "0x1844bf0",
+          "instruction": "stp x26, x25, [sp, #0x10]"
+        },
+        {
+          "rva": "0x1844bf4",
+          "instruction": "stp x24, x23, [sp, #0x20]"
+        },
+        {
+          "rva": "0x1844bf8",
+          "instruction": "stp x22, x21, [sp, #0x30]"
+        },
+        {
+          "rva": "0x1844bfc",
+          "instruction": "stp x20, x19, [sp, #0x40]"
+        },
+        {
+          "rva": "0x1844c00",
+          "instruction": "adrp x22, #0x1c03000"
+        },
+        {
+          "rva": "0x1844c04",
+          "instruction": "adrp x25, #0x1c0a000"
+        },
+        {
+          "rva": "0x1844c08",
+          "instruction": "adrp x26, #0x1d4e000"
+        },
+        {
+          "rva": "0x1844c0c",
+          "instruction": "mov x21, xzr"
+        },
+        {
+          "rva": "0x1844c10",
+          "instruction": "add x22, x22, #0xc8"
+        },
+        {
+          "rva": "0x1844c14",
+          "instruction": "adrp x23, #0x1d4e000"
+        },
+        {
+          "rva": "0x1844c18",
+          "instruction": "adrp x24, #0x1d50000"
+        },
+        {
+          "rva": "0x1844c1c",
+          "instruction": "add x25, x25, #0x918"
+        },
+        {
+          "rva": "0x1844c20",
+          "instruction": "add x26, x26, #0xb08"
+        },
+        {
+          "rva": "0x1844c24",
+          "instruction": "b #0x1844c44"
+        },
+        {
+          "rva": "0x1844c28",
+          "instruction": "ldr x8, [x24, #0xea8]"
+        },
+        {
+          "rva": "0x1844c2c",
+          "instruction": "mov x0, x19"
+        },
+        {
+          "rva": "0x1844c30",
+          "instruction": "mov x1, x20"
+        },
+        {
+          "rva": "0x1844c34",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0x1844c38",
+          "instruction": "add x21, x21, #1"
+        },
+        {
+          "rva": "0x1844c3c",
+          "instruction": "cmp x21, #0xf0a"
+        },
+        {
+          "rva": "0x1844c40",
+          "instruction": "b.eq #0x1844c84"
+        },
+        {
+          "rva": "0x1844c44",
+          "instruction": "lsl x8, x21, #3"
+        },
+        {
+          "rva": "0x1844c48",
+          "instruction": "ldr x19, [x22, x8]"
+        },
+        {
+          "rva": "0x1844c4c",
+          "instruction": "ldr x20, [x25, x8]"
+        },
+        {
+          "rva": "0x1844c50",
+          "instruction": "ldr x8, [x23, #0xb18]"
+        },
+        {
+          "rva": "0x1844c54",
+          "instruction": "cbz x8, #0x1844c28"
+        },
+        {
+          "rva": "0x1844c58",
+          "instruction": "mov x27, xzr"
+        },
+        {
+          "rva": "0x1844c5c",
+          "instruction": "ldr x8, [x26]"
+        },
+        {
+          "rva": "0x1844c60",
+          "instruction": "mov x0, x19"
+        },
+        {
+          "rva": "0x1844c64",
+          "instruction": "mov x1, x20"
+        },
+        {
+          "rva": "0x1844c68",
+          "instruction": "ldr x8, [x8, x27, lsl #3]"
+        },
+        {
+          "rva": "0x1844c6c",
+          "instruction": "blr x8"
+        },
+        {
+          "rva": "0x1844c70",
+          "instruction": "ldr x8, [x26, #0x10]"
+        },
+        {
+          "rva": "0x1844c74",
+          "instruction": "add x27, x27, #1"
+        },
+        {
+          "rva": "0x1844c78",
+          "instruction": "cmp x8, x27"
+        },
+        {
+          "rva": "0x1844c7c",
+          "instruction": "b.hi #0x1844c5c"
+        },
+        {
+          "rva": "0x1844c80",
+          "instruction": "b #0x1844c28"
+        },
+        {
+          "rva": "0x1844c84",
+          "instruction": "ldp x20, x19, [sp, #0x40]"
+        },
+        {
+          "rva": "0x1844c88",
+          "instruction": "ldp x22, x21, [sp, #0x30]"
+        },
+        {
+          "rva": "0x1844c8c",
+          "instruction": "ldp x24, x23, [sp, #0x20]"
+        },
+        {
+          "rva": "0x1844c90",
+          "instruction": "ldp x26, x25, [sp, #0x10]"
+        },
+        {
+          "rva": "0x1844c94",
+          "instruction": "ldp x30, x27, [sp], #0x50"
+        },
+        {
+          "rva": "0x1844c98",
+          "instruction": "ret "
+        }
+      ]
+    },
+    {
+      "library": "libunity-valid.so",
+      "name": "Transform.nativeSetRotationIcall",
+      "rva": "0x9c7ab0",
+      "length": 32,
+      "sha256": "fdb0bc9b7ff617a134280a374e3c0dbd90dceb581ca7232506c0c49fa04db9ae",
+      "passiveVerification": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-Transform.nativeSetRotationIcall.bin",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-Transform.nativeSetRotationIcall.bin.json",
+        "sha256": "fdb0bc9b7ff617a134280a374e3c0dbd90dceb581ca7232506c0c49fa04db9ae",
+        "timeUtc": "2026-10-28T02:41:48.668276+00:00",
+        "sourceBytesEqual": true
+      },
+      "assembly": [
+        {
+          "rva": "0x9c7ab0",
+          "instruction": "str x30, [sp, #-0x10]!"
+        },
+        {
+          "rva": "0x9c7ab4",
+          "instruction": "cbz x0, #0x9c7ac8"
+        },
+        {
+          "rva": "0x9c7ab8",
+          "instruction": "ldr x0, [x0, #8]"
+        },
+        {
+          "rva": "0x9c7abc",
+          "instruction": "cbz x0, #0x9c7ac8"
+        },
+        {
+          "rva": "0x9c7ac0",
+          "instruction": "ldr x30, [sp], #0x10"
+        },
+        {
+          "rva": "0x9c7ac4",
+          "instruction": "b #0xf8a23c"
+        },
+        {
+          "rva": "0x9c7ac8",
+          "instruction": "bl #0x10a5238"
+        },
+        {
+          "rva": "0x9c7acc",
+          "instruction": "bl #0x10a4598"
+        }
+      ]
+    },
+    {
+      "library": "libunity-valid.so",
+      "name": "Transform.SetWorldRotation.normalize",
+      "rva": "0xf8a23c",
+      "length": 244,
+      "sha256": "e33072df1a8f787e96bca94b1ac17cd1372c1f49c58416c61356852408bc0bda",
+      "passiveVerification": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-Transform.SetWorldRotation.normalize.bin",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-Transform.SetWorldRotation.normalize.bin.json",
+        "sha256": "e33072df1a8f787e96bca94b1ac17cd1372c1f49c58416c61356852408bc0bda",
+        "timeUtc": "2026-10-28T02:41:48.975596+00:00",
+        "sourceBytesEqual": true
+      },
+      "assembly": [
+        {
+          "rva": "0xf8a23c",
+          "instruction": "sub sp, sp, #0x40"
+        },
+        {
+          "rva": "0xf8a240",
+          "instruction": "stp x30, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0xf8a244",
+          "instruction": "stp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0xf8a248",
+          "instruction": "ldr x21, [x0, #0x38]"
+        },
+        {
+          "rva": "0xf8a24c",
+          "instruction": "mov x19, x0"
+        },
+        {
+          "rva": "0xf8a250",
+          "instruction": "mov x20, x1"
+        },
+        {
+          "rva": "0xf8a254",
+          "instruction": "ldr x8, [x21]"
+        },
+        {
+          "rva": "0xf8a258",
+          "instruction": "cbz x8, #0xf8a284"
+        },
+        {
+          "rva": "0xf8a25c",
+          "instruction": "adrp x9, #0x1d41000"
+        },
+        {
+          "rva": "0xf8a260",
+          "instruction": "ldr x2, [x21, #8]"
+        },
+        {
+          "rva": "0xf8a264",
+          "instruction": "mov x1, x8"
+        },
+        {
+          "rva": "0xf8a268",
+          "instruction": "mov w3, wzr"
+        },
+        {
+          "rva": "0xf8a26c",
+          "instruction": "ldr x9, [x9, #0x1c0]"
+        },
+        {
+          "rva": "0xf8a270",
+          "instruction": "ldr x0, [x9, #0x30]"
+        },
+        {
+          "rva": "0xf8a274",
+          "instruction": "bl #0xe7d230"
+        },
+        {
+          "rva": "0xf8a278",
+          "instruction": "str wzr, [x21, #8]"
+        },
+        {
+          "rva": "0xf8a27c",
+          "instruction": "str xzr, [x21]"
+        },
+        {
+          "rva": "0xf8a280",
+          "instruction": "ldr x21, [x19, #0x38]"
+        },
+        {
+          "rva": "0xf8a284",
+          "instruction": "ldr x8, [x19, #0x40]"
+        },
+        {
+          "rva": "0xf8a288",
+          "instruction": "ldr q0, [x20]"
+        },
+        {
+          "rva": "0xf8a28c",
+          "instruction": "and x20, x8, #0xffffffff"
+        },
+        {
+          "rva": "0xf8a290",
+          "instruction": "str q0, [sp, #0x10]"
+        },
+        {
+          "rva": "0xf8a294",
+          "instruction": "cbz w8, #0xf8a2b4"
+        },
+        {
+          "rva": "0xf8a298",
+          "instruction": "ldr x8, [x21, #0x20]"
+        },
+        {
+          "rva": "0xf8a29c",
+          "instruction": "mov x0, sp"
+        },
+        {
+          "rva": "0xf8a2a0",
+          "instruction": "add x1, sp, #0x10"
+        },
+        {
+          "rva": "0xf8a2a4",
+          "instruction": "ldr w8, [x8, x20, lsl #2]"
+        },
+        {
+          "rva": "0xf8a2a8",
+          "instruction": "stp x21, x8, [sp]"
+        },
+        {
+          "rva": "0xf8a2ac",
+          "instruction": "bl #0x9d61e8"
+        },
+        {
+          "rva": "0xf8a2b0",
+          "instruction": "ldr q0, [sp, #0x10]"
+        },
+        {
+          "rva": "0xf8a2b4",
+          "instruction": "fmul v1.4s, v0.4s, v0.4s"
+        },
+        {
+          "rva": "0xf8a2b8",
+          "instruction": "mov w8, #0x4260"
+        },
+        {
+          "rva": "0xf8a2bc",
+          "instruction": "movk w8, #0xda2, lsl #16"
+        },
+        {
+          "rva": "0xf8a2c0",
+          "instruction": "ldr x9, [x21, #0x18]"
+        },
+        {
+          "rva": "0xf8a2c4",
+          "instruction": "mov w10, #0x30"
+        },
+        {
+          "rva": "0xf8a2c8",
+          "instruction": "ext v2.16b, v1.16b, v1.16b, #8"
+        },
+        {
+          "rva": "0xf8a2cc",
+          "instruction": "faddp v1.2s, v1.2s, v2.2s"
+        },
+        {
+          "rva": "0xf8a2d0",
+          "instruction": "faddp v1.2s, v1.2s, v1.2s"
+        },
+        {
+          "rva": "0xf8a2d4",
+          "instruction": "mov v1.d[1], v1.d[0]"
+        },
+        {
+          "rva": "0xf8a2d8",
+          "instruction": "fsqrt v2.4s, v1.4s"
+        },
+        {
+          "rva": "0xf8a2dc",
+          "instruction": "fdiv v0.4s, v0.4s, v2.4s"
+        },
+        {
+          "rva": "0xf8a2e0",
+          "instruction": "dup v2.4s, w8"
+        },
+        {
+          "rva": "0xf8a2e4",
+          "instruction": "adrp x8, #0x156000"
+        },
+        {
+          "rva": "0xf8a2e8",
+          "instruction": "fcmgt v1.4s, v1.4s, v2.4s"
+        },
+        {
+          "rva": "0xf8a2ec",
+          "instruction": "ldr q2, [x8, #0xca0]"
+        },
+        {
+          "rva": "0xf8a2f0",
+          "instruction": "nop "
+        },
+        {
+          "rva": "0xf8a2f4",
+          "instruction": "madd x8, x20, x10, x9"
+        },
+        {
+          "rva": "0xf8a2f8",
+          "instruction": "bif v0.16b, v2.16b, v1.16b"
+        },
+        {
+          "rva": "0xf8a2fc",
+          "instruction": "ldr q1, [x8, #0x10]"
+        },
+        {
+          "rva": "0xf8a300",
+          "instruction": "fcmeq v1.4s, v0.4s, v1.4s"
+        },
+        {
+          "rva": "0xf8a304",
+          "instruction": "str q0, [x8, #0x10]"
+        },
+        {
+          "rva": "0xf8a308",
+          "instruction": "mvn v1.16b, v1.16b"
+        },
+        {
+          "rva": "0xf8a30c",
+          "instruction": "ext v2.16b, v1.16b, v1.16b, #8"
+        },
+        {
+          "rva": "0xf8a310",
+          "instruction": "sminp v1.2s, v1.2s, v2.2s"
+        },
+        {
+          "rva": "0xf8a314",
+          "instruction": "sminp v1.2s, v1.2s, v1.2s"
+        },
+        {
+          "rva": "0xf8a318",
+          "instruction": "fmov w9, s1"
+        },
+        {
+          "rva": "0xf8a31c",
+          "instruction": "tbnz w9, #0x1f, #0xf8a330"
+        },
+        {
+          "rva": "0xf8a320",
+          "instruction": "ldp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0xf8a324",
+          "instruction": "ldp x30, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0xf8a328",
+          "instruction": "add sp, sp, #0x40"
+        },
+        {
+          "rva": "0xf8a32c",
+          "instruction": "ret "
+        }
+      ]
+    },
+    {
+      "library": "libunity-valid.so",
+      "name": "Transform.inverseParentRotation",
+      "rva": "0x9d61e8",
+      "length": 264,
+      "sha256": "da2bae157f518fc438169e7b35a728ddb361d4648eefb6a1be102bd442e9412f",
+      "passiveVerification": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-Transform.inverseParentRotation.bin",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-Transform.inverseParentRotation.bin.json",
+        "sha256": "da2bae157f518fc438169e7b35a728ddb361d4648eefb6a1be102bd442e9412f",
+        "timeUtc": "2026-10-28T02:41:49.350459+00:00",
+        "sourceBytesEqual": true
+      },
+      "assembly": [
+        {
+          "rva": "0x9d61e8",
+          "instruction": "sub sp, sp, #0x30"
+        },
+        {
+          "rva": "0x9d61ec",
+          "instruction": "str x30, [sp, #0x10]"
+        },
+        {
+          "rva": "0x9d61f0",
+          "instruction": "stp x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x9d61f4",
+          "instruction": "mov x20, x0"
+        },
+        {
+          "rva": "0x9d61f8",
+          "instruction": "ldr w8, [x0, #8]"
+        },
+        {
+          "rva": "0x9d61fc",
+          "instruction": "mov x19, x1"
+        },
+        {
+          "rva": "0x9d6200",
+          "instruction": "cbz w8, #0x9d6224"
+        },
+        {
+          "rva": "0x9d6204",
+          "instruction": "ldr x8, [x20]"
+        },
+        {
+          "rva": "0x9d6208",
+          "instruction": "mov x0, sp"
+        },
+        {
+          "rva": "0x9d620c",
+          "instruction": "ldr w9, [x20, #8]"
+        },
+        {
+          "rva": "0x9d6210",
+          "instruction": "mov x1, x19"
+        },
+        {
+          "rva": "0x9d6214",
+          "instruction": "ldr x10, [x8, #0x20]"
+        },
+        {
+          "rva": "0x9d6218",
+          "instruction": "ldr w9, [x10, x9, lsl #2]"
+        },
+        {
+          "rva": "0x9d621c",
+          "instruction": "stp x8, x9, [sp]"
+        },
+        {
+          "rva": "0x9d6220",
+          "instruction": "bl #0x9d61e8"
+        },
+        {
+          "rva": "0x9d6224",
+          "instruction": "ldr x8, [x20]"
+        },
+        {
+          "rva": "0x9d6228",
+          "instruction": "mov w10, #0x30"
+        },
+        {
+          "rva": "0x9d622c",
+          "instruction": "ldr w9, [x20, #8]"
+        },
+        {
+          "rva": "0x9d6230",
+          "instruction": "ldr q2, [x19]"
+        },
+        {
+          "rva": "0x9d6234",
+          "instruction": "ldr x8, [x8, #0x18]"
+        },
+        {
+          "rva": "0x9d6238",
+          "instruction": "ldr x30, [sp, #0x10]"
+        },
+        {
+          "rva": "0x9d623c",
+          "instruction": "uzp1 v3.4s, v2.4s, v2.4s"
+        },
+        {
+          "rva": "0x9d6240",
+          "instruction": "madd x8, x9, x10, x8"
+        },
+        {
+          "rva": "0x9d6244",
+          "instruction": "adrp x9, #0x14e000"
+        },
+        {
+          "rva": "0x9d6248",
+          "instruction": "ldr q0, [x9, #0x1e0]"
+        },
+        {
+          "rva": "0x9d624c",
+          "instruction": "adrp x9, #0x156000"
+        },
+        {
+          "rva": "0x9d6250",
+          "instruction": "ldr q1, [x8, #0x10]"
+        },
+        {
+          "rva": "0x9d6254",
+          "instruction": "ext v3.16b, v3.16b, v2.16b, #4"
+        },
+        {
+          "rva": "0x9d6258",
+          "instruction": "eor v0.16b, v1.16b, v0.16b"
+        },
+        {
+          "rva": "0x9d625c",
+          "instruction": "ext v1.16b, v2.16b, v2.16b, #4"
+        },
+        {
+          "rva": "0x9d6260",
+          "instruction": "ext v4.16b, v0.16b, v0.16b, #0xc"
+        },
+        {
+          "rva": "0x9d6264",
+          "instruction": "ext v5.16b, v2.16b, v1.16b, #0xc"
+        },
+        {
+          "rva": "0x9d6268",
+          "instruction": "ext v6.16b, v0.16b, v0.16b, #4"
+        },
+        {
+          "rva": "0x9d626c",
+          "instruction": "fneg v4.4s, v4.4s"
+        },
+        {
+          "rva": "0x9d6270",
+          "instruction": "ext v1.16b, v1.16b, v5.16b, #0xc"
+        },
+        {
+          "rva": "0x9d6274",
+          "instruction": "uzp2 v5.4s, v0.4s, v6.4s"
+        },
+        {
+          "rva": "0x9d6278",
+          "instruction": "fmul v3.4s, v3.4s, v4.4s"
+        },
+        {
+          "rva": "0x9d627c",
+          "instruction": "rev64 v4.4s, v2.4s"
+        },
+        {
+          "rva": "0x9d6280",
+          "instruction": "fmla v3.4s, v1.4s, v5.4s"
+        },
+        {
+          "rva": "0x9d6284",
+          "instruction": "ext v4.16b, v4.16b, v2.16b, #8"
+        },
+        {
+          "rva": "0x9d6288",
+          "instruction": "zip2 v1.4s, v0.4s, v0.4s"
+        },
+        {
+          "rva": "0x9d628c",
+          "instruction": "trn2 v2.4s, v2.4s, v2.4s"
+        },
+        {
+          "rva": "0x9d6290",
+          "instruction": "dup v0.2d, v0.d[0]"
+        },
+        {
+          "rva": "0x9d6294",
+          "instruction": "fmls v3.4s, v4.4s, v1.4s"
+        },
+        {
+          "rva": "0x9d6298",
+          "instruction": "movi v1.4s, #0x80, lsl #24"
+        },
+        {
+          "rva": "0x9d629c",
+          "instruction": "fmls v3.4s, v2.4s, v0.4s"
+        },
+        {
+          "rva": "0x9d62a0",
+          "instruction": "ldr q0, [x9, #0x200]"
+        },
+        {
+          "rva": "0x9d62a4",
+          "instruction": "eor v0.16b, v3.16b, v0.16b"
+        },
+        {
+          "rva": "0x9d62a8",
+          "instruction": "fmov v3.4s, #1.00000000"
+        },
+        {
+          "rva": "0x9d62ac",
+          "instruction": "ext v0.16b, v0.16b, v0.16b, #8"
+        },
+        {
+          "rva": "0x9d62b0",
+          "instruction": "str q0, [x19]"
+        },
+        {
+          "rva": "0x9d62b4",
+          "instruction": "ldr q2, [x8, #0x20]"
+        },
+        {
+          "rva": "0x9d62b8",
+          "instruction": "and v2.16b, v2.16b, v1.16b"
+        },
+        {
+          "rva": "0x9d62bc",
+          "instruction": "eor v2.16b, v2.16b, v3.16b"
+        },
+        {
+          "rva": "0x9d62c0",
+          "instruction": "zip1 v3.4s, v2.4s, v2.4s"
+        },
+        {
+          "rva": "0x9d62c4",
+          "instruction": "uzp1 v4.4s, v2.4s, v2.4s"
+        },
+        {
+          "rva": "0x9d62c8",
+          "instruction": "ext v3.16b, v3.16b, v3.16b, #0xc"
+        },
+        {
+          "rva": "0x9d62cc",
+          "instruction": "uzp2 v2.4s, v4.4s, v2.4s"
+        },
+        {
+          "rva": "0x9d62d0",
+          "instruction": "fmul v2.4s, v3.4s, v2.4s"
+        },
+        {
+          "rva": "0x9d62d4",
+          "instruction": "mov v2.s[3], wzr"
+        },
+        {
+          "rva": "0x9d62d8",
+          "instruction": "and v1.16b, v2.16b, v1.16b"
+        },
+        {
+          "rva": "0x9d62dc",
+          "instruction": "eor v0.16b, v1.16b, v0.16b"
+        },
+        {
+          "rva": "0x9d62e0",
+          "instruction": "str q0, [x19]"
+        },
+        {
+          "rva": "0x9d62e4",
+          "instruction": "ldp x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x9d62e8",
+          "instruction": "add sp, sp, #0x30"
+        },
+        {
+          "rva": "0x9d62ec",
+          "instruction": "ret "
+        }
+      ]
+    },
+    {
+      "library": "libunity-valid.so",
+      "name": "Transform.nativeGetRotation",
+      "rva": "0x9c7994",
+      "length": 276,
+      "sha256": "2dc421a406163a255200437f669bbda8c6eeeada1fad12496794bdcad5e1a997",
+      "passiveVerification": {
+        "path": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-Transform.nativeGetRotation.bin",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/light-transform-methods/verified-Transform.nativeGetRotation.bin.json",
+        "sha256": "2dc421a406163a255200437f669bbda8c6eeeada1fad12496794bdcad5e1a997",
+        "timeUtc": "2026-10-28T02:41:49.611166+00:00",
+        "sourceBytesEqual": true
+      },
+      "assembly": [
+        {
+          "rva": "0x9c7994",
+          "instruction": "stp x30, x21, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0x9c7998",
+          "instruction": "stp x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x9c799c",
+          "instruction": "cbz x0, #0x9c7aa8"
+        },
+        {
+          "rva": "0x9c79a0",
+          "instruction": "ldr x21, [x0, #8]"
+        },
+        {
+          "rva": "0x9c79a4",
+          "instruction": "cbz x21, #0x9c7aa8"
+        },
+        {
+          "rva": "0x9c79a8",
+          "instruction": "ldr x20, [x21, #0x38]"
+        },
+        {
+          "rva": "0x9c79ac",
+          "instruction": "mov x19, x1"
+        },
+        {
+          "rva": "0x9c79b0",
+          "instruction": "ldr x1, [x20]"
+        },
+        {
+          "rva": "0x9c79b4",
+          "instruction": "cbz x1, #0x9c79dc"
+        },
+        {
+          "rva": "0x9c79b8",
+          "instruction": "adrp x8, #0x1d41000"
+        },
+        {
+          "rva": "0x9c79bc",
+          "instruction": "ldr x2, [x20, #8]"
+        },
+        {
+          "rva": "0x9c79c0",
+          "instruction": "mov w3, wzr"
+        },
+        {
+          "rva": "0x9c79c4",
+          "instruction": "ldr x8, [x8, #0x1c0]"
+        },
+        {
+          "rva": "0x9c79c8",
+          "instruction": "ldr x0, [x8, #0x30]"
+        },
+        {
+          "rva": "0x9c79cc",
+          "instruction": "bl #0xe7d230"
+        },
+        {
+          "rva": "0x9c79d0",
+          "instruction": "str wzr, [x20, #8]"
+        },
+        {
+          "rva": "0x9c79d4",
+          "instruction": "str xzr, [x20]"
+        },
+        {
+          "rva": "0x9c79d8",
+          "instruction": "ldr x20, [x21, #0x38]"
+        },
+        {
+          "rva": "0x9c79dc",
+          "instruction": "ldp x8, x10, [x20, #0x18]"
+        },
+        {
+          "rva": "0x9c79e0",
+          "instruction": "mov w9, #0x30"
+        },
+        {
+          "rva": "0x9c79e4",
+          "instruction": "ldr w11, [x21, #0x40]"
+        },
+        {
+          "rva": "0x9c79e8",
+          "instruction": "nop "
+        },
+        {
+          "rva": "0x9c79ec",
+          "instruction": "madd x12, x11, x9, x8"
+        },
+        {
+          "rva": "0x9c79f0",
+          "instruction": "ldr w11, [x10, x11, lsl #2]"
+        },
+        {
+          "rva": "0x9c79f4",
+          "instruction": "ldr q3, [x12, #0x10]"
+        },
+        {
+          "rva": "0x9c79f8",
+          "instruction": "tbnz w11, #0x1f, #0x9c7a98"
+        },
+        {
+          "rva": "0x9c79fc",
+          "instruction": "adrp x12, #0x156000"
+        },
+        {
+          "rva": "0x9c7a00",
+          "instruction": "movi v0.4s, #0x80, lsl #24"
+        },
+        {
+          "rva": "0x9c7a04",
+          "instruction": "fmov v1.4s, #1.00000000"
+        },
+        {
+          "rva": "0x9c7a08",
+          "instruction": "ldr q2, [x12, #0x200]"
+        },
+        {
+          "rva": "0x9c7a0c",
+          "instruction": "nop "
+        },
+        {
+          "rva": "0x9c7a10",
+          "instruction": "umaddl x12, w11, w9, x8"
+        },
+        {
+          "rva": "0x9c7a14",
+          "instruction": "ldr w11, [x10, w11, uxtw #2]"
+        },
+        {
+          "rva": "0x9c7a18",
+          "instruction": "ldp q5, q4, [x12, #0x10]"
+        },
+        {
+          "rva": "0x9c7a1c",
+          "instruction": "ext v16.16b, v5.16b, v5.16b, #4"
+        },
+        {
+          "rva": "0x9c7a20",
+          "instruction": "and v4.16b, v4.16b, v0.16b"
+        },
+        {
+          "rva": "0x9c7a24",
+          "instruction": "uzp2 v16.4s, v5.4s, v16.4s"
+        },
+        {
+          "rva": "0x9c7a28",
+          "instruction": "eor v4.16b, v4.16b, v1.16b"
+        },
+        {
+          "rva": "0x9c7a2c",
+          "instruction": "zip1 v6.4s, v4.4s, v4.4s"
+        },
+        {
+          "rva": "0x9c7a30",
+          "instruction": "uzp1 v7.4s, v4.4s, v4.4s"
+        },
+        {
+          "rva": "0x9c7a34",
+          "instruction": "ext v6.16b, v6.16b, v6.16b, #0xc"
+        },
+        {
+          "rva": "0x9c7a38",
+          "instruction": "uzp2 v4.4s, v7.4s, v4.4s"
+        },
+        {
+          "rva": "0x9c7a3c",
+          "instruction": "fmul v4.4s, v6.4s, v4.4s"
+        },
+        {
+          "rva": "0x9c7a40",
+          "instruction": "ext v6.16b, v5.16b, v5.16b, #0xc"
+        },
+        {
+          "rva": "0x9c7a44",
+          "instruction": "mov v4.s[3], wzr"
+        },
+        {
+          "rva": "0x9c7a48",
+          "instruction": "fneg v6.4s, v6.4s"
+        },
+        {
+          "rva": "0x9c7a4c",
+          "instruction": "and v4.16b, v4.16b, v0.16b"
+        },
+        {
+          "rva": "0x9c7a50",
+          "instruction": "eor v3.16b, v4.16b, v3.16b"
+        },
+        {
+          "rva": "0x9c7a54",
+          "instruction": "ext v4.16b, v3.16b, v3.16b, #4"
+        },
+        {
+          "rva": "0x9c7a58",
+          "instruction": "uzp1 v7.4s, v3.4s, v3.4s"
+        },
+        {
+          "rva": "0x9c7a5c",
+          "instruction": "ext v17.16b, v3.16b, v4.16b, #0xc"
+        },
+        {
+          "rva": "0x9c7a60",
+          "instruction": "ext v7.16b, v7.16b, v3.16b, #4"
+        },
+        {
+          "rva": "0x9c7a64",
+          "instruction": "ext v4.16b, v4.16b, v17.16b, #0xc"
+        },
+        {
+          "rva": "0x9c7a68",
+          "instruction": "fmul v6.4s, v7.4s, v6.4s"
+        },
+        {
+          "rva": "0x9c7a6c",
+          "instruction": "rev64 v7.4s, v3.4s"
+        },
+        {
+          "rva": "0x9c7a70",
+          "instruction": "fmla v6.4s, v4.4s, v16.4s"
+        },
+        {
+          "rva": "0x9c7a74",
+          "instruction": "zip2 v4.4s, v5.4s, v5.4s"
+        },
+        {
+          "rva": "0x9c7a78",
+          "instruction": "ext v7.16b, v7.16b, v3.16b, #8"
+        },
+        {
+          "rva": "0x9c7a7c",
+          "instruction": "trn2 v3.4s, v3.4s, v3.4s"
+        },
+        {
+          "rva": "0x9c7a80",
+          "instruction": "fmls v6.4s, v7.4s, v4.4s"
+        },
+        {
+          "rva": "0x9c7a84",
+          "instruction": "dup v4.2d, v5.d[0]"
+        },
+        {
+          "rva": "0x9c7a88",
+          "instruction": "fmls v6.4s, v3.4s, v4.4s"
+        },
+        {
+          "rva": "0x9c7a8c",
+          "instruction": "eor v3.16b, v6.16b, v2.16b"
+        },
+        {
+          "rva": "0x9c7a90",
+          "instruction": "ext v3.16b, v3.16b, v3.16b, #8"
+        },
+        {
+          "rva": "0x9c7a94",
+          "instruction": "tbz w11, #0x1f, #0x9c7a10"
+        },
+        {
+          "rva": "0x9c7a98",
+          "instruction": "str q3, [x19]"
+        },
+        {
+          "rva": "0x9c7a9c",
+          "instruction": "ldp x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x9c7aa0",
+          "instruction": "ldp x30, x21, [sp], #0x20"
+        },
+        {
+          "rva": "0x9c7aa4",
+          "instruction": "ret "
+        }
+      ]
+    }
+  ],
+  "arithmetic": {
+    "authority": "isolated host Unicorn ARM64 source instruction fragments, not target invocation",
+    "fpcr": 0,
+    "authoredDecodedQuaternion": [
+      0.27076300978660583,
+      0.7241389751434326,
+      -0.5226159691810608,
+      -0.3594209849834442
+    ],
+    "authoredNormalizedQuaternion": [
+      0.27076292037963867,
+      0.7241387367248535,
+      -0.5226157903671265,
+      -0.35942086577415466
+    ],
+    "authoredWorldQuaternionBits": [
+      1049272688,
+      1060725032,
+      3204827686,
+      3199731203
+    ],
+    "authoredForward": [
+      -0.8035510778427124,
+      -0.5622569918632507,
+      -0.19537901878356934
+    ],
+    "authoredMainLightDir": [
+      0.8035510778427124,
+      0.5622569918632507,
+      0.19537901878356934,
+      0
+    ],
+    "authoredMainLightDirBits": [
+      1062057350,
+      1058009107,
+      1044910448,
+      0
+    ],
+    "fixtures": [
+      {
+        "name": "authored",
+        "rawQuaternion": [
+          270763,
+          724139,
+          -522616,
+          -359421
+        ],
+        "decodedBits": [
+          1049272691,
+          1060725036,
+          3204827689,
+          3199731207
+        ],
+        "normalizedBits": [
+          1049272688,
+          1060725032,
+          3204827686,
+          3199731203
+        ],
+        "getterWorldBits": [
+          1049272688,
+          1060725032,
+          3204827686,
+          3199731203
+        ],
+        "negativeForwardBits": [
+          1062057350,
+          1058009107,
+          1044910448
+        ],
+        "negativeForward": [
+          0.8035510778427124,
+          0.5622569918632507,
+          0.19537901878356934
+        ]
+      },
+      {
+        "name": "identity",
+        "rawQuaternion": [
+          0,
+          0,
+          0,
+          1000000
+        ],
+        "decodedBits": [
+          0,
+          0,
+          0,
+          1065353216
+        ],
+        "normalizedBits": [
+          2147483648,
+          2147483648,
+          2147483648,
+          1065353216
+        ],
+        "getterWorldBits": [
+          2147483648,
+          2147483648,
+          2147483648,
+          1065353216
+        ],
+        "negativeForwardBits": [
+          2147483648,
+          2147483648,
+          3212836864
+        ],
+        "negativeForward": [
+          -0.0,
+          -0.0,
+          -1.0
+        ]
+      },
+      {
+        "name": "zeroQuaternion",
+        "rawQuaternion": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "decodedBits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "normalizedBits": [
+          0,
+          0,
+          0,
+          1065353216
+        ],
+        "getterWorldBits": [
+          2147483648,
+          2147483648,
+          2147483648,
+          1065353216
+        ],
+        "negativeForwardBits": [
+          2147483648,
+          2147483648,
+          3212836864
+        ],
+        "negativeForward": [
+          -0.0,
+          -0.0,
+          -1.0
+        ]
+      }
+    ],
+    "fragments": [
+      {
+        "library": "libil2cpp-valid.so",
+        "rva": "0x5d94df8",
+        "length": 20,
+        "sha256": "8443ef09070ebcb08bf854c356386cf6823b9182dc18c2c6c4523f5db0720576"
+      },
+      {
+        "library": "libunity-valid.so",
+        "rva": "0x9d61e8",
+        "length": 264,
+        "sha256": "da2bae157f518fc438169e7b35a728ddb361d4648eefb6a1be102bd442e9412f"
+      },
+      {
+        "library": "libunity-valid.so",
+        "rva": "0xf8a2b4",
+        "length": 72,
+        "sha256": "6ee257d3d56b5db989b56b70b858e061063b44160138512818c0c299a8311836"
+      },
+      {
+        "library": "libunity-valid.so",
+        "rva": "0x9c79dc",
+        "length": 192,
+        "sha256": "1f0d74b6330b7df32beb2a9f91b67dc788dd0f3b679f6f8445c922a172d2afcf"
+      },
+      {
+        "library": "libil2cpp-valid.so",
+        "rva": "0xbeb7b44",
+        "length": 160,
+        "sha256": "3d89fbf5092edb6ce8a3fd5b96145341377c50151ffc9366dfa102299dc85e56"
+      }
+    ]
+  },
+  "limits": [
+    "This authored direction is not an observed battle shader-global value; later transforms, script changes, selection and overrides remain unbound.",
+    "R1 is a world rotation; it must not be multiplied by ancestor rotations again. Selected authored Artist world rotation is identity and scale one.",
+    "Light scale is serialized zero, but get_forward reads rotation and multiplies Vector3.forward; its own scale does not enter this getter.",
+    "Host arithmetic fixtures use FPCR0; selected target FPCR is not observed. Native source path and rounded host fixture outputs are separate evidence claims.",
+    "Native transform icall cache was zero at legal gate; name/function association is proven by source relocation arrays and registration loop, not active setter observation.",
+    "Source code verification reads are bounded, process-lifetime-specific and non-atomic. No game EULA, UI action, native target function or shader-global getter was invoked."
+  ]
+}

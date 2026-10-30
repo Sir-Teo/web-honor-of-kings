@@ -1,0 +1,1302 @@
+{
+  "schemaVersion": 1,
+  "authority": "Offline unchanged ARM64 persistent conditional Action/Tick and native result getter/setter execution; selected predicate evaluation is an explicit valid prepared packed callback. No target calls or writes.",
+  "registrationFixtures": [
+    {
+      "key": 29,
+      "packedResult": 256,
+      "value": false,
+      "valid": true
+    }
+  ],
+  "fixtures": [
+    {
+      "name": "wait-for-completion",
+      "passes": [
+        {
+          "delta": 66,
+          "rootMs": 66,
+          "move12Result": false,
+          "computed": {
+            "29": true,
+            "30": true,
+            "31": true
+          },
+          "published": {
+            "29": false,
+            "30": false,
+            "31": false
+          },
+          "trace": [],
+          "tracks": {
+            "29": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "30": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "31": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "32": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "33": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "34": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        },
+        {
+          "delta": 66,
+          "rootMs": 726,
+          "move12Result": true,
+          "computed": {
+            "29": true,
+            "30": true,
+            "31": true
+          },
+          "published": {
+            "29": true,
+            "30": true,
+            "31": true
+          },
+          "trace": [
+            [
+              "update",
+              29,
+              66
+            ],
+            [
+              "enter",
+              29
+            ],
+            [
+              "update",
+              30,
+              66
+            ],
+            [
+              "enter",
+              30
+            ],
+            [
+              "update",
+              31,
+              66
+            ],
+            [
+              "enter",
+              31
+            ],
+            [
+              "update",
+              32,
+              66
+            ],
+            [
+              "enter",
+              32
+            ],
+            [
+              "update",
+              33,
+              66
+            ],
+            [
+              "enter",
+              33
+            ],
+            [
+              "update",
+              34,
+              66
+            ],
+            [
+              "enter",
+              34
+            ]
+          ],
+          "tracks": {
+            "29": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "30": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "31": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "32": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "33": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "34": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            }
+          }
+        },
+        {
+          "delta": 66,
+          "rootMs": 792,
+          "move12Result": false,
+          "computed": {
+            "29": true,
+            "30": false,
+            "31": false
+          },
+          "published": {
+            "29": true,
+            "30": true,
+            "31": true
+          },
+          "trace": [],
+          "tracks": {
+            "29": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "30": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "31": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "32": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "33": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "34": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            }
+          }
+        },
+        {
+          "delta": 66,
+          "rootMs": 858,
+          "move12Result": true,
+          "computed": {
+            "29": true,
+            "30": true,
+            "31": true
+          },
+          "published": {
+            "29": true,
+            "30": true,
+            "31": true
+          },
+          "trace": [],
+          "tracks": {
+            "29": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "30": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "31": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "32": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "33": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "34": {
+              "current": 66,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "first-false-distance-stays-false",
+      "passes": [
+        {
+          "delta": 17,
+          "rootMs": 217,
+          "move12Result": true,
+          "computed": {
+            "29": true,
+            "30": true,
+            "31": false
+          },
+          "published": {
+            "29": true,
+            "30": true,
+            "31": false
+          },
+          "trace": [
+            [
+              "update",
+              29,
+              17
+            ],
+            [
+              "enter",
+              29
+            ],
+            [
+              "update",
+              30,
+              17
+            ],
+            [
+              "enter",
+              30
+            ],
+            [
+              "update",
+              31,
+              17
+            ],
+            [
+              "enter",
+              31
+            ]
+          ],
+          "tracks": {
+            "29": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "30": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "31": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "32": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "33": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "34": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        },
+        {
+          "delta": 17,
+          "rootMs": 234,
+          "move12Result": true,
+          "computed": {
+            "29": true,
+            "30": true,
+            "31": true
+          },
+          "published": {
+            "29": true,
+            "30": true,
+            "31": false
+          },
+          "trace": [],
+          "tracks": {
+            "29": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "30": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "31": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "32": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "33": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "34": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        },
+        {
+          "delta": 17,
+          "rootMs": 251,
+          "move12Result": false,
+          "computed": {
+            "29": true,
+            "30": true,
+            "31": true
+          },
+          "published": {
+            "29": true,
+            "30": true,
+            "31": false
+          },
+          "trace": [],
+          "tracks": {
+            "29": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "30": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "31": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "32": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "33": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "34": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "zero-start-pending",
+      "passes": [
+        {
+          "delta": 0,
+          "rootMs": 0,
+          "move12Result": true,
+          "computed": {
+            "29": true,
+            "30": true,
+            "31": true
+          },
+          "published": {
+            "29": false,
+            "30": false,
+            "31": false
+          },
+          "trace": [
+            [
+              "update",
+              29,
+              0
+            ],
+            [
+              "update",
+              30,
+              0
+            ],
+            [
+              "update",
+              31,
+              0
+            ]
+          ],
+          "tracks": {
+            "29": {
+              "current": 0,
+              "previous": 0,
+              "starts": 1,
+              "active": true,
+              "finished": false
+            },
+            "30": {
+              "current": 0,
+              "previous": 0,
+              "starts": 1,
+              "active": true,
+              "finished": false
+            },
+            "31": {
+              "current": 0,
+              "previous": 0,
+              "starts": 1,
+              "active": true,
+              "finished": false
+            },
+            "32": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "33": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "34": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        },
+        {
+          "delta": 0,
+          "rootMs": 0,
+          "move12Result": false,
+          "computed": {
+            "29": true,
+            "30": true,
+            "31": true
+          },
+          "published": {
+            "29": false,
+            "30": false,
+            "31": false
+          },
+          "trace": [
+            [
+              "update",
+              29,
+              0
+            ],
+            [
+              "update",
+              30,
+              0
+            ],
+            [
+              "update",
+              31,
+              0
+            ]
+          ],
+          "tracks": {
+            "29": {
+              "current": 0,
+              "previous": 0,
+              "starts": 1,
+              "active": true,
+              "finished": false
+            },
+            "30": {
+              "current": 0,
+              "previous": 0,
+              "starts": 1,
+              "active": true,
+              "finished": false
+            },
+            "31": {
+              "current": 0,
+              "previous": 0,
+              "starts": 1,
+              "active": true,
+              "finished": false
+            },
+            "32": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "33": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            },
+            "34": {
+              "current": 0,
+              "previous": 0,
+              "starts": 0,
+              "active": false,
+              "finished": false
+            }
+          }
+        },
+        {
+          "delta": 17,
+          "rootMs": 17,
+          "move12Result": false,
+          "computed": {
+            "29": true,
+            "30": true,
+            "31": true
+          },
+          "published": {
+            "29": true,
+            "30": true,
+            "31": true
+          },
+          "trace": [
+            [
+              "update",
+              29,
+              17
+            ],
+            [
+              "enter",
+              29
+            ],
+            [
+              "update",
+              30,
+              17
+            ],
+            [
+              "enter",
+              30
+            ],
+            [
+              "update",
+              31,
+              17
+            ],
+            [
+              "enter",
+              31
+            ],
+            [
+              "update",
+              32,
+              17
+            ],
+            [
+              "enter",
+              32
+            ],
+            [
+              "update",
+              33,
+              17
+            ],
+            [
+              "enter",
+              33
+            ],
+            [
+              "update",
+              34,
+              17
+            ],
+            [
+              "enter",
+              34
+            ]
+          ],
+          "tracks": {
+            "29": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "30": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "31": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "32": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "33": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "34": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            }
+          }
+        },
+        {
+          "delta": 17,
+          "rootMs": 34,
+          "move12Result": true,
+          "computed": {
+            "29": true,
+            "30": true,
+            "31": false
+          },
+          "published": {
+            "29": true,
+            "30": true,
+            "31": true
+          },
+          "trace": [],
+          "tracks": {
+            "29": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "30": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "31": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "32": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "33": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            },
+            "34": {
+              "current": 17,
+              "previous": 0,
+              "starts": 1,
+              "active": false,
+              "finished": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "sourceTracks": [
+    {
+      "index": 29,
+      "typeHash": "0x75032941",
+      "eventClass": "AGE::FilterTargetType",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [
+        {
+          "id": 12,
+          "value": true
+        }
+      ],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 2704,
+          "startMs": 0,
+          "durationMs": 0,
+          "properties": [
+            {
+              "name": "targetId",
+              "value": 0,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 168,
+              "sourceByteOffset": 2716,
+              "rawHex": "0000000000"
+            },
+            {
+              "name": "bFilterCallActor",
+              "value": true,
+              "propertyIndex": 2,
+              "nativeType": "bool",
+              "nativeFieldOffset": 261,
+              "sourceByteOffset": 2726,
+              "rawHex": "0001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "typeHash": "0x75032941",
+      "eventClass": "AGE::FilterTargetType",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [
+        {
+          "id": 12,
+          "value": true
+        }
+      ],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 2764,
+          "startMs": 0,
+          "durationMs": 0,
+          "properties": [
+            {
+              "name": "targetId",
+              "value": 1,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 168,
+              "sourceByteOffset": 2776,
+              "rawHex": "0001000000"
+            },
+            {
+              "name": "bFilterOrgan",
+              "value": true,
+              "propertyIndex": 12,
+              "nativeType": "bool",
+              "nativeFieldOffset": 270,
+              "sourceByteOffset": 2786,
+              "rawHex": "0001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "typeHash": "0xc4cb4eb9",
+      "eventClass": "AGE::FilterTargetDistance",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [
+        {
+          "id": 12,
+          "value": true
+        }
+      ],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 2824,
+          "startMs": 0,
+          "durationMs": 0,
+          "properties": [
+            {
+              "name": "sourceId",
+              "value": 0,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 72,
+              "sourceByteOffset": 2836,
+              "rawHex": "0000000000"
+            },
+            {
+              "name": "targetId",
+              "value": 1,
+              "propertyIndex": 2,
+              "nativeType": "int32",
+              "nativeFieldOffset": 76,
+              "sourceByteOffset": 2846,
+              "rawHex": "0001000000"
+            },
+            {
+              "name": "distance",
+              "value": 4000,
+              "propertyIndex": 4,
+              "nativeType": "int32",
+              "nativeFieldOffset": 80,
+              "sourceByteOffset": 2856,
+              "rawHex": "00a00f0000"
+            },
+            {
+              "name": "operatorType",
+              "value": 1,
+              "propertyIndex": 5,
+              "nativeType": "int32",
+              "nativeFieldOffset": 84,
+              "sourceByteOffset": 2866,
+              "rawHex": "0001000000"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "typeHash": "0x353f4812",
+      "eventClass": "AGE::HitTriggerTick",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [
+        {
+          "id": 29,
+          "value": true
+        },
+        {
+          "id": 30,
+          "value": true
+        },
+        {
+          "id": 31,
+          "value": true
+        }
+      ],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 2917,
+          "startMs": 0,
+          "durationMs": 0,
+          "properties": [
+            {
+              "name": "targetId",
+              "value": 0,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 88,
+              "sourceByteOffset": 2929,
+              "rawHex": "0000000000"
+            },
+            {
+              "name": "TargetSkillCombine_1",
+              "value": 166190,
+              "propertyIndex": 14,
+              "nativeType": "int32",
+              "nativeFieldOffset": 132,
+              "sourceByteOffset": 2939,
+              "rawHex": "002e890200"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "typeHash": "0x353f4812",
+      "eventClass": "AGE::HitTriggerTick",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [
+        {
+          "id": 29,
+          "value": true
+        },
+        {
+          "id": 30,
+          "value": true
+        },
+        {
+          "id": 31,
+          "value": true
+        }
+      ],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 2990,
+          "startMs": 0,
+          "durationMs": 0,
+          "properties": [
+            {
+              "name": "targetId",
+              "value": 0,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 88,
+              "sourceByteOffset": 3002,
+              "rawHex": "0000000000"
+            },
+            {
+              "name": "TargetSkillCombine_1",
+              "value": 166120,
+              "propertyIndex": 14,
+              "nativeType": "int32",
+              "nativeFieldOffset": 132,
+              "sourceByteOffset": 3012,
+              "rawHex": "00e8880200"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "typeHash": "0x353f4812",
+      "eventClass": "AGE::HitTriggerTick",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [
+        {
+          "id": 31,
+          "value": true
+        }
+      ],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 3053,
+          "startMs": 0,
+          "durationMs": 0,
+          "properties": [
+            {
+              "name": "targetId",
+              "value": 0,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 88,
+              "sourceByteOffset": 3065,
+              "rawHex": "0000000000"
+            },
+            {
+              "name": "TargetSkillCombine_1",
+              "value": 166101,
+              "propertyIndex": 14,
+              "nativeType": "int32",
+              "nativeFieldOffset": 132,
+              "sourceByteOffset": 3075,
+              "rawHex": "00d5880200"
+            },
+            {
+              "name": "TargetSkillCombine_2",
+              "value": 166100,
+              "propertyIndex": 15,
+              "nativeType": "int32",
+              "nativeFieldOffset": 136,
+              "sourceByteOffset": 3085,
+              "rawHex": "00d4880200"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "code": [
+    {
+      "rva": "0x2d27144",
+      "length": 192,
+      "bytesHex": "ffc300d1fe5701a9f44f02a9290040f9f30301aaf50300aaf40308aa227500b9094042b93f01026b4a000054a24202b968ec00d0a0420691e10313aa08bd47f900013fd6680240f96aec00d0a9ce41b9a0c206910b208052e1030091087540b9e2330091e90f00b9492547f9e82f002920013fd60900eed2680240f99f7e00a9890a00f9680100b4090d40b96a0a40b93f010a6be1000054090940b9880200f96082c03c290500118082803c090900b9f44f42a9fe5741a9ffc30091c0035fd6",
+      "sha256": "e7fab5ef83d1cc534fa6fcd9a85d4b4063ceda5501d749090d26f060931706dd"
+    },
+    {
+      "rva": "0x2d25324",
+      "length": 112,
+      "bytesHex": "0095c23d0800eed27f1204397cc2069169b200f978a207916046803d7bc2059100e4006f280b00f97f6a01b974620891754207917a0208912003803d6056803d7f1d00b96a7201b96066803d69d200f97faa01b9bf1f00b969e200f969720291606e803d7fca01b99f1f00b96076803d",
+      "sha256": "bd08e29b29d76344108011d68dba28c14a202edc73deb38e792f0927fe32938f"
+    },
+    {
+      "rva": "0x2d280d0",
+      "length": 296,
+      "bytesHex": "ff8300d1fe4f01a968ec00b0290040f913c00691e2230091e3330091e00313aa21d10191084d47f9ff0f00b900013fd6e803002a002080520060a072e8000036e80f40b91f05003180000054690240f9280d088b000540b9fe4f41a9ff830091c0035fd6ff0301d1fe5f01a9f65702a9f44f03a968ec00b0290040f917c00691f503032af30300aaf403022a21d10191084d47f9e2230091e3330091e00317aaf603042aff0f00b900013fd640030036e80f40b91f050031e0020054e90240f98a020012280d088b091140393f010a6ba100005409194039ca0200123f010a6ba0010054df0200720960a0522a60a0522b0080524911891abf0200720a2080524a119f1a6bd608398a0200334901092a090500b9f44f43a9f65742a9fe5f41a9ff030191c0035fd6",
+      "sha256": "eabe7c7d1d0f959d27e6da70a314e9f37de35ae21e341d31c0ff0e1b214d2f6d"
+    },
+    {
+      "rva": "0x2d26e90",
+      "length": 684,
+      "bytesHex": "ff0302d1fd7b02a9fc6f03a9fa6704a9f85f05a9f65706a9f44f07a948e90090f30300aa80009052e11700b9e15300914000a07208e144f9940090525400a07200013fd677ae41b9684641b908050011684601b97711003469e248392911003548e400d049e400d0f8031faa5ce90090940600115df600b008c941f93b00805229bd41f91a0140f9360140f979ca40f93503188ba80240f908f14139080100347f0317ebc20e005468e248397b07009118630091c8feff347100001488f744f9e003142a00013fd640020036286b78f8400340f9017540b9a8c742f900013fd648ed00b0206b78f8084147f900013fd6e103002a400340f9a8c742f900013fd648f600b0400340f9082543f900013fd6206b78f8080840f9081140791f3900724006005448ed00b0085147f900013fd680fb073768d6483988070034206b78f808ec413928070035087040b9e806003548ed00b0f60700f9083147f900013fd6286b78f8f603002a611240b9087540b9e81b00b901010034e80740f9e363009142008052000140f908f400f008e147f900013fd696038037d6030037c87e1853f60740f91f0d007101040054286b78f809ed4139a9030035000940f968eb00f0087941f900013fd60003003648ed00b0e00313aae10315aa62008052086942f900013fd61100001408ec4139a8f5ff3448ed0090e11740b908e946f900013fd6a8ffff17286b78f82900805209e1013948ed0090206b78f8c1220853082147f900013fd6f60740f9206b78f808ec413988f3ff34086840b9690a41b92101080b48ed009008e946f900013fd6206b78f848ed0090084147f9156840b900013fd6bf02006bedf1ff5448ed0090206b78f8082947f900013fd68affff17684641b9080500517fd60839f65746a9684601b9f44f47a9f85f45a9fa6744a9fc6f43a9fd7b42a9ff030291c0035fd6",
+      "sha256": "ccb3aac92d342c299b64994de28a43bf82a7dfef0874409de7a93ac2542dbf42"
+    },
+    {
+      "rva": "0x2d202ec",
+      "length": 1232,
+      "bytesHex": "ff0302d1fd7b02a9fc6f03a9fa6704a9f85f05a9f65706a9f44f07a9080840f9f30300aa090940b93f39007200060054f6031faaf7031faa3500805298ed009099ed00909aed009008000014680a40f9f7060091d6220091090940b92a394092ff020aeb02040054297d1e530831009149000034080140f9146976b8602a40f908e341f900013fd634feff379f02006beafdff54602a40f9e103142a28f341f900013fd6080040f928fdffb4f40300aa602a40f9485b42f9e10314aa00013fd6880240f909000712b566490a08e1413948000035c0fb8736680a40f93600805205000014f6031f2a03000014f6031f2a35008052692a40f9e00308aa2a0d40f90b8c45b84a0940f957a941396b0500346082c53cf763003901210091e90300f9e083803c0800261e2a0d40b95f01086b81000054280940b908050011280900b9e8ec00f008e943f9e203009100013fd6f303002ae00340f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6330a0837681e0012a80b0037bf0200720920a0520a60a052e8031f2aeb031f2a4911891a2a00805256140037a4000014090940b90bb941392a3900124b0a0034ea080034f8031faaf9031faa9aed00909bed00909ced00900b0000140801188b0811403928140034680a40f93907009118230091090940b92a3940923f030aebe2060054297d1e530831009149000034080140f9146978b8602a40f948e341f900013fd634feff379f02006beafdff54602a40f9e103142a68f341f900013fd6080040f9280300b4f40300aa602a40f9885b42f9e10314aa00013fd677000034087c185328fcff34680a40f9090940b908310091297d1e5349000034080140f9000d80370801188b09000012081140393f01086b600c0054880240f908e1413948faff345f000014680a40f9090940b908310091297d1e5329f9ff34080140f9c7ffff17e8031f2ae9031f2aeb031f2a6a0a0253560b003456000014bf0200720920a0520c60a052e8031f2aea031f2aeb031f2a8911891a510000146a0a0253490000148a080034f9031faafa031faa380080529bed00909ced00909ded00900b0000140801198b08114039880a0035680a40f95a07009139230091090940b92a3940925f030aeb82060054297d1e530831009149000034080140f9146979b8602a40f968e341f900013fd634feff379f02006beafdff54602a40f9e103142a88f341f900013fd6080040f9680300b4f40300aa602a40f9a85b42f9e10314aa00013fd6880240f908e1413928fcff3500fc873777000034087c1853a8060034680a40f9090940b908310091297d1e5349000034080140f90801198b09000012081140393f01086bc1050054080018121823480acfffff17680a40f9090940b908310091297d1e53e9f8ff34080140f9c5ffff17380080520a030012020000140a2008530960a05228008052760000362b00a05202000014eb031f2af44f47a929010b2af65746a929210a2af85f45a92001082afa6744a9fc6f43a9fd7b42a9ff030291c0035fd6eb031f2a0960a052280080522a008052f1ffff17e8031f2aeb031f2a0960a0522a008052ecffff17ea031f2ae9031f2aeb031f2ae8ffff17bf0200720920a0520a60a052e8031f2aeb031f2a4911891a2a008052e0ffff17ff7f00a9ff0b00f9",
+      "sha256": "63c0f3c10b92b8e2919f10abac1850bab1229cd3be034e640a1b0270b20cc624"
+    },
+    {
+      "rva": "0x2d1ffe0",
+      "length": 360,
+      "bytesHex": "ff0301d1fe5702a9f44f03a9f30300aa08e4413928020034680a40f9f403012a08b14139c8050034687240b9290080528a0200127f3600f90805001169b207786aea0139687200b9f44f43a9fe5742a9ff030191c0035fd6c8e90090742a40f90900eed2ffff00a9084143f9e90f00f9e0230091e10313aa00013fd6682a412989ed009008050011296942f9ea1300b9680a00b9e1230091e00314aa6200805220013fd6e00740f900fdffb4080c40b9e91340b91f01096b81fcff54080840b908050071080800b901fcff54080040f9080940f900013fd6dcffff17c8e90090752a40f90900eed2ffff00a9084143f9e90f00f9e0230091e10313aa00013fd6682a412989ed009008050011296142f9ea1300b9680a00b983020012e1230091e00315aa22008052e4031f2a20013fd6e00740f9a0f7ffb4080c40b9e91340b91f01096b21f7ff54080840b908050071080800b9a1f6ff54080040f9080940f900013fd6b1ffff17",
+      "sha256": "7492b70dd054c7bdc63ee1184155c27be8b0144dba26ce462b761fb0358d114f"
+    },
+    {
+      "rva": "0x2d1f36c",
+      "length": 964,
+      "bytesHex": "081840b989ed00908aed0090298137914ac137910b6840b9083900121f05007128018a9a012c0d29020140f940001fd6ff8301d1fe1300f9f85f03a9f65704a9f44f05a9081840b9f303012af50300aa16700091097d1e5369000035e80316aa02000014c80240f9080140f9083140b91f01136bcc190054f40315aa970e45f888025cf8ea0e40f90bad41394a0940f958a941396b0f003449000034d60240f9c00240f9a96e40b90a3040b95f01136b6a0000543f010a6bcd000054eb2241b97f010a6b4c0600547f01136b0c0600547804003408b1413928040034c8e900b00900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00317aa2200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9080040f9e10314aa085940f900013fd648f500d0a0d20091e10316aa08a544f900013fd6c00240f9a96e40b90a3040b9083440b908010a0b1f01136b2a0e00543f01086bec0d005448f500d0b7d20091e00317aae10316aa08dd44f900013fd61f040031e00c005498040034a80a40f908b1413928040034c8e900b0b82a40f90900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00318aa4200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9e10314aa080040f9086140f900013fd648f500d0e00317aae10316aa08b544f900013fd63600001449000034d60240f9c00240f9093040b93f01136b8a000054aa6e40b95f01096bcd000054ea2241b95f01096b8c0500545f01136b4c0500547804003408b1413928040034c8e900b00900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00317aa6200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9080040f9e10314aa085940f900013fd628008052a8f20139a83640b9093900123f05007121020054a98e43f8087d1e531f010071a802899a000140f9083040b91f01136b8d000054890240f9292141b93301130b090040f96202084be10314aa286940f900013fd6f44f45a9f65744a9f85f43a9fe1340f9ff830191c0035fd6",
+      "sha256": "69e5aab2c58205054dfc7a6ba91a1bbbd9a46a8661ae67db3c6426080ba08e70"
+    },
+    {
+      "rva": "0x2d20180",
+      "length": 320,
+      "bytesHex": "ff8301d1fe1300f9f85f03a9f65704a9f44f05a908ec413928040034f40300aaf30300aa884e43b81f39007280020054f6031faaf7031faa9812009195720091090340f9087d1e531f010071e10315aa0803899a006976f8080040f9086140f900013fd6880240b9f7060091d662009109394092ff0209eb43feff5448f500b0e00314aa08c544f900013fd6680a40f908b14139080100347fee0139f44f45a9f65744a9f85f43a9fe1340f9ff830191c0035fd6c8e90090742a40f90900eed2ffff00a9084143f9e90f00f9e0230091e10313aa00013fd6682a412989ed009063ea413908050011296142f9ea1300b9680a00b9e1230091e00314aae2031f2ae4031f2a20013fd6e00740f960fcffb4080c40b9e91340b91f01096be1fbff54080840b908050071080800b961fbff54080040f9080940f900013fd6d7ffff17",
+      "sha256": "3e131994c681b4fee25714fa8d8696095a20b4865ced4b3ba90bd0407a0ef59b"
+    },
+    {
+      "rva": "0x2d20bcc",
+      "length": 164,
+      "bytesHex": "0a1840b948390072e0010054090840f94a7d1e532bad413909050051087000916b0100344a000034080140f90a038052297daa9b086969f8092146290001090bc0035fd6e0031f2ac0035fd64a000034080140f90a038052297daa9b086969f8003140b9c0035fd601e40139c0035fd6080840f909a541396900003420008052c0035fd609a141396900003420008052c0035fd608a941391f010071e0079f1ac0035fd6",
+      "sha256": "b23dd4a05a72639c66efd40ce2c4f3ee2e59c232d385e95ac102ccac30dfda9a"
+    },
+    {
+      "rva": "0x2a99f88",
+      "length": 72,
+      "bytesHex": "fe0f1ef8f44f01a9f40300aaf30301aa888641f8086540f900013fd6a90101f0680240f9e10314aa02000012f44f41a90320085304401053256142f9e00308aafe0742f8a0001fd6",
+      "sha256": "411f144e1374fadc480654609fc738250a9855a60f7fdc1bf92f5cd60b01506b"
+    },
+    {
+      "rva": "0x2c587d8",
+      "length": 120,
+      "bytesHex": "fe0f1ef8f44f01a9a8ef00d0f40300aa20008052f30301aa2006a07208e544f900013fd668f300d080e20091e10313aa081147f900013fd6c8f20090e00314aae10313aaf44f41a9020543f9fe0742f840001fd668f300d002e547f940001fd608cc407900050832c0035fd668f300d002ed47f940001fd6",
+      "sha256": "8d1020a4fe3dafe0bd0c2aafbdef94765b47b1d81ed7bc149135e1e23b0fd48b"
+    },
+    {
+      "rva": "0x2ab355c",
+      "length": 332,
+      "bytesHex": "fe5fbda9f65701a9f44f02a9c8fc00f0f40300aa20009052f30301aac005a07208e544f900013fd6800a40f9750240f90868413903200191e800003608ff00f0e1031f2ae20314aa083d44f900013fd6e30300aaf70001b0610040b9e00315aae8fa41f900013fd6080040f9280500b4080d40b9f50300aa090840b91f01096b81040054800a40f9760240f90868413903300191e800103608ff00f041008052e20314aa083d44f900013fd6e30300aa610040b9e00316aae8fa41f900013fd6080040f9680200b4080d40b9e20300aa090840b91f01096bc1010054e8ff00d0e00314aae10315aa088d45f900013fd6e8ff00b0e00314aae10313aaf44f42a9f65741a9020543f9fe5fc3a840001fd6f44f42a9f65741a9fe5fc3a8c0035fd6e8ff00d0027d45f940001fd608d04039092080520960a0720001092ac0035fd6e8ff00d0028545f940001fd6",
+      "sha256": "703e22323cce8420fb83c434946fc0c34c0f0ca2e8b47c4e8d73fb02c6b6fc55"
+    },
+    {
+      "rva": "0x283e020",
+      "length": 148,
+      "bytesHex": "fe57bea9f44f01a9a8130190f40303aaf30300aa012400f9085145f900013fd6880240f9e10300aae00314aa085d40f900013fd6600000362800805268ae0139881301d008f942f900013fd6880240f9e10300aae00314aa085d40f900013fd640010037a81301f0082541f900013fd6880240f9e10300aae00314aa085d40f900013fd6600000362800805268b20139a81001b0",
+      "sha256": "6d176b3baa092394848070e23ae8a90fe6120f0c5ae555179c4049fa018c1462"
+    },
+    {
+      "rva": "0x2c584d0",
+      "length": 112,
+      "bytesHex": "002d8052c3b7639408ed0090f30300aa086146f9080100b48123fff0e00313aa21282d91e2031faae3031faa040d805200013fd628eb0090c9f20090d33203f9084d43f929f942f968b200f920013fd6680240f9e10300aae00313aae2031f2a080940f900013fd600108052a9b76394",
+      "sha256": "848183fb82448b1978906592ed4d5d0e461503e18f28d21758e2539f79f68b7e"
+    },
+    {
+      "rva": "0x2ab3ac0",
+      "length": 156,
+      "bytesHex": "fe0f1ef8f44f01a9541501b0801243f9000400b5002d8052424a6a9428fa00b0f30300aa086146f9080100b42131ff90e00313aa21d43f91e2031faae3031faa0407805200013fd648f800b0e9ff00b0931203f9082d43f929f942f968b200f920013fd6680240f9e10300aae00313aae2031f2a080940f900013fd6680240f9e00313aa080d40f900013fd6801243f9f44f41a9fe0742f8c0035fd6",
+      "sha256": "3336f47a46709677a4d7d2512c9b40e5c9c9e7280c6b3db24538a5bb7fd9730d"
+    },
+    {
+      "rva": "0x2a99ee0",
+      "length": 168,
+      "bytesHex": "fe0f1ef8f44f01a9141601d0801a45f9a00300b5002c80523ab16a94e8fa00f0f30300aa08b145f9080100b4412fffd0e00313aa21481f91e2031faae3031faa0407805200013fd6880001f0931a05f9084545f900013fd6680240f9e10300aae00313aae2031f2a080940f900013fd6680240f9e00313aa080d40f900013fd6801a45f9f44f41a9fe0742f8c0035fd6081601d0001945f9c0035fd6a80001f001fd42f920001fd6",
+      "sha256": "7f98e4b6a4dc106c38f88adbf910a1f36236ec63c777d37d738bdaf7cce505b8"
+    }
+  ],
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/skill-damage-types.json",
+      "sha256": "4a4e17910499a5a649caffa48cb4dff9385d831aa31b7f45e96d406dc587d4fe"
+    },
+    {
+      "url": "/reference/native-combat/arthur-direct-track-lifecycle.json",
+      "sha256": "d19c35e92b3697a575542e3e60824ed038ed1c36685e13e50254a1d593139008"
+    },
+    {
+      "url": "/reference/native-combat/arthur-s1-charged.json",
+      "sha256": "8c9ac547b480f61a892ead52635bff35ea26994a110423cea1dda91c877a8fbd"
+    }
+  ],
+  "limits": [
+    "Root148 and effective Action108 delta are explicit caller inputs; length120 fixed1200.",
+    "Map lookup/index and registration container insertion are prepared host callbacks; registration pair, native getter/setter and TickBase publication execute unchanged.",
+    "Predicate template6c condition-class flag is prepared true, from bound TrackTemplate condition-class classifier283e060..ac; full RTTI inheritance execution is separate. DirectHitTriggerTick6c false.",
+    "Actual source29/type30/distance31 predicate evaluation is caller supplied; requires successful wrapper publication, valid handles and ordinary unchanged flags. Invalid wrapper early exits are not fabricated as false publication.",
+    "Move12 packed result supplied before pass with dirty235=true; native movement/leave remains separate.",
+    "No external track reset, stop, reentrant mutations or result-table override."
+  ],
+  "conditionClassBinding": {
+    "baseName": "AGE::TickCondition",
+    "baseDescriptorGetter": "slot4ab05f0 ->2a99ee0",
+    "FilterTargetType": "descriptor2c584d0..58534 loads same4ab05f0 and registers returned base through descriptorvirtual10",
+    "FilterTargetDistance": "descriptor2ab3ac0..3b38 loads same4ab05f0 and registers returned base through descriptorvirtual10",
+    "TrackTemplateClassifier": "283e060..ac tests event descriptor inheritance against same base, then sets6c1",
+    "executionQualification": "These static descriptor registration paths bind inheritance; fixture6c1 prepared explicitly, not a complete native RTTI constructor run."
+  }
+}

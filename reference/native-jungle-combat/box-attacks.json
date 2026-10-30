@@ -1,0 +1,5213 @@
+{
+  "schemaVersion": 1,
+  "authority": "Five exact ordinary monster box attack root profiles and original current-position Box1/Sphere2/normal amount host fixtures; prepared accepted action/query only.",
+  "dependencies": [
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-jungle-combat/ordinary-actions.json",
+      "sha256": "5a1263812cc277023671c0264a47670fa9cc7e48c961a7a170e8a63ad92a132a"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-combat/arthur-query-box.json",
+      "sha256": "a39972f70390a770c7b8abe8ffa3b943b752466a608196813b4fb4e422b6426d"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-combat/arthur-a4-query.json",
+      "sha256": "80024c5ea13a51f0c825aae59a44b6e0a6a2bcc1f89b8556f2f6bbf27d0ed070"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-combat/basic-attack-amount.json",
+      "sha256": "a330b9686219750daf46c46633fb9c6021a3158d9fef5672ffc4f8701af0efbe"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-jungle-combat/attack-consumers.json",
+      "sha256": "e09287dd49bc5b4009859afcea88dc4c27324021f7bcddce658627a3b83f6ac8"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-jungle-combat/ai-skill-cache.json",
+      "sha256": "c6c36d4a156df7d9ac205b7ef65da646860792f5417a12ee2213f9466bfd3a2a"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/public/reference/native-jungle-combat/ai-action-end.json",
+      "sha256": "0345453f50781359dcd260d28a88ba8bd9c2c1bd3258b66cfbc7607ecb4bd273"
+    }
+  ],
+  "implementation": [
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/src/native-jungle-box-attack.ts",
+      "sha256": "c62ddc204cceaee520ad3d31aa54befeb0885b815875d09a3cb82eb3b93650f5"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/tests/native-jungle-box-attack.test.mjs",
+      "sha256": "e52a2b0aba235f118aaf335042d3b28309802535867bb038b654aac70265a486"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/tools/extraction/build_native_jungle_box_attack.py",
+      "sha256": "7249963bcdad264ee3018a26d38b0e32b289e070676f6a23baca9bf688787e70"
+    }
+  ],
+  "profiles": {
+    "20610": {
+      "skillId": 20610,
+      "programKey": "690c33e9db2d9e1d",
+      "sourceSha256": "1aafbe4f21ee5ba1e357048d8bd9bf461fdff080cd779a5e9ebab3ab801f5676",
+      "declaredDurationMs": 1500,
+      "clipName": "Atk1",
+      "clipWindowMs": [
+        0,
+        1000
+      ],
+      "applyActionSpeed": false,
+      "movementLockWindowMs": [
+        0,
+        600
+      ],
+      "forbidSkillAbort": true,
+      "objectTrack": 5,
+      "shapeTrack": 6,
+      "queryTrack": 8,
+      "objectWindowMs": [
+        156,
+        556
+      ],
+      "queryWindowMs": [
+        256,
+        556
+      ],
+      "spawnTranslationRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "spawnDirectionReference": {
+        "reference": "targetdir"
+      },
+      "shapeLocalOffsetRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 500
+      },
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 3000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "boundRaw": 2000,
+      "queryIntervalMs": 500,
+      "targetIntervalMs": 500,
+      "candidateBudgetRaw": 32,
+      "perTargetAcceptedLimit": 1,
+      "combineId": 20610,
+      "combineProgramKey": "6156058fd3255c4b",
+      "combineSourceSha256": "c33566e3a2439f58d90281654581b54b257a4064924b4470fa65fcee3511dbd6",
+      "combineDeclaredDurationMs": 1200,
+      "combineDurationOverrideMs": 0,
+      "combineImmediateRaw": 0,
+      "changeSkillEvents": [],
+      "cacheEvents": [
+        {
+          "track": 9,
+          "event": 0,
+          "eventClass": "AGE::SkillUseCacheTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 1100,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0
+          }
+        }
+      ]
+    },
+    "20630": {
+      "skillId": 20630,
+      "programKey": "2bddeaa219408bf8",
+      "sourceSha256": "cbb83c66450716e4976240fa9352dce181aaf773a3d460b9319aae9af63fa9ed",
+      "declaredDurationMs": 1500,
+      "clipName": "Atk1",
+      "clipWindowMs": [
+        0,
+        1500
+      ],
+      "applyActionSpeed": false,
+      "movementLockWindowMs": [
+        0,
+        500
+      ],
+      "forbidSkillAbort": true,
+      "objectTrack": 5,
+      "shapeTrack": 6,
+      "queryTrack": 7,
+      "objectWindowMs": [
+        156,
+        556
+      ],
+      "queryWindowMs": [
+        256,
+        556
+      ],
+      "spawnTranslationRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1500
+      },
+      "spawnDirectionReference": {
+        "reference": "targetdir"
+      },
+      "shapeLocalOffsetRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boundRaw": 5656,
+      "queryIntervalMs": 500,
+      "targetIntervalMs": 500,
+      "candidateBudgetRaw": 32,
+      "perTargetAcceptedLimit": 1,
+      "combineId": 20630,
+      "combineProgramKey": "2327bd4811bfeee0",
+      "combineSourceSha256": "5e77b18473f7c3cd7dd9c49a1f131535ecc4849c6a022387f7e9b44329973ee9",
+      "combineDeclaredDurationMs": 1200,
+      "combineDurationOverrideMs": 0,
+      "combineImmediateRaw": 0,
+      "changeSkillEvents": [
+        {
+          "track": 8,
+          "event": 0,
+          "eventClass": "AGE::ChangeSkillTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 1272,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0,
+            "effectTime": 5000,
+            "changeSkillID": 20631,
+            "recoverSkillID": 20630
+          }
+        }
+      ],
+      "cacheEvents": [
+        {
+          "track": 9,
+          "event": 0,
+          "eventClass": "AGE::SkillUseCacheTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 1100,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0
+          }
+        }
+      ]
+    },
+    "20632": {
+      "skillId": 20632,
+      "programKey": "f59c3bf2c74f5d96",
+      "sourceSha256": "15e31fb033e4efb04f60fc908e0f1713201e1353d25c9effba111beee6f3a393",
+      "declaredDurationMs": 1500,
+      "clipName": "Atk1",
+      "clipWindowMs": [
+        0,
+        1500
+      ],
+      "applyActionSpeed": false,
+      "movementLockWindowMs": [
+        0,
+        600
+      ],
+      "forbidSkillAbort": true,
+      "objectTrack": 5,
+      "shapeTrack": 6,
+      "queryTrack": 9,
+      "objectWindowMs": [
+        156,
+        556
+      ],
+      "queryWindowMs": [
+        256,
+        556
+      ],
+      "spawnTranslationRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1500
+      },
+      "spawnDirectionReference": {
+        "reference": "targetdir"
+      },
+      "shapeLocalOffsetRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boundRaw": 5656,
+      "queryIntervalMs": 500,
+      "targetIntervalMs": 500,
+      "candidateBudgetRaw": 32,
+      "perTargetAcceptedLimit": 1,
+      "combineId": 20632,
+      "combineProgramKey": "fd52694ccf17e470",
+      "combineSourceSha256": "cd30d3c8d0d62477d550895db34c4ee96f01fc4a4b829547ae3ce24f36464005",
+      "combineDeclaredDurationMs": 1200,
+      "combineDurationOverrideMs": 0,
+      "combineImmediateRaw": 0,
+      "changeSkillEvents": [],
+      "cacheEvents": [
+        {
+          "track": 10,
+          "event": 0,
+          "eventClass": "AGE::SkillUseCacheTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 1100,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0
+          }
+        }
+      ]
+    },
+    "20640": {
+      "skillId": 20640,
+      "programKey": "26355d8054d44ba1",
+      "sourceSha256": "e7a290c8a912b0db1d382a678a2bd5bfa485f44f9b8d0da5c924ca12ae9c5ad4",
+      "declaredDurationMs": 1500,
+      "clipName": "Atk1",
+      "clipWindowMs": [
+        0,
+        1000
+      ],
+      "applyActionSpeed": false,
+      "movementLockWindowMs": [
+        0,
+        600
+      ],
+      "forbidSkillAbort": true,
+      "objectTrack": 5,
+      "shapeTrack": 6,
+      "queryTrack": 8,
+      "objectWindowMs": [
+        156,
+        556
+      ],
+      "queryWindowMs": [
+        256,
+        556
+      ],
+      "spawnTranslationRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "spawnDirectionReference": {
+        "reference": "targetdir"
+      },
+      "shapeLocalOffsetRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 500
+      },
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boundRaw": 5656,
+      "queryIntervalMs": 500,
+      "targetIntervalMs": 500,
+      "candidateBudgetRaw": 32,
+      "perTargetAcceptedLimit": 1,
+      "combineId": 20640,
+      "combineProgramKey": "2eeb8ada5cdcd03a",
+      "combineSourceSha256": "4bedc936643561004ff52238e4882188757ef19fafc632f60d6c25037a7461e2",
+      "combineDeclaredDurationMs": 1200,
+      "combineDurationOverrideMs": 0,
+      "combineImmediateRaw": 0,
+      "changeSkillEvents": [],
+      "cacheEvents": [
+        {
+          "track": 9,
+          "event": 0,
+          "eventClass": "AGE::SkillUseCacheTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 1100,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0
+          }
+        }
+      ]
+    },
+    "20631": {
+      "skillId": 20631,
+      "programKey": "a8a33b167a743798",
+      "sourceSha256": "56cfd57254054a2e6c0aa4ec8edd018143136c535d3ed4a584669398d6a5bd01",
+      "declaredDurationMs": 1700,
+      "clipName": "Atk3",
+      "clipWindowMs": [
+        0,
+        1700
+      ],
+      "applyActionSpeed": false,
+      "movementLockWindowMs": [
+        0,
+        700
+      ],
+      "forbidSkillAbort": true,
+      "objectTrack": 5,
+      "shapeTrack": 6,
+      "queryTrack": 7,
+      "objectWindowMs": [
+        329,
+        729
+      ],
+      "queryWindowMs": [
+        429,
+        729
+      ],
+      "spawnTranslationRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1500
+      },
+      "spawnDirectionReference": {
+        "reference": "targetdir"
+      },
+      "shapeLocalOffsetRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boundRaw": 5656,
+      "queryIntervalMs": 500,
+      "targetIntervalMs": 500,
+      "candidateBudgetRaw": 32,
+      "perTargetAcceptedLimit": 1,
+      "combineId": 20630,
+      "combineProgramKey": "2327bd4811bfeee0",
+      "combineSourceSha256": "5e77b18473f7c3cd7dd9c49a1f131535ecc4849c6a022387f7e9b44329973ee9",
+      "combineDeclaredDurationMs": 1200,
+      "combineDurationOverrideMs": 0,
+      "combineImmediateRaw": 0,
+      "changeSkillEvents": [
+        {
+          "track": 8,
+          "event": 0,
+          "eventClass": "AGE::ChangeSkillTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 1417,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0,
+            "effectTime": 5000,
+            "changeSkillID": 20630,
+            "recoverSkillID": 20630
+          }
+        }
+      ],
+      "cacheEvents": [
+        {
+          "track": 9,
+          "event": 0,
+          "eventClass": "AGE::SkillUseCacheTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "startMs": 1000,
+          "durationMs": 0,
+          "properties": {
+            "targetId": 0
+          }
+        }
+      ]
+    }
+  },
+  "boxFixtures": [
+    {
+      "skillId": 20610,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 3000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "boxBoundRaw": 2000,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 0,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20610,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 3000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "boxBoundRaw": 2000,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1600,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20610,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 3000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "boxBoundRaw": 2000,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1601,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20610,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 3000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "boxBoundRaw": 2000,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 1600,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 1500,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20610,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 3000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "boxBoundRaw": 2000,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2100
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2000
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20610,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 3000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "boxBoundRaw": 2000,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1560,
+        "y": 1580,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20610,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 3000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "boxBoundRaw": 2000,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1561,
+        "y": 1580,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20610,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 3000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "boxBoundRaw": 2000,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 50000,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20610,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 3000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "boxBoundRaw": 2000,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 0,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20610,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 3000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "boxBoundRaw": 2000,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1600,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1600,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20610,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 3000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "boxBoundRaw": 2000,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1601,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1601,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20610,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 3000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "boxBoundRaw": 2000,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 1600,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 1500,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20610,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 3000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "boxBoundRaw": 2000,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2100
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2100
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20610,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 3000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "boxBoundRaw": 2000,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1560,
+        "y": 1580,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1238,
+        "y": 1500,
+        "z": 1571
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20610,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 3000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "boxBoundRaw": 2000,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1561,
+        "y": 1580,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1239,
+        "y": 1500,
+        "z": 1571
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20610,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 3000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 1500,
+        "z": 2000
+      },
+      "boxBoundRaw": 2000,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 50000,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 2400,
+        "y": 0,
+        "z": 700
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20630,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 0,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20630,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1600,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20630,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1601,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20630,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 4100,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 4000,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20630,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2100
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2000
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20630,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1560,
+        "y": 4080,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20630,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1561,
+        "y": 4080,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20630,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 50000,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20630,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 0,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20630,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1600,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1600,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20630,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1601,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1601,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20630,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 4100,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 4000,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20630,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2100
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2100
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20630,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1560,
+        "y": 4080,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1238,
+        "y": 4000,
+        "z": 1571
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20630,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1561,
+        "y": 4080,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1239,
+        "y": 4000,
+        "z": 1571
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20630,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 50000,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 2400,
+        "y": 0,
+        "z": 700
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20632,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 0,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20632,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1600,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20632,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1601,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20632,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 4100,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 4000,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20632,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2100
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2000
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20632,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1560,
+        "y": 4080,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20632,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1561,
+        "y": 4080,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20632,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 50000,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20632,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 0,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20632,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1600,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1600,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20632,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1601,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1601,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20632,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 4100,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 4000,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20632,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2100
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2100
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20632,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1560,
+        "y": 4080,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1238,
+        "y": 4000,
+        "z": 1571
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20632,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1561,
+        "y": 4080,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1239,
+        "y": 4000,
+        "z": 1571
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20632,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 50000,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 2400,
+        "y": 0,
+        "z": 700
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20640,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 0,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20640,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1600,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20640,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1601,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20640,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 4100,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 4000,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20640,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2100
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2000
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20640,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1560,
+        "y": 4080,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20640,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1561,
+        "y": 4080,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20640,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 50000,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20640,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 0,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20640,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1600,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1600,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20640,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1601,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1601,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20640,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 4100,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 4000,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20640,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2100
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2100
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20640,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1560,
+        "y": 4080,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1238,
+        "y": 4000,
+        "z": 1571
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20640,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1561,
+        "y": 4080,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1239,
+        "y": 4000,
+        "z": 1571
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20640,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 50000,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 2400,
+        "y": 0,
+        "z": 700
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20631,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 0,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20631,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1600,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20631,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1601,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20631,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 4100,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 4000,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20631,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2100
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2000
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20631,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1560,
+        "y": 4080,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20631,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1561,
+        "y": 4080,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20631,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 50000,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 1000
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1500,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20631,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 0,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20631,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1600,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1600,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20631,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1601,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1601,
+        "y": 0,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20631,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 4100,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 4000,
+        "z": 0
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20631,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2100
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 2100
+      },
+      "overlap": true
+    },
+    {
+      "skillId": 20631,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1560,
+        "y": 4080,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1238,
+        "y": 4000,
+        "z": 1571
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20631,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 1561,
+        "y": 4080,
+        "z": 2000
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 1239,
+        "y": 4000,
+        "z": 1571
+      },
+      "overlap": false
+    },
+    {
+      "skillId": 20631,
+      "fullSizeRaw": {
+        "x": 3000,
+        "y": 8000,
+        "z": 4000
+      },
+      "halfExtentsRaw": {
+        "x": 1500,
+        "y": 4000,
+        "z": 2000
+      },
+      "boxBoundRaw": 5656,
+      "boxCenterRaw": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "sphereCenterRaw": {
+        "x": 50000,
+        "y": 0,
+        "z": 0
+      },
+      "rightAxisRaw": {
+        "x": 800,
+        "y": 0,
+        "z": -600
+      },
+      "upAxisRaw": {
+        "x": 0,
+        "y": 1000,
+        "z": 0
+      },
+      "forwardAxisRaw": {
+        "x": 600,
+        "y": 0,
+        "z": 800
+      },
+      "effectiveSphereRadiusRaw": 100,
+      "closestPointRaw": {
+        "x": 2400,
+        "y": 0,
+        "z": 700
+      },
+      "overlap": false
+    }
+  ],
+  "amountFixtures": [
+    {
+      "physicalAttackSnapshot": 0,
+      "coefficient": 10000,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 0
+    },
+    {
+      "physicalAttackSnapshot": 0,
+      "coefficient": 7500,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 0
+    },
+    {
+      "physicalAttackSnapshot": 1,
+      "coefficient": 10000,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 1
+    },
+    {
+      "physicalAttackSnapshot": 1,
+      "coefficient": 7500,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 0
+    },
+    {
+      "physicalAttackSnapshot": 3,
+      "coefficient": 10000,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 3
+    },
+    {
+      "physicalAttackSnapshot": 3,
+      "coefficient": 7500,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 2
+    },
+    {
+      "physicalAttackSnapshot": 172,
+      "coefficient": 10000,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 172
+    },
+    {
+      "physicalAttackSnapshot": 172,
+      "coefficient": 7500,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 129
+    },
+    {
+      "physicalAttackSnapshot": 333,
+      "coefficient": 10000,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 333
+    },
+    {
+      "physicalAttackSnapshot": 333,
+      "coefficient": 7500,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 249
+    },
+    {
+      "physicalAttackSnapshot": 10000,
+      "coefficient": 10000,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 10000
+    },
+    {
+      "physicalAttackSnapshot": 10000,
+      "coefficient": 7500,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 7500
+    },
+    {
+      "physicalAttackSnapshot": 2147483647,
+      "coefficient": 10000,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 2147483647
+    },
+    {
+      "physicalAttackSnapshot": 2147483647,
+      "coefficient": 7500,
+      "targetMaximumHp": 10000,
+      "targetCurrentHp": 10000,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 0,
+      "flat": 0,
+      "rawBaseline": 1610612735
+    }
+  ],
+  "windowFixtures": [
+    {
+      "skillId": 20610,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 0,
+      "events": [],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20610,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 156,
+      "events": [],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20610,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 157,
+      "events": [
+        [
+          "enter",
+          157
+        ],
+        [
+          "update",
+          1
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20610,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 556,
+      "events": [
+        [
+          "enter",
+          556
+        ],
+        [
+          "update",
+          400
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20610,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 557,
+      "events": [
+        [
+          "enter",
+          557
+        ],
+        [
+          "leave",
+          557
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20610,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 0,
+      "events": [],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20610,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 256,
+      "events": [],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20610,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 257,
+      "events": [
+        [
+          "enter",
+          257
+        ],
+        [
+          "update",
+          1
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20610,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 556,
+      "events": [
+        [
+          "enter",
+          556
+        ],
+        [
+          "update",
+          300
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20610,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 557,
+      "events": [
+        [
+          "enter",
+          557
+        ],
+        [
+          "leave",
+          557
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20630,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 0,
+      "events": [],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20630,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 156,
+      "events": [],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20630,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 157,
+      "events": [
+        [
+          "enter",
+          157
+        ],
+        [
+          "update",
+          1
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20630,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 556,
+      "events": [
+        [
+          "enter",
+          556
+        ],
+        [
+          "update",
+          400
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20630,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 557,
+      "events": [
+        [
+          "enter",
+          557
+        ],
+        [
+          "leave",
+          557
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20630,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 0,
+      "events": [],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20630,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 256,
+      "events": [],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20630,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 257,
+      "events": [
+        [
+          "enter",
+          257
+        ],
+        [
+          "update",
+          1
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20630,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 556,
+      "events": [
+        [
+          "enter",
+          556
+        ],
+        [
+          "update",
+          300
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20630,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 557,
+      "events": [
+        [
+          "enter",
+          557
+        ],
+        [
+          "leave",
+          557
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20632,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 0,
+      "events": [],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20632,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 156,
+      "events": [],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20632,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 157,
+      "events": [
+        [
+          "enter",
+          157
+        ],
+        [
+          "update",
+          1
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20632,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 556,
+      "events": [
+        [
+          "enter",
+          556
+        ],
+        [
+          "update",
+          400
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20632,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 557,
+      "events": [
+        [
+          "enter",
+          557
+        ],
+        [
+          "leave",
+          557
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20632,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 0,
+      "events": [],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20632,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 256,
+      "events": [],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20632,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 257,
+      "events": [
+        [
+          "enter",
+          257
+        ],
+        [
+          "update",
+          1
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20632,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 556,
+      "events": [
+        [
+          "enter",
+          556
+        ],
+        [
+          "update",
+          300
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20632,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 557,
+      "events": [
+        [
+          "enter",
+          557
+        ],
+        [
+          "leave",
+          557
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20640,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 0,
+      "events": [],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20640,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 156,
+      "events": [],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20640,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 157,
+      "events": [
+        [
+          "enter",
+          157
+        ],
+        [
+          "update",
+          1
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20640,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 556,
+      "events": [
+        [
+          "enter",
+          556
+        ],
+        [
+          "update",
+          400
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20640,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 156,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 557,
+      "events": [
+        [
+          "enter",
+          557
+        ],
+        [
+          "leave",
+          557
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20640,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 0,
+      "events": [],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20640,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 256,
+      "events": [],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20640,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 257,
+      "events": [
+        [
+          "enter",
+          257
+        ],
+        [
+          "update",
+          1
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20640,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 556,
+      "events": [
+        [
+          "enter",
+          556
+        ],
+        [
+          "update",
+          300
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20640,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 256,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 557,
+      "events": [
+        [
+          "enter",
+          557
+        ],
+        [
+          "leave",
+          557
+        ]
+      ],
+      "endMs": 556,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20631,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 329,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 0,
+      "events": [],
+      "endMs": 729,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20631,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 329,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 329,
+      "events": [],
+      "endMs": 729,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20631,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 329,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 330,
+      "events": [
+        [
+          "enter",
+          330
+        ],
+        [
+          "update",
+          1
+        ]
+      ],
+      "endMs": 729,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20631,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 329,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 729,
+      "events": [
+        [
+          "enter",
+          729
+        ],
+        [
+          "update",
+          400
+        ]
+      ],
+      "endMs": 729,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20631,
+      "kind": "object",
+      "eventFamily": "Duration",
+      "startMs": 329,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 730,
+      "events": [
+        [
+          "enter",
+          730
+        ],
+        [
+          "leave",
+          730
+        ]
+      ],
+      "endMs": 729,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20631,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 429,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 0,
+      "events": [],
+      "endMs": 729,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20631,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 429,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 429,
+      "events": [],
+      "endMs": 729,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20631,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 429,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 430,
+      "events": [
+        [
+          "enter",
+          430
+        ],
+        [
+          "update",
+          1
+        ]
+      ],
+      "endMs": 729,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20631,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 429,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 729,
+      "events": [
+        [
+          "enter",
+          729
+        ],
+        [
+          "update",
+          300
+        ]
+      ],
+      "endMs": 729,
+      "preparedActive": false
+    },
+    {
+      "skillId": 20631,
+      "kind": "query",
+      "eventFamily": "Duration",
+      "startMs": 429,
+      "freshPreviousTrackTimeMs": 0,
+      "currentMs": 730,
+      "events": [
+        [
+          "enter",
+          730
+        ],
+        [
+          "leave",
+          730
+        ]
+      ],
+      "endMs": 729,
+      "preparedActive": false
+    }
+  ],
+  "sourceCode": [
+    {
+      "rva": "0x3891848",
+      "length": 96,
+      "sha256": "df9d3d43e67daa64a358f7216804183f9b1503baac4cf78614b22b87aa79af83",
+      "bytesHex": "682651296a8640b90b7d0113297d01137f01096b4a7d011368c1891a5f01086b699a00b948c1881a6a2e12291fe52e714b010054c9b08052087da99be9f99ed2696abcf2a974d3f208fd43d38918e4f2087dc99b08fd44d3690240f9689e00b9"
+    },
+    {
+      "rva": "0x3892c64",
+      "length": 424,
+      "sha256": "65a8a081ac92e3ffcaefd1a4a3fecf7151a110ad373219efc967cff10442c912",
+      "bytesHex": "ff0301d1fe5f01a9f65702a9f44f03a9f59500d0f40301aaf30300aaa8fe42f900013fd6800240f9a8fe42f900013fd6880240f9f69500d0699e40b9e00313aa088940b91701090bc82e45f900013fd6f50300aa800240f9c82e45f900013fd6a9324039e10300aa083040393f01086b610000542934403905000014a9364039c90100342934403989010034aa2e40292cb84029ad0a40b92f0040b96b010c4ba1010e4b40010f4b011d60b3211d58b3607d60b305000014e89a00d0e00315aa08d547f900013fd6f57e40933f1c58f2e00700a9c1000054e89a00d0e0030091081d46f900013fd6217c409208fc6093097c209baa7e159b0825089b297c219b0801098b1f010aeb6d000054e0031f2a21000014800240f9c82e45f900013fd60834403988000034150040f9160840b906000014e89a00d0087d47f900013fd6f50300aaf60301aa880240f9e99500f0e203162ae00313aae10315aa148980b928a144f900013fd6087c6092a902004ba80208cbca02014b08fd6093087d089b2821299b897e149b48212a9b1f0109ebe0c79f1af44f43a9f65742a9fe5f41a9ff030191c0035fd6"
+    },
+    {
+      "rva": "0x3893eb4",
+      "length": 1024,
+      "sha256": "c8455d63c7c00249fde88b0904d1f668120539ed1add9f56e858dfd164c8cabd",
+      "bytesHex": "ff4302d1fd7b03a9fc6f04a9fa6705a9f85f06a9f65707a9f44f08a9e89500b0f70302aaf60301aaf50300aa082d45f900013fd60834403988000034080040f9010840b905000014e89a00b0087d47f900013fd6e80300aa097d6092e12302a9d002084b0b7d8052a84e5229e90f00f9c90209cbf102014b22fd60d3bd9a40b9147d0b1ba8b64239c8000034b65240f9b7aa40b9e00316aae103172a17000014f99a00b0b8820291e00318aafc0302aafb03112afa03102a281f46f900013fd6f60300aaa8b64239f70301aa88000034a05240f9a1aa40b904000014281f46f9e00318aa00013fd6f0031a2af1031b2ae2031caa0b7d8052087c101b09fc60d37b7e0b1bd3fe60932820111b2821021be903144b1f01146b8ac2881a1f01096b54a5945aa8f642399c7e4093c8000034b85a40f9b9ba40b9e00318aae103192a18000014e89a00b0bac20291e0031aaae20700f9f11700b9081d46f9f00300b900013fd6f80300aaa8f64239f90301aa88000034a05a40f9a1ba40b905000014e89a0090e0031aaa081d46f900013fd6f00340b90b7d8052f11740b9e20740f9087c101b09fc60d3ba7f0b1b2820111bdd7e349b2821021be9031b4b7c7e1c9b1f011b6b837e379b6ac3881a1f01096b48a59b5a09ff60930a7d4093147f289b3b7d0a9b137d399ba8364339c8000034b76240f9b6ca40b9e00317aae103162a17000014e89a0090b8020391e00318aae30b00a9f11700b9f903102a081d46f900013fd6f70300aaa8364339f60301aa88000034a06240f9a1ca40b905000014e89a0090e00318aa081d46f900013fd6e30b40a9f003192af11740b989fe7e9308249452e800a072290140b2aaff7e936bff7e932c51089b699b86d24a0140b2c9f6baf249d0dbf26b0140b26963e8f24a75089b6b6d089b8dff7e938c7d499bad0140b24e7d499b8afd7fd38cfd52d38a010a0bccfd7fd3cefd52d36f7d499bcb010c0b0c7c101bad71089beefd7fd32c30111b11fc60d3effd52d370fe7e932c32021bee010e0b0f0240b2f1031a4b9f011a6bad7d499bef4d089b40c38c1a9f01116bb0fd7fd311a49a5aadfd52d36cfc7e93ef7d499bad01100bf07e319b8c0140b2e0fd7fd3effd52d301fe7e938c0d089bef01000b200040b2217e4093237e369b1040089be0fe60938c7d499b007c019b61fc7e93e31340f982fd7fd38cfd52d3210040b28c01020b02fc7e936c000c0b420040b28c010f0bef1740f9107e499b217c089b4800089b6b010f0b2f06369b6a010a0b0bfe7fd310fe52d3087d499b0b020b0bf00f40f9e97d499b0ffd7fd308fd52d3f44f48a908010f0b0d820d8bf65747a92ffd7fd329fd52d3f85f46a9ad810e8b29010f0bfa6745a94a010b0ba881088bfc6f44a98101090b00010aaafd7b43a9ff430291c0035fd6"
+    },
+    {
+      "rva": "0x2fea76c",
+      "length": 544,
+      "sha256": "217ec373130d243346369c764e4921e3b6f64e506f38e680fc730b3d318f3a04",
+      "bytesHex": "ff4301d1fe6701a9f85f02a9f65703a9f44f04a9350041b938009052f30301aaf40300aad82ea072bf1e007160010054bf120071a102005428d3009020009052c02ea07208e544f900013fd608d800d0626201910700001428d300900007001108e544f900013fd608d800d062020191088145f9e00314aae10313aa00013fd6e00300b95b000014e8048052698240397762019176020191e80700b969003837e4031f2a1500001488df00d0e1130091e2230091e3330091e00313aaff0f00b9083143f900013fd6e4031f2a60010036e80f40b91f05003100010054e90313aa2a4540b84a7d1e534a000034290140f9280d088b040540b908d800d0e00314aae10317aae20316aae303152a080947f900013fd608d800d0f503002a610241b9e00314aa081147f900013fd608d800d0f603002ae00314aae10313aa085946f900013fd608d800d0f70300aae00314aae10313aa086145f900013fd628d30090f30300aa000b001108f544f900013fd64003003628ce00d039e000b0e103152a08c941f9140140f928c742f9800240f900013fd6800240f9e103162a28c742f900013fd639e000b0800240f9e10317aa28e742f900013fd6800240f9e10313aa28e742f900013fd628e000b0800240f9082543f900013fd66802178ba97e4093087d099bc97e4093080dc99ae80300b928d30090000f0011e103009108e144f900013fd6f44f44a9f65743a9f85f42a9fe6741a9e00340b9ff430191c0035fd6"
+    },
+    {
+      "rva": "0x2fea98c",
+      "length": 888,
+      "sha256": "df8101838a0f0cee4a45c8770497ccf04c53a4c3177516dd33f41884a470d9e1",
+      "bytesHex": "ff0302d1fd7b02a9fc6f03a9fa6704a9f85f05a9f65706a9f44f07a908d800d01a209c52f50301aaf70300aababea072086146f900013fd608d800d0f303002ae00317aae10315aa086945f900013fd608d800d0f40300aae00317aae10315aa087145f900013fd608d800d0f603002ae00317aae10315aa087945f900013fd6a94641b9f703002aa90a0034a84a41b91f0500714b0a0054aa0681b92b0100136b01080aac0a81b9aec24e69ad0e81b94a7d0b9bab8280b960298bd2c010a7f22f050253ce7d0c9bc0bad8f2a08de6f26b7d0d9b51fd7e930d7d8f0a2f0240b211718252ce7d409b210903536b7d409bea29119bcffd4b93eefd4e8b6ffd4b93017d810aebfd4b8b0c7e0c9b6b7d019b21110553ce7d0d9b290d045370fd7e938c0dda9acffd7e93100240b2ef0140b24a7d409b0b2e119b707e4093ee39119b0f7d810a087d890a697d409beb7d109b4ffd7fd3887e089b4afd4bd38c7d0d9b6dfd7e93ad0140b210fd7e93100240b2ce7d409bab2d119b81fd7e930822119b210040b2cdfd4b934a010f0b6b7d409badfd4e8b087d409b2ffd4b932c30119b6efd7fd36bfd4bd3e9fd498b6b010e0b0efd4b93c8fd488b8c7d409b08c12b8b08c12a8b8afd4b9308010d8b4afd4c8b0801098b00010a8b60000014a80a81b97b298bd2a97680b9db10a7f2aa0e81b9dbbad8f2ab8280b9bb8de6f2287d089b8cdf00d0697d0a9baa0681b91d7d5b9bc80180523c7d5b9ba9764039b9ff4b93ea0700f998ff4b93e81700b969003037e8031faa1c000014883143f9e1530091e2630091e3730091e00315aafa030caaff1f00b900013fd6e8031faae0010036e91f40b9ec031aaa1a209c52babea0723f05003180010054e80315aa0a4540b84a7d1e534a000034080140f9080d098b080580b904000014ec031aaa1a209c52babea072a90a81b939ff5d8baa7a80b9ab8680b9497d099b4a048052087d0b9bab8240393a0dda9aea1700b9087d5b9b1bff5c8b09fd4b9338fd488b6b001037e8031faa13000014883143f9e1530091e2630091e3730091e00315aaff1f00b900013fd6e8031faa40010036e91f40b93f050031e0000054a84640b8087d1e5348000034b50240f9a80e098b080580b989c2338bea0740f929c1368b29c1378b29010a8b2901198b29011b8b2901188b29011a8b2001088bf44f47a9f65746a9f85f45a9fa6744a9fc6f43a9fd7b42a9ff030291c0035fd6"
+    }
+  ],
+  "contracts": {
+    "duration": "Same original Duration driver: first entry requires localnow>start, normal updates while<=end, crossingend leaves without normalquery. Overshooting whole window may enter+leave withoutquery. Caller separately applies source track callbacks in order.",
+    "query": "Interval500 exceeds300ms query duration. Original first eligible normal update invokes once; no second interval can elapse in this admitted nonoverflowing window. Failed/no-target worker still consumes that query opportunity. Candidate budget32 and per-target accepted cap1, all filters/accepted dispatch history remain separate.",
+    "amount": "Exact source function0/1 Param2=10000/7500, selector0/flat0/Param9zero/all growthgroupszero. Original complete normal calculator fixtures establish trunc(ADsnapshot*coefficient/10000). Actual source snapshot, selected conditional function, armor/HP pipeline remain caller admissions.",
+    "geometry": "Exact unchanged SetCollisiontype0 uses Box1; full/half extents and max-derived bound are regenerated by original setter. Whole Box1/Sphere2 XYZ overlap/closestpoint original fixture arithmetic shared with Arthur, with new source dimensions. Actual actor2 center/axes and installed sphere family/radius must be supplied; spawn directionreference targetdir not silently replaced by physicalforward.",
+    "end": "No automatic next request. Actual Skill28 action-end and BTcompletion require separately admitted lifecycle. Jaguar initial20630 changes20631 at1272;20631 changes20630 at1417; reset/restore state is not guessed from authoredlength."
+  },
+  "emulation": {
+    "targetCalls": 0,
+    "originalBoxFixtures": 80,
+    "originalAmountFixtures": 14,
+    "stubs": [
+      "Prepared clean shape/common-frame accessors and no-op update",
+      "Explicit optional calculator terms/hooks0; selected coefficients for all unusedterms0"
+    ]
+  },
+  "admission": {
+    "preparedBoxGeometry": true,
+    "preparedBaselineAmount": true,
+    "preparedSingleQueryWindow": true,
+    "spawnDirectionProducer": false,
+    "fullHitFilterDispatch": false,
+    "entryExitQueryDispatch": false,
+    "finalHp": false,
+    "nativeRepeatCadence": false
+  }
+}

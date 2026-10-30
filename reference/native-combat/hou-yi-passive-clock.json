@@ -1,0 +1,529 @@
+{
+  "schemaVersion": 1,
+  "codeVersion": "12.1.1.6",
+  "scope": "Prepared fresh169920/169900 action unit-rate/startup and ordinary non-reentrant ActionManager phase policy; not livebufforwholebattle scheduler",
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/hou-yi-passive-dispatch.json",
+      "sha256": "9652881f1439fe993645588986114c191991b9861891ba6356bdf53643f1ad66"
+    },
+    {
+      "url": "/reference/native-combat/basic-projectile-action-rate.json",
+      "sha256": "9b40fbedb9d8970119aa21d11025e202f2a1315ce29a6d2ddecc24aa2a792ecf"
+    },
+    {
+      "url": "/reference/native-combat/child-action-schedule.json",
+      "sha256": "501e4d9e89598fef50ec7b7d9d56bf21a000bada93d1a729d9ccb40a9f876080"
+    },
+    {
+      "url": "/reference/native-combat/fixed-clock.json",
+      "sha256": "b6981bbdf0402b633f2cc709026698e4446683a3dae56c46d3650b2f2ef1af65"
+    }
+  ],
+  "captures": {
+    "buff-a8-vtable": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-29T00:10:13.530752+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff784c68",
+        "length": 8,
+        "sha256": "468710329ff1efe2454054303d9e11ea4fac7fb2b8687081462c88830041d442",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-passive/consumer/buff-a8-vtable.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-29T00:10:14.069126+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff784c68",
+        "length": 8,
+        "sha256": "468710329ff1efe2454054303d9e11ea4fac7fb2b8687081462c88830041d442",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-passive/consumer/buff-a8-vtable-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "targetRva": "0x2d2aa50"
+    },
+    "buff-a8-body": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-29T00:10:13.661780+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff996668",
+        "length": 8,
+        "sha256": "6d85e204cb27d966ba8e62f128fa062c79ea5e285c5056d864538a7ca77e021b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-passive/consumer/buff-a8-body.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-29T00:10:14.210997+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff996668",
+        "length": 8,
+        "sha256": "6d85e204cb27d966ba8e62f128fa062c79ea5e285c5056d864538a7ca77e021b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-passive/consumer/buff-a8-body-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "targetRva": "0x2d2aa4c"
+    },
+    "stop-queue-enqueue": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-29T00:10:13.802093+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9ea0a0",
+        "length": 8,
+        "sha256": "8fc90c6bdf27b14ea30b07fbbe6689f08654e5d3a2f911f15f0dd040b6c4f538",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-passive/consumer/stop-queue-enqueue.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-29T00:10:14.378260+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9ea0a0",
+        "length": 8,
+        "sha256": "8fc90c6bdf27b14ea30b07fbbe6689f08654e5d3a2f911f15f0dd040b6c4f538",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-passive/consumer/stop-queue-enqueue-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "targetRva": "0x3504510"
+    },
+    "action-create-body": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-29T00:10:13.934837+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9ea030",
+        "length": 8,
+        "sha256": "04af274a2366cccdcce24e77897883c83f1467bf619319c5950724ace3c8c76c",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-passive/consumer/action-create-body.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-29T00:10:14.523295+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9ea030",
+        "length": 8,
+        "sha256": "04af274a2366cccdcce24e77897883c83f1467bf619319c5950724ace3c8c76c",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-passive/consumer/action-create-body-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "targetRva": "0x35034dc"
+    }
+  },
+  "sharedResetObservation": {
+    "snapshotPath": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/snapshot.json",
+    "snapshotSha256": "616c7536508b2687c247919a8db3abcd4023fb52ae57f088b6b8831236cef3be",
+    "sourcePairs": {
+      "literal": {
+        "rawInt64Pair": [
+          0,
+          1
+        ],
+        "hex": "00000000000000000100000000000000"
+      },
+      "installed-reset": {
+        "rawInt64Pair": [
+          1,
+          1
+        ],
+        "hex": "01000000000000000100000000000000"
+      },
+      "saved-reset": {
+        "rawInt64Pair": [
+          0,
+          1
+        ],
+        "hex": "00000000000000000100000000000000"
+      }
+    },
+    "allUsedAnchorsStable": true,
+    "reads": [
+      {
+        "name": "action-reset-code",
+        "address": "0x72fdbee908",
+        "bytes": 144,
+        "sha256": "90cbb7dd5b5e59484ce3dff2e1bae3d79716c0464f31defd473f42fe38bdf88e",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/action-reset-code.bin.json"
+      },
+      {
+        "name": "bullet-rate-code",
+        "address": "0x72fde4bc18",
+        "bytes": 256,
+        "sha256": "6a536cdef19c6269f312370d9d66af9d49116979128063eea1ac165092418b37",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/bullet-rate-code.bin.json"
+      },
+      {
+        "name": "literal-pair",
+        "address": "0x72fbef1a50",
+        "bytes": 16,
+        "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/literal-pair.bin.json"
+      },
+      {
+        "name": "installed-reset-alias",
+        "address": "0x72ff876028",
+        "bytes": 8,
+        "sha256": "6bcfd092dee70f2d3c672e3f1b1878e7c46acd54e9180a8c4b2fd9bc5290dde1",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/installed-reset-alias.bin.json"
+      },
+      {
+        "name": "installed-reset-pointer",
+        "address": "0x72ffabe150",
+        "bytes": 8,
+        "sha256": "aecface222b5c52e934da5cd4f4f7dddc161bf40a3aae811502d339084c410c8",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/installed-reset-pointer.bin.json"
+      },
+      {
+        "name": "installed-reset-pair",
+        "address": "0x72ffac7188",
+        "bytes": 16,
+        "sha256": "814dd7b9784d57c15b9c2972e9b4fd6cf7e164f8162a934bdb2452a413dab1f7",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/installed-reset-pair.bin.json"
+      },
+      {
+        "name": "saved-reset-alias",
+        "address": "0x72ff876010",
+        "bytes": 8,
+        "sha256": "7c86231be1f9814f158956809101623771af6e5631171d5922b0f844fc7af109",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/saved-reset-alias.bin.json"
+      },
+      {
+        "name": "saved-reset-pointer",
+        "address": "0x72ffabe158",
+        "bytes": 8,
+        "sha256": "e38c6a1c511283e4e16f3ff64847649cbfcfb798aaf932a6bb2b78e142505673",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/saved-reset-pointer.bin.json"
+      },
+      {
+        "name": "saved-reset-pair",
+        "address": "0x72ffac7178",
+        "bytes": 16,
+        "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/saved-reset-pair.bin.json"
+      },
+      {
+        "name": "action-reset-code-end",
+        "address": "0x72fdbee908",
+        "bytes": 144,
+        "sha256": "90cbb7dd5b5e59484ce3dff2e1bae3d79716c0464f31defd473f42fe38bdf88e",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/action-reset-code-end.bin.json"
+      },
+      {
+        "name": "bullet-rate-code-end",
+        "address": "0x72fde4bc18",
+        "bytes": 256,
+        "sha256": "6a536cdef19c6269f312370d9d66af9d49116979128063eea1ac165092418b37",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/bullet-rate-code-end.bin.json"
+      },
+      {
+        "name": "literal-pair-end",
+        "address": "0x72fbef1a50",
+        "bytes": 16,
+        "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/literal-pair-end.bin.json"
+      },
+      {
+        "name": "installed-reset-alias-end",
+        "address": "0x72ff876028",
+        "bytes": 8,
+        "sha256": "6bcfd092dee70f2d3c672e3f1b1878e7c46acd54e9180a8c4b2fd9bc5290dde1",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/installed-reset-alias-end.bin.json"
+      },
+      {
+        "name": "installed-reset-pointer-end",
+        "address": "0x72ffabe150",
+        "bytes": 8,
+        "sha256": "aecface222b5c52e934da5cd4f4f7dddc161bf40a3aae811502d339084c410c8",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/installed-reset-pointer-end.bin.json"
+      },
+      {
+        "name": "installed-reset-pair-end",
+        "address": "0x72ffac7188",
+        "bytes": 16,
+        "sha256": "814dd7b9784d57c15b9c2972e9b4fd6cf7e164f8162a934bdb2452a413dab1f7",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/installed-reset-pair-end.bin.json"
+      },
+      {
+        "name": "saved-reset-alias-end",
+        "address": "0x72ff876010",
+        "bytes": 8,
+        "sha256": "7c86231be1f9814f158956809101623771af6e5631171d5922b0f844fc7af109",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/saved-reset-alias-end.bin.json"
+      },
+      {
+        "name": "saved-reset-pointer-end",
+        "address": "0x72ffabe158",
+        "bytes": 8,
+        "sha256": "e38c6a1c511283e4e16f3ff64847649cbfcfb798aaf932a6bb2b78e142505673",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/saved-reset-pointer-end.bin.json"
+      },
+      {
+        "name": "saved-reset-pair-end",
+        "address": "0x72ffac7178",
+        "bytes": 16,
+        "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db",
+        "receipt": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/child-action-base-rate-1028-a/saved-reset-pair-end.bin.json"
+      }
+    ],
+    "limits": [
+      "Source-bound globals only; no selected child/action/mode inference.",
+      "Raw signed64 pair interpretations require owning source analysis.",
+      "Passive sequential reads; end equality cannot exclude ABA."
+    ]
+  },
+  "managerFixtures": [
+    {
+      "appendDuringPostDrain": false,
+      "events": [
+        [
+          "stop",
+          "0x204000",
+          1
+        ],
+        [
+          "clear-stop-queue"
+        ],
+        [
+          "update",
+          "0x205000",
+          66
+        ],
+        [
+          "stop",
+          "0x206000",
+          1
+        ],
+        [
+          "clear-stop-queue"
+        ]
+      ]
+    },
+    {
+      "appendDuringPostDrain": true,
+      "events": [
+        [
+          "stop",
+          "0x204000",
+          1
+        ],
+        [
+          "clear-stop-queue"
+        ],
+        [
+          "update",
+          "0x205000",
+          66
+        ],
+        [
+          "stop",
+          "0x206000",
+          1
+        ],
+        [
+          "stop",
+          "0x207000",
+          1
+        ],
+        [
+          "clear-stop-queue"
+        ]
+      ]
+    }
+  ],
+  "completionFixtures": [
+    {
+      "requestedCurrentMs": 3000,
+      "oldStoredCurrentMs": 2970,
+      "immediateStopFlag": false,
+      "storedCurrentMs": 3000,
+      "events": [
+        [
+          "tracks",
+          3000
+        ]
+      ]
+    },
+    {
+      "requestedCurrentMs": 3001,
+      "oldStoredCurrentMs": 2970,
+      "immediateStopFlag": false,
+      "storedCurrentMs": 3000,
+      "events": [
+        [
+          "tracks",
+          3000
+        ],
+        [
+          "request-stop",
+          0
+        ]
+      ]
+    },
+    {
+      "requestedCurrentMs": 3001,
+      "oldStoredCurrentMs": 2970,
+      "immediateStopFlag": true,
+      "storedCurrentMs": 3000,
+      "events": [
+        [
+          "tracks",
+          3000
+        ],
+        [
+          "request-stop",
+          1
+        ]
+      ]
+    }
+  ],
+  "rate": {
+    "fresh": "Buffinstallation36ac288\u21923503c88\u21924b24030=35034dc createsAction;Actionconstructor2d25248 callsreset4ad0540=2d28908. Resetunitpair1/1 source is dependency guardedobservation;ctorliteral0/1isnotinstalledrate.",
+    "current": "Actionsetup2d269c4 storescurrent148=0 at2d26aa0.",
+    "buffNotBullet": "ConcreteBuffContextvtable48bebc0+a8\u21922d2aa50\u21924ad0668=2d2aa4c RET, distinct fromBulletContexta8 property18/aux150 callback. Do notborrowBulletcontextfactor64/AC oraux150 admissionforBuff.",
+    "qualification": "SelectedsourceP2E1/P1E1functiontracks donotrequestplay-speed changes. Freshreset/nootherwriter andordinary pause/enable/depthconditionsareexplicit; factoryhooks/externalaliaswritesnotexhaustivelyexcluded."
+  },
+  "initialTick": {
+    "source": "Row3b1==1\u2192BuffContext60;169920/169900 true.36accc8..ce4 obtainsglobalroot\u21923a0\u219258 andpasseswholeintegerdelta toAction.Update beforeinitializerreturns. It isnotparentovershootorparentActionrate.",
+    "conditionalResult": "Freshcurrent0 andunitrate givesrequestedcurrent=FrameSynchr58. Guardedhelperrequires1..999ms soinitialselectedeventsareenteredwithoutcrossingcheckorfullactionend.",
+    "normalBirthPass": "Creationinongoingmanager snapshotinsertsmapbutnotalreadycapturedsnapshot; noextra normalupdateinbirthpass. Nextpassnormalupdateseparatefromsynchronousinitialtick."
+  },
+  "managerPhases": {
+    "enabledGate": "manager213 musttrue",
+    "preDrain": "3502c44..ca0 scansqueue170/count18c,re-readingcount,callingActionStop(w1=1,w2=0). Thenqueueclear.",
+    "snapshot": "3502cb8 mapcount9c captured;copiesvalidprefix into58,snapshotcount74fixed;normalupdateskipAction231=true.",
+    "postDrain": "3502d7c..dd4 processesnewqueuewithsameimmediatestopanddynamiccount;tailclearsqueue. StoprequestsinsideActionupdatesdrainbeforethismanagercallreturns underdepth0/nonreentry.",
+    "enqueue": "ActionStopfalse2d26128..188 sets231/237 then4b240a0=3504510 appendsownhandletoqueue170.",
+    "outsidePass": "Stoprequestedbeforepassdrainsnextenabledpassprestage. NodefaultUI/render-frame delayinferred."
+  },
+  "completionCorrection": {
+    "requestedVsStored": "Action2d267d0 comparesrequestedw20againstlength120. Requested>lengthstoresclampedlength148,updatetracksatendthenrequestsstop. Stored148alonecannotdetectstrictcrossing.",
+    "169920": "Action23btrue copiedrow3b2; stoptrue immediateDurationleave ifdepth0.",
+    "169900": "Action23bfalse; naturalcrossingrequeststheordinarydeferredstopjustlikereplacement. Function113remainsuntilownDurationleave inpre/postdrain.",
+    "supersedes": "Earliernative-hou-yi-passive-state.ts immediate169900removalonrequestedcrossing wasincorrect; currenthelpermarksitpending andstoresclamped3000. Olddispatchproofbytesstayimmutable; thisproofrefinescompletiontiming."
+  },
+  "code": [
+    {
+      "rva": "0x36ac24c",
+      "length": 68,
+      "sha256": "338f284ad69d0eda92dc7e5920b4d91100696e0ff2e6773798a301aa12ed2cc6",
+      "bytesHex": "089800f0caa3009008f947f9090140f9880240f9e90b00f9290140f905ad4739203142f9492140f9e8e30191e4030491e10318aa22008052e3031f2a20013fd678a20091"
+    },
+    {
+      "rva": "0x3503c88",
+      "length": 12,
+      "sha256": "1ee3889a1bc5865ee8e078489a138bd470dc7830b3e78b710d540e3c9c488c1b",
+      "bytesHex": "09b100b0261940f9c0001fd6"
+    },
+    {
+      "rva": "0x35034dc",
+      "length": 416,
+      "sha256": "008c6e230202e296ba5f778310b91c00e3e8da4f62416c449ff2692ba04068db",
+      "bytesHex": "ff8303d1fd7b08a9fc6f09a9fa670aa9f85f0ba9f6570ca9f44f0da9f40308aa0800eed2e20b00b9f803052aff7f04a9f50304aae82b00f9f60300aafa0301aa881c40b917200491a8040034fb03032af3031faaf9031faa3daf00d0bcad00d0f80f00b906000014a81e40b939070091736200913f0308eb02030054b80240f9006b73f820ffffb40803138b090c40b9080940b93f01086b81feff54a8cb42f900013fd688d747f9e02b00b9e1a30091e2630191e00317aa00013fd61f04003140fdff540903138b330140f9932600b5280940b948260035f80f40b9f3031faa48aa00f0086145f920009052e1031aaa6000a07200013fd608b100b0096140f9e8a30091e00316aae1031aaa22008052e3031f2ae4031f2a20013fd6e01740f9801900b4080c40b9e93340b91f01096b0119005498000037080840f908ad4139482a003448b300b0097d41f9e8430091e0031faa20013fd668ae00b0e00b40f9a21e40b9089941f9e90b40b9030300122101001200013fd668ae00b0e00b40f908d141f9e1a30091e20315aa00013fd6f80316aac9ab0090ff5b00b9088f47b8"
+    },
+    {
+      "rva": "0x2d253b4",
+      "length": 24,
+      "sha256": "3ef9140d62fad490ea6e7f46183f436c44723f1d78e6da1df3b4baa3e1b6fa62",
+      "bytesHex": "e00313aab51ac99748ed00f008a142f9e00313aa00013fd6"
+    },
+    {
+      "rva": "0x2d28908",
+      "length": 144,
+      "sha256": "90cbb7dd5b5e59484ce3dff2e1bae3d79716c0464f31defd473f42fe38bdf88e",
+      "bytesHex": "fe5fbda9f65701a9f44f02a948e40090f40300aaf30300aa0b20a0522a00a05295e90090080940f9808e43f88cfe0791080140f9090140f9890e00f949e40090291540f9080540f98b0100b90b7182528afa01b9290140f99fd200b9881200f90a0080128bea00b9280140f9886e00f9280540f98a0a01b99ff207399f1201b9887200f9200200b4080c40b9694240b9"
+    },
+    {
+      "rva": "0x2d26a6c",
+      "length": 64,
+      "sha256": "4e16b5e37771525235c5b4fadb6865abf1b3e4e25f23b2b8f883c09ca25ba41e",
+      "bytesHex": "a80240f960009052618204914000a072f5430191160940f948e90090c90a40b9f66700f908e144f9692201b900013fd6c8a241397f4a01b968ce0839881e40b9"
+    },
+    {
+      "rva": "0x2d2aa4c",
+      "length": 16,
+      "sha256": "5d599744a86b22064f10c434b27d0c2a60a1ed23dcd9f7670e7e599998eb2460",
+      "bytesHex": "c0035fd628ed00d0043543f980001fd6"
+    },
+    {
+      "rva": "0x36acc54",
+      "length": 148,
+      "sha256": "3aa9c4fac6159c5915016202d5f20a55882587e6f77012fdb31a37e7897d0287",
+      "bytesHex": "e00240f9800400b4080c40b9693240b91f01096ba1010054682640f949a400f0012041b902c1049103610491285d46f9e00313aa00013fd6e00240f9c00200b4080c40b9693240b91f01096b410200546882413928010035e80b40f949a400f0080140f9000142f9282542f900013fd620010036e00240f9e80b40f929a10090080140f908d141f9015940b928c141f900013fd6"
+    },
+    {
+      "rva": "0x3504510",
+      "length": 152,
+      "sha256": "bc104d2d438986b5e7e1a8b809e146e4f5d1b0d61633eb65a5be5be97aadd7a9",
+      "bytesHex": "ffc300d1fe4f02a90900eed2280040f900c00591ffff00a9e90f00f9680100b4090d40b92a0840b93f010a6be10000542080c03ce80700f9e003813c090940b929050011090900b9c8ab00d0087d43f9e123009100013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6fe4f42a9ffc30091c0035fd6"
+    },
+    {
+      "rva": "0x3502c18",
+      "length": 508,
+      "sha256": "43af397c75cb35139db4d75971ec02a554c755b138134b34e947099b66a22110",
+      "bytesHex": "fe0f1bf8fa6701a9f85f02a9f65703a9f44f04a9084c4839680e0034f30300aaf503012a1f8c41b914c00591088c41b977ae00d0c8020034f6031faaf8031faa06000014688e41b918070091d66200911f0308ebc2010054880240f9006976f820ffffb40801168b090c40b9080940b93f01086b81feff54e8ba41f921008052e2031f2a00013fd6efffff17f8ab0090e00314aa080743f900013fd676620191799e40b9080743f9e00316aa00013fd6b9020034f8031faa39eb7bd3faab009004000014188300913f0318ebc0010054684240f90801188be10308aa298c40f829ffffb4290d40b9081140b93f01086ba1feff54487f43f9e00316aa00013fd6f1ffff17687640b9e80200340805088bf8031faa19f17dd37aae00d004000014186300913f0318ebe0010054c80240f9006978f860ffffb40801188b090c40b9080940b93f01086bc1feff5408c4483988feff3548c341f9e103152a00013fd6f0ffff17688e41b9c8020034f5031faaf6031faa06000014688e41b9d6060091b5620091df0208ebc2010054880240f9006975f820ffffb40801158b090c40b9080940b93f01086b81feff54e8ba41f921008052e2031f2a00013fd6efffff17e8ab0090e00314aaf44f44a9f65743a9f85f42a9fa6741a901fd42f9fe0745f820001fd6f44f44a9f65743a9f85f42a9fa6741a9fe0745f8c0035fd6"
+    },
+    {
+      "rva": "0x2d267d0",
+      "length": 456,
+      "sha256": "1c812c19438a5ec7a060bb9747660cd9f6914f69f9da671521bf9f5cec2869c1",
+      "bytesHex": "ff4301d1fe1300f9f65703a9f44f04a948e90090f30300aa40009052f403012a4000a07208f544f900013fd6a002003648e400d056f600b0e103142a08c941f9150140f9c8c642f9a00240f900013fd6a00240f9614a41b9c8c642f900013fd6a00240f9612241b9c8c642f900013fd648f600b0a00240f9082543f900013fd6612241b949ed00d0684a41b93f00146b0a0700542800084b29d941f9e00313aa614a01b9680a01b920013fd6681244392804003488e900d00900eed2ffff00a9084143f9e90f00f9e0230091e10313aa00013fd6682a412969c249f86072029108050011ea1300b9680a00b9280940f9e123009100013fd6f403002ae00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f4020037689640f9a80000b4080d40b9693241b91f01096b2002005448ed00d069ee483908b941f969020035e00313aae1031f2ae2031f2a00013fd6080000148802084b29d941f9e00313aae103142a744a01b9680a01b920013fd668e2483928010034684641b9e800003548ed00d008b941f9e00313aa21008052e2031f2a00013fd6f44f44a9f65743a9fe1340f9ff430191c0035fd6"
+    }
+  ],
+  "fixtureContract": {
+    "manager": "originalcompleteUpdatebody withpreparedvalidcontainers;containerclear/copy/ActionUpdate/ActionStoprecorded stubs; no targetcalls",
+    "phaseFixtures": "queuebeforepass +stoprequestduringtick; secondfixturealsoappendduringpostdrain",
+    "notCompleteBattle": "ActualFrameSynchrcadence,callbackregistration/iterationorderwithinactive map,bodypause/hookwritesandselectedbuffsnapshotremainexplicit"
+  }
+}

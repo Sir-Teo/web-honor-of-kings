@@ -1,0 +1,2934 @@
+{
+  "schemaVersion": 1,
+  "authority": "Bounded existing-process read receipts and packaged native code; no calls, writes or gameplay entered",
+  "codeVersion": "12.1.1.6",
+  "loadBias": "0x72faec6000",
+  "ranges": [
+    {
+      "name": "movement-ActorRoot-complete-component-region",
+      "rva": "0x3876ae8",
+      "length": 264,
+      "sha256": "b0ec570fe4de5dcc62ba59449ae4dbe1ab45ea64f7717664c6cf4dab27c808fc",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T22:52:49.548159+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fe73a000",
+        "length": 65536,
+        "sha256": "5885bb1f03b62fad50a216dfee68368c052215ec94681b84e95fa24bc89f2a1e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-ActorRoot-complete-component-region.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sliceOffset": 10984,
+      "instructions": [
+        {
+          "rva": "0x3876ae8",
+          "bytes": "ff8301d1",
+          "operation": "sub sp, sp, #0x60"
+        },
+        {
+          "rva": "0x3876aec",
+          "bytes": "fe5f03a9",
+          "operation": "stp x30, x23, [sp, #0x30]"
+        },
+        {
+          "rva": "0x3876af0",
+          "bytes": "f65704a9",
+          "operation": "stp x22, x21, [sp, #0x40]"
+        },
+        {
+          "rva": "0x3876af4",
+          "bytes": "f44f05a9",
+          "operation": "stp x20, x19, [sp, #0x50]"
+        },
+        {
+          "rva": "0x3876af8",
+          "bytes": "c88e0090",
+          "operation": "adrp x8, #0x4a4e000"
+        },
+        {
+          "rva": "0x3876afc",
+          "bytes": "f30300aa",
+          "operation": "mov x19, x0"
+        },
+        {
+          "rva": "0x3876b00",
+          "bytes": "01d00091",
+          "operation": "add x1, x0, #0x34"
+        },
+        {
+          "rva": "0x3876b04",
+          "bytes": "60009052",
+          "operation": "mov w0, #0x8003"
+        },
+        {
+          "rva": "0x3876b08",
+          "bytes": "402da072",
+          "operation": "movk w0, #0x16a, lsl #16"
+        },
+        {
+          "rva": "0x3876b0c",
+          "bytes": "080945f9",
+          "operation": "ldr x8, [x8, #0xa10]"
+        },
+        {
+          "rva": "0x3876b10",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3876b14",
+          "bytes": "604241f9",
+          "operation": "ldr x0, [x19, #0x280]"
+        },
+        {
+          "rva": "0x3876b18",
+          "bytes": "000100b4",
+          "operation": "cbz x0, #0x3876b38"
+        },
+        {
+          "rva": "0x3876b1c",
+          "bytes": "080c40b9",
+          "operation": "ldr w8, [x0, #0xc]"
+        },
+        {
+          "rva": "0x3876b20",
+          "bytes": "698a42b9",
+          "operation": "ldr w9, [x19, #0x288]"
+        },
+        {
+          "rva": "0x3876b24",
+          "bytes": "1f01096b",
+          "operation": "cmp w8, w9"
+        },
+        {
+          "rva": "0x3876b28",
+          "bytes": "81000054",
+          "operation": "b.ne #0x3876b38"
+        },
+        {
+          "rva": "0x3876b2c",
+          "bytes": "080040f9",
+          "operation": "ldr x8, [x0]"
+        },
+        {
+          "rva": "0x3876b30",
+          "bytes": "084140f9",
+          "operation": "ldr x8, [x8, #0x80]"
+        },
+        {
+          "rva": "0x3876b34",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3876b38",
+          "bytes": "60c640f9",
+          "operation": "ldr x0, [x19, #0x188]"
+        },
+        {
+          "rva": "0x3876b3c",
+          "bytes": "000100b4",
+          "operation": "cbz x0, #0x3876b5c"
+        },
+        {
+          "rva": "0x3876b40",
+          "bytes": "080c40b9",
+          "operation": "ldr w8, [x0, #0xc]"
+        },
+        {
+          "rva": "0x3876b44",
+          "bytes": "699241b9",
+          "operation": "ldr w9, [x19, #0x190]"
+        },
+        {
+          "rva": "0x3876b48",
+          "bytes": "1f01096b",
+          "operation": "cmp w8, w9"
+        },
+        {
+          "rva": "0x3876b4c",
+          "bytes": "81000054",
+          "operation": "b.ne #0x3876b5c"
+        },
+        {
+          "rva": "0x3876b50",
+          "bytes": "080040f9",
+          "operation": "ldr x8, [x0]"
+        },
+        {
+          "rva": "0x3876b54",
+          "bytes": "084140f9",
+          "operation": "ldr x8, [x8, #0x80]"
+        },
+        {
+          "rva": "0x3876b58",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3876b5c",
+          "bytes": "60d240f9",
+          "operation": "ldr x0, [x19, #0x1a0]"
+        },
+        {
+          "rva": "0x3876b60",
+          "bytes": "000100b4",
+          "operation": "cbz x0, #0x3876b80"
+        },
+        {
+          "rva": "0x3876b64",
+          "bytes": "080c40b9",
+          "operation": "ldr w8, [x0, #0xc]"
+        },
+        {
+          "rva": "0x3876b68",
+          "bytes": "69aa41b9",
+          "operation": "ldr w9, [x19, #0x1a8]"
+        },
+        {
+          "rva": "0x3876b6c",
+          "bytes": "1f01096b",
+          "operation": "cmp w8, w9"
+        },
+        {
+          "rva": "0x3876b70",
+          "bytes": "81000054",
+          "operation": "b.ne #0x3876b80"
+        },
+        {
+          "rva": "0x3876b74",
+          "bytes": "080040f9",
+          "operation": "ldr x8, [x0]"
+        },
+        {
+          "rva": "0x3876b78",
+          "bytes": "084140f9",
+          "operation": "ldr x8, [x8, #0x80]"
+        },
+        {
+          "rva": "0x3876b7c",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3876b80",
+          "bytes": "60a240f9",
+          "operation": "ldr x0, [x19, #0x140]"
+        },
+        {
+          "rva": "0x3876b84",
+          "bytes": "000100b4",
+          "operation": "cbz x0, #0x3876ba4"
+        },
+        {
+          "rva": "0x3876b88",
+          "bytes": "080c40b9",
+          "operation": "ldr w8, [x0, #0xc]"
+        },
+        {
+          "rva": "0x3876b8c",
+          "bytes": "694a41b9",
+          "operation": "ldr w9, [x19, #0x148]"
+        },
+        {
+          "rva": "0x3876b90",
+          "bytes": "1f01096b",
+          "operation": "cmp w8, w9"
+        },
+        {
+          "rva": "0x3876b94",
+          "bytes": "81000054",
+          "operation": "b.ne #0x3876ba4"
+        },
+        {
+          "rva": "0x3876b98",
+          "bytes": "080040f9",
+          "operation": "ldr x8, [x0]"
+        },
+        {
+          "rva": "0x3876b9c",
+          "bytes": "084140f9",
+          "operation": "ldr x8, [x8, #0x80]"
+        },
+        {
+          "rva": "0x3876ba0",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3876ba4",
+          "bytes": "60ba40f9",
+          "operation": "ldr x0, [x19, #0x170]"
+        },
+        {
+          "rva": "0x3876ba8",
+          "bytes": "000100b4",
+          "operation": "cbz x0, #0x3876bc8"
+        },
+        {
+          "rva": "0x3876bac",
+          "bytes": "080c40b9",
+          "operation": "ldr w8, [x0, #0xc]"
+        },
+        {
+          "rva": "0x3876bb0",
+          "bytes": "697a41b9",
+          "operation": "ldr w9, [x19, #0x178]"
+        },
+        {
+          "rva": "0x3876bb4",
+          "bytes": "1f01096b",
+          "operation": "cmp w8, w9"
+        },
+        {
+          "rva": "0x3876bb8",
+          "bytes": "81000054",
+          "operation": "b.ne #0x3876bc8"
+        },
+        {
+          "rva": "0x3876bbc",
+          "bytes": "080040f9",
+          "operation": "ldr x8, [x0]"
+        },
+        {
+          "rva": "0x3876bc0",
+          "bytes": "084140f9",
+          "operation": "ldr x8, [x8, #0x80]"
+        },
+        {
+          "rva": "0x3876bc4",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3876bc8",
+          "bytes": "60ae40f9",
+          "operation": "ldr x0, [x19, #0x158]"
+        },
+        {
+          "rva": "0x3876bcc",
+          "bytes": "000100b4",
+          "operation": "cbz x0, #0x3876bec"
+        },
+        {
+          "rva": "0x3876bd0",
+          "bytes": "080c40b9",
+          "operation": "ldr w8, [x0, #0xc]"
+        },
+        {
+          "rva": "0x3876bd4",
+          "bytes": "696241b9",
+          "operation": "ldr w9, [x19, #0x160]"
+        },
+        {
+          "rva": "0x3876bd8",
+          "bytes": "1f01096b",
+          "operation": "cmp w8, w9"
+        },
+        {
+          "rva": "0x3876bdc",
+          "bytes": "81000054",
+          "operation": "b.ne #0x3876bec"
+        },
+        {
+          "rva": "0x3876be0",
+          "bytes": "080040f9",
+          "operation": "ldr x8, [x0]"
+        },
+        {
+          "rva": "0x3876be4",
+          "bytes": "084140f9",
+          "operation": "ldr x8, [x8, #0x80]"
+        },
+        {
+          "rva": "0x3876be8",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3876bec",
+          "bytes": "600241f9",
+          "operation": "ldr x0, [x19, #0x200]"
+        }
+      ]
+    },
+    {
+      "name": "movement-HeroControler-start-body",
+      "rva": "0x35a40dc",
+      "length": 56,
+      "sha256": "000e91abd8b3da8820c7ebd7a50d3ae14f953db46db9062159394ec5b26ffc7f",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:12:56.429636+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fe46a050",
+        "length": 300,
+        "sha256": "0515891129d9b53a5218c251780177d1796067ba0cf672c44b1f54aada549832",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-HeroControler-start-body.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sliceOffset": 140,
+      "instructions": [
+        {
+          "rva": "0x35a40dc",
+          "bytes": "fe57bea9",
+          "operation": "stp x30, x21, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0x35a40e0",
+          "bytes": "f44f01a9",
+          "operation": "stp x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x35a40e4",
+          "bytes": "48a500d0",
+          "operation": "adrp x8, #0x4a4e000"
+        },
+        {
+          "rva": "0x35a40e8",
+          "bytes": "090840f9",
+          "operation": "ldr x9, [x0, #0x10]"
+        },
+        {
+          "rva": "0x35a40ec",
+          "bytes": "f30300aa",
+          "operation": "mov x19, x0"
+        },
+        {
+          "rva": "0x35a40f0",
+          "bytes": "80009052",
+          "operation": "mov w0, #0x8004"
+        },
+        {
+          "rva": "0x35a40f4",
+          "bytes": "a02ea072",
+          "operation": "movk w0, #0x175, lsl #16"
+        },
+        {
+          "rva": "0x35a40f8",
+          "bytes": "21d10091",
+          "operation": "add x1, x9, #0x34"
+        },
+        {
+          "rva": "0x35a40fc",
+          "bytes": "080945f9",
+          "operation": "ldr x8, [x8, #0xa10]"
+        },
+        {
+          "rva": "0x35a4100",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x35a4104",
+          "bytes": "28ac00d0",
+          "operation": "adrp x8, #0x4b2a000"
+        },
+        {
+          "rva": "0x35a4108",
+          "bytes": "e00313aa",
+          "operation": "mov x0, x19"
+        },
+        {
+          "rva": "0x35a410c",
+          "bytes": "086140f9",
+          "operation": "ldr x8, [x8, #0xc0]"
+        },
+        {
+          "rva": "0x35a4110",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        }
+      ]
+    },
+    {
+      "name": "movement-MonsterControler-stage80-body",
+      "rva": "0x359e81c",
+      "length": 64,
+      "sha256": "8ba52241c056366c53740e90f581d05a4af6f4b63ae22effb444b546c8ef72e1",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:13:44.270069+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fe46481c",
+        "length": 90,
+        "sha256": "22a3533246e90e4967c1a98837e6113887fa000083fa8f8d58667a8748000522",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-MonsterControler-stage80-body.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sliceOffset": 0,
+      "instructions": [
+        {
+          "rva": "0x359e81c",
+          "bytes": "ff0301d1",
+          "operation": "sub sp, sp, #0x40"
+        },
+        {
+          "rva": "0x359e820",
+          "bytes": "fe5f01a9",
+          "operation": "stp x30, x23, [sp, #0x10]"
+        },
+        {
+          "rva": "0x359e824",
+          "bytes": "f65702a9",
+          "operation": "stp x22, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0x359e828",
+          "bytes": "f44f03a9",
+          "operation": "stp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0x359e82c",
+          "bytes": "88a50090",
+          "operation": "adrp x8, #0x4a4e000"
+        },
+        {
+          "rva": "0x359e830",
+          "bytes": "090840f9",
+          "operation": "ldr x9, [x0, #0x10]"
+        },
+        {
+          "rva": "0x359e834",
+          "bytes": "f30300aa",
+          "operation": "mov x19, x0"
+        },
+        {
+          "rva": "0x359e838",
+          "bytes": "40009052",
+          "operation": "mov w0, #0x8002"
+        },
+        {
+          "rva": "0x359e83c",
+          "bytes": "a02fa072",
+          "operation": "movk w0, #0x17d, lsl #16"
+        },
+        {
+          "rva": "0x359e840",
+          "bytes": "21d10091",
+          "operation": "add x1, x9, #0x34"
+        },
+        {
+          "rva": "0x359e844",
+          "bytes": "080945f9",
+          "operation": "ldr x8, [x8, #0xa10]"
+        },
+        {
+          "rva": "0x359e848",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x359e84c",
+          "bytes": "68ac0090",
+          "operation": "adrp x8, #0x4b2a000"
+        },
+        {
+          "rva": "0x359e850",
+          "bytes": "e00313aa",
+          "operation": "mov x0, x19"
+        },
+        {
+          "rva": "0x359e854",
+          "bytes": "086140f9",
+          "operation": "ldr x8, [x8, #0xc0]"
+        },
+        {
+          "rva": "0x359e858",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        }
+      ]
+    },
+    {
+      "name": "movement-base-controler-init-body",
+      "rva": "0x35860c0",
+      "length": 636,
+      "sha256": "a6bc828b11d63665fb9cc5049a0185665656bdfd15fbfab2d305c07247c40273",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:12:01.190369+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fe44be10",
+        "length": 1400,
+        "sha256": "db9cd7215a1393ff5c0f2d3c19620f49ced4f32d3cad30f073f994829c5d62f1",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-base-controler-init-body.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sliceOffset": 688,
+      "instructions": [
+        {
+          "rva": "0x35860c0",
+          "bytes": "ff8302d1",
+          "operation": "sub sp, sp, #0xa0"
+        },
+        {
+          "rva": "0x35860c4",
+          "bytes": "fe3b00f9",
+          "operation": "str x30, [sp, #0x70]"
+        },
+        {
+          "rva": "0x35860c8",
+          "bytes": "f65708a9",
+          "operation": "stp x22, x21, [sp, #0x80]"
+        },
+        {
+          "rva": "0x35860cc",
+          "bytes": "f44f09a9",
+          "operation": "stp x20, x19, [sp, #0x90]"
+        },
+        {
+          "rva": "0x35860d0",
+          "bytes": "48a60090",
+          "operation": "adrp x8, #0x4a4e000"
+        },
+        {
+          "rva": "0x35860d4",
+          "bytes": "090840f9",
+          "operation": "ldr x9, [x0, #0x10]"
+        },
+        {
+          "rva": "0x35860d8",
+          "bytes": "f30300aa",
+          "operation": "mov x19, x0"
+        },
+        {
+          "rva": "0x35860dc",
+          "bytes": "20008052",
+          "operation": "mov w0, #1"
+        },
+        {
+          "rva": "0x35860e0",
+          "bytes": "002ca072",
+          "operation": "movk w0, #0x160, lsl #16"
+        },
+        {
+          "rva": "0x35860e4",
+          "bytes": "21d10091",
+          "operation": "add x1, x9, #0x34"
+        },
+        {
+          "rva": "0x35860e8",
+          "bytes": "080945f9",
+          "operation": "ldr x8, [x8, #0xa10]"
+        },
+        {
+          "rva": "0x35860ec",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x35860f0",
+          "bytes": "08ab00f0",
+          "operation": "adrp x8, #0x4ae9000"
+        },
+        {
+          "rva": "0x35860f4",
+          "bytes": "e00313aa",
+          "operation": "mov x0, x19"
+        },
+        {
+          "rva": "0x35860f8",
+          "bytes": "08bd47f9",
+          "operation": "ldr x8, [x8, #0xf78]"
+        },
+        {
+          "rva": "0x35860fc",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3586100",
+          "bytes": "680a40f9",
+          "operation": "ldr x8, [x19, #0x10]"
+        },
+        {
+          "rva": "0x3586104",
+          "bytes": "009141f9",
+          "operation": "ldr x0, [x8, #0x320]"
+        },
+        {
+          "rva": "0x3586108",
+          "bytes": "200100b4",
+          "operation": "cbz x0, #0x358612c"
+        },
+        {
+          "rva": "0x358610c",
+          "bytes": "090c40b9",
+          "operation": "ldr w9, [x0, #0xc]"
+        },
+        {
+          "rva": "0x3586110",
+          "bytes": "0a2943b9",
+          "operation": "ldr w10, [x8, #0x328]"
+        },
+        {
+          "rva": "0x3586114",
+          "bytes": "3f010a6b",
+          "operation": "cmp w9, w10"
+        },
+        {
+          "rva": "0x3586118",
+          "bytes": "a1000054",
+          "operation": "b.ne #0x358612c"
+        },
+        {
+          "rva": "0x358611c",
+          "bytes": "080040f9",
+          "operation": "ldr x8, [x0]"
+        },
+        {
+          "rva": "0x3586120",
+          "bytes": "083d40f9",
+          "operation": "ldr x8, [x8, #0x78]"
+        },
+        {
+          "rva": "0x3586124",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3586128",
+          "bytes": "680a40f9",
+          "operation": "ldr x8, [x19, #0x10]"
+        },
+        {
+          "rva": "0x358612c",
+          "bytes": "e9b30090",
+          "operation": "adrp x9, #0x4c02000"
+        },
+        {
+          "rva": "0x3586130",
+          "bytes": "2a0144b9",
+          "operation": "ldr w10, [x9, #0x400]"
+        },
+        {
+          "rva": "0x3586134",
+          "bytes": "6aa203b9",
+          "operation": "str w10, [x19, #0x3a0]"
+        },
+        {
+          "rva": "0x3586138",
+          "bytes": "290144b9",
+          "operation": "ldr w9, [x9, #0x400]"
+        },
+        {
+          "rva": "0x358613c",
+          "bytes": "6aa603b9",
+          "operation": "str w10, [x19, #0x3a4]"
+        },
+        {
+          "rva": "0x3586140",
+          "bytes": "69aa03b9",
+          "operation": "str w9, [x19, #0x3a8]"
+        },
+        {
+          "rva": "0x3586144",
+          "bytes": "69ae03b9",
+          "operation": "str w9, [x19, #0x3ac]"
+        },
+        {
+          "rva": "0x3586148",
+          "bytes": "14c540f9",
+          "operation": "ldr x20, [x8, #0x188]"
+        },
+        {
+          "rva": "0x358614c",
+          "bytes": "f40c00b4",
+          "operation": "cbz x20, #0x35862e8"
+        },
+        {
+          "rva": "0x3586150",
+          "bytes": "890e40b9",
+          "operation": "ldr w9, [x20, #0xc]"
+        },
+        {
+          "rva": "0x3586154",
+          "bytes": "089141b9",
+          "operation": "ldr w8, [x8, #0x190]"
+        },
+        {
+          "rva": "0x3586158",
+          "bytes": "3f01086b",
+          "operation": "cmp w9, w8"
+        },
+        {
+          "rva": "0x358615c",
+          "bytes": "610c0054",
+          "operation": "b.ne #0x35862e8"
+        },
+        {
+          "rva": "0x3586160",
+          "bytes": "f5a400d0",
+          "operation": "adrp x21, #0x4a24000"
+        },
+        {
+          "rva": "0x3586164",
+          "bytes": "a8ea44f9",
+          "operation": "ldr x8, [x21, #0x9d0]"
+        },
+        {
+          "rva": "0x3586168",
+          "bytes": "e80000b4",
+          "operation": "cbz x8, #0x3586184"
+        },
+        {
+          "rva": "0x358616c",
+          "bytes": "89a300d0",
+          "operation": "adrp x9, #0x49f8000"
+        },
+        {
+          "rva": "0x3586170",
+          "bytes": "e0030091",
+          "operation": "mov x0, sp"
+        },
+        {
+          "rva": "0x3586174",
+          "bytes": "29412891",
+          "operation": "add x9, x9, #0xa10"
+        },
+        {
+          "rva": "0x3586178",
+          "bytes": "e10313aa",
+          "operation": "mov x1, x19"
+        },
+        {
+          "rva": "0x358617c",
+          "bytes": "220d40a9",
+          "operation": "ldp x2, x3, [x9]"
+        },
+        {
+          "rva": "0x3586180",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3586184",
+          "bytes": "28ab00b0",
+          "operation": "adrp x8, #0x4aeb000"
+        },
+        {
+          "rva": "0x3586188",
+          "bytes": "29008052",
+          "operation": "mov w9, #1"
+        },
+        {
+          "rva": "0x358618c",
+          "bytes": "087144f9",
+          "operation": "ldr x8, [x8, #0x8e0]"
+        },
+        {
+          "rva": "0x3586190",
+          "bytes": "e9a30139",
+          "operation": "strb w9, [sp, #0x68]"
+        },
+        {
+          "rva": "0x3586194",
+          "bytes": "e1030091",
+          "operation": "mov x1, sp"
+        },
+        {
+          "rva": "0x3586198",
+          "bytes": "e00314aa",
+          "operation": "mov x0, x20"
+        },
+        {
+          "rva": "0x358619c",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x35861a0",
+          "bytes": "e8a34139",
+          "operation": "ldrb w8, [sp, #0x68]"
+        },
+        {
+          "rva": "0x35861a4",
+          "bytes": "a8000034",
+          "operation": "cbz w8, #0x35861b8"
+        },
+        {
+          "rva": "0x35861a8",
+          "bytes": "e80340f9",
+          "operation": "ldr x8, [sp]"
+        },
+        {
+          "rva": "0x35861ac",
+          "bytes": "e0030091",
+          "operation": "mov x0, sp"
+        },
+        {
+          "rva": "0x35861b0",
+          "bytes": "080140f9",
+          "operation": "ldr x8, [x8]"
+        },
+        {
+          "rva": "0x35861b4",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x35861b8",
+          "bytes": "680a40f9",
+          "operation": "ldr x8, [x19, #0x10]"
+        },
+        {
+          "rva": "0x35861bc",
+          "bytes": "96a300d0",
+          "operation": "adrp x22, #0x49f8000"
+        },
+        {
+          "rva": "0x35861c0",
+          "bytes": "d6822891",
+          "operation": "add x22, x22, #0xa20"
+        },
+        {
+          "rva": "0x35861c4",
+          "bytes": "09c540f9",
+          "operation": "ldr x9, [x8, #0x188]"
+        },
+        {
+          "rva": "0x35861c8",
+          "bytes": "a8ea44f9",
+          "operation": "ldr x8, [x21, #0x9d0]"
+        },
+        {
+          "rva": "0x35861cc",
+          "bytes": "34410391",
+          "operation": "add x20, x9, #0xd0"
+        },
+        {
+          "rva": "0x35861d0",
+          "bytes": "a80000b4",
+          "operation": "cbz x8, #0x35861e4"
+        },
+        {
+          "rva": "0x35861d4",
+          "bytes": "c20e40a9",
+          "operation": "ldp x2, x3, [x22]"
+        },
+        {
+          "rva": "0x35861d8",
+          "bytes": "e0030091",
+          "operation": "mov x0, sp"
+        },
+        {
+          "rva": "0x35861dc",
+          "bytes": "e10313aa",
+          "operation": "mov x1, x19"
+        },
+        {
+          "rva": "0x35861e0",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x35861e4",
+          "bytes": "48b30090",
+          "operation": "adrp x8, #0x4bee000"
+        },
+        {
+          "rva": "0x35861e8",
+          "bytes": "29008052",
+          "operation": "mov w9, #1"
+        },
+        {
+          "rva": "0x35861ec",
+          "bytes": "084544f9",
+          "operation": "ldr x8, [x8, #0x888]"
+        },
+        {
+          "rva": "0x35861f0",
+          "bytes": "e9a30139",
+          "operation": "strb w9, [sp, #0x68]"
+        },
+        {
+          "rva": "0x35861f4",
+          "bytes": "e1030091",
+          "operation": "mov x1, sp"
+        },
+        {
+          "rva": "0x35861f8",
+          "bytes": "e00314aa",
+          "operation": "mov x0, x20"
+        },
+        {
+          "rva": "0x35861fc",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3586200",
+          "bytes": "1f040031",
+          "operation": "cmn w0, #1"
+        },
+        {
+          "rva": "0x3586204",
+          "bytes": "c1000054",
+          "operation": "b.ne #0x358621c"
+        },
+        {
+          "rva": "0x3586208",
+          "bytes": "48b30090",
+          "operation": "adrp x8, #0x4bee000"
+        },
+        {
+          "rva": "0x358620c",
+          "bytes": "08d543f9",
+          "operation": "ldr x8, [x8, #0x7a8]"
+        },
+        {
+          "rva": "0x3586210",
+          "bytes": "e1030091",
+          "operation": "mov x1, sp"
+        },
+        {
+          "rva": "0x3586214",
+          "bytes": "e00314aa",
+          "operation": "mov x0, x20"
+        },
+        {
+          "rva": "0x3586218",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x358621c",
+          "bytes": "e8a34139",
+          "operation": "ldrb w8, [sp, #0x68]"
+        },
+        {
+          "rva": "0x3586220",
+          "bytes": "a8000034",
+          "operation": "cbz w8, #0x3586234"
+        },
+        {
+          "rva": "0x3586224",
+          "bytes": "e80340f9",
+          "operation": "ldr x8, [sp]"
+        },
+        {
+          "rva": "0x3586228",
+          "bytes": "e0030091",
+          "operation": "mov x0, sp"
+        },
+        {
+          "rva": "0x358622c",
+          "bytes": "080140f9",
+          "operation": "ldr x8, [x8]"
+        },
+        {
+          "rva": "0x3586230",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3586234",
+          "bytes": "690a40f9",
+          "operation": "ldr x9, [x19, #0x10]"
+        },
+        {
+          "rva": "0x3586238",
+          "bytes": "a8ea44f9",
+          "operation": "ldr x8, [x21, #0x9d0]"
+        },
+        {
+          "rva": "0x358623c",
+          "bytes": "34c540f9",
+          "operation": "ldr x20, [x9, #0x188]"
+        },
+        {
+          "rva": "0x3586240",
+          "bytes": "a80000b4",
+          "operation": "cbz x8, #0x3586254"
+        },
+        {
+          "rva": "0x3586244",
+          "bytes": "c20e40a9",
+          "operation": "ldp x2, x3, [x22]"
+        },
+        {
+          "rva": "0x3586248",
+          "bytes": "e0030091",
+          "operation": "mov x0, sp"
+        },
+        {
+          "rva": "0x358624c",
+          "bytes": "e10313aa",
+          "operation": "mov x1, x19"
+        },
+        {
+          "rva": "0x3586250",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3586254",
+          "bytes": "36ab00b0",
+          "operation": "adrp x22, #0x4aeb000"
+        },
+        {
+          "rva": "0x3586258",
+          "bytes": "28008052",
+          "operation": "mov w8, #1"
+        },
+        {
+          "rva": "0x358625c",
+          "bytes": "c92a43f9",
+          "operation": "ldr x9, [x22, #0x650]"
+        },
+        {
+          "rva": "0x3586260",
+          "bytes": "e8a30139",
+          "operation": "strb w8, [sp, #0x68]"
+        },
+        {
+          "rva": "0x3586264",
+          "bytes": "e2030091",
+          "operation": "mov x2, sp"
+        },
+        {
+          "rva": "0x3586268",
+          "bytes": "e00314aa",
+          "operation": "mov x0, x20"
+        },
+        {
+          "rva": "0x358626c",
+          "bytes": "a1008052",
+          "operation": "mov w1, #5"
+        },
+        {
+          "rva": "0x3586270",
+          "bytes": "20013fd6",
+          "operation": "blr x9"
+        },
+        {
+          "rva": "0x3586274",
+          "bytes": "e8a34139",
+          "operation": "ldrb w8, [sp, #0x68]"
+        },
+        {
+          "rva": "0x3586278",
+          "bytes": "a8000034",
+          "operation": "cbz w8, #0x358628c"
+        },
+        {
+          "rva": "0x358627c",
+          "bytes": "e80340f9",
+          "operation": "ldr x8, [sp]"
+        },
+        {
+          "rva": "0x3586280",
+          "bytes": "e0030091",
+          "operation": "mov x0, sp"
+        },
+        {
+          "rva": "0x3586284",
+          "bytes": "080140f9",
+          "operation": "ldr x8, [x8]"
+        },
+        {
+          "rva": "0x3586288",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x358628c",
+          "bytes": "690a40f9",
+          "operation": "ldr x9, [x19, #0x10]"
+        },
+        {
+          "rva": "0x3586290",
+          "bytes": "a8ea44f9",
+          "operation": "ldr x8, [x21, #0x9d0]"
+        },
+        {
+          "rva": "0x3586294",
+          "bytes": "34c540f9",
+          "operation": "ldr x20, [x9, #0x188]"
+        },
+        {
+          "rva": "0x3586298",
+          "bytes": "e80000b4",
+          "operation": "cbz x8, #0x35862b4"
+        },
+        {
+          "rva": "0x358629c",
+          "bytes": "49a300b0",
+          "operation": "adrp x9, #0x49ef000"
+        },
+        {
+          "rva": "0x35862a0",
+          "bytes": "e0030091",
+          "operation": "mov x0, sp"
+        },
+        {
+          "rva": "0x35862a4",
+          "bytes": "29c10091",
+          "operation": "add x9, x9, #0x30"
+        },
+        {
+          "rva": "0x35862a8",
+          "bytes": "e10313aa",
+          "operation": "mov x1, x19"
+        },
+        {
+          "rva": "0x35862ac",
+          "bytes": "220d40a9",
+          "operation": "ldp x2, x3, [x9]"
+        },
+        {
+          "rva": "0x35862b0",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x35862b4",
+          "bytes": "28008052",
+          "operation": "mov w8, #1"
+        },
+        {
+          "rva": "0x35862b8",
+          "bytes": "c92a43f9",
+          "operation": "ldr x9, [x22, #0x650]"
+        },
+        {
+          "rva": "0x35862bc",
+          "bytes": "e8a30139",
+          "operation": "strb w8, [sp, #0x68]"
+        },
+        {
+          "rva": "0x35862c0",
+          "bytes": "e2030091",
+          "operation": "mov x2, sp"
+        },
+        {
+          "rva": "0x35862c4",
+          "bytes": "e00314aa",
+          "operation": "mov x0, x20"
+        },
+        {
+          "rva": "0x35862c8",
+          "bytes": "e1018052",
+          "operation": "mov w1, #0xf"
+        },
+        {
+          "rva": "0x35862cc",
+          "bytes": "20013fd6",
+          "operation": "blr x9"
+        },
+        {
+          "rva": "0x35862d0",
+          "bytes": "e8a34139",
+          "operation": "ldrb w8, [sp, #0x68]"
+        },
+        {
+          "rva": "0x35862d4",
+          "bytes": "a8000034",
+          "operation": "cbz w8, #0x35862e8"
+        },
+        {
+          "rva": "0x35862d8",
+          "bytes": "e80340f9",
+          "operation": "ldr x8, [sp]"
+        },
+        {
+          "rva": "0x35862dc",
+          "bytes": "e0030091",
+          "operation": "mov x0, sp"
+        },
+        {
+          "rva": "0x35862e0",
+          "bytes": "080140f9",
+          "operation": "ldr x8, [x8]"
+        },
+        {
+          "rva": "0x35862e4",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x35862e8",
+          "bytes": "680240f9",
+          "operation": "ldr x8, [x19]"
+        },
+        {
+          "rva": "0x35862ec",
+          "bytes": "e00313aa",
+          "operation": "mov x0, x19"
+        },
+        {
+          "rva": "0x35862f0",
+          "bytes": "08b940f9",
+          "operation": "ldr x8, [x8, #0x170]"
+        },
+        {
+          "rva": "0x35862f4",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x35862f8",
+          "bytes": "f44f49a9",
+          "operation": "ldp x20, x19, [sp, #0x90]"
+        },
+        {
+          "rva": "0x35862fc",
+          "bytes": "f65748a9",
+          "operation": "ldp x22, x21, [sp, #0x80]"
+        },
+        {
+          "rva": "0x3586300",
+          "bytes": "fe3b40f9",
+          "operation": "ldr x30, [sp, #0x70]"
+        },
+        {
+          "rva": "0x3586304",
+          "bytes": "ff830291",
+          "operation": "add sp, sp, #0xa0"
+        },
+        {
+          "rva": "0x3586308",
+          "bytes": "c0035fd6",
+          "operation": "ret "
+        },
+        {
+          "rva": "0x358630c",
+          "bytes": "03000014",
+          "operation": "b #0x3586318"
+        },
+        {
+          "rva": "0x3586310",
+          "bytes": "02000014",
+          "operation": "b #0x3586318"
+        },
+        {
+          "rva": "0x3586314",
+          "bytes": "01000014",
+          "operation": "b #0x3586318"
+        },
+        {
+          "rva": "0x3586318",
+          "bytes": "e8a34139",
+          "operation": "ldrb w8, [sp, #0x68]"
+        },
+        {
+          "rva": "0x358631c",
+          "bytes": "f30300aa",
+          "operation": "mov x19, x0"
+        },
+        {
+          "rva": "0x3586320",
+          "bytes": "a8000034",
+          "operation": "cbz w8, #0x3586334"
+        },
+        {
+          "rva": "0x3586324",
+          "bytes": "e80340f9",
+          "operation": "ldr x8, [sp]"
+        },
+        {
+          "rva": "0x3586328",
+          "bytes": "e0030091",
+          "operation": "mov x0, sp"
+        },
+        {
+          "rva": "0x358632c",
+          "bytes": "080140f9",
+          "operation": "ldr x8, [x8]"
+        },
+        {
+          "rva": "0x3586330",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3586334",
+          "bytes": "e00313aa",
+          "operation": "mov x0, x19"
+        },
+        {
+          "rva": "0x3586338",
+          "bytes": "c676a997",
+          "operation": "bl #0x1fe3e50"
+        }
+      ]
+    },
+    {
+      "name": "ActorPropertyBindById-body",
+      "rva": "0x2fcc010",
+      "length": 132,
+      "sha256": "fa37af8a35599d52aaa52d39af31414b34489cd0d72a38f6c63888e737ebb150",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T22:09:22.902519+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fde92010",
+        "length": 432,
+        "sha256": "00189b3c10234c8cfb749541cf04e21e6ff969c9c90f32810aa11f14963b990d",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/ActorPropertyBindById-body.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sliceOffset": 0,
+      "instructions": [
+        {
+          "rva": "0x2fcc010",
+          "bytes": "ffc300d1",
+          "operation": "sub sp, sp, #0x30"
+        },
+        {
+          "rva": "0x2fcc014",
+          "bytes": "fe5701a9",
+          "operation": "stp x30, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2fcc018",
+          "bytes": "f44f02a9",
+          "operation": "stp x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2fcc01c",
+          "bytes": "08068052",
+          "operation": "mov w8, #0x30"
+        },
+        {
+          "rva": "0x2fcc020",
+          "bytes": "09e100d0",
+          "operation": "adrp x9, #0x4bee000"
+        },
+        {
+          "rva": "0x2fcc024",
+          "bytes": "f403012a",
+          "operation": "mov w20, w1"
+        },
+        {
+          "rva": "0x2fcc028",
+          "bytes": "f30302aa",
+          "operation": "mov x19, x2"
+        },
+        {
+          "rva": "0x2fcc02c",
+          "bytes": "2800289b",
+          "operation": "smaddl x8, w1, w8, x0"
+        },
+        {
+          "rva": "0x2fcc030",
+          "bytes": "e10302aa",
+          "operation": "mov x1, x2"
+        },
+        {
+          "rva": "0x2fcc034",
+          "bytes": "088540f9",
+          "operation": "ldr x8, [x8, #0x108]"
+        },
+        {
+          "rva": "0x2fcc038",
+          "bytes": "15110491",
+          "operation": "add x21, x8, #0x104"
+        },
+        {
+          "rva": "0x2fcc03c",
+          "bytes": "284544f9",
+          "operation": "ldr x8, [x9, #0x888]"
+        },
+        {
+          "rva": "0x2fcc040",
+          "bytes": "e00315aa",
+          "operation": "mov x0, x21"
+        },
+        {
+          "rva": "0x2fcc044",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2fcc048",
+          "bytes": "1f040031",
+          "operation": "cmn w0, #1"
+        },
+        {
+          "rva": "0x2fcc04c",
+          "bytes": "c1000054",
+          "operation": "b.ne #0x2fcc064"
+        },
+        {
+          "rva": "0x2fcc050",
+          "bytes": "08e100d0",
+          "operation": "adrp x8, #0x4bee000"
+        },
+        {
+          "rva": "0x2fcc054",
+          "bytes": "e00315aa",
+          "operation": "mov x0, x21"
+        },
+        {
+          "rva": "0x2fcc058",
+          "bytes": "e10313aa",
+          "operation": "mov x1, x19"
+        },
+        {
+          "rva": "0x2fcc05c",
+          "bytes": "08d543f9",
+          "operation": "ldr x8, [x8, #0x7a8]"
+        },
+        {
+          "rva": "0x2fcc060",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2fcc064",
+          "bytes": "680240f9",
+          "operation": "ldr x8, [x19]"
+        },
+        {
+          "rva": "0x2fcc068",
+          "bytes": "e2030091",
+          "operation": "mov x2, sp"
+        },
+        {
+          "rva": "0x2fcc06c",
+          "bytes": "e00313aa",
+          "operation": "mov x0, x19"
+        },
+        {
+          "rva": "0x2fcc070",
+          "bytes": "e103142a",
+          "operation": "mov w1, w20"
+        },
+        {
+          "rva": "0x2fcc074",
+          "bytes": "ff0300f9",
+          "operation": "str xzr, [sp]"
+        },
+        {
+          "rva": "0x2fcc078",
+          "bytes": "080940f9",
+          "operation": "ldr x8, [x8, #0x10]"
+        },
+        {
+          "rva": "0x2fcc07c",
+          "bytes": "ff0b00b9",
+          "operation": "str wzr, [sp, #8]"
+        },
+        {
+          "rva": "0x2fcc080",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x2fcc084",
+          "bytes": "f44f42a9",
+          "operation": "ldp x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x2fcc088",
+          "bytes": "fe5741a9",
+          "operation": "ldp x30, x21, [sp, #0x10]"
+        },
+        {
+          "rva": "0x2fcc08c",
+          "bytes": "ffc30091",
+          "operation": "add sp, sp, #0x30"
+        },
+        {
+          "rva": "0x2fcc090",
+          "bytes": "c0035fd6",
+          "operation": "ret "
+        }
+      ]
+    },
+    {
+      "name": "movement-actor-control-speed-hook-body",
+      "rva": "0x3596070",
+      "length": 500,
+      "sha256": "4cab7acabdb80d77733f049f589c525f1ad422521d270e41258537bce1afbdb3",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:07:45.277977+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fe45c070",
+        "length": 500,
+        "sha256": "4cab7acabdb80d77733f049f589c525f1ad422521d270e41258537bce1afbdb3",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-actor-control-speed-hook-body.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sliceOffset": 0,
+      "instructions": [
+        {
+          "rva": "0x3596070",
+          "bytes": "ff8301d1",
+          "operation": "sub sp, sp, #0x60"
+        },
+        {
+          "rva": "0x3596074",
+          "bytes": "fe1300f9",
+          "operation": "str x30, [sp, #0x20]"
+        },
+        {
+          "rva": "0x3596078",
+          "bytes": "f85f03a9",
+          "operation": "stp x24, x23, [sp, #0x30]"
+        },
+        {
+          "rva": "0x359607c",
+          "bytes": "f65704a9",
+          "operation": "stp x22, x21, [sp, #0x40]"
+        },
+        {
+          "rva": "0x3596080",
+          "bytes": "f44f05a9",
+          "operation": "stp x20, x19, [sp, #0x50]"
+        },
+        {
+          "rva": "0x3596084",
+          "bytes": "f30300aa",
+          "operation": "mov x19, x0"
+        },
+        {
+          "rva": "0x3596088",
+          "bytes": "c8a50090",
+          "operation": "adrp x8, #0x4a4e000"
+        },
+        {
+          "rva": "0x359608c",
+          "bytes": "f40300aa",
+          "operation": "mov x20, x0"
+        },
+        {
+          "rva": "0x3596090",
+          "bytes": "a00b8052",
+          "operation": "mov w0, #0x5d"
+        },
+        {
+          "rva": "0x3596094",
+          "bytes": "002ca072",
+          "operation": "movk w0, #0x160, lsl #16"
+        },
+        {
+          "rva": "0x3596098",
+          "bytes": "690e41f8",
+          "operation": "ldr x9, [x19, #0x10]!"
+        },
+        {
+          "rva": "0x359609c",
+          "bytes": "080945f9",
+          "operation": "ldr x8, [x8, #0xa10]"
+        },
+        {
+          "rva": "0x35960a0",
+          "bytes": "21d10091",
+          "operation": "add x1, x9, #0x34"
+        },
+        {
+          "rva": "0x35960a4",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x35960a8",
+          "bytes": "680240f9",
+          "operation": "ldr x8, [x19]"
+        },
+        {
+          "rva": "0x35960ac",
+          "bytes": "00c540f9",
+          "operation": "ldr x0, [x8, #0x188]"
+        },
+        {
+          "rva": "0x35960b0",
+          "bytes": "200e00b4",
+          "operation": "cbz x0, #0x3596274"
+        },
+        {
+          "rva": "0x35960b4",
+          "bytes": "090c40b9",
+          "operation": "ldr w9, [x0, #0xc]"
+        },
+        {
+          "rva": "0x35960b8",
+          "bytes": "089141b9",
+          "operation": "ldr w8, [x8, #0x190]"
+        },
+        {
+          "rva": "0x35960bc",
+          "bytes": "3f01086b",
+          "operation": "cmp w9, w8"
+        },
+        {
+          "rva": "0x35960c0",
+          "bytes": "a10d0054",
+          "operation": "b.ne #0x3596274"
+        },
+        {
+          "rva": "0x35960c4",
+          "bytes": "080040f9",
+          "operation": "ldr x8, [x0]"
+        },
+        {
+          "rva": "0x35960c8",
+          "bytes": "087940f9",
+          "operation": "ldr x8, [x8, #0xf0]"
+        },
+        {
+          "rva": "0x35960cc",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x35960d0",
+          "bytes": "c8ac00d0",
+          "operation": "adrp x8, #0x4b30000"
+        },
+        {
+          "rva": "0x35960d4",
+          "bytes": "c9a000d0",
+          "operation": "adrp x9, #0x49b0000"
+        },
+        {
+          "rva": "0x35960d8",
+          "bytes": "d8a000d0",
+          "operation": "adrp x24, #0x49b0000"
+        },
+        {
+          "rva": "0x35960dc",
+          "bytes": "b7b00090",
+          "operation": "adrp x23, #0x4baa000"
+        },
+        {
+          "rva": "0x35960e0",
+          "bytes": "29e941f9",
+          "operation": "ldr x9, [x9, #0x3d0]"
+        },
+        {
+          "rva": "0x35960e4",
+          "bytes": "081541f9",
+          "operation": "ldr x8, [x8, #0x228]"
+        },
+        {
+          "rva": "0x35960e8",
+          "bytes": "360140f9",
+          "operation": "ldr x22, [x9]"
+        },
+        {
+          "rva": "0x35960ec",
+          "bytes": "080140b9",
+          "operation": "ldr w8, [x8]"
+        },
+        {
+          "rva": "0x35960f0",
+          "bytes": "894640b9",
+          "operation": "ldr w9, [x20, #0x44]"
+        },
+        {
+          "rva": "0x35960f4",
+          "bytes": "8a1640f9",
+          "operation": "ldr x10, [x20, #0x28]"
+        },
+        {
+          "rva": "0x35960f8",
+          "bytes": "1f00086b",
+          "operation": "cmp w0, w8"
+        },
+        {
+          "rva": "0x35960fc",
+          "bytes": "15b1801a",
+          "operation": "csel w21, w8, w0, lt"
+        },
+        {
+          "rva": "0x3596100",
+          "bytes": "3f050071",
+          "operation": "cmp w9, #1"
+        },
+        {
+          "rva": "0x3596104",
+          "bytes": "48610091",
+          "operation": "add x8, x10, #0x18"
+        },
+        {
+          "rva": "0x3596108",
+          "bytes": "0881969a",
+          "operation": "csel x8, x8, x22, hi"
+        },
+        {
+          "rva": "0x359610c",
+          "bytes": "080140f9",
+          "operation": "ldr x8, [x8]"
+        },
+        {
+          "rva": "0x3596110",
+          "bytes": "011140b9",
+          "operation": "ldr w1, [x8, #0x10]"
+        },
+        {
+          "rva": "0x3596114",
+          "bytes": "18bf41f9",
+          "operation": "ldr x24, [x24, #0x378]"
+        },
+        {
+          "rva": "0x3596118",
+          "bytes": "f50300b9",
+          "operation": "str w21, [sp]"
+        },
+        {
+          "rva": "0x359611c",
+          "bytes": "e1000034",
+          "operation": "cbz w1, #0x3596138"
+        },
+        {
+          "rva": "0x3596120",
+          "bytes": "080340f9",
+          "operation": "ldr x8, [x24]"
+        },
+        {
+          "rva": "0x3596124",
+          "bytes": "e3030091",
+          "operation": "mov x3, sp"
+        },
+        {
+          "rva": "0x3596128",
+          "bytes": "62018052",
+          "operation": "mov w2, #0xb"
+        },
+        {
+          "rva": "0x359612c",
+          "bytes": "000140f9",
+          "operation": "ldr x0, [x8]"
+        },
+        {
+          "rva": "0x3596130",
+          "bytes": "e8e247f9",
+          "operation": "ldr x8, [x23, #0xfc0]"
+        },
+        {
+          "rva": "0x3596134",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3596138",
+          "bytes": "680240f9",
+          "operation": "ldr x8, [x19]"
+        },
+        {
+          "rva": "0x359613c",
+          "bytes": "00a140f9",
+          "operation": "ldr x0, [x8, #0x140]"
+        },
+        {
+          "rva": "0x3596140",
+          "bytes": "e00200b4",
+          "operation": "cbz x0, #0x359619c"
+        },
+        {
+          "rva": "0x3596144",
+          "bytes": "090c40b9",
+          "operation": "ldr w9, [x0, #0xc]"
+        },
+        {
+          "rva": "0x3596148",
+          "bytes": "084941b9",
+          "operation": "ldr w8, [x8, #0x148]"
+        },
+        {
+          "rva": "0x359614c",
+          "bytes": "3f01086b",
+          "operation": "cmp w9, w8"
+        },
+        {
+          "rva": "0x3596150",
+          "bytes": "61020054",
+          "operation": "b.ne #0x359619c"
+        },
+        {
+          "rva": "0x3596154",
+          "bytes": "a8ad0090",
+          "operation": "adrp x8, #0x4b4a000"
+        },
+        {
+          "rva": "0x3596158",
+          "bytes": "e103152a",
+          "operation": "mov w1, w21"
+        },
+        {
+          "rva": "0x359615c",
+          "bytes": "08b543f9",
+          "operation": "ldr x8, [x8, #0x768]"
+        },
+        {
+          "rva": "0x3596160",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3596164",
+          "bytes": "690240f9",
+          "operation": "ldr x9, [x19]"
+        },
+        {
+          "rva": "0x3596168",
+          "bytes": "287941f9",
+          "operation": "ldr x8, [x9, #0x2f0]"
+        },
+        {
+          "rva": "0x359616c",
+          "bytes": "880100b4",
+          "operation": "cbz x8, #0x359619c"
+        },
+        {
+          "rva": "0x3596170",
+          "bytes": "0a0d40b9",
+          "operation": "ldr w10, [x8, #0xc]"
+        },
+        {
+          "rva": "0x3596174",
+          "bytes": "29f942b9",
+          "operation": "ldr w9, [x9, #0x2f8]"
+        },
+        {
+          "rva": "0x3596178",
+          "bytes": "5f01096b",
+          "operation": "cmp w10, w9"
+        },
+        {
+          "rva": "0x359617c",
+          "bytes": "01010054",
+          "operation": "b.ne #0x359619c"
+        },
+        {
+          "rva": "0x3596180",
+          "bytes": "096540f9",
+          "operation": "ldr x9, [x8, #0xc8]"
+        },
+        {
+          "rva": "0x3596184",
+          "bytes": "c90000b4",
+          "operation": "cbz x9, #0x359619c"
+        },
+        {
+          "rva": "0x3596188",
+          "bytes": "2a0d40b9",
+          "operation": "ldr w10, [x9, #0xc]"
+        },
+        {
+          "rva": "0x359618c",
+          "bytes": "08d140b9",
+          "operation": "ldr w8, [x8, #0xd0]"
+        },
+        {
+          "rva": "0x3596190",
+          "bytes": "5f01086b",
+          "operation": "cmp w10, w8"
+        },
+        {
+          "rva": "0x3596194",
+          "bytes": "41000054",
+          "operation": "b.ne #0x359619c"
+        },
+        {
+          "rva": "0x3596198",
+          "bytes": "356900b9",
+          "operation": "str w21, [x9, #0x68]"
+        },
+        {
+          "rva": "0x359619c",
+          "bytes": "884640b9",
+          "operation": "ldr w8, [x20, #0x44]"
+        },
+        {
+          "rva": "0x35961a0",
+          "bytes": "891640f9",
+          "operation": "ldr x9, [x20, #0x28]"
+        },
+        {
+          "rva": "0x35961a4",
+          "bytes": "1f050071",
+          "operation": "cmp w8, #1"
+        },
+        {
+          "rva": "0x35961a8",
+          "bytes": "28610091",
+          "operation": "add x8, x9, #0x18"
+        },
+        {
+          "rva": "0x35961ac",
+          "bytes": "0881969a",
+          "operation": "csel x8, x8, x22, hi"
+        },
+        {
+          "rva": "0x35961b0",
+          "bytes": "080140f9",
+          "operation": "ldr x8, [x8]"
+        },
+        {
+          "rva": "0x35961b4",
+          "bytes": "011140b9",
+          "operation": "ldr w1, [x8, #0x10]"
+        },
+        {
+          "rva": "0x35961b8",
+          "bytes": "01010034",
+          "operation": "cbz w1, #0x35961d8"
+        },
+        {
+          "rva": "0x35961bc",
+          "bytes": "080340f9",
+          "operation": "ldr x8, [x24]"
+        },
+        {
+          "rva": "0x35961c0",
+          "bytes": "43b300f0",
+          "operation": "adrp x3, #0x4c01000"
+        },
+        {
+          "rva": "0x35961c4",
+          "bytes": "63f01791",
+          "operation": "add x3, x3, #0x5fc"
+        },
+        {
+          "rva": "0x35961c8",
+          "bytes": "22018052",
+          "operation": "mov w2, #9"
+        },
+        {
+          "rva": "0x35961cc",
+          "bytes": "000140f9",
+          "operation": "ldr x0, [x8]"
+        },
+        {
+          "rva": "0x35961d0",
+          "bytes": "e8e247f9",
+          "operation": "ldr x8, [x23, #0xfc0]"
+        },
+        {
+          "rva": "0x35961d4",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x35961d8",
+          "bytes": "c8a000b0",
+          "operation": "adrp x8, #0x49af000"
+        },
+        {
+          "rva": "0x35961dc",
+          "bytes": "0a00eed2",
+          "operation": "mov x10, #0x7000000000000000"
+        },
+        {
+          "rva": "0x35961e0",
+          "bytes": "08f947f9",
+          "operation": "ldr x8, [x8, #0xff0]"
+        },
+        {
+          "rva": "0x35961e4",
+          "bytes": "080140f9",
+          "operation": "ldr x8, [x8]"
+        },
+        {
+          "rva": "0x35961e8",
+          "bytes": "090140f9",
+          "operation": "ldr x9, [x8]"
+        },
+        {
+          "rva": "0x35961ec",
+          "bytes": "ff7f00a9",
+          "operation": "stp xzr, xzr, [sp]"
+        },
+        {
+          "rva": "0x35961f0",
+          "bytes": "680240f9",
+          "operation": "ldr x8, [x19]"
+        },
+        {
+          "rva": "0x35961f4",
+          "bytes": "ea0b00f9",
+          "operation": "str x10, [sp, #0x10]"
+        },
+        {
+          "rva": "0x35961f8",
+          "bytes": "20f541f9",
+          "operation": "ldr x0, [x9, #0x3e8]"
+        },
+        {
+          "rva": "0x35961fc",
+          "bytes": "680100b4",
+          "operation": "cbz x8, #0x3596228"
+        },
+        {
+          "rva": "0x3596200",
+          "bytes": "090d40b9",
+          "operation": "ldr w9, [x8, #0xc]"
+        },
+        {
+          "rva": "0x3596204",
+          "bytes": "8a1a40b9",
+          "operation": "ldr w10, [x20, #0x18]"
+        },
+        {
+          "rva": "0x3596208",
+          "bytes": "3f010a6b",
+          "operation": "cmp w9, w10"
+        },
+        {
+          "rva": "0x359620c",
+          "bytes": "e1000054",
+          "operation": "b.ne #0x3596228"
+        },
+        {
+          "rva": "0x3596210",
+          "bytes": "8082c13c",
+          "operation": "ldur q0, [x20, #0x18]"
+        },
+        {
+          "rva": "0x3596214",
+          "bytes": "e80300f9",
+          "operation": "str x8, [sp]"
+        },
+        {
+          "rva": "0x3596218",
+          "bytes": "e083803c",
+          "operation": "stur q0, [sp, #8]"
+        },
+        {
+          "rva": "0x359621c",
+          "bytes": "090940b9",
+          "operation": "ldr w9, [x8, #8]"
+        },
+        {
+          "rva": "0x3596220",
+          "bytes": "29050011",
+          "operation": "add w9, w9, #1"
+        },
+        {
+          "rva": "0x3596224",
+          "bytes": "090900b9",
+          "operation": "str w9, [x8, #8]"
+        },
+        {
+          "rva": "0x3596228",
+          "bytes": "28ae00b0",
+          "operation": "adrp x8, #0x4b5b000"
+        },
+        {
+          "rva": "0x359622c",
+          "bytes": "f57f0329",
+          "operation": "stp w21, wzr, [sp, #0x18]"
+        },
+        {
+          "rva": "0x3596230",
+          "bytes": "082946f9",
+          "operation": "ldr x8, [x8, #0xc50]"
+        },
+        {
+          "rva": "0x3596234",
+          "bytes": "e2030091",
+          "operation": "mov x2, sp"
+        },
+        {
+          "rva": "0x3596238",
+          "bytes": "e10313aa",
+          "operation": "mov x1, x19"
+        },
+        {
+          "rva": "0x359623c",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x3596240",
+          "bytes": "e00340f9",
+          "operation": "ldr x0, [sp]"
+        },
+        {
+          "rva": "0x3596244",
+          "bytes": "800100b4",
+          "operation": "cbz x0, #0x3596274"
+        },
+        {
+          "rva": "0x3596248",
+          "bytes": "080c40b9",
+          "operation": "ldr w8, [x0, #0xc]"
+        },
+        {
+          "rva": "0x359624c",
+          "bytes": "e90b40b9",
+          "operation": "ldr w9, [sp, #8]"
+        },
+        {
+          "rva": "0x3596250",
+          "bytes": "1f01096b",
+          "operation": "cmp w8, w9"
+        },
+        {
+          "rva": "0x3596254",
+          "bytes": "01010054",
+          "operation": "b.ne #0x3596274"
+        },
+        {
+          "rva": "0x3596258",
+          "bytes": "080840b9",
+          "operation": "ldr w8, [x0, #8]"
+        },
+        {
+          "rva": "0x359625c",
+          "bytes": "08050071",
+          "operation": "subs w8, w8, #1"
+        },
+        {
+          "rva": "0x3596260",
+          "bytes": "080800b9",
+          "operation": "str w8, [x0, #8]"
+        }
+      ]
+    },
+    {
+      "name": "movement-player-code",
+      "rva": "0x38025f4",
+      "length": 32,
+      "sha256": "8de3f1c9852ec0f4a54d50d3ad8bf0284edd5a41b65520a362d1dc763c3a275d",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T21:39:20.724168+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fe6c6000",
+        "length": 16900,
+        "sha256": "2911454d7b96cd4f1d4817da3161904fe8a17ed466f3088f53dc12623f83b24f",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-player-code.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sliceOffset": 9716,
+      "instructions": [
+        {
+          "rva": "0x38025f4",
+          "bytes": "fe57bea9",
+          "operation": "stp x30, x21, [sp, #-0x20]!"
+        },
+        {
+          "rva": "0x38025f8",
+          "bytes": "f44f01a9",
+          "operation": "stp x20, x19, [sp, #0x10]"
+        },
+        {
+          "rva": "0x38025fc",
+          "bytes": "284c8113",
+          "operation": "ror w8, w1, #0x13"
+        },
+        {
+          "rva": "0x3802600",
+          "bytes": "090840f9",
+          "operation": "ldr x9, [x0, #0x10]"
+        },
+        {
+          "rva": "0x3802604",
+          "bytes": "f303012a",
+          "operation": "mov w19, w1"
+        },
+        {
+          "rva": "0x3802608",
+          "bytes": "f40300aa",
+          "operation": "mov x20, x0"
+        },
+        {
+          "rva": "0x380260c",
+          "bytes": "08c000b9",
+          "operation": "str w8, [x0, #0xc0]"
+        },
+        {
+          "rva": "0x3802610",
+          "bytes": "284942b9",
+          "operation": "ldr w8, [x9, #0x248]"
+        }
+      ]
+    },
+    {
+      "name": "movement-ActorUpdateFunction-update-body",
+      "rva": "0x2d71268",
+      "length": 44,
+      "sha256": "75398136b6005a812df5fc97a733e570b13489e12820ae7d09bed91a4360b277",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:01:32.289497+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fdc37268",
+        "length": 240,
+        "sha256": "13558ce60c7eaa8cccdeab3069438fe47082f4e1b35d7dd6b641e28dee207088",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-ActorUpdateFunction-update-body.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sliceOffset": 0,
+      "instructions": [
+        {
+          "rva": "0x2d71268",
+          "bytes": "e80300aa",
+          "operation": "mov x8, x0"
+        },
+        {
+          "rva": "0x2d7126c",
+          "bytes": "000c40f9",
+          "operation": "ldr x0, [x0, #0x18]"
+        },
+        {
+          "rva": "0x2d71270",
+          "bytes": "000100b4",
+          "operation": "cbz x0, #0x2d71290"
+        },
+        {
+          "rva": "0x2d71274",
+          "bytes": "090c40b9",
+          "operation": "ldr w9, [x0, #0xc]"
+        },
+        {
+          "rva": "0x2d71278",
+          "bytes": "082140b9",
+          "operation": "ldr w8, [x8, #0x20]"
+        },
+        {
+          "rva": "0x2d7127c",
+          "bytes": "3f01086b",
+          "operation": "cmp w9, w8"
+        },
+        {
+          "rva": "0x2d71280",
+          "bytes": "81000054",
+          "operation": "b.ne #0x2d71290"
+        },
+        {
+          "rva": "0x2d71284",
+          "bytes": "080040f9",
+          "operation": "ldr x8, [x0]"
+        },
+        {
+          "rva": "0x2d71288",
+          "bytes": "024940f9",
+          "operation": "ldr x2, [x8, #0x90]"
+        },
+        {
+          "rva": "0x2d7128c",
+          "bytes": "40001fd6",
+          "operation": "br x2"
+        },
+        {
+          "rva": "0x2d71290",
+          "bytes": "c0035fd6",
+          "operation": "ret "
+        }
+      ]
+    },
+    {
+      "name": "movement-ActorRoot-complete-component-region",
+      "rva": "0x387ff2c",
+      "length": 100,
+      "sha256": "408cf30df9e22ccce2bd6683bef8c4e780cf3587bc03a9a2ee39ab65702faded",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T22:52:49.548159+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fe73a000",
+        "length": 65536,
+        "sha256": "5885bb1f03b62fad50a216dfee68368c052215ec94681b84e95fa24bc89f2a1e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-ActorRoot-complete-component-region.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sliceOffset": 48940,
+      "instructions": [
+        {
+          "rva": "0x387ff2c",
+          "bytes": "ffc300d1",
+          "operation": "sub sp, sp, #0x30"
+        },
+        {
+          "rva": "0x387ff30",
+          "bytes": "fe4f02a9",
+          "operation": "stp x30, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x387ff34",
+          "bytes": "c88e00b0",
+          "operation": "adrp x8, #0x4a58000"
+        },
+        {
+          "rva": "0x387ff38",
+          "bytes": "f30300aa",
+          "operation": "mov x19, x0"
+        },
+        {
+          "rva": "0x387ff3c",
+          "bytes": "0900eed2",
+          "operation": "mov x9, #0x7000000000000000"
+        },
+        {
+          "rva": "0x387ff40",
+          "bytes": "ffff00a9",
+          "operation": "stp xzr, xzr, [sp, #8]"
+        },
+        {
+          "rva": "0x387ff44",
+          "bytes": "084143f9",
+          "operation": "ldr x8, [x8, #0x680]"
+        },
+        {
+          "rva": "0x387ff48",
+          "bytes": "e90f00f9",
+          "operation": "str x9, [sp, #0x18]"
+        },
+        {
+          "rva": "0x387ff4c",
+          "bytes": "e0230091",
+          "operation": "add x0, sp, #8"
+        },
+        {
+          "rva": "0x387ff50",
+          "bytes": "e10313aa",
+          "operation": "mov x1, x19"
+        },
+        {
+          "rva": "0x387ff54",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x387ff58",
+          "bytes": "89890090",
+          "operation": "adrp x9, #0x49af000"
+        },
+        {
+          "rva": "0x387ff5c",
+          "bytes": "682a4129",
+          "operation": "ldp w8, w10, [x19, #8]"
+        },
+        {
+          "rva": "0x387ff60",
+          "bytes": "29f947f9",
+          "operation": "ldr x9, [x9, #0xff0]"
+        },
+        {
+          "rva": "0x387ff64",
+          "bytes": "08050011",
+          "operation": "add w8, w8, #1"
+        },
+        {
+          "rva": "0x387ff68",
+          "bytes": "ea1300b9",
+          "operation": "str w10, [sp, #0x10]"
+        },
+        {
+          "rva": "0x387ff6c",
+          "bytes": "290140f9",
+          "operation": "ldr x9, [x9]"
+        },
+        {
+          "rva": "0x387ff70",
+          "bytes": "680a00b9",
+          "operation": "str w8, [x19, #8]"
+        },
+        {
+          "rva": "0x387ff74",
+          "bytes": "280140f9",
+          "operation": "ldr x8, [x9]"
+        },
+        {
+          "rva": "0x387ff78",
+          "bytes": "898f00d0",
+          "operation": "adrp x9, #0x4a71000"
+        },
+        {
+          "rva": "0x387ff7c",
+          "bytes": "086d42f9",
+          "operation": "ldr x8, [x8, #0x4d8]"
+        },
+        {
+          "rva": "0x387ff80",
+          "bytes": "001540f9",
+          "operation": "ldr x0, [x8, #0x28]"
+        },
+        {
+          "rva": "0x387ff84",
+          "bytes": "281945f9",
+          "operation": "ldr x8, [x9, #0xa30]"
+        },
+        {
+          "rva": "0x387ff88",
+          "bytes": "e1230091",
+          "operation": "add x1, sp, #8"
+        },
+        {
+          "rva": "0x387ff8c",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        }
+      ]
+    },
+    {
+      "name": "movement-register-actor-update-body",
+      "rva": "0x25e3bd4",
+      "length": 124,
+      "sha256": "a0f31203f062d32073286e49754dea99ebc1838e4c69a57bafd376246a92cb90",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:03:13.899503+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd4a9bd4",
+        "length": 900,
+        "sha256": "823bd7aecff032d3e0bab71a2c3ce6f07003bc9494b9aabc73b6fbba3482fb54",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-register-actor-update-body.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sliceOffset": 0,
+      "instructions": [
+        {
+          "rva": "0x25e3bd4",
+          "bytes": "ffc300d1",
+          "operation": "sub sp, sp, #0x30"
+        },
+        {
+          "rva": "0x25e3bd8",
+          "bytes": "fe0b00f9",
+          "operation": "str x30, [sp, #0x10]"
+        },
+        {
+          "rva": "0x25e3bdc",
+          "bytes": "f44f02a9",
+          "operation": "stp x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x25e3be0",
+          "bytes": "280040f9",
+          "operation": "ldr x8, [x1]"
+        },
+        {
+          "rva": "0x25e3be4",
+          "bytes": "692401d0",
+          "operation": "adrp x9, #0x4a71000"
+        },
+        {
+          "rva": "0x25e3be8",
+          "bytes": "14400091",
+          "operation": "add x20, x0, #0x10"
+        },
+        {
+          "rva": "0x25e3bec",
+          "bytes": "f30301aa",
+          "operation": "mov x19, x1"
+        },
+        {
+          "rva": "0x25e3bf0",
+          "bytes": "e1330091",
+          "operation": "add x1, sp, #0xc"
+        },
+        {
+          "rva": "0x25e3bf4",
+          "bytes": "e2630091",
+          "operation": "add x2, sp, #0x18"
+        },
+        {
+          "rva": "0x25e3bf8",
+          "bytes": "085940b9",
+          "operation": "ldr w8, [x8, #0x58]"
+        },
+        {
+          "rva": "0x25e3bfc",
+          "bytes": "e3730091",
+          "operation": "add x3, sp, #0x1c"
+        },
+        {
+          "rva": "0x25e3c00",
+          "bytes": "29d544f9",
+          "operation": "ldr x9, [x9, #0x9a8]"
+        },
+        {
+          "rva": "0x25e3c04",
+          "bytes": "e00314aa",
+          "operation": "mov x0, x20"
+        },
+        {
+          "rva": "0x25e3c08",
+          "bytes": "ff1f00b9",
+          "operation": "str wzr, [sp, #0x1c]"
+        },
+        {
+          "rva": "0x25e3c0c",
+          "bytes": "e80f00b9",
+          "operation": "str w8, [sp, #0xc]"
+        },
+        {
+          "rva": "0x25e3c10",
+          "bytes": "20013fd6",
+          "operation": "blr x9"
+        },
+        {
+          "rva": "0x25e3c14",
+          "bytes": "60010036",
+          "operation": "tbz w0, #0, #0x25e3c40"
+        },
+        {
+          "rva": "0x25e3c18",
+          "bytes": "e81f40b9",
+          "operation": "ldr w8, [sp, #0x1c]"
+        },
+        {
+          "rva": "0x25e3c1c",
+          "bytes": "1f050031",
+          "operation": "cmn w8, #1"
+        },
+        {
+          "rva": "0x25e3c20",
+          "bytes": "00010054",
+          "operation": "b.eq #0x25e3c40"
+        },
+        {
+          "rva": "0x25e3c24",
+          "bytes": "890240f9",
+          "operation": "ldr x9, [x20]"
+        },
+        {
+          "rva": "0x25e3c28",
+          "bytes": "0a0e8052",
+          "operation": "mov w10, #0x70"
+        },
+        {
+          "rva": "0x25e3c2c",
+          "bytes": "e10313aa",
+          "operation": "mov x1, x19"
+        },
+        {
+          "rva": "0x25e3c30",
+          "bytes": "00250a9b",
+          "operation": "madd x0, x8, x10, x9"
+        },
+        {
+          "rva": "0x25e3c34",
+          "bytes": "084c40f8",
+          "operation": "ldr x8, [x0, #4]!"
+        },
+        {
+          "rva": "0x25e3c38",
+          "bytes": "080940f9",
+          "operation": "ldr x8, [x8, #0x10]"
+        },
+        {
+          "rva": "0x25e3c3c",
+          "bytes": "00013fd6",
+          "operation": "blr x8"
+        },
+        {
+          "rva": "0x25e3c40",
+          "bytes": "f44f42a9",
+          "operation": "ldp x20, x19, [sp, #0x20]"
+        },
+        {
+          "rva": "0x25e3c44",
+          "bytes": "fe0b40f9",
+          "operation": "ldr x30, [sp, #0x10]"
+        },
+        {
+          "rva": "0x25e3c48",
+          "bytes": "ffc30091",
+          "operation": "add sp, sp, #0x30"
+        },
+        {
+          "rva": "0x25e3c4c",
+          "bytes": "c0035fd6",
+          "operation": "ret "
+        }
+      ]
+    }
+  ],
+  "data": [
+    {
+      "name": "movement-base-controler-start-slot",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:12:57.611885+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9f00c0",
+        "length": 8,
+        "sha256": "8ac3d8f55eab20cb2567783e0f67aa2b5e9a874ba610a71a25860377bc2003a0",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-base-controler-start-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "c0c044fe72000000"
+    },
+    {
+      "name": "movement-HeroControler-vtable",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:11:53.196749+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff775800",
+        "length": 144,
+        "sha256": "c2c0004fb43a10b21d65a3cb8c3daf8b1dd40bb504f1fcedfe46377d1d73062e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-HeroControler-vtable.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "60e046fe7200000090e346fe7200000050143eff720000001c7f46fe720000001c143eff72000000d0bd44fe72000000c8143eff72000000148146fe72000000907f46fe72000000cc7f46fe72000000008046fe72000000a0153eff72000000b0153eff72000000ec9f46fe7200000044a046fe72000000d0a046fe720000002ca246fe7200000094a446fe72000000"
+    },
+    {
+      "name": "movement-MonsterControler-vtable",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:11:54.115341+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff774810",
+        "length": 144,
+        "sha256": "6ad78fe3e46cdd9f76010b6e198d1da18e612cbe1f275b1f8c4ebb20c3f53161",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-MonsterControler-vtable.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "d07246fe720000002c7446fe7200000050143eff72000000143946fe720000001c143eff72000000d0bd44fe72000000c8143eff72000000383b46fe72000000883946fe72000000c43946fe72000000f83946fe72000000a0153eff72000000b0153eff72000000603f46fe7200000088c444fe72000000c84246fe72000000f44b46fe7200000038c444fe72000000"
+    },
+    {
+      "name": "movement-native-min-speed-pointer",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:09:14.386615+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9f6228",
+        "length": 8,
+        "sha256": "cc04894294849b66611405bc66d1145c30b32dd6576399f703dbb262bda2129c",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-native-min-speed-pointer.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "fc83acff72000000"
+    },
+    {
+      "name": "movement-native-min-speed-value",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:09:14.676044+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffac83fc",
+        "length": 4,
+        "sha256": "95289b2dda0e64fd15afd08d382f6af6a1cf08d74d1dc4e3b607d8ca89f23760",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-native-min-speed-value.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "b0040000"
+    },
+    {
+      "name": "movement-ActorRoot-stage80-vfunc",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:13:42.940528+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff7b8990",
+        "length": 8,
+        "sha256": "e5653e6bd0d128bbe8133812845fbb7287c088be5e574f93bb8371cc58c2b2f0",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-ActorRoot-stage80-vfunc.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "20cf73fe72000000"
+    },
+    {
+      "name": "movement-actor-control-speed-hook-slot",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:07:44.086044+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9f0d20",
+        "length": 8,
+        "sha256": "cf68a8eb1f64309e3d89600d03336137f07ffa46d5ba14f639638cbfd74e29e8",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-actor-control-speed-hook-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "70c045fe72000000"
+    },
+    {
+      "name": "movement-ActorUpdateFunction-vtable",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:01:23.927424+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff60d498",
+        "length": 144,
+        "sha256": "debcadf3683b99859f3534ef7b3dd36c1ea250866d1f074ee00e96aab1d774dc",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-ActorUpdateFunction-vtable.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "a072c3fd720000003473c3fd7200000050143eff720000001471c3fd720000001c143eff72000000b8143eff72000000c8143eff720000005c72c3fd7200000070153eff7200000080153eff7200000090153eff72000000a0153eff72000000b0153eff720000009472c3fd7200000000000000000000000000000000000000b07ac3fd72000000447bc3fd72000000"
+    },
+    {
+      "name": "movement-CActorManager-vtable",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:00:30.719500+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff82f7b8",
+        "length": 400,
+        "sha256": "3d290161bd1a6afe827e3776251c133dee105da47d4c04a88778bb002f41bde8",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-CActorManager-vtable.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "b8ebc9fe72000000a0f5c9fe7200000050143eff720000001494c9fe720000001c143eff72000000b8143eff72000000c8143eff72000000fc143eff720000008894c9fe72000000c494c9fe72000000f894c9fe72000000a0153eff72000000b0153eff7200000000000000000000000000000000000000c0fec9fe72000000b405cafe7200000050143eff720000008cfac9fe720000001c143eff720000000409cafe72000000c8143eff720000001c09cafe7200000000fbc9fe720000003cfbc9fe7200000070fbc9fe72000000a0153eff72000000b0153eff7200000000000000000000000000000000000000dc49cafe72000000704acafe7200000050143eff72000000c847cafe720000001c143eff72000000fc47cafe72000000c8143eff72000000fc143eff7200000070153eff7200000080153eff7200000090153eff72000000a0153eff72000000b0153eff72000000fc48cafe72000000b49f10fd72000000000000000000000000000000000000002457cafe720000004459cafe7200000050143eff72000000"
+    },
+    {
+      "name": "exact-member-pointer-pair49ef030",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:10:30.564449+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff8b4f40",
+        "length": 832,
+        "sha256": "baca5b56f13d5a9f6a2a9dbb011fe5a1c6c6be27a71b317226b04fbd86755c32",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/movement-actor-control-property-callback-array.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "sliceOffset": 240,
+      "hex": "acc245fe720000000000000000000000",
+      "qualification": "Slice is a member-function pair; surrounding tuples are not assigned property IDs."
+    }
+  ],
+  "initialNotification": {
+    "rootStage": "ActorRoot virtual80\u21923876ae8 validates controler handle+158 and calls its virtual80 at3876be8.",
+    "hero": "HeroControler vtable48af800 virtual80\u219235a40dc calls slot4b2a0c0.",
+    "monster": "MonsterControler vtable48ae810 virtual80\u2192359e81c calls same slot.",
+    "common": "4b2a0c0\u219235860c0 constructs delegate from exact member pair49ef030 and this controler; binds property15 through4aeb650\u21922fcc010.",
+    "immediate": "Generic binder2fcc010 appends delegate to property+104 then invokes it with propertyId immediately at2fcc080.",
+    "refresh": "49ef030\u219235962ac\u2192slot4b2ad20\u21923596070 reads ActorRoot valuewrapper+188 virtualF0 (property15), selects max(value,1200), passes unchanged into movement base setter4b4a768\u219238025f4 onActorRoot+140.",
+    "minimum": {
+      "value": 1200,
+      "rva": "0x4c023fc",
+      "pointerSlot": "0x4b30228",
+      "comparison": "signed comparison; select floor only if property15<1200"
+    },
+    "encoding": "Setter38025f4 stores incoming integer ROR19 atPlayerMovement+c0; no scale applied.",
+    "controllerMirror": "Refresh also writes chosen integer intoActorRoot+2f0 controller+c8 child+68 when valid."
+  },
+  "additionalClockEdge": {
+    "class": "ActorUpdateFunction",
+    "constructor": "2d71120\u2192vtable4747498",
+    "callback": "virtual68\u21922d71268 validates ActorRoot handle+18 and tailcallsActorRoot virtual90 with incoming integerw1 unchanged.",
+    "limits": [
+      "The owner-handle installation and scheduler that invoke this function remain unbound.",
+      "Root registration387ff2c uses root4d8+28 dispatcher25e3bd4 keyed byActorType, but its selected callback map population remains unbound."
+    ]
+  },
+  "limits": [
+    "This proves the ordinary HeroControler/MonsterControler lifecycle callback path and immediate speed transfer when those component handles are installed; concrete active-mode component factory installation remains separate.",
+    "Actual GameCore root is null at retained legal-screen capture; no active battle instance or native callback execution is claimed.",
+    "ValueProperty can include modifiers and dynamic calculator policy; the callback reads effective property15, not an unconditional raw HeroCfg value.",
+    "Native displacement and Unity/render position conversion are separate evidence.",
+    "Static negative xref results are not absence proof because portions of live text are rewritten."
+  ]
+}

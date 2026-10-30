@@ -1,0 +1,4650 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original nonbasic configured GetCD raw-rank growth with all other modifiers absent; not full skill acceptance/cooldown action scheduling.",
+  "sourceTable": {
+    "key": "d98d347e2b0c0ac5",
+    "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33"
+  },
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/basic-attack-cooldown.json",
+      "sha256": "ac50fe8fb8bdc5b193d344348d4e732de0dcc037cd0b90cdb8fae1871d828fa9"
+    },
+    {
+      "url": "/reference/native-roster/field-offset-validation.json",
+      "sha256": "2aa11039178838fdab0bb57f2c8be2f388278d12cf58bef6240ed9b700ea3ede"
+    },
+    {
+      "url": "/reference/native-skills/energy-cost-profile.json",
+      "sha256": "4baa48d2a69d16a74ef297769c50fef45266e14ac9fd1932cd33dece7d40a529"
+    }
+  ],
+  "rows": [
+    {
+      "skillId": 14210,
+      "baseCooldownMs": 5000,
+      "rankGrowthMs": -200,
+      "levelGrowthSelector": 0,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "row": 339,
+        "byteOffset": 368984,
+        "stride": 1088
+      },
+      "rowSha256": "a1d4570c357b1c508e101eafae41fd65c0819b19af63ef953de9a4ac0f4a5fd1"
+    },
+    {
+      "skillId": 14220,
+      "baseCooldownMs": 10000,
+      "rankGrowthMs": -400,
+      "levelGrowthSelector": 0,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "row": 340,
+        "byteOffset": 370072,
+        "stride": 1088
+      },
+      "rowSha256": "bbf6dfd1e6421287450b3904b42086c04d308c4faa8dcfd69ccf1bab545bd57a"
+    },
+    {
+      "skillId": 14230,
+      "baseCooldownMs": 25000,
+      "rankGrowthMs": -2500,
+      "levelGrowthSelector": 0,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "row": 341,
+        "byteOffset": 371160,
+        "stride": 1088
+      },
+      "rowSha256": "1701ab68b7ec2e49d7604b3e401a951148a64bed2f007e4ff64b87135e364c81"
+    },
+    {
+      "skillId": 16610,
+      "baseCooldownMs": 8000,
+      "rankGrowthMs": -600,
+      "levelGrowthSelector": 0,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "row": 476,
+        "byteOffset": 518040,
+        "stride": 1088
+      },
+      "rowSha256": "b96576b1f26415ced203a4b956070087529073026d5d79926b77c200d5862bdf"
+    },
+    {
+      "skillId": 16620,
+      "baseCooldownMs": 12000,
+      "rankGrowthMs": -600,
+      "levelGrowthSelector": 0,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "row": 477,
+        "byteOffset": 519128,
+        "stride": 1088
+      },
+      "rowSha256": "087cade9e78def7e5e3fc03b5225291c1a0bba8d1a6c2965b63f5b61d0d3ab8d"
+    },
+    {
+      "skillId": 16630,
+      "baseCooldownMs": 42000,
+      "rankGrowthMs": -7000,
+      "levelGrowthSelector": 0,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "row": 478,
+        "byteOffset": 520216,
+        "stride": 1088
+      },
+      "rowSha256": "a28328f2aba1f0ede66fdaad0d0bc450cffd4e49a199f16d46b1b079bfa97fe5"
+    },
+    {
+      "skillId": 16910,
+      "baseCooldownMs": 10000,
+      "rankGrowthMs": 0,
+      "levelGrowthSelector": 0,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "row": 500,
+        "byteOffset": 544152,
+        "stride": 1088
+      },
+      "rowSha256": "a504ae607f8469ae8ba12d4c6d7f61d7d43cf8e33af364d7dc1e04c87358424f"
+    },
+    {
+      "skillId": 16920,
+      "baseCooldownMs": 7000,
+      "rankGrowthMs": -300,
+      "levelGrowthSelector": 0,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "row": 501,
+        "byteOffset": 545240,
+        "stride": 1088
+      },
+      "rowSha256": "60a2f6ee7dd0fd05b28a10b6f6257f4e2f5d4d056864454659276b2206a87347"
+    },
+    {
+      "skillId": 16930,
+      "baseCooldownMs": 45000,
+      "rankGrowthMs": -5000,
+      "levelGrowthSelector": 0,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "sha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "row": 502,
+        "byteOffset": 546328,
+        "stride": 1088
+      },
+      "rowSha256": "2fbc7736b00a9c599eb90b307aefdffa612ccf142656086e9899e5e4d327e63a"
+    }
+  ],
+  "code": {
+    "rva": "0x2c48304",
+    "length": 1440,
+    "sha256": "17a3f0177dbec4a72158cb7719e1b8d4a3f07e0a8138db325cd0586c4c636647",
+    "bytesHex": "ff0302d1fe6f03a9fa6704a9f85f05a9f65706a9f44f07a9f40300aa3f040071e12f00b98b07005448eb009069fc00d0e1b30091080540f929dd42f9080140f9001d40f9e823009120013fd6f70740f9f70700b436f000d033019052b31da072e8c240b960120051e1230091c9e244f9e80b00b920013fd6880e40f9095940f9890700b42a0d40b90bb940b95f010b6b01070054380d41f9d80600b40a0f40b9292142b95f01096b41060054096740b93f390072e0050054f9031faafa031faaf50240b91ba301910e0000140001198be1230091e203152ae3031f2a080040f9080940f900013fd6096740b95a07009139b30191283940925f0308eb82030054297d1e53e8031baa29feff34680340f9efffff17890e40f9287140f9e80000b40a0d40b929e940b95f01096b61000054174540f917f9ffb528f000d029019052a91da072201500510500001428f000d029019052a91da0722035001108e544f900013fd6e0031f2a07010014880e40f9893640b9ea0b40b94901090b8a424039e90b00b92a010037099142394902003400f10091080040f9080940f900013fd6880e40f90d000014095940f9730e0051091e00b42a0d40b908b940b95f01086b811d005428b940f908d95039081d0035e8000014001140b9f55241b9bf0600712b030054095940f9090400b42a0d40b90bb940b95f010b6b810300542ac540f94a0300b44b0d40b9299141b97f01096bc1020054493d40f9c91600b42b0d40b94a8140b97f010a6b4116005488fc00d020a1009108d946f900013fd6880e40f9ad0000140ad9403909040051eb5641b9297da90a5f010071ea0b40b92901801a29290b1be90b00b9095940f9a90400b42a0d40b908b940b95f01086b21040054380d41f9f80300b4080f40b9292142b91f01096b61030054086740b91f39007200030054f9031faafa031faaf50240b91ba301910e0000140001198be1230091e203152a23008052080040f9080940f900013fd6086740b95a07009139b30191093940925f0309ebc2000054097d1e53e8031baa29feff34680340f9efffff17c8e244f9600a0051e123009100013fd6880e40f9095940f9a90600b42a0d40b90bb940b95f010b6b2106005408a940b938c540f9080500511f0d007128010054e8f30090005b42f921008052e2031f2a08a545f900013fd6f503002a02000014f5031f2a085b42f999fc00d000d1019128db46f900013fd6883240b9aa02004b095b42f91a010a0b28db46f920b1019100013fd6085b42f9f503002a00d1019128db46f900013fd65f03156be90b80b9a4ca407a0ae28452a8c29a1a0800080b48c128cb087d099b69298bd2c910a7f2c9bad8f2a98de6f2087d499b09fd7fd308fd4bd30801090be80b00b9e80b40b960060051c9e244f9e1230091087da80ae80b00b920013fd6880e40f909a940b989090035f5664539bf06007120090054095940f9290800b42a0d40b908b940b95f01086ba107005428c540f9e9f3009021008052e2031f2af70b40b9004142f928a545f900013fd615010034087c151be9a39052693daa72087d299b09fd7fd308fd65930001090b08e284528a0e40f9e97e081b0800080b280dc81a495940f9e80b00b9690400b42b0d40b94ab940b97f010a6be103005435b940f9b50300b4aa0e40b9297941b95f01096b21030054a0fa41f9e00200b4090c40b9aafa43b93f010a6b6102005448f400d0088d44f900013fd660010036e80b40b90d0000142000805209040051ea5641b93f01156beb0b40b9a9c2891a292d0a1b56ffff17a8fa41f9e90b40b9082940b92801084b087da80ae80b00b9e8f300d0e1230091e00314aa082941f900013fd6880e40f9095940f9690100b42a0d40b90bb940b95f010b6be100005429b940f929d950398900003408a940b948000034ff0b00b9c8e244f9e1230091e003132a00013fd6e00b40b9f44f47a9f65746a9f85f45a9fa6744a9fe6f43a9ff030291c0035fd6",
+    "instructions": [
+      {
+        "rva": "0x2c48304",
+        "operation": "sub sp, sp, #0x80"
+      },
+      {
+        "rva": "0x2c48308",
+        "operation": "stp x30, x27, [sp, #0x30]"
+      },
+      {
+        "rva": "0x2c4830c",
+        "operation": "stp x26, x25, [sp, #0x40]"
+      },
+      {
+        "rva": "0x2c48310",
+        "operation": "stp x24, x23, [sp, #0x50]"
+      },
+      {
+        "rva": "0x2c48314",
+        "operation": "stp x22, x21, [sp, #0x60]"
+      },
+      {
+        "rva": "0x2c48318",
+        "operation": "stp x20, x19, [sp, #0x70]"
+      },
+      {
+        "rva": "0x2c4831c",
+        "operation": "mov x20, x0"
+      },
+      {
+        "rva": "0x2c48320",
+        "operation": "cmp w1, #1"
+      },
+      {
+        "rva": "0x2c48324",
+        "operation": "str w1, [sp, #0x2c]"
+      },
+      {
+        "rva": "0x2c48328",
+        "operation": "b.lt #0x2c48418"
+      },
+      {
+        "rva": "0x2c4832c",
+        "operation": "adrp x8, #0x49b0000"
+      },
+      {
+        "rva": "0x2c48330",
+        "operation": "adrp x9, #0x4bd6000"
+      },
+      {
+        "rva": "0x2c48334",
+        "operation": "add x1, sp, #0x2c"
+      },
+      {
+        "rva": "0x2c48338",
+        "operation": "ldr x8, [x8, #8]"
+      },
+      {
+        "rva": "0x2c4833c",
+        "operation": "ldr x9, [x9, #0x5b8]"
+      },
+      {
+        "rva": "0x2c48340",
+        "operation": "ldr x8, [x8]"
+      },
+      {
+        "rva": "0x2c48344",
+        "operation": "ldr x0, [x8, #0x38]"
+      },
+      {
+        "rva": "0x2c48348",
+        "operation": "add x8, sp, #8"
+      },
+      {
+        "rva": "0x2c4834c",
+        "operation": "blr x9"
+      },
+      {
+        "rva": "0x2c48350",
+        "operation": "ldr x23, [sp, #8]"
+      },
+      {
+        "rva": "0x2c48354",
+        "operation": "cbz x23, #0x2c48450"
+      },
+      {
+        "rva": "0x2c48358",
+        "operation": "adrp x22, #0x4a4e000"
+      },
+      {
+        "rva": "0x2c4835c",
+        "operation": "mov w19, #0x8009"
+      },
+      {
+        "rva": "0x2c48360",
+        "operation": "movk w19, #0xed, lsl #16"
+      },
+      {
+        "rva": "0x2c48364",
+        "operation": "ldr w8, [x23, #0xc0]"
+      },
+      {
+        "rva": "0x2c48368",
+        "operation": "sub w0, w19, #4"
+      },
+      {
+        "rva": "0x2c4836c",
+        "operation": "add x1, sp, #8"
+      },
+      {
+        "rva": "0x2c48370",
+        "operation": "ldr x9, [x22, #0x9c0]"
+      },
+      {
+        "rva": "0x2c48374",
+        "operation": "str w8, [sp, #8]"
+      },
+      {
+        "rva": "0x2c48378",
+        "operation": "blr x9"
+      },
+      {
+        "rva": "0x2c4837c",
+        "operation": "ldr x8, [x20, #0x18]"
+      },
+      {
+        "rva": "0x2c48380",
+        "operation": "ldr x9, [x8, #0xb0]"
+      },
+      {
+        "rva": "0x2c48384",
+        "operation": "cbz x9, #0x2c48474"
+      },
+      {
+        "rva": "0x2c48388",
+        "operation": "ldr w10, [x9, #0xc]"
+      },
+      {
+        "rva": "0x2c4838c",
+        "operation": "ldr w11, [x8, #0xb8]"
+      },
+      {
+        "rva": "0x2c48390",
+        "operation": "cmp w10, w11"
+      },
+      {
+        "rva": "0x2c48394",
+        "operation": "b.ne #0x2c48474"
+      },
+      {
+        "rva": "0x2c48398",
+        "operation": "ldr x24, [x9, #0x218]"
+      },
+      {
+        "rva": "0x2c4839c",
+        "operation": "cbz x24, #0x2c48474"
+      },
+      {
+        "rva": "0x2c483a0",
+        "operation": "ldr w10, [x24, #0xc]"
+      },
+      {
+        "rva": "0x2c483a4",
+        "operation": "ldr w9, [x9, #0x220]"
+      },
+      {
+        "rva": "0x2c483a8",
+        "operation": "cmp w10, w9"
+      },
+      {
+        "rva": "0x2c483ac",
+        "operation": "b.ne #0x2c48474"
+      },
+      {
+        "rva": "0x2c483b0",
+        "operation": "ldr w9, [x24, #0x64]"
+      },
+      {
+        "rva": "0x2c483b4",
+        "operation": "tst w9, #0x7fff"
+      },
+      {
+        "rva": "0x2c483b8",
+        "operation": "b.eq #0x2c48474"
+      },
+      {
+        "rva": "0x2c483bc",
+        "operation": "mov x25, xzr"
+      },
+      {
+        "rva": "0x2c483c0",
+        "operation": "mov x26, xzr"
+      },
+      {
+        "rva": "0x2c483c4",
+        "operation": "ldr w21, [x23]"
+      },
+      {
+        "rva": "0x2c483c8",
+        "operation": "add x27, x24, #0x68"
+      },
+      {
+        "rva": "0x2c483cc",
+        "operation": "b #0x2c48404"
+      },
+      {
+        "rva": "0x2c483d0",
+        "operation": "add x0, x8, x25"
+      },
+      {
+        "rva": "0x2c483d4",
+        "operation": "add x1, sp, #8"
+      },
+      {
+        "rva": "0x2c483d8",
+        "operation": "mov w2, w21"
+      },
+      {
+        "rva": "0x2c483dc",
+        "operation": "mov w3, wzr"
+      },
+      {
+        "rva": "0x2c483e0",
+        "operation": "ldr x8, [x0]"
+      },
+      {
+        "rva": "0x2c483e4",
+        "operation": "ldr x8, [x8, #0x10]"
+      },
+      {
+        "rva": "0x2c483e8",
+        "operation": "blr x8"
+      },
+      {
+        "rva": "0x2c483ec",
+        "operation": "ldr w9, [x24, #0x64]"
+      },
+      {
+        "rva": "0x2c483f0",
+        "operation": "add x26, x26, #1"
+      },
+      {
+        "rva": "0x2c483f4",
+        "operation": "add x25, x25, #0x6c"
+      },
+      {
+        "rva": "0x2c483f8",
+        "operation": "and x8, x9, #0x7fff"
+      },
+      {
+        "rva": "0x2c483fc",
+        "operation": "cmp x26, x8"
+      },
+      {
+        "rva": "0x2c48400",
+        "operation": "b.hs #0x2c48470"
+      },
+      {
+        "rva": "0x2c48404",
+        "operation": "lsr w9, w9, #0x1e"
+      },
+      {
+        "rva": "0x2c48408",
+        "operation": "mov x8, x27"
+      },
+      {
+        "rva": "0x2c4840c",
+        "operation": "cbz w9, #0x2c483d0"
+      },
+      {
+        "rva": "0x2c48410",
+        "operation": "ldr x8, [x27]"
+      },
+      {
+        "rva": "0x2c48414",
+        "operation": "b #0x2c483d0"
+      },
+      {
+        "rva": "0x2c48418",
+        "operation": "ldr x9, [x20, #0x18]"
+      },
+      {
+        "rva": "0x2c4841c",
+        "operation": "ldr x8, [x9, #0xe0]"
+      },
+      {
+        "rva": "0x2c48420",
+        "operation": "cbz x8, #0x2c4843c"
+      },
+      {
+        "rva": "0x2c48424",
+        "operation": "ldr w10, [x8, #0xc]"
+      },
+      {
+        "rva": "0x2c48428",
+        "operation": "ldr w9, [x9, #0xe8]"
+      },
+      {
+        "rva": "0x2c4842c",
+        "operation": "cmp w10, w9"
+      },
+      {
+        "rva": "0x2c48430",
+        "operation": "b.ne #0x2c4843c"
+      },
+      {
+        "rva": "0x2c48434",
+        "operation": "ldr x23, [x8, #0x88]"
+      },
+      {
+        "rva": "0x2c48438",
+        "operation": "cbnz x23, #0x2c48358"
+      },
+      {
+        "rva": "0x2c4843c",
+        "operation": "adrp x8, #0x4a4e000"
+      },
+      {
+        "rva": "0x2c48440",
+        "operation": "mov w9, #0x8009"
+      },
+      {
+        "rva": "0x2c48444",
+        "operation": "movk w9, #0xed, lsl #16"
+      },
+      {
+        "rva": "0x2c48448",
+        "operation": "sub w0, w9, #5"
+      },
+      {
+        "rva": "0x2c4844c",
+        "operation": "b #0x2c48460"
+      },
+      {
+        "rva": "0x2c48450",
+        "operation": "adrp x8, #0x4a4e000"
+      },
+      {
+        "rva": "0x2c48454",
+        "operation": "mov w9, #0x8009"
+      },
+      {
+        "rva": "0x2c48458",
+        "operation": "movk w9, #0xed, lsl #16"
+      },
+      {
+        "rva": "0x2c4845c",
+        "operation": "add w0, w9, #0xd"
+      },
+      {
+        "rva": "0x2c48460",
+        "operation": "ldr x8, [x8, #0x9c8]"
+      },
+      {
+        "rva": "0x2c48464",
+        "operation": "blr x8"
+      },
+      {
+        "rva": "0x2c48468",
+        "operation": "mov w0, wzr"
+      },
+      {
+        "rva": "0x2c4846c",
+        "operation": "b #0x2c48888"
+      },
+      {
+        "rva": "0x2c48470",
+        "operation": "ldr x8, [x20, #0x18]"
+      },
+      {
+        "rva": "0x2c48474",
+        "operation": "ldr w9, [x20, #0x34]"
+      },
+      {
+        "rva": "0x2c48478",
+        "operation": "ldr w10, [sp, #8]"
+      },
+      {
+        "rva": "0x2c4847c",
+        "operation": "add w9, w10, w9"
+      },
+      {
+        "rva": "0x2c48480",
+        "operation": "ldrb w10, [x20, #0x10]"
+      },
+      {
+        "rva": "0x2c48484",
+        "operation": "str w9, [sp, #8]"
+      },
+      {
+        "rva": "0x2c48488",
+        "operation": "tbnz w10, #0, #0x2c484ac"
+      },
+      {
+        "rva": "0x2c4848c",
+        "operation": "ldrb w9, [x8, #0xa4]"
+      },
+      {
+        "rva": "0x2c48490",
+        "operation": "cbz w9, #0x2c484d8"
+      },
+      {
+        "rva": "0x2c48494",
+        "operation": "add x0, x8, #0x3c"
+      },
+      {
+        "rva": "0x2c48498",
+        "operation": "ldr x8, [x0]"
+      },
+      {
+        "rva": "0x2c4849c",
+        "operation": "ldr x8, [x8, #0x10]"
+      },
+      {
+        "rva": "0x2c484a0",
+        "operation": "blr x8"
+      },
+      {
+        "rva": "0x2c484a4",
+        "operation": "ldr x8, [x20, #0x18]"
+      },
+      {
+        "rva": "0x2c484a8",
+        "operation": "b #0x2c484dc"
+      },
+      {
+        "rva": "0x2c484ac",
+        "operation": "ldr x9, [x8, #0xb0]"
+      },
+      {
+        "rva": "0x2c484b0",
+        "operation": "sub w19, w19, #3"
+      },
+      {
+        "rva": "0x2c484b4",
+        "operation": "cbz x9, #0x2c48874"
+      },
+      {
+        "rva": "0x2c484b8",
+        "operation": "ldr w10, [x9, #0xc]"
+      },
+      {
+        "rva": "0x2c484bc",
+        "operation": "ldr w8, [x8, #0xb8]"
+      },
+      {
+        "rva": "0x2c484c0",
+        "operation": "cmp w10, w8"
+      },
+      {
+        "rva": "0x2c484c4",
+        "operation": "b.ne #0x2c48874"
+      },
+      {
+        "rva": "0x2c484c8",
+        "operation": "ldr x8, [x9, #0x170]"
+      },
+      {
+        "rva": "0x2c484cc",
+        "operation": "ldrb w8, [x8, #0x436]"
+      },
+      {
+        "rva": "0x2c484d0",
+        "operation": "cbnz w8, #0x2c48870"
+      },
+      {
+        "rva": "0x2c484d4",
+        "operation": "b #0x2c48874"
+      },
+      {
+        "rva": "0x2c484d8",
+        "operation": "ldr w0, [x8, #0x10]"
+      },
+      {
+        "rva": "0x2c484dc",
+        "operation": "ldr w21, [x23, #0x150]"
+      },
+      {
+        "rva": "0x2c484e0",
+        "operation": "cmp w21, #1"
+      },
+      {
+        "rva": "0x2c484e4",
+        "operation": "b.lt #0x2c48548"
+      },
+      {
+        "rva": "0x2c484e8",
+        "operation": "ldr x9, [x8, #0xb0]"
+      },
+      {
+        "rva": "0x2c484ec",
+        "operation": "cbz x9, #0x2c4856c"
+      },
+      {
+        "rva": "0x2c484f0",
+        "operation": "ldr w10, [x9, #0xc]"
+      },
+      {
+        "rva": "0x2c484f4",
+        "operation": "ldr w11, [x8, #0xb8]"
+      },
+      {
+        "rva": "0x2c484f8",
+        "operation": "cmp w10, w11"
+      },
+      {
+        "rva": "0x2c484fc",
+        "operation": "b.ne #0x2c4856c"
+      },
+      {
+        "rva": "0x2c48500",
+        "operation": "ldr x10, [x9, #0x188]"
+      },
+      {
+        "rva": "0x2c48504",
+        "operation": "cbz x10, #0x2c4856c"
+      },
+      {
+        "rva": "0x2c48508",
+        "operation": "ldr w11, [x10, #0xc]"
+      },
+      {
+        "rva": "0x2c4850c",
+        "operation": "ldr w9, [x9, #0x190]"
+      },
+      {
+        "rva": "0x2c48510",
+        "operation": "cmp w11, w9"
+      },
+      {
+        "rva": "0x2c48514",
+        "operation": "b.ne #0x2c4856c"
+      },
+      {
+        "rva": "0x2c48518",
+        "operation": "ldr x9, [x10, #0x78]"
+      },
+      {
+        "rva": "0x2c4851c",
+        "operation": "cbz x9, #0x2c487f4"
+      },
+      {
+        "rva": "0x2c48520",
+        "operation": "ldr w11, [x9, #0xc]"
+      },
+      {
+        "rva": "0x2c48524",
+        "operation": "ldr w10, [x10, #0x80]"
+      },
+      {
+        "rva": "0x2c48528",
+        "operation": "cmp w11, w10"
+      },
+      {
+        "rva": "0x2c4852c",
+        "operation": "b.ne #0x2c487f4"
+      },
+      {
+        "rva": "0x2c48530",
+        "operation": "adrp x8, #0x4bda000"
+      },
+      {
+        "rva": "0x2c48534",
+        "operation": "add x0, x9, #0x28"
+      },
+      {
+        "rva": "0x2c48538",
+        "operation": "ldr x8, [x8, #0xdb0]"
+      },
+      {
+        "rva": "0x2c4853c",
+        "operation": "blr x8"
+      },
+      {
+        "rva": "0x2c48540",
+        "operation": "ldr x8, [x20, #0x18]"
+      },
+      {
+        "rva": "0x2c48544",
+        "operation": "b #0x2c487f8"
+      },
+      {
+        "rva": "0x2c48548",
+        "operation": "ldrb w10, [x8, #0x36]"
+      },
+      {
+        "rva": "0x2c4854c",
+        "operation": "sub w9, w0, #1"
+      },
+      {
+        "rva": "0x2c48550",
+        "operation": "ldr w11, [x23, #0x154]"
+      },
+      {
+        "rva": "0x2c48554",
+        "operation": "bic w9, w9, w9, asr #31"
+      },
+      {
+        "rva": "0x2c48558",
+        "operation": "cmp w10, #0"
+      },
+      {
+        "rva": "0x2c4855c",
+        "operation": "ldr w10, [sp, #8]"
+      },
+      {
+        "rva": "0x2c48560",
+        "operation": "csel w9, w9, w0, eq"
+      },
+      {
+        "rva": "0x2c48564",
+        "operation": "madd w9, w9, w11, w10"
+      },
+      {
+        "rva": "0x2c48568",
+        "operation": "str w9, [sp, #8]"
+      },
+      {
+        "rva": "0x2c4856c",
+        "operation": "ldr x9, [x8, #0xb0]"
+      },
+      {
+        "rva": "0x2c48570",
+        "operation": "cbz x9, #0x2c48604"
+      },
+      {
+        "rva": "0x2c48574",
+        "operation": "ldr w10, [x9, #0xc]"
+      },
+      {
+        "rva": "0x2c48578",
+        "operation": "ldr w8, [x8, #0xb8]"
+      },
+      {
+        "rva": "0x2c4857c",
+        "operation": "cmp w10, w8"
+      },
+      {
+        "rva": "0x2c48580",
+        "operation": "b.ne #0x2c48604"
+      },
+      {
+        "rva": "0x2c48584",
+        "operation": "ldr x24, [x9, #0x218]"
+      },
+      {
+        "rva": "0x2c48588",
+        "operation": "cbz x24, #0x2c48604"
+      },
+      {
+        "rva": "0x2c4858c",
+        "operation": "ldr w8, [x24, #0xc]"
+      },
+      {
+        "rva": "0x2c48590",
+        "operation": "ldr w9, [x9, #0x220]"
+      },
+      {
+        "rva": "0x2c48594",
+        "operation": "cmp w8, w9"
+      },
+      {
+        "rva": "0x2c48598",
+        "operation": "b.ne #0x2c48604"
+      },
+      {
+        "rva": "0x2c4859c",
+        "operation": "ldr w8, [x24, #0x64]"
+      },
+      {
+        "rva": "0x2c485a0",
+        "operation": "tst w8, #0x7fff"
+      },
+      {
+        "rva": "0x2c485a4",
+        "operation": "b.eq #0x2c48604"
+      },
+      {
+        "rva": "0x2c485a8",
+        "operation": "mov x25, xzr"
+      },
+      {
+        "rva": "0x2c485ac",
+        "operation": "mov x26, xzr"
+      },
+      {
+        "rva": "0x2c485b0",
+        "operation": "ldr w21, [x23]"
+      },
+      {
+        "rva": "0x2c485b4",
+        "operation": "add x27, x24, #0x68"
+      },
+      {
+        "rva": "0x2c485b8",
+        "operation": "b #0x2c485f0"
+      },
+      {
+        "rva": "0x2c485bc",
+        "operation": "add x0, x8, x25"
+      },
+      {
+        "rva": "0x2c485c0",
+        "operation": "add x1, sp, #8"
+      },
+      {
+        "rva": "0x2c485c4",
+        "operation": "mov w2, w21"
+      },
+      {
+        "rva": "0x2c485c8",
+        "operation": "mov w3, #1"
+      },
+      {
+        "rva": "0x2c485cc",
+        "operation": "ldr x8, [x0]"
+      },
+      {
+        "rva": "0x2c485d0",
+        "operation": "ldr x8, [x8, #0x10]"
+      },
+      {
+        "rva": "0x2c485d4",
+        "operation": "blr x8"
+      },
+      {
+        "rva": "0x2c485d8",
+        "operation": "ldr w8, [x24, #0x64]"
+      },
+      {
+        "rva": "0x2c485dc",
+        "operation": "add x26, x26, #1"
+      },
+      {
+        "rva": "0x2c485e0",
+        "operation": "add x25, x25, #0x6c"
+      },
+      {
+        "rva": "0x2c485e4",
+        "operation": "and x9, x8, #0x7fff"
+      },
+      {
+        "rva": "0x2c485e8",
+        "operation": "cmp x26, x9"
+      },
+      {
+        "rva": "0x2c485ec",
+        "operation": "b.hs #0x2c48604"
+      },
+      {
+        "rva": "0x2c485f0",
+        "operation": "lsr w9, w8, #0x1e"
+      },
+      {
+        "rva": "0x2c485f4",
+        "operation": "mov x8, x27"
+      },
+      {
+        "rva": "0x2c485f8",
+        "operation": "cbz w9, #0x2c485bc"
+      },
+      {
+        "rva": "0x2c485fc",
+        "operation": "ldr x8, [x27]"
+      },
+      {
+        "rva": "0x2c48600",
+        "operation": "b #0x2c485bc"
+      },
+      {
+        "rva": "0x2c48604",
+        "operation": "ldr x8, [x22, #0x9c0]"
+      },
+      {
+        "rva": "0x2c48608",
+        "operation": "sub w0, w19, #2"
+      },
+      {
+        "rva": "0x2c4860c",
+        "operation": "add x1, sp, #8"
+      },
+      {
+        "rva": "0x2c48610",
+        "operation": "blr x8"
+      },
+      {
+        "rva": "0x2c48614",
+        "operation": "ldr x8, [x20, #0x18]"
+      },
+      {
+        "rva": "0x2c48618",
+        "operation": "ldr x9, [x8, #0xb0]"
+      },
+      {
+        "rva": "0x2c4861c",
+        "operation": "cbz x9, #0x2c486f0"
+      },
+      {
+        "rva": "0x2c48620",
+        "operation": "ldr w10, [x9, #0xc]"
+      },
+      {
+        "rva": "0x2c48624",
+        "operation": "ldr w11, [x8, #0xb8]"
+      },
+      {
+        "rva": "0x2c48628",
+        "operation": "cmp w10, w11"
+      },
+      {
+        "rva": "0x2c4862c",
+        "operation": "b.ne #0x2c486f0"
+      },
+      {
+        "rva": "0x2c48630",
+        "operation": "ldr w8, [x8, #0xa8]"
+      },
+      {
+        "rva": "0x2c48634",
+        "operation": "ldr x24, [x9, #0x188]"
+      },
+      {
+        "rva": "0x2c48638",
+        "operation": "sub w8, w8, #1"
+      },
+      {
+        "rva": "0x2c4863c",
+        "operation": "cmp w8, #3"
+      },
+      {
+        "rva": "0x2c48640",
+        "operation": "b.hi #0x2c48664"
+      },
+      {
+        "rva": "0x2c48644",
+        "operation": "adrp x8, #0x4ac4000"
+      },
+      {
+        "rva": "0x2c48648",
+        "operation": "ldr x0, [x24, #0x4b0]"
+      },
+      {
+        "rva": "0x2c4864c",
+        "operation": "mov w1, #1"
+      },
+      {
+        "rva": "0x2c48650",
+        "operation": "mov w2, wzr"
+      },
+      {
+        "rva": "0x2c48654",
+        "operation": "ldr x8, [x8, #0xb48]"
+      },
+      {
+        "rva": "0x2c48658",
+        "operation": "blr x8"
+      },
+      {
+        "rva": "0x2c4865c",
+        "operation": "mov w21, w0"
+      },
+      {
+        "rva": "0x2c48660",
+        "operation": "b #0x2c48668"
+      },
+      {
+        "rva": "0x2c48664",
+        "operation": "mov w21, wzr"
+      },
+      {
+        "rva": "0x2c48668",
+        "operation": "ldr x8, [x24, #0x4b0]"
+      },
+      {
+        "rva": "0x2c4866c",
+        "operation": "adrp x25, #0x4bda000"
+      },
+      {
+        "rva": "0x2c48670",
+        "operation": "add x0, x8, #0x74"
+      },
+      {
+        "rva": "0x2c48674",
+        "operation": "ldr x8, [x25, #0xdb0]"
+      },
+      {
+        "rva": "0x2c48678",
+        "operation": "blr x8"
+      },
+      {
+        "rva": "0x2c4867c",
+        "operation": "ldr w8, [x20, #0x30]"
+      },
+      {
+        "rva": "0x2c48680",
+        "operation": "sub w10, w21, w0"
+      },
+      {
+        "rva": "0x2c48684",
+        "operation": "ldr x9, [x24, #0x4b0]"
+      },
+      {
+        "rva": "0x2c48688",
+        "operation": "add w26, w8, w10"
+      },
+      {
+        "rva": "0x2c4868c",
+        "operation": "ldr x8, [x25, #0xdb0]"
+      },
+      {
+        "rva": "0x2c48690",
+        "operation": "add x0, x9, #0x6c"
+      },
+      {
+        "rva": "0x2c48694",
+        "operation": "blr x8"
+      },
+      {
+        "rva": "0x2c48698",
+        "operation": "ldr x8, [x24, #0x4b0]"
+      },
+      {
+        "rva": "0x2c4869c",
+        "operation": "mov w21, w0"
+      },
+      {
+        "rva": "0x2c486a0",
+        "operation": "add x0, x8, #0x74"
+      },
+      {
+        "rva": "0x2c486a4",
+        "operation": "ldr x8, [x25, #0xdb0]"
+      },
+      {
+        "rva": "0x2c486a8",
+        "operation": "blr x8"
+      },
+      {
+        "rva": "0x2c486ac",
+        "operation": "cmp w26, w21"
+      },
+      {
+        "rva": "0x2c486b0",
+        "operation": "ldrsw x9, [sp, #8]"
+      },
+      {
+        "rva": "0x2c486b4",
+        "operation": "ccmp w21, #0, #4, gt"
+      },
+      {
+        "rva": "0x2c486b8",
+        "operation": "mov w10, #0x2710"
+      },
+      {
+        "rva": "0x2c486bc",
+        "operation": "csel w8, w21, w26, gt"
+      },
+      {
+        "rva": "0x2c486c0",
+        "operation": "add w8, w0, w8"
+      },
+      {
+        "rva": "0x2c486c4",
+        "operation": "sub x8, x10, w8, sxtw"
+      },
+      {
+        "rva": "0x2c486c8",
+        "operation": "mul x8, x8, x9"
+      },
+      {
+        "rva": "0x2c486cc",
+        "operation": "mov x9, #0x594b"
+      },
+      {
+        "rva": "0x2c486d0",
+        "operation": "movk x9, #0x3886, lsl #16"
+      },
+      {
+        "rva": "0x2c486d4",
+        "operation": "movk x9, #0xc5d6, lsl #32"
+      },
+      {
+        "rva": "0x2c486d8",
+        "operation": "movk x9, #0x346d, lsl #48"
+      },
+      {
+        "rva": "0x2c486dc",
+        "operation": "smulh x8, x8, x9"
+      },
+      {
+        "rva": "0x2c486e0",
+        "operation": "lsr x9, x8, #0x3f"
+      },
+      {
+        "rva": "0x2c486e4",
+        "operation": "lsr x8, x8, #0xb"
+      },
+      {
+        "rva": "0x2c486e8",
+        "operation": "add w8, w8, w9"
+      },
+      {
+        "rva": "0x2c486ec",
+        "operation": "str w8, [sp, #8]"
+      },
+      {
+        "rva": "0x2c486f0",
+        "operation": "ldr w8, [sp, #8]"
+      },
+      {
+        "rva": "0x2c486f4",
+        "operation": "sub w0, w19, #1"
+      },
+      {
+        "rva": "0x2c486f8",
+        "operation": "ldr x9, [x22, #0x9c0]"
+      },
+      {
+        "rva": "0x2c486fc",
+        "operation": "add x1, sp, #8"
+      },
+      {
+        "rva": "0x2c48700",
+        "operation": "bic w8, w8, w8, asr #31"
+      },
+      {
+        "rva": "0x2c48704",
+        "operation": "str w8, [sp, #8]"
+      },
+      {
+        "rva": "0x2c48708",
+        "operation": "blr x9"
+      },
+      {
+        "rva": "0x2c4870c",
+        "operation": "ldr x8, [x20, #0x18]"
+      },
+      {
+        "rva": "0x2c48710",
+        "operation": "ldr w9, [x8, #0xa8]"
+      },
+      {
+        "rva": "0x2c48714",
+        "operation": "cbnz w9, #0x2c48844"
+      },
+      {
+        "rva": "0x2c48718",
+        "operation": "ldrb w21, [x23, #0x159]"
+      },
+      {
+        "rva": "0x2c4871c",
+        "operation": "cmp w21, #1"
+      },
+      {
+        "rva": "0x2c48720",
+        "operation": "b.eq #0x2c48844"
+      },
+      {
+        "rva": "0x2c48724",
+        "operation": "ldr x9, [x8, #0xb0]"
+      },
+      {
+        "rva": "0x2c48728",
+        "operation": "cbz x9, #0x2c4882c"
+      },
+      {
+        "rva": "0x2c4872c",
+        "operation": "ldr w10, [x9, #0xc]"
+      },
+      {
+        "rva": "0x2c48730",
+        "operation": "ldr w8, [x8, #0xb8]"
+      },
+      {
+        "rva": "0x2c48734",
+        "operation": "cmp w10, w8"
+      },
+      {
+        "rva": "0x2c48738",
+        "operation": "b.ne #0x2c4882c"
+      },
+      {
+        "rva": "0x2c4873c",
+        "operation": "ldr x8, [x9, #0x188]"
+      },
+      {
+        "rva": "0x2c48740",
+        "operation": "adrp x9, #0x4ac4000"
+      },
+      {
+        "rva": "0x2c48744",
+        "operation": "mov w1, #1"
+      },
+      {
+        "rva": "0x2c48748",
+        "operation": "mov w2, wzr"
+      },
+      {
+        "rva": "0x2c4874c",
+        "operation": "ldr w23, [sp, #8]"
+      },
+      {
+        "rva": "0x2c48750",
+        "operation": "ldr x0, [x8, #0x480]"
+      },
+      {
+        "rva": "0x2c48754",
+        "operation": "ldr x8, [x9, #0xb48]"
+      },
+      {
+        "rva": "0x2c48758",
+        "operation": "blr x8"
+      },
+      {
+        "rva": "0x2c4875c",
+        "operation": "cbz w21, #0x2c4877c"
+      },
+      {
+        "rva": "0x2c48760",
+        "operation": "mul w8, w0, w21"
+      },
+      {
+        "rva": "0x2c48764",
+        "operation": "mov w9, #0x851f"
+      },
+      {
+        "rva": "0x2c48768",
+        "operation": "movk w9, #0x51eb, lsl #16"
+      },
+      {
+        "rva": "0x2c4876c",
+        "operation": "smull x8, w8, w9"
+      },
+      {
+        "rva": "0x2c48770",
+        "operation": "lsr x9, x8, #0x3f"
+      },
+      {
+        "rva": "0x2c48774",
+        "operation": "asr x8, x8, #0x25"
+      },
+      {
+        "rva": "0x2c48778",
+        "operation": "add w0, w8, w9"
+      },
+      {
+        "rva": "0x2c4877c",
+        "operation": "mov w8, #0x2710"
+      },
+      {
+        "rva": "0x2c48780",
+        "operation": "ldr x10, [x20, #0x18]"
+      },
+      {
+        "rva": "0x2c48784",
+        "operation": "mul w9, w23, w8"
+      },
+      {
+        "rva": "0x2c48788",
+        "operation": "add w8, w0, w8"
+      },
+      {
+        "rva": "0x2c4878c",
+        "operation": "sdiv w8, w9, w8"
+      },
+      {
+        "rva": "0x2c48790",
+        "operation": "ldr x9, [x10, #0xb0]"
+      },
+      {
+        "rva": "0x2c48794",
+        "operation": "str w8, [sp, #8]"
+      },
+      {
+        "rva": "0x2c48798",
+        "operation": "cbz x9, #0x2c48824"
+      },
+      {
+        "rva": "0x2c4879c",
+        "operation": "ldr w11, [x9, #0xc]"
+      },
+      {
+        "rva": "0x2c487a0",
+        "operation": "ldr w10, [x10, #0xb8]"
+      },
+      {
+        "rva": "0x2c487a4",
+        "operation": "cmp w11, w10"
+      },
+      {
+        "rva": "0x2c487a8",
+        "operation": "b.ne #0x2c48824"
+      },
+      {
+        "rva": "0x2c487ac",
+        "operation": "ldr x21, [x9, #0x170]"
+      },
+      {
+        "rva": "0x2c487b0",
+        "operation": "cbz x21, #0x2c48824"
+      },
+      {
+        "rva": "0x2c487b4",
+        "operation": "ldr w10, [x21, #0xc]"
+      },
+      {
+        "rva": "0x2c487b8",
+        "operation": "ldr w9, [x9, #0x178]"
+      },
+      {
+        "rva": "0x2c487bc",
+        "operation": "cmp w10, w9"
+      },
+      {
+        "rva": "0x2c487c0",
+        "operation": "b.ne #0x2c48824"
+      },
+      {
+        "rva": "0x2c487c4",
+        "operation": "ldr x0, [x21, #0x3f0]"
+      },
+      {
+        "rva": "0x2c487c8",
+        "operation": "cbz x0, #0x2c48824"
+      },
+      {
+        "rva": "0x2c487cc",
+        "operation": "ldr w9, [x0, #0xc]"
+      },
+      {
+        "rva": "0x2c487d0",
+        "operation": "ldr w10, [x21, #0x3f8]"
+      },
+      {
+        "rva": "0x2c487d4",
+        "operation": "cmp w9, w10"
+      },
+      {
+        "rva": "0x2c487d8",
+        "operation": "b.ne #0x2c48824"
+      },
+      {
+        "rva": "0x2c487dc",
+        "operation": "adrp x8, #0x4ad2000"
+      },
+      {
+        "rva": "0x2c487e0",
+        "operation": "ldr x8, [x8, #0x918]"
+      },
+      {
+        "rva": "0x2c487e4",
+        "operation": "blr x8"
+      },
+      {
+        "rva": "0x2c487e8",
+        "operation": "tbz w0, #0, #0x2c48814"
+      },
+      {
+        "rva": "0x2c487ec",
+        "operation": "ldr w8, [sp, #8]"
+      },
+      {
+        "rva": "0x2c487f0",
+        "operation": "b #0x2c48824"
+      },
+      {
+        "rva": "0x2c487f4",
+        "operation": "mov w0, #1"
+      },
+      {
+        "rva": "0x2c487f8",
+        "operation": "sub w9, w0, #1"
+      },
+      {
+        "rva": "0x2c487fc",
+        "operation": "ldr w10, [x23, #0x154]"
+      },
+      {
+        "rva": "0x2c48800",
+        "operation": "cmp w9, w21"
+      },
+      {
+        "rva": "0x2c48804",
+        "operation": "ldr w11, [sp, #8]"
+      },
+      {
+        "rva": "0x2c48808",
+        "operation": "csel w9, w21, w9, gt"
+      },
+      {
+        "rva": "0x2c4880c",
+        "operation": "madd w9, w9, w10, w11"
+      },
+      {
+        "rva": "0x2c48810",
+        "operation": "b #0x2c48568"
+      },
+      {
+        "rva": "0x2c48814",
+        "operation": "ldr x8, [x21, #0x3f0]"
+      },
+      {
+        "rva": "0x2c48818",
+        "operation": "ldr w9, [sp, #8]"
+      },
+      {
+        "rva": "0x2c4881c",
+        "operation": "ldr w8, [x8, #0x28]"
+      },
+      {
+        "rva": "0x2c48820",
+        "operation": "sub w8, w9, w8"
+      },
+      {
+        "rva": "0x2c48824",
+        "operation": "bic w8, w8, w8, asr #31"
+      },
+      {
+        "rva": "0x2c48828",
+        "operation": "str w8, [sp, #8]"
+      },
+      {
+        "rva": "0x2c4882c",
+        "operation": "adrp x8, #0x4ac6000"
+      },
+      {
+        "rva": "0x2c48830",
+        "operation": "add x1, sp, #8"
+      },
+      {
+        "rva": "0x2c48834",
+        "operation": "mov x0, x20"
+      },
+      {
+        "rva": "0x2c48838",
+        "operation": "ldr x8, [x8, #0x250]"
+      },
+      {
+        "rva": "0x2c4883c",
+        "operation": "blr x8"
+      },
+      {
+        "rva": "0x2c48840",
+        "operation": "ldr x8, [x20, #0x18]"
+      },
+      {
+        "rva": "0x2c48844",
+        "operation": "ldr x9, [x8, #0xb0]"
+      },
+      {
+        "rva": "0x2c48848",
+        "operation": "cbz x9, #0x2c48874"
+      },
+      {
+        "rva": "0x2c4884c",
+        "operation": "ldr w10, [x9, #0xc]"
+      },
+      {
+        "rva": "0x2c48850",
+        "operation": "ldr w11, [x8, #0xb8]"
+      },
+      {
+        "rva": "0x2c48854",
+        "operation": "cmp w10, w11"
+      },
+      {
+        "rva": "0x2c48858",
+        "operation": "b.ne #0x2c48874"
+      },
+      {
+        "rva": "0x2c4885c",
+        "operation": "ldr x9, [x9, #0x170]"
+      },
+      {
+        "rva": "0x2c48860",
+        "operation": "ldrb w9, [x9, #0x436]"
+      },
+      {
+        "rva": "0x2c48864",
+        "operation": "cbz w9, #0x2c48874"
+      },
+      {
+        "rva": "0x2c48868",
+        "operation": "ldr w8, [x8, #0xa8]"
+      },
+      {
+        "rva": "0x2c4886c",
+        "operation": "cbz w8, #0x2c48874"
+      },
+      {
+        "rva": "0x2c48870",
+        "operation": "str wzr, [sp, #8]"
+      },
+      {
+        "rva": "0x2c48874",
+        "operation": "ldr x8, [x22, #0x9c0]"
+      },
+      {
+        "rva": "0x2c48878",
+        "operation": "add x1, sp, #8"
+      },
+      {
+        "rva": "0x2c4887c",
+        "operation": "mov w0, w19"
+      },
+      {
+        "rva": "0x2c48880",
+        "operation": "blr x8"
+      },
+      {
+        "rva": "0x2c48884",
+        "operation": "ldr w0, [sp, #8]"
+      },
+      {
+        "rva": "0x2c48888",
+        "operation": "ldp x20, x19, [sp, #0x70]"
+      },
+      {
+        "rva": "0x2c4888c",
+        "operation": "ldp x22, x21, [sp, #0x60]"
+      },
+      {
+        "rva": "0x2c48890",
+        "operation": "ldp x24, x23, [sp, #0x50]"
+      },
+      {
+        "rva": "0x2c48894",
+        "operation": "ldp x26, x25, [sp, #0x40]"
+      },
+      {
+        "rva": "0x2c48898",
+        "operation": "ldp x30, x27, [sp, #0x30]"
+      },
+      {
+        "rva": "0x2c4889c",
+        "operation": "add sp, sp, #0x80"
+      },
+      {
+        "rva": "0x2c488a0",
+        "operation": "ret "
+      }
+    ]
+  },
+  "emulation": {
+    "engine": "Unicorn ARM64 host-only",
+    "targetInvocations": 0,
+    "actual": [
+      "Complete2c48304 GetCD body and final clamp/return",
+      "Selected actual1088-byte ResSkillCfgInfo rows",
+      "Valid current-slot config handle/generation",
+      "Raw slot10 rank /36 flag /A4false path"
+    ],
+    "providers": [
+      "Logging callback records scalar only without mutation",
+      "Owner pointer absent skips actor buff callbacks and cooldown reduction properties",
+      "Nonbasic slot+a8=1 skips attack-speed/frame quantization"
+    ],
+    "fixtures": [
+      {
+        "skillId": 14210,
+        "rawSlotRank": 0,
+        "slot36": false,
+        "nativeCalculatedMs": 5000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 5000
+          },
+          {
+            "stageId": 15564807,
+            "value": 5000
+          },
+          {
+            "stageId": 15564808,
+            "value": 5000
+          },
+          {
+            "stageId": 15564809,
+            "value": 5000
+          }
+        ]
+      },
+      {
+        "skillId": 14210,
+        "rawSlotRank": 0,
+        "slot36": true,
+        "nativeCalculatedMs": 5000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 5000
+          },
+          {
+            "stageId": 15564807,
+            "value": 5000
+          },
+          {
+            "stageId": 15564808,
+            "value": 5000
+          },
+          {
+            "stageId": 15564809,
+            "value": 5000
+          }
+        ]
+      },
+      {
+        "skillId": 14210,
+        "rawSlotRank": 1,
+        "slot36": false,
+        "nativeCalculatedMs": 5000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 5000
+          },
+          {
+            "stageId": 15564807,
+            "value": 5000
+          },
+          {
+            "stageId": 15564808,
+            "value": 5000
+          },
+          {
+            "stageId": 15564809,
+            "value": 5000
+          }
+        ]
+      },
+      {
+        "skillId": 14210,
+        "rawSlotRank": 1,
+        "slot36": true,
+        "nativeCalculatedMs": 4800,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 5000
+          },
+          {
+            "stageId": 15564807,
+            "value": 4800
+          },
+          {
+            "stageId": 15564808,
+            "value": 4800
+          },
+          {
+            "stageId": 15564809,
+            "value": 4800
+          }
+        ]
+      },
+      {
+        "skillId": 14210,
+        "rawSlotRank": 2,
+        "slot36": false,
+        "nativeCalculatedMs": 4800,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 5000
+          },
+          {
+            "stageId": 15564807,
+            "value": 4800
+          },
+          {
+            "stageId": 15564808,
+            "value": 4800
+          },
+          {
+            "stageId": 15564809,
+            "value": 4800
+          }
+        ]
+      },
+      {
+        "skillId": 14210,
+        "rawSlotRank": 2,
+        "slot36": true,
+        "nativeCalculatedMs": 4600,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 5000
+          },
+          {
+            "stageId": 15564807,
+            "value": 4600
+          },
+          {
+            "stageId": 15564808,
+            "value": 4600
+          },
+          {
+            "stageId": 15564809,
+            "value": 4600
+          }
+        ]
+      },
+      {
+        "skillId": 14210,
+        "rawSlotRank": 3,
+        "slot36": false,
+        "nativeCalculatedMs": 4600,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 5000
+          },
+          {
+            "stageId": 15564807,
+            "value": 4600
+          },
+          {
+            "stageId": 15564808,
+            "value": 4600
+          },
+          {
+            "stageId": 15564809,
+            "value": 4600
+          }
+        ]
+      },
+      {
+        "skillId": 14210,
+        "rawSlotRank": 3,
+        "slot36": true,
+        "nativeCalculatedMs": 4400,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 5000
+          },
+          {
+            "stageId": 15564807,
+            "value": 4400
+          },
+          {
+            "stageId": 15564808,
+            "value": 4400
+          },
+          {
+            "stageId": 15564809,
+            "value": 4400
+          }
+        ]
+      },
+      {
+        "skillId": 14210,
+        "rawSlotRank": 4,
+        "slot36": false,
+        "nativeCalculatedMs": 4400,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 5000
+          },
+          {
+            "stageId": 15564807,
+            "value": 4400
+          },
+          {
+            "stageId": 15564808,
+            "value": 4400
+          },
+          {
+            "stageId": 15564809,
+            "value": 4400
+          }
+        ]
+      },
+      {
+        "skillId": 14210,
+        "rawSlotRank": 4,
+        "slot36": true,
+        "nativeCalculatedMs": 4200,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 5000
+          },
+          {
+            "stageId": 15564807,
+            "value": 4200
+          },
+          {
+            "stageId": 15564808,
+            "value": 4200
+          },
+          {
+            "stageId": 15564809,
+            "value": 4200
+          }
+        ]
+      },
+      {
+        "skillId": 14210,
+        "rawSlotRank": 5,
+        "slot36": false,
+        "nativeCalculatedMs": 4200,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 5000
+          },
+          {
+            "stageId": 15564807,
+            "value": 4200
+          },
+          {
+            "stageId": 15564808,
+            "value": 4200
+          },
+          {
+            "stageId": 15564809,
+            "value": 4200
+          }
+        ]
+      },
+      {
+        "skillId": 14210,
+        "rawSlotRank": 5,
+        "slot36": true,
+        "nativeCalculatedMs": 4000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 5000
+          },
+          {
+            "stageId": 15564807,
+            "value": 4000
+          },
+          {
+            "stageId": 15564808,
+            "value": 4000
+          },
+          {
+            "stageId": 15564809,
+            "value": 4000
+          }
+        ]
+      },
+      {
+        "skillId": 14210,
+        "rawSlotRank": 6,
+        "slot36": false,
+        "nativeCalculatedMs": 4000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 5000
+          },
+          {
+            "stageId": 15564807,
+            "value": 4000
+          },
+          {
+            "stageId": 15564808,
+            "value": 4000
+          },
+          {
+            "stageId": 15564809,
+            "value": 4000
+          }
+        ]
+      },
+      {
+        "skillId": 14210,
+        "rawSlotRank": 6,
+        "slot36": true,
+        "nativeCalculatedMs": 3800,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 5000
+          },
+          {
+            "stageId": 15564807,
+            "value": 3800
+          },
+          {
+            "stageId": 15564808,
+            "value": 3800
+          },
+          {
+            "stageId": 15564809,
+            "value": 3800
+          }
+        ]
+      },
+      {
+        "skillId": 14220,
+        "rawSlotRank": 0,
+        "slot36": false,
+        "nativeCalculatedMs": 10000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10000
+          },
+          {
+            "stageId": 15564808,
+            "value": 10000
+          },
+          {
+            "stageId": 15564809,
+            "value": 10000
+          }
+        ]
+      },
+      {
+        "skillId": 14220,
+        "rawSlotRank": 0,
+        "slot36": true,
+        "nativeCalculatedMs": 10000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10000
+          },
+          {
+            "stageId": 15564808,
+            "value": 10000
+          },
+          {
+            "stageId": 15564809,
+            "value": 10000
+          }
+        ]
+      },
+      {
+        "skillId": 14220,
+        "rawSlotRank": 1,
+        "slot36": false,
+        "nativeCalculatedMs": 10000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10000
+          },
+          {
+            "stageId": 15564808,
+            "value": 10000
+          },
+          {
+            "stageId": 15564809,
+            "value": 10000
+          }
+        ]
+      },
+      {
+        "skillId": 14220,
+        "rawSlotRank": 1,
+        "slot36": true,
+        "nativeCalculatedMs": 9600,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 9600
+          },
+          {
+            "stageId": 15564808,
+            "value": 9600
+          },
+          {
+            "stageId": 15564809,
+            "value": 9600
+          }
+        ]
+      },
+      {
+        "skillId": 14220,
+        "rawSlotRank": 2,
+        "slot36": false,
+        "nativeCalculatedMs": 9600,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 9600
+          },
+          {
+            "stageId": 15564808,
+            "value": 9600
+          },
+          {
+            "stageId": 15564809,
+            "value": 9600
+          }
+        ]
+      },
+      {
+        "skillId": 14220,
+        "rawSlotRank": 2,
+        "slot36": true,
+        "nativeCalculatedMs": 9200,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 9200
+          },
+          {
+            "stageId": 15564808,
+            "value": 9200
+          },
+          {
+            "stageId": 15564809,
+            "value": 9200
+          }
+        ]
+      },
+      {
+        "skillId": 14220,
+        "rawSlotRank": 3,
+        "slot36": false,
+        "nativeCalculatedMs": 9200,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 9200
+          },
+          {
+            "stageId": 15564808,
+            "value": 9200
+          },
+          {
+            "stageId": 15564809,
+            "value": 9200
+          }
+        ]
+      },
+      {
+        "skillId": 14220,
+        "rawSlotRank": 3,
+        "slot36": true,
+        "nativeCalculatedMs": 8800,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 8800
+          },
+          {
+            "stageId": 15564808,
+            "value": 8800
+          },
+          {
+            "stageId": 15564809,
+            "value": 8800
+          }
+        ]
+      },
+      {
+        "skillId": 14220,
+        "rawSlotRank": 4,
+        "slot36": false,
+        "nativeCalculatedMs": 8800,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 8800
+          },
+          {
+            "stageId": 15564808,
+            "value": 8800
+          },
+          {
+            "stageId": 15564809,
+            "value": 8800
+          }
+        ]
+      },
+      {
+        "skillId": 14220,
+        "rawSlotRank": 4,
+        "slot36": true,
+        "nativeCalculatedMs": 8400,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 8400
+          },
+          {
+            "stageId": 15564808,
+            "value": 8400
+          },
+          {
+            "stageId": 15564809,
+            "value": 8400
+          }
+        ]
+      },
+      {
+        "skillId": 14220,
+        "rawSlotRank": 5,
+        "slot36": false,
+        "nativeCalculatedMs": 8400,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 8400
+          },
+          {
+            "stageId": 15564808,
+            "value": 8400
+          },
+          {
+            "stageId": 15564809,
+            "value": 8400
+          }
+        ]
+      },
+      {
+        "skillId": 14220,
+        "rawSlotRank": 5,
+        "slot36": true,
+        "nativeCalculatedMs": 8000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 8000
+          },
+          {
+            "stageId": 15564808,
+            "value": 8000
+          },
+          {
+            "stageId": 15564809,
+            "value": 8000
+          }
+        ]
+      },
+      {
+        "skillId": 14220,
+        "rawSlotRank": 6,
+        "slot36": false,
+        "nativeCalculatedMs": 8000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 8000
+          },
+          {
+            "stageId": 15564808,
+            "value": 8000
+          },
+          {
+            "stageId": 15564809,
+            "value": 8000
+          }
+        ]
+      },
+      {
+        "skillId": 14220,
+        "rawSlotRank": 6,
+        "slot36": true,
+        "nativeCalculatedMs": 7600,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 7600
+          },
+          {
+            "stageId": 15564808,
+            "value": 7600
+          },
+          {
+            "stageId": 15564809,
+            "value": 7600
+          }
+        ]
+      },
+      {
+        "skillId": 14230,
+        "rawSlotRank": 0,
+        "slot36": false,
+        "nativeCalculatedMs": 25000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 25000
+          },
+          {
+            "stageId": 15564807,
+            "value": 25000
+          },
+          {
+            "stageId": 15564808,
+            "value": 25000
+          },
+          {
+            "stageId": 15564809,
+            "value": 25000
+          }
+        ]
+      },
+      {
+        "skillId": 14230,
+        "rawSlotRank": 0,
+        "slot36": true,
+        "nativeCalculatedMs": 25000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 25000
+          },
+          {
+            "stageId": 15564807,
+            "value": 25000
+          },
+          {
+            "stageId": 15564808,
+            "value": 25000
+          },
+          {
+            "stageId": 15564809,
+            "value": 25000
+          }
+        ]
+      },
+      {
+        "skillId": 14230,
+        "rawSlotRank": 1,
+        "slot36": false,
+        "nativeCalculatedMs": 25000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 25000
+          },
+          {
+            "stageId": 15564807,
+            "value": 25000
+          },
+          {
+            "stageId": 15564808,
+            "value": 25000
+          },
+          {
+            "stageId": 15564809,
+            "value": 25000
+          }
+        ]
+      },
+      {
+        "skillId": 14230,
+        "rawSlotRank": 1,
+        "slot36": true,
+        "nativeCalculatedMs": 22500,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 25000
+          },
+          {
+            "stageId": 15564807,
+            "value": 22500
+          },
+          {
+            "stageId": 15564808,
+            "value": 22500
+          },
+          {
+            "stageId": 15564809,
+            "value": 22500
+          }
+        ]
+      },
+      {
+        "skillId": 14230,
+        "rawSlotRank": 2,
+        "slot36": false,
+        "nativeCalculatedMs": 22500,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 25000
+          },
+          {
+            "stageId": 15564807,
+            "value": 22500
+          },
+          {
+            "stageId": 15564808,
+            "value": 22500
+          },
+          {
+            "stageId": 15564809,
+            "value": 22500
+          }
+        ]
+      },
+      {
+        "skillId": 14230,
+        "rawSlotRank": 2,
+        "slot36": true,
+        "nativeCalculatedMs": 20000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 25000
+          },
+          {
+            "stageId": 15564807,
+            "value": 20000
+          },
+          {
+            "stageId": 15564808,
+            "value": 20000
+          },
+          {
+            "stageId": 15564809,
+            "value": 20000
+          }
+        ]
+      },
+      {
+        "skillId": 14230,
+        "rawSlotRank": 3,
+        "slot36": false,
+        "nativeCalculatedMs": 20000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 25000
+          },
+          {
+            "stageId": 15564807,
+            "value": 20000
+          },
+          {
+            "stageId": 15564808,
+            "value": 20000
+          },
+          {
+            "stageId": 15564809,
+            "value": 20000
+          }
+        ]
+      },
+      {
+        "skillId": 14230,
+        "rawSlotRank": 3,
+        "slot36": true,
+        "nativeCalculatedMs": 17500,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 25000
+          },
+          {
+            "stageId": 15564807,
+            "value": 17500
+          },
+          {
+            "stageId": 15564808,
+            "value": 17500
+          },
+          {
+            "stageId": 15564809,
+            "value": 17500
+          }
+        ]
+      },
+      {
+        "skillId": 14230,
+        "rawSlotRank": 4,
+        "slot36": false,
+        "nativeCalculatedMs": 17500,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 25000
+          },
+          {
+            "stageId": 15564807,
+            "value": 17500
+          },
+          {
+            "stageId": 15564808,
+            "value": 17500
+          },
+          {
+            "stageId": 15564809,
+            "value": 17500
+          }
+        ]
+      },
+      {
+        "skillId": 14230,
+        "rawSlotRank": 4,
+        "slot36": true,
+        "nativeCalculatedMs": 15000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 25000
+          },
+          {
+            "stageId": 15564807,
+            "value": 15000
+          },
+          {
+            "stageId": 15564808,
+            "value": 15000
+          },
+          {
+            "stageId": 15564809,
+            "value": 15000
+          }
+        ]
+      },
+      {
+        "skillId": 14230,
+        "rawSlotRank": 5,
+        "slot36": false,
+        "nativeCalculatedMs": 15000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 25000
+          },
+          {
+            "stageId": 15564807,
+            "value": 15000
+          },
+          {
+            "stageId": 15564808,
+            "value": 15000
+          },
+          {
+            "stageId": 15564809,
+            "value": 15000
+          }
+        ]
+      },
+      {
+        "skillId": 14230,
+        "rawSlotRank": 5,
+        "slot36": true,
+        "nativeCalculatedMs": 12500,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 25000
+          },
+          {
+            "stageId": 15564807,
+            "value": 12500
+          },
+          {
+            "stageId": 15564808,
+            "value": 12500
+          },
+          {
+            "stageId": 15564809,
+            "value": 12500
+          }
+        ]
+      },
+      {
+        "skillId": 14230,
+        "rawSlotRank": 6,
+        "slot36": false,
+        "nativeCalculatedMs": 12500,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 25000
+          },
+          {
+            "stageId": 15564807,
+            "value": 12500
+          },
+          {
+            "stageId": 15564808,
+            "value": 12500
+          },
+          {
+            "stageId": 15564809,
+            "value": 12500
+          }
+        ]
+      },
+      {
+        "skillId": 14230,
+        "rawSlotRank": 6,
+        "slot36": true,
+        "nativeCalculatedMs": 10000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 25000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10000
+          },
+          {
+            "stageId": 15564808,
+            "value": 10000
+          },
+          {
+            "stageId": 15564809,
+            "value": 10000
+          }
+        ]
+      },
+      {
+        "skillId": 16610,
+        "rawSlotRank": 0,
+        "slot36": false,
+        "nativeCalculatedMs": 8000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 8000
+          },
+          {
+            "stageId": 15564807,
+            "value": 8000
+          },
+          {
+            "stageId": 15564808,
+            "value": 8000
+          },
+          {
+            "stageId": 15564809,
+            "value": 8000
+          }
+        ]
+      },
+      {
+        "skillId": 16610,
+        "rawSlotRank": 0,
+        "slot36": true,
+        "nativeCalculatedMs": 8000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 8000
+          },
+          {
+            "stageId": 15564807,
+            "value": 8000
+          },
+          {
+            "stageId": 15564808,
+            "value": 8000
+          },
+          {
+            "stageId": 15564809,
+            "value": 8000
+          }
+        ]
+      },
+      {
+        "skillId": 16610,
+        "rawSlotRank": 1,
+        "slot36": false,
+        "nativeCalculatedMs": 8000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 8000
+          },
+          {
+            "stageId": 15564807,
+            "value": 8000
+          },
+          {
+            "stageId": 15564808,
+            "value": 8000
+          },
+          {
+            "stageId": 15564809,
+            "value": 8000
+          }
+        ]
+      },
+      {
+        "skillId": 16610,
+        "rawSlotRank": 1,
+        "slot36": true,
+        "nativeCalculatedMs": 7400,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 8000
+          },
+          {
+            "stageId": 15564807,
+            "value": 7400
+          },
+          {
+            "stageId": 15564808,
+            "value": 7400
+          },
+          {
+            "stageId": 15564809,
+            "value": 7400
+          }
+        ]
+      },
+      {
+        "skillId": 16610,
+        "rawSlotRank": 2,
+        "slot36": false,
+        "nativeCalculatedMs": 7400,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 8000
+          },
+          {
+            "stageId": 15564807,
+            "value": 7400
+          },
+          {
+            "stageId": 15564808,
+            "value": 7400
+          },
+          {
+            "stageId": 15564809,
+            "value": 7400
+          }
+        ]
+      },
+      {
+        "skillId": 16610,
+        "rawSlotRank": 2,
+        "slot36": true,
+        "nativeCalculatedMs": 6800,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 8000
+          },
+          {
+            "stageId": 15564807,
+            "value": 6800
+          },
+          {
+            "stageId": 15564808,
+            "value": 6800
+          },
+          {
+            "stageId": 15564809,
+            "value": 6800
+          }
+        ]
+      },
+      {
+        "skillId": 16610,
+        "rawSlotRank": 3,
+        "slot36": false,
+        "nativeCalculatedMs": 6800,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 8000
+          },
+          {
+            "stageId": 15564807,
+            "value": 6800
+          },
+          {
+            "stageId": 15564808,
+            "value": 6800
+          },
+          {
+            "stageId": 15564809,
+            "value": 6800
+          }
+        ]
+      },
+      {
+        "skillId": 16610,
+        "rawSlotRank": 3,
+        "slot36": true,
+        "nativeCalculatedMs": 6200,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 8000
+          },
+          {
+            "stageId": 15564807,
+            "value": 6200
+          },
+          {
+            "stageId": 15564808,
+            "value": 6200
+          },
+          {
+            "stageId": 15564809,
+            "value": 6200
+          }
+        ]
+      },
+      {
+        "skillId": 16610,
+        "rawSlotRank": 4,
+        "slot36": false,
+        "nativeCalculatedMs": 6200,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 8000
+          },
+          {
+            "stageId": 15564807,
+            "value": 6200
+          },
+          {
+            "stageId": 15564808,
+            "value": 6200
+          },
+          {
+            "stageId": 15564809,
+            "value": 6200
+          }
+        ]
+      },
+      {
+        "skillId": 16610,
+        "rawSlotRank": 4,
+        "slot36": true,
+        "nativeCalculatedMs": 5600,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 8000
+          },
+          {
+            "stageId": 15564807,
+            "value": 5600
+          },
+          {
+            "stageId": 15564808,
+            "value": 5600
+          },
+          {
+            "stageId": 15564809,
+            "value": 5600
+          }
+        ]
+      },
+      {
+        "skillId": 16610,
+        "rawSlotRank": 5,
+        "slot36": false,
+        "nativeCalculatedMs": 5600,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 8000
+          },
+          {
+            "stageId": 15564807,
+            "value": 5600
+          },
+          {
+            "stageId": 15564808,
+            "value": 5600
+          },
+          {
+            "stageId": 15564809,
+            "value": 5600
+          }
+        ]
+      },
+      {
+        "skillId": 16610,
+        "rawSlotRank": 5,
+        "slot36": true,
+        "nativeCalculatedMs": 5000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 8000
+          },
+          {
+            "stageId": 15564807,
+            "value": 5000
+          },
+          {
+            "stageId": 15564808,
+            "value": 5000
+          },
+          {
+            "stageId": 15564809,
+            "value": 5000
+          }
+        ]
+      },
+      {
+        "skillId": 16610,
+        "rawSlotRank": 6,
+        "slot36": false,
+        "nativeCalculatedMs": 5000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 8000
+          },
+          {
+            "stageId": 15564807,
+            "value": 5000
+          },
+          {
+            "stageId": 15564808,
+            "value": 5000
+          },
+          {
+            "stageId": 15564809,
+            "value": 5000
+          }
+        ]
+      },
+      {
+        "skillId": 16610,
+        "rawSlotRank": 6,
+        "slot36": true,
+        "nativeCalculatedMs": 4400,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 8000
+          },
+          {
+            "stageId": 15564807,
+            "value": 4400
+          },
+          {
+            "stageId": 15564808,
+            "value": 4400
+          },
+          {
+            "stageId": 15564809,
+            "value": 4400
+          }
+        ]
+      },
+      {
+        "skillId": 16620,
+        "rawSlotRank": 0,
+        "slot36": false,
+        "nativeCalculatedMs": 12000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 12000
+          },
+          {
+            "stageId": 15564807,
+            "value": 12000
+          },
+          {
+            "stageId": 15564808,
+            "value": 12000
+          },
+          {
+            "stageId": 15564809,
+            "value": 12000
+          }
+        ]
+      },
+      {
+        "skillId": 16620,
+        "rawSlotRank": 0,
+        "slot36": true,
+        "nativeCalculatedMs": 12000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 12000
+          },
+          {
+            "stageId": 15564807,
+            "value": 12000
+          },
+          {
+            "stageId": 15564808,
+            "value": 12000
+          },
+          {
+            "stageId": 15564809,
+            "value": 12000
+          }
+        ]
+      },
+      {
+        "skillId": 16620,
+        "rawSlotRank": 1,
+        "slot36": false,
+        "nativeCalculatedMs": 12000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 12000
+          },
+          {
+            "stageId": 15564807,
+            "value": 12000
+          },
+          {
+            "stageId": 15564808,
+            "value": 12000
+          },
+          {
+            "stageId": 15564809,
+            "value": 12000
+          }
+        ]
+      },
+      {
+        "skillId": 16620,
+        "rawSlotRank": 1,
+        "slot36": true,
+        "nativeCalculatedMs": 11400,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 12000
+          },
+          {
+            "stageId": 15564807,
+            "value": 11400
+          },
+          {
+            "stageId": 15564808,
+            "value": 11400
+          },
+          {
+            "stageId": 15564809,
+            "value": 11400
+          }
+        ]
+      },
+      {
+        "skillId": 16620,
+        "rawSlotRank": 2,
+        "slot36": false,
+        "nativeCalculatedMs": 11400,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 12000
+          },
+          {
+            "stageId": 15564807,
+            "value": 11400
+          },
+          {
+            "stageId": 15564808,
+            "value": 11400
+          },
+          {
+            "stageId": 15564809,
+            "value": 11400
+          }
+        ]
+      },
+      {
+        "skillId": 16620,
+        "rawSlotRank": 2,
+        "slot36": true,
+        "nativeCalculatedMs": 10800,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 12000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10800
+          },
+          {
+            "stageId": 15564808,
+            "value": 10800
+          },
+          {
+            "stageId": 15564809,
+            "value": 10800
+          }
+        ]
+      },
+      {
+        "skillId": 16620,
+        "rawSlotRank": 3,
+        "slot36": false,
+        "nativeCalculatedMs": 10800,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 12000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10800
+          },
+          {
+            "stageId": 15564808,
+            "value": 10800
+          },
+          {
+            "stageId": 15564809,
+            "value": 10800
+          }
+        ]
+      },
+      {
+        "skillId": 16620,
+        "rawSlotRank": 3,
+        "slot36": true,
+        "nativeCalculatedMs": 10200,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 12000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10200
+          },
+          {
+            "stageId": 15564808,
+            "value": 10200
+          },
+          {
+            "stageId": 15564809,
+            "value": 10200
+          }
+        ]
+      },
+      {
+        "skillId": 16620,
+        "rawSlotRank": 4,
+        "slot36": false,
+        "nativeCalculatedMs": 10200,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 12000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10200
+          },
+          {
+            "stageId": 15564808,
+            "value": 10200
+          },
+          {
+            "stageId": 15564809,
+            "value": 10200
+          }
+        ]
+      },
+      {
+        "skillId": 16620,
+        "rawSlotRank": 4,
+        "slot36": true,
+        "nativeCalculatedMs": 9600,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 12000
+          },
+          {
+            "stageId": 15564807,
+            "value": 9600
+          },
+          {
+            "stageId": 15564808,
+            "value": 9600
+          },
+          {
+            "stageId": 15564809,
+            "value": 9600
+          }
+        ]
+      },
+      {
+        "skillId": 16620,
+        "rawSlotRank": 5,
+        "slot36": false,
+        "nativeCalculatedMs": 9600,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 12000
+          },
+          {
+            "stageId": 15564807,
+            "value": 9600
+          },
+          {
+            "stageId": 15564808,
+            "value": 9600
+          },
+          {
+            "stageId": 15564809,
+            "value": 9600
+          }
+        ]
+      },
+      {
+        "skillId": 16620,
+        "rawSlotRank": 5,
+        "slot36": true,
+        "nativeCalculatedMs": 9000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 12000
+          },
+          {
+            "stageId": 15564807,
+            "value": 9000
+          },
+          {
+            "stageId": 15564808,
+            "value": 9000
+          },
+          {
+            "stageId": 15564809,
+            "value": 9000
+          }
+        ]
+      },
+      {
+        "skillId": 16620,
+        "rawSlotRank": 6,
+        "slot36": false,
+        "nativeCalculatedMs": 9000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 12000
+          },
+          {
+            "stageId": 15564807,
+            "value": 9000
+          },
+          {
+            "stageId": 15564808,
+            "value": 9000
+          },
+          {
+            "stageId": 15564809,
+            "value": 9000
+          }
+        ]
+      },
+      {
+        "skillId": 16620,
+        "rawSlotRank": 6,
+        "slot36": true,
+        "nativeCalculatedMs": 8400,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 12000
+          },
+          {
+            "stageId": 15564807,
+            "value": 8400
+          },
+          {
+            "stageId": 15564808,
+            "value": 8400
+          },
+          {
+            "stageId": 15564809,
+            "value": 8400
+          }
+        ]
+      },
+      {
+        "skillId": 16630,
+        "rawSlotRank": 0,
+        "slot36": false,
+        "nativeCalculatedMs": 42000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 42000
+          },
+          {
+            "stageId": 15564807,
+            "value": 42000
+          },
+          {
+            "stageId": 15564808,
+            "value": 42000
+          },
+          {
+            "stageId": 15564809,
+            "value": 42000
+          }
+        ]
+      },
+      {
+        "skillId": 16630,
+        "rawSlotRank": 0,
+        "slot36": true,
+        "nativeCalculatedMs": 42000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 42000
+          },
+          {
+            "stageId": 15564807,
+            "value": 42000
+          },
+          {
+            "stageId": 15564808,
+            "value": 42000
+          },
+          {
+            "stageId": 15564809,
+            "value": 42000
+          }
+        ]
+      },
+      {
+        "skillId": 16630,
+        "rawSlotRank": 1,
+        "slot36": false,
+        "nativeCalculatedMs": 42000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 42000
+          },
+          {
+            "stageId": 15564807,
+            "value": 42000
+          },
+          {
+            "stageId": 15564808,
+            "value": 42000
+          },
+          {
+            "stageId": 15564809,
+            "value": 42000
+          }
+        ]
+      },
+      {
+        "skillId": 16630,
+        "rawSlotRank": 1,
+        "slot36": true,
+        "nativeCalculatedMs": 35000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 42000
+          },
+          {
+            "stageId": 15564807,
+            "value": 35000
+          },
+          {
+            "stageId": 15564808,
+            "value": 35000
+          },
+          {
+            "stageId": 15564809,
+            "value": 35000
+          }
+        ]
+      },
+      {
+        "skillId": 16630,
+        "rawSlotRank": 2,
+        "slot36": false,
+        "nativeCalculatedMs": 35000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 42000
+          },
+          {
+            "stageId": 15564807,
+            "value": 35000
+          },
+          {
+            "stageId": 15564808,
+            "value": 35000
+          },
+          {
+            "stageId": 15564809,
+            "value": 35000
+          }
+        ]
+      },
+      {
+        "skillId": 16630,
+        "rawSlotRank": 2,
+        "slot36": true,
+        "nativeCalculatedMs": 28000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 42000
+          },
+          {
+            "stageId": 15564807,
+            "value": 28000
+          },
+          {
+            "stageId": 15564808,
+            "value": 28000
+          },
+          {
+            "stageId": 15564809,
+            "value": 28000
+          }
+        ]
+      },
+      {
+        "skillId": 16630,
+        "rawSlotRank": 3,
+        "slot36": false,
+        "nativeCalculatedMs": 28000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 42000
+          },
+          {
+            "stageId": 15564807,
+            "value": 28000
+          },
+          {
+            "stageId": 15564808,
+            "value": 28000
+          },
+          {
+            "stageId": 15564809,
+            "value": 28000
+          }
+        ]
+      },
+      {
+        "skillId": 16630,
+        "rawSlotRank": 3,
+        "slot36": true,
+        "nativeCalculatedMs": 21000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 42000
+          },
+          {
+            "stageId": 15564807,
+            "value": 21000
+          },
+          {
+            "stageId": 15564808,
+            "value": 21000
+          },
+          {
+            "stageId": 15564809,
+            "value": 21000
+          }
+        ]
+      },
+      {
+        "skillId": 16630,
+        "rawSlotRank": 4,
+        "slot36": false,
+        "nativeCalculatedMs": 21000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 42000
+          },
+          {
+            "stageId": 15564807,
+            "value": 21000
+          },
+          {
+            "stageId": 15564808,
+            "value": 21000
+          },
+          {
+            "stageId": 15564809,
+            "value": 21000
+          }
+        ]
+      },
+      {
+        "skillId": 16630,
+        "rawSlotRank": 4,
+        "slot36": true,
+        "nativeCalculatedMs": 14000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 42000
+          },
+          {
+            "stageId": 15564807,
+            "value": 14000
+          },
+          {
+            "stageId": 15564808,
+            "value": 14000
+          },
+          {
+            "stageId": 15564809,
+            "value": 14000
+          }
+        ]
+      },
+      {
+        "skillId": 16630,
+        "rawSlotRank": 5,
+        "slot36": false,
+        "nativeCalculatedMs": 14000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 42000
+          },
+          {
+            "stageId": 15564807,
+            "value": 14000
+          },
+          {
+            "stageId": 15564808,
+            "value": 14000
+          },
+          {
+            "stageId": 15564809,
+            "value": 14000
+          }
+        ]
+      },
+      {
+        "skillId": 16630,
+        "rawSlotRank": 5,
+        "slot36": true,
+        "nativeCalculatedMs": 7000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 42000
+          },
+          {
+            "stageId": 15564807,
+            "value": 7000
+          },
+          {
+            "stageId": 15564808,
+            "value": 7000
+          },
+          {
+            "stageId": 15564809,
+            "value": 7000
+          }
+        ]
+      },
+      {
+        "skillId": 16630,
+        "rawSlotRank": 6,
+        "slot36": false,
+        "nativeCalculatedMs": 7000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 42000
+          },
+          {
+            "stageId": 15564807,
+            "value": 7000
+          },
+          {
+            "stageId": 15564808,
+            "value": 7000
+          },
+          {
+            "stageId": 15564809,
+            "value": 7000
+          }
+        ]
+      },
+      {
+        "skillId": 16630,
+        "rawSlotRank": 6,
+        "slot36": true,
+        "nativeCalculatedMs": 0,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 42000
+          },
+          {
+            "stageId": 15564807,
+            "value": 0
+          },
+          {
+            "stageId": 15564808,
+            "value": 0
+          },
+          {
+            "stageId": 15564809,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "skillId": 16910,
+        "rawSlotRank": 0,
+        "slot36": false,
+        "nativeCalculatedMs": 10000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10000
+          },
+          {
+            "stageId": 15564808,
+            "value": 10000
+          },
+          {
+            "stageId": 15564809,
+            "value": 10000
+          }
+        ]
+      },
+      {
+        "skillId": 16910,
+        "rawSlotRank": 0,
+        "slot36": true,
+        "nativeCalculatedMs": 10000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10000
+          },
+          {
+            "stageId": 15564808,
+            "value": 10000
+          },
+          {
+            "stageId": 15564809,
+            "value": 10000
+          }
+        ]
+      },
+      {
+        "skillId": 16910,
+        "rawSlotRank": 1,
+        "slot36": false,
+        "nativeCalculatedMs": 10000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10000
+          },
+          {
+            "stageId": 15564808,
+            "value": 10000
+          },
+          {
+            "stageId": 15564809,
+            "value": 10000
+          }
+        ]
+      },
+      {
+        "skillId": 16910,
+        "rawSlotRank": 1,
+        "slot36": true,
+        "nativeCalculatedMs": 10000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10000
+          },
+          {
+            "stageId": 15564808,
+            "value": 10000
+          },
+          {
+            "stageId": 15564809,
+            "value": 10000
+          }
+        ]
+      },
+      {
+        "skillId": 16910,
+        "rawSlotRank": 2,
+        "slot36": false,
+        "nativeCalculatedMs": 10000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10000
+          },
+          {
+            "stageId": 15564808,
+            "value": 10000
+          },
+          {
+            "stageId": 15564809,
+            "value": 10000
+          }
+        ]
+      },
+      {
+        "skillId": 16910,
+        "rawSlotRank": 2,
+        "slot36": true,
+        "nativeCalculatedMs": 10000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10000
+          },
+          {
+            "stageId": 15564808,
+            "value": 10000
+          },
+          {
+            "stageId": 15564809,
+            "value": 10000
+          }
+        ]
+      },
+      {
+        "skillId": 16910,
+        "rawSlotRank": 3,
+        "slot36": false,
+        "nativeCalculatedMs": 10000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10000
+          },
+          {
+            "stageId": 15564808,
+            "value": 10000
+          },
+          {
+            "stageId": 15564809,
+            "value": 10000
+          }
+        ]
+      },
+      {
+        "skillId": 16910,
+        "rawSlotRank": 3,
+        "slot36": true,
+        "nativeCalculatedMs": 10000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10000
+          },
+          {
+            "stageId": 15564808,
+            "value": 10000
+          },
+          {
+            "stageId": 15564809,
+            "value": 10000
+          }
+        ]
+      },
+      {
+        "skillId": 16910,
+        "rawSlotRank": 4,
+        "slot36": false,
+        "nativeCalculatedMs": 10000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10000
+          },
+          {
+            "stageId": 15564808,
+            "value": 10000
+          },
+          {
+            "stageId": 15564809,
+            "value": 10000
+          }
+        ]
+      },
+      {
+        "skillId": 16910,
+        "rawSlotRank": 4,
+        "slot36": true,
+        "nativeCalculatedMs": 10000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10000
+          },
+          {
+            "stageId": 15564808,
+            "value": 10000
+          },
+          {
+            "stageId": 15564809,
+            "value": 10000
+          }
+        ]
+      },
+      {
+        "skillId": 16910,
+        "rawSlotRank": 5,
+        "slot36": false,
+        "nativeCalculatedMs": 10000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10000
+          },
+          {
+            "stageId": 15564808,
+            "value": 10000
+          },
+          {
+            "stageId": 15564809,
+            "value": 10000
+          }
+        ]
+      },
+      {
+        "skillId": 16910,
+        "rawSlotRank": 5,
+        "slot36": true,
+        "nativeCalculatedMs": 10000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10000
+          },
+          {
+            "stageId": 15564808,
+            "value": 10000
+          },
+          {
+            "stageId": 15564809,
+            "value": 10000
+          }
+        ]
+      },
+      {
+        "skillId": 16910,
+        "rawSlotRank": 6,
+        "slot36": false,
+        "nativeCalculatedMs": 10000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10000
+          },
+          {
+            "stageId": 15564808,
+            "value": 10000
+          },
+          {
+            "stageId": 15564809,
+            "value": 10000
+          }
+        ]
+      },
+      {
+        "skillId": 16910,
+        "rawSlotRank": 6,
+        "slot36": true,
+        "nativeCalculatedMs": 10000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 10000
+          },
+          {
+            "stageId": 15564807,
+            "value": 10000
+          },
+          {
+            "stageId": 15564808,
+            "value": 10000
+          },
+          {
+            "stageId": 15564809,
+            "value": 10000
+          }
+        ]
+      },
+      {
+        "skillId": 16920,
+        "rawSlotRank": 0,
+        "slot36": false,
+        "nativeCalculatedMs": 7000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 7000
+          },
+          {
+            "stageId": 15564807,
+            "value": 7000
+          },
+          {
+            "stageId": 15564808,
+            "value": 7000
+          },
+          {
+            "stageId": 15564809,
+            "value": 7000
+          }
+        ]
+      },
+      {
+        "skillId": 16920,
+        "rawSlotRank": 0,
+        "slot36": true,
+        "nativeCalculatedMs": 7000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 7000
+          },
+          {
+            "stageId": 15564807,
+            "value": 7000
+          },
+          {
+            "stageId": 15564808,
+            "value": 7000
+          },
+          {
+            "stageId": 15564809,
+            "value": 7000
+          }
+        ]
+      },
+      {
+        "skillId": 16920,
+        "rawSlotRank": 1,
+        "slot36": false,
+        "nativeCalculatedMs": 7000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 7000
+          },
+          {
+            "stageId": 15564807,
+            "value": 7000
+          },
+          {
+            "stageId": 15564808,
+            "value": 7000
+          },
+          {
+            "stageId": 15564809,
+            "value": 7000
+          }
+        ]
+      },
+      {
+        "skillId": 16920,
+        "rawSlotRank": 1,
+        "slot36": true,
+        "nativeCalculatedMs": 6700,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 7000
+          },
+          {
+            "stageId": 15564807,
+            "value": 6700
+          },
+          {
+            "stageId": 15564808,
+            "value": 6700
+          },
+          {
+            "stageId": 15564809,
+            "value": 6700
+          }
+        ]
+      },
+      {
+        "skillId": 16920,
+        "rawSlotRank": 2,
+        "slot36": false,
+        "nativeCalculatedMs": 6700,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 7000
+          },
+          {
+            "stageId": 15564807,
+            "value": 6700
+          },
+          {
+            "stageId": 15564808,
+            "value": 6700
+          },
+          {
+            "stageId": 15564809,
+            "value": 6700
+          }
+        ]
+      },
+      {
+        "skillId": 16920,
+        "rawSlotRank": 2,
+        "slot36": true,
+        "nativeCalculatedMs": 6400,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 7000
+          },
+          {
+            "stageId": 15564807,
+            "value": 6400
+          },
+          {
+            "stageId": 15564808,
+            "value": 6400
+          },
+          {
+            "stageId": 15564809,
+            "value": 6400
+          }
+        ]
+      },
+      {
+        "skillId": 16920,
+        "rawSlotRank": 3,
+        "slot36": false,
+        "nativeCalculatedMs": 6400,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 7000
+          },
+          {
+            "stageId": 15564807,
+            "value": 6400
+          },
+          {
+            "stageId": 15564808,
+            "value": 6400
+          },
+          {
+            "stageId": 15564809,
+            "value": 6400
+          }
+        ]
+      },
+      {
+        "skillId": 16920,
+        "rawSlotRank": 3,
+        "slot36": true,
+        "nativeCalculatedMs": 6100,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 7000
+          },
+          {
+            "stageId": 15564807,
+            "value": 6100
+          },
+          {
+            "stageId": 15564808,
+            "value": 6100
+          },
+          {
+            "stageId": 15564809,
+            "value": 6100
+          }
+        ]
+      },
+      {
+        "skillId": 16920,
+        "rawSlotRank": 4,
+        "slot36": false,
+        "nativeCalculatedMs": 6100,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 7000
+          },
+          {
+            "stageId": 15564807,
+            "value": 6100
+          },
+          {
+            "stageId": 15564808,
+            "value": 6100
+          },
+          {
+            "stageId": 15564809,
+            "value": 6100
+          }
+        ]
+      },
+      {
+        "skillId": 16920,
+        "rawSlotRank": 4,
+        "slot36": true,
+        "nativeCalculatedMs": 5800,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 7000
+          },
+          {
+            "stageId": 15564807,
+            "value": 5800
+          },
+          {
+            "stageId": 15564808,
+            "value": 5800
+          },
+          {
+            "stageId": 15564809,
+            "value": 5800
+          }
+        ]
+      },
+      {
+        "skillId": 16920,
+        "rawSlotRank": 5,
+        "slot36": false,
+        "nativeCalculatedMs": 5800,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 7000
+          },
+          {
+            "stageId": 15564807,
+            "value": 5800
+          },
+          {
+            "stageId": 15564808,
+            "value": 5800
+          },
+          {
+            "stageId": 15564809,
+            "value": 5800
+          }
+        ]
+      },
+      {
+        "skillId": 16920,
+        "rawSlotRank": 5,
+        "slot36": true,
+        "nativeCalculatedMs": 5500,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 7000
+          },
+          {
+            "stageId": 15564807,
+            "value": 5500
+          },
+          {
+            "stageId": 15564808,
+            "value": 5500
+          },
+          {
+            "stageId": 15564809,
+            "value": 5500
+          }
+        ]
+      },
+      {
+        "skillId": 16920,
+        "rawSlotRank": 6,
+        "slot36": false,
+        "nativeCalculatedMs": 5500,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 7000
+          },
+          {
+            "stageId": 15564807,
+            "value": 5500
+          },
+          {
+            "stageId": 15564808,
+            "value": 5500
+          },
+          {
+            "stageId": 15564809,
+            "value": 5500
+          }
+        ]
+      },
+      {
+        "skillId": 16920,
+        "rawSlotRank": 6,
+        "slot36": true,
+        "nativeCalculatedMs": 5200,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 7000
+          },
+          {
+            "stageId": 15564807,
+            "value": 5200
+          },
+          {
+            "stageId": 15564808,
+            "value": 5200
+          },
+          {
+            "stageId": 15564809,
+            "value": 5200
+          }
+        ]
+      },
+      {
+        "skillId": 16930,
+        "rawSlotRank": 0,
+        "slot36": false,
+        "nativeCalculatedMs": 45000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 45000
+          },
+          {
+            "stageId": 15564807,
+            "value": 45000
+          },
+          {
+            "stageId": 15564808,
+            "value": 45000
+          },
+          {
+            "stageId": 15564809,
+            "value": 45000
+          }
+        ]
+      },
+      {
+        "skillId": 16930,
+        "rawSlotRank": 0,
+        "slot36": true,
+        "nativeCalculatedMs": 45000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 45000
+          },
+          {
+            "stageId": 15564807,
+            "value": 45000
+          },
+          {
+            "stageId": 15564808,
+            "value": 45000
+          },
+          {
+            "stageId": 15564809,
+            "value": 45000
+          }
+        ]
+      },
+      {
+        "skillId": 16930,
+        "rawSlotRank": 1,
+        "slot36": false,
+        "nativeCalculatedMs": 45000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 45000
+          },
+          {
+            "stageId": 15564807,
+            "value": 45000
+          },
+          {
+            "stageId": 15564808,
+            "value": 45000
+          },
+          {
+            "stageId": 15564809,
+            "value": 45000
+          }
+        ]
+      },
+      {
+        "skillId": 16930,
+        "rawSlotRank": 1,
+        "slot36": true,
+        "nativeCalculatedMs": 40000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 45000
+          },
+          {
+            "stageId": 15564807,
+            "value": 40000
+          },
+          {
+            "stageId": 15564808,
+            "value": 40000
+          },
+          {
+            "stageId": 15564809,
+            "value": 40000
+          }
+        ]
+      },
+      {
+        "skillId": 16930,
+        "rawSlotRank": 2,
+        "slot36": false,
+        "nativeCalculatedMs": 40000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 45000
+          },
+          {
+            "stageId": 15564807,
+            "value": 40000
+          },
+          {
+            "stageId": 15564808,
+            "value": 40000
+          },
+          {
+            "stageId": 15564809,
+            "value": 40000
+          }
+        ]
+      },
+      {
+        "skillId": 16930,
+        "rawSlotRank": 2,
+        "slot36": true,
+        "nativeCalculatedMs": 35000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 45000
+          },
+          {
+            "stageId": 15564807,
+            "value": 35000
+          },
+          {
+            "stageId": 15564808,
+            "value": 35000
+          },
+          {
+            "stageId": 15564809,
+            "value": 35000
+          }
+        ]
+      },
+      {
+        "skillId": 16930,
+        "rawSlotRank": 3,
+        "slot36": false,
+        "nativeCalculatedMs": 35000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 45000
+          },
+          {
+            "stageId": 15564807,
+            "value": 35000
+          },
+          {
+            "stageId": 15564808,
+            "value": 35000
+          },
+          {
+            "stageId": 15564809,
+            "value": 35000
+          }
+        ]
+      },
+      {
+        "skillId": 16930,
+        "rawSlotRank": 3,
+        "slot36": true,
+        "nativeCalculatedMs": 30000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 45000
+          },
+          {
+            "stageId": 15564807,
+            "value": 30000
+          },
+          {
+            "stageId": 15564808,
+            "value": 30000
+          },
+          {
+            "stageId": 15564809,
+            "value": 30000
+          }
+        ]
+      },
+      {
+        "skillId": 16930,
+        "rawSlotRank": 4,
+        "slot36": false,
+        "nativeCalculatedMs": 30000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 45000
+          },
+          {
+            "stageId": 15564807,
+            "value": 30000
+          },
+          {
+            "stageId": 15564808,
+            "value": 30000
+          },
+          {
+            "stageId": 15564809,
+            "value": 30000
+          }
+        ]
+      },
+      {
+        "skillId": 16930,
+        "rawSlotRank": 4,
+        "slot36": true,
+        "nativeCalculatedMs": 25000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 45000
+          },
+          {
+            "stageId": 15564807,
+            "value": 25000
+          },
+          {
+            "stageId": 15564808,
+            "value": 25000
+          },
+          {
+            "stageId": 15564809,
+            "value": 25000
+          }
+        ]
+      },
+      {
+        "skillId": 16930,
+        "rawSlotRank": 5,
+        "slot36": false,
+        "nativeCalculatedMs": 25000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 45000
+          },
+          {
+            "stageId": 15564807,
+            "value": 25000
+          },
+          {
+            "stageId": 15564808,
+            "value": 25000
+          },
+          {
+            "stageId": 15564809,
+            "value": 25000
+          }
+        ]
+      },
+      {
+        "skillId": 16930,
+        "rawSlotRank": 5,
+        "slot36": true,
+        "nativeCalculatedMs": 20000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 45000
+          },
+          {
+            "stageId": 15564807,
+            "value": 20000
+          },
+          {
+            "stageId": 15564808,
+            "value": 20000
+          },
+          {
+            "stageId": 15564809,
+            "value": 20000
+          }
+        ]
+      },
+      {
+        "skillId": 16930,
+        "rawSlotRank": 6,
+        "slot36": false,
+        "nativeCalculatedMs": 20000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 45000
+          },
+          {
+            "stageId": 15564807,
+            "value": 20000
+          },
+          {
+            "stageId": 15564808,
+            "value": 20000
+          },
+          {
+            "stageId": 15564809,
+            "value": 20000
+          }
+        ]
+      },
+      {
+        "skillId": 16930,
+        "rawSlotRank": 6,
+        "slot36": true,
+        "nativeCalculatedMs": 15000,
+        "stageLogs": [
+          {
+            "stageId": 15564805,
+            "value": 45000
+          },
+          {
+            "stageId": 15564807,
+            "value": 15000
+          },
+          {
+            "stageId": 15564808,
+            "value": 15000
+          },
+          {
+            "stageId": 15564809,
+            "value": 15000
+          }
+        ]
+      }
+    ]
+  },
+  "findings": [
+    "Current-slot config resolves +e0 validgeneration\u2192+88 rawrow. Base cooldown row+c0 plus SkillCD+34 precede growth.",
+    "Raw rank uses Slot+10 when+A4false. For row150 selector0,2c48548 clamps(rank-1) at0 when Slot36false; when36true it uses rawrank directly.",
+    "2c48564 signed32 MADD adds rankfactor*row154 growth. Later zero-floor2c48700 clamps negative output in admitted no-other-modifier path.",
+    "These nine selected rows have level-growth selector0; hero soul level is not the rank provider."
+  ],
+  "limits": [
+    "Encoded virtual rank+A4, positive level-growth selector, fixed CD+34 and buff callback modifications require separate callers.",
+    "Full live actor/property/CDR/caps, active skill-trigger scheduling, cache/ready state, resets and immediate TongYongCD operations remain separate.",
+    "Game haste remains its earlier explicit float-percent adapter after this configured raw-rank baseline; native effective reductions are not claimed."
+  ]
+}

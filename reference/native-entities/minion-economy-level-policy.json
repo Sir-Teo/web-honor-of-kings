@@ -1,0 +1,708 @@
+{
+  "schemaVersion": 1,
+  "sourceVersion": "official Android APK12.1.1.6",
+  "table4": {
+    "sourceKey": "2bacdc9d1922ec69",
+    "sha256": "853d7346688aa3043a762fde3673a36fe34204de85fb31c44e850e23b81c4f21",
+    "recordSize": 1048,
+    "gameplayRawOffset": 688,
+    "dwSoulAllocIDRawGameplayOffset": 60,
+    "registeredTypeDefinitionIndex": 13426,
+    "registeredOffsetsSha256": "3ddab9c433561816685480fbc0dffa3414e1941033f407765e768c5fc5683460",
+    "allRegisteredOffsetsValidated": true
+  },
+  "sceneMatches": [
+    {
+      "mapId": 20011,
+      "sourceRowIndex": 7,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 8236,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 27011,
+      "sourceRowIndex": 17,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 18716,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20086,
+      "sourceRowIndex": 18,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 19764,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20087,
+      "sourceRowIndex": 19,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 20812,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20088,
+      "sourceRowIndex": 20,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 21860,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20089,
+      "sourceRowIndex": 21,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 22908,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20111,
+      "sourceRowIndex": 23,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 25004,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20211,
+      "sourceRowIndex": 24,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 26052,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20301,
+      "sourceRowIndex": 25,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 27100,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20052,
+      "sourceRowIndex": 31,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 33388,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 40
+    },
+    {
+      "mapId": 20041,
+      "sourceRowIndex": 35,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 37580,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20042,
+      "sourceRowIndex": 36,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 38628,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20043,
+      "sourceRowIndex": 37,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 39676,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20044,
+      "sourceRowIndex": 38,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 40724,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20045,
+      "sourceRowIndex": 39,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 41772,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20151,
+      "sourceRowIndex": 43,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 45964,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 21999,
+      "sourceRowIndex": 44,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 47012,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 60001,
+      "sourceRowIndex": 46,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 49108,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20411,
+      "sourceRowIndex": 47,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 50156,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20412,
+      "sourceRowIndex": 48,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 51204,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20413,
+      "sourceRowIndex": 49,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 52252,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20414,
+      "sourceRowIndex": 50,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 53300,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20910,
+      "sourceRowIndex": 59,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 62732,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20911,
+      "sourceRowIndex": 60,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 63780,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20912,
+      "sourceRowIndex": 61,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 64828,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 20913,
+      "sourceRowIndex": 62,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 65876,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    },
+    {
+      "mapId": 60002,
+      "sourceRowIndex": 64,
+      "dwSoulAllocID": 4,
+      "absoluteFieldByteOffset": 67972,
+      "dwSoulConfigId": 4,
+      "dwDynamicPropertyCfg": 1
+    }
+  ],
+  "commonSourceValue": {
+    "dwSoulAllocID": 4,
+    "qualification": "All27 exact scene-name matches agree; this is a source configuration value, not an observed active mode or completed native expAllocID bridge."
+  },
+  "matchingAllocationSourceRows": [
+    {
+      "sourceRowIndex": 24,
+      "dwID": 402,
+      "dwSoulID": 4,
+      "wTargetType": 2,
+      "wIncomeType": 1,
+      "iCanAllocRange": 0,
+      "iCanAllocBloodRate": 0,
+      "IncomeChangeRate": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "iComputerChangeRate": 10000,
+      "bUseOneHunterOneAidRule": 0,
+      "attackRules": [
+        {
+          "bAttakerType": 1,
+          "members": [
+            {
+              "wMemberChooseType": 2,
+              "wDivideType": 1,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 10000,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 3,
+              "wDivideType": 2,
+              "iRangeRadius": 0,
+              "iIncomeRate": 2000,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 6,
+              "wDivideType": 2,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 2500,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 7,
+              "wDivideType": 1,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 2000,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 12,
+              "wDivideType": 2,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 5000,
+              "bDeadAddIncome": 0
+            }
+          ]
+        },
+        {
+          "bAttakerType": 1,
+          "members": [
+            {
+              "wMemberChooseType": 13,
+              "wDivideType": 1,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 2000,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            }
+          ]
+        },
+        {
+          "bAttakerType": 0,
+          "members": [
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            }
+          ]
+        },
+        {
+          "bAttakerType": 0,
+          "members": [
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sourceRowIndex": 105,
+      "dwID": 419,
+      "dwSoulID": 4,
+      "wTargetType": 2,
+      "wIncomeType": 2,
+      "iCanAllocRange": 0,
+      "iCanAllocBloodRate": 0,
+      "IncomeChangeRate": [
+        10000,
+        8000,
+        5500,
+        4300,
+        3700
+      ],
+      "iComputerChangeRate": 10000,
+      "bUseOneHunterOneAidRule": 0,
+      "attackRules": [
+        {
+          "bAttakerType": 1,
+          "members": [
+            {
+              "wMemberChooseType": 2,
+              "wDivideType": 2,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 10000,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 3,
+              "wDivideType": 2,
+              "iRangeRadius": 0,
+              "iIncomeRate": 5000,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 6,
+              "wDivideType": 2,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 2500,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 7,
+              "wDivideType": 1,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 5000,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 12,
+              "wDivideType": 2,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 5000,
+              "bDeadAddIncome": 0
+            }
+          ]
+        },
+        {
+          "bAttakerType": 1,
+          "members": [
+            {
+              "wMemberChooseType": 13,
+              "wDivideType": 1,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 5000,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            }
+          ]
+        },
+        {
+          "bAttakerType": 3,
+          "members": [
+            {
+              "wMemberChooseType": 17,
+              "wDivideType": 2,
+              "iRangeRadius": 10000,
+              "iIncomeRate": 4500,
+              "bDeadAddIncome": 1
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            }
+          ]
+        },
+        {
+          "bAttakerType": 0,
+          "members": [
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            },
+            {
+              "wMemberChooseType": 0,
+              "wDivideType": 0,
+              "iRangeRadius": 0,
+              "iIncomeRate": 0,
+              "bDeadAddIncome": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "recipientDispatch": {
+    "rva": "0x2df0518",
+    "jumpTableRva": "0x10f9aca",
+    "caseBranches": {
+      "1": "0x2df05b4",
+      "2": "0x2df0624",
+      "3": "0x2df0660",
+      "4": "0x2df05d8",
+      "5": "0x2df05e4",
+      "6": "0x2df05f0",
+      "7": "0x2df06c4",
+      "8": "0x2df0620",
+      "9": "0x2df065c",
+      "10": "0x2df0694",
+      "11": "0x2df06c0",
+      "12": "0x2df06fc",
+      "13": "0x2df0708",
+      "14": "0x2df0740",
+      "15": "0x2df0828",
+      "16": "0x2df0828",
+      "17": "0x2df0768"
+    },
+    "range": {
+      "memberType": 2,
+      "branchRva": "0x2df0624",
+      "slot": "0x4ad8658",
+      "targetRva": "0x2df16bc",
+      "enumerationRva": "0x2df4284",
+      "enumerationGates": "Valid candidate handle, differs from initial killer handle, camp ActorRoot+5c equals killer camp, strict radius helper, valid redirected owner for actorType4, no duplicate output, common dead eligibility, and additional virtual/equipment predicates. Initial killer is separately considered before enumeration."
+    },
+    "lastKill": {
+      "memberType": 3,
+      "branchRva": "0x2df0660",
+      "slot": "0x4ad8668",
+      "targetRva": "0x2df1c9c"
+    },
+    "radius": {
+      "rva": "0x40cd4c0",
+      "slot": "0x4bda200",
+      "formula": "radius0 returns true. Otherwise signed64(dx*dx)+signed64(dz*dz) < signed64(radius*radius); equality is excluded. Same-coordinate case reads signed positions at+0/+8, otherwise coordinate conversion helper0x4bf0fa8 is used.",
+      "sourceRadius": 10000,
+      "worldUnitsQualification": "Position representation/cross-coordinate conversion must be joined before asserting a world-unit radius."
+    },
+    "commonEligibility": {
+      "rva": "0x40cd2cc",
+      "rule": "Returns true if candidate component ActorRoot+158 field+50 !=1. Otherwise explicit overridew3 may allow; without it returns selected rule member bDeadAddIncome at rule+0x10+16*memberIndex."
+    },
+    "limits": [
+      "Exact branch/slot bindings and byte-level eligibility only. Candidate state enum semantics, range enumeration/filtering, equipment/hunter changes, and final recipient math remain separate."
+    ]
+  },
+  "captures": [
+    {
+      "name": "minion-income-recipient-jump-table",
+      "address": "0x72fbfbfaca",
+      "length": 17,
+      "sha256": "30b15b442682e87d4bdfcaffbd37cfbb8e2f36210afcdae0298b67838231b28a"
+    },
+    {
+      "name": "minion-income-range",
+      "address": "0x72fdcb76bc",
+      "length": 3000,
+      "sha256": "7042164db6b44cb4814c44afef927f4bbb3d856959e7eceec59a2a5902b26c8d"
+    },
+    {
+      "name": "minion-income-lastkill",
+      "address": "0x72fdcb7c9c",
+      "length": 3000,
+      "sha256": "d3a64e442a238776c4c88e413ddc9fc5bc650810f096271db6873fbcb6bce3cc"
+    },
+    {
+      "name": "minion-income-eligibility",
+      "address": "0x72fef932cc",
+      "length": 2400,
+      "sha256": "861eb7ff8d1f63f05160df1f025b65f556e77f14e6ba756e010464bb55a5e893"
+    },
+    {
+      "name": "minion-income-radius",
+      "address": "0x72fef934c0",
+      "length": 1200,
+      "sha256": "8db8ed9cb1f85ce52e02a9259592211d23d13a8d022ac234cbbd00a1c37dda94"
+    },
+    {
+      "name": "minion-income-range-enumeration",
+      "address": "0x72fdcba284",
+      "length": 3000,
+      "sha256": "47917e814d73e35e3dee2b9e26173dbfcad88bd0996001de7003c9ea741b19b1"
+    }
+  ],
+  "levelLoader": {
+    "rva": "0x5db9244",
+    "prefixLiteralSlots": {
+      "0xf319778": "{0}.lv",
+      "0xf2ad330": "Level/{0}.lv",
+      "0xf2cd7b8": "SkillViewer/Level/{0}.lv"
+    },
+    "loadRva": "0x5db6644",
+    "legacyFallbackRva": "0x5db8f5c",
+    "evidence": "recovered/minion-levelconfig-managed.json, minion-levelconfig-legacy.json, minion-level-prefix-proof.json",
+    "limits": [
+      "Selected loader input and existence of corresponding level configuration not established.",
+      "Retained PVP16 design DOM contains no GamePlaySetting/expAllocID component; volume0 text search found no literal XMLsetting block.",
+      "APKassets/LevelTemplate/Level.lv is generic MainLevel with no expAllocID; it does not prove PVP16 fallback settings."
+    ]
+  },
+  "remainingBridge": [
+    "Native allocation initializer0x2b2bf6c filters dwSoulID against incomingw2. Facade0x2ce1188\u2192slot4ab8160 preserves caller arguments.",
+    "Bounded real static caller0x337f5a0 reads evaluated variable into w2, with another variable in w1. Its selected Blueprint/LogicNode program and source parameter values are not yet bound.",
+    "Do not assert source dwSoulAllocID4 automatically becomes native GamePlaySetting.expAllocID+8; that copy/selected initialization remains unproved."
+  ]
+}

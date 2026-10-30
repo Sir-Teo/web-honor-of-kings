@@ -1,0 +1,1162 @@
+{
+  "schemaVersion": 1,
+  "authority": "Original MonsterControler initialization and D0 stage; fresh map-owned actual Azure registration/field corroboration. Source lifecycle contract, current state and historical invocation remain distinct.",
+  "nativeImageSha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40",
+  "dependencies": [
+    {
+      "url": "/reference/native-combat/actorinfo-shape-installer.json",
+      "sha256": "95c4acbf37f09acfc14efc6d95e36aafdfa1d698910c182aabfb8421116dee72"
+    },
+    {
+      "url": "/reference/native-combat/actor-query-selected-shape.json",
+      "sha256": "d4ceef09c4ef014407265f578be5ab7aa97d513d4dc4ed774c65adb50a315a6b"
+    }
+  ],
+  "passiveDependencies": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-map-group-actor-chain-1029-fc/summary.json",
+      "sha256": "51738ef69263a5a1511caa55b8ed92a9e21817505845b06433b3ca5d473c0b97",
+      "wholeMapsEqual": false,
+      "usedMappingsEqual": true
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-geometry-owner-headers-1029-fh/summary.json",
+      "sha256": "111eebae95fecbad015646053a00d7eac95a1e2dc0bf25a0ae0e6c2bdf348ae2",
+      "wholeMapsEqual": true,
+      "usedMappingsEqual": true
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-shape-policy-key0-1029-fk/summary.json",
+      "sha256": "1042022d1046f5ffa07d3ca3195cef0bf4910bfc6dab855a282aaff87b0573cb",
+      "wholeMapsEqual": true,
+      "usedMappingsEqual": true
+    }
+  ],
+  "selectedOwnershipChain": {
+    "index": 1,
+    "group": "0x6ee8d4ca98",
+    "groupGeneration": 2,
+    "spawnerHeader": {
+      "data": "0x6ee745c764",
+      "count": 1,
+      "capacity": 1,
+      "rawHex": "64c745e76e0000b40000000060c240e29b38bab8b1ffff6b0100000001000000"
+    },
+    "spawner": {
+      "rawHex": "6077d2e86e0000b40a0000006072d2e8",
+      "rawTaggedPointer": "0xb400006ee8d27760",
+      "pointer": "0x6ee8d27760",
+      "generation": 10,
+      "virtual70RVA": "0x391d4bc",
+      "vtable": "0x72f98f6d08",
+      "metaRawHex": "1a0f04000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "cfg": 266010,
+      "type": 1,
+      "difficulty": 0
+    },
+    "trackedHeader": {
+      "data": "0x6ee764d5a4",
+      "count": 1,
+      "capacity": 16,
+      "rawHex": "a4d564e76e0000b400000000a0d060e25b2a9bb8b1ffff6b1000000001000000"
+    },
+    "wrapper": {
+      "rawHex": "685692e86e0000b409000000685292e897a96db7b1ffff7b",
+      "rawTaggedPointer": "0xb400006ee8925668",
+      "pointer": "0x6ee8925668",
+      "generation": 9
+    },
+    "actor": {
+      "rawHex": "2872cae86e0000b44c0000002872cae8",
+      "rawTaggedPointer": "0xb400006ee8ca7228",
+      "pointer": "0x6ee8ca7228",
+      "generation": 76,
+      "metaRawHex": "1a0f04000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "cfg": 266010,
+      "type": 1,
+      "difficulty": 0
+    }
+  },
+  "currentActorInfo": {
+    "rawHex": "7067e7e86e0000b41e0000007062e2e8",
+    "pointer": "0x6ee8e76770",
+    "expectedGeneration": 30,
+    "actualGeneration": 30,
+    "vtable": "0x72f9864d40",
+    "collisionRawHex": "0200000000000000c800000000000000f40100009001000090010000",
+    "collisionTypeB0": 2,
+    "centerB4": [
+      0,
+      200,
+      0
+    ],
+    "sizeC0": [
+      500,
+      400,
+      400
+    ]
+  },
+  "currentController": {
+    "rawHex": "c87d93e86e0000b40b000000c87892e8",
+    "pointer": "0x6ee8937dc8",
+    "expectedGeneration": 11,
+    "actualGeneration": 11,
+    "vtable": "0x72f98f9240",
+    "ownerPointer": "0x6ee8ca7228",
+    "ownerGeneration": 76,
+    "virtual68RVA": "0x359db44",
+    "originalSourceEqual": true
+  },
+  "currentPolicy": {
+    "pointer": "0x6ee8e82bb8",
+    "vtable": "0x72f990aff0",
+    "virtualC8RVA": "0x2683774",
+    "originalSourceEqual": true,
+    "D0RawHex": "30912fe76e0000b40000000030902ae2cf6ed0b8b1ffff6b10000000070000000000000000000000000000000000000000000000000000600000000000000000",
+    "primary": {
+      "data": "0x6ee72f9130",
+      "count": 7,
+      "capacity": 16
+    },
+    "secondary": {
+      "data": "0x0",
+      "count": 0,
+      "capacity": 0
+    },
+    "qualification": "D0 headers only; no callback entries followed."
+  },
+  "currentGeometryStage": {
+    "binarySearchPath": [
+      {
+        "index": 3,
+        "key": 392
+      },
+      {
+        "index": 1,
+        "key": 320
+      },
+      {
+        "index": 0,
+        "key": 0
+      }
+    ],
+    "foundIndex": 0,
+    "vtable": "0x72f9ae0f00",
+    "callbackRVA": "0x3ad62b0",
+    "originalSourceEqual": true,
+    "rawTarget": "0x72fed792f4",
+    "forwardedTargetRVA": "0x3eb32f4",
+    "targetOriginalSourceEqual": true
+  },
+  "currentQueryEntity": {
+    "rawHex": "d06ccae86e0000b44c000000d068cae8",
+    "pointer": "0x6ee8ca6cd0",
+    "expectedGeneration": 76,
+    "actualGeneration": 76,
+    "vtable": "0x72f9863710",
+    "queryHeaderRawHex": "103786f9720000b4170000004c000000b842e8e86e0000b401000000b842e8e847bd17b7b1ffff7b0000000000000000106ccae86e0000b4580000001068cae8ef9335b7b1ffff7b0000000000000000000000000000000000000000000000700000000000000000407993e86e0000b47c000000407892e8bf866cb7b1ffff7b00000000000000000000000000000000",
+    "queryMode60": 0,
+    "directShape68": "0x6ee8937940",
+    "directShapeGen70": 124,
+    "indexedContainer80": "0x0",
+    "indexedContainerGen88": 0,
+    "qualification": "Header only; direct/indexed container and shape pointers not followed."
+  },
+  "currentQueryShape": {
+    "pointer": "0x6ee8937940",
+    "expectedGeneration": 124,
+    "actualGeneration": 124,
+    "owner": "0x6ee8ca6cd0",
+    "ownerGeneration": 76,
+    "kindMethodRVA": "0x3888c88",
+    "sourceConstant2": true,
+    "flags30": 0,
+    "ratio34": 1,
+    "localCenter38": [
+      0,
+      200,
+      0
+    ],
+    "raw84": 500,
+    "effective88": 500
+  },
+  "typedRawReceipts": [
+    {
+      "name": "azure-assetB0-handle",
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-shape-policy-key0-1029-fk/azure-assetB0-handle.bin",
+      "length": 16,
+      "sha256": "f7f897bea9390df1af34ed80cd1cdff3f3907a9d2475ab31754176dffac4c634",
+      "bytesHex": "7067e7e86e0000b41e0000007062e2e8"
+    },
+    {
+      "name": "azure-assetB0-header",
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-shape-policy-key0-1029-fk/azure-assetB0-header.bin",
+      "length": 16,
+      "sha256": "40c5c402ffeb6d4aaa32abf15fcb4badf6eb0383a391b76c5fffb9997ebde6ac",
+      "bytesHex": "404d86f9720000b4030000001e000000"
+    },
+    {
+      "name": "azure-asset-collision-fieldsB0",
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-shape-policy-key0-1029-fk/azure-asset-collision-fieldsB0.bin",
+      "length": 28,
+      "sha256": "3408adb6f954126838ed5255ee208baf40fd15d0ff3e1eccda4aba02d3263dc0",
+      "bytesHex": "0200000000000000c800000000000000f40100009001000090010000"
+    },
+    {
+      "name": "azure-entity2f0-handle",
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-shape-policy-key0-1029-fk/azure-entity2f0-handle.bin",
+      "length": 16,
+      "sha256": "d9e5466f25a62fd87e76c44a8bac4596457b76853084382882160a30b61d7b18",
+      "bytesHex": "d06ccae86e0000b44c000000d068cae8"
+    },
+    {
+      "name": "azure-entity-query-header90",
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-shape-policy-key0-1029-fk/azure-entity-query-header90.bin",
+      "length": 144,
+      "sha256": "fc641e90de2693845447d44ca46e54b395ecbebe71d23fb41df0aeb8ac83f989",
+      "bytesHex": "103786f9720000b4170000004c000000b842e8e86e0000b401000000b842e8e847bd17b7b1ffff7b0000000000000000106ccae86e0000b4580000001068cae8ef9335b7b1ffff7b0000000000000000000000000000000000000000000000700000000000000000407993e86e0000b47c000000407892e8bf866cb7b1ffff7b00000000000000000000000000000000"
+    },
+    {
+      "name": "azure-controller158-handle",
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-shape-policy-key0-1029-fk/azure-controller158-handle.bin",
+      "length": 16,
+      "sha256": "91237ebd36f8a491c61b1f27db95d644b08c3013d8482e9ad10fbc86ab19c345",
+      "bytesHex": "c87d93e86e0000b40b000000c87892e8"
+    },
+    {
+      "name": "azure-controller158-header",
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-shape-policy-key0-1029-fk/azure-controller158-header.bin",
+      "length": 48,
+      "sha256": "00742db3c186a4c50d0a8c723bfaeec1dcf9660634bb621a133c055fe7420ac3",
+      "bytesHex": "40928ff9720000b4030000000b0000002872cae86e0000b44c0000002872cae8d78d35b7b1ffff7ba85156e76e0000b4"
+    },
+    {
+      "name": "azure-policy-D0-headers",
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-shape-policy-key0-1029-fk/azure-policy-D0-headers.bin",
+      "length": 64,
+      "sha256": "b120d5f994b6ab2f595b48ef34ec8e561a9e2d74c8806c096b86097b6cf24090",
+      "bytesHex": "30912fe76e0000b40000000030902ae2cf6ed0b8b1ffff6b10000000070000000000000000000000000000000000000000000000000000600000000000000000"
+    },
+    {
+      "name": "azure-query-shape-owner-header",
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-shape-policy-key0-1029-fk/azure-query-shape-owner-header.bin",
+      "length": 40,
+      "sha256": "7d4dc3222ea56160cb27da6755f9bb1bd2829dd93ee1df45cb822ed9aba1a77b",
+      "bytesHex": "b8de8cf9720000b4020000007c0000008707000000000000d06ccae86e0000b44c000000d068cae8"
+    },
+    {
+      "name": "azure-query-sphere-fields",
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-shape-policy-key0-1029-fk/azure-query-sphere-fields.bin",
+      "length": 144,
+      "sha256": "7929098f0b4a1d1707887c528ff37bee88f5a69e1e21adfb2257bdb55ee8082f",
+      "bytesHex": "b8de8cf9720000b4020000007c0000008707000000000000d06ccae86e0000b44c000000d068cae82f9335b7b1ffff7b000000000100000000000000c80000000000000000000000348d56e76e0000b400000000308852e2cb72a9b8b1ffff6b000000000000000000000000000000000000000000000060000000000000000000000000f4010000f401000000000000"
+    },
+    {
+      "name": "azure-policy-D0-selected-key0-entry",
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-shape-policy-key0-1029-fk/azure-policy-D0-selected-key0-entry.bin",
+      "length": 116,
+      "sha256": "de7b3fb758563dce6d9f40927707e4d9b143a7a425061674450dafd346fad15b",
+      "bytesHex": "0000000000000000000faef9720000b4000faef9720000b408000000000aaaf8fff051a6adffffebf492d7fe7200000000000000f092d2fa0b6d28a1adffff8f0b6d28018dffffff0000000000000000482ce8e86e0000b4a81af8eb710000005018f8eb71000000a07b54fd7200000001000000"
+    },
+    {
+      "name": "azure-policy-D0-key0-forwarded-function20",
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-shape-policy-key0-1029-fk/azure-policy-D0-key0-forwarded-function20.bin",
+      "length": 8,
+      "sha256": "f492e40b7306bf104534cb2cec5ac86467f571b8f00d255e7763890347363dc5",
+      "bytesHex": "f492d7fe72000000"
+    }
+  ],
+  "actualSourceReceipts": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-shape-policy-key0-1029-fk/azure-controller-virtual68-source.bin",
+      "rva": "0x359db44",
+      "length": 128,
+      "sha256": "d459104101100be9e05891bd9530fc4c41d25064d6371ca8916d197934aa1538"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-shape-policy-key0-1029-fk/azure-policy-virtualC8-source.bin",
+      "rva": "0x2683774",
+      "length": 128,
+      "sha256": "f17b165d3ac6fb465daf5955fe88d91e58795d12e5352d7a597be6b52cd88a56"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-shape-policy-key0-1029-fk/azure-query-shape-kind-source.bin",
+      "rva": "0x3888c88",
+      "length": 16,
+      "sha256": "1f8f17fdff50f20133ddae278b933117036c6f8e41f4b148329e0c90cc35f134"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-shape-policy-key0-1029-fk/azure-policy-D0-key0-callback-source.bin",
+      "rva": "0x3ad62b0",
+      "length": 128,
+      "sha256": "b300449bac711018b6db7b60a8fc7001610f79f75a268c3e75aa9b24b0660d0b"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/current-azure-shape-policy-key0-1029-fk/azure-policy-D0-key0-forwarded-source.bin",
+      "rva": "0x3eb32f4",
+      "length": 128,
+      "sha256": "0fdfb3936eac38df4bdc8f65cfa3435270d4ccb2a8e13cf3077b1e728894c959"
+    }
+  ],
+  "nativeControllerType": {
+    "name": "MonsterControler",
+    "nameRva": "0x10e57c8",
+    "bytesHex": "4d6f6e73746572436f6e74726f6c657200"
+  },
+  "sourceThunkChains": [
+    {
+      "scope": "Offline exact source thunk chain only; current runtime selection remains separate.",
+      "entryRva": "0x359df60",
+      "steps": [
+        {
+          "thunkRva": "0x359df60",
+          "bytesHex": "68ac00d0023142f940001fd6",
+          "sha256": "dd91440357c97c3578c18c904a72fc493ca88442efbd9741aa2ebeb9f829a662",
+          "cellRva": "0x4b2b460",
+          "relocationType": 1027,
+          "selectedSourceTargetRva": "0x359db44"
+        }
+      ],
+      "leafRva": "0x359db44",
+      "leafBytesHex": "ff8301d1fe5f03a9f65704a9f44f05a988a500b0f30300aa20009052f40301aaa02fa07208e544f900013fd668aa0090e00313aae10314aa08a547f900013fd6",
+      "leafSha256": "81dae7823ca45c22644c03b9b899e14df821996b06e0a8b2e890c967996def90"
+    },
+    {
+      "scope": "Offline exact source thunk chain only; current runtime selection remains separate.",
+      "entryRva": "0x2683784",
+      "steps": [
+        {
+          "thunkRva": "0x2683784",
+          "bytesHex": "c81f019002c542f940001fd6",
+          "sha256": "f7bb5c63007ecb0b1a3435f277c21afb75bad7207984e5c4d729ff350415b625",
+          "cellRva": "0x4a7b588",
+          "relocationType": 1027,
+          "selectedSourceTargetRva": "0x2683774"
+        }
+      ],
+      "leafRva": "0x2683774",
+      "leafBytesHex": "c81f019000400391023942f940001fd6c81f019002c542f940001fd6c81f019000400491023942f940001fd6c81f019002cd42f940001fd6c81f019000400591",
+      "leafSha256": "b8ab3ea668841488f6dc2f706de3844cad38d4d8ddd8580d4d4b38b50d626d18"
+    },
+    {
+      "scope": "Offline exact source thunk chain only; current runtime selection remains separate.",
+      "entryRva": "0x3eb32f4",
+      "steps": [
+        {
+          "thunkRva": "0x3eb32f4",
+          "bytesHex": "68680090020944f940001fd6",
+          "sha256": "6ab77419049a0368fc3f293dc4aa7e237e7b7f4e85414af55c915cac831b71fa",
+          "cellRva": "0x4bbf810",
+          "relocationType": 1027,
+          "selectedSourceTargetRva": "0x3eb3230"
+        }
+      ],
+      "leafRva": "0x3eb3230",
+      "leafBytesHex": "ffc300d1fe4f02a9280040f9005940f9400400b4090c40b908b940b93f01086bc1030054886300b0f30301aa099d44f9e823009120013fd6e00740f9e00200b4",
+      "leafSha256": "d57e1921579fdf4de94053afb0bf59f7cfc2ab9dd2c3972d2b47747484832724"
+    }
+  ],
+  "code": [
+    {
+      "label": "Monster controller source descriptor",
+      "rva": "0x359d6f4",
+      "length": 156,
+      "sha256": "7dce7c8a85e8cdb9f823d6e40e04735e0008bcbac3274d81dfc70905e955433c",
+      "bytesHex": "ff0301d1fe0b00f9f65702a9f44f03a9f6bd00b0c02a47f9c00c00b5002d805233a33e94c8a200f0f30300aa086146f9080100b441dafe90e00313aa21201f91e2031faae3031faa04ef805200013fd6e8a000d069ac00b0d32a07f908d545f9293540f968b200f920013fd6680240f9e10300aae00313aae2031f2a080940f900013fd60010805219a33e94c1a200f021403091d939a797a8a500d0",
+      "assembly": [
+        "359d6f4: sub sp, sp, #0x40",
+        "359d6f8: str x30, [sp, #0x10]",
+        "359d6fc: stp x22, x21, [sp, #0x20]",
+        "359d700: stp x20, x19, [sp, #0x30]",
+        "359d704: adrp x22, #0x4d5a000",
+        "359d708: ldr x0, [x22, #0xe50]",
+        "359d70c: cbnz x0, #0x359d8a4",
+        "359d710: mov w0, #0x168",
+        "359d714: bl #0x45463e0",
+        "359d718: adrp x8, #0x49f8000",
+        "359d71c: mov x19, x0",
+        "359d720: ldr x8, [x8, #0xcc0]",
+        "359d724: cbz x8, #0x359d744",
+        "359d728: adrp x1, #0x10e5000",
+        "359d72c: mov x0, x19",
+        "359d730: add x1, x1, #0x7c8",
+        "359d734: mov x2, xzr",
+        "359d738: mov x3, xzr",
+        "359d73c: mov w4, #0x778",
+        "359d740: blr x8",
+        "359d744: adrp x8, #0x49bb000",
+        "359d748: adrp x9, #0x4b2a000",
+        "359d74c: str x19, [x22, #0xe50]",
+        "359d750: ldr x8, [x8, #0xba8]",
+        "359d754: ldr x9, [x9, #0x68]",
+        "359d758: str x8, [x19, #0x160]",
+        "359d75c: blr x9",
+        "359d760: ldr x8, [x19]",
+        "359d764: mov x1, x0",
+        "359d768: mov x0, x19",
+        "359d76c: mov w2, wzr",
+        "359d770: ldr x8, [x8, #0x10]",
+        "359d774: blr x8",
+        "359d778: mov w0, #0x80",
+        "359d77c: bl #0x45463e0",
+        "359d780: adrp x1, #0x49f8000",
+        "359d784: add x1, x1, #0xc10",
+        "359d788: bl #0x1f6beec",
+        "359d78c: adrp x8, #0x4a53000"
+      ]
+    },
+    {
+      "label": "Monster controller constructor address point",
+      "rva": "0x359da04",
+      "length": 116,
+      "sha256": "d70eece6d8cebd769e91da812ea54813132eb21a130ffa414cadc795cd36611f",
+      "bytesHex": "fe0f1cf8f85f01a9f65702a9f44f03a9f30300aad49fff97889800b077621991084120910900fad200e4006f74e21991e1e7076f6a821c91680200f90800eed2e90a00f989a000f0e002803d2b008052613a03fd75421a918002803d76c21c91880a00f9291d40f960a6813d685203f97f9203f9",
+      "assembly": [
+        "359da04: str x30, [sp, #-0x40]!",
+        "359da08: stp x24, x23, [sp, #0x10]",
+        "359da0c: stp x22, x21, [sp, #0x20]",
+        "359da10: stp x20, x19, [sp, #0x30]",
+        "359da14: mov x19, x0",
+        "359da18: bl #0x3585968",
+        "359da1c: adrp x8, #0x48ae000",
+        "359da20: add x23, x19, #0x658",
+        "359da24: add x8, x8, #0x810",
+        "359da28: mov x9, #-0x3000000000000000",
+        "359da2c: movi v0.2d, #0000000000000000",
+        "359da30: add x20, x19, #0x678",
+        "359da34: movi v1.2d, #0xffffffffffffffff",
+        "359da38: add x10, x19, #0x720",
+        "359da3c: str x8, [x19]",
+        "359da40: mov x8, #0x7000000000000000",
+        "359da44: str x9, [x23, #0x10]",
+        "359da48: adrp x9, #0x49b0000",
+        "359da4c: str q0, [x23]",
+        "359da50: mov w11, #1",
+        "359da54: str d1, [x19, #0x670]",
+        "359da58: add x21, x19, #0x690",
+        "359da5c: str q0, [x20]",
+        "359da60: add x22, x19, #0x730",
+        "359da64: str x8, [x20, #0x10]",
+        "359da68: ldr x9, [x9, #0x38]",
+        "359da6c: str q0, [x19, #0x690]",
+        "359da70: str x8, [x19, #0x6a0]",
+        "359da74: str xzr, [x19, #0x720]"
+      ]
+    },
+    {
+      "label": "Monster controller initializer entry",
+      "rva": "0x359db44",
+      "length": 320,
+      "sha256": "da4ea0558f1b5dd41c61295a5d421af6118f43efdb20c0f399a5733a27d238ad",
+      "bytesHex": "ff8301d1fe5f03a9f65704a9f44f05a988a500b0f30300aa20009052f40301aaa02fa07208e544f900013fd668aa0090e00313aae10314aa08a547f900013fd6615646b9f40300f94101003488a000f069b000b0e30300912200805208bd41f9080140f9000140f928e147f900013fd668aa0090e00313aa6101805215e080521620805215a0a07208dd47f91660a07200013fd677aa0090e00313aa0160a052e8e647f900013fd601208052e8e647f9e00313aa0160a07200013fd6e8e647f9c1020411e00313aa00013fd601e08052e8e647f9e00313aa01a0a07200013fd6680a40f9086540f9088d40b91f050071ab000054e8e647f9c1020c11e00313aa00013fd6680240f9e00313aa088140f900013fd6081c00121f990071a1000054e8e647f9a1020411e00313aa00013fd6880240f996a000d0095940b9d6fa47f9",
+      "assembly": [
+        "359db44: sub sp, sp, #0x60",
+        "359db48: stp x30, x23, [sp, #0x30]",
+        "359db4c: stp x22, x21, [sp, #0x40]",
+        "359db50: stp x20, x19, [sp, #0x50]",
+        "359db54: adrp x8, #0x4a4e000",
+        "359db58: mov x19, x0",
+        "359db5c: mov w0, #0x8001",
+        "359db60: mov x20, x1",
+        "359db64: movk w0, #0x17d, lsl #16",
+        "359db68: ldr x8, [x8, #0x9c8]",
+        "359db6c: blr x8",
+        "359db70: adrp x8, #0x4ae9000",
+        "359db74: mov x0, x19",
+        "359db78: mov x1, x20",
+        "359db7c: ldr x8, [x8, #0xf48]",
+        "359db80: blr x8",
+        "359db84: ldr w1, [x19, #0x654]",
+        "359db88: str x20, [sp]",
+        "359db8c: cbz w1, #0x359dbb4",
+        "359db90: adrp x8, #0x49b0000",
+        "359db94: adrp x9, #0x4baa000",
+        "359db98: mov x3, sp",
+        "359db9c: mov w2, #1",
+        "359dba0: ldr x8, [x8, #0x378]",
+        "359dba4: ldr x8, [x8]",
+        "359dba8: ldr x0, [x8]",
+        "359dbac: ldr x8, [x9, #0xfc0]",
+        "359dbb0: blr x8",
+        "359dbb4: adrp x8, #0x4ae9000",
+        "359dbb8: mov x0, x19",
+        "359dbbc: mov w1, #0xb",
+        "359dbc0: mov w21, #0x700",
+        "359dbc4: mov w22, #0x100",
+        "359dbc8: movk w21, #0x500, lsl #16",
+        "359dbcc: ldr x8, [x8, #0xfb8]",
+        "359dbd0: movk w22, #0x300, lsl #16",
+        "359dbd4: blr x8",
+        "359dbd8: adrp x23, #0x4ae9000",
+        "359dbdc: mov x0, x19",
+        "359dbe0: mov w1, #0x3000000",
+        "359dbe4: ldr x8, [x23, #0xfc8]",
+        "359dbe8: blr x8",
+        "359dbec: mov w1, #0x100",
+        "359dbf0: ldr x8, [x23, #0xfc8]",
+        "359dbf4: mov x0, x19",
+        "359dbf8: movk w1, #0x300, lsl #16",
+        "359dbfc: blr x8",
+        "359dc00: ldr x8, [x23, #0xfc8]",
+        "359dc04: add w1, w22, #0x100",
+        "359dc08: mov x0, x19",
+        "359dc0c: blr x8",
+        "359dc10: mov w1, #0x700",
+        "359dc14: ldr x8, [x23, #0xfc8]",
+        "359dc18: mov x0, x19",
+        "359dc1c: movk w1, #0x500, lsl #16",
+        "359dc20: blr x8",
+        "359dc24: ldr x8, [x19, #0x10]",
+        "359dc28: ldr x8, [x8, #0xc8]",
+        "359dc2c: ldr w8, [x8, #0x8c]",
+        "359dc30: cmp w8, #1",
+        "359dc34: b.lt #0x359dc48",
+        "359dc38: ldr x8, [x23, #0xfc8]",
+        "359dc3c: add w1, w22, #0x300",
+        "359dc40: mov x0, x19",
+        "359dc44: blr x8",
+        "359dc48: ldr x8, [x19]",
+        "359dc4c: mov x0, x19",
+        "359dc50: ldr x8, [x8, #0x100]",
+        "359dc54: blr x8",
+        "359dc58: and w8, w0, #0xff",
+        "359dc5c: cmp w8, #0x26",
+        "359dc60: b.ne #0x359dc74",
+        "359dc64: ldr x8, [x23, #0xfc8]",
+        "359dc68: add w1, w21, #0x100",
+        "359dc6c: mov x0, x19",
+        "359dc70: blr x8",
+        "359dc74: ldr x8, [x20]",
+        "359dc78: adrp x22, #0x49af000",
+        "359dc7c: ldr w9, [x8, #0x58]",
+        "359dc80: ldr x22, [x22, #0xff0]"
+      ]
+    },
+    {
+      "label": "Monster initializer C8 selection",
+      "rva": "0x359dc74",
+      "length": 336,
+      "sha256": "e225580b0706abed2fa4e50ed33dae581690072ec9e1631519ab04f0bb05cc49",
+      "bytesHex": "880240f996a000d0095940b9d6fa47f93f05007101020054086540f908c945391f05007181010054c80240f9080140f9080142f909bd4739e900003408816839a8000035e8e647f9a1020811e00313aa00013fd6750a40f989a500b0c0008052e1930091c022a072a8fa4139292545f908010052e893003920013fd6b57a41f929008052e8934039b7aa40f9a8d20339e9a30039e8a70039b70400b4e80e40b9a95a41b91f01096b21040054c8a500f00900eed2ff7f00a9084143f9e90b00f9e0030091e10315aa00013fd6a80e40b909b20090e0320b91e80b00b9292946f9a80a40b908050011a80a00b9e1a30091e203009120013fd6e00340f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c80240f9e10314aa75621991080140f9086d42f9002140f9080040f9086540f900013fd6",
+      "assembly": [
+        "359dc74: ldr x8, [x20]",
+        "359dc78: adrp x22, #0x49af000",
+        "359dc7c: ldr w9, [x8, #0x58]",
+        "359dc80: ldr x22, [x22, #0xff0]",
+        "359dc84: cmp w9, #1",
+        "359dc88: b.ne #0x359dcc8",
+        "359dc8c: ldr x8, [x8, #0xc8]",
+        "359dc90: ldrb w8, [x8, #0x172]",
+        "359dc94: cmp w8, #1",
+        "359dc98: b.ne #0x359dcc8",
+        "359dc9c: ldr x8, [x22]",
+        "359dca0: ldr x8, [x8]",
+        "359dca4: ldr x8, [x8, #0x400]",
+        "359dca8: ldrb w9, [x8, #0x1ef]",
+        "359dcac: cbz w9, #0x359dcc8",
+        "359dcb0: ldrb w8, [x8, #0xa20]",
+        "359dcb4: cbnz w8, #0x359dcc8",
+        "359dcb8: ldr x8, [x23, #0xfc8]",
+        "359dcbc: add w1, w21, #0x200",
+        "359dcc0: mov x0, x19",
+        "359dcc4: blr x8",
+        "359dcc8: ldr x21, [x19, #0x10]",
+        "359dccc: adrp x9, #0x4a4e000",
+        "359dcd0: mov w0, #6",
+        "359dcd4: add x1, sp, #0x24",
+        "359dcd8: movk w0, #0x116, lsl #16",
+        "359dcdc: ldrb w8, [x21, #0x7e]",
+        "359dce0: ldr x9, [x9, #0xa48]",
+        "359dce4: eor w8, w8, #1",
+        "359dce8: strb w8, [sp, #0x24]",
+        "359dcec: blr x9",
+        "359dcf0: ldr x21, [x21, #0x2f0]",
+        "359dcf4: mov w9, #1",
+        "359dcf8: ldrb w8, [sp, #0x24]",
+        "359dcfc: ldr x23, [x21, #0x150]",
+        "359dd00: strb w8, [x21, #0xf4]",
+        "359dd04: strb w9, [sp, #0x28]",
+        "359dd08: strb w8, [sp, #0x29]",
+        "359dd0c: cbz x23, #0x359dda0",
+        "359dd10: ldr w8, [x23, #0xc]",
+        "359dd14: ldr w9, [x21, #0x158]",
+        "359dd18: cmp w8, w9",
+        "359dd1c: b.ne #0x359dda0",
+        "359dd20: adrp x8, #0x4a58000",
+        "359dd24: mov x9, #0x7000000000000000",
+        "359dd28: stp xzr, xzr, [sp]",
+        "359dd2c: ldr x8, [x8, #0x680]",
+        "359dd30: str x9, [sp, #0x10]",
+        "359dd34: mov x0, sp",
+        "359dd38: mov x1, x21",
+        "359dd3c: blr x8",
+        "359dd40: ldr w8, [x21, #0xc]",
+        "359dd44: adrp x9, #0x4bdd000",
+        "359dd48: add x0, x23, #0x2cc",
+        "359dd4c: str w8, [sp, #8]",
+        "359dd50: ldr x9, [x9, #0xc50]",
+        "359dd54: ldr w8, [x21, #8]",
+        "359dd58: add w8, w8, #1",
+        "359dd5c: str w8, [x21, #8]",
+        "359dd60: add x1, sp, #0x28",
+        "359dd64: mov x2, sp",
+        "359dd68: blr x9",
+        "359dd6c: ldr x0, [sp]",
+        "359dd70: cbz x0, #0x359dda0",
+        "359dd74: ldr w8, [x0, #0xc]",
+        "359dd78: ldr w9, [sp, #8]",
+        "359dd7c: cmp w8, w9",
+        "359dd80: b.ne #0x359dda0",
+        "359dd84: ldr w8, [x0, #8]",
+        "359dd88: subs w8, w8, #1",
+        "359dd8c: str w8, [x0, #8]",
+        "359dd90: b.ne #0x359dda0",
+        "359dd94: ldr x8, [x0]",
+        "359dd98: ldr x8, [x8, #0x10]",
+        "359dd9c: blr x8",
+        "359dda0: ldr x8, [x22]",
+        "359dda4: mov x1, x20",
+        "359dda8: add x21, x19, #0x658",
+        "359ddac: ldr x8, [x8]",
+        "359ddb0: ldr x8, [x8, #0x4d8]",
+        "359ddb4: ldr x0, [x8, #0x40]",
+        "359ddb8: ldr x8, [x0]",
+        "359ddbc: ldr x8, [x8, #0xc8]",
+        "359ddc0: blr x8"
+      ]
+    },
+    {
+      "label": "D0 component and geometry callback construction",
+      "rva": "0x2682c58",
+      "length": 756,
+      "sha256": "cf9f93a446fbc4bec4a5ef3ddffefbaeba870c682b9c621a3f5a45bcb352187a",
+      "bytesHex": "fd0f1df8fe5701a9f44f02a9ff430cd108260190f30300aae0630c9121318052ff1b03b9089545f900013fd6141d01f073420391889244f9a80000b4e91a0190e0830a91210d41f900013fd6d51f01b028008052a91a42f9e8230c39e1630c91e2830a91e00313aa20013fd6e8234c39a8000034e85341f9e0830a91080140f900013fd608260190e0630c91212e8052ff230c39ff1b03b908a545f900013fd6889244f9a80000b4e91a0190e0c30891211541f900013fd628008052a91a42f9e8630a39e1630c91e2c30891e00313aa20013fd6e8634a39a8000034e81b41f9e0c30891080140f900013fd608260190e0630c9121348052ff630a39ff1b03b908ad45f900013fd6889244f9a80000b4e91a0190e0030791211941f900013fd628008052a91a42f9e8a30839e1630c91e2030791e00313aa20013fd6e8a34839a8000034e8e340f9e0030791080140f900013fd608260190e0630c9121408052ffa30839ff1b03b908b545f900013fd6889244f9a80000b4e91a0190e0430591211d41f900013fd628008052a91a42f9e8e30639e1630c91e2430591e00313aa20013fd6e8e34639a8000034e8ab40f9e0430591080140f900013fd608260190e0630c9121508052ffe30639ff1b03b9089d45f900013fd6889244f9a80000b4e91a0190e0830391211141f900013fd628008052a91a42f9e8230539e1630c91e2830391e00313aa20013fd6e8234539a8000034e87340f9e0830391080140f900013fd608260190e0630c9121288052ff230539ff1b03b9088d45f900013fd6889244f9a80000b4e91a0190e0c30191210541f900013fd628008052a91a42f9e8630339e1630c91e2c30191e00313aa20013fd6e8634339a8000034e83b40f9e0c30191080140f900013fd6889244f9ff630339ff1b03b9a80000b4291a01b0e003009121bd44f900013fd628008052a91a42f9e8a30139e1630c91e2030091e00313aa20013fd6e8a34139a8000034e80340f9e0030091080140f900013fd6ff430c91f44f42a9fe5741a9fd0743f8c0035fd6",
+      "assembly": [
+        "2682c58: str x29, [sp, #-0x30]!",
+        "2682c5c: stp x30, x21, [sp, #0x10]",
+        "2682c60: stp x20, x19, [sp, #0x20]",
+        "2682c64: sub sp, sp, #0x310",
+        "2682c68: adrp x8, #0x4b42000",
+        "2682c6c: mov x19, x0",
+        "2682c70: add x0, sp, #0x318",
+        "2682c74: mov w1, #0x189",
+        "2682c78: str wzr, [sp, #0x318]",
+        "2682c7c: ldr x8, [x8, #0xb28]",
+        "2682c80: blr x8",
+        "2682c84: adrp x20, #0x4a25000",
+        "2682c88: add x19, x19, #0xd0",
+        "2682c8c: ldr x8, [x20, #0x920]",
+        "2682c90: cbz x8, #0x2682ca4",
+        "2682c94: adrp x9, #0x49de000",
+        "2682c98: add x0, sp, #0x2a0",
+        "2682c9c: ldr x1, [x9, #0x218]",
+        "2682ca0: blr x8",
+        "2682ca4: adrp x21, #0x4a7b000",
+        "2682ca8: mov w8, #1",
+        "2682cac: ldr x9, [x21, #0x430]",
+        "2682cb0: strb w8, [sp, #0x308]",
+        "2682cb4: add x1, sp, #0x318",
+        "2682cb8: add x2, sp, #0x2a0",
+        "2682cbc: mov x0, x19",
+        "2682cc0: blr x9",
+        "2682cc4: ldrb w8, [sp, #0x308]",
+        "2682cc8: cbz w8, #0x2682cdc",
+        "2682ccc: ldr x8, [sp, #0x2a0]",
+        "2682cd0: add x0, sp, #0x2a0",
+        "2682cd4: ldr x8, [x8]",
+        "2682cd8: blr x8",
+        "2682cdc: adrp x8, #0x4b42000",
+        "2682ce0: add x0, sp, #0x318",
+        "2682ce4: mov w1, #0x171",
+        "2682ce8: strb wzr, [sp, #0x308]",
+        "2682cec: str wzr, [sp, #0x318]",
+        "2682cf0: ldr x8, [x8, #0xb48]",
+        "2682cf4: blr x8",
+        "2682cf8: ldr x8, [x20, #0x920]",
+        "2682cfc: cbz x8, #0x2682d10",
+        "2682d00: adrp x9, #0x49de000",
+        "2682d04: add x0, sp, #0x230",
+        "2682d08: ldr x1, [x9, #0x228]",
+        "2682d0c: blr x8",
+        "2682d10: mov w8, #1",
+        "2682d14: ldr x9, [x21, #0x430]",
+        "2682d18: strb w8, [sp, #0x298]",
+        "2682d1c: add x1, sp, #0x318",
+        "2682d20: add x2, sp, #0x230",
+        "2682d24: mov x0, x19",
+        "2682d28: blr x9",
+        "2682d2c: ldrb w8, [sp, #0x298]",
+        "2682d30: cbz w8, #0x2682d44",
+        "2682d34: ldr x8, [sp, #0x230]",
+        "2682d38: add x0, sp, #0x230",
+        "2682d3c: ldr x8, [x8]",
+        "2682d40: blr x8",
+        "2682d44: adrp x8, #0x4b42000",
+        "2682d48: add x0, sp, #0x318",
+        "2682d4c: mov w1, #0x1a1",
+        "2682d50: strb wzr, [sp, #0x298]",
+        "2682d54: str wzr, [sp, #0x318]",
+        "2682d58: ldr x8, [x8, #0xb58]",
+        "2682d5c: blr x8",
+        "2682d60: ldr x8, [x20, #0x920]",
+        "2682d64: cbz x8, #0x2682d78",
+        "2682d68: adrp x9, #0x49de000",
+        "2682d6c: add x0, sp, #0x1c0",
+        "2682d70: ldr x1, [x9, #0x230]",
+        "2682d74: blr x8",
+        "2682d78: mov w8, #1",
+        "2682d7c: ldr x9, [x21, #0x430]",
+        "2682d80: strb w8, [sp, #0x228]",
+        "2682d84: add x1, sp, #0x318",
+        "2682d88: add x2, sp, #0x1c0",
+        "2682d8c: mov x0, x19",
+        "2682d90: blr x9",
+        "2682d94: ldrb w8, [sp, #0x228]",
+        "2682d98: cbz w8, #0x2682dac",
+        "2682d9c: ldr x8, [sp, #0x1c0]",
+        "2682da0: add x0, sp, #0x1c0",
+        "2682da4: ldr x8, [x8]",
+        "2682da8: blr x8",
+        "2682dac: adrp x8, #0x4b42000",
+        "2682db0: add x0, sp, #0x318",
+        "2682db4: mov w1, #0x201",
+        "2682db8: strb wzr, [sp, #0x228]",
+        "2682dbc: str wzr, [sp, #0x318]",
+        "2682dc0: ldr x8, [x8, #0xb68]",
+        "2682dc4: blr x8",
+        "2682dc8: ldr x8, [x20, #0x920]",
+        "2682dcc: cbz x8, #0x2682de0",
+        "2682dd0: adrp x9, #0x49de000",
+        "2682dd4: add x0, sp, #0x150",
+        "2682dd8: ldr x1, [x9, #0x238]",
+        "2682ddc: blr x8",
+        "2682de0: mov w8, #1",
+        "2682de4: ldr x9, [x21, #0x430]",
+        "2682de8: strb w8, [sp, #0x1b8]",
+        "2682dec: add x1, sp, #0x318",
+        "2682df0: add x2, sp, #0x150",
+        "2682df4: mov x0, x19",
+        "2682df8: blr x9",
+        "2682dfc: ldrb w8, [sp, #0x1b8]",
+        "2682e00: cbz w8, #0x2682e14",
+        "2682e04: ldr x8, [sp, #0x150]",
+        "2682e08: add x0, sp, #0x150",
+        "2682e0c: ldr x8, [x8]",
+        "2682e10: blr x8",
+        "2682e14: adrp x8, #0x4b42000",
+        "2682e18: add x0, sp, #0x318",
+        "2682e1c: mov w1, #0x281",
+        "2682e20: strb wzr, [sp, #0x1b8]",
+        "2682e24: str wzr, [sp, #0x318]",
+        "2682e28: ldr x8, [x8, #0xb38]",
+        "2682e2c: blr x8",
+        "2682e30: ldr x8, [x20, #0x920]",
+        "2682e34: cbz x8, #0x2682e48",
+        "2682e38: adrp x9, #0x49de000",
+        "2682e3c: add x0, sp, #0xe0",
+        "2682e40: ldr x1, [x9, #0x220]",
+        "2682e44: blr x8",
+        "2682e48: mov w8, #1",
+        "2682e4c: ldr x9, [x21, #0x430]",
+        "2682e50: strb w8, [sp, #0x148]",
+        "2682e54: add x1, sp, #0x318",
+        "2682e58: add x2, sp, #0xe0",
+        "2682e5c: mov x0, x19",
+        "2682e60: blr x9",
+        "2682e64: ldrb w8, [sp, #0x148]",
+        "2682e68: cbz w8, #0x2682e7c",
+        "2682e6c: ldr x8, [sp, #0xe0]",
+        "2682e70: add x0, sp, #0xe0",
+        "2682e74: ldr x8, [x8]",
+        "2682e78: blr x8",
+        "2682e7c: adrp x8, #0x4b42000",
+        "2682e80: add x0, sp, #0x318",
+        "2682e84: mov w1, #0x141",
+        "2682e88: strb wzr, [sp, #0x148]",
+        "2682e8c: str wzr, [sp, #0x318]",
+        "2682e90: ldr x8, [x8, #0xb18]",
+        "2682e94: blr x8",
+        "2682e98: ldr x8, [x20, #0x920]",
+        "2682e9c: cbz x8, #0x2682eb0",
+        "2682ea0: adrp x9, #0x49de000",
+        "2682ea4: add x0, sp, #0x70",
+        "2682ea8: ldr x1, [x9, #0x208]",
+        "2682eac: blr x8",
+        "2682eb0: mov w8, #1",
+        "2682eb4: ldr x9, [x21, #0x430]",
+        "2682eb8: strb w8, [sp, #0xd8]",
+        "2682ebc: add x1, sp, #0x318",
+        "2682ec0: add x2, sp, #0x70",
+        "2682ec4: mov x0, x19",
+        "2682ec8: blr x9",
+        "2682ecc: ldrb w8, [sp, #0xd8]",
+        "2682ed0: cbz w8, #0x2682ee4",
+        "2682ed4: ldr x8, [sp, #0x70]",
+        "2682ed8: add x0, sp, #0x70",
+        "2682edc: ldr x8, [x8]",
+        "2682ee0: blr x8",
+        "2682ee4: ldr x8, [x20, #0x920]",
+        "2682ee8: strb wzr, [sp, #0xd8]",
+        "2682eec: str wzr, [sp, #0x318]",
+        "2682ef0: cbz x8, #0x2682f04",
+        "2682ef4: adrp x9, #0x49c7000",
+        "2682ef8: mov x0, sp",
+        "2682efc: ldr x1, [x9, #0x978]",
+        "2682f00: blr x8",
+        "2682f04: mov w8, #1",
+        "2682f08: ldr x9, [x21, #0x430]",
+        "2682f0c: strb w8, [sp, #0x68]",
+        "2682f10: add x1, sp, #0x318",
+        "2682f14: mov x2, sp",
+        "2682f18: mov x0, x19",
+        "2682f1c: blr x9",
+        "2682f20: ldrb w8, [sp, #0x68]",
+        "2682f24: cbz w8, #0x2682f38",
+        "2682f28: ldr x8, [sp]",
+        "2682f2c: mov x0, sp",
+        "2682f30: ldr x8, [x8]",
+        "2682f34: blr x8",
+        "2682f38: add sp, sp, #0x310",
+        "2682f3c: ldp x20, x19, [sp, #0x20]",
+        "2682f40: ldp x30, x21, [sp, #0x10]",
+        "2682f44: ldr x29, [sp], #0x30",
+        "2682f48: ret "
+      ]
+    },
+    {
+      "label": "D0 dispatcher original wrapper and leaf",
+      "rva": "0x2683774",
+      "length": 28,
+      "sha256": "760d76e63afe37c5fbaf76b18958458659056d697ebcbf082758c75b1855a71f",
+      "bytesHex": "c81f019000400391023942f940001fd6c81f019002c542f940001fd6",
+      "assembly": [
+        "2683774: adrp x8, #0x4a7b000",
+        "2683778: add x0, x0, #0xd0",
+        "268377c: ldr x2, [x8, #0x470]",
+        "2683780: br x2",
+        "2683784: adrp x8, #0x4a7b000",
+        "2683788: ldr x2, [x8, #0x588]",
+        "268378c: br x2"
+      ]
+    },
+    {
+      "label": "Shared forward callback list walker",
+      "rva": "0x2681d78",
+      "length": 152,
+      "sha256": "f7145e66e9f7fb0d476a6e7367e899d77237a543d03d5d2ba577e9a267421d78",
+      "bytesHex": "fe0f1df8f65701a9f44f02a9f30300aa081c40b9f40301aac8010034890e8052f6031faa157d099b680240f9e20314aa0001168b088c40f8011000d1080940f900013fd6d6d20191bf0216ebe1feff54683e40b9a8010034090e8052f6031faa157d099b681240f9e10314aa0001168b084c40f8080940f900013fd6d6c20191bf0216eb01ffff54f44f42a9f65741a9fe0743f8c0035fd6",
+      "assembly": [
+        "2681d78: str x30, [sp, #-0x30]!",
+        "2681d7c: stp x22, x21, [sp, #0x10]",
+        "2681d80: stp x20, x19, [sp, #0x20]",
+        "2681d84: mov x19, x0",
+        "2681d88: ldr w8, [x0, #0x1c]",
+        "2681d8c: mov x20, x1",
+        "2681d90: cbz w8, #0x2681dc8",
+        "2681d94: mov w9, #0x74",
+        "2681d98: mov x22, xzr",
+        "2681d9c: mul x21, x8, x9",
+        "2681da0: ldr x8, [x19]",
+        "2681da4: mov x2, x20",
+        "2681da8: add x0, x8, x22",
+        "2681dac: ldr x8, [x0, #8]!",
+        "2681db0: sub x1, x0, #4",
+        "2681db4: ldr x8, [x8, #0x10]",
+        "2681db8: blr x8",
+        "2681dbc: add x22, x22, #0x74",
+        "2681dc0: cmp x21, x22",
+        "2681dc4: b.ne #0x2681da0",
+        "2681dc8: ldr w8, [x19, #0x3c]",
+        "2681dcc: cbz w8, #0x2681e00",
+        "2681dd0: mov w9, #0x70",
+        "2681dd4: mov x22, xzr",
+        "2681dd8: mul x21, x8, x9",
+        "2681ddc: ldr x8, [x19, #0x20]",
+        "2681de0: mov x1, x20",
+        "2681de4: add x0, x8, x22",
+        "2681de8: ldr x8, [x0, #4]!",
+        "2681dec: ldr x8, [x8, #0x10]",
+        "2681df0: blr x8",
+        "2681df4: add x22, x22, #0x70",
+        "2681df8: cmp x21, x22",
+        "2681dfc: b.ne #0x2681ddc",
+        "2681e00: ldp x20, x19, [sp, #0x20]",
+        "2681e04: ldp x22, x21, [sp, #0x10]",
+        "2681e08: ldr x30, [sp], #0x30",
+        "2681e0c: ret "
+      ]
+    },
+    {
+      "label": "Primary signed-key binary search",
+      "rva": "0x2681780",
+      "length": 116,
+      "sha256": "219472580753bb903675ac1f347ea1ed3ecbfa4eced7b31b7508307fb5b1d8df",
+      "bytesHex": "081c40b9680000b9c8020034ea031f2a890e805205000014e8030b2a6b0000b97f010a6be90100544b01080b0d0040f96b7d01536c7da99bac696cb82d0040b9bf010c6babfeff549f010d6bea0000546a050011eb03082a7f010a6b68feff54e0031f2ac0035fd6200080526b0000b9c0035fd6",
+      "assembly": [
+        "2681780: ldr w8, [x0, #0x1c]",
+        "2681784: str w8, [x3]",
+        "2681788: cbz w8, #0x26817e0",
+        "268178c: mov w10, wzr",
+        "2681790: mov w9, #0x74",
+        "2681794: b #0x26817a8",
+        "2681798: mov w8, w11",
+        "268179c: str w11, [x3]",
+        "26817a0: cmp w11, w10",
+        "26817a4: b.ls #0x26817e0",
+        "26817a8: add w11, w10, w8",
+        "26817ac: ldr x13, [x0]",
+        "26817b0: lsr w11, w11, #1",
+        "26817b4: umull x12, w11, w9",
+        "26817b8: ldr w12, [x13, x12]",
+        "26817bc: ldr w13, [x1]",
+        "26817c0: cmp w13, w12",
+        "26817c4: b.lt #0x2681798",
+        "26817c8: cmp w12, w13",
+        "26817cc: b.ge #0x26817e8",
+        "26817d0: add w10, w11, #1",
+        "26817d4: mov w11, w8",
+        "26817d8: cmp w11, w10",
+        "26817dc: b.hi #0x26817a8",
+        "26817e0: mov w0, wzr",
+        "26817e4: ret ",
+        "26817e8: mov w0, #1",
+        "26817ec: str w11, [x3]",
+        "26817f0: ret "
+      ]
+    },
+    {
+      "label": "Actual primary callback forwarder",
+      "rva": "0x3ad62b0",
+      "length": 16,
+      "sha256": "ed53e0cb28c7db3a2bcf971f22659a5d4086bf556f24389cabcfbb9c9a356565",
+      "bytesHex": "031040f9e00301aae10302aa60001fd6",
+      "assembly": [
+        "3ad62b0: ldr x3, [x0, #0x20]",
+        "3ad62b4: mov x0, x1",
+        "3ad62b8: mov x1, x2",
+        "3ad62bc: br x3"
+      ]
+    },
+    {
+      "label": "ActorInfo owner installer",
+      "rva": "0x3eb3230",
+      "length": 164,
+      "sha256": "1624d83d8ac936b4bfe8eed018cef3d5a313e5aa17c9eeac4b6cc2efdb247e1d",
+      "bytesHex": "ffc300d1fe4f02a9280040f9005940f9400400b4090c40b908b940b93f01086bc1030054886300b0f30301aa099d44f9e823009120013fd6e00740f9e00200b4080c40b9e91340b91f01096b01010054680240f9090040f901c10b91283d40f900013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6fe4f42a9ffc30091c0035fd6",
+      "assembly": [
+        "3eb3230: sub sp, sp, #0x30",
+        "3eb3234: stp x30, x19, [sp, #0x20]",
+        "3eb3238: ldr x8, [x1]",
+        "3eb323c: ldr x0, [x8, #0xb0]",
+        "3eb3240: cbz x0, #0x3eb32c8",
+        "3eb3244: ldr w9, [x0, #0xc]",
+        "3eb3248: ldr w8, [x8, #0xb8]",
+        "3eb324c: cmp w9, w8",
+        "3eb3250: b.ne #0x3eb32c8",
+        "3eb3254: adrp x8, #0x4b24000",
+        "3eb3258: mov x19, x1",
+        "3eb325c: ldr x9, [x8, #0x938]",
+        "3eb3260: add x8, sp, #8",
+        "3eb3264: blr x9",
+        "3eb3268: ldr x0, [sp, #8]",
+        "3eb326c: cbz x0, #0x3eb32c8",
+        "3eb3270: ldr w8, [x0, #0xc]",
+        "3eb3274: ldr w9, [sp, #0x10]",
+        "3eb3278: cmp w8, w9",
+        "3eb327c: b.ne #0x3eb329c",
+        "3eb3280: ldr x8, [x19]",
+        "3eb3284: ldr x9, [x0]",
+        "3eb3288: add x1, x8, #0x2f0",
+        "3eb328c: ldr x8, [x9, #0x78]",
+        "3eb3290: blr x8",
+        "3eb3294: ldr x0, [sp, #8]",
+        "3eb3298: cbz x0, #0x3eb32c8",
+        "3eb329c: ldr w8, [x0, #0xc]",
+        "3eb32a0: ldr w9, [sp, #0x10]",
+        "3eb32a4: cmp w8, w9",
+        "3eb32a8: b.ne #0x3eb32c8",
+        "3eb32ac: ldr w8, [x0, #8]",
+        "3eb32b0: subs w8, w8, #1",
+        "3eb32b4: str w8, [x0, #8]",
+        "3eb32b8: b.ne #0x3eb32c8",
+        "3eb32bc: ldr x8, [x0]",
+        "3eb32c0: ldr x8, [x8, #0x10]",
+        "3eb32c4: blr x8",
+        "3eb32c8: ldp x30, x19, [sp, #0x20]",
+        "3eb32cc: add sp, sp, #0x30",
+        "3eb32d0: ret "
+      ]
+    }
+  ],
+  "fixtures": {
+    "authority": "Whole originalC8 wrapper/leaf, D0 walker, primary forwarder, ActorInfo installer/factory. Prepared one-entry key0 D0 table, ActorRoot/asset. Allocation, local transform preparation and shapevirtual78 recorder are explicit stubs. Monster controller initialization itself is source-traced, not fixture-invoked.",
+    "cases": [
+      {
+        "collisionType": 2,
+        "center": [
+          0,
+          200,
+          0
+        ],
+        "size": [
+          500,
+          900,
+          1000
+        ],
+        "assetState": "valid",
+        "calls": [
+          {
+            "kind": "allocate",
+            "shapeKind": "sphere"
+          },
+          {
+            "kind": "install",
+            "sameActorEntityHandle": true,
+            "entity": "0x206000"
+          }
+        ],
+        "result": {
+          "kind": "sphere",
+          "localCenter": [
+            0,
+            200,
+            0
+          ],
+          "rawRadius": 500
+        }
+      },
+      {
+        "collisionType": 2,
+        "center": [
+          -5,
+          200,
+          7
+        ],
+        "size": [
+          600,
+          10,
+          20
+        ],
+        "assetState": "valid",
+        "calls": [
+          {
+            "kind": "allocate",
+            "shapeKind": "sphere"
+          },
+          {
+            "kind": "install",
+            "sameActorEntityHandle": true,
+            "entity": "0x206000"
+          }
+        ],
+        "result": {
+          "kind": "sphere",
+          "localCenter": [
+            -5,
+            200,
+            7
+          ],
+          "rawRadius": 600
+        }
+      },
+      {
+        "collisionType": 1,
+        "center": [
+          1,
+          2,
+          3
+        ],
+        "size": [
+          100,
+          200,
+          300
+        ],
+        "assetState": "valid",
+        "calls": [
+          {
+            "kind": "allocate",
+            "shapeKind": "box"
+          },
+          {
+            "kind": "install",
+            "sameActorEntityHandle": true,
+            "entity": "0x206000"
+          }
+        ],
+        "result": {
+          "kind": "box",
+          "localCenter": [
+            1,
+            2,
+            3
+          ],
+          "rawSize": [
+            100,
+            200,
+            300
+          ]
+        }
+      },
+      {
+        "collisionType": 3,
+        "center": [
+          0,
+          200,
+          0
+        ],
+        "size": [
+          500,
+          500,
+          500
+        ],
+        "assetState": "valid",
+        "calls": [],
+        "result": null
+      },
+      {
+        "collisionType": 2,
+        "center": [
+          0,
+          200,
+          0
+        ],
+        "size": [
+          500,
+          500,
+          500
+        ],
+        "assetState": "stale",
+        "calls": [],
+        "result": null
+      }
+    ]
+  },
+  "findings": [
+    "Original MonsterControler constructor359da04 installs vtableaddresspoint48ae810; virtual68 exactthunk359df60/cell4b2b460\u2192359db44. The actual ownedAzure controller owner10/gen18 matches ActorRoot and currentvirtual68 directly selects source-equal359db44.",
+    "Monsterinitializer359db44 binds its incomingowner and reaches359dda0..ddc0, passing the SAME incomingActorRoot handle to GameDirector40 policyvirtualC8. ActualcurrentpolicyC8 selects2683774, which addsD0 then calls common2681d78.",
+    "Original D0setup2682c58 uses policy+D0 and inserts key0 geometry callback from49c7978\u21923eb32f4 after other registrations. Construction order alone is not used as execution order. Freshactual D0count7 signedsearch2681780 finds key0 atindex0 via[3:392,1:320,0:0]. Selectedinline+8 virtual10\u21923ad62b0 and explicit+20 functiontarget\u21923eb32f4 both source-equal.",
+    "The common walker invokes primaryentries forward with same incomingActorRoot handle. The source forwarder passes it to installer3eb3230, whose source input\u2192shape\u2192sameActorEntity property route is proved byactorinfo-shape-installer.json. This closes the ordinary MonsterControler source initialization stage, conditional on this selected registration and valid sourceasset.",
+    "Fresh map-owned actualcfg266010/type1/ActorMeta difficulty0 hasvalidActorInfo type2, center[0,200,0],size[500,400,400]. Its querymode0 directSphere generation124 owner matches exactEntity generation76, kindmethod constant2, flags0,ratio1,localcenter[0,200,0],raw/effective500. Currentfields agree with sourcefactory size.x; this is corroboration rather than observation of historical installer execution.",
+    "ActualActorMeta difficulty0 is preserved; no alias to configured-profile key266010:1 or native difficulty-provider result is inferred."
+  ],
+  "admission": {
+    "ordinaryMonsterSourceInitializationStageEstablished": true,
+    "currentOwnedMonsterControllerAndGeometryRegistrationEstablished": true,
+    "currentOwnedMonsterQuerySphereEstablished": true,
+    "historicalStartupInvocationObserved": false,
+    "absenceOfLaterOverridesEstablished": false,
+    "universalHeroLaneGeometryEstablished": false,
+    "gameChanges": false,
+    "targetCalls": 0,
+    "targetWrites": 0,
+    "newLiveReads": 0
+  },
+  "limits": [
+    "One source-owned actual Azure actor is sampled; no whole-jungle current field snapshot is claimed.",
+    "Source init-stage selection plus current final agreement does not prove constructor history or absence of later mutation.",
+    "Current policyD0 membership is a registration observation, not an invoked callback trace.",
+    "FB function-cell identity is separately pinned in the prior95c4 source proof; captures are separate guarded intervals, not an atomic global snapshot.",
+    "No model/render scaling or current world-space collision pose is inferred from local shape fields.",
+    "No Game/default policy change or runtime helper is introduced."
+  ]
+}

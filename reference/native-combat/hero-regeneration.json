@@ -1,0 +1,286 @@
+{
+  "helperSha256": "cd256554f0184543df3c81b71bbb11bf484ee3fc9aeb9c090a8d2d1e6ac00c17",
+  "ptLoadAddendumSha256": "c6611cb542d3fcac01f8852d4af1646b1077ea9945d36d45e412f0a1ae034706",
+  "schemaVersion": 1,
+  "scope": "Ordinary hero ValueProperty regeneration clock and direct HP setter request; no fountain or setter side-effect closure.",
+  "capture": {
+    "directory": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/regen-inputs-1029-cn",
+    "summarySha256": "258a78e5da4444705214c1dd0bd4c77eb898de7382954610e580d5d79cd845c9",
+    "binding": {
+      "wrapper": "0x6ee898ecb8",
+      "wrapperGeneration": 79,
+      "wrapperVtable": "0x72f98f3ab8",
+      "methods": {
+        "0x80": "0x2fcbe30",
+        "0x88": "0x2fcbea4",
+        "0x90": "0x2fcbebc",
+        "0xf8": "0x2fce6bc",
+        "0x100": "0x2fd0a28",
+        "0x108": "0x2fd0af0",
+        "0x110": "0x2fd0bbc"
+      },
+      "clockB0": 832,
+      "property16": "0x6ee898bb40",
+      "propertyGeneration": 4071,
+      "provider": "0x6ee8e9fa64",
+      "providerActive68": 1,
+      "providerVirtual10": "0x3b07d08",
+      "callback": "0x2fcf254",
+      "rawWords": {
+        "0x48": "0x6e000",
+        "0x64": "0x0",
+        "0x8c": "0x0"
+      },
+      "levelOwner78": "0x6ee8743ff8"
+    }
+  },
+  "source": [
+    {
+      "rva": "0x38770c4",
+      "length": 24,
+      "bytesHex": "fe0f1ef8f44f01a9a88e00f0f303012af40300aa01d00091",
+      "sha256": "e0dc1bac4df10739cdcf3f8943b2a0d0b5cb2275e58c40b4ed85c8bee915c34c"
+    },
+    {
+      "rva": "0x3877144",
+      "length": 40,
+      "bytesHex": "80c640f9200100b4080c40b9899241b91f01096ba1000054080040f9e103132a084940f900013fd6",
+      "sha256": "2c0b159fe9ae74dd0ddfd9738f8e1c69cd3c18406c2f5bca5507b8784298762a"
+    },
+    {
+      "rva": "0x2fcbebc",
+      "length": 156,
+      "bytesHex": "fe0f1ef8f44f01a908d400f0f40300aa00018052f303012a4031a07208e544f900013fd6803240f9200100b4080c40b9896a40b91f01096ba1000054080040f9e103132a084940f900013fd6880240f9e00314aae103132a088140f900013fd6802640f9600100b4080c40b9895240b91f01096be1000054080040f9e103132af44f41a9028940f9fe0742f840001fd6f44f41a9fe0742f8c0035fd6",
+      "sha256": "335cd7694e265965840c898c3698952874ffdde5596dbb125f5002e9448f0a2f"
+    },
+    {
+      "rva": "0x2fd0a28",
+      "length": 188,
+      "bytesHex": "fe0f1ef8f44f01a9080840f9f30300aa08ad40f9085140b91f05007161000054e8031f2a2200001468b240b9097182520801010b1f01096b68b200b9ab030054c8d800f0e00313aae1031f2ae2031f2a084943f900013fd6a8d70090f403002a601242f921008052e2031f2a08a545f900013fd6e9ce00f0c8d800f00100140be00313aae2031f2ae3031f2a29f147f9e4031f2a085143f9250140f900013fd668b240b9e97082120801090b68b200b9f44f41a9fe0742f8c0035fd6",
+      "sha256": "cba5cd156a1ebf28e26523dfbbb1469110e8d56fe25ca6d42ab72b55d1126194"
+    },
+    {
+      "rva": "0x2a1c638",
+      "length": 24,
+      "bytesHex": "286040b9490040f9282900b9286440b9490040f9282d00b9",
+      "sha256": "1556f76d9c5be9c6b38c5205348684056403adf7ba644a870e0dc6d01a5545c7"
+    },
+    {
+      "rva": "0x2fd0fe4",
+      "length": 36,
+      "bytesHex": "c3124529e00313aa02028052088540f985008052e6031f2a27008052ff03003900013fd6",
+      "sha256": "3c5c560b5b5540d3d91d1455fcb8e59d7f1a74f5ffb85b6704a2ae78fb3d3675"
+    }
+  ],
+  "fixtures": [
+    {
+      "input": {
+        "accumulatorMs": 0,
+        "actorDeltaMs": 66,
+        "controlState": 4,
+        "currentHP": 500,
+        "property16": 55
+      },
+      "result": {
+        "accumulatorMs": 66,
+        "request": null
+      }
+    },
+    {
+      "input": {
+        "accumulatorMs": 4934,
+        "actorDeltaMs": 66,
+        "controlState": 4,
+        "currentHP": 500,
+        "property16": 55
+      },
+      "result": {
+        "accumulatorMs": 0,
+        "request": {
+          "desiredHP": 555,
+          "w2": 0,
+          "w3": 0,
+          "w4": 0
+        }
+      }
+    },
+    {
+      "input": {
+        "accumulatorMs": 4999,
+        "actorDeltaMs": 1,
+        "controlState": 4,
+        "currentHP": 500,
+        "property16": 55
+      },
+      "result": {
+        "accumulatorMs": 0,
+        "request": {
+          "desiredHP": 555,
+          "w2": 0,
+          "w3": 0,
+          "w4": 0
+        }
+      }
+    },
+    {
+      "input": {
+        "accumulatorMs": 4999,
+        "actorDeltaMs": 0,
+        "controlState": 4,
+        "currentHP": 500,
+        "property16": 55
+      },
+      "result": {
+        "accumulatorMs": 4999,
+        "request": null
+      }
+    },
+    {
+      "input": {
+        "accumulatorMs": 4999,
+        "actorDeltaMs": 66,
+        "controlState": 1,
+        "currentHP": 500,
+        "property16": 55
+      },
+      "result": {
+        "accumulatorMs": 0,
+        "request": null
+      }
+    },
+    {
+      "input": {
+        "accumulatorMs": 10000,
+        "actorDeltaMs": 66,
+        "controlState": 4,
+        "currentHP": 500,
+        "property16": 55
+      },
+      "result": {
+        "accumulatorMs": 5066,
+        "request": {
+          "desiredHP": 555,
+          "w2": 0,
+          "w3": 0,
+          "w4": 0
+        }
+      }
+    },
+    {
+      "input": {
+        "accumulatorMs": 0,
+        "actorDeltaMs": 15000,
+        "controlState": 4,
+        "currentHP": 500,
+        "property16": 55
+      },
+      "result": {
+        "accumulatorMs": 10000,
+        "request": {
+          "desiredHP": 555,
+          "w2": 0,
+          "w3": 0,
+          "w4": 0
+        }
+      }
+    },
+    {
+      "input": {
+        "accumulatorMs": 4934,
+        "actorDeltaMs": 66,
+        "controlState": 24,
+        "currentHP": 500,
+        "property16": 55
+      },
+      "result": {
+        "accumulatorMs": 0,
+        "request": {
+          "desiredHP": 555,
+          "w2": 0,
+          "w3": 0,
+          "w4": 0
+        }
+      }
+    },
+    {
+      "input": {
+        "accumulatorMs": 4934,
+        "actorDeltaMs": 66,
+        "controlState": 28,
+        "currentHP": 500,
+        "property16": 55
+      },
+      "result": {
+        "accumulatorMs": 0,
+        "request": {
+          "desiredHP": 555,
+          "w2": 0,
+          "w3": 0,
+          "w4": 0
+        }
+      }
+    },
+    {
+      "input": {
+        "accumulatorMs": 4934,
+        "actorDeltaMs": 66,
+        "controlState": 4,
+        "currentHP": 2147483647,
+        "property16": 55
+      },
+      "result": {
+        "accumulatorMs": 0,
+        "request": {
+          "desiredHP": -2147483594,
+          "w2": 0,
+          "w3": 0,
+          "w4": 0
+        }
+      }
+    },
+    {
+      "input": {
+        "accumulatorMs": 2147483647,
+        "actorDeltaMs": 66,
+        "controlState": 4,
+        "currentHP": 500,
+        "property16": 55
+      },
+      "result": {
+        "accumulatorMs": -2147483583,
+        "request": null
+      }
+    },
+    {
+      "input": {
+        "accumulatorMs": 0,
+        "actorDeltaMs": 5000,
+        "controlState": 4,
+        "currentHP": 0,
+        "property16": -5
+      },
+      "result": {
+        "accumulatorMs": 0,
+        "request": {
+          "desiredHP": -5,
+          "w2": 0,
+          "w3": 0,
+          "w4": 0
+        }
+      }
+    }
+  ],
+  "contract": {
+    "clock": "ActorRoot.Update preserves selected callerW1, validates188 owner, calls actualValuePropertyvirtual90 withsameW1; original2fcbebc forwards unchanged tovirtual100 actual2fd0a28. Ordinary fixed66 nativeActor microphase supplies66. No Actionrate multiplier.",
+    "pulse": "State1 clearsB0. Otherstates add signed32delta; signed>=5000 triggersONE directHPsetterrequest(currentHP+Property16) then subtracts5000 ONCE. Backlog remains; no whileloop and no continuousdivideby5000.",
+    "stat": "RawHero166 iBaseHPAdd55/raw60 and iHPAddLvlup36496/raw64 copytoStatic28/2c. Propertyinit2fd0fe4 selectsID16 andfunction4; actualproperty16callback2fcf254. Current property value and actualsetter admission remain separate inputs here.",
+    "setter": "2fcc214 invokedW2/W3/W4zero,X5defaultglobal. Not type3healingpacket. ExistingfinalHPsetter mustadmit hooks/override/maxcap; pulseclockconsumesperiod evenifsetterrejects."
+  },
+  "limits": [
+    "Currentpairedreads are sequential, not atomicsnapshot; unrelatedwholemapschanged butusedmappingsequal.",
+    "This proof has supplied currentHP/Property16 getter results and setter recorder. It does not establish full modifier-derived amount or applied HP.",
+    "No fountain admission/effect recovered. Ordinaryregen does not itself test atbase/distance/outofcombat.",
+    "Different2fd5028 threshold1000 implementation is excluded: actualcurrentvirtual100=2fd0a28.",
+    "No Game changes or native calls/hooks/writes/UI."
+  ]
+}

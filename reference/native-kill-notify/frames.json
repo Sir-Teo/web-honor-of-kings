@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "authority": "Exact GetHeadFrameImage predicate, helper constructor literal stores and full64 prefab/Sprite joins.",
+  "consumer": {
+    "getterRva": "0x63b9770",
+    "alliedStaticOffset": "0x148",
+    "enemyStaticOffset": "0x150",
+    "literalStoreRvas": [
+      "0x63c2a10",
+      "0x63c2a20"
+    ],
+    "flag": "Attacker m_bSrcAllies / victim m_bVictimAllies independently; ordinary watch=false.",
+    "tint": "Selected source CUIImage frame tint is white; no additional frame color setter inferred from name background/text colors."
+  },
+  "frames": [
+    {
+      "allied": true,
+      "logicalPath": "UGUI/SystemRes/012_Battle/Sprite/Killnotify/Battle_KillNotify_Blue_ring",
+      "metadataLiteralIndex": 53401,
+      "registryKey": "e25e0732f0f69527",
+      "registryValueHex": "c557f7b9370eb3e1ec1d2febbaace8c7",
+      "prefab": {
+        "fileKey": "c557f7b9370eb3e1",
+        "pathId": "-4041790746755392020",
+        "sha256": "6d817118306a527bd417889f4abf58090e74e418b899ae11c2d06735756ca96b"
+      },
+      "sprite": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-4659049539946888583",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb",
+        "rect": {
+          "x": 553.0,
+          "y": 676.0,
+          "width": 63.0,
+          "height": 63.0
+        },
+        "textureRect": {
+          "x": 553.0,
+          "y": 676.0,
+          "width": 63.0,
+          "height": 63.0
+        },
+        "textureRectOffset": {
+          "x": 0.0,
+          "y": 0.0
+        }
+      },
+      "lod": {
+        "componentPathId": "4692787489126859120",
+        "fields": {
+          "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Battle_KillNotify_Blue_Ring.png",
+          "lod3Name": "BtatleK_illoNtif_yBlu_eRing",
+          "lod3Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD3/012_Battle_GroupCommon_Atlas_LOD3.asset",
+          "lod2Name": "BtatleK_illoNtif_yBlu_eRing",
+          "lod2Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD2/012_Battle_GroupCommon_Atlas_LOD2.asset",
+          "isSingleSprite": 0
+        },
+        "atlasCanonicalRegistryPath": "HOK/Common/UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD3/012_Battle_GroupCommon_Atlas_LOD3",
+        "atlasRegistryKey": "7196831c83aa40ca",
+        "atlasRegistryValueHex": "0b5460f57987e65c0491898bb13fbb80",
+        "atlasFileKey": "0b5460f57987e65c",
+        "atlasPathId": "-9170666184427073276",
+        "atlasSha256": "57af644d9d3f49adab8dfb9ea60b3fe28dbcc91ac0215891793e5e58a5178e79",
+        "selection": "Exact source LOD3 atlas-list PPtr and sprite name; active LOD2 choice remains separate."
+      },
+      "texture": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-850767072266832180",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb",
+        "stream": {
+          "key": "baf0ec2c681f72ff",
+          "sha256": "7cc8984fe52119f63937bbd8ddaacf44122c098953fb52611b926248b17a9d99",
+          "offset": 0,
+          "size": 2097152
+        }
+      },
+      "png": "/assets/native/kill-notify/runtime-allied-head-frame.png",
+      "sha256": "92972c5de02712470acfd23cc8f709edc8acb55898757a1bc639afcaf15ee0e1",
+      "dimensions": [
+        63,
+        63
+      ],
+      "quads": [
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "target": [
+            0.0,
+            0.0,
+            63.0,
+            63.0
+          ],
+          "atlasBottomLeft": [
+            553.0,
+            676.0,
+            63.0,
+            63.0
+          ]
+        }
+      ],
+      "geometry": {
+        "paddingLeftBottomRightTop": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "adjustedBorderLeftBottomRightTop": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "effectivePixelsPerUnit": 1,
+        "fallback": "Simple"
+      }
+    },
+    {
+      "allied": false,
+      "logicalPath": "UGUI/SystemRes/012_Battle/Sprite/Killnotify/Battle_KillNotify_Red_ring",
+      "metadataLiteralIndex": 53402,
+      "registryKey": "8f5430673d55f4c3",
+      "registryValueHex": "2700d0de15babf4f04349c706e043dbf",
+      "prefab": {
+        "fileKey": "2700d0de15babf4f",
+        "pathId": "-4666568766503767036",
+        "sha256": "ab661453abccd8573dd1aa6deead1d782d87456b376f4109c12bee5fcce29167"
+      },
+      "sprite": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-2785746915573390943",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb",
+        "rect": {
+          "x": 0.0,
+          "y": 658.0,
+          "width": 63.0,
+          "height": 63.0
+        },
+        "textureRect": {
+          "x": 0.0,
+          "y": 658.0,
+          "width": 63.0,
+          "height": 63.0
+        },
+        "textureRectOffset": {
+          "x": 0.0,
+          "y": 0.0
+        }
+      },
+      "lod": {
+        "componentPathId": "-5494613436411880197",
+        "fields": {
+          "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Battle_KillNotify_Red_ring.png",
+          "lod3Name": "BtatleK_illoNtif_yRedr_ing",
+          "lod3Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD3/012_Battle_GroupCommon_Atlas_LOD3.asset",
+          "lod2Name": "BtatleK_illoNtif_yRedr_ing",
+          "lod2Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD2/012_Battle_GroupCommon_Atlas_LOD2.asset",
+          "isSingleSprite": 0
+        },
+        "atlasCanonicalRegistryPath": "HOK/Common/UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD3/012_Battle_GroupCommon_Atlas_LOD3",
+        "atlasRegistryKey": "7196831c83aa40ca",
+        "atlasRegistryValueHex": "0b5460f57987e65c0491898bb13fbb80",
+        "atlasFileKey": "0b5460f57987e65c",
+        "atlasPathId": "-9170666184427073276",
+        "atlasSha256": "57af644d9d3f49adab8dfb9ea60b3fe28dbcc91ac0215891793e5e58a5178e79",
+        "selection": "Exact source LOD3 atlas-list PPtr and sprite name; active LOD2 choice remains separate."
+      },
+      "texture": {
+        "fileKey": "c00b04b6922498ec",
+        "pathId": "-850767072266832180",
+        "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb",
+        "stream": {
+          "key": "baf0ec2c681f72ff",
+          "sha256": "7cc8984fe52119f63937bbd8ddaacf44122c098953fb52611b926248b17a9d99",
+          "offset": 0,
+          "size": 2097152
+        }
+      },
+      "png": "/assets/native/kill-notify/runtime-enemy-head-frame.png",
+      "sha256": "26a37cd0aac3ea43ee65036d61de64f27c99c129abdae308d81c1b077dbf325e",
+      "dimensions": [
+        63,
+        63
+      ],
+      "quads": [
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "target": [
+            0.0,
+            0.0,
+            63.0,
+            63.0
+          ],
+          "atlasBottomLeft": [
+            0.0,
+            658.0,
+            63.0,
+            63.0
+          ]
+        }
+      ],
+      "geometry": {
+        "paddingLeftBottomRightTop": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "adjustedBorderLeftBottomRightTop": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "effectivePixelsPerUnit": 1,
+        "fallback": "Simple"
+      }
+    }
+  ],
+  "slotReceipt": {
+    "authority": "passive observation of selected running Android process",
+    "timeUtc": "2026-10-28T01:12:32.744325+00:00",
+    "serial": "emulator-5554",
+    "package": "com.levelinfinite.sgameGlobal.midaspay",
+    "pid": 3236,
+    "address": "0x715daf8c28",
+    "length": 16,
+    "sha256": "4acf5a0db9d630f7383a305fe89993974b516eba1fcadbc019c7ab56389f426e",
+    "method": "existing su0 procfs read; no ptrace or target invocation",
+    "output": "/Users/teodev/Developer/hok-reference/recovered/kill-runtime-frame-path-slots.bin",
+    "limits": [
+      "Addresses and pointer values are specific to this process lifetime.",
+      "Bytes may change while reading; no freeze or atomic snapshot claimed."
+    ]
+  },
+  "limits": [
+    "Neutral logical Sprite quad with trim padding; inherited CanvasGroup/clip alpha, runtime UI scale and material behavior remain separate."
+  ]
+}

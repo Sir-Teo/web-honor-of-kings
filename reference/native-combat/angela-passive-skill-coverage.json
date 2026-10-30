@@ -1,0 +1,1771 @@
+{
+  "schema": 1,
+  "authority": "Retained source damage graph, exact table79 row bytes and AGE program hashes; no live skill execution",
+  "sourceGraph": {
+    "path": "public/reference/native-combat/skill-damage-types.json",
+    "sha256": "4a4e17910499a5a649caffa48cb4dff9385d831aa31b7f45e96d406dc587d4fe"
+  },
+  "table79": {
+    "key": "d87f9dff4a929959",
+    "sha256": "7c9d730f7404faa8c88a44f9f92863c576bf3883c4d5ed06485c1950091c3052"
+  },
+  "rows": [
+    {
+      "skillId": 14220,
+      "combineId": 142200,
+      "sourceRow": 1111,
+      "sourceByteOffset": 1164480,
+      "rowSha256": "06de034b9466f8d0e9ab01a04a015ce8d70030fb8d8ac4829357a22a9a2c3f25",
+      "rowBytesHex": "782b0200000000000000000000000000ffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000001000000010000000000000000000000000000000000000000000000000000000000000000000000b8ffd3aa00eca9360000000000000000000000000000000000000000000000000100000000000000000000007d00000000000000d007000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c000000000000007837000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001d00000000000000783700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000101000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "functions": [
+        {
+          "index": 0,
+          "type": 1,
+          "parameters": [
+            0,
+            125,
+            0,
+            2000,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "growth": [
+            0,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sourceByteOffset": 1164664
+        },
+        {
+          "index": 1,
+          "type": 28,
+          "parameters": [
+            14200,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "growth": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sourceByteOffset": 1164840
+        },
+        {
+          "index": 2,
+          "type": 29,
+          "parameters": [
+            14200,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "growth": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sourceByteOffset": 1165016
+        },
+        {
+          "index": 3,
+          "type": -1,
+          "parameters": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "growth": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sourceByteOffset": 1165192
+        }
+      ],
+      "admissionPrograms": [
+        {
+          "key": "a6a86f9654e2f1e6",
+          "path": "prefab_characters/prefab_hero/142_caiwenji/skill/s2b1",
+          "sha256": "4acfd7f6263e319e6d489cb8ab30034956c76143dec40bb82ac08a81a47cd387",
+          "hitCombineEdge": {
+            "from": "program:a6a86f9654e2f1e6",
+            "to": "combine:142200",
+            "kind": "HitCombine",
+            "eventClass": "AGE::HitTriggerDuration",
+            "proof": {
+              "programKey": "a6a86f9654e2f1e6",
+              "track": 17,
+              "event": 0,
+              "property": "TargetSkillCombine_1",
+              "sourceByteOffset": 2223,
+              "enabled": true,
+              "trackKind": 0,
+              "skinOrAvatarIds": null,
+              "conditions": [
+                {
+                  "id": 8,
+                  "value": true
+                }
+              ],
+              "startMs": 0,
+              "durationMs": 3000
+            }
+          }
+        }
+      ],
+      "effectProgram": {
+        "key": "41d6cf1c3338b380",
+        "logicalPath": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/S2E1",
+        "canonicalRawPath": "/rawassets/shared/prefab_characters/prefab_hero/142_caiwenji/skill/s2e1.bytes",
+        "sourceSha256": "43e926451c76bfe088719336cfaa7ae9b72140598aba987f92adf5ef0023f56a",
+        "bytes": 993,
+        "declaredDurationMs": 3000,
+        "flags": 2,
+        "tracks": [
+          {
+            "index": 0,
+            "typeHash": "0x66a7cf0d",
+            "eventClass": "AGE::TriggerParticleTick",
+            "enabled": true,
+            "kind": 11,
+            "skinOrAvatarIds": [
+              14211
+            ],
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 123,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "objectSpaceId",
+                    "value": 1,
+                    "propertyIndex": 1,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 224,
+                    "sourceByteOffset": 135,
+                    "rawHex": "0001000000"
+                  },
+                  {
+                    "name": "resourceName",
+                    "value": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_hurt01",
+                    "propertyIndex": 6,
+                    "nativeType": "StringId",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 145,
+                    "rawHex": "00420000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f687572743031"
+                  },
+                  {
+                    "name": "bindPosOffset",
+                    "value": [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    "propertyIndex": 12,
+                    "nativeType": "Vector3",
+                    "nativeFieldOffset": 184,
+                    "sourceByteOffset": 221,
+                    "rawHex": "00000000000000803f00000000"
+                  },
+                  {
+                    "name": "bScaleByPlayer",
+                    "value": true,
+                    "propertyIndex": 48,
+                    "nativeType": "bool",
+                    "nativeFieldOffset": 372,
+                    "sourceByteOffset": 239,
+                    "rawHex": "0001"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "typeHash": "0x66a7cf0d",
+            "eventClass": "AGE::TriggerParticleTick",
+            "enabled": true,
+            "kind": 9,
+            "skinOrAvatarIds": [
+              14211
+            ],
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 280,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "objectSpaceId",
+                    "value": 1,
+                    "propertyIndex": 1,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 224,
+                    "sourceByteOffset": 292,
+                    "rawHex": "0001000000"
+                  },
+                  {
+                    "name": "bTeamFightCanCull",
+                    "value": true,
+                    "propertyIndex": 3,
+                    "nativeType": "bool",
+                    "nativeFieldOffset": 352,
+                    "sourceByteOffset": 302,
+                    "rawHex": "0001"
+                  },
+                  {
+                    "name": "resourceName",
+                    "value": "prefab_skill_effects/hero_skill_effects/142_caiwenji/MeiLin_fly_hurt",
+                    "propertyIndex": 6,
+                    "nativeType": "StringId",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 309,
+                    "rawHex": "00440000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f4d65694c696e5f666c795f68757274"
+                  },
+                  {
+                    "name": "bindPosOffset",
+                    "value": [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    "propertyIndex": 12,
+                    "nativeType": "Vector3",
+                    "nativeFieldOffset": 184,
+                    "sourceByteOffset": 387,
+                    "rawHex": "00000000000000803f00000000"
+                  },
+                  {
+                    "name": "bScaleByPlayer",
+                    "value": true,
+                    "propertyIndex": 48,
+                    "nativeType": "bool",
+                    "nativeFieldOffset": 372,
+                    "sourceByteOffset": 405,
+                    "rawHex": "0001"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "typeHash": "0xcf985ff0",
+            "eventClass": "AGE::SkillFuncInstant",
+            "enabled": true,
+            "kind": 0,
+            "skinOrAvatarIds": null,
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 438,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "SkillFuncType",
+                    "value": 1,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 450,
+                    "rawHex": "0001000000"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "typeHash": "0x6f3713b9",
+            "eventClass": "AGE::PlayHeroSoundTick",
+            "enabled": true,
+            "kind": 0,
+            "skinOrAvatarIds": null,
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 486,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 1,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 104,
+                    "sourceByteOffset": 498,
+                    "rawHex": "0001000000"
+                  },
+                  {
+                    "name": "eventName",
+                    "value": "Play_MeiLin_Skill_B_Hit_2",
+                    "propertyIndex": 1,
+                    "nativeType": "StringId",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 508,
+                    "rawHex": "0019000000506c61795f4d65694c696e5f536b696c6c5f425f4869745f32"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "typeHash": "0x330e4f53",
+            "eventClass": "AGE::FilterTargetDuration",
+            "enabled": true,
+            "kind": 0,
+            "skinOrAvatarIds": null,
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 569,
+                "startMs": 0,
+                "durationMs": 3000,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 0,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 144,
+                    "sourceByteOffset": 581,
+                    "rawHex": "0000000000"
+                  },
+                  {
+                    "name": "bFilterBufferLayers",
+                    "value": true,
+                    "propertyIndex": 3,
+                    "nativeType": "bool",
+                    "nativeFieldOffset": 166,
+                    "sourceByteOffset": 591,
+                    "rawHex": "0001"
+                  },
+                  {
+                    "name": "buffId",
+                    "value": 225416,
+                    "propertyIndex": 5,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 148,
+                    "sourceByteOffset": 598,
+                    "rawHex": "0088700300"
+                  },
+                  {
+                    "name": "operatorType",
+                    "value": 5,
+                    "propertyIndex": 6,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 152,
+                    "sourceByteOffset": 608,
+                    "rawHex": "0005000000"
+                  },
+                  {
+                    "name": "buffLayers",
+                    "value": 1,
+                    "propertyIndex": 7,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 156,
+                    "sourceByteOffset": 618,
+                    "rawHex": "0001000000"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "typeHash": "0xf671a164",
+            "eventClass": "AGE::SkillFuncDuration",
+            "enabled": true,
+            "kind": 0,
+            "skinOrAvatarIds": null,
+            "conditions": [
+              {
+                "id": 4,
+                "value": false
+              }
+            ],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 659,
+                "startMs": 0,
+                "durationMs": 3000,
+                "properties": [
+                  {
+                    "name": "SkillFuncType",
+                    "value": 28,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 76,
+                    "sourceByteOffset": 671,
+                    "rawHex": "001c000000"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "typeHash": "0xcf985ff0",
+            "eventClass": "AGE::SkillFuncInstant",
+            "enabled": true,
+            "kind": 0,
+            "skinOrAvatarIds": null,
+            "conditions": [
+              {
+                "id": 4,
+                "value": false
+              }
+            ],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 712,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "SkillFuncType",
+                    "value": 29,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 724,
+                    "rawHex": "001d000000"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 7,
+            "typeHash": "0x4b8c2204",
+            "eventClass": "AGE::CheckBuffMarkCountTick",
+            "enabled": true,
+            "kind": 9,
+            "skinOrAvatarIds": [
+              14207,
+              14208
+            ],
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 772,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 1,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 784,
+                    "rawHex": "0001000000"
+                  },
+                  {
+                    "name": "buffMarkId",
+                    "value": 14200,
+                    "propertyIndex": 1,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 76,
+                    "sourceByteOffset": 794,
+                    "rawHex": "0078370000"
+                  },
+                  {
+                    "name": "operatorType",
+                    "value": 5,
+                    "propertyIndex": 2,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 80,
+                    "sourceByteOffset": 804,
+                    "rawHex": "0005000000"
+                  },
+                  {
+                    "name": "buffMarkLayers",
+                    "value": 10,
+                    "propertyIndex": 3,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 84,
+                    "sourceByteOffset": 814,
+                    "rawHex": "000a000000"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 8,
+            "typeHash": "0x75032941",
+            "eventClass": "AGE::FilterTargetType",
+            "enabled": true,
+            "kind": 9,
+            "skinOrAvatarIds": [
+              14207,
+              14208
+            ],
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 862,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 1,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 168,
+                    "sourceByteOffset": 874,
+                    "rawHex": "0001000000"
+                  },
+                  {
+                    "name": "bFilterHero",
+                    "value": true,
+                    "propertyIndex": 1,
+                    "nativeType": "bool",
+                    "nativeFieldOffset": 260,
+                    "sourceByteOffset": 884,
+                    "rawHex": "0001"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 9,
+            "typeHash": "0xb3b63503",
+            "eventClass": "AGE::SimpleSpawnBuffTick",
+            "enabled": true,
+            "kind": 9,
+            "skinOrAvatarIds": [
+              14207,
+              14208
+            ],
+            "conditions": [
+              {
+                "id": 7,
+                "value": true
+              },
+              {
+                "id": 8,
+                "value": false
+              }
+            ],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 939,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "originatorId",
+                    "value": 1,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 104,
+                    "sourceByteOffset": 951,
+                    "rawHex": "0001000000"
+                  },
+                  {
+                    "name": "targetId",
+                    "value": 1,
+                    "propertyIndex": 1,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 108,
+                    "sourceByteOffset": 961,
+                    "rawHex": "0001000000"
+                  },
+                  {
+                    "name": "buffIds",
+                    "value": [
+                      142103,
+                      142104
+                    ],
+                    "propertyIndex": 12,
+                    "nativeType": "TArray<int32>",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 971,
+                    "rawHex": "0002000000172b0200182b0200"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "skillId": 14230,
+      "combineId": 142300,
+      "sourceRow": 1114,
+      "sourceByteOffset": 1167624,
+      "rowSha256": "c9ff0247559fecab0c995d5fc03668ba37e35244e83a5d0459b86d3bbe0583ae",
+      "rowBytesHex": "dc2b0200000000000000000000000000ffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000001000000010000000000000000000000000000000000000000000000000000000000000000000000b8ffd3aa001caa3600000000000000000000000000000000000000000000000001000000000000000000000096000000000000003408000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000280000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c000000000000007837000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001d00000000000000783700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000101000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "functions": [
+        {
+          "index": 0,
+          "type": 1,
+          "parameters": [
+            0,
+            150,
+            0,
+            2100,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "growth": [
+            0,
+            40,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sourceByteOffset": 1167808
+        },
+        {
+          "index": 1,
+          "type": 28,
+          "parameters": [
+            14200,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "growth": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sourceByteOffset": 1167984
+        },
+        {
+          "index": 2,
+          "type": 29,
+          "parameters": [
+            14200,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "growth": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sourceByteOffset": 1168160
+        },
+        {
+          "index": 3,
+          "type": -1,
+          "parameters": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "growth": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sourceByteOffset": 1168336
+        }
+      ],
+      "admissionPrograms": [
+        {
+          "key": "f095c06a024f39f9",
+          "path": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/U1",
+          "sha256": "0d75f5969bc74da9543568519d0368f392f3903b89db9d2662413dbd1c06bf3f",
+          "hitCombineEdge": {
+            "from": "program:f095c06a024f39f9",
+            "to": "combine:142300",
+            "kind": "HitCombine",
+            "eventClass": "AGE::HitTriggerDuration",
+            "proof": {
+              "programKey": "f095c06a024f39f9",
+              "track": 28,
+              "event": 0,
+              "property": "TargetSkillCombine_1",
+              "sourceByteOffset": 2850,
+              "enabled": true,
+              "trackKind": 0,
+              "skinOrAvatarIds": null,
+              "conditions": [],
+              "startMs": 300,
+              "durationMs": 3000
+            }
+          }
+        }
+      ],
+      "effectProgram": {
+        "key": "4410a7adb6f45d4d",
+        "logicalPath": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/U1E1",
+        "canonicalRawPath": "/rawassets/shared/prefab_characters/prefab_hero/142_caiwenji/skill/u1e1.bytes",
+        "sourceSha256": "c241920ebc1af02fbda3fc9058507c7567051db62415b1283ca304916bb20b2d",
+        "bytes": 1508,
+        "declaredDurationMs": 3000,
+        "flags": 2,
+        "tracks": [
+          {
+            "index": 0,
+            "typeHash": "0x66a7cf0d",
+            "eventClass": "AGE::TriggerParticleTick",
+            "enabled": true,
+            "kind": 11,
+            "skinOrAvatarIds": [
+              14211
+            ],
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 153,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "objectSpaceId",
+                    "value": 1,
+                    "propertyIndex": 1,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 224,
+                    "sourceByteOffset": 165,
+                    "rawHex": "0001000000"
+                  },
+                  {
+                    "name": "resourceName",
+                    "value": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_hurt_spell03",
+                    "propertyIndex": 6,
+                    "nativeType": "StringId",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 175,
+                    "rawHex": "00480000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f687572745f7370656c6c3033"
+                  },
+                  {
+                    "name": "bindPosOffset",
+                    "value": [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    "propertyIndex": 12,
+                    "nativeType": "Vector3",
+                    "nativeFieldOffset": 184,
+                    "sourceByteOffset": 257,
+                    "rawHex": "00000000000000803f00000000"
+                  },
+                  {
+                    "name": "bindRotOffset",
+                    "value": [
+                      0.0,
+                      1.0,
+                      0.0,
+                      6.123234262925839e-17
+                    ],
+                    "propertyIndex": 13,
+                    "nativeType": "Quaternion",
+                    "nativeFieldOffset": 104,
+                    "sourceByteOffset": 275,
+                    "rawHex": "00000000000000803f0000000032318d24"
+                  },
+                  {
+                    "name": "bBulletDir",
+                    "value": true,
+                    "propertyIndex": 21,
+                    "nativeType": "bool",
+                    "nativeFieldOffset": 359,
+                    "sourceByteOffset": 297,
+                    "rawHex": "0001"
+                  },
+                  {
+                    "name": "bScaleByPlayer",
+                    "value": true,
+                    "propertyIndex": 48,
+                    "nativeType": "bool",
+                    "nativeFieldOffset": 372,
+                    "sourceByteOffset": 304,
+                    "rawHex": "0001"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "typeHash": "0xcf985ff0",
+            "eventClass": "AGE::SkillFuncInstant",
+            "enabled": true,
+            "kind": 0,
+            "skinOrAvatarIds": null,
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 337,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "SkillFuncType",
+                    "value": 1,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 349,
+                    "rawHex": "0001000000"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "typeHash": "0xf671a164",
+            "eventClass": "AGE::SkillFuncDuration",
+            "enabled": true,
+            "kind": 0,
+            "skinOrAvatarIds": null,
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 385,
+                "startMs": 0,
+                "durationMs": 3000,
+                "properties": [
+                  {
+                    "name": "SkillFuncType",
+                    "value": 28,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 76,
+                    "sourceByteOffset": 397,
+                    "rawHex": "001c000000"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "typeHash": "0xcf985ff0",
+            "eventClass": "AGE::SkillFuncInstant",
+            "enabled": true,
+            "kind": 0,
+            "skinOrAvatarIds": null,
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 433,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "SkillFuncType",
+                    "value": 29,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 445,
+                    "rawHex": "001d000000"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "typeHash": "0x6f3713b9",
+            "eventClass": "AGE::PlayHeroSoundTick",
+            "enabled": true,
+            "kind": 11,
+            "skinOrAvatarIds": [
+              14211
+            ],
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 489,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 1,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 104,
+                    "sourceByteOffset": 501,
+                    "rawHex": "0001000000"
+                  },
+                  {
+                    "name": "eventName",
+                    "value": "Play_MeiLin_Skill_C_Hit",
+                    "propertyIndex": 1,
+                    "nativeType": "StringId",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 511,
+                    "rawHex": "0017000000506c61795f4d65694c696e5f536b696c6c5f435f486974"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "typeHash": "0x4b8c2204",
+            "eventClass": "AGE::CheckBuffMarkCountTick",
+            "enabled": true,
+            "kind": 9,
+            "skinOrAvatarIds": [
+              14207,
+              14208
+            ],
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 582,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 1,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 594,
+                    "rawHex": "0001000000"
+                  },
+                  {
+                    "name": "buffMarkId",
+                    "value": 14200,
+                    "propertyIndex": 1,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 76,
+                    "sourceByteOffset": 604,
+                    "rawHex": "0078370000"
+                  },
+                  {
+                    "name": "operatorType",
+                    "value": 5,
+                    "propertyIndex": 2,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 80,
+                    "sourceByteOffset": 614,
+                    "rawHex": "0005000000"
+                  },
+                  {
+                    "name": "buffMarkLayers",
+                    "value": 10,
+                    "propertyIndex": 3,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 84,
+                    "sourceByteOffset": 624,
+                    "rawHex": "000a000000"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "typeHash": "0x75032941",
+            "eventClass": "AGE::FilterTargetType",
+            "enabled": true,
+            "kind": 9,
+            "skinOrAvatarIds": [
+              14207,
+              14208
+            ],
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 672,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 1,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 168,
+                    "sourceByteOffset": 684,
+                    "rawHex": "0001000000"
+                  },
+                  {
+                    "name": "bFilterHero",
+                    "value": true,
+                    "propertyIndex": 1,
+                    "nativeType": "bool",
+                    "nativeFieldOffset": 260,
+                    "sourceByteOffset": 694,
+                    "rawHex": "0001"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 7,
+            "typeHash": "0xb3b63503",
+            "eventClass": "AGE::SimpleSpawnBuffTick",
+            "enabled": true,
+            "kind": 9,
+            "skinOrAvatarIds": [
+              14207,
+              14208
+            ],
+            "conditions": [
+              {
+                "id": 5,
+                "value": true
+              },
+              {
+                "id": 6,
+                "value": false
+              }
+            ],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 749,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "originatorId",
+                    "value": 1,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 104,
+                    "sourceByteOffset": 761,
+                    "rawHex": "0001000000"
+                  },
+                  {
+                    "name": "targetId",
+                    "value": 1,
+                    "propertyIndex": 1,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 108,
+                    "sourceByteOffset": 771,
+                    "rawHex": "0001000000"
+                  },
+                  {
+                    "name": "buffIds",
+                    "value": [
+                      142103,
+                      142104
+                    ],
+                    "propertyIndex": 12,
+                    "nativeType": "TArray<int32>",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 781,
+                    "rawHex": "0002000000172b0200182b0200"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 8,
+            "typeHash": "0x75032941",
+            "eventClass": "AGE::FilterTargetType",
+            "enabled": true,
+            "kind": 9,
+            "skinOrAvatarIds": [
+              14211
+            ],
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 833,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 0,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 168,
+                    "sourceByteOffset": 845,
+                    "rawHex": "0000000000"
+                  },
+                  {
+                    "name": "bFilterBufferLayers",
+                    "value": true,
+                    "propertyIndex": 34,
+                    "nativeType": "bool",
+                    "nativeFieldOffset": 288,
+                    "sourceByteOffset": 855,
+                    "rawHex": "0001"
+                  },
+                  {
+                    "name": "buffId",
+                    "value": 1421100,
+                    "propertyIndex": 35,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 192,
+                    "sourceByteOffset": 862,
+                    "rawHex": "002caf1500"
+                  },
+                  {
+                    "name": "operatorType",
+                    "value": 5,
+                    "propertyIndex": 36,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 196,
+                    "sourceByteOffset": 872,
+                    "rawHex": "0005000000"
+                  },
+                  {
+                    "name": "buffLayers",
+                    "value": 1,
+                    "propertyIndex": 37,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 200,
+                    "sourceByteOffset": 882,
+                    "rawHex": "0001000000"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 9,
+            "typeHash": "0x66a7cf0d",
+            "eventClass": "AGE::TriggerParticleTick",
+            "enabled": true,
+            "kind": 9,
+            "skinOrAvatarIds": [
+              14211
+            ],
+            "conditions": [
+              {
+                "id": 8,
+                "value": false
+              }
+            ],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 931,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "objectSpaceId",
+                    "value": 1,
+                    "propertyIndex": 1,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 224,
+                    "sourceByteOffset": 943,
+                    "rawHex": "0001000000"
+                  },
+                  {
+                    "name": "bTeamFightCanCull",
+                    "value": true,
+                    "propertyIndex": 3,
+                    "nativeType": "bool",
+                    "nativeFieldOffset": 352,
+                    "sourceByteOffset": 953,
+                    "rawHex": "0001"
+                  },
+                  {
+                    "name": "resourceName",
+                    "value": "prefab_skill_effects/hero_skill_effects/142_caiwenji/meilin_hurt_spell03",
+                    "propertyIndex": 6,
+                    "nativeType": "StringId",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 960,
+                    "rawHex": "00480000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f6d65696c696e5f687572745f7370656c6c3033"
+                  },
+                  {
+                    "name": "bindPosOffset",
+                    "value": [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    "propertyIndex": 12,
+                    "nativeType": "Vector3",
+                    "nativeFieldOffset": 184,
+                    "sourceByteOffset": 1042,
+                    "rawHex": "00000000000000803f00000000"
+                  },
+                  {
+                    "name": "bindRotOffset",
+                    "value": [
+                      0.0,
+                      1.0,
+                      0.0,
+                      6.123234262925839e-17
+                    ],
+                    "propertyIndex": 13,
+                    "nativeType": "Quaternion",
+                    "nativeFieldOffset": 104,
+                    "sourceByteOffset": 1060,
+                    "rawHex": "00000000000000803f0000000032318d24"
+                  },
+                  {
+                    "name": "bBulletDir",
+                    "value": true,
+                    "propertyIndex": 21,
+                    "nativeType": "bool",
+                    "nativeFieldOffset": 359,
+                    "sourceByteOffset": 1082,
+                    "rawHex": "0001"
+                  },
+                  {
+                    "name": "bScaleByPlayer",
+                    "value": true,
+                    "propertyIndex": 48,
+                    "nativeType": "bool",
+                    "nativeFieldOffset": 372,
+                    "sourceByteOffset": 1089,
+                    "rawHex": "0001"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 10,
+            "typeHash": "0x6f3713b9",
+            "eventClass": "AGE::PlayHeroSoundTick",
+            "enabled": true,
+            "kind": 9,
+            "skinOrAvatarIds": [
+              14211
+            ],
+            "conditions": [
+              {
+                "id": 8,
+                "value": false
+              }
+            ],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 1135,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 1,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 104,
+                    "sourceByteOffset": 1147,
+                    "rawHex": "0001000000"
+                  },
+                  {
+                    "name": "eventName",
+                    "value": "Play_MeiLin_Skill_C_Hit",
+                    "propertyIndex": 1,
+                    "nativeType": "StringId",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 1157,
+                    "rawHex": "0017000000506c61795f4d65694c696e5f536b696c6c5f435f486974"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 11,
+            "typeHash": "0x66a7cf0d",
+            "eventClass": "AGE::TriggerParticleTick",
+            "enabled": true,
+            "kind": 9,
+            "skinOrAvatarIds": [
+              14211
+            ],
+            "conditions": [
+              {
+                "id": 8,
+                "value": true
+              }
+            ],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 1229,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "objectSpaceId",
+                    "value": 1,
+                    "propertyIndex": 1,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 224,
+                    "sourceByteOffset": 1241,
+                    "rawHex": "0001000000"
+                  },
+                  {
+                    "name": "bTeamFightCanCull",
+                    "value": true,
+                    "propertyIndex": 3,
+                    "nativeType": "bool",
+                    "nativeFieldOffset": 352,
+                    "sourceByteOffset": 1251,
+                    "rawHex": "0001"
+                  },
+                  {
+                    "name": "resourceName",
+                    "value": "prefab_skill_effects/hero_skill_effects/142_caiwenji/14211/MeiLin_hurt_spell03_a_LOD1",
+                    "propertyIndex": 6,
+                    "nativeType": "StringId",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 1258,
+                    "rawHex": "00550000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3134325f63616977656e6a692f31343231312f4d65694c696e5f687572745f7370656c6c30335f615f4c4f4431"
+                  },
+                  {
+                    "name": "bindPosOffset",
+                    "value": [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    "propertyIndex": 12,
+                    "nativeType": "Vector3",
+                    "nativeFieldOffset": 184,
+                    "sourceByteOffset": 1353,
+                    "rawHex": "00000000000000803f00000000"
+                  },
+                  {
+                    "name": "bindRotOffset",
+                    "value": [
+                      0.0,
+                      1.0,
+                      0.0,
+                      6.123234262925839e-17
+                    ],
+                    "propertyIndex": 13,
+                    "nativeType": "Quaternion",
+                    "nativeFieldOffset": 104,
+                    "sourceByteOffset": 1371,
+                    "rawHex": "00000000000000803f0000000032318d24"
+                  },
+                  {
+                    "name": "bBulletDir",
+                    "value": true,
+                    "propertyIndex": 21,
+                    "nativeType": "bool",
+                    "nativeFieldOffset": 359,
+                    "sourceByteOffset": 1393,
+                    "rawHex": "0001"
+                  },
+                  {
+                    "name": "bScaleByPlayer",
+                    "value": true,
+                    "propertyIndex": 48,
+                    "nativeType": "bool",
+                    "nativeFieldOffset": 372,
+                    "sourceByteOffset": 1400,
+                    "rawHex": "0001"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 12,
+            "typeHash": "0x6f3713b9",
+            "eventClass": "AGE::PlayHeroSoundTick",
+            "enabled": true,
+            "kind": 9,
+            "skinOrAvatarIds": [
+              14211
+            ],
+            "conditions": [
+              {
+                "id": 8,
+                "value": true
+              }
+            ],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 1446,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 1,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 104,
+                    "sourceByteOffset": 1458,
+                    "rawHex": "0001000000"
+                  },
+                  {
+                    "name": "eventName",
+                    "value": "Play_MeiLin_Skill_C_Hit_02",
+                    "propertyIndex": 1,
+                    "nativeType": "StringId",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 1468,
+                    "rawHex": "001a000000506c61795f4d65694c696e5f536b696c6c5f435f4869745f3032"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "conclusions": {
+    "S2": "142200 has type1 then28/29 for14200, but S2E1 mark tracks5/6 require condition4=false. Hurt track2 is ungated. FilterTargetDuration track4 checks target0 buffer225416, operator5, layers1. Native operator/filter evaluation is not established by this audit.",
+    "S3": "142300 has type1 then28/29 for14200. U1E1 tracks1/2/3 are enabled, ungated and authored time0.",
+    "coverage": "The ordinary selected configured hurt branches reach the same mark14200 producer pair, with an additional explicit S2 gate. This does not authorize flattening every Angela skill event into unconditional passive damage."
+  },
+  "limits": [
+    "S2B1 admission itself has condition8=true; retained parent hit track17 supplies142200 at500 interval for3000 authored duration. No cadence/filter execution claim.",
+    "U1 parent hit track28 supplies142300 at250 interval starting300 for3000 authored duration. No exact pulse-count claim.",
+    "Generic same-time runtime track construction/order remains open. Source track numbers do not alone prove execution order.",
+    "S2 buffer225416 filter operator5 and runtime target filter semantics remain untraced.",
+    "Alternate replacements, death/removal, proc suppression and final HP stages remain separate."
+  ]
+}

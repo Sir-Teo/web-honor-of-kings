@@ -1,0 +1,4393 @@
+{
+  "schemaVersion": 1,
+  "authority": "Retained code/metadata and bounded passive generic-context evidence; no actor/factory invocation or active battle observation.",
+  "metadataSha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+  "nativeBinarySha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86",
+  "formatReference": "https://github.com/Perfare/Il2CppDumper/blob/master/Il2CppDumper/Il2Cpp/MetadataClass.cs",
+  "upstreamFactory": {
+    "url": "/reference/native-equipment/energy-factory.json",
+    "sha256": "62c5f70df74bccf7c86f9b1c601f1510e8fbd2ec1d2df983cda49ec9fe2cfb21"
+  },
+  "managedBinding": {
+    "valueLinkerInit": "0x5b9fc88 EnergyLogic.Create return stored atValueLinker+0x50",
+    "visibilityCall": "0x5b9fd74 class+0x1d8",
+    "classVtableBase": "0x138 (derived fromdeclaredInit slot4 andCreatevirtual+0x178)",
+    "visibilitySlot": 10,
+    "costSlot": 11,
+    "costClassOffset": "0x1e8",
+    "nativeEquipmentCostOffset": "0xe8 (separate GameCore vtable; not HUD predicate)",
+    "factoryMethodSpec": {
+      "index": 192908,
+      "methodDefinitionIndex": 236879,
+      "classInstIndex": 14012,
+      "arguments": [
+        "EnergyLogic",
+        "EnergyAttribute"
+      ]
+    },
+    "fallback": {
+      "creatorRgctxRange": {
+        "token": "0x02000df4",
+        "start": 180,
+        "count": 7
+      },
+      "entry": 4,
+      "methodSpecIndex": 151310,
+      "methodDefinitionIndex": 245343,
+      "name": "Activator.CreateInstance",
+      "methodInstIndex": 17110,
+      "argument": "VAR0 CreateType",
+      "genericParameterIndex": 1248,
+      "ownerTypeDefinitionIndex": 42800,
+      "boundCreateType": "EnergyLogic"
+    },
+    "registeredAttributes": [
+      {
+        "typeDefinitionIndex": 42803,
+        "name": "NoEnergy",
+        "attributeConstructorMethodIndex": 236877,
+        "attributeDataOffset": 51381537,
+        "rawHex": "014d9d030001000055c0026c6802",
+        "enumTypeIndex": 158824,
+        "classFactoryKey": 1
+      },
+      {
+        "typeDefinitionIndex": 42804,
+        "name": "Blood",
+        "attributeConstructorMethodIndex": 236877,
+        "attributeDataOffset": 51381551,
+        "rawHex": "014d9d030001000055c0026c680c",
+        "enumTypeIndex": 158824,
+        "classFactoryKey": 6
+      },
+      {
+        "typeDefinitionIndex": 42805,
+        "name": "Mass",
+        "attributeConstructorMethodIndex": 236877,
+        "attributeDataOffset": 51381565,
+        "rawHex": "014d9d030001000055c0026c6814",
+        "enumTypeIndex": 158824,
+        "classFactoryKey": 10
+      },
+      {
+        "typeDefinitionIndex": 42806,
+        "name": "LixinEnergy",
+        "attributeConstructorMethodIndex": 236877,
+        "attributeDataOffset": 51381579,
+        "rawHex": "014d9d030001000055c0026c6826",
+        "enumTypeIndex": 158824,
+        "classFactoryKey": 19
+      }
+    ],
+    "key0": "No EnergyAttribute key0 exists in retained metadata; dictionary miss constructs CreateType=EnergyLogic, whose HUD predicate returns true.",
+    "key1": "NoEnergy carries EnergyAttribute key1; the source factory selects NoEnergy, whose HUD predicate returns false.",
+    "missingContext": "ValueLinker+50 null returnsfalse."
+  },
+  "vtable": [
+    {
+      "typeDefinitionIndex": 42802,
+      "name": "EnergyLogic",
+      "token": "0x2000df6",
+      "vtableStart": 589151,
+      "vtableCount": 12,
+      "slots": [
+        {
+          "slot": 4,
+          "classOffset": "0x178",
+          "encodedMethod": "0x60073adb",
+          "methodIndex": 236909,
+          "declaredType": "EnergyLogic",
+          "name": "Init"
+        },
+        {
+          "slot": 10,
+          "classOffset": "0x1d8",
+          "encodedMethod": "0x60073aeb",
+          "methodIndex": 236917,
+          "declaredType": "EnergyLogic",
+          "name": "ShouldShowHud"
+        },
+        {
+          "slot": 11,
+          "classOffset": "0x1e8",
+          "encodedMethod": "0x60073aed",
+          "methodIndex": 236918,
+          "declaredType": "EnergyLogic",
+          "name": "ShouldCost"
+        }
+      ]
+    },
+    {
+      "typeDefinitionIndex": 42803,
+      "name": "NoEnergy",
+      "token": "0x2000df7",
+      "vtableStart": 589163,
+      "vtableCount": 12,
+      "slots": [
+        {
+          "slot": 4,
+          "classOffset": "0x178",
+          "encodedMethod": "0x60073adb",
+          "methodIndex": 236909,
+          "declaredType": "EnergyLogic",
+          "name": "Init"
+        },
+        {
+          "slot": 10,
+          "classOffset": "0x1d8",
+          "encodedMethod": "0x60073af3",
+          "methodIndex": 236921,
+          "declaredType": "NoEnergy",
+          "name": "ShouldShowHud"
+        },
+        {
+          "slot": 11,
+          "classOffset": "0x1e8",
+          "encodedMethod": "0x60073af5",
+          "methodIndex": 236922,
+          "declaredType": "NoEnergy",
+          "name": "ShouldCost"
+        }
+      ]
+    }
+  ],
+  "heroes": [
+    {
+      "heroId": 142,
+      "energyConfigKey": 0,
+      "classFactoryKey": 0,
+      "nativeClass": "Magic",
+      "managedClass": "EnergyLogic",
+      "shouldShowEnergyHud": true
+    },
+    {
+      "heroId": 166,
+      "energyConfigKey": 1,
+      "classFactoryKey": 1,
+      "nativeClass": "NoEnergy",
+      "managedClass": "NoEnergy",
+      "shouldShowEnergyHud": false
+    },
+    {
+      "heroId": 169,
+      "energyConfigKey": 0,
+      "classFactoryKey": 0,
+      "nativeClass": "Magic",
+      "managedClass": "EnergyLogic",
+      "shouldShowEnergyHud": true
+    }
+  ],
+  "sourceTable": {
+    "nativeTableId": 58,
+    "sourceKey": "60094e31f262c6a3",
+    "sha256": "211f039098882a6fa6b3224ffd1c12cfb8d3a06ebd686de42768f0f63fdc1b45",
+    "recordSize": 176,
+    "recordCount": 48,
+    "bytes": 8924,
+    "fullResidentEquality": true,
+    "rows": [
+      {
+        "row": 0,
+        "byteOffset": 152,
+        "configKey": 0,
+        "classFactoryKey": 0
+      },
+      {
+        "row": 1,
+        "byteOffset": 328,
+        "configKey": 1,
+        "classFactoryKey": 1
+      },
+      {
+        "row": 2,
+        "byteOffset": 504,
+        "configKey": 2,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 3,
+        "byteOffset": 680,
+        "configKey": 3,
+        "classFactoryKey": 3
+      },
+      {
+        "row": 4,
+        "byteOffset": 856,
+        "configKey": 4,
+        "classFactoryKey": 4
+      },
+      {
+        "row": 5,
+        "byteOffset": 1032,
+        "configKey": 5,
+        "classFactoryKey": 5
+      },
+      {
+        "row": 6,
+        "byteOffset": 1208,
+        "configKey": 6,
+        "classFactoryKey": 6
+      },
+      {
+        "row": 7,
+        "byteOffset": 1384,
+        "configKey": 7,
+        "classFactoryKey": 7
+      },
+      {
+        "row": 8,
+        "byteOffset": 1560,
+        "configKey": 8,
+        "classFactoryKey": 8
+      },
+      {
+        "row": 9,
+        "byteOffset": 1736,
+        "configKey": 9,
+        "classFactoryKey": 9
+      },
+      {
+        "row": 10,
+        "byteOffset": 1912,
+        "configKey": 10,
+        "classFactoryKey": 10
+      },
+      {
+        "row": 11,
+        "byteOffset": 2088,
+        "configKey": 11,
+        "classFactoryKey": 11
+      },
+      {
+        "row": 12,
+        "byteOffset": 2264,
+        "configKey": 12,
+        "classFactoryKey": 12
+      },
+      {
+        "row": 13,
+        "byteOffset": 2440,
+        "configKey": 13,
+        "classFactoryKey": 13
+      },
+      {
+        "row": 14,
+        "byteOffset": 2616,
+        "configKey": 26,
+        "classFactoryKey": 3
+      },
+      {
+        "row": 15,
+        "byteOffset": 2792,
+        "configKey": 312,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 16,
+        "byteOffset": 2968,
+        "configKey": 509,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 17,
+        "byteOffset": 3144,
+        "configKey": 518,
+        "classFactoryKey": 14
+      },
+      {
+        "row": 18,
+        "byteOffset": 3320,
+        "configKey": 523,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 19,
+        "byteOffset": 3496,
+        "configKey": 529,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 20,
+        "byteOffset": 3672,
+        "configKey": 522,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 21,
+        "byteOffset": 3848,
+        "configKey": 524,
+        "classFactoryKey": 16
+      },
+      {
+        "row": 22,
+        "byteOffset": 4024,
+        "configKey": 531,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 23,
+        "byteOffset": 4200,
+        "configKey": 770,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 24,
+        "byteOffset": 4376,
+        "configKey": 120,
+        "classFactoryKey": 17
+      },
+      {
+        "row": 25,
+        "byteOffset": 4552,
+        "configKey": 527,
+        "classFactoryKey": 18
+      },
+      {
+        "row": 26,
+        "byteOffset": 4728,
+        "configKey": 533,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 27,
+        "byteOffset": 4904,
+        "configKey": 305,
+        "classFactoryKey": 3
+      },
+      {
+        "row": 28,
+        "byteOffset": 5080,
+        "configKey": 5271,
+        "classFactoryKey": 18
+      },
+      {
+        "row": 29,
+        "byteOffset": 5256,
+        "configKey": 538,
+        "classFactoryKey": 14
+      },
+      {
+        "row": 30,
+        "byteOffset": 5432,
+        "configKey": 520,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 31,
+        "byteOffset": 5608,
+        "configKey": 537,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 32,
+        "byteOffset": 5784,
+        "configKey": 530,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 33,
+        "byteOffset": 5960,
+        "configKey": 536,
+        "classFactoryKey": 14
+      },
+      {
+        "row": 34,
+        "byteOffset": 6136,
+        "configKey": 5371,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 35,
+        "byteOffset": 6312,
+        "configKey": 781,
+        "classFactoryKey": 1
+      },
+      {
+        "row": 36,
+        "byteOffset": 6488,
+        "configKey": 155,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 37,
+        "byteOffset": 6664,
+        "configKey": 15,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 38,
+        "byteOffset": 6840,
+        "configKey": 158,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 39,
+        "byteOffset": 7016,
+        "configKey": 548,
+        "classFactoryKey": 14
+      },
+      {
+        "row": 40,
+        "byteOffset": 7192,
+        "configKey": 5091,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 41,
+        "byteOffset": 7368,
+        "configKey": 521,
+        "classFactoryKey": 0
+      },
+      {
+        "row": 42,
+        "byteOffset": 7544,
+        "configKey": 544,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 43,
+        "byteOffset": 7720,
+        "configKey": 514,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 44,
+        "byteOffset": 7896,
+        "configKey": 163,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 45,
+        "byteOffset": 8072,
+        "configKey": 130,
+        "classFactoryKey": 2
+      },
+      {
+        "row": 46,
+        "byteOffset": 8248,
+        "configKey": 5092,
+        "classFactoryKey": 0
+      },
+      {
+        "row": 47,
+        "byteOffset": 8424,
+        "configKey": 507,
+        "classFactoryKey": 19
+      }
+    ]
+  },
+  "fieldOffsets": [
+    {
+      "name": "ResHeroEnergyInfo",
+      "typeDefinitionIndex": 13604,
+      "bias": 8,
+      "fields": [
+        {
+          "name": "dwEnergyID",
+          "tdrOffset": 0,
+          "registeredOffset": 8
+        },
+        {
+          "name": "dwTypeID",
+          "tdrOffset": 4,
+          "registeredOffset": 12
+        },
+        {
+          "name": "strIdName",
+          "tdrOffset": 8,
+          "registeredOffset": 16
+        },
+        {
+          "name": "strIdRecovery",
+          "tdrOffset": 16,
+          "registeredOffset": 24
+        },
+        {
+          "name": "strIdMax",
+          "tdrOffset": 24,
+          "registeredOffset": 32
+        },
+        {
+          "name": "strIdCost",
+          "tdrOffset": 32,
+          "registeredOffset": 40
+        },
+        {
+          "name": "strIdShortage",
+          "tdrOffset": 40,
+          "registeredOffset": 48
+        },
+        {
+          "name": "strIdShortageAnim",
+          "tdrOffset": 48,
+          "registeredOffset": 56
+        },
+        {
+          "name": "astState_bytes",
+          "tdrOffset": 56,
+          "registeredOffset": 64
+        },
+        {
+          "name": "iDisplayInterval",
+          "tdrOffset": 88,
+          "registeredOffset": 96
+        },
+        {
+          "name": "iOnZeroEffect",
+          "tdrOffset": 92,
+          "registeredOffset": 100
+        },
+        {
+          "name": "iOnMaxEffect",
+          "tdrOffset": 96,
+          "registeredOffset": 104
+        },
+        {
+          "name": "iOnHalfEffect",
+          "tdrOffset": 100,
+          "registeredOffset": 108
+        },
+        {
+          "name": "iLeaveZeroEffect",
+          "tdrOffset": 104,
+          "registeredOffset": 112
+        },
+        {
+          "name": "iLeaveMaxEffect",
+          "tdrOffset": 108,
+          "registeredOffset": 116
+        },
+        {
+          "name": "iEnergyMax",
+          "tdrOffset": 112,
+          "registeredOffset": 120
+        },
+        {
+          "name": "iRecFrequency",
+          "tdrOffset": 116,
+          "registeredOffset": 124
+        },
+        {
+          "name": "bRecFreqAffectedByCD",
+          "tdrOffset": 120,
+          "registeredOffset": 128
+        },
+        {
+          "name": "bRecFreqGrowType",
+          "tdrOffset": 121,
+          "registeredOffset": 129
+        },
+        {
+          "name": "iRecFreqGrowValue",
+          "tdrOffset": 124,
+          "registeredOffset": 132
+        },
+        {
+          "name": "astParams_bytes",
+          "tdrOffset": 128,
+          "registeredOffset": 136
+        },
+        {
+          "name": "bIsForbidAutoCost",
+          "tdrOffset": 168,
+          "registeredOffset": 176
+        },
+        {
+          "name": "bCanEpGoback",
+          "tdrOffset": 169,
+          "registeredOffset": 177
+        }
+      ]
+    },
+    {
+      "name": "ResDT_EnergyState",
+      "typeDefinitionIndex": 13601,
+      "bias": 8,
+      "fields": [
+        {
+          "name": "bType",
+          "tdrOffset": 0,
+          "registeredOffset": 8
+        },
+        {
+          "name": "strIdResName",
+          "tdrOffset": 8,
+          "registeredOffset": 16
+        }
+      ]
+    }
+  ],
+  "spriteStates": [
+    {
+      "energyConfigKey": 0,
+      "classFactoryKey": 0,
+      "sourceRow": 0,
+      "states": [
+        {
+          "state": 0,
+          "bType": 0,
+          "strIdResName": "0x00086b0067e6be8a",
+          "spriteName": "Battle_blueHp",
+          "sourceByteOffset": 208
+        },
+        {
+          "state": 1,
+          "bType": 0,
+          "strIdResName": "0x0000000000000000",
+          "spriteName": "",
+          "sourceByteOffset": 224
+        }
+      ]
+    },
+    {
+      "energyConfigKey": 1,
+      "classFactoryKey": 1,
+      "sourceRow": 1,
+      "states": [
+        {
+          "state": 0,
+          "bType": 0,
+          "strIdResName": "0x0000000000000000",
+          "spriteName": "",
+          "sourceByteOffset": 384
+        },
+        {
+          "state": 1,
+          "bType": 0,
+          "strIdResName": "0x0000000000000000",
+          "spriteName": "",
+          "sourceByteOffset": 400
+        }
+      ]
+    }
+  ],
+  "ordinarySpritePath": {
+    "consumer": "Hud3DEnergyComponent.refreshHudValueData m_secEnergyObj==null branch0x68834f4 callsGetEnergySpriteName(0) throughvirtualslot14, thenSprite3D.set_SpriteName0x50abef0",
+    "state0ConfiguredSprite": "Battle_blueHp",
+    "atlas": {
+      "native": {
+        "uvTL": {
+          "x": 0.79296875,
+          "y": 0.8330078125
+        },
+        "uvTR": {
+          "x": 0.974609375,
+          "y": 0.8330078125
+        },
+        "uvBL": {
+          "x": 0.79296875,
+          "y": 0.8173828125
+        },
+        "uvBR": {
+          "x": 0.974609375,
+          "y": 0.8173828125
+        },
+        "rotate": 0,
+        "Name": "Battle_blueHp",
+        "x": 0,
+        "y": 0,
+        "width": 186,
+        "height": 16
+      },
+      "topLeftTextureBounds": [
+        812.0,
+        171.0,
+        998.0,
+        187.0
+      ],
+      "png": {
+        "url": "/assets/native/overhead/Battle_blueHp.png",
+        "sha256": "88dda77d04ede14d37e1b115445935a28a19667fb30461bba5fc43787e3f9a8d",
+        "width": 186,
+        "height": 16
+      }
+    },
+    "authoredSprite": "Battle_BuleMp",
+    "qualification": "Theconfiguredordinaryrefreshreplacesauthoredsprite; secondaryenergywidget path/hotfixes areseparate. No blanketclaimthatstate0/1areBattle_BuleMp.",
+    "transitionRules": "EnergyLogic.ChangeEnergyImg checksstatebType1/2/3 againstmax/zero transitions; config0bothbType0 so thoseconditionalimagechangesdonottrigger. State1emptyisretained, notinventedfallback."
+  },
+  "fill": {
+    "refreshMethodRva": "0x68831f0",
+    "normalSetter": "0x68835cc..35e8 -> Sprite3D.set_FillAmount",
+    "formula": "total>=1 ? float(current)/float(total) : 0",
+    "eventMethodRva": "0x6884b34",
+    "eventFormula": "total>=1 ? float(max(current,0))/float(total) : no update",
+    "setterRva": "0x50abae8",
+    "setterClamp": false,
+    "qualification": "Primary ordinary energy fill. Secondary Lixin inversion/interpolation and source current/max engine updates remain separate."
+  },
+  "code": [
+    {
+      "name": "EnergyLogic.ShouldShowHud",
+      "rva": "0x6ac9cc4",
+      "sha256": "5103ba3de080c52a046485f800433848701faa49ab8f60241a80987ca249d7ac",
+      "instructions": [
+        {
+          "rva": "0x6ac9cc4",
+          "op": "mov w0, #1"
+        },
+        {
+          "rva": "0x6ac9cc8",
+          "op": "ret "
+        }
+      ]
+    },
+    {
+      "name": "NoEnergy.ShouldShowHud",
+      "rva": "0x6ac9cf0",
+      "sha256": "2b59db05426e0f313d72b30f3398c65721de2562a59dc46ceeba224f98d0b876",
+      "instructions": [
+        {
+          "rva": "0x6ac9cf0",
+          "op": "mov w0, wzr"
+        },
+        {
+          "rva": "0x6ac9cf4",
+          "op": "ret "
+        }
+      ]
+    },
+    {
+      "name": "EnergyCreater.Init role-derived shared body",
+      "rva": "0x37188ec",
+      "sha256": "437a9c0ebe6ddd9513f7550b4997b28c0d721972c81a4889ca555568d7b429c5",
+      "instructions": [
+        {
+          "rva": "0x37188ec",
+          "op": "sub sp, sp, #0x70"
+        },
+        {
+          "rva": "0x37188f0",
+          "op": "stp x29, x30, [sp, #0x10]"
+        },
+        {
+          "rva": "0x37188f4",
+          "op": "add x29, sp, #0x10"
+        },
+        {
+          "rva": "0x37188f8",
+          "op": "stp x28, x27, [sp, #0x20]"
+        },
+        {
+          "rva": "0x37188fc",
+          "op": "stp x26, x25, [sp, #0x30]"
+        },
+        {
+          "rva": "0x3718900",
+          "op": "stp x24, x23, [sp, #0x40]"
+        },
+        {
+          "rva": "0x3718904",
+          "op": "stp x22, x21, [sp, #0x50]"
+        },
+        {
+          "rva": "0x3718908",
+          "op": "stp x20, x19, [sp, #0x60]"
+        },
+        {
+          "rva": "0x371890c",
+          "op": "adrp x20, #0xf6e4000"
+        },
+        {
+          "rva": "0x3718910",
+          "op": "adrp x22, #0xed5a000"
+        },
+        {
+          "rva": "0x3718914",
+          "op": "mov x19, x1"
+        },
+        {
+          "rva": "0x3718918",
+          "op": "add x22, x22, #0xd60"
+        },
+        {
+          "rva": "0x371891c",
+          "op": "str x0, [sp, #8]"
+        },
+        {
+          "rva": "0x3718920",
+          "op": "ldrb w8, [x20, #0xe0c]"
+        },
+        {
+          "rva": "0x3718924",
+          "op": "cbnz w8, #0x371898c"
+        },
+        {
+          "rva": "0x3718928",
+          "op": "adrp x21, #0xed61000"
+        },
+        {
+          "rva": "0x371892c",
+          "op": "mov w1, #1"
+        },
+        {
+          "rva": "0x3718930",
+          "op": "add x21, x21, #0x878"
+        },
+        {
+          "rva": "0x3718934",
+          "op": "mov w23, #1"
+        },
+        {
+          "rva": "0x3718938",
+          "op": "add x0, x21, #0x20"
+        },
+        {
+          "rva": "0x371893c",
+          "op": "bl #0xb46fa18"
+        },
+        {
+          "rva": "0x3718940",
+          "op": "mov x0, x21"
+        },
+        {
+          "rva": "0x3718944",
+          "op": "mov w1, #1"
+        },
+        {
+          "rva": "0x3718948",
+          "op": "bl #0xb46fa18"
+        },
+        {
+          "rva": "0x371894c",
+          "op": "add x0, x21, #0x28"
+        },
+        {
+          "rva": "0x3718950",
+          "op": "mov w1, #1"
+        },
+        {
+          "rva": "0x3718954",
+          "op": "bl #0xb46fa18"
+        },
+        {
+          "rva": "0x3718958",
+          "op": "add x0, x21, #0x30"
+        },
+        {
+          "rva": "0x371895c",
+          "op": "mov w1, #1"
+        },
+        {
+          "rva": "0x3718960",
+          "op": "bl #0xb46fa18"
+        },
+        {
+          "rva": "0x3718964",
+          "op": "add x0, x21, #0x38"
+        },
+        {
+          "rva": "0x3718968",
+          "op": "mov w1, #1"
+        },
+        {
+          "rva": "0x371896c",
+          "op": "bl #0xb46fa18"
+        },
+        {
+          "rva": "0x3718970",
+          "op": "mov x0, x22"
+        },
+        {
+          "rva": "0x3718974",
+          "op": "mov w1, #1"
+        },
+        {
+          "rva": "0x3718978",
+          "op": "bl #0xb46fa18"
+        },
+        {
+          "rva": "0x371897c",
+          "op": "add x0, x22, #8"
+        },
+        {
+          "rva": "0x3718980",
+          "op": "mov w1, #1"
+        },
+        {
+          "rva": "0x3718984",
+          "op": "bl #0xb46fa18"
+        },
+        {
+          "rva": "0x3718988",
+          "op": "strb w23, [x20, #0xe0c]"
+        },
+        {
+          "rva": "0x371898c",
+          "op": "ldr x0, [x22]"
+        },
+        {
+          "rva": "0x3718990",
+          "op": "mov w1, #4"
+        },
+        {
+          "rva": "0x3718994",
+          "op": "bl #0xb46fa30"
+        },
+        {
+          "rva": "0x3718998",
+          "op": "mov x21, x0"
+        },
+        {
+          "rva": "0x371899c",
+          "op": "ldr x0, [x22, #8]"
+        },
+        {
+          "rva": "0x37189a0",
+          "op": "adrp x8, #0xed61000"
+        },
+        {
+          "rva": "0x37189a4",
+          "op": "ldr w9, [x0, #0xe0]"
+        },
+        {
+          "rva": "0x37189a8",
+          "op": "ldr x22, [x8, #0x8b0]"
+        },
+        {
+          "rva": "0x37189ac",
+          "op": "cbnz w9, #0x37189b4"
+        },
+        {
+          "rva": "0x37189b0",
+          "op": "bl #0xb46f9dc"
+        },
+        {
+          "rva": "0x37189b4",
+          "op": "adrp x8, #0xecb1000"
+        },
+        {
+          "rva": "0x37189b8",
+          "op": "mov x0, x22"
+        },
+        {
+          "rva": "0x37189bc",
+          "op": "mov x1, xzr"
+        },
+        {
+          "rva": "0x37189c0",
+          "op": "ldr x8, [x8, #0x948]"
+        },
+        {
+          "rva": "0x37189c4",
+          "op": "blr x8"
+        },
+        {
+          "rva": "0x37189c8",
+          "op": "cbz x21, #0x3718d24"
+        },
+        {
+          "rva": "0x37189cc",
+          "op": "mov x22, x0"
+        },
+        {
+          "rva": "0x37189d0",
+          "op": "cbz x0, #0x37189e8"
+        },
+        {
+          "rva": "0x37189d4",
+          "op": "ldr x8, [x21]"
+        },
+        {
+          "rva": "0x37189d8",
+          "op": "mov x0, x22"
+        },
+        {
+          "rva": "0x37189dc",
+          "op": "ldr x1, [x8, #0x40]"
+        },
+        {
+          "rva": "0x37189e0",
+          "op": "bl #0xb46f9c4"
+        },
+        {
+          "rva": "0x37189e4",
+          "op": "cbz x0, #0x3718d18"
+        },
+        {
+          "rva": "0x37189e8",
+          "op": "ldr w8, [x21, #0x10]"
+        },
+        {
+          "rva": "0x37189ec",
+          "op": "cbz w8, #0x3718ce4"
+        },
+        {
+          "rva": "0x37189f0",
+          "op": "adrp x8, #0xed61000"
+        },
+        {
+          "rva": "0x37189f4",
+          "op": "str x22, [x21, #0x18]"
+        },
+        {
+          "rva": "0x37189f8",
+          "op": "mov x1, xzr"
+        },
+        {
+          "rva": "0x37189fc",
+          "op": "ldr x0, [x8, #0x898]"
+        },
+        {
+          "rva": "0x3718a00",
+          "op": "adrp x8, #0xecb1000"
+        },
+        {
+          "rva": "0x3718a04",
+          "op": "ldr x8, [x8, #0x948]"
+        },
+        {
+          "rva": "0x3718a08",
+          "op": "blr x8"
+        },
+        {
+          "rva": "0x3718a0c",
+          "op": "mov x22, x0"
+        },
+        {
+          "rva": "0x3718a10",
+          "op": "cbz x0, #0x3718a28"
+        },
+        {
+          "rva": "0x3718a14",
+          "op": "ldr x8, [x21]"
+        },
+        {
+          "rva": "0x3718a18",
+          "op": "mov x0, x22"
+        },
+        {
+          "rva": "0x3718a1c",
+          "op": "ldr x1, [x8, #0x40]"
+        },
+        {
+          "rva": "0x3718a20",
+          "op": "bl #0xb46f9c4"
+        },
+        {
+          "rva": "0x3718a24",
+          "op": "cbz x0, #0x3718d18"
+        },
+        {
+          "rva": "0x3718a28",
+          "op": "ldr w8, [x21, #0x10]"
+        },
+        {
+          "rva": "0x3718a2c",
+          "op": "tst w8, #0xfffffffe"
+        },
+        {
+          "rva": "0x3718a30",
+          "op": "b.eq #0x3718ce4"
+        },
+        {
+          "rva": "0x3718a34",
+          "op": "adrp x8, #0xed61000"
+        },
+        {
+          "rva": "0x3718a38",
+          "op": "str x22, [x21, #0x20]"
+        },
+        {
+          "rva": "0x3718a3c",
+          "op": "mov x1, xzr"
+        },
+        {
+          "rva": "0x3718a40",
+          "op": "ldr x0, [x8, #0x8a8]"
+        },
+        {
+          "rva": "0x3718a44",
+          "op": "adrp x8, #0xecb1000"
+        },
+        {
+          "rva": "0x3718a48",
+          "op": "ldr x8, [x8, #0x948]"
+        },
+        {
+          "rva": "0x3718a4c",
+          "op": "blr x8"
+        },
+        {
+          "rva": "0x3718a50",
+          "op": "mov x22, x0"
+        },
+        {
+          "rva": "0x3718a54",
+          "op": "cbz x0, #0x3718a6c"
+        },
+        {
+          "rva": "0x3718a58",
+          "op": "ldr x8, [x21]"
+        },
+        {
+          "rva": "0x3718a5c",
+          "op": "mov x0, x22"
+        },
+        {
+          "rva": "0x3718a60",
+          "op": "ldr x1, [x8, #0x40]"
+        },
+        {
+          "rva": "0x3718a64",
+          "op": "bl #0xb46f9c4"
+        },
+        {
+          "rva": "0x3718a68",
+          "op": "cbz x0, #0x3718d18"
+        },
+        {
+          "rva": "0x3718a6c",
+          "op": "ldr w8, [x21, #0x10]"
+        },
+        {
+          "rva": "0x3718a70",
+          "op": "cmp w8, #2"
+        },
+        {
+          "rva": "0x3718a74",
+          "op": "b.ls #0x3718ce4"
+        },
+        {
+          "rva": "0x3718a78",
+          "op": "adrp x8, #0xed61000"
+        },
+        {
+          "rva": "0x3718a7c",
+          "op": "str x22, [x21, #0x28]"
+        },
+        {
+          "rva": "0x3718a80",
+          "op": "mov x1, xzr"
+        },
+        {
+          "rva": "0x3718a84",
+          "op": "ldr x0, [x8, #0x8a0]"
+        },
+        {
+          "rva": "0x3718a88",
+          "op": "adrp x8, #0xecb1000"
+        },
+        {
+          "rva": "0x3718a8c",
+          "op": "ldr x8, [x8, #0x948]"
+        },
+        {
+          "rva": "0x3718a90",
+          "op": "blr x8"
+        },
+        {
+          "rva": "0x3718a94",
+          "op": "mov x22, x0"
+        },
+        {
+          "rva": "0x3718a98",
+          "op": "cbz x0, #0x3718ab0"
+        },
+        {
+          "rva": "0x3718a9c",
+          "op": "ldr x8, [x21]"
+        },
+        {
+          "rva": "0x3718aa0",
+          "op": "mov x0, x22"
+        },
+        {
+          "rva": "0x3718aa4",
+          "op": "ldr x1, [x8, #0x40]"
+        },
+        {
+          "rva": "0x3718aa8",
+          "op": "bl #0xb46f9c4"
+        },
+        {
+          "rva": "0x3718aac",
+          "op": "cbz x0, #0x3718d18"
+        },
+        {
+          "rva": "0x3718ab0",
+          "op": "ldr x8, [x21, #0x10]"
+        },
+        {
+          "rva": "0x3718ab4",
+          "op": "tst x8, #0xfffffffc"
+        },
+        {
+          "rva": "0x3718ab8",
+          "op": "b.eq #0x3718ce4"
+        },
+        {
+          "rva": "0x3718abc",
+          "op": "and x8, x8, #0xffffffff"
+        },
+        {
+          "rva": "0x3718ac0",
+          "op": "str x22, [x21, #0x30]"
+        },
+        {
+          "rva": "0x3718ac4",
+          "op": "cmp w8, #1"
+        },
+        {
+          "rva": "0x3718ac8",
+          "op": "b.lt #0x3718cc4"
+        },
+        {
+          "rva": "0x3718acc",
+          "op": "mov x28, xzr"
+        },
+        {
+          "rva": "0x3718ad0",
+          "op": "add x20, x21, #0x18"
+        },
+        {
+          "rva": "0x3718ad4",
+          "op": "cmp x28, w8, uxtw"
+        },
+        {
+          "rva": "0x3718ad8",
+          "op": "b.hs #0x3718ce4"
+        },
+        {
+          "rva": "0x3718adc",
+          "op": "ldr x1, [x19, #0x20]"
+        },
+        {
+          "rva": "0x3718ae0",
+          "op": "ldr x22, [x20, x28, lsl #3]"
+        },
+        {
+          "rva": "0x3718ae4",
+          "op": "ldr x24, [x1, #0xc0]"
+        },
+        {
+          "rva": "0x3718ae8",
+          "op": "ldr x23, [x24]"
+        },
+        {
+          "rva": "0x3718aec",
+          "op": "cbnz x23, #0x3718b00"
+        },
+        {
+          "rva": "0x3718af0",
+          "op": "mov x0, x24"
+        },
+        {
+          "rva": "0x3718af4",
+          "op": "mov w2, wzr"
+        },
+        {
+          "rva": "0x3718af8",
+          "op": "bl #0xb46fa60"
+        },
+        {
+          "rva": "0x3718afc",
+          "op": "ldr x23, [x24]"
+        },
+        {
+          "rva": "0x3718b00",
+          "op": "adrp x8, #0xed5a000"
+        },
+        {
+          "rva": "0x3718b04",
+          "op": "ldr x0, [x8, #0xd68]"
+        },
+        {
+          "rva": "0x3718b08",
+          "op": "ldr w8, [x0, #0xe0]"
+        },
+        {
+          "rva": "0x3718b0c",
+          "op": "cbnz w8, #0x3718b14"
+        },
+        {
+          "rva": "0x3718b10",
+          "op": "bl #0xb46f9dc"
+        },
+        {
+          "rva": "0x3718b14",
+          "op": "adrp x8, #0xecb1000"
+        },
+        {
+          "rva": "0x3718b18",
+          "op": "mov x0, x23"
+        },
+        {
+          "rva": "0x3718b1c",
+          "op": "mov x1, xzr"
+        },
+        {
+          "rva": "0x3718b20",
+          "op": "ldr x8, [x8, #0x948]"
+        },
+        {
+          "rva": "0x3718b24",
+          "op": "blr x8"
+        },
+        {
+          "rva": "0x3718b28",
+          "op": "adrp x8, #0xecb2000"
+        },
+        {
+          "rva": "0x3718b2c",
+          "op": "mov x1, x0"
+        },
+        {
+          "rva": "0x3718b30",
+          "op": "mov x0, x22"
+        },
+        {
+          "rva": "0x3718b34",
+          "op": "mov x2, xzr"
+        },
+        {
+          "rva": "0x3718b38",
+          "op": "ldr x8, [x8, #0xca8]"
+        },
+        {
+          "rva": "0x3718b3c",
+          "op": "blr x8"
+        },
+        {
+          "rva": "0x3718b40",
+          "op": "ldr x1, [x19, #0x20]"
+        },
+        {
+          "rva": "0x3718b44",
+          "op": "mov x24, x0"
+        },
+        {
+          "rva": "0x3718b48",
+          "op": "ldr x9, [sp, #8]"
+        },
+        {
+          "rva": "0x3718b4c",
+          "op": "ldr x25, [x1, #0xc0]"
+        },
+        {
+          "rva": "0x3718b50",
+          "op": "ldr x23, [x9, #8]"
+        },
+        {
+          "rva": "0x3718b54",
+          "op": "ldr x8, [x25, #0x10]!"
+        },
+        {
+          "rva": "0x3718b58",
+          "op": "cbnz x8, #0x3718b6c"
+        },
+        {
+          "rva": "0x3718b5c",
+          "op": "mov x0, x25"
+        },
+        {
+          "rva": "0x3718b60",
+          "op": "mov w2, #2"
+        },
+        {
+          "rva": "0x3718b64",
+          "op": "bl #0xb46fa60"
+        },
+        {
+          "rva": "0x3718b68",
+          "op": "ldr x8, [x25]"
+        },
+        {
+          "rva": "0x3718b6c",
+          "op": "add x9, x8, #0x135"
+        },
+        {
+          "rva": "0x3718b70",
+          "op": "ldrb w10, [x9, #2]"
+        },
+        {
+          "rva": "0x3718b74",
+          "op": "ldrh w9, [x9]"
+        },
+        {
+          "rva": "0x3718b78",
+          "op": "bfi w9, w10, #0x10, #8"
+        },
+        {
+          "rva": "0x3718b7c",
+          "op": "tbnz w9, #0, #0x3718b8c"
+        },
+        {
+          "rva": "0x3718b80",
+          "op": "mov x0, x8"
+        },
+        {
+          "rva": "0x3718b84",
+          "op": "bl #0xb46fa54"
+        },
+        {
+          "rva": "0x3718b88",
+          "op": "mov x8, x0"
+        },
+        {
+          "rva": "0x3718b8c",
+          "op": "mov x0, x24"
+        },
+        {
+          "rva": "0x3718b90",
+          "op": "mov x1, x8"
+        },
+        {
+          "rva": "0x3718b94",
+          "op": "bl #0xb46f9c4"
+        },
+        {
+          "rva": "0x3718b98",
+          "op": "ldr x1, [x19, #0x20]"
+        },
+        {
+          "rva": "0x3718b9c",
+          "op": "mov x25, x0"
+        },
+        {
+          "rva": "0x3718ba0",
+          "op": "ldr x27, [x1, #0xc0]"
+        },
+        {
+          "rva": "0x3718ba4",
+          "op": "ldr x26, [x27, #0x10]!"
+        },
+        {
+          "rva": "0x3718ba8",
+          "op": "cbnz x26, #0x3718bbc"
+        },
+        {
+          "rva": "0x3718bac",
+          "op": "mov x0, x27"
+        },
+        {
+          "rva": "0x3718bb0",
+          "op": "mov w2, #2"
+        },
+        {
+          "rva": "0x3718bb4",
+          "op": "bl #0xb46fa60"
+        },
+        {
+          "rva": "0x3718bb8",
+          "op": "ldr x26, [x27]"
+        },
+        {
+          "rva": "0x3718bbc",
+          "op": "add x8, x26, #0x135"
+        },
+        {
+          "rva": "0x3718bc0",
+          "op": "ldrb w9, [x8, #2]"
+        },
+        {
+          "rva": "0x3718bc4",
+          "op": "ldrh w8, [x8]"
+        },
+        {
+          "rva": "0x3718bc8",
+          "op": "bfi w8, w9, #0x10, #8"
+        },
+        {
+          "rva": "0x3718bcc",
+          "op": "tbnz w8, #0, #0x3718bdc"
+        },
+        {
+          "rva": "0x3718bd0",
+          "op": "mov x0, x26"
+        },
+        {
+          "rva": "0x3718bd4",
+          "op": "bl #0xb46fa54"
+        },
+        {
+          "rva": "0x3718bd8",
+          "op": "mov x26, x0"
+        },
+        {
+          "rva": "0x3718bdc",
+          "op": "cbz x25, #0x3718ce8"
+        },
+        {
+          "rva": "0x3718be0",
+          "op": "mov x0, x25"
+        },
+        {
+          "rva": "0x3718be4",
+          "op": "mov x1, x26"
+        },
+        {
+          "rva": "0x3718be8",
+          "op": "bl #0xb46f9c4"
+        },
+        {
+          "rva": "0x3718bec",
+          "op": "cbz x0, #0x3718cf4"
+        },
+        {
+          "rva": "0x3718bf0",
+          "op": "ldr x1, [x19, #0x20]"
+        },
+        {
+          "rva": "0x3718bf4",
+          "op": "ldr x25, [x1, #0xc0]"
+        },
+        {
+          "rva": "0x3718bf8",
+          "op": "ldr x8, [x25, #0x10]!"
+        },
+        {
+          "rva": "0x3718bfc",
+          "op": "cbnz x8, #0x3718c10"
+        },
+        {
+          "rva": "0x3718c00",
+          "op": "mov x0, x25"
+        },
+        {
+          "rva": "0x3718c04",
+          "op": "mov w2, #2"
+        },
+        {
+          "rva": "0x3718c08",
+          "op": "bl #0xb46fa60"
+        },
+        {
+          "rva": "0x3718c0c",
+          "op": "ldr x8, [x25]"
+        },
+        {
+          "rva": "0x3718c10",
+          "op": "add x9, x8, #0x135"
+        },
+        {
+          "rva": "0x3718c14",
+          "op": "ldrb w10, [x9, #2]"
+        },
+        {
+          "rva": "0x3718c18",
+          "op": "ldrh w9, [x9]"
+        },
+        {
+          "rva": "0x3718c1c",
+          "op": "bfi w9, w10, #0x10, #8"
+        },
+        {
+          "rva": "0x3718c20",
+          "op": "tbnz w9, #0, #0x3718c30"
+        },
+        {
+          "rva": "0x3718c24",
+          "op": "mov x0, x8"
+        },
+        {
+          "rva": "0x3718c28",
+          "op": "bl #0xb46fa54"
+        },
+        {
+          "rva": "0x3718c2c",
+          "op": "mov x8, x0"
+        },
+        {
+          "rva": "0x3718c30",
+          "op": "mov x0, x24"
+        },
+        {
+          "rva": "0x3718c34",
+          "op": "mov x1, x8"
+        },
+        {
+          "rva": "0x3718c38",
+          "op": "bl #0xb46f9c4"
+        },
+        {
+          "rva": "0x3718c3c",
+          "op": "ldr x1, [x19, #0x20]"
+        },
+        {
+          "rva": "0x3718c40",
+          "op": "mov x24, x0"
+        },
+        {
+          "rva": "0x3718c44",
+          "op": "ldr x26, [x1, #0xc0]"
+        },
+        {
+          "rva": "0x3718c48",
+          "op": "ldr x25, [x26, #0x10]!"
+        },
+        {
+          "rva": "0x3718c4c",
+          "op": "cbnz x25, #0x3718c60"
+        },
+        {
+          "rva": "0x3718c50",
+          "op": "mov x0, x26"
+        },
+        {
+          "rva": "0x3718c54",
+          "op": "mov w2, #2"
+        },
+        {
+          "rva": "0x3718c58",
+          "op": "bl #0xb46fa60"
+        },
+        {
+          "rva": "0x3718c5c",
+          "op": "ldr x25, [x26]"
+        },
+        {
+          "rva": "0x3718c60",
+          "op": "add x8, x25, #0x135"
+        },
+        {
+          "rva": "0x3718c64",
+          "op": "ldrb w9, [x8, #2]"
+        },
+        {
+          "rva": "0x3718c68",
+          "op": "ldrh w8, [x8]"
+        },
+        {
+          "rva": "0x3718c6c",
+          "op": "bfi w8, w9, #0x10, #8"
+        },
+        {
+          "rva": "0x3718c70",
+          "op": "tbnz w8, #0, #0x3718c80"
+        },
+        {
+          "rva": "0x3718c74",
+          "op": "mov x0, x25"
+        },
+        {
+          "rva": "0x3718c78",
+          "op": "bl #0xb46fa54"
+        },
+        {
+          "rva": "0x3718c7c",
+          "op": "mov x25, x0"
+        },
+        {
+          "rva": "0x3718c80",
+          "op": "mov x0, x24"
+        },
+        {
+          "rva": "0x3718c84",
+          "op": "mov x1, x25"
+        },
+        {
+          "rva": "0x3718c88",
+          "op": "bl #0xb46f9c4"
+        },
+        {
+          "rva": "0x3718c8c",
+          "op": "cbz x0, #0x3718d00"
+        },
+        {
+          "rva": "0x3718c90",
+          "op": "cbz x23, #0x3718d0c"
+        },
+        {
+          "rva": "0x3718c94",
+          "op": "adrp x8, #0xed61000"
+        },
+        {
+          "rva": "0x3718c98",
+          "op": "ldr w1, [x0, #8]"
+        },
+        {
+          "rva": "0x3718c9c",
+          "op": "mov x0, x23"
+        },
+        {
+          "rva": "0x3718ca0",
+          "op": "mov x2, x22"
+        },
+        {
+          "rva": "0x3718ca4",
+          "op": "ldr x3, [x8, #0x878]"
+        },
+        {
+          "rva": "0x3718ca8",
+          "op": "adrp x8, #0xed3c000"
+        },
+        {
+          "rva": "0x3718cac",
+          "op": "ldr x8, [x8, #0xc78]"
+        },
+        {
+          "rva": "0x3718cb0",
+          "op": "blr x8"
+        },
+        {
+          "rva": "0x3718cb4",
+          "op": "ldr w8, [x21, #0x10]"
+        },
+        {
+          "rva": "0x3718cb8",
+          "op": "add x28, x28, #1"
+        },
+        {
+          "rva": "0x3718cbc",
+          "op": "cmp x28, w8, sxtw"
+        },
+        {
+          "rva": "0x3718cc0",
+          "op": "b.lt #0x3718ad4"
+        },
+        {
+          "rva": "0x3718cc4",
+          "op": "ldp x20, x19, [sp, #0x60]"
+        },
+        {
+          "rva": "0x3718cc8",
+          "op": "ldp x22, x21, [sp, #0x50]"
+        },
+        {
+          "rva": "0x3718ccc",
+          "op": "ldp x24, x23, [sp, #0x40]"
+        },
+        {
+          "rva": "0x3718cd0",
+          "op": "ldp x26, x25, [sp, #0x30]"
+        },
+        {
+          "rva": "0x3718cd4",
+          "op": "ldp x28, x27, [sp, #0x20]"
+        },
+        {
+          "rva": "0x3718cd8",
+          "op": "ldp x29, x30, [sp, #0x10]"
+        },
+        {
+          "rva": "0x3718cdc",
+          "op": "add sp, sp, #0x70"
+        },
+        {
+          "rva": "0x3718ce0",
+          "op": "ret "
+        },
+        {
+          "rva": "0x3718ce4",
+          "op": "bl #0xb46f9d0"
+        },
+        {
+          "rva": "0x3718ce8",
+          "op": "adrp x0, #0x156e000"
+        },
+        {
+          "rva": "0x3718cec",
+          "op": "add x0, x0, #0x104"
+        },
+        {
+          "rva": "0x3718cf0",
+          "op": "bl #0xb46f9b8"
+        },
+        {
+          "rva": "0x3718cf4",
+          "op": "mov x0, x25"
+        },
+        {
+          "rva": "0x3718cf8",
+          "op": "mov x1, x26"
+        },
+        {
+          "rva": "0x3718cfc",
+          "op": "bl #0xb46fa24"
+        },
+        {
+          "rva": "0x3718d00",
+          "op": "mov x0, x24"
+        },
+        {
+          "rva": "0x3718d04",
+          "op": "mov x1, x25"
+        },
+        {
+          "rva": "0x3718d08",
+          "op": "bl #0xb46fa24"
+        },
+        {
+          "rva": "0x3718d0c",
+          "op": "adrp x0, #0x154b000"
+        },
+        {
+          "rva": "0x3718d10",
+          "op": "add x0, x0, #0x28e"
+        },
+        {
+          "rva": "0x3718d14",
+          "op": "bl #0xb46f9b8"
+        },
+        {
+          "rva": "0x3718d18",
+          "op": "bl #0xb46fa3c"
+        },
+        {
+          "rva": "0x3718d1c",
+          "op": "mov x1, xzr"
+        },
+        {
+          "rva": "0x3718d20",
+          "op": "bl #0xb46fa0c"
+        },
+        {
+          "rva": "0x3718d24",
+          "op": "adrp x0, #0x14e7000"
+        },
+        {
+          "rva": "0x3718d28",
+          "op": "add x0, x0, #0xd34"
+        },
+        {
+          "rva": "0x3718d2c",
+          "op": "bl #0xb46f9b8"
+        }
+      ]
+    },
+    {
+      "name": "EnergyCreater.Create shared body",
+      "rva": "0x3718d80",
+      "sha256": "8ee95b2972550d841572c30befd7a08b22e90f04624d5465993135aa717be8a2",
+      "instructions": [
+        {
+          "rva": "0x3718d80",
+          "op": "stp x29, x30, [sp, #-0x40]!"
+        },
+        {
+          "rva": "0x3718d84",
+          "op": "str x23, [sp, #0x10]"
+        },
+        {
+          "rva": "0x3718d88",
+          "op": "mov x29, sp"
+        },
+        {
+          "rva": "0x3718d8c",
+          "op": "stp x22, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0x3718d90",
+          "op": "stp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0x3718d94",
+          "op": "adrp x22, #0xf6e4000"
+        },
+        {
+          "rva": "0x3718d98",
+          "op": "mov x19, x2"
+        },
+        {
+          "rva": "0x3718d9c",
+          "op": "mov w20, w1"
+        },
+        {
+          "rva": "0x3718da0",
+          "op": "mov x21, x0"
+        },
+        {
+          "rva": "0x3718da4",
+          "op": "ldrb w8, [x22, #0xe10]"
+        },
+        {
+          "rva": "0x3718da8",
+          "op": "cbnz w8, #0x3718dc4"
+        },
+        {
+          "rva": "0x3718dac",
+          "op": "adrp x0, #0xed61000"
+        },
+        {
+          "rva": "0x3718db0",
+          "op": "mov w1, #1"
+        },
+        {
+          "rva": "0x3718db4",
+          "op": "add x0, x0, #0x880"
+        },
+        {
+          "rva": "0x3718db8",
+          "op": "mov w23, #1"
+        },
+        {
+          "rva": "0x3718dbc",
+          "op": "bl #0xb46fa18"
+        },
+        {
+          "rva": "0x3718dc0",
+          "op": "strb w23, [x22, #0xe10]"
+        },
+        {
+          "rva": "0x3718dc4",
+          "op": "ldr x0, [x21, #8]"
+        },
+        {
+          "rva": "0x3718dc8",
+          "op": "str xzr, [x29, #0x18]"
+        },
+        {
+          "rva": "0x3718dcc",
+          "op": "cbz x0, #0x3718eb0"
+        },
+        {
+          "rva": "0x3718dd0",
+          "op": "adrp x8, #0xed61000"
+        },
+        {
+          "rva": "0x3718dd4",
+          "op": "adrp x9, #0xed3c000"
+        },
+        {
+          "rva": "0x3718dd8",
+          "op": "add x2, x29, #0x18"
+        },
+        {
+          "rva": "0x3718ddc",
+          "op": "mov w1, w20"
+        },
+        {
+          "rva": "0x3718de0",
+          "op": "ldr x3, [x8, #0x880]"
+        },
+        {
+          "rva": "0x3718de4",
+          "op": "ldr x8, [x9, #0xca0]"
+        },
+        {
+          "rva": "0x3718de8",
+          "op": "blr x8"
+        },
+        {
+          "rva": "0x3718dec",
+          "op": "tbz w0, #0, #0x3718e68"
+        },
+        {
+          "rva": "0x3718df0",
+          "op": "adrp x8, #0xecb2000"
+        },
+        {
+          "rva": "0x3718df4",
+          "op": "ldr x0, [x29, #0x18]"
+        },
+        {
+          "rva": "0x3718df8",
+          "op": "mov x1, xzr"
+        },
+        {
+          "rva": "0x3718dfc",
+          "op": "ldr x8, [x8, #0xc38]"
+        },
+        {
+          "rva": "0x3718e00",
+          "op": "blr x8"
+        },
+        {
+          "rva": "0x3718e04",
+          "op": "ldr x1, [x19, #0x20]"
+        },
+        {
+          "rva": "0x3718e08",
+          "op": "mov x19, x0"
+        },
+        {
+          "rva": "0x3718e0c",
+          "op": "ldr x21, [x1, #0xc0]"
+        },
+        {
+          "rva": "0x3718e10",
+          "op": "ldr x20, [x21, #0x18]!"
+        },
+        {
+          "rva": "0x3718e14",
+          "op": "cbnz x20, #0x3718e28"
+        },
+        {
+          "rva": "0x3718e18",
+          "op": "mov x0, x21"
+        },
+        {
+          "rva": "0x3718e1c",
+          "op": "mov w2, #3"
+        },
+        {
+          "rva": "0x3718e20",
+          "op": "bl #0xb46fa60"
+        },
+        {
+          "rva": "0x3718e24",
+          "op": "ldr x20, [x21]"
+        },
+        {
+          "rva": "0x3718e28",
+          "op": "add x8, x20, #0x135"
+        },
+        {
+          "rva": "0x3718e2c",
+          "op": "ldrb w9, [x8, #2]"
+        },
+        {
+          "rva": "0x3718e30",
+          "op": "ldrh w8, [x8]"
+        },
+        {
+          "rva": "0x3718e34",
+          "op": "bfi w8, w9, #0x10, #8"
+        },
+        {
+          "rva": "0x3718e38",
+          "op": "tbnz w8, #0, #0x3718e48"
+        },
+        {
+          "rva": "0x3718e3c",
+          "op": "mov x0, x20"
+        },
+        {
+          "rva": "0x3718e40",
+          "op": "bl #0xb46fa54"
+        },
+        {
+          "rva": "0x3718e44",
+          "op": "mov x20, x0"
+        },
+        {
+          "rva": "0x3718e48",
+          "op": "cbz x19, #0x3718e98"
+        },
+        {
+          "rva": "0x3718e4c",
+          "op": "mov x0, x19"
+        },
+        {
+          "rva": "0x3718e50",
+          "op": "mov x1, x20"
+        },
+        {
+          "rva": "0x3718e54",
+          "op": "bl #0xb46f9c4"
+        },
+        {
+          "rva": "0x3718e58",
+          "op": "cbnz x0, #0x3718e9c"
+        },
+        {
+          "rva": "0x3718e5c",
+          "op": "mov x0, x19"
+        },
+        {
+          "rva": "0x3718e60",
+          "op": "mov x1, x20"
+        },
+        {
+          "rva": "0x3718e64",
+          "op": "bl #0xb46fa24"
+        },
+        {
+          "rva": "0x3718e68",
+          "op": "ldr x1, [x19, #0x20]"
+        },
+        {
+          "rva": "0x3718e6c",
+          "op": "ldr x19, [x1, #0xc0]"
+        },
+        {
+          "rva": "0x3718e70",
+          "op": "ldr x0, [x19, #0x20]!"
+        },
+        {
+          "rva": "0x3718e74",
+          "op": "cbnz x0, #0x3718e88"
+        },
+        {
+          "rva": "0x3718e78",
+          "op": "mov x0, x19"
+        },
+        {
+          "rva": "0x3718e7c",
+          "op": "mov w2, #4"
+        },
+        {
+          "rva": "0x3718e80",
+          "op": "bl #0xb46fa60"
+        },
+        {
+          "rva": "0x3718e84",
+          "op": "ldr x0, [x19]"
+        },
+        {
+          "rva": "0x3718e88",
+          "op": "adrp x8, #0xe8ab000"
+        },
+        {
+          "rva": "0x3718e8c",
+          "op": "ldr x8, [x8, #0x3e0]"
+        },
+        {
+          "rva": "0x3718e90",
+          "op": "blr x8"
+        },
+        {
+          "rva": "0x3718e94",
+          "op": "b #0x3718e9c"
+        },
+        {
+          "rva": "0x3718e98",
+          "op": "mov x0, xzr"
+        },
+        {
+          "rva": "0x3718e9c",
+          "op": "ldp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0x3718ea0",
+          "op": "ldp x22, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0x3718ea4",
+          "op": "ldr x23, [sp, #0x10]"
+        },
+        {
+          "rva": "0x3718ea8",
+          "op": "ldp x29, x30, [sp], #0x40"
+        },
+        {
+          "rva": "0x3718eac",
+          "op": "ret "
+        },
+        {
+          "rva": "0x3718eb0",
+          "op": "adrp x0, #0x15af000"
+        },
+        {
+          "rva": "0x3718eb4",
+          "op": "add x0, x0, #0x109"
+        },
+        {
+          "rva": "0x3718eb8",
+          "op": "bl #0xb46f9b8"
+        }
+      ]
+    },
+    {
+      "name": "Activator.CreateInstance generic fallback",
+      "rva": "0x3950a3c",
+      "sha256": "d820f3f0437526dcd09d08771eb94a1c5a4394b82254b17b94c4e963d445e35e",
+      "instructions": [
+        {
+          "rva": "0x3950a3c",
+          "op": "sub sp, sp, #0x40"
+        },
+        {
+          "rva": "0x3950a40",
+          "op": "stp x29, x30, [sp, #0x10]"
+        },
+        {
+          "rva": "0x3950a44",
+          "op": "add x29, sp, #0x10"
+        },
+        {
+          "rva": "0x3950a48",
+          "op": "stp x22, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0x3950a4c",
+          "op": "stp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0x3950a50",
+          "op": "adrp x20, #0xf6d2000"
+        },
+        {
+          "rva": "0x3950a54",
+          "op": "mov x19, x0"
+        },
+        {
+          "rva": "0x3950a58",
+          "op": "ldrb w8, [x20, #0x478]"
+        },
+        {
+          "rva": "0x3950a5c",
+          "op": "cbnz w8, #0x3950a88"
+        },
+        {
+          "rva": "0x3950a60",
+          "op": "adrp x0, #0xed5b000"
+        },
+        {
+          "rva": "0x3950a64",
+          "op": "mov w1, #1"
+        },
+        {
+          "rva": "0x3950a68",
+          "op": "add x0, x0, #0xe48"
+        },
+        {
+          "rva": "0x3950a6c",
+          "op": "mov w21, #1"
+        },
+        {
+          "rva": "0x3950a70",
+          "op": "bl #0xb46fa18"
+        },
+        {
+          "rva": "0x3950a74",
+          "op": "adrp x0, #0xed5a000"
+        },
+        {
+          "rva": "0x3950a78",
+          "op": "mov w1, #1"
+        },
+        {
+          "rva": "0x3950a7c",
+          "op": "add x0, x0, #0xd68"
+        },
+        {
+          "rva": "0x3950a80",
+          "op": "bl #0xb46fa18"
+        },
+        {
+          "rva": "0x3950a84",
+          "op": "strb w21, [x20, #0x478]"
+        },
+        {
+          "rva": "0x3950a88",
+          "op": "ldr x21, [x19, #0x38]"
+        },
+        {
+          "rva": "0x3950a8c",
+          "op": "ldr x20, [x21]"
+        },
+        {
+          "rva": "0x3950a90",
+          "op": "cbnz x20, #0x3950aa8"
+        },
+        {
+          "rva": "0x3950a94",
+          "op": "mov x0, x21"
+        },
+        {
+          "rva": "0x3950a98",
+          "op": "mov x1, x19"
+        },
+        {
+          "rva": "0x3950a9c",
+          "op": "mov w2, wzr"
+        },
+        {
+          "rva": "0x3950aa0",
+          "op": "bl #0xb46fa48"
+        },
+        {
+          "rva": "0x3950aa4",
+          "op": "ldr x20, [x21]"
+        },
+        {
+          "rva": "0x3950aa8",
+          "op": "adrp x8, #0xed5a000"
+        },
+        {
+          "rva": "0x3950aac",
+          "op": "ldr x0, [x8, #0xd68]"
+        },
+        {
+          "rva": "0x3950ab0",
+          "op": "ldr w8, [x0, #0xe0]"
+        },
+        {
+          "rva": "0x3950ab4",
+          "op": "cbnz w8, #0x3950abc"
+        },
+        {
+          "rva": "0x3950ab8",
+          "op": "bl #0xb46f9dc"
+        },
+        {
+          "rva": "0x3950abc",
+          "op": "adrp x8, #0xecb1000"
+        },
+        {
+          "rva": "0x3950ac0",
+          "op": "mov x0, x20"
+        },
+        {
+          "rva": "0x3950ac4",
+          "op": "mov x1, xzr"
+        },
+        {
+          "rva": "0x3950ac8",
+          "op": "ldr x8, [x8, #0x948]"
+        },
+        {
+          "rva": "0x3950acc",
+          "op": "blr x8"
+        },
+        {
+          "rva": "0x3950ad0",
+          "op": "cbz x0, #0x3950bcc"
+        },
+        {
+          "rva": "0x3950ad4",
+          "op": "adrp x8, #0xed5b000"
+        },
+        {
+          "rva": "0x3950ad8",
+          "op": "ldr x9, [x0]"
+        },
+        {
+          "rva": "0x3950adc",
+          "op": "mov x20, x0"
+        },
+        {
+          "rva": "0x3950ae0",
+          "op": "ldr x8, [x8, #0xe48]"
+        },
+        {
+          "rva": "0x3950ae4",
+          "op": "ldrb w11, [x9, #0x130]"
+        },
+        {
+          "rva": "0x3950ae8",
+          "op": "ldrb w10, [x8, #0x130]"
+        },
+        {
+          "rva": "0x3950aec",
+          "op": "cmp w11, w10"
+        },
+        {
+          "rva": "0x3950af0",
+          "op": "b.lo #0x3950bcc"
+        },
+        {
+          "rva": "0x3950af4",
+          "op": "ldr x9, [x9, #0xc8]"
+        },
+        {
+          "rva": "0x3950af8",
+          "op": "add x9, x9, x10, lsl #3"
+        },
+        {
+          "rva": "0x3950afc",
+          "op": "ldur x9, [x9, #-8]"
+        },
+        {
+          "rva": "0x3950b00",
+          "op": "cmp x9, x8"
+        },
+        {
+          "rva": "0x3950b04",
+          "op": "b.ne #0x3950bcc"
+        },
+        {
+          "rva": "0x3950b08",
+          "op": "adrp x8, #0xecb1000"
+        },
+        {
+          "rva": "0x3950b0c",
+          "op": "mov x0, x20"
+        },
+        {
+          "rva": "0x3950b10",
+          "op": "mov x1, xzr"
+        },
+        {
+          "rva": "0x3950b14",
+          "op": "ldr x8, [x8, #0x6e0]"
+        },
+        {
+          "rva": "0x3950b18",
+          "op": "blr x8"
+        },
+        {
+          "rva": "0x3950b1c",
+          "op": "tbnz w0, #0, #0x3950bd8"
+        },
+        {
+          "rva": "0x3950b20",
+          "op": "adrp x8, #0xecb3000"
+        },
+        {
+          "rva": "0x3950b24",
+          "op": "mov w9, #1"
+        },
+        {
+          "rva": "0x3950b28",
+          "op": "sub x5, x29, #4"
+        },
+        {
+          "rva": "0x3950b2c",
+          "op": "mov x0, x20"
+        },
+        {
+          "rva": "0x3950b30",
+          "op": "mov w1, #1"
+        },
+        {
+          "rva": "0x3950b34",
+          "op": "mov w2, #1"
+        },
+        {
+          "rva": "0x3950b38",
+          "op": "ldr x8, [x8, #0x5e8]"
+        },
+        {
+          "rva": "0x3950b3c",
+          "op": "mov w3, #1"
+        },
+        {
+          "rva": "0x3950b40",
+          "op": "mov w4, #1"
+        },
+        {
+          "rva": "0x3950b44",
+          "op": "mov x6, xzr"
+        },
+        {
+          "rva": "0x3950b48",
+          "op": "stur w9, [x29, #-4]"
+        },
+        {
+          "rva": "0x3950b4c",
+          "op": "blr x8"
+        },
+        {
+          "rva": "0x3950b50",
+          "op": "ldr x22, [x19, #0x38]"
+        },
+        {
+          "rva": "0x3950b54",
+          "op": "mov x20, x0"
+        },
+        {
+          "rva": "0x3950b58",
+          "op": "ldr x21, [x22, #8]!"
+        },
+        {
+          "rva": "0x3950b5c",
+          "op": "cbnz x21, #0x3950b74"
+        },
+        {
+          "rva": "0x3950b60",
+          "op": "mov x0, x22"
+        },
+        {
+          "rva": "0x3950b64",
+          "op": "mov x1, x19"
+        },
+        {
+          "rva": "0x3950b68",
+          "op": "mov w2, #1"
+        },
+        {
+          "rva": "0x3950b6c",
+          "op": "bl #0xb46fa48"
+        },
+        {
+          "rva": "0x3950b70",
+          "op": "ldr x21, [x22]"
+        },
+        {
+          "rva": "0x3950b74",
+          "op": "add x8, x21, #0x135"
+        },
+        {
+          "rva": "0x3950b78",
+          "op": "ldrb w9, [x8, #2]"
+        },
+        {
+          "rva": "0x3950b7c",
+          "op": "ldrh w8, [x8]"
+        },
+        {
+          "rva": "0x3950b80",
+          "op": "bfi w8, w9, #0x10, #8"
+        },
+        {
+          "rva": "0x3950b84",
+          "op": "tbnz w8, #0, #0x3950b94"
+        },
+        {
+          "rva": "0x3950b88",
+          "op": "mov x0, x21"
+        },
+        {
+          "rva": "0x3950b8c",
+          "op": "bl #0xb46fa54"
+        },
+        {
+          "rva": "0x3950b90",
+          "op": "mov x21, x0"
+        },
+        {
+          "rva": "0x3950b94",
+          "op": "cbz x20, #0x3950bb4"
+        },
+        {
+          "rva": "0x3950b98",
+          "op": "mov x0, x20"
+        },
+        {
+          "rva": "0x3950b9c",
+          "op": "mov x1, x21"
+        },
+        {
+          "rva": "0x3950ba0",
+          "op": "bl #0xb46f9c4"
+        },
+        {
+          "rva": "0x3950ba4",
+          "op": "cbnz x0, #0x3950bb8"
+        },
+        {
+          "rva": "0x3950ba8",
+          "op": "mov x0, x20"
+        },
+        {
+          "rva": "0x3950bac",
+          "op": "mov x1, x21"
+        },
+        {
+          "rva": "0x3950bb0",
+          "op": "bl #0xb46fa24"
+        },
+        {
+          "rva": "0x3950bb4",
+          "op": "mov x0, xzr"
+        },
+        {
+          "rva": "0x3950bb8",
+          "op": "ldp x20, x19, [sp, #0x30]"
+        },
+        {
+          "rva": "0x3950bbc",
+          "op": "ldp x22, x21, [sp, #0x20]"
+        },
+        {
+          "rva": "0x3950bc0",
+          "op": "ldp x29, x30, [sp, #0x10]"
+        },
+        {
+          "rva": "0x3950bc4",
+          "op": "add sp, sp, #0x40"
+        }
+      ]
+    }
+  ],
+  "consumerCode": [
+    {
+      "rva": "0x6ac9610",
+      "mappedMethods": [
+        {
+          "module": "Scripts.GameCore.dll",
+          "type_name": "EnergyLogic",
+          "namespace": "Assets.Scripts.GameLogic",
+          "name": "Create",
+          "method_index": 236908,
+          "token": 100696107,
+          "parameter_count": 2,
+          "return_type_index": 65756,
+          "runtime_address": 486760420880,
+          "rva": 111973904
+        }
+      ],
+      "upperBoundNextMappedMethod": "0x6ac9770",
+      "sourceFileOffset": "0x6ac5610",
+      "byteLength": 352,
+      "bytesSha256": "af491b120937c9f1591f29ab908cce56183ac3394608744825d7f622f48b7c67",
+      "assembly": [
+        "6ac9610: sub sp, sp, #0xf0",
+        "6ac9614: stp x29, x30, [sp, #0xb0]",
+        "6ac9618: add x29, sp, #0xb0",
+        "6ac961c: str x23, [sp, #0xc0]",
+        "6ac9620: stp x22, x21, [sp, #0xd0]",
+        "6ac9624: stp x20, x19, [sp, #0xe0]",
+        "6ac9628: adrp x22, #0xf715000",
+        "6ac962c: mov w21, w2",
+        "6ac9630: mov x19, x1",
+        "6ac9634: mov x20, x0",
+        "6ac9638: ldrb w8, [x22, #0x930]",
+        "6ac963c: cbnz w8, #0x6ac9678",
+        "6ac9640: adrp x0, #0xf1dc000",
+        "6ac9644: mov w1, #1",
+        "6ac9648: add x0, x0, #0xc30",
+        "6ac964c: mov w23, #1",
+        "6ac9650: bl #0xe6fe5f4",
+        "6ac9654: adrp x0, #0xf1fa000",
+        "6ac9658: mov w1, #1",
+        "6ac965c: add x0, x0, #0x820",
+        "6ac9660: bl #0xe6fe5f4",
+        "6ac9664: adrp x0, #0xf200000",
+        "6ac9668: mov w1, #1",
+        "6ac966c: add x0, x0, #0x310",
+        "6ac9670: bl #0xe6fe5f4",
+        "6ac9674: strb w23, [x22, #0x930]",
+        "6ac9678: movi v0.2d, #0000000000000000",
+        "6ac967c: stp q0, q0, [sp, #0x90]",
+        "6ac9680: stp q0, q0, [sp, #0x70]",
+        "6ac9684: stp q0, q0, [sp, #0x50]",
+        "6ac9688: stp q0, q0, [sp, #0x30]",
+        "6ac968c: stp q0, q0, [sp, #0x10]",
+        "6ac9690: str q0, [sp]",
+        "6ac9694: cbnz w21, #0x6ac96a0",
+        "6ac9698: cbz x19, #0x6ac9764",
+        "6ac969c: ldr w21, [x19, #0x600]",
+        "6ac96a0: adrp x8, #0xe99b000",
+        "6ac96a4: mov x0, sp",
+        "6ac96a8: mov w1, w21",
+        "6ac96ac: mov x2, xzr",
+        "6ac96b0: ldr x8, [x8, #0x318]",
+        "6ac96b4: blr x8",
+        "6ac96b8: mov x21, xzr",
+        "6ac96bc: tbz w0, #0, #0x6ac9730",
+        "6ac96c0: adrp x8, #0xf200000",
+        "6ac96c4: adrp x9, #0xecf9000",
+        "6ac96c8: ldr x0, [x8, #0x310]",
+        "6ac96cc: ldr x8, [x9, #0xf58]",
+        "6ac96d0: blr x8",
+        "6ac96d4: cbz x0, #0x6ac974c",
+        "6ac96d8: adrp x8, #0xf1dc000",
+        "6ac96dc: adrp x9, #0xe887000",
+        "6ac96e0: ldr w1, [sp, #4]",
+        "6ac96e4: ldr x2, [x8, #0xc30]",
+        "6ac96e8: ldr x8, [x9, #0xe50]",
+        "6ac96ec: blr x8",
+        "6ac96f0: cbz x0, #0x6ac9758",
+        "6ac96f4: mov x21, x0",
+        "6ac96f8: ldr x0, [x0]",
+        "6ac96fc: add x8, x0, #0x135",
+        "6ac9700: ldrb w9, [x8, #2]",
+        "6ac9704: ldrh w8, [x8]",
+        "6ac9708: bfi w8, w9, #0x10, #8",
+        "6ac970c: tbnz w8, #0xf, #0x6ac9718",
+        "6ac9710: bl #0xe6f23b4",
+        "6ac9714: ldr x0, [x21]",
+        "6ac9718: ldp x8, x4, [x0, #0x178]",
+        "6ac971c: mov x3, sp",
+        "6ac9720: mov x0, x21",
+        "6ac9724: mov x1, x20",
+        "6ac9728: mov x2, x19",
+        "6ac972c: blr x8",
+        "6ac9730: mov x0, x21",
+        "6ac9734: ldr x23, [sp, #0xc0]",
+        "6ac9738: ldp x20, x19, [sp, #0xe0]",
+        "6ac973c: ldp x22, x21, [sp, #0xd0]",
+        "6ac9740: ldp x29, x30, [sp, #0xb0]",
+        "6ac9744: add sp, sp, #0xf0",
+        "6ac9748: ret ",
+        "6ac974c: adrp x0, #0x1592000",
+        "6ac9750: add x0, x0, #0xcc1",
+        "6ac9754: bl #0xe697648",
+        "6ac9758: adrp x0, #0x1560000",
+        "6ac975c: add x0, x0, #0x519",
+        "6ac9760: bl #0xe697648",
+        "6ac9764: adrp x0, #0x150e000",
+        "6ac9768: add x0, x0, #0x380",
+        "6ac976c: bl #0xe697648"
+      ],
+      "pointerCallsConservative": [
+        {
+          "instructionRva": "0x6ac96b4",
+          "slotRva": "0xe99b318",
+          "targetRva": "0x53f5f64",
+          "mappedMethods": [
+            "heroEnergyDatabin.FindByKey"
+          ]
+        },
+        {
+          "instructionRva": "0x6ac96d0",
+          "slotRva": "0xecf9f58",
+          "targetRva": "0xd648f84",
+          "mappedMethods": []
+        },
+        {
+          "instructionRva": "0x6ac96ec",
+          "slotRva": "0xe887e50",
+          "targetRva": "0x3718d80",
+          "mappedMethods": []
+        }
+      ]
+    },
+    {
+      "rva": "0x5b9fd40",
+      "mappedMethods": [
+        {
+          "module": "Scripts.GameCore.dll",
+          "type_name": "ValueLinkerComponent",
+          "namespace": "Assets.Scripts.GameLogic",
+          "name": "ShouldShowEnergyHud",
+          "method_index": 239277,
+          "token": 100698476,
+          "parameter_count": 0,
+          "return_type_index": 39348,
+          "runtime_address": 486744522048,
+          "rva": 96075072
+        }
+      ],
+      "upperBoundNextMappedMethod": "0x5b9fd98",
+      "sourceFileOffset": "0x5b9bd40",
+      "byteLength": 88,
+      "bytesSha256": "f8fed6eff8fb2d47f5357ed485cb98ae6315b0509dbcca7d2b427d07935e2854",
+      "assembly": [
+        "5b9fd40: stp x29, x30, [sp, #-0x20]!",
+        "5b9fd44: str x19, [sp, #0x10]",
+        "5b9fd48: mov x29, sp",
+        "5b9fd4c: ldr x19, [x0, #0x50]",
+        "5b9fd50: cbz x19, #0x5b9fd88",
+        "5b9fd54: ldr x0, [x19]",
+        "5b9fd58: add x8, x0, #0x135",
+        "5b9fd5c: ldrb w9, [x8, #2]",
+        "5b9fd60: ldrh w8, [x8]",
+        "5b9fd64: bfi w8, w9, #0x10, #8",
+        "5b9fd68: tbnz w8, #0xf, #0x5b9fd74",
+        "5b9fd6c: bl #0xb46f9a0",
+        "5b9fd70: ldr x0, [x19]",
+        "5b9fd74: ldp x2, x1, [x0, #0x1d8]",
+        "5b9fd78: mov x0, x19",
+        "5b9fd7c: ldr x19, [sp, #0x10]",
+        "5b9fd80: ldp x29, x30, [sp], #0x20",
+        "5b9fd84: br x2",
+        "5b9fd88: ldr x19, [sp, #0x10]",
+        "5b9fd8c: mov w0, wzr",
+        "5b9fd90: ldp x29, x30, [sp], #0x20",
+        "5b9fd94: ret "
+      ],
+      "pointerCallsConservative": []
+    },
+    {
+      "rva": "0x68831f0",
+      "mappedMethods": [
+        {
+          "module": "Scripts.GameCore.dll",
+          "type_name": "Hud3DEnergyComponent",
+          "namespace": "Assets.Scripts.GameLogic",
+          "name": "refreshHudValueData",
+          "method_index": 230210,
+          "token": 100689409,
+          "parameter_count": 0,
+          "return_type_index": 94265,
+          "runtime_address": 486758035952,
+          "rva": 109588976
+        }
+      ],
+      "upperBoundNextMappedMethod": "0x68837b0",
+      "sourceFileOffset": "0x687f1f0",
+      "byteLength": 1472,
+      "bytesSha256": "6235a5234966055f9a1de78d80b05ef29540470423b24e5405c730badd1d8894",
+      "assembly": [
+        "68831f0: stp x29, x30, [sp, #-0x40]!",
+        "68831f4: str x23, [sp, #0x10]",
+        "68831f8: mov x29, sp",
+        "68831fc: stp x22, x21, [sp, #0x20]",
+        "6883200: stp x20, x19, [sp, #0x30]",
+        "6883204: adrp x20, #0xf728000",
+        "6883208: mov x19, x0",
+        "688320c: ldrb w8, [x20, #0xb50]",
+        "6883210: cbnz w8, #0x688325c",
+        "6883214: adrp x0, #0xf1a8000",
+        "6883218: mov w1, #1",
+        "688321c: add x0, x0, #0xdd8",
+        "6883220: mov w21, #1",
+        "6883224: bl #0xe6fe5f4",
+        "6883228: adrp x0, #0xed59000",
+        "688322c: mov w1, #1",
+        "6883230: add x0, x0, #0xe20",
+        "6883234: bl #0xe6fe5f4",
+        "6883238: adrp x0, #0xed5c000",
+        "688323c: mov w1, #1",
+        "6883240: add x0, x0, #0x618",
+        "6883244: bl #0xe6fe5f4",
+        "6883248: adrp x0, #0xf297000",
+        "688324c: mov w1, #1",
+        "6883250: add x0, x0, #0x698",
+        "6883254: bl #0xe6fe5f4",
+        "6883258: strb w21, [x20, #0xb50]",
+        "688325c: ldr x8, [x19, #0x28]",
+        "6883260: cbz x8, #0x6883624",
+        "6883264: ldr w8, [x8, #0x40]",
+        "6883268: cmp w8, #3",
+        "688326c: b.eq #0x68832a4",
+        "6883270: adrp x21, #0xed59000",
+        "6883274: ldr x20, [x19, #0x40]",
+        "6883278: ldr x0, [x21, #0xe20]",
+        "688327c: ldr w8, [x0, #0xe0]",
+        "6883280: cbnz w8, #0x6883288",
+        "6883284: bl #0xe727500",
+        "6883288: adrp x8, #0xec33000",
+        "688328c: mov x0, x20",
+        "6883290: mov x1, xzr",
+        "6883294: mov x2, xzr",
+        "6883298: ldr x8, [x8, #0x5b0]",
+        "688329c: blr x8",
+        "68832a0: tbz w0, #0, #0x68832b8",
+        "68832a4: ldp x20, x19, [sp, #0x30]",
+        "68832a8: ldp x22, x21, [sp, #0x20]",
+        "68832ac: ldr x23, [sp, #0x10]",
+        "68832b0: ldp x29, x30, [sp], #0x40",
+        "68832b4: ret ",
+        "68832b8: ldr x0, [x19, #0x40]",
+        "68832bc: cbz x0, #0x6883630",
+        "68832c0: adrp x8, #0xec32000",
+        "68832c4: mov x1, xzr",
+        "68832c8: ldr x8, [x8, #0xc60]",
+        "68832cc: blr x8",
+        "68832d0: adrp x8, #0xed5c000",
+        "68832d4: mov x20, x0",
+        "68832d8: ldr x8, [x8, #0x618]",
+        "68832dc: ldr w9, [x8, #0xe0]",
+        "68832e0: cbnz w9, #0x68832ec",
+        "68832e4: mov x0, x8",
+        "68832e8: bl #0xe727500",
+        "68832ec: adrp x8, #0xf297000",
+        "68832f0: adrp x9, #0xe938000",
+        "68832f4: mov x0, x20",
+        "68832f8: mov x2, xzr",
+        "68832fc: ldr x1, [x8, #0x698]",
+        "6883300: ldr x8, [x9, #0xc08]",
+        "6883304: blr x8",
+        "6883308: str x0, [x19, #0x50]",
+        "688330c: mov x20, x0",
+        "6883310: ldr x0, [x21, #0xe20]",
+        "6883314: ldr w8, [x0, #0xe0]",
+        "6883318: cbnz w8, #0x6883320",
+        "688331c: bl #0xe727500",
+        "6883320: adrp x22, #0xec33000",
+        "6883324: mov x0, x20",
+        "6883328: mov x1, xzr",
+        "688332c: mov x2, xzr",
+        "6883330: ldr x8, [x22, #0x5b8]",
+        "6883334: blr x8",
+        "6883338: tbz w0, #0, #0x68834d0",
+        "688333c: ldr x0, [x21, #0xe20]",
+        "6883340: ldr x20, [x19, #0x48]",
+        "6883344: ldr w8, [x0, #0xe0]",
+        "6883348: cbnz w8, #0x6883350",
+        "688334c: bl #0xe727500",
+        "6883350: ldr x8, [x22, #0x5b8]",
+        "6883354: mov x0, x20",
+        "6883358: mov x1, xzr",
+        "688335c: mov x2, xzr",
+        "6883360: blr x8",
+        "6883364: tbz w0, #0, #0x68834d0",
+        "6883368: ldr x8, [x19, #0x20]",
+        "688336c: cbz x8, #0x688363c",
+        "6883370: ldr x0, [x8, #0x418]",
+        "6883374: cbz x0, #0x68834b8",
+        "6883378: adrp x8, #0xe9d1000",
+        "688337c: mov x1, xzr",
+        "6883380: ldr x8, [x8, #0x258]",
+        "6883384: blr x8",
+        "6883388: tbz w0, #0, #0x68834b8",
+        "688338c: adrp x8, #0xe938000",
+        "6883390: ldr x0, [x19, #0x50]",
+        "6883394: mov w1, #1",
+        "6883398: mov x2, xzr",
+        "688339c: ldr x8, [x8, #0xf80]",
+        "68833a0: blr x8",
+        "68833a4: ldr x8, [x19, #0xf8]",
+        "68833a8: cbz x8, #0x68834f4",
+        "68833ac: ldr x8, [x19, #0x20]",
+        "68833b0: cbz x8, #0x6883648",
+        "68833b4: ldr x8, [x8, #0x418]",
+        "68833b8: cbz x8, #0x6883654",
+        "68833bc: ldr x23, [x8, #0x50]",
+        "68833c0: cbz x23, #0x68834d0",
+        "68833c4: adrp x8, #0xf1a8000",
+        "68833c8: ldr x9, [x23]",
+        "68833cc: ldr x8, [x8, #0xdd8]",
+        "68833d0: ldrb w11, [x9, #0x130]",
+        "68833d4: ldrb w10, [x8, #0x130]",
+        "68833d8: cmp w11, w10",
+        "68833dc: b.lo #0x68834d0",
+        "68833e0: ldr x9, [x9, #0xc8]",
+        "68833e4: add x9, x9, x10, lsl #3",
+        "68833e8: ldur x9, [x9, #-8]",
+        "68833ec: cmp x9, x8",
+        "68833f0: b.ne #0x68834d0",
+        "68833f4: ldr x0, [x21, #0xe20]",
+        "68833f8: ldr x20, [x19, #0xb8]",
+        "68833fc: ldr w8, [x0, #0xe0]",
+        "6883400: cbnz w8, #0x6883408",
+        "6883404: bl #0xe727500",
+        "6883408: ldr x8, [x22, #0x5b8]",
+        "688340c: mov x0, x20",
+        "6883410: mov x1, xzr",
+        "6883414: mov x2, xzr",
+        "6883418: blr x8",
+        "688341c: tbz w0, #0, #0x68834d0",
+        "6883420: ldr x8, [x19, #0x20]",
+        "6883424: cbz x8, #0x68836f0",
+        "6883428: ldr x0, [x8, #0x418]",
+        "688342c: cbz x0, #0x68836fc",
+        "6883430: adrp x21, #0xe9d1000",
+        "6883434: mov x1, xzr",
+        "6883438: ldr x8, [x21, #0x1c0]",
+        "688343c: blr x8",
+        "6883440: cmp w0, #1",
+        "6883444: b.lt #0x68835f4",
+        "6883448: ldr x8, [x19, #0x20]",
+        "688344c: cbz x8, #0x6883708",
+        "6883450: ldr x0, [x8, #0x418]",
+        "6883454: cbz x0, #0x6883714",
+        "6883458: adrp x8, #0xe9d1000",
+        "688345c: mov x1, xzr",
+        "6883460: ldr x8, [x8, #0x1b8]",
+        "6883464: blr x8",
+        "6883468: ldr x8, [x19, #0x20]",
+        "688346c: cbz x8, #0x6883720",
+        "6883470: mov w20, w0",
+        "6883474: ldr x0, [x8, #0x418]",
+        "6883478: cbz x0, #0x688372c",
+        "688347c: ldr x8, [x21, #0x1c0]",
+        "6883480: mov x1, xzr",
+        "6883484: blr x8",
+        "6883488: scvtf s0, w20",
+        "688348c: scvtf s1, w0",
+        "6883490: ldrb w8, [x23, #0x38]",
+        "6883494: adrp x9, #0xea11000",
+        "6883498: mov x0, x19",
+        "688349c: fdiv s0, s0, s1",
+        "68834a0: fmov s1, #1.00000000",
+        "68834a4: cmp w8, #0",
+        "68834a8: ldr x8, [x9, #0x6a0]",
+        "68834ac: fsub s1, s1, s0",
+        "68834b0: fcsel s0, s0, s1, eq",
+        "68834b4: b #0x68835e8",
+        "68834b8: adrp x8, #0xe938000",
+        "68834bc: ldr x0, [x19, #0x50]",
+        "68834c0: mov w1, wzr",
+        "68834c4: mov x2, xzr",
+        "68834c8: ldr x8, [x8, #0xf80]",
+        "68834cc: blr x8",
+        "68834d0: adrp x8, #0xea11000",
+        "68834d4: mov x0, x19",
+        "68834d8: ldp x20, x19, [sp, #0x30]",
+        "68834dc: mov x1, xzr",
+        "68834e0: ldp x22, x21, [sp, #0x20]",
+        "68834e4: ldr x2, [x8, #0x5e8]",
+        "68834e8: ldr x23, [sp, #0x10]",
+        "68834ec: ldp x29, x30, [sp], #0x40",
+        "68834f0: br x2",
+        "68834f4: mov w0, #0xe",
+        "68834f8: mov x1, x19",
+        "68834fc: mov w2, wzr",
+        "6883500: ldr x20, [x19, #0x48]",
+        "6883504: bl #0x6883750",
+        "6883508: cbz x20, #0x6883660",
+        "688350c: adrp x8, #0xe980000",
+        "6883510: mov x1, x0",
+        "6883514: mov x0, x20",
+        "6883518: mov x2, xzr",
+        "688351c: ldr x8, [x8, #0xae0]",
+        "6883520: blr x8",
+        "6883524: ldr x8, [x19, #0x20]",
+        "6883528: cbz x8, #0x688366c",
+        "688352c: ldr x8, [x8, #0x418]",
+        "6883530: cbz x8, #0x6883678",
+        "6883534: ldr x0, [x8, #0x50]",
+        "6883538: cbz x0, #0x6883684",
+        "688353c: adrp x8, #0xea1f000",
+        "6883540: mov x1, xzr",
+        "6883544: ldr x8, [x8, #0x728]",
+        "6883548: blr x8",
+        "688354c: ldr x8, [x19, #0x20]",
+        "6883550: cbz x8, #0x6883690",
+        "6883554: ldr x0, [x8, #0x418]",
+        "6883558: cbz x0, #0x688369c",
+        "688355c: adrp x22, #0xe9d1000",
+        "6883560: mov x1, xzr",
+        "6883564: ldr x8, [x22, #0x1c0]",
+        "6883568: blr x8",
+        "688356c: ldr x20, [x19, #0x48]",
+        "6883570: cmp w0, #1",
+        "6883574: b.lt #0x68835d4",
+        "6883578: ldr x8, [x19, #0x20]",
+        "688357c: cbz x8, #0x68836a8",
+        "6883580: ldr x0, [x8, #0x418]",
+        "6883584: cbz x0, #0x68836b4",
+        "6883588: adrp x8, #0xe9d1000",
+        "688358c: mov x1, xzr",
+        "6883590: ldr x8, [x8, #0x1b8]",
+        "6883594: blr x8",
+        "6883598: ldr x8, [x19, #0x20]",
+        "688359c: cbz x8, #0x68836c0",
+        "68835a0: mov w21, w0",
+        "68835a4: ldr x0, [x8, #0x418]",
+        "68835a8: cbz x0, #0x68836cc",
+        "68835ac: ldr x8, [x22, #0x1c0]",
+        "68835b0: mov x1, xzr",
+        "68835b4: blr x8",
+        "68835b8: cbz x20, #0x68836d8",
+        "68835bc: adrp x8, #0xe980000",
+        "68835c0: scvtf s0, w21",
+        "68835c4: scvtf s1, w0",
+        "68835c8: ldr x8, [x8, #0xaa8]",
+        "68835cc: fdiv s0, s0, s1",
+        "68835d0: b #0x68835e4",
+        "68835d4: cbz x20, #0x68836e4",
+        "68835d8: adrp x8, #0xe980000",
+        "68835dc: movi d0, #0000000000000000",
+        "68835e0: ldr x8, [x8, #0xaa8]",
+        "68835e4: mov x0, x20",
+        "68835e8: mov x1, xzr",
+        "68835ec: blr x8",
+        "68835f0: b #0x68834d0",
+        "68835f4: ldr x0, [x19, #0x48]",
+        "68835f8: cbz x0, #0x6883738",
+        "68835fc: adrp x20, #0xe980000",
+        "6883600: movi d0, #0000000000000000",
+        "6883604: mov x1, xzr",
+        "6883608: ldr x8, [x20, #0xaa8]",
+        "688360c: blr x8",
+        "6883610: ldr x0, [x19, #0xb8]",
+        "6883614: cbz x0, #0x6883744",
+        "6883618: ldr x8, [x20, #0xaa8]",
+        "688361c: movi d0, #0000000000000000",
+        "6883620: b #0x68835e8",
+        "6883624: adrp x0, #0x15af000",
+        "6883628: add x0, x0, #0x109",
+        "688362c: bl #0xe697648",
+        "6883630: adrp x0, #0x14c8000",
+        "6883634: add x0, x0, #0xff7",
+        "6883638: bl #0xe697648",
+        "688363c: adrp x0, #0x15a7000",
+        "6883640: add x0, x0, #0xc53",
+        "6883644: bl #0xe697648",
+        "6883648: adrp x0, #0x14fe000",
+        "688364c: add x0, x0, #0x467",
+        "6883650: bl #0xe697648",
+        "6883654: adrp x0, #0x1559000",
+        "6883658: add x0, x0, #0x111",
+        "688365c: bl #0xe697648",
+        "6883660: adrp x0, #0x150e000",
+        "6883664: add x0, x0, #0x47f",
+        "6883668: bl #0xe697648",
+        "688366c: adrp x0, #0x154b000",
+        "6883670: add x0, x0, #0x3fd",
+        "6883674: bl #0xe697648",
+        "6883678: adrp x0, #0x15a7000",
+        "688367c: add x0, x0, #0xd41",
+        "6883680: bl #0xe697648",
+        "6883684: adrp x0, #0x1525000",
+        "6883688: add x0, x0, #0xbf1",
+        "688368c: bl #0xe697648",
+        "6883690: adrp x0, #0x153b000",
+        "6883694: add x0, x0, #0xdea",
+        "6883698: bl #0xe697648",
+        "688369c: adrp x0, #0x151e000",
+        "68836a0: add x0, x0, #0x19a",
+        "68836a4: bl #0xe697648",
+        "68836a8: adrp x0, #0x14d8000",
+        "68836ac: add x0, x0, #0x427",
+        "68836b0: bl #0xe697648",
+        "68836b4: adrp x0, #0x14e0000",
+        "68836b8: add x0, x0, #0x53f",
+        "68836bc: bl #0xe697648",
+        "68836c0: adrp x0, #0x14d0000",
+        "68836c4: add x0, x0, #0x81b",
+        "68836c8: bl #0xe697648",
+        "68836cc: adrp x0, #0x15af000",
+        "68836d0: add x0, x0, #0x40b",
+        "68836d4: bl #0xe697648",
+        "68836d8: adrp x0, #0x1560000",
+        "68836dc: add x0, x0, #0x5a5",
+        "68836e0: bl #0xe697648",
+        "68836e4: adrp x0, #0x1533000",
+        "68836e8: add x0, x0, #0xc6f",
+        "68836ec: bl #0xe697648",
+        "68836f0: adrp x0, #0x14d8000",
+        "68836f4: add x0, x0, #0x422",
+        "68836f8: bl #0xe697648",
+        "68836fc: adrp x0, #0x1525000",
+        "6883700: add x0, x0, #0xc09",
+        "6883704: bl #0xe697648",
+        "6883708: adrp x0, #0x1525000",
+        "688370c: add x0, x0, #0xd46",
+        "6883710: bl #0xe697648",
+        "6883714: adrp x0, #0x153b000",
+        "6883718: add x0, x0, #0xc6a",
+        "688371c: bl #0xe697648",
+        "6883720: adrp x0, #0x1515000",
+        "6883724: add x0, x0, #0xdba",
+        "6883728: bl #0xe697648",
+        "688372c: adrp x0, #0x1566000",
+        "6883730: add x0, x0, #0xdf5",
+        "6883734: bl #0xe697648",
+        "6883738: adrp x0, #0x15af000",
+        "688373c: add x0, x0, #0x3e8",
+        "6883740: bl #0xe697648",
+        "6883744: adrp x0, #0x14fe000",
+        "6883748: add x0, x0, #0x462",
+        "688374c: bl #0xe697648",
+        "6883750: stp x29, x30, [sp, #-0x30]!",
+        "6883754: str x21, [sp, #0x10]",
+        "6883758: mov x29, sp",
+        "688375c: stp x20, x19, [sp, #0x20]",
+        "6883760: ldr x8, [x1]",
+        "6883764: mov w19, w2",
+        "6883768: mov x20, x1",
+        "688376c: mov w21, w0",
+        "6883770: add x9, x8, #0x135",
+        "6883774: ldrb w10, [x9, #2]",
+        "6883778: ldrh w9, [x9]",
+        "688377c: bfi w9, w10, #0x10, #8",
+        "6883780: tbnz w9, #0xf, #0x6883790",
+        "6883784: mov x0, x8",
+        "6883788: bl #0xe6f23b4",
+        "688378c: ldr x8, [x20]",
+        "6883790: add x8, x8, w21, uxth #4",
+        "6883794: mov x0, x20",
+        "6883798: mov w1, w19",
+        "688379c: ldr x21, [sp, #0x10]",
+        "68837a0: ldp x20, x19, [sp, #0x20]",
+        "68837a4: ldp x3, x2, [x8, #0x138]",
+        "68837a8: ldp x29, x30, [sp], #0x30",
+        "68837ac: br x3"
+      ],
+      "pointerCallsConservative": [
+        {
+          "instructionRva": "0x688329c",
+          "slotRva": "0xec335b0",
+          "targetRva": "0xbecf5a0",
+          "mappedMethods": [
+            "Object.op_Equality"
+          ]
+        },
+        {
+          "instructionRva": "0x68832cc",
+          "slotRva": "0xec32c60",
+          "targetRva": "0xbec50f8",
+          "mappedMethods": [
+            "Component.get_gameObject"
+          ]
+        },
+        {
+          "instructionRva": "0x6883304",
+          "slotRva": "0xe938c08",
+          "targetRva": "0x4306cf4",
+          "mappedMethods": [
+            "Utility.FindChild"
+          ]
+        },
+        {
+          "instructionRva": "0x6883334",
+          "slotRva": "0xec335b8",
+          "targetRva": "0xbecf614",
+          "mappedMethods": [
+            "Object.op_Inequality"
+          ]
+        },
+        {
+          "instructionRva": "0x6883384",
+          "slotRva": "0xe9d1258",
+          "targetRva": "0x5b9fd40",
+          "mappedMethods": [
+            "ValueLinkerComponent.ShouldShowEnergyHud"
+          ]
+        },
+        {
+          "instructionRva": "0x68833a0",
+          "slotRva": "0xe938f80",
+          "targetRva": "0x43177e4",
+          "mappedMethods": [
+            "GameObjectPuertsExtension.CustomSetActive"
+          ]
+        },
+        {
+          "instructionRva": "0x688343c",
+          "slotRva": "0xe9d11c0",
+          "targetRva": "0x5b9f678",
+          "mappedMethods": [
+            "ValueLinkerComponent.get_actorEpTotal"
+          ]
+        },
+        {
+          "instructionRva": "0x6883464",
+          "slotRva": "0xe9d11b8",
+          "targetRva": "0x5b9f660",
+          "mappedMethods": [
+            "ValueLinkerComponent.get_actorEp"
+          ]
+        },
+        {
+          "instructionRva": "0x68834cc",
+          "slotRva": "0xe938f80",
+          "targetRva": "0x43177e4",
+          "mappedMethods": [
+            "GameObjectPuertsExtension.CustomSetActive"
+          ]
+        },
+        {
+          "instructionRva": "0x6883520",
+          "slotRva": "0xe980ae0",
+          "targetRva": "0x50abef0",
+          "mappedMethods": [
+            "Sprite3D.set_SpriteName"
+          ]
+        },
+        {
+          "instructionRva": "0x6883548",
+          "slotRva": "0xea1f728",
+          "targetRva": "0x6ac9a0c",
+          "mappedMethods": [
+            "EnergyLogic.ChangeEnergyImg"
+          ]
+        },
+        {
+          "instructionRva": "0x6883568",
+          "slotRva": "0xe9d11c0",
+          "targetRva": "0x5b9f678",
+          "mappedMethods": [
+            "ValueLinkerComponent.get_actorEpTotal"
+          ]
+        },
+        {
+          "instructionRva": "0x6883594",
+          "slotRva": "0xe9d11b8",
+          "targetRva": "0x5b9f660",
+          "mappedMethods": [
+            "ValueLinkerComponent.get_actorEp"
+          ]
+        },
+        {
+          "instructionRva": "0x68835ec",
+          "slotRva": "0xe980aa8",
+          "targetRva": "0x50abae8",
+          "mappedMethods": [
+            "Sprite3D.set_FillAmount"
+          ]
+        },
+        {
+          "instructionRva": "0x688360c",
+          "slotRva": "0xe980aa8",
+          "targetRva": "0x50abae8",
+          "mappedMethods": [
+            "Sprite3D.set_FillAmount"
+          ]
+        }
+      ]
+    },
+    {
+      "rva": "0x68837b0",
+      "mappedMethods": [
+        {
+          "module": "Scripts.GameCore.dll",
+          "type_name": "Hud3DEnergyComponent",
+          "namespace": "Assets.Scripts.GameLogic",
+          "name": "ChangeActorEnergyImg",
+          "method_index": 230211,
+          "token": 100689410,
+          "parameter_count": 1,
+          "return_type_index": 94265,
+          "runtime_address": 486758037424,
+          "rva": 109590448
+        }
+      ],
+      "upperBoundNextMappedMethod": "0x68839e8",
+      "sourceFileOffset": "0x687f7b0",
+      "byteLength": 568,
+      "bytesSha256": "fed16608d6cc80a4f72189168c5d28124844f5201d508e81b82143a158b621bc",
+      "assembly": [
+        "68837b0: stp x29, x30, [sp, #-0x30]!",
+        "68837b4: stp x22, x21, [sp, #0x10]",
+        "68837b8: mov x29, sp",
+        "68837bc: stp x20, x19, [sp, #0x20]",
+        "68837c0: adrp x21, #0xf728000",
+        "68837c4: mov w20, w1",
+        "68837c8: mov x19, x0",
+        "68837cc: ldrb w8, [x21, #0xb54]",
+        "68837d0: cbnz w8, #0x68837ec",
+        "68837d4: adrp x0, #0xed59000",
+        "68837d8: mov w1, #1",
+        "68837dc: add x0, x0, #0xe20",
+        "68837e0: mov w22, #1",
+        "68837e4: bl #0xe6fe5f4",
+        "68837e8: strb w22, [x21, #0xb54]",
+        "68837ec: adrp x8, #0xed59000",
+        "68837f0: ldr x21, [x19, #0x48]",
+        "68837f4: ldr x0, [x8, #0xe20]",
+        "68837f8: ldr w8, [x0, #0xe0]",
+        "68837fc: cbnz w8, #0x6883804",
+        "6883800: bl #0xe727500",
+        "6883804: adrp x8, #0xec33000",
+        "6883808: mov x0, x21",
+        "688380c: mov x1, xzr",
+        "6883810: mov x2, xzr",
+        "6883814: ldr x8, [x8, #0x5b8]",
+        "6883818: blr x8",
+        "688381c: tbz w0, #0, #0x6883918",
+        "6883820: ldr x8, [x19, #0x20]",
+        "6883824: cbz x8, #0x6883964",
+        "6883828: ldr x0, [x8, #0x418]",
+        "688382c: cbz x0, #0x6883970",
+        "6883830: adrp x8, #0xe9d1000",
+        "6883834: mov x1, xzr",
+        "6883838: ldr x8, [x8, #0x258]",
+        "688383c: blr x8",
+        "6883840: tbz w0, #0, #0x6883918",
+        "6883844: ldr x0, [x19]",
+        "6883848: ldr x21, [x19, #0x48]",
+        "688384c: add x8, x0, #0x135",
+        "6883850: ldrb w9, [x8, #2]",
+        "6883854: ldrh w8, [x8]",
+        "6883858: bfi w8, w9, #0x10, #8",
+        "688385c: tbnz w8, #0xf, #0x6883868",
+        "6883860: bl #0xe6f23b4",
+        "6883864: ldr x0, [x19]",
+        "6883868: ldr x8, [x0, #0x218]",
+        "688386c: mov w1, w20",
+        "6883870: ldr x2, [x0, #0x220]",
+        "6883874: mov x0, x19",
+        "6883878: blr x8",
+        "688387c: cbz x21, #0x688397c",
+        "6883880: adrp x8, #0xe980000",
+        "6883884: mov x1, x0",
+        "6883888: mov x0, x21",
+        "688388c: mov x2, xzr",
+        "6883890: ldr x8, [x8, #0xae0]",
+        "6883894: blr x8",
+        "6883898: ldr x8, [x19, #0x20]",
+        "688389c: cbz x8, #0x6883988",
+        "68838a0: ldr x0, [x8, #0x418]",
+        "68838a4: cbz x0, #0x6883994",
+        "68838a8: adrp x22, #0xe9d1000",
+        "68838ac: mov x1, xzr",
+        "68838b0: ldr x8, [x22, #0x1c0]",
+        "68838b4: blr x8",
+        "68838b8: ldr x20, [x19, #0x48]",
+        "68838bc: cmp w0, #1",
+        "68838c0: b.lt #0x6883928",
+        "68838c4: ldr x8, [x19, #0x20]",
+        "68838c8: cbz x8, #0x68839a0",
+        "68838cc: ldr x0, [x8, #0x418]",
+        "68838d0: cbz x0, #0x68839ac",
+        "68838d4: adrp x8, #0xe9d1000",
+        "68838d8: mov x1, xzr",
+        "68838dc: ldr x8, [x8, #0x1b8]",
+        "68838e0: blr x8",
+        "68838e4: ldr x8, [x19, #0x20]",
+        "68838e8: cbz x8, #0x68839b8",
+        "68838ec: mov w21, w0",
+        "68838f0: ldr x0, [x8, #0x418]",
+        "68838f4: cbz x0, #0x68839c4",
+        "68838f8: ldr x8, [x22, #0x1c0]",
+        "68838fc: mov x1, xzr",
+        "6883900: blr x8",
+        "6883904: cbz x20, #0x68839d0",
+        "6883908: scvtf s0, w21",
+        "688390c: scvtf s1, w0",
+        "6883910: fdiv s0, s0, s1",
+        "6883914: b #0x6883930",
+        "6883918: ldp x20, x19, [sp, #0x20]",
+        "688391c: ldp x22, x21, [sp, #0x10]",
+        "6883920: ldp x29, x30, [sp], #0x30",
+        "6883924: ret ",
+        "6883928: movi d0, #0000000000000000",
+        "688392c: cbz x20, #0x68839dc",
+        "6883930: adrp x8, #0xe980000",
+        "6883934: mov x0, x20",
+        "6883938: mov x1, xzr",
+        "688393c: ldr x8, [x8, #0xaa8]",
+        "6883940: blr x8",
+        "6883944: adrp x8, #0xea11000",
+        "6883948: mov x0, x19",
+        "688394c: ldp x20, x19, [sp, #0x20]",
+        "6883950: mov x1, xzr",
+        "6883954: ldp x22, x21, [sp, #0x10]",
+        "6883958: ldr x2, [x8, #0x5e8]",
+        "688395c: ldp x29, x30, [sp], #0x30",
+        "6883960: br x2",
+        "6883964: adrp x0, #0x150e000",
+        "6883968: add x0, x0, #0x380",
+        "688396c: bl #0xe697648",
+        "6883970: adrp x0, #0x1584000",
+        "6883974: add x0, x0, #0x82f",
+        "6883978: bl #0xe697648",
+        "688397c: adrp x0, #0x1552000",
+        "6883980: add x0, x0, #0x78f",
+        "6883984: bl #0xe697648",
+        "6883988: adrp x0, #0x1592000",
+        "688398c: add x0, x0, #0xcc1",
+        "6883990: bl #0xe697648",
+        "6883994: adrp x0, #0x150e000",
+        "6883998: add x0, x0, #0x384",
+        "688399c: bl #0xe697648",
+        "68839a0: adrp x0, #0x1560000",
+        "68839a4: add x0, x0, #0x519",
+        "68839a8: bl #0xe697648",
+        "68839ac: adrp x0, #0x14d8000",
+        "68839b0: add x0, x0, #0x41d",
+        "68839b4: bl #0xe697648",
+        "68839b8: adrp x0, #0x1552000",
+        "68839bc: add x0, x0, #0x793",
+        "68839c0: bl #0xe697648",
+        "68839c4: adrp x0, #0x150e000",
+        "68839c8: add x0, x0, #0x3a5",
+        "68839cc: bl #0xe697648",
+        "68839d0: adrp x0, #0x15a7000",
+        "68839d4: add x0, x0, #0xc53",
+        "68839d8: bl #0xe697648",
+        "68839dc: adrp x0, #0x14fe000",
+        "68839e0: add x0, x0, #0x467",
+        "68839e4: bl #0xe697648"
+      ],
+      "pointerCallsConservative": [
+        {
+          "instructionRva": "0x6883818",
+          "slotRva": "0xec335b8",
+          "targetRva": "0xbecf614",
+          "mappedMethods": [
+            "Object.op_Inequality"
+          ]
+        },
+        {
+          "instructionRva": "0x688383c",
+          "slotRva": "0xe9d1258",
+          "targetRva": "0x5b9fd40",
+          "mappedMethods": [
+            "ValueLinkerComponent.ShouldShowEnergyHud"
+          ]
+        },
+        {
+          "instructionRva": "0x6883894",
+          "slotRva": "0xe980ae0",
+          "targetRva": "0x50abef0",
+          "mappedMethods": [
+            "Sprite3D.set_SpriteName"
+          ]
+        },
+        {
+          "instructionRva": "0x68838b4",
+          "slotRva": "0xe9d11c0",
+          "targetRva": "0x5b9f678",
+          "mappedMethods": [
+            "ValueLinkerComponent.get_actorEpTotal"
+          ]
+        },
+        {
+          "instructionRva": "0x68838e0",
+          "slotRva": "0xe9d11b8",
+          "targetRva": "0x5b9f660",
+          "mappedMethods": [
+            "ValueLinkerComponent.get_actorEp"
+          ]
+        },
+        {
+          "instructionRva": "0x6883940",
+          "slotRva": "0xe980aa8",
+          "targetRva": "0x50abae8",
+          "mappedMethods": [
+            "Sprite3D.set_FillAmount"
+          ]
+        }
+      ]
+    },
+    {
+      "rva": "0x6884ca8",
+      "mappedMethods": [
+        {
+          "module": "Scripts.GameCore.dll",
+          "type_name": "Hud3DEnergyComponent",
+          "namespace": "Assets.Scripts.GameLogic",
+          "name": "GetEnergySpriteName",
+          "method_index": 230223,
+          "token": 100689422,
+          "parameter_count": 1,
+          "return_type_index": 90146,
+          "runtime_address": 486758042792,
+          "rva": 109595816
+        }
+      ],
+      "upperBoundNextMappedMethod": "0x6884cec",
+      "sourceFileOffset": "0x6880ca8",
+      "byteLength": 68,
+      "bytesSha256": "ffc46e3cf9851a5e4e0af8a93c6632238e39f9d05af0800235db5b12f1100bdb",
+      "assembly": [
+        "6884ca8: stp x29, x30, [sp, #-0x10]!",
+        "6884cac: mov x29, sp",
+        "6884cb0: ldr x8, [x0, #0x20]",
+        "6884cb4: cbz x8, #0x6884cd4",
+        "6884cb8: ldr x0, [x8, #0x418]",
+        "6884cbc: cbz x0, #0x6884ce0",
+        "6884cc0: adrp x8, #0xe9d1000",
+        "6884cc4: mov x2, xzr",
+        "6884cc8: ldr x3, [x8, #0x268]",
+        "6884ccc: ldp x29, x30, [sp], #0x10",
+        "6884cd0: br x3",
+        "6884cd4: adrp x0, #0x15af000",
+        "6884cd8: add x0, x0, #0x109",
+        "6884cdc: bl #0xe697648",
+        "6884ce0: adrp x0, #0x14e7000",
+        "6884ce4: add x0, x0, #0xd34",
+        "6884ce8: bl #0xe697648"
+      ],
+      "pointerCallsConservative": []
+    },
+    {
+      "rva": "0x5b9fdf0",
+      "mappedMethods": [
+        {
+          "module": "Scripts.GameCore.dll",
+          "type_name": "ValueLinkerComponent",
+          "namespace": "Assets.Scripts.GameLogic",
+          "name": "GetEnergySpriteName",
+          "method_index": 239279,
+          "token": 100698478,
+          "parameter_count": 1,
+          "return_type_index": 90146,
+          "runtime_address": 486744522224,
+          "rva": 96075248
+        }
+      ],
+      "upperBoundNextMappedMethod": "0x5b9fe90",
+      "sourceFileOffset": "0x5b9bdf0",
+      "byteLength": 160,
+      "bytesSha256": "a6f61ef57db24253184574bfc6ac37599320bd8e3785477d6704b8bc76233bfb",
+      "assembly": [
+        "5b9fdf0: stp x29, x30, [sp, #-0x30]!",
+        "5b9fdf4: stp x22, x21, [sp, #0x10]",
+        "5b9fdf8: mov x29, sp",
+        "5b9fdfc: stp x20, x19, [sp, #0x20]",
+        "5b9fe00: adrp x21, #0xf715000",
+        "5b9fe04: mov w19, w1",
+        "5b9fe08: mov x20, x0",
+        "5b9fe0c: ldrb w8, [x21, #0xa84]",
+        "5b9fe10: cbz w8, #0x5b9fe44",
+        "5b9fe14: ldr x8, [x20, #0x50]",
+        "5b9fe18: cbz x8, #0x5b9fe64",
+        "5b9fe1c: ldr x0, [x8, #8]",
+        "5b9fe20: cbz x0, #0x5b9fe84",
+        "5b9fe24: adrp x8, #0xea1f000",
+        "5b9fe28: mov w1, w19",
+        "5b9fe2c: ldp x20, x19, [sp, #0x20]",
+        "5b9fe30: mov x2, xzr",
+        "5b9fe34: ldp x22, x21, [sp, #0x10]",
+        "5b9fe38: ldr x3, [x8, #0x680]",
+        "5b9fe3c: ldp x29, x30, [sp], #0x30",
+        "5b9fe40: br x3",
+        "5b9fe44: adrp x0, #0xed59000",
+        "5b9fe48: mov w1, #1",
+        "5b9fe4c: add x0, x0, #0xe68",
+        "5b9fe50: mov w22, #1",
+        "5b9fe54: bl #0xb46fa18",
+        "5b9fe58: strb w22, [x21, #0xa84]",
+        "5b9fe5c: ldr x8, [x20, #0x50]",
+        "5b9fe60: cbnz x8, #0x5b9fe1c",
+        "5b9fe64: adrp x8, #0xed59000",
+        "5b9fe68: ldp x20, x19, [sp, #0x20]",
+        "5b9fe6c: ldr x8, [x8, #0xe68]",
+        "5b9fe70: ldp x22, x21, [sp, #0x10]",
+        "5b9fe74: ldr x8, [x8, #0xb8]",
+        "5b9fe78: ldr x0, [x8]",
+        "5b9fe7c: ldp x29, x30, [sp], #0x30",
+        "5b9fe80: ret ",
+        "5b9fe84: adrp x0, #0x1584000",
+        "5b9fe88: add x0, x0, #0x82f",
+        "5b9fe8c: bl #0xb46f9b8"
+      ],
+      "pointerCallsConservative": []
+    },
+    {
+      "rva": "0x5b9f6b0",
+      "mappedMethods": [
+        {
+          "module": "Scripts.GameCore.dll",
+          "type_name": "ValueLinkerComponent",
+          "namespace": "Assets.Scripts.GameLogic",
+          "name": "get_actorEpRatio",
+          "method_index": 239260,
+          "token": 100698459,
+          "parameter_count": 0,
+          "return_type_index": 88611,
+          "runtime_address": 486744520368,
+          "rva": 96073392
+        }
+      ],
+      "upperBoundNextMappedMethod": "0x5b9f728",
+      "sourceFileOffset": "0x5b9b6b0",
+      "byteLength": 120,
+      "bytesSha256": "578435c7f7edd8079d974db4f12ea98ce23f78f294ce2def4ae1dab4d6389bed",
+      "assembly": [
+        "5b9f6b0: stp x29, x30, [sp, #-0x30]!",
+        "5b9f6b4: str x21, [sp, #0x10]",
+        "5b9f6b8: mov x29, sp",
+        "5b9f6bc: stp x20, x19, [sp, #0x20]",
+        "5b9f6c0: adrp x21, #0xe9d1000",
+        "5b9f6c4: mov x1, xzr",
+        "5b9f6c8: mov x19, x0",
+        "5b9f6cc: ldr x8, [x21, #0x1c0]",
+        "5b9f6d0: blr x8",
+        "5b9f6d4: cmp w0, #1",
+        "5b9f6d8: b.lt #0x5b9f714",
+        "5b9f6dc: adrp x8, #0xe9d1000",
+        "5b9f6e0: mov x0, x19",
+        "5b9f6e4: mov x1, xzr",
+        "5b9f6e8: ldr x8, [x8, #0x1b8]",
+        "5b9f6ec: blr x8",
+        "5b9f6f0: mov w20, w0",
+        "5b9f6f4: ldr x8, [x21, #0x1c0]",
+        "5b9f6f8: mov x0, x19",
+        "5b9f6fc: mov x1, xzr",
+        "5b9f700: blr x8",
+        "5b9f704: scvtf s0, w20",
+        "5b9f708: scvtf s1, w0",
+        "5b9f70c: fdiv s0, s0, s1",
+        "5b9f710: b #0x5b9f718",
+        "5b9f714: movi d0, #0000000000000000",
+        "5b9f718: ldp x20, x19, [sp, #0x20]",
+        "5b9f71c: ldr x21, [sp, #0x10]",
+        "5b9f720: ldp x29, x30, [sp], #0x30",
+        "5b9f724: ret "
+      ],
+      "pointerCallsConservative": [
+        {
+          "instructionRva": "0x5b9f6d0",
+          "slotRva": "0xe9d11c0",
+          "targetRva": "0x5b9f678",
+          "mappedMethods": [
+            "ValueLinkerComponent.get_actorEpTotal"
+          ]
+        },
+        {
+          "instructionRva": "0x5b9f6ec",
+          "slotRva": "0xe9d11b8",
+          "targetRva": "0x5b9f660",
+          "mappedMethods": [
+            "ValueLinkerComponent.get_actorEp"
+          ]
+        }
+      ]
+    },
+    {
+      "rva": "0x6ac929c",
+      "mappedMethods": [
+        {
+          "module": "Scripts.GameCore.dll",
+          "type_name": "EnergyContext",
+          "namespace": "Assets.Scripts.GameLogic",
+          "name": "GetSpriteName",
+          "method_index": 236893,
+          "token": 100696092,
+          "parameter_count": 1,
+          "return_type_index": 90146,
+          "runtime_address": 486760419996,
+          "rva": 111973020
+        }
+      ],
+      "upperBoundNextMappedMethod": "0x6ac9344",
+      "sourceFileOffset": "0x6ac529c",
+      "byteLength": 168,
+      "bytesSha256": "a821611f1b48c4c0499ce2d6a4fae7cd2b33712da0aaa10f7a5c5e8ceee19b9c",
+      "assembly": [
+        "6ac929c: sub sp, sp, #0x40",
+        "6ac92a0: stp x29, x30, [sp, #0x10]",
+        "6ac92a4: add x29, sp, #0x10",
+        "6ac92a8: stp x22, x21, [sp, #0x20]",
+        "6ac92ac: stp x20, x19, [sp, #0x30]",
+        "6ac92b0: adrp x21, #0xf715000",
+        "6ac92b4: mov w19, w1",
+        "6ac92b8: mov x20, x0",
+        "6ac92bc: ldrb w8, [x21, #0x938]",
+        "6ac92c0: cbz w8, #0x6ac92e0",
+        "6ac92c4: cmp w19, #1",
+        "6ac92c8: b.ls #0x6ac9300",
+        "6ac92cc: adrp x8, #0xed59000",
+        "6ac92d0: ldr x8, [x8, #0xe68]",
+        "6ac92d4: ldr x8, [x8, #0xb8]",
+        "6ac92d8: ldr x0, [x8]",
+        "6ac92dc: b #0x6ac9330",
+        "6ac92e0: adrp x0, #0xed59000",
+        "6ac92e4: mov w1, #1",
+        "6ac92e8: add x0, x0, #0xe68",
+        "6ac92ec: mov w22, #1",
+        "6ac92f0: bl #0xe6fe5f4",
+        "6ac92f4: strb w22, [x21, #0x938]",
+        "6ac92f8: cmp w19, #1",
+        "6ac92fc: b.hi #0x6ac92cc",
+        "6ac9300: adrp x8, #0xea7e000",
+        "6ac9304: add x0, x20, #8",
+        "6ac9308: mov w1, w19",
+        "6ac930c: mov x2, xzr",
+        "6ac9310: ldr x8, [x8, #0xad8]",
+        "6ac9314: blr x8",
+        "6ac9318: adrp x8, #0xea7e000",
+        "6ac931c: stp x0, x1, [sp]",
+        "6ac9320: mov x0, sp",
+        "6ac9324: mov x1, xzr",
+        "6ac9328: ldr x8, [x8, #0xa68]",
+        "6ac932c: blr x8",
+        "6ac9330: ldp x20, x19, [sp, #0x30]",
+        "6ac9334: ldp x22, x21, [sp, #0x20]",
+        "6ac9338: ldp x29, x30, [sp, #0x10]",
+        "6ac933c: add sp, sp, #0x40",
+        "6ac9340: ret "
+      ],
+      "pointerCallsConservative": [
+        {
+          "instructionRva": "0x6ac9314",
+          "slotRva": "0xea7ead8",
+          "targetRva": "0x760db30",
+          "mappedMethods": [
+            "ResHeroEnergyInfo.astState"
+          ]
+        },
+        {
+          "instructionRva": "0x6ac932c",
+          "slotRva": "0xea7ea68",
+          "targetRva": "0x760d7cc",
+          "mappedMethods": [
+            "ResDT_EnergyState.get_szResName"
+          ]
+        }
+      ]
+    }
+  ],
+  "captures": [
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-ResDT_EnergyState-field-offset-pointer.bin",
+      "sha256": "f8a484e1bf4d2b0799f1489be27c9ce6408feccac40463dd0b4a760e8ed7295f",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:12:01.660461+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71726de210",
+        "length": 8,
+        "sha256": "f8a484e1bf4d2b0799f1489be27c9ce6408feccac40463dd0b4a760e8ed7295f",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-ResDT_EnergyState-field-offset-pointer.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-ResDT_EnergyState-field-offsets.bin",
+      "sha256": "1842d9d60985977543496f68d38a01a5470beb95bdae33af49b8167ada489f83",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:12:01.931354+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d5cd7b0",
+        "length": 8,
+        "sha256": "1842d9d60985977543496f68d38a01a5470beb95bdae33af49b8167ada489f83",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-ResDT_EnergyState-field-offsets.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-ResHeroEnergyInfo-field-offset-pointer.bin",
+      "sha256": "6f0c21014b8064d16cfedfe6105e8cfffd25825f580b6d3add626f93772d89dc",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:12:02.186517+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71726de228",
+        "length": 8,
+        "sha256": "6f0c21014b8064d16cfedfe6105e8cfffd25825f580b6d3add626f93772d89dc",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-ResHeroEnergyInfo-field-offset-pointer.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-ResHeroEnergyInfo-field-offsets.bin",
+      "sha256": "959cd99f0aa8077ba70ff713b915098c19e900113536445f48a6fd732a189281",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:12:02.522494+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d5cd7c0",
+        "length": 100,
+        "sha256": "959cd99f0aa8077ba70ff713b915098c19e900113536445f48a6fd732a189281",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-ResHeroEnergyInfo-field-offsets.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-attribute-type-definition.bin",
+      "sha256": "1a9a945c80905b197422c21018ac3dac3eae1225e40f0d264d946ab657feac25",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:04:25.220777+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x714e32c218",
+        "length": 88,
+        "sha256": "1a9a945c80905b197422c21018ac3dac3eae1225e40f0d264d946ab657feac25",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-attribute-type-definition.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-create-method-slot.bin",
+      "sha256": "e44d98d2d338ba56ae840af63dd3db02eb0e662a515b398cd1656bd73823b43c",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:02:15.916884+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d9fcc30",
+        "length": 8,
+        "sha256": "e44d98d2d338ba56ae840af63dd3db02eb0e662a515b398cd1656bd73823b43c",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-create-method-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-creator-classinst-pointer.bin",
+      "sha256": "5e4e37026860e8494b7a7a0256e7bdc267b88c908ff193baca43a9231ecdac13",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:03:35.931994+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7172a0bd50",
+        "length": 8,
+        "sha256": "5e4e37026860e8494b7a7a0256e7bdc267b88c908ff193baca43a9231ecdac13",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-creator-classinst-pointer.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-creator-classinst-type-records.bin",
+      "sha256": "56a89deb85a616226e51f26087b572c651f586c0f0c504d1ae94af11b35a510b",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:04:05.636856+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d8db458",
+        "length": 32,
+        "sha256": "56a89deb85a616226e51f26087b572c651f586c0f0c504d1ae94af11b35a510b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-creator-classinst-type-records.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-creator-classinst-types.bin",
+      "sha256": "0edd3e3ec00f7d7ab91ba26fb8fbbf36f54413ac3361417797c408c81194c5ab",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:03:52.206003+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d9505c0",
+        "length": 16,
+        "sha256": "0edd3e3ec00f7d7ab91ba26fb8fbbf36f54413ac3361417797c408c81194c5ab",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-creator-classinst-types.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-creator-classinst.bin",
+      "sha256": "9e9d073a1e240fd396b02df4b9aaf7a37b2ea900b360305c1119d418c88ef79c",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:03:42.846829+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d9505d0",
+        "length": 16,
+        "sha256": "9e9d073a1e240fd396b02df4b9aaf7a37b2ea900b360305c1119d418c88ef79c",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-creator-classinst.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-creator-rgctx-definitions.bin",
+      "sha256": "f5be00fa8550c8f8f2cfe3bd3d13f20cfc30eefd811c3fe53d24e99a4d562ba0",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:07:31.836689+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7172c259b8",
+        "length": 112,
+        "sha256": "f5be00fa8550c8f8f2cfe3bd3d13f20cfc30eefd811c3fe53d24e99a4d562ba0",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-creator-rgctx-definitions.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-creator-rgctx-type-data.bin",
+      "sha256": "abf42f69dbe5ecaad911a95d9799ef01df96670b44554d209af4f22ef4d8a2eb",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:07:50.714221+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715db43010",
+        "length": 8,
+        "sha256": "abf42f69dbe5ecaad911a95d9799ef01df96670b44554d209af4f22ef4d8a2eb",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-creator-rgctx-type-data.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-factory-class-slot.bin",
+      "sha256": "608d52d534a230375cafb49cf989525f2791eeaf2c8a22eb39b279d159a9bc1e",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:02:16.859509+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715da20310",
+        "length": 8,
+        "sha256": "608d52d534a230375cafb49cf989525f2791eeaf2c8a22eb39b279d159a9bc1e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-factory-class-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-factory-create-methodspec.bin",
+      "sha256": "80727adc109a1305f7e79463146bf8bf6f212e354f5f4de4aa86bcf552581e3f",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:03:10.846198+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71730f50f8",
+        "length": 12,
+        "sha256": "80727adc109a1305f7e79463146bf8bf6f212e354f5f4de4aa86bcf552581e3f",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-factory-create-methodspec.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-factory-getinstance-methodspec.bin",
+      "sha256": "f47bf8e42402ede074d2c4a9ce05ccfa94e62061aa2a8c79054f299a93c5dfdb",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:03:11.924441+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7173123ef8",
+        "length": 12,
+        "sha256": "f47bf8e42402ede074d2c4a9ce05ccfa94e62061aa2a8c79054f299a93c5dfdb",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-factory-getinstance-methodspec.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-fallback-generic-parameter.bin",
+      "sha256": "a1bb84f0c74d5b8e1a697e5c2cb7396576d68a346dab3b14c5d2286801892732",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:08:39.257590+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x714dc10fb8",
+        "length": 16,
+        "sha256": "a1bb84f0c74d5b8e1a697e5c2cb7396576d68a346dab3b14c5d2286801892732",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-fallback-generic-parameter.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-fallback-methodinst-pointer.bin",
+      "sha256": "216634f88428d0d6e512957fca2271bcf02bb9836f6d209db38f8fb35e3c1885",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:08:27.830209+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7172a11e20",
+        "length": 8,
+        "sha256": "216634f88428d0d6e512957fca2271bcf02bb9836f6d209db38f8fb35e3c1885",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-fallback-methodinst-pointer.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-fallback-methodinst-type.bin",
+      "sha256": "f2e39bfbf572ac99e9f8aeedc66cbd239890141498fb614674bd772f021dd152",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:08:29.735679+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d8bb518",
+        "length": 16,
+        "sha256": "f2e39bfbf572ac99e9f8aeedc66cbd239890141498fb614674bd772f021dd152",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-fallback-methodinst-type.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-fallback-methodinst-types.bin",
+      "sha256": "b6b0cb55208d22ea4f3b7f86ea1caeaab632144607abd3a4bdb5c267a6023abb",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:08:29.219689+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d965e30",
+        "length": 8,
+        "sha256": "b6b0cb55208d22ea4f3b7f86ea1caeaab632144607abd3a4bdb5c267a6023abb",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-fallback-methodinst-types.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-fallback-methodinst.bin",
+      "sha256": "1af8a9b9aed6f9631728746143114b99f41151f401f28a1140f0b0478a7956c5",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:08:28.613554+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d965e38",
+        "length": 16,
+        "sha256": "1af8a9b9aed6f9631728746143114b99f41151f401f28a1140f0b0478a7956c5",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-fallback-methodinst.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-fallback-methodspec-correct.bin",
+      "sha256": "dc2a1a654d5f946338479a7a3df5da9c3db3bff01306b36fbd924b67e636a949",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:08:11.641376+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x717307b310",
+        "length": 12,
+        "sha256": "dc2a1a654d5f946338479a7a3df5da9c3db3bff01306b36fbd924b67e636a949",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-fallback-methodspec-correct.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-fallback-rgctx-data.bin",
+      "sha256": "9a8f799647f747aab0c585ccad10c1dd461b223797b805788119c744c2cc4dbc",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:07:49.440127+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715db41030",
+        "length": 12,
+        "sha256": "9a8f799647f747aab0c585ccad10c1dd461b223797b805788119c744c2cc4dbc",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-fallback-rgctx-data.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-gamecore-codegenmodule.bin",
+      "sha256": "1bb9a37795169acf5da169871b482e1124d1792c4ad05144b030c585823e75f4",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:07:06.388255+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d7ede08",
+        "length": 136,
+        "sha256": "1bb9a37795169acf5da169871b482e1124d1792c4ad05144b030c585823e75f4",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-gamecore-codegenmodule.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-gamecore-rgctx-ranges.bin",
+      "sha256": "46d2fc50ea635de1914246c5441b19ef32827ce49d7c2167fd6f8e482d9370aa",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:07:21.468905+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7173424c30",
+        "length": 972,
+        "sha256": "46d2fc50ea635de1914246c5441b19ef32827ce49d7c2167fd6f8e482d9370aa",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-gamecore-rgctx-ranges.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-init-class-type-0.bin",
+      "sha256": "dc16d7ef5324a2c19bc423f530576e5c864c7ff856a8c8df3970bb232935c826",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:10:30.790411+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715db9cae0",
+        "length": 16,
+        "sha256": "dc16d7ef5324a2c19bc423f530576e5c864c7ff856a8c8df3970bb232935c826",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-init-class-type-0.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-init-class-type-1.bin",
+      "sha256": "ba4127b9ba5089ab8d59dfbdc0504c961142359a3772c98403c0aa1f3774cf3c",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:10:31.785852+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715dbffcb0",
+        "length": 16,
+        "sha256": "ba4127b9ba5089ab8d59dfbdc0504c961142359a3772c98403c0aa1f3774cf3c",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-init-class-type-1.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-init-class-type-2.bin",
+      "sha256": "81d597e0e8e75fc95801cf24b7814e34f75dbcccce6ff4fff3b77fbabef0aa85",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:10:32.825243+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715dc034a0",
+        "length": 16,
+        "sha256": "81d597e0e8e75fc95801cf24b7814e34f75dbcccce6ff4fff3b77fbabef0aa85",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-init-class-type-2.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-init-class-type-3.bin",
+      "sha256": "09da62afc664ef3f20f58f62d7e6c1dc64fc85f7bde9fa64a6b93fd5e26c0a2d",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:10:34.193225+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715dc085d0",
+        "length": 16,
+        "sha256": "09da62afc664ef3f20f58f62d7e6c1dc64fc85f7bde9fa64a6b93fd5e26c0a2d",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-init-class-type-3.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-init-class-type-slots.bin",
+      "sha256": "b8f6ca60f51f3ef9a8eb90f076227b3a90553cd4d958c6209b9ed9bf4848a308",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:10:19.002947+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d581898",
+        "length": 32,
+        "sha256": "b8f6ca60f51f3ef9a8eb90f076227b3a90553cd4d958c6209b9ed9bf4848a308",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-init-class-type-slots.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-init-methodspec.bin",
+      "sha256": "6448a17cc42fa18a2e2cbf062c99831f64364df31755942036fcc23835f4824d",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:09:12.014629+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7173049570",
+        "length": 12,
+        "sha256": "6448a17cc42fa18a2e2cbf062c99831f64364df31755942036fcc23835f4824d",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-init-methodspec.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-init-rgctx-data.bin",
+      "sha256": "d0e264dd84d804b71ce432862599d795151e0b413ab0165cb0b4afe9cfd5f40c",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:09:11.671423+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715db4e02c",
+        "length": 4,
+        "sha256": "d0e264dd84d804b71ce432862599d795151e0b413ab0165cb0b4afe9cfd5f40c",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-init-rgctx-data.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    {
+      "file": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-logic-noenergy-type-definitions.bin",
+      "sha256": "31fd66891f2fbf308360b2e28a1ba007bc03aa44937afecc9615ad62be2ff960",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:04:21.863373+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x714e32c320",
+        "length": 176,
+        "sha256": "31fd66891f2fbf308360b2e28a1ba007bc03aa44937afecc9615ad62be2ff960",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hud-energy-logic-noenergy-type-definitions.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    }
+  ],
+  "limits": [
+    "Configured fallback predicates are proved; no selected hero active runtime actor/classinstance was created or observed.",
+    "Factory/metadata hot updates and dynamic replacement of ValueLinker.Energy can override configured default.",
+    "Ordinary sprite choice requires the secondary energy widget to be absent; actual runtime branch selection remains explicit.",
+    "Energy classes at keys6/10/19 and other configurations are not forced into Magic or NoEnergy.",
+    "Themistypedinitialfallback-methodspec read at0x717307b410 wasdiscarded; onlycorrected0x717307b310 receiptisused."
+  ]
+}

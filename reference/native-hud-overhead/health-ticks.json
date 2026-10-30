@@ -1,0 +1,2014 @@
+{
+  "schemaVersion": 1,
+  "scope": "Ordinary Hud3DShieldComponent single-bar positive-finite repeat mesh subset; selected gameplay instance/extra pools not captured",
+  "library": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/libil2cpp-valid.so",
+    "sha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86"
+  },
+  "profile": {
+    "url": "/reference/native-hud-overhead/render-profile.json",
+    "sha256": "961fd7e7d97d4d98affccb5bd840b906cba5e38eccbc129a24b4c1820423f889",
+    "choice": {
+      "heroProfile": "heroDefault",
+      "nativeLanguageType": "Default0",
+      "browserLanguage": "English",
+      "authority": "Explicit browser source-profile choice using the packaged normal unfixed constructor path. CI18N.EN2 is not equated to separate HudComponent LanguageType.English1.",
+      "activeNativeGameplayChoiceObserved": false,
+      "englishVariantAcquisition": "English literal paths exist; no exact checked-scope registry object mapping has been found, so there is no known source file/package ID for a bounded NIFS acquisition.",
+      "hero3": "Exact registry filekeyc2dadbff90de0594 identified but source file is absent from retained APK volumes. Earlier loader StopIteration reflected missing content, not established corruption."
+    }
+  },
+  "nodes": [
+    {
+      "role": "smallTicks",
+      "name": "BlackBarSmall ",
+      "path": "Blood_Bar_Hero/BloodHud/BlackBarSmall ",
+      "source": {
+        "fileKey": "c3ea773931f200bb",
+        "pathId": "-4139137210666370335",
+        "sha256": "39fc1df8b4eb2935e88ec08eb6dbc5623376ebd3ebd7b90eac59481a12956dff"
+      },
+      "script": "Sprite3D",
+      "serializedActive": true,
+      "componentEnabled": true,
+      "rootRelativePosition": {
+        "x": -7.6875,
+        "y": 0.5,
+        "z": 190.99199676513672
+      },
+      "ancestorScale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "nativeColor": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      },
+      "sortingOrder": -29992,
+      "depth": 89.99199676513672,
+      "rootRelativeWorldRect": {
+        "x": -7.6875,
+        "y": 0.5,
+        "width": 16.875,
+        "height": 1.375
+      },
+      "sprite": {
+        "name": "Battle_Mpline",
+        "atlasUV": {
+          "uvTL": {
+            "x": 0.1162109375,
+            "y": 0.9462890625
+          },
+          "uvTR": {
+            "x": 0.1162109375,
+            "y": 0.9443359375
+          },
+          "uvBL": {
+            "x": 0.1083984375,
+            "y": 0.9462890625
+          },
+          "uvBR": {
+            "x": 0.1083984375,
+            "y": 0.9443359375
+          }
+        },
+        "sourceRotation": 1,
+        "topLeftAtlasRect": {
+          "x": 111,
+          "y": 55,
+          "width": 8,
+          "height": 2
+        },
+        "logicalWidth": 2,
+        "logicalHeight": 8,
+        "png": {
+          "url": "/assets/native/overhead/Battle_Mpline.png",
+          "width": 2,
+          "height": 8,
+          "sha256": "3cfcc1ed019bc177019ac9e44859a87fc8454102e481ce94e2eff1538466d007",
+          "orientation": "exactUVQuarterTurnCCW"
+        }
+      },
+      "sizeType": {
+        "value": 2,
+        "name": "CustomizeWorldSpaceSize",
+        "activeNativePixelSize": null,
+        "defaultOrtho50PixelToWorld": null,
+        "serializedWorldFields": {
+          "width": 16.875,
+          "height": 1.375
+        },
+        "qualification": "sizeType1/0 world bounds here are calculated at the source default ortho50 using float32 operations; serialized world fields are inactive for those modes."
+      },
+      "alignment": {
+        "horizontal": 0,
+        "vertical": 2
+      },
+      "renderType": {
+        "value": 3,
+        "name": "Filled"
+      },
+      "fill": {
+        "type": 3,
+        "amount": 1.0,
+        "flip": false,
+        "radialOrigin": 2,
+        "clockwise": 1
+      },
+      "slice": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "repeat": {
+        "unitWidthWorld": 0.25,
+        "unitHeightWorld": 0.9687525033950806,
+        "spaceWorld": 3.25,
+        "spaceFirst": 1
+      }
+    },
+    {
+      "role": "largeTicks",
+      "name": "BlackBarBig",
+      "path": "Blood_Bar_Hero/BloodHud/BlackBarBig",
+      "source": {
+        "fileKey": "c3ea773931f200bb",
+        "pathId": "-2323221377771966454",
+        "sha256": "39fc1df8b4eb2935e88ec08eb6dbc5623376ebd3ebd7b90eac59481a12956dff"
+      },
+      "script": "Sprite3D",
+      "serializedActive": true,
+      "componentEnabled": true,
+      "rootRelativePosition": {
+        "x": -7.625,
+        "y": 0.0625,
+        "z": 190.99099731445312
+      },
+      "ancestorScale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "nativeColor": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      },
+      "sortingOrder": -29991,
+      "depth": 89.99099731445312,
+      "rootRelativeWorldRect": {
+        "x": -7.625,
+        "y": 0.0625,
+        "width": 16.875,
+        "height": 1.375
+      },
+      "sprite": {
+        "name": "Battle_Mpline",
+        "atlasUV": {
+          "uvTL": {
+            "x": 0.1162109375,
+            "y": 0.9462890625
+          },
+          "uvTR": {
+            "x": 0.1162109375,
+            "y": 0.9443359375
+          },
+          "uvBL": {
+            "x": 0.1083984375,
+            "y": 0.9462890625
+          },
+          "uvBR": {
+            "x": 0.1083984375,
+            "y": 0.9443359375
+          }
+        },
+        "sourceRotation": 1,
+        "topLeftAtlasRect": {
+          "x": 111,
+          "y": 55,
+          "width": 8,
+          "height": 2
+        },
+        "logicalWidth": 2,
+        "logicalHeight": 8,
+        "png": {
+          "url": "/assets/native/overhead/Battle_Mpline.png",
+          "width": 2,
+          "height": 8,
+          "sha256": "3cfcc1ed019bc177019ac9e44859a87fc8454102e481ce94e2eff1538466d007",
+          "orientation": "exactUVQuarterTurnCCW"
+        }
+      },
+      "sizeType": {
+        "value": 2,
+        "name": "CustomizeWorldSpaceSize",
+        "activeNativePixelSize": null,
+        "defaultOrtho50PixelToWorld": null,
+        "serializedWorldFields": {
+          "width": 16.875,
+          "height": 1.375
+        },
+        "qualification": "sizeType1/0 world bounds here are calculated at the source default ortho50 using float32 operations; serialized world fields are inactive for those modes."
+      },
+      "alignment": {
+        "horizontal": 0,
+        "vertical": 2
+      },
+      "renderType": {
+        "value": 3,
+        "name": "Filled"
+      },
+      "fill": {
+        "type": 3,
+        "amount": 1.0,
+        "flip": false,
+        "radialOrigin": 2,
+        "clockwise": 1
+      },
+      "slice": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "repeat": {
+        "unitWidthWorld": 0.3125,
+        "unitHeightWorld": 1.375,
+        "spaceWorld": 6.5,
+        "spaceFirst": 1
+      }
+    },
+    {
+      "role": "deductionBoundary",
+      "name": "BloodBack_Line",
+      "path": "Blood_Bar_Hero/BloodBack/BloodBack_Line",
+      "source": {
+        "fileKey": "c3ea773931f200bb",
+        "pathId": "8773588958320039046",
+        "sha256": "39fc1df8b4eb2935e88ec08eb6dbc5623376ebd3ebd7b90eac59481a12956dff"
+      },
+      "script": "Sprite3D",
+      "serializedActive": true,
+      "componentEnabled": true,
+      "rootRelativePosition": {
+        "x": 23.541250228881836,
+        "y": -0.11249999981373549,
+        "z": 190.99400329589844
+      },
+      "ancestorScale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "nativeColor": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      },
+      "sortingOrder": -29994,
+      "depth": 89.99400329589844,
+      "rootRelativeWorldRect": {
+        "x": 23.541250228881836,
+        "y": -0.11249999981373549,
+        "width": 0.3125,
+        "height": 1.5625
+      },
+      "sprite": {
+        "name": "Battle_greenHp_deduction_1",
+        "atlasUV": {
+          "uvTL": {
+            "x": 0.994140625,
+            "y": 1.0
+          },
+          "uvTR": {
+            "x": 0.998046875,
+            "y": 1.0
+          },
+          "uvBL": {
+            "x": 0.994140625,
+            "y": 0.984375
+          },
+          "uvBR": {
+            "x": 0.998046875,
+            "y": 0.984375
+          }
+        },
+        "sourceRotation": 0,
+        "topLeftAtlasRect": {
+          "x": 1018,
+          "y": 0,
+          "width": 4,
+          "height": 16
+        },
+        "logicalWidth": 4,
+        "logicalHeight": 16,
+        "png": {
+          "url": "/assets/native/overhead/Battle_greenHp_deduction_1.png",
+          "width": 4,
+          "height": 16,
+          "sha256": "69235d97b5f8eb89716ae90c23ea4163004dc7b19c8c240d0bd3622a3a0e9968",
+          "orientation": "identity"
+        }
+      },
+      "sizeType": {
+        "value": 2,
+        "name": "CustomizeWorldSpaceSize",
+        "activeNativePixelSize": null,
+        "defaultOrtho50PixelToWorld": null,
+        "serializedWorldFields": {
+          "width": 0.3125,
+          "height": 1.5625
+        },
+        "qualification": "sizeType1/0 world bounds here are calculated at the source default ortho50 using float32 operations; serialized world fields are inactive for those modes."
+      },
+      "alignment": {
+        "horizontal": 0,
+        "vertical": 2
+      },
+      "renderType": {
+        "value": 0,
+        "name": "Simple"
+      },
+      "fill": {
+        "type": 0,
+        "amount": 1.0,
+        "flip": false,
+        "radialOrigin": 2,
+        "clockwise": 1
+      },
+      "slice": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "repeat": {
+        "unitWidthWorld": 1.0,
+        "unitHeightWorld": 1.0,
+        "spaceWorld": 1.0,
+        "spaceFirst": 0
+      }
+    }
+  ],
+  "fieldOffsets": {
+    "typeDefinition": 42188,
+    "fields": [
+      {
+        "index": 324734,
+        "name": "m_trans",
+        "offset": 64
+      },
+      {
+        "index": 324735,
+        "name": "m_shieldImagWidth",
+        "offset": 72
+      },
+      {
+        "index": 324736,
+        "name": "m_curShield1",
+        "offset": 76
+      },
+      {
+        "index": 324737,
+        "name": "m_curMagicShield",
+        "offset": 80
+      },
+      {
+        "index": 324738,
+        "name": "m_curShieldIncludeRealHurt",
+        "offset": 84
+      },
+      {
+        "index": 324739,
+        "name": "m_ignoreCurShield1",
+        "offset": 88
+      },
+      {
+        "index": 324740,
+        "name": "m_ignoreCurMagicShield",
+        "offset": 92
+      },
+      {
+        "index": 324741,
+        "name": "m_ignoreCurShieldIncludeRealHurt",
+        "offset": 96
+      },
+      {
+        "index": 324742,
+        "name": "_curFakeBlood",
+        "offset": 100
+      },
+      {
+        "index": 324743,
+        "name": "_curRecoveryBlood",
+        "offset": 104
+      },
+      {
+        "index": 324744,
+        "name": "_curPreHealBlood",
+        "offset": 108
+      },
+      {
+        "index": 324745,
+        "name": "_curDelayHurtBlood",
+        "offset": 112
+      },
+      {
+        "index": 324746,
+        "name": "_curMountBlood",
+        "offset": 116
+      },
+      {
+        "index": 324747,
+        "name": "_curDelayHurtType",
+        "offset": 120
+      },
+      {
+        "index": 324748,
+        "name": "_bRcordDelayHurtChange",
+        "offset": 124
+      },
+      {
+        "index": 324749,
+        "name": "_lastMaxBarValue",
+        "offset": 128
+      },
+      {
+        "index": 324750,
+        "name": "_curDelayDamage",
+        "offset": 132
+      },
+      {
+        "index": 324751,
+        "name": "m_bloodImage",
+        "offset": 136
+      },
+      {
+        "index": 324752,
+        "name": "_shieldGo",
+        "offset": 144
+      },
+      {
+        "index": 324753,
+        "name": "_shieldIncludeRealHurtGo",
+        "offset": 152
+      },
+      {
+        "index": 324754,
+        "name": "_shieldMagicGo",
+        "offset": 160
+      },
+      {
+        "index": 324755,
+        "name": "_fakeBloodGo",
+        "offset": 168
+      },
+      {
+        "index": 324756,
+        "name": "_recoveryBloodGo",
+        "offset": 176
+      },
+      {
+        "index": 324757,
+        "name": "_recoveryBloodSrpite3D",
+        "offset": 184
+      },
+      {
+        "index": 324758,
+        "name": "_delayHurtBloodGo",
+        "offset": 192
+      },
+      {
+        "index": 324759,
+        "name": "_animRecoverBarGO",
+        "offset": 200
+      },
+      {
+        "index": 324760,
+        "name": "_sprite3dBar",
+        "offset": 208
+      },
+      {
+        "index": 324761,
+        "name": "_mountBloodGo",
+        "offset": 216
+      },
+      {
+        "index": 324762,
+        "name": "m_delayDamageImage",
+        "offset": 224
+      },
+      {
+        "index": 324763,
+        "name": "m_delayDamageGo",
+        "offset": 232
+      },
+      {
+        "index": 324764,
+        "name": "_delayHurtBloodImage",
+        "offset": 240
+      },
+      {
+        "index": 324765,
+        "name": "m_organShieldObj",
+        "offset": 248
+      },
+      {
+        "index": 324766,
+        "name": "m_organShieldSprite",
+        "offset": 256
+      },
+      {
+        "index": 324767,
+        "name": "m_organSegmentedShieldHudCompUnit",
+        "offset": 264
+      },
+      {
+        "index": 324768,
+        "name": "k_defaultOrganBloodFillHeight",
+        "offset": 0
+      },
+      {
+        "index": 324769,
+        "name": "m_blackBarImageSmall",
+        "offset": 272
+      },
+      {
+        "index": 324770,
+        "name": "m_blackBarImageBig",
+        "offset": 280
+      },
+      {
+        "index": 324771,
+        "name": "m_useMultiBlackBar",
+        "offset": 288
+      },
+      {
+        "index": 324772,
+        "name": "m_multiBlackBarImageSmall",
+        "offset": 296
+      },
+      {
+        "index": 324773,
+        "name": "m_multiBlackBarImageBig",
+        "offset": 304
+      },
+      {
+        "index": 324774,
+        "name": "m_multiBlackBarHpBound",
+        "offset": 312
+      },
+      {
+        "index": 324775,
+        "name": "m_multiBarBoundType",
+        "offset": 320
+      },
+      {
+        "index": 324776,
+        "name": "_killBar",
+        "offset": 328
+      },
+      {
+        "index": 324777,
+        "name": "m_defendIcon",
+        "offset": 336
+      },
+      {
+        "index": 324778,
+        "name": "m_showDefendIcon",
+        "offset": 344
+      },
+      {
+        "index": 324779,
+        "name": "m_defendIconAlpha",
+        "offset": 348
+      },
+      {
+        "index": 324780,
+        "name": "m_forceUpdateShield",
+        "offset": 352
+      },
+      {
+        "index": 324781,
+        "name": "isInRecoveryAnim",
+        "offset": 353
+      },
+      {
+        "index": 324782,
+        "name": "m_hurtBackBloodValue",
+        "offset": 356
+      },
+      {
+        "index": 324783,
+        "name": "animRecoveryBarWidth",
+        "offset": 360
+      },
+      {
+        "index": 324784,
+        "name": "rangeMin",
+        "offset": 364
+      },
+      {
+        "index": 324785,
+        "name": "rangeMax",
+        "offset": 368
+      },
+      {
+        "index": 324786,
+        "name": "toRecoverHp",
+        "offset": 372
+      },
+      {
+        "index": 324787,
+        "name": "totalHp",
+        "offset": 376
+      },
+      {
+        "index": 324788,
+        "name": "_healBloodValues",
+        "offset": 384
+      },
+      {
+        "index": 324789,
+        "name": "m_maxBarValue",
+        "offset": 392
+      },
+      {
+        "index": 324790,
+        "name": "isInHeal",
+        "offset": 396
+      },
+      {
+        "index": 324791,
+        "name": "m_RecoveryBloodValues",
+        "offset": 400
+      },
+      {
+        "index": 324792,
+        "name": "m_RecoveryAnimQueue",
+        "offset": 408
+      },
+      {
+        "index": 324793,
+        "name": "m_preAddBloodImg",
+        "offset": 416
+      },
+      {
+        "index": 324794,
+        "name": "m_preAddBloodEnable",
+        "offset": 424
+      },
+      {
+        "index": 324795,
+        "name": "m_preAddBlood",
+        "offset": 428
+      },
+      {
+        "index": 324796,
+        "name": "m_InitBloodCache",
+        "offset": 432
+      },
+      {
+        "index": 324797,
+        "name": "m_curBloodCache",
+        "offset": 436
+      },
+      {
+        "index": 324798,
+        "name": "m_bloodBarSpeed",
+        "offset": 440
+      },
+      {
+        "index": 324799,
+        "name": "m_curBloodBarSpeed",
+        "offset": 444
+      },
+      {
+        "index": 324800,
+        "name": "m_curProgress",
+        "offset": 448
+      },
+      {
+        "index": 324801,
+        "name": "m_bloodTickTimer",
+        "offset": 452
+      },
+      {
+        "index": 324802,
+        "name": "m_bSetup",
+        "offset": 456
+      },
+      {
+        "index": 324803,
+        "name": "m_recoveryAnimTimerHandle",
+        "offset": 460
+      },
+      {
+        "index": 324804,
+        "name": "onBloodTickDeg",
+        "offset": 464
+      },
+      {
+        "index": 324805,
+        "name": "m_blockDamageInfo",
+        "offset": 472
+      },
+      {
+        "index": 324806,
+        "name": "m_RecoveryHudData",
+        "offset": 480
+      },
+      {
+        "index": 324807,
+        "name": "m_BlackBarHudAndShieldData",
+        "offset": 488
+      },
+      {
+        "index": 324808,
+        "name": "m_MountBloodHudData",
+        "offset": 496
+      },
+      {
+        "index": 324809,
+        "name": "m_PreAddBloodBarHudData",
+        "offset": 504
+      },
+      {
+        "index": 324810,
+        "name": "m_FakeBloodBarHudData",
+        "offset": 512
+      },
+      {
+        "index": 324811,
+        "name": "m_MagicShieldBarHudData",
+        "offset": 520
+      },
+      {
+        "index": 324812,
+        "name": "m_RealHurtShieldHudData",
+        "offset": 528
+      }
+    ],
+    "receipts": [
+      "/Users/teodev/Developer/hok-reference/recovered/health-ticks/field-offset-pointer-42188.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/health-ticks/field-offsets-42188.bin.json"
+    ]
+  },
+  "pathBinding": {
+    "cellsRva": "0xf285748",
+    "smallIndex": 1,
+    "bigIndex": 0,
+    "values": [
+      "BlackBarBig",
+      "BlackBarSmall "
+    ],
+    "receipts": [
+      "/Users/teodev/Developer/hok-reference/recovered/health-ticks/small-big-path-cells.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/health-ticks/tick-path-string-0-header.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/health-ticks/tick-path-string-0.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/health-ticks/tick-path-string-1-header.bin.json",
+      "/Users/teodev/Developer/hok-reference/recovered/health-ticks/tick-path-string-1.bin.json"
+    ]
+  },
+  "pointerBindings": [
+    {
+      "slotRva": "0xe980bd0",
+      "targetRva": "0x50adc74",
+      "names": [
+        [
+          "Sprite3D",
+          "set_RepeatWorldSpace"
+        ]
+      ]
+    },
+    {
+      "slotRva": "0xe980aa8",
+      "targetRva": "0x50abae8",
+      "names": [
+        [
+          "Sprite3D",
+          "set_FillAmount"
+        ]
+      ]
+    },
+    {
+      "slotRva": "0xea122f8",
+      "targetRva": "0x68a7cc4",
+      "names": [
+        [
+          "Hud3DShieldComponent",
+          "IsUsingMultiBlackBar"
+        ]
+      ]
+    },
+    {
+      "slotRva": "0xea12098",
+      "targetRva": "0x689f5b0",
+      "names": [
+        [
+          "Hud3DShieldComponent",
+          "get__curShield1"
+        ]
+      ]
+    },
+    {
+      "slotRva": "0xea120a0",
+      "targetRva": "0x689f5c4",
+      "names": [
+        [
+          "Hud3DShieldComponent",
+          "get__curMagicShield"
+        ]
+      ]
+    },
+    {
+      "slotRva": "0xea120a8",
+      "targetRva": "0x689f5d8",
+      "names": [
+        [
+          "Hud3DShieldComponent",
+          "get__curShieldIncludeRealHurt"
+        ]
+      ]
+    },
+    {
+      "slotRva": "0xea120e0",
+      "targetRva": "0x689fbcc",
+      "names": [
+        [
+          "Hud3DShieldComponent",
+          "GetCurBlockDamage"
+        ]
+      ]
+    },
+    {
+      "slotRva": "0xea130e0",
+      "targetRva": "0x68d1bb4",
+      "names": [
+        [
+          "HudComponent3DMoba5v5",
+          "GetFirstBarHp"
+        ]
+      ]
+    },
+    {
+      "slotRva": "0xea130e8",
+      "targetRva": "0x68d1de4",
+      "names": [
+        [
+          "HudComponent3DMoba5v5",
+          "GetFirstBarHpTotal"
+        ]
+      ]
+    },
+    {
+      "slotRva": "0xecb0438",
+      "targetRva": "0xce81e1c",
+      "names": [
+        [
+          "Math",
+          "Max"
+        ]
+      ]
+    },
+    {
+      "slotRva": "0xeabcd48",
+      "targetRva": "0x7c523e0",
+      "names": [
+        [
+          "MMGame_Math",
+          "Lerp"
+        ]
+      ]
+    }
+  ],
+  "code": [
+    {
+      "name": "small-interval",
+      "rva": "0x68a2f9c",
+      "length": 8,
+      "runtimeEqualsSource": true,
+      "sha256": "05058d5369654c73cd3253a95ae103636451d9cf0407e45544fbbad417447d91",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:59:48.520695+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71550c2f9c",
+        "length": 8,
+        "sha256": "05058d5369654c73cd3253a95ae103636451d9cf0407e45544fbbad417447d91",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/health-ticks/small-interval.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "007d8052c0035fd6"
+    },
+    {
+      "name": "set-black-bar",
+      "rva": "0x68a2fa4",
+      "length": 2120,
+      "runtimeEqualsSource": true,
+      "sha256": "d0244d92437da2bd6ae83210dd30b1edc01019f095b177b48dba612ba366155e",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:59:49.030610+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71550c2fa4",
+        "length": 2120,
+        "sha256": "d0244d92437da2bd6ae83210dd30b1edc01019f095b177b48dba612ba366155e",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/health-ticks/set-black-bar.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "ffc302d1ef3b016ded33026deb2b036de923046dfd7b05a9fd430191fc6f06a9fa6707a9f85f08a9f65709a9f44f0aa9367404d0f503012af30300aac8a27339e8020035c04c04f02100805200400291370080527f6df995544a04f02100805294a23791e00314aa7a6df9958022009121008052776df995c02504b02100805200401591736df995a02504d021008052008038916f6df995d7a23339688240b91f01156ba1010054f44f4aa9f65749a9f85f48a9fa6747a9fc6f46a9fd7b45a9e923446deb2b436ded33426def3b416dffc30291c0035fd6600240f9758200b908d404910909403908014079281d103368007837c73cf995600240f9082c41f9013041f9e00313aa00013fd6680b04f0f603002a1708000be00313aae1031faa087d41f900013fd600240036689640f9a82b00b4e002231ef4031f2aaa02221ecc02231e0de4002f584a04d0b91904f05b0a04d0e00700bdb72504d09a1c0490fc0604b004000014689640f994060011a82900b4081140b99f02086b6af9ff54ae41201e4d41201e080500519f02086b60050054684241b908020034681240f9c82a00b4080d42f9c80200b4601640f9602b00b4880b0490e1031faa087540f900013fd61f04007115c49f1a609e40f9e00100b54c010014609e40f9602a00b4c82504b0e103142a02a942f9e81804d0089d47f900013fd60d00221e1000001435008052609e40f9e02700b4c82504b0e103142a02a942f9e81804d0089d47f900013fd6087c151b0001221e0800885288c3a8720101271e0d18211e609640f9802300b402fb46f9e103142a286345f900013fd6402300b4002040f9602300b4c84c04d0014940f968ff42f900013fd6689a40f9082300b4f50300aa02fb46f9296345f9e00308aae103142a20013fd6802200b4002040f9a02200b4c84c04d0014940f968ff42f900013fd6e81247f9f60604b0e00700f909e140b969000035e00308aaa610fa9548df42f9e00315aae1031faae2031faa00013fd660f40736e01247f908e040b9480000359c10fa9548df42f9e1031faae00740f9e2031faaaf392e1e00013fd6e821201ee0f2ff54c0f20736e01247f9fb0317aa778a40f908e040b9480000358d10fa9548df42f9e00317aae1031faae2031faa00013fd6c0100036688a40f9681f00b4b51f00b4009540bde00315aa88a345f9e1031faaf7031baaf6031caae009201e00182a1e00013fd6e00740f9a01e00b4a09640bde1031faac8a245f900013fd6608a40f9401e00b4681c04f0e1031faa0b9440bd082d46f900013fd6f60604b0c01d00b4881c04b0e1031faa089143f900013fd6608a40f9601d00b4681c04f0e1031faa2840201e082d46f900013fd6001d00b4881c04b0e1031faa089143f900013fd6609640f9a01c00b402fb46f9e103142a286345f94940201e00013fd6401c00b4002c40f9601c00b4c0092b1e881c04b00141201e2241201ee1031faa089543f900182a1e00013fd6688a40f9881b00b4012540b9e80604d0e00315aae2031faa081d46f900013fd6e01247f9778e40f908e040b9480000353d10fa9548df42f9e00317aae1031faae2031faa00013fd6f7031baa5b0a04d0e0060036608e40f9a01900b4681c04f0e1031faa0b9440bd082d46f900013fd6401900b4881c04b0e1031faa089143f900013fd6608e40f9e01800b4681c04f0e1031faa2840201e082d46f900013fd6801800b4881c04b0e1031faa089143f900013fd6609a40f9201800b402fb46f9e103142a286345f94940201e00013fd6c01700b4002c40f9e01700b4c0092b1e881c04b00141201e2241201ee1031faa089543f900182a1e00013fd6688e40f9081700b4012540b9e80604d0e00740f9e2031faa081d46f900013fd604000014f7031baa5b0a04d0d51200b4e0192c1ea19640bdc8ea45f9e00315aae1031faa2018201e00013fd6e00740f9600c00b4e00740bde1031faa019440bdc8ea45f9e019201e2018201e00013fd6f1feff17b82504d0748a40f9001347f908e040b948000035e80ffa95991c0490e00314aae1031faae2031faaa802221e28df42f900013fd660010036608a40f9601200b4c002231e019440bde80604b0e1031faa0019201e08e945f92018201e00013fd6001347f9748e40f908e040b948000035d10ffa9528df42f9e00314aae1031faae2031faa00013fd660010036608e40f9201000b4e002231e019440bde80604b0e1031faa0019201e08e945f92018201e00013fd6601640f9200e00b4880b049001008252f44f4aa9e2031faaf65749a9f85f48a9fa6747a9fc6f46a9fd7b45a9e923446deb2b436ded33426def3b416d03a542f9ffc3029160001fd6e061fdb000381991fecff795a061fdb000881091fbcff7956065fdf000901f91f8cff7950064fdd000183591f5cff7958066fdd000243991f2cff7950066fdf000d43791efcff7954063fdf000200e91eccff7958064fd9000a83191e9cff795a065fdd000440491e6cff7952061fdd000d40591e3cff7954063fdf000940e91e0cff7952068fd90004c3191ddcff7950064fdd000c42f91dacff7954065fd9000f40f91d7cff795a061fdb000281691d4cff795a061fdb000001391d1cff7958064fd9000bc3191cecff795c063fdf000380591cbcff795a065fdd0003c0791c8cff7954067fd9000942291c5cff7954063fdf000441291c2cff7956062fd9000f00a91bfcff7954066fdf0000c0f91bccff795a065fdd000580491b9cff7950064fdd0002c3591b6cff7950065fd9000283191b3cff7950066fdf000c03d91b0cff7950065fd9000a03291adcff7954063fdf000340e91aacff7950064fdd000683491a7cff795e067fdb000dc2391a4cff795a067fdd000c82c91a1cff795c064fd90007c38919ecff7952062fd9000583c919bcff795e065fdb000a8169198cff795"
+    },
+    {
+      "name": "multi-enabled",
+      "rva": "0x68a7cc4",
+      "length": 40,
+      "runtimeEqualsSource": true,
+      "sha256": "faa0e7a4c4f994de25681293ba85f7e1f2c60deb55495bde44b15d99218c20cc",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:59:49.450477+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71550c7cc4",
+        "length": 40,
+        "sha256": "faa0e7a4c4f994de25681293ba85f7e1f2c60deb55495bde44b15d99218c20cc",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/health-ticks/multi-enabled.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "08804439e8000034089440f9a80000b4089840f91f0100f1e0079f1ac0035fd6e0031f2ac0035fd6"
+    },
+    {
+      "name": "repeat-geometry",
+      "rva": "0x50bb594",
+      "length": 1288,
+      "runtimeEqualsSource": true,
+      "sha256": "6b41f88fc5016e35fc640ec4ff2995f240b6d0b9f6374742fab070913d6069b5",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:59:49.779985+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71538db594",
+        "length": 1288,
+        "sha256": "6b41f88fc5016e35fc640ec4ff2995f240b6d0b9f6374742fab070913d6069b5",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/health-ticks/repeat-geometry.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "f30b40f901102e1e02e4002f60d240bd0158211e0820201e205c221e0820201e60d200bde9350054601640f9803f00b4a8db0490e1031faa08bd45f900013fd628c604b0e00313aae1031faa090947f9e863009120013fd6eaa3442d60d240bde90313aa533105b0e91b40bd0b09201e2c1d41bd68e26939e8000035e0e404d0210080520020389134008052fed08e9574e229396b192c1ee8e404d0000547f908e040b948000035e8d08e9508f0af5260c1241eeb0b40f90900b0520101271e6801281e6a4144390020211e3401881a6a0100348002221e611d41bd621541bd2008201e61d140bd0109211e0038221e0020211e4d00005494060051aa0705f08806140b96761e5315791f5340fd46f909e040b969000035ccd08e95aa0705f0480705d0006d44f908e040b968000035c6d08e95aa0705f048fd46f9130c05f009ca04b073820b91e103162ae2031f2a085d40f9631240f900210091286943f900013fd6a80705f009ca04b0630e40f9e103162ae2031f2a08fd46f9085d40f900410091286543f900013fd6a80705f009ca04b0630240f9e103162ae2031f2af60700b908fd46f9085d40f900610091285543f900013fd6a80705f009ca04b0630640f9e103152ae2031f2af50300b908fd46f9085d40f900810091285943f900013fd6ab0705f0f30b40f99f0600712b21005460d240bdc8008052f6031f2af8031f2a887ea89bf9031faa0009201e6c1e41bd8a018052e80700f92b29201ec002221e684244398009201e2829201ea8000034601e41bd611641bd0038211e0829201e60fd46f908e040b9a80000357ed08e95ab0705f08a01805260fd46f9085c40f9080540f9682500b4091140b91f03096be2240054601a41bd1a7f409348230a9b4029201e081900bd001d00bd1f2100b9601641bd68fd46f90029201e085d40f900202b1e080540f9004c2b1e882300b4091140b9140700119f02096b82220054611a41bd9b7e409368230a9b4129211e1f2100b90005032d68fd46f9085d40f9080540f9282200b4091140b9150b0011bf02096bc2200054b6831db8b67e4093c8220a9b0829032d1f2100b9601641bd68fd46f90029201e085d40f900202b1e080540f9004c2b1e682000b4091140b91c0f00119f03096ba21e0054977f4093e8220a9b0029032d1f2100b9601641bd689a40f90129201e20202b1e214c2b1e081f00b469fd46f9295d40f9290940f9e91e00b42a1140b91f030a6b821c0054020540fd280d1a8b020d00fd689a40f9481e00b42138281e69fd46f9020d422de0031faa295d40f92818201e0005412d08d004b0330940f908a546f90441201e00013fd6131d00b4681240b99f02086be2190054680e1b8beb0b40f9ac0705f00005032d689940f9481c00b489fd46f9295d40f9290940f9291c00b42a1140b9bf020a6b42180054000d40fd280d168b000d00fd689940f9881b00b489fd46f90441201e0005432d020d442d08d004b0295d40f9e0031faa08a546f9330940f900013fd6931a00b4681240b99f03086be2150054680e178bab0705f00005032d68fd46f9085d40f9080d40f9a81900b4091140b9f30b40f91f03096b82140054604ac03d08111a8b0081813c68fd46f9085d40f9080d40f9a81800b4091140b99f02096b42130054604ac03d08111b8b0081813c68fd46f9085d40f9080d40f9c81700b4091140b9bf02096b02120054604ac03d0811168b0081813c68fd46f9085d40f9080d40f9e81600b4091140b99f03096bc2100054604ac03d0811178b0081813c"
+    },
+    {
+      "name": "repeat-uv",
+      "rva": "0x50bb8e4",
+      "length": 276,
+      "runtimeEqualsSource": true,
+      "sha256": "9124a2bcd792983a9df78e8da5de64122d284636bd3ea1674f7a4cb37d4a999b",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:59:50.161088+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71538db8e4",
+        "length": 276,
+        "sha256": "9124a2bcd792983a9df78e8da5de64122d284636bd3ea1674f7a4cb37d4a999b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/health-ticks/repeat-uv.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "601641bd689a40f90129201e20202b1e214c2b1e081f00b469fd46f9295d40f9290940f9e91e00b42a1140b91f030a6b821c0054020540fd280d1a8b020d00fd689a40f9481e00b42138281e69fd46f9020d422de0031faa295d40f92818201e0005412d08d004b0330940f908a546f90441201e00013fd6131d00b4681240b99f02086be2190054680e1b8beb0b40f9ac0705f00005032d689940f9481c00b489fd46f9295d40f9290940f9291c00b42a1140b9bf020a6b42180054000d40fd280d168b000d00fd689940f9881b00b489fd46f90441201e0005432d020d442d08d004b0295d40f9e0031faa08a546f9330940f900013fd6931a00b4681240b99f03086be2150054680e178bab0705f00005032d"
+    },
+    {
+      "name": "init-pvp-paths",
+      "rva": "0x68a0acc",
+      "length": 64,
+      "runtimeEqualsSource": true,
+      "sha256": "02b9037f52a963e68c9afb08e7c2acdd3746d98d6c1c9f7c8cfd79d31cdd1827",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:59:50.513415+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71550c0acc",
+        "length": 64,
+        "sha256": "02b9037f52a963e68c9afb08e7c2acdd3746d98d6c1c9f7c8cfd79d31cdd1827",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/health-ticks/init-pvp-paths.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "604640f9c10640f9e25e46f908df44f900013fd6684640f9608a00f9c10240f9e25e46f909df44f9e00308aa20013fd6e80300aa601640f9688e00f9800400b4"
+    },
+    {
+      "name": "set-fill-denominator",
+      "rva": "0x68a26f0",
+      "length": 448,
+      "runtimeEqualsSource": true,
+      "sha256": "29175e912c62015b3432ab739cb2d1fb19c65e288304fbbfbf9265757acd0a74",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:59:50.936259+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71550c26f0",
+        "length": 448,
+        "sha256": "29175e912c62015b3432ab739cb2d1fb19c65e288304fbbfbf9265757acd0a74",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/health-ticks/set-fill-denominator.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "681240f9684000b4080d42f9480200b4601640f9a04000b4880b04b0e1031faa087140f900013fd6681640f9484000b4890b04b0f703002ae00308aae1031faa297540f920013fd61f04007108c49f1a03000014f7031f2a28008052e82f00b9880b0490e00313aae1031faa087140f900013fd69b0b0490f503002ae00313aae1031faa684f40f900013fd6940b0490990b04901f0000710c020054885640f9e00313aae1031faa00013fd61f0000714c010054285340f9e00313aae1031faa00013fd61f0000718c000054686640b91f0100714d350054e80314aae00313aa69524d29e1031faa7aae41b9085540f97c6640b9e92b00b900013fd6f603002a285340f9e00313aae1031faa00013fd6f803002a684f40f9e00313aae1031faa00013fd6a82504f0f903002a080547f909e140b969000035e00308aa3513fa95a802170be2031faae903452908011c0b08011a0b0801140b0801090b692004d00801160b0801180b0101190b281d42f900013fd6f603002a990b0490940b04909b0b049068080490611240f9628a41b9e0230091e303162ae4031f2a08b141f9e5031f2ae6031faa00013fd6e8274229ba2504f0768a01b91f01096bc0010054"
+    },
+    {
+      "name": "set-fill-ordinary",
+      "rva": "0x68a2dec",
+      "length": 84,
+      "runtimeEqualsSource": true,
+      "sha256": "571fb075e77cf645568180dd444866b828197588e92b1cdc6498c5f69d7383f5",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:59:51.238570+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71550c2dec",
+        "length": 84,
+        "sha256": "571fb075e77cf645568180dd444866b828197588e92b1cdc6498c5f69d7383f5",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/health-ticks/set-fill-ordinary.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "608a40f9e00b00b4f40604d00041201ee1031faa885645f900013fd6608e40f9600b00b40041201e885645f9e1031faa00013fd6601640f9000b00b4880b04b001008252e2031faa08a542f900013fd6f44f4ba9"
+    },
+    {
+      "name": "max-bar-getter",
+      "rva": "0x68a37ec",
+      "length": 56,
+      "runtimeEqualsSource": true,
+      "sha256": "26e710cf9b2dbb8d3aba8d6250e62ec7befc1e152eee8c01e6bb5ed75100f460",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T05:59:51.558897+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71550c37ec",
+        "length": 56,
+        "sha256": "26e710cf9b2dbb8d3aba8d6250e62ec7befc1e152eee8c01e6bb5ed75100f460",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/health-ticks/max-bar-getter.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "fd7bbfa9fd030091e80300aa008841b960000034fd7bc1a8c0035fd6081140f9c80000b4080d42f9e80000b4003d40b9fd7bc1a8c0035fd6"
+    },
+    {
+      "name": "uv-lerp-vector",
+      "rva": "0x7c523e0",
+      "length": 108,
+      "runtimeEqualsSource": true,
+      "sha256": "c0714fa8f776892b7debf6e8d21dc3f07356fba69af1d1e87a2db6c36ecbff83",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T06:00:36.229614+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x71564723e0",
+        "length": 108,
+        "sha256": "c0714fa8f776892b7debf6e8d21dc3f07356fba69af1d1e87a2db6c36ecbff83",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/health-ticks/uv-lerp-vector.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "eb2bbc6de923016dfd7b02a9fd830091f31b00f9738003902a40201e4140201e8240201ee0031faa8840201e689644f96940201e00013fd60b40201e4041201e2141201e0241201e689644f9e0031faa00013fd6fd7b42a90140201e6041201ee923416df31b40f9eb2bc46c"
+    },
+    {
+      "name": "uv-lerp-scalar",
+      "rva": "0xc30c6f0",
+      "length": 36,
+      "runtimeEqualsSource": true,
+      "sha256": "affe847c7b5b6a54f5cf3ef9d6880f0c54c2d230fcdf3f3f45f0dcaa29165968",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T06:00:36.485914+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715ab2c6f0",
+        "length": 36,
+        "sha256": "affe847c7b5b6a54f5cf3ef9d6880f0c54c2d230fcdf3f3f45f0dcaa29165968",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/health-ticks/uv-lerp-scalar.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "03102e1e04e4002f4820201e2138201e4358231e625c241e2108221e2028201ec0035fd6"
+    }
+  ],
+  "ordinarySpacing": {
+    "smallHpInterval": 1000,
+    "bigHpInterval": 5000,
+    "source": "ordinary virtual getterget_SmallInterval68a2f9c and5x68a30b8; derivedUGCoverride not admitted",
+    "smallField": "m_blackBarImageSmall+110",
+    "bigField": "m_blackBarImageBig+118",
+    "formula": "RepeatWorldSpace=f32(tickSprite.customizedWorldWidth / f32(maxBarValue / interval))",
+    "width": 16.875,
+    "hpFillWidthDistinct": 17.1875,
+    "ordinaryEnabled": "IsUsingMultiBlackBar must befalse: !m_useMultiBlackBar || smallList==null || bigList==null. Existing nonnull tick Sprite3Ds are updated; default authored nodes/components/ancestor chain active. Visibility/camp/special HUD changes remain separate."
+  },
+  "repeatMesh": {
+    "source": "Sprite3D.GenerateRepeatHoriontalFillMesh50bb42c",
+    "clampFill": "f32(clamp(fill,0,1)); fill<=0 produces no mesh",
+    "count": "ceil(f32(f32(width*fill)/space)); withspaceFirst, decrement only if f32(f32(count*space)-unitWidth)>f32(width*fill)",
+    "left": "xMin + f32(i*space) + f32(space-unitWidth), preserving native float32 add order",
+    "right": "min(f32(left+unitWidth),f32(xMin+f32(width*fill)))",
+    "bottom": "meshRect.yMin",
+    "top": "f32(bottom+repeatUnitHeight)",
+    "uv": "Left UV remains spriteleft; right UV is MMGame_Math.Lerp vector7c523e0\u2192scalarc30c6f0(left,right,clamp01(f32((clippedRight-left)/unitWidth))). Crop partiallasttick; do not stretchfullsprite. Rotatedatlas alreadycorrected exactUV PNG.",
+    "authoring": "small/bigspaceFirst1, horizontalrepeatfill3, renderType3, flip0; no arbitraryflip/nonpositive-space admission"
+  },
+  "denominatorPolicy": {
+    "source": "SetBloodDivideBGFill68a25bc, expandedbranch68a27c8..28a4",
+    "storedField": "m_maxBarValue+188",
+    "formula": "max(firstBarHpTotal, firstBarHp + _curFakeBlood + _curRecoveryBlood + _curPreHealBlood + m_preAddBlood + GetCurBlockDamage + _curShieldIncludeRealHurt + _curMagicShield + _curShield1)",
+    "ordinaryNoExtras": "For ordinarysingle-barfirstBarHp/currentHP<=firstBarHpTotal/maxHP withalladditionalquantities0, denominator reduces tomaxHP. This is a stated subset, not agenericshieldimplementation.",
+    "fillSetter": "Nonmulti path68a2dec..2e1c writes its suppliedfill fraction unchanged to BOTHtick Sprite3D.FillAmount setters. Upstreamfill arbitration/shield interrelations not substituted frombrowsergenericshield.",
+    "fallbackGetter": "GetMaxBarValue returnscachednonzero188; otherwiselinkedactor+418+3c whenpresent. Concretelinkeddata class unresolved here."
+  },
+  "hostFixtures": {
+    "authority": "Host Unicorn executes original countfragment50bb644..690, FPCR0 fixturechoice; sourcefloat32 scalar pre/post calculation, no targetinvocation",
+    "countFragmentSha256": "206934a1da61e6cb73b7760031727ae37c51d9631d789f768ec26092a46c478f",
+    "fixtures": [
+      {
+        "role": "smallTicks",
+        "maxBarValue": 800,
+        "fill": 0.0,
+        "interval": 1000,
+        "space": 21.09375,
+        "visibleExtent": 0.0,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 800,
+        "fill": 0.0,
+        "interval": 5000,
+        "space": 105.46875,
+        "visibleExtent": 0.0,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 800,
+        "fill": 0.5,
+        "interval": 1000,
+        "space": 21.09375,
+        "visibleExtent": 8.4375,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 800,
+        "fill": 0.5,
+        "interval": 5000,
+        "space": 105.46875,
+        "visibleExtent": 8.4375,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 800,
+        "fill": 1.0,
+        "interval": 1000,
+        "space": 21.09375,
+        "visibleExtent": 16.875,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 800,
+        "fill": 1.0,
+        "interval": 5000,
+        "space": 105.46875,
+        "visibleExtent": 16.875,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 1000,
+        "fill": 0.0,
+        "interval": 1000,
+        "space": 16.875,
+        "visibleExtent": 0.0,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 1000,
+        "fill": 0.0,
+        "interval": 5000,
+        "space": 84.375,
+        "visibleExtent": 0.0,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 1000,
+        "fill": 0.5,
+        "interval": 1000,
+        "space": 16.875,
+        "visibleExtent": 8.4375,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 1000,
+        "fill": 0.5,
+        "interval": 5000,
+        "space": 84.375,
+        "visibleExtent": 8.4375,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 1000,
+        "fill": 1.0,
+        "interval": 1000,
+        "space": 16.875,
+        "visibleExtent": 16.875,
+        "count": 1,
+        "quads": [
+          {
+            "left": 8.9375,
+            "right": 9.1875,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          }
+        ]
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 1000,
+        "fill": 1.0,
+        "interval": 5000,
+        "space": 84.375,
+        "visibleExtent": 16.875,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 3450,
+        "fill": 0.0,
+        "interval": 1000,
+        "space": 4.8913044929504395,
+        "visibleExtent": 0.0,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 3450,
+        "fill": 0.0,
+        "interval": 5000,
+        "space": 24.45652198791504,
+        "visibleExtent": 0.0,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 3450,
+        "fill": 0.5,
+        "interval": 1000,
+        "space": 4.8913044929504395,
+        "visibleExtent": 8.4375,
+        "count": 1,
+        "quads": [
+          {
+            "left": -3.0461955070495605,
+            "right": -2.7961955070495605,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          }
+        ]
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 3450,
+        "fill": 0.5,
+        "interval": 5000,
+        "space": 24.45652198791504,
+        "visibleExtent": 8.4375,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 3450,
+        "fill": 1.0,
+        "interval": 1000,
+        "space": 4.8913044929504395,
+        "visibleExtent": 16.875,
+        "count": 3,
+        "quads": [
+          {
+            "left": -3.0461955070495605,
+            "right": -2.7961955070495605,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 1.845108985900879,
+            "right": 2.095108985900879,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 6.736413478851318,
+            "right": 6.986413478851318,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          }
+        ]
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 3450,
+        "fill": 1.0,
+        "interval": 5000,
+        "space": 24.45652198791504,
+        "visibleExtent": 16.875,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 4950,
+        "fill": 0.0,
+        "interval": 1000,
+        "space": 3.409090995788574,
+        "visibleExtent": 0.0,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 4950,
+        "fill": 0.0,
+        "interval": 5000,
+        "space": 17.045454025268555,
+        "visibleExtent": 0.0,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 4950,
+        "fill": 0.5,
+        "interval": 1000,
+        "space": 3.409090995788574,
+        "visibleExtent": 8.4375,
+        "count": 2,
+        "quads": [
+          {
+            "left": -4.528409004211426,
+            "right": -4.278409004211426,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": -1.1193180084228516,
+            "right": -0.8693180084228516,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          }
+        ]
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 4950,
+        "fill": 0.5,
+        "interval": 5000,
+        "space": 17.045454025268555,
+        "visibleExtent": 8.4375,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 4950,
+        "fill": 1.0,
+        "interval": 1000,
+        "space": 3.409090995788574,
+        "visibleExtent": 16.875,
+        "count": 5,
+        "quads": [
+          {
+            "left": -4.528409004211426,
+            "right": -4.278409004211426,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": -1.1193180084228516,
+            "right": -0.8693180084228516,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 2.2897729873657227,
+            "right": 2.5397729873657227,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 5.698863983154297,
+            "right": 5.948863983154297,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 9.107954978942871,
+            "right": 9.1875,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 0.3181800842285156,
+            "uvLerpT": 0.3181800842285156
+          }
+        ]
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 4950,
+        "fill": 1.0,
+        "interval": 5000,
+        "space": 17.045454025268555,
+        "visibleExtent": 16.875,
+        "count": 1,
+        "quads": [
+          {
+            "left": 9.107954025268555,
+            "right": 9.25,
+            "bottom": 0.0625,
+            "top": 1.4375,
+            "uvRightFraction": 0.45454710721969604,
+            "uvLerpT": 0.45454710721969604
+          }
+        ]
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 5000,
+        "fill": 0.0,
+        "interval": 1000,
+        "space": 3.375,
+        "visibleExtent": 0.0,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 5000,
+        "fill": 0.0,
+        "interval": 5000,
+        "space": 16.875,
+        "visibleExtent": 0.0,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 5000,
+        "fill": 0.5,
+        "interval": 1000,
+        "space": 3.375,
+        "visibleExtent": 8.4375,
+        "count": 2,
+        "quads": [
+          {
+            "left": -4.5625,
+            "right": -4.3125,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": -1.1875,
+            "right": -0.9375,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          }
+        ]
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 5000,
+        "fill": 0.5,
+        "interval": 5000,
+        "space": 16.875,
+        "visibleExtent": 8.4375,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 5000,
+        "fill": 1.0,
+        "interval": 1000,
+        "space": 3.375,
+        "visibleExtent": 16.875,
+        "count": 5,
+        "quads": [
+          {
+            "left": -4.5625,
+            "right": -4.3125,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": -1.1875,
+            "right": -0.9375,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 2.1875,
+            "right": 2.4375,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 5.5625,
+            "right": 5.8125,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 8.9375,
+            "right": 9.1875,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          }
+        ]
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 5000,
+        "fill": 1.0,
+        "interval": 5000,
+        "space": 16.875,
+        "visibleExtent": 16.875,
+        "count": 1,
+        "quads": [
+          {
+            "left": 8.9375,
+            "right": 9.25,
+            "bottom": 0.0625,
+            "top": 1.4375,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          }
+        ]
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 5200,
+        "fill": 0.0,
+        "interval": 1000,
+        "space": 3.245192527770996,
+        "visibleExtent": 0.0,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 5200,
+        "fill": 0.0,
+        "interval": 5000,
+        "space": 16.225961685180664,
+        "visibleExtent": 0.0,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 5200,
+        "fill": 0.5,
+        "interval": 1000,
+        "space": 3.245192527770996,
+        "visibleExtent": 8.4375,
+        "count": 2,
+        "quads": [
+          {
+            "left": -4.692307472229004,
+            "right": -4.442307472229004,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": -1.4471149444580078,
+            "right": -1.1971149444580078,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          }
+        ]
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 5200,
+        "fill": 0.5,
+        "interval": 5000,
+        "space": 16.225961685180664,
+        "visibleExtent": 8.4375,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 5200,
+        "fill": 1.0,
+        "interval": 1000,
+        "space": 3.245192527770996,
+        "visibleExtent": 16.875,
+        "count": 5,
+        "quads": [
+          {
+            "left": -4.692307472229004,
+            "right": -4.442307472229004,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": -1.4471149444580078,
+            "right": -1.1971149444580078,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 1.7980775833129883,
+            "right": 2.0480775833129883,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 5.043270111083984,
+            "right": 5.293270111083984,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 8.28846263885498,
+            "right": 8.53846263885498,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          }
+        ]
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 5200,
+        "fill": 1.0,
+        "interval": 5000,
+        "space": 16.225961685180664,
+        "visibleExtent": 16.875,
+        "count": 1,
+        "quads": [
+          {
+            "left": 8.288461685180664,
+            "right": 8.600961685180664,
+            "bottom": 0.0625,
+            "top": 1.4375,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          }
+        ]
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 10000,
+        "fill": 0.0,
+        "interval": 1000,
+        "space": 1.6875,
+        "visibleExtent": 0.0,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 10000,
+        "fill": 0.0,
+        "interval": 5000,
+        "space": 8.4375,
+        "visibleExtent": 0.0,
+        "count": 0,
+        "quads": []
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 10000,
+        "fill": 0.5,
+        "interval": 1000,
+        "space": 1.6875,
+        "visibleExtent": 8.4375,
+        "count": 5,
+        "quads": [
+          {
+            "left": -6.25,
+            "right": -6.0,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": -4.5625,
+            "right": -4.3125,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": -2.875,
+            "right": -2.625,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": -1.1875,
+            "right": -0.9375,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 0.5,
+            "right": 0.75,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          }
+        ]
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 10000,
+        "fill": 0.5,
+        "interval": 5000,
+        "space": 8.4375,
+        "visibleExtent": 8.4375,
+        "count": 1,
+        "quads": [
+          {
+            "left": 0.5,
+            "right": 0.8125,
+            "bottom": 0.0625,
+            "top": 1.4375,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          }
+        ]
+      },
+      {
+        "role": "smallTicks",
+        "maxBarValue": 10000,
+        "fill": 1.0,
+        "interval": 1000,
+        "space": 1.6875,
+        "visibleExtent": 16.875,
+        "count": 10,
+        "quads": [
+          {
+            "left": -6.25,
+            "right": -6.0,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": -4.5625,
+            "right": -4.3125,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": -2.875,
+            "right": -2.625,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": -1.1875,
+            "right": -0.9375,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 0.5,
+            "right": 0.75,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 2.1875,
+            "right": 2.4375,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 3.875,
+            "right": 4.125,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 5.5625,
+            "right": 5.8125,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 7.25,
+            "right": 7.5,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 8.9375,
+            "right": 9.1875,
+            "bottom": 0.5,
+            "top": 1.4687525033950806,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          }
+        ]
+      },
+      {
+        "role": "largeTicks",
+        "maxBarValue": 10000,
+        "fill": 1.0,
+        "interval": 5000,
+        "space": 8.4375,
+        "visibleExtent": 16.875,
+        "count": 2,
+        "quads": [
+          {
+            "left": 0.5,
+            "right": 0.8125,
+            "bottom": 0.0625,
+            "top": 1.4375,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          },
+          {
+            "left": 8.9375,
+            "right": 9.25,
+            "bottom": 0.0625,
+            "top": 1.4375,
+            "uvRightFraction": 1.0,
+            "uvLerpT": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "This subset does not reconstruct multibar/segmentedHP, shield/preheal/recovery/block/deduction arbitration or choose actualtutorial HUDcomponent state.",
+    "BloodBack_Line sourcecomponent is Simple/FillType0 using Battle_greenHp_deduction_1; it is not either regularBattle_Mpline repeatprovider. Its runtime deduction-marker repositioning is separate and not inferred as1000-HP ticks.",
+    "get_SmallInterval is virtual; ordinaryclass returns1000, UGC/otheroverrides excluded.",
+    "maxBarValue cannot universally be replaced with maxHP: extra visible pools can increase it.",
+    "Positivefinitewidth,space,maxbar, ordinaryspaceFirst1/unflippedfixturedomain only; overflow/nonfinite/nativeallocationfailure cases remain excluded.",
+    "Code receipts captured afterpublisherpatch7 verify retainedAPK6 methodbytes, not static/liveHUDinstanceidentity or allframeatomicity.",
+    "Hostfloat32/FPCR0 outputs are fixtures, not observed target FPCR or GPU rasterization."
+  ]
+}

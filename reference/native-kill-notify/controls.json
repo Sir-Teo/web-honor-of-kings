@@ -1,0 +1,2573 @@
+{
+  "schemaVersion": 1,
+  "apkVersion": "12.1.1.6",
+  "apkSha256": "1704febca36a0540b23780a7cf76bba5af9fff37f846444b4f8b55be11387e6f",
+  "authority": "APK 12.1.1.6 static serialized UI defaults and packaged preset data; no active gameplay layout observed",
+  "detail": "/reference/native-kill-notify/layout.json",
+  "controls": [
+    {
+      "node": "f81463b9aa4bc24d:6583651348731930617",
+      "form": "Form_Battle_Part_KillNotify",
+      "widgetBindings": [
+        {
+          "index": 0,
+          "enum": null,
+          "pptr": {
+            "m_FileID": 2,
+            "m_PathID": "1693896910351104367"
+          },
+          "target": "f81463b9aa4bc24d:6583651348731930617"
+        }
+      ],
+      "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New",
+      "activeChain": [
+        true,
+        true,
+        true
+      ],
+      "rect": {
+        "m_GameObject": {
+          "m_FileID": 2,
+          "m_PathID": "1693896910351104367"
+        },
+        "m_LocalRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": [
+          {
+            "m_FileID": 2,
+            "m_PathID": "-1932371440616578087"
+          }
+        ],
+        "m_Father": {
+          "m_FileID": 2,
+          "m_PathID": "-2819306322914031411"
+        },
+        "m_AnchorMin": {
+          "x": 0.5,
+          "y": 1.0
+        },
+        "m_AnchorMax": {
+          "x": 0.5,
+          "y": 1.0
+        },
+        "m_AnchoredPosition": {
+          "x": -10.0,
+          "y": -145.0
+        },
+        "m_SizeDelta": {
+          "x": 410.0,
+          "y": 92.0
+        },
+        "m_Pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "referenceBounds": {
+        "coordinateSystem": "bottom-left form logical units",
+        "unscaledLocalSize": {
+          "x": 410.0,
+          "y": 92.0
+        },
+        "corners": [
+          {
+            "x": 353.0,
+            "y": 449.0
+          },
+          {
+            "x": 763.0,
+            "y": 449.0
+          },
+          {
+            "x": 763.0,
+            "y": 541.0
+          },
+          {
+            "x": 353.0,
+            "y": 541.0
+          }
+        ],
+        "bounds": {
+          "x": 353.0,
+          "y": 449.0,
+          "width": 410.0,
+          "height": 92.0
+        },
+        "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+      },
+      "visuals": [
+        {
+          "node": "f81463b9aa4bc24d:-1063988078269609627",
+          "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillerHead_Frame",
+          "activeChain": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "referenceBounds": {
+            "coordinateSystem": "bottom-left form logical units",
+            "unscaledLocalSize": {
+              "x": 62.0,
+              "y": 62.0
+            },
+            "corners": [
+              {
+                "x": 329.0003399848938,
+                "y": 464.0003399848938
+              },
+              {
+                "x": 390.9996600151062,
+                "y": 464.0003399848938
+              },
+              {
+                "x": 390.9996600151062,
+                "y": 525.9996600151062
+              },
+              {
+                "x": 329.0003399848938,
+                "y": 525.9996600151062
+              }
+            ],
+            "bounds": {
+              "x": 329.0003399848938,
+              "y": 464.0003399848938,
+              "width": 61.9993200302124,
+              "height": 61.9993200302124
+            },
+            "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+          },
+          "imageBinding": {
+            "serializedSpritePPtr": {
+              "m_FileID": 0,
+              "m_PathID": "0"
+            },
+            "serializedSprite": null,
+            "lod": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Battle_KillNotify_Red_ring.png",
+              "lod3Name": "BtatleK_illoNtif_yRedr_ing",
+              "lod3Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD3/012_Battle_GroupCommon_Atlas_LOD3.asset",
+              "lod2Name": "BtatleK_illoNtif_yRedr_ing",
+              "lod2Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD2/012_Battle_GroupCommon_Atlas_LOD2.asset",
+              "isSingleSprite": 0
+            },
+            "normalLod": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "candidates": [
+              {
+                "association": "serialized LOD3 atlas basename + exact sprite name; resource-path resolver not independently validated",
+                "sprite": {
+                  "fileKey": "c00b04b6922498ec",
+                  "pathId": "-2785746915573390943",
+                  "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+                },
+                "name": "BtatleK_illoNtif_yRedr_ing",
+                "texture": "/assets/native/kill-notify/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+                "textureSource": {
+                  "fileKey": "c00b04b6922498ec",
+                  "pathId": "-850767072266832180",
+                  "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+                },
+                "rect": {
+                  "x": 0.0,
+                  "y": 658.0,
+                  "width": 63.0,
+                  "height": 63.0
+                },
+                "textureRect": {
+                  "x": 0.0,
+                  "y": 658.0,
+                  "width": 63.0,
+                  "height": 63.0
+                },
+                "textureRectOffset": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "atlasRectOffset": {
+                  "x": -1.0,
+                  "y": -1.0
+                },
+                "pivot": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "border": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 0.0
+                },
+                "pixelsToUnits": 100.0,
+                "settingsRaw": 64,
+                "renderDataKey": [
+                  {
+                    "data[0]": 2649087085,
+                    "data[1]": 1179366935,
+                    "data[2]": 93394594,
+                    "data[3]": 162040794
+                  },
+                  21300444
+                ],
+                "limits": [
+                  "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "node": "f81463b9aa4bc24d:-1226769706710819869",
+          "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg_Red",
+          "activeChain": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "referenceBounds": {
+            "coordinateSystem": "bottom-left form logical units",
+            "unscaledLocalSize": {
+              "x": 400.0,
+              "y": 52.0
+            },
+            "corners": [
+              {
+                "x": 358.0,
+                "y": 469.0
+              },
+              {
+                "x": 758.0,
+                "y": 469.0
+              },
+              {
+                "x": 758.0,
+                "y": 521.0
+              },
+              {
+                "x": 358.0,
+                "y": 521.0
+              }
+            ],
+            "bounds": {
+              "x": 358.0,
+              "y": 469.0,
+              "width": 400.0,
+              "height": 52.0
+            },
+            "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+          },
+          "imageBinding": {
+            "serializedSpritePPtr": {
+              "m_FileID": 73,
+              "m_PathID": "-2451340382960131816"
+            },
+            "serializedSprite": {
+              "fileKey": "71287e5183990455",
+              "pathId": "-2451340382960131816",
+              "sha256": "a5d2018e66dd17129b8640cb9339cfff0ac6571dadabd8c7fe3da0e64b189b7d",
+              "type": "Sprite",
+              "name": "RedBg1"
+            },
+            "lod": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/RedBg1.png",
+              "lod3Name": "",
+              "lod3Path": "",
+              "lod2Name": "",
+              "lod2Path": "",
+              "isSingleSprite": 1
+            },
+            "normalLod": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "candidates": [
+              {
+                "association": "direct Sprite PPtr",
+                "sprite": {
+                  "fileKey": "71287e5183990455",
+                  "pathId": "-2451340382960131816",
+                  "sha256": "a5d2018e66dd17129b8640cb9339cfff0ac6571dadabd8c7fe3da0e64b189b7d"
+                },
+                "name": "RedBg1",
+                "texture": "/assets/native/kill-notify/RedBg1-71287e5183990455.png",
+                "textureSource": {
+                  "fileKey": "71287e5183990455",
+                  "pathId": "-4522073365578791105",
+                  "sha256": "a5d2018e66dd17129b8640cb9339cfff0ac6571dadabd8c7fe3da0e64b189b7d"
+                },
+                "rect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 256.0,
+                  "height": 48.0
+                },
+                "textureRect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 256.0,
+                  "height": 48.0
+                },
+                "textureRectOffset": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "atlasRectOffset": {
+                  "x": -1.0,
+                  "y": -1.0
+                },
+                "pivot": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "border": {
+                  "x": 100.0,
+                  "y": 20.0,
+                  "z": 100.0,
+                  "w": 20.0
+                },
+                "pixelsToUnits": 100.0,
+                "settingsRaw": 64,
+                "renderDataKey": [
+                  {
+                    "data[0]": 3087430569,
+                    "data[1]": 1076762041,
+                    "data[2]": 4030963344,
+                    "data[3]": 242226612
+                  },
+                  21300000
+                ],
+                "limits": [
+                  "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "node": "f81463b9aa4bc24d:-198624573772480279",
+          "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg_Blue2",
+          "activeChain": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "referenceBounds": {
+            "coordinateSystem": "bottom-left form logical units",
+            "unscaledLocalSize": {
+              "x": 568.0,
+              "y": 52.0
+            },
+            "corners": [
+              {
+                "x": 274.0,
+                "y": 469.0
+              },
+              {
+                "x": 842.0,
+                "y": 469.0
+              },
+              {
+                "x": 842.0,
+                "y": 521.0
+              },
+              {
+                "x": 274.0,
+                "y": 521.0
+              }
+            ],
+            "bounds": {
+              "x": 274.0,
+              "y": 469.0,
+              "width": 568.0,
+              "height": 52.0
+            },
+            "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+          },
+          "imageBinding": {
+            "serializedSpritePPtr": {
+              "m_FileID": 72,
+              "m_PathID": "7396224828654329127"
+            },
+            "serializedSprite": {
+              "fileKey": "e595883c1755a1e4",
+              "pathId": "7396224828654329127",
+              "sha256": "72d9bf1ddeed168f3bc04e7047ed400e5bc4559f500a7cc7ca03d20ea29f4524",
+              "type": "Sprite",
+              "name": "Battle_KillNotify_Bg_Mini_Blue"
+            },
+            "lod": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Battle_KillNotify_Bg_Mini_Blue.png",
+              "lod3Name": "",
+              "lod3Path": "",
+              "lod2Name": "",
+              "lod2Path": "",
+              "isSingleSprite": 1
+            },
+            "normalLod": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "candidates": [
+              {
+                "association": "direct Sprite PPtr",
+                "sprite": {
+                  "fileKey": "e595883c1755a1e4",
+                  "pathId": "7396224828654329127",
+                  "sha256": "72d9bf1ddeed168f3bc04e7047ed400e5bc4559f500a7cc7ca03d20ea29f4524"
+                },
+                "name": "Battle_KillNotify_Bg_Mini_Blue",
+                "texture": "/assets/native/kill-notify/Battle_KillNotify_Bg_Mini_Blue-e595883c1755a1e4.png",
+                "textureSource": {
+                  "fileKey": "e595883c1755a1e4",
+                  "pathId": "6468959463863526651",
+                  "sha256": "72d9bf1ddeed168f3bc04e7047ed400e5bc4559f500a7cc7ca03d20ea29f4524"
+                },
+                "rect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 256.0,
+                  "height": 48.0
+                },
+                "textureRect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 256.0,
+                  "height": 48.0
+                },
+                "textureRectOffset": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "atlasRectOffset": {
+                  "x": -1.0,
+                  "y": -1.0
+                },
+                "pivot": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "border": {
+                  "x": 52.0,
+                  "y": 2.0,
+                  "z": 30.0,
+                  "w": 40.0
+                },
+                "pixelsToUnits": 100.0,
+                "settingsRaw": 64,
+                "renderDataKey": [
+                  {
+                    "data[0]": 380257528,
+                    "data[1]": 1146268137,
+                    "data[2]": 3787769517,
+                    "data[3]": 3870428947
+                  },
+                  21300000
+                ],
+                "limits": [
+                  "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "node": "f81463b9aa4bc24d:-2519713370539284241",
+          "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg",
+          "activeChain": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "referenceBounds": {
+            "coordinateSystem": "bottom-left form logical units",
+            "unscaledLocalSize": {
+              "x": 400.0,
+              "y": 52.0
+            },
+            "corners": [
+              {
+                "x": 358.0003933906555,
+                "y": 469.0000511407852
+              },
+              {
+                "x": 757.9996066093445,
+                "y": 469.0000511407852
+              },
+              {
+                "x": 757.9996066093445,
+                "y": 520.9999488592148
+              },
+              {
+                "x": 358.0003933906555,
+                "y": 520.9999488592148
+              }
+            ],
+            "bounds": {
+              "x": 358.0003933906555,
+              "y": 469.0000511407852,
+              "width": 399.99921321868896,
+              "height": 51.999897718429565
+            },
+            "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+          },
+          "imageBinding": {
+            "serializedSpritePPtr": {
+              "m_FileID": 56,
+              "m_PathID": "-1553709250226120206"
+            },
+            "serializedSprite": {
+              "fileKey": "2b7d1f521993e57f",
+              "pathId": "-1553709250226120206",
+              "sha256": "4bd6010b7b6b9b447ea4ddf24098a6a712b098149e6e37c145bb1a088601bb2e",
+              "type": "Sprite",
+              "name": "Bg1"
+            },
+            "lod": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/904_Common/Image/Bg1.png",
+              "lod3Name": "",
+              "lod3Path": "",
+              "lod2Name": "",
+              "lod2Path": "",
+              "isSingleSprite": 1
+            },
+            "normalLod": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "candidates": [
+              {
+                "association": "direct Sprite PPtr",
+                "sprite": {
+                  "fileKey": "2b7d1f521993e57f",
+                  "pathId": "-1553709250226120206",
+                  "sha256": "4bd6010b7b6b9b447ea4ddf24098a6a712b098149e6e37c145bb1a088601bb2e"
+                },
+                "name": "Bg1",
+                "texture": "/assets/native/kill-notify/Bg1-2b7d1f521993e57f.png",
+                "textureSource": {
+                  "fileKey": "2b7d1f521993e57f",
+                  "pathId": "3218497205015676198",
+                  "sha256": "4bd6010b7b6b9b447ea4ddf24098a6a712b098149e6e37c145bb1a088601bb2e"
+                },
+                "rect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 256.0,
+                  "height": 48.0
+                },
+                "textureRect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 256.0,
+                  "height": 48.0
+                },
+                "textureRectOffset": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "atlasRectOffset": {
+                  "x": -1.0,
+                  "y": -1.0
+                },
+                "pivot": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "border": {
+                  "x": 100.0,
+                  "y": 20.0,
+                  "z": 100.0,
+                  "w": 20.0
+                },
+                "pixelsToUnits": 100.0,
+                "settingsRaw": 64,
+                "renderDataKey": [
+                  {
+                    "data[0]": 4010204482,
+                    "data[1]": 1256994686,
+                    "data[2]": 3526620294,
+                    "data[3]": 2110759460
+                  },
+                  21300000
+                ],
+                "limits": [
+                  "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "node": "f81463b9aa4bc24d:-4752694041616623442",
+          "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg_Blue",
+          "activeChain": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "referenceBounds": {
+            "coordinateSystem": "bottom-left form logical units",
+            "unscaledLocalSize": {
+              "x": 400.0,
+              "y": 52.0
+            },
+            "corners": [
+              {
+                "x": 358.0,
+                "y": 469.0
+              },
+              {
+                "x": 758.0,
+                "y": 469.0
+              },
+              {
+                "x": 758.0,
+                "y": 521.0
+              },
+              {
+                "x": 358.0,
+                "y": 521.0
+              }
+            ],
+            "bounds": {
+              "x": 358.0,
+              "y": 469.0,
+              "width": 400.0,
+              "height": 52.0
+            },
+            "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+          },
+          "imageBinding": {
+            "serializedSpritePPtr": {
+              "m_FileID": 56,
+              "m_PathID": "-1553709250226120206"
+            },
+            "serializedSprite": {
+              "fileKey": "2b7d1f521993e57f",
+              "pathId": "-1553709250226120206",
+              "sha256": "4bd6010b7b6b9b447ea4ddf24098a6a712b098149e6e37c145bb1a088601bb2e",
+              "type": "Sprite",
+              "name": "Bg1"
+            },
+            "lod": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/904_Common/Image/Bg1.png",
+              "lod3Name": "",
+              "lod3Path": "",
+              "lod2Name": "",
+              "lod2Path": "",
+              "isSingleSprite": 1
+            },
+            "normalLod": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "candidates": [
+              {
+                "association": "direct Sprite PPtr",
+                "sprite": {
+                  "fileKey": "2b7d1f521993e57f",
+                  "pathId": "-1553709250226120206",
+                  "sha256": "4bd6010b7b6b9b447ea4ddf24098a6a712b098149e6e37c145bb1a088601bb2e"
+                },
+                "name": "Bg1",
+                "texture": "/assets/native/kill-notify/Bg1-2b7d1f521993e57f.png",
+                "textureSource": {
+                  "fileKey": "2b7d1f521993e57f",
+                  "pathId": "3218497205015676198",
+                  "sha256": "4bd6010b7b6b9b447ea4ddf24098a6a712b098149e6e37c145bb1a088601bb2e"
+                },
+                "rect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 256.0,
+                  "height": 48.0
+                },
+                "textureRect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 256.0,
+                  "height": 48.0
+                },
+                "textureRectOffset": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "atlasRectOffset": {
+                  "x": -1.0,
+                  "y": -1.0
+                },
+                "pivot": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "border": {
+                  "x": 100.0,
+                  "y": 20.0,
+                  "z": 100.0,
+                  "w": 20.0
+                },
+                "pixelsToUnits": 100.0,
+                "settingsRaw": 64,
+                "renderDataKey": [
+                  {
+                    "data[0]": 4010204482,
+                    "data[1]": 1256994686,
+                    "data[2]": 3526620294,
+                    "data[3]": 2110759460
+                  },
+                  21300000
+                ],
+                "limits": [
+                  "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "node": "f81463b9aa4bc24d:-4787237337757839216",
+          "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg_Orange2",
+          "activeChain": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "referenceBounds": {
+            "coordinateSystem": "bottom-left form logical units",
+            "unscaledLocalSize": {
+              "x": 400.0,
+              "y": 76.0
+            },
+            "corners": [
+              {
+                "x": 437.9999952316284,
+                "y": 471.40000915527344
+              },
+              {
+                "x": 678.0000047683716,
+                "y": 471.40000915527344
+              },
+              {
+                "x": 678.0000047683716,
+                "y": 517.0000109672546
+              },
+              {
+                "x": 437.9999952316284,
+                "y": 517.0000109672546
+              }
+            ],
+            "bounds": {
+              "x": 437.9999952316284,
+              "y": 471.40000915527344,
+              "width": 240.00000953674316,
+              "height": 45.6000018119812
+            },
+            "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+          },
+          "imageBinding": {
+            "serializedSpritePPtr": {
+              "m_FileID": 37,
+              "m_PathID": "5876366082663222069"
+            },
+            "serializedSprite": {
+              "fileKey": "4ab7a2e5183bf987",
+              "pathId": "5876366082663222069",
+              "sha256": "518425ffe4af1f32a270f3d9e36e4d33a4cc7018d73bf2b41ebb45ce5a801a0f",
+              "type": "Sprite",
+              "name": "Battle_KillNotify_Stage3"
+            },
+            "lod": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Battle_KillNotify_Stage3.png",
+              "lod3Name": "",
+              "lod3Path": "",
+              "lod2Name": "",
+              "lod2Path": "",
+              "isSingleSprite": 1
+            },
+            "normalLod": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "candidates": [
+              {
+                "association": "direct Sprite PPtr",
+                "sprite": {
+                  "fileKey": "4ab7a2e5183bf987",
+                  "pathId": "5876366082663222069",
+                  "sha256": "518425ffe4af1f32a270f3d9e36e4d33a4cc7018d73bf2b41ebb45ce5a801a0f"
+                },
+                "name": "Battle_KillNotify_Stage3",
+                "texture": "/assets/native/kill-notify/Battle_KillNotify_Stage3-4ab7a2e5183bf987.png",
+                "textureSource": {
+                  "fileKey": "4ab7a2e5183bf987",
+                  "pathId": "6750892270067500236",
+                  "sha256": "518425ffe4af1f32a270f3d9e36e4d33a4cc7018d73bf2b41ebb45ce5a801a0f"
+                },
+                "rect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 512.0,
+                  "height": 60.0
+                },
+                "textureRect": {
+                  "x": 0.0,
+                  "y": 0.2928932309150696,
+                  "width": 512.0,
+                  "height": 59.70710754394531
+                },
+                "textureRectOffset": {
+                  "x": 0.0,
+                  "y": 0.2928932309150696
+                },
+                "atlasRectOffset": {
+                  "x": -1.0,
+                  "y": -1.0
+                },
+                "pivot": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "border": {
+                  "x": 100.0,
+                  "y": 4.0,
+                  "z": 46.0,
+                  "w": 40.0
+                },
+                "pixelsToUnits": 100.0,
+                "settingsRaw": 64,
+                "renderDataKey": [
+                  {
+                    "data[0]": 4036098069,
+                    "data[1]": 1170147305,
+                    "data[2]": 624282245,
+                    "data[3]": 1233600791
+                  },
+                  21300000
+                ],
+                "limits": [
+                  "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "node": "f81463b9aa4bc24d:-6154873936007480549",
+          "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg2",
+          "activeChain": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "referenceBounds": {
+            "coordinateSystem": "bottom-left form logical units",
+            "unscaledLocalSize": {
+              "x": 400.0,
+              "y": 120.0
+            },
+            "corners": [
+              {
+                "x": 358.0,
+                "y": 445.0
+              },
+              {
+                "x": 758.0,
+                "y": 445.0
+              },
+              {
+                "x": 758.0,
+                "y": 565.0
+              },
+              {
+                "x": 358.0,
+                "y": 565.0
+              }
+            ],
+            "bounds": {
+              "x": 358.0,
+              "y": 445.0,
+              "width": 400.0,
+              "height": 120.0
+            },
+            "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+          },
+          "imageBinding": {
+            "serializedSpritePPtr": {
+              "m_FileID": 44,
+              "m_PathID": "-4871816091698653746"
+            },
+            "serializedSprite": {
+              "fileKey": "aa3e91bc78ddd8f7",
+              "pathId": "-4871816091698653746",
+              "sha256": "e23cd45e90233873be8428f09b194fb84c2641507608a403d466d6ab3d5a265b",
+              "type": "Sprite",
+              "name": "BlueBg4"
+            },
+            "lod": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/BlueBg4.png",
+              "lod3Name": "",
+              "lod3Path": "",
+              "lod2Name": "",
+              "lod2Path": "",
+              "isSingleSprite": 1
+            },
+            "normalLod": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "candidates": [
+              {
+                "association": "direct Sprite PPtr",
+                "sprite": {
+                  "fileKey": "aa3e91bc78ddd8f7",
+                  "pathId": "-4871816091698653746",
+                  "sha256": "e23cd45e90233873be8428f09b194fb84c2641507608a403d466d6ab3d5a265b"
+                },
+                "name": "BlueBg4",
+                "texture": "/assets/native/kill-notify/BlueBg4-aa3e91bc78ddd8f7.png",
+                "textureSource": {
+                  "fileKey": "aa3e91bc78ddd8f7",
+                  "pathId": "-5467701298278562088",
+                  "sha256": "e23cd45e90233873be8428f09b194fb84c2641507608a403d466d6ab3d5a265b"
+                },
+                "rect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 256.0,
+                  "height": 76.0
+                },
+                "textureRect": {
+                  "x": 5.012912750244141,
+                  "y": 0.0,
+                  "width": 245.97418212890625,
+                  "height": 74.98709106445312
+                },
+                "textureRectOffset": {
+                  "x": 5.012912750244141,
+                  "y": 0.0
+                },
+                "atlasRectOffset": {
+                  "x": -1.0,
+                  "y": -1.0
+                },
+                "pivot": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "border": {
+                  "x": 0.0,
+                  "y": 28.0,
+                  "z": 0.0,
+                  "w": 46.0
+                },
+                "pixelsToUnits": 100.0,
+                "settingsRaw": 64,
+                "renderDataKey": [
+                  {
+                    "data[0]": 2271335282,
+                    "data[1]": 1088294896,
+                    "data[2]": 764559495,
+                    "data[3]": 3445078434
+                  },
+                  21300000
+                ],
+                "limits": [
+                  "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "node": "f81463b9aa4bc24d:-8444382014855788494",
+          "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/VictimNamBg",
+          "activeChain": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "referenceBounds": {
+            "coordinateSystem": "bottom-left form logical units",
+            "unscaledLocalSize": {
+              "x": 119.0,
+              "y": 29.699996948242188
+            },
+            "corners": [
+              {
+                "x": 638.5,
+                "y": 446.1500015258789
+              },
+              {
+                "x": 757.5,
+                "y": 446.1500015258789
+              },
+              {
+                "x": 757.5,
+                "y": 475.8499984741211
+              },
+              {
+                "x": 638.5,
+                "y": 475.8499984741211
+              }
+            ],
+            "bounds": {
+              "x": 638.5,
+              "y": 446.1500015258789,
+              "width": 119.0,
+              "height": 29.699996948242188
+            },
+            "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+          },
+          "imageBinding": {
+            "serializedSpritePPtr": {
+              "m_FileID": 56,
+              "m_PathID": "-1553709250226120206"
+            },
+            "serializedSprite": {
+              "fileKey": "2b7d1f521993e57f",
+              "pathId": "-1553709250226120206",
+              "sha256": "4bd6010b7b6b9b447ea4ddf24098a6a712b098149e6e37c145bb1a088601bb2e",
+              "type": "Sprite",
+              "name": "Bg1"
+            },
+            "lod": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/904_Common/Image/Bg1.png",
+              "lod3Name": "",
+              "lod3Path": "",
+              "lod2Name": "",
+              "lod2Path": "",
+              "isSingleSprite": 1
+            },
+            "normalLod": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "candidates": [
+              {
+                "association": "direct Sprite PPtr",
+                "sprite": {
+                  "fileKey": "2b7d1f521993e57f",
+                  "pathId": "-1553709250226120206",
+                  "sha256": "4bd6010b7b6b9b447ea4ddf24098a6a712b098149e6e37c145bb1a088601bb2e"
+                },
+                "name": "Bg1",
+                "texture": "/assets/native/kill-notify/Bg1-2b7d1f521993e57f.png",
+                "textureSource": {
+                  "fileKey": "2b7d1f521993e57f",
+                  "pathId": "3218497205015676198",
+                  "sha256": "4bd6010b7b6b9b447ea4ddf24098a6a712b098149e6e37c145bb1a088601bb2e"
+                },
+                "rect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 256.0,
+                  "height": 48.0
+                },
+                "textureRect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 256.0,
+                  "height": 48.0
+                },
+                "textureRectOffset": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "atlasRectOffset": {
+                  "x": -1.0,
+                  "y": -1.0
+                },
+                "pivot": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "border": {
+                  "x": 100.0,
+                  "y": 20.0,
+                  "z": 100.0,
+                  "w": 20.0
+                },
+                "pixelsToUnits": 100.0,
+                "settingsRaw": 64,
+                "renderDataKey": [
+                  {
+                    "data[0]": 4010204482,
+                    "data[1]": 1256994686,
+                    "data[2]": 3526620294,
+                    "data[3]": 2110759460
+                  },
+                  21300000
+                ],
+                "limits": [
+                  "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "node": "f81463b9aa4bc24d:-8822492832529977112",
+          "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Nian",
+          "activeChain": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "referenceBounds": {
+            "coordinateSystem": "bottom-left form logical units",
+            "unscaledLocalSize": {
+              "x": 436.0,
+              "y": 112.0
+            },
+            "corners": [
+              {
+                "x": 340.0,
+                "y": 448.0
+              },
+              {
+                "x": 776.0,
+                "y": 448.0
+              },
+              {
+                "x": 776.0,
+                "y": 560.0
+              },
+              {
+                "x": 340.0,
+                "y": 560.0
+              }
+            ],
+            "bounds": {
+              "x": 340.0,
+              "y": 448.0,
+              "width": 436.0,
+              "height": 112.0
+            },
+            "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+          },
+          "imageBinding": {
+            "serializedSpritePPtr": {
+              "m_FileID": 0,
+              "m_PathID": "0"
+            },
+            "serializedSprite": null,
+            "lod": {
+              "sourceImagePath": "",
+              "lod3Name": "",
+              "lod3Path": "",
+              "lod2Name": "",
+              "lod2Path": "",
+              "isSingleSprite": 1
+            },
+            "normalLod": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "candidates": []
+          }
+        },
+        {
+          "node": "f81463b9aa4bc24d:3628435647918133269",
+          "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg_Big_Blue",
+          "activeChain": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "referenceBounds": {
+            "coordinateSystem": "bottom-left form logical units",
+            "unscaledLocalSize": {
+              "x": 568.0,
+              "y": 52.0
+            },
+            "corners": [
+              {
+                "x": 274.0,
+                "y": 469.0
+              },
+              {
+                "x": 842.0,
+                "y": 469.0
+              },
+              {
+                "x": 842.0,
+                "y": 521.0
+              },
+              {
+                "x": 274.0,
+                "y": 521.0
+              }
+            ],
+            "bounds": {
+              "x": 274.0,
+              "y": 469.0,
+              "width": 568.0,
+              "height": 52.0
+            },
+            "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+          },
+          "imageBinding": {
+            "serializedSpritePPtr": {
+              "m_FileID": 82,
+              "m_PathID": "-1242908929404665418"
+            },
+            "serializedSprite": {
+              "fileKey": "16e835e54404d349",
+              "pathId": "-1242908929404665418",
+              "sha256": "e2524b02eb16ad72fc5eee535018c3f3ee9450f05b1ce0c3e0298b31546ab582",
+              "type": "Sprite",
+              "name": "Battle_KillNotify_Stage1"
+            },
+            "lod": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Battle_KillNotify_Stage1.png",
+              "lod3Name": "",
+              "lod3Path": "",
+              "lod2Name": "",
+              "lod2Path": "",
+              "isSingleSprite": 1
+            },
+            "normalLod": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "candidates": [
+              {
+                "association": "direct Sprite PPtr",
+                "sprite": {
+                  "fileKey": "16e835e54404d349",
+                  "pathId": "-1242908929404665418",
+                  "sha256": "e2524b02eb16ad72fc5eee535018c3f3ee9450f05b1ce0c3e0298b31546ab582"
+                },
+                "name": "Battle_KillNotify_Stage1",
+                "texture": "/assets/native/kill-notify/Battle_KillNotify_Stage1-16e835e54404d349.png",
+                "textureSource": {
+                  "fileKey": "16e835e54404d349",
+                  "pathId": "5372049899964291294",
+                  "sha256": "e2524b02eb16ad72fc5eee535018c3f3ee9450f05b1ce0c3e0298b31546ab582"
+                },
+                "rect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 512.0,
+                  "height": 60.0
+                },
+                "textureRect": {
+                  "x": 0.0,
+                  "y": 0.2928932309150696,
+                  "width": 512.0,
+                  "height": 59.70710754394531
+                },
+                "textureRectOffset": {
+                  "x": 0.0,
+                  "y": 0.2928932309150696
+                },
+                "atlasRectOffset": {
+                  "x": -1.0,
+                  "y": -1.0
+                },
+                "pivot": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "border": {
+                  "x": 100.0,
+                  "y": 4.0,
+                  "z": 46.0,
+                  "w": 40.0
+                },
+                "pixelsToUnits": 100.0,
+                "settingsRaw": 64,
+                "renderDataKey": [
+                  {
+                    "data[0]": 2586666883,
+                    "data[1]": 1254180048,
+                    "data[2]": 1638797457,
+                    "data[3]": 2992014816
+                  },
+                  21300000
+                ],
+                "limits": [
+                  "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "node": "f81463b9aa4bc24d:3881551369050480436",
+          "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg_Red3",
+          "activeChain": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "referenceBounds": {
+            "coordinateSystem": "bottom-left form logical units",
+            "unscaledLocalSize": {
+              "x": 280.0,
+              "y": 46.0
+            },
+            "corners": [
+              {
+                "x": 418.0,
+                "y": 472.0
+              },
+              {
+                "x": 698.0,
+                "y": 472.0
+              },
+              {
+                "x": 698.0,
+                "y": 518.0
+              },
+              {
+                "x": 418.0,
+                "y": 518.0
+              }
+            ],
+            "bounds": {
+              "x": 418.0,
+              "y": 472.0,
+              "width": 280.0,
+              "height": 46.0
+            },
+            "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+          },
+          "imageBinding": {
+            "serializedSpritePPtr": {
+              "m_FileID": 20,
+              "m_PathID": "-8837938141867606369"
+            },
+            "serializedSprite": {
+              "fileKey": "2c0082dfbef0f8c0",
+              "pathId": "-8837938141867606369",
+              "sha256": "3433ca0b544a6b4129c5f7bddae52a8d4309f85e0e60f498dfaada1218fd3064",
+              "type": "Sprite",
+              "name": "Battle_KillNotify_Bg_Mini_Red"
+            },
+            "lod": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Battle_KillNotify_Bg_Mini_Red.png",
+              "lod3Name": "",
+              "lod3Path": "",
+              "lod2Name": "",
+              "lod2Path": "",
+              "isSingleSprite": 1
+            },
+            "normalLod": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "candidates": [
+              {
+                "association": "direct Sprite PPtr",
+                "sprite": {
+                  "fileKey": "2c0082dfbef0f8c0",
+                  "pathId": "-8837938141867606369",
+                  "sha256": "3433ca0b544a6b4129c5f7bddae52a8d4309f85e0e60f498dfaada1218fd3064"
+                },
+                "name": "Battle_KillNotify_Bg_Mini_Red",
+                "texture": "/assets/native/kill-notify/Battle_KillNotify_Bg_Mini_Red-2c0082dfbef0f8c0.png",
+                "textureSource": {
+                  "fileKey": "2c0082dfbef0f8c0",
+                  "pathId": "-2665493401617127426",
+                  "sha256": "3433ca0b544a6b4129c5f7bddae52a8d4309f85e0e60f498dfaada1218fd3064"
+                },
+                "rect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 256.0,
+                  "height": 48.0
+                },
+                "textureRect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 256.0,
+                  "height": 48.0
+                },
+                "textureRectOffset": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "atlasRectOffset": {
+                  "x": -1.0,
+                  "y": -1.0
+                },
+                "pivot": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "border": {
+                  "x": 52.0,
+                  "y": 2.0,
+                  "z": 30.0,
+                  "w": 40.0
+                },
+                "pixelsToUnits": 100.0,
+                "settingsRaw": 64,
+                "renderDataKey": [
+                  {
+                    "data[0]": 4181533821,
+                    "data[1]": 1221086054,
+                    "data[2]": 2412337026,
+                    "data[3]": 2469105324
+                  },
+                  21300000
+                ],
+                "limits": [
+                  "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "node": "f81463b9aa4bc24d:3922374835626798451",
+          "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg_Big_Orange",
+          "activeChain": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "referenceBounds": {
+            "coordinateSystem": "bottom-left form logical units",
+            "unscaledLocalSize": {
+              "x": 568.0,
+              "y": 52.0
+            },
+            "corners": [
+              {
+                "x": 274.0,
+                "y": 469.0
+              },
+              {
+                "x": 842.0,
+                "y": 469.0
+              },
+              {
+                "x": 842.0,
+                "y": 521.0
+              },
+              {
+                "x": 274.0,
+                "y": 521.0
+              }
+            ],
+            "bounds": {
+              "x": 274.0,
+              "y": 469.0,
+              "width": 568.0,
+              "height": 52.0
+            },
+            "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+          },
+          "imageBinding": {
+            "serializedSpritePPtr": {
+              "m_FileID": 37,
+              "m_PathID": "5876366082663222069"
+            },
+            "serializedSprite": {
+              "fileKey": "4ab7a2e5183bf987",
+              "pathId": "5876366082663222069",
+              "sha256": "518425ffe4af1f32a270f3d9e36e4d33a4cc7018d73bf2b41ebb45ce5a801a0f",
+              "type": "Sprite",
+              "name": "Battle_KillNotify_Stage3"
+            },
+            "lod": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Battle_KillNotify_Stage3.png",
+              "lod3Name": "",
+              "lod3Path": "",
+              "lod2Name": "",
+              "lod2Path": "",
+              "isSingleSprite": 1
+            },
+            "normalLod": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "candidates": [
+              {
+                "association": "direct Sprite PPtr",
+                "sprite": {
+                  "fileKey": "4ab7a2e5183bf987",
+                  "pathId": "5876366082663222069",
+                  "sha256": "518425ffe4af1f32a270f3d9e36e4d33a4cc7018d73bf2b41ebb45ce5a801a0f"
+                },
+                "name": "Battle_KillNotify_Stage3",
+                "texture": "/assets/native/kill-notify/Battle_KillNotify_Stage3-4ab7a2e5183bf987.png",
+                "textureSource": {
+                  "fileKey": "4ab7a2e5183bf987",
+                  "pathId": "6750892270067500236",
+                  "sha256": "518425ffe4af1f32a270f3d9e36e4d33a4cc7018d73bf2b41ebb45ce5a801a0f"
+                },
+                "rect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 512.0,
+                  "height": 60.0
+                },
+                "textureRect": {
+                  "x": 0.0,
+                  "y": 0.2928932309150696,
+                  "width": 512.0,
+                  "height": 59.70710754394531
+                },
+                "textureRectOffset": {
+                  "x": 0.0,
+                  "y": 0.2928932309150696
+                },
+                "atlasRectOffset": {
+                  "x": -1.0,
+                  "y": -1.0
+                },
+                "pivot": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "border": {
+                  "x": 100.0,
+                  "y": 4.0,
+                  "z": 46.0,
+                  "w": 40.0
+                },
+                "pixelsToUnits": 100.0,
+                "settingsRaw": 64,
+                "renderDataKey": [
+                  {
+                    "data[0]": 4036098069,
+                    "data[1]": 1170147305,
+                    "data[2]": 624282245,
+                    "data[3]": 1233600791
+                  },
+                  21300000
+                ],
+                "limits": [
+                  "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "node": "f81463b9aa4bc24d:5071562895480721136",
+          "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg_Red2",
+          "activeChain": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "referenceBounds": {
+            "coordinateSystem": "bottom-left form logical units",
+            "unscaledLocalSize": {
+              "x": 568.0,
+              "y": 52.0
+            },
+            "corners": [
+              {
+                "x": 274.0,
+                "y": 469.0
+              },
+              {
+                "x": 842.0,
+                "y": 469.0
+              },
+              {
+                "x": 842.0,
+                "y": 521.0
+              },
+              {
+                "x": 274.0,
+                "y": 521.0
+              }
+            ],
+            "bounds": {
+              "x": 274.0,
+              "y": 469.0,
+              "width": 568.0,
+              "height": 52.0
+            },
+            "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+          },
+          "imageBinding": {
+            "serializedSpritePPtr": {
+              "m_FileID": 20,
+              "m_PathID": "-8837938141867606369"
+            },
+            "serializedSprite": {
+              "fileKey": "2c0082dfbef0f8c0",
+              "pathId": "-8837938141867606369",
+              "sha256": "3433ca0b544a6b4129c5f7bddae52a8d4309f85e0e60f498dfaada1218fd3064",
+              "type": "Sprite",
+              "name": "Battle_KillNotify_Bg_Mini_Red"
+            },
+            "lod": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Battle_KillNotify_Bg_Mini_Red.png",
+              "lod3Name": "",
+              "lod3Path": "",
+              "lod2Name": "",
+              "lod2Path": "",
+              "isSingleSprite": 1
+            },
+            "normalLod": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "candidates": [
+              {
+                "association": "direct Sprite PPtr",
+                "sprite": {
+                  "fileKey": "2c0082dfbef0f8c0",
+                  "pathId": "-8837938141867606369",
+                  "sha256": "3433ca0b544a6b4129c5f7bddae52a8d4309f85e0e60f498dfaada1218fd3064"
+                },
+                "name": "Battle_KillNotify_Bg_Mini_Red",
+                "texture": "/assets/native/kill-notify/Battle_KillNotify_Bg_Mini_Red-2c0082dfbef0f8c0.png",
+                "textureSource": {
+                  "fileKey": "2c0082dfbef0f8c0",
+                  "pathId": "-2665493401617127426",
+                  "sha256": "3433ca0b544a6b4129c5f7bddae52a8d4309f85e0e60f498dfaada1218fd3064"
+                },
+                "rect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 256.0,
+                  "height": 48.0
+                },
+                "textureRect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 256.0,
+                  "height": 48.0
+                },
+                "textureRectOffset": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "atlasRectOffset": {
+                  "x": -1.0,
+                  "y": -1.0
+                },
+                "pivot": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "border": {
+                  "x": 52.0,
+                  "y": 2.0,
+                  "z": 30.0,
+                  "w": 40.0
+                },
+                "pixelsToUnits": 100.0,
+                "settingsRaw": 64,
+                "renderDataKey": [
+                  {
+                    "data[0]": 4181533821,
+                    "data[1]": 1221086054,
+                    "data[2]": 2412337026,
+                    "data[3]": 2469105324
+                  },
+                  21300000
+                ],
+                "limits": [
+                  "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "node": "f81463b9aa4bc24d:6564071362104636968",
+          "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/Red_Trail",
+          "activeChain": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "referenceBounds": {
+            "coordinateSystem": "bottom-left form logical units",
+            "unscaledLocalSize": {
+              "x": 16.0,
+              "y": 86.0
+            },
+            "corners": [
+              {
+                "x": 781.007221246025,
+                "y": 452.4397301973247
+              },
+              {
+                "x": 792.5495847090408,
+                "y": 463.5200661889649
+              },
+              {
+                "x": 732.992778753975,
+                "y": 525.5602698026753
+              },
+              {
+                "x": 721.4504152909592,
+                "y": 514.4799338110352
+              }
+            ],
+            "bounds": {
+              "x": 721.4504152909592,
+              "y": 452.4397301973247,
+              "width": 71.0991694180816,
+              "height": 73.12053960535059
+            },
+            "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+          },
+          "imageBinding": {
+            "serializedSpritePPtr": {
+              "m_FileID": 0,
+              "m_PathID": "0"
+            },
+            "serializedSprite": null,
+            "lod": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Battle_KillNotify_Dead.png",
+              "lod3Name": "BtatleK_illoNtif_yDead",
+              "lod3Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD3/012_Battle_GroupCommon_Atlas_LOD3.asset",
+              "lod2Name": "BtatleK_illoNtif_yDead",
+              "lod2Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD2/012_Battle_GroupCommon_Atlas_LOD2.asset",
+              "isSingleSprite": 0
+            },
+            "normalLod": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "candidates": [
+              {
+                "association": "serialized LOD3 atlas basename + exact sprite name; resource-path resolver not independently validated",
+                "sprite": {
+                  "fileKey": "c00b04b6922498ec",
+                  "pathId": "-6878732306199357585",
+                  "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+                },
+                "name": "BtatleK_illoNtif_yDead",
+                "texture": "/assets/native/kill-notify/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+                "textureSource": {
+                  "fileKey": "c00b04b6922498ec",
+                  "pathId": "-850767072266832180",
+                  "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+                },
+                "rect": {
+                  "x": 683.0,
+                  "y": 676.0,
+                  "width": 13.0,
+                  "height": 74.0
+                },
+                "textureRect": {
+                  "x": 683.0,
+                  "y": 676.0,
+                  "width": 13.0,
+                  "height": 74.0
+                },
+                "textureRectOffset": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "atlasRectOffset": {
+                  "x": -1.0,
+                  "y": -1.0
+                },
+                "pivot": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "border": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 0.0
+                },
+                "pixelsToUnits": 100.0,
+                "settingsRaw": 64,
+                "renderDataKey": [
+                  {
+                    "data[0]": 2649087085,
+                    "data[1]": 1179366935,
+                    "data[2]": 93394594,
+                    "data[3]": 162040794
+                  },
+                  21300436
+                ],
+                "limits": [
+                  "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "node": "f81463b9aa4bc24d:666439447542966176",
+          "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg_Big_Purple",
+          "activeChain": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "referenceBounds": {
+            "coordinateSystem": "bottom-left form logical units",
+            "unscaledLocalSize": {
+              "x": 568.0,
+              "y": 52.0
+            },
+            "corners": [
+              {
+                "x": 274.0,
+                "y": 469.0
+              },
+              {
+                "x": 842.0,
+                "y": 469.0
+              },
+              {
+                "x": 842.0,
+                "y": 521.0
+              },
+              {
+                "x": 274.0,
+                "y": 521.0
+              }
+            ],
+            "bounds": {
+              "x": 274.0,
+              "y": 469.0,
+              "width": 568.0,
+              "height": 52.0
+            },
+            "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+          },
+          "imageBinding": {
+            "serializedSpritePPtr": {
+              "m_FileID": 75,
+              "m_PathID": "-2845820488584629417"
+            },
+            "serializedSprite": {
+              "fileKey": "4cdabe529e233adb",
+              "pathId": "-2845820488584629417",
+              "sha256": "28767cc90a0e9a8b4e21d1b3aa4d77f640caf41740cf79d8522b6b823e29405b",
+              "type": "Sprite",
+              "name": "Battle_KillNotify_Stage2"
+            },
+            "lod": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Battle_KillNotify_Stage2.png",
+              "lod3Name": "",
+              "lod3Path": "",
+              "lod2Name": "",
+              "lod2Path": "",
+              "isSingleSprite": 1
+            },
+            "normalLod": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "candidates": [
+              {
+                "association": "direct Sprite PPtr",
+                "sprite": {
+                  "fileKey": "4cdabe529e233adb",
+                  "pathId": "-2845820488584629417",
+                  "sha256": "28767cc90a0e9a8b4e21d1b3aa4d77f640caf41740cf79d8522b6b823e29405b"
+                },
+                "name": "Battle_KillNotify_Stage2",
+                "texture": "/assets/native/kill-notify/Battle_KillNotify_Stage2-4cdabe529e233adb.png",
+                "textureSource": {
+                  "fileKey": "4cdabe529e233adb",
+                  "pathId": "-5958553633290511756",
+                  "sha256": "28767cc90a0e9a8b4e21d1b3aa4d77f640caf41740cf79d8522b6b823e29405b"
+                },
+                "rect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 512.0,
+                  "height": 60.0
+                },
+                "textureRect": {
+                  "x": 0.0,
+                  "y": 0.2928932309150696,
+                  "width": 512.0,
+                  "height": 59.70710754394531
+                },
+                "textureRectOffset": {
+                  "x": 0.0,
+                  "y": 0.2928932309150696
+                },
+                "atlasRectOffset": {
+                  "x": -1.0,
+                  "y": -1.0
+                },
+                "pivot": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "border": {
+                  "x": 100.0,
+                  "y": 4.0,
+                  "z": 46.0,
+                  "w": 40.0
+                },
+                "pixelsToUnits": 100.0,
+                "settingsRaw": 64,
+                "renderDataKey": [
+                  {
+                    "data[0]": 3310936174,
+                    "data[1]": 1145417713,
+                    "data[2]": 2699643297,
+                    "data[3]": 704465321
+                  },
+                  21300000
+                ],
+                "limits": [
+                  "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "node": "f81463b9aa4bc24d:6691385098531945082",
+          "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillNotify_Bg_Orange",
+          "activeChain": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "referenceBounds": {
+            "coordinateSystem": "bottom-left form logical units",
+            "unscaledLocalSize": {
+              "x": 262.0,
+              "y": 52.0
+            },
+            "corners": [
+              {
+                "x": 427.0,
+                "y": 469.0
+              },
+              {
+                "x": 689.0,
+                "y": 469.0
+              },
+              {
+                "x": 689.0,
+                "y": 521.0
+              },
+              {
+                "x": 427.0,
+                "y": 521.0
+              }
+            ],
+            "bounds": {
+              "x": 427.0,
+              "y": 469.0,
+              "width": 262.0,
+              "height": 52.0
+            },
+            "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+          },
+          "imageBinding": {
+            "serializedSpritePPtr": {
+              "m_FileID": 37,
+              "m_PathID": "5876366082663222069"
+            },
+            "serializedSprite": {
+              "fileKey": "4ab7a2e5183bf987",
+              "pathId": "5876366082663222069",
+              "sha256": "518425ffe4af1f32a270f3d9e36e4d33a4cc7018d73bf2b41ebb45ce5a801a0f",
+              "type": "Sprite",
+              "name": "Battle_KillNotify_Stage3"
+            },
+            "lod": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Battle_KillNotify_Stage3.png",
+              "lod3Name": "",
+              "lod3Path": "",
+              "lod2Name": "",
+              "lod2Path": "",
+              "isSingleSprite": 1
+            },
+            "normalLod": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "candidates": [
+              {
+                "association": "direct Sprite PPtr",
+                "sprite": {
+                  "fileKey": "4ab7a2e5183bf987",
+                  "pathId": "5876366082663222069",
+                  "sha256": "518425ffe4af1f32a270f3d9e36e4d33a4cc7018d73bf2b41ebb45ce5a801a0f"
+                },
+                "name": "Battle_KillNotify_Stage3",
+                "texture": "/assets/native/kill-notify/Battle_KillNotify_Stage3-4ab7a2e5183bf987.png",
+                "textureSource": {
+                  "fileKey": "4ab7a2e5183bf987",
+                  "pathId": "6750892270067500236",
+                  "sha256": "518425ffe4af1f32a270f3d9e36e4d33a4cc7018d73bf2b41ebb45ce5a801a0f"
+                },
+                "rect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 512.0,
+                  "height": 60.0
+                },
+                "textureRect": {
+                  "x": 0.0,
+                  "y": 0.2928932309150696,
+                  "width": 512.0,
+                  "height": 59.70710754394531
+                },
+                "textureRectOffset": {
+                  "x": 0.0,
+                  "y": 0.2928932309150696
+                },
+                "atlasRectOffset": {
+                  "x": -1.0,
+                  "y": -1.0
+                },
+                "pivot": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "border": {
+                  "x": 100.0,
+                  "y": 4.0,
+                  "z": 46.0,
+                  "w": 40.0
+                },
+                "pixelsToUnits": 100.0,
+                "settingsRaw": 64,
+                "renderDataKey": [
+                  {
+                    "data[0]": 4036098069,
+                    "data[1]": 1170147305,
+                    "data[2]": 624282245,
+                    "data[3]": 1233600791
+                  },
+                  21300000
+                ],
+                "limits": [
+                  "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "node": "f81463b9aa4bc24d:689873118786494989",
+          "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/KillerNameBg",
+          "activeChain": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "referenceBounds": {
+            "coordinateSystem": "bottom-left form logical units",
+            "unscaledLocalSize": {
+              "x": 119.0,
+              "y": 29.699996948242188
+            },
+            "corners": [
+              {
+                "x": 358.5,
+                "y": 446.1500015258789
+              },
+              {
+                "x": 477.5,
+                "y": 446.1500015258789
+              },
+              {
+                "x": 477.5,
+                "y": 475.8499984741211
+              },
+              {
+                "x": 358.5,
+                "y": 475.8499984741211
+              }
+            ],
+            "bounds": {
+              "x": 358.5,
+              "y": 446.1500015258789,
+              "width": 119.0,
+              "height": 29.699996948242188
+            },
+            "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+          },
+          "imageBinding": {
+            "serializedSpritePPtr": {
+              "m_FileID": 73,
+              "m_PathID": "-2451340382960131816"
+            },
+            "serializedSprite": {
+              "fileKey": "71287e5183990455",
+              "pathId": "-2451340382960131816",
+              "sha256": "a5d2018e66dd17129b8640cb9339cfff0ac6571dadabd8c7fe3da0e64b189b7d",
+              "type": "Sprite",
+              "name": "RedBg1"
+            },
+            "lod": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/RedBg1.png",
+              "lod3Name": "",
+              "lod3Path": "",
+              "lod2Name": "",
+              "lod2Path": "",
+              "isSingleSprite": 1
+            },
+            "normalLod": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "candidates": [
+              {
+                "association": "direct Sprite PPtr",
+                "sprite": {
+                  "fileKey": "71287e5183990455",
+                  "pathId": "-2451340382960131816",
+                  "sha256": "a5d2018e66dd17129b8640cb9339cfff0ac6571dadabd8c7fe3da0e64b189b7d"
+                },
+                "name": "RedBg1",
+                "texture": "/assets/native/kill-notify/RedBg1-71287e5183990455.png",
+                "textureSource": {
+                  "fileKey": "71287e5183990455",
+                  "pathId": "-4522073365578791105",
+                  "sha256": "a5d2018e66dd17129b8640cb9339cfff0ac6571dadabd8c7fe3da0e64b189b7d"
+                },
+                "rect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 256.0,
+                  "height": 48.0
+                },
+                "textureRect": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 256.0,
+                  "height": 48.0
+                },
+                "textureRectOffset": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "atlasRectOffset": {
+                  "x": -1.0,
+                  "y": -1.0
+                },
+                "pivot": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "border": {
+                  "x": 100.0,
+                  "y": 20.0,
+                  "z": 100.0,
+                  "w": 20.0
+                },
+                "pixelsToUnits": 100.0,
+                "settingsRaw": 64,
+                "renderDataKey": [
+                  {
+                    "data[0]": 3087430569,
+                    "data[1]": 1076762041,
+                    "data[2]": 4030963344,
+                    "data[3]": 242226612
+                  },
+                  21300000
+                ],
+                "limits": [
+                  "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "node": "f81463b9aa4bc24d:8579916394707539658",
+          "path": "Form_Battle_Part_KillNotify/Center/KillNotify_New/KillNotify_Sub/VictimHead_Frame",
+          "activeChain": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "referenceBounds": {
+            "coordinateSystem": "bottom-left form logical units",
+            "unscaledLocalSize": {
+              "x": 62.0,
+              "y": 62.0
+            },
+            "corners": [
+              {
+                "x": 725.0003399848938,
+                "y": 464.0003399848938
+              },
+              {
+                "x": 786.9996600151062,
+                "y": 464.0003399848938
+              },
+              {
+                "x": 786.9996600151062,
+                "y": 525.9996600151062
+              },
+              {
+                "x": 725.0003399848938,
+                "y": 525.9996600151062
+              }
+            ],
+            "bounds": {
+              "x": 725.0003399848938,
+              "y": 464.0003399848938,
+              "width": 61.9993200302124,
+              "height": 61.9993200302124
+            },
+            "rootAssumption": "root rect [0,0,referenceWidth,referenceHeight], unit XY scale; runtime initialized canvas not observed"
+          },
+          "imageBinding": {
+            "serializedSpritePPtr": {
+              "m_FileID": 0,
+              "m_PathID": "0"
+            },
+            "serializedSprite": null,
+            "lod": {
+              "sourceImagePath": "Assets/Art_Resources/HOK/UI/SystemRes/012_Battle/Image/Battle_KillNotify_Blue_Ring.png",
+              "lod3Name": "BtatleK_illoNtif_yBlu_eRing",
+              "lod3Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD3/012_Battle_GroupCommon_Atlas_LOD3.asset",
+              "lod2Name": "BtatleK_illoNtif_yBlu_eRing",
+              "lod2Path": "UGUI/AtlasInfoRes/012_Battle/Image/Atlas/LOD2/012_Battle_GroupCommon_Atlas_LOD2.asset",
+              "isSingleSprite": 0
+            },
+            "normalLod": {
+              "lod3Obj": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "lod2Path": ""
+            },
+            "candidates": [
+              {
+                "association": "serialized LOD3 atlas basename + exact sprite name; resource-path resolver not independently validated",
+                "sprite": {
+                  "fileKey": "c00b04b6922498ec",
+                  "pathId": "-4659049539946888583",
+                  "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+                },
+                "name": "BtatleK_illoNtif_yBlu_eRing",
+                "texture": "/assets/native/kill-notify/012_Battle_GroupCommon_Atlas_LOD3-c00b04b6922498ec.png",
+                "textureSource": {
+                  "fileKey": "c00b04b6922498ec",
+                  "pathId": "-850767072266832180",
+                  "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+                },
+                "rect": {
+                  "x": 553.0,
+                  "y": 676.0,
+                  "width": 63.0,
+                  "height": 63.0
+                },
+                "textureRect": {
+                  "x": 553.0,
+                  "y": 676.0,
+                  "width": 63.0,
+                  "height": 63.0
+                },
+                "textureRectOffset": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "atlasRectOffset": {
+                  "x": -1.0,
+                  "y": -1.0
+                },
+                "pivot": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "border": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 0.0
+                },
+                "pixelsToUnits": 100.0,
+                "settingsRaw": 64,
+                "renderDataKey": [
+                  {
+                    "data[0]": 2649087085,
+                    "data[1]": 1179366935,
+                    "data[2]": 93394594,
+                    "data[3]": 162040794
+                  },
+                  21300434
+                ],
+                "limits": [
+                  "Full source texture exported; no arbitrary crop, packed mesh, nine-slice or shader emulation applied."
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "Form_Battle_Part_KillNotify",
+      "root": "f81463b9aa4bc24d:5742825742432115276",
+      "source": {
+        "fileKey": "f81463b9aa4bc24d",
+        "pathId": "-2040033688753576201",
+        "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+      },
+      "formData": {
+        "m_Enabled": 1,
+        "m_formType": 0,
+        "m_popUpFormSubType": 0,
+        "m_popUpFormRootTrans": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        },
+        "m_referenceResolution": {
+          "x": 1136.0,
+          "y": 640.0
+        },
+        "m_isSingleton": 1,
+        "m_isModal": 0,
+        "m_dynamicDisableOutline": 1,
+        "m_priority": 1,
+        "m_group": 0,
+        "m_fullScreenBG": 0,
+        "m_useHideOpt": 0,
+        "m_disableInput": 0,
+        "m_eventIDs": [
+          0,
+          0
+        ],
+        "m_openedWwiseEvents": [
+          "UI_Default_Open_Window"
+        ],
+        "m_closedWwiseEvents": [
+          "UI_Default_Close_Window"
+        ],
+        "m_revertToVisibleEvent": 0,
+        "m_revertToHideEvent": 0,
+        "m_hideUnderForms": 0,
+        "m_hideUnderPopUpForms": 0,
+        "m_alwaysKeepVisible": 0,
+        "m_enableMultiClickedEvent": 1,
+        "m_isExceptionOfRaycastSorting": 0,
+        "m_formPanels": [],
+        "m_mapViewTmpl": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        },
+        "m_needShow_Widgets": [],
+        "m_needHide_Widgets": [],
+        "m_fadeInAnimationNameGroup": [
+          "",
+          ""
+        ],
+        "m_fadeOutAnimationNameGroup": [
+          "",
+          ""
+        ],
+        "m_CloseFadeAnimationInLowDevice": 1,
+        "m_triggerer": {
+          "m_triggerDatas": []
+        },
+        "m_isAlwaysExit": 0,
+        "m_isTryFixTextUvInBattle": 0,
+        "m_isPerspective": 0,
+        "m_widgetsEnumType": "",
+        "m_panelsEnumType": "",
+        "m_SoundName": "",
+        "m_excludeInactiveSubCanvas": 0,
+        "m_focusFormPaths": [],
+        "m_followForm": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        },
+        "m_followIntimacy": 0,
+        "m_centerScreenRect": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 1.0,
+          "height": 1.0
+        },
+        "m_noSorting": 0
+      },
+      "canvasScaler": {
+        "source": {
+          "fileKey": "f81463b9aa4bc24d",
+          "pathId": "-2207522213313872880",
+          "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+        },
+        "type": "MonoBehaviour",
+        "script": "CanvasScaler",
+        "data": {
+          "m_GameObject": {
+            "m_FileID": 2,
+            "m_PathID": "2177036262584586396"
+          },
+          "m_Enabled": 1,
+          "m_Script": {
+            "m_FileID": 1,
+            "m_PathID": "-8797238614672040712"
+          },
+          "m_Name": "",
+          "m_UiScaleMode": 1,
+          "m_ReferencePixelsPerUnit": 100.0,
+          "m_ScaleFactor": 1.0,
+          "m_ReferenceResolution": {
+            "x": 1136.0,
+            "y": 640.0
+          },
+          "m_ScreenMatchMode": 0,
+          "m_MatchWidthOrHeight": 1.0,
+          "m_PhysicalUnit": 3,
+          "m_FallbackScreenDPI": 96.0,
+          "m_DefaultSpriteDPI": 96.0,
+          "m_DynamicPixelsPerUnit": 1.0,
+          "m_PresetInfoIsWorld": 0
+        }
+      },
+      "canvas": {
+        "source": {
+          "fileKey": "f81463b9aa4bc24d",
+          "pathId": "1203952032694147794",
+          "sha256": "e425d4d38eee5d59504d5fd4846a8bd88d6b2b0d16d710614016fa9a843d81a3"
+        },
+        "type": "Canvas",
+        "script": null,
+        "data": {
+          "m_GameObject": {
+            "m_FileID": 2,
+            "m_PathID": "2177036262584586396"
+          },
+          "m_Enabled": 1,
+          "m_RenderMode": 1,
+          "m_Camera": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "m_PlaneDistance": 50.0,
+          "m_PixelPerfect": true,
+          "m_ReceivesEvents": true,
+          "m_OverrideSorting": false,
+          "m_OverridePixelPerfect": false,
+          "m_SortingBucketNormalizedSize": 0.0,
+          "m_VertexColorAlwaysGammaSpace": false,
+          "m_AdditionalShaderChannelsFlag": 25,
+          "m_UpdateRectTransformForStandalone": 0,
+          "m_SortingLayerID": 0,
+          "m_SortingOrder": 0,
+          "m_TargetDisplay": 0
+        }
+      },
+      "languageStatus": null,
+      "widgetEnum": null
+    }
+  ],
+  "limits": [
+    "Form roots serialize zero size and zero scale; referenceBounds substitute full form reference rect and unit root XY scale. They are reproducible canonical derivations, not observed screen pixels.",
+    "Custom layout profile selection, global language/RTL, safe areas, user settings, dynamic hero/skill icons, equipment visibility and runtime animations remain unresolved.",
+    "Utility slot numbers are exported without guessing recall/recover/flash assignments from shared placeholder labels.",
+    "LOD named-atlas matches are marked separately from direct serialized PPtrs. Full PNG atlases preserve source identity, not composed UI appearance.",
+    "Active emulator assets auto-patched to .7 before legal gate; this export reads only retained APK .6 sources."
+  ]
+}

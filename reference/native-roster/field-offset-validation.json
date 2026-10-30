@@ -1,0 +1,3145 @@
+{
+  "authority": "passive process registration observation; relative field offsets agree with retained metadata/row candidates",
+  "activeCodeSha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86",
+  "activeMetadataSha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+  "qualification": "Code and metadata hashes match retained APK .6; native runtime auto-updated asset patch .7 before observation. This is not evidence that live table bytes equal retained .6 TDRs.",
+  "biasMeaning": "Uniform +8 observed; object-header/boxing semantics not assigned here.",
+  "types": [
+    {
+      "type": "ResSkillCfgInfo",
+      "typeDefinitionIndex": 13270,
+      "registeredOffsetBias": 8,
+      "checkedFields": 170,
+      "allRelativeOffsetsMatch": true,
+      "captureSha256": "ca4e94b8c900a8c1dd76772fd457d68498aaeeff4f0c4bafbe56600731f421da",
+      "captureReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T16:29:32.634262+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d5cb064",
+        "length": 704,
+        "sha256": "ca4e94b8c900a8c1dd76772fd457d68498aaeeff4f0c4bafbe56600731f421da",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/field-offsets/13270-offsets.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "fields": [
+        {
+          "field": "iCfgID",
+          "tdrOffset": 0,
+          "registeredOffset": 8,
+          "difference": 8
+        },
+        {
+          "field": "astWheelTypeParams_bytes",
+          "tdrOffset": 4,
+          "registeredOffset": 12,
+          "difference": 8
+        },
+        {
+          "field": "strIdWheelTypeStrParam",
+          "tdrOffset": 24,
+          "registeredOffset": 32,
+          "difference": 8
+        },
+        {
+          "field": "strIdSkillName",
+          "tdrOffset": 32,
+          "registeredOffset": 40,
+          "difference": 8
+        },
+        {
+          "field": "strIdSkillLabel",
+          "tdrOffset": 40,
+          "registeredOffset": 48,
+          "difference": 8
+        },
+        {
+          "field": "strIdSkillDesc",
+          "tdrOffset": 48,
+          "registeredOffset": 56,
+          "difference": 8
+        },
+        {
+          "field": "strIdLobbySkillDesc",
+          "tdrOffset": 56,
+          "registeredOffset": 64,
+          "difference": 8
+        },
+        {
+          "field": "strIdLobbySimplifySkillDesc",
+          "tdrOffset": 64,
+          "registeredOffset": 72,
+          "difference": 8
+        },
+        {
+          "field": "strIdSimplifySkillDesc",
+          "tdrOffset": 72,
+          "registeredOffset": 80,
+          "difference": 8
+        },
+        {
+          "field": "strIdSkillDescSingleSkill",
+          "tdrOffset": 80,
+          "registeredOffset": 88,
+          "difference": 8
+        },
+        {
+          "field": "strIdSkillDesc10V10Addition",
+          "tdrOffset": 88,
+          "registeredOffset": 96,
+          "difference": 8
+        },
+        {
+          "field": "bSkillType",
+          "tdrOffset": 96,
+          "registeredOffset": 104,
+          "difference": 8
+        },
+        {
+          "field": "bWheelType",
+          "tdrOffset": 97,
+          "registeredOffset": 105,
+          "difference": 8
+        },
+        {
+          "field": "SkillEffectType_bytes",
+          "tdrOffset": 98,
+          "registeredOffset": 106,
+          "difference": 8
+        },
+        {
+          "field": "wBCanBeAbortBeforeAction",
+          "tdrOffset": 102,
+          "registeredOffset": 110,
+          "difference": 8
+        },
+        {
+          "field": "strIdSkillValueDesc",
+          "tdrOffset": 104,
+          "registeredOffset": 112,
+          "difference": 8
+        },
+        {
+          "field": "strIdSkillUpTip",
+          "tdrOffset": 112,
+          "registeredOffset": 120,
+          "difference": 8
+        },
+        {
+          "field": "strIdIconPath",
+          "tdrOffset": 120,
+          "registeredOffset": 128,
+          "difference": 8
+        },
+        {
+          "field": "strIdModelPath",
+          "tdrOffset": 128,
+          "registeredOffset": 136,
+          "difference": 8
+        },
+        {
+          "field": "bSelectEffectPrefab",
+          "tdrOffset": 136,
+          "registeredOffset": 144,
+          "difference": 8
+        },
+        {
+          "field": "bImmediateUse",
+          "tdrOffset": 137,
+          "registeredOffset": 145,
+          "difference": 8
+        },
+        {
+          "field": "wPreciseLockSearchHeroProtectDis",
+          "tdrOffset": 138,
+          "registeredOffset": 146,
+          "difference": 8
+        },
+        {
+          "field": "iSmallMapIndicatorHeight",
+          "tdrOffset": 140,
+          "registeredOffset": 148,
+          "difference": 8
+        },
+        {
+          "field": "strIdGuidePrefab",
+          "tdrOffset": 144,
+          "registeredOffset": 152,
+          "difference": 8
+        },
+        {
+          "field": "strIdEffectPrefab",
+          "tdrOffset": 152,
+          "registeredOffset": 160,
+          "difference": 8
+        },
+        {
+          "field": "strIdFixedPrefab",
+          "tdrOffset": 160,
+          "registeredOffset": 168,
+          "difference": 8
+        },
+        {
+          "field": "strIdMapIndicatorNormalPrefab",
+          "tdrOffset": 168,
+          "registeredOffset": 176,
+          "difference": 8
+        },
+        {
+          "field": "strIdMapIndicatorRedPrefab",
+          "tdrOffset": 176,
+          "registeredOffset": 184,
+          "difference": 8
+        },
+        {
+          "field": "iSmallMapIndicatorConfirmWith",
+          "tdrOffset": 184,
+          "registeredOffset": 192,
+          "difference": 8
+        },
+        {
+          "field": "iBigMapIndicatorHeight",
+          "tdrOffset": 188,
+          "registeredOffset": 196,
+          "difference": 8
+        },
+        {
+          "field": "iCoolDown",
+          "tdrOffset": 192,
+          "registeredOffset": 200,
+          "difference": 8
+        },
+        {
+          "field": "bIsInterruptImmediateUseSkill",
+          "tdrOffset": 196,
+          "registeredOffset": 204,
+          "difference": 8
+        },
+        {
+          "field": "bBIngnoreDisable",
+          "tdrOffset": 197,
+          "registeredOffset": 205,
+          "difference": 8
+        },
+        {
+          "field": "bIngnoreOutOfControl",
+          "tdrOffset": 198,
+          "registeredOffset": 206,
+          "difference": 8
+        },
+        {
+          "field": "bBDeadUse",
+          "tdrOffset": 199,
+          "registeredOffset": 207,
+          "difference": 8
+        },
+        {
+          "field": "strIdPrefab",
+          "tdrOffset": 200,
+          "registeredOffset": 208,
+          "difference": 8
+        },
+        {
+          "field": "iSelfSkillCombine",
+          "tdrOffset": 208,
+          "registeredOffset": 216,
+          "difference": 8
+        },
+        {
+          "field": "iTargetSkillCombine",
+          "tdrOffset": 212,
+          "registeredOffset": 220,
+          "difference": 8
+        },
+        {
+          "field": "bRangeAppointType",
+          "tdrOffset": 216,
+          "registeredOffset": 224,
+          "difference": 8
+        },
+        {
+          "field": "bIndicatorType",
+          "tdrOffset": 217,
+          "registeredOffset": 225,
+          "difference": 8
+        },
+        {
+          "field": "bTgtIncludeSelf",
+          "tdrOffset": 218,
+          "registeredOffset": 226,
+          "difference": 8
+        },
+        {
+          "field": "bTgtIncludeEnemy",
+          "tdrOffset": 219,
+          "registeredOffset": 227,
+          "difference": 8
+        },
+        {
+          "field": "astRangeAppointTypePrams_bytes",
+          "tdrOffset": 220,
+          "registeredOffset": 228,
+          "difference": 8
+        },
+        {
+          "field": "iRangeRadius",
+          "tdrOffset": 228,
+          "registeredOffset": 236,
+          "difference": 8
+        },
+        {
+          "field": "iBaseDamage",
+          "tdrOffset": 232,
+          "registeredOffset": 240,
+          "difference": 8
+        },
+        {
+          "field": "iFixedDistance",
+          "tdrOffset": 236,
+          "registeredOffset": 244,
+          "difference": 8
+        },
+        {
+          "field": "iGuideDistance",
+          "tdrOffset": 240,
+          "registeredOffset": 248,
+          "difference": 8
+        },
+        {
+          "field": "iMaxAttackDistance",
+          "tdrOffset": 244,
+          "registeredOffset": 252,
+          "difference": 8
+        },
+        {
+          "field": "iGreaterAttackDistance",
+          "tdrOffset": 248,
+          "registeredOffset": 256,
+          "difference": 8
+        },
+        {
+          "field": "iMaxSearchDistance",
+          "tdrOffset": 252,
+          "registeredOffset": 260,
+          "difference": 8
+        },
+        {
+          "field": "iMaxSearchDistanceGrowthValue",
+          "tdrOffset": 256,
+          "registeredOffset": 264,
+          "difference": 8
+        },
+        {
+          "field": "iMaxChaseDistance",
+          "tdrOffset": 260,
+          "registeredOffset": 268,
+          "difference": 8
+        },
+        {
+          "field": "iAddSearchDistance",
+          "tdrOffset": 264,
+          "registeredOffset": 272,
+          "difference": 8
+        },
+        {
+          "field": "iShortVersionMaxAttackDistance",
+          "tdrOffset": 268,
+          "registeredOffset": 276,
+          "difference": 8
+        },
+        {
+          "field": "bMaxSearchDistanceSelfAdaption",
+          "tdrOffset": 272,
+          "registeredOffset": 280,
+          "difference": 8
+        },
+        {
+          "field": "iNormalAtkLockTargetDistance",
+          "tdrOffset": 276,
+          "registeredOffset": 284,
+          "difference": 8
+        },
+        {
+          "field": "iNormalAtkLockPreferAttackDistance",
+          "tdrOffset": 280,
+          "registeredOffset": 288,
+          "difference": 8
+        },
+        {
+          "field": "iStartMoveCameraDistance",
+          "tdrOffset": 284,
+          "registeredOffset": 292,
+          "difference": 8
+        },
+        {
+          "field": "bSkillUseRule",
+          "tdrOffset": 288,
+          "registeredOffset": 296,
+          "difference": 8
+        },
+        {
+          "field": "bSkillTargetRule",
+          "tdrOffset": 289,
+          "registeredOffset": 297,
+          "difference": 8
+        },
+        {
+          "field": "bSkillTargetRuleSelfAdaption",
+          "tdrOffset": 290,
+          "registeredOffset": 298,
+          "difference": 8
+        },
+        {
+          "field": "bSelectSelfWhileNotSelect",
+          "tdrOffset": 291,
+          "registeredOffset": 299,
+          "difference": 8
+        },
+        {
+          "field": "bIncludeForbidSelectAlly",
+          "tdrOffset": 292,
+          "registeredOffset": 300,
+          "difference": 8
+        },
+        {
+          "field": "bIsCheckAntiCheat",
+          "tdrOffset": 293,
+          "registeredOffset": 301,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillTargetRuleParam",
+          "tdrOffset": 296,
+          "registeredOffset": 304,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillTargetBuffFilter",
+          "tdrOffset": 300,
+          "registeredOffset": 308,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillTargetBuff",
+          "tdrOffset": 304,
+          "registeredOffset": 312,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillTargetFilter",
+          "tdrOffset": 308,
+          "registeredOffset": 316,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillTargetFilterShieldMonsterSubType",
+          "tdrOffset": 312,
+          "registeredOffset": 320,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillTargetFilterShieldOrganSubType",
+          "tdrOffset": 316,
+          "registeredOffset": 324,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillTargetFilterCallSubType",
+          "tdrOffset": 320,
+          "registeredOffset": 328,
+          "difference": 8
+        },
+        {
+          "field": "bAutoEnergyCost",
+          "tdrOffset": 324,
+          "registeredOffset": 332,
+          "difference": 8
+        },
+        {
+          "field": "bEnergyCostType",
+          "tdrOffset": 325,
+          "registeredOffset": 333,
+          "difference": 8
+        },
+        {
+          "field": "bEnergyCostCalcType",
+          "tdrOffset": 326,
+          "registeredOffset": 334,
+          "difference": 8
+        },
+        {
+          "field": "bIsStunSkill",
+          "tdrOffset": 327,
+          "registeredOffset": 335,
+          "difference": 8
+        },
+        {
+          "field": "iEnergyCost",
+          "tdrOffset": 328,
+          "registeredOffset": 336,
+          "difference": 8
+        },
+        {
+          "field": "iEnergyCostGrowth",
+          "tdrOffset": 332,
+          "registeredOffset": 340,
+          "difference": 8
+        },
+        {
+          "field": "iCoolDownGrowthWithLevel",
+          "tdrOffset": 336,
+          "registeredOffset": 344,
+          "difference": 8
+        },
+        {
+          "field": "iCoolDownGrowth",
+          "tdrOffset": 340,
+          "registeredOffset": 348,
+          "difference": 8
+        },
+        {
+          "field": "bNoInfluenceAnim",
+          "tdrOffset": 344,
+          "registeredOffset": 352,
+          "difference": 8
+        },
+        {
+          "field": "bAtkSpeedNoInfluenceCD",
+          "tdrOffset": 345,
+          "registeredOffset": 353,
+          "difference": 8
+        },
+        {
+          "field": "bAgeImmeExcute",
+          "tdrOffset": 346,
+          "registeredOffset": 354,
+          "difference": 8
+        },
+        {
+          "field": "bSkillNonExposing",
+          "tdrOffset": 347,
+          "registeredOffset": 355,
+          "difference": 8
+        },
+        {
+          "field": "astSkillPropertyDescInfo_bytes",
+          "tdrOffset": 352,
+          "registeredOffset": 360,
+          "difference": 8
+        },
+        {
+          "field": "iSkillJoystickAeraWidth",
+          "tdrOffset": 576,
+          "registeredOffset": 584,
+          "difference": 8
+        },
+        {
+          "field": "iSkillJoystickAeraHigh",
+          "tdrOffset": 580,
+          "registeredOffset": 588,
+          "difference": 8
+        },
+        {
+          "field": "bNewCfgIndicatorObjType",
+          "tdrOffset": 584,
+          "registeredOffset": 592,
+          "difference": 8
+        },
+        {
+          "field": "bPlayChargingAnimAllIndicatorPrefab",
+          "tdrOffset": 585,
+          "registeredOffset": 593,
+          "difference": 8
+        },
+        {
+          "field": "bAbortChargingSkill",
+          "tdrOffset": 586,
+          "registeredOffset": 594,
+          "difference": 8
+        },
+        {
+          "field": "iNewCfgIndicatorSize",
+          "tdrOffset": 588,
+          "registeredOffset": 596,
+          "difference": 8
+        },
+        {
+          "field": "strIdSkillHurtNum",
+          "tdrOffset": 592,
+          "registeredOffset": 600,
+          "difference": 8
+        },
+        {
+          "field": "dwAllTeamShareSkillCDGroupID",
+          "tdrOffset": 600,
+          "registeredOffset": 608,
+          "difference": 8
+        },
+        {
+          "field": "dwPlayerHerosShareCDGroupID",
+          "tdrOffset": 604,
+          "registeredOffset": 612,
+          "difference": 8
+        },
+        {
+          "field": "bCancelChargingForceUse",
+          "tdrOffset": 608,
+          "registeredOffset": 616,
+          "difference": 8
+        },
+        {
+          "field": "bSkillDirControlMove",
+          "tdrOffset": 609,
+          "registeredOffset": 617,
+          "difference": 8
+        },
+        {
+          "field": "bSendSkillIndicatorPos",
+          "tdrOffset": 610,
+          "registeredOffset": 618,
+          "difference": 8
+        },
+        {
+          "field": "dwChargingInterval",
+          "tdrOffset": 612,
+          "registeredOffset": 620,
+          "difference": 8
+        },
+        {
+          "field": "dwChargeSkillEffectID",
+          "tdrOffset": 616,
+          "registeredOffset": 624,
+          "difference": 8
+        },
+        {
+          "field": "dwEndChargeSkillEffectID",
+          "tdrOffset": 620,
+          "registeredOffset": 628,
+          "difference": 8
+        },
+        {
+          "field": "dwChargeTimeUpperLimit",
+          "tdrOffset": 624,
+          "registeredOffset": 632,
+          "difference": 8
+        },
+        {
+          "field": "dwChargeTimeValid",
+          "tdrOffset": 628,
+          "registeredOffset": 636,
+          "difference": 8
+        },
+        {
+          "field": "dwChargingReservedTime",
+          "tdrOffset": 632,
+          "registeredOffset": 640,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillDirRange",
+          "tdrOffset": 636,
+          "registeredOffset": 644,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillPosRange",
+          "tdrOffset": 640,
+          "registeredOffset": 648,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillMinPosRange",
+          "tdrOffset": 644,
+          "registeredOffset": 652,
+          "difference": 8
+        },
+        {
+          "field": "dwCancleChargingCDRatio",
+          "tdrOffset": 648,
+          "registeredOffset": 656,
+          "difference": 8
+        },
+        {
+          "field": "dwChargingIncCDMinRatio",
+          "tdrOffset": 652,
+          "registeredOffset": 660,
+          "difference": 8
+        },
+        {
+          "field": "bConsumeBean",
+          "tdrOffset": 656,
+          "registeredOffset": 664,
+          "difference": 8
+        },
+        {
+          "field": "bSameSlotBreak",
+          "tdrOffset": 657,
+          "registeredOffset": 665,
+          "difference": 8
+        },
+        {
+          "field": "bUseSmoothCameraMove",
+          "tdrOffset": 658,
+          "registeredOffset": 666,
+          "difference": 8
+        },
+        {
+          "field": "bUsageType",
+          "tdrOffset": 659,
+          "registeredOffset": 667,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillCameraMoveSpeed",
+          "tdrOffset": 660,
+          "registeredOffset": 668,
+          "difference": 8
+        },
+        {
+          "field": "strIdSkillIndicatorCameraConfig",
+          "tdrOffset": 664,
+          "registeredOffset": 672,
+          "difference": 8
+        },
+        {
+          "field": "bIsIgnoreUseSkillPassiveCondition",
+          "tdrOffset": 672,
+          "registeredOffset": 680,
+          "difference": 8
+        },
+        {
+          "field": "bDynamicIndicatorType",
+          "tdrOffset": 673,
+          "registeredOffset": 681,
+          "difference": 8
+        },
+        {
+          "field": "bMultiIndicatorCfgID",
+          "tdrOffset": 674,
+          "registeredOffset": 682,
+          "difference": 8
+        },
+        {
+          "field": "bSpecialDynamicIndicatorType",
+          "tdrOffset": 675,
+          "registeredOffset": 683,
+          "difference": 8
+        },
+        {
+          "field": "bUseMoveDirAsSkillDefaultDir",
+          "tdrOffset": 676,
+          "registeredOffset": 684,
+          "difference": 8
+        },
+        {
+          "field": "bIndicatorDefaultPosType",
+          "tdrOffset": 677,
+          "registeredOffset": 685,
+          "difference": 8
+        },
+        {
+          "field": "bFirstSelectNormalAtkLockTarget",
+          "tdrOffset": 678,
+          "registeredOffset": 686,
+          "difference": 8
+        },
+        {
+          "field": "bBUseMoveSkillCacheOptimization",
+          "tdrOffset": 679,
+          "registeredOffset": 687,
+          "difference": 8
+        },
+        {
+          "field": "dwPosSkillIndicatorProtectTime",
+          "tdrOffset": 680,
+          "registeredOffset": 688,
+          "difference": 8
+        },
+        {
+          "field": "iIndicatorDefaultPosParam",
+          "tdrOffset": 684,
+          "registeredOffset": 692,
+          "difference": 8
+        },
+        {
+          "field": "bBUseSkillIndicatorSelect",
+          "tdrOffset": 688,
+          "registeredOffset": 696,
+          "difference": 8
+        },
+        {
+          "field": "bBUseSkillIndicatorRedSelect",
+          "tdrOffset": 689,
+          "registeredOffset": 697,
+          "difference": 8
+        },
+        {
+          "field": "bBIndicatorForceGround",
+          "tdrOffset": 690,
+          "registeredOffset": 698,
+          "difference": 8
+        },
+        {
+          "field": "bCmdUseNoAbort",
+          "tdrOffset": 691,
+          "registeredOffset": 699,
+          "difference": 8
+        },
+        {
+          "field": "dwIndicatorTargetProtectTime",
+          "tdrOffset": 692,
+          "registeredOffset": 700,
+          "difference": 8
+        },
+        {
+          "field": "strIdSimplifySkillVideoDesc",
+          "tdrOffset": 696,
+          "registeredOffset": 704,
+          "difference": 8
+        },
+        {
+          "field": "bBIndicatorSmoothSwitch",
+          "tdrOffset": 704,
+          "registeredOffset": 712,
+          "difference": 8
+        },
+        {
+          "field": "bBBeyondVisualDistanceIndicator",
+          "tdrOffset": 705,
+          "registeredOffset": 713,
+          "difference": 8
+        },
+        {
+          "field": "bBScreenEdgeUseSkillProtect",
+          "tdrOffset": 706,
+          "registeredOffset": 714,
+          "difference": 8
+        },
+        {
+          "field": "bSkillJoystickAcceleraFactor",
+          "tdrOffset": 707,
+          "registeredOffset": 715,
+          "difference": 8
+        },
+        {
+          "field": "bBChooseMultiTargets",
+          "tdrOffset": 708,
+          "registeredOffset": 716,
+          "difference": 8
+        },
+        {
+          "field": "bButtonDownNotBreak",
+          "tdrOffset": 709,
+          "registeredOffset": 717,
+          "difference": 8
+        },
+        {
+          "field": "bButtonDownCanAutoUse",
+          "tdrOffset": 710,
+          "registeredOffset": 718,
+          "difference": 8
+        },
+        {
+          "field": "bChargingAnimSpeedupType",
+          "tdrOffset": 711,
+          "registeredOffset": 719,
+          "difference": 8
+        },
+        {
+          "field": "iChargingInheriteTimeRatio",
+          "tdrOffset": 712,
+          "registeredOffset": 720,
+          "difference": 8
+        },
+        {
+          "field": "astEscapeValues_bytes",
+          "tdrOffset": 720,
+          "registeredOffset": 728,
+          "difference": 8
+        },
+        {
+          "field": "strIdSkillUseGuide1Desc",
+          "tdrOffset": 976,
+          "registeredOffset": 984,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillUseGuide1Range",
+          "tdrOffset": 984,
+          "registeredOffset": 992,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillUseGuide1Cnt",
+          "tdrOffset": 988,
+          "registeredOffset": 996,
+          "difference": 8
+        },
+        {
+          "field": "strIdSkillUseGuide2Desc",
+          "tdrOffset": 992,
+          "registeredOffset": 1000,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillUseGuide2Range",
+          "tdrOffset": 1000,
+          "registeredOffset": 1008,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillUseGuide2Cnt",
+          "tdrOffset": 1004,
+          "registeredOffset": 1012,
+          "difference": 8
+        },
+        {
+          "field": "strIdSkillUseGuide3Desc",
+          "tdrOffset": 1008,
+          "registeredOffset": 1016,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillUseGuide3Range",
+          "tdrOffset": 1016,
+          "registeredOffset": 1024,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillUseGuide3Cnt",
+          "tdrOffset": 1020,
+          "registeredOffset": 1028,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillAbortFrameCnt",
+          "tdrOffset": 1024,
+          "registeredOffset": 1032,
+          "difference": 8
+        },
+        {
+          "field": "bBIsBack",
+          "tdrOffset": 1028,
+          "registeredOffset": 1036,
+          "difference": 8
+        },
+        {
+          "field": "bBFilterUnselectable",
+          "tdrOffset": 1029,
+          "registeredOffset": 1037,
+          "difference": 8
+        },
+        {
+          "field": "wFlashSmartSearchSettings",
+          "tdrOffset": 1030,
+          "registeredOffset": 1038,
+          "difference": 8
+        },
+        {
+          "field": "bSkillCanUseShapeType",
+          "tdrOffset": 1032,
+          "registeredOffset": 1040,
+          "difference": 8
+        },
+        {
+          "field": "bOpenShiftCacheOpt",
+          "tdrOffset": 1033,
+          "registeredOffset": 1041,
+          "difference": 8
+        },
+        {
+          "field": "bApplyShiftCacheOpt",
+          "tdrOffset": 1034,
+          "registeredOffset": 1042,
+          "difference": 8
+        },
+        {
+          "field": "bNoEndEffectOnSkillUseSucceed",
+          "tdrOffset": 1035,
+          "registeredOffset": 1043,
+          "difference": 8
+        },
+        {
+          "field": "bSearchOnMiss",
+          "tdrOffset": 1036,
+          "registeredOffset": 1044,
+          "difference": 8
+        },
+        {
+          "field": "bTriggerCDOnSkillUseSucIfCharging",
+          "tdrOffset": 1037,
+          "registeredOffset": 1045,
+          "difference": 8
+        },
+        {
+          "field": "dwChargingConditionCheck",
+          "tdrOffset": 1040,
+          "registeredOffset": 1048,
+          "difference": 8
+        },
+        {
+          "field": "dwForceAbortCurSlotTypeMask",
+          "tdrOffset": 1044,
+          "registeredOffset": 1052,
+          "difference": 8
+        },
+        {
+          "field": "dwNewCfgIndicatorResType",
+          "tdrOffset": 1048,
+          "registeredOffset": 1056,
+          "difference": 8
+        },
+        {
+          "field": "iIndicatorCameraTarSelectType",
+          "tdrOffset": 1052,
+          "registeredOffset": 1060,
+          "difference": 8
+        },
+        {
+          "field": "bBForbidSmartSelectTarget",
+          "tdrOffset": 1056,
+          "registeredOffset": 1064,
+          "difference": 8
+        },
+        {
+          "field": "bBSupportAttactMiss",
+          "tdrOffset": 1057,
+          "registeredOffset": 1065,
+          "difference": 8
+        },
+        {
+          "field": "dwSkillTargetRuleSearchParam",
+          "tdrOffset": 1060,
+          "registeredOffset": 1068,
+          "difference": 8
+        },
+        {
+          "field": "bPreciseComAtkForceDownUse",
+          "tdrOffset": 1064,
+          "registeredOffset": 1072,
+          "difference": 8
+        },
+        {
+          "field": "astSkillUseRuleParams_bytes",
+          "tdrOffset": 1068,
+          "registeredOffset": 1076,
+          "difference": 8
+        },
+        {
+          "field": "bSkllTagIcon",
+          "tdrOffset": 1084,
+          "registeredOffset": 1092,
+          "difference": 8
+        },
+        {
+          "field": "bForceSkillIndicatorShape",
+          "tdrOffset": 1085,
+          "registeredOffset": 1093,
+          "difference": 8
+        },
+        {
+          "field": "bChargeSkillUseEventFlags",
+          "tdrOffset": 1086,
+          "registeredOffset": 1094,
+          "difference": 8
+        }
+      ]
+    },
+    {
+      "type": "ResHeroCfgInfo",
+      "typeDefinitionIndex": 13591,
+      "registeredOffsetBias": 8,
+      "checkedFields": 170,
+      "allRelativeOffsetsMatch": true,
+      "captureSha256": "dd8b229929a46dc7711a5723420c83b0ccb17889ec3a8c5ad3be40bfbc7d8175",
+      "captureReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T16:29:31.664480+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d5cd464",
+        "length": 704,
+        "sha256": "dd8b229929a46dc7711a5723420c83b0ccb17889ec3a8c5ad3be40bfbc7d8175",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/field-offsets/13591-offsets.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "fields": [
+        {
+          "field": "dwCfgID",
+          "tdrOffset": 0,
+          "registeredOffset": 8,
+          "difference": 8
+        },
+        {
+          "field": "iRecommendPosition",
+          "tdrOffset": 4,
+          "registeredOffset": 12,
+          "difference": 8
+        },
+        {
+          "field": "strIdName",
+          "tdrOffset": 8,
+          "registeredOffset": 16,
+          "difference": 8
+        },
+        {
+          "field": "strIdNamePinYin",
+          "tdrOffset": 16,
+          "registeredOffset": 24,
+          "difference": 8
+        },
+        {
+          "field": "strIdNamePinYinSound",
+          "tdrOffset": 24,
+          "registeredOffset": 32,
+          "difference": 8
+        },
+        {
+          "field": "strIdHeroTitle",
+          "tdrOffset": 32,
+          "registeredOffset": 40,
+          "difference": 8
+        },
+        {
+          "field": "strIdStoryUrl",
+          "tdrOffset": 40,
+          "registeredOffset": 48,
+          "difference": 8
+        },
+        {
+          "field": "strIdImagePath",
+          "tdrOffset": 48,
+          "registeredOffset": 56,
+          "difference": 8
+        },
+        {
+          "field": "strIdCharacterInfo",
+          "tdrOffset": 56,
+          "registeredOffset": 64,
+          "difference": 8
+        },
+        {
+          "field": "bTeamFightPosition",
+          "tdrOffset": 64,
+          "registeredOffset": 72,
+          "difference": 8
+        },
+        {
+          "field": "szRecmdBranch10v10_bytes",
+          "tdrOffset": 65,
+          "registeredOffset": 73,
+          "difference": 8
+        },
+        {
+          "field": "bRouteGuideType",
+          "tdrOffset": 75,
+          "registeredOffset": 83,
+          "difference": 8
+        },
+        {
+          "field": "bRecommendBranchRoad",
+          "tdrOffset": 76,
+          "registeredOffset": 84,
+          "difference": 8
+        },
+        {
+          "field": "szExtraRcdBranchRoad_bytes",
+          "tdrOffset": 77,
+          "registeredOffset": 85,
+          "difference": 8
+        },
+        {
+          "field": "bBuffResourceType",
+          "tdrOffset": 79,
+          "registeredOffset": 87,
+          "difference": 8
+        },
+        {
+          "field": "bBuffDemandType",
+          "tdrOffset": 80,
+          "registeredOffset": 88,
+          "difference": 8
+        },
+        {
+          "field": "bAttackDistanceType",
+          "tdrOffset": 81,
+          "registeredOffset": 89,
+          "difference": 8
+        },
+        {
+          "field": "iMeshScale",
+          "tdrOffset": 84,
+          "registeredOffset": 92,
+          "difference": 8
+        },
+        {
+          "field": "iSightR",
+          "tdrOffset": 88,
+          "registeredOffset": 96,
+          "difference": 8
+        },
+        {
+          "field": "iBaseHP",
+          "tdrOffset": 92,
+          "registeredOffset": 100,
+          "difference": 8
+        },
+        {
+          "field": "iBaseHPAdd",
+          "tdrOffset": 96,
+          "registeredOffset": 104,
+          "difference": 8
+        },
+        {
+          "field": "iHPAddLvlup",
+          "tdrOffset": 100,
+          "registeredOffset": 108,
+          "difference": 8
+        },
+        {
+          "field": "iBaseATT",
+          "tdrOffset": 104,
+          "registeredOffset": 112,
+          "difference": 8
+        },
+        {
+          "field": "iBaseINT",
+          "tdrOffset": 108,
+          "registeredOffset": 116,
+          "difference": 8
+        },
+        {
+          "field": "iBaseDEF",
+          "tdrOffset": 112,
+          "registeredOffset": 120,
+          "difference": 8
+        },
+        {
+          "field": "iBaseRES",
+          "tdrOffset": 116,
+          "registeredOffset": 124,
+          "difference": 8
+        },
+        {
+          "field": "iAttackIntensity",
+          "tdrOffset": 120,
+          "registeredOffset": 128,
+          "difference": 8
+        },
+        {
+          "field": "iBaseSpeed",
+          "tdrOffset": 124,
+          "registeredOffset": 132,
+          "difference": 8
+        },
+        {
+          "field": "iAtkSpdAddLvlup",
+          "tdrOffset": 128,
+          "registeredOffset": 136,
+          "difference": 8
+        },
+        {
+          "field": "iBaseAtkSpd",
+          "tdrOffset": 132,
+          "registeredOffset": 140,
+          "difference": 8
+        },
+        {
+          "field": "iCritRate",
+          "tdrOffset": 136,
+          "registeredOffset": 144,
+          "difference": 8
+        },
+        {
+          "field": "iCritEft",
+          "tdrOffset": 140,
+          "registeredOffset": 148,
+          "difference": 8
+        },
+        {
+          "field": "iHpGrowth",
+          "tdrOffset": 144,
+          "registeredOffset": 152,
+          "difference": 8
+        },
+        {
+          "field": "iAtkGrowth",
+          "tdrOffset": 148,
+          "registeredOffset": 156,
+          "difference": 8
+        },
+        {
+          "field": "iSpellGrowth",
+          "tdrOffset": 152,
+          "registeredOffset": 160,
+          "difference": 8
+        },
+        {
+          "field": "iDefGrowth",
+          "tdrOffset": 156,
+          "registeredOffset": 164,
+          "difference": 8
+        },
+        {
+          "field": "iResistGrowth",
+          "tdrOffset": 160,
+          "registeredOffset": 168,
+          "difference": 8
+        },
+        {
+          "field": "iAttackIntensityGrowth",
+          "tdrOffset": 164,
+          "registeredOffset": 172,
+          "difference": 8
+        },
+        {
+          "field": "iPassiveID1",
+          "tdrOffset": 168,
+          "registeredOffset": 176,
+          "difference": 8
+        },
+        {
+          "field": "iPassiveID2",
+          "tdrOffset": 172,
+          "registeredOffset": 180,
+          "difference": 8
+        },
+        {
+          "field": "iPassiveID3",
+          "tdrOffset": 176,
+          "registeredOffset": 184,
+          "difference": 8
+        },
+        {
+          "field": "iPassiveID4",
+          "tdrOffset": 180,
+          "registeredOffset": 188,
+          "difference": 8
+        },
+        {
+          "field": "iPassiveID5",
+          "tdrOffset": 184,
+          "registeredOffset": 192,
+          "difference": 8
+        },
+        {
+          "field": "iBuffID1",
+          "tdrOffset": 188,
+          "registeredOffset": 196,
+          "difference": 8
+        },
+        {
+          "field": "iBuffID2",
+          "tdrOffset": 192,
+          "registeredOffset": 200,
+          "difference": 8
+        },
+        {
+          "field": "iBuffID3",
+          "tdrOffset": 196,
+          "registeredOffset": 204,
+          "difference": 8
+        },
+        {
+          "field": "astSkill_bytes",
+          "tdrOffset": 200,
+          "registeredOffset": 208,
+          "difference": 8
+        },
+        {
+          "field": "iInitialStar",
+          "tdrOffset": 320,
+          "registeredOffset": 328,
+          "difference": 8
+        },
+        {
+          "field": "bStatisticCareer",
+          "tdrOffset": 324,
+          "registeredOffset": 332,
+          "difference": 8
+        },
+        {
+          "field": "bStatisticDuty",
+          "tdrOffset": 325,
+          "registeredOffset": 333,
+          "difference": 8
+        },
+        {
+          "field": "bType",
+          "tdrOffset": 326,
+          "registeredOffset": 334,
+          "difference": 8
+        },
+        {
+          "field": "bExpandType",
+          "tdrOffset": 327,
+          "registeredOffset": 335,
+          "difference": 8
+        },
+        {
+          "field": "wPVPNeedLevel",
+          "tdrOffset": 328,
+          "registeredOffset": 336,
+          "difference": 8
+        },
+        {
+          "field": "wDiamondOneDay",
+          "tdrOffset": 330,
+          "registeredOffset": 338,
+          "difference": 8
+        },
+        {
+          "field": "iPVPNeedQuality",
+          "tdrOffset": 332,
+          "registeredOffset": 340,
+          "difference": 8
+        },
+        {
+          "field": "iPVPNeedSubQuality",
+          "tdrOffset": 336,
+          "registeredOffset": 344,
+          "difference": 8
+        },
+        {
+          "field": "iPVPNeedStar",
+          "tdrOffset": 340,
+          "registeredOffset": 348,
+          "difference": 8
+        },
+        {
+          "field": "iViability",
+          "tdrOffset": 344,
+          "registeredOffset": 352,
+          "difference": 8
+        },
+        {
+          "field": "iPhyDamage",
+          "tdrOffset": 348,
+          "registeredOffset": 356,
+          "difference": 8
+        },
+        {
+          "field": "iSpellDamage",
+          "tdrOffset": 352,
+          "registeredOffset": 360,
+          "difference": 8
+        },
+        {
+          "field": "iStartedDifficulty",
+          "tdrOffset": 356,
+          "registeredOffset": 364,
+          "difference": 8
+        },
+        {
+          "field": "bMainJob",
+          "tdrOffset": 360,
+          "registeredOffset": 368,
+          "difference": 8
+        },
+        {
+          "field": "bMinorJob",
+          "tdrOffset": 361,
+          "registeredOffset": 369,
+          "difference": 8
+        },
+        {
+          "field": "wPropLimitID",
+          "tdrOffset": 362,
+          "registeredOffset": 370,
+          "difference": 8
+        },
+        {
+          "field": "strIdMainJobSpec",
+          "tdrOffset": 368,
+          "registeredOffset": 376,
+          "difference": 8
+        },
+        {
+          "field": "strIdStrongPeriod",
+          "tdrOffset": 376,
+          "registeredOffset": 384,
+          "difference": 8
+        },
+        {
+          "field": "astJobFeature_bytes",
+          "tdrOffset": 384,
+          "registeredOffset": 392,
+          "difference": 8
+        },
+        {
+          "field": "bDamageType",
+          "tdrOffset": 400,
+          "registeredOffset": 408,
+          "difference": 8
+        },
+        {
+          "field": "bAttackType",
+          "tdrOffset": 401,
+          "registeredOffset": 409,
+          "difference": 8
+        },
+        {
+          "field": "wRecorverEpEffectTypeForZeroState",
+          "tdrOffset": 402,
+          "registeredOffset": 410,
+          "difference": 8
+        },
+        {
+          "field": "dwShowSortId",
+          "tdrOffset": 404,
+          "registeredOffset": 412,
+          "difference": 8
+        },
+        {
+          "field": "strIdHeroDesc",
+          "tdrOffset": 408,
+          "registeredOffset": 416,
+          "difference": 8
+        },
+        {
+          "field": "bIOSHide",
+          "tdrOffset": 416,
+          "registeredOffset": 424,
+          "difference": 8
+        },
+        {
+          "field": "bTag",
+          "tdrOffset": 417,
+          "registeredOffset": 425,
+          "difference": 8
+        },
+        {
+          "field": "wRecorverEpEffectTypeDigitForMaxState",
+          "tdrOffset": 418,
+          "registeredOffset": 426,
+          "difference": 8
+        },
+        {
+          "field": "dwWakeTalentID",
+          "tdrOffset": 420,
+          "registeredOffset": 428,
+          "difference": 8
+        },
+        {
+          "field": "strIdAI_Entry",
+          "tdrOffset": 424,
+          "registeredOffset": 432,
+          "difference": 8
+        },
+        {
+          "field": "strIdAI_Simple",
+          "tdrOffset": 432,
+          "registeredOffset": 440,
+          "difference": 8
+        },
+        {
+          "field": "strIdAI_Normal",
+          "tdrOffset": 440,
+          "registeredOffset": 448,
+          "difference": 8
+        },
+        {
+          "field": "strIdAI_Hard",
+          "tdrOffset": 448,
+          "registeredOffset": 456,
+          "difference": 8
+        },
+        {
+          "field": "strIdAI_WarmSimple",
+          "tdrOffset": 456,
+          "registeredOffset": 464,
+          "difference": 8
+        },
+        {
+          "field": "strIdAI_Warm",
+          "tdrOffset": 464,
+          "registeredOffset": 472,
+          "difference": 8
+        },
+        {
+          "field": "strIdAI_WarmFiveCamp",
+          "tdrOffset": 472,
+          "registeredOffset": 480,
+          "difference": 8
+        },
+        {
+          "field": "strIdAI_TaoSha",
+          "tdrOffset": 480,
+          "registeredOffset": 488,
+          "difference": 8
+        },
+        {
+          "field": "strIdWakeDesc",
+          "tdrOffset": 488,
+          "registeredOffset": 496,
+          "difference": 8
+        },
+        {
+          "field": "dwWakeSkinID",
+          "tdrOffset": 496,
+          "registeredOffset": 504,
+          "difference": 8
+        },
+        {
+          "field": "dwEnergyType",
+          "tdrOffset": 500,
+          "registeredOffset": 508,
+          "difference": 8
+        },
+        {
+          "field": "strIdAttackRangeDesc",
+          "tdrOffset": 504,
+          "registeredOffset": 512,
+          "difference": 8
+        },
+        {
+          "field": "iEnergy",
+          "tdrOffset": 512,
+          "registeredOffset": 520,
+          "difference": 8
+        },
+        {
+          "field": "iEnergyGrowth",
+          "tdrOffset": 516,
+          "registeredOffset": 524,
+          "difference": 8
+        },
+        {
+          "field": "iEnergyGrowthLevelMax",
+          "tdrOffset": 520,
+          "registeredOffset": 528,
+          "difference": 8
+        },
+        {
+          "field": "iEnergyRec",
+          "tdrOffset": 524,
+          "registeredOffset": 532,
+          "difference": 8
+        },
+        {
+          "field": "iEnergyRecGrowth",
+          "tdrOffset": 528,
+          "registeredOffset": 536,
+          "difference": 8
+        },
+        {
+          "field": "iEnergyExtraRec",
+          "tdrOffset": 532,
+          "registeredOffset": 540,
+          "difference": 8
+        },
+        {
+          "field": "iEnergyExtraRecGrowth",
+          "tdrOffset": 536,
+          "registeredOffset": 544,
+          "difference": 8
+        },
+        {
+          "field": "dwSymbolRcmdID",
+          "tdrOffset": 540,
+          "registeredOffset": 548,
+          "difference": 8
+        },
+        {
+          "field": "strIdHeroTips",
+          "tdrOffset": 544,
+          "registeredOffset": 552,
+          "difference": 8
+        },
+        {
+          "field": "strIdHeroSound",
+          "tdrOffset": 552,
+          "registeredOffset": 560,
+          "difference": 8
+        },
+        {
+          "field": "strIdBorn_Age",
+          "tdrOffset": 560,
+          "registeredOffset": 568,
+          "difference": 8
+        },
+        {
+          "field": "strIdRevive_Age",
+          "tdrOffset": 568,
+          "registeredOffset": 576,
+          "difference": 8
+        },
+        {
+          "field": "strIdImmRevive_Age",
+          "tdrOffset": 576,
+          "registeredOffset": 584,
+          "difference": 8
+        },
+        {
+          "field": "strIdBack_Age",
+          "tdrOffset": 584,
+          "registeredOffset": 592,
+          "difference": 8
+        },
+        {
+          "field": "strIdADGAge",
+          "tdrOffset": 592,
+          "registeredOffset": 600,
+          "difference": 8
+        },
+        {
+          "field": "dwDeadControl",
+          "tdrOffset": 600,
+          "registeredOffset": 608,
+          "difference": 8
+        },
+        {
+          "field": "bBelongTag",
+          "tdrOffset": 604,
+          "registeredOffset": 612,
+          "difference": 8
+        },
+        {
+          "field": "bTaoShaType",
+          "tdrOffset": 605,
+          "registeredOffset": 613,
+          "difference": 8
+        },
+        {
+          "field": "wRecorverEpEffectThreshold",
+          "tdrOffset": 606,
+          "registeredOffset": 614,
+          "difference": 8
+        },
+        {
+          "field": "dwHighGradeAvgScore",
+          "tdrOffset": 608,
+          "registeredOffset": 616,
+          "difference": 8
+        },
+        {
+          "field": "dwLowGradeAvgScore",
+          "tdrOffset": 612,
+          "registeredOffset": 620,
+          "difference": 8
+        },
+        {
+          "field": "strIdHeroMianZeDesc",
+          "tdrOffset": 616,
+          "registeredOffset": 624,
+          "difference": 8
+        },
+        {
+          "field": "HeroRelations_bytes",
+          "tdrOffset": 624,
+          "registeredOffset": 632,
+          "difference": 8
+        },
+        {
+          "field": "iAiValid",
+          "tdrOffset": 636,
+          "registeredOffset": 644,
+          "difference": 8
+        },
+        {
+          "field": "iAiValid10v10",
+          "tdrOffset": 640,
+          "registeredOffset": 648,
+          "difference": 8
+        },
+        {
+          "field": "dwHeroPosFavorTank",
+          "tdrOffset": 644,
+          "registeredOffset": 652,
+          "difference": 8
+        },
+        {
+          "field": "dwHeroPosFavorCarry",
+          "tdrOffset": 648,
+          "registeredOffset": 656,
+          "difference": 8
+        },
+        {
+          "field": "dwHeroPosFavorMagician",
+          "tdrOffset": 652,
+          "registeredOffset": 660,
+          "difference": 8
+        },
+        {
+          "field": "dwHeroPosFavorShooter",
+          "tdrOffset": 656,
+          "registeredOffset": 664,
+          "difference": 8
+        },
+        {
+          "field": "dwHeroPosFavorSupport",
+          "tdrOffset": 660,
+          "registeredOffset": 668,
+          "difference": 8
+        },
+        {
+          "field": "dwMvpModifyValue",
+          "tdrOffset": 664,
+          "registeredOffset": 672,
+          "difference": 8
+        },
+        {
+          "field": "bPriceType",
+          "tdrOffset": 668,
+          "registeredOffset": 676,
+          "difference": 8
+        },
+        {
+          "field": "bIsCull",
+          "tdrOffset": 669,
+          "registeredOffset": 677,
+          "difference": 8
+        },
+        {
+          "field": "bIsMultiSetsSkill",
+          "tdrOffset": 670,
+          "registeredOffset": 678,
+          "difference": 8
+        },
+        {
+          "field": "bLevelDynamicHero",
+          "tdrOffset": 671,
+          "registeredOffset": 679,
+          "difference": 8
+        },
+        {
+          "field": "SubSetSkillID_bytes",
+          "tdrOffset": 672,
+          "registeredOffset": 680,
+          "difference": 8
+        },
+        {
+          "field": "bHideInMinimap",
+          "tdrOffset": 720,
+          "registeredOffset": 728,
+          "difference": 8
+        },
+        {
+          "field": "bPVESuggestTalentGenre",
+          "tdrOffset": 721,
+          "registeredOffset": 729,
+          "difference": 8
+        },
+        {
+          "field": "bOverseasShield",
+          "tdrOffset": 722,
+          "registeredOffset": 730,
+          "difference": 8
+        },
+        {
+          "field": "bHaveBattleMsg",
+          "tdrOffset": 723,
+          "registeredOffset": 731,
+          "difference": 8
+        },
+        {
+          "field": "dwNoRealTimeChkType",
+          "tdrOffset": 724,
+          "registeredOffset": 732,
+          "difference": 8
+        },
+        {
+          "field": "dwNoRealTimeChkGameType",
+          "tdrOffset": 728,
+          "registeredOffset": 736,
+          "difference": 8
+        },
+        {
+          "field": "dwHeroTrainSymbolRcmdID",
+          "tdrOffset": 732,
+          "registeredOffset": 740,
+          "difference": 8
+        },
+        {
+          "field": "strIdBluePrintPath",
+          "tdrOffset": 736,
+          "registeredOffset": 744,
+          "difference": 8
+        },
+        {
+          "field": "strIdLogicGraphPath",
+          "tdrOffset": 744,
+          "registeredOffset": 752,
+          "difference": 8
+        },
+        {
+          "field": "dwSkill1PointPriority",
+          "tdrOffset": 752,
+          "registeredOffset": 760,
+          "difference": 8
+        },
+        {
+          "field": "dwSkill2PointPriority",
+          "tdrOffset": 756,
+          "registeredOffset": 764,
+          "difference": 8
+        },
+        {
+          "field": "dwSkill3PointPriority",
+          "tdrOffset": 760,
+          "registeredOffset": 768,
+          "difference": 8
+        },
+        {
+          "field": "dwSkill4PointPriority",
+          "tdrOffset": 764,
+          "registeredOffset": 772,
+          "difference": 8
+        },
+        {
+          "field": "dwFirstTimeLevelUpSkill",
+          "tdrOffset": 768,
+          "registeredOffset": 776,
+          "difference": 8
+        },
+        {
+          "field": "dwJumpEntrance",
+          "tdrOffset": 772,
+          "registeredOffset": 780,
+          "difference": 8
+        },
+        {
+          "field": "strIdCVName",
+          "tdrOffset": 776,
+          "registeredOffset": 784,
+          "difference": 8
+        },
+        {
+          "field": "dwBaseRotateSpeed",
+          "tdrOffset": 784,
+          "registeredOffset": 792,
+          "difference": 8
+        },
+        {
+          "field": "dwDynamicRotateSpeed",
+          "tdrOffset": 788,
+          "registeredOffset": 796,
+          "difference": 8
+        },
+        {
+          "field": "bJueWuAssistantAiShowValid",
+          "tdrOffset": 792,
+          "registeredOffset": 800,
+          "difference": 8
+        },
+        {
+          "field": "bJueWuAssistantAiInstructionValid",
+          "tdrOffset": 793,
+          "registeredOffset": 801,
+          "difference": 8
+        },
+        {
+          "field": "bJueWuAssistantAiShowPosition",
+          "tdrOffset": 794,
+          "registeredOffset": 802,
+          "difference": 8
+        },
+        {
+          "field": "bJueWuAssistantAiInstructionPosition",
+          "tdrOffset": 795,
+          "registeredOffset": 803,
+          "difference": 8
+        },
+        {
+          "field": "dwMaxLevel",
+          "tdrOffset": 796,
+          "registeredOffset": 804,
+          "difference": 8
+        },
+        {
+          "field": "stJumpForm",
+          "tdrOffset": 800,
+          "registeredOffset": 808,
+          "difference": 8
+        },
+        {
+          "field": "bMoveAttackOptimizeEnable",
+          "tdrOffset": 848,
+          "registeredOffset": 856,
+          "difference": 8
+        },
+        {
+          "field": "bUtlSkillSlotType",
+          "tdrOffset": 849,
+          "registeredOffset": 857,
+          "difference": 8
+        },
+        {
+          "field": "bCancelMergeFloatDigit",
+          "tdrOffset": 850,
+          "registeredOffset": 858,
+          "difference": 8
+        },
+        {
+          "field": "bSpecialSkillLvlUpRule",
+          "tdrOffset": 851,
+          "registeredOffset": 859,
+          "difference": 8
+        },
+        {
+          "field": "iExpCompensateLevelRatio",
+          "tdrOffset": 852,
+          "registeredOffset": 860,
+          "difference": 8
+        },
+        {
+          "field": "bBodySizeType",
+          "tdrOffset": 856,
+          "registeredOffset": 864,
+          "difference": 8
+        },
+        {
+          "field": "bMainProperty",
+          "tdrOffset": 857,
+          "registeredOffset": 865,
+          "difference": 8
+        },
+        {
+          "field": "bJoysickCancelRespondMinRadius",
+          "tdrOffset": 858,
+          "registeredOffset": 866,
+          "difference": 8
+        },
+        {
+          "field": "dwRecommendSummonSkillID",
+          "tdrOffset": 860,
+          "registeredOffset": 868,
+          "difference": 8
+        },
+        {
+          "field": "strIdSimplifySkillComboVideoDesc",
+          "tdrOffset": 864,
+          "registeredOffset": 872,
+          "difference": 8
+        },
+        {
+          "field": "dwUgcPveConfigID",
+          "tdrOffset": 872,
+          "registeredOffset": 880,
+          "difference": 8
+        },
+        {
+          "field": "ullCategoryTags",
+          "tdrOffset": 880,
+          "registeredOffset": 888,
+          "difference": 8
+        },
+        {
+          "field": "bShowWayInHeroManageFrom",
+          "tdrOffset": 888,
+          "registeredOffset": 896,
+          "difference": 8
+        },
+        {
+          "field": "strIdNameGlobal",
+          "tdrOffset": 896,
+          "registeredOffset": 904,
+          "difference": 8
+        },
+        {
+          "field": "wHeroDifficulty",
+          "tdrOffset": 904,
+          "registeredOffset": 912,
+          "difference": 8
+        },
+        {
+          "field": "iMiniMapModeCloseAi",
+          "tdrOffset": 908,
+          "registeredOffset": 916,
+          "difference": 8
+        },
+        {
+          "field": "dwModeCloseAi",
+          "tdrOffset": 912,
+          "registeredOffset": 920,
+          "difference": 8
+        },
+        {
+          "field": "strIdKnowledgePointWarmGraphPath",
+          "tdrOffset": 920,
+          "registeredOffset": 928,
+          "difference": 8
+        },
+        {
+          "field": "iSyncMonsterCfgID",
+          "tdrOffset": 928,
+          "registeredOffset": 936,
+          "difference": 8
+        },
+        {
+          "field": "strIdActorGraphPath",
+          "tdrOffset": 936,
+          "registeredOffset": 944,
+          "difference": 8
+        },
+        {
+          "field": "strIdActorVarPath",
+          "tdrOffset": 944,
+          "registeredOffset": 952,
+          "difference": 8
+        },
+        {
+          "field": "dwIsGlobalHero",
+          "tdrOffset": 952,
+          "registeredOffset": 960,
+          "difference": 8
+        }
+      ]
+    },
+    {
+      "type": "ResEquipInBattle",
+      "typeDefinitionIndex": 13819,
+      "registeredOffsetBias": 8,
+      "checkedFields": 82,
+      "allRelativeOffsetsMatch": true,
+      "captureSha256": "971dd57132c257ea493230a237dddecddb634145fec7906a0b03be481041d1fa",
+      "captureReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T16:29:32.139302+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d5cef30",
+        "length": 340,
+        "sha256": "971dd57132c257ea493230a237dddecddb634145fec7906a0b03be481041d1fa",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/field-offsets/13819-offsets.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "fields": [
+        {
+          "field": "wID",
+          "tdrOffset": 0,
+          "registeredOffset": 8,
+          "difference": 8
+        },
+        {
+          "field": "wEquipIDRemoteAtk",
+          "tdrOffset": 2,
+          "registeredOffset": 10,
+          "difference": 8
+        },
+        {
+          "field": "strIdName",
+          "tdrOffset": 8,
+          "registeredOffset": 16,
+          "difference": 8
+        },
+        {
+          "field": "bFunctionType",
+          "tdrOffset": 16,
+          "registeredOffset": 24,
+          "difference": 8
+        },
+        {
+          "field": "bPriceType",
+          "tdrOffset": 17,
+          "registeredOffset": 25,
+          "difference": 8
+        },
+        {
+          "field": "bShowID",
+          "tdrOffset": 18,
+          "registeredOffset": 26,
+          "difference": 8
+        },
+        {
+          "field": "dwSameReduceRatio",
+          "tdrOffset": 20,
+          "registeredOffset": 28,
+          "difference": 8
+        },
+        {
+          "field": "bLevel",
+          "tdrOffset": 24,
+          "registeredOffset": 32,
+          "difference": 8
+        },
+        {
+          "field": "bType",
+          "tdrOffset": 25,
+          "registeredOffset": 33,
+          "difference": 8
+        },
+        {
+          "field": "bUsageType",
+          "tdrOffset": 26,
+          "registeredOffset": 34,
+          "difference": 8
+        },
+        {
+          "field": "bStackAmount",
+          "tdrOffset": 27,
+          "registeredOffset": 35,
+          "difference": 8
+        },
+        {
+          "field": "wGroup",
+          "tdrOffset": 28,
+          "registeredOffset": 36,
+          "difference": 8
+        },
+        {
+          "field": "dwMutexBuffId",
+          "tdrOffset": 32,
+          "registeredOffset": 40,
+          "difference": 8
+        },
+        {
+          "field": "bMutexRecommendGroupId",
+          "tdrOffset": 36,
+          "registeredOffset": 44,
+          "difference": 8
+        },
+        {
+          "field": "bMutexBuyGroupId",
+          "tdrOffset": 37,
+          "registeredOffset": 45,
+          "difference": 8
+        },
+        {
+          "field": "bNeedPunish",
+          "tdrOffset": 38,
+          "registeredOffset": 46,
+          "difference": 8
+        },
+        {
+          "field": "strIdIcon",
+          "tdrOffset": 40,
+          "registeredOffset": 48,
+          "difference": 8
+        },
+        {
+          "field": "strIdBagSpecialIcon",
+          "tdrOffset": 48,
+          "registeredOffset": 56,
+          "difference": 8
+        },
+        {
+          "field": "strIdDynamicIconPath",
+          "tdrOffset": 56,
+          "registeredOffset": 64,
+          "difference": 8
+        },
+        {
+          "field": "dwBuyPrice",
+          "tdrOffset": 64,
+          "registeredOffset": 72,
+          "difference": 8
+        },
+        {
+          "field": "dwUnlockTime",
+          "tdrOffset": 68,
+          "registeredOffset": 76,
+          "difference": 8
+        },
+        {
+          "field": "dwSalePrice",
+          "tdrOffset": 72,
+          "registeredOffset": 80,
+          "difference": 8
+        },
+        {
+          "field": "wPreAwakenEquipID",
+          "tdrOffset": 76,
+          "registeredOffset": 84,
+          "difference": 8
+        },
+        {
+          "field": "strIdPreEquipID",
+          "tdrOffset": 80,
+          "registeredOffset": 88,
+          "difference": 8
+        },
+        {
+          "field": "strIdRequireEquip",
+          "tdrOffset": 88,
+          "registeredOffset": 96,
+          "difference": 8
+        },
+        {
+          "field": "bMaxLimitedStockStorageCnt",
+          "tdrOffset": 96,
+          "registeredOffset": 104,
+          "difference": 8
+        },
+        {
+          "field": "bIsCampLimitedStock",
+          "tdrOffset": 97,
+          "registeredOffset": 105,
+          "difference": 8
+        },
+        {
+          "field": "bIsForceRecommend",
+          "tdrOffset": 98,
+          "registeredOffset": 106,
+          "difference": 8
+        },
+        {
+          "field": "dwLimitedStockRespawnTime",
+          "tdrOffset": 100,
+          "registeredOffset": 108,
+          "difference": 8
+        },
+        {
+          "field": "dwPhyAttack",
+          "tdrOffset": 104,
+          "registeredOffset": 112,
+          "difference": 8
+        },
+        {
+          "field": "dwAttackSpeed",
+          "tdrOffset": 108,
+          "registeredOffset": 116,
+          "difference": 8
+        },
+        {
+          "field": "dwCriticalHit",
+          "tdrOffset": 112,
+          "registeredOffset": 120,
+          "difference": 8
+        },
+        {
+          "field": "dwHealthSteal",
+          "tdrOffset": 116,
+          "registeredOffset": 124,
+          "difference": 8
+        },
+        {
+          "field": "dwMagicAttack",
+          "tdrOffset": 120,
+          "registeredOffset": 128,
+          "difference": 8
+        },
+        {
+          "field": "dwCDReduce",
+          "tdrOffset": 124,
+          "registeredOffset": 132,
+          "difference": 8
+        },
+        {
+          "field": "dwMagicPoint",
+          "tdrOffset": 128,
+          "registeredOffset": 136,
+          "difference": 8
+        },
+        {
+          "field": "dwMagicRecover",
+          "tdrOffset": 132,
+          "registeredOffset": 140,
+          "difference": 8
+        },
+        {
+          "field": "dwPhyDefence",
+          "tdrOffset": 136,
+          "registeredOffset": 144,
+          "difference": 8
+        },
+        {
+          "field": "dwMagicDefence",
+          "tdrOffset": 140,
+          "registeredOffset": 148,
+          "difference": 8
+        },
+        {
+          "field": "dwHealthPoint",
+          "tdrOffset": 144,
+          "registeredOffset": 152,
+          "difference": 8
+        },
+        {
+          "field": "dwHealthRecover",
+          "tdrOffset": 148,
+          "registeredOffset": 156,
+          "difference": 8
+        },
+        {
+          "field": "dwMoveSpeed",
+          "tdrOffset": 152,
+          "registeredOffset": 160,
+          "difference": 8
+        },
+        {
+          "field": "dwAttackIntensity",
+          "tdrOffset": 156,
+          "registeredOffset": 164,
+          "difference": 8
+        },
+        {
+          "field": "dwMagicRecoverRate",
+          "tdrOffset": 160,
+          "registeredOffset": 168,
+          "difference": 8
+        },
+        {
+          "field": "bIsTopGear",
+          "tdrOffset": 164,
+          "registeredOffset": 172,
+          "difference": 8
+        },
+        {
+          "field": "astPassiveSkill_bytes",
+          "tdrOffset": 168,
+          "registeredOffset": 176,
+          "difference": 8
+        },
+        {
+          "field": "astEffectCombine_bytes",
+          "tdrOffset": 296,
+          "registeredOffset": 304,
+          "difference": 8
+        },
+        {
+          "field": "astActiveSkill_bytes",
+          "tdrOffset": 392,
+          "registeredOffset": 400,
+          "difference": 8
+        },
+        {
+          "field": "strIdDesc",
+          "tdrOffset": 456,
+          "registeredOffset": 464,
+          "difference": 8
+        },
+        {
+          "field": "strIdDesc2",
+          "tdrOffset": 464,
+          "registeredOffset": 472,
+          "difference": 8
+        },
+        {
+          "field": "strIdAdditionDesc",
+          "tdrOffset": 472,
+          "registeredOffset": 480,
+          "difference": 8
+        },
+        {
+          "field": "strIdDescLabel",
+          "tdrOffset": 480,
+          "registeredOffset": 488,
+          "difference": 8
+        },
+        {
+          "field": "bInvalid",
+          "tdrOffset": 488,
+          "registeredOffset": 496,
+          "difference": 8
+        },
+        {
+          "field": "bImmediatelyUse",
+          "tdrOffset": 489,
+          "registeredOffset": 497,
+          "difference": 8
+        },
+        {
+          "field": "bForbidInShop",
+          "tdrOffset": 490,
+          "registeredOffset": 498,
+          "difference": 8
+        },
+        {
+          "field": "bImmediateRmvEquipEffect",
+          "tdrOffset": 491,
+          "registeredOffset": 499,
+          "difference": 8
+        },
+        {
+          "field": "dwDropShenfuId",
+          "tdrOffset": 492,
+          "registeredOffset": 500,
+          "difference": 8
+        },
+        {
+          "field": "bIsBelongLevel",
+          "tdrOffset": 496,
+          "registeredOffset": 504,
+          "difference": 8
+        },
+        {
+          "field": "bLvlOfBelongLevel",
+          "tdrOffset": 497,
+          "registeredOffset": 505,
+          "difference": 8
+        },
+        {
+          "field": "bIsAttachEquip",
+          "tdrOffset": 498,
+          "registeredOffset": 506,
+          "difference": 8
+        },
+        {
+          "field": "bIsPassiveSkillInvalidToCallActor",
+          "tdrOffset": 499,
+          "registeredOffset": 507,
+          "difference": 8
+        },
+        {
+          "field": "strIdEquipIntroURL",
+          "tdrOffset": 504,
+          "registeredOffset": 512,
+          "difference": 8
+        },
+        {
+          "field": "strIdNarrativeDescription",
+          "tdrOffset": 512,
+          "registeredOffset": 520,
+          "difference": 8
+        },
+        {
+          "field": "dwShowCDPassiveSkillID",
+          "tdrOffset": 520,
+          "registeredOffset": 528,
+          "difference": 8
+        },
+        {
+          "field": "bIsSpecialGear",
+          "tdrOffset": 524,
+          "registeredOffset": 532,
+          "difference": 8
+        },
+        {
+          "field": "bIsIntelligentCommunication",
+          "tdrOffset": 525,
+          "registeredOffset": 533,
+          "difference": 8
+        },
+        {
+          "field": "wMaxOwnCount",
+          "tdrOffset": 526,
+          "registeredOffset": 534,
+          "difference": 8
+        },
+        {
+          "field": "dwShowPriority",
+          "tdrOffset": 528,
+          "registeredOffset": 536,
+          "difference": 8
+        },
+        {
+          "field": "dwEnableGroupID",
+          "tdrOffset": 532,
+          "registeredOffset": 540,
+          "difference": 8
+        },
+        {
+          "field": "dwBuffIDWhenDisable",
+          "tdrOffset": 536,
+          "registeredOffset": 544,
+          "difference": 8
+        },
+        {
+          "field": "dwSwitchGroupId",
+          "tdrOffset": 540,
+          "registeredOffset": 548,
+          "difference": 8
+        },
+        {
+          "field": "bIsFitleraleWhenMany",
+          "tdrOffset": 544,
+          "registeredOffset": 552,
+          "difference": 8
+        },
+        {
+          "field": "bIsBuffInvalidToCallActor",
+          "tdrOffset": 545,
+          "registeredOffset": 553,
+          "difference": 8
+        },
+        {
+          "field": "dwBuyCampCD",
+          "tdrOffset": 548,
+          "registeredOffset": 556,
+          "difference": 8
+        },
+        {
+          "field": "dwMainPropertyValue",
+          "tdrOffset": 552,
+          "registeredOffset": 560,
+          "difference": 8
+        },
+        {
+          "field": "dwMaxBuyTime",
+          "tdrOffset": 556,
+          "registeredOffset": 564,
+          "difference": 8
+        },
+        {
+          "field": "dwExtraType",
+          "tdrOffset": 560,
+          "registeredOffset": 568,
+          "difference": 8
+        },
+        {
+          "field": "bKeepSelectAfterBuy",
+          "tdrOffset": 564,
+          "registeredOffset": 572,
+          "difference": 8
+        },
+        {
+          "field": "dwBindHeroGroupID",
+          "tdrOffset": 568,
+          "registeredOffset": 576,
+          "difference": 8
+        },
+        {
+          "field": "bIsShowBackEquipList",
+          "tdrOffset": 572,
+          "registeredOffset": 580,
+          "difference": 8
+        },
+        {
+          "field": "dwMgcHemophagia",
+          "tdrOffset": 576,
+          "registeredOffset": 584,
+          "difference": 8
+        },
+        {
+          "field": "wUsageMask",
+          "tdrOffset": 580,
+          "registeredOffset": 588,
+          "difference": 8
+        }
+      ]
+    },
+    {
+      "type": "ResHeroShop",
+      "typeDefinitionIndex": 13613,
+      "registeredOffsetBias": 8,
+      "checkedFields": 69,
+      "allRelativeOffsetsMatch": true,
+      "captureSha256": "a9dbc4d456e3635a2a371b8ff688ecb1565c911a22d3d6a09e5e0026421a1bbb",
+      "captureReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T16:29:33.629324+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d5cd8a0",
+        "length": 280,
+        "sha256": "a9dbc4d456e3635a2a371b8ff688ecb1565c911a22d3d6a09e5e0026421a1bbb",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/field-offsets/13613-offsets.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "fields": [
+        {
+          "field": "dwCfgID",
+          "tdrOffset": 0,
+          "registeredOffset": 8,
+          "difference": 8
+        },
+        {
+          "field": "strIdName",
+          "tdrOffset": 8,
+          "registeredOffset": 16,
+          "difference": 8
+        },
+        {
+          "field": "bIsBuyCoupons",
+          "tdrOffset": 16,
+          "registeredOffset": 24,
+          "difference": 8
+        },
+        {
+          "field": "dwBuyCoupons",
+          "tdrOffset": 20,
+          "registeredOffset": 28,
+          "difference": 8
+        },
+        {
+          "field": "bIsBuyCoin",
+          "tdrOffset": 24,
+          "registeredOffset": 32,
+          "difference": 8
+        },
+        {
+          "field": "dwBuyCoin",
+          "tdrOffset": 28,
+          "registeredOffset": 36,
+          "difference": 8
+        },
+        {
+          "field": "dwBuyArenaCoin",
+          "tdrOffset": 32,
+          "registeredOffset": 40,
+          "difference": 8
+        },
+        {
+          "field": "dwBuyBurnCoin",
+          "tdrOffset": 36,
+          "registeredOffset": 44,
+          "difference": 8
+        },
+        {
+          "field": "bIsBuyGuildCoin",
+          "tdrOffset": 40,
+          "registeredOffset": 48,
+          "difference": 8
+        },
+        {
+          "field": "dwBuyGuildCoin",
+          "tdrOffset": 44,
+          "registeredOffset": 52,
+          "difference": 8
+        },
+        {
+          "field": "bIsBuyDiamond",
+          "tdrOffset": 48,
+          "registeredOffset": 56,
+          "difference": 8
+        },
+        {
+          "field": "dwBuyDiamond",
+          "tdrOffset": 52,
+          "registeredOffset": 60,
+          "difference": 8
+        },
+        {
+          "field": "bIsSeasonMallExchangeCoin",
+          "tdrOffset": 56,
+          "registeredOffset": 64,
+          "difference": 8
+        },
+        {
+          "field": "dwSeasonMallExchangeCoin",
+          "tdrOffset": 60,
+          "registeredOffset": 68,
+          "difference": 8
+        },
+        {
+          "field": "bIsBuyMixPay",
+          "tdrOffset": 64,
+          "registeredOffset": 72,
+          "difference": 8
+        },
+        {
+          "field": "bIsBuyItem",
+          "tdrOffset": 65,
+          "registeredOffset": 73,
+          "difference": 8
+        },
+        {
+          "field": "dwBuyItemCnt",
+          "tdrOffset": 68,
+          "registeredOffset": 76,
+          "difference": 8
+        },
+        {
+          "field": "bObtWayType",
+          "tdrOffset": 72,
+          "registeredOffset": 80,
+          "difference": 8
+        },
+        {
+          "field": "strIdObtWay",
+          "tdrOffset": 80,
+          "registeredOffset": 88,
+          "difference": 8
+        },
+        {
+          "field": "bIsPresent",
+          "tdrOffset": 88,
+          "registeredOffset": 96,
+          "difference": 8
+        },
+        {
+          "field": "bIsAskfor",
+          "tdrOffset": 89,
+          "registeredOffset": 97,
+          "difference": 8
+        },
+        {
+          "field": "dwSortId",
+          "tdrOffset": 92,
+          "registeredOffset": 100,
+          "difference": 8
+        },
+        {
+          "field": "stJumpForm",
+          "tdrOffset": 96,
+          "registeredOffset": 104,
+          "difference": 8
+        },
+        {
+          "field": "bPromotionCnt",
+          "tdrOffset": 144,
+          "registeredOffset": 152,
+          "difference": 8
+        },
+        {
+          "field": "PromotionID_bytes",
+          "tdrOffset": 148,
+          "registeredOffset": 156,
+          "difference": 8
+        },
+        {
+          "field": "dwChgItemCnt",
+          "tdrOffset": 168,
+          "registeredOffset": 176,
+          "difference": 8
+        },
+        {
+          "field": "dwPresentChgItemCnt",
+          "tdrOffset": 172,
+          "registeredOffset": 180,
+          "difference": 8
+        },
+        {
+          "field": "strIdOnTimeStr",
+          "tdrOffset": 176,
+          "registeredOffset": 184,
+          "difference": 8
+        },
+        {
+          "field": "strIdOffTimeStr",
+          "tdrOffset": 184,
+          "registeredOffset": 192,
+          "difference": 8
+        },
+        {
+          "field": "dwOnTimeGen",
+          "tdrOffset": 192,
+          "registeredOffset": 200,
+          "difference": 8
+        },
+        {
+          "field": "dwOffTimeGen",
+          "tdrOffset": 196,
+          "registeredOffset": 204,
+          "difference": 8
+        },
+        {
+          "field": "dwReleaseId",
+          "tdrOffset": 200,
+          "registeredOffset": 208,
+          "difference": 8
+        },
+        {
+          "field": "bShowInShop",
+          "tdrOffset": 204,
+          "registeredOffset": 212,
+          "difference": 8
+        },
+        {
+          "field": "stRegisterSale",
+          "tdrOffset": 208,
+          "registeredOffset": 216,
+          "difference": 8
+        },
+        {
+          "field": "dwFactoryID",
+          "tdrOffset": 256,
+          "registeredOffset": 264,
+          "difference": 8
+        },
+        {
+          "field": "bIsTrainUse",
+          "tdrOffset": 260,
+          "registeredOffset": 268,
+          "difference": 8
+        },
+        {
+          "field": "bIsPkAIUse",
+          "tdrOffset": 261,
+          "registeredOffset": 269,
+          "difference": 8
+        },
+        {
+          "field": "bPkAIBeginLevelID",
+          "tdrOffset": 262,
+          "registeredOffset": 270,
+          "difference": 8
+        },
+        {
+          "field": "bPkAIEndLevelID",
+          "tdrOffset": 263,
+          "registeredOffset": 271,
+          "difference": 8
+        },
+        {
+          "field": "bIsBanAITraining",
+          "tdrOffset": 264,
+          "registeredOffset": 272,
+          "difference": 8
+        },
+        {
+          "field": "bIsModified",
+          "tdrOffset": 265,
+          "registeredOffset": 273,
+          "difference": 8
+        },
+        {
+          "field": "bIsStrengthen",
+          "tdrOffset": 266,
+          "registeredOffset": 274,
+          "difference": 8
+        },
+        {
+          "field": "strIdStrengthenFlagOnTime",
+          "tdrOffset": 272,
+          "registeredOffset": 280,
+          "difference": 8
+        },
+        {
+          "field": "strIdStrengthenFlagOffTime",
+          "tdrOffset": 280,
+          "registeredOffset": 288,
+          "difference": 8
+        },
+        {
+          "field": "bIsQualityUp",
+          "tdrOffset": 288,
+          "registeredOffset": 296,
+          "difference": 8
+        },
+        {
+          "field": "strIdQualityUpFlagOnTime",
+          "tdrOffset": 296,
+          "registeredOffset": 304,
+          "difference": 8
+        },
+        {
+          "field": "strIdQualityUpFlagOffTime",
+          "tdrOffset": 304,
+          "registeredOffset": 312,
+          "difference": 8
+        },
+        {
+          "field": "bHeroSkillTipBit",
+          "tdrOffset": 312,
+          "registeredOffset": 320,
+          "difference": 8
+        },
+        {
+          "field": "dwGuideLevelID",
+          "tdrOffset": 316,
+          "registeredOffset": 324,
+          "difference": 8
+        },
+        {
+          "field": "bIsRegisterChk",
+          "tdrOffset": 320,
+          "registeredOffset": 328,
+          "difference": 8
+        },
+        {
+          "field": "dwRandDrawRateID",
+          "tdrOffset": 324,
+          "registeredOffset": 332,
+          "difference": 8
+        },
+        {
+          "field": "dwJumpActType",
+          "tdrOffset": 328,
+          "registeredOffset": 336,
+          "difference": 8
+        },
+        {
+          "field": "dwJumpActID",
+          "tdrOffset": 332,
+          "registeredOffset": 340,
+          "difference": 8
+        },
+        {
+          "field": "dwIsShowAR",
+          "tdrOffset": 336,
+          "registeredOffset": 344,
+          "difference": 8
+        },
+        {
+          "field": "bHasExclusiveMusic",
+          "tdrOffset": 340,
+          "registeredOffset": 348,
+          "difference": 8
+        },
+        {
+          "field": "dwServerIndex",
+          "tdrOffset": 344,
+          "registeredOffset": 352,
+          "difference": 8
+        },
+        {
+          "field": "bIsOnAkaliShop",
+          "tdrOffset": 348,
+          "registeredOffset": 356,
+          "difference": 8
+        },
+        {
+          "field": "bIsOnLimitDianquanShop",
+          "tdrOffset": 349,
+          "registeredOffset": 357,
+          "difference": 8
+        },
+        {
+          "field": "bIsBanForAsianGames",
+          "tdrOffset": 350,
+          "registeredOffset": 358,
+          "difference": 8
+        },
+        {
+          "field": "bIsBanForCompeteSvr",
+          "tdrOffset": 351,
+          "registeredOffset": 359,
+          "difference": 8
+        },
+        {
+          "field": "bIsBanForFormalSvr",
+          "tdrOffset": 352,
+          "registeredOffset": 360,
+          "difference": 8
+        },
+        {
+          "field": "bIsBanForExperienceSvr",
+          "tdrOffset": 353,
+          "registeredOffset": 361,
+          "difference": 8
+        },
+        {
+          "field": "bIsAddToWishList",
+          "tdrOffset": 354,
+          "registeredOffset": 362,
+          "difference": 8
+        },
+        {
+          "field": "bBirthdayDiscount",
+          "tdrOffset": 355,
+          "registeredOffset": 363,
+          "difference": 8
+        },
+        {
+          "field": "bIsUseInFirstpay",
+          "tdrOffset": 356,
+          "registeredOffset": 364,
+          "difference": 8
+        },
+        {
+          "field": "bCanBeUndertake",
+          "tdrOffset": 357,
+          "registeredOffset": 365,
+          "difference": 8
+        },
+        {
+          "field": "strIdAmpBuffWorkStartTimeStr",
+          "tdrOffset": 360,
+          "registeredOffset": 368,
+          "difference": 8
+        },
+        {
+          "field": "dwAmpBuffWorkStartTimeGen",
+          "tdrOffset": 368,
+          "registeredOffset": 376,
+          "difference": 8
+        },
+        {
+          "field": "bIsCanTradeCouponsBuy",
+          "tdrOffset": 372,
+          "registeredOffset": 380,
+          "difference": 8
+        }
+      ]
+    },
+    {
+      "type": "ResHeroNickNameInfo",
+      "typeDefinitionIndex": 15195,
+      "registeredOffsetBias": 8,
+      "checkedFields": 10,
+      "allRelativeOffsetsMatch": true,
+      "captureSha256": "cc722d02adcd106e296a7102bf94f1f6bb0894e5e109e60294eabd2df99b5101",
+      "captureReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-27T16:29:33.111099+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x715d5d6830",
+        "length": 40,
+        "sha256": "cc722d02adcd106e296a7102bf94f1f6bb0894e5e109e60294eabd2df99b5101",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/field-offsets/15195-offsets.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "fields": [
+        {
+          "field": "dwHeroLabelID",
+          "tdrOffset": 0,
+          "registeredOffset": 8,
+          "difference": 8
+        },
+        {
+          "field": "bLanguageID",
+          "tdrOffset": 4,
+          "registeredOffset": 12,
+          "difference": 8
+        },
+        {
+          "field": "strIdHeroName",
+          "tdrOffset": 8,
+          "registeredOffset": 16,
+          "difference": 8
+        },
+        {
+          "field": "strIdNickName",
+          "tdrOffset": 16,
+          "registeredOffset": 24,
+          "difference": 8
+        },
+        {
+          "field": "strIdPrevNickName",
+          "tdrOffset": 24,
+          "registeredOffset": 32,
+          "difference": 8
+        },
+        {
+          "field": "strIdChangeDescription",
+          "tdrOffset": 32,
+          "registeredOffset": 40,
+          "difference": 8
+        },
+        {
+          "field": "strIdNickNameJapPronounce",
+          "tdrOffset": 40,
+          "registeredOffset": 48,
+          "difference": 8
+        },
+        {
+          "field": "strIdPeevNickNameJapPronounce",
+          "tdrOffset": 48,
+          "registeredOffset": 56,
+          "difference": 8
+        },
+        {
+          "field": "strIdNameJapPronounce",
+          "tdrOffset": 56,
+          "registeredOffset": 64,
+          "difference": 8
+        },
+        {
+          "field": "strIdNickNameChangedTime",
+          "tdrOffset": 64,
+          "registeredOffset": 72,
+          "difference": 8
+        }
+      ]
+    }
+  ]
+}

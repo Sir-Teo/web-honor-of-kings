@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "scope": "Selected current patched-runtime U1 nonzero-C8/config64zero rate and explicit prepared alternate producer. Supersedes zero-C8 as current U1 admission only.",
+  "capture": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/u1-rate-alternate-1029-cm",
+    "summarySha256": "1d350ebfd53c5df0fff22abd84f9a40723b3947e08fef9c1f3be0b7114e6a76d",
+    "ptLoadAddendumSha256": "7d1728ca50e78abb5355e4642493c9e0addf1ec95124f499a293f7380f698df1",
+    "evidence": {
+      "config64": 0,
+      "alternateDispatch": "0x2d2b9f4",
+      "executionContext": "0x6ee87b57e8",
+      "executionGeneration": 11458,
+      "executionRateC8": 3,
+      "executionSlotCC": 51,
+      "skillUseContext": "0x6ee87b57e8",
+      "skillUseContextGeneration": 11458,
+      "skillUseInputRate54": 256,
+      "skillUseSlotC8": 3,
+      "configVirtualA8": "0x2d2c7a8",
+      "rateDispatch": "0x2d2c7a8",
+      "actionRatio": [
+        10000,
+        10000
+      ]
+    },
+    "currentAction": "0x6ee8828158",
+    "generation": 13601,
+    "frame": {
+      "index": 0,
+      "receiptName": "sample-00-frame48-d0",
+      "beforeUtc": "2026-10-29T15:34:41.179274+00:00",
+      "afterUtc": "2026-10-29T15:34:41.377256+00:00",
+      "monotonicBeforeNs": 2473684532143166,
+      "monotonicAfterNs": 2473684730093166,
+      "running48": false,
+      "pending4a": false,
+      "lastDelta4c": 66,
+      "input54": 66,
+      "step58": 66,
+      "completed5c": 272750,
+      "received60": 2147483647,
+      "speed70_78": [
+        1,
+        1
+      ],
+      "logical80": 18001500,
+      "bc": 100,
+      "c0": 4,
+      "deferCD": true,
+      "bytesHex": "0000000042000000f401000042000000420000006e290400ffffff7f080200000000000000000000010000000000000001000000000000005cae12010000000014000000000000000000000000000000fa891b0900000000000000000000000000000000000000000000000000000000000000006400000004000000000000000000000000010000"
+    },
+    "stableUsedBytes": true,
+    "usedMappingsEqual": true,
+    "mapsEqual": true
+  },
+  "source": [
+    {
+      "rva": "0x2d29510",
+      "length": 8,
+      "bytesHex": "688d44f8eb1f00f9",
+      "sha256": "3820aafdde9c5a9d84a0f74c2fc6a3eb9c0be1fb0a34219e3b0e7bc8356636d4"
+    },
+    {
+      "rva": "0x2d2a30c",
+      "length": 44,
+      "bytesHex": "e81f40f933e90090f5d341a9080140f9f60b40f9890240f902c940b9836640b9285540f9e00314aae10315aa",
+      "sha256": "a9fefd7b8bd0443bfe0bcfe5fd4ea7de3a0911f6429299cc43ba88da1591ddf2"
+    },
+    {
+      "rva": "0x2d2c7a8",
+      "length": 40,
+      "bytesHex": "8200003428ed009004a943f980001fd628ed009002a143f940001fd628ed0090041144f980001fd6",
+      "sha256": "8d513d1482054f8304008bb0d7e7f456c011f9bc6bea894ccd31dcbf39a800c1"
+    },
+    {
+      "rva": "0x2d2b9f4",
+      "length": 412,
+      "bytesHex": "ff4301d1fe6701a9f85f02a9f65703a9f44f04a908e900f0f30300aa60009052f603032a401da072f403022a08e544f9f50301aa00013fd6681640f9480a00b4080d40b9693240b91f01096bc1090054df060071cb03005428e40090d8ec00b021008052e2031f2a08f947f9a90240f9080140f929c540f9080140f9201943f919ad41f908a745f900013fd6a80240f969f500f0f703002a08c540f900d1029128d946f900013fd6289743f909a14229295d001b2801082be000005409e28452e97e091b370dc81a0400001416e2845213000014f7031f2aa80240f921008052e2031f2a08c540f9004142f908a745f900013fd60900170ba8759152681bad72297d161b287d289b09fd7fd308fd6c930801090b09e284521601090ba80240f92ae400b0e203142ae3031f2a08b940f9094540b908a100914a2142f93f01007129f400d04801889a6a4640f9291d40f9080140f941814139000140f920013fd628ed00b00900160b297d40930ae28452601640f9e1030091088142f9e92b00a900013fd6f44f44a9f65743a9f85f42a9fe6741a9ff430191c0035fd6",
+      "sha256": "30b7eb3d61d21733fd2c7ffa65284851abeb80ebe22e32301efdad634aa7167e"
+    },
+    {
+      "rva": "0x2f8edb4",
+      "length": 40,
+      "bytesHex": "fe57bea9f44f01a9290040f9e8d800d0f30301aaf40300aa295540b9088540f909c800b9290040f9",
+      "sha256": "2746bb82bddee4cf309ca9571a2aeb78f117bbb18f3ef0d9e1c594513387c7c0"
+    }
+  ],
+  "fixtures": [
+    {
+      "input": {
+        "contextC8": 1,
+        "config64": -1,
+        "auxiliary150": 0
+      },
+      "ratio": [
+        10000,
+        10000
+      ],
+      "auxiliaryCall": {
+        "skillType": 0,
+        "contextC8": 1,
+        "flag": 0
+      },
+      "propertyRateBranchEntered": false
+    },
+    {
+      "input": {
+        "contextC8": 1,
+        "config64": -1,
+        "auxiliary150": 100
+      },
+      "ratio": [
+        10100,
+        10000
+      ],
+      "auxiliaryCall": {
+        "skillType": 0,
+        "contextC8": 1,
+        "flag": 0
+      },
+      "propertyRateBranchEntered": false
+    },
+    {
+      "input": {
+        "contextC8": 1,
+        "config64": -1,
+        "auxiliary150": -100
+      },
+      "ratio": [
+        9900,
+        10000
+      ],
+      "auxiliaryCall": {
+        "skillType": 0,
+        "contextC8": 1,
+        "flag": 0
+      },
+      "propertyRateBranchEntered": false
+    },
+    {
+      "input": {
+        "contextC8": 1,
+        "config64": -1,
+        "auxiliary150": 2147483647
+      },
+      "ratio": [
+        -2147473649,
+        10000
+      ],
+      "auxiliaryCall": {
+        "skillType": 0,
+        "contextC8": 1,
+        "flag": 0
+      },
+      "propertyRateBranchEntered": false
+    },
+    {
+      "input": {
+        "contextC8": 3,
+        "config64": 0,
+        "auxiliary150": 0
+      },
+      "ratio": [
+        10000,
+        10000
+      ],
+      "auxiliaryCall": {
+        "skillType": 0,
+        "contextC8": 3,
+        "flag": 0
+      },
+      "propertyRateBranchEntered": false
+    },
+    {
+      "input": {
+        "contextC8": 3,
+        "config64": 0,
+        "auxiliary150": 100
+      },
+      "ratio": [
+        10100,
+        10000
+      ],
+      "auxiliaryCall": {
+        "skillType": 0,
+        "contextC8": 3,
+        "flag": 0
+      },
+      "propertyRateBranchEntered": false
+    },
+    {
+      "input": {
+        "contextC8": 3,
+        "config64": 0,
+        "auxiliary150": -100
+      },
+      "ratio": [
+        9900,
+        10000
+      ],
+      "auxiliaryCall": {
+        "skillType": 0,
+        "contextC8": 3,
+        "flag": 0
+      },
+      "propertyRateBranchEntered": false
+    },
+    {
+      "input": {
+        "contextC8": 3,
+        "config64": 0,
+        "auxiliary150": 2147483647
+      },
+      "ratio": [
+        -2147473649,
+        10000
+      ],
+      "auxiliaryCall": {
+        "skillType": 0,
+        "contextC8": 3,
+        "flag": 0
+      },
+      "propertyRateBranchEntered": false
+    },
+    {
+      "input": {
+        "contextC8": 7,
+        "config64": 0,
+        "auxiliary150": 0
+      },
+      "ratio": [
+        10000,
+        10000
+      ],
+      "auxiliaryCall": {
+        "skillType": 0,
+        "contextC8": 7,
+        "flag": 0
+      },
+      "propertyRateBranchEntered": false
+    },
+    {
+      "input": {
+        "contextC8": 7,
+        "config64": 0,
+        "auxiliary150": 100
+      },
+      "ratio": [
+        10100,
+        10000
+      ],
+      "auxiliaryCall": {
+        "skillType": 0,
+        "contextC8": 7,
+        "flag": 0
+      },
+      "propertyRateBranchEntered": false
+    },
+    {
+      "input": {
+        "contextC8": 7,
+        "config64": 0,
+        "auxiliary150": -100
+      },
+      "ratio": [
+        9900,
+        10000
+      ],
+      "auxiliaryCall": {
+        "skillType": 0,
+        "contextC8": 7,
+        "flag": 0
+      },
+      "propertyRateBranchEntered": false
+    },
+    {
+      "input": {
+        "contextC8": 7,
+        "config64": 0,
+        "auxiliary150": 2147483647
+      },
+      "ratio": [
+        -2147473649,
+        10000
+      ],
+      "auxiliaryCall": {
+        "skillType": 0,
+        "contextC8": 7,
+        "flag": 0
+      },
+      "propertyRateBranchEntered": false
+    }
+  ],
+  "contract": {
+    "owner": "Current config+48 handle and typed Actionbag input context are SAME generation-valid object. C8=3. Static adapter2f8edb4 copying input54 is another source path, not proof every current context has different class/owner.",
+    "route": "Commonstart reads selected config48 contextC8 intoW2; actual configvirtualA8=2d2c7a8 chooses4ad0750=2d2b9f4 when nonzero. W3=config64=0. 2d2ba44<1 sets10000 at2d2bac0 and skips P18/P27. Auxiliary150 receives contextC8 as W2; its signed32return adds to10000 before setter.",
+    "installed": "Action110/118 observed10000/10000 under pausedroot594/gen13601. Getter returns exactlythisfrozen selected ratio; no proofauxcallbackreturn or absenceoflatemutations."
+  },
+  "limits": [
+    "Current native runtime is patched variant, not every original12.1.1.6 or ordinary5v5 installation. Browser explicitly chooses this observed route.",
+    "Prepared alternate helper requires nonzeroC8 and signedconfig64<1; auxiliary callback output supplied, no inventedzero.",
+    "Installed ratio capture is qualified current state, not its complete historical producer or everyfuturecast. Slot duration override, minimumsetter and late mutations remain unclosed.",
+    "Earlier ordinary zeroC8/P18 helpers remain valid isolated prepared arithmetic, not currentU1 installedbehavior.",
+    "Host fixtures execute original full nonzero alternate routine and dispatch. Log callback inert, auxiliary result supplied and setter recorded; no native target calls or writes."
+  ],
+  "helper": {
+    "path": "src/native-arthur-u1-selected-rate.ts",
+    "sha256": "6d3ea9533c211bfccc837c8f752874074ef9d067736f3026f6fa6699cc8157c3"
+  }
+}

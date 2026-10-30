@@ -1,0 +1,487 @@
+{
+  "schemaVersion": 1,
+  "scope": "Conditional ordinary type7 registration and percentage accumulator contribution; not complete slow activation or lifetime",
+  "codeVersion": "12.1.1.6",
+  "dependencies": {
+    "hou-yi-s2.json": {
+      "path": "public/reference/native-combat/hou-yi-s2.json",
+      "sha256": "850a5938b4a87110da50a1353045b081630f5ac978b9c8f731478be2546caa88"
+    },
+    "initial-movement-speed.json": {
+      "path": "public/reference/native-combat/initial-movement-speed.json",
+      "sha256": "6a0586d65432c09dcf04e4a413f5e25880040d93669f5bdea472f6c9474d3148"
+    }
+  },
+  "captures": {
+    "handler6-attribute": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:21:16.050779+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x73d3a7cc50",
+        "length": 64,
+        "sha256": "72b74cfe372ade1cb2d06c504717228d7c498e4aa848a3a897ba77571373fd83",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/handler6-attribute.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "1090acf9720000b4010000000600000030628443740000b40000000030628042cf9d7bbcabffff6b0100000001000000030103000000d7520000000000000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:21:16.504369+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x73d3a7cc50",
+        "length": 64,
+        "sha256": "72b74cfe372ade1cb2d06c504717228d7c498e4aa848a3a897ba77571373fd83",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/handler6-attribute-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "handler6-additional-types": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:21:16.310970+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7443846230",
+        "length": 4,
+        "sha256": "e8613f5a5bc9f9feeda32a8e7c80b69dd4878e47b6a91723fb15eb84236b6a2b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/handler6-additional-types.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "07000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:21:16.711249+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x7443846230",
+        "length": 4,
+        "sha256": "e8613f5a5bc9f9feeda32a8e7c80b69dd4878e47b6a91723fb15eb84236b6a2b",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/handler6-additional-types-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "manager-dispatch-slots": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:20:42.624482+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff906f80",
+        "length": 40,
+        "sha256": "b0143774bb458d3bd433b5a51d75d205226257fcf292ca047abf3ebd60124649",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/manager-dispatch-slots.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "ec5b0dfd72000000e85e0dfd72000000845f0dfd7200000000000000000000005c620dfd72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:22:48.538298+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff906f80",
+        "length": 40,
+        "sha256": "b0143774bb458d3bd433b5a51d75d205226257fcf292ca047abf3ebd60124649",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/manager-dispatch-slots-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "manager-global": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:20:49.788229+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffc34000",
+        "length": 8,
+        "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/manager-global.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "0000000000000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:22:48.853340+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffc34000",
+        "length": 8,
+        "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/manager-global-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "slow-resistance-getter-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:22:49.224350+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9b1700",
+        "length": 8,
+        "sha256": "9763e5754cf443d3d966fbf6b81647a1e753f4ef625c463b86957933283367fc",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/slow-resistance-getter-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "5829e9fd72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:23:53.699433+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9b1700",
+        "length": 8,
+        "sha256": "9763e5754cf443d3d966fbf6b81647a1e753f4ef625c463b86957933283367fc",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/slow-resistance-getter-slot-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "slow-controller-predicate-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:22:49.527299+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9f1030",
+        "length": 8,
+        "sha256": "808c67c6fd27fa3fcf18205af70f70a6fdc600e9e242cd3ad45f74f4d0238924",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/slow-controller-predicate-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "ecde45fe72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:23:53.895281+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff9f1030",
+        "length": 8,
+        "sha256": "808c67c6fd27fa3fcf18205af70f70a6fdc600e9e242cd3ad45f74f4d0238924",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/slow-controller-predicate-slot-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "manager-registration-code": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:23:53.478091+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd0d5f9c",
+        "length": 512,
+        "sha256": "1a532da912101da307eddfd5becca202d55733c6dbc73e4b1346585bb17e94d8",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/manager-registration-code.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "ff8302d1fe2300f9fc6f05a9fa6706a9f85f07a9f65708a9f44f09a9c83c0190f30300aa08a13c911f0800b9080000f9b06ff597c83c01b07f0e00b908c10291680200f9e00313aaaa6ff597161b01d0d6821a91760200f9e00313aaa56ff597081b01d0e00313aa08611c91754001d0080401f8a8a241f9480100b400013fd674f2019197238052a8a241f9e00314aa00013fd6f706007194b2019161ffff54e00313aa936ff5970800ecd2094201f0ff7f02a9ff3b00b9e81b00f9ff3f00b9284943f900013fd6e10300aa684c01f0088d41f9e083009122008052e3031f2a00013fd6e83f40b948060034f5031faa37008052b84101d0194901903a4201909b41019005000014e83f40b9b5060091bf0208ebe2040054e81340f9e0e7076f087975f8f7630039e00b00fde87f00a9081347f9e003009100013fd660fe0736f40740f9288746f900013fd6e10300aa489f46f9e00314aa00013fd6f40300aa80feffb4810e40b9e20740f968db47f9e00313aa00013fd6882e40b9a8fdff34fc031faa880a40f9e20740f901797cb868db47f9e00313aa00013fd6882e40b99c0700919f0308ebe3feff54e1ffff1708008012e93f40b9080500111f01096ba3ffff54ff3f00b9e83b40b9c8000034c84a01f0ff3b00b9081947f9e083009100013fd6f44f49a9f65748a9f85f47a9fa6746a9fc6f45a9fe2340f9ff830291",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:23:54.095456+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fd0d5f9c",
+        "length": 512,
+        "sha256": "1a532da912101da307eddfd5becca202d55733c6dbc73e4b1346585bb17e94d8",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/manager-registration-code-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "register-slot": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:24:05.817746+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff906fb0",
+        "length": 8,
+        "sha256": "9b9e42930d67a02e846025e25e7bd5685e19bf280b2da8c10fc022b9f7027478",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/register-slot.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "a8630dfd72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:24:06.075611+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ff906fb0",
+        "length": 8,
+        "sha256": "9b9e42930d67a02e846025e25e7bd5685e19bf280b2da8c10fc022b9f7027478",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/register-slot-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    },
+    "function-dispatch-actual-slots": {
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:20:12.070185+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffaa62b0",
+        "length": 16,
+        "sha256": "31a56214a413f8af3bd828cbed44144d9a7748d80075e93986e1fdd3cb734ebf",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/function-dispatch-actual-slots.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "hex": "e870fffe720000008471fffe72000000",
+      "endReceipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:20:42.882812+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72ffaa62b0",
+        "length": 16,
+        "sha256": "31a56214a413f8af3bd828cbed44144d9a7748d80075e93986e1fdd3cb734ebf",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/hou-yi-s2-slow/function-dispatch-actual-slots-end.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      }
+    }
+  },
+  "code": [
+    {
+      "name": "registration primary/extras",
+      "rva": "0x2210100",
+      "byteLength": 76,
+      "sha256": "a18dd7eaa40f1c8ab3b734029848ef6e7430ea8262fe7e4484ae253dc16b03e4",
+      "bytesHex": "810e40b9e20740f968db47f9e00313aa00013fd6882e40b9a8fdff34fc031faa880a40f9e20740f901797cb868db47f9e00313aa00013fd6882e40b99c0700919f0308ebe3feff54e1ffff17"
+    },
+    {
+      "name": "register callback record",
+      "rva": "0x22103a8",
+      "byteLength": 212,
+      "sha256": "303454c4672a7290091f34b2b3fdc03d78dd7e8f60d8313267e8bc0b0cd9f86d",
+      "bytesHex": "fe0f1df8f65701a9f44f02a9164f01b0f30302aaf403012af50300aa3f7404714074ffd08173ffd06273ffb00476ff90e3279f1ac84e43f900241a91217025914274049184bc199100013fd6890d8052a84200919522299ba98e4638e9010034c54e43f94074ffd0f44f42a98173ffd06273ffb0f65741a90475ffd000241a91217025914274049184940791e3031f2afe0743f8a0001fd6a94001b0290145f9e90000b48a7e40938b0d8052613640f91f2003d540210b9b20013fd628008052f44f42a9a8020039f65741a9fe0743f8c0035fd6"
+    },
+    {
+      "name": "slow type and dispatch",
+      "rva": "0x430f728",
+      "byteLength": 92,
+      "sha256": "b0742efc7969b6ab3de01277e16e7c5f7b90ba792a876fd59de6dd9f0b812b89",
+      "bytesHex": "68c240791f19007141010054e84600f0e00313aae101805222008052e3031f2ae4031f2a089541f9e5031f2a78010014681241b9ff8700f9ffff00b9ffe303391f090071601d00541f05007160250054e5031f2ae3031f2ae82c0035"
+    },
+    {
+      "name": "resistance snapshot getter",
+      "rva": "0x2fcc958",
+      "byteLength": 24,
+      "sha256": "b0b41bc633930b527ae6923e8e2fd8feeb02bdbf0f523ee9466c9f4dacc893c3",
+      "bytesHex": "c8d7009000b044f921008052e2031f2a03a545f960001fd6"
+    },
+    {
+      "name": "handler generic dispatch",
+      "rva": "0x430fd0c",
+      "byteLength": 44,
+      "sha256": "7a30cd82e40df477274e6c3b3e0e64ade80a12e6d795e33d2df35133f07a4f42",
+      "bytesHex": "e8e3433948010035e30b41b9e5ff40b9e84600f0e00313aae1018052e2031f2ae4031f2a089541f900013fd6"
+    },
+    {
+      "name": "generic resistance and percent branch",
+      "rva": "0x430ef00",
+      "byteLength": 504,
+      "sha256": "fbd5ec69ab818c37a57b945571c7123bab54186fa5a1d7c01c51bb7f690eee0c",
+      "bytesHex": "1f0700718b010054e80f40b909e284522901184b087d091ba9759152691bad72087d299b09fd7fd308fd6c930801090be80f00b9ff4a007161030054e80b40b928030035f70f40b9560000369700f837b6020037ff0600716b020054680240f9a93d00d021008052e2031f2a08c540f9002945f928a545f900013fd608e28452a97591520800080b691bad72087d171b087d299b09fd7fd308fd6c930801090be80f00b9690240f9280141f9280300b40a0d40b9290942b95f01096ba1020054004540f9600200b4090c40b9089140b93f01086be1010054283c00b0e1130091e2330091e4730091e5630091e30313aa080142f9ff0700b900013fd6e80740b9e90f40b9f56340392801080be80f00b9691241b9e80b40b93f090071c101005435030034a8070034680240f90a068052e91f40b96152049108c540f91f2003d528210a9ba93d00b0008540f9284546f9180000143503003428090034680240f90a068052e91f40b908c540f91f2003d528210a9ba93d00b0008540f9283d46f918000014c80a0034680240f90a068052e91f40b96152049108c540f91f2003d528210a9ba93d00b0008540f9283d46f900013fd611000014280c0034680240f90a068052e91f40b908c540f91f2003d528210a9ba93d00b0008540f9284546f9e133009100013fd6e80f40b9691641b92801080b681601b9"
+    },
+    {
+      "name": "ordinary percent subtract",
+      "rva": "0x2c2fe5c",
+      "byteLength": 96,
+      "sha256": "be434519544062c58135a88ff51c23374404d2dc0f4ee4b00502ba44e472888f",
+      "bytesHex": "6852423968000034a102184b1100001408e284520903080b3f050071c9e0845229b1941aaa7e081b3f0100710801094b2ba5891ae9e184124a058b4b0b919e52abbea0724a010b0b480dc81a0101090ba8f400b0e00313aa085545f900013fd6"
+    }
+  ],
+  "registration": {
+    "primaryType": 6,
+    "additionalTypes": [
+      7
+    ],
+    "callback": "430ffe4\u21924bee340\u2192430f6e8",
+    "source": "2210100 registers attribute+c;2210114..144 loops attribute+10 array/count+2c, registering the same method descriptor for each extra.",
+    "liveManagerWasNull": true,
+    "selectedBattleDispatchObserved": false
+  },
+  "modifier": {
+    "sourceCombineIds": [
+      169290,
+      169291
+    ],
+    "property": 15,
+    "selectorParam0": 1,
+    "baseAmount": 1250,
+    "growthPerResolvedLevel": 250,
+    "sourceRowDurationRaw": 2000,
+    "authoredAgeDurationMs": 5000,
+    "snapshotResistanceProperty": 44,
+    "resistanceEnum": "RES_PROPERTY_DEMOVESPEEDRATIO",
+    "resistanceGetter": "4aeb700\u21922fcc958 reads wrapper960, ordinary effective getter4ac4b48",
+    "genericConsumer": "430fd14 reads saved resistance into w5, param9 extra factor w3 is0 in these rows;430fd20..34 passes property15/add=false to430ed80. Param0=1 selects4ac4c88\u21922c2fd28.",
+    "percent64OrdinaryMode": "Property15 initializer ninthbool=false yields byte94=true;2c2fe5c..68 subtracts applied amount from old percent accumulator.",
+    "formula": "amount=1250+250*(resolvedOrdinarySlotLevel\u22121); if resistance>0 then amount=trunc(signed32(amount*signed32(10000\u2212resistance))/10000); percent64=old\u2212amount (signed32).",
+    "downstream": "Ordinary movement aggregation applies percent after flat additions and before movement controller floor; this helper does not install or remove effects."
+  },
+  "fixtures": [
+    {
+      "sourceAmount": 1250,
+      "resistanceProperty44": 0,
+      "previousPercent64": 0,
+      "removeArguments": [
+        1250
+      ],
+      "nextPercent64": -1250
+    },
+    {
+      "sourceAmount": 2500,
+      "resistanceProperty44": 0,
+      "previousPercent64": 200,
+      "removeArguments": [
+        2500
+      ],
+      "nextPercent64": -2300
+    },
+    {
+      "sourceAmount": 1250,
+      "resistanceProperty44": 1500,
+      "previousPercent64": 200,
+      "removeArguments": [
+        1062
+      ],
+      "nextPercent64": -862
+    },
+    {
+      "sourceAmount": 1250,
+      "resistanceProperty44": 10000,
+      "previousPercent64": 0,
+      "removeArguments": [
+        0
+      ],
+      "nextPercent64": 0
+    },
+    {
+      "sourceAmount": 2500,
+      "resistanceProperty44": 3333,
+      "previousPercent64": -400,
+      "removeArguments": [
+        1666
+      ],
+      "nextPercent64": -2066
+    },
+    {
+      "sourceAmount": 1250,
+      "resistanceProperty44": 1,
+      "previousPercent64": 0,
+      "removeArguments": [
+        1249
+      ],
+      "nextPercent64": -1249
+    }
+  ],
+  "fixtureContract": {
+    "engine": "Host Unicorn original430ed80 instructions",
+    "stubs": [
+      "hotfix probe false",
+      "caller-supplied already-resolved amount",
+      "selected param0=1",
+      "native percent-removal call recorded; selected byte94=true subtraction separately pinned in original source"
+    ],
+    "actualActors": false,
+    "targetCalls": 0
+  },
+  "remaining": [
+    "Function7 state0 controller predicate3597eec may suppress property mutation; its concrete selected immunity/context state is not admitted.",
+    "Old/new active slowdown context and exit/arbitration snapshots at SSF48/168 remain unported.",
+    "Param10=11002 is a separately triggered buff Actions/Buff/Jiansu, not an inferred unique slow group.",
+    "Combine2000ms andAGE5000ms are distinct; selected buff/action lifetime and reapplication/expiry must be bound before a timer port.",
+    "SpawnObject2/3 frozen TargetPos, forward and common-frame source resolution still requires its own proof.",
+    "No active cast observed; runtime resource patch7 remains separate from retained original6 rows."
+  ]
+}

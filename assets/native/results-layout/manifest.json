@@ -1,0 +1,307 @@
+{
+  "apkVersion": "12.1.1.6",
+  "apkSha256": "1704febca36a0540b23780a7cf76bba5af9fff37f846444b4f8b55be11387e6f",
+  "textures": [
+    {
+      "source": {
+        "fileKey": "0a741e71988b0a79",
+        "pathId": "4188665386404111909",
+        "sha256": "e91ada09bc1e36ab79e9aae32bc2d8f04681092b476589530b4a3a542c029151"
+      },
+      "name": "109_Settle_Common_GroupCommon_Atlas_LOD3",
+      "url": "/assets/native/results-layout/109_Settle_Common_GroupCommon_Atlas_LOD3-0a741e71988b0a79.png",
+      "pngSha256": "86ea7b7e933cf7d281f8d652c4551b482dc4971bd41b85ba50eb29fa1de14480",
+      "width": 1024,
+      "height": 1024,
+      "format": 47,
+      "stream": {
+        "key": "ece4655b7e264602",
+        "sha256": "01afe61eb9407abb5b0d79207b94e2cfa7f611c19140ffeed649c5ffdaf7c1da",
+        "offset": 0,
+        "size": 1048576,
+        "reconstructionDirectory": "volume-0"
+      }
+    },
+    {
+      "source": {
+        "fileKey": "9c3a13adcef20e63",
+        "pathId": "7761957557604214323",
+        "sha256": "a028b45be24ef886c9d098a30bbb4f02481ea88f81b621af8144f07bb54dd51d"
+      },
+      "name": "3010600",
+      "url": "/assets/native/results-layout/3010600-9c3a13adcef20e63.png",
+      "pngSha256": "7e83a188ae73da6e78793fa3bd2d318e5835a4c3a99a15546b31f9ae368c3daa",
+      "width": 100,
+      "height": 100,
+      "format": 47,
+      "stream": {
+        "key": "6d3b86d31f3e4daf",
+        "sha256": "4f9207876812badf528b774f6dca20f1eaddac9f5d9f0b30c429637f8cfc63b1",
+        "offset": 0,
+        "size": 10000,
+        "reconstructionDirectory": "volume-0"
+      }
+    },
+    {
+      "source": {
+        "fileKey": "ec73c01cfe1f4d0a",
+        "pathId": "5667238397135307290",
+        "sha256": "fdb9c842a21e060d98079f673dafa324eedd65b569929713ca6c99820cd60575"
+      },
+      "name": "BattleSettle_Bg_ListMenuBlue_02",
+      "url": "/assets/native/results-layout/BattleSettle_Bg_ListMenuBlue_02-ec73c01cfe1f4d0a.png",
+      "pngSha256": "8964de17c940f3bc2ccd075d539a1adcd3d3b32bd44adcf7c85286b65d01c7bc",
+      "width": 692,
+      "height": 40,
+      "format": 47,
+      "stream": {
+        "key": "d60afcbbc44ad1e9",
+        "sha256": "46eb19deb4b62dd36634587cf7ea01b26561f18c16f04ce318ab11ac90fd590c",
+        "offset": 0,
+        "size": 27680,
+        "reconstructionDirectory": "volume-0"
+      }
+    },
+    {
+      "source": {
+        "fileKey": "52e88224008c37d2",
+        "pathId": "-7217254518128612568",
+        "sha256": "932e23921e3ba67426db6de94058b64c6ae1e0cecd097d543cf76d75fd0d2c76"
+      },
+      "name": "904_Common_GroupCommon_Atlas_LOD3",
+      "url": "/assets/native/results-layout/904_Common_GroupCommon_Atlas_LOD3-52e88224008c37d2.png",
+      "pngSha256": "ef554ecdc5b0db9f1e0741662265fdfe5420c18d6eb44198e71058c667b0222c",
+      "width": 2048,
+      "height": 1024,
+      "format": 47,
+      "stream": {
+        "key": "fca4ab0f6ec4c8c5",
+        "sha256": "9663eb3ff9949703ce89fea18d248bdb64b54d46b8158f50870e8e5ec2b2738c",
+        "offset": 0,
+        "size": 2097152,
+        "reconstructionDirectory": "volume-0"
+      }
+    },
+    {
+      "source": {
+        "fileKey": "6d3a5ab01f14f52d",
+        "pathId": "2694671921028587887",
+        "sha256": "acab17119e3daac3645e769f5a7dfc06db059bdbe0e1b93ee4fa5cdc39ebae24"
+      },
+      "name": "BattleSettle_HappyHouse_BtnIcon_DianZan",
+      "url": "/assets/native/results-layout/BattleSettle_HappyHouse_BtnIcon_DianZan-6d3a5ab01f14f52d.png",
+      "pngSha256": "5a37e5d2497a91b5d48d8595a7305069485f1e892bf9f301943dc23619c66532",
+      "width": 58,
+      "height": 58,
+      "format": 4,
+      "stream": {
+        "key": "179ff52a6557ff62",
+        "sha256": "3f5b6f0f4166a6ec7c3677c9134ae5e93f13e16e0071b95c43c6d6e02c5d6d8b",
+        "offset": 0,
+        "size": 13456,
+        "reconstructionDirectory": "volume-0"
+      }
+    },
+    {
+      "source": {
+        "fileKey": "fd950bef0f8736aa",
+        "pathId": "6259210090264088790",
+        "sha256": "15215c7df5f8160131d3288a26dcf0f6b98e6fa427c21c21965958f3e0a26829"
+      },
+      "name": "BattleSettle_Bg_ListMenu",
+      "url": "/assets/native/results-layout/BattleSettle_Bg_ListMenu-fd950bef0f8736aa.png",
+      "pngSha256": "6900633bd545ff433f7b2d4141e232f89214b70424b31b9eebb7efd4b86cf9d1",
+      "width": 690,
+      "height": 38,
+      "format": 50,
+      "stream": {
+        "key": "a0918d47328ad0b1",
+        "sha256": "da1972739cfee59083f35bb8c986b85943fa0b60ca1b2cc9c1a65063eb6201a6",
+        "offset": 0,
+        "size": 12880,
+        "reconstructionDirectory": "volume-0"
+      }
+    },
+    {
+      "source": {
+        "fileKey": "90a731368272c478",
+        "pathId": "4773820981809096193",
+        "sha256": "cc5ec13a44015d01d3f24ecb16308efce195b1e974e0d1c420e3a0312b49f052"
+      },
+      "name": "BattleSettle_EquipmentSpaceNew",
+      "url": "/assets/native/results-layout/BattleSettle_EquipmentSpaceNew-90a731368272c478.png",
+      "pngSha256": "8e6e6e36d59d5977c61f0d832827adf21d697f9ce956fc1c682b8d26bbb01bd2",
+      "width": 58,
+      "height": 58,
+      "format": 4,
+      "stream": {
+        "key": "a1259aead3d78b6f",
+        "sha256": "4558395dab980e27d490c53b08e877fea962356005d73886e3ac23a3ce7e6b1e",
+        "offset": 0,
+        "size": 13456,
+        "reconstructionDirectory": "volume-0"
+      }
+    },
+    {
+      "source": {
+        "fileKey": "d27cb2d98079ea0a",
+        "pathId": "-5439393978904122665",
+        "sha256": "f2fe5ee2cf74b7b4ef422f9570b9619fc199fedab07a2530973a0ff79e4e1dca"
+      },
+      "name": "Chat_HighLight_Image_None",
+      "url": "/assets/native/results-layout/Chat_HighLight_Image_None-d27cb2d98079ea0a.png",
+      "pngSha256": "211aadbe69b17c2941bb7341bf05f94c06de9872ad08689134a73444cc97a951",
+      "width": 351,
+      "height": 43,
+      "format": 4,
+      "stream": {
+        "key": "15511733277a0460",
+        "sha256": "8b5a7c5d43ebe5e518c63397ca79503b89626e21306bfc10817eccbda001f75c",
+        "offset": 0,
+        "size": 60372,
+        "reconstructionDirectory": "volume-0"
+      }
+    },
+    {
+      "source": {
+        "fileKey": "7594318787a11df4",
+        "pathId": "-296084985737398543",
+        "sha256": "6b2970fdeeeddde97b9718eb273b40175a938996e5e18cf2f60a67ea2b78b13a"
+      },
+      "name": "HighlightBg_2",
+      "url": "/assets/native/results-layout/HighlightBg_2-7594318787a11df4.png",
+      "pngSha256": "7fb2496212a64972ba7b6aca7461ddb3b86805a69da224e66bebda3ce2f1b818",
+      "width": 351,
+      "height": 35,
+      "format": 50,
+      "stream": {
+        "key": "2b0e7d12194dfc62",
+        "sha256": "be4dbd40be18d18388d62201c463eb179eedb8920534f9f43704e1f36b1e232d",
+        "offset": 0,
+        "size": 5664,
+        "reconstructionDirectory": "volume-0"
+      }
+    },
+    {
+      "source": {
+        "fileKey": "07962315b57b1e69",
+        "pathId": "-3214824205156323122",
+        "sha256": "139fed02cb28043d56b8f014f601d0df44a080ab82fef446bbd2b335224bcbfc"
+      },
+      "name": "BattleSettle_Btn_icon_Warning",
+      "url": "/assets/native/results-layout/BattleSettle_Btn_icon_Warning-07962315b57b1e69.png",
+      "pngSha256": "3d3deac744114267e1df09028f1147e82957fc5704e268d4080de6606d5eae7e",
+      "width": 58,
+      "height": 58,
+      "format": 4,
+      "stream": {
+        "key": "8f4f5275fd23c41a",
+        "sha256": "e1d4188614c843f802cac6c6e35fac313eb833b571971d6f123372e6c892d213",
+        "offset": 0,
+        "size": 13456,
+        "reconstructionDirectory": "volume-0"
+      }
+    },
+    {
+      "source": {
+        "fileKey": "5ece83768ccfbf9d",
+        "pathId": "2166697476289571069",
+        "sha256": "ca12def6a946c169a795cee17c7370b5c21ccdf95d541d39fc6b347f14a460cf"
+      },
+      "name": "Img_PhotoIcon2",
+      "url": "/assets/native/results-layout/Img_PhotoIcon2-5ece83768ccfbf9d.png",
+      "pngSha256": "500c059cdc847815cdf042a624601b7922bae75a2950c753bc41ce80caf413cc",
+      "width": 28,
+      "height": 28,
+      "format": 47,
+      "stream": {
+        "key": "e14740b293927144",
+        "sha256": "c284369d0859cd45523ee839dbf1aa00db6d82e1fae60a68b022fae6aa0212fd",
+        "offset": 0,
+        "size": 784,
+        "reconstructionDirectory": "volume-0"
+      }
+    },
+    {
+      "source": {
+        "fileKey": "033ac844b176d159",
+        "pathId": "1285915011633491422",
+        "sha256": "fec3f032d6a8fa03f95ea5ccd7a0ebd1051d06e9715a690cc244aeb161de5231"
+      },
+      "name": "Common_Btn_JiaHaoYou",
+      "url": "/assets/native/results-layout/Common_Btn_JiaHaoYou-033ac844b176d159.png",
+      "pngSha256": "b1e1a748463354462495d1a3e83079a6717d2a8a8f9e33daf432b88e1f8edfa6",
+      "width": 58,
+      "height": 58,
+      "format": 4,
+      "stream": {
+        "key": "5dbc6c3aefd31b69",
+        "sha256": "0acba8581eb8efcdc9cadc26661ccfdc4e66850c89f3d76ba5efd3be5673d94c",
+        "offset": 0,
+        "size": 13456,
+        "reconstructionDirectory": "volume-0"
+      }
+    },
+    {
+      "source": {
+        "fileKey": "f2506056e0811fbb",
+        "pathId": "700930957809978430",
+        "sha256": "43fd87ca6f16cc8edfadb8224872b95db86a1e3c4620d01083310687c7edf2c7"
+      },
+      "name": "BattleSettle_Btn_NoTongDui",
+      "url": "/assets/native/results-layout/BattleSettle_Btn_NoTongDui-f2506056e0811fbb.png",
+      "pngSha256": "79357f27ae5f6a24751a2dbbf7a71366aa8a5791b988ca398821e64b225b0bd8",
+      "width": 58,
+      "height": 58,
+      "format": 4,
+      "stream": {
+        "key": "8e5d463b1cf8f9dd",
+        "sha256": "be2f7ab48e532d557ed715d58308922fa6606cc6dd5abdb84f2ab31c833ae46f",
+        "offset": 0,
+        "size": 13456,
+        "reconstructionDirectory": "volume-0"
+      }
+    },
+    {
+      "source": {
+        "fileKey": "66fb987ef4af8479",
+        "pathId": "-4300061865266369675",
+        "sha256": "effb5a896781333e28ef3c8e0f9fca51c85ae966ac89e0dd082515eeb94a0f3c"
+      },
+      "name": "Battle_TopShowBg",
+      "url": "/assets/native/results-layout/Battle_TopShowBg-66fb987ef4af8479.png",
+      "pngSha256": "355e7c2499dd24797af7ddcda7fde65918d3378ec28bc43299195784939e3021",
+      "width": 1660,
+      "height": 36,
+      "format": 47,
+      "stream": {
+        "key": "8ce009615ebc2589",
+        "sha256": "27b0dab91ec787fe1852ec4ce6948095312f5de7935d4815227f1787b96aaa67",
+        "offset": 0,
+        "size": 59760,
+        "reconstructionDirectory": "volume-0"
+      }
+    },
+    {
+      "source": {
+        "fileKey": "2b077958192975ff",
+        "pathId": "6773772295040010244",
+        "sha256": "9fe32c29812168957efc163ae7ab540276f277e48e56f2c8ebe3cf45af7f0b4c"
+      },
+      "name": "BattleSettle_Bg_ListMenuRed_02",
+      "url": "/assets/native/results-layout/BattleSettle_Bg_ListMenuRed_02-2b077958192975ff.png",
+      "pngSha256": "8b260f10a0a6070c996cc5a733ab7864707b5e3964a27d1bc1097425a6674e1b",
+      "width": 690,
+      "height": 38,
+      "format": 50,
+      "stream": {
+        "key": "809c78a5d218ce11",
+        "sha256": "2599ed9e5b7d09a327b1d9ec8f5057ff6ab46ebdb034f0301eabaead15989e9f",
+        "offset": 0,
+        "size": 12880,
+        "reconstructionDirectory": "volume-0"
+      }
+    }
+  ],
+  "errors": []
+}

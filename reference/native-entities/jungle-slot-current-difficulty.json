@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "authority": "Whole original descriptor/current-context raw getters with prepared raw table lookup; no actual selected provider/type/current monster claim.",
+  "fixtures": [
+    {
+      "cfgId": 266010,
+      "actorMetaDifficultyByte": 2,
+      "currentDifficulty": 1,
+      "rowPresent": true,
+      "lookupKeys": [
+        "0x40f1a00000001"
+      ],
+      "descriptor": [
+        0,
+        0,
+        600610,
+        50028,
+        0
+      ],
+      "accepted": true,
+      "levelReferenceCount": 5
+    },
+    {
+      "cfgId": 266010,
+      "actorMetaDifficultyByte": 2,
+      "currentDifficulty": 5,
+      "rowPresent": true,
+      "lookupKeys": [
+        "0x40f1a00000005"
+      ],
+      "descriptor": [
+        0,
+        0,
+        600610,
+        50028,
+        0
+      ],
+      "accepted": true,
+      "levelReferenceCount": 5
+    },
+    {
+      "cfgId": 266010,
+      "actorMetaDifficultyByte": 2,
+      "currentDifficulty": 5,
+      "rowPresent": false,
+      "lookupKeys": [
+        "0x40f1a00000005"
+      ],
+      "descriptor": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "accepted": false,
+      "levelReferenceCount": 5
+    },
+    {
+      "cfgId": 266010,
+      "actorMetaDifficultyByte": 2,
+      "currentDifficulty": 0,
+      "rowPresent": false,
+      "lookupKeys": [
+        "0x40f1a00000000"
+      ],
+      "descriptor": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "accepted": false,
+      "levelReferenceCount": 5
+    },
+    {
+      "cfgId": 266010,
+      "actorMetaDifficultyByte": 2,
+      "currentDifficulty": -1,
+      "rowPresent": false,
+      "lookupKeys": [
+        "0x40f19ffffffff"
+      ],
+      "descriptor": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "accepted": false,
+      "levelReferenceCount": 5
+    }
+  ],
+  "code": [
+    {
+      "rva": "0x2a1cd10",
+      "length": 112,
+      "bytesHex": "fe0f1ef8f44f01a9280901d07f7c00a97f1000b9f30303aa200040b9f403022a08b544f900013fd69f2600710c010054e00000b40948348b284540b9680a00b9296d40b9690e00b90200001468264129f44f41a91f010071e8d79f1a3f010071e9079f1a0001092afe0742f8c0035fd6",
+      "sha256": "c4781e2da954d13639241d2f34159b25cd95c33124acf16a0303768d8ef32f4c"
+    },
+    {
+      "rva": "0x37951a8",
+      "length": 180,
+      "bytesHex": "ff0301d1fe1300f9f44f03a9c99000d00800eed2f403002a29f947f9290140f9290140f9ff2301a928211091330142f9099d00d00001c03df30700f9297d40f9e003813c680a40b908050011680a00b9e00313aa20013fd6689d00b0014c40b908b144f9e003142a00013fd6680e40b9f40300aae91340b91f01096b21010054680a40b908050071680a00b9a1000054680240f9080940f9e00313aa00013fd6e00314aafe1340f9f44f43a9ff030191c0035fd6",
+      "sha256": "0e6593e0853bbbc65496022c1c5d9d0bd9cff5c526efc12fdb414329850dcf70"
+    },
+    {
+      "rva": "0x379513c",
+      "length": 108,
+      "bytesHex": "ff8300d1fe4f01a9f303002a41010035c89000d0099d00d008f947f9080140f9080140f9000142f9287d40f900013fd6014c40b9c89000f009a200b06a7e60d34ac1218be1230091080540f9ea0700f9080140f9000940f9284542f900013fd6fe4f41a9ff830091c0035fd6",
+      "sha256": "a10e650df2db2da27ecf769885fb8071eb6a24e17c7e9233bd5b93e2455724c1"
+    },
+    {
+      "rva": "0x36a53d0",
+      "length": 8,
+      "bytesHex": "00400091c0035fd6",
+      "sha256": "d60c548e22f29b67a32d78da1ca68084585d4bea1d736e16b6ce6a98526be6c7"
+    }
+  ],
+  "slots": [
+    {
+      "rva": "0x4b42968",
+      "originalTargetRva": "0x37951a8"
+    },
+    {
+      "rva": "0x4b42960",
+      "originalTargetRva": "0x379513c"
+    },
+    {
+      "rva": "0x4b370f8",
+      "originalTargetRva": "0x36a53d0"
+    },
+    {
+      "rva": "0x4bd6488",
+      "originalTargetRva": "0x409dcc0"
+    }
+  ],
+  "contract": {
+    "currentDifficulty": "37951a8 loads source context4C through36a53d0, always passes it to379513c; zero rereads context without falling back1.",
+    "actorMetaDifficulty": "Not read by this descriptor/getter route.",
+    "key": "uint64((uint32(cfgId)<<32)+int32(currentDifficulty)); ADD signed extended, not bitwise OR.",
+    "missing": "One prepared table lookup; null produces zero descriptor, no retry1.",
+    "contrast": "Static builder2a1c060+wrapper3795274 uses ActorMeta byte2C and explicit missing-row retry1. It must not substitute for this slot path."
+  },
+  "limits": [
+    "Actual original ActorType/provider selection into2a1cd10 and actual current context remain providers.",
+    "Raw table4bd6488 lookup is recorded/prepared; table access/overrides/default source row selection are not executed here.",
+    "No context installation, event clock or AGE activation is inferred from a descriptor."
+  ]
+}

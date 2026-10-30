@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "supersedesRuntimeUniformShape": {
+    "url": "/reference/native-entities/jungle-effect-materials.json",
+    "sha256": "618a4483115db5420af27486e35e63b3bab85e634284b343d244725c71bde548"
+  },
+  "sourceDeclaration": "uniform mediump vec4 hlslcc_mtx4x4g_ColorMatrix[4];",
+  "runtimeShape": "Float32Array16, four contiguous source vec4 columns; optional color transfer disabled by element15=0.",
+  "audit": "Previous Matrix4 object passed GLSL compilation but failed Three PureArrayUniform flatten/upload. Source data, formula, sealed assets and previous proof unchanged.",
+  "implementation": [
+    {
+      "path": "src/native-jungle-effects.ts",
+      "sha256": "aaf9715311292532d263a52d912f726b2ca43771ccdeca7433fb5a714be6147d"
+    }
+  ]
+}
