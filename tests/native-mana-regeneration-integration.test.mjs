@@ -1,3 +1,4 @@
+import {HERO_COOLDOWN_STAGE} from './helpers/hero-cooldown-stage.mjs';
 import {SKILL_CDR_STAGE} from './helpers/skill-cdr-stage.mjs';
 import {FLASH_STAGE} from './helpers/flash-stage.mjs';
 import {RECALL_STAGE} from './helpers/recall-stage.mjs';
@@ -18,16 +19,17 @@ const raw=await readFile(path),p=JSON.parse(raw);
 const recall=JSON.parse(await readFile(RECALL_STAGE.proofPath));
 const flash=JSON.parse(await readFile(FLASH_STAGE.proofPath));
 const cdr=JSON.parse(await readFile(SKILL_CDR_STAGE.proofPath));
+const cooldown=JSON.parse(await readFile(HERO_COOLDOWN_STAGE.proofPath));
 const recovery=JSON.parse(await readFile(RECOVERY_STAGE.proofPath));
 test('mana successor preserves the exact jungle attack predecessor and authenticates current Game and source proof',async()=>{
  assert.equal(sha(raw),digest);assert.equal(p.supersessions.length,1);
  for(const row of [...p.dependencies,...p.implementation,p.generator,p.historicalSourceSnapshot]){
-  if(row.path==='src/game.ts')await assertImplementationSupersessions({proofPath:path,proofSha256:digest,collection:'implementation',row,stages:[RECOVERY_STAGE,RECALL_STAGE,FLASH_STAGE,SKILL_CDR_STAGE]});
+  if(row.path==='src/game.ts')await assertImplementationSupersessions({proofPath:path,proofSha256:digest,collection:'implementation',row,stages:[RECOVERY_STAGE,RECALL_STAGE,FLASH_STAGE,SKILL_CDR_STAGE,HERO_COOLDOWN_STAGE]});
   else assert.equal(sha(await readFile(row.path)),row.sha256,row.path);
  }
  const chain=p.supersessions[0],h=chain.historical[0],old=JSON.parse(await readFile(h.proofPath));
  const row=old.implementation.find(r=>r.path==='src/game.ts');
- assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:[{proofPath:path,proofSha256:digest},RECOVERY_STAGE,RECALL_STAGE,FLASH_STAGE,SKILL_CDR_STAGE]}),cdr.implementation.find(r=>r.role==='game'));
+ assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:[{proofPath:path,proofSha256:digest},RECOVERY_STAGE,RECALL_STAGE,FLASH_STAGE,SKILL_CDR_STAGE,HERO_COOLDOWN_STAGE]}),cooldown.implementation.find(r=>r.role==='game'));
  assert.equal(sha(gunzipSync(await readFile(p.historicalSourceSnapshot.path))),row.sha256);
  assert.equal(sha(await readFile('tests/helpers/integration-chain.mjs')),'561bb028481fdbfd788cd4d0d7eda3319539194a92361e4c61e720b4daa271f1');
 });

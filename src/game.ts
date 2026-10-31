@@ -16,9 +16,9 @@ import { createNativeAngelaRepeatState, admitNativeAngelaRepeatContext, consumeN
 import { nativeSkillEnergyCost } from './native-skill-energy';
 import {nativeSkillRankCooldownMs} from './native-skill-rank-cooldown';
 import {nativeOrdinaryEquipmentCdrPropertyPrepared,nativeSkillOwnerCooldownPrepared} from './native-skill-cdr';
+import {BrowserHeroCooldowns} from './browser-hero-cooldowns';
 import {BROWSER_SKILL_CDR_PROFILE} from './browser-skill-cdr-profile';
 import {nativeArthurU1DefaultCdStartRequestPrepared} from './native-arthur-u1-cd-trigger';
-import {nativeArthurCdStartArithmeticPrepared} from './native-arthur-cd-start-arithmetic';
 import {nativeArthurSharedFreshActionRegistrationPrepared,nativeArthurOrdinaryBuffStartupPrepared} from './native-arthur-cross-family-order';
 import {nativeArthurUltimateRequestKindPrepared,nativeArthurUltimateOrdinaryTargetEligiblePrepared,nativeArthurUltimateRangeOriginPrepared,nativeArthurUltimateTargetWithinRangePrepared,NATIVE_ARTHUR_ULTIMATE_TARGETING_CONFIG} from './native-arthur-ultimate-targeting';
 import {nativeArthurUltimateConfiguredSphereTargetRadiusPrepared} from './native-arthur-ultimate-target-radius';
@@ -458,6 +458,10 @@ export class Game {
   private flashAction=new BrowserFlash<BrowserFlashMove>(BROWSER_FLASH_PROFILE);
   private flashDiagnostics={positionRequests:0,unsupported:0,lastUnsupported:null as string|null};
   private flashPositionCache:{raw:NativeRawInt3;proxy:Point;elevation:number}|null=null;
+  private heroCooldowns=new WeakMap<Unit,BrowserHeroCooldowns>();
+  private heroCooldownViews=new WeakMap<Unit,readonly number[]>();
+  private equipmentCooldownExtra54=new WeakMap<Unit,number>();
+  private equipmentCooldownDiagnostics={writes:0,latest:[] as {extra54:number;total:number;cachesMs:number[]}[]};
   private terrain: HTMLCanvasElement | null = null;
   private skillPreview: { index: number; target: Point; guideRadiusWorld?:number;effectRadiiWorld?:readonly number[] } | null = null;
   private monsterRespawns: { unit: Unit; remaining: number }[] = [];
@@ -499,6 +503,7 @@ export class Game {
     if(unit.heroId||this.structureSourceConfig(unit)){this.basicCooldowns.set(unit,nativeInitialBasicCooldownState(true,true));unit.attackTimer=options.attackTimer??0;}
     this.units.push(unit);
     this.jungleActorLives.set(unit,1);
+    if(unit.heroId)this.heroCooldownManager(unit);
     return unit;
   }
 
@@ -740,7 +745,7 @@ export class Game {
 
   previewSkill(index: number | null, direction?: Point) {
     if (index === null) { this.skillPreview = null; return false; }
-    if (this.paused || this.player.dead || ![0, 1, 2].includes(index) || !this.player.skillRanks[index] || this.player.cooldowns[index] > 0) return false;
+    if (this.paused || this.player.dead || ![0, 1, 2].includes(index) || !this.player.skillRanks[index] || !this.heroCooldownReady(this.player,index)) return false;
     const vector = direction ?? normalize(this.input.aim);
     const strength=clamp(Math.hypot(vector.x,vector.y),.15,1);
     const aim = normalize(vector);
@@ -785,6 +790,7 @@ export class Game {
   upgradeSkill(index: number) {
     if (this.paused || this.result || !this.canUpgradeSkill(index)) return false;
     this.player.skillRanks[index]++; this.player.skillPoints--;
+    this.refreshHeroCooldownCaches(this.player);
     return true;
   }
 
@@ -806,6 +812,8 @@ export class Game {
     unit.attack += sign * item.attack; unit.power += sign * item.power; unit.armor += sign * item.armor; unit.magicArmor += sign * item.magicArmor;
     unit.itemMoveSpeedBasisRaw = (unit.itemMoveSpeedBasisRaw + sign * item.moveSpeedBasisRaw) | 0;
     unit.itemAttackSpeedRaw=(unit.itemAttackSpeedRaw+sign*item.native.raw.dwAttackSpeed)|0;
+    const cooldownDelta=sign*item.native.raw.dwCDReduce;
+    if(cooldownDelta!==0)this.changeEquipmentCooldownProperty(unit,cooldownDelta);
     unit.maxHp += health; unit.maxMana += mana;
     return { health, mana };
   }
@@ -851,6 +859,7 @@ export class Game {
     const quote = this.getEquipmentQuote(id), item = getEquipment(id);
     if (!item || !quote.canBuy) return false;
     this.assertInventoryInstanceHistory();
+    this.prepareEquipmentCooldownTransaction(this.player);
     const consumed = new Set(quote.consumedIndices);
     // Normal native purchase removes each reserved ingredient (including its
     // synchronous pool rounding) before adding the resulting item.
@@ -866,7 +875,6 @@ export class Game {
     this.player.inventoryInstances.push({ key: instanceKey, itemId: id });
     const added = this.changeEquipmentBasis(id, 1); this.applyEquipmentPools(added.health, added.mana);
     this.addBootMovementEffect(id, instanceKey);
-    this.refreshEquipmentCooldownProperty(this.player);
     this.announcement = { text: item.name.toUpperCase(), subtext: item.description, life: 1.7 };
     return true;
   }
@@ -875,19 +883,83 @@ export class Game {
     if (this.result || !Number.isInteger(index)) return false;
     const id = this.player.inventory[index], item = getEquipment(id); if (!item) return false;
     this.assertInventoryInstanceHistory();
+    this.prepareEquipmentCooldownTransaction(this.player);
     const delta = this.changeEquipmentBasis(id, -1); this.applyEquipmentPools(delta.health, delta.mana);
     this.removeBootMovementEffect(this.player.inventoryInstances[index].key);
     this.player.inventory.splice(index, 1); this.player.inventoryInstances.splice(index, 1); this.player.gold += item.salePrice;
-    this.refreshEquipmentCooldownProperty(this.player);
     return true;
   }
 
-  private refreshEquipmentCooldownProperty(unit:Unit){
-    const extra54=unit.inventory.reduce((sum,id)=>(sum+(getEquipment(id)?.native.raw.dwCDReduce??0))|0,0);
+  private prepareEquipmentCooldownTransaction(unit:Unit){
+    this.equipmentCooldownExtra54.set(unit,unit.inventory.reduce((sum,id)=>(sum+(getEquipment(id)?.native.raw.dwCDReduce??0))|0,0));
+    this.equipmentCooldownDiagnostics.latest=[];
+  }
+
+  private changeEquipmentCooldownProperty(unit:Unit,delta:number){
+    const previous=this.equipmentCooldownExtra54.get(unit)??unit.inventory.reduce((sum,id)=>(sum+(getEquipment(id)?.native.raw.dwCDReduce??0))|0,0);
+    const extra54=(previous+delta)|0;this.equipmentCooldownExtra54.set(unit,extra54);
     const value=nativeOrdinaryEquipmentCdrPropertyPrepared({extra54,upper6c:BROWSER_SKILL_CDR_PROFILE.upper6c,lower70:BROWSER_SKILL_CDR_PROFILE.lower70,
       upperExtra74:BROWSER_SKILL_CDR_PROFILE.upperExtra74},{actualProperty19NoCallbackOrOverrides:true,otherAccumulatorsNeutral:true,
       selectedPolicyBoundsResolved:true,conversionKeyMissResolved:true});
     unit.haste=value/10000;
+    const slots=this.refreshHeroCooldownCaches(unit);
+    this.equipmentCooldownDiagnostics.writes++;
+    this.equipmentCooldownDiagnostics.latest.push({extra54,total:value,cachesMs:slots?[0,1,2].map(i=>slots.state(i as 0|1|2).cachedCalculatedMs):[]});
+  }
+
+  private heroCooldownManager(unit:Unit){
+    if(!unit.heroId)return;
+    let slots=this.heroCooldowns.get(unit);
+    if(!slots){
+      const ids=getHero(unit.heroId).skills.map(s=>s.nativeSkillId!) as [number,number,number];
+      slots=new BrowserHeroCooldowns(ids,ids.map((id,i)=>this.configuredSkillCooldownMs(unit,id,i+1)) as [number,number,number]);
+      this.heroCooldowns.set(unit,slots);this.heroCooldownViews.set(unit,[0,0,0]);
+    }
+    // The legacy seconds array is a presentation mirror. An external edit is
+    // an explicit browser fixture/restoration request, preserving total/cache
+    // and pending ownership. Normal Game transitions use the native state.
+    const mirror=this.heroCooldownViews.get(unit)!;
+    for(const i of [0,1,2] as const)if(unit.cooldowns[i]!==mirror[i]){
+      const value=unit.cooldowns[i];if(!Number.isFinite(value)||value<0)throw new RangeError('Prepared nonnegative cooldown seconds required');
+      const before=slots.state(i),remainingMs=Math.trunc(value*1000);
+      slots.installPreparedState(i,{...before,remainingMs,ready:remainingMs===0},true);
+    }
+    this.publishHeroCooldownView(unit,slots);return slots;
+  }
+
+  private publishHeroCooldownView(unit:Unit,slots:BrowserHeroCooldowns){
+    unit.cooldowns=([0,1,2] as const).map(i=>slots.state(i).remainingMs/1000);
+    this.heroCooldownViews.set(unit,[...unit.cooldowns]);
+  }
+
+  private refreshHeroCooldownCaches(unit:Unit){
+    const slots=this.heroCooldownManager(unit);if(!slots||!unit.heroId)return;
+    for(const i of [0,1,2] as const)slots.refreshCalculatedCache(i,this.configuredSkillCooldownMs(unit,getHero(unit.heroId).skills[i].nativeSkillId!,i+1));
+    return slots;
+  }
+
+  private heroCooldownReady(unit:Unit,index:number){
+    if(index!==0&&index!==1&&index!==2)return false;
+    return this.heroCooldownManager(unit)?.canCast(index)??unit.cooldowns[index]<=0;
+  }
+
+  private startHeroCooldown(unit:Unit,index:0|1|2,request={ratio:0,elapsed:0,override:0}){
+    const slots=this.refreshHeroCooldownCaches(unit);if(!slots)return;
+    slots.startFromSourceRequest(index,request);this.publishHeroCooldownView(unit,slots);
+  }
+
+  private advanceHeroCooldownActions(deltaMs:number){
+    for(const unit of this.units){const slots=this.refreshHeroCooldownCaches(unit);if(!slots)continue;
+      slots.advanceActions(deltaMs,life=>!unit.dead&&life===this.jungleLifeId(unit));this.publishHeroCooldownView(unit,slots);
+    }
+  }
+
+  private advanceHeroCooldownActor(unit:Unit,deltaMs:number){
+    const slots=this.heroCooldownManager(unit);if(!slots)return;
+    // Existing Game supplies the admitted integer Actor delta. No supported
+    // effect currently installs CD pause bits or an independent CD rate.
+    const clock={flag10:0,flag11:0,rateCount:0,rateValue:10000};
+    slots.advanceActors(deltaMs,[clock,clock,clock]);this.publishHeroCooldownView(unit,slots);
   }
 
   private configuredSkillCooldownMs(unit:Unit,skillId:number,slotIndex:number){
@@ -1200,7 +1272,7 @@ export class Game {
       if(level===unit.level){this.heroXp.capRefreshes++;continue;}
       const previousLevel=unit.level;unit.level=level;this.heroXp.levelChanges++;
       unit.skillPoints++;
-      if (!unit.player) { const index = unit.level >= 4 && unit.skillRanks[2] < Math.floor(unit.level / 4) ? 2 : unit.skillRanks[1] <= unit.skillRanks[0] ? 1 : 0; unit.skillRanks[index]++; unit.skillPoints--; }
+      if (!unit.player) { const index = unit.level >= 4 && unit.skillRanks[2] < Math.floor(unit.level / 4) ? 2 : unit.skillRanks[1] <= unit.skillRanks[0] ? 1 : 0; unit.skillRanks[index]++; unit.skillPoints--; this.refreshHeroCooldownCaches(unit); }
       const before = getHeroLevelBaseline(unit.heroId, previousLevel), after = getHeroLevelBaseline(unit.heroId, unit.level);
       const oldMaxHp = unit.maxHp, oldMaxMana = unit.maxMana;
       unit.maxHp += after.health - before.health;
@@ -1812,7 +1884,7 @@ export class Game {
   private houYiBurstAccepted=new Map<number,Set<number>>();
   private houYiUltimateHost(deltaMs=0):BrowserHouYi16930RuntimeHost{
     return{
-      sourceState:id=>{const unit=this.units.find(u=>u.id===id);return unit?{alive:!unit.dead,slotReady:unit.cooldowns[2]<=0}:undefined;},
+      sourceState:id=>{const unit=this.units.find(u=>u.id===id);return unit?{alive:!unit.dead,slotReady:this.heroCooldownReady(unit,2)}:undefined;},
       provider:cast=>this.houYiUltimateProvider(cast),
       receiverFrame:{resolveActor:id=>{const unit=this.units.find(u=>u.id===id),actor=this.arthurMarkActor(id);if(!unit||!actor)return;
         return{alive:!unit.dead,category:actor.category,sourceSlot3RawRank:unit.skillRanks[2],slot36PlusOne:false,
@@ -1822,8 +1894,7 @@ export class Game {
       rootStep:(cast,step)=>{
         const unit=this.units.find(u=>u.id===cast.sourceId);if(!unit)return;
         if(step.firstPositive){unit.basicAnimation=cast.root.animation;unit.animationName='Spell3';unit.animationSequence++;}
-        if(step.cdRequest){const cache=this.configuredSkillCooldownMs(unit,16930,3);
-          unit.cooldowns[2]=nativeArthurCdStartArithmeticPrepared({cache,ratio:step.cdRequest.ratioW2,elapsed:step.cdRequest.elapsedW3,override:step.cdRequest.overrideW4}).remaining/1000;this.houYiUltimateDiagnostics.cooldownStarts++;}
+        if(step.cdRequest){this.startHeroCooldown(unit,2,{ratio:step.cdRequest.ratioW2,elapsed:step.cdRequest.elapsedW3,override:step.cdRequest.overrideW4});this.houYiUltimateDiagnostics.cooldownStarts++;}
         if(step.releaseRequested)this.houYiUltimateDiagnostics.releases++;
         this.houYiUltimateDiagnostics.rootPolicyRequests+=step.requests.filter(r=>(r.operation==='enter'||r.operation==='tick')&&[0,1,4,5,13].includes(r.track)).length;
       },
@@ -2007,10 +2078,8 @@ export class Game {
         // supplies the configured ordinary owner/property19 integer cache;
         // other actor/cache hooks and early-stop refund remain separate.
         const request=nativeArthurU1DefaultCdStartRequestPrepared({contextSlotC8:3,
-          contextGenerationValid:true,slotGenerationValid:true,slotReady:source.cooldowns[2]<=0},true)!;
-        const cache=this.configuredSkillCooldownMs(source,16630,3);
-        const cd=nativeArthurCdStartArithmeticPrepared({cache,ratio:request.ratioW2,elapsed:request.elapsedW3,override:request.overrideW4});
-        source.cooldowns[request.slotIndex-1]=cd.remaining/1000;this.arthurUltimateDiagnostics.cooldownStarts++;
+          contextGenerationValid:true,slotGenerationValid:true,slotReady:this.heroCooldownReady(source,2)},true)!;
+        this.startHeroCooldown(source,2,{ratio:request.ratioW2,elapsed:request.elapsedW3,override:request.overrideW4});this.arthurUltimateDiagnostics.cooldownStarts++;
       }
       if(!root.motionUnsupported){
         const motion=root.motion.advance(root.rootMs,this.arthurUltimateRawPosition(source),target&&!target.dead?this.arthurUltimateRawPosition(target):null);
@@ -2821,7 +2890,7 @@ export class Game {
       }
       if (this.basicSearchContains(unit,nearby) && this.basicCooldownReady(unit)) this.basicAttack(unit, nearby);
       if (unit.kind === 'hero' && Math.random() < dt * 0.24) {
-        const skill = unit.cooldowns.findIndex((cooldown, index) => cooldown <= 0 && unit.skillRanks[index] > 0 && unit.mana >= nativeSkillEnergyCost(getHero(unit.heroId!).skills[index].nativeSkillId!, unit.skillRanks[index], unit.maxMana > 0));
+        const skill = unit.cooldowns.findIndex((_, index) => this.heroCooldownReady(unit,index) && unit.skillRanks[index] > 0 && unit.mana >= nativeSkillEnergyCost(getHero(unit.heroId!).skills[index].nativeSkillId!, unit.skillRanks[index], unit.maxMana > 0));
         if (skill >= 0) this.castSkillFor(unit, skill, nearby.pos);
       }
     } else if (unit.kind === 'hero' || unit.kind === 'minion') this.followLane(unit, deltaMs);
@@ -2900,7 +2969,7 @@ export class Game {
   }
 
   private castSkillFor(unit: Unit, index: number, target: Point): boolean {
-    if (!unit.heroId || unit.dead || this.isStunned(unit) || this.isSkillSilenced(unit) || unit.cooldowns[index] > 0 || !unit.skillRanks[index]) return false;
+    if (!unit.heroId || unit.dead || this.isStunned(unit) || this.isSkillSilenced(unit) || !this.heroCooldownReady(unit,index) || !unit.skillRanks[index]) return false;
     if (unit.channel > 0 || this.arthurUltimateInputBlocked(unit)||this.houYiUltimate.inputBlocked(unit.id)) return false;
     const skill = getHero(unit.heroId).skills[index];
     if(skill.kind==='afterglow')target=this.preparedAfterglowTarget(unit,target);
@@ -2918,11 +2987,13 @@ export class Game {
       unit.animationName = unit.heroId === 'angela' && index === 2 ? 'Spell3_1' : `Spell${index + 1}`; unit.animationSequence++;
     }
     if(skill.kind!=='whirling-strike'&&distance(target,unit.pos)>1e-9)unit.heading = Math.atan2(target.y - unit.pos.y, target.x - unit.pos.x);
-    // Configured raw rank and ordinary property19 feed native integer CD.
-    // Other actor modifiers, hooks, cache refresh and reset timing remain
-    // separate; a configured scalar is not a live ready/cache observation.
+    // Six ordinary roots request their default CD at first positive Action.
+    // Arthur/HouYi R keep their recovered root producers. Angela R retains
+    // its existing browser start policy until its queued-stop lifecycle lands.
     unit.mana -= energyCost;
-    if(skill.kind!=='excalibur'&&skill.kind!=='burning-sun-arrow')unit.cooldowns[index] = this.configuredSkillCooldownMs(unit,skill.nativeSkillId!,index+1)/1000;
+    const slots=this.refreshHeroCooldownCaches(unit)!;
+    if(index===0||index===1){if(!slots.acceptOrdinaryRoot(index,this.jungleLifeId(unit)))throw new Error('Accepted ordinary root lost cooldown ownership');}
+    else if(skill.kind!=='excalibur'&&skill.kind!=='burning-sun-arrow')this.startHeroCooldown(unit,2);
     for (let i = 0; i < 10; i++) this.spawnParticle(unit.pos, getHero(unit.heroId).color, 110);
     return true;
   }
@@ -3050,6 +3121,7 @@ export class Game {
   }
 
   private updateProjectiles(dt: number,integerDeltaMs=Math.trunc(dt*1000)) {
+    this.advanceHeroCooldownActions(integerDeltaMs);
     this.houYiUltimate.advanceActions(integerDeltaMs,this.houYiUltimateHost(integerDeltaMs));
     const activeSun=new Set(this.houYiUltimate.snapshots().map(c=>c.castId));for(const id of this.houYiBurstAccepted.keys())if(!activeSun.has(id))this.houYiBurstAccepted.delete(id);
     // Non-immediate ultimate children use the old snapshot before this pass's
@@ -3517,7 +3589,7 @@ export class Game {
       // not bound. Source expiry zeros layers and retains the mark object.
       for (const [id, burn] of Object.entries(unit.burns)) unit.burns[Number(id)]=advanceNativeAngelaMark(burn,waveDelta);
 
-      unit.cooldowns = unit.cooldowns.map((cooldown) => Math.max(0, cooldown - dt));
+      this.advanceHeroCooldownActor(unit,waveDelta);
       this.advanceHeroRegeneration(unit,waveDelta);
       this.advanceManaRegeneration(unit,waveDelta);
       if (unit.dead) {
@@ -3592,6 +3664,8 @@ export class Game {
         damageClearPolicy:'accepted-ordinary-hurt;packet13bfalse;valid-source-Unit;before-shield' as const},
       flash:{...this.flashAction.inspect(),...this.flashDiagnostics,skillId:BROWSER_FLASH_PROFILE.skillId,
         profile:'browser-selected-slot6-neutral-CD-frozen-frame0-ordinary-zero-offset' as const},
+      heroCooldowns:{player:this.heroCooldowns.get(this.player)?.inspect(),equipmentProperty19:{...this.equipmentCooldownDiagnostics,latest:this.equipmentCooldownDiagnostics.latest.map(r=>({...r,cachesMs:[...r.cachesMs]}))},
+        policy:'six-QE-first-positive-Action;integer-Actor;neutral-CD-flags-rate;AngelaR-existing-start-policy' as const},
       frame:{logicFrames:this.nativeLogicFrames,actorFrames:this.nativeActorFrames,lastDeltaMs:this.nativeLastDeltaMs,pendingActorMs:this.nativePendingActorMs},
       jungle:this.jungleCamps.snapshot(),
       jungleAttacks:{...this.jungleAttackDiagnostics,...this.jungleCombat.inspect(),policy:BROWSER_JUNGLE_GAMEPLAY_POLICY,

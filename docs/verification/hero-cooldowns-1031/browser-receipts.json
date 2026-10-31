@@ -1,0 +1,302 @@
+{
+  "scope": "Prepared actual Game scene; manual independent Action and cooldown Actor controls, UI input through CUA only",
+  "receipts": [
+    {
+      "label": "Angela pending Q after duplicate and zero Action",
+      "hero": "angela",
+      "inventory": [],
+      "property19Basis": 0,
+      "ranks": [
+        1,
+        1,
+        1
+      ],
+      "mana": 9960,
+      "cooldownSeconds": [
+        0,
+        0,
+        0
+      ],
+      "player": {
+        "slots": [
+          {
+            "remainingMs": 0,
+            "totalMs": 0,
+            "cachedCalculatedMs": 5000,
+            "ready": true
+          },
+          {
+            "remainingMs": 0,
+            "totalMs": 0,
+            "cachedCalculatedMs": 10000,
+            "ready": true
+          },
+          {
+            "remainingMs": 0,
+            "totalMs": 0,
+            "cachedCalculatedMs": 25000,
+            "ready": true
+          }
+        ],
+        "pendingOwners": [
+          "21@1",
+          null,
+          null
+        ],
+        "ordinaryAccepted": 1,
+        "starts": 0,
+        "cancelledPending": 0,
+        "cacheChanges": 0,
+        "actorTicks": 0,
+        "readyCallbacks": 0
+      },
+      "equipmentProperty19": {
+        "writes": 0,
+        "latest": []
+      },
+      "policy": "six-QE-first-positive-Action;integer-Actor;neutral-CD-flags-rate;AngelaR-existing-start-policy"
+    },
+    {
+      "label": "Angela running Q after Codex",
+      "hero": "angela",
+      "inventory": [
+        "1214"
+      ],
+      "property19Basis": 750,
+      "ranks": [
+        1,
+        1,
+        1
+      ],
+      "mana": 9960,
+      "cooldownSeconds": [
+        4.934,
+        0,
+        0
+      ],
+      "player": {
+        "slots": [
+          {
+            "remainingMs": 4934,
+            "totalMs": 5000,
+            "cachedCalculatedMs": 4625,
+            "ready": false
+          },
+          {
+            "remainingMs": 0,
+            "totalMs": 0,
+            "cachedCalculatedMs": 9250,
+            "ready": true
+          },
+          {
+            "remainingMs": 0,
+            "totalMs": 0,
+            "cachedCalculatedMs": 23125,
+            "ready": true
+          }
+        ],
+        "pendingOwners": [
+          null,
+          null,
+          null
+        ],
+        "ordinaryAccepted": 1,
+        "starts": 1,
+        "cancelledPending": 0,
+        "cacheChanges": 3,
+        "actorTicks": 1,
+        "readyCallbacks": 0
+      },
+      "equipmentProperty19": {
+        "writes": 1,
+        "latest": [
+          {
+            "extra54": 750,
+            "total": 750,
+            "cachesMs": [
+              4625,
+              9250,
+              23125
+            ]
+          }
+        ]
+      },
+      "policy": "six-QE-first-positive-Action;integer-Actor;neutral-CD-flags-rate;AngelaR-existing-start-policy"
+    },
+    {
+      "label": "Angela running Q after sale and rank upgrade",
+      "hero": "angela",
+      "inventory": [],
+      "property19Basis": 0,
+      "ranks": [
+        2,
+        1,
+        1
+      ],
+      "mana": 9960,
+      "cooldownSeconds": [
+        4.934,
+        0,
+        0
+      ],
+      "player": {
+        "slots": [
+          {
+            "remainingMs": 4934,
+            "totalMs": 5000,
+            "cachedCalculatedMs": 4800,
+            "ready": false
+          },
+          {
+            "remainingMs": 0,
+            "totalMs": 0,
+            "cachedCalculatedMs": 10000,
+            "ready": true
+          },
+          {
+            "remainingMs": 0,
+            "totalMs": 0,
+            "cachedCalculatedMs": 25000,
+            "ready": true
+          }
+        ],
+        "pendingOwners": [
+          null,
+          null,
+          null
+        ],
+        "ordinaryAccepted": 1,
+        "starts": 1,
+        "cancelledPending": 0,
+        "cacheChanges": 7,
+        "actorTicks": 1,
+        "readyCallbacks": 0
+      },
+      "equipmentProperty19": {
+        "writes": 2,
+        "latest": [
+          {
+            "extra54": 0,
+            "total": 0,
+            "cachesMs": [
+              5000,
+              10000,
+              25000
+            ]
+          }
+        ]
+      },
+      "policy": "six-QE-first-positive-Action;integer-Actor;neutral-CD-flags-rate;AngelaR-existing-start-policy"
+    },
+    {
+      "label": "Arthur Q/E first positive Action then Actor66",
+      "hero": "arthur",
+      "inventory": [],
+      "property19Basis": 0,
+      "ranks": [
+        1,
+        1,
+        1
+      ],
+      "mana": 10000,
+      "cooldownSeconds": [
+        7.934,
+        11.934,
+        0
+      ],
+      "player": {
+        "slots": [
+          {
+            "remainingMs": 7934,
+            "totalMs": 8000,
+            "cachedCalculatedMs": 8000,
+            "ready": false
+          },
+          {
+            "remainingMs": 11934,
+            "totalMs": 12000,
+            "cachedCalculatedMs": 12000,
+            "ready": false
+          },
+          {
+            "remainingMs": 0,
+            "totalMs": 0,
+            "cachedCalculatedMs": 42000,
+            "ready": true
+          }
+        ],
+        "pendingOwners": [
+          null,
+          null,
+          null
+        ],
+        "ordinaryAccepted": 2,
+        "starts": 2,
+        "cancelledPending": 0,
+        "cacheChanges": 0,
+        "actorTicks": 1,
+        "readyCallbacks": 0
+      },
+      "equipmentProperty19": {
+        "writes": 0,
+        "latest": []
+      },
+      "policy": "six-QE-first-positive-Action;integer-Actor;neutral-CD-flags-rate;AngelaR-existing-start-policy"
+    },
+    {
+      "label": "Hou Yi Q/E first positive Action then Actor66",
+      "hero": "hou-yi",
+      "inventory": [],
+      "property19Basis": 0,
+      "ranks": [
+        1,
+        1,
+        1
+      ],
+      "mana": 9910,
+      "cooldownSeconds": [
+        9.934,
+        6.934,
+        0
+      ],
+      "player": {
+        "slots": [
+          {
+            "remainingMs": 9934,
+            "totalMs": 10000,
+            "cachedCalculatedMs": 10000,
+            "ready": false
+          },
+          {
+            "remainingMs": 6934,
+            "totalMs": 7000,
+            "cachedCalculatedMs": 7000,
+            "ready": false
+          },
+          {
+            "remainingMs": 0,
+            "totalMs": 0,
+            "cachedCalculatedMs": 45000,
+            "ready": true
+          }
+        ],
+        "pendingOwners": [
+          null,
+          null,
+          null
+        ],
+        "ordinaryAccepted": 2,
+        "starts": 2,
+        "cancelledPending": 0,
+        "cacheChanges": 0,
+        "actorTicks": 1,
+        "readyCallbacks": 0
+      },
+      "equipmentProperty19": {
+        "writes": 0,
+        "latest": []
+      },
+      "policy": "six-QE-first-positive-Action;integer-Actor;neutral-CD-flags-rate;AngelaR-existing-start-policy"
+    }
+  ]
+}

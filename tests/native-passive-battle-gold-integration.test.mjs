@@ -1,3 +1,4 @@
+import {HERO_COOLDOWN_STAGE} from './helpers/hero-cooldown-stage.mjs';
 import {SKILL_CDR_STAGE} from './helpers/skill-cdr-stage.mjs';
 import {FLASH_STAGE} from './helpers/flash-stage.mjs';
 import {assertRecallMainSuccessor} from './helpers/recall-main-history.mjs';
@@ -24,8 +25,8 @@ test('Game alone supersedes XP2b00 with frozen GOLDf6ca and verifier remains byt
  assert.deepEqual(chain.historical,[{proofPath:'public/reference/native-entities/hero-xp-integration.json',proofSha256:'4ae1c6430be133371eba507dd78675231646ee2214ebcc3c71edc5a100b054fc',collection:'implementation',role:'game',sha256:'2b00fd1ec39b05f08934b40fd84efd4f1992cb3488e6f86b42b32162af11d047'}]);
  const h=chain.historical[0],old=await load(h.proofPath),row=old[h.collection].find(r=>r.path===chain.path);
  assert.deepEqual(chain.current,p.implementation.find(r=>r.role==='game'));assert.equal(chain.current.sha256,'f6ca91ea66c91165804784d59fd5ea674634adefd485b65b3335e1ce49a974db');
- await assertImplementationSupersessions({proofPath:h.proofPath,proofSha256:h.proofSha256,collection:h.collection,row,stages:[{proofPath:path,proofSha256:DIGEST},...attackStages,{proofPath:'public/reference/native-combat/mana-regeneration-integration.json',proofSha256:'220992b5ce8ce358de1b39266813fe3ba80a49a618487bb43afaa5fe7ce59f59'},RECOVERY_STAGE,RECALL_STAGE,FLASH_STAGE,SKILL_CDR_STAGE]});
- assert.equal(p.implementation.length,3);for(const r of p.implementation){if(r.path==='src/game.ts')await assertImplementationSupersessions({proofPath:path,proofSha256:DIGEST,collection:'implementation',row:r,stages:[...attackStages,{proofPath:'public/reference/native-combat/mana-regeneration-integration.json',proofSha256:'220992b5ce8ce358de1b39266813fe3ba80a49a618487bb43afaa5fe7ce59f59'},RECOVERY_STAGE,RECALL_STAGE,FLASH_STAGE,SKILL_CDR_STAGE]});else assert.equal(sha(await readFile(r.path)),r.sha256,r.role);}
+ await assertImplementationSupersessions({proofPath:h.proofPath,proofSha256:h.proofSha256,collection:h.collection,row,stages:[{proofPath:path,proofSha256:DIGEST},...attackStages,{proofPath:'public/reference/native-combat/mana-regeneration-integration.json',proofSha256:'220992b5ce8ce358de1b39266813fe3ba80a49a618487bb43afaa5fe7ce59f59'},RECOVERY_STAGE,RECALL_STAGE,FLASH_STAGE,SKILL_CDR_STAGE,HERO_COOLDOWN_STAGE]});
+ assert.equal(p.implementation.length,3);for(const r of p.implementation){if(r.path==='src/game.ts')await assertImplementationSupersessions({proofPath:path,proofSha256:DIGEST,collection:'implementation',row:r,stages:[...attackStages,{proofPath:'public/reference/native-combat/mana-regeneration-integration.json',proofSha256:'220992b5ce8ce358de1b39266813fe3ba80a49a618487bb43afaa5fe7ce59f59'},RECOVERY_STAGE,RECALL_STAGE,FLASH_STAGE,SKILL_CDR_STAGE,HERO_COOLDOWN_STAGE]});else assert.equal(sha(await readFile(r.path)),r.sha256,r.role);}
  assert.equal(sha(await readFile(p.generator.path)),p.generator.sha256);assert.deepEqual(p.testChainVerifier,old.testChainVerifier);assert.equal(sha(await readFile(p.testChainVerifier.path)),p.testChainVerifier.sha256);
 });
 

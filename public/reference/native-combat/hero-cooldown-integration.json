@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "scope": "Six ordinary Q/E first-positive Action requests and three-slot integer Actor/cache Game ownership; AngelaR replacement/queued stop remains separate.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/skill-cdr-integration.json",
+      "sha256": "e6f6c639d290f2fe388e7c7af3979b785d29bd357a72145a36a28941bc902c41"
+    },
+    {
+      "path": "public/reference/native-combat/hero-cooldown-trigger-phases.json",
+      "sha256": "4f9e8170b428cc456a453ead1e2211a1c3739896765ff6298a6d1154ecb39871"
+    },
+    {
+      "path": "public/reference/native-combat/hero-cooldown-tick.json",
+      "sha256": "9c7192aa15b6b72a7a230f67fd1f1d8def33e231a6869e47ff27f2c782e7e8fe"
+    },
+    {
+      "path": "public/reference/native-combat/skill-cd-cache.json",
+      "sha256": "4a78f3ba3664d890a287fddeb836c6752ec2d9df4853e2cb74c31d8f2d3acd78"
+    },
+    {
+      "path": "public/reference/native-combat/skill-cd-property-listeners.json",
+      "sha256": "0cf0370580c218b1720475eaaf2f1f6d1dfe3f7f4ae5b7a639749aae3b5c2ca5"
+    },
+    {
+      "path": "public/reference/native-combat/skill-slot-clock-order.json",
+      "sha256": "305d692f80d0d67295de12699d52a8fd4c5f77b3ca73e85a3884dbf9c9eb7d84"
+    }
+  ],
+  "implementation": [
+    {
+      "role": "game",
+      "path": "src/game.ts",
+      "sha256": "d3dff32b0dc1105b1dc402333843897905a80bec51a736249d93f2b39afa6bca"
+    },
+    {
+      "role": "coordinator",
+      "path": "src/browser-hero-cooldowns.ts",
+      "sha256": "b923064fda8665172328b1ad6d087ab63f1c28e20124505782366448e0d008da"
+    },
+    {
+      "role": "actorTick",
+      "path": "src/native-hero-cooldown-tick.ts",
+      "sha256": "b69a5ffc2e859a7f1da09877527b9f0ff0e3d80fbc6631a59831134ce70693d9"
+    },
+    {
+      "role": "cache",
+      "path": "src/native-skill-cd-cache.ts",
+      "sha256": "fdc645cdbccde0fc9bac061d5e69c833c370116976818a5cc83e1bb44ace169e"
+    },
+    {
+      "role": "defaultRequest",
+      "path": "src/native-arthur-u1-cd-trigger.ts",
+      "sha256": "56295ccf67ef2e0f8458dadcb1b049b8ff33cd210ac98a55638de308808353bb"
+    },
+    {
+      "role": "startArithmetic",
+      "path": "src/native-arthur-cd-start-arithmetic.ts",
+      "sha256": "a3ca899d949f7f6fcdeec8a604dd53bb5f5103b2789fad09fd7cc81a78a62fe4"
+    },
+    {
+      "role": "rank",
+      "path": "src/native-skill-rank-cooldown.ts",
+      "sha256": "2d226c728fa65e687bdfcb306a1c9ce66224abc8623171c35ae7ca9dcab80245"
+    }
+  ],
+  "supersessions": [
+    {
+      "path": "src/game.ts",
+      "historical": [
+        {
+          "proofPath": "public/reference/native-combat/skill-cdr-integration.json",
+          "proofSha256": "e6f6c639d290f2fe388e7c7af3979b785d29bd357a72145a36a28941bc902c41",
+          "collection": "implementation",
+          "role": "game",
+          "sha256": "c29ca9338110b6a15d6a49855b31a1639317afe49711ea5dcb14898bf22cd9dc"
+        }
+      ],
+      "current": {
+        "role": "game",
+        "path": "src/game.ts",
+        "sha256": "d3dff32b0dc1105b1dc402333843897905a80bec51a736249d93f2b39afa6bca"
+      }
+    }
+  ],
+  "historicalSourceSnapshot": {
+    "role": "game",
+    "path": "test-fixtures/game-before-hero-cooldowns-1031.ts.gz",
+    "sha256": "0267f9298ba8f13c07622dde3a42c15e09cb8cfcc62cc89cd9216d1719ffd6ae",
+    "decompressedSha256": "c29ca9338110b6a15d6a49855b31a1639317afe49711ea5dcb14898bf22cd9dc"
+  },
+  "previousCdrImplementationUnchanged": [
+    {
+      "role": "runtime",
+      "path": "src/native-skill-cdr.ts",
+      "sha256": "3a890d7b54af0aa7ad19c30c6a4af41541f919eccca899d2394e6b402beb24dc"
+    },
+    {
+      "role": "profile",
+      "path": "src/browser-skill-cdr-profile.ts",
+      "sha256": "f2f9c10a2c3fdc27c4517bdcf873e8a6b5438c981bdf346868ae608653d8f042"
+    },
+    {
+      "role": "profileGenerator",
+      "path": "tools/reference/build_skill_cdr_gameplay_profile.py",
+      "sha256": "9cc7735f8dfd953a46609842b03624881465e787c204bb0af7fb2010038d1e4f"
+    }
+  ],
+  "unchangedHud": {
+    "role": "main",
+    "path": "src/main.ts",
+    "sha256": "44a233dbed0d903d58900a1a990292c8dcc833e29ee018188473b09def252c35"
+  },
+  "generator": {
+    "role": "generator",
+    "path": "tools/reference/build_hero_cooldown_integration.py",
+    "sha256": "c853f896fc7a28a1a23bb5951e62e0e0c11dbb6b75c3457080f5ea68d1ac51da"
+  },
+  "policies": {
+    "ordinaryRoots": [
+      14210,
+      14220,
+      16610,
+      16620,
+      16910,
+      16920
+    ],
+    "action": "Accept queues the browser owner life; first positive eligible updateProjectiles/Action pass starts the source default request exactly once. Pending ownership blocks duplicate browser input without fabricating remaining time.",
+    "actor": "Existing integer Actor delta drives each separate remaining,total,cache,ready state through native whole-slot tick projection; ordinary flags10/11=0 and rateCount=0 select neutral10000.",
+    "cache": "Source configured base IDs/rank/ordinary property19 feed independent cache44; buy/sell and supported skill-rank changes refresh synchronously without changing remaining,total or readiness. Action admission also reconciles explicit prepared browser field edits.",
+    "equipment": "Retain uncapped signed extra54 per purchase/sale transaction; emit each nonzero ingredient removal before resulting item addition. Clamp only property Total; notify each registered hero cache without retiming running fields.",
+    "ready": "Use native ready plus pending owner for gameplay admission; zero remaining alone does not authorize a cast. Ready callbacks happen on the Actor worker boundary.",
+    "legacyBridge": "Seconds arrays are presentation mirrors. External scalar edits are explicit browser fixture/restoration requests for remaining and ready, retaining total/cache and pending ownership. Ordinary internal updates never derive readiness from that mirror.",
+    "arthurAndHouYiR": "Existing recovered first-positive root CD producers start the shared state through source request arguments.",
+    "angelaR": "Existing immediate browser start retained.3300 replacement, strict>3750 queued natural stop, admitted abort/recast and notification lifecycle are not yet integrated.",
+    "ownerLoss": "Browser pending owner death/replacement cancels only an unstarted request. Already running cooldowns continue under the existing browser Actor policy; no native death/refund policy inferred."
+  },
+  "limits": [
+    "Native current actor flags/rate and all external cooldown modifiers/hooks are not observed; the selected ordinary neutral browser profile is explicit.",
+    "Native global ready/progress/cache subscribers are not installed in the browser. Source state projections use nonmutating notification admission; presentation reads the copied state.",
+    "The six-root boundary does not reconstruct every hard-control, abort, action-reentrant or command-cache path. Owner-loss cancellation is a browser policy.",
+    "AngelaR live preferred-to-current promotion, ChangeUnit recovery and queued root-stop/CD timing remain unfinished; no whole ultimate parity is claimed.",
+    "Earlier frozen proofs, generators and chain-verifier bytes remain unchanged. A historical Game snapshot replays the prior CDR generator."
+  ]
+}

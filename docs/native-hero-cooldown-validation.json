@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "Six ordinary first-positive Action roots and shared integer hero cooldown/cache Game integration",
+  "generator": {
+    "path": "tools/reference/build_hero_cooldown_validation.py",
+    "sha256": "962b25424e8f996deede2aff702496b141c9d73307bece1e730d33bd2ecc818c"
+  },
+  "integration": {
+    "path": "public/reference/native-combat/hero-cooldown-integration.json",
+    "sha256": "a790c6ca9943031ddd9bd2c0d6afdfdb9905b30b80ec475f276ff0e94b9c6c6d"
+  },
+  "previousSourceCheckpoint": {
+    "path": "docs/native-cooldown-notification-validation.json",
+    "sha256": "638f9d7dd22d46e21f64e43daf9ac7a727dde803ed92b4901290c9ec16afef36"
+  },
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2611,
+      "pass": 2611,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "builds": [
+    "npm run build",
+    "npm run build:pages",
+    "node scripts/verify-pages-build.mjs"
+  ],
+  "pages": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-BvIe_nxA.js",
+    "files": 5025,
+    "bytes": 755683359,
+    "verified": true
+  },
+  "sources": [
+    {
+      "path": "src/game.ts",
+      "sha256": "d3dff32b0dc1105b1dc402333843897905a80bec51a736249d93f2b39afa6bca"
+    },
+    {
+      "path": "src/browser-hero-cooldowns.ts",
+      "sha256": "b923064fda8665172328b1ad6d087ab63f1c28e20124505782366448e0d008da"
+    },
+    {
+      "path": "tests/browser-hero-cooldown-integration.test.mjs",
+      "sha256": "facaee7de8628c5dda4d69bae18e63130f09700ce640bc89670b084ef5c2c9b6"
+    },
+    {
+      "path": "tests/native-hero-cooldown-integration.test.mjs",
+      "sha256": "04e21ca3b21413a03ad776e58842011c8d8f75d1fd48b9e24e5ee94183a9a96a"
+    },
+    {
+      "path": "tests/browser-skill-cdr.test.mjs",
+      "sha256": "b52248f5d071785e4ba54923d926982a4d26eddc510b934f74133938890093d1"
+    },
+    {
+      "path": "tests/browser-skill-rank-cooldown.test.mjs",
+      "sha256": "e790a06df1f40dc9cd3fd6b8d2d26c404834f29137a89c33fbddf4130aa4e7ae"
+    },
+    {
+      "path": "tests/browser-arthur-move12-game.test.mjs",
+      "sha256": "e1009889a8376b16c6016fbfea469639d7cf0f5c6c8feaba7ee5bff210f1a044"
+    },
+    {
+      "path": "tests/helpers/hero-cooldown-stage.mjs",
+      "sha256": "8cf2316a14b2833c59844bd0082ba9eb37698340e412308d0514b64cf91d97f9"
+    },
+    {
+      "path": "tools/interaction/hero-cooldowns-scene.ts",
+      "sha256": "5c30cd8a126cd8603801c82ff150c1b085e5a8cbfb46f3c90257b292c5762858"
+    },
+    {
+      "path": "tools/interaction/hero-cooldowns-scene.html",
+      "sha256": "82f9245d049a25030ed3a5170137d37424036214dcec1a784e4fe8decc893974"
+    },
+    {
+      "path": "tools/interaction/build-hero-cooldowns-scene.mjs",
+      "sha256": "5dfff930f0ef0b211699d8995c7e01e87c29dba3da4b2959afd3a7bee4888cf9"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/verification/hero-cooldowns-1031/angela-running-cache.png",
+      "sha256": "e925bb1c40bea9776bca1a68f9e460209b88792472039d05cb02556a4167c7a7"
+    },
+    {
+      "path": "docs/verification/hero-cooldowns-1031/arthur-countdown.png",
+      "sha256": "ab0eaa3921018fb2e18069db5a9422cc7080c9a1e8c778915e18531336109bda"
+    },
+    {
+      "path": "docs/verification/hero-cooldowns-1031/browser-logs.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "docs/verification/hero-cooldowns-1031/browser-receipts.json",
+      "sha256": "c7dcc78f84660e6d00a6124b45400cff432c48ea4e338af5f0bcc719b21b6730"
+    },
+    {
+      "path": "docs/verification/hero-cooldowns-1031/build.log",
+      "sha256": "70fb7b89d68218c06fd0e43302011f670c644c997b42dcc21436bfc9534bda5a"
+    },
+    {
+      "path": "docs/verification/hero-cooldowns-1031/hou-yi-countdown.png",
+      "sha256": "562e1f5551df0aa4fdeae3ea62ea1c420b1186b425a62294595d0ed31b9b681a"
+    },
+    {
+      "path": "docs/verification/hero-cooldowns-1031/pages-verifier.json",
+      "sha256": "6cd40670dbcc34bb67c231c7efaff8646c542145de23627a4e73e766a31b935e"
+    },
+    {
+      "path": "docs/verification/hero-cooldowns-1031/pages.log",
+      "sha256": "5209d1a175b812fe54af42370adc4f07f41644c4fa3b3084fc324efafb91b96d"
+    },
+    {
+      "path": "docs/verification/hero-cooldowns-1031/tests.log",
+      "sha256": "f5a692a9243b54a209a8e4389eacf62ed81700a8d040b7d24b0156732714592c"
+    }
+  ],
+  "findings": [
+    "All six Q/E roots start once on first positive eligible Action, retaining a pending owner input gate before remaining changes.",
+    "Game Actor updates use signed integer native timer state; readiness, total, cache and remaining remain independent.",
+    "Raw equipment CDR notifications apply each ingredient/result delta synchronously and preserve running fields; uncapped accumulator and property Total remain separate.",
+    "Existing Arthur/HouYi R producers now start shared state. Their configured scalar fixtures still match; AngelaR start timing remains explicitly unchanged.",
+    "Prepared actual-Game browser receipts show all three heroes and independent running/cache changes; the captured final-scene warning/error log is empty.",
+    "Frozen CDR generation replays against the retained actual historical Game; earlier Game chains terminate at the new explicit successor."
+  ],
+  "limits": [
+    "Neutral cooldown flags/rate and existing integer Actor delta are selected browser admission, not freshly observed native current-actor fields.",
+    "Native notification subscribers are not installed in the browser; source projections use nonmutating listener admission.",
+    "Pending owner loss and continued browser death countdown are explicit browser policies; hard-control/abort/refund behavior is not universally reconstructed.",
+    "AngelaR replacement, queued root stop and complete abort/recast lifecycle remain unfinished. This checkpoint does not claim whole skill or whole-game parity.",
+    "Browser scene disables AI/waves/camps/regeneration and manually separates Action from player cooldown Actor; it is not native runtime execution or a full battle replay."
+  ]
+}

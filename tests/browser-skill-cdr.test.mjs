@@ -10,13 +10,13 @@ function fixture(hero='angela',index=0,rank=1,basis=0){
  const target=g.createUnit('hero','red',sourceToSimulation({x:-19,z:-20}),{heroId:'arthur',hp:50000,maxHp:50000});
  return{g,p,target};
 }
-function cast(f,index){assert.equal(f.g.castSkillFor(f.p,index,f.target.pos),true);if(index===2&&(f.p.heroId==='arthur'||f.p.heroId==='hou-yi')){assert.equal(f.p.cooldowns[index],0);f.g.updateProjectiles(.066,66);}return f.p.cooldowns[index]*1000;}
+function cast(f,index){assert.equal(f.g.castSkillFor(f.p,index,f.target.pos),true);if(index<2||(index===2&&(f.p.heroId==='arthur'||f.p.heroId==='hou-yi'))){assert.equal(f.p.cooldowns[index],0);f.g.updateProjectiles(.066,66);}return f.p.cooldowns[index]*1000;}
 test('browser selected Map20011 cooldown profile authenticates policy, ordinary initialization and source arithmetic',()=>{
  for(const d of P.dependencies)assert.equal(createHash('sha256').update(readFileSync('public'+d.url)).digest('hex'),d.sha256,d.url);
  assert.deepEqual([P.mapId,P.policyId,P.propertyId,P.upper6c,P.lower70],[20011,0,19,4000,0]);
  assert.match(P.policies.storage,/exact basis-point/);assert.match(P.policies.modifiers,/other effect modifiers remain unported/);
 });
-test('all nine Game skill caches match their whole native owner-CD fixtures at the existing trigger phase',()=>{
+test('all nine Game skill caches match their whole native owner-CD fixtures at the selected positive Action trigger phase',()=>{
  const source=JSON.parse(readFileSync('public/reference/native-combat/skill-cdr.json'));
  const hero={142:'angela',166:'arthur',169:'hou-yi'};let checked=0;
  for(const r of source.fixtures){
