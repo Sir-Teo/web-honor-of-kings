@@ -1,0 +1,17 @@
+# Cooldown notification continuation
+
+This addendum continues the [staged cooldown engine](native-hero-cooldown-engine.md). The production Game is still at the existing CDR checkpoint; these source proofs do not certify a new gameplay implementation.
+
+The [guarded event507 forwarding proof](native-event507-forwarding.md) retains the actual two-manager delegate route observed in restored host169 frame428. Its native callback filters the actor and writes outgoing message1219 with actor ID, replacement remaining/total, and slot. Queue submission is its execution endpoint. This observation establishes that the listener list was populated, and does not establish Angela's live listener set.
+
+The [method registry proof](native-skill-timer-method-registry.md) uses a separate fresh guarded capture. Exact indexed initialization and the resolved MethodInfo positively bind managed message1219 to `SGCSkillEvent.OnSkillChangeLeftTimeChanged`. All requested consumer GOT pointers and source prefixes match. That collector verifies the PID, used mappings, and paired byte reads; it does not inspect the native frame or establish a paused frame. It also retains the actual delegate constructor pointer, which differs from the original ELF relocation addend.
+
+The [original managed consumer](native-skill-change-timer-consumer.md) executes the flat reader and typed actor/linker update offline. It stores the replacement timer and emits event54. The [managed UI continuation](managed-skill-change-timer-ui.md) joins positive event54 subscriptions to the active FightForm callback and the timer callback. Watch and Death remain encoded metadata references resolved through the original metadata resolver, rather than observed initialized callbacks. Nineteen original-code UI fixtures cover timer admission, timer reuse, display toggles, and smoothing. In particular, an existing positive timer can ignore an incoming partial update; its smooth UI countdown is distinct from the native Actor clock.
+
+Within these traced bodies and declared endpoints, this route updates presentation rather than directly stopping a native Action. Queue delivery, unlisted/dynamic listeners, other callbacks, and whole Angela execution remain separate boundaries. The earlier activation/recovery proof still supplies the independent source-false refresh-button guards. No earlier frozen proof is rewritten or broadened.
+
+The [natural-stop addendum](../public/reference/native-combat/angela-r-natural-stop.json) executes the original ordinary root update and Stop branches. Equality3750 still updates normally. A greater requested local time clamps the track update to3750 and requests an ordinary queued Stop. Forced cleanup preserves the reason and source23a gate before stop-only track37 traversal. The queue drain remains outside that proof; requesting Stop is not equated with same-stack CD execution.
+
+The next production change can integrate the six ordinary first-positive Action requests and shared integer countdown/cache states. Angela R's replacement, queued root stop, and controller abort/recast need their own lifecycle; the declared3750ms root is not substituted for the3300ms replacement or beam window.
+
+[Checkpoint validation](native-cooldown-notification-validation.json) records2,602 passing tests, both builds and the Pages asset check. Production Game source and bundle entries match the previous checkpoint. The isolated reference clone was shut down without saving its state after the passive captures.

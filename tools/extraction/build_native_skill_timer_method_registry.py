@@ -1,0 +1,33 @@
+"""Portable1219 registration + guarded MethodInfo/GOT bindings, no device access."""
+from pathlib import Path
+import hashlib,json,struct,sqlite3,sys,gzip,base64
+ROOT=Path(__file__).resolve().parents[2];REF=Path('/Users/teodev/Developer/hok-reference');REC=REF/'recovered';CAP=REF/'android-runtime/flash-runtime-1031-p9wu0y6y/skill-timer-method-slots-1031'
+sys.path.insert(0,str(REC/'basic-input-route'));from core_il2cpp import data,dis,p
+sha=lambda b:hashlib.sha256(b).hexdigest();hexbytes=lambda b:dict(bytesHex=b.hex(),sha256=sha(b))
+sraw=(CAP/'summary.json').read_bytes();s=json.loads(sraw);assert all(s[k]for k in ['stableUsedBytes','pidEqual','usedMappingsEqual'])
+receipts=[]
+for f in sorted(CAP.glob('*.bin')):
+ b=f.read_bytes();r=json.loads(Path(str(f)+'.json').read_text());assert len(b)==r['length']and sha(b)==r['sha256'];receipts.append(dict(name=f.name,**hexbytes(b),receipt=r))
+for r in receipts:
+ if not r['name'].endswith('-end.bin'):assert r['bytesHex']==next(e['bytesHex']for e in receipts if e['name']==r['name'][:-4]+'-end.bin')
+metaPath=REC/'global-metadata-o0.dat';meta=metaPath.read_bytes();so,sl=struct.unpack_from('<II',meta,24);mo,ml=struct.unpack_from('<II',meta,48);to,tl=struct.unpack_from('<II',meta,160)
+def string(i):
+ start=so+i;return dict(index=i,offset=start,**hexbytes(meta[start:meta.index(0,start)+1]),text=meta[start:meta.index(0,start)].decode())
+con=sqlite3.connect('file:'+str(REC/'native-method-map.sqlite')+'?mode=ro',uri=True);con.row_factory=sqlite3.Row
+methods=[]
+for mi in [209865,209919,224516,224104,223883,219640]:
+ d=dict(con.execute('select * from methods where method_index=?',(mi,)).fetchone());raw=meta[mo+mi*32:mo+(mi+1)*32];r=struct.unpack('<6I4H',raw);traw=meta[to+r[1]*88:to+(r[1]+1)*88];t=struct.unpack('<8I8i8H2I',traw)
+ assert string(r[0])['text']==d['name']and string(t[0])['text']==d['type_name'];methods.append(dict(declaration=d,metadataMethodOffset=mo+mi*32,metadataMethod=hexbytes(raw),metadataTypeIndex=r[1],metadataTypeOffset=to+r[1]*88,metadataType=hexbytes(traw),strings=[string(i)for i in [r[0],t[0],t[1]]]))
+manifestPath=REF/'android-runtime/registered-methods/manifest.json';manifest=json.loads(manifestPath.read_text());module=next(m for m in manifest['modules']if m['name']=='Scripts.GameCore.dll');array=Path(module['pointerFile']).read_bytes();arrReceipt=json.loads(Path(module['receiptFile']).read_text());assert sha(array)==arrReceipt['sha256']
+for m in methods:
+ d=m['declaration'];off=((d['token']&0xffffff)-1)*8;assert struct.unpack_from('<Q',array,off)[0]==d['runtime_address'];m['registeredArrayByteOffset']=off
+for slot in s['slots']:
+ if slot.get('unresolvedMethodInfo'):
+  value=int(slot['pointer'],16);kind=value>>29;idx=(value>>1)&0xfffffff;assert kind==3 and idx in [224104,223883];slot['encodedUsage']=dict(raw=hex(value),kind=kind,methodIndex=idx,observation='Encoded metadata reference; no initialized MethodInfo pointer observed.')
+ else:assert slot['method0']['retainedSourceEqual']and slot['method8']['retainedSourceEqual']
+regions=[(0x5dab754,0x24),(0x5dab7b0,0x24),(0x5daba74,0x48),(0x5dabc28,0x44),(0x4f49c48,0x84),(0xe6fe5f4,0x64),(0xe6fe828,0x1c),(0xe6fe8dc,0xc8)]
+maps=[]
+for n in ['maps-start.txt','maps-end.txt']:
+ b=(CAP/n).read_bytes();maps.append(dict(name=n,length=len(b),sha256=sha(b),gzipBase64=base64.b64encode(gzip.compress(b,mtime=0)).decode()))
+proof=dict(schemaVersion=1,generator=dict(path=str(Path(__file__).relative_to(ROOT)),sha256=sha(Path(__file__).read_bytes())),collector=dict(path='tools/extraction/capture_native_skill_timer_method_slots.py',sha256=s['collector']['sha256']),sourceImage=dict(path=str(p),sha256=sha(p.read_bytes())),metadata=dict(path=str(metaPath),sha256=sha(meta),header=hexbytes(meta[:176])),registeredMethodArray=dict(module=module,receipt=arrReceipt,**hexbytes(array)),methods=methods,capture=dict(path=str(CAP),summaryBytesHex=sraw.hex(),summarySha256=sha(sraw),summary=s,maps=maps,receipts=receipts),code=[dict(rva=hex(a),**hexbytes(data(a,n)),instructions=dis(a,n))for a,n in regions],resolverJump=dict(rva='0x1675ed8',**hexbytes(data(0x1675ed8,7))),registration=dict(messageId=1219,staticConstructorMethodIndex=209919,staticConstructorRva='0x5dab754',blockRva='0x5dabc28',methodInfoSlotRva='0xf26dc08',delegateConstructorGot='0xe979f80',observedDelegateConstructorRva='0x4f49c48',arrayObjectHeader=24,arrayElementBytes=8,arrayStoreOffset=0x2630,methodIndex=209865,methodRva='0x5da6c08'),contract=['Exact static constructor block5dabc28..68 constructs delegate from MethodInfo slotf26dc08 and stores at managedarray+2630 =18+1219*8, after bounds check against1219.','Fresh guarded slotf26dc08 points to initialized MethodInfo with both code pointers5da6c08, matching retained source and registered metadata method209865 SGCSkillEvent.OnSkillChangeLeftTimeChanged. Thus1219→packetreader identity is positively bound, not inferred from its name.', 'Fight54 and SkillButtonTimer slots contain initialized MethodInfos whose code0/8 match658ac3c and62f771c. Watch54 and Death54 remain encodedkind3 references224104/223883, not observed live MethodInfos.', 'Original resolver extracts kind bits29..31 and index bits1..28; kind3 selects e6fe8dc via jump byte0 and its method-definition cache/metadata section+30 branch. Encoded Watch/Death references join exact metadata declarations and registered method arrays without invoking initialization.', 'All21 requestedconsumerGOT targets and their32B code prefixes are passively captured; actualdelegateconstructor e979f80→4f49c48 supersedes unqualified original ELFaddend4f49b48 for this observed state.'],limits=['No target callbacks invoked, initialization forced, UI, hooks, target writes, launch or restart by collector. Parent restored the isolated clone before capture.','Sequential receipt guards are not an atomic snapshot; this collector does not read frame/root or verify pause state. PID and all usedbytes/mappings equal; fullmaps differ. This does not establish a live AngelaR cast or active Watch/Death forms.','Only pointer identity, source initializer registration and resolver reference binding are established. Message1219 consumer effects, event54 subscription and widget timer behavior are separate proofs.','Collector selects currentexecutable library mapping; another offset0 mapping of same library is a nonexecuting source image and is not used as bias. No expectedvalue substitution.'])
+out=ROOT/'public/reference/native-combat/skill-timer-method-registry.json';out.write_text(json.dumps(proof,indent=2)+'\n');print(json.dumps(dict(path=str(out),sha256=sha(out.read_bytes()),receipts=len(receipts))))

@@ -1,0 +1,1498 @@
+{
+  "schemaVersion": 1,
+  "authority": "Bounded original managed bodies and original ELF SHT_RELA joins with historical method-map names; original offline UI consumer/smoothing fixtures. Shared registry supplies bounded initialized method/GOT observations; no live listener installation or gameplay observation.",
+  "generator": {
+    "path": "tools/extraction/build_managed_skill_change_timer_ui.py",
+    "sha256": "3fecd9023b4f68be630bd467d7ddb248eb2fa2a3fa41eb6848736c32015ce07b"
+  },
+  "registryDependency": {
+    "path": "public/reference/native-combat/skill-timer-method-registry.json",
+    "sha256": "ee4b4194487f896251d0b2b672a695ee80b10668022b6ed7af45ff62f87d9418"
+  },
+  "runtimeBindings": [
+    {
+      "slotRva": "0xe9f6e18",
+      "target": {
+        "pointer": "0x7154b0ad84",
+        "rva": "0x62ead84",
+        "retainedSourceEqual": true,
+        "sha256": "c2cbc7485ed6a29635d1a0d51ba6fac6b240bfec57dcfe581677cd1d577bce69"
+      }
+    },
+    {
+      "slotRva": "0xe9f71d8",
+      "target": {
+        "pointer": "0x7154b17510",
+        "rva": "0x62f7510",
+        "retainedSourceEqual": true,
+        "sha256": "c86f357563d059959d3be7abb58acd9ac2566b30e451db976955191b2663dd1c"
+      }
+    },
+    {
+      "slotRva": "0xe9f6e10",
+      "target": {
+        "pointer": "0x7154b0ad00",
+        "rva": "0x62ead00",
+        "retainedSourceEqual": true,
+        "sha256": "04bb82e357e676eb1cbbfa6aca22e479020d2459519c78b0acff6139402ef6b6"
+      }
+    },
+    {
+      "slotRva": "0xe9f6e00",
+      "target": {
+        "pointer": "0x7154b0a84c",
+        "rva": "0x62ea84c",
+        "retainedSourceEqual": true,
+        "sha256": "feaf934a97737b5cc1b4bb41a711695ca7f7658a429fb9e466e2fa4f82463a59"
+      }
+    },
+    {
+      "slotRva": "0xea5d698",
+      "target": {
+        "pointer": "0x715595676c",
+        "rva": "0x713676c",
+        "retainedSourceEqual": true,
+        "sha256": "b887384d47ce8635595b3dba0122df64b046a22e943193668ca0e3de6701be3f"
+      }
+    },
+    {
+      "slotRva": "0xea5d6c8",
+      "target": {
+        "pointer": "0x7155956b40",
+        "rva": "0x7136b40",
+        "retainedSourceEqual": true,
+        "sha256": "418dba70221f6852f1e92ff2419dac732d6e76f9c9e375ae03bb4dcb8087e2a2"
+      }
+    },
+    {
+      "slotRva": "0xea5d5c8",
+      "target": {
+        "pointer": "0x7155955710",
+        "rva": "0x7135710",
+        "retainedSourceEqual": true,
+        "sha256": "e011d7aca9f27b8e2b7abbb0164ae491e62159323c54397ae9192297c5e29634"
+      }
+    },
+    {
+      "slotRva": "0xec34338",
+      "target": {
+        "pointer": "0x715a6f7bec",
+        "rva": "0xbed7bec",
+        "retainedSourceEqual": true,
+        "sha256": "b70f39aaa1359ec47087c612a45e2244ec07a0b36f71c57f5baa72bfd6fedc2f"
+      }
+    },
+    {
+      "slotRva": "0xe9c8630",
+      "target": {
+        "pointer": "0x715422ee04",
+        "rva": "0x5a0ee04",
+        "retainedSourceEqual": true,
+        "sha256": "dce03acdefbf3fac0dd822816d076d7a51876e6455aa3dbca6648b1037c70ef2"
+      }
+    },
+    {
+      "slotRva": "0xecf5260",
+      "target": {
+        "pointer": "0x715bdc00a8",
+        "rva": "0xd5a00a8",
+        "retainedSourceEqual": true,
+        "sha256": "e011d7aca9f27b8e2b7abbb0164ae491e62159323c54397ae9192297c5e29634"
+      }
+    },
+    {
+      "slotRva": "0xe9c3908",
+      "target": {
+        "pointer": "0x7154114148",
+        "rva": "0x58f4148",
+        "retainedSourceEqual": true,
+        "sha256": "3574306cfe5879cd7680ae601d4a4e4486c440498d35c48111faea897ffa4310"
+      }
+    }
+  ],
+  "timerCallbackBinding": {
+    "name": "skillButtonTimer",
+    "slotRva": "0xf2579c8",
+    "pointer": "0x74565d5ff0",
+    "expectedMethodRva": "0x62f771c",
+    "method0": {
+      "pointer": "0x7154b1771c",
+      "rva": "0x62f771c",
+      "retainedSourceEqual": true,
+      "sha256": "c8546aa9c0282a4ce15b81937bf07b1e86079bfccf58073283a28493700aef13"
+    },
+    "method8": {
+      "pointer": "0x7154b1771c",
+      "rva": "0x62f771c",
+      "retainedSourceEqual": true,
+      "sha256": "c8546aa9c0282a4ce15b81937bf07b1e86079bfccf58073283a28493700aef13"
+    },
+    "metadataName": "SmoothUpdateCombo"
+  },
+  "fixtureHelper": {
+    "path": "tools/extraction/native_skill_change_timer_ui_fixture.py",
+    "sha256": "243a6ce87fd9f15e65f770a4e0cb6e33f5e62cab051628395d3903f2ec3374a3"
+  },
+  "managedImage": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/libil2cpp-valid.so",
+    "sha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86"
+  },
+  "methodMap": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/native-method-map-expanded.sqlite",
+    "sha256": "1b1ce784b17a2e47fc5b9385020c6aca11487c920af832ff38891a7c76873427",
+    "metadata": {
+      "metadataSha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+      "sourceManifest": "/Users/teodev/Developer/hok-reference/android-runtime/registered-core-methods/combined-manifest.json",
+      "observedLoadBias": "0x714e820000"
+    }
+  },
+  "methods": [
+    {
+      "module": "Scripts.GameCore.dll",
+      "type": "FightForm",
+      "namespace": "Assets.Scripts.GameSystem",
+      "name": "OnActorSkillChangeLeftTimeChanged",
+      "methodIndex": 224516,
+      "token": 100683715,
+      "parameterCount": 1,
+      "rva": 106474556
+    },
+    {
+      "module": "Scripts.GameCore.dll",
+      "type": "CWatchFormLogic",
+      "namespace": "Assets.Scripts.GameSystem",
+      "name": "OnActorSkillChangeLeftTimeChanged",
+      "methodIndex": 224104,
+      "token": 100683303,
+      "parameterCount": 1,
+      "rva": 106257336
+    },
+    {
+      "module": "Scripts.GameCore.dll",
+      "type": "CDeathInteractionFormLogic",
+      "namespace": "Assets.Scripts.GameSystem",
+      "name": "OnActorSkillChangeLeftTimeChanged",
+      "methodIndex": 223883,
+      "token": 100683082,
+      "parameterCount": 1,
+      "rva": 106204336
+    },
+    {
+      "module": "Scripts.GameCore.dll",
+      "type": "CSkillButtonManager",
+      "namespace": "Assets.Scripts.GameSystem",
+      "name": "UpdateComboEffect",
+      "methodIndex": 219912,
+      "token": 100679111,
+      "parameterCount": 3,
+      "rva": 103722372
+    },
+    {
+      "module": "Scripts.GameCore.dll",
+      "type": "CSkillButtonManager",
+      "namespace": "Assets.Scripts.GameSystem",
+      "name": "GetButton",
+      "methodIndex": 219809,
+      "token": 100679008,
+      "parameterCount": 1,
+      "rva": 103675584
+    },
+    {
+      "module": "Scripts.GameCore.dll",
+      "type": "SkillButton",
+      "namespace": "Assets.Scripts.GameSystem",
+      "name": "DealComboEffectTimer",
+      "methodIndex": 219639,
+      "token": 100678838,
+      "parameterCount": 2,
+      "rva": 103773456
+    },
+    {
+      "module": "Scripts.GameCore.dll",
+      "type": "CSkillButtonManager",
+      "namespace": "Assets.Scripts.GameSystem",
+      "name": "IsComboEffectEnabled",
+      "methodIndex": 219911,
+      "token": 100679110,
+      "parameterCount": 1,
+      "rva": 103722240
+    },
+    {
+      "module": "Scripts.GameCore.dll",
+      "type": "CSkillButtonManager",
+      "namespace": "Assets.Scripts.GameSystem",
+      "name": "EnableComboEffect",
+      "methodIndex": 219909,
+      "token": 100679108,
+      "parameterCount": 2,
+      "rva": 103721036
+    },
+    {
+      "module": "Scripts.GameCore.dll",
+      "type": "SkillButton",
+      "namespace": "Assets.Scripts.GameSystem",
+      "name": "SmoothUpdateCombo",
+      "methodIndex": 219640,
+      "token": 100678839,
+      "parameterCount": 1,
+      "rva": 103773980
+    },
+    {
+      "module": "Scripts.Plugins.dll",
+      "type": "CTimerManager",
+      "namespace": "",
+      "name": "RemoveTimer",
+      "methodIndex": 80759,
+      "token": 100670037,
+      "parameterCount": 1,
+      "rva": 118713152
+    },
+    {
+      "module": "Scripts.Plugins.dll",
+      "type": "CTimerManager",
+      "namespace": "",
+      "name": "AddTimer",
+      "methodIndex": 80753,
+      "token": 100670031,
+      "parameterCount": 3,
+      "rva": 118712172
+    },
+    {
+      "module": "Scripts.Plugins.dll",
+      "type": "OnTimeUpHandler",
+      "namespace": "",
+      "name": ".ctor",
+      "methodIndex": 80734,
+      "token": 100670012,
+      "parameterCount": 2,
+      "rva": 118707984
+    },
+    {
+      "module": "UnityEngine.CoreModule.dll",
+      "type": "Time",
+      "namespace": "UnityEngine",
+      "name": "get_deltaTime",
+      "methodIndex": 290606,
+      "token": 100667774,
+      "parameterCount": 0,
+      "rva": 200113132
+    },
+    {
+      "module": "Scripts.Base.dll",
+      "type": "ImageExtension",
+      "namespace": "Assets.Scripts.UI",
+      "name": "CustomFillAmount",
+      "methodIndex": 181346,
+      "token": 100698677,
+      "parameterCount": 3,
+      "rva": 94432772
+    },
+    {
+      "module": "Scripts.Base.dll",
+      "type": "GameObjectPuertsExtension",
+      "namespace": "",
+      "name": "CustomSetActive",
+      "methodIndex": 146034,
+      "token": 100663365,
+      "parameterCount": 2,
+      "rva": 70350820
+    }
+  ],
+  "elfRelocations": {
+    "0xea02da0": "0x658ac3c",
+    "0xea02178": "0x6555bb8",
+    "0xea01f28": "0x6548cb0",
+    "0xe9f6e18": "0x62ead84",
+    "0xe9f71d8": "0x62f7510",
+    "0xe9f6e10": "0x62ead00",
+    "0xe9f6e00": "0x62ea84c",
+    "0xe9f6ae0": "0x62df6c0",
+    "0xea5d698": "0x713676c",
+    "0xea5d6c8": "0x7136b40",
+    "0xea5d5c8": "0x7135710",
+    "0xec34338": "0xbed7bec",
+    "0xe9c8630": "0x5a0ee04",
+    "0xe938f80": "0x43177e4",
+    "0xecf5260": "0xd5a00a8",
+    "0xe9c3908": "0x58f4148"
+  },
+  "code": [
+    {
+      "name": "FightForm named handler",
+      "rva": "0x658ac3c",
+      "length": 208,
+      "bytesHex": "fd7bbda9f65701a9fd030091f44f02a9d58c04d0f30301aaf40300aaa8b27b39e8000035603e04f02100805200803891360080526a933b95b6b23b39683e04f0958a40f9001147f908e040b94800003554933b95483504b0e00315aae1031faae2031faa08d942f900013fd640020037282204f0600240f9e1031faa082542f900013fd680010036800a40f9c00100b468230490631240b9610a4129f44f42a9e4031faaf65741a9050d47f9fd7bc3a8a0001fd6f44f42a9f65741a9fd7bc3a8c0035fd6407efd90003c1e912c933b95",
+      "sha256": "e48f5fddb85ba3562fe01a9d97853578f357b437b61e31388737e1f3e724dada",
+      "instructions": [
+        "658ac3c: stp x29, x30, [sp, #-0x30]!",
+        "658ac40: stp x22, x21, [sp, #0x10]",
+        "658ac44: mov x29, sp",
+        "658ac48: stp x20, x19, [sp, #0x20]",
+        "658ac4c: adrp x21, #0xf724000",
+        "658ac50: mov x19, x1",
+        "658ac54: mov x20, x0",
+        "658ac58: ldrb w8, [x21, #0xeec]",
+        "658ac5c: cbnz w8, #0x658ac78",
+        "658ac60: adrp x0, #0xed59000",
+        "658ac64: mov w1, #1",
+        "658ac68: add x0, x0, #0xe20",
+        "658ac6c: mov w22, #1",
+        "658ac70: bl #0xb46fa18",
+        "658ac74: strb w22, [x21, #0xeec]",
+        "658ac78: adrp x8, #0xed59000",
+        "658ac7c: ldr x21, [x20, #0x110]",
+        "658ac80: ldr x0, [x8, #0xe20]",
+        "658ac84: ldr w8, [x0, #0xe0]",
+        "658ac88: cbnz w8, #0x658ac90",
+        "658ac8c: bl #0xb46f9dc",
+        "658ac90: adrp x8, #0xec33000",
+        "658ac94: mov x0, x21",
+        "658ac98: mov x1, xzr",
+        "658ac9c: mov x2, xzr",
+        "658aca0: ldr x8, [x8, #0x5b0]",
+        "658aca4: blr x8",
+        "658aca8: tbnz w0, #0, #0x658acf0",
+        "658acac: adrp x8, #0xe9d1000",
+        "658acb0: ldr x0, [x19]",
+        "658acb4: mov x1, xzr",
+        "658acb8: ldr x8, [x8, #0x448]",
+        "658acbc: blr x8",
+        "658acc0: tbz w0, #0, #0x658acf0",
+        "658acc4: ldr x0, [x20, #0x10]",
+        "658acc8: cbz x0, #0x658ad00",
+        "658accc: adrp x8, #0xe9f6000",
+        "658acd0: ldr w3, [x19, #0x10]",
+        "658acd4: ldp w1, w2, [x19, #8]",
+        "658acd8: ldp x20, x19, [sp, #0x20]",
+        "658acdc: mov x4, xzr",
+        "658ace0: ldp x22, x21, [sp, #0x10]",
+        "658ace4: ldr x5, [x8, #0xe18]",
+        "658ace8: ldp x29, x30, [sp], #0x30",
+        "658acec: br x5",
+        "658acf0: ldp x20, x19, [sp, #0x20]",
+        "658acf4: ldp x22, x21, [sp, #0x10]",
+        "658acf8: ldp x29, x30, [sp], #0x30",
+        "658acfc: ret ",
+        "658ad00: adrp x0, #0x1552000",
+        "658ad04: add x0, x0, #0x78f",
+        "658ad08: bl #0xb46f9b8"
+      ]
+    },
+    {
+      "name": "CWatchFormLogic named handler",
+      "rva": "0x6555bb8",
+      "length": 4,
+      "bytesHex": "c0035fd6",
+      "sha256": "110f46b5b35c069160560c6ad6786f647dd44e8760a52a46fc22dbbcd7630b91",
+      "instructions": [
+        "6555bb8: ret "
+      ]
+    },
+    {
+      "name": "DeathInteraction named handler",
+      "rva": "0x6548cb0",
+      "length": 208,
+      "bytesHex": "fd7bbda9f65701a9fd030091f44f02a9f58e0490f30301aaf40300aaa8426239e8000035804004b02100805200803891360080524d9b3c95b6422239884004b0957240f9001147f908e040b948000035379b3c95483704f0e00315aae1031faae2031faa08d942f900013fd6e000003788224139a8000034680240f9893e40f91f0109eba0000054f44f42a9f65741a9fd7bc3a8c0035fd6806e40f9400100b4682504d0631240b9610a4129f44f42a9e4031faaf65741a9050d47f9fd7bc3a8a0001fd66081fdb0007834910f9b3c95",
+      "sha256": "8bb89996ac9770baa325eb782e7b3a2cb142eee61ec25302a93b2ae9a59f54ab",
+      "instructions": [
+        "6548cb0: stp x29, x30, [sp, #-0x30]!",
+        "6548cb4: stp x22, x21, [sp, #0x10]",
+        "6548cb8: mov x29, sp",
+        "6548cbc: stp x20, x19, [sp, #0x20]",
+        "6548cc0: adrp x21, #0xf724000",
+        "6548cc4: mov x19, x1",
+        "6548cc8: mov x20, x0",
+        "6548ccc: ldrb w8, [x21, #0x890]",
+        "6548cd0: cbnz w8, #0x6548cec",
+        "6548cd4: adrp x0, #0xed59000",
+        "6548cd8: mov w1, #1",
+        "6548cdc: add x0, x0, #0xe20",
+        "6548ce0: mov w22, #1",
+        "6548ce4: bl #0xb46fa18",
+        "6548ce8: strb w22, [x21, #0x890]",
+        "6548cec: adrp x8, #0xed59000",
+        "6548cf0: ldr x21, [x20, #0xe0]",
+        "6548cf4: ldr x0, [x8, #0xe20]",
+        "6548cf8: ldr w8, [x0, #0xe0]",
+        "6548cfc: cbnz w8, #0x6548d04",
+        "6548d00: bl #0xb46f9dc",
+        "6548d04: adrp x8, #0xec33000",
+        "6548d08: mov x0, x21",
+        "6548d0c: mov x1, xzr",
+        "6548d10: mov x2, xzr",
+        "6548d14: ldr x8, [x8, #0x5b0]",
+        "6548d18: blr x8",
+        "6548d1c: tbnz w0, #0, #0x6548d38",
+        "6548d20: ldrb w8, [x20, #0x48]",
+        "6548d24: cbz w8, #0x6548d38",
+        "6548d28: ldr x8, [x19]",
+        "6548d2c: ldr x9, [x20, #0x78]",
+        "6548d30: cmp x8, x9",
+        "6548d34: b.eq #0x6548d48",
+        "6548d38: ldp x20, x19, [sp, #0x20]",
+        "6548d3c: ldp x22, x21, [sp, #0x10]",
+        "6548d40: ldp x29, x30, [sp], #0x30",
+        "6548d44: ret ",
+        "6548d48: ldr x0, [x20, #0xd8]",
+        "6548d4c: cbz x0, #0x6548d74",
+        "6548d50: adrp x8, #0xe9f6000",
+        "6548d54: ldr w3, [x19, #0x10]",
+        "6548d58: ldp w1, w2, [x19, #8]",
+        "6548d5c: ldp x20, x19, [sp, #0x20]",
+        "6548d60: mov x4, xzr",
+        "6548d64: ldp x22, x21, [sp, #0x10]",
+        "6548d68: ldr x5, [x8, #0xe18]",
+        "6548d6c: ldp x29, x30, [sp], #0x30",
+        "6548d70: br x5",
+        "6548d74: adrp x0, #0x1575000",
+        "6548d78: add x0, x0, #0xd1e",
+        "6548d7c: bl #0xb46f9b8"
+      ]
+    },
+    {
+      "name": "FightForm event54 registration",
+      "rva": "0x656f44c",
+      "length": 84,
+      "bytesHex": "a86004b0f60300aa000146f964013c95486604d0293c04d0e10313aae3031faaf70300aa020141f9283141f900013fd636e800b468650490a9220490e00316aac1068052e20317aa03a947f9288544f900013fd6",
+      "sha256": "08c18dcf4b9e996dc639f4b6141d90f368bb26d5812a784b16911c60798021d6",
+      "instructions": [
+        "656f44c: adrp x8, #0xf184000",
+        "656f450: mov x22, x0",
+        "656f454: ldr x0, [x8, #0xc00]",
+        "656f458: bl #0xb46f9e8",
+        "656f45c: adrp x8, #0xf239000",
+        "656f460: adrp x9, #0xecf5000",
+        "656f464: mov x1, x19",
+        "656f468: mov x3, xzr",
+        "656f46c: mov x23, x0",
+        "656f470: ldr x2, [x8, #0x200]",
+        "656f474: ldr x8, [x9, #0x260]",
+        "656f478: blr x8",
+        "656f47c: cbz x22, #0x6571180",
+        "656f480: adrp x8, #0xf21b000",
+        "656f484: adrp x9, #0xe9c3000",
+        "656f488: mov x0, x22",
+        "656f48c: mov w1, #0x36",
+        "656f490: mov x2, x23",
+        "656f494: ldr x3, [x8, #0xf50]",
+        "656f498: ldr x8, [x9, #0x908]",
+        "656f49c: blr x8"
+      ]
+    },
+    {
+      "name": "Watch event54 registration",
+      "rva": "0x65503f0",
+      "length": 84,
+      "bytesHex": "a8610490f50300aa000146f97b7d3c95e86604f0293d04b0e10313aae3031faaf60300aa024945f9283141f900013fd6f55000b4486604f0892304f0e00315aac1068052e20316aa03a947f9288544f900013fd6",
+      "sha256": "e416c31ab79515922638151c908bb91051a50b1a03981b1ac60c5a9be645083a",
+      "instructions": [
+        "65503f0: adrp x8, #0xf184000",
+        "65503f4: mov x21, x0",
+        "65503f8: ldr x0, [x8, #0xc00]",
+        "65503fc: bl #0xb46f9e8",
+        "6550400: adrp x8, #0xf22f000",
+        "6550404: adrp x9, #0xecf5000",
+        "6550408: mov x1, x19",
+        "655040c: mov x3, xzr",
+        "6550410: mov x22, x0",
+        "6550414: ldr x2, [x8, #0xa90]",
+        "6550418: ldr x8, [x9, #0x260]",
+        "655041c: blr x8",
+        "6550420: cbz x21, #0x6550e3c",
+        "6550424: adrp x8, #0xf21b000",
+        "6550428: adrp x9, #0xe9c3000",
+        "655042c: mov x0, x21",
+        "6550430: mov w1, #0x36",
+        "6550434: mov x2, x22",
+        "6550438: ldr x3, [x8, #0xf50]",
+        "655043c: ldr x8, [x9, #0x908]",
+        "6550440: blr x8"
+      ]
+    },
+    {
+      "name": "Death event54 registration",
+      "rva": "0x65432b4",
+      "length": 84,
+      "bytesHex": "086204b0f50300aa000146f9cab13c95a8660490893d04d0e10313aae3031faaf60300aa020145f9283141f900013fd6b54200b4c866049009240490e00315aac1068052e20316aa03a947f9288544f900013fd6",
+      "sha256": "18c7ea0cf8085a12d8f32c5d9698708d7f41baad9392a4e5721a902146e67fe7",
+      "instructions": [
+        "65432b4: adrp x8, #0xf184000",
+        "65432b8: mov x21, x0",
+        "65432bc: ldr x0, [x8, #0xc00]",
+        "65432c0: bl #0xb46f9e8",
+        "65432c4: adrp x8, #0xf217000",
+        "65432c8: adrp x9, #0xecf5000",
+        "65432cc: mov x1, x19",
+        "65432d0: mov x3, xzr",
+        "65432d4: mov x22, x0",
+        "65432d8: ldr x2, [x8, #0xa00]",
+        "65432dc: ldr x8, [x9, #0x260]",
+        "65432e0: blr x8",
+        "65432e4: cbz x21, #0x6543b38",
+        "65432e8: adrp x8, #0xf21b000",
+        "65432ec: adrp x9, #0xe9c3000",
+        "65432f0: mov x0, x21",
+        "65432f4: mov w1, #0x36",
+        "65432f8: mov x2, x22",
+        "65432fc: ldr x3, [x8, #0xf50]",
+        "6543300: ldr x8, [x9, #0x908]",
+        "6543304: blr x8"
+      ]
+    },
+    {
+      "name": "UpdateComboEffect",
+      "rva": "0x62ead84",
+      "length": 312,
+      "bytesHex": "fd7bbca9f85f01a9fd030091f65702a9f44f03a9b7a104f0f503032af603022af403012af30300aae8126a3968000034340100352f000014605304f021008052008038913800805213134695f8122a391405003468380490e00313aae103142ae2031faa087145f900013fd6200400b4685304f0f40300aa001147f9970e40f908e040b948000035f4124695484a04b0e0031faae10317aae2031faa08d942f900013fd66002003768ee41b9693804b0e00314aae3031faad602084ba202084b28ed40f9e103162a00013fd668380490e00313aae10314aae2031faa080947f900013fd6df020071ed000054e0000036f44f43a9f65742a9f85f41a9fd7bc4a8c0035fd660ff073668380490df020071e00313aae10314aaf44f43a9e2d79f1ae3031faaf65742a9f85f41a9040147f9fd7bc4a880001fd6",
+      "sha256": "5e15bb3642f44248ad6ad274bf443a33f9eed8cb65ea7a106545fa72038d7ead",
+      "instructions": [
+        "62ead84: stp x29, x30, [sp, #-0x40]!",
+        "62ead88: stp x24, x23, [sp, #0x10]",
+        "62ead8c: mov x29, sp",
+        "62ead90: stp x22, x21, [sp, #0x20]",
+        "62ead94: stp x20, x19, [sp, #0x30]",
+        "62ead98: adrp x23, #0xf721000",
+        "62ead9c: mov w21, w3",
+        "62eada0: mov w22, w2",
+        "62eada4: mov w20, w1",
+        "62eada8: mov x19, x0",
+        "62eadac: ldrb w8, [x23, #0xa84]",
+        "62eadb0: cbz w8, #0x62eadbc",
+        "62eadb4: cbnz w20, #0x62eadd8",
+        "62eadb8: b #0x62eae74",
+        "62eadbc: adrp x0, #0xed59000",
+        "62eadc0: mov w1, #1",
+        "62eadc4: add x0, x0, #0xe20",
+        "62eadc8: mov w24, #1",
+        "62eadcc: bl #0xb46fa18",
+        "62eadd0: strb w24, [x23, #0xa84]",
+        "62eadd4: cbz w20, #0x62eae74",
+        "62eadd8: adrp x8, #0xe9f6000",
+        "62eaddc: mov x0, x19",
+        "62eade0: mov w1, w20",
+        "62eade4: mov x2, xzr",
+        "62eade8: ldr x8, [x8, #0xae0]",
+        "62eadec: blr x8",
+        "62eadf0: cbz x0, #0x62eae74",
+        "62eadf4: adrp x8, #0xed59000",
+        "62eadf8: mov x20, x0",
+        "62eadfc: ldr x0, [x8, #0xe20]",
+        "62eae00: ldr x23, [x20, #0x18]",
+        "62eae04: ldr w8, [x0, #0xe0]",
+        "62eae08: cbnz w8, #0x62eae10",
+        "62eae0c: bl #0xb46f9dc",
+        "62eae10: adrp x8, #0xec33000",
+        "62eae14: mov x0, xzr",
+        "62eae18: mov x1, x23",
+        "62eae1c: mov x2, xzr",
+        "62eae20: ldr x8, [x8, #0x5b0]",
+        "62eae24: blr x8",
+        "62eae28: tbnz w0, #0, #0x62eae74",
+        "62eae2c: ldr w8, [x19, #0x1ec]",
+        "62eae30: adrp x9, #0xe9f7000",
+        "62eae34: mov x0, x20",
+        "62eae38: mov x3, xzr",
+        "62eae3c: sub w22, w22, w8",
+        "62eae40: sub w2, w21, w8",
+        "62eae44: ldr x8, [x9, #0x1d8]",
+        "62eae48: mov w1, w22",
+        "62eae4c: blr x8",
+        "62eae50: adrp x8, #0xe9f6000",
+        "62eae54: mov x0, x19",
+        "62eae58: mov x1, x20",
+        "62eae5c: mov x2, xzr",
+        "62eae60: ldr x8, [x8, #0xe10]",
+        "62eae64: blr x8",
+        "62eae68: cmp w22, #0",
+        "62eae6c: b.le #0x62eae88",
+        "62eae70: tbz w0, #0, #0x62eae8c",
+        "62eae74: ldp x20, x19, [sp, #0x30]",
+        "62eae78: ldp x22, x21, [sp, #0x20]",
+        "62eae7c: ldp x24, x23, [sp, #0x10]",
+        "62eae80: ldp x29, x30, [sp], #0x40",
+        "62eae84: ret ",
+        "62eae88: tbz w0, #0, #0x62eae74",
+        "62eae8c: adrp x8, #0xe9f6000",
+        "62eae90: cmp w22, #0",
+        "62eae94: mov x0, x19",
+        "62eae98: mov x1, x20",
+        "62eae9c: ldp x20, x19, [sp, #0x30]",
+        "62eaea0: cset w2, gt",
+        "62eaea4: mov x3, xzr",
+        "62eaea8: ldp x22, x21, [sp, #0x20]",
+        "62eaeac: ldp x24, x23, [sp, #0x10]",
+        "62eaeb0: ldr x4, [x8, #0xe00]",
+        "62eaeb4: ldp x29, x30, [sp], #0x40",
+        "62eaeb8: br x4"
+      ]
+    },
+    {
+      "name": "DealComboEffectTimer",
+      "rva": "0x62f7510",
+      "length": 524,
+      "bytesHex": "fd7bbca9f70b00f9fd030091f65702a9f44f03a956a104d0f503022af403012af30300aac8226a39880000349f02156b400200543d000014205304f02100805200c01f913700805230e14595407804d02100805200603e912ce14595007b0490210080520020279128e14595d7222a399f02156ba1050054bf0600716b050054683641b9557804d0165004d01f05003140010054a0ce47f9c8ae47f900013fd6a00a00b4283b04d0613641b9e2031faa086543f900013fd6742e01b9c8ae47f9743201b9a0ce47f900013fd6285304f0f40300aa00f943f900e14595087b0490293b04d0e10313aae3031faaf50300aa02e544f928e542f900013fd6740700b4283b04d0e00314aae1031f2ae2031f2ae30315aae4031faa084d43f900013fd6603601b92c000014683641b99f0200714d0300541f050031e1040054487804d0095004d0752e01b9743201b900cd47f928ad47f900013fd6285304f0f40300aa00f943f9dde04595087b0490293b04d0e10313aae3031faaf50300aa02e544f928e542f900013fd6d4fbffb50093fdd000440491c5e045951f050031c0010054487804d0095004d000cd47f928ad47f900013fd6600200b4283b04d0613641b9e2031faa086543f900013fd608008012683601b9f44f43a9f65742a9f70b40f9fd7bc4a8c0035fd6c094fdf000043391aee04595808efdb000dc3f91abe04595008ffdb000741091a8e04595",
+      "sha256": "24846e644082b20f0469bff3165f8cb51a8b35fc0ecc43a4f6b8cb41d1148740",
+      "instructions": [
+        "62f7510: stp x29, x30, [sp, #-0x40]!",
+        "62f7514: str x23, [sp, #0x10]",
+        "62f7518: mov x29, sp",
+        "62f751c: stp x22, x21, [sp, #0x20]",
+        "62f7520: stp x20, x19, [sp, #0x30]",
+        "62f7524: adrp x22, #0xf721000",
+        "62f7528: mov w21, w2",
+        "62f752c: mov w20, w1",
+        "62f7530: mov x19, x0",
+        "62f7534: ldrb w8, [x22, #0xa88]",
+        "62f7538: cbz w8, #0x62f7548",
+        "62f753c: cmp w20, w21",
+        "62f7540: b.eq #0x62f7588",
+        "62f7544: b #0x62f7638",
+        "62f7548: adrp x0, #0xed5e000",
+        "62f754c: mov w1, #1",
+        "62f7550: add x0, x0, #0x7f0",
+        "62f7554: mov w23, #1",
+        "62f7558: bl #0xb46fa18",
+        "62f755c: adrp x0, #0xf201000",
+        "62f7560: mov w1, #1",
+        "62f7564: add x0, x0, #0xf98",
+        "62f7568: bl #0xb46fa18",
+        "62f756c: adrp x0, #0xf257000",
+        "62f7570: mov w1, #1",
+        "62f7574: add x0, x0, #0x9c8",
+        "62f7578: bl #0xb46fa18",
+        "62f757c: strb w23, [x22, #0xa88]",
+        "62f7580: cmp w20, w21",
+        "62f7584: b.ne #0x62f7638",
+        "62f7588: cmp w21, #1",
+        "62f758c: b.lt #0x62f7638",
+        "62f7590: ldr w8, [x19, #0x134]",
+        "62f7594: adrp x21, #0xf201000",
+        "62f7598: adrp x22, #0xecf9000",
+        "62f759c: cmn w8, #1",
+        "62f75a0: b.eq #0x62f75c8",
+        "62f75a4: ldr x0, [x21, #0xf98]",
+        "62f75a8: ldr x8, [x22, #0xf58]",
+        "62f75ac: blr x8",
+        "62f75b0: cbz x0, #0x62f7704",
+        "62f75b4: adrp x8, #0xea5d000",
+        "62f75b8: ldr w1, [x19, #0x134]",
+        "62f75bc: mov x2, xzr",
+        "62f75c0: ldr x8, [x8, #0x6c8]",
+        "62f75c4: blr x8",
+        "62f75c8: str w20, [x19, #0x12c]",
+        "62f75cc: ldr x8, [x22, #0xf58]",
+        "62f75d0: str w20, [x19, #0x130]",
+        "62f75d4: ldr x0, [x21, #0xf98]",
+        "62f75d8: blr x8",
+        "62f75dc: adrp x8, #0xed5e000",
+        "62f75e0: mov x20, x0",
+        "62f75e4: ldr x0, [x8, #0x7f0]",
+        "62f75e8: bl #0xb46f9e8",
+        "62f75ec: adrp x8, #0xf257000",
+        "62f75f0: adrp x9, #0xea5d000",
+        "62f75f4: mov x1, x19",
+        "62f75f8: mov x3, xzr",
+        "62f75fc: mov x21, x0",
+        "62f7600: ldr x2, [x8, #0x9c8]",
+        "62f7604: ldr x8, [x9, #0x5c8]",
+        "62f7608: blr x8",
+        "62f760c: cbz x20, #0x62f76f8",
+        "62f7610: adrp x8, #0xea5d000",
+        "62f7614: mov x0, x20",
+        "62f7618: mov w1, wzr",
+        "62f761c: mov w2, wzr",
+        "62f7620: mov x3, x21",
+        "62f7624: mov x4, xzr",
+        "62f7628: ldr x8, [x8, #0x698]",
+        "62f762c: blr x8",
+        "62f7630: str w0, [x19, #0x134]",
+        "62f7634: b #0x62f76e4",
+        "62f7638: ldr w8, [x19, #0x134]",
+        "62f763c: cmp w20, #0",
+        "62f7640: b.le #0x62f76a8",
+        "62f7644: cmn w8, #1",
+        "62f7648: b.ne #0x62f76e4",
+        "62f764c: adrp x8, #0xf201000",
+        "62f7650: adrp x9, #0xecf9000",
+        "62f7654: str w21, [x19, #0x12c]",
+        "62f7658: str w20, [x19, #0x130]",
+        "62f765c: ldr x0, [x8, #0xf98]",
+        "62f7660: ldr x8, [x9, #0xf58]",
+        "62f7664: blr x8",
+        "62f7668: adrp x8, #0xed5e000",
+        "62f766c: mov x20, x0",
+        "62f7670: ldr x0, [x8, #0x7f0]",
+        "62f7674: bl #0xb46f9e8",
+        "62f7678: adrp x8, #0xf257000",
+        "62f767c: adrp x9, #0xea5d000",
+        "62f7680: mov x1, x19",
+        "62f7684: mov x3, xzr",
+        "62f7688: mov x21, x0",
+        "62f768c: ldr x2, [x8, #0x9c8]",
+        "62f7690: ldr x8, [x9, #0x5c8]",
+        "62f7694: blr x8",
+        "62f7698: cbnz x20, #0x62f7610",
+        "62f769c: adrp x0, #0x1559000",
+        "62f76a0: add x0, x0, #0x111",
+        "62f76a4: bl #0xb46f9b8",
+        "62f76a8: cmn w8, #1",
+        "62f76ac: b.eq #0x62f76e4",
+        "62f76b0: adrp x8, #0xf201000",
+        "62f76b4: adrp x9, #0xecf9000",
+        "62f76b8: ldr x0, [x8, #0xf98]",
+        "62f76bc: ldr x8, [x9, #0xf58]",
+        "62f76c0: blr x8",
+        "62f76c4: cbz x0, #0x62f7710",
+        "62f76c8: adrp x8, #0xea5d000",
+        "62f76cc: ldr w1, [x19, #0x134]",
+        "62f76d0: mov x2, xzr",
+        "62f76d4: ldr x8, [x8, #0x6c8]",
+        "62f76d8: blr x8",
+        "62f76dc: mov w8, #-1",
+        "62f76e0: str w8, [x19, #0x134]",
+        "62f76e4: ldp x20, x19, [sp, #0x30]",
+        "62f76e8: ldp x22, x21, [sp, #0x20]",
+        "62f76ec: ldr x23, [sp, #0x10]",
+        "62f76f0: ldp x29, x30, [sp], #0x40",
+        "62f76f4: ret ",
+        "62f76f8: adrp x0, #0x1592000",
+        "62f76fc: add x0, x0, #0xcc1",
+        "62f7700: bl #0xb46f9b8",
+        "62f7704: adrp x0, #0x14c8000",
+        "62f7708: add x0, x0, #0xff7",
+        "62f770c: bl #0xb46f9b8",
+        "62f7710: adrp x0, #0x14d8000",
+        "62f7714: add x0, x0, #0x41d",
+        "62f7718: bl #0xb46f9b8"
+      ]
+    },
+    {
+      "name": "IsComboEffectEnabled",
+      "rva": "0x62ead00",
+      "length": 132,
+      "bytesHex": "fd7bbda9f50b00f9fd030091f44f02a9b4a104f0f30301aa88326a39e8000035605304f02100805200803891350080523a13469595322a39130200b4685304f0731640f9001147f908e040b94800003523134695484a04b0e00313aaf44f42a9e1031faae2031faa03dd42f9f50b40f9fd7bc3a860001fd62096fdb0002404910e134695",
+      "sha256": "7ea011eab1a5304660851771517a83a827fb2a777e4e466e2a2a1e2c949ac94b",
+      "instructions": [
+        "62ead00: stp x29, x30, [sp, #-0x30]!",
+        "62ead04: str x21, [sp, #0x10]",
+        "62ead08: mov x29, sp",
+        "62ead0c: stp x20, x19, [sp, #0x20]",
+        "62ead10: adrp x20, #0xf721000",
+        "62ead14: mov x19, x1",
+        "62ead18: ldrb w8, [x20, #0xa8c]",
+        "62ead1c: cbnz w8, #0x62ead38",
+        "62ead20: adrp x0, #0xed59000",
+        "62ead24: mov w1, #1",
+        "62ead28: add x0, x0, #0xe20",
+        "62ead2c: mov w21, #1",
+        "62ead30: bl #0xb46fa18",
+        "62ead34: strb w21, [x20, #0xa8c]",
+        "62ead38: cbz x19, #0x62ead78",
+        "62ead3c: adrp x8, #0xed59000",
+        "62ead40: ldr x19, [x19, #0x28]",
+        "62ead44: ldr x0, [x8, #0xe20]",
+        "62ead48: ldr w8, [x0, #0xe0]",
+        "62ead4c: cbnz w8, #0x62ead54",
+        "62ead50: bl #0xb46f9dc",
+        "62ead54: adrp x8, #0xec33000",
+        "62ead58: mov x0, x19",
+        "62ead5c: ldp x20, x19, [sp, #0x20]",
+        "62ead60: mov x1, xzr",
+        "62ead64: mov x2, xzr",
+        "62ead68: ldr x3, [x8, #0x5b8]",
+        "62ead6c: ldr x21, [sp, #0x10]",
+        "62ead70: ldp x29, x30, [sp], #0x30",
+        "62ead74: br x3",
+        "62ead78: adrp x0, #0x15af000",
+        "62ead7c: add x0, x0, #0x109",
+        "62ead80: bl #0xb46f9b8"
+      ]
+    },
+    {
+      "name": "EnableComboEffect",
+      "rva": "0x62ea84c",
+      "length": 612,
+      "bytesHex": "fd7bbba9f90b00f9fd030091f85f02a9f65703a9f44f04a9b7a104f0f503022af30301aaf40300aae8026a3968030035807a04d02100805200a035913800805263144695605304f021008052008038915f1446959678049021008052d6822091e00316aa5a144695c04200912100805257144695805304d0210080520060189153144695a07e04f02100805200e015914f144695f8022a39bf0f00f9730c00b4885304d0760e40f9000d43f908e040b94800003537144695a87e04f0693204d0e00316aae2031faa01bd42f9280546f900013fd6775304f0f60300aae81247f909e140b969000035e00308aa29144695389f04f008f3633968000034360100b544000014605304f02100805200803891390080522e14469519f32339b60700b4e01247f908e040b94800003519144695484a04b0e00316aae1031faa084d42f900013fd660060036683204d008c147f975050036e00316aa21008052e2031faa00013fd6887a04d0093804f0e00316aa01b546f928fd42f900013fd688780490601600f9694f04f0800642a9021944f928cd46f900013fd6c0030036881640f9bf0f00f9880400b4002540f9a00400b4283704f0610a40b9a2630091e3031faa083940f900013fd640020036a80f40f9e80300b4088540f9080400b469380490610a40b9020d4529e00314aae4031faa280d47f900013fd606000014e00316aae1031f2ae2031faa00013fd67f1600f9f44f44a9f65743a9f85f42a9f90b40f9fd7bc5a8c0035fd62096fdb000240491cf134695608ffdd000741091cc1346954092fdb000a83191c9134695c094fdd000fc2091c61346950093fdb000380a91c3134695",
+      "sha256": "ef63eea498486c089aebfbf1ccf4c49f1dd38b81960350cc5df721fb614e51e5",
+      "instructions": [
+        "62ea84c: stp x29, x30, [sp, #-0x50]!",
+        "62ea850: str x25, [sp, #0x10]",
+        "62ea854: mov x29, sp",
+        "62ea858: stp x24, x23, [sp, #0x20]",
+        "62ea85c: stp x22, x21, [sp, #0x30]",
+        "62ea860: stp x20, x19, [sp, #0x40]",
+        "62ea864: adrp x23, #0xf721000",
+        "62ea868: mov w21, w2",
+        "62ea86c: mov x19, x1",
+        "62ea870: mov x20, x0",
+        "62ea874: ldrb w8, [x23, #0xa80]",
+        "62ea878: cbnz w8, #0x62ea8e4",
+        "62ea87c: adrp x0, #0xf23c000",
+        "62ea880: mov w1, #1",
+        "62ea884: add x0, x0, #0xd68",
+        "62ea888: mov w24, #1",
+        "62ea88c: bl #0xb46fa18",
+        "62ea890: adrp x0, #0xed59000",
+        "62ea894: mov w1, #1",
+        "62ea898: add x0, x0, #0xe20",
+        "62ea89c: bl #0xb46fa18",
+        "62ea8a0: adrp x22, #0xf1fa000",
+        "62ea8a4: mov w1, #1",
+        "62ea8a8: add x22, x22, #0x820",
+        "62ea8ac: mov x0, x22",
+        "62ea8b0: bl #0xb46fa18",
+        "62ea8b4: add x0, x22, #0x10",
+        "62ea8b8: mov w1, #1",
+        "62ea8bc: bl #0xb46fa18",
+        "62ea8c0: adrp x0, #0xed5c000",
+        "62ea8c4: mov w1, #1",
+        "62ea8c8: add x0, x0, #0x618",
+        "62ea8cc: bl #0xb46fa18",
+        "62ea8d0: adrp x0, #0xf2c1000",
+        "62ea8d4: mov w1, #1",
+        "62ea8d8: add x0, x0, #0x578",
+        "62ea8dc: bl #0xb46fa18",
+        "62ea8e0: strb w24, [x23, #0xa80]",
+        "62ea8e4: str xzr, [x29, #0x18]",
+        "62ea8e8: cbz x19, #0x62eaa74",
+        "62ea8ec: adrp x8, #0xed5c000",
+        "62ea8f0: ldr x22, [x19, #0x18]",
+        "62ea8f4: ldr x0, [x8, #0x618]",
+        "62ea8f8: ldr w8, [x0, #0xe0]",
+        "62ea8fc: cbnz w8, #0x62ea904",
+        "62ea900: bl #0xb46f9dc",
+        "62ea904: adrp x8, #0xf2c1000",
+        "62ea908: adrp x9, #0xe938000",
+        "62ea90c: mov x0, x22",
+        "62ea910: mov x2, xzr",
+        "62ea914: ldr x1, [x8, #0x578]",
+        "62ea918: ldr x8, [x9, #0xc08]",
+        "62ea91c: blr x8",
+        "62ea920: adrp x23, #0xed59000",
+        "62ea924: mov x22, x0",
+        "62ea928: ldr x8, [x23, #0xe20]",
+        "62ea92c: ldr w9, [x8, #0xe0]",
+        "62ea930: cbnz w9, #0x62ea93c",
+        "62ea934: mov x0, x8",
+        "62ea938: bl #0xb46f9dc",
+        "62ea93c: adrp x24, #0xf6d1000",
+        "62ea940: ldrb w8, [x24, #0x8fc]",
+        "62ea944: cbz w8, #0x62ea950",
+        "62ea948: cbnz x22, #0x62ea96c",
+        "62ea94c: b #0x62eaa5c",
+        "62ea950: adrp x0, #0xed59000",
+        "62ea954: mov w1, #1",
+        "62ea958: add x0, x0, #0xe20",
+        "62ea95c: mov w25, #1",
+        "62ea960: bl #0xb46fa18",
+        "62ea964: strb w25, [x24, #0x8fc]",
+        "62ea968: cbz x22, #0x62eaa5c",
+        "62ea96c: ldr x0, [x23, #0xe20]",
+        "62ea970: ldr w8, [x0, #0xe0]",
+        "62ea974: cbnz w8, #0x62ea97c",
+        "62ea978: bl #0xb46f9dc",
+        "62ea97c: adrp x8, #0xec33000",
+        "62ea980: mov x0, x22",
+        "62ea984: mov x1, xzr",
+        "62ea988: ldr x8, [x8, #0x498]",
+        "62ea98c: blr x8",
+        "62ea990: tbz w0, #0, #0x62eaa5c",
+        "62ea994: adrp x8, #0xe938000",
+        "62ea998: ldr x8, [x8, #0xf80]",
+        "62ea99c: tbz w21, #0, #0x62eaa48",
+        "62ea9a0: mov x0, x22",
+        "62ea9a4: mov w1, #1",
+        "62ea9a8: mov x2, xzr",
+        "62ea9ac: blr x8",
+        "62ea9b0: adrp x8, #0xf23c000",
+        "62ea9b4: adrp x9, #0xe9ed000",
+        "62ea9b8: mov x0, x22",
+        "62ea9bc: ldr x1, [x8, #0xd68]",
+        "62ea9c0: ldr x8, [x9, #0x5f8]",
+        "62ea9c4: blr x8",
+        "62ea9c8: adrp x8, #0xf1fa000",
+        "62ea9cc: str x0, [x19, #0x28]",
+        "62ea9d0: adrp x9, #0xecd9000",
+        "62ea9d4: ldp x0, x1, [x20, #0x20]",
+        "62ea9d8: ldr x2, [x8, #0x830]",
+        "62ea9dc: ldr x8, [x9, #0xd98]",
+        "62ea9e0: blr x8",
+        "62ea9e4: tbz w0, #0, #0x62eaa5c",
+        "62ea9e8: ldr x8, [x20, #0x28]",
+        "62ea9ec: str xzr, [x29, #0x18]",
+        "62ea9f0: cbz x8, #0x62eaa80",
+        "62ea9f4: ldr x0, [x8, #0x48]",
+        "62ea9f8: cbz x0, #0x62eaa8c",
+        "62ea9fc: adrp x8, #0xe9d1000",
+        "62eaa00: ldr w1, [x19, #8]",
+        "62eaa04: add x2, x29, #0x18",
+        "62eaa08: mov x3, xzr",
+        "62eaa0c: ldr x8, [x8, #0x70]",
+        "62eaa10: blr x8",
+        "62eaa14: tbz w0, #0, #0x62eaa5c",
+        "62eaa18: ldr x8, [x29, #0x18]",
+        "62eaa1c: cbz x8, #0x62eaa98",
+        "62eaa20: ldr x8, [x8, #0x108]",
+        "62eaa24: cbz x8, #0x62eaaa4",
+        "62eaa28: adrp x9, #0xe9f6000",
+        "62eaa2c: ldr w1, [x19, #8]",
+        "62eaa30: ldp w2, w3, [x8, #0x28]",
+        "62eaa34: mov x0, x20",
+        "62eaa38: mov x4, xzr",
+        "62eaa3c: ldr x8, [x9, #0xe18]",
+        "62eaa40: blr x8",
+        "62eaa44: b #0x62eaa5c",
+        "62eaa48: mov x0, x22",
+        "62eaa4c: mov w1, wzr",
+        "62eaa50: mov x2, xzr",
+        "62eaa54: blr x8",
+        "62eaa58: str xzr, [x19, #0x28]",
+        "62eaa5c: ldp x20, x19, [sp, #0x40]",
+        "62eaa60: ldp x22, x21, [sp, #0x30]",
+        "62eaa64: ldp x24, x23, [sp, #0x20]",
+        "62eaa68: ldr x25, [sp, #0x10]",
+        "62eaa6c: ldp x29, x30, [sp], #0x50",
+        "62eaa70: ret ",
+        "62eaa74: adrp x0, #0x15af000",
+        "62eaa78: add x0, x0, #0x109",
+        "62eaa7c: bl #0xb46f9b8",
+        "62eaa80: adrp x0, #0x14d8000",
+        "62eaa84: add x0, x0, #0x41d",
+        "62eaa88: bl #0xb46f9b8",
+        "62eaa8c: adrp x0, #0x1533000",
+        "62eaa90: add x0, x0, #0xc6a",
+        "62eaa94: bl #0xb46f9b8",
+        "62eaa98: adrp x0, #0x1584000",
+        "62eaa9c: add x0, x0, #0x83f",
+        "62eaaa0: bl #0xb46f9b8",
+        "62eaaa4: adrp x0, #0x154b000",
+        "62eaaa8: add x0, x0, #0x28e",
+        "62eaaac: bl #0xb46f9b8"
+      ]
+    },
+    {
+      "name": "SmoothUpdateCombo",
+      "rva": "0x62f771c",
+      "length": 144,
+      "bytesHex": "fd7bbea9f44f01a9fd030091e84904b0f30300aa143041b9e0031faa089d41f900013fd6488fa8520900b0526a2e41b9e1031faa601640f90101271e08f0af520008211e0101271e0800381e0020211e4001221e01102e1e2801881a5f0100718802084b893604b0200c201e01e4002f087da80a221943f90201221e683201b9f44f41a94018201efd7bc2a840001fd6",
+      "sha256": "29d73fcd7a8b9eac771de7fab155de7c3176da90b146f202bd03bc3c3d626c20",
+      "instructions": [
+        "62f771c: stp x29, x30, [sp, #-0x20]!",
+        "62f7720: stp x20, x19, [sp, #0x10]",
+        "62f7724: mov x29, sp",
+        "62f7728: adrp x8, #0xec34000",
+        "62f772c: mov x19, x0",
+        "62f7730: ldr w20, [x0, #0x130]",
+        "62f7734: mov x0, xzr",
+        "62f7738: ldr x8, [x8, #0x338]",
+        "62f773c: blr x8",
+        "62f7740: mov w8, #0x447a0000",
+        "62f7744: mov w9, #-0x80000000",
+        "62f7748: ldr w10, [x19, #0x12c]",
+        "62f774c: mov x1, xzr",
+        "62f7750: ldr x0, [x19, #0x28]",
+        "62f7754: fmov s1, w8",
+        "62f7758: mov w8, #0x7f800000",
+        "62f775c: fmul s0, s0, s1",
+        "62f7760: fmov s1, w8",
+        "62f7764: fcvtzs w8, s0",
+        "62f7768: fcmp s0, s1",
+        "62f776c: scvtf s0, w10",
+        "62f7770: fmov s1, #1.00000000",
+        "62f7774: csel w8, w9, w8, eq",
+        "62f7778: cmp w10, #0",
+        "62f777c: sub w8, w20, w8",
+        "62f7780: adrp x9, #0xe9c8000",
+        "62f7784: fcsel s0, s1, s0, eq",
+        "62f7788: movi d1, #0000000000000000",
+        "62f778c: bic w8, w8, w8, asr #31",
+        "62f7790: ldr x2, [x9, #0x630]",
+        "62f7794: scvtf s2, w8",
+        "62f7798: str w8, [x19, #0x130]",
+        "62f779c: ldp x20, x19, [sp, #0x10]",
+        "62f77a0: fdiv s0, s2, s0",
+        "62f77a4: ldp x29, x30, [sp], #0x20",
+        "62f77a8: br x2"
+      ]
+    }
+  ],
+  "subscriptionSites": [
+    {
+      "owner": "FightForm",
+      "site": "0x656f48c",
+      "eventId": 54,
+      "methodInfoSlot": "0xf239200",
+      "expectedNamedHandler": "0x658ac3c",
+      "sourceMethodIdentityAdmitted": true,
+      "initializedMethodInfoObserved": true,
+      "binding": {
+        "name": "fight54",
+        "slotRva": "0xf239200",
+        "pointer": "0x7454d55088",
+        "expectedMethodRva": "0x658ac3c",
+        "method0": {
+          "pointer": "0x7154daac3c",
+          "rva": "0x658ac3c",
+          "retainedSourceEqual": true,
+          "sha256": "a3cf079139455e55ea1fd70e38fbebe3dafce0bcb8150c7a4f1892c0344344a1"
+        },
+        "method8": {
+          "pointer": "0x7154daac3c",
+          "rva": "0x658ac3c",
+          "retainedSourceEqual": true,
+          "sha256": "a3cf079139455e55ea1fd70e38fbebe3dafce0bcb8150c7a4f1892c0344344a1"
+        },
+        "metadataName": "OnActorSkillChangeLeftTimeChanged"
+      }
+    },
+    {
+      "owner": "CWatchFormLogic",
+      "site": "0x6550430",
+      "eventId": 54,
+      "methodInfoSlot": "0xf22fa90",
+      "expectedNamedHandler": "0x6555bb8",
+      "sourceMethodIdentityAdmitted": true,
+      "initializedMethodInfoObserved": false,
+      "binding": {
+        "name": "watch54",
+        "slotRva": "0xf22fa90",
+        "pointer": "0x6006d6d1",
+        "expectedMethodRva": "0x6555bb8",
+        "unresolvedMethodInfo": true,
+        "encodedUsage": {
+          "raw": "0x6006d6d1",
+          "kind": 3,
+          "methodIndex": 224104,
+          "observation": "Encoded metadata reference; no initialized MethodInfo pointer observed."
+        }
+      }
+    },
+    {
+      "owner": "CDeathInteractionFormLogic",
+      "site": "0x65432f4",
+      "eventId": 54,
+      "methodInfoSlot": "0xf217a00",
+      "expectedNamedHandler": "0x6548cb0",
+      "sourceMethodIdentityAdmitted": true,
+      "initializedMethodInfoObserved": false,
+      "binding": {
+        "name": "death54",
+        "slotRva": "0xf217a00",
+        "pointer": "0x6006d517",
+        "expectedMethodRva": "0x6548cb0",
+        "unresolvedMethodInfo": true,
+        "encodedUsage": {
+          "raw": "0x6006d517",
+          "kind": 3,
+          "methodIndex": 223883,
+          "observation": "Encoded metadata reference; no initialized MethodInfo pointer observed."
+        }
+      }
+    }
+  ],
+  "fixtures": {
+    "update": [
+      {
+        "input": {
+          "slot": 3,
+          "left": 3300,
+          "total": 3300,
+          "offset": 0,
+          "found": true,
+          "unityNull": false,
+          "enabled": false
+        },
+        "calls": [
+          {
+            "kind": "getButton",
+            "slot": 3
+          },
+          {
+            "kind": "dealTimer",
+            "left": 3300,
+            "total": 3300
+          },
+          {
+            "kind": "enable",
+            "enabled": true
+          }
+        ]
+      },
+      {
+        "input": {
+          "slot": 3,
+          "left": 3300,
+          "total": 3300,
+          "offset": 0,
+          "found": true,
+          "unityNull": false,
+          "enabled": true
+        },
+        "calls": [
+          {
+            "kind": "getButton",
+            "slot": 3
+          },
+          {
+            "kind": "dealTimer",
+            "left": 3300,
+            "total": 3300
+          }
+        ]
+      },
+      {
+        "input": {
+          "slot": 3,
+          "left": 0,
+          "total": 3300,
+          "offset": 0,
+          "found": true,
+          "unityNull": false,
+          "enabled": true
+        },
+        "calls": [
+          {
+            "kind": "getButton",
+            "slot": 3
+          },
+          {
+            "kind": "dealTimer",
+            "left": 0,
+            "total": 3300
+          },
+          {
+            "kind": "enable",
+            "enabled": false
+          }
+        ]
+      },
+      {
+        "input": {
+          "slot": 3,
+          "left": 0,
+          "total": 3300,
+          "offset": 0,
+          "found": true,
+          "unityNull": false,
+          "enabled": false
+        },
+        "calls": [
+          {
+            "kind": "getButton",
+            "slot": 3
+          },
+          {
+            "kind": "dealTimer",
+            "left": 0,
+            "total": 3300
+          }
+        ]
+      },
+      {
+        "input": {
+          "slot": 3,
+          "left": 100,
+          "total": 200,
+          "offset": 150,
+          "found": true,
+          "unityNull": false,
+          "enabled": false
+        },
+        "calls": [
+          {
+            "kind": "getButton",
+            "slot": 3
+          },
+          {
+            "kind": "dealTimer",
+            "left": -50,
+            "total": 50
+          }
+        ]
+      },
+      {
+        "input": {
+          "slot": 0,
+          "left": 3300,
+          "total": 3300,
+          "offset": 0,
+          "found": true,
+          "unityNull": false,
+          "enabled": false
+        },
+        "calls": []
+      },
+      {
+        "input": {
+          "slot": 3,
+          "left": 3300,
+          "total": 3300,
+          "offset": 0,
+          "found": false,
+          "unityNull": false,
+          "enabled": false
+        },
+        "calls": [
+          {
+            "kind": "getButton",
+            "slot": 3
+          }
+        ]
+      },
+      {
+        "input": {
+          "slot": 3,
+          "left": 3300,
+          "total": 3300,
+          "offset": 0,
+          "found": true,
+          "unityNull": true,
+          "enabled": false
+        },
+        "calls": [
+          {
+            "kind": "getButton",
+            "slot": 3
+          }
+        ]
+      }
+    ],
+    "smoothing": [
+      {
+        "input": {
+          "left": 3300,
+          "total": 3300,
+          "deltaSeconds": 0.066
+        },
+        "remaining": 3234,
+        "calls": [
+          {
+            "kind": "CustomFillAmount",
+            "fill": 0.9800000190734863,
+            "image": "0x101000"
+          }
+        ]
+      },
+      {
+        "input": {
+          "left": 66,
+          "total": 3300,
+          "deltaSeconds": 0.066
+        },
+        "remaining": 0,
+        "calls": [
+          {
+            "kind": "CustomFillAmount",
+            "fill": 0.0,
+            "image": "0x101000"
+          }
+        ]
+      },
+      {
+        "input": {
+          "left": 10,
+          "total": 3300,
+          "deltaSeconds": 0.066
+        },
+        "remaining": 0,
+        "calls": [
+          {
+            "kind": "CustomFillAmount",
+            "fill": 0.0,
+            "image": "0x101000"
+          }
+        ]
+      },
+      {
+        "input": {
+          "left": 100,
+          "total": 0,
+          "deltaSeconds": 0.016
+        },
+        "remaining": 84,
+        "calls": [
+          {
+            "kind": "CustomFillAmount",
+            "fill": 84.0,
+            "image": "0x101000"
+          }
+        ]
+      },
+      {
+        "input": {
+          "left": 100,
+          "total": 100,
+          "deltaSeconds": 0.0167
+        },
+        "remaining": 84,
+        "calls": [
+          {
+            "kind": "CustomFillAmount",
+            "fill": 0.8399999737739563,
+            "image": "0x101000"
+          }
+        ]
+      }
+    ],
+    "dealTimer": [
+      {
+        "input": {
+          "left": 3300,
+          "total": 3300,
+          "timerId": -1,
+          "oldLeft": 2000,
+          "oldTotal": 3300
+        },
+        "after": {
+          "left": 3300,
+          "total": 3300,
+          "timerId": 9
+        },
+        "calls": [
+          {
+            "kind": "handlerConstructor",
+            "owner": "0x100000",
+            "methodInfo": "0x104000"
+          },
+          {
+            "kind": "AddTimer",
+            "w1": 0,
+            "w2": 0,
+            "handler": "0x106000"
+          }
+        ]
+      },
+      {
+        "input": {
+          "left": 3300,
+          "total": 3300,
+          "timerId": 8,
+          "oldLeft": 2000,
+          "oldTotal": 3300
+        },
+        "after": {
+          "left": 3300,
+          "total": 3300,
+          "timerId": 9
+        },
+        "calls": [
+          {
+            "kind": "RemoveTimer",
+            "timerId": 8
+          },
+          {
+            "kind": "handlerConstructor",
+            "owner": "0x100000",
+            "methodInfo": "0x104000"
+          },
+          {
+            "kind": "AddTimer",
+            "w1": 0,
+            "w2": 0,
+            "handler": "0x106000"
+          }
+        ]
+      },
+      {
+        "input": {
+          "left": 1000,
+          "total": 3300,
+          "timerId": 8,
+          "oldLeft": 2000,
+          "oldTotal": 3300
+        },
+        "after": {
+          "left": 2000,
+          "total": 3300,
+          "timerId": 8
+        },
+        "calls": []
+      },
+      {
+        "input": {
+          "left": 1000,
+          "total": 3300,
+          "timerId": -1,
+          "oldLeft": 2000,
+          "oldTotal": 3300
+        },
+        "after": {
+          "left": 1000,
+          "total": 3300,
+          "timerId": 9
+        },
+        "calls": [
+          {
+            "kind": "handlerConstructor",
+            "owner": "0x100000",
+            "methodInfo": "0x104000"
+          },
+          {
+            "kind": "AddTimer",
+            "w1": 0,
+            "w2": 0,
+            "handler": "0x106000"
+          }
+        ]
+      },
+      {
+        "input": {
+          "left": 0,
+          "total": 3300,
+          "timerId": 8,
+          "oldLeft": 2000,
+          "oldTotal": 3300
+        },
+        "after": {
+          "left": 2000,
+          "total": 3300,
+          "timerId": -1
+        },
+        "calls": [
+          {
+            "kind": "RemoveTimer",
+            "timerId": 8
+          }
+        ]
+      },
+      {
+        "input": {
+          "left": 0,
+          "total": 3300,
+          "timerId": -1,
+          "oldLeft": 2000,
+          "oldTotal": 3300
+        },
+        "after": {
+          "left": 2000,
+          "total": 3300,
+          "timerId": -1
+        },
+        "calls": []
+      }
+    ]
+  },
+  "contract": {
+    "namedHandlers": "FightForm requires non-null view and self-actor predicate before forwarding payload slot/left/total words8/c/10 to CSkillButtonManager.UpdateComboEffect. DeathInteraction requires non-null view, enabled48 and matching actor78, then same forwarding. CWatch named body isRET.",
+    "combo": "UpdateComboEffect resolves button, validates its image18, subtracts manager1ec from both left/total, calls DealComboEffectTimer, then conditionally enables/disables combo effect from adjustedleft>0 and current image28 visibility.",
+    "timer": "DealComboEffectTimer writes UI total12c/remaining130 and schedules/removes CTimerManager timers. SmoothUpdateCombo subtracts trunc(float32(UnityTime.deltaTime*1000)), clamps0, stores130 and sends remaining/(total12c or1) to ImageExtension.CustomFillAmount. Unity UI delta is not Actor/AGE source delta.",
+    "display": "EnableComboEffect uses CustomSetActive on the combo GameObject, obtains its image component and can refresh from cached managed SkillChangeEvent values; it does not write the native ChangeSkillUnit timer in the traced body.",
+    "scope": "No nativeAction/SGW command call appears in these traced original named bodies and the explicit timer callback body. This bounded result does not establish absence for all listeners, timer-manager dispatch, generic delegate methods, runtime overrides or indirect external callbacks."
+  },
+  "emulation": {
+    "targetCalls": 0,
+    "originalWholeUpdateComboEffect": true,
+    "originalWholeSmoothUpdateCombo": true,
+    "originalWholeDealComboEffectTimer": true,
+    "preparedEndpoints": [
+      "Button lookup, Unity null/equality, DealComboEffectTimer, current-enabled query and enable receiver are explicit host endpoints in UpdateComboEffect fixtures. Separate whole DealComboEffectTimer fixtures execute original state stores and branch logic with timer-manager getter, allocation, handler construction and Add/RemoveTimer recording endpoints.",
+      "Time.deltaTime is explicitly supplied float32; CustomFillAmount records output. No native clock/Action/CD arithmetic is supplied by these UI methods."
+    ]
+  },
+  "limits": [
+    "Three positive event54 registration calls bind delegate construction to named methods. Fight and timer MethodInfos are initialized and source-code-equal in guarded capture; Watch/Death are encoded kind3 references independently joined by source resolver and metadata, not observed initialized/live callbacks. Registration code plus bindings does not prove a currently installed delegate or full listener list.",
+    "Timer handler construction reads captured initialized MethodInfo slot f2579c8 positively bound to SmoothUpdateCombo. Actual current timer-list installation/execution and deltaTime remain unobserved.",
+    "ELF relocation table is separately labeled. Eleven requested UI GOT pointers and source-equal code prefixes are confirmed by the shared guarded restored-process capture. Other included ELF joins retain static authority only. The collector did not verify current frame/pause/battle/cast state.",
+    "Known managed presentation path does not prove native root termination or lack of root termination through other subscribers. No Game or frozen artifacts edited."
+  ]
+}

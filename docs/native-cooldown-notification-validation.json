@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "Guarded event507\u2192message1219 registry\u2192managed timer/HUD continuation before Game wiring",
+  "generator": {
+    "path": "tools/reference/build_cooldown_notification_validation.py",
+    "sha256": "bfde6380fb36e764f8405c84e3a63a5fea3c0bbcb09a826cda2c954ee3bb27b6"
+  },
+  "previousCheckpoint": {
+    "path": "docs/native-cooldown-engine-source-validation.json",
+    "sha256": "664fc1f0b9fc7fce9464c92059757178dc180fa87f9a380ea3d3baf0673c28fa"
+  },
+  "normalGameUnchanged": {
+    "role": "game",
+    "path": "src/game.ts",
+    "sha256": "c29ca9338110b6a15d6a49855b31a1639317afe49711ea5dcb14898bf22cd9dc"
+  },
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2602,
+      "pass": 2602,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "builds": [
+    "npm run build",
+    "npm run build:pages",
+    "node scripts/verify-pages-build.mjs"
+  ],
+  "proofs": [
+    {
+      "path": "public/reference/native-combat/event507-forwarding.json",
+      "sha256": "9ffbd94b7daba8e75692645c1ca0d7f0af92e4d3c129b5176f32154515f39591"
+    },
+    {
+      "path": "public/reference/native-combat/skill-timer-method-registry.json",
+      "sha256": "ee4b4194487f896251d0b2b672a695ee80b10668022b6ed7af45ff62f87d9418"
+    },
+    {
+      "path": "public/reference/native-combat/skill-change-timer-consumer.json",
+      "sha256": "81ab5616a1624b79d88ef07f577727a3f1f77c40b79950a0b427c81d980da171"
+    },
+    {
+      "path": "public/reference/native-combat/managed-skill-change-timer-ui.json",
+      "sha256": "cfd90a6730e00a2bc82bb3110ce1f7f706932f2f7acf9c8d070f77a424da96cf"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-natural-stop.json",
+      "sha256": "9d533e64f71a8b04c3881555ae9f1d01ee719890ad022e83bdcb48ea5dcfc8cd"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/verification/cooldown-notifications-1031/build.log",
+      "sha256": "6e4817583eaf881d9eff8d29732fd3b5033e4874ac3aee8e3240184586a961ca"
+    },
+    {
+      "path": "docs/verification/cooldown-notifications-1031/pages-verifier.json",
+      "sha256": "e010a38e177f98dad231723ede58ac29845156f6bb6ac700f88ce7ae56d7f7e1"
+    },
+    {
+      "path": "docs/verification/cooldown-notifications-1031/pages.log",
+      "sha256": "9c918b43492645a3ca61f0f52af4335b996a3f217e597a4e47418a1203f4308e"
+    },
+    {
+      "path": "docs/verification/cooldown-notifications-1031/tests.log",
+      "sha256": "927a4d604df038492d06d64bef2352a2c26ed713e1425c6bd7308a8a4340e000"
+    }
+  ],
+  "findings": [
+    "A guarded restored host169 frame428 capture retains one enabled507 main listener in each of two forwarding managers; the native callback filters the actor and queues message1219.",
+    "Separate fresh MethodInfo/GOT capture and exact indexed initialization positively bind managed1219 to packet reader5da6c08. PID, used mappings and paired bytes are guarded; that collector does not inspect the native frame.",
+    "Original flat reader and typed handler fixtures update linker timer fields and emit managed event54 through a declared dispatch endpoint.",
+    "FightForm and SmoothUpdateCombo have initialized captured MethodInfos. Watch/Death retain encoded metadata references positively source-resolved to their declarations, rather than observed initialized callbacks.",
+    "The traced presentation route updates combo display, a managed smooth timer and image fill. Existing positive UI timers can ignore partial packets; this is not a native Actor countdown.",
+    "Observed delegate constructor target4f49c48 differs from original ELF relocation4f49b48; new proofs use the captured target.",
+    "Original ordinary ActionUpdate requests natural stop strictly after3750, clamps track update to3750 and queues Stop. Stop-only track37 uses full duration temporarily; queue drain timing remains outside the bound."
+  ],
+  "limits": [
+    "Queue delivery/timing, all dynamic observers and complete live AngelaR execution are outside these prepared source fixtures.",
+    "Bounded presentation-body findings do not prove that every possible downstream callback is nonmutating.",
+    "The staged browser cooldown engine remains unconnected at this source checkpoint. Production Q/E/R arrays and start policies remain at the prior Game seal.",
+    "The isolated reference clone was restored for passive reads, then shut down without saving its state. Original AVD and frozen proofs remain unchanged."
+  ]
+}

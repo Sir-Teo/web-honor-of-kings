@@ -1,0 +1,857 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original flat timer decoder and typed managed consumer through linker fields and event54 dispatch endpoint",
+  "generator": {
+    "path": "tools/extraction/build_native_skill_change_timer_consumer.py",
+    "sha256": "78f7097e84a290904d7d88b90020c61a9a305d79c7019ebc2261deee345c12ed"
+  },
+  "dependency": {
+    "path": "public/reference/native-combat/event507-forwarding.json",
+    "sha256": "9ffbd94b7daba8e75692645c1ca0d7f0af92e4d3c129b5176f32154515f39591"
+  },
+  "source": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/libil2cpp-valid.so",
+    "sha256": "b862fcfcd3732eba0bb6e7a7f442d8a175b80524bcccf1193906d13abc6daa86"
+  },
+  "code": [
+    {
+      "rva": "0x5da6c08",
+      "bytesHex": "ff4301d1fd7b01a9fd430091f71300f9f65703a9f44f04a996cb04f0f403022af503012af30300aac8427439e800003540a004f02100805200c00f913700805274235b95d7423439bf0f00f9bfc31fb815020036680240f9e4031faaf65743a909410091f71340f9fd7b41a9690200f9696204f0f44f44a90009402901314039030940b9254144f9ff430191a0001fd6951e001257a004f0165e04f09f06007220050054e0fa41f908e040b94800003549235b95c82a45f9a0730091e10313aae203142a23008052e4031faa00013fd6bf061e72e0030054e0fa41f908e040b9480000353c235b95c82a45f9a0630091e10313aae203142a83008052e4031faa00013fd6bf061c72a0020054e0fa41f908e040b9480000352f235b95c82a45f9a01300d1e10313aae203142a03028052e4031faa00013fd675013037e1031f2a0c000014bf1f00b9bf061e7261fcff54bf1b00b9bf061c72a1fdff54bfc31fb8f5fe3736680240f901154038680200f9686204f0a3c35fb8a2034329e4031faa084144f900013fd6f44f44a9f65743a9fd7b41a9f71340f9ff430191c0035fd6",
+      "sha256": "fd07375907c445259d5661b47566230837b154f72d7e14941b861020f44ef2bf",
+      "instructions": [
+        "5da6c08: sub sp, sp, #0x50",
+        "5da6c0c: stp x29, x30, [sp, #0x10]",
+        "5da6c10: add x29, sp, #0x10",
+        "5da6c14: str x23, [sp, #0x20]",
+        "5da6c18: stp x22, x21, [sp, #0x30]",
+        "5da6c1c: stp x20, x19, [sp, #0x40]",
+        "5da6c20: adrp x22, #0xf719000",
+        "5da6c24: mov w20, w2",
+        "5da6c28: mov w21, w1",
+        "5da6c2c: mov x19, x0",
+        "5da6c30: ldrb w8, [x22, #0xd10]",
+        "5da6c34: cbnz w8, #0x5da6c50",
+        "5da6c38: adrp x0, #0xf1b1000",
+        "5da6c3c: mov w1, #1",
+        "5da6c40: add x0, x0, #0x3f0",
+        "5da6c44: mov w23, #1",
+        "5da6c48: bl #0xb46fa18",
+        "5da6c4c: strb w23, [x22, #0xd10]",
+        "5da6c50: str xzr, [x29, #0x18]",
+        "5da6c54: stur wzr, [x29, #-4]",
+        "5da6c58: tbz w21, #0, #0x5da6c98",
+        "5da6c5c: ldr x8, [x19]",
+        "5da6c60: mov x4, xzr",
+        "5da6c64: ldp x22, x21, [sp, #0x30]",
+        "5da6c68: add x9, x8, #0x10",
+        "5da6c6c: ldr x23, [sp, #0x20]",
+        "5da6c70: ldp x29, x30, [sp, #0x10]",
+        "5da6c74: str x9, [x19]",
+        "5da6c78: adrp x9, #0xe9f5000",
+        "5da6c7c: ldp x20, x19, [sp, #0x40]",
+        "5da6c80: ldp w0, w2, [x8]",
+        "5da6c84: ldrb w1, [x8, #0xc]",
+        "5da6c88: ldr w3, [x8, #8]",
+        "5da6c8c: ldr x5, [x9, #0x880]",
+        "5da6c90: add sp, sp, #0x50",
+        "5da6c94: br x5",
+        "5da6c98: and w21, w20, #0xff",
+        "5da6c9c: adrp x23, #0xf1b1000",
+        "5da6ca0: adrp x22, #0xe969000",
+        "5da6ca4: tst w20, #3",
+        "5da6ca8: b.eq #0x5da6d4c",
+        "5da6cac: ldr x0, [x23, #0x3f0]",
+        "5da6cb0: ldr w8, [x0, #0xe0]",
+        "5da6cb4: cbnz w8, #0x5da6cbc",
+        "5da6cb8: bl #0xb46f9dc",
+        "5da6cbc: ldr x8, [x22, #0xa50]",
+        "5da6cc0: add x0, x29, #0x1c",
+        "5da6cc4: mov x1, x19",
+        "5da6cc8: mov w2, w20",
+        "5da6ccc: mov w3, #1",
+        "5da6cd0: mov x4, xzr",
+        "5da6cd4: blr x8",
+        "5da6cd8: tst w21, #0xc",
+        "5da6cdc: b.eq #0x5da6d58",
+        "5da6ce0: ldr x0, [x23, #0x3f0]",
+        "5da6ce4: ldr w8, [x0, #0xe0]",
+        "5da6ce8: cbnz w8, #0x5da6cf0",
+        "5da6cec: bl #0xb46f9dc",
+        "5da6cf0: ldr x8, [x22, #0xa50]",
+        "5da6cf4: add x0, x29, #0x18",
+        "5da6cf8: mov x1, x19",
+        "5da6cfc: mov w2, w20",
+        "5da6d00: mov w3, #4",
+        "5da6d04: mov x4, xzr",
+        "5da6d08: blr x8",
+        "5da6d0c: tst w21, #0x30",
+        "5da6d10: b.eq #0x5da6d64",
+        "5da6d14: ldr x0, [x23, #0x3f0]",
+        "5da6d18: ldr w8, [x0, #0xe0]",
+        "5da6d1c: cbnz w8, #0x5da6d24",
+        "5da6d20: bl #0xb46f9dc",
+        "5da6d24: ldr x8, [x22, #0xa50]",
+        "5da6d28: sub x0, x29, #4",
+        "5da6d2c: mov x1, x19",
+        "5da6d30: mov w2, w20",
+        "5da6d34: mov w3, #0x10",
+        "5da6d38: mov x4, xzr",
+        "5da6d3c: blr x8",
+        "5da6d40: tbnz w21, #6, #0x5da6d6c",
+        "5da6d44: mov w1, wzr",
+        "5da6d48: b #0x5da6d78",
+        "5da6d4c: str wzr, [x29, #0x1c]",
+        "5da6d50: tst w21, #0xc",
+        "5da6d54: b.ne #0x5da6ce0",
+        "5da6d58: str wzr, [x29, #0x18]",
+        "5da6d5c: tst w21, #0x30",
+        "5da6d60: b.ne #0x5da6d14",
+        "5da6d64: stur wzr, [x29, #-4]",
+        "5da6d68: tbz w21, #6, #0x5da6d44",
+        "5da6d6c: ldr x8, [x19]",
+        "5da6d70: ldrb w1, [x8], #1",
+        "5da6d74: str x8, [x19]",
+        "5da6d78: adrp x8, #0xe9f5000",
+        "5da6d7c: ldur w3, [x29, #-4]",
+        "5da6d80: ldp w2, w0, [x29, #0x18]",
+        "5da6d84: mov x4, xzr",
+        "5da6d88: ldr x8, [x8, #0x880]",
+        "5da6d8c: blr x8",
+        "5da6d90: ldp x20, x19, [sp, #0x40]",
+        "5da6d94: ldp x22, x21, [sp, #0x30]",
+        "5da6d98: ldp x29, x30, [sp, #0x10]",
+        "5da6d9c: ldr x23, [sp, #0x20]",
+        "5da6da0: add sp, sp, #0x50",
+        "5da6da4: ret "
+      ]
+    },
+    {
+      "rva": "0x6297630",
+      "bytesHex": "ffc301d1fd7b02a9fd830091f91b00f9f85f04a9f65705a9f44f06a918a404d0f303032af403022af503012af603002a08a36639e8020035207c04b0210080520080139139008052e8604795177b04f021008052f7822091e00317aae3604795e042009121008052e0604795577b04b021008052f7221091e00317aadb604795e002289121008052d860479519a32639487b04b0095304f0ffff00a9ff0f00f9000542f9289140f900013fd6200800b4c8390490e103162a22008052e3031faa087d47f900013fd6087b04f0095204d0f60301aa021944f928cd46f900013fd6a0050036d60600b4c02640f9400500b4c83904d0b51e0012a2630091e103152ae3031faabf0f00f9083940f900013fd620040036a80f40f9880500b4008540f9a00500b4683c0490e103142ae203132ae3031faa08c547f900013fd6a83804f0e0230091e10316aae203152ae303142ae403132a084945f9e5031faa00013fd6487b04b0095304d0000547f928ad47f900013fd6600300b4287c04b0e93904f0e2230091c1068052037142f9283941f900013fd6f44f46a9f65745a9f85f44a9fd7b42a9f91b40f9ffc30191c0035fd6c098fd900024049174604795c095fdf0003c1e91716047958098fd90004c31916e6047954096fdb0006414916b6047950096fdd00044049168604795",
+      "sha256": "d8a60974a3e2408ea51cffa9eb57a0ab9af1454aa3869a2298d8b158aa34622b",
+      "instructions": [
+        "6297630: sub sp, sp, #0x70",
+        "6297634: stp x29, x30, [sp, #0x20]",
+        "6297638: add x29, sp, #0x20",
+        "629763c: str x25, [sp, #0x30]",
+        "6297640: stp x24, x23, [sp, #0x40]",
+        "6297644: stp x22, x21, [sp, #0x50]",
+        "6297648: stp x20, x19, [sp, #0x60]",
+        "629764c: adrp x24, #0xf719000",
+        "6297650: mov w19, w3",
+        "6297654: mov w20, w2",
+        "6297658: mov w21, w1",
+        "629765c: mov w22, w0",
+        "6297660: ldrb w8, [x24, #0x9a8]",
+        "6297664: cbnz w8, #0x62976c0",
+        "6297668: adrp x0, #0xf21c000",
+        "629766c: mov w1, #1",
+        "6297670: add x0, x0, #0x4e0",
+        "6297674: mov w25, #1",
+        "6297678: bl #0xb46fa18",
+        "629767c: adrp x23, #0xf1fa000",
+        "6297680: mov w1, #1",
+        "6297684: add x23, x23, #0x820",
+        "6297688: mov x0, x23",
+        "629768c: bl #0xb46fa18",
+        "6297690: add x0, x23, #0x10",
+        "6297694: mov w1, #1",
+        "6297698: bl #0xb46fa18",
+        "629769c: adrp x23, #0xf200000",
+        "62976a0: mov w1, #1",
+        "62976a4: add x23, x23, #0x408",
+        "62976a8: mov x0, x23",
+        "62976ac: bl #0xb46fa18",
+        "62976b0: add x0, x23, #0xa00",
+        "62976b4: mov w1, #1",
+        "62976b8: bl #0xb46fa18",
+        "62976bc: strb w25, [x24, #0x9a8]",
+        "62976c0: adrp x8, #0xf200000",
+        "62976c4: adrp x9, #0xecfa000",
+        "62976c8: stp xzr, xzr, [sp, #8]",
+        "62976cc: str xzr, [sp, #0x18]",
+        "62976d0: ldr x0, [x8, #0x408]",
+        "62976d4: ldr x8, [x9, #0x120]",
+        "62976d8: blr x8",
+        "62976dc: cbz x0, #0x62977e0",
+        "62976e0: adrp x8, #0xe9cf000",
+        "62976e4: mov w1, w22",
+        "62976e8: mov w2, #1",
+        "62976ec: mov x3, xzr",
+        "62976f0: ldr x8, [x8, #0xef8]",
+        "62976f4: blr x8",
+        "62976f8: adrp x8, #0xf1fa000",
+        "62976fc: adrp x9, #0xecd9000",
+        "6297700: mov x22, x1",
+        "6297704: ldr x2, [x8, #0x830]",
+        "6297708: ldr x8, [x9, #0xd98]",
+        "629770c: blr x8",
+        "6297710: tbz w0, #0, #0x62977c4",
+        "6297714: cbz x22, #0x62977ec",
+        "6297718: ldr x0, [x22, #0x48]",
+        "629771c: cbz x0, #0x62977c4",
+        "6297720: adrp x8, #0xe9d1000",
+        "6297724: and w21, w21, #0xff",
+        "6297728: add x2, x29, #0x18",
+        "629772c: mov w1, w21",
+        "6297730: mov x3, xzr",
+        "6297734: str xzr, [x29, #0x18]",
+        "6297738: ldr x8, [x8, #0x70]",
+        "629773c: blr x8",
+        "6297740: tbz w0, #0, #0x62977c4",
+        "6297744: ldr x8, [x29, #0x18]",
+        "6297748: cbz x8, #0x62977f8",
+        "629774c: ldr x0, [x8, #0x108]",
+        "6297750: cbz x0, #0x6297804",
+        "6297754: adrp x8, #0xea23000",
+        "6297758: mov w1, w20",
+        "629775c: mov w2, w19",
+        "6297760: mov x3, xzr",
+        "6297764: ldr x8, [x8, #0xf88]",
+        "6297768: blr x8",
+        "629776c: adrp x8, #0xe9ae000",
+        "6297770: add x0, sp, #8",
+        "6297774: mov x1, x22",
+        "6297778: mov w2, w21",
+        "629777c: mov w3, w20",
+        "6297780: mov w4, w19",
+        "6297784: ldr x8, [x8, #0xa90]",
+        "6297788: mov x5, xzr",
+        "629778c: blr x8",
+        "6297790: adrp x8, #0xf200000",
+        "6297794: adrp x9, #0xecf9000",
+        "6297798: ldr x0, [x8, #0xe08]",
+        "629779c: ldr x8, [x9, #0xf58]",
+        "62977a0: blr x8",
+        "62977a4: cbz x0, #0x6297810",
+        "62977a8: adrp x8, #0xf21c000",
+        "62977ac: adrp x9, #0xe9d6000",
+        "62977b0: add x2, sp, #8",
+        "62977b4: mov w1, #0x36",
+        "62977b8: ldr x3, [x8, #0x4e0]",
+        "62977bc: ldr x8, [x9, #0x270]",
+        "62977c0: blr x8",
+        "62977c4: ldp x20, x19, [sp, #0x60]",
+        "62977c8: ldp x22, x21, [sp, #0x50]",
+        "62977cc: ldp x24, x23, [sp, #0x40]",
+        "62977d0: ldp x29, x30, [sp, #0x20]",
+        "62977d4: ldr x25, [sp, #0x30]",
+        "62977d8: add sp, sp, #0x70",
+        "62977dc: ret ",
+        "62977e0: adrp x0, #0x15af000",
+        "62977e4: add x0, x0, #0x109",
+        "62977e8: bl #0xb46f9b8",
+        "62977ec: adrp x0, #0x1552000",
+        "62977f0: add x0, x0, #0x78f",
+        "62977f4: bl #0xb46f9b8",
+        "62977f8: adrp x0, #0x15a7000",
+        "62977fc: add x0, x0, #0xc53",
+        "6297800: bl #0xb46f9b8",
+        "6297804: adrp x0, #0x1560000",
+        "6297808: add x0, x0, #0x519",
+        "629780c: bl #0xb46f9b8",
+        "6297810: adrp x0, #0x1559000",
+        "6297814: add x0, x0, #0x111",
+        "6297818: bl #0xb46f9b8"
+      ]
+    },
+    {
+      "rva": "0x5b9d24c",
+      "bytesHex": "fd7bbfa9fd0300913f3c0071a8010054081440f9680100b4091140b93f01016b89010054084d218b080d40f91f0100f1480000f9e0079f1afd7bc1a8c0035fd6e0031f2a5f0000f9fd7bc1a8c0035fd6cd496395",
+      "sha256": "ccaed3a449ba8dfe224420e503ec1c5dea195f2e32cd1ec71811b4086c823a61",
+      "instructions": [
+        "5b9d24c: stp x29, x30, [sp, #-0x10]!",
+        "5b9d250: mov x29, sp",
+        "5b9d254: cmp w1, #0xf",
+        "5b9d258: b.hi #0x5b9d28c",
+        "5b9d25c: ldr x8, [x0, #0x28]",
+        "5b9d260: cbz x8, #0x5b9d28c",
+        "5b9d264: ldr w9, [x8, #0x10]",
+        "5b9d268: cmp w9, w1",
+        "5b9d26c: b.ls #0x5b9d29c",
+        "5b9d270: add x8, x8, w1, uxtw #3",
+        "5b9d274: ldr x8, [x8, #0x18]",
+        "5b9d278: cmp x8, #0",
+        "5b9d27c: str x8, [x2]",
+        "5b9d280: cset w0, ne",
+        "5b9d284: ldp x29, x30, [sp], #0x10",
+        "5b9d288: ret ",
+        "5b9d28c: mov w0, wzr",
+        "5b9d290: str xzr, [x2]",
+        "5b9d294: ldp x29, x30, [sp], #0x10",
+        "5b9d298: ret ",
+        "5b9d29c: bl #0xb46f9d0"
+      ]
+    },
+    {
+      "rva": "0x6b969cc",
+      "bytesHex": "01080529c0035fd6",
+      "sha256": "843a7debc0b463997745c738f8168d554e48889497955c820573ae8d590a43e1",
+      "instructions": [
+        "6b969cc: stp w1, w2, [x0, #0x28]",
+        "6b969d0: ret "
+      ]
+    },
+    {
+      "rva": "0x56a34d0",
+      "bytesHex": "010000f9020c0129041000b9c0035fd6",
+      "sha256": "478f736ddd3577cb2940777c9239372e4891ff2769cfd1d63f9a8641d3ee513f",
+      "instructions": [
+        "56a34d0: str x1, [x0]",
+        "56a34d4: stp w2, w3, [x0, #8]",
+        "56a34d8: str w4, [x0, #0x10]",
+        "56a34dc: ret "
+      ]
+    }
+  ],
+  "relocations": [
+    {
+      "slot": "0xe9f5880",
+      "target": "0x6297630"
+    },
+    {
+      "slot": "0xecfa120",
+      "target": "0xd6490b0"
+    },
+    {
+      "slot": "0xe9cfef8",
+      "target": "0x5b7ca84"
+    },
+    {
+      "slot": "0xecd9d98",
+      "target": "0xd2fb584"
+    },
+    {
+      "slot": "0xe9d1070",
+      "target": "0x5b9d24c"
+    },
+    {
+      "slot": "0xea23f88",
+      "target": "0x6b969cc"
+    },
+    {
+      "slot": "0xe9aea90",
+      "target": "0x56a34d0"
+    },
+    {
+      "slot": "0xecf9f58",
+      "target": "0xd648f84"
+    },
+    {
+      "slot": "0xe9d6270",
+      "target": "0x5c7c2d4"
+    }
+  ],
+  "packetFixtures": [
+    {
+      "packetHex": "c304000000000000000000000000000000aaaaaa",
+      "typedArguments": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "readerAdvancedBytes": 16,
+      "flatFormat": 1
+    },
+    {
+      "packetHex": "c304000078563412e40c0000a60e000003aaaaaa",
+      "typedArguments": [
+        305419896,
+        3,
+        3300,
+        3750
+      ],
+      "readerAdvancedBytes": 16,
+      "flatFormat": 1
+    },
+    {
+      "packetHex": "c3040000ffffffff00000080ffffffffffaaaaaa",
+      "typedArguments": [
+        4294967295,
+        255,
+        2147483648,
+        4294967295
+      ],
+      "readerAdvancedBytes": 16,
+      "flatFormat": 1
+    }
+  ],
+  "consumerFixtures": [
+    {
+      "input": {
+        "actorID": 305419896,
+        "slot": 3,
+        "left": 3300,
+        "total": 3750,
+        "actorManagerAvailable": true,
+        "poolReferenceValid": true,
+        "componentAvailable": true,
+        "slotPresent": true
+      },
+      "reachedTimer": true,
+      "timerFieldsHex": "e40c0000a60e0000",
+      "trace": [
+        {
+          "kind": "actor-manager-singleton-boundary"
+        },
+        {
+          "kind": "actor-lookup-boundary",
+          "actorID": 305419896,
+          "argument2": 1
+        },
+        {
+          "kind": "pool-validity-boundary",
+          "result": true
+        },
+        {
+          "kind": "event-router-singleton-boundary"
+        },
+        {
+          "kind": "event-dispatch-boundary",
+          "eventID": 54,
+          "payloadHex": "001000020000000003000000e40c0000a60e0000"
+        }
+      ]
+    },
+    {
+      "input": {
+        "actorID": 305419896,
+        "slot": 3,
+        "left": 0,
+        "total": 3300,
+        "actorManagerAvailable": true,
+        "poolReferenceValid": true,
+        "componentAvailable": true,
+        "slotPresent": true
+      },
+      "reachedTimer": true,
+      "timerFieldsHex": "00000000e40c0000",
+      "trace": [
+        {
+          "kind": "actor-manager-singleton-boundary"
+        },
+        {
+          "kind": "actor-lookup-boundary",
+          "actorID": 305419896,
+          "argument2": 1
+        },
+        {
+          "kind": "pool-validity-boundary",
+          "result": true
+        },
+        {
+          "kind": "event-router-singleton-boundary"
+        },
+        {
+          "kind": "event-dispatch-boundary",
+          "eventID": 54,
+          "payloadHex": "00100002000000000300000000000000e40c0000"
+        }
+      ]
+    },
+    {
+      "input": {
+        "actorID": 305419896,
+        "slot": 3,
+        "left": 4294967295,
+        "total": 2147483648,
+        "actorManagerAvailable": true,
+        "poolReferenceValid": true,
+        "componentAvailable": true,
+        "slotPresent": true
+      },
+      "reachedTimer": true,
+      "timerFieldsHex": "ffffffff00000080",
+      "trace": [
+        {
+          "kind": "actor-manager-singleton-boundary"
+        },
+        {
+          "kind": "actor-lookup-boundary",
+          "actorID": 305419896,
+          "argument2": 1
+        },
+        {
+          "kind": "pool-validity-boundary",
+          "result": true
+        },
+        {
+          "kind": "event-router-singleton-boundary"
+        },
+        {
+          "kind": "event-dispatch-boundary",
+          "eventID": 54,
+          "payloadHex": "001000020000000003000000ffffffff00000080"
+        }
+      ]
+    },
+    {
+      "input": {
+        "actorID": 305419896,
+        "slot": 15,
+        "left": 1,
+        "total": 2,
+        "actorManagerAvailable": true,
+        "poolReferenceValid": true,
+        "componentAvailable": true,
+        "slotPresent": true
+      },
+      "reachedTimer": true,
+      "timerFieldsHex": "0100000002000000",
+      "trace": [
+        {
+          "kind": "actor-manager-singleton-boundary"
+        },
+        {
+          "kind": "actor-lookup-boundary",
+          "actorID": 305419896,
+          "argument2": 1
+        },
+        {
+          "kind": "pool-validity-boundary",
+          "result": true
+        },
+        {
+          "kind": "event-router-singleton-boundary"
+        },
+        {
+          "kind": "event-dispatch-boundary",
+          "eventID": 54,
+          "payloadHex": "00100002000000000f0000000100000002000000"
+        }
+      ]
+    },
+    {
+      "input": {
+        "actorID": 305419896,
+        "slot": 16,
+        "left": 1,
+        "total": 2,
+        "actorManagerAvailable": true,
+        "poolReferenceValid": true,
+        "componentAvailable": true,
+        "slotPresent": true
+      },
+      "reachedTimer": false,
+      "timerFieldsHex": "aaaaaaaaaaaaaaaa",
+      "trace": [
+        {
+          "kind": "actor-manager-singleton-boundary"
+        },
+        {
+          "kind": "actor-lookup-boundary",
+          "actorID": 305419896,
+          "argument2": 1
+        },
+        {
+          "kind": "pool-validity-boundary",
+          "result": true
+        }
+      ]
+    },
+    {
+      "input": {
+        "actorID": 305419896,
+        "slot": 255,
+        "left": 1,
+        "total": 2,
+        "actorManagerAvailable": true,
+        "poolReferenceValid": true,
+        "componentAvailable": true,
+        "slotPresent": true
+      },
+      "reachedTimer": false,
+      "timerFieldsHex": "aaaaaaaaaaaaaaaa",
+      "trace": [
+        {
+          "kind": "actor-manager-singleton-boundary"
+        },
+        {
+          "kind": "actor-lookup-boundary",
+          "actorID": 305419896,
+          "argument2": 1
+        },
+        {
+          "kind": "pool-validity-boundary",
+          "result": true
+        }
+      ]
+    },
+    {
+      "input": {
+        "actorID": 305419896,
+        "slot": 3,
+        "left": 1,
+        "total": 2,
+        "actorManagerAvailable": false,
+        "poolReferenceValid": true,
+        "componentAvailable": true,
+        "slotPresent": true
+      },
+      "reachedTimer": false,
+      "timerFieldsHex": "aaaaaaaaaaaaaaaa",
+      "trace": [
+        {
+          "kind": "actor-manager-singleton-boundary"
+        }
+      ]
+    },
+    {
+      "input": {
+        "actorID": 305419896,
+        "slot": 3,
+        "left": 1,
+        "total": 2,
+        "actorManagerAvailable": true,
+        "poolReferenceValid": false,
+        "componentAvailable": true,
+        "slotPresent": true
+      },
+      "reachedTimer": false,
+      "timerFieldsHex": "aaaaaaaaaaaaaaaa",
+      "trace": [
+        {
+          "kind": "actor-manager-singleton-boundary"
+        },
+        {
+          "kind": "actor-lookup-boundary",
+          "actorID": 305419896,
+          "argument2": 1
+        },
+        {
+          "kind": "pool-validity-boundary",
+          "result": false
+        }
+      ]
+    },
+    {
+      "input": {
+        "actorID": 305419896,
+        "slot": 3,
+        "left": 1,
+        "total": 2,
+        "actorManagerAvailable": true,
+        "poolReferenceValid": true,
+        "componentAvailable": false,
+        "slotPresent": true
+      },
+      "reachedTimer": false,
+      "timerFieldsHex": "aaaaaaaaaaaaaaaa",
+      "trace": [
+        {
+          "kind": "actor-manager-singleton-boundary"
+        },
+        {
+          "kind": "actor-lookup-boundary",
+          "actorID": 305419896,
+          "argument2": 1
+        },
+        {
+          "kind": "pool-validity-boundary",
+          "result": true
+        }
+      ]
+    },
+    {
+      "input": {
+        "actorID": 305419896,
+        "slot": 3,
+        "left": 1,
+        "total": 2,
+        "actorManagerAvailable": true,
+        "poolReferenceValid": true,
+        "componentAvailable": true,
+        "slotPresent": false
+      },
+      "reachedTimer": false,
+      "timerFieldsHex": "aaaaaaaaaaaaaaaa",
+      "trace": [
+        {
+          "kind": "actor-manager-singleton-boundary"
+        },
+        {
+          "kind": "actor-lookup-boundary",
+          "actorID": 305419896,
+          "argument2": 1
+        },
+        {
+          "kind": "pool-validity-boundary",
+          "result": true
+        }
+      ]
+    }
+  ],
+  "contract": [
+    "Named packet reader OnSkillChangeLeftTimeChanged5da6c08 flat bit0 branch advances16 bytes past the already-consumed opcode and calls typed6297630 with actor,slot byte,left,total. The separate guarded registry proof positively binds managed message1219 to this reader and verifies all nine consumer GOT targets used here.",
+    "Typed6297630 obtains actor and validates pooled reference through declared endpoints, reads actor+48 linker component, and executes original TryGetSkillSlot5b9d24c: slots0..15 with a present link only.",
+    "Original SkillChangeEvent.SetLeftTime6b969cc stores left and total at object28/2c only. Typed body then executes original parameter constructor56a34d0 and emits managed event54 with actor pointer, slot, left and total.",
+    "The exact consumer body contains no native command invocation or ActionStop. Managed event dispatch is an explicit potentially effectful endpoint, not assumed nonmutating."
+  ],
+  "limits": [
+    "Original ARM64 instructions run offline in Unicorn, not in the target. Actor lookup, pooled-reference validity, singleton providers and event dispatch are declared endpoints.",
+    "Class initialization is prepared complete; unavailable ActorManager fixture stops at the source null/error branch before invoking the runtime exception helper.",
+    "Only flat packet format is executed; compressed-mask format retained in code but not covered by fixtures.",
+    "The separate registry proof binds message1219 to the reader; queue delivery and timing remain outside these fixtures. Completeness and effects of managed event54 subscribers are a separate boundary. No live Angela cast/listener set is inferred."
+  ],
+  "metadata": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/global-metadata-o0.dat",
+    "sha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+    "methods": [
+      {
+        "module": "Scripts.GameCore.dll",
+        "typeName": "SGCSkillEvent",
+        "name": "OnSkillChangeLeftTimeChanged",
+        "index": 209865,
+        "rva": "0x5da6c08",
+        "metadataOffset": 20854016,
+        "bytesHex": "a5ba6a00e79a000039700100351f0300ffffffff8816000691000000ffff0300",
+        "sha256": "114007fa1f1ffd5d48b8102c36bcac88c7476d1c1e3f5ace5ae6df69f7c90dc9",
+        "strings": [
+          {
+            "offset": 10657085,
+            "bytesHex": "4f6e536b696c6c4368616e67654c65667454696d654368616e67656400",
+            "sha256": "d4b826a249337ebf267e2e2eb57d475e3d74a0efd3ea31e6b4bb7d181d9b4028",
+            "text": "OnSkillChangeLeftTimeChanged"
+          },
+          {
+            "offset": 8915484,
+            "bytesHex": "534743536b696c6c4576656e7400",
+            "sha256": "6c3ea30347daa38d23d0e1855ba1d7f19b8996706ffec60d832bcfc7ae63e6af",
+            "text": "SGCSkillEvent"
+          }
+        ],
+        "typeRow": {
+          "index": 39655,
+          "offset": 49187160,
+          "bytesHex": "842750000f0000001fd4010006540100462b01001fd40100ffffffff82011000ffffffffc3330300ffffffffffffffffffffffffffffffff58530800ffffffff3d000000000000000000040000000000000c0000ac010002",
+          "sha256": "6c5755a5408530cf200acd834c0886e07d720cefa1051b50eb6d6f253beedd8c"
+        }
+      },
+      {
+        "module": "Scripts.GameCore.dll",
+        "typeName": "SGCSkillEvent",
+        "name": "OnSkillChangeLeftTimeChanged",
+        "index": 206636,
+        "rva": "0x6297630",
+        "metadataOffset": 20750688,
+        "bytesHex": "a5ba6a00f299000039700100fc060300ffffffffeb09000696000000ffff0400",
+        "sha256": "212ccb644ff4dff3f07ffdddf351555b7f0af8c94bb853ffa9db2cf3873f08dc",
+        "strings": [
+          {
+            "offset": 10657085,
+            "bytesHex": "4f6e536b696c6c4368616e67654c65667454696d654368616e67656400",
+            "sha256": "d4b826a249337ebf267e2e2eb57d475e3d74a0efd3ea31e6b4bb7d181d9b4028",
+            "text": "OnSkillChangeLeftTimeChanged"
+          },
+          {
+            "offset": 8915484,
+            "bytesHex": "534743536b696c6c4576656e7400",
+            "sha256": "6c3ea30347daa38d23d0e1855ba1d7f19b8996706ffec60d832bcfc7ae63e6af",
+            "text": "SGCSkillEvent"
+          }
+        ],
+        "typeRow": {
+          "index": 39410,
+          "offset": 49165600,
+          "bytesHex": "842750000f0000008ad00100f2530100462b01008ad00100ffffffff82011000ffffffff26270300fffffffffffffffffd230000ffffffffe8490800ffffffff3d000000000000000100040000000000000c0000b6000002",
+          "sha256": "2d72e7469483d7db6d7bf46b3880775d1b3c7c8279a374af70f1e117768c798f"
+        }
+      },
+      {
+        "module": "Scripts.GameCore.dll",
+        "typeName": "SkillLinkerComponent",
+        "name": "TryGetSkillSlot",
+        "index": 239216,
+        "rva": "0x5b9d24c",
+        "metadataOffset": 21793248,
+        "bytesHex": "472f750068a80000b4990000c2860300ffffffff2f89000686000000ffff0200",
+        "sha256": "0c2c1ecf48934f45d5544a46ab1b883cceed61c865205a64b37b440ed0dd8879",
+        "strings": [
+          {
+            "offset": 11342303,
+            "bytesHex": "547279476574536b696c6c536c6f7400",
+            "sha256": "98302ffccf3fa148b814b71eb861cc4cf6637ba1f2246187dee9957144dea494",
+            "text": "TryGetSkillSlot"
+          },
+          {
+            "offset": 11341900,
+            "bytesHex": "536b696c6c4c696e6b6572436f6d706f6e656e7400",
+            "sha256": "98354a224ad89862b7e3eea166ee3213d7db89f4a7aeb9de1dc9c2929945156c",
+            "text": "SkillLinkerComponent"
+          }
+        ],
+        "typeRow": {
+          "index": 43112,
+          "offset": 49491376,
+          "bytesHex": "b42d750071ec0400205b0100ffffffffb3200100205b0100ffffffff01001000d107050049a60300fffffffff04d0000ab270000600e00006e090900239200004b000400180000000100230001000200000c00002b0f0002",
+          "sha256": "e9d84eed2fb28a858ade8cd4676a2acb1ea742b0f3107ef843ac7dc634d2cbd0"
+        }
+      },
+      {
+        "module": "Scripts.GameCore.dll",
+        "typeName": "SkillChangeEvent",
+        "name": "SetLeftTime",
+        "index": 238024,
+        "rva": "0x6b969cc",
+        "metadataOffset": 21755104,
+        "bytesHex": "b8cc7400c5a7000039700100dd820300ffffffff8784000686000000ffff0200",
+        "sha256": "346c4691a89c893e7e065ca7af85343b43aa7b97800709359615c512ba2d5d1d",
+        "strings": [
+          {
+            "offset": 11317072,
+            "bytesHex": "5365744c65667454696d6500",
+            "sha256": "b480a5c6885b981562231104551ba5edcdcfbc2d7b99939f14db571e5aee69cd",
+            "text": "SetLeftTime"
+          },
+          {
+            "offset": 11316953,
+            "bytesHex": "536b696c6c4368616e67654576656e7400",
+            "sha256": "a0e37ed3c00677b698b9e50f91ee3c03832862f2129d963fcc1114964d6de5f1",
+            "text": "SkillChangeEvent"
+          }
+        ],
+        "typeRow": {
+          "index": 42949,
+          "offset": 49477032,
+          "bytesHex": "41cc740071ec0400c65a0100ffffffff05320100c65a0100ffffffff01001000eb040500bea10300ffffffffffffffffa3270000ffffffff06030900ffffffff100000000b0000000100060000000000000c0000880e0002",
+          "sha256": "32561142f5b22ad73bf39cba1d0b8e6e46d1495b43015b5eeaa69f5b80cccb7f"
+        }
+      },
+      {
+        "module": "Scripts.Base.dll",
+        "typeName": "SkillChangeLeftTimeChangedParam",
+        "name": ".ctor",
+        "index": 175090,
+        "rva": "0x56a34d0",
+        "metadataOffset": 19741216,
+        "bytesHex": "6900000082880000397001004c820200ffffffffc571000686180000ffff0400",
+        "sha256": "5dce5259e63ee65acad9821a78a8a1985b7e29b67bda95e1a996bdbf82f2b8a8",
+        "strings": [
+          {
+            "offset": 3662593,
+            "bytesHex": "2e63746f7200",
+            "sha256": "6b4af97ab4d109245cf796ad2713bb54d07ebad098010f037cf0ee963e7984ab",
+            "text": ".ctor"
+          },
+          {
+            "offset": 9321932,
+            "bytesHex": "536b696c6c4368616e67654c65667454696d654368616e676564506172616d00",
+            "sha256": "62b6c98202a5189c1d14e262b2d203a938da93fdc4bcec497cddb3d422923837",
+            "text": "SkillChangeLeftTimeChangedParam"
+          }
+        ],
+        "typeRow": {
+          "index": 34946,
+          "offset": 48772768,
+          "bytesHex": "345b560071ec0400c95a0100ffffffff846e0100c95a0100ffffffff0901100023130400f2ab0200ffffffffffffffffffffffffffffffffb06b0700ffffffff01000000040000000000040000000000010c0000051c0002",
+          "sha256": "5236b1450c28cb3427dc1d54cab20f7ad1ef9b511093ecdf7a4592a44b450f34"
+        }
+      }
+    ]
+  },
+  "runtimeRegistry": {
+    "path": "public/reference/native-combat/skill-timer-method-registry.json",
+    "sha256": "ee4b4194487f896251d0b2b672a695ee80b10668022b6ed7af45ff62f87d9418"
+  }
+}
