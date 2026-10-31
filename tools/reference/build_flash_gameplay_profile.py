@@ -9,6 +9,7 @@ paths=['public/reference/native-combat/flash-source.json','public/reference/nati
  'public/reference/native-combat/flash-postprocessor.json','public/reference/native-combat/flash-leave.json',
  'public/reference/native-combat/flash-fallback-navigation.json','public/reference/native-combat/flash-joint-teleport.json',
  'public/reference/native-combat/flash-leave-recovery-restored.json',
+ 'public/reference/native-combat/flash-leave-cleanup.json',
  'public/reference/native-combat/world-region-grid-counts.json','public/reference/native-combat/arthur-poststep-navigation.json']
 p=json.loads((ROOT/paths[0]).read_bytes());root=p['roots'][0];program=next(x for x in p['programs']if x['key']==root['rootProgramKey'])
 assert root['skillId']==80115 and root['configuredCooldownMs']==120000 and program['declaredMs']==200

@@ -1,0 +1,268 @@
+[
+  {
+    "step": "queued",
+    "receipt": {
+      "hero": "angela",
+      "logicalMs": 0,
+      "frame": {
+        "logicFrames": 0,
+        "actorFrames": 0,
+        "lastDeltaMs": 0,
+        "pendingActorMs": null
+      },
+      "flash": {
+        "rootMs": 0,
+        "ownerLifeId": "21@1",
+        "moveEnded": false,
+        "cooldownMs": 0,
+        "ready": true,
+        "accepted": 1,
+        "cooldownStarts": 0,
+        "moveEnters": 0,
+        "moveUpdates": 0,
+        "moveLeaves": 0,
+        "completedRoots": 0,
+        "cancelled": 0,
+        "positionRequests": 0,
+        "unsupported": 0,
+        "lastUnsupported": null,
+        "skillId": 80115,
+        "profile": "browser-selected-slot6-neutral-CD-frozen-frame0-ordinary-zero-offset"
+      },
+      "cooldownSeconds": 0,
+      "raw": [
+        -13164,
+        70,
+        77
+      ]
+    }
+  },
+  {
+    "step": "action66",
+    "receipt": {
+      "hero": "angela",
+      "logicalMs": 66,
+      "frame": {
+        "logicFrames": 1,
+        "actorFrames": 0,
+        "lastDeltaMs": 66,
+        "pendingActorMs": 66
+      },
+      "flash": {
+        "rootMs": 66,
+        "ownerLifeId": "21@1",
+        "moveEnded": false,
+        "cooldownMs": 120000,
+        "ready": false,
+        "accepted": 1,
+        "cooldownStarts": 1,
+        "moveEnters": 1,
+        "moveUpdates": 1,
+        "moveLeaves": 0,
+        "completedRoots": 0,
+        "cancelled": 0,
+        "positionRequests": 1,
+        "unsupported": 0,
+        "lastUnsupported": null,
+        "skillId": 80115,
+        "profile": "browser-selected-slot6-neutral-CD-frozen-frame0-ordinary-zero-offset"
+      },
+      "cooldownSeconds": 120,
+      "raw": [
+        -9176,
+        0,
+        -320
+      ]
+    }
+  },
+  {
+    "step": "actor66",
+    "receipt": {
+      "hero": "angela",
+      "logicalMs": 66,
+      "frame": {
+        "logicFrames": 1,
+        "actorFrames": 1,
+        "lastDeltaMs": 66,
+        "pendingActorMs": null
+      },
+      "flash": {
+        "rootMs": 66,
+        "ownerLifeId": "21@1",
+        "moveEnded": false,
+        "cooldownMs": 119934,
+        "ready": false,
+        "accepted": 1,
+        "cooldownStarts": 1,
+        "moveEnters": 1,
+        "moveUpdates": 1,
+        "moveLeaves": 0,
+        "completedRoots": 0,
+        "cancelled": 0,
+        "positionRequests": 1,
+        "unsupported": 0,
+        "lastUnsupported": null,
+        "skillId": 80115,
+        "profile": "browser-selected-slot6-neutral-CD-frozen-frame0-ordinary-zero-offset"
+      },
+      "cooldownSeconds": 119.934,
+      "raw": [
+        -9176,
+        0,
+        -320
+      ]
+    }
+  },
+  {
+    "step": "leave132",
+    "receipt": {
+      "hero": "angela",
+      "logicalMs": 132,
+      "frame": {
+        "logicFrames": 2,
+        "actorFrames": 2,
+        "lastDeltaMs": 66,
+        "pendingActorMs": null
+      },
+      "flash": {
+        "rootMs": 132,
+        "ownerLifeId": "21@1",
+        "moveEnded": true,
+        "cooldownMs": 119868,
+        "ready": false,
+        "accepted": 1,
+        "cooldownStarts": 1,
+        "moveEnters": 1,
+        "moveUpdates": 1,
+        "moveLeaves": 1,
+        "completedRoots": 0,
+        "cancelled": 0,
+        "positionRequests": 2,
+        "unsupported": 0,
+        "lastUnsupported": null,
+        "skillId": 80115,
+        "profile": "browser-selected-slot6-neutral-CD-frozen-frame0-ordinary-zero-offset"
+      },
+      "cooldownSeconds": 119.868,
+      "raw": [
+        -9176,
+        0,
+        -320
+      ]
+    }
+  },
+  {
+    "step": "paused132",
+    "receipt": {
+      "hero": "angela",
+      "logicalMs": 132,
+      "frame": {
+        "logicFrames": 2,
+        "actorFrames": 2,
+        "lastDeltaMs": 66,
+        "pendingActorMs": null
+      },
+      "flash": {
+        "rootMs": 132,
+        "ownerLifeId": "21@1",
+        "moveEnded": true,
+        "cooldownMs": 119868,
+        "ready": false,
+        "accepted": 1,
+        "cooldownStarts": 1,
+        "moveEnters": 1,
+        "moveUpdates": 1,
+        "moveLeaves": 1,
+        "completedRoots": 0,
+        "cancelled": 0,
+        "positionRequests": 2,
+        "unsupported": 0,
+        "lastUnsupported": null,
+        "skillId": 80115,
+        "profile": "browser-selected-slot6-neutral-CD-frozen-frame0-ordinary-zero-offset"
+      },
+      "cooldownSeconds": 119.868,
+      "raw": [
+        -9176,
+        0,
+        -320
+      ]
+    }
+  },
+  {
+    "step": "hou-yi-late132",
+    "receipt": {
+      "hero": "hou-yi",
+      "logicalMs": 132,
+      "frame": {
+        "logicFrames": 1,
+        "actorFrames": 1,
+        "lastDeltaMs": 132,
+        "pendingActorMs": null
+      },
+      "flash": {
+        "rootMs": 132,
+        "ownerLifeId": "21@1",
+        "moveEnded": true,
+        "cooldownMs": 119868,
+        "ready": false,
+        "accepted": 1,
+        "cooldownStarts": 1,
+        "moveEnters": 1,
+        "moveUpdates": 0,
+        "moveLeaves": 1,
+        "completedRoots": 0,
+        "cancelled": 0,
+        "positionRequests": 1,
+        "unsupported": 0,
+        "lastUnsupported": null,
+        "skillId": 80115,
+        "profile": "browser-selected-slot6-neutral-CD-frozen-frame0-ordinary-zero-offset"
+      },
+      "cooldownSeconds": 119.868,
+      "raw": [
+        -9175,
+        0,
+        -320
+      ]
+    }
+  },
+  {
+    "step": "arthur66",
+    "receipt": {
+      "hero": "arthur",
+      "logicalMs": 66,
+      "frame": {
+        "logicFrames": 1,
+        "actorFrames": 1,
+        "lastDeltaMs": 66,
+        "pendingActorMs": null
+      },
+      "flash": {
+        "rootMs": 66,
+        "ownerLifeId": "21@1",
+        "moveEnded": false,
+        "cooldownMs": 119934,
+        "ready": false,
+        "accepted": 1,
+        "cooldownStarts": 1,
+        "moveEnters": 1,
+        "moveUpdates": 1,
+        "moveLeaves": 0,
+        "completedRoots": 0,
+        "cancelled": 0,
+        "positionRequests": 1,
+        "unsupported": 0,
+        "lastUnsupported": null,
+        "skillId": 80115,
+        "profile": "browser-selected-slot6-neutral-CD-frozen-frame0-ordinary-zero-offset"
+      },
+      "cooldownSeconds": 119.934,
+      "raw": [
+        -9176,
+        0,
+        -320
+      ]
+    }
+  }
+]

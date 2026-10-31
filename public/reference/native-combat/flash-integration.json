@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "scope": "Browser-selected Flash80115 slot6, neutral120000ms cooldown and ordinary frozen frame0 teleport/Leave; full native Flash parity is not claimed.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/recall-integration.json",
+      "sha256": "b331d2f2210faacf5d0742362e5fc39aac6f5b53f3eaa53b605aa8a57f5c9734"
+    },
+    {
+      "path": "public/reference/native-combat/flash-source.json",
+      "sha256": "65c708ab19115ca5badd8dc69869549ef1310c2222b2c2f5e113663f9375699a"
+    },
+    {
+      "path": "public/reference/native-combat/flash-cooldown.json",
+      "sha256": "fd1e22e9553c18f5e93ccd3cb20fa58d75cde17b14b0cbaf6d73268f81ae839f"
+    },
+    {
+      "path": "public/reference/native-combat/flash-direction.json",
+      "sha256": "5b82047b17e261c10e05abb749d74cb785912ef3608cb1a45d59fdace925fbd8"
+    },
+    {
+      "path": "public/reference/native-combat/flash-initial-target.json",
+      "sha256": "5681c3bd2ae80fb9d7df18295ac1e77c521219b26ec0a39c380c2c61ed3f52cb"
+    },
+    {
+      "path": "public/reference/native-combat/flash-initial-recovery.json",
+      "sha256": "d2beea3cdd119ae64cb9740d6afddbd9c9b998be528a0784bffcea3a0c24f6d9"
+    },
+    {
+      "path": "public/reference/native-combat/flash-lifecycle.json",
+      "sha256": "0607b34cee48523f592e2cfe8491ec03386748c0af856d9a9306e6d749eed797"
+    },
+    {
+      "path": "public/reference/native-combat/flash-optimized-search.json",
+      "sha256": "fb29f909fe0ba4226b67802bddd6fa2ea28c11edd3bb7d6379f393c49fe7071d"
+    },
+    {
+      "path": "public/reference/native-combat/flash-outer-optimized.json",
+      "sha256": "e500d2d544c390ddd0907e82e527d9b7c89f3602415e9f062a7815d0ae37e021"
+    },
+    {
+      "path": "public/reference/native-combat/flash-postprocessor.json",
+      "sha256": "119ff181f321ed9e35766a73aba18e53448626c875c0552826364b03fe8dea6e"
+    },
+    {
+      "path": "public/reference/native-combat/flash-leave.json",
+      "sha256": "1502571297daab998de93072802e49d729ad4f8129fc98203133607d4397e2b0"
+    },
+    {
+      "path": "public/reference/native-combat/flash-fallback-navigation.json",
+      "sha256": "db925e9695a3ae21b64c33d2e3704ee015a6c9b95877fc9ca155f3dd83d67d8d"
+    },
+    {
+      "path": "public/reference/native-combat/flash-joint-teleport.json",
+      "sha256": "4fc6f5bdc4a296a532001345cf7feddb23d48832763bb5d9db57e1ec089b1cb0"
+    },
+    {
+      "path": "public/reference/native-combat/flash-leave-recovery-restored.json",
+      "sha256": "0c62df76c1282994b28106e363b6a8630b7e31c261af54eddc90c922920e70f2"
+    },
+    {
+      "path": "public/reference/native-combat/flash-leave-cleanup.json",
+      "sha256": "3db26260af5a754ffefc612969c1de55ed8db188fd2230b21936cb39df46b816"
+    },
+    {
+      "path": "public/reference/native-combat/world-region-grid-counts.json",
+      "sha256": "0ebf8ee55186b6610e2b4b5f84c7e1b104692021a9fa5304fd4333c2cd1a029c"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-poststep-navigation.json",
+      "sha256": "94c3e17a24d598b957d9e943fc66ae86c71409a0fc0575633a019b1fdd6fffc8"
+    }
+  ],
+  "implementation": [
+    {
+      "role": "game",
+      "path": "src/game.ts",
+      "sha256": "90e2f359ad066d19e3c61cc1f00e0f5725510580269f4ad478dd18b5f5fc2370"
+    },
+    {
+      "role": "runtime",
+      "path": "src/browser-flash.ts",
+      "sha256": "57a9adcdcf63e9d9c84df6f87dd1c9f384bb13e6d1032018acf335557dd442f0"
+    },
+    {
+      "role": "movement",
+      "path": "src/browser-flash-movement.ts",
+      "sha256": "cadd5b8cf3ca07a0a3616ef14565821cee5fb342941cd61612b332c9cc40e3de"
+    },
+    {
+      "role": "profile",
+      "path": "src/browser-flash-profile.ts",
+      "sha256": "def298c4808b92a6c5c1233e664e847cc74995b23249d1230f98229855e1c905"
+    },
+    {
+      "role": "profileGenerator",
+      "path": "tools/reference/build_flash_gameplay_profile.py",
+      "sha256": "03b14396d7a2c15f52a821ccb62ce4c84f7be8d3839eae9bf045f33360ecf103"
+    },
+    {
+      "role": "initialTarget",
+      "path": "src/native-flash-initial-target.ts",
+      "sha256": "3136b8ab96e8396fccad141ad8ce7522991d257cefa2572e627bc9a93ff9eaf7"
+    },
+    {
+      "role": "initialRecovery",
+      "path": "src/native-flash-initial-recovery.ts",
+      "sha256": "f1424c988119ce1c949637e22009539509c800289a456835fc294c73ef79253b"
+    },
+    {
+      "role": "outerOptimized",
+      "path": "src/native-flash-outer-optimized.ts",
+      "sha256": "360f7a5271fa087f9a96f5257f1619b4827171d68398bff89ea10834acbe1f28"
+    },
+    {
+      "role": "fallback",
+      "path": "src/native-flash-fallback-navigation.ts",
+      "sha256": "8dfeaa05862aa54f0ca78e134cbc65a099c7a37f8761e960e2427d0b488e13fc"
+    },
+    {
+      "role": "postprocessor",
+      "path": "src/native-flash-postprocessor.ts",
+      "sha256": "c89022d9088f8c8ab3b993b0f832ef7ee62342bbb5b7c7e8a5a3f514b319501e"
+    },
+    {
+      "role": "world",
+      "path": "src/native-flash-frozen-world.ts",
+      "sha256": "cc8f58159b20522d0d58f226bbe05589e65f89fbdb47315ed2091f5652e45a37"
+    },
+    {
+      "role": "leaveRecovery",
+      "path": "src/native-flash-leave-recovery-restored.ts",
+      "sha256": "e34d23706fded974670ad801be5a958104ef12bc6ebb8a3dcd80d488c6de3075"
+    },
+    {
+      "role": "leaveCleanup",
+      "path": "src/native-flash-leave-cleanup.ts",
+      "sha256": "03394d6d652b398420717a061569042fe1e7052f33fe10541c3dcdc2fbbb822c"
+    }
+  ],
+  "supersessions": [
+    {
+      "path": "src/game.ts",
+      "historical": [
+        {
+          "proofPath": "public/reference/native-combat/recall-integration.json",
+          "proofSha256": "b331d2f2210faacf5d0742362e5fc39aac6f5b53f3eaa53b605aa8a57f5c9734",
+          "collection": "implementation",
+          "role": "game",
+          "sha256": "13a67efbae256bddbb4c1cfe2aa94eca89fa22da1e04ff56953ec1176513b11a"
+        }
+      ],
+      "current": {
+        "role": "game",
+        "path": "src/game.ts",
+        "sha256": "90e2f359ad066d19e3c61cc1f00e0f5725510580269f4ad478dd18b5f5fc2370"
+      }
+    }
+  ],
+  "historicalSourceSnapshot": {
+    "role": "game",
+    "path": "test-fixtures/game-before-flash-1031.ts.gz",
+    "sha256": "c90e71b8f0d4b857eeeb33e6db7d0ff3c8025ba9351ba9dadd5b45c4ab5f383b",
+    "decompressedSha256": "13a67efbae256bddbb4c1cfe2aa94eca89fa22da1e04ff56953ec1176513b11a"
+  },
+  "unchangedHud": {
+    "role": "main",
+    "path": "src/main.ts",
+    "sha256": "44a233dbed0d903d58900a1a990292c8dcc833e29ee018188473b09def252c35"
+  },
+  "generator": {
+    "role": "generator",
+    "path": "tools/reference/build_flash_integration.py",
+    "sha256": "4ea455f3f605267aa7569ea80affcfecd09a25b689876f6297b3719cf91ccd70"
+  },
+  "policies": {
+    "skillId": 80115,
+    "slot": 6,
+    "configuredCooldownMs": 120000,
+    "rootMs": 200,
+    "moveMs": 100,
+    "initialDistanceRaw": 4000,
+    "action": "first positive Action pass starts CD then enters movement; NORMALUpdate only through inclusive100; late first pass still Enter+Leave",
+    "cooldown": "integer effective Actor delta; neutral cache120000; no universal haste immunity inferred",
+    "geometry": "retained five-map initialized frame0 masks129/0/0; both captured empty169-cell category9 profiles; no new registrations",
+    "physical": "browser ordinary parentless B0/B4=0 profile; native coordinate requests through existing affine render bridge; cache exact raw commit until actor moves",
+    "leave": "completion-dependent final-position worker followed by separate source ground-floor cleanup; restored10k/30k invalid-point recovery",
+    "lifecycle": "existing browser command gates, accepted Flash cancels Recall, dead/replaced owner cancels root without CD refund",
+    "presentation": "existing browser particles; native particle/audio subscribers and recorded-direction coupling unfinished"
+  },
+  "limits": [
+    "Native active-slot installation, command-to-SkillUseContext production and current TLS selection remain unobserved.",
+    "The keepY branch selected by buff545150 and ongoing spell direction coupling are not implemented.",
+    "Ordinary component-state predicate is explicitly false; generic invalid-current cleanup repair and other physical profiles report unsupported.",
+    "Restored snapshot radius cells bind this selected source profile, not a freshly observed native Flash cast.",
+    "Native physical storage and all notification subscribers remain distinct from recorded source requests and the browser commit bridge.",
+    "Historical Recall, Recovery, mana and earlier proof bytes and chain verifier remain unchanged."
+  ]
+}

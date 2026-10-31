@@ -68,6 +68,10 @@ export const BROWSER_FLASH_PROFILE = {
       "sha256": "0c62df76c1282994b28106e363b6a8630b7e31c261af54eddc90c922920e70f2"
     },
     {
+      "url": "/reference/native-combat/flash-leave-cleanup.json",
+      "sha256": "3db26260af5a754ffefc612969c1de55ed8db188fd2230b21936cb39df46b816"
+    },
+    {
       "url": "/reference/native-combat/world-region-grid-counts.json",
       "sha256": "0ebf8ee55186b6610e2b4b5f84c7e1b104692021a9fa5304fd4333c2cd1a029c"
     },

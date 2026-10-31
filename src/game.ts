@@ -26,6 +26,10 @@ import {nativeManaRegenerationStep,nativeManaRegenerationProperty32Prepared} fro
 import {BROWSER_MANA_REGENERATION_PROFILE} from './browser-mana-regeneration-profile';
 import {BrowserRecovery,type BrowserRecoveryHost} from './browser-recovery';
 import {BrowserRecall} from './browser-recall';
+import {BrowserFlash,type BrowserFlashHost} from './browser-flash';
+import {BROWSER_FLASH_PROFILE} from './browser-flash-profile';
+import {browserFlashEnterFrozenMove,browserFlashUpdateFrozenMove,browserFlashLeaveFrozenMove,type BrowserFlashMove} from './browser-flash-movement';
+import type {NativeRawInt3} from './native-navigation-wall-kernels';
 import {nativeRecoverySelectionForPvp16Prepared} from './native-recovery-selection';
 import {nativeRecoveryDamageClearPrepared} from './native-recovery-damage-clear';
 import {NATIVE_JUNGLE_CONFIGURED_ACTORS,NATIVE_JUNGLE_TARGET_INPUTS} from './native-jungle-configured-registry';
@@ -449,7 +453,9 @@ export class Game {
   private get recallRemaining(){return this.recallChannel.remainingMs/1000;}
   private recovery=new BrowserRecovery(nativeRecoverySelectionForPvp16Prepared(20011,{actualListedPvp16MapAndUnchangedExtraFields:true,noSlotOverrideOrRemap:true}));
   private recoveryDiagnostics={appliedHealth:0,appliedMana:0,healthBridgeLoss:0,manaBridgeLoss:0};
-  private flashCooldown = 0;
+  private flashAction=new BrowserFlash<BrowserFlashMove>(BROWSER_FLASH_PROFILE);
+  private flashDiagnostics={positionRequests:0,unsupported:0,lastUnsupported:null as string|null};
+  private flashPositionCache:{raw:NativeRawInt3;proxy:Point;elevation:number}|null=null;
   private terrain: HTMLCanvasElement | null = null;
   private skillPreview: { index: number; target: Point; guideRadiusWorld?:number;effectRadiiWorld?:readonly number[] } | null = null;
   private monsterRespawns: { unit: Unit; remaining: number }[] = [];
@@ -883,15 +889,48 @@ export class Game {
   }
 
   flash() {
-    if (this.paused || this.result || this.player.dead || this.isStunned(this.player) || this.player.channel > 0 || this.flashCooldown > 0 || this.houYiUltimate.inputBlocked(this.player.id)) return false;
+    if (this.paused || this.result || this.player.dead || this.isStunned(this.player) || this.player.channel > 0 || !this.flashAction.canCast || this.houYiUltimate.inputBlocked(this.player.id)) return false;
     const aim = this.input.pointerWorld.x || this.input.pointerWorld.y ? { x: this.input.pointerWorld.x - this.player.pos.x, y: this.input.pointerWorld.y - this.player.pos.y } : this.input.aim;
-    const direction = normalize(aim);
-    this.player.pos.x = clamp(this.player.pos.x + direction.x * 220, PROXY_BOUNDS.minX, PROXY_BOUNDS.maxX);
-    this.player.pos.y = clamp(this.player.pos.y + direction.y * 220, PROXY_BOUNDS.minY, PROXY_BOUNDS.maxY);
-    this.playerNavigation.reset();
-    this.flashCooldown = 60; this.recallChannel.cancel();
-    for (let i = 0; i < 16; i++) this.spawnParticle(this.player.pos, '#fff1bd', 170);
-    return true; // Distance and cooldown remain uncalibrated simulator values.
+    const direction=this.movementRawDirection(this.player.pos,{x:aim.x*1000,y:aim.y*1000});
+    const accepted=this.flashAction.accept(this.jungleLifeId(this.player),[direction.x,0,direction.z]);
+    if(accepted){this.recallChannel.cancel();this.flashPositionCache=null;}
+    return accepted;
+  }
+
+  private flashRawPosition():NativeRawInt3{
+    const cached=this.flashPositionCache,elevation=this.player.nativeElevation??0;
+    if(cached&&cached.proxy.x===this.player.pos.x&&cached.proxy.y===this.player.pos.y&&cached.elevation===elevation)return[...cached.raw];
+    const raw=this.movementRawPosition(this.player.pos);return[raw.x,Math.round(elevation*1000),raw.z];
+  }
+
+  private flashPositionRequest(raw:NativeRawInt3){
+    const display=nativeDisplayLocalPoint({x:raw[0],y:raw[1],z:raw[2]});
+    this.player.pos=sourceToSimulation(display);this.player.nativeElevation=display.y;this.playerNavigation.reset();
+    this.flashPositionCache={raw:[...raw],proxy:{...this.player.pos},elevation:display.y};this.flashDiagnostics.positionRequests++;
+  }
+
+  private flashHost():BrowserFlashHost<BrowserFlashMove>{
+    const unsupported=(reason:string)=>{this.flashDiagnostics.unsupported++;this.flashDiagnostics.lastUnsupported=reason;};
+    return{
+      isLiveOwner:life=>!this.player.dead&&this.jungleLifeId(this.player)===life,
+      enterMove:(_life,direction)=>{
+        const forward=this.movementRawDirection(this.player.pos,{x:Math.cos(this.player.heading)*1000,y:Math.sin(this.player.heading)*1000});
+        const entered=browserFlashEnterFrozenMove({current:this.flashRawPosition(),direction,physicalForward:[forward.x,0,forward.z],
+          physicalB0:BROWSER_FLASH_PROFILE.physicalB0,physicalB4:BROWSER_FLASH_PROFILE.physicalB4,ownerE0:0});
+        if(entered.status==='unsupported'){unsupported(entered.reason);return null;}
+        return entered.status==='resolved'?entered.move:null;
+      },
+      updateMove:(_life,move)=>{
+        const step=browserFlashUpdateFrozenMove(move,this.flashRawPosition());
+        if(step.status==='unsupported'){unsupported(step.reason);return;}
+        if(step.position){this.flashPositionRequest(step.position);for(let i=0;i<16;i++)this.spawnParticle(this.player.pos,'#fff1bd',170);}
+      },
+      leaveMove:(_life,move)=>{
+        const step=browserFlashLeaveFrozenMove(move,this.flashRawPosition());
+        if(step.status==='unsupported'){unsupported(step.reason);return;}
+        for(const request of step.requests)this.flashPositionRequest(request);
+      },
+    };
   }
 
   recover() {
@@ -1080,7 +1119,7 @@ export class Game {
     target.hp = 0;
     for (let i = 0; i < 22; i++) this.spawnParticle(target.pos, target.team === 'red' ? '#f2776d' : target.team === 'blue' ? '#62d8e5' : '#c5a56a', 210);
     if (target.kind === 'hero') {
-      if (target.player) { this.recovery.cancelForLife(this.jungleLifeId(target)); this.recallChannel.cancel(); }
+      if (target.player) { this.recovery.cancelForLife(this.jungleLifeId(target)); this.flashAction.cancelForLife(this.jungleLifeId(target)); this.recallChannel.cancel(); }
       target.deaths++;
       if (source.kind === 'hero') { source.kills++; source.gold += 200; }
       target.respawn = 7 + target.level * 0.6;
@@ -3326,7 +3365,6 @@ export class Game {
     this.announcement.life = Math.max(0, this.announcement.life - dt);
     this.shake = Math.max(0, this.shake - dt);
     this.recovery.advanceActors(waveDelta);
-    this.flashCooldown = Math.max(0, this.flashCooldown - dt);
     for (const respawn of this.monsterRespawns) {
       respawn.remaining -= dt;
       if (respawn.remaining <= 0) {
@@ -3416,6 +3454,7 @@ export class Game {
   }
 
   private advanceActors(dt:number,waveDelta:number,sourcePhases:boolean){
+    this.flashAction.advanceActors(waveDelta);
     for (const unit of this.units) {
       const structureCfg=this.structureSourceConfig(unit);
       if(structureCfg&&!unit.dead){
@@ -3499,6 +3538,7 @@ export class Game {
   }
 
   private advanceActions(dt:number,waveDelta:number,sourcePhases:boolean){
+    this.flashAction.advanceActions(waveDelta,this.flashHost());
     if(this.player.dead)this.recallChannel.cancel();
     else if(this.recallChannel.advanceActions(waveDelta)){
       this.player.pos={...this.player.spawn};this.player.nativeElevation=0;this.playerNavigation.reset();
@@ -3535,6 +3575,8 @@ export class Game {
       recall: this.recallRemaining, recallChannel:this.recallChannel.inspect(), world: WORLD, time: this.elapsed,
       recovery:{...this.recovery.inspect(),...this.recoveryDiagnostics,selectedMapId:20011 as const,
         damageClearPolicy:'accepted-ordinary-hurt;packet13bfalse;valid-source-Unit;before-shield' as const},
+      flash:{...this.flashAction.inspect(),...this.flashDiagnostics,skillId:BROWSER_FLASH_PROFILE.skillId,
+        profile:'browser-selected-slot6-neutral-CD-frozen-frame0-ordinary-zero-offset' as const},
       frame:{logicFrames:this.nativeLogicFrames,actorFrames:this.nativeActorFrames,lastDeltaMs:this.nativeLastDeltaMs,pendingActorMs:this.nativePendingActorMs},
       jungle:this.jungleCamps.snapshot(),
       jungleAttacks:{...this.jungleAttackDiagnostics,...this.jungleCombat.inspect(),policy:BROWSER_JUNGLE_GAMEPLAY_POLICY,
@@ -3607,7 +3649,7 @@ export class Game {
       playerXpNext: this.player.xpNext, playerAlive: !this.player.dead, respawn: this.player.respawn,
       cooldowns: [...this.player.cooldowns], shield: this.player.shield, result: this.result, fps: this.lastFps,
       gold: Math.floor(this.player.gold), inventory: [...this.player.inventory], skillRanks: [...this.player.skillRanks], skillPoints: this.player.skillPoints,
-      recall: this.recallRemaining, recallDuration:this.recallChannel.inspect().channelMs/1000, recoveryCooldown: this.recovery.inspect().cooldownMs/1000, flashCooldown: this.flashCooldown, nextWave: this.waveTimer,
+      recall: this.recallRemaining, recallDuration:this.recallChannel.inspect().channelMs/1000, recoveryCooldown: this.recovery.inspect().cooldownMs/1000, flashCooldown: this.flashAction.inspect().cooldownMs/1000, nextWave: this.waveTimer,
       blueTowers: this.units.filter((unit) => unit.kind === 'tower' && unit.team === 'blue' && !unit.dead).length,
       redTowers: this.units.filter((unit) => unit.kind === 'tower' && unit.team === 'red' && !unit.dead).length,
       scores: this.units.filter((unit) => unit.kind === 'hero').map((unit) => ({ id: unit.id, heroId: unit.heroId!, name: unit.name, team: unit.team as Team, player: !!unit.player, level: unit.level, kills: unit.kills, deaths: unit.deaths, gold: Math.floor(unit.gold), alive: !unit.dead, inventory: [...unit.inventory] })),

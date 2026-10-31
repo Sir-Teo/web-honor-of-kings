@@ -1,0 +1,52 @@
+- main:
+  - generic "Honor of Kings battlefield"
+  - button "Pause game" [active]: Ⅱ
+  - generic: "0"
+  - text: vs
+  - generic: 00:08
+  - generic: "0"
+  - button "Open scoreboard": ≡
+  - generic: 60 FPS
+  - button "Show controls": "?"
+  - generic "Battlefield minimap"
+  - generic "Allied heroes":
+    - generic "Angela"
+    - generic "Hou Yi"
+    - generic "Arthur"
+    - generic "Angela"
+  - generic: "♜ 9 : 9"
+  - generic: Wave in 2s
+  - generic: WELCOME TO HONOR OF KINGS
+  - generic: Destroy the enemy crystal
+  - button "Open equipment shop":
+    - generic: ◈
+    - generic: "300"
+  - button "Recall":
+    - generic: Recall
+    - generic: F
+  - button "Recovery":
+    - generic: Recovery
+    - generic: G
+  - button "Flash" [disabled]:
+    - generic: Flash
+    - generic: H
+    - generic: "113"
+  - 'button "Valiant Charge: Gains Movement Speed and enhances his next Basic Attack to dash to the enemy in front, then damage and silence them."':
+    - generic: Q
+    - generic: •
+  - 'button "Whirling Strike: Deals damage every second to enemies within range."':
+    - generic: E
+    - generic: LOCKED
+  - 'button "Might of Excalibur: Leaps to the target, damaging and launching them."':
+    - generic: R
+    - generic: LV 4
+  - button "Attack minions": ♟
+  - button "Attack structures": ♜
+  - button "Basic attack"
+  - text: PRACTICE PAUSED
+  - heading "Paused" [level=2]
+  - paragraph: The practice match is paused.
+  - button "Resume"
+  - button "Restart"
+  - button "Hero selection"
+  - generic: WASD · Move Q E R · Skills Click · Attack

@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "scope": "Selected browser Flash integration; not full native game parity",
+  "integration": {
+    "path": "public/reference/native-combat/flash-integration.json",
+    "sha256": "61e2176c1c2ffbf6c49818e8a25aa4bb94a7e48efe62d17c13bb6b72c10e1346"
+  },
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2526,
+      "pass": 2526,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "builds": [
+    "npm run build",
+    "npm run build:pages",
+    "node scripts/verify-pages-build.mjs"
+  ],
+  "implementation": [
+    {
+      "role": "game",
+      "path": "src/game.ts",
+      "sha256": "90e2f359ad066d19e3c61cc1f00e0f5725510580269f4ad478dd18b5f5fc2370"
+    },
+    {
+      "role": "runtime",
+      "path": "src/browser-flash.ts",
+      "sha256": "57a9adcdcf63e9d9c84df6f87dd1c9f384bb13e6d1032018acf335557dd442f0"
+    },
+    {
+      "role": "movement",
+      "path": "src/browser-flash-movement.ts",
+      "sha256": "cadd5b8cf3ca07a0a3616ef14565821cee5fb342941cd61612b332c9cc40e3de"
+    },
+    {
+      "role": "profile",
+      "path": "src/browser-flash-profile.ts",
+      "sha256": "def298c4808b92a6c5c1233e664e847cc74995b23249d1230f98229855e1c905"
+    },
+    {
+      "role": "profileGenerator",
+      "path": "tools/reference/build_flash_gameplay_profile.py",
+      "sha256": "03b14396d7a2c15f52a821ccb62ce4c84f7be8d3839eae9bf045f33360ecf103"
+    },
+    {
+      "role": "initialTarget",
+      "path": "src/native-flash-initial-target.ts",
+      "sha256": "3136b8ab96e8396fccad141ad8ce7522991d257cefa2572e627bc9a93ff9eaf7"
+    },
+    {
+      "role": "initialRecovery",
+      "path": "src/native-flash-initial-recovery.ts",
+      "sha256": "f1424c988119ce1c949637e22009539509c800289a456835fc294c73ef79253b"
+    },
+    {
+      "role": "outerOptimized",
+      "path": "src/native-flash-outer-optimized.ts",
+      "sha256": "360f7a5271fa087f9a96f5257f1619b4827171d68398bff89ea10834acbe1f28"
+    },
+    {
+      "role": "fallback",
+      "path": "src/native-flash-fallback-navigation.ts",
+      "sha256": "8dfeaa05862aa54f0ca78e134cbc65a099c7a37f8761e960e2427d0b488e13fc"
+    },
+    {
+      "role": "postprocessor",
+      "path": "src/native-flash-postprocessor.ts",
+      "sha256": "c89022d9088f8c8ab3b993b0f832ef7ee62342bbb5b7c7e8a5a3f514b319501e"
+    },
+    {
+      "role": "world",
+      "path": "src/native-flash-frozen-world.ts",
+      "sha256": "cc8f58159b20522d0d58f226bbe05589e65f89fbdb47315ed2091f5652e45a37"
+    },
+    {
+      "role": "leaveRecovery",
+      "path": "src/native-flash-leave-recovery-restored.ts",
+      "sha256": "e34d23706fded974670ad801be5a958104ef12bc6ebb8a3dcd80d488c6de3075"
+    },
+    {
+      "role": "leaveCleanup",
+      "path": "src/native-flash-leave-cleanup.ts",
+      "sha256": "03394d6d652b398420717a061569042fe1e7052f33fe10541c3dcdc2fbbb822c"
+    }
+  ],
+  "generator": {
+    "path": "tools/reference/build_flash_validation.py",
+    "sha256": "4e5b05fe00b1997f27191cb4de0a7fd2863f3f3889d9afc72bdac1e461ad2ae5"
+  },
+  "verificationSources": [
+    {
+      "path": "tests/browser-flash-game.test.mjs",
+      "sha256": "3741d369ec2026b7b0694f3485c808dc41857a20a77e0f714a4e5fab476434c0"
+    },
+    {
+      "path": "tests/browser-flash-movement.test.mjs",
+      "sha256": "f92238aa2b4a53831caa445892a67790a73e9b78d41f050c62e6a9b3534d8218"
+    },
+    {
+      "path": "tests/native-flash-integration.test.mjs",
+      "sha256": "cf7b128e34c46b1a6651e82524f9e8c78e763b0fff1719369abcef84a2b31c3f"
+    },
+    {
+      "path": "tests/helpers/flash-stage.mjs",
+      "sha256": "d23d19b51ef58779b58acf5e069078f9587558c6ebabf25c3429a8aac22ac9d0"
+    },
+    {
+      "path": "tools/interaction/flash-scene.ts",
+      "sha256": "e3df3e3d370e7d69011039c19b8cf8b7e109bbe6b7d247e231f248a323762eef"
+    },
+    {
+      "path": "tools/interaction/flash-scene.html",
+      "sha256": "250dd6b2da98578a208a3ed253fc8ab70de44a0007fa8c041e35a521b269ced8"
+    },
+    {
+      "path": "tools/interaction/build-flash-scene.mjs",
+      "sha256": "d6a85edf3644d028ac573e909064a40a18fc5fac8a23b476226930e854a7f18c"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/verification/flash-game-1031/angela-action66.png",
+      "sha256": "59f65cd3116319a5e36b643603deba749e1e11396011fc359142ffd49209b7c3"
+    },
+    {
+      "path": "docs/verification/flash-game-1031/angela-leave132.png",
+      "sha256": "8008f7a6d67f1aaeee9057da1e6d3a75a711bf4487cb6399278a8d01189f6f9f"
+    },
+    {
+      "path": "docs/verification/flash-game-1031/arthur66.png",
+      "sha256": "4d50b578ad70af1e5ebaf48dd2361799cb8c6942c419aadd305f329d01a18879"
+    },
+    {
+      "path": "docs/verification/flash-game-1031/browser-logs.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "docs/verification/flash-game-1031/browser-receipts.json",
+      "sha256": "8176aac486ca23fdd7c84b72968ac819c1556c641217019bc3ac7de511ee7602"
+    },
+    {
+      "path": "docs/verification/flash-game-1031/build.log",
+      "sha256": "a858755b341c6c4ce9edd627d27e3c1213a7c5a8d6eae63b3d82c9adb5c4d1e9"
+    },
+    {
+      "path": "docs/verification/flash-game-1031/hou-yi-late132.png",
+      "sha256": "444d815a7b17d3488fef3b3df65949e1eefab7f5110d5a83562fd88439e5ee6c"
+    },
+    {
+      "path": "docs/verification/flash-game-1031/normal-browser-logs.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "docs/verification/flash-game-1031/normal-hud.png",
+      "sha256": "09ff2758ee8f2608ea96106a00fbaa44aa163a0876631ccce6568c0afb892d1c"
+    },
+    {
+      "path": "docs/verification/flash-game-1031/normal-hud.txt",
+      "sha256": "37715b628d70f47f4b1fef4d4b3d976f6522811c56f497af7e49808cd44a140c"
+    },
+    {
+      "path": "docs/verification/flash-game-1031/pages-verifier.json",
+      "sha256": "198022b2ac0ffbdb9fa3670446113005ce3b71c69964c59b89b8acb010b1f9d6"
+    },
+    {
+      "path": "docs/verification/flash-game-1031/pages.log",
+      "sha256": "f829f834083feaa802542ac21b1960f37017aa237baf76ed3033336a8d198668"
+    },
+    {
+      "path": "docs/verification/flash-game-1031/tests.log",
+      "sha256": "8401ec81912e6800b4d6d1b0be6fd690b382686d46f6218082a341508e0826a0"
+    }
+  ],
+  "browser": {
+    "actualGamePhases": true,
+    "heroes": [
+      "angela",
+      "hou-yi",
+      "arthur"
+    ],
+    "normalHudObservedInitialCooldown": 120,
+    "capturedNormalHud": "paused after several seconds of source countdown",
+    "warnings": 0,
+    "errors": 0
+  },
+  "limits": [
+    "Native active-slot installation, command-to-SkillUseContext production and current TLS selection remain unobserved.",
+    "The keepY branch selected by buff545150 and ongoing spell direction coupling are not implemented.",
+    "Ordinary component-state predicate is explicitly false; generic invalid-current cleanup repair and other physical profiles report unsupported.",
+    "Restored snapshot radius cells bind this selected source profile, not a freshly observed native Flash cast.",
+    "Native physical storage and all notification subscribers remain distinct from recorded source requests and the browser commit bridge.",
+    "Historical Recall, Recovery, mana and earlier proof bytes and chain verifier remain unchanged."
+  ]
+}

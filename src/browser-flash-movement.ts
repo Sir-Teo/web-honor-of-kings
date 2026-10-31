@@ -5,6 +5,9 @@ import {nativeFlashFallbackNavigationPrepared} from './native-flash-fallback-nav
 import {nativeFlashPostprocessPrepared} from './native-flash-postprocessor';
 import {nativeFlashFrozenWorldValidationPrepared} from './native-flash-frozen-world';
 import {nativeArthurFiveMapCorePointResult} from './native-arthur-five-map-core';
+import {nativeArthurFiveMapCoreGroundResult} from './native-arthur-five-map-ground';
+import {nativeFlashLeaveRecoveryFrozenProfile} from './native-flash-leave-recovery-restored';
+import {nativeFlashLeaveCleanupPrepared} from './native-flash-leave-cleanup';
 import {nativeDirectionDisplacementRaw} from './native-movement';
 import type {NativeRawInt3 as Point} from './native-navigation-wall-kernels';
 
@@ -70,4 +73,45 @@ export function browserFlashUpdateFrozenMove(move:BrowserFlashMove,current:Point
  if(final.status==='unsupported')return final;
  move.metadata=final.metadata;move.ownerE0=outer.ownerE0;move.completed=true;
  return{status:'resolved',position:final.position,route:outer.route};
+}
+
+/**Literal ordinary Leave: completion selects the final-position candidate;
+ * the later ground-floor cleanup remains a separate native position request.
+ * Component-state entries and generic invalid-current repair are not inferred.
+ */
+export function browserFlashLeaveFrozenMove(move:BrowserFlashMove,current:Point){
+ const requests:Point[]=[];let candidate:Point=[...current],physicalB0=move.physicalB0,metadata=move.metadata;
+ if(move.C5){
+  candidate=move.completed?[...current]:[...move.initial];
+  const point=nativeArthurFiveMapCorePointResult({positionRaw:candidate},geometry);
+  if(point.status==='unsupported')return point;
+  let needsGround=!move.completed;
+  if(!point.accepted){
+   const recovery=nativeFlashLeaveRecoveryFrozenProfile({completed:move.completed,current,initial:move.initial,direction:move.direction},geometry,
+    {restoredReferenceRadiusCells10000_30000:true,initializedPhysicsRows928_929And1407_1408:true,unchangedSourceRecoveryAbiAndFrozenGeometry:true});
+   if(recovery.status==='unsupported')return recovery;
+   if(recovery.success){candidate=recovery.positionRaw;needsGround=true;}
+   else{candidate=move.completed?[...move.initial]:[...move.origin];needsGround=!move.completed;}
+  }
+  if(needsGround){
+   const ground=nativeArthurFiveMapCoreGroundResult({positionRaw:candidate},geometry);
+   if(ground.status==='unsupported')return ground;
+   if(!ground.callbackAccepted)return{status:'unsupported'as const,reason:'leave-final-height-failure-wrapper-unbound'};
+   //381221c writes rawB0 and candidateY directly; it does not addB4 here.
+   physicalB0=ground.outputHeightRaw;candidate=[candidate[0],physicalB0,candidate[2]];
+  }
+  const final=postprocess(current,candidate,metadata);if(final.status==='unsupported')return final;
+  candidate=final.position;metadata=final.metadata;requests.push([...candidate]);
+ }
+ const point=nativeArthurFiveMapCorePointResult({positionRaw:candidate},geometry);
+ if(point.status==='unsupported')return point;
+ const world=nativeFlashFrozenWorldValidationPrepared(candidate,worldAdmission);
+ if(world.status==='unsupported')return world;
+ if(!point.accepted||!world.accepted)return{status:'unsupported'as const,reason:'leave-generic-invalid-current-repair-unbound'};
+ const cleanup=nativeFlashLeaveCleanupPrepared({current:candidate,physicalB0,physicalB4:move.physicalB4},geometry,
+  {literalFlashCleanupFlagsAndNullParent:true,statePredicateFalseNoComponentEntry:true,currentNavAndFrozenWorldPositive:true,nonmutatingNotifications:true});
+ if(cleanup.status==='unsupported')return cleanup;
+ if(cleanup.positionRequestRaw)requests.push(cleanup.positionRequestRaw);
+ move.physicalB0=cleanup.physicalB0;move.metadata=metadata;
+ return{status:'resolved'as const,requests,position:requests.at(-1)??null};
 }

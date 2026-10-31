@@ -1,0 +1,37 @@
+
+> web-honor-of-kings@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 465 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                  0.76 kB │ gzip:   0.44 kB
+dist/assets/main-BeKHducT.css                                   39.83 kB │ gzip:   9.56 kB
+dist/assets/native-presentation-renderer-tXBxiJ40.js             0.39 kB │ gzip:   0.28 kB
+dist/assets/native-font-viewer-CqqHz_rl.js                       1.10 kB │ gzip:   0.61 kB
+dist/assets/preload-helper-BXl3LOEh.js                           1.11 kB │ gzip:   0.65 kB
+dist/assets/native-kill-banner-viewer-QvSLa3GB.js                2.14 kB │ gzip:   1.12 kB
+dist/assets/native-hero-B8kNcBuH.js                              2.24 kB │ gzip:   1.08 kB
+dist/assets/native-audio-viewer-CnMunUvq.js                      2.30 kB │ gzip:   1.06 kB
+dist/assets/native-projectile-viewer-Dd5y6wZ2.js                 5.34 kB │ gzip:   2.43 kB
+dist/assets/native-viewer-B26yIvI1.js                            6.16 kB │ gzip:   2.73 kB
+dist/assets/native-projectile-visual-material-B6aUWDq3.js        8.16 kB │ gzip:   3.55 kB
+dist/assets/native-angela-s3-viewer-Bszz7Ja0.js                  8.37 kB │ gzip:   3.55 kB
+dist/assets/native-body-viewer-DWD2pveV.js                       9.82 kB │ gzip:   4.22 kB
+dist/assets/native-hero-light-direction-profile-vcMvOvMt.js     11.66 kB │ gzip:   3.90 kB
+dist/assets/native-angela-s3-material-WxV_whGP.js               18.38 kB │ gzip:   6.71 kB
+dist/assets/OrbitControls-CM7q19ES.js                           19.97 kB │ gzip:   4.51 kB
+dist/assets/native-roster-viewer-CiT6O5Sm.js                    22.45 kB │ gzip:   7.48 kB
+dist/assets/native-assets-DV_ikOjg.js                           69.36 kB │ gzip:  23.12 kB
+dist/assets/index-DBypEtWK.js                                  223.67 kB │ gzip:  60.56 kB
+dist/assets/native-battlefield-Bh6xnGfu.js                     322.36 kB │ gzip:  54.13 kB
+dist/assets/three.module-Dqx8PBJt.js                           358.32 kB │ gzip:  86.96 kB
+dist/assets/main-BheJiTzN.js                                 1,780.32 kB │ gzip: 337.13 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.06s

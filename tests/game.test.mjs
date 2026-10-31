@@ -350,8 +350,9 @@ test('Hou Yi ultimate passes an early minion and controls the first eligible con
   assert.equal(game.projectiles.length,0,'source flight is owned by its Action graph, separate from generic projectile damage');
 });
 test('Flash moves in the aim direction once and obeys cooldown, pause, and crowd control', () => {
-  const game = isolate(); const start = { ...game.player.pos }; assert.equal(game.flash(), true); assert.ok(game.player.pos.x > start.x); assert.equal(game.flash(), false); assert.ok(game.snapshot().flashCooldown > 0);
-  game.flashCooldown = 0; game.setPaused(true); assert.equal(game.flash(), false); game.setPaused(false); game.player.stun = 2; assert.equal(game.flash(), false);
+  const game = isolate(); const start = { ...game.player.pos }; assert.equal(game.flash(), true); assert.deepEqual(game.player.pos,start); assert.equal(game.flash(), false);
+  game.updateNativeLogic(66);assert.ok(game.player.pos.x > start.x);assert.equal(game.snapshot().flashCooldown,120);game.updateNativeActors(66);assert.equal(game.snapshot().flashCooldown,119.934);
+  const paused=isolate();paused.setPaused(true);assert.equal(paused.flash(),false);paused.setPaused(false);paused.player.stun=2;assert.equal(paused.flash(),false);
 });
 
 test('Arthur retains no mana resource after leveling, as in the official native demonstration', () => {

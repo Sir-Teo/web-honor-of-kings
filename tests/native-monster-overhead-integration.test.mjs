@@ -1,3 +1,4 @@
+import {FLASH_STAGE} from './helpers/flash-stage.mjs';
 import {RECALL_STAGE} from './helpers/recall-stage.mjs';
 import {RECOVERY_STAGE} from './helpers/recovery-stage.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {createHash} from 'node:crypto';
@@ -26,7 +27,7 @@ test('historical battlefield transition and eleven consumers remain authenticate
     stages:[{proofPath:'public/reference/native-entities/jungle-source-camp-integration.json',proofSha256:'ade74d16fd2ce98659d00afebc27fb96b7a89b372f2b9c6bb6de079a6a154237'},
      {proofPath:'public/reference/native-entities/creep-reward-integration.json',proofSha256:'3f666b6b7f9ac6aea5dcf3af6be309f0b394c096f75dc65467bc2c3f2104a35f'},
      {proofPath:'public/reference/native-entities/hero-xp-integration.json',proofSha256:'4ae1c6430be133371eba507dd78675231646ee2214ebcc3c71edc5a100b054fc'},
-     {proofPath:'public/reference/native-entities/passive-battle-gold-integration.json',proofSha256:'176fb628ec8e4063e8812bf2b457eb0d31280d76f949d15578f9349e0e365b1b'},{proofPath:'public/reference/native-jungle-combat/jungle-attack-integration.json',proofSha256:'cd05b5f4a55fef165cfa6919ef9011e5ee2f09a69e41ef837a9139f7eaaa1a6d'},{proofPath:'public/reference/native-combat/mana-regeneration-integration.json',proofSha256:'220992b5ce8ce358de1b39266813fe3ba80a49a618487bb43afaa5fe7ce59f59'},RECOVERY_STAGE,RECALL_STAGE]});
+     {proofPath:'public/reference/native-entities/passive-battle-gold-integration.json',proofSha256:'176fb628ec8e4063e8812bf2b457eb0d31280d76f949d15578f9349e0e365b1b'},{proofPath:'public/reference/native-jungle-combat/jungle-attack-integration.json',proofSha256:'cd05b5f4a55fef165cfa6919ef9011e5ee2f09a69e41ef837a9139f7eaaa1a6d'},{proofPath:'public/reference/native-combat/mana-regeneration-integration.json',proofSha256:'220992b5ce8ce358de1b39266813fe3ba80a49a618487bb43afaa5fe7ce59f59'},RECOVERY_STAGE,RECALL_STAGE,FLASH_STAGE]});
   }else if(row.path==='src/native-jungle.ts')await assertImplementationSupersessions({proofPath:'public/reference/native-hud-overhead/monster-overhead-integration.json',proofSha256:sha(raw),collection:'historicalConsumersUnchanged',row,stages:attackStages});else assert.equal(sha(await readFile(row.path)),row.sha256,row.role);
  }
  assert.equal(p.historicalJungleDependenciesUnchanged.length,7);
