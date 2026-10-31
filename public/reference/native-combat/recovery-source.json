@@ -1,0 +1,3091 @@
+{
+  "schemaVersion": 1,
+  "authority": "Packaged source rows, exact AGE binary joins and registered event property schemas; no live variant selection or healing execution.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-hud-layout/utility-bindings.json",
+      "sha256": "2a06868db349c88626c8da0da02b79af31bbbe63e701729122bfcc8539c3cc4d"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/boot-effect-rows.json",
+      "sha256": "7fc1fa8ec0e7caf5904f32a141ca102687c346749e7d9c378fdda8ec4f22a5ba"
+    }
+  ],
+  "schemaSources": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-native-schemas/schemas.json",
+      "sha256": "3d21aac799c8d380433c6054be0c8d1d352e1aace92c0d1ae1dc515856a3545f"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-damage-schemas/schemas.json",
+      "sha256": "40f5b4b99299e7c5291b02647ef053929a8b81e988e4e8fc77ad3d162e3aea58"
+    }
+  ],
+  "classNameSource": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/native-class-name-index/names.json",
+    "sha256": "339e3a4bea8a28759f5a6418a9f80fec334a5fc21dc0c4c2fd407265660ecbe7"
+  },
+  "usedSchemas": [
+    {
+      "eventTypeHash": "0x353f4812",
+      "eventClass": "AGE::HitTriggerTick",
+      "eventDescriptorPointer": "0x7373c904d0",
+      "templateClass": "AGETemplate::HitTriggerTick",
+      "templateTypeHash": "0x3dfa02a",
+      "templateDescriptorPointer": "0x7373db5890",
+      "propertyCount": 59,
+      "properties": [
+        {
+          "propertyIndex": 0,
+          "name": "targetId",
+          "memberPointer": "0x73838a1ad0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 88,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 1,
+          "name": "objId",
+          "memberPointer": "0x73838a22b0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 92,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 2,
+          "name": "triggerId",
+          "memberPointer": "0x73838a1f50",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 96,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 3,
+          "name": "bulletHit",
+          "memberPointer": "0x73838a0690",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 216,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 4,
+          "name": "victimId",
+          "memberPointer": "0x73838a1c80",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 100,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 5,
+          "name": "lastHit",
+          "memberPointer": "0x73838a0c30",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 217,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 6,
+          "name": "bSkillCombineChoose",
+          "memberPointer": "0x73838a15c0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 218,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 7,
+          "name": "SelfSkillCombineID_1",
+          "memberPointer": "0x73838a11d0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 104,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 8,
+          "name": "SelfSkillCombineID_2",
+          "memberPointer": "0x73838a0f00",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 108,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 9,
+          "name": "SelfSkillCombineID_3",
+          "memberPointer": "0x73838a1890",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 112,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 10,
+          "name": "SelfSkillCombineTag",
+          "memberPointer": "0x73838a12f0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 116,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 11,
+          "name": "SelfSkillCombineID_1_Probability",
+          "memberPointer": "0x73838a1a40",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 120,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 12,
+          "name": "SelfSkillCombineID_2_Probability",
+          "memberPointer": "0x73838a2220",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 124,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 13,
+          "name": "SelfSkillCombineID_3_Probability",
+          "memberPointer": "0x73838a0720",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 128,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 14,
+          "name": "TargetSkillCombine_1",
+          "memberPointer": "0x73838a2100",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 132,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 15,
+          "name": "TargetSkillCombine_2",
+          "memberPointer": "0x73838a0d50",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 136,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 16,
+          "name": "TargetSkillCombine_3",
+          "memberPointer": "0x73838a0de0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 140,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 17,
+          "name": "TargetSkillCombineID_1_Probability",
+          "memberPointer": "0x73838a1650",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 144,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 18,
+          "name": "TargetSkillCombineID_2_Probability",
+          "memberPointer": "0x73838a1260",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 148,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 19,
+          "name": "TargetSkillCombineID_3_Probability",
+          "memberPointer": "0x73838a0960",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 152,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 20,
+          "name": "TargetSkillCombineTag",
+          "memberPointer": "0x73838a36f0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 156,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 21,
+          "name": "bCheckSight",
+          "memberPointer": "0x73838a2cd0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 219,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 22,
+          "name": "bFindTargetByRotateBodyBullet",
+          "memberPointer": "0x73838a3390",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 220,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 23,
+          "name": "bExposeAttacker",
+          "memberPointer": "0x73838a2df0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 221,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 24,
+          "name": "bUseBuffLayer",
+          "memberPointer": "0x73838a31e0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 222,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 25,
+          "name": "BuffLayer",
+          "memberPointer": "0x73838a3660",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 160,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 26,
+          "name": "BuffLayerDependOnBuffID",
+          "memberPointer": "0x73838a2bb0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 164,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 27,
+          "name": "bRefreshTargetBuffIcon",
+          "memberPointer": "0x73838a4080",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 223,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 28,
+          "name": "bTirggerEffectBuffer",
+          "memberPointer": "0x73838a2f10",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 224,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 29,
+          "name": "bExtraBuff",
+          "memberPointer": "0x73838a2970",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 225,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 30,
+          "name": "ignorePredict",
+          "memberPointer": "0x73838a3e40",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 226,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 31,
+          "name": "filterDead",
+          "memberPointer": "0x73838a28e0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 227,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 32,
+          "name": "filterAlly",
+          "memberPointer": "0x73838a3780",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 228,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 33,
+          "name": "filterEnemy",
+          "memberPointer": "0x73838a3540",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 229,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 34,
+          "name": "filterOrgan",
+          "memberPointer": "0x73838a2a90",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 230,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 35,
+          "name": "filterEye",
+          "memberPointer": "0x73838a2730",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 231,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 36,
+          "name": "filterSelf",
+          "memberPointer": "0x73838a3f60",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 232,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 37,
+          "name": "filterCurrentTarget",
+          "memberPointer": "0x73838a3c00",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 233,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 38,
+          "name": "bFilterSpecial1",
+          "memberPointer": "0x73838a2850",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 234,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 39,
+          "name": "bFilterSpecial2",
+          "memberPointer": "0x73838a2c40",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 235,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 40,
+          "name": "bFilterHasBuff",
+          "memberPointer": "0x73838a2fa0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 236,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 41,
+          "name": "filterBuffId",
+          "memberPointer": "0x73838a3030",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 168,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 42,
+          "name": "bUseTargetPriority",
+          "memberPointer": "0x73838a38a0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 237,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 43,
+          "name": "SelectMode",
+          "memberPointer": "0x73838a2e80",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 172,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 44,
+          "name": "CollideMaxCount",
+          "memberPointer": "0x73838a2a00",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 176,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 45,
+          "name": "bRecordTriggerActor",
+          "memberPointer": "0x73838a3270",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 238,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 46,
+          "name": "recordTriggerActor",
+          "memberPointer": "0x73838a3d20",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 180,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 47,
+          "name": "checkType",
+          "memberPointer": "0x73838a3ff0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 184,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 48,
+          "name": "bSelectGrass",
+          "memberPointer": "0x73838a24f0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 239,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 49,
+          "name": "GrassSearchRadius",
+          "memberPointer": "0x73838a26a0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 188,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 50,
+          "name": "bFilterGrassEffectBuffId",
+          "memberPointer": "0x73838a34b0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 192,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 51,
+          "name": "triggerGrassPosition",
+          "memberPointer": "0x73838a2d60",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74238cf310",
+          "nativeFieldOffset": 72,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "StringId",
+          "nativeValueTypeHash": "0x7a7225b8",
+          "nativeValueTypeDescriptorPointer": "0x7373c0b150"
+        },
+        {
+          "propertyIndex": 52,
+          "name": "bExcludeCurGrass",
+          "memberPointer": "0x73838a3150",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 240,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 53,
+          "name": "bOverrideParam",
+          "memberPointer": "0x73838a3a50",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 241,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 54,
+          "name": "buffOverrideParam1",
+          "memberPointer": "0x73838a2580",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 196,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 55,
+          "name": "buffOverrideParam2",
+          "memberPointer": "0x73838a3c90",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 200,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 56,
+          "name": "buffOverrideParam3",
+          "memberPointer": "0x73838a3420",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 204,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 57,
+          "name": "buffOverrideParam4",
+          "memberPointer": "0x73838a3ed0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 208,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 58,
+          "name": "buffOverrideParam5",
+          "memberPointer": "0x73838a39c0",
+          "ownerDescriptorPointer": "0x7373db5890",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 212,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        }
+      ]
+    },
+    {
+      "eventTypeHash": "0xf16f957a",
+      "eventClass": "AGE::SkillCDTriggerTick",
+      "eventDescriptorPointer": "0x7373cb6e90",
+      "templateClass": "AGETemplate::SkillCDTriggerTick",
+      "templateTypeHash": "0x2fc50d24",
+      "templateDescriptorPointer": "0x7373dbbc50",
+      "propertyCount": 11,
+      "properties": [
+        {
+          "propertyIndex": 0,
+          "name": "targetId",
+          "memberPointer": "0x73838cc520",
+          "ownerDescriptorPointer": "0x7373dbbc50",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 72,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 1,
+          "name": "useSlotType",
+          "memberPointer": "0x73838ce020",
+          "ownerDescriptorPointer": "0x7373dbbc50",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 96,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 2,
+          "name": "slotType",
+          "memberPointer": "0x73838cd9f0",
+          "ownerDescriptorPointer": "0x7373dbbc50",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 76,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 3,
+          "name": "forbidTriggerRepeatedly",
+          "memberPointer": "0x73838ccb50",
+          "ownerDescriptorPointer": "0x7373dbbc50",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 97,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 4,
+          "name": "triggerRatio",
+          "memberPointer": "0x73838cca30",
+          "ownerDescriptorPointer": "0x7373dbbc50",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 80,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 5,
+          "name": "bChargingSkillCD",
+          "memberPointer": "0x73838cc880",
+          "ownerDescriptorPointer": "0x7373dbbc50",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 98,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 6,
+          "name": "chargingCDMinRatio",
+          "memberPointer": "0x73838cd600",
+          "ownerDescriptorPointer": "0x7373dbbc50",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 84,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 7,
+          "name": "bReduceChangeSkillTime",
+          "memberPointer": "0x73838cd570",
+          "ownerDescriptorPointer": "0x7373dbbc50",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 99,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 8,
+          "name": "specifiedSkillCfgID",
+          "memberPointer": "0x73838ccd90",
+          "ownerDescriptorPointer": "0x7373dbbc50",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 88,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 9,
+          "name": "bTriggerOMGConsumableUse",
+          "memberPointer": "0x73838cdba0",
+          "ownerDescriptorPointer": "0x7373dbbc50",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 100,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 10,
+          "name": "overrideCDValue",
+          "memberPointer": "0x73838cd960",
+          "ownerDescriptorPointer": "0x7373dbbc50",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 92,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        }
+      ]
+    },
+    {
+      "eventTypeHash": "0x9f63a942",
+      "eventClass": "AGE::SkillFuncPerioidc",
+      "eventDescriptorPointer": "0x7373cb65d0",
+      "templateClass": "AGETemplate::SkillFuncPerioidc",
+      "templateTypeHash": "0x8da7e4fc",
+      "templateDescriptorPointer": "0x7373dc3f90",
+      "propertyCount": 5,
+      "properties": [
+        {
+          "propertyIndex": 0,
+          "name": "bAccurateTiming",
+          "memberPointer": "0x73838e76d0",
+          "ownerDescriptorPointer": "0x7373dc3f90",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 88,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 1,
+          "name": "SkillFuncType",
+          "memberPointer": "0x73838e6320",
+          "ownerDescriptorPointer": "0x7373dc3f90",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 76,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 2,
+          "name": "bOpenClientRender",
+          "memberPointer": "0x73838e7130",
+          "ownerDescriptorPointer": "0x7373dc3f90",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 89,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 3,
+          "name": "SkillFuncDynamicParameter",
+          "memberPointer": "0x73838e6440",
+          "ownerDescriptorPointer": "0x7373dc3f90",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 80,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 4,
+          "name": "effectParamIndex",
+          "memberPointer": "0x73838e7760",
+          "ownerDescriptorPointer": "0x7373dc3f90",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 84,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        }
+      ]
+    },
+    {
+      "eventTypeHash": "0x66a7cf0d",
+      "eventClass": "AGE::TriggerParticleTick",
+      "eventDescriptorPointer": "0x7373cc5ad0",
+      "templateClass": "AGETemplate::TriggerParticleTick",
+      "templateTypeHash": "0xcdfd5fe8",
+      "templateDescriptorPointer": "0x7373db1990",
+      "propertyCount": 81,
+      "properties": [
+        {
+          "propertyIndex": 0,
+          "name": "targetId",
+          "memberPointer": "0x7383897d50",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 220,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 1,
+          "name": "objectSpaceId",
+          "memberPointer": "0x7383897f00",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 224,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 2,
+          "name": "VirtualAttachBulletId",
+          "memberPointer": "0x7383897450",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 228,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 3,
+          "name": "bTeamFightCanCull",
+          "memberPointer": "0x7383898650",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 352,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 4,
+          "name": "bFixInitRenderPos",
+          "memberPointer": "0x7383899100",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 353,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 5,
+          "name": "bDirNotFollowedByParent",
+          "memberPointer": "0x7383897cc0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 354,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 6,
+          "name": "resourceName",
+          "memberPointer": "0x7383897c30",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74238cf310",
+          "nativeFieldOffset": 72,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "StringId",
+          "nativeValueTypeHash": "0x7a7225b8",
+          "nativeValueTypeDescriptorPointer": "0x7373c0b150"
+        },
+        {
+          "propertyIndex": 7,
+          "name": "preloadPriority",
+          "memberPointer": "0x7383898c80",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 232,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 8,
+          "name": "lifeTime",
+          "memberPointer": "0x7383899070",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237de8f0",
+          "nativeFieldOffset": 236,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "float",
+          "nativeValueTypeHash": "0xd58a0ae8",
+          "nativeValueTypeDescriptorPointer": "0x7373a41910"
+        },
+        {
+          "propertyIndex": 9,
+          "name": "startTimeOffset",
+          "memberPointer": "0x73838986e0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 240,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 10,
+          "name": "speedMultiplier",
+          "memberPointer": "0x73838979f0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 244,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 11,
+          "name": "bindPointName",
+          "memberPointer": "0x7383897ba0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74238cf310",
+          "nativeFieldOffset": 88,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "StringId",
+          "nativeValueTypeHash": "0x7a7225b8",
+          "nativeValueTypeDescriptorPointer": "0x7373c0b150"
+        },
+        {
+          "propertyIndex": 12,
+          "name": "bindPosOffset",
+          "memberPointer": "0x7383898260",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74238d2fd0",
+          "nativeFieldOffset": 184,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "Vector3",
+          "nativeValueTypeHash": "0x738fb290",
+          "nativeValueTypeDescriptorPointer": "0x7373a40410"
+        },
+        {
+          "propertyIndex": 13,
+          "name": "bindRotOffset",
+          "memberPointer": "0x7383898d10",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74238d2b50",
+          "nativeFieldOffset": 104,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "Quaternion",
+          "nativeValueTypeHash": "0x798c7be8",
+          "nativeValueTypeDescriptorPointer": "0x7373a3e110"
+        },
+        {
+          "propertyIndex": 14,
+          "name": "bQuitWhenNotFindBindPoint",
+          "memberPointer": "0x7383898f50",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 355,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 15,
+          "name": "scaling",
+          "memberPointer": "0x7383898ec0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74238d2fd0",
+          "nativeFieldOffset": 196,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "Vector3",
+          "nativeValueTypeHash": "0x738fb290",
+          "nativeValueTypeDescriptorPointer": "0x7373a40410"
+        },
+        {
+          "propertyIndex": 16,
+          "name": "cameraCullType",
+          "memberPointer": "0x7383897570",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 248,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 17,
+          "name": "extend",
+          "memberPointer": "0x7383897840",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 252,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 18,
+          "name": "enableLayer",
+          "memberPointer": "0x7383898410",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 356,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 19,
+          "name": "bBlueprintPos",
+          "memberPointer": "0x73838978d0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 357,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 20,
+          "name": "bBulletPos",
+          "memberPointer": "0x7383897b10",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 358,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 21,
+          "name": "bBulletDir",
+          "memberPointer": "0x7383898ad0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 359,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 22,
+          "name": "bBulletMovingDir",
+          "memberPointer": "0x7383898800",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 360,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 23,
+          "name": "bBullerPosDir",
+          "memberPointer": "0x7383898a40",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 361,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 24,
+          "name": "bUseIndicatorDir",
+          "memberPointer": "0x7383897f90",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 362,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 25,
+          "name": "bUseIndicatorDirRealTime",
+          "memberPointer": "0x7383898380",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 363,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 26,
+          "name": "rotToTargetId",
+          "memberPointer": "0x73838984a0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 256,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 27,
+          "name": "isReverseTarget",
+          "memberPointer": "0x7383898da0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 364,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 28,
+          "name": "bIgnoreHideLayer",
+          "memberPointer": "0x7383898770",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 365,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 29,
+          "name": "bIgnoreHideLayerOnlySameCamp",
+          "memberPointer": "0x73838974e0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 366,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 30,
+          "name": "layer",
+          "memberPointer": "0x7383897960",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 260,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 31,
+          "name": "enableTag",
+          "memberPointer": "0x73838989b0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 367,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 32,
+          "name": "tag",
+          "memberPointer": "0x73838977b0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74238cf310",
+          "nativeFieldOffset": 120,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "StringId",
+          "nativeValueTypeHash": "0x7a7225b8",
+          "nativeValueTypeDescriptorPointer": "0x7373c0b150"
+        },
+        {
+          "propertyIndex": 33,
+          "name": "maxLimit",
+          "memberPointer": "0x7383898890",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 264,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 34,
+          "name": "limitTargetId",
+          "memberPointer": "0x7383898b60",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 268,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 35,
+          "name": "limitType",
+          "memberPointer": "0x7383898fe0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 272,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 36,
+          "name": "applyActionSpeedToParticle",
+          "memberPointer": "0x73838982f0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 368,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 37,
+          "name": "skinReserveRefObjId",
+          "memberPointer": "0x7383899b20",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 276,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 38,
+          "name": "skinSpecifiedRefObjId",
+          "memberPointer": "0x7383899190",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 280,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 39,
+          "name": "particleScaleGrow",
+          "memberPointer": "0x7383899d60",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 284,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 40,
+          "name": "particleScaleGrowAffectedByEnergy",
+          "memberPointer": "0x738389ae40",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 288,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 41,
+          "name": "particleScaleGrowAffectedByProperty",
+          "memberPointer": "0x7383899cd0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 292,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 42,
+          "name": "particleScaleGrowAffectProperty",
+          "memberPointer": "0x7383899610",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 296,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 43,
+          "name": "bAffectedByEquipProperty",
+          "memberPointer": "0x7383899df0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 369,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 44,
+          "name": "particleHurtType",
+          "memberPointer": "0x7383899c40",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 300,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 45,
+          "name": "bNotCreateWhileNull",
+          "memberPointer": "0x738389a660",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 370,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 46,
+          "name": "bNotCreateWhileEmptyActor",
+          "memberPointer": "0x738389a8a0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 371,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 47,
+          "name": "hostPlayerTriggerParticleSortingOrder",
+          "memberPointer": "0x7383899e80",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 304,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 48,
+          "name": "bScaleByPlayer",
+          "memberPointer": "0x738389a930",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 372,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 49,
+          "name": "saveParticleObj",
+          "memberPointer": "0x7383899f10",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 373,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 50,
+          "name": "particleObjId",
+          "memberPointer": "0x738389a4b0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 308,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 51,
+          "name": "bRealDestory",
+          "memberPointer": "0x738389a150",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 374,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 52,
+          "name": "bAdjustPosOffsetY",
+          "memberPointer": "0x7383899580",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 375,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 53,
+          "name": "bUseActorBulletHeightOffset",
+          "memberPointer": "0x7383899970",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 376,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 54,
+          "name": "useExtraYOffset",
+          "memberPointer": "0x738389a0c0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 377,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 55,
+          "name": "extraYOffset",
+          "memberPointer": "0x73838998e0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 312,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 56,
+          "name": "extraOffsetCheckId",
+          "memberPointer": "0x738389ab70",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 316,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 57,
+          "name": "extraOffsetCheckBuff",
+          "memberPointer": "0x73838997c0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 320,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 58,
+          "name": "bDistortion",
+          "memberPointer": "0x7383899220",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 378,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 59,
+          "name": "bGhostShadow",
+          "memberPointer": "0x738389a270",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 379,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 60,
+          "name": "bNotCull",
+          "memberPointer": "0x738389a030",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 380,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 61,
+          "name": "rootScale",
+          "memberPointer": "0x7383899340",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74238d2fd0",
+          "nativeFieldOffset": 208,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "Vector3",
+          "nativeValueTypeHash": "0x738fb290",
+          "nativeValueTypeDescriptorPointer": "0x7373a40410"
+        },
+        {
+          "propertyIndex": 62,
+          "name": "bRootScaleByNum",
+          "memberPointer": "0x738389a1e0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 381,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 63,
+          "name": "scaleXNum",
+          "memberPointer": "0x73838994f0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74238cf310",
+          "nativeFieldOffset": 136,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "StringId",
+          "nativeValueTypeHash": "0x7a7225b8",
+          "nativeValueTypeDescriptorPointer": "0x7373c0b150"
+        },
+        {
+          "propertyIndex": 64,
+          "name": "scaleXStandard",
+          "memberPointer": "0x7383899bb0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 324,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 65,
+          "name": "scaleYNum",
+          "memberPointer": "0x738389aa50",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74238cf310",
+          "nativeFieldOffset": 152,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "StringId",
+          "nativeValueTypeHash": "0x7a7225b8",
+          "nativeValueTypeDescriptorPointer": "0x7373c0b150"
+        },
+        {
+          "propertyIndex": 66,
+          "name": "scaleYStandard",
+          "memberPointer": "0x7383899a90",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 328,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 67,
+          "name": "scaleZNum",
+          "memberPointer": "0x738389ac90",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74238cf310",
+          "nativeFieldOffset": 168,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "StringId",
+          "nativeValueTypeHash": "0x7a7225b8",
+          "nativeValueTypeDescriptorPointer": "0x7373c0b150"
+        },
+        {
+          "propertyIndex": 68,
+          "name": "scaleZStandard",
+          "memberPointer": "0x738389ac00",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 332,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 69,
+          "name": "particleRecycleStrategy",
+          "memberPointer": "0x738389adb0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 336,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 70,
+          "name": "particleBusinessType",
+          "memberPointer": "0x738389a6f0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 340,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 71,
+          "name": "bNotUseSkin",
+          "memberPointer": "0x738389ad20",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 382,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 72,
+          "name": "headParticleType",
+          "memberPointer": "0x738389a780",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 344,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 73,
+          "name": "bResetBornScale",
+          "memberPointer": "0x7383899fa0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 383,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 74,
+          "name": "bDestoryWhenCallActorStateChange",
+          "memberPointer": "0x7383899460",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 384,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 75,
+          "name": "bForceUseLod3",
+          "memberPointer": "0x738389a9c0",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 385,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 76,
+          "name": "bEncapsulateParticleBounds",
+          "memberPointer": "0x7383899a00",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 386,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 77,
+          "name": "bIgnoreActorExtraScale",
+          "memberPointer": "0x738389a810",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 387,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 78,
+          "name": "lookTargetId",
+          "memberPointer": "0x738389a390",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237f8210",
+          "nativeFieldOffset": 348,
+          "flagsRaw": "0x18001",
+          "nativeValueTypeName": "int32",
+          "nativeValueTypeHash": "0xedf2fc57",
+          "nativeValueTypeDescriptorPointer": "0x7373a41e50"
+        },
+        {
+          "propertyIndex": 79,
+          "name": "bInvisibleEnemy",
+          "memberPointer": "0x738389a420",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 388,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        },
+        {
+          "propertyIndex": 80,
+          "name": "bInvisibleTeamNotSelf",
+          "memberPointer": "0x738389a540",
+          "ownerDescriptorPointer": "0x7373db1990",
+          "memberTypeInfoPointer": "0x74237ef510",
+          "nativeFieldOffset": 389,
+          "flagsRaw": "0x18000",
+          "nativeValueTypeName": "bool",
+          "nativeValueTypeHash": "0x5427470",
+          "nativeValueTypeDescriptorPointer": "0x7373a40b10"
+        }
+      ]
+    }
+  ],
+  "roots": [
+    {
+      "skillId": 90000,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "tableSha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "rowIndex": 1872,
+        "byteOffset": 2036888,
+        "stride": 1088,
+        "rowSha256": "e92d01369b7ed1eda722dd617b10928e2b8e540a68afc3193ee56b3b0e301aed"
+      },
+      "configuredCooldownMs": 30000,
+      "row": {
+        "iCfgID": 90000,
+        "strIdSkillName": {
+          "idHex": "0x69912b7f94cd392f",
+          "kind": "StaticStringId2",
+          "text": "Recovery",
+          "indexRow": 64701,
+          "indexByteOffset": 776432,
+          "textByteOffset": 2105606
+        },
+        "strIdSkillDesc": {
+          "idHex": "0x69912b7f94cf37ad",
+          "kind": "StaticStringId2",
+          "text": "Recovers Health and Mana continuously for 5s.",
+          "indexRow": 64702,
+          "indexByteOffset": 776444,
+          "textByteOffset": 3345415
+        },
+        "strIdIconPath": {
+          "idHex": "0x0f46b700f1a0f849",
+          "kind": "StaticStringId",
+          "dictionaryOffset": 4004572,
+          "text": "HEAL1",
+          "textHash": "0xbc2264af75009db9"
+        },
+        "iCoolDown": 30000,
+        "strIdPrefab": {
+          "idHex": "0x0f46bb00f1a0f849",
+          "kind": "StaticStringId",
+          "dictionaryOffset": 4004588,
+          "text": "Prefab_Characters/Prefab_Hero/commonresource/Heal1",
+          "textHash": "0x58ffbc5136837152"
+        }
+      },
+      "rootProgramKey": "401fcd99126565e2"
+    },
+    {
+      "skillId": 90003,
+      "source": {
+        "tableKey": "d98d347e2b0c0ac5",
+        "tableSha256": "e55b7b39614455c4f30475a6f739241fadf25879e26bffbb316d1ac0777e8a33",
+        "rowIndex": 1875,
+        "byteOffset": 2040152,
+        "stride": 1088,
+        "rowSha256": "7aa7da485e70ebca288c9aadf3ddf25e5c26a249ff4d2f9bf491161ffcd4371c"
+      },
+      "configuredCooldownMs": 60000,
+      "row": {
+        "iCfgID": 90003,
+        "strIdSkillName": {
+          "idHex": "0x69912b7f99ebc30c",
+          "kind": "StaticStringId2",
+          "text": "Recovery",
+          "indexRow": 64703,
+          "indexByteOffset": 776456,
+          "textByteOffset": 2105606
+        },
+        "strIdSkillDesc": {
+          "idHex": "0x69912b7f99edc18a",
+          "kind": "StaticStringId2",
+          "text": "Recovers Health and Mana continuously for 5s.",
+          "indexRow": 64704,
+          "indexByteOffset": 776468,
+          "textByteOffset": 3345415
+        },
+        "strIdIconPath": {
+          "idHex": "0x0f46b700f1a0f849",
+          "kind": "StaticStringId",
+          "dictionaryOffset": 4004572,
+          "text": "HEAL1",
+          "textHash": "0xbc2264af75009db9"
+        },
+        "iCoolDown": 60000,
+        "strIdPrefab": {
+          "idHex": "0x0f46ec00f1a0f849",
+          "kind": "StaticStringId",
+          "dictionaryOffset": 4004784,
+          "text": "Prefab_Characters/Prefab_Hero/commonresource/Heal5v5",
+          "textHash": "0xc59fff93b34b1b7e"
+        }
+      },
+      "rootProgramKey": "475deb8635b7fc2f"
+    }
+  ],
+  "combines": [
+    {
+      "combineId": 90000,
+      "source": {
+        "tableKey": "d87f9dff4a929959",
+        "tableSha256": "7c9d730f7404faa8c88a44f9f92863c576bf3883c4d5ed06485c1950091c3052",
+        "rowIndex": 376,
+        "byteOffset": 394200,
+        "stride": 1048,
+        "rowSha256": "85547341b5c3376725e823f1e46494db64b3935042d03a3e8550ccade5bd2c63"
+      },
+      "configuredDurationMs": 5000,
+      "clearRule": 6,
+      "overlayRule": 3,
+      "overlayMax": 1,
+      "deadNoExec": 0,
+      "ageImmediateExecute": 0,
+      "ageImmediateStop": 0,
+      "functions": [
+        {
+          "index": 0,
+          "functionType": 3,
+          "frequencyMs": 1000,
+          "parameters": [
+            1,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "groups": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "extraParameters": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "programKey": "b47d170726091562"
+    },
+    {
+      "combineId": 900009,
+      "source": {
+        "tableKey": "d87f9dff4a929959",
+        "tableSha256": "7c9d730f7404faa8c88a44f9f92863c576bf3883c4d5ed06485c1950091c3052",
+        "rowIndex": 3067,
+        "byteOffset": 3214368,
+        "stride": 1048,
+        "rowSha256": "96e42a902e77da65b769b1ac69123d876cbb7a9bfe2f94aa5962360f71f4b5da"
+      },
+      "configuredDurationMs": 5000,
+      "clearRule": 6,
+      "overlayRule": 3,
+      "overlayMax": 1,
+      "deadNoExec": 0,
+      "ageImmediateExecute": 0,
+      "ageImmediateStop": 0,
+      "functions": [
+        {
+          "index": 0,
+          "functionType": 58,
+          "frequencyMs": 1000,
+          "parameters": [
+            1,
+            700,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "groups": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "extraParameters": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "programKey": "37b7c69305646184"
+    },
+    {
+      "combineId": 90019,
+      "source": {
+        "tableKey": "d87f9dff4a929959",
+        "tableSha256": "7c9d730f7404faa8c88a44f9f92863c576bf3883c4d5ed06485c1950091c3052",
+        "rowIndex": 401,
+        "byteOffset": 420400,
+        "stride": 1048,
+        "rowSha256": "866b59622acdcefa73263cfac363bc028a3fb31cd84071ed6110d1db24ab6f42"
+      },
+      "configuredDurationMs": 5000,
+      "clearRule": 6,
+      "overlayRule": 3,
+      "overlayMax": 1,
+      "deadNoExec": 0,
+      "ageImmediateExecute": 0,
+      "ageImmediateStop": 0,
+      "functions": [
+        {
+          "index": 0,
+          "functionType": 3,
+          "frequencyMs": 1000,
+          "parameters": [
+            0,
+            106,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "groups": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "extraParameters": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "index": 1,
+          "functionType": 58,
+          "frequencyMs": 1000,
+          "parameters": [
+            0,
+            32,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "groups": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "extraParameters": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "programKey": "b62afa05e45087e4"
+    }
+  ],
+  "programs": [
+    {
+      "key": "401fcd99126565e2",
+      "logicalPath": "Prefab_Characters/Prefab_Hero/commonresource/Heal1",
+      "sourceSha256": "692c714ee6cbc410b612aefac6a27bb3a29c47f5be6bf2648761e79fabc103b0",
+      "bytesHex": "e9030000f30000000000000000000000010000000400000073656c6600000000000000002c010000000300000012483f35460000000001000000000000000000000000010000000000000000000000040000000005000000000000000002050000000000000000070500000000905f0100080500000000a9bb0d007a956ff128000000000100000000000000000000000001000000000000000000000001000000000500000000000000005c030ac13c00000000010000000000000000000000000100000000000000000000000200000000050000000000000000010f000000000a000000536b696c6c5f4865616c34120000",
+      "declaredMs": 300,
+      "flags": 0,
+      "tracks": [
+        {
+          "index": 0,
+          "eventClass": "AGE::HitTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "name": "targetId",
+                  "nativeType": "int32",
+                  "value": 0,
+                  "propertyIndex": 0,
+                  "sourceByteOffset": 83,
+                  "rawHex": "0000000000"
+                },
+                {
+                  "name": "triggerId",
+                  "nativeType": "int32",
+                  "value": 0,
+                  "propertyIndex": 2,
+                  "sourceByteOffset": 93,
+                  "rawHex": "0000000000"
+                },
+                {
+                  "name": "SelfSkillCombineID_1",
+                  "nativeType": "int32",
+                  "value": 90000,
+                  "propertyIndex": 7,
+                  "sourceByteOffset": 103,
+                  "rawHex": "00905f0100"
+                },
+                {
+                  "name": "SelfSkillCombineID_2",
+                  "nativeType": "int32",
+                  "value": 900009,
+                  "propertyIndex": 8,
+                  "sourceByteOffset": 113,
+                  "rawHex": "00a9bb0d00"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "eventClass": "AGE::SkillCDTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "name": "targetId",
+                  "nativeType": "int32",
+                  "value": 0,
+                  "propertyIndex": 0,
+                  "sourceByteOffset": 161,
+                  "rawHex": "0000000000"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "eventClass": "AGE::PlaySoundTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "propertyIndex": 0,
+                  "sourceByteOffset": 209,
+                  "rawHex": "0000000000",
+                  "namedValueDecoded": false
+                },
+                {
+                  "propertyIndex": 1,
+                  "sourceByteOffset": 219,
+                  "rawHex": "000a000000536b696c6c5f4865616c",
+                  "namedValueDecoded": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "475deb8635b7fc2f",
+      "logicalPath": "Prefab_Characters/Prefab_Hero/commonresource/Heal5v5",
+      "sourceSha256": "05218b1c8734488ccf4a02cf2decaa47a087c55480192337a75a27b91a683a85",
+      "bytesHex": "e90300000b0100000000000000000000030000000400000073656c660000000006000000746172676574010000000600000062756c6c657402000000000000002c010000000300000012483f353c0000000001000000000000000000000000010000000000000000000000030000000005000000000000000002050000000000000000070500000000a35f01007a956ff128000000000100000000000000000000000001000000000000000000000001000000000500000000000000005c030ac1420000000001000000000000000000000000010000000000000000000000020000000005000000000000000001150000000010000000506c61795f4865616c5f53696e676c6534120000",
+      "declaredMs": 300,
+      "flags": 0,
+      "tracks": [
+        {
+          "index": 0,
+          "eventClass": "AGE::HitTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "name": "targetId",
+                  "nativeType": "int32",
+                  "value": 0,
+                  "propertyIndex": 0,
+                  "sourceByteOffset": 111,
+                  "rawHex": "0000000000"
+                },
+                {
+                  "name": "triggerId",
+                  "nativeType": "int32",
+                  "value": 0,
+                  "propertyIndex": 2,
+                  "sourceByteOffset": 121,
+                  "rawHex": "0000000000"
+                },
+                {
+                  "name": "SelfSkillCombineID_1",
+                  "nativeType": "int32",
+                  "value": 90019,
+                  "propertyIndex": 7,
+                  "sourceByteOffset": 131,
+                  "rawHex": "00a35f0100"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "eventClass": "AGE::SkillCDTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "name": "targetId",
+                  "nativeType": "int32",
+                  "value": 0,
+                  "propertyIndex": 0,
+                  "sourceByteOffset": 179,
+                  "rawHex": "0000000000"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "eventClass": "AGE::PlaySoundTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "propertyIndex": 0,
+                  "sourceByteOffset": 227,
+                  "rawHex": "0000000000",
+                  "namedValueDecoded": false
+                },
+                {
+                  "propertyIndex": 1,
+                  "sourceByteOffset": 237,
+                  "rawHex": "0010000000506c61795f4865616c5f53696e676c65",
+                  "namedValueDecoded": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b47d170726091562",
+      "logicalPath": "Prefab_Characters/Prefab_Hero/commonresource/Heal1E1",
+      "sourceSha256": "3256dccef2d7b5828e453722c42d794e49be0e04371aa82c7b8c4080343855de",
+      "bytesHex": "e9030000c80200000000000000000000020000000400000073656c6600000000060000007461726765740100000000000000b80b0000000200000042a9639f2f00000000010000000000000000000000000100000000000000b80b00000200000001050000000003000000020200000000010dcfa7664a0200000001000000000000000000000000040000000000000000000000060000000005000000000000000001050000000000000000063a00000000350000007072656661625f736b696c6c5f656666656374732f636f6d6d6f6e5f656666656374732f616c6c6865726f5f6a69617875655f30310c0d00000000000000000000003f000000000d1100000000f304353f0000008000000080f30435bf240200000000002003000000000000060000000005000000000000000001050000000000000000063a00000000350000007072656661625f736b696c6c5f656666656374732f636f6d6d6f6e5f656666656374732f616c6c6865726f5f6a69617875655f30310c0d00000000000000000000003f000000000d1100000000f304353f0000008000000080f30435bf240200000000004006000000000000060000000005000000000000000001050000000000000000063a00000000350000007072656661625f736b696c6c5f656666656374732f636f6d6d6f6e5f656666656374732f616c6c6865726f5f6a69617875655f30310c0d00000000000000000000003f000000000d1100000000f304353f0000008000000080f30435bf240200000000006009000000000000060000000005000000000000000001050000000000000000063a00000000350000007072656661625f736b696c6c5f656666656374732f636f6d6d6f6e5f656666656374732f616c6c6865726f5f6a69617875655f30310c0d00000000000000000000003f000000000d1100000000f304353f0000008000000080f30435bf2402000000000034120000",
+      "declaredMs": 3000,
+      "flags": 0,
+      "tracks": [
+        {
+          "index": 0,
+          "eventClass": "AGE::SkillFuncPerioidc",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 3000,
+              "properties": [
+                {
+                  "name": "SkillFuncType",
+                  "nativeType": "int32",
+                  "value": 3,
+                  "propertyIndex": 1,
+                  "sourceByteOffset": 97,
+                  "rawHex": "0003000000"
+                },
+                {
+                  "name": "bOpenClientRender",
+                  "nativeType": "bool",
+                  "value": true,
+                  "propertyIndex": 2,
+                  "sourceByteOffset": 107,
+                  "rawHex": "0001"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "eventClass": "AGE::TriggerParticleTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "name": "targetId",
+                  "nativeType": "int32",
+                  "value": 0,
+                  "propertyIndex": 0,
+                  "sourceByteOffset": 152,
+                  "rawHex": "0000000000"
+                },
+                {
+                  "name": "objectSpaceId",
+                  "nativeType": "int32",
+                  "value": 0,
+                  "propertyIndex": 1,
+                  "sourceByteOffset": 162,
+                  "rawHex": "0000000000"
+                },
+                {
+                  "name": "resourceName",
+                  "nativeType": "StringId",
+                  "value": "prefab_skill_effects/common_effects/allhero_jiaxue_01",
+                  "propertyIndex": 6,
+                  "sourceByteOffset": 172,
+                  "rawHex": "00350000007072656661625f736b696c6c5f656666656374732f636f6d6d6f6e5f656666656374732f616c6c6865726f5f6a69617875655f3031"
+                },
+                {
+                  "name": "bindPosOffset",
+                  "nativeType": "Vector3",
+                  "value": [
+                    0.0,
+                    0.5,
+                    0.0
+                  ],
+                  "propertyIndex": 12,
+                  "sourceByteOffset": 235,
+                  "rawHex": "00000000000000003f00000000"
+                },
+                {
+                  "name": "bindRotOffset",
+                  "nativeType": "Quaternion",
+                  "value": [
+                    0.7071067690849304,
+                    -0.0,
+                    -0.0,
+                    -0.7071067690849304
+                  ],
+                  "propertyIndex": 13,
+                  "sourceByteOffset": 253,
+                  "rawHex": "00f304353f0000008000000080f30435bf"
+                },
+                {
+                  "name": "applyActionSpeedToParticle",
+                  "nativeType": "bool",
+                  "value": false,
+                  "propertyIndex": 36,
+                  "sourceByteOffset": 275,
+                  "rawHex": "0000"
+                }
+              ]
+            },
+            {
+              "startMs": 800,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "name": "targetId",
+                  "nativeType": "int32",
+                  "value": 0,
+                  "propertyIndex": 0,
+                  "sourceByteOffset": 294,
+                  "rawHex": "0000000000"
+                },
+                {
+                  "name": "objectSpaceId",
+                  "nativeType": "int32",
+                  "value": 0,
+                  "propertyIndex": 1,
+                  "sourceByteOffset": 304,
+                  "rawHex": "0000000000"
+                },
+                {
+                  "name": "resourceName",
+                  "nativeType": "StringId",
+                  "value": "prefab_skill_effects/common_effects/allhero_jiaxue_01",
+                  "propertyIndex": 6,
+                  "sourceByteOffset": 314,
+                  "rawHex": "00350000007072656661625f736b696c6c5f656666656374732f636f6d6d6f6e5f656666656374732f616c6c6865726f5f6a69617875655f3031"
+                },
+                {
+                  "name": "bindPosOffset",
+                  "nativeType": "Vector3",
+                  "value": [
+                    0.0,
+                    0.5,
+                    0.0
+                  ],
+                  "propertyIndex": 12,
+                  "sourceByteOffset": 377,
+                  "rawHex": "00000000000000003f00000000"
+                },
+                {
+                  "name": "bindRotOffset",
+                  "nativeType": "Quaternion",
+                  "value": [
+                    0.7071067690849304,
+                    -0.0,
+                    -0.0,
+                    -0.7071067690849304
+                  ],
+                  "propertyIndex": 13,
+                  "sourceByteOffset": 395,
+                  "rawHex": "00f304353f0000008000000080f30435bf"
+                },
+                {
+                  "name": "applyActionSpeedToParticle",
+                  "nativeType": "bool",
+                  "value": false,
+                  "propertyIndex": 36,
+                  "sourceByteOffset": 417,
+                  "rawHex": "0000"
+                }
+              ]
+            },
+            {
+              "startMs": 1600,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "name": "targetId",
+                  "nativeType": "int32",
+                  "value": 0,
+                  "propertyIndex": 0,
+                  "sourceByteOffset": 436,
+                  "rawHex": "0000000000"
+                },
+                {
+                  "name": "objectSpaceId",
+                  "nativeType": "int32",
+                  "value": 0,
+                  "propertyIndex": 1,
+                  "sourceByteOffset": 446,
+                  "rawHex": "0000000000"
+                },
+                {
+                  "name": "resourceName",
+                  "nativeType": "StringId",
+                  "value": "prefab_skill_effects/common_effects/allhero_jiaxue_01",
+                  "propertyIndex": 6,
+                  "sourceByteOffset": 456,
+                  "rawHex": "00350000007072656661625f736b696c6c5f656666656374732f636f6d6d6f6e5f656666656374732f616c6c6865726f5f6a69617875655f3031"
+                },
+                {
+                  "name": "bindPosOffset",
+                  "nativeType": "Vector3",
+                  "value": [
+                    0.0,
+                    0.5,
+                    0.0
+                  ],
+                  "propertyIndex": 12,
+                  "sourceByteOffset": 519,
+                  "rawHex": "00000000000000003f00000000"
+                },
+                {
+                  "name": "bindRotOffset",
+                  "nativeType": "Quaternion",
+                  "value": [
+                    0.7071067690849304,
+                    -0.0,
+                    -0.0,
+                    -0.7071067690849304
+                  ],
+                  "propertyIndex": 13,
+                  "sourceByteOffset": 537,
+                  "rawHex": "00f304353f0000008000000080f30435bf"
+                },
+                {
+                  "name": "applyActionSpeedToParticle",
+                  "nativeType": "bool",
+                  "value": false,
+                  "propertyIndex": 36,
+                  "sourceByteOffset": 559,
+                  "rawHex": "0000"
+                }
+              ]
+            },
+            {
+              "startMs": 2400,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "name": "targetId",
+                  "nativeType": "int32",
+                  "value": 0,
+                  "propertyIndex": 0,
+                  "sourceByteOffset": 578,
+                  "rawHex": "0000000000"
+                },
+                {
+                  "name": "objectSpaceId",
+                  "nativeType": "int32",
+                  "value": 0,
+                  "propertyIndex": 1,
+                  "sourceByteOffset": 588,
+                  "rawHex": "0000000000"
+                },
+                {
+                  "name": "resourceName",
+                  "nativeType": "StringId",
+                  "value": "prefab_skill_effects/common_effects/allhero_jiaxue_01",
+                  "propertyIndex": 6,
+                  "sourceByteOffset": 598,
+                  "rawHex": "00350000007072656661625f736b696c6c5f656666656374732f636f6d6d6f6e5f656666656374732f616c6c6865726f5f6a69617875655f3031"
+                },
+                {
+                  "name": "bindPosOffset",
+                  "nativeType": "Vector3",
+                  "value": [
+                    0.0,
+                    0.5,
+                    0.0
+                  ],
+                  "propertyIndex": 12,
+                  "sourceByteOffset": 661,
+                  "rawHex": "00000000000000003f00000000"
+                },
+                {
+                  "name": "bindRotOffset",
+                  "nativeType": "Quaternion",
+                  "value": [
+                    0.7071067690849304,
+                    -0.0,
+                    -0.0,
+                    -0.7071067690849304
+                  ],
+                  "propertyIndex": 13,
+                  "sourceByteOffset": 679,
+                  "rawHex": "00f304353f0000008000000080f30435bf"
+                },
+                {
+                  "name": "applyActionSpeedToParticle",
+                  "nativeType": "bool",
+                  "value": false,
+                  "propertyIndex": 36,
+                  "sourceByteOffset": 701,
+                  "rawHex": "0000"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "37b7c69305646184",
+      "logicalPath": "Prefab_Characters/Prefab_Hero/commonresource/Heal1E2",
+      "sourceSha256": "017e447349b8386998e80cf181fa2dd66aa4d3cf8a34c61ee9213b5b22ff4a95",
+      "bytesHex": "e90300007d0000000000000000000000030000000400000073656c660000000006000000746172676574010000000600000062756c6c65740200000000000000b80b0000000100000042a9639f2800000000010000000000000000000000000100000000000000b80b0000010000000105000000003a00000034120000",
+      "declaredMs": 3000,
+      "flags": 0,
+      "tracks": [
+        {
+          "index": 0,
+          "eventClass": "AGE::SkillFuncPerioidc",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 3000,
+              "properties": [
+                {
+                  "name": "SkillFuncType",
+                  "nativeType": "int32",
+                  "value": 58,
+                  "propertyIndex": 1,
+                  "sourceByteOffset": 111,
+                  "rawHex": "003a000000"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "b62afa05e45087e4",
+      "logicalPath": "Prefab_Characters/Prefab_Hero/commonresource/Heal3E1",
+      "sourceSha256": "9899791a134cd9355e503eb675fc02e1c6e4d5588e275827623a1b9be4997cda",
+      "bytesHex": "e9030000b50100000000000000000000030000000400000073656c660000000006000000746172676574010000000700000062756c6c657431020000000000000010270000000400000042a9639f2f00000000010000000000000000000000000100000000000000ee26000002000000010500000000030000000202000000000142a9639f2800000000010000000000000000000000000100000000000000ee260000010000000105000000003a0000005c030ac141000000000100000000000000000000000001000000000000000000000002000000000500000000010000000114000000000f000000506c61795f4865616c5f546f7765720dcfa766af000000000100000000000000000000000001000000000000000000000007000000000500000000010000000105000000000100000003020000000001064e00000000490000007072656661625f736b696c6c5f656666656374732f746f6e67796f6e675f656666656374732f746f6e67796f6e675f687572742f7368656e667573686971755f6a69617875655f3031080500000000000040400c0d00000000000000000000803f000000002402000000000034120000",
+      "declaredMs": 10000,
+      "flags": 0,
+      "tracks": [
+        {
+          "index": 0,
+          "eventClass": "AGE::SkillFuncPerioidc",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 9966,
+              "properties": [
+                {
+                  "name": "SkillFuncType",
+                  "nativeType": "int32",
+                  "value": 3,
+                  "propertyIndex": 1,
+                  "sourceByteOffset": 112,
+                  "rawHex": "0003000000"
+                },
+                {
+                  "name": "bOpenClientRender",
+                  "nativeType": "bool",
+                  "value": true,
+                  "propertyIndex": 2,
+                  "sourceByteOffset": 122,
+                  "rawHex": "0001"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "eventClass": "AGE::SkillFuncPerioidc",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 9966,
+              "properties": [
+                {
+                  "name": "SkillFuncType",
+                  "nativeType": "int32",
+                  "value": 58,
+                  "propertyIndex": 1,
+                  "sourceByteOffset": 167,
+                  "rawHex": "003a000000"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "eventClass": "AGE::PlaySoundTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "propertyIndex": 0,
+                  "sourceByteOffset": 215,
+                  "rawHex": "0001000000",
+                  "namedValueDecoded": false
+                },
+                {
+                  "propertyIndex": 1,
+                  "sourceByteOffset": 225,
+                  "rawHex": "000f000000506c61795f4865616c5f546f776572",
+                  "namedValueDecoded": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "eventClass": "AGE::TriggerParticleTick",
+          "enabled": true,
+          "kind": 0,
+          "flags": 0,
+          "conditions": [],
+          "events": [
+            {
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "name": "targetId",
+                  "nativeType": "int32",
+                  "value": 1,
+                  "propertyIndex": 0,
+                  "sourceByteOffset": 288,
+                  "rawHex": "0001000000"
+                },
+                {
+                  "name": "objectSpaceId",
+                  "nativeType": "int32",
+                  "value": 1,
+                  "propertyIndex": 1,
+                  "sourceByteOffset": 298,
+                  "rawHex": "0001000000"
+                },
+                {
+                  "name": "bTeamFightCanCull",
+                  "nativeType": "bool",
+                  "value": true,
+                  "propertyIndex": 3,
+                  "sourceByteOffset": 308,
+                  "rawHex": "0001"
+                },
+                {
+                  "name": "resourceName",
+                  "nativeType": "StringId",
+                  "value": "prefab_skill_effects/tongyong_effects/tongyong_hurt/shenfushiqu_jiaxue_01",
+                  "propertyIndex": 6,
+                  "sourceByteOffset": 315,
+                  "rawHex": "00490000007072656661625f736b696c6c5f656666656374732f746f6e67796f6e675f656666656374732f746f6e67796f6e675f687572742f7368656e667573686971755f6a69617875655f3031"
+                },
+                {
+                  "name": "lifeTime",
+                  "nativeType": "float",
+                  "value": 3.0,
+                  "propertyIndex": 8,
+                  "sourceByteOffset": 398,
+                  "rawHex": "0000004040"
+                },
+                {
+                  "name": "bindPosOffset",
+                  "nativeType": "Vector3",
+                  "value": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "propertyIndex": 12,
+                  "sourceByteOffset": 408,
+                  "rawHex": "00000000000000803f00000000"
+                },
+                {
+                  "name": "applyActionSpeedToParticle",
+                  "nativeType": "bool",
+                  "value": false,
+                  "propertyIndex": 36,
+                  "sourceByteOffset": 426,
+                  "rawHex": "0000"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "defaultHeroSlot5": [
+    {
+      "heroId": 142,
+      "skill": {
+        "iSkillID": 90000,
+        "iPassiveSkillID": 0,
+        "wUnlockStar": 1,
+        "bLinkedSkill": 0,
+        "bIsUsableZeroLevel": 0,
+        "bForbidLevelUp": 0,
+        "dwSkillBeanID": 0
+      }
+    },
+    {
+      "heroId": 166,
+      "skill": {
+        "iSkillID": 90000,
+        "iPassiveSkillID": 0,
+        "wUnlockStar": 1,
+        "bLinkedSkill": 0,
+        "bIsUsableZeroLevel": 0,
+        "bForbidLevelUp": 0,
+        "dwSkillBeanID": 0
+      }
+    },
+    {
+      "heroId": 169,
+      "skill": {
+        "iSkillID": 90000,
+        "iPassiveSkillID": 0,
+        "wUnlockStar": 1,
+        "bLinkedSkill": 0,
+        "bIsUsableZeroLevel": 0,
+        "bForbidLevelUp": 0,
+        "dwSkillBeanID": 0
+      }
+    }
+  ],
+  "limits": [
+    "Configured Hero slot5 uses90000, but a live map/mode replacement with90003 has not been established.",
+    "30000/60000 are configured cooldown inputs, not proof of an active clock, haste rules or cast acceptance.",
+    "5000ms combines and1000ms function frequencies are separate from event start/periodic callback semantics.",
+    "Function3/58 parameter meanings, dynamic getters, final HP/MP hooks, interruption and native effects still need their actual consumers.",
+    "Missing event property schemas retain indexed raw payloads; class names alone do not decode those fields.",
+    "No production Game behavior changes are admitted by this source graph."
+  ],
+  "generator": {
+    "path": "tools/extraction/build_native_recovery_source.py",
+    "sha256": "52fa33ccb33116ae1594d3db306cc85e7cad96f45a7ee7b330c118e515b25392"
+  }
+}
