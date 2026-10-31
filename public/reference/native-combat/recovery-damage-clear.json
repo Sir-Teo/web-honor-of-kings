@@ -1,0 +1,761 @@
+{
+  "schemaVersion": 1,
+  "authority": "Retained native instructions, exact metadata enum/source row and offline original ARM64 gate plus clear-consumer executions.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/recovery-source.json",
+      "sha256": "ee0a1c72154019c050b90ba2b145e527eaedd9bea62d0b4a5d808eefccfa1299"
+    }
+  ],
+  "helper": {
+    "path": "src/native-recovery-damage-clear.ts",
+    "sha256": "25127dd989370e62ffedcd19a1479e7eaf88922def3a681eb5f548c4acbccdaa"
+  },
+  "metadataSha256": "e3603340d4eeb0bbdfa168209cc195f15937382c7811251373381d904f30b204",
+  "clearRuleEnum": [
+    {
+      "name": "RES_SKILLFUNC_CLEAR_DEFAULT",
+      "value": 0,
+      "fieldIndex": 102181,
+      "defaultByteOffset": 29278554,
+      "encodedByte": 0
+    },
+    {
+      "name": "RES_SKILLFUNC_CLEAR_DAMAGE",
+      "value": 1,
+      "fieldIndex": 102182,
+      "defaultByteOffset": 29278555,
+      "encodedByte": 2
+    },
+    {
+      "name": "RES_SKILLFUNC_CLEAR_DEAD",
+      "value": 2,
+      "fieldIndex": 102183,
+      "defaultByteOffset": 29278556,
+      "encodedByte": 4
+    },
+    {
+      "name": "RES_SKILLFUNC_CLEAR_SPECIAL",
+      "value": 3,
+      "fieldIndex": 102184,
+      "defaultByteOffset": 29278557,
+      "encodedByte": 6
+    },
+    {
+      "name": "RES_SKILLFUNC_CLEAR_EFFECT",
+      "value": 4,
+      "fieldIndex": 102185,
+      "defaultByteOffset": 29278558,
+      "encodedByte": 8
+    },
+    {
+      "name": "RES_SKILLFUNC_CLEAR_NOTIMMEDIATEREVIVE",
+      "value": 5,
+      "fieldIndex": 102186,
+      "defaultByteOffset": 29278559,
+      "encodedByte": 10
+    },
+    {
+      "name": "RES_SKILLFUNC_CLEAR_DAMAGE_NOMONSTER",
+      "value": 6,
+      "fieldIndex": 102187,
+      "defaultByteOffset": 29278560,
+      "encodedByte": 12
+    },
+    {
+      "name": "RES_SKILLFUNC_CLEAR_NOTSUICIDEDEAD",
+      "value": 7,
+      "fieldIndex": 102188,
+      "defaultByteOffset": 29278561,
+      "encodedByte": 14
+    },
+    {
+      "name": "RES_SKILLFUNC_CLEAR_MAX",
+      "value": 8,
+      "fieldIndex": 102189,
+      "defaultByteOffset": 29278562,
+      "encodedByte": 16
+    }
+  ],
+  "actorTypeEnum": [
+    {
+      "name": "ACTOR_TYPE_HERO",
+      "value": 0,
+      "fieldIndex": 250886,
+      "defaultByteOffset": 30100647,
+      "encodedByte": 0
+    },
+    {
+      "name": "ACTOR_TYPE_MONSTER",
+      "value": 1,
+      "fieldIndex": 250887,
+      "defaultByteOffset": 30100648,
+      "encodedByte": 2
+    },
+    {
+      "name": "ACTOR_TYPE_ORGAN",
+      "value": 2,
+      "fieldIndex": 250888,
+      "defaultByteOffset": 30100649,
+      "encodedByte": 4
+    }
+  ],
+  "sourceCombine": {
+    "combineId": 90019,
+    "source": {
+      "tableKey": "d87f9dff4a929959",
+      "tableSha256": "7c9d730f7404faa8c88a44f9f92863c576bf3883c4d5ed06485c1950091c3052",
+      "rowIndex": 401,
+      "byteOffset": 420400,
+      "stride": 1048,
+      "rowSha256": "866b59622acdcefa73263cfac363bc028a3fb31cd84071ed6110d1db24ab6f42"
+    },
+    "configuredDurationMs": 5000,
+    "clearRule": 6,
+    "overlayRule": 3,
+    "overlayMax": 1,
+    "deadNoExec": 0,
+    "ageImmediateExecute": 0,
+    "ageImmediateStop": 0,
+    "functions": [
+      {
+        "index": 0,
+        "functionType": 3,
+        "frequencyMs": 1000,
+        "parameters": [
+          0,
+          106,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "groups": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "extraParameters": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 1,
+        "functionType": 58,
+        "frequencyMs": 1000,
+        "parameters": [
+          0,
+          32,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "groups": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "extraParameters": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "programKey": "b62afa05e45087e4"
+  },
+  "bindings": {
+    "0x4ab7400": "0x2b1c654",
+    "0x4aec240": "0x2fda0a4"
+  },
+  "code": [
+    {
+      "label": "ordinary damage clear gate",
+      "rva": "0x2fda12c",
+      "length": 16,
+      "sha256": "93768f56c00a0b9deb76e89618db8c1d95960c6a98f416af697a58d34f73eefc",
+      "bytesHex": "68ee44390804003468e2443928010035",
+      "instructions": [
+        "2fda12c: ldrb w8, [x19, #0x13b]",
+        "2fda130: cbz w8, #0x2fda1b0",
+        "2fda134: ldrb w8, [x19, #0x138]",
+        "2fda138: cbnz w8, #0x2fda15c"
+      ]
+    },
+    {
+      "label": "target handle and incoming rule1 dispatch",
+      "rva": "0x2fda1b0",
+      "length": 92,
+      "sha256": "581cc729d343ec1b26025e0c3edfff393d0c0398b10843771949a82aa42b7e0b",
+      "bytesHex": "8a4640b988ec00f0891640f908412f915f050071296100912a81889a4b0140f92bfbffb46b0d40b94a0940b97f010a6ba1faff548a4640b9620201915f0500712881889ae9d600b0000140f9280142f92100805200013fd6cbffff17",
+      "instructions": [
+        "2fda1b0: ldr w10, [x20, #0x44]",
+        "2fda1b4: adrp x8, #0x4d6d000",
+        "2fda1b8: ldr x9, [x20, #0x28]",
+        "2fda1bc: add x8, x8, #0xbd0",
+        "2fda1c0: cmp w10, #1",
+        "2fda1c4: add x9, x9, #0x18",
+        "2fda1c8: csel x10, x9, x8, hi",
+        "2fda1cc: ldr x11, [x10]",
+        "2fda1d0: cbz x11, #0x2fda134",
+        "2fda1d4: ldr w11, [x11, #0xc]",
+        "2fda1d8: ldr w10, [x10, #8]",
+        "2fda1dc: cmp w11, w10",
+        "2fda1e0: b.ne #0x2fda134",
+        "2fda1e4: ldr w10, [x20, #0x44]",
+        "2fda1e8: add x2, x19, #0x40",
+        "2fda1ec: cmp w10, #1",
+        "2fda1f0: csel x8, x9, x8, hi",
+        "2fda1f4: adrp x9, #0x4ab7000",
+        "2fda1f8: ldr x0, [x8]",
+        "2fda1fc: ldr x8, [x9, #0x400]",
+        "2fda200: mov w1, #1",
+        "2fda204: blr x8",
+        "2fda208: b #0x2fda134"
+      ]
+    },
+    {
+      "label": "specific clear consumer",
+      "rva": "0x2b1c654",
+      "length": 236,
+      "sha256": "7314c708c3bd65cf6d305c70ba210d63cb787b4a7d8a130353b1b2d0bbbb1fd3",
+      "bytesHex": "ff0301d1fe5f01a9f65702a9f44f03a988f900d0f40300aa20008052f303012ae1330039e1330091082945f9401ea072f50302aa00013fd67f060071a1010054a80240f9680100b4090d40b9aa0a40b9150180523f010a6be1000054085940b91f050071c8008052b502881a0200001415018052880a40f9096540b936050071c402005417038052096540b9df02096bca010054c97eb79b082540f9006969f8085840f9085141391f01336ba412487ac1000054080040f9e1031f2ae2031f2a083d40f900013fd6d606007164000054880a40f9edffff17f44f43a9f65742a9fe5f41a9ff030191c0035fd6",
+      "instructions": [
+        "2b1c654: sub sp, sp, #0x40",
+        "2b1c658: stp x30, x23, [sp, #0x10]",
+        "2b1c65c: stp x22, x21, [sp, #0x20]",
+        "2b1c660: stp x20, x19, [sp, #0x30]",
+        "2b1c664: adrp x8, #0x4a4e000",
+        "2b1c668: mov x20, x0",
+        "2b1c66c: mov w0, #1",
+        "2b1c670: mov w19, w1",
+        "2b1c674: strb w1, [sp, #0xc]",
+        "2b1c678: add x1, sp, #0xc",
+        "2b1c67c: ldr x8, [x8, #0xa50]",
+        "2b1c680: movk w0, #0xf2, lsl #16",
+        "2b1c684: mov x21, x2",
+        "2b1c688: blr x8",
+        "2b1c68c: cmp w19, #1",
+        "2b1c690: b.ne #0x2b1c6c4",
+        "2b1c694: ldr x8, [x21]",
+        "2b1c698: cbz x8, #0x2b1c6c4",
+        "2b1c69c: ldr w9, [x8, #0xc]",
+        "2b1c6a0: ldr w10, [x21, #8]",
+        "2b1c6a4: mov w21, #8",
+        "2b1c6a8: cmp w9, w10",
+        "2b1c6ac: b.ne #0x2b1c6c8",
+        "2b1c6b0: ldr w8, [x8, #0x58]",
+        "2b1c6b4: cmp w8, #1",
+        "2b1c6b8: mov w8, #6",
+        "2b1c6bc: csel w21, w21, w8, eq",
+        "2b1c6c0: b #0x2b1c6c8",
+        "2b1c6c4: mov w21, #8",
+        "2b1c6c8: ldr x8, [x20, #0x10]",
+        "2b1c6cc: ldr w9, [x8, #0x64]",
+        "2b1c6d0: subs w22, w9, #1",
+        "2b1c6d4: b.mi #0x2b1c72c",
+        "2b1c6d8: mov w23, #0x18",
+        "2b1c6dc: ldr w9, [x8, #0x64]",
+        "2b1c6e0: cmp w22, w9",
+        "2b1c6e4: b.ge #0x2b1c71c",
+        "2b1c6e8: umull x9, w22, w23",
+        "2b1c6ec: ldr x8, [x8, #0x48]",
+        "2b1c6f0: ldr x0, [x8, x9]",
+        "2b1c6f4: ldr x8, [x0, #0xb0]",
+        "2b1c6f8: ldrb w8, [x8, #0x54]",
+        "2b1c6fc: cmp w8, w19, uxtb",
+        "2b1c700: ccmp w21, w8, #4, ne",
+        "2b1c704: b.ne #0x2b1c71c",
+        "2b1c708: ldr x8, [x0]",
+        "2b1c70c: mov w1, wzr",
+        "2b1c710: mov w2, wzr",
+        "2b1c714: ldr x8, [x8, #0x78]",
+        "2b1c718: blr x8",
+        "2b1c71c: subs w22, w22, #1",
+        "2b1c720: b.mi #0x2b1c72c",
+        "2b1c724: ldr x8, [x20, #0x10]",
+        "2b1c728: b #0x2b1c6dc",
+        "2b1c72c: ldp x20, x19, [sp, #0x30]",
+        "2b1c730: ldp x22, x21, [sp, #0x20]",
+        "2b1c734: ldp x30, x23, [sp, #0x10]",
+        "2b1c738: add sp, sp, #0x40",
+        "2b1c73c: ret "
+      ]
+    },
+    {
+      "label": "physical post-armor BuffComponent callback",
+      "rva": "0x2fe6adc",
+      "length": 40,
+      "sha256": "69d914233a93b2a1c3d00d4f2d8745d96bc71128d20d4ac842a010b55c3f7b16",
+      "bytesHex": "760300b9a80240f929d800d0000141f9282141f9e10314aae203162ae3031c2a00013fd6e203002a",
+      "instructions": [
+        "2fe6adc: str w22, [x27]",
+        "2fe6ae0: ldr x8, [x21]",
+        "2fe6ae4: adrp x9, #0x4aec000",
+        "2fe6ae8: ldr x0, [x8, #0x200]",
+        "2fe6aec: ldr x8, [x9, #0x240]",
+        "2fe6af0: mov x1, x20",
+        "2fe6af4: mov w2, w22",
+        "2fe6af8: mov w3, w28",
+        "2fe6afc: blr x8",
+        "2fe6b00: mov w2, w0"
+      ]
+    },
+    {
+      "label": "another ordinary hurt callback",
+      "rva": "0x2fecfec",
+      "length": 36,
+      "sha256": "c70f0366a4751b45cfeece2a510dd4c4cfe406871df15d8f01d6976d964b7f82",
+      "bytesHex": "a80240f909d80090e10313aae2031a2ae303142af40f00b9000141f9282141f900013fd6",
+      "instructions": [
+        "2fecfec: ldr x8, [x21]",
+        "2fecff0: adrp x9, #0x4aec000",
+        "2fecff4: mov x1, x19",
+        "2fecff8: mov w2, w26",
+        "2fecffc: mov w3, w20",
+        "2fed000: str w20, [sp, #0xc]",
+        "2fed004: ldr x0, [x8, #0x200]",
+        "2fed008: ldr x8, [x9, #0x240]",
+        "2fed00c: blr x8"
+      ]
+    },
+    {
+      "label": "another ordinary hurt callback B",
+      "rva": "0x2fedf48",
+      "length": 32,
+      "sha256": "f64441060023587827ff62f05851e656635bd5d14ab64fa866eb0215ca7ac5bd",
+      "bytesHex": "a80240f9e9d700f0e10313aae2031b2ae303182a000141f9282141f900013fd6",
+      "instructions": [
+        "2fedf48: ldr x8, [x21]",
+        "2fedf4c: adrp x9, #0x4aec000",
+        "2fedf50: mov x1, x19",
+        "2fedf54: mov w2, w27",
+        "2fedf58: mov w3, w24",
+        "2fedf5c: ldr x0, [x8, #0x200]",
+        "2fedf60: ldr x8, [x9, #0x240]",
+        "2fedf64: blr x8"
+      ]
+    },
+    {
+      "label": "another ordinary hurt callback C",
+      "rva": "0x2feea54",
+      "length": 36,
+      "sha256": "f755b7cae888273a5cbaaa15dfb1185068281b3dd633011a0ce9fd7312783609",
+      "bytesHex": "f70316aae9d700d0e10315aae203192ae303132ae80e41f8000141f9282141f900013fd6",
+      "instructions": [
+        "2feea54: mov x23, x22",
+        "2feea58: adrp x9, #0x4aec000",
+        "2feea5c: mov x1, x21",
+        "2feea60: mov w2, w25",
+        "2feea64: mov w3, w19",
+        "2feea68: ldr x8, [x23, #0x10]!",
+        "2feea6c: ldr x0, [x8, #0x200]",
+        "2feea70: ldr x8, [x9, #0x240]",
+        "2feea74: blr x8"
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "input": {
+        "incomingRule": 1,
+        "packetSuppressClear13b": false,
+        "sourceHandleValid": true,
+        "sourceActorType": 0
+      },
+      "targetCountHandleValid": true,
+      "sourceNull": false,
+      "contextRules": [
+        1,
+        6,
+        8,
+        2,
+        6
+      ],
+      "contextEffectTypes": [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      "stoppedIndices": [
+        4,
+        1,
+        0
+      ],
+      "stoppedRules": [
+        6,
+        6,
+        1
+      ],
+      "recoveryRule6Stopped": true
+    },
+    {
+      "input": {
+        "incomingRule": 1,
+        "packetSuppressClear13b": false,
+        "sourceHandleValid": true,
+        "sourceActorType": 1
+      },
+      "targetCountHandleValid": true,
+      "sourceNull": false,
+      "contextRules": [
+        1,
+        6,
+        8,
+        2,
+        6
+      ],
+      "contextEffectTypes": [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      "stoppedIndices": [
+        2,
+        0
+      ],
+      "stoppedRules": [
+        8,
+        1
+      ],
+      "recoveryRule6Stopped": false
+    },
+    {
+      "input": {
+        "incomingRule": 1,
+        "packetSuppressClear13b": false,
+        "sourceHandleValid": true,
+        "sourceActorType": 2
+      },
+      "targetCountHandleValid": true,
+      "sourceNull": false,
+      "contextRules": [
+        1,
+        6,
+        8,
+        2,
+        6
+      ],
+      "contextEffectTypes": [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      "stoppedIndices": [
+        4,
+        1,
+        0
+      ],
+      "stoppedRules": [
+        6,
+        6,
+        1
+      ],
+      "recoveryRule6Stopped": true
+    },
+    {
+      "input": {
+        "incomingRule": 1,
+        "packetSuppressClear13b": false,
+        "sourceHandleValid": true,
+        "sourceActorType": 3
+      },
+      "targetCountHandleValid": true,
+      "sourceNull": false,
+      "contextRules": [
+        1,
+        6,
+        8,
+        2,
+        6
+      ],
+      "contextEffectTypes": [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      "stoppedIndices": [
+        4,
+        1,
+        0
+      ],
+      "stoppedRules": [
+        6,
+        6,
+        1
+      ],
+      "recoveryRule6Stopped": true
+    },
+    {
+      "input": {
+        "incomingRule": 1,
+        "packetSuppressClear13b": false,
+        "sourceHandleValid": true,
+        "sourceActorType": 4
+      },
+      "targetCountHandleValid": true,
+      "sourceNull": false,
+      "contextRules": [
+        1,
+        6,
+        8,
+        2,
+        6
+      ],
+      "contextEffectTypes": [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      "stoppedIndices": [
+        4,
+        1,
+        0
+      ],
+      "stoppedRules": [
+        6,
+        6,
+        1
+      ],
+      "recoveryRule6Stopped": true
+    },
+    {
+      "input": {
+        "incomingRule": 1,
+        "packetSuppressClear13b": false,
+        "sourceHandleValid": false,
+        "sourceActorType": 0
+      },
+      "targetCountHandleValid": true,
+      "sourceNull": false,
+      "contextRules": [
+        1,
+        6,
+        8,
+        2,
+        6
+      ],
+      "contextEffectTypes": [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      "stoppedIndices": [
+        2,
+        0
+      ],
+      "stoppedRules": [
+        8,
+        1
+      ],
+      "recoveryRule6Stopped": false
+    },
+    {
+      "input": {
+        "incomingRule": 1,
+        "packetSuppressClear13b": false,
+        "sourceHandleValid": false,
+        "sourceActorType": 0
+      },
+      "targetCountHandleValid": true,
+      "sourceNull": true,
+      "contextRules": [
+        1,
+        6,
+        8,
+        2,
+        6
+      ],
+      "contextEffectTypes": [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      "stoppedIndices": [
+        2,
+        0
+      ],
+      "stoppedRules": [
+        8,
+        1
+      ],
+      "recoveryRule6Stopped": false
+    },
+    {
+      "input": {
+        "incomingRule": 1,
+        "packetSuppressClear13b": true,
+        "sourceHandleValid": true,
+        "sourceActorType": 0
+      },
+      "targetCountHandleValid": true,
+      "sourceNull": false,
+      "contextRules": [
+        1,
+        6,
+        8,
+        2,
+        6
+      ],
+      "contextEffectTypes": [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      "stoppedIndices": [],
+      "stoppedRules": [],
+      "recoveryRule6Stopped": false
+    },
+    {
+      "input": {
+        "incomingRule": 1,
+        "packetSuppressClear13b": true,
+        "sourceHandleValid": true,
+        "sourceActorType": 1
+      },
+      "targetCountHandleValid": true,
+      "sourceNull": false,
+      "contextRules": [
+        1,
+        6,
+        8,
+        2,
+        6
+      ],
+      "contextEffectTypes": [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      "stoppedIndices": [],
+      "stoppedRules": [],
+      "recoveryRule6Stopped": false
+    },
+    {
+      "input": {
+        "incomingRule": 1,
+        "packetSuppressClear13b": false,
+        "sourceHandleValid": true,
+        "sourceActorType": 0
+      },
+      "targetCountHandleValid": false,
+      "sourceNull": false,
+      "contextRules": [
+        1,
+        6,
+        8,
+        2,
+        6
+      ],
+      "contextEffectTypes": [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      "stoppedIndices": [],
+      "stoppedRules": [],
+      "recoveryRule6Stopped": false
+    }
+  ],
+  "contract": [
+    "The ordinary BuffComponent hurt handler2fda0a4 reaches2fda12c before post-armor factors and its final amount return.",
+    "Packet13b nonzero skips the clear path. With byte13bzero, valid counted-target handle dispatches incoming clearRule1 with source handle packet40.",
+    "Consumer2b1c654 clears matching incoming rule and, for incoming1 with valid source generation and sourceActorType!=1, rule6 as well.",
+    "Monster source type1, null source and stale source use additional sentinel8 instead of6; Recovery6 survives those cases.",
+    "Specific consumer has no raw effectType3 exemption; it walks backwards and calls virtual78(0,0), unlike separate lifecycle keep-mask consumer.",
+    "No amount or HP-loss argument is tested in the clearing branch. The native clear precedes final damage application, so shield absorption is not a reason to retain Recovery under the admitted path."
+  ],
+  "limits": [
+    "An accepted native hurt path and packet13b inputs must be admitted; this proof does not establish that every attempted hit reaches that path.",
+    "No universal immunity/dodge/zero-damage admission rule or full shield/HP pipeline is reconstructed here.",
+    "Host fixtures execute the original gate and clear consumer; profile hook is inert and context-stop is recorded rather than invoking AGE teardown.",
+    "Game chooses source life/type and packet13bfalse for its ordinary accepted damage adapter. Native actor substitution or source-credit overrides remain separate."
+  ],
+  "generator": {
+    "path": "tools/extraction/build_native_recovery_damage_clear.py",
+    "sha256": "69c527c364effec82adf9bbf1c2b68686ac54195aae94d0542a1b6adf7c5c95e"
+  }
+}

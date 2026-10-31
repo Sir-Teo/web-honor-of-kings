@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "scope": "Prepared PVP16 Recovery90003 root, periodic requests, Actor cooldown and ordinary damage interruption; native current-slot/output parity remains unfinished.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/mana-regeneration-integration.json",
+      "sha256": "220992b5ce8ce358de1b39266813fe3ba80a49a618487bb43afaa5fe7ce59f59"
+    },
+    {
+      "role": "sourceProof",
+      "path": "public/reference/native-combat/recovery-source.json",
+      "sha256": "ee0a1c72154019c050b90ba2b145e527eaedd9bea62d0b4a5d808eefccfa1299"
+    },
+    {
+      "role": "sourceProof",
+      "path": "public/reference/native-combat/recovery-timing.json",
+      "sha256": "070c333eb478b1bd8ac07404038e526480aaadad317907e28aea5e2006dbf90b"
+    },
+    {
+      "role": "sourceProof",
+      "path": "public/reference/native-combat/recovery-mana.json",
+      "sha256": "83e7bcc03dbb0a03b3677fa3e1808619f3552d9efadad3682dc2b567b3450c41"
+    },
+    {
+      "role": "sourceProof",
+      "path": "public/reference/native-combat/recovery-selection.json",
+      "sha256": "dd39b525f9d9f2857a9f1b3fe2f0f6f940fb35e6971044b647f1a186841ce4ec"
+    },
+    {
+      "role": "sourceProof",
+      "path": "public/reference/native-combat/recovery-damage-clear.json",
+      "sha256": "9290a46730685bd5e8152edafe40ac2f84915c490f818ac5c577a31d0ee76c8a"
+    },
+    {
+      "role": "sourceProof",
+      "path": "public/reference/native-combat/arthur-u1-cd-trigger.json",
+      "sha256": "b7c2d863976c0aff17964496970edf5b51ab94fd49fc615155b7cb516534c973"
+    },
+    {
+      "role": "sourceProof",
+      "path": "public/reference/native-combat/arthur-cd-start-arithmetic.json",
+      "sha256": "ed8e231cb0864d85099e74e6861415f8da3ca9fa0fd458cebd1bd9e1279c137d"
+    },
+    {
+      "role": "sourceProof",
+      "path": "public/reference/native-combat/projectile-event-boundary.json",
+      "sha256": "71419a4a6f76e4d2127a8e52b696fe5c27d5a993954808c7babcf561781a70a4"
+    }
+  ],
+  "implementation": [
+    {
+      "role": "game",
+      "path": "src/game.ts",
+      "sha256": "e990ff125281122b50720c025d0c4616d25027eb4aaed03de513e90e98903968"
+    },
+    {
+      "role": "runtime",
+      "path": "src/browser-recovery.ts",
+      "sha256": "b1629d39176200d7ae31a821ca549a47e46c43bd9aeab82acbf3e9e4cdfbbff9"
+    },
+    {
+      "role": "profile",
+      "path": "src/browser-recovery-profile.ts",
+      "sha256": "5333777c0a9d675b72519deabb41a88ed2429f86a615a53f635a19629441d272"
+    },
+    {
+      "role": "timing",
+      "path": "src/native-recovery-timing.ts",
+      "sha256": "7f963ac9408379f5b08be027e3e51daa908726a7a95e44f7c82ab1947f60121b"
+    },
+    {
+      "role": "mana",
+      "path": "src/native-recovery-mana.ts",
+      "sha256": "552dd74e50dc876e0a4b11453c52de73013c11f91b785b6596552ff4e9b0b9fa"
+    },
+    {
+      "role": "selection",
+      "path": "src/native-recovery-selection.ts",
+      "sha256": "c5193763a6a51b2f1e4ef4f885af6b31be77975cfeff5a710918a591ebfa7afd"
+    },
+    {
+      "role": "damageClear",
+      "path": "src/native-recovery-damage-clear.ts",
+      "sha256": "25127dd989370e62ffedcd19a1479e7eaf88922def3a681eb5f548c4acbccdaa"
+    },
+    {
+      "role": "profileGenerator",
+      "path": "tools/reference/build_recovery_gameplay_profile.py",
+      "sha256": "fa64a98077bbfafa4a89982abad38b00e3fe1df9c1065604b834b73dea8415ef"
+    }
+  ],
+  "supersessions": [
+    {
+      "path": "src/game.ts",
+      "historical": [
+        {
+          "proofPath": "public/reference/native-combat/mana-regeneration-integration.json",
+          "proofSha256": "220992b5ce8ce358de1b39266813fe3ba80a49a618487bb43afaa5fe7ce59f59",
+          "collection": "implementation",
+          "role": "game",
+          "sha256": "8a68d2520af1501b71422fe8a249ec5baeba723d597bee5cb484947c1d26b588"
+        }
+      ],
+      "current": {
+        "role": "game",
+        "path": "src/game.ts",
+        "sha256": "e990ff125281122b50720c025d0c4616d25027eb4aaed03de513e90e98903968"
+      }
+    }
+  ],
+  "historicalSourceSnapshot": {
+    "role": "historicalGame",
+    "path": "test-fixtures/game-before-recovery-1031.ts.gz",
+    "sha256": "e581f6e7eec1e8a2da4801df357b673e6359678e2f6f9dbee1abbf918713704c",
+    "decompressedSha256": "8a68d2520af1501b71422fe8a249ec5baeba723d597bee5cb484947c1d26b588"
+  },
+  "generator": {
+    "role": "generator",
+    "path": "tools/reference/build_recovery_integration.py",
+    "sha256": "972178fe9aec26334d3b8d636179b3d58e3fda842b4b58ac0c07ad1f0e003039"
+  },
+  "policies": {
+    "mapId": 20011,
+    "skillId": 90003,
+    "slot": 5,
+    "configuredCooldownMs": 60000,
+    "rootDurationMs": 300,
+    "effectDurationMs": 5000,
+    "periodicEndMs": 4983,
+    "rootRate": "browser-unit1/1",
+    "birth": "nonimmediate next-Action-pass",
+    "cooldown": "Actor integer clock;first positive root CD event",
+    "health": "106 nominal per callback;neutral receiver and integer cap",
+    "mana": "32 per callback;Magic resource only;neutral receiver and integer cap",
+    "clear": "accepted ordinary hurt13bfalse;valid non-Monster source;before shield/HP;preserve root/CD",
+    "nativeActorTypes": {
+      "hero": 0,
+      "minion": 1,
+      "monster": 1,
+      "tower": 2,
+      "base": 2
+    }
+  },
+  "limits": [
+    "Prepared Map20011 table4 fields are source-bound; active native slot and all installation/override callbacks are not observed.",
+    "Native action rate, complete command/controller/interrupt scheduling, final heal/MP hooks and particle/audio parity remain unfinished.",
+    "Damage clearing admits the native ordinary hurt point with packet13bfalse; complete hurt packet production remains separate.",
+    "Historical proofs/checkpoints keep their original bytes; their source snapshots are replayed without changing the frozen chain verifier."
+  ]
+}

@@ -24,6 +24,9 @@ import {nativeHeroRegenerationPulse,nativeHeroRegenerationProperty16Prepared,nat
 import {BROWSER_HERO_REGENERATION_PROFILE} from './browser-hero-regeneration-profile';
 import {nativeManaRegenerationStep,nativeManaRegenerationProperty32Prepared} from './native-mana-regeneration';
 import {BROWSER_MANA_REGENERATION_PROFILE} from './browser-mana-regeneration-profile';
+import {BrowserRecovery,type BrowserRecoveryHost} from './browser-recovery';
+import {nativeRecoverySelectionForPvp16Prepared} from './native-recovery-selection';
+import {nativeRecoveryDamageClearPrepared} from './native-recovery-damage-clear';
 import {NATIVE_JUNGLE_CONFIGURED_ACTORS,NATIVE_JUNGLE_TARGET_INPUTS} from './native-jungle-configured-registry';
 import {nativeJungleConfiguredSpherePrepared,nativeJungleConfiguredStatsPrepared,type NativeConfiguredJungleKey} from './native-jungle-configured';
 import {nativeJungleCategoryForKey} from './native-jungle-hou-yi-16930-eligibility';
@@ -442,9 +445,9 @@ export class Game {
   private shake = 0;
   private lastFps = 60;
   private recallRemaining = 0;
-  private recoveryCooldown = 0;
+  private recovery=new BrowserRecovery(nativeRecoverySelectionForPvp16Prepared(20011,{actualListedPvp16MapAndUnchangedExtraFields:true,noSlotOverrideOrRemap:true}));
+  private recoveryDiagnostics={appliedHealth:0,appliedMana:0,healthBridgeLoss:0,manaBridgeLoss:0};
   private flashCooldown = 0;
-  private recoveryRemaining = 0;
   private terrain: HTMLCanvasElement | null = null;
   private skillPreview: { index: number; target: Point; guideRadiusWorld?:number;effectRadiiWorld?:readonly number[] } | null = null;
   private monsterRespawns: { unit: Unit; remaining: number }[] = [];
@@ -890,9 +893,26 @@ export class Game {
   }
 
   recover() {
-    if (this.paused || this.result || this.player.dead || this.recoveryCooldown > 0) return false;
-    this.recoveryCooldown = 45; this.recoveryRemaining = 3;
-    return true;
+    if (this.paused || this.result || this.player.dead) return false;
+    return this.recovery.accept(this.jungleLifeId(this.player));
+  }
+
+  private recoveryHost():BrowserRecoveryHost{
+    const current=(lifeId:string)=>this.jungleLifeId(this.player)===lifeId&&!this.player.dead?this.player:null;
+    return{
+      getOwner:lifeId=>{const p=current(lifeId);if(!p||!p.heroId)return null;
+        return{maximumHp:Math.trunc(p.maxHp),currentMana:Math.trunc(p.mana),maximumMana:Math.trunc(p.maxMana),
+          resourceKind:BROWSER_MANA_REGENERATION_PROFILE.rows[getHero(p.heroId).officialId as 142|166|169].energyType};},
+      // Prepared ordinary receivers: neutral heal/energy modifiers and no
+      // setter-hook mutation. Source request production is independently
+      // bound; these caps do not claim the complete native output pipeline.
+      heal:(lifeId,request)=>{const p=current(lifeId);if(!p)return;
+        const hp=Math.min(Math.trunc(p.maxHp),Math.max(0,(Math.trunc(p.hp)+request.amount)|0));
+        this.recoveryDiagnostics.appliedHealth+=Math.max(0,hp-p.hp);this.recoveryDiagnostics.healthBridgeLoss+=Math.max(0,p.hp-hp);p.hp=hp;},
+      restoreMana:(lifeId,request)=>{const p=current(lifeId);if(!p)return;
+        const mana=Math.min(Math.trunc(p.maxMana),Math.max(0,request.desiredMana));
+        this.recoveryDiagnostics.appliedMana+=Math.max(0,mana-p.mana);this.recoveryDiagnostics.manaBridgeLoss+=Math.max(0,p.mana-mana);p.mana=mana;},
+    };
   }
 
   private enemiesOf(unit: Unit) {
@@ -1008,6 +1028,13 @@ export class Game {
 
   private applyDamageAmount(source: Unit, target: Unit, amount: number) {
     if (target.dead || source.team===target.team || this.structureProtected(target)) return;
+    // Admitted ordinary incoming-hurt bridge: packet13b=false and valid
+    // source Unit. Native rule6 clearing happens before shield/HP application,
+    // so a fully absorbed hit can still interrupt Recovery. Jungle and lane
+    // minion damage(native Monster type1) do not clear it. Full hurt packet/hook
+    // production is separate; towers/crystals use native Organ type2.
+    if(target.player&&nativeRecoveryDamageClearPrepared({incomingRule:1,packetSuppressClear13b:false,
+      sourceHandleValid:true,sourceActorType:source.kind==='monster'||source.kind==='minion'?1:source.kind==='tower'||source.kind==='base'?2:0},true))this.recovery.clearEffectForDamage(this.jungleLifeId(target));
     let remaining=amount;
     if ((target.kind === 'tower' || target.kind === 'base') && !this.units.some((unit) => unit.kind === 'minion' && !unit.dead && unit.team === source.team && distance(unit.pos, target.pos) < 360)) remaining *= 0.2;
     if (target.player) this.recallRemaining = 0;
@@ -1051,7 +1078,7 @@ export class Game {
     target.hp = 0;
     for (let i = 0; i < 22; i++) this.spawnParticle(target.pos, target.team === 'red' ? '#f2776d' : target.team === 'blue' ? '#62d8e5' : '#c5a56a', 210);
     if (target.kind === 'hero') {
-      if (target.player) { this.recoveryRemaining = 0; this.recallRemaining = 0; }
+      if (target.player) { this.recovery.cancelForLife(this.jungleLifeId(target)); this.recallRemaining = 0; }
       target.deaths++;
       if (source.kind === 'hero') { source.kills++; source.gold += 200; }
       target.respawn = 7 + target.level * 0.6;
@@ -3296,13 +3323,8 @@ export class Game {
     for(const spawn of this.jungleCamps.advanceTo(this.logicalElapsedMs))this.spawnBrowserJungleMonster(spawn);
     this.announcement.life = Math.max(0, this.announcement.life - dt);
     this.shake = Math.max(0, this.shake - dt);
-    this.recoveryCooldown = Math.max(0, this.recoveryCooldown - dt);
+    this.recovery.advanceActors(waveDelta);
     this.flashCooldown = Math.max(0, this.flashCooldown - dt);
-    if (this.recoveryRemaining > 0 && !this.player.dead) {
-      this.recoveryRemaining -= dt;
-      this.player.hp = Math.min(this.player.maxHp, this.player.hp + this.player.maxHp * 0.06 * dt);
-      this.player.mana = Math.min(this.player.maxMana, this.player.mana + this.player.maxMana * 0.05 * dt);
-    }
     if (this.recallRemaining > 0 && !this.player.dead) {
       this.recallRemaining -= dt;
       if (this.recallRemaining <= 0) {
@@ -3483,6 +3505,7 @@ export class Game {
   }
 
   private advanceActions(dt:number,waveDelta:number,sourcePhases:boolean){
+    this.recovery.advanceActions(waveDelta,this.recoveryHost());
     this.advanceJungleActions(waveDelta);
     if(sourcePhases)for(const unit of this.units)this.advanceArthurPassiveActions(unit,waveDelta);
     this.advanceAngelaRepeatActions(waveDelta);
@@ -3511,6 +3534,8 @@ export class Game {
       areas: [...this.areas,...sun.areas] as readonly Readonly<Area>[], floaters: this.floaters as readonly Readonly<Floater>[],
       camera: { ...this.camera }, player: this.presentationUnit(this.player), preview: this.skillPreview,
       recall: this.recallRemaining, world: WORLD, time: this.elapsed,
+      recovery:{...this.recovery.inspect(),...this.recoveryDiagnostics,selectedMapId:20011 as const,
+        damageClearPolicy:'accepted-ordinary-hurt;packet13bfalse;valid-source-Unit;before-shield' as const},
       frame:{logicFrames:this.nativeLogicFrames,actorFrames:this.nativeActorFrames,lastDeltaMs:this.nativeLastDeltaMs,pendingActorMs:this.nativePendingActorMs},
       jungle:this.jungleCamps.snapshot(),
       jungleAttacks:{...this.jungleAttackDiagnostics,...this.jungleCombat.inspect(),policy:BROWSER_JUNGLE_GAMEPLAY_POLICY,
@@ -3583,7 +3608,7 @@ export class Game {
       playerXpNext: this.player.xpNext, playerAlive: !this.player.dead, respawn: this.player.respawn,
       cooldowns: [...this.player.cooldowns], shield: this.player.shield, result: this.result, fps: this.lastFps,
       gold: Math.floor(this.player.gold), inventory: [...this.player.inventory], skillRanks: [...this.player.skillRanks], skillPoints: this.player.skillPoints,
-      recall: this.recallRemaining, recoveryCooldown: this.recoveryCooldown, flashCooldown: this.flashCooldown, nextWave: this.waveTimer,
+      recall: this.recallRemaining, recoveryCooldown: this.recovery.inspect().cooldownMs/1000, flashCooldown: this.flashCooldown, nextWave: this.waveTimer,
       blueTowers: this.units.filter((unit) => unit.kind === 'tower' && unit.team === 'blue' && !unit.dead).length,
       redTowers: this.units.filter((unit) => unit.kind === 'tower' && unit.team === 'red' && !unit.dead).length,
       scores: this.units.filter((unit) => unit.kind === 'hero').map((unit) => ({ id: unit.id, heroId: unit.heroId!, name: unit.name, team: unit.team as Team, player: !!unit.player, level: unit.level, kills: unit.kills, deaths: unit.deaths, gold: Math.floor(unit.gold), alive: !unit.dead, inventory: [...unit.inventory] })),

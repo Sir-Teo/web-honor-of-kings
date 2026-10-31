@@ -7,14 +7,16 @@ import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {assertImplementationSupersessions} from './helpers/integration-chain.mjs';
+import {RECOVERY_STAGE} from './helpers/recovery-stage.mjs';
 const path='public/reference/native-jungle-combat/jungle-attack-integration.json';
 const raw=await readFile(path),p=JSON.parse(raw),sha=b=>createHash('sha256').update(b).digest('hex');
 const DIGEST='cd05b5f4a55fef165cfa6919ef9011e5ee2f09a69e41ef837a9139f7eaaa1a6d';
 const stage={proofPath:path,proofSha256:DIGEST},load=async path=>JSON.parse(await readFile(path));
 const manaStage={proofPath:'public/reference/native-combat/mana-regeneration-integration.json',proofSha256:'220992b5ce8ce358de1b39266813fe3ba80a49a618487bb43afaa5fe7ce59f59'};
 const mana=await load(manaStage.proofPath);
+const recovery=await load(RECOVERY_STAGE.proofPath);
 const check=async row=>row.path==='src/game.ts'?
- assertImplementationSupersessions({proofPath:path,proofSha256:DIGEST,collection:'implementation',row,stages:[manaStage]}):
+ assertImplementationSupersessions({proofPath:path,proofSha256:DIGEST,collection:'implementation',row,stages:[manaStage,RECOVERY_STAGE]}):
  assert.equal(sha(await readFile(row.path)),row.sha256,row.path);
 
 test('attack seal authenticates twelve source proofs, twenty helper/profile roles and nine profile edges',async()=>{
@@ -42,7 +44,7 @@ test('Game and loader have exact explicit predecessors while all historical alia
  const loader=p.supersessions.find(r=>r.path==='src/native-jungle.ts');assert.deepEqual(loader.historical.map(r=>[r.proofPath,r.collection,r.role,r.sha256]),[
   ['public/reference/native-entities/jungle-alternate-integration.json','implementation','loader','b1edc88e2248bfa8f16471798163e21a64f669418411fcbf1b2cd67e324aa0d5'],
   ['public/reference/native-hud-overhead/monster-overhead-integration.json','historicalConsumersUnchanged','loader','b1edc88e2248bfa8f16471798163e21a64f669418411fcbf1b2cd67e324aa0d5']]);
- for(const chain of p.supersessions)for(const h of chain.historical){const old=await load(h.proofPath),row=old[h.collection].find(r=>r.path===chain.path),isGame=chain.path==='src/game.ts';assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:isGame?[stage,manaStage]:[stage]}),isGame?mana.implementation.find(r=>r.role==='game'):chain.current);}
+ for(const chain of p.supersessions)for(const h of chain.historical){const old=await load(h.proofPath),row=old[h.collection].find(r=>r.path===chain.path),isGame=chain.path==='src/game.ts';assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:isGame?[stage,manaStage,RECOVERY_STAGE]:[stage]}),isGame?recovery.implementation.find(r=>r.role==='game'):chain.current);}
  const gold=await load(p.dependencies[0].path);assert.deepEqual(p.preservedHistoricalBindings,gold.preservedHistoricalBindings);assert.equal(p.preservedHistoricalBindings.length,29);
  for(const b of p.preservedHistoricalBindings){await check({path:b.proofPath,sha256:b.proofSha256});assert.deepEqual((await load(b.proofPath))[b.collection].filter(r=>r.path===b.historical.path),[b.historical]);
   if(b.terminal.path==='src/native-jungle.ts')assert.deepEqual(await assertImplementationSupersessions({proofPath:b.proofPath,proofSha256:b.proofSha256,collection:b.collection,row:b.historical,stages:[stage]}),loader.current);else await check(b.terminal);

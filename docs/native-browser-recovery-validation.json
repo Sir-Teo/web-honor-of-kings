@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-31",
+  "scope": "Prepared PVP16 Recovery90003 in Game, offline original source fixtures and rendered browser/normal HUD checks; not complete native runtime parity.",
+  "implementation": [
+    {
+      "path": "src/game.ts",
+      "sha256": "e990ff125281122b50720c025d0c4616d25027eb4aaed03de513e90e98903968"
+    },
+    {
+      "path": "src/browser-recovery.ts",
+      "sha256": "b1629d39176200d7ae31a821ca549a47e46c43bd9aeab82acbf3e9e4cdfbbff9"
+    },
+    {
+      "path": "src/browser-recovery-profile.ts",
+      "sha256": "5333777c0a9d675b72519deabb41a88ed2429f86a615a53f635a19629441d272"
+    },
+    {
+      "path": "src/native-recovery-timing.ts",
+      "sha256": "7f963ac9408379f5b08be027e3e51daa908726a7a95e44f7c82ab1947f60121b"
+    },
+    {
+      "path": "src/native-recovery-mana.ts",
+      "sha256": "552dd74e50dc876e0a4b11453c52de73013c11f91b785b6596552ff4e9b0b9fa"
+    },
+    {
+      "path": "src/native-recovery-selection.ts",
+      "sha256": "c5193763a6a51b2f1e4ef4f885af6b31be77975cfeff5a710918a591ebfa7afd"
+    },
+    {
+      "path": "src/native-recovery-damage-clear.ts",
+      "sha256": "25127dd989370e62ffedcd19a1479e7eaf88922def3a681eb5f548c4acbccdaa"
+    },
+    {
+      "path": "public/reference/native-combat/recovery-integration.json",
+      "sha256": "0c8e05bf02ef72eba1319c6efc77fca29b7cdfbac5454228905d7465e069f7b1"
+    },
+    {
+      "path": "public/reference/native-combat/recovery-source.json",
+      "sha256": "ee0a1c72154019c050b90ba2b145e527eaedd9bea62d0b4a5d808eefccfa1299"
+    },
+    {
+      "path": "public/reference/native-combat/recovery-timing.json",
+      "sha256": "070c333eb478b1bd8ac07404038e526480aaadad317907e28aea5e2006dbf90b"
+    },
+    {
+      "path": "public/reference/native-combat/recovery-mana.json",
+      "sha256": "83e7bcc03dbb0a03b3677fa3e1808619f3552d9efadad3682dc2b567b3450c41"
+    },
+    {
+      "path": "public/reference/native-combat/recovery-selection.json",
+      "sha256": "dd39b525f9d9f2857a9f1b3fe2f0f6f940fb35e6971044b647f1a186841ce4ec"
+    },
+    {
+      "path": "public/reference/native-combat/recovery-damage-clear.json",
+      "sha256": "9290a46730685bd5e8152edafe40ac2f84915c490f818ac5c577a31d0ee76c8a"
+    }
+  ],
+  "verificationImplementation": [
+    {
+      "path": "tools/interaction/recovery-scene.ts",
+      "sha256": "53e0dd48b6284c3f7801d716e49b5e27e8060b7171a61a040941ccc0471cd27a"
+    },
+    {
+      "path": "tools/interaction/recovery-scene.html",
+      "sha256": "89191dde0ff6ff40023d7af260d7d9a6e7a02955748a98482c7695817b496bf1"
+    },
+    {
+      "path": "tools/interaction/build-recovery-scene.mjs",
+      "sha256": "bf0ecfa6f2fefef226cdfe18c0015221a30ea4695ccc70904a801a6b561c2104"
+    }
+  ],
+  "fixtureBundle": {
+    "path": "dist/dev-fixtures/recovery/scene.js",
+    "sha256": "0e7b7b59af969067b1a7ebcb9a3e2a19c86e620a127c1a7a1ad49feb4c7e95da"
+  },
+  "browserArtifacts": [
+    {
+      "path": "docs/verification/recovery-1031/accepted.json",
+      "sha256": "ec88ee4eb2cf9f3fc990d5ec511aa75d19a5cdd2b82342308c5ccb9bb2354337"
+    },
+    {
+      "path": "docs/verification/recovery-1031/arthur-complete.json",
+      "sha256": "9e4bae3960b6ffec9392755a0645a768dcd781f965c52c0ee07b0055de5efb9f"
+    },
+    {
+      "path": "docs/verification/recovery-1031/arthur-complete.png",
+      "sha256": "b1f2bdd453037d64bd3e627e11ce4df681851242b6567a19a97a740420344d94"
+    },
+    {
+      "path": "docs/verification/recovery-1031/arthur-log.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "docs/verification/recovery-1031/complete.json",
+      "sha256": "b032c6f2988b8f66fb05294a37444d3b7960478548a710f0d0a94e47925d4b36"
+    },
+    {
+      "path": "docs/verification/recovery-1031/complete.png",
+      "sha256": "e3b508f641736bd5d3da8b0db3bf35b1c115c5af1bb0b970fa446cde135d0f98"
+    },
+    {
+      "path": "docs/verification/recovery-1031/cooldown-ready.json",
+      "sha256": "b1f7ee20bfb4fc657553bd0ac062aa43fad5c63a202074dd57bddbc6f2662b38"
+    },
+    {
+      "path": "docs/verification/recovery-1031/first-packet.json",
+      "sha256": "bfcdecb7a4f1071333e72c87cd3260649c4e2c02fa9d4890283233ab78f15474"
+    },
+    {
+      "path": "docs/verification/recovery-1031/hero-after.json",
+      "sha256": "80d8c0a5f6f82058c04f4d29a49f546f5b5e10a24ad3d11980ce262506a6b571"
+    },
+    {
+      "path": "docs/verification/recovery-1031/hero-after.png",
+      "sha256": "792ca6d562040671059693588e0fd58d10274211d6d0bd59c4b4a4f9609c19ac"
+    },
+    {
+      "path": "docs/verification/recovery-1031/hero-interrupted.json",
+      "sha256": "2c6afe8c331bee6b4d620c34f9bef4279337468659e18861d9ba10b022144418"
+    },
+    {
+      "path": "docs/verification/recovery-1031/hero-log.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "docs/verification/recovery-1031/hou-yi-complete.json",
+      "sha256": "cdd75a3df9b76ca027deb83575728055189ad5f447ea363509a8930ef783dd9e"
+    },
+    {
+      "path": "docs/verification/recovery-1031/hou-yi-complete.png",
+      "sha256": "67f772e6ea2281a70893b373ab057c5d2c39a4a4d0e54c038fbf8b09b0385e49"
+    },
+    {
+      "path": "docs/verification/recovery-1031/hou-yi-log.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "docs/verification/recovery-1031/initial.json",
+      "sha256": "8ee1a3835fd121f311d63da216c291a10e6c28e438179d8fd1fa65b456a6d2bb"
+    },
+    {
+      "path": "docs/verification/recovery-1031/monster-after.json",
+      "sha256": "c5ea0827568a0a444d83bc522b95119e36b5cef6701f6e1cba1ccf231f43016a"
+    },
+    {
+      "path": "docs/verification/recovery-1031/monster-after.png",
+      "sha256": "c3a89633dda475ee1b578cde07677bf501e0ade8d75617f27c8dc2841573b7b3"
+    },
+    {
+      "path": "docs/verification/recovery-1031/monster-hit.json",
+      "sha256": "e792066e75564d79a40a98e1470ac5b0be929ec5db0892df222d26d0fb7cb173"
+    },
+    {
+      "path": "docs/verification/recovery-1031/monster-log.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "docs/verification/recovery-1031/normal-hud-log.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "docs/verification/recovery-1031/normal-hud.json",
+      "sha256": "f1c98ca6773957189678ef7fc44edcdf60223b3546aa74e2875431341f0f1ce9"
+    },
+    {
+      "path": "docs/verification/recovery-1031/normal-hud.png",
+      "sha256": "ec0bfbe7f3a5244f0824dd81ee7cd89f6d3dfad34688133dc498f11ce867c3f8"
+    },
+    {
+      "path": "docs/verification/recovery-1031/normal-log.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "docs/verification/recovery-1031/paused.json",
+      "sha256": "ca3a9cbd2dc8f98db0b726683e1efdda516cf920347cd415ce33ccb8451bafcc"
+    },
+    {
+      "path": "docs/verification/recovery-1031/recast.json",
+      "sha256": "6d1d2dbed08a11a5468c570d0d71236a8fe8c5f8555922b0211a1c691b164a5c"
+    },
+    {
+      "path": "docs/verification/recovery-1031/root-start.json",
+      "sha256": "f02eead20bdc139bd6780804b949b0cbfcdb46ba46e4f2818048e60482d43a94"
+    },
+    {
+      "path": "docs/verification/recovery-1031/second-packet.json",
+      "sha256": "ca3a9cbd2dc8f98db0b726683e1efdda516cf920347cd415ce33ccb8451bafcc"
+    }
+  ],
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2413,
+      "pass": 2413,
+      "fail": 0,
+      "skipped": 0
+    },
+    "logSha256": "406ed8c36abe4157e7928511d365ecfb8b66aa5636a6e347887aa9091ff65c79"
+  },
+  "builds": [
+    {
+      "command": "npm run build",
+      "status": "passed",
+      "logSha256": "9e2a7ca7eae61d8a5cb18274a4b0ca95c4473408d4cf666b69300c19128ecf17"
+    },
+    {
+      "command": "npm run build:pages",
+      "status": "passed",
+      "logSha256": "1dc975b23cd252b7af1279c3401c419381efdd81843dba62490355c5cd66d561"
+    },
+    {
+      "command": "node scripts/verify-pages-build.mjs",
+      "status": "passed",
+      "base": "/web-honor-of-kings/",
+      "files": 4979
+    }
+  ],
+  "sourceEvidence": {
+    "hpAmountFixtures": 20,
+    "manaRequestFixtures": 22,
+    "damageClearFixtures": 10,
+    "periodicTraces": 6,
+    "pvp16MapRows": 27
+  },
+  "browser": {
+    "preparedFixture": "http://127.0.0.1:4175/dev-fixtures/recovery/",
+    "normalMatch": "http://127.0.0.1:4175/",
+    "preparedActorsOutsideFountain": true,
+    "fixtureAiCampsWavesOrdinaryRegenDisabled": true,
+    "observations": [
+      "Accepted input queues root0 without healing; root66 starts59934ms remaining CD and births effect0.",
+      "First Game132ms packet adds106HP/32MP;1122ms adds the second packet.",
+      "At5148ms five requests have applied530HP/160MP and the effect is removed.",
+      "Pause preserves complete state;60060ms is ready and allows recast.",
+      "Prepared hero hit after first packet stops future healing; monster hit preserves all five.",
+      "Arthur receives530HP and0mana; HouYi receives530HP/160mana.",
+      "Normal Angela match HUD shows Recovery disabled with source60 countdown after activation; later paused DOM has a positive countdown."
+    ],
+    "warningErrorLogs": 6,
+    "warningErrors": 0
+  },
+  "limits": [
+    "Source map fields and retained code are not an observed active native Recovery slot or paired native execution.",
+    "Game chooses unit action rates, deferred nonimmediate children, integer neutral receivers and accepted ordinary hurt13bfalse with valid source Unit.",
+    "Full controller/slot-install/override callbacks, hurt packet production, healing/energy modifiers and setter hooks, native particles/audio and visual parity remain unfinished."
+  ]
+}

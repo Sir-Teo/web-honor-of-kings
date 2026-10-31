@@ -17,6 +17,6 @@ The source action clocks are separate from those configured durations. Heal1E1 a
 
 Unknown sound property schemas remain indexed raw payloads. A source class name is retained independently of whether its fields can be decoded. Particle references are preserved as authored strings, not claimed to be integrated visuals.
 
-Next work is to bind active skill selection, the ordinary Buff context/periodic timing (including initial callback and clamped endpoint), and the actual function3/58 amount and final HP/MP receivers. The existing browser utility still has its historical45-second cooldown and continuous three-second effect while those consumers are unresolved. The mana-regeneration commit only changes ordinary passive resource recovery.
+At this discovery checkpoint, active skill selection, Buff context/periodic timing and function3/58 receivers were unresolved, and the browser still used45seconds/three seconds. The later [gameplay integration](native-recovery-gameplay.md) connects configured PVP16 selection, periodic requests and damage interruption while keeping active-slot observations, full receivers and rendering parity qualified. The earlier mana-regeneration commit changes ordinary passive resource recovery separately.
 
 Reproduce with `hok-reference/.venv/bin/python tools/extraction/build_native_recovery_source.py`. The generator authenticates complete source tables, unique row IDs, every AGE file-key join, complete binary parsing, typed property payloads, and original raw row/program digests. No native process calls or writes are used.
