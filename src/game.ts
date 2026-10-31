@@ -25,6 +25,7 @@ import {BROWSER_HERO_REGENERATION_PROFILE} from './browser-hero-regeneration-pro
 import {nativeManaRegenerationStep,nativeManaRegenerationProperty32Prepared} from './native-mana-regeneration';
 import {BROWSER_MANA_REGENERATION_PROFILE} from './browser-mana-regeneration-profile';
 import {BrowserRecovery,type BrowserRecoveryHost} from './browser-recovery';
+import {BrowserRecall} from './browser-recall';
 import {nativeRecoverySelectionForPvp16Prepared} from './native-recovery-selection';
 import {nativeRecoveryDamageClearPrepared} from './native-recovery-damage-clear';
 import {NATIVE_JUNGLE_CONFIGURED_ACTORS,NATIVE_JUNGLE_TARGET_INPUTS} from './native-jungle-configured-registry';
@@ -444,7 +445,8 @@ export class Game {
   private announcement: Announcement = { text: 'WELCOME TO HONOR OF KINGS', subtext: 'Destroy the enemy crystal', life: 3.5 };
   private shake = 0;
   private lastFps = 60;
-  private recallRemaining = 0;
+  private readonly recallChannel = new BrowserRecall();
+  private get recallRemaining(){return this.recallChannel.remainingMs/1000;}
   private recovery=new BrowserRecovery(nativeRecoverySelectionForPvp16Prepared(20011,{actualListedPvp16MapAndUnchangedExtraFields:true,noSlotOverrideOrRemap:true}));
   private recoveryDiagnostics={appliedHealth:0,appliedMana:0,healthBridgeLoss:0,manaBridgeLoss:0};
   private flashCooldown = 0;
@@ -876,7 +878,7 @@ export class Game {
 
   recall() {
     if (this.paused || this.result || this.player.dead) return false;
-    this.recallRemaining = this.recallRemaining > 0 ? 0 : 6;
+    if(this.recallChannel.active)this.recallChannel.cancel();else this.recallChannel.accept();
     return true;
   }
 
@@ -887,7 +889,7 @@ export class Game {
     this.player.pos.x = clamp(this.player.pos.x + direction.x * 220, PROXY_BOUNDS.minX, PROXY_BOUNDS.maxX);
     this.player.pos.y = clamp(this.player.pos.y + direction.y * 220, PROXY_BOUNDS.minY, PROXY_BOUNDS.maxY);
     this.playerNavigation.reset();
-    this.flashCooldown = 60; this.recallRemaining = 0;
+    this.flashCooldown = 60; this.recallChannel.cancel();
     for (let i = 0; i < 16; i++) this.spawnParticle(this.player.pos, '#fff1bd', 170);
     return true; // Distance and cooldown remain uncalibrated simulator values.
   }
@@ -1037,7 +1039,7 @@ export class Game {
       sourceHandleValid:true,sourceActorType:source.kind==='monster'||source.kind==='minion'?1:source.kind==='tower'||source.kind==='base'?2:0},true))this.recovery.clearEffectForDamage(this.jungleLifeId(target));
     let remaining=amount;
     if ((target.kind === 'tower' || target.kind === 'base') && !this.units.some((unit) => unit.kind === 'minion' && !unit.dead && unit.team === source.team && distance(unit.pos, target.pos) < 360)) remaining *= 0.2;
-    if (target.player) this.recallRemaining = 0;
+    if (target.player) this.recallChannel.cancel();
     if (target.shield > 0) {
       const absorbed = Math.min(target.shield, remaining);
       target.shield -= absorbed;
@@ -1078,7 +1080,7 @@ export class Game {
     target.hp = 0;
     for (let i = 0; i < 22; i++) this.spawnParticle(target.pos, target.team === 'red' ? '#f2776d' : target.team === 'blue' ? '#62d8e5' : '#c5a56a', 210);
     if (target.kind === 'hero') {
-      if (target.player) { this.recovery.cancelForLife(this.jungleLifeId(target)); this.recallRemaining = 0; }
+      if (target.player) { this.recovery.cancelForLife(this.jungleLifeId(target)); this.recallChannel.cancel(); }
       target.deaths++;
       if (source.kind === 'hero') { source.kills++; source.gold += 200; }
       target.respawn = 7 + target.level * 0.6;
@@ -1172,7 +1174,7 @@ export class Game {
   private applyControl(target: Unit, kind: 'stun' | 'silence' | 'slow', duration: number) {
     if (target.kind === 'tower' || target.kind === 'base' || target.immune > 0) return;
     target[kind] = Math.max(target[kind], duration);
-    if (kind === 'stun') { target.channel = 0; if (target.player) this.recallRemaining = 0; }
+    if (kind === 'stun') { target.channel = 0; if (target.player) this.recallChannel.cancel(); }
   }
 
   private isStunned(unit:Unit){return unit.stun>0||!!this.houYiUltimateControls.get(unit)?.size||!!this.arthurUltimateControls.get(unit.id)?.size||!!this.arthurBasicControls.get(unit)?.length||(this.cinderControls.get(unit)?.some(effect=>sampleNativeS2InitialControl(effect.elapsedMs,BROWSER_ANGELA_S2_CONTROL).effectActive)??false);}
@@ -1184,7 +1186,7 @@ export class Game {
     // no duration/resistance overrides, existing timer-before-impact phase and
     // current channel/recall interruption. Native buff merge/reentry is separate.
     const effects=this.cinderControls.get(target)??[];effects.push({elapsedMs:0});this.cinderControls.set(target,effects);
-    target.channel=0;if(target.player)this.recallRemaining=0;
+    target.channel=0;if(target.player)this.recallChannel.cancel();
   }
 
   private advanceCinderControls(unit:Unit,deltaMs:number){
@@ -2703,7 +2705,7 @@ export class Game {
     const unit = this.player;
     if (unit.dead || this.isStunned(unit) || unit.channel > 0 || this.arthurUltimateInputBlocked(unit)) return;
     if (Math.hypot(this.input.move.x, this.input.move.y) > 0.05 && unit.root <= 0) {
-      this.recallRemaining = 0;
+      this.recallChannel.cancel();
       const direction = normalize(this.input.move);
       // Input gives a ray in the existing simulation bridge. A distant point
       // defines its direction; normalization happens only inside native space.
@@ -2711,7 +2713,7 @@ export class Game {
       this.moveUniform(unit, { x: unit.pos.x + direction.x * rayLength, y: unit.pos.y + direction.y * rayLength }, deltaMs);
     }else this.playerNavigation.stop();
     if (this.input.attack && this.basicCooldownReady(unit)) {
-      this.recallRemaining = 0;
+      this.recallChannel.cancel();
       const target = this.nearestBasicEnemy(unit, (enemy) => this.input.targetMode === 'structure' ? ['tower', 'base'].includes(enemy.kind) : this.input.targetMode === 'minion' ? ['minion', 'monster'].includes(enemy.kind) : true);
       if (target) this.basicAttack(unit, target);
     }
@@ -2788,7 +2790,7 @@ export class Game {
       ? { x: this.player.pos.x + direction.x * range, y: this.player.pos.y + direction.y * range }
       : this.input.pointerWorld;
     const cast = this.castSkillFor(this.player, index, toward(this.player.pos, target, Math.min(range, distance(this.player.pos, target))));
-    if (cast) this.recallRemaining = 0;
+    if (cast) this.recallChannel.cancel();
     return cast;
   }
 
@@ -3325,14 +3327,6 @@ export class Game {
     this.shake = Math.max(0, this.shake - dt);
     this.recovery.advanceActors(waveDelta);
     this.flashCooldown = Math.max(0, this.flashCooldown - dt);
-    if (this.recallRemaining > 0 && !this.player.dead) {
-      this.recallRemaining -= dt;
-      if (this.recallRemaining <= 0) {
-        this.player.pos = { ...this.player.spawn };
-        this.player.nativeElevation=0;this.playerNavigation.reset();
-        this.announcement = { text: 'RETURNED TO BASE', subtext: 'The fountain restores health and mana', life: 2 };
-      }
-    }
     for (const respawn of this.monsterRespawns) {
       respawn.remaining -= dt;
       if (respawn.remaining <= 0) {
@@ -3505,6 +3499,11 @@ export class Game {
   }
 
   private advanceActions(dt:number,waveDelta:number,sourcePhases:boolean){
+    if(this.player.dead)this.recallChannel.cancel();
+    else if(this.recallChannel.advanceActions(waveDelta)){
+      this.player.pos={...this.player.spawn};this.player.nativeElevation=0;this.playerNavigation.reset();
+      this.announcement={text:'RETURNED TO BASE',subtext:'The fountain restores health and mana',life:2};
+    }
     this.recovery.advanceActions(waveDelta,this.recoveryHost());
     this.advanceJungleActions(waveDelta);
     if(sourcePhases)for(const unit of this.units)this.advanceArthurPassiveActions(unit,waveDelta);
@@ -3533,7 +3532,7 @@ export class Game {
     return { units: this.units.map(unit=>this.presentationUnit(unit)) as readonly Readonly<Unit>[], projectiles: [...this.projectiles,...sun.projectiles,...this.jungleProjectilePresentation()] as readonly Readonly<Projectile>[],
       areas: [...this.areas,...sun.areas] as readonly Readonly<Area>[], floaters: this.floaters as readonly Readonly<Floater>[],
       camera: { ...this.camera }, player: this.presentationUnit(this.player), preview: this.skillPreview,
-      recall: this.recallRemaining, world: WORLD, time: this.elapsed,
+      recall: this.recallRemaining, recallChannel:this.recallChannel.inspect(), world: WORLD, time: this.elapsed,
       recovery:{...this.recovery.inspect(),...this.recoveryDiagnostics,selectedMapId:20011 as const,
         damageClearPolicy:'accepted-ordinary-hurt;packet13bfalse;valid-source-Unit;before-shield' as const},
       frame:{logicFrames:this.nativeLogicFrames,actorFrames:this.nativeActorFrames,lastDeltaMs:this.nativeLastDeltaMs,pendingActorMs:this.nativePendingActorMs},
@@ -3608,7 +3607,7 @@ export class Game {
       playerXpNext: this.player.xpNext, playerAlive: !this.player.dead, respawn: this.player.respawn,
       cooldowns: [...this.player.cooldowns], shield: this.player.shield, result: this.result, fps: this.lastFps,
       gold: Math.floor(this.player.gold), inventory: [...this.player.inventory], skillRanks: [...this.player.skillRanks], skillPoints: this.player.skillPoints,
-      recall: this.recallRemaining, recoveryCooldown: this.recovery.inspect().cooldownMs/1000, flashCooldown: this.flashCooldown, nextWave: this.waveTimer,
+      recall: this.recallRemaining, recallDuration:this.recallChannel.inspect().channelMs/1000, recoveryCooldown: this.recovery.inspect().cooldownMs/1000, flashCooldown: this.flashCooldown, nextWave: this.waveTimer,
       blueTowers: this.units.filter((unit) => unit.kind === 'tower' && unit.team === 'blue' && !unit.dead).length,
       redTowers: this.units.filter((unit) => unit.kind === 'tower' && unit.team === 'red' && !unit.dead).length,
       scores: this.units.filter((unit) => unit.kind === 'hero').map((unit) => ({ id: unit.id, heroId: unit.heroId!, name: unit.name, team: unit.team as Team, player: !!unit.player, level: unit.level, kills: unit.kills, deaths: unit.deaths, gold: Math.floor(unit.gold), alive: !unit.dead, inventory: [...unit.inventory] })),

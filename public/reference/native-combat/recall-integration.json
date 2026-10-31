@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "scope": "Configured kind1/Map20011 Recall90005 seven-second Action channel and HUD progress; native full skill-slot/controller/destination parity remains unfinished.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/recovery-integration.json",
+      "sha256": "0c8e05bf02ef72eba1319c6efc77fca29b7cdfbac5454228905d7465e069f7b1"
+    },
+    {
+      "path": "public/reference/native-entities/jungle-source-camp-integration.json",
+      "sha256": "ade74d16fd2ce98659d00afebc27fb96b7a89b372f2b9c6bb6de079a6a154237"
+    },
+    {
+      "path": "public/reference/native-combat/recall-source.json",
+      "sha256": "4ce41355792cf0936e8aec5ec32faa624af71ecf39bc1daf31b5f4f997dd6b12"
+    },
+    {
+      "path": "public/reference/native-combat/recall-timing.json",
+      "sha256": "31fac08795fcaabf1ceb4fcf47d30cd0148f5f23ba35f7869c900984197a8281"
+    },
+    {
+      "path": "public/reference/native-combat/recall-return.json",
+      "sha256": "28b666c8e62a08041014829179d4e1326b77bb5cbe787b0cdd1f5ef68537a0c9"
+    },
+    {
+      "path": "public/reference/native-combat/recall-interruptions.json",
+      "sha256": "3f2f518829f0c73eba58dd6197daac1a49826e30d59fcf22107dbeb57e197188"
+    },
+    {
+      "path": "public/reference/native-combat/recovery-selection.json",
+      "sha256": "dd39b525f9d9f2857a9f1b3fe2f0f6f940fb35e6971044b647f1a186841ce4ec"
+    },
+    {
+      "path": "public/reference/native-combat/projectile-event-boundary.json",
+      "sha256": "71419a4a6f76e4d2127a8e52b696fe5c27d5a993954808c7babcf561781a70a4"
+    }
+  ],
+  "implementation": [
+    {
+      "role": "game",
+      "path": "src/game.ts",
+      "sha256": "13a67efbae256bddbb4c1cfe2aa94eca89fa22da1e04ff56953ec1176513b11a"
+    },
+    {
+      "role": "main",
+      "path": "src/main.ts",
+      "sha256": "44a233dbed0d903d58900a1a990292c8dcc833e29ee018188473b09def252c35"
+    },
+    {
+      "role": "types",
+      "path": "src/types.ts",
+      "sha256": "5eb54282a9efd9225ad00530dee3ba4329f6b5b2bcb03a6e63c3ce961e5c219f"
+    },
+    {
+      "role": "runtime",
+      "path": "src/browser-recall.ts",
+      "sha256": "8fab6aa68fd37f6ddca63c324a009dee667b9c08b8958584714268c64b6af745"
+    },
+    {
+      "role": "profile",
+      "path": "src/browser-recall-profile.ts",
+      "sha256": "7b8937d9e253ab957dc17c70933758d5d7bcb4414b781e50a828a13d8599c22b"
+    },
+    {
+      "role": "profileGenerator",
+      "path": "tools/reference/build_recall_gameplay_profile.py",
+      "sha256": "5c83236f3f5ccda309d6073f16605584d104d8977ca69722606849bb60077d0b"
+    }
+  ],
+  "supersessions": [
+    {
+      "path": "src/game.ts",
+      "historical": [
+        {
+          "proofPath": "public/reference/native-combat/recovery-integration.json",
+          "proofSha256": "0c8e05bf02ef72eba1319c6efc77fca29b7cdfbac5454228905d7465e069f7b1",
+          "collection": "implementation",
+          "role": "game",
+          "sha256": "e990ff125281122b50720c025d0c4616d25027eb4aaed03de513e90e98903968"
+        }
+      ],
+      "current": {
+        "role": "game",
+        "path": "src/game.ts",
+        "sha256": "13a67efbae256bddbb4c1cfe2aa94eca89fa22da1e04ff56953ec1176513b11a"
+      }
+    },
+    {
+      "path": "src/main.ts",
+      "historical": [
+        {
+          "proofPath": "public/reference/native-entities/jungle-source-camp-integration.json",
+          "proofSha256": "ade74d16fd2ce98659d00afebc27fb96b7a89b372f2b9c6bb6de079a6a154237",
+          "collection": "implementation",
+          "role": "main",
+          "sha256": "59968ef566588b3e7c1dcb395ec4c8aecdbe339706ceda4ccdc80fb1ec9ae197"
+        }
+      ],
+      "current": {
+        "role": "main",
+        "path": "src/main.ts",
+        "sha256": "44a233dbed0d903d58900a1a990292c8dcc833e29ee018188473b09def252c35"
+      }
+    }
+  ],
+  "historicalSourceSnapshots": [
+    {
+      "role": "game",
+      "path": "test-fixtures/game-before-recall-1031.ts.gz",
+      "sha256": "6b73b6cfcceb6305756fa3c1197e4694a65769df53f8b0c27c447139b9d223be",
+      "decompressedSha256": "e990ff125281122b50720c025d0c4616d25027eb4aaed03de513e90e98903968"
+    },
+    {
+      "role": "main",
+      "path": "test-fixtures/main-before-recall-1031.ts.gz",
+      "sha256": "9e80447c05473898ee7737b6590ee093db8502abbc019df621bcb9aedc46857e",
+      "decompressedSha256": "59968ef566588b3e7c1dcb395ec4c8aecdbe339706ceda4ccdc80fb1ec9ae197"
+    }
+  ],
+  "generator": {
+    "role": "generator",
+    "path": "tools/reference/build_recall_integration.py",
+    "sha256": "f28c51d381fb32b3f40d804df0eea3c0c546779b004dcd9c055e7e1c677c5e8d"
+  },
+  "policies": {
+    "mapId": 20011,
+    "skillId": 90005,
+    "slot": 7,
+    "channelMs": 7000,
+    "moveEventMs": 200,
+    "rootMs": 9000,
+    "sourceSpeedModifierSelected": false,
+    "clock": "ordinary integer Action phase; Enter strictly after7000;66ms steps return at7062",
+    "progress": "same channel duration; equality7000 stays visible until return",
+    "cancellation": "preserved browser movement/attack/skill/control/death and repeat-input policy; accepted damage before shield including Monster",
+    "destination": "existing browser spawn; reset navigation and elevation",
+    "trailingAction": "browser channel ends at return; native9000ms trailing slot not reconstructed"
+  },
+  "limits": [
+    "Native current slot installation, command acceptance, complete abort/Action teardown and repeat-Recall/death routes remain unobserved.",
+    "Source destination selection, minimap/progress notification subscribers and native particle/audio parity remain separate.",
+    "Seven seconds is configured Action time. Actual display/runtime comparison and other modes/rates are not claimed.",
+    "Historical proof bytes and chain verifier are preserved; historical Game/main snapshots replay original generators."
+  ]
+}

@@ -1,10 +1,12 @@
+import {assertRecallMainSuccessor} from './helpers/recall-main-history.mjs';
+import {RECALL_STAGE} from './helpers/recall-stage.mjs';
 import {RECOVERY_STAGE} from './helpers/recovery-stage.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {createHash} from 'node:crypto';
 import {assertImplementationSupersessions} from './helpers/integration-chain.mjs';
 const attackStages=[{proofPath:'public/reference/native-jungle-combat/jungle-attack-integration.json',proofSha256:'cd05b5f4a55fef165cfa6919ef9011e5ee2f09a69e41ef837a9139f7eaaa1a6d'}];
 const path='public/reference/native-entities/hero-xp-integration.json',raw=await readFile(path),p=JSON.parse(raw),sha=b=>createHash('sha256').update(b).digest('hex');
 const DIGEST='4ae1c6430be133371eba507dd78675231646ee2214ebcc3c71edc5a100b054fc',load=async path=>JSON.parse(await readFile(path));
-const goldStages=[{proofPath:'public/reference/native-entities/passive-battle-gold-integration.json',proofSha256:'176fb628ec8e4063e8812bf2b457eb0d31280d76f949d15578f9349e0e365b1b'},{proofPath:'public/reference/native-jungle-combat/jungle-attack-integration.json',proofSha256:'cd05b5f4a55fef165cfa6919ef9011e5ee2f09a69e41ef837a9139f7eaaa1a6d'},{proofPath:'public/reference/native-combat/mana-regeneration-integration.json',proofSha256:'220992b5ce8ce358de1b39266813fe3ba80a49a618487bb43afaa5fe7ce59f59'},RECOVERY_STAGE];
+const goldStages=[{proofPath:'public/reference/native-entities/passive-battle-gold-integration.json',proofSha256:'176fb628ec8e4063e8812bf2b457eb0d31280d76f949d15578f9349e0e365b1b'},{proofPath:'public/reference/native-jungle-combat/jungle-attack-integration.json',proofSha256:'cd05b5f4a55fef165cfa6919ef9011e5ee2f09a69e41ef837a9139f7eaaa1a6d'},{proofPath:'public/reference/native-combat/mana-regeneration-integration.json',proofSha256:'220992b5ce8ce358de1b39266813fe3ba80a49a618487bb43afaa5fe7ce59f59'},RECOVERY_STAGE,RECALL_STAGE];
 
 test('XP addendum binds all four immutable predecessor seals and final installed progression proof/profile',async()=>{
  assert.equal(sha(raw),DIGEST);assert.equal(p.dependencies.length,5);
@@ -30,7 +32,7 @@ test('five reward helpers, camp/render bindings and main remain unchanged while 
  const old=await load(p.dependencies.find(d=>d.name==='historicalRewards').path);
  assert.deepEqual(p.rewardImplementationsUnchanged,old.implementation.filter(r=>r.path!=='src/game.ts'));assert.equal(p.rewardImplementationsUnchanged.length,5);
  for(const r of p.rewardImplementationsUnchanged)assert.equal(sha(await readFile(r.path)),r.sha256,r.role);
- assert.deepEqual(p.previousCampImplementationsUnchanged,old.previousCampImplementationsUnchanged);for(const r of p.previousCampImplementationsUnchanged)assert.equal(sha(await readFile(r.path)),r.sha256);
+ assert.deepEqual(p.previousCampImplementationsUnchanged,old.previousCampImplementationsUnchanged);for(const r of p.previousCampImplementationsUnchanged){if(r.path==='src/main.ts')await assertRecallMainSuccessor(r);else assert.equal(sha(await readFile(r.path)),r.sha256,r.role);}
  assert.equal(p.previousCampImplementationsUnchanged.find(r=>r.role==='main').sha256,'59968ef566588b3e7c1dcb395ec4c8aecdbe339706ceda4ccdc80fb1ec9ae197');
  assert.deepEqual(p.preservedHistoricalBindings,old.preservedHistoricalBindings);assert.equal(p.preservedHistoricalBindings.length,29);
  for(const b of p.preservedHistoricalBindings){assert.equal(sha(await readFile(b.proofPath)),b.proofSha256);assert.deepEqual((await load(b.proofPath))[b.collection].filter(r=>r.path===b.historical.path),[b.historical]);if(b.terminal.path==='src/native-jungle.ts')await assertImplementationSupersessions({proofPath:b.proofPath,proofSha256:b.proofSha256,collection:b.collection,row:b.historical,stages:attackStages});else assert.equal(sha(await readFile(b.terminal.path)),b.terminal.sha256);}

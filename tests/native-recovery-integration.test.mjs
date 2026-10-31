@@ -6,16 +6,24 @@ import {gunzipSync} from 'node:zlib';
 import {spawnSync} from 'node:child_process';
 import {assertImplementationSupersessions} from './helpers/integration-chain.mjs';
 import {RECOVERY_STAGE as stage} from './helpers/recovery-stage.mjs';
+import {RECALL_STAGE} from './helpers/recall-stage.mjs';
+import {withHistoricalGame} from './helpers/historical-source-tree.mjs';
+import {join} from 'node:path';
 const bytes=await readFile(stage.proofPath),p=JSON.parse(bytes),sha=b=>createHash('sha256').update(b).digest('hex');
+const recall=JSON.parse(await readFile(RECALL_STAGE.proofPath));
 test('Recovery seal authenticates exact mana predecessor, every production role and frozen historical Game',async()=>{
  assert.equal(sha(bytes),stage.proofSha256);
- for(const r of [...p.dependencies,...p.implementation,p.generator,p.historicalSourceSnapshot])assert.equal(sha(await readFile(r.path)),r.sha256,r.path);
+ for(const r of [...p.dependencies,...p.implementation,p.generator,p.historicalSourceSnapshot]){
+  if(r.path==='src/game.ts')await assertImplementationSupersessions({proofPath:stage.proofPath,proofSha256:stage.proofSha256,collection:'implementation',row:r,stages:[RECALL_STAGE]});
+  else assert.equal(sha(await readFile(r.path)),r.sha256,r.path);
+ }
  const chain=p.supersessions[0],h=chain.historical[0],old=JSON.parse(await readFile(h.proofPath));const row=old.implementation.find(r=>r.role==='game');
- assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:[stage]}),chain.current);assert.equal(sha(gunzipSync(await readFile(p.historicalSourceSnapshot.path))),row.sha256);
+ assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:[stage,RECALL_STAGE]}),recall.implementation.find(r=>r.role==='game'));assert.equal(sha(gunzipSync(await readFile(p.historicalSourceSnapshot.path))),row.sha256);
  assert.equal(sha(await readFile('tests/helpers/integration-chain.mjs')),'561bb028481fdbfd788cd4d0d7eda3319539194a92361e4c61e720b4daa271f1');
 });
-test('Recovery seal regenerates byte-identically with explicit PVP16, timing and damage-clear policies',()=>{
- const r=spawnSync('python3',[p.generator.path],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);assert.equal(JSON.parse(r.stdout).sha256,stage.proofSha256);
+test('Recovery seal regenerates byte-identically with explicit PVP16, timing and damage-clear policies',async()=>{
+ const snapshot=recall.historicalSourceSnapshots.find(r=>r.role==='game'),frozen=gunzipSync(await readFile(snapshot.path));assert.equal(sha(frozen),snapshot.decompressedSha256);
+ await withHistoricalGame(frozen,async root=>{const r=spawnSync('python3',[join(root,p.generator.path)],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);assert.equal(JSON.parse(r.stdout).sha256,stage.proofSha256);});
  assert.deepEqual(p.policies.nativeActorTypes,{hero:0,minion:1,monster:1,tower:2,base:2});assert.equal(p.policies.periodicEndMs,4983);assert.equal(p.policies.configuredCooldownMs,60000);
  assert.match(p.limits.join(' '),/active native slot/);
 });

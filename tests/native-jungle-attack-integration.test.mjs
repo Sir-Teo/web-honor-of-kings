@@ -1,3 +1,4 @@
+import {RECALL_STAGE} from './helpers/recall-stage.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,mkdtemp,mkdir,readdir,symlink,writeFile,cp,rm,realpath} from 'node:fs/promises';
@@ -14,10 +15,14 @@ const DIGEST='cd05b5f4a55fef165cfa6919ef9011e5ee2f09a69e41ef837a9139f7eaaa1a6d';
 const stage={proofPath:path,proofSha256:DIGEST},load=async path=>JSON.parse(await readFile(path));
 const manaStage={proofPath:'public/reference/native-combat/mana-regeneration-integration.json',proofSha256:'220992b5ce8ce358de1b39266813fe3ba80a49a618487bb43afaa5fe7ce59f59'};
 const mana=await load(manaStage.proofPath);
+const recall=JSON.parse(await readFile(RECALL_STAGE.proofPath));
 const recovery=await load(RECOVERY_STAGE.proofPath);
+const mainPath='public/reference/native-entities/jungle-source-camp-integration.json',mainDigest='ade74d16fd2ce98659d00afebc27fb96b7a89b372f2b9c6bb6de079a6a154237';
+const mainRow=(await load(mainPath)).implementation.find(r=>r.role==='main');
+const checkMain=async row=>{assert.equal(row.sha256,mainRow.sha256);return assertImplementationSupersessions({proofPath:mainPath,proofSha256:mainDigest,collection:'implementation',row:mainRow,stages:[RECALL_STAGE]});};
 const check=async row=>row.path==='src/game.ts'?
- assertImplementationSupersessions({proofPath:path,proofSha256:DIGEST,collection:'implementation',row,stages:[manaStage,RECOVERY_STAGE]}):
- assert.equal(sha(await readFile(row.path)),row.sha256,row.path);
+ assertImplementationSupersessions({proofPath:path,proofSha256:DIGEST,collection:'implementation',row,stages:[manaStage,RECOVERY_STAGE,RECALL_STAGE]}):
+ row.path==='src/main.ts'?checkMain(row):assert.equal(sha(await readFile(row.path)),row.sha256,row.path);
 
 test('attack seal authenticates twelve source proofs, twenty helper/profile roles and nine profile edges',async()=>{
  assert.equal(sha(raw),DIGEST);assert.equal(p.dependencies.length,13);assert.equal(p.implementation.length,22);assert.equal(p.profileBindings.length,9);
@@ -44,7 +49,7 @@ test('Game and loader have exact explicit predecessors while all historical alia
  const loader=p.supersessions.find(r=>r.path==='src/native-jungle.ts');assert.deepEqual(loader.historical.map(r=>[r.proofPath,r.collection,r.role,r.sha256]),[
   ['public/reference/native-entities/jungle-alternate-integration.json','implementation','loader','b1edc88e2248bfa8f16471798163e21a64f669418411fcbf1b2cd67e324aa0d5'],
   ['public/reference/native-hud-overhead/monster-overhead-integration.json','historicalConsumersUnchanged','loader','b1edc88e2248bfa8f16471798163e21a64f669418411fcbf1b2cd67e324aa0d5']]);
- for(const chain of p.supersessions)for(const h of chain.historical){const old=await load(h.proofPath),row=old[h.collection].find(r=>r.path===chain.path),isGame=chain.path==='src/game.ts';assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:isGame?[stage,manaStage,RECOVERY_STAGE]:[stage]}),isGame?recovery.implementation.find(r=>r.role==='game'):chain.current);}
+ for(const chain of p.supersessions)for(const h of chain.historical){const old=await load(h.proofPath),row=old[h.collection].find(r=>r.path===chain.path),isGame=chain.path==='src/game.ts';assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:isGame?[stage,manaStage,RECOVERY_STAGE,RECALL_STAGE]:[stage]}),isGame?recall.implementation.find(r=>r.role==='game'):chain.current);}
  const gold=await load(p.dependencies[0].path);assert.deepEqual(p.preservedHistoricalBindings,gold.preservedHistoricalBindings);assert.equal(p.preservedHistoricalBindings.length,29);
  for(const b of p.preservedHistoricalBindings){await check({path:b.proofPath,sha256:b.proofSha256});assert.deepEqual((await load(b.proofPath))[b.collection].filter(r=>r.path===b.historical.path),[b.historical]);
   if(b.terminal.path==='src/native-jungle.ts')assert.deepEqual(await assertImplementationSupersessions({proofPath:b.proofPath,proofSha256:b.proofSha256,collection:b.collection,row:b.historical,stages:[stage]}),loader.current);else await check(b.terminal);
@@ -52,7 +57,7 @@ test('Game and loader have exact explicit predecessors while all historical alia
  for(const key of ['xpImplementationsUnchanged','rewardImplementationsUnchanged','previousCampImplementationsUnchanged','xpFixtureHelpersUnchanged','historicalCheckpointsUnchanged']){assert.deepEqual(p[key],gold[key]);for(const row of p[key])await check(row);}
  assert.deepEqual(p.goldImplementationsUnchanged,gold.implementation.filter(r=>r.path!=='src/game.ts'));for(const row of p.goldImplementationsUnchanged)await check(row);
  assert.deepEqual(p.sourceCampBindingsUnchanged,gold.sourceCampBindingsUnchanged);for(const rows of Object.values(p.sourceCampBindingsUnchanged))for(const row of rows)await check(row);
- assert.equal(sha(await readFile('src/main.ts')),'59968ef566588b3e7c1dcb395ec4c8aecdbe339706ceda4ccdc80fb1ec9ae197');assert.equal(sha(await readFile('src/native-battlefield.ts')),'4440cb89d091cb60b564a7de8af0e86ad0cc17361833fcae3e4c197b80317270');
+ await checkMain({sha256:'59968ef566588b3e7c1dcb395ec4c8aecdbe339706ceda4ccdc80fb1ec9ae197'});assert.equal(sha(await readFile('src/native-battlefield.ts')),'4440cb89d091cb60b564a7de8af0e86ad0cc17361833fcae3e4c197b80317270');
 });
 
 test('GOLD2319 and earlier checkpoints remain historical without claiming complete native scheduling or delivery',async()=>{
@@ -83,8 +88,9 @@ test('frozen generator regenerates the same seal and refuses an absent productio
   assert.equal(sha(historical),p.implementation.find(r=>r.role==='game').sha256);
   for(const name of ['public','docs','tests','test-fixtures'])await symlink(join(process.cwd(),name),join(snapshot,name));
   await cp('tools',join(snapshot,'tools'),{recursive:true});await mkdir(join(snapshot,'src'));
-  for(const name of await readdir('src'))if(name!=='game.ts')await symlink(join(process.cwd(),'src',name),join(snapshot,'src',name));
+  for(const name of await readdir('src'))if(!['game.ts','main.ts'].includes(name))await symlink(join(process.cwd(),'src',name),join(snapshot,'src',name));
   await writeFile(join(snapshot,'src/game.ts'),historical);
+  const mainSnapshot=recall.historicalSourceSnapshots.find(r=>r.role==='main'),historicalMain=gunzipSync(await readFile(mainSnapshot.path));assert.equal(sha(historicalMain),mainRow.sha256);await writeFile(join(snapshot,'src/main.ts'),historicalMain);
   // Some frozen proof rows retain the original Mac's absolute repository
   // path. Relocate only that prefix; every file digest and frozen assertion
   // still runs in the unmodified historical generator.

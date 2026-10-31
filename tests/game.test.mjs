@@ -239,7 +239,7 @@ test('recall completes, pauses with the match, and cancels on movement, damage, 
   game.setInput({ move: { x: 0, y: 0 }, aim: { x: 1, y: 0 }, pointerWorld: { x: 0, y: 0 }, attack: false });
   game.recall(); const foe = enemy(game); game.dealDamage(foe, game.player, 10); assert.equal(game.snapshot().recall, 0); game.units = [game.player];
   game.recall(); game.castSkill(0); assert.equal(game.snapshot().recall, 0);
-  game.recall(); step(game, 6.1); assert.deepEqual(game.player.pos, game.player.spawn);
+  game.recall(); step(game, 7.1); assert.deepEqual(game.player.pos, game.player.spawn);
 });
 
 test('recovery restores health and has a cooldown', () => {

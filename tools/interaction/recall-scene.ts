@@ -1,0 +1,37 @@
+import {Game} from '../../src/game';
+import {NativeBattlefield} from '../../src/native-battlefield';
+import {sourceToSimulation} from '../../src/native-layout';
+const heroParam=new URLSearchParams(location.search).get('hero'),hero=heroParam==='arthur'||heroParam==='hou-yi'?heroParam:'angela';
+const canvas=document.querySelector<HTMLCanvasElement>('#overlay')!,ctx=canvas.getContext('2d')!,controls=document.querySelector<HTMLElement>('#controls')!,status=document.querySelector<HTMLElement>('#status')!;
+const game=new Game(hero);
+type ViewUnit=ReturnType<Game['renderState']>['units'][number];type Unit={-readonly[P in keyof ViewUnit]:ViewUnit[P]};
+const fixture=game as unknown as {player:Unit;units:Unit[];camera:{x:number;y:number};
+ createHero:(team:string,hero:string,lane:string,index:number)=>Unit;createUnit:(kind:string,team:string,pos:{x:number;y:number})=>Unit;
+ applyDamageAmount:(source:Unit,target:Unit,amount:number)=>void;
+ waveScheduler:{update:()=>never[];nextBatchSeconds:number};jungleCamps:{advanceTo:()=>never[]};
+ updateBot:()=>void;updatePlayer:()=>void;advanceHeroRegeneration:()=>void;advanceManaRegeneration:()=>void;
+ advanceArthurPassiveActions:()=>void;deliverArthurPassive:()=>void};
+fixture.player.pos=sourceToSimulation({x:-20,z:-20});fixture.player.hp=1000;
+fixture.waveScheduler={update:()=>[],nextBatchSeconds:Infinity};fixture.jungleCamps.advanceTo=()=>[];
+fixture.updateBot=()=>{};fixture.updatePlayer=()=>{};fixture.advanceHeroRegeneration=()=>{};fixture.advanceManaRegeneration=()=>{};
+fixture.advanceArthurPassiveActions=()=>{};fixture.deliverArthurPassive=()=>{};
+const enemy=fixture.createHero('red','hou-yi','mid',1);enemy.pos=sourceToSimulation({x:-17,z:-20});
+const monster=fixture.createUnit('monster','neutral',sourceToSimulation({x:-18,z:-22}));
+fixture.units=[fixture.player,enemy];fixture.camera={...fixture.player.pos};
+const battlefield=new NativeBattlefield();canvas.before(battlefield.canvas);
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight;battlefield.resize(innerWidth,innerHeight);}resize();addEventListener('resize',resize);
+await battlefield.load(m=>status.textContent=m);status.textContent='Ready · source Recall Action channel';document.querySelectorAll<HTMLButtonElement>('button').forEach(b=>b.disabled=false);game.setPaused(true);
+function advanceTo(ms:number){game.setPaused(false);while(Math.round(game.renderState().time*1000)<ms){game.updateNativeLogic(66);game.updateNativeActors(66);}game.setPaused(true);}
+for(const[id,ms]of[['six',6006],['edge',6996],['returned',7062]]as const)document.querySelector('#'+id)!.addEventListener('click',()=>advanceTo(ms));
+document.querySelector('#recall')!.addEventListener('click',()=>{game.setPaused(false);const accepted=game.recall();game.setPaused(true);status.textContent=`Recall input accepted: ${accepted}`;});
+for(const[id,source]of[['hero-hurt',enemy],['monster-hurt',monster]]as const)document.querySelector('#'+id)!.addEventListener('click',()=>{fixture.player.shield=100;fixture.applyDamageAmount(source,fixture.player,100);status.textContent=`Prepared shielded damage from ${source.kind}`;});
+document.querySelector('#paused')!.addEventListener('click',()=>{game.setPaused(true);game.updateNativeLogic(66);game.updateNativeActors(66);status.textContent='Attempted a logical update while paused';});
+document.querySelector('#reset')!.addEventListener('click',()=>location.reload());
+function frame(){const v=game.renderState();battlefield.render(ctx,v,0);
+ const receipt={hero,logicalMs:Math.round(v.time*1000),frame:v.frame,playerHp:fixture.player.hp,playerShield:fixture.player.shield,
+  position:{...fixture.player.pos},spawn:{...fixture.player.spawn},recall:v.recallChannel,hudRemaining:game.snapshot().recall,hudDuration:game.snapshot().recallDuration};
+ controls.dataset.receipt=JSON.stringify(receipt);
+ document.querySelector('#readout')!.textContent=`${hero} · ${v.time.toFixed(3)}s · Recall ${receipt.hudRemaining.toFixed(3)} / ${receipt.hudDuration}s`;
+ document.querySelector<HTMLProgressElement>('#progress')!.value=v.recallChannel.returned?1:v.recallChannel.active?1-v.recall/receipt.hudDuration:0;
+ document.querySelector('#diagnostics')!.textContent=JSON.stringify(receipt,null,2);requestAnimationFrame(frame);
+}requestAnimationFrame(frame);

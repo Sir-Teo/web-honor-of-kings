@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-31",
+  "scope": "Configured kind1/Map20011 Recall channel in browser Game phases, retained original native host fixtures and rendered HUD checks; not complete native runtime parity.",
+  "implementation": [
+    {
+      "path": "src/game.ts",
+      "sha256": "13a67efbae256bddbb4c1cfe2aa94eca89fa22da1e04ff56953ec1176513b11a"
+    },
+    {
+      "path": "src/main.ts",
+      "sha256": "44a233dbed0d903d58900a1a990292c8dcc833e29ee018188473b09def252c35"
+    },
+    {
+      "path": "src/types.ts",
+      "sha256": "5eb54282a9efd9225ad00530dee3ba4329f6b5b2bcb03a6e63c3ce961e5c219f"
+    },
+    {
+      "path": "src/browser-recall.ts",
+      "sha256": "8fab6aa68fd37f6ddca63c324a009dee667b9c08b8958584714268c64b6af745"
+    },
+    {
+      "path": "src/browser-recall-profile.ts",
+      "sha256": "7b8937d9e253ab957dc17c70933758d5d7bcb4414b781e50a828a13d8599c22b"
+    },
+    {
+      "path": "tools/reference/build_recall_gameplay_profile.py",
+      "sha256": "5c83236f3f5ccda309d6073f16605584d104d8977ca69722606849bb60077d0b"
+    },
+    {
+      "path": "public/reference/native-combat/recall-integration.json",
+      "sha256": "b331d2f2210faacf5d0742362e5fc39aac6f5b53f3eaa53b605aa8a57f5c9734"
+    }
+  ],
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/recovery-integration.json",
+      "sha256": "0c8e05bf02ef72eba1319c6efc77fca29b7cdfbac5454228905d7465e069f7b1"
+    },
+    {
+      "path": "public/reference/native-entities/jungle-source-camp-integration.json",
+      "sha256": "ade74d16fd2ce98659d00afebc27fb96b7a89b372f2b9c6bb6de079a6a154237"
+    },
+    {
+      "path": "public/reference/native-combat/recall-source.json",
+      "sha256": "4ce41355792cf0936e8aec5ec32faa624af71ecf39bc1daf31b5f4f997dd6b12"
+    },
+    {
+      "path": "public/reference/native-combat/recall-timing.json",
+      "sha256": "31fac08795fcaabf1ceb4fcf47d30cd0148f5f23ba35f7869c900984197a8281"
+    },
+    {
+      "path": "public/reference/native-combat/recall-return.json",
+      "sha256": "28b666c8e62a08041014829179d4e1326b77bb5cbe787b0cdd1f5ef68537a0c9"
+    },
+    {
+      "path": "public/reference/native-combat/recall-interruptions.json",
+      "sha256": "3f2f518829f0c73eba58dd6197daac1a49826e30d59fcf22107dbeb57e197188"
+    },
+    {
+      "path": "public/reference/native-combat/recovery-selection.json",
+      "sha256": "dd39b525f9d9f2857a9f1b3fe2f0f6f940fb35e6971044b647f1a186841ce4ec"
+    },
+    {
+      "path": "public/reference/native-combat/projectile-event-boundary.json",
+      "sha256": "71419a4a6f76e4d2127a8e52b696fe5c27d5a993954808c7babcf561781a70a4"
+    }
+  ],
+  "verificationImplementation": [
+    {
+      "path": "tools/interaction/recall-scene.ts",
+      "sha256": "d71d4502c706bfed4c9df69ab869c08354c21bb42347e35cd699ad06bd1aeec9"
+    },
+    {
+      "path": "tools/interaction/recall-scene.html",
+      "sha256": "83c4d1582a7749293489ec17d54d556f5639d5bdcea3c0b0592229677fe7bbec"
+    },
+    {
+      "path": "tools/interaction/build-recall-scene.mjs",
+      "sha256": "8ed1e1d088959105dd59d27a22b8b088d0d850dcc7a39697a7a513115963436f"
+    },
+    {
+      "path": "tests/browser-recall.test.mjs",
+      "sha256": "1adbeb9b48b5f609dfd647bfd79d3f89014109eb32df258b574261b86af2d6a5"
+    },
+    {
+      "path": "tests/native-recall-source.test.mjs",
+      "sha256": "8e7b8decc968e9acc89d2fc7532e8444de91b6ca91d5a2c832816b71a27778b0"
+    },
+    {
+      "path": "tests/native-recall-timing.test.mjs",
+      "sha256": "05185dc891814ef8a465f4bb1620b0811d7aa82ffaeba8a55d4f9e30a6af7d14"
+    },
+    {
+      "path": "tests/native-recall-integration.test.mjs",
+      "sha256": "f924a90ee3feaf062cca96f51ef159321c1b0a681984f7c81455db5697065f29"
+    }
+  ],
+  "fixtureBundle": {
+    "path": "dist/dev-fixtures/recall/scene.js",
+    "sha256": "80e4d2026e32b58f48a9542fde15a0f1463f305deb584801e35ad96dfa333605"
+  },
+  "browserArtifacts": [
+    {
+      "path": "docs/verification/recall-1031/before-return.json",
+      "sha256": "06bc0194ca0984724bcaa2ea71ed524d0e741a70f3325e1ac431c2c26a12dfaf"
+    },
+    {
+      "path": "docs/verification/recall-1031/build.log",
+      "sha256": "c67f664c9cbd2f275f64dcf120f8256528a06e121cf24720c80abcc88a3157a6"
+    },
+    {
+      "path": "docs/verification/recall-1031/channel-log.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "docs/verification/recall-1031/hero-after.json",
+      "sha256": "9564b6c1cea6fe53e6f7110d2cc65415f484c7074b34bae59d40959c1edf62dd"
+    },
+    {
+      "path": "docs/verification/recall-1031/hero-after.png",
+      "sha256": "dce053e7b2b9a0af0162aadbee3c78ff3b0044340310aee5ccc6d1a8f4cd61ea"
+    },
+    {
+      "path": "docs/verification/recall-1031/hero-interrupted.json",
+      "sha256": "3dcf4e4cea313aadf4b1febf35c269094b28c963f9cbae8d1f23ea869247fd2d"
+    },
+    {
+      "path": "docs/verification/recall-1031/hero-log.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "docs/verification/recall-1031/monster-after.json",
+      "sha256": "9564b6c1cea6fe53e6f7110d2cc65415f484c7074b34bae59d40959c1edf62dd"
+    },
+    {
+      "path": "docs/verification/recall-1031/monster-after.png",
+      "sha256": "5d4dfc12c41158d834bb3a8cf40ce79a31cf02dc959b9bc4af2bbc19f088bc4a"
+    },
+    {
+      "path": "docs/verification/recall-1031/monster-log.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "docs/verification/recall-1031/normal-hud.json",
+      "sha256": "890a079bf4c87e6188c696dec0d19292137dd248b1ecc8637d8e46c9f7e17dd5"
+    },
+    {
+      "path": "docs/verification/recall-1031/normal-hud.png",
+      "sha256": "c118595403ae771d6a8525a71c0b85bc0e0d0cf41717b69d45ab2b0008f6912a"
+    },
+    {
+      "path": "docs/verification/recall-1031/normal-log.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "docs/verification/recall-1031/pages-build.log",
+      "sha256": "a6a7b23c1a419a0c9f02958ef2c4bbd3121ebc47ec3cf61d59d7472f1fc1b212"
+    },
+    {
+      "path": "docs/verification/recall-1031/pages-verification.json",
+      "sha256": "bc8e405a8484eb2be918e33534ecd5947df9f290f800aa71e4c918c28a894f64"
+    },
+    {
+      "path": "docs/verification/recall-1031/paused.json",
+      "sha256": "f6f6e0575b48ce83b7d35c4f20bc7f0c25a2e1b69b38789781b3e23934101fdf"
+    },
+    {
+      "path": "docs/verification/recall-1031/returned.json",
+      "sha256": "0c76243f7c62d75fd3a367d9b42d5f68259cb821e77bca77ce2b62d6774db295"
+    },
+    {
+      "path": "docs/verification/recall-1031/returned.png",
+      "sha256": "a1bae28085c76c0a63a1d19937b0b5cf181ddc0f32f979157f505ac539bde7b3"
+    },
+    {
+      "path": "docs/verification/recall-1031/six-seconds.json",
+      "sha256": "f6f6e0575b48ce83b7d35c4f20bc7f0c25a2e1b69b38789781b3e23934101fdf"
+    },
+    {
+      "path": "docs/verification/recall-1031/six-seconds.png",
+      "sha256": "911715842436320986611562b58074653ba4b6b2f816288e48e205c05ff33039"
+    },
+    {
+      "path": "docs/verification/recall-1031/tests.log",
+      "sha256": "3607ffbedfa311cfacf106ac8a181673e4dd7b87b8e3f25bf14e990c323fab87"
+    }
+  ],
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2434,
+      "pass": 2434,
+      "fail": 0
+    },
+    "originalHostCases": {
+      "mapPredicate": 35,
+      "configuredSourceRows": 68,
+      "abortMaskQueries": 54,
+      "moveCityEnter": 1
+    }
+  },
+  "builds": [
+    "npm run build",
+    "npm run build:pages",
+    "node scripts/verify-pages-build.mjs"
+  ],
+  "browser": {
+    "preparedFixture": "http://127.0.0.1:4175/dev-fixtures/recall/",
+    "normalHud": "http://127.0.0.1:4175/",
+    "checks": [
+      "Active at6006ms with994ms remaining; paused update preserves exact receipt.",
+      "Active at6996ms with4ms remaining; returned once at7062ms and position equals browser spawn.",
+      "Accepted shielded hero and Monster damage cancels; no return at7062ms; HP unchanged.",
+      "Normal Arthur HUD displays source-duration Recall bar.",
+      "All four warning/error logs empty."
+    ],
+    "unitGameHeroes": [
+      "arthur",
+      "angela",
+      "hou-yi"
+    ]
+  },
+  "limits": [
+    "Native current slot installation, command acceptance, complete abort/Action teardown and repeat-Recall/death routes remain unobserved.",
+    "Source destination selection, minimap/progress notification subscribers and native particle/audio parity remain separate.",
+    "Seven seconds is configured Action time. Actual display/runtime comparison and other modes/rates are not claimed.",
+    "Historical proof bytes and chain verifier are preserved; historical Game/main snapshots replay original generators.",
+    "Prepared rendered scene disables AI/waves/camps/ordinary regeneration; fountain restoration still runs on return.",
+    "Native repeated-input/death routes are unbound; existing browser policies are preserved.",
+    "Public site was not redeployed in this checkpoint."
+  ],
+  "generator": {
+    "path": "tools/reference/build_recall_validation.py",
+    "sha256": "69f152b1194497b19a90b766b4c18207686286cf7a47614e22a6c76a2819d11e"
+  }
+}

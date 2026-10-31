@@ -360,7 +360,7 @@ function startMatch(heroId: HeroId) {
     ui('tower-count').textContent = `♜ ${state.blueTowers} : ${state.redTowers}`;
     ui('wave-time').textContent = `Wave in ${Math.ceil(state.nextWave)}s`;
     ui('recall-progress').classList.toggle('hidden', state.recall <= 0);
-    ui('recall-fill').style.width = `${(1 - state.recall / 6) * 100}%`;
+    ui('recall-fill').style.width = `${(1 - state.recall / state.recallDuration) * 100}%`;
     ui<HTMLButtonElement>('recovery-button').disabled = state.recoveryCooldown > 0 || !state.playerAlive;
     ui<HTMLButtonElement>('flash-button').disabled = state.flashCooldown > 0 || !state.playerAlive;
     ui('flash-timer').textContent = state.flashCooldown > 0 ? `${Math.ceil(state.flashCooldown)}` : '';

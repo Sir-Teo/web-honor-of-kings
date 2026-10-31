@@ -48,6 +48,7 @@ export interface Snapshot {
   skillRanks: number[];
   skillPoints: number;
   recall: number;
+  recallDuration: number;
   recoveryCooldown: number;
   flashCooldown: number;
   nextWave: number;

@@ -1,3 +1,4 @@
+import {RECALL_STAGE} from './helpers/recall-stage.mjs';
 import {RECOVERY_STAGE} from './helpers/recovery-stage.mjs';
 import test from'node:test';import assert from'node:assert/strict';import{readFile}from'node:fs/promises';import{createHash}from'node:crypto';
 import{assertImplementationSupersessions}from'./helpers/integration-chain.mjs';
@@ -6,13 +7,13 @@ const path='public/reference/native-entities/jungle-source-camp-integration.json
 const SEALED_SHA='ade74d16fd2ce98659d00afebc27fb96b7a89b372f2b9c6bb6de079a6a154237';
 const rewardStages=[{proofPath:'public/reference/native-entities/creep-reward-integration.json',proofSha256:'3f666b6b7f9ac6aea5dcf3af6be309f0b394c096f75dc65467bc2c3f2104a35f'},
  {proofPath:'public/reference/native-entities/hero-xp-integration.json',proofSha256:'4ae1c6430be133371eba507dd78675231646ee2214ebcc3c71edc5a100b054fc'},
- {proofPath:'public/reference/native-entities/passive-battle-gold-integration.json',proofSha256:'176fb628ec8e4063e8812bf2b457eb0d31280d76f949d15578f9349e0e365b1b'},{proofPath:'public/reference/native-jungle-combat/jungle-attack-integration.json',proofSha256:'cd05b5f4a55fef165cfa6919ef9011e5ee2f09a69e41ef837a9139f7eaaa1a6d'},{proofPath:'public/reference/native-combat/mana-regeneration-integration.json',proofSha256:'220992b5ce8ce358de1b39266813fe3ba80a49a618487bb43afaa5fe7ce59f59'},RECOVERY_STAGE];
+ {proofPath:'public/reference/native-entities/passive-battle-gold-integration.json',proofSha256:'176fb628ec8e4063e8812bf2b457eb0d31280d76f949d15578f9349e0e365b1b'},{proofPath:'public/reference/native-jungle-combat/jungle-attack-integration.json',proofSha256:'cd05b5f4a55fef165cfa6919ef9011e5ee2f09a69e41ef837a9139f7eaaa1a6d'},{proofPath:'public/reference/native-combat/mana-regeneration-integration.json',proofSha256:'220992b5ce8ce358de1b39266813fe3ba80a49a618487bb43afaa5fe7ce59f59'},RECOVERY_STAGE,RECALL_STAGE];
 test('source-camp integration authenticates frozen inputs, generator and all implementation terminals',async()=>{
  assert.equal(sha(raw),SEALED_SHA);assert.equal(p.dependencies.length,6);
  for(const d of p.dependencies)assert.equal(sha(await readFile(d.path)),d.sha256,d.name);
  for(const row of p.basicMetricsDependenciesUnchanged)assert.equal(sha(await readFile(row.path)),row.sha256);
  const metrics=JSON.parse(await readFile(p.dependencies.find(d=>d.name==='basicMetrics').path));assert.equal(metrics.admission.nativeRepeatCadence,false);assert.equal(metrics.admission.fullAiParity,false);assert.equal(p.basicMetricsProfileBinding.sha256,'1dac2c07334d69514f6025f68e2da54b49e51e2eb28a84b2cb649d98b8cf0e88');
- for(const row of p.implementation){if(row.path==='src/game.ts')await assertImplementationSupersessions({proofPath:path,proofSha256:SEALED_SHA,collection:'implementation',row,stages:rewardStages});else assert.equal(sha(await readFile(row.path)),row.sha256,row.role);}
+ for(const row of p.implementation){if(row.path==='src/game.ts'||row.path==='src/main.ts')await assertImplementationSupersessions({proofPath:path,proofSha256:SEALED_SHA,collection:'implementation',row,stages:row.path==='src/game.ts'?rewardStages:[RECALL_STAGE]});else assert.equal(sha(await readFile(row.path)),row.sha256,row.role);}
  assert.equal(sha(await readFile(p.generator.path)),p.generator.sha256);
  const camp=JSON.parse(await readFile(p.integration.sourceProof.path));assert.deepEqual(p.campSourceImplementationUnchanged,camp.implementation);assert.deepEqual(p.campSourceDependenciesUnchanged,camp.dependencies);for(const row of [...p.campSourceImplementationUnchanged,...p.campSourceDependenciesUnchanged])assert.equal(sha(await readFile(row.path)),row.sha256);assert.equal(camp.admission.nativeInitialCampSetEstablished,false);assert.equal(camp.admission.nativeBirthSchedulingEstablished,false);
  const roles=Object.fromEntries(p.implementation.map(row=>[row.role,row]));assert.equal(roles.game.path,'src/game.ts');assert.equal(roles.main.path,'src/main.ts');
