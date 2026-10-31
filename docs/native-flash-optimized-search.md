@@ -1,0 +1,21 @@
+The omitted Flash `optSearchRaidus` default0 selects a dynamic radius, rather than zero-offset probes. Original238096c calls `4a54b48→237f980` when its explicit radius argument is0. That routine gets the PhysicsStaticMembers handle from `4a43a88→223e8e8` (singleton cell4d6d438), then `4b3bd90→3714104` (singleton+a0). It calculates `min(trunc(wrap32(integerXZDistance * field18)/10000), field1c)`. Frame conversion is a separate branch; the admitted fixtures use matching initialized frame0.
+
+The scalar setter is positively bound to configuration. Original2baa6bc obtains the same PhysicsStaticMembers object and global table91 via49afff8/4aa8318. It stores row1407+4 into object18 at2baa760 and row1408+4 into object1c at2baa790. Packaged table91 keyd35a73e1a13e5716 has rows `(1407,4000)` and `(1408,2000)` at offsets10920/10928. Thus an unchanged successful initialization gives a1600 radius for a4000-XZ request, capped at2000 for longer requests. Constructor3dcb2b0's zero stores do not substitute for this initialization. Factory39c51a8/placement49fd010 and class getter3dcb1fc bind the object to the source name PhysicsStaticMembers; no current scalar snapshot is claimed.
+
+The existing retained five-map provider can supply the actual source geometry for this bounded search. The original point wrapper237f228 reaches the whole point predicate35b3570 through4b2c658 after valid singleton/navigation/mask selection. Existing five-map proof admits registry keys0/5/6/13/14, masks129/0/0, initialized frame0 and components within±100000. Under those conditions, keys13/14 are mask-excluded and keys5/6 installed conversions produce points outside their bounds; the remaining geometry is the chosen retained primary1132vertex/1323node/900cell cache. This preserves the prior limitation that fresh equality of every primary cell has not been observed.
+
+New [flash-optimized-search.json](../public/reference/native-combat/flash-optimized-search.json) executes the complete original238096c, original237f980 and actual35b5654 geometry in separate host ARM engines. No projected point or success output is stubbed. Original237f228 confirms every current point accepted and every requested point rejected. Source-derived radius1600 produces these results:
+
+| Current | Requested | Selected search point | Probes |
+|---|---|---|---|
+| −13164,0,77 | −9164,0,77 | −9175,0,−320 | 9 |
+| −5164,0,77 | −9164,0,77 | −9405,0,−134 | 9 |
+| 54000,0,0 | 58000,0,0 | 54150,0,0 | 37 |
+| −54000,0,0 | −58000,0,0 | −54100,0,0 | 37 |
+| −13164,70,77 | −9164,70,77 | −9175,0,−320 | 9 |
+
+Fourteen additional fixtures execute the complete original237f980 with the nonzero original singleton getter223e8e8, original handle getter3714104 and original integer square root434f9f0. The prepared Physics handle supplies source scalars4000/2000; no callee is stubbed and no navigation geometry is needed. They cover distances0/1/2/3,3999/4000,4999/5000/5001, diagonal2828×2828 (integer length3999), additional diagonals around5000 and negative direction/nonzeroY. Radii at3999,4999,5000 and5001 are1599,1999,2000 and2000 respectively. Tests compare the helper’s radius and doubled second-pass radius with these original outputs.
+
+The new [prepared helper](../src/native-flash-optimized-search.ts) derives the radius from these exact initialized source scalars, preserves the existing source trig tables, normalizations,37-probe order and strict tie/selection rules, and requires an explicit geometry provider. Its tests compose the existing five-map JavaScript provider and compare every trial, center, mask, success, returned point and final selection with original execution. Unknown providers return unsupported; none fall back to an identity point or ordinary wall-slide.
+
+These are search outputs, not final Flash destinations. The earlier teleport world validator40fe138 is distinct from navigation predicate237f228. Outer optimized wrapper2388cfc still applies height/fallback rules; the later41017d0 can validate/project/ground again, then keepY can overwriteY before direct virtual138. Current world callbacks, physical storage, leave correction and actual event cadence remain separate. No current emulator is attached; no lifecycle restart, target function, write, hook or UI action was performed. The older Flash projection proof is unchanged.

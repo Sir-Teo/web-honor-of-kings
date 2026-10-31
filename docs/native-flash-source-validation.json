@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-31",
+  "scope": "Additive Flash source/algorithm checkpoint; production Game remains at the Recall integration. No native full-cast or browser Flash integration claimed.",
+  "sourceProofs": [
+    {
+      "path": "public/reference/native-combat/flash-cooldown.json",
+      "sha256": "fd1e22e9553c18f5e93ccd3cb20fa58d75cde17b14b0cbaf6d73268f81ae839f"
+    },
+    {
+      "path": "public/reference/native-combat/flash-direction.json",
+      "sha256": "5b82047b17e261c10e05abb749d74cb785912ef3608cb1a45d59fdace925fbd8"
+    },
+    {
+      "path": "public/reference/native-combat/flash-initial-target.json",
+      "sha256": "5681c3bd2ae80fb9d7df18295ac1e77c521219b26ec0a39c380c2c61ed3f52cb"
+    },
+    {
+      "path": "public/reference/native-combat/flash-lifecycle.json",
+      "sha256": "0607b34cee48523f592e2cfe8491ec03386748c0af856d9a9306e6d749eed797"
+    },
+    {
+      "path": "public/reference/native-combat/flash-optimized-search.json",
+      "sha256": "fb29f909fe0ba4226b67802bddd6fa2ea28c11edd3bb7d6379f393c49fe7071d"
+    },
+    {
+      "path": "public/reference/native-combat/flash-projection.json",
+      "sha256": "b2fc30692afde194e76c6813fb64713b0d68f3a2dde00b8658a3b22ef518feb2"
+    },
+    {
+      "path": "public/reference/native-combat/flash-source.json",
+      "sha256": "65c708ab19115ca5badd8dc69869549ef1310c2222b2c2f5e113663f9375699a"
+    }
+  ],
+  "helpers": [
+    {
+      "path": "src/native-flash-initial-target-profile.ts",
+      "sha256": "0b1582cf05d06d8fa9de0a5495378c4b2a324a694fdc0174af64cda47000bdd9"
+    },
+    {
+      "path": "src/native-flash-initial-target.ts",
+      "sha256": "3136b8ab96e8396fccad141ad8ce7522991d257cefa2572e627bc9a93ff9eaf7"
+    },
+    {
+      "path": "src/native-flash-optimized-search.ts",
+      "sha256": "cdc2d93b6536988f3ed62cf002d13694be0bfcb1362b441e1576dfb5310a712b"
+    }
+  ],
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2460,
+      "pass": 2460,
+      "fail": 0
+    },
+    "scope": "All repository tests;26 new Flash tests compare original native fixture outputs, exact source bytes and helper/probe behavior."
+  },
+  "originalHostEvidence": {
+    "cooldownCases": 56,
+    "directionPublicationCases": 12,
+    "typedDirectionGetterCases": 3,
+    "initialTargetPrefixes": 25,
+    "optimizedRadiusCases": 14,
+    "completeGeometrySearches": 5,
+    "projectionReturnSeams": 2,
+    "lifecycleBindCases": 2,
+    "lifecycleWrapperCases": 5,
+    "lifecycleDispatchCases": 2,
+    "durationCases": 7
+  },
+  "verificationImplementation": [
+    {
+      "path": "tests/native-flash-cooldown.test.mjs",
+      "sha256": "4bd87d9e8d7d423deaa6c2f5c02264a4d77ccf5760cbf7612ba3c306f3024b44"
+    },
+    {
+      "path": "tests/native-flash-direction.test.mjs",
+      "sha256": "7dd2365a6a87093263230d7ca5dd34826aa6a96eee5f2422ac74a7f4a35549f6"
+    },
+    {
+      "path": "tests/native-flash-initial-target.test.mjs",
+      "sha256": "68beb7bf40d7d68680f34a62764c0de65434648b602a5fef347a69133a3e91cc"
+    },
+    {
+      "path": "tests/native-flash-lifecycle.test.mjs",
+      "sha256": "70e5164aaa8fc901fdb3e0ba48156fe7cbb51e207c8b12b952b8c23620d1a1e5"
+    },
+    {
+      "path": "tests/native-flash-optimized-search.test.mjs",
+      "sha256": "cd466a872ea94b4f13d5bdc3b4dad203485ccb027b58abdec3b9f1cf754cbd20"
+    },
+    {
+      "path": "tests/native-flash-projection.test.mjs",
+      "sha256": "f918a11d0818dc3a3f05faeff70243269101b107b7f971814a9dae5809f459fd"
+    },
+    {
+      "path": "tests/native-flash-source.test.mjs",
+      "sha256": "8651f244dd0b2663e848b57a307e40a096ccc5dfac3672cf520829ab3526df26"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/verification/flash-source-1031/build.log",
+      "sha256": "7762282b6569f946f378025a97e9e361ca5ac2bbcb4ec6abd7722f4e9fe733c9"
+    },
+    {
+      "path": "docs/verification/flash-source-1031/pages-build.log",
+      "sha256": "b66f90b72a9375e7fce4481384b44e7d42da2398edc4e512237e813510268536"
+    },
+    {
+      "path": "docs/verification/flash-source-1031/pages-verification.json",
+      "sha256": "9210f19985a7ed0e25540a0f1ce767e88747c8501d8f350604d1693d1ba325e6"
+    },
+    {
+      "path": "docs/verification/flash-source-1031/tests.log",
+      "sha256": "e2fafa40c8d5318690f99aa95ff839272aeb116ad2423f5f530ca9392c2cfcc8"
+    }
+  ],
+  "builds": [
+    "npm run build",
+    "npm run build:pages",
+    "node scripts/verify-pages-build.mjs"
+  ],
+  "production": {
+    "integrationAdmitted": false,
+    "unchangedRecallSeal": {
+      "path": "public/reference/native-combat/recall-integration.json",
+      "sha256": "b331d2f2210faacf5d0742362e5fc39aac6f5b53f3eaa53b605aa8a57f5c9734"
+    },
+    "game": {
+      "path": "src/game.ts",
+      "sha256": "13a67efbae256bddbb4c1cfe2aa94eca89fa22da1e04ff56953ec1176513b11a"
+    },
+    "main": {
+      "path": "src/main.ts",
+      "sha256": "44a233dbed0d903d58900a1a990292c8dcc833e29ee018188473b09def252c35"
+    }
+  },
+  "limits": [
+    "No current Android device attached; retained source and offline host ARM execution only.",
+    "Native active Flash slot, command-to-context producer, full world-limit/height/Leave delivery and live cast result remain unproven.",
+    "Navigation outputs are search results, not final teleport positions. Navigation237f228 and world40fe138 are distinct predicates.",
+    "26 new tests do not certify26 completed gameplay behaviors or native rendering/audio parity.",
+    "Public site was not redeployed by this checkpoint."
+  ]
+}
