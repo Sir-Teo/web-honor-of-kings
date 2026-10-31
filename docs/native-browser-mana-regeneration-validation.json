@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-31",
+  "scope": "Configured ordinary Magic resource regeneration in Game; prepared rendered scene, not live native parity.",
+  "implementation": [
+    {
+      "path": "src/game.ts",
+      "sha256": "8a68d2520af1501b71422fe8a249ec5baeba723d597bee5cb484947c1d26b588"
+    },
+    {
+      "path": "src/native-mana-regeneration.ts",
+      "sha256": "ebe7578b2ce45e0fa46cb5e636dbff4334f31a57dd837798db5b988b7610fd5d"
+    },
+    {
+      "path": "src/browser-mana-regeneration-profile.ts",
+      "sha256": "1509964c579ae72349e7ae52f7f0a1608afb8f5c52273d7753b050e1470d2883"
+    },
+    {
+      "path": "public/reference/native-combat/mana-regeneration.json",
+      "sha256": "1a6502bd9db8deec4c798d3f21e37232b4d8d013f14670b8f30152e11af1c61b"
+    },
+    {
+      "path": "public/reference/native-combat/mana-regeneration-integration.json",
+      "sha256": "220992b5ce8ce358de1b39266813fe3ba80a49a618487bb43afaa5fe7ce59f59"
+    },
+    {
+      "path": "tools/extraction/build_native_mana_regeneration.py",
+      "sha256": "6e5083a0032952d0ce2b6aefa5d428865260d6501349c7048e3c9af453c4e491"
+    },
+    {
+      "path": "tools/reference/build_mana_regeneration_integration.py",
+      "sha256": "572f2864b0e641e856c4a6f9284c8a4564ca90bb55b85a2e41c1804dfb5c8d7c"
+    },
+    {
+      "path": "tests/native-mana-regeneration.test.mjs",
+      "sha256": "8ae2cd0dde22890d0529dac64789a23ca5a2ad335b65d2bfca6dde2c12fa690a"
+    },
+    {
+      "path": "tests/browser-mana-regeneration-game.test.mjs",
+      "sha256": "2a5b1589bc8a48671aa83ab18708ace4ce794e27d76b76b4493c982a1093d242"
+    },
+    {
+      "path": "tests/native-mana-regeneration-integration.test.mjs",
+      "sha256": "e03b66db0dd10b737c0efd8793879b6aa3363daf2c90bbdd2822186d7a3d0e0d"
+    }
+  ],
+  "browserArtifacts": [
+    {
+      "path": "docs/verification/mana-regeneration-1031/before.json",
+      "sha256": "7abeec10eb96de26095bfa17fe18cfc6ef37e33cd927a3e82e929733ae2fb6f4"
+    },
+    {
+      "path": "docs/verification/mana-regeneration-1031/browser-log.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "docs/verification/mana-regeneration-1031/first-packet.json",
+      "sha256": "b89b392a353edf7ccc7cf836fe8b92ae048b0e44e01dc912a1b2201e7b863644"
+    },
+    {
+      "path": "docs/verification/mana-regeneration-1031/initial.json",
+      "sha256": "1b8965e8497b1b81ca38e09ee5176018413d01dce23704926828ffe590d8e709"
+    },
+    {
+      "path": "docs/verification/mana-regeneration-1031/level-and-death.json",
+      "sha256": "6198b6ade9f16fc3671901bdea0b8e8a0267f58f81080dc3f945212bcc7ffccb"
+    },
+    {
+      "path": "docs/verification/mana-regeneration-1031/level-and-death.png",
+      "sha256": "7b026fd4e10c4a9ce2c4434a8d4c9d2810b8b6f987613a33f6801f2c583b0141"
+    },
+    {
+      "path": "docs/verification/mana-regeneration-1031/paused.json",
+      "sha256": "bd0bf474f2937ee248f59dfb10af2b3f5af37f79a95202018b4520f41a1bbda0"
+    },
+    {
+      "path": "docs/verification/mana-regeneration-1031/second-packet.json",
+      "sha256": "278ba28ceaa794f630971d2cc1e40edae0303f53cc7e3394da4c98f83d86e2e7"
+    },
+    {
+      "path": "docs/verification/mana-regeneration-1031/second-packet.png",
+      "sha256": "663fa3b472c25e9ae1bf45a2c9f7b749fca360cd0224f431bbb1b5030f12725b"
+    },
+    {
+      "path": "docs/verification/mana-regeneration-1031/skill-cost.json",
+      "sha256": "bd0bf474f2937ee248f59dfb10af2b3f5af37f79a95202018b4520f41a1bbda0"
+    }
+  ],
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2380,
+      "pass": 2380,
+      "fail": 0,
+      "skipped": 0
+    },
+    "fullLogSha256": "c2739208e0838569565134b8da572aedd04f37ef30b477ea582e03dc92b4cdc9"
+  },
+  "builds": [
+    "npm run build",
+    "npm run build:pages",
+    "node scripts/verify-pages-build.mjs"
+  ],
+  "browser": {
+    "url": "http://127.0.0.1:4175/dev-fixtures/mana-regeneration/",
+    "prepared": true,
+    "normalGamePhases": true,
+    "aiWavesCampsDisabled": true,
+    "fullyConfiguredHeroes": true,
+    "warningErrors": 0,
+    "observations": [
+      "First positive Actor pass gives 3 mana to both Magic heroes; NoEnergy Arthur gets none.",
+      "No second gain through 1056ms; 1122ms packet leaves 944ms countdown.",
+      "Angela S1 spends 40 mana without changing countdown.",
+      "Pause preserves full receipt; level15 gains 6 per packet while dead HouYi remains106."
+    ]
+  },
+  "limits": [
+    "Offline native source executions are not an observed active native mana sequence.",
+    "No complete native energy Forbid, death/respawn callbacks, setter hooks, gear/buff modifiers or fountain/Recovery reconstruction.",
+    "Integer current/maximum mana bridge and retained resource clock are explicit browser policies."
+  ]
+}

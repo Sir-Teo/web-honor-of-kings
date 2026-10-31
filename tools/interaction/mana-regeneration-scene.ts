@@ -1,0 +1,31 @@
+import {Game} from '../../src/game';
+import {NativeBattlefield} from '../../src/native-battlefield';
+import {sourceToSimulation} from '../../src/native-layout';
+const canvas=document.querySelector<HTMLCanvasElement>('#overlay')!,ctx=canvas.getContext('2d')!,controls=document.querySelector<HTMLElement>('#controls')!,status=document.querySelector<HTMLElement>('#status')!;
+const game=new Game('angela');
+type ViewUnit=ReturnType<Game['renderState']>['units'][number];type Unit={-readonly[P in keyof ViewUnit]:ViewUnit[P]};
+const fixture=game as unknown as {player:Unit;units:Unit[];camera:{x:number;y:number};createHero:(team:string,hero:string,lane:string,index:number)=>Unit;
+ waveScheduler:{update:()=>never[];nextBatchSeconds:number};jungleCamps:{advanceTo:()=>never[]};updateBot:()=>void;updatePlayer:()=>void};
+fixture.player.pos=sourceToSimulation({x:-20,z:-20});fixture.player.mana=100;
+fixture.units=[fixture.player];fixture.waveScheduler={update:()=>[],nextBatchSeconds:Infinity};fixture.jungleCamps.advanceTo=()=>[];fixture.updateBot=()=>{};fixture.updatePlayer=()=>{};
+const hou=fixture.createHero('blue','hou-yi','mid',1);hou.pos=sourceToSimulation({x:-18,z:-20});hou.mana=100;
+const arthur=fixture.createHero('blue','arthur','mid',2);arthur.pos=sourceToSimulation({x:-22,z:-20});arthur.mana=0;
+fixture.camera={...fixture.player.pos};
+const battlefield=new NativeBattlefield();canvas.before(battlefield.canvas);
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight;battlefield.resize(innerWidth,innerHeight);}resize();addEventListener('resize',resize);
+await battlefield.load(m=>status.textContent=m);status.textContent='Ready · normal Game mana recovery';document.querySelectorAll<HTMLButtonElement>('button').forEach(b=>b.disabled=false);game.setPaused(true);
+function advanceTo(ms:number){game.setPaused(false);while(Math.round(game.renderState().time*1000)<ms){game.updateNativeLogic(66);game.updateNativeActors(66);}game.setPaused(true);}
+for(const[id,ms]of[['before',1056],['pulse',1122],['later',5082]]as const)document.querySelector('#'+id)!.addEventListener('click',()=>advanceTo(ms));
+document.querySelector('#step')!.addEventListener('click',()=>advanceTo(Math.round(game.renderState().time*1000)+66));
+document.querySelector('#cast')!.addEventListener('click',()=>{game.setPaused(false);const accepted=game.castSkill(0);game.setPaused(true);status.textContent=`Angela S1 accepted: ${accepted}`;});
+document.querySelector('#paused')!.addEventListener('click',()=>{game.setPaused(true);game.updateNativeLogic(66);game.updateNativeActors(66);status.textContent='Attempted a logical update while paused';});
+document.querySelector('#dead')!.addEventListener('click',()=>{hou.dead=true;hou.respawn=999;status.textContent='Hou Yi marked dead in prepared scene';});
+document.querySelector('#level')!.addEventListener('click',()=>{fixture.player.level=15;status.textContent='Prepared Angela soul level 15';});
+document.querySelector('#reset')!.addEventListener('click',()=>location.reload());
+function frame(){const v=game.renderState();battlefield.render(ctx,v,0);
+ const receipt={logicalMs:Math.round(v.time*1000),frame:v.frame,playerMana:fixture.player.mana,playerMaximumMana:fixture.player.maxMana,
+   houYiMana:hou.mana,houYiDead:hou.dead,arthurMana:arthur.mana,manaRegeneration:v.manaRegeneration};
+ controls.dataset.receipt=JSON.stringify(receipt);
+ document.querySelector('#readout')!.textContent=`Time ${v.time.toFixed(3)}s · Angela ${fixture.player.mana}/${fixture.player.maxMana} · Hou Yi ${hou.mana}${hou.dead?' (dead)':''} · Arthur ${arthur.mana}`;
+ document.querySelector('#diagnostics')!.textContent=JSON.stringify(v.manaRegeneration,null,2);requestAnimationFrame(frame);
+}requestAnimationFrame(frame);

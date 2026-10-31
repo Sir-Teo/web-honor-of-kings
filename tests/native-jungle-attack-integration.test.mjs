@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile,mkdtemp,mkdir,readdir,symlink,writeFile,cp,rm,realpath} from 'node:fs/promises';
+import {gunzipSync} from 'node:zlib';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {assertImplementationSupersessions} from './helpers/integration-chain.mjs';
@@ -8,7 +11,11 @@ const path='public/reference/native-jungle-combat/jungle-attack-integration.json
 const raw=await readFile(path),p=JSON.parse(raw),sha=b=>createHash('sha256').update(b).digest('hex');
 const DIGEST='cd05b5f4a55fef165cfa6919ef9011e5ee2f09a69e41ef837a9139f7eaaa1a6d';
 const stage={proofPath:path,proofSha256:DIGEST},load=async path=>JSON.parse(await readFile(path));
-const check=async row=>assert.equal(sha(await readFile(row.path)),row.sha256,row.path);
+const manaStage={proofPath:'public/reference/native-combat/mana-regeneration-integration.json',proofSha256:'220992b5ce8ce358de1b39266813fe3ba80a49a618487bb43afaa5fe7ce59f59'};
+const mana=await load(manaStage.proofPath);
+const check=async row=>row.path==='src/game.ts'?
+ assertImplementationSupersessions({proofPath:path,proofSha256:DIGEST,collection:'implementation',row,stages:[manaStage]}):
+ assert.equal(sha(await readFile(row.path)),row.sha256,row.path);
 
 test('attack seal authenticates twelve source proofs, twenty helper/profile roles and nine profile edges',async()=>{
  assert.equal(sha(raw),DIGEST);assert.equal(p.dependencies.length,13);assert.equal(p.implementation.length,22);assert.equal(p.profileBindings.length,9);
@@ -35,7 +42,7 @@ test('Game and loader have exact explicit predecessors while all historical alia
  const loader=p.supersessions.find(r=>r.path==='src/native-jungle.ts');assert.deepEqual(loader.historical.map(r=>[r.proofPath,r.collection,r.role,r.sha256]),[
   ['public/reference/native-entities/jungle-alternate-integration.json','implementation','loader','b1edc88e2248bfa8f16471798163e21a64f669418411fcbf1b2cd67e324aa0d5'],
   ['public/reference/native-hud-overhead/monster-overhead-integration.json','historicalConsumersUnchanged','loader','b1edc88e2248bfa8f16471798163e21a64f669418411fcbf1b2cd67e324aa0d5']]);
- for(const chain of p.supersessions)for(const h of chain.historical){const old=await load(h.proofPath),row=old[h.collection].find(r=>r.path===chain.path);assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:[stage]}),chain.current);}
+ for(const chain of p.supersessions)for(const h of chain.historical){const old=await load(h.proofPath),row=old[h.collection].find(r=>r.path===chain.path),isGame=chain.path==='src/game.ts';assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:isGame?[stage,manaStage]:[stage]}),isGame?mana.implementation.find(r=>r.role==='game'):chain.current);}
  const gold=await load(p.dependencies[0].path);assert.deepEqual(p.preservedHistoricalBindings,gold.preservedHistoricalBindings);assert.equal(p.preservedHistoricalBindings.length,29);
  for(const b of p.preservedHistoricalBindings){await check({path:b.proofPath,sha256:b.proofSha256});assert.deepEqual((await load(b.proofPath))[b.collection].filter(r=>r.path===b.historical.path),[b.historical]);
   if(b.terminal.path==='src/native-jungle.ts')assert.deepEqual(await assertImplementationSupersessions({proofPath:b.proofPath,proofSha256:b.proofSha256,collection:b.collection,row:b.historical,stages:[stage]}),loader.current);else await check(b.terminal);
@@ -65,5 +72,22 @@ test('frozen generator regenerates the same seal and refuses an absent productio
  for(const row of p.implementation.filter(r=>!['game','loader'].includes(r.role)))args.push('--helper',`${row.role}=${row.path}`,'--helper-sha256',`${row.role}=${row.sha256}`);
  for(const row of p.profileBindings)args.push('--profile-binding',`${p.implementation.find(r=>r.path===row.path).role}=${row.constant}`);
  const rejected=spawnSync('python3',args.filter(r=>r!=='--source-frozen'),{encoding:'utf8'});assert.notEqual(rejected.status,0);assert.match(rejected.stderr,/Explicit parent production source freeze is required/);
- const replay=spawnSync('python3',args,{encoding:'utf8'});assert.equal(replay.status,0,replay.stderr);assert.equal(JSON.parse(replay.stdout).sha256,DIGEST);assert.equal(sha(await readFile(path)),DIGEST);
+ // Replay the immutable old generator against its actual historical Game
+ // bytes in an isolated source tree. All other inputs remain hash checked by
+ // that generator. This works in shallow CI clones without Git history.
+ const snapshot=await realpath(await mkdtemp(join(tmpdir(),'hok-jungle-attack-history-')));
+ try{
+  const historical=gunzipSync(await readFile(mana.historicalSourceSnapshot.path));
+  assert.equal(sha(historical),p.implementation.find(r=>r.role==='game').sha256);
+  for(const name of ['public','docs','tests','test-fixtures'])await symlink(join(process.cwd(),name),join(snapshot,name));
+  await cp('tools',join(snapshot,'tools'),{recursive:true});await mkdir(join(snapshot,'src'));
+  for(const name of await readdir('src'))if(name!=='game.ts')await symlink(join(process.cwd(),'src',name),join(snapshot,'src',name));
+  await writeFile(join(snapshot,'src/game.ts'),historical);
+  // Some frozen proof rows retain the original Mac's absolute repository
+  // path. Relocate only that prefix; every file digest and frozen assertion
+  // still runs in the unmodified historical generator.
+  const runner="import runpy,sys; from pathlib import Path; n=runpy.run_path(sys.argv[1]); sys.argv=sys.argv[1:]; g=n['main'].__globals__; original=g['relative']; g['relative']=lambda p: str(p)[len('/Users/teodev/Developer/web-honor-of-kings/'):] if str(p).startswith('/Users/teodev/Developer/web-honor-of-kings/') else original(p); n['main']()";
+  const replay=spawnSync('python3',['-c',runner,join(snapshot,args[0]),...args.slice(1)],{encoding:'utf8'});
+  assert.equal(replay.status,0,replay.stderr);assert.equal(JSON.parse(replay.stdout).sha256,DIGEST);assert.equal(sha(await readFile(path)),DIGEST);
+ }finally{await rm(snapshot,{recursive:true,force:true});}
 });

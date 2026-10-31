@@ -22,6 +22,8 @@ import {nativeArthurUltimateRequestKindPrepared,nativeArthurUltimateOrdinaryTarg
 import {nativeArthurUltimateConfiguredSphereTargetRadiusPrepared} from './native-arthur-ultimate-target-radius';
 import {nativeHeroRegenerationPulse,nativeHeroRegenerationProperty16Prepared,nativeHeroRegenerationHPCommitPrepared} from './native-hero-regeneration';
 import {BROWSER_HERO_REGENERATION_PROFILE} from './browser-hero-regeneration-profile';
+import {nativeManaRegenerationStep,nativeManaRegenerationProperty32Prepared} from './native-mana-regeneration';
+import {BROWSER_MANA_REGENERATION_PROFILE} from './browser-mana-regeneration-profile';
 import {NATIVE_JUNGLE_CONFIGURED_ACTORS,NATIVE_JUNGLE_TARGET_INPUTS} from './native-jungle-configured-registry';
 import {nativeJungleConfiguredSpherePrepared,nativeJungleConfiguredStatsPrepared,type NativeConfiguredJungleKey} from './native-jungle-configured';
 import {nativeJungleCategoryForKey} from './native-jungle-hou-yi-16930-eligibility';
@@ -356,6 +358,8 @@ export class Game {
   private arthurKnockupRequests=new WeakMap<Unit,{actionId:number;unavailableReported:boolean}>();
   private heroRegeneration=new WeakMap<Unit,{accumulatorMs:number}>();
   private heroRegenerationDiagnostics={requests:0,appliedHealth:0,integerBridgeLoss:0,deadUpdates:0};
+  private manaRegeneration=new WeakMap<Unit,{remainingMs:number}>();
+  private manaRegenerationDiagnostics={requests:0,appliedMana:0,integerBridgeLoss:0,deadUpdates:0};
   private houYiUltimateClockPolicy=nativeHouYi16930ObservedClockPolicy({useFrozenPatchedPracticeProfile:true});
   private houYiUltimate=new BrowserHouYi16930Runtime({effectiveDistanceRaw:400000,effectiveVelocityRaw:17500,
     actualFullLayout0MoveType2:true,unchangedConstructorDirectionSwitches:true,sourceForwardResolvedAtEntry:true,
@@ -3371,6 +3375,30 @@ export class Game {
     host.flushAuxiliaryStops();this.houYiUltimateControls.delete(unit);this.houYiUltimateSlows.delete(unit);this.houYiUltimateVision.delete(unit);
   }
 
+  private advanceManaRegeneration(unit:Unit,actorDeltaMs:number){
+    if(unit.kind!=='hero'||!unit.heroId)return;
+    const profile=BROWSER_MANA_REGENERATION_PROFILE;
+    const row=profile.rows[getHero(unit.heroId).officialId as 142|166|169];
+    if(row.energyType!==0)return; // Configured NoEnergy has no Magic recovery.
+    const previous=this.manaRegeneration.get(unit)??{remainingMs:profile.initialRemainingMs};
+    const amount=nativeManaRegenerationProperty32Prepared({baseRaw:row.baseRaw,growthRaw:row.growthRaw,soulLevel:unit.level},true);
+    // Ordinary configured Magic, neutral Property32 modifiers and no energy
+    // recovery Forbid contribution. Complete AGE/controller bindings remain
+    // separate; generic stun/silence do not stand in for that native counter.
+    const pulse=nativeManaRegenerationStep({remainingMs:previous.remainingMs,actorDeltaMs,intervalMs:profile.intervalMs,
+      controlState:unit.dead?1:4,forbidRecoveryCount:0,currentMana:Math.trunc(unit.mana),property32:amount},true);
+    this.manaRegeneration.set(unit,{remainingMs:pulse.remainingMs});
+    if(unit.dead)this.manaRegenerationDiagnostics.deadUpdates++;
+    if(!pulse.request)return;
+    // Existing fountain/Recovery paths can still produce fractions. The
+    // admitted ordinary setter bridge samples integer current/maximum mana.
+    const mana=Math.min(Math.trunc(unit.maxMana),Math.max(0,pulse.request.desiredMana));
+    this.manaRegenerationDiagnostics.requests++;
+    this.manaRegenerationDiagnostics.appliedMana+=Math.max(0,mana-unit.mana);
+    this.manaRegenerationDiagnostics.integerBridgeLoss+=Math.max(0,unit.mana-mana);
+    unit.mana=mana;
+  }
+
   private advanceActors(dt:number,waveDelta:number,sourcePhases:boolean){
     for (const unit of this.units) {
       const structureCfg=this.structureSourceConfig(unit);
@@ -3421,6 +3449,7 @@ export class Game {
 
       unit.cooldowns = unit.cooldowns.map((cooldown) => Math.max(0, cooldown - dt));
       this.advanceHeroRegeneration(unit,waveDelta);
+      this.advanceManaRegeneration(unit,waveDelta);
       if (unit.dead) {
         unit.corpseRemaining = Math.max(0, unit.corpseRemaining - dt);
         if (unit.kind === 'hero') {
@@ -3437,7 +3466,8 @@ export class Game {
       }
       if (unit.kind === 'hero') {
         const atBase = distance(unit.pos, unit.spawn) < 180;
-        unit.mana = Math.min(unit.maxMana, unit.mana + (atBase ? unit.maxMana * 0.2 : 9 + unit.level) * dt);
+        // Fountain mana remains an independent provisional browser effect.
+        if(atBase)unit.mana=Math.min(unit.maxMana,unit.mana+unit.maxMana*.2*dt);
         // Fountain healing remains a separate provisional browser effect.
         // Ordinary Property16 regeneration above keeps ticking at base too.
         if(atBase)unit.hp = Math.min(unit.maxHp, unit.hp + unit.maxHp * 0.15 * dt);
@@ -3504,6 +3534,11 @@ export class Game {
       arthurSelf:this.arthurSelf.get(this.player)?.presentation()??null,
       heroRegeneration:{...this.heroRegenerationDiagnostics,playerAccumulatorMs:this.heroRegeneration.get(this.player)?.accumulatorMs??0,
         flat58Policy:0 as const,initialAccumulatorPolicy:0 as const,integerHPBridge:'truncate-into-native-setter' as const},
+      manaRegeneration:{...this.manaRegenerationDiagnostics,playerRemainingMs:this.manaRegeneration.get(this.player)?.remainingMs??null,
+        profile:'configured-Magic-function3-neutral-modifiers' as const,intervalMs:BROWSER_MANA_REGENERATION_PROFILE.intervalMs,
+        initialRemainingMs:BROWSER_MANA_REGENERATION_PROFILE.initialRemainingMs,forbidRecoveryCountPolicy:0 as const,
+        lifecyclePolicy:'retain-resource-clock-through-death-and-respawn' as const,
+        integerManaBridge:'truncate-current-and-maximum-into-ordinary-clamp' as const,nativeSetterHooksComplete:false as const},
       houYiUltimate:{...this.houYiUltimateDiagnostics,...this.houYiUltimate.presentation(),snapshots:this.houYiUltimate.snapshots(),
         candidateSubset:'known-heroes-configured-lane-and-jungle',
         configuredJungleKeys:this.units.filter(u=>u.kind==='monster'&&u.nativeJungleKey).map(u=>({id:u.id,key:u.nativeJungleKey})),
