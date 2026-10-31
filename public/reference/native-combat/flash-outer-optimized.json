@@ -1,0 +1,918 @@
+{
+  "schemaVersion": 1,
+  "helper": {
+    "path": "src/native-flash-outer-optimized.ts",
+    "sha256": "360f7a5271fa087f9a96f5257f1619b4827171d68398bff89ea10834acbe1f28"
+  },
+  "scope": "Whole original2388cfc with real retained five-map point/search/ground and actual selected original-displacement fallback; before41017d0 or physical commit.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/flash-optimized-search.json",
+      "sha256": "fb29f909fe0ba4226b67802bddd6fa2ea28c11edd3bb7d6379f393c49fe7071d"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-five-map-core.json",
+      "sha256": "f5f8fb3f10f28c3c07e4d91b58da58e2844e535648f9b096a04a0af915643947"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-five-map-ground.json",
+      "sha256": "7b9098c8ae2e5a47eca020e72706b9ec6d0ee41158ce7791a4565845bedc8200"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-prepared-ground.json",
+      "sha256": "735806bb25eb2d91d63b0c5793d15a900369a5e6e18cc49163bcdbf4716202f1"
+    }
+  ],
+  "code": [
+    {
+      "name": "whole optimized outer wrapper",
+      "rva": "0x2388cfc",
+      "length": 852,
+      "bytesHex": "ffc302d1fe6707a9f85f08a9f65709a9f44f0aa9080040f9f803062af603052af30300aaf903042af40303aaf70302aa092940b9f50301aae9000034082540f9095140b9c9000034091940f9290540790400001408c1009105000014e9031faa080940f90a03805228210a9b080140f9001540f9400100b4090c40b90a3140b93f010a6bc1000054090040f901b140b9285540f900013fd60200001400b140b9e8324039e05b00b9a93240391f01096b61000054aa36403905000014ea3640390a020034aa364039ca010034ab324029edbe4029ae0a40b93f010071f00240b90801891aa9010c0be1010e0b00020b0b011d60b3411d58b3207d60b30600001448430190e00317aae10315aa08bd47f900013fd648310190092080526a360190e2031f2a081d40f9e08704a9ff6b00b94a8545f9e9db0079e1230191080140f9e00313aa090940b9080140f9e96b00b9e83300f940013fd64003003668360190e1230191e2630191e00313aae30314aa083546f900013fd6e95341396a0240f9e8574139eb2740f9e9b30139ec5340b94d2940b9e8b70139e95b40b9eb3300f9ec6b00b98d0600344a2540f94b5140b92b0900344b1940f96b05407947000014ff1301395901003668360190e1230191e3130191e00313aae20317aae403162a08d145f9e5031f2a090000146836019005030012e1230191e3130191e00313aae20317aa08d945f9e403162a00013fd628fc60d329fc68d3ea134139e03300f9e16b00b9e8b30139e9b701398a02003468360190e1830191e2630191e00313aae30314aa083546f900013fd6690240f9e85b40b92a2940b92a050034292540f92a5140b90a0500342a1940f94a054079260000144ac100911b00001468360190224f019042c00f91e00313aae10315aae3031f2a09e545f9e8230091e4031f2a20013fd6e9f34039e82b4079ea0740f989020039eb1340b9e9f74039e8db0079680240f9ea3300f9eb6b00b9098103391a000014eb031faa4a0940f90c0380526a290c9b4a0140f94ab540b94101090bc8010034e16700b91000001429c1009105000014ea031faa290940f90b03805249250b9b290140f9eab7413929b540b92101080b8afeff35284301f0e0830191088d47f900013fd6e00746a9f44f4aa9f65749a9f85f48a9fe6747a9ffc30291c0035fd6",
+      "sha256": "fa62c616740e0dc878c3b95dc2350d5edd83715c1d0fbc988150f26eed6cda89",
+      "instructions": [
+        "2388cfc: sub sp, sp, #0xb0",
+        "2388d00: stp x30, x25, [sp, #0x70]",
+        "2388d04: stp x24, x23, [sp, #0x80]",
+        "2388d08: stp x22, x21, [sp, #0x90]",
+        "2388d0c: stp x20, x19, [sp, #0xa0]",
+        "2388d10: ldr x8, [x0]",
+        "2388d14: mov w24, w6",
+        "2388d18: mov w22, w5",
+        "2388d1c: mov x19, x0",
+        "2388d20: mov w25, w4",
+        "2388d24: mov x20, x3",
+        "2388d28: mov x23, x2",
+        "2388d2c: ldr w9, [x8, #0x28]",
+        "2388d30: mov x21, x1",
+        "2388d34: cbz w9, #0x2388d50",
+        "2388d38: ldr x8, [x8, #0x48]",
+        "2388d3c: ldr w9, [x8, #0x50]",
+        "2388d40: cbz w9, #0x2388d58",
+        "2388d44: ldr x9, [x8, #0x30]",
+        "2388d48: ldrh w9, [x9, #2]",
+        "2388d4c: b #0x2388d5c",
+        "2388d50: add x8, x8, #0x30",
+        "2388d54: b #0x2388d68",
+        "2388d58: mov x9, xzr",
+        "2388d5c: ldr x8, [x8, #0x10]",
+        "2388d60: mov w10, #0x18",
+        "2388d64: madd x8, x9, x10, x8",
+        "2388d68: ldr x8, [x8]",
+        "2388d6c: ldr x0, [x8, #0x28]",
+        "2388d70: cbz x0, #0x2388d98",
+        "2388d74: ldr w9, [x0, #0xc]",
+        "2388d78: ldr w10, [x8, #0x30]",
+        "2388d7c: cmp w9, w10",
+        "2388d80: b.ne #0x2388d98",
+        "2388d84: ldr x9, [x0]",
+        "2388d88: ldr w1, [x8, #0xb0]",
+        "2388d8c: ldr x8, [x9, #0xa8]",
+        "2388d90: blr x8",
+        "2388d94: b #0x2388d9c",
+        "2388d98: ldr w0, [x8, #0xb0]",
+        "2388d9c: ldrb w8, [x23, #0xc]",
+        "2388da0: str w0, [sp, #0x58]",
+        "2388da4: ldrb w9, [x21, #0xc]",
+        "2388da8: cmp w8, w9",
+        "2388dac: b.ne #0x2388db8",
+        "2388db0: ldrb w10, [x21, #0xd]",
+        "2388db4: b #0x2388dc8",
+        "2388db8: ldrb w10, [x23, #0xd]",
+        "2388dbc: cbz w10, #0x2388dfc",
+        "2388dc0: ldrb w10, [x21, #0xd]",
+        "2388dc4: cbz w10, #0x2388dfc",
+        "2388dc8: ldp w11, w12, [x21]",
+        "2388dcc: ldp w13, w15, [x23, #4]",
+        "2388dd0: ldr w14, [x21, #8]",
+        "2388dd4: cmp w9, #0",
+        "2388dd8: ldr w16, [x23]",
+        "2388ddc: csel w8, w8, w9, eq",
+        "2388de0: add w9, w13, w12",
+        "2388de4: add w1, w15, w14",
+        "2388de8: add w0, w16, w11",
+        "2388dec: bfi x1, x8, #0x20, #8",
+        "2388df0: bfi x1, x10, #0x28, #8",
+        "2388df4: bfi x0, x9, #0x20, #0x20",
+        "2388df8: b #0x2388e10",
+        "2388dfc: adrp x8, #0x4bf0000",
+        "2388e00: mov x0, x23",
+        "2388e04: mov x1, x21",
+        "2388e08: ldr x8, [x8, #0xf78]",
+        "2388e0c: blr x8",
+        "2388e10: adrp x8, #0x49b0000",
+        "2388e14: mov w9, #0x100",
+        "2388e18: adrp x10, #0x4a54000",
+        "2388e1c: mov w2, wzr",
+        "2388e20: ldr x8, [x8, #0x38]",
+        "2388e24: stp x0, x1, [sp, #0x48]",
+        "2388e28: str wzr, [sp, #0x68]",
+        "2388e2c: ldr x10, [x10, #0xb08]",
+        "2388e30: strh w9, [sp, #0x6c]",
+        "2388e34: add x1, sp, #0x48",
+        "2388e38: ldr x8, [x8]",
+        "2388e3c: mov x0, x19",
+        "2388e40: ldr w9, [x8, #8]",
+        "2388e44: ldr x8, [x8]",
+        "2388e48: str w9, [sp, #0x68]",
+        "2388e4c: str x8, [sp, #0x60]",
+        "2388e50: blr x10",
+        "2388e54: tbz w0, #0, #0x2388ebc",
+        "2388e58: adrp x8, #0x4a54000",
+        "2388e5c: add x1, sp, #0x48",
+        "2388e60: add x2, sp, #0x58",
+        "2388e64: mov x0, x19",
+        "2388e68: mov x3, x20",
+        "2388e6c: ldr x8, [x8, #0xc68]",
+        "2388e70: blr x8",
+        "2388e74: ldrb w9, [sp, #0x54]",
+        "2388e78: ldr x10, [x19]",
+        "2388e7c: ldrb w8, [sp, #0x55]",
+        "2388e80: ldr x11, [sp, #0x48]",
+        "2388e84: strb w9, [sp, #0x6c]",
+        "2388e88: ldr w12, [sp, #0x50]",
+        "2388e8c: ldr w13, [x10, #0x28]",
+        "2388e90: strb w8, [sp, #0x6d]",
+        "2388e94: ldr w9, [sp, #0x58]",
+        "2388e98: str x11, [sp, #0x60]",
+        "2388e9c: str w12, [sp, #0x68]",
+        "2388ea0: cbz w13, #0x2388f70",
+        "2388ea4: ldr x10, [x10, #0x48]",
+        "2388ea8: ldr w11, [x10, #0x50]",
+        "2388eac: cbz w11, #0x2388fd0",
+        "2388eb0: ldr x11, [x10, #0x30]",
+        "2388eb4: ldrh w11, [x11, #2]",
+        "2388eb8: b #0x2388fd4",
+        "2388ebc: strb wzr, [sp, #0x44]",
+        "2388ec0: tbz w25, #0, #0x2388ee8",
+        "2388ec4: adrp x8, #0x4a54000",
+        "2388ec8: add x1, sp, #0x48",
+        "2388ecc: add x3, sp, #0x44",
+        "2388ed0: mov x0, x19",
+        "2388ed4: mov x2, x23",
+        "2388ed8: mov w4, w22",
+        "2388edc: ldr x8, [x8, #0xba0]",
+        "2388ee0: mov w5, wzr",
+        "2388ee4: b #0x2388f08",
+        "2388ee8: adrp x8, #0x4a54000",
+        "2388eec: and w5, w24, #1",
+        "2388ef0: add x1, sp, #0x48",
+        "2388ef4: add x3, sp, #0x44",
+        "2388ef8: mov x0, x19",
+        "2388efc: mov x2, x23",
+        "2388f00: ldr x8, [x8, #0xbb0]",
+        "2388f04: mov w4, w22",
+        "2388f08: blr x8",
+        "2388f0c: lsr x8, x1, #0x20",
+        "2388f10: lsr x9, x1, #0x28",
+        "2388f14: ldrb w10, [sp, #0x44]",
+        "2388f18: str x0, [sp, #0x60]",
+        "2388f1c: str w1, [sp, #0x68]",
+        "2388f20: strb w8, [sp, #0x6c]",
+        "2388f24: strb w9, [sp, #0x6d]",
+        "2388f28: cbz w10, #0x2388f78",
+        "2388f2c: adrp x8, #0x4a54000",
+        "2388f30: add x1, sp, #0x60",
+        "2388f34: add x2, sp, #0x58",
+        "2388f38: mov x0, x19",
+        "2388f3c: mov x3, x20",
+        "2388f40: ldr x8, [x8, #0xc68]",
+        "2388f44: blr x8",
+        "2388f48: ldr x9, [x19]",
+        "2388f4c: ldr w8, [sp, #0x58]",
+        "2388f50: ldr w10, [x9, #0x28]",
+        "2388f54: cbz w10, #0x2388ff8",
+        "2388f58: ldr x9, [x9, #0x48]",
+        "2388f5c: ldr w10, [x9, #0x50]",
+        "2388f60: cbz w10, #0x2389000",
+        "2388f64: ldr x10, [x9, #0x30]",
+        "2388f68: ldrh w10, [x10, #2]",
+        "2388f6c: b #0x2389004",
+        "2388f70: add x10, x10, #0x30",
+        "2388f74: b #0x2388fe0",
+        "2388f78: adrp x8, #0x4a54000",
+        "2388f7c: adrp x2, #0x4d6c000",
+        "2388f80: add x2, x2, #0x3f0",
+        "2388f84: mov x0, x19",
+        "2388f88: mov x1, x21",
+        "2388f8c: mov w3, wzr",
+        "2388f90: ldr x9, [x8, #0xbc8]",
+        "2388f94: add x8, sp, #8",
+        "2388f98: mov w4, wzr",
+        "2388f9c: blr x9",
+        "2388fa0: ldrb w9, [sp, #0x3c]",
+        "2388fa4: ldrh w8, [sp, #0x14]",
+        "2388fa8: ldr x10, [sp, #8]",
+        "2388fac: strb w9, [x20]",
+        "2388fb0: ldr w11, [sp, #0x10]",
+        "2388fb4: ldrb w9, [sp, #0x3d]",
+        "2388fb8: strh w8, [sp, #0x6c]",
+        "2388fbc: ldr x8, [x19]",
+        "2388fc0: str x10, [sp, #0x60]",
+        "2388fc4: str w11, [sp, #0x68]",
+        "2388fc8: strb w9, [x8, #0xe0]",
+        "2388fcc: b #0x2389034",
+        "2388fd0: mov x11, xzr",
+        "2388fd4: ldr x10, [x10, #0x10]",
+        "2388fd8: mov w12, #0x18",
+        "2388fdc: madd x10, x11, x12, x10",
+        "2388fe0: ldr x10, [x10]",
+        "2388fe4: ldr w10, [x10, #0xb4]",
+        "2388fe8: add w1, w10, w9",
+        "2388fec: cbz w8, #0x2389024",
+        "2388ff0: str w1, [sp, #0x64]",
+        "2388ff4: b #0x2389034",
+        "2388ff8: add x9, x9, #0x30",
+        "2388ffc: b #0x2389010",
+        "2389000: mov x10, xzr",
+        "2389004: ldr x9, [x9, #0x10]",
+        "2389008: mov w11, #0x18",
+        "238900c: madd x9, x10, x11, x9",
+        "2389010: ldr x9, [x9]",
+        "2389014: ldrb w10, [sp, #0x6d]",
+        "2389018: ldr w9, [x9, #0xb4]",
+        "238901c: add w1, w9, w8",
+        "2389020: cbnz w10, #0x2388ff0",
+        "2389024: adrp x8, #0x4bf0000",
+        "2389028: add x0, sp, #0x60",
+        "238902c: ldr x8, [x8, #0xf18]",
+        "2389030: blr x8",
+        "2389034: ldp x0, x1, [sp, #0x60]",
+        "2389038: ldp x20, x19, [sp, #0xa0]",
+        "238903c: ldp x22, x21, [sp, #0x90]",
+        "2389040: ldp x24, x23, [sp, #0x80]",
+        "2389044: ldp x30, x25, [sp, #0x70]",
+        "2389048: add sp, sp, #0xb0",
+        "238904c: ret "
+      ]
+    },
+    {
+      "name": "whole entity ground callback",
+      "rva": "0x2385b30",
+      "length": 404,
+      "bytesHex": "ff4301d1fe0b00f9f85f02a9f65703a9f44f04a9f30303aaf40302aaf50301aa28344039f60300aa68000034a00640b905000014484301f0e00315aa089547f900013fd6f73501d0800200b9e84645f900013fd6b83d01d008c346f900013fd6080040f9a80800b4080d40b9090840b91f01096b21080054c80240f9e80700b4080d40b9c90a40b91f01096b61070054e84645f900013fd608c346f900013fd6283d01f0000040f9e10316aa084146f900013fd6170040f9170600b4e80e40b9090840b91f01096b81050054a83e01d0c00240f9ff0300f9ff0b00b9089141f9ff0f00f916e041b900013fd6283d01f0e503002ae1630091e3030091e00317aae20315aa084d43f9e403162ae6031f2a00013fd6f70f40f9b70200b4683601f0e1030091e2630091f50300aa086146f900013fd6a8410190f603002aa00240f9089542f900013fd6000040f9e103162a080040f9085540f900013fd6800200b9a80240f908e1473968020039ff0200f1e0079f1a02000014e0031f2af44f44a9f65743a9f85f42a9fe0b40f9ff430191c0035fd6",
+      "sha256": "b9648b6efcb9bf9364f04b3a880dcedf3130a6eeee5bb5bb3a0bd63759ad7178",
+      "instructions": [
+        "2385b30: sub sp, sp, #0x50",
+        "2385b34: str x30, [sp, #0x10]",
+        "2385b38: stp x24, x23, [sp, #0x20]",
+        "2385b3c: stp x22, x21, [sp, #0x30]",
+        "2385b40: stp x20, x19, [sp, #0x40]",
+        "2385b44: mov x19, x3",
+        "2385b48: mov x20, x2",
+        "2385b4c: mov x21, x1",
+        "2385b50: ldrb w8, [x1, #0xd]",
+        "2385b54: mov x22, x0",
+        "2385b58: cbz w8, #0x2385b64",
+        "2385b5c: ldr w0, [x21, #4]",
+        "2385b60: b #0x2385b74",
+        "2385b64: adrp x8, #0x4bf0000",
+        "2385b68: mov x0, x21",
+        "2385b6c: ldr x8, [x8, #0xf28]",
+        "2385b70: blr x8",
+        "2385b74: adrp x23, #0x4a43000",
+        "2385b78: str w0, [x20]",
+        "2385b7c: ldr x8, [x23, #0xa88]",
+        "2385b80: blr x8",
+        "2385b84: adrp x24, #0x4b3b000",
+        "2385b88: ldr x8, [x24, #0xd80]",
+        "2385b8c: blr x8",
+        "2385b90: ldr x8, [x0]",
+        "2385b94: cbz x8, #0x2385ca8",
+        "2385b98: ldr w8, [x8, #0xc]",
+        "2385b9c: ldr w9, [x0, #8]",
+        "2385ba0: cmp w8, w9",
+        "2385ba4: b.ne #0x2385ca8",
+        "2385ba8: ldr x8, [x22]",
+        "2385bac: cbz x8, #0x2385ca8",
+        "2385bb0: ldr w8, [x8, #0xc]",
+        "2385bb4: ldr w9, [x22, #8]",
+        "2385bb8: cmp w8, w9",
+        "2385bbc: b.ne #0x2385ca8",
+        "2385bc0: ldr x8, [x23, #0xa88]",
+        "2385bc4: blr x8",
+        "2385bc8: ldr x8, [x24, #0xd80]",
+        "2385bcc: blr x8",
+        "2385bd0: adrp x8, #0x4b2c000",
+        "2385bd4: ldr x0, [x0]",
+        "2385bd8: mov x1, x22",
+        "2385bdc: ldr x8, [x8, #0xc80]",
+        "2385be0: blr x8",
+        "2385be4: ldr x23, [x0]",
+        "2385be8: cbz x23, #0x2385ca8",
+        "2385bec: ldr w8, [x23, #0xc]",
+        "2385bf0: ldr w9, [x0, #8]",
+        "2385bf4: cmp w8, w9",
+        "2385bf8: b.ne #0x2385ca8",
+        "2385bfc: adrp x8, #0x4b5b000",
+        "2385c00: ldr x0, [x22]",
+        "2385c04: str xzr, [sp]",
+        "2385c08: str wzr, [sp, #8]",
+        "2385c0c: ldr x8, [x8, #0x320]",
+        "2385c10: str xzr, [sp, #0x18]",
+        "2385c14: ldr w22, [x0, #0x1e0]",
+        "2385c18: blr x8",
+        "2385c1c: adrp x8, #0x4b2c000",
+        "2385c20: mov w5, w0",
+        "2385c24: add x1, sp, #0x18",
+        "2385c28: mov x3, sp",
+        "2385c2c: mov x0, x23",
+        "2385c30: mov x2, x21",
+        "2385c34: ldr x8, [x8, #0x698]",
+        "2385c38: mov w4, w22",
+        "2385c3c: mov w6, wzr",
+        "2385c40: blr x8",
+        "2385c44: ldr x23, [sp, #0x18]",
+        "2385c48: cbz x23, #0x2385c9c",
+        "2385c4c: adrp x8, #0x4a54000",
+        "2385c50: mov x1, sp",
+        "2385c54: add x2, sp, #0x18",
+        "2385c58: mov x21, x0",
+        "2385c5c: ldr x8, [x8, #0xcc0]",
+        "2385c60: blr x8",
+        "2385c64: adrp x8, #0x4bb9000",
+        "2385c68: mov w22, w0",
+        "2385c6c: ldr x0, [x21]",
+        "2385c70: ldr x8, [x8, #0x528]",
+        "2385c74: blr x8",
+        "2385c78: ldr x0, [x0]",
+        "2385c7c: mov w1, w22",
+        "2385c80: ldr x8, [x0]",
+        "2385c84: ldr x8, [x8, #0xa8]",
+        "2385c88: blr x8",
+        "2385c8c: str w0, [x20]",
+        "2385c90: ldr x8, [x21]",
+        "2385c94: ldrb w8, [x8, #0x1f8]",
+        "2385c98: strb w8, [x19]",
+        "2385c9c: cmp x23, #0",
+        "2385ca0: cset w0, ne",
+        "2385ca4: b #0x2385cac",
+        "2385ca8: mov w0, wzr",
+        "2385cac: ldp x20, x19, [sp, #0x40]",
+        "2385cb0: ldp x22, x21, [sp, #0x30]",
+        "2385cb4: ldp x24, x23, [sp, #0x20]",
+        "2385cb8: ldr x30, [sp, #0x10]",
+        "2385cbc: add sp, sp, #0x50",
+        "2385cc0: ret "
+      ]
+    },
+    {
+      "name": "fallback current transform wrapper",
+      "rva": "0x2383444",
+      "length": 168,
+      "bytesHex": "fe0f1cf8f85f01a9f65702a9f44f03a9090040f9f603042af703032af40300aaf30302aaf50301aa2a2940b9f80308aaea000034282540f9095140b9c9000034091940f9290540790400001428c1009105000014e9031faa080940f90a03805228210a9b693e01f0000140f928fd41f900013fd6883601b0e4020012c5020012e10314aae20315aae30313aa06e945f9e80318aaf44f43a9f65742a9f85f41a9fe0744f8c0001fd6",
+      "sha256": "f1dc647027777e1e769f2dcd1a4559c388b8a3efe8723c37eabd2f9a13d42825",
+      "instructions": [
+        "2383444: str x30, [sp, #-0x40]!",
+        "2383448: stp x24, x23, [sp, #0x10]",
+        "238344c: stp x22, x21, [sp, #0x20]",
+        "2383450: stp x20, x19, [sp, #0x30]",
+        "2383454: ldr x9, [x0]",
+        "2383458: mov w22, w4",
+        "238345c: mov w23, w3",
+        "2383460: mov x20, x0",
+        "2383464: mov x19, x2",
+        "2383468: mov x21, x1",
+        "238346c: ldr w10, [x9, #0x28]",
+        "2383470: mov x24, x8",
+        "2383474: cbz w10, #0x2383490",
+        "2383478: ldr x8, [x9, #0x48]",
+        "238347c: ldr w9, [x8, #0x50]",
+        "2383480: cbz w9, #0x2383498",
+        "2383484: ldr x9, [x8, #0x30]",
+        "2383488: ldrh w9, [x9, #2]",
+        "238348c: b #0x238349c",
+        "2383490: add x8, x9, #0x30",
+        "2383494: b #0x23834a8",
+        "2383498: mov x9, xzr",
+        "238349c: ldr x8, [x8, #0x10]",
+        "23834a0: mov w10, #0x18",
+        "23834a4: madd x8, x9, x10, x8",
+        "23834a8: adrp x9, #0x4b52000",
+        "23834ac: ldr x0, [x8]",
+        "23834b0: ldr x8, [x9, #0x3f8]",
+        "23834b4: blr x8",
+        "23834b8: adrp x8, #0x4a54000",
+        "23834bc: and w4, w23, #1",
+        "23834c0: and w5, w22, #1",
+        "23834c4: mov x1, x20",
+        "23834c8: mov x2, x21",
+        "23834cc: mov x3, x19",
+        "23834d0: ldr x6, [x8, #0xbd0]",
+        "23834d4: mov x8, x24",
+        "23834d8: ldp x20, x19, [sp, #0x30]",
+        "23834dc: ldp x22, x21, [sp, #0x20]",
+        "23834e0: ldp x24, x23, [sp, #0x10]",
+        "23834e4: ldr x30, [sp], #0x40",
+        "23834e8: br x6"
+      ]
+    },
+    {
+      "name": "fallback navigator prefix",
+      "rva": "0x23834ec",
+      "length": 384,
+      "bytesHex": "fe6fbba9fa6701a9f85f02a9f65703a9f44f04a9f30308aa483601f0f90300aa20008052f50301aac02aa07208e944f9e10319aa3a008052f703052af803042af40303aaf60302aada2aa07200013fd6683101b009208052fb0313aa081d40f9691a00790a0140f9480940b94b0140f9693a0079680a00b96b0200f9480940b94b0140f9695a0079681a00b9a80240f96b0a00f9490940b94a0140f97f0f03b869831fb86a031ff87f3300b8a80100b4090d40b9aa0a40b93f010a6b21010054092940b9c9030034092540f92a5140b9aa0300342a1940f94a0540791b000014683101b02a008052400f0011081940f9080140f909314039693200390935403969360039090940b9080140f9690a00b9680200f96ad60039483601f0e10313aaf44f44a9f65743a9f85f42a9fa6741a902f944f9fe6fc5a840001fd609c1009105000014ea031faa290940f90b03805249250b9b290140f9201540f9600100b40a0c40b92b3140b95f010b6be1000054080040f921b140b9085540f900013fd6",
+      "sha256": "9da17503442a59ce7e1ca7052d2cef4e77717a132b6335b160943761691bc682",
+      "instructions": [
+        "23834ec: stp x30, x27, [sp, #-0x50]!",
+        "23834f0: stp x26, x25, [sp, #0x10]",
+        "23834f4: stp x24, x23, [sp, #0x20]",
+        "23834f8: stp x22, x21, [sp, #0x30]",
+        "23834fc: stp x20, x19, [sp, #0x40]",
+        "2383500: mov x19, x8",
+        "2383504: adrp x8, #0x4a4e000",
+        "2383508: mov x25, x0",
+        "238350c: mov w0, #1",
+        "2383510: mov x21, x1",
+        "2383514: movk w0, #0x156, lsl #16",
+        "2383518: ldr x8, [x8, #0x9d0]",
+        "238351c: mov x1, x25",
+        "2383520: mov w26, #1",
+        "2383524: mov w23, w5",
+        "2383528: mov w24, w4",
+        "238352c: mov x20, x3",
+        "2383530: mov x22, x2",
+        "2383534: movk w26, #0x156, lsl #16",
+        "2383538: blr x8",
+        "238353c: adrp x8, #0x49b0000",
+        "2383540: mov w9, #0x100",
+        "2383544: mov x27, x19",
+        "2383548: ldr x8, [x8, #0x38]",
+        "238354c: strh w9, [x19, #0xc]",
+        "2383550: ldr x10, [x8]",
+        "2383554: ldr w8, [x10, #8]",
+        "2383558: ldr x11, [x10]",
+        "238355c: strh w9, [x19, #0x1c]",
+        "2383560: str w8, [x19, #8]",
+        "2383564: str x11, [x19]",
+        "2383568: ldr w8, [x10, #8]",
+        "238356c: ldr x11, [x10]",
+        "2383570: strh w9, [x19, #0x2c]",
+        "2383574: str w8, [x19, #0x18]",
+        "2383578: ldr x8, [x21]",
+        "238357c: str x11, [x19, #0x10]",
+        "2383580: ldr w9, [x10, #8]",
+        "2383584: ldr x10, [x10]",
+        "2383588: str wzr, [x27, #0x30]!",
+        "238358c: stur w9, [x27, #-8]",
+        "2383590: stur x10, [x27, #-0x10]",
+        "2383594: stur wzr, [x27, #3]",
+        "2383598: cbz x8, #0x23835cc",
+        "238359c: ldr w9, [x8, #0xc]",
+        "23835a0: ldr w10, [x21, #8]",
+        "23835a4: cmp w9, w10",
+        "23835a8: b.ne #0x23835cc",
+        "23835ac: ldr w9, [x8, #0x28]",
+        "23835b0: cbz w9, #0x2383628",
+        "23835b4: ldr x9, [x8, #0x48]",
+        "23835b8: ldr w10, [x9, #0x50]",
+        "23835bc: cbz w10, #0x2383630",
+        "23835c0: ldr x10, [x9, #0x30]",
+        "23835c4: ldrh w10, [x10, #2]",
+        "23835c8: b #0x2383634",
+        "23835cc: adrp x8, #0x49b0000",
+        "23835d0: mov w10, #1",
+        "23835d4: add w0, w26, #3",
+        "23835d8: ldr x8, [x8, #0x30]",
+        "23835dc: ldr x8, [x8]",
+        "23835e0: ldrb w9, [x8, #0xc]",
+        "23835e4: strb w9, [x19, #0xc]",
+        "23835e8: ldrb w9, [x8, #0xd]",
+        "23835ec: strb w9, [x19, #0xd]",
+        "23835f0: ldr w9, [x8, #8]",
+        "23835f4: ldr x8, [x8]",
+        "23835f8: str w9, [x19, #8]",
+        "23835fc: str x8, [x19]",
+        "2383600: strb w10, [x19, #0x35]",
+        "2383604: adrp x8, #0x4a4e000",
+        "2383608: mov x1, x19",
+        "238360c: ldp x20, x19, [sp, #0x40]",
+        "2383610: ldp x22, x21, [sp, #0x30]",
+        "2383614: ldp x24, x23, [sp, #0x20]",
+        "2383618: ldp x26, x25, [sp, #0x10]",
+        "238361c: ldr x2, [x8, #0x9f0]",
+        "2383620: ldp x30, x27, [sp], #0x50",
+        "2383624: br x2",
+        "2383628: add x9, x8, #0x30",
+        "238362c: b #0x2383640",
+        "2383630: mov x10, xzr",
+        "2383634: ldr x9, [x9, #0x10]",
+        "2383638: mov w11, #0x18",
+        "238363c: madd x9, x10, x11, x9",
+        "2383640: ldr x9, [x9]",
+        "2383644: ldr x0, [x9, #0x28]",
+        "2383648: cbz x0, #0x2383674",
+        "238364c: ldr w10, [x0, #0xc]",
+        "2383650: ldr w11, [x9, #0x30]",
+        "2383654: cmp w10, w11",
+        "2383658: b.ne #0x2383674",
+        "238365c: ldr x8, [x0]",
+        "2383660: ldr w1, [x9, #0xb0]",
+        "2383664: ldr x8, [x8, #0xa8]",
+        "2383668: blr x8"
+      ]
+    }
+  ],
+  "pointerFixups": {
+    "0x4a54c68": "0x2385b30",
+    "0x4b2c698": "0x35b3e24",
+    "0x4a54cc0": "0x2388848",
+    "0x4bb9528": "0x3dfa99c",
+    "0x4a54bc8": "0x2383444",
+    "0x4a54bd0": "0x23834ec"
+  },
+  "emulation": {
+    "targetInvocations": 0,
+    "groundOutputStubs": 0,
+    "searchOutputStubs": 0,
+    "pointPredicateStubs": 0,
+    "fallbackOutputStubs": 0,
+    "actualRegistryMapCount": 5,
+    "adapters": [
+      "Existing source oracle container/scratch/refcount/profiling adapters",
+      "Source singleton selectedWORLD is prepared; nav/root handles and transforms are relocated",
+      "Physics scalars4000/2000 and source trig constants are supplied from frozen proof",
+      "Current transform point and B0/B4 are explicit inputs, not live snapshots",
+      "Original current primary ground height receiver/cached worldY0 from retained paired capture"
+    ],
+    "fixtures": [
+      {
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "displacement": [
+          4000,
+          0,
+          0
+        ],
+        "physicalB0": 70,
+        "physicalB4": 30,
+        "initializedFrame0": true,
+        "metadataSeed": 27,
+        "ownerE0Seed": 199,
+        "positionRaw": [
+          4000,
+          30,
+          0
+        ],
+        "metadata": 0,
+        "ownerE0After": 199,
+        "branches": [
+          "0x2385b30",
+          "0x2385c9c",
+          "0x2389034"
+        ],
+        "events": [
+          {
+            "kind": "ground-entry",
+            "point": [
+              4000,
+              70,
+              0
+            ],
+            "heightSeed": 70,
+            "metadataSeed": 27
+          },
+          {
+            "kind": "ground-output",
+            "accepted": true,
+            "height": 0,
+            "metadata": 0
+          }
+        ]
+      },
+      {
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "displacement": [
+          4000,
+          0,
+          0
+        ],
+        "physicalB0": 900,
+        "physicalB4": -30,
+        "initializedFrame0": true,
+        "metadataSeed": 27,
+        "ownerE0Seed": 199,
+        "positionRaw": [
+          4000,
+          -30,
+          0
+        ],
+        "metadata": 0,
+        "ownerE0After": 199,
+        "branches": [
+          "0x2385b30",
+          "0x2385c9c",
+          "0x2389034"
+        ],
+        "events": [
+          {
+            "kind": "ground-entry",
+            "point": [
+              4000,
+              70,
+              0
+            ],
+            "heightSeed": 900,
+            "metadataSeed": 27
+          },
+          {
+            "kind": "ground-output",
+            "accepted": true,
+            "height": 0,
+            "metadata": 0
+          }
+        ]
+      },
+      {
+        "current": [
+          -13164,
+          70,
+          77
+        ],
+        "displacement": [
+          4000,
+          0,
+          0
+        ],
+        "physicalB0": 70,
+        "physicalB4": 30,
+        "initializedFrame0": true,
+        "metadataSeed": 27,
+        "ownerE0Seed": 199,
+        "positionRaw": [
+          -9175,
+          30,
+          -320
+        ],
+        "metadata": 0,
+        "ownerE0After": 199,
+        "branches": [
+          "0x238096c",
+          "0x2385b30",
+          "0x2385c9c",
+          "0x2389034"
+        ],
+        "events": [
+          {
+            "kind": "ground-entry",
+            "point": [
+              -9175,
+              0,
+              -320
+            ],
+            "heightSeed": 70,
+            "metadataSeed": 27
+          },
+          {
+            "kind": "ground-output",
+            "accepted": true,
+            "height": 0,
+            "metadata": 0
+          }
+        ]
+      },
+      {
+        "current": [
+          54000,
+          70,
+          0
+        ],
+        "displacement": [
+          4000,
+          0,
+          0
+        ],
+        "physicalB0": 70,
+        "physicalB4": 30,
+        "initializedFrame0": true,
+        "metadataSeed": 27,
+        "ownerE0Seed": 199,
+        "positionRaw": [
+          54150,
+          30,
+          0
+        ],
+        "metadata": 0,
+        "ownerE0After": 199,
+        "branches": [
+          "0x238096c",
+          "0x2385b30",
+          "0x2385c9c",
+          "0x2389034"
+        ],
+        "events": [
+          {
+            "kind": "ground-entry",
+            "point": [
+              54150,
+              0,
+              0
+            ],
+            "heightSeed": 70,
+            "metadataSeed": 27
+          },
+          {
+            "kind": "ground-output",
+            "accepted": true,
+            "height": 0,
+            "metadata": 0
+          }
+        ]
+      },
+      {
+        "current": [
+          -90000,
+          37,
+          -90000
+        ],
+        "displacement": [
+          -5000,
+          0,
+          -5000
+        ],
+        "physicalB0": 70,
+        "physicalB4": 30,
+        "initializedFrame0": true,
+        "metadataSeed": 27,
+        "ownerE0Seed": 199,
+        "positionRaw": [
+          -90000,
+          37,
+          -90000
+        ],
+        "metadata": 0,
+        "ownerE0After": 1,
+        "branches": [
+          "0x238096c",
+          "0x2383444",
+          "0x23834ec",
+          "0x2389034"
+        ],
+        "events": [
+          {
+            "kind": "fallback-wrapper-entry",
+            "argumentX1": [
+              -5000,
+              0,
+              -5000
+            ],
+            "argumentX2Pointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "fallback-navigator-entry",
+            "argumentX2": [
+              -5000,
+              0,
+              -5000
+            ],
+            "argumentX3Pointer": "0x4d6c3f0"
+          }
+        ]
+      }
+    ],
+    "groundFixtures": [
+      {
+        "point": [
+          0,
+          70,
+          0
+        ],
+        "initializedFrame0": true,
+        "heightSeed": 999,
+        "metadataSeed": 27,
+        "accepted": true,
+        "height": 0,
+        "metadata": 0,
+        "events": [
+          {
+            "kind": "ground-entry",
+            "point": [
+              0,
+              70,
+              0
+            ],
+            "heightSeed": 999,
+            "metadataSeed": 27
+          },
+          {
+            "kind": "ground-output",
+            "accepted": true,
+            "height": 0,
+            "metadata": 0
+          }
+        ]
+      },
+      {
+        "point": [
+          0,
+          -70,
+          0
+        ],
+        "initializedFrame0": true,
+        "heightSeed": 999,
+        "metadataSeed": 27,
+        "accepted": true,
+        "height": 0,
+        "metadata": 0,
+        "events": [
+          {
+            "kind": "ground-entry",
+            "point": [
+              0,
+              -70,
+              0
+            ],
+            "heightSeed": 999,
+            "metadataSeed": 27
+          },
+          {
+            "kind": "ground-output",
+            "accepted": true,
+            "height": 0,
+            "metadata": 0
+          }
+        ]
+      },
+      {
+        "point": [
+          -9164,
+          70,
+          77
+        ],
+        "initializedFrame0": true,
+        "heightSeed": 999,
+        "metadataSeed": 27,
+        "accepted": false,
+        "height": 70,
+        "metadata": 27,
+        "events": [
+          {
+            "kind": "ground-entry",
+            "point": [
+              -9164,
+              70,
+              77
+            ],
+            "heightSeed": 999,
+            "metadataSeed": 27
+          },
+          {
+            "kind": "ground-output",
+            "accepted": false,
+            "height": 70,
+            "metadata": 27
+          }
+        ]
+      },
+      {
+        "point": [
+          -90000,
+          37,
+          -90000
+        ],
+        "initializedFrame0": true,
+        "heightSeed": 999,
+        "metadataSeed": 27,
+        "accepted": false,
+        "height": 37,
+        "metadata": 27,
+        "events": [
+          {
+            "kind": "ground-entry",
+            "point": [
+              -90000,
+              37,
+              -90000
+            ],
+            "heightSeed": 999,
+            "metadataSeed": 27
+          },
+          {
+            "kind": "ground-output",
+            "accepted": false,
+            "height": 37,
+            "metadata": 27
+          }
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "Only unchanged initialized frame0 with masks129/0/0 and retained primary geometry/current heightreceiver worldY0 is admitted.",
+    "PhysicalB0/B4 and metadata/ownerE0 seeds are explicit caller inputs.",
+    "False2385b30 height becomes pointY and metadata remains seed; boolfalse is not equivalent to no output write.",
+    "Whole fallback fixture executes original general navigator with the original displacement for far-outside current/request; other fallback outcomes/callback installation are not generalized.",
+    "Later41017d0/world callbacks,keepY,physicalstorage andLeave are outside this proof."
+  ],
+  "generator": {
+    "path": "tools/extraction/build_native_flash_outer_optimized.py",
+    "sha256": "131e93466de6545725a6c51688fea25dc037d241e05193c2774d398b202fb69b"
+  }
+}

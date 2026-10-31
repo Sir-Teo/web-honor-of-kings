@@ -1,0 +1,2296 @@
+{
+  "schemaVersion": 1,
+  "authority": "Whole original41017d0 and23854ec/2385768 metadata wrapper offline host execution; world/projector/nav lookup endpoints are explicit fixture providers, no target calls.",
+  "nativeSource": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/flash-projection.json",
+      "sha256": "b2fc30692afde194e76c6813fb64713b0d68f3a2dde00b8658a3b22ef518feb2"
+    },
+    {
+      "path": "public/reference/native-combat/flash-initial-target.json",
+      "sha256": "5681c3bd2ae80fb9d7df18295ac1e77c521219b26ec0a39c380c2c61ed3f52cb"
+    },
+    {
+      "path": "public/reference/native-combat/world-point-provider-loops.json",
+      "sha256": "2c171726a40a0bedc1d37439ce17ff18b34fe50c944c34f036b0cd955cd2a2c1"
+    }
+  ],
+  "pointerFixups": {
+    "0x4a54c40": "0x23854ec",
+    "0x4a54c58": "0x2385768",
+    "0x4a43a88": "0x223e8e8",
+    "0x4b3bd80": "0x37140fc",
+    "0x4bdde48": "0x40fe138",
+    "0x4bddf10": "0x410156c",
+    "0x4bddf00": "0x4100b4c",
+    "0x4a54b08": "0x237f228",
+    "0x4b2c698": "0x35b3e24"
+  },
+  "code": [
+    {
+      "name": "whole destination postprocessor",
+      "rva": "0x41017d0",
+      "length": 640,
+      "sha256": "ee38aeda5d9fc89738e0ca4f5a5be2bd0a09f130e35fb39e91f72abd25f7ff7c",
+      "bytesHex": "ffc301d1fe6703a9f85f04a9f65705a9f44f06a9e8560090f60303aaf30302aae203042ae3031f2af40301aa082547f9f50300aa00013fd6e0010036c85200d0a00240f9089141f915e041b900013fd6884a00f0e303002ae00314aae10313aae203152a082146f900013fd6800640a97e000014684500f009208052d85200d0081d40f9e95b0079a00240f90a9341f9080140f917e041b9090940b9080140f9e92b00b9e81300f940013fd6994a00f0e303002ae00316aae10313aae203172a282346f900013fd6a80240f9092940b9e9000034082540f9095140b9c9000034091940f9290540790400001408c1009105000014e9031faa080940f90a03805228210a9b895200b0000140f928fd41f900013fd6e85600900900eed2e20300aaffff00a9088947f9e90f00f9e0830091e7230091e10315aae30314aae4031f2ae5031f2ae6031f2a00013fd6f703002ae00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd657020036884a00f0e1830091e00315aae2031f2af7830091088545f900013fd600060037c81a4079f7830091c90240f9f40316aaca0a40b9e85b0079e91300f9ea2b00b91d000014e85600900900eed2ffff00a9088147f9e90f00f9e0830091e3230091e10315aae20314aa00013fd6f603002ae00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f70314aa76000036f78300910b000014a00240f9089341f915e041b900013fd6e303002a282346f9e00314aae10313aae203152a00013fd6e00640a9f44f46a9f65745a9f85f44a9fe6743a9ffc30191c0035fd6",
+      "instructions": [
+        "41017d0: sub sp, sp, #0x70",
+        "41017d4: stp x30, x25, [sp, #0x30]",
+        "41017d8: stp x24, x23, [sp, #0x40]",
+        "41017dc: stp x22, x21, [sp, #0x50]",
+        "41017e0: stp x20, x19, [sp, #0x60]",
+        "41017e4: adrp x8, #0x4bdd000",
+        "41017e8: mov x22, x3",
+        "41017ec: mov x19, x2",
+        "41017f0: mov w2, w4",
+        "41017f4: mov w3, wzr",
+        "41017f8: mov x20, x1",
+        "41017fc: ldr x8, [x8, #0xe48]",
+        "4101800: mov x21, x0",
+        "4101804: blr x8",
+        "4101808: tbz w0, #0, #0x4101844",
+        "410180c: adrp x8, #0x4b5b000",
+        "4101810: ldr x0, [x21]",
+        "4101814: ldr x8, [x8, #0x320]",
+        "4101818: ldr w21, [x0, #0x1e0]",
+        "410181c: blr x8",
+        "4101820: adrp x8, #0x4a54000",
+        "4101824: mov w3, w0",
+        "4101828: mov x0, x20",
+        "410182c: mov x1, x19",
+        "4101830: mov w2, w21",
+        "4101834: ldr x8, [x8, #0xc40]",
+        "4101838: blr x8",
+        "410183c: ldp x0, x1, [x20]",
+        "4101840: b #0x4101a38",
+        "4101844: adrp x8, #0x49b0000",
+        "4101848: mov w9, #0x100",
+        "410184c: adrp x24, #0x4b5b000",
+        "4101850: ldr x8, [x8, #0x38]",
+        "4101854: strh w9, [sp, #0x2c]",
+        "4101858: ldr x0, [x21]",
+        "410185c: ldr x10, [x24, #0x320]",
+        "4101860: ldr x8, [x8]",
+        "4101864: ldr w23, [x0, #0x1e0]",
+        "4101868: ldr w9, [x8, #8]",
+        "410186c: ldr x8, [x8]",
+        "4101870: str w9, [sp, #0x28]",
+        "4101874: str x8, [sp, #0x20]",
+        "4101878: blr x10",
+        "410187c: adrp x25, #0x4a54000",
+        "4101880: mov w3, w0",
+        "4101884: mov x0, x22",
+        "4101888: mov x1, x19",
+        "410188c: mov w2, w23",
+        "4101890: ldr x8, [x25, #0xc40]",
+        "4101894: blr x8",
+        "4101898: ldr x8, [x21]",
+        "410189c: ldr w9, [x8, #0x28]",
+        "41018a0: cbz w9, #0x41018bc",
+        "41018a4: ldr x8, [x8, #0x48]",
+        "41018a8: ldr w9, [x8, #0x50]",
+        "41018ac: cbz w9, #0x41018c4",
+        "41018b0: ldr x9, [x8, #0x30]",
+        "41018b4: ldrh w9, [x9, #2]",
+        "41018b8: b #0x41018c8",
+        "41018bc: add x8, x8, #0x30",
+        "41018c0: b #0x41018d4",
+        "41018c4: mov x9, xzr",
+        "41018c8: ldr x8, [x8, #0x10]",
+        "41018cc: mov w10, #0x18",
+        "41018d0: madd x8, x9, x10, x8",
+        "41018d4: adrp x9, #0x4b52000",
+        "41018d8: ldr x0, [x8]",
+        "41018dc: ldr x8, [x9, #0x3f8]",
+        "41018e0: blr x8",
+        "41018e4: adrp x8, #0x4bdd000",
+        "41018e8: mov x9, #0x7000000000000000",
+        "41018ec: mov x2, x0",
+        "41018f0: stp xzr, xzr, [sp, #8]",
+        "41018f4: ldr x8, [x8, #0xf10]",
+        "41018f8: str x9, [sp, #0x18]",
+        "41018fc: add x0, sp, #0x20",
+        "4101900: add x7, sp, #8",
+        "4101904: mov x1, x21",
+        "4101908: mov x3, x20",
+        "410190c: mov w4, wzr",
+        "4101910: mov w5, wzr",
+        "4101914: mov w6, wzr",
+        "4101918: blr x8",
+        "410191c: mov w23, w0",
+        "4101920: ldr x0, [sp, #8]",
+        "4101924: cbz x0, #0x4101954",
+        "4101928: ldr w8, [x0, #0xc]",
+        "410192c: ldr w9, [sp, #0x10]",
+        "4101930: cmp w8, w9",
+        "4101934: b.ne #0x4101954",
+        "4101938: ldr w8, [x0, #8]",
+        "410193c: subs w8, w8, #1",
+        "4101940: str w8, [x0, #8]",
+        "4101944: b.ne #0x4101954",
+        "4101948: ldr x8, [x0]",
+        "410194c: ldr x8, [x8, #0x10]",
+        "4101950: blr x8",
+        "4101954: tbz w23, #0, #0x410199c",
+        "4101958: adrp x8, #0x4a54000",
+        "410195c: add x1, sp, #0x20",
+        "4101960: mov x0, x21",
+        "4101964: mov w2, wzr",
+        "4101968: add x23, sp, #0x20",
+        "410196c: ldr x8, [x8, #0xb08]",
+        "4101970: blr x8",
+        "4101974: tbnz w0, #0, #0x4101a34",
+        "4101978: ldrh w8, [x22, #0xc]",
+        "410197c: add x23, sp, #0x20",
+        "4101980: ldr x9, [x22]",
+        "4101984: mov x20, x22",
+        "4101988: ldr w10, [x22, #8]",
+        "410198c: strh w8, [sp, #0x2c]",
+        "4101990: str x9, [sp, #0x20]",
+        "4101994: str w10, [sp, #0x28]",
+        "4101998: b #0x4101a0c",
+        "410199c: adrp x8, #0x4bdd000",
+        "41019a0: mov x9, #0x7000000000000000",
+        "41019a4: stp xzr, xzr, [sp, #8]",
+        "41019a8: ldr x8, [x8, #0xf00]",
+        "41019ac: str x9, [sp, #0x18]",
+        "41019b0: add x0, sp, #0x20",
+        "41019b4: add x3, sp, #8",
+        "41019b8: mov x1, x21",
+        "41019bc: mov x2, x20",
+        "41019c0: blr x8",
+        "41019c4: mov w22, w0",
+        "41019c8: ldr x0, [sp, #8]",
+        "41019cc: cbz x0, #0x41019fc",
+        "41019d0: ldr w8, [x0, #0xc]",
+        "41019d4: ldr w9, [sp, #0x10]",
+        "41019d8: cmp w8, w9",
+        "41019dc: b.ne #0x41019fc",
+        "41019e0: ldr w8, [x0, #8]",
+        "41019e4: subs w8, w8, #1",
+        "41019e8: str w8, [x0, #8]",
+        "41019ec: b.ne #0x41019fc",
+        "41019f0: ldr x8, [x0]",
+        "41019f4: ldr x8, [x8, #0x10]",
+        "41019f8: blr x8",
+        "41019fc: mov x23, x20",
+        "4101a00: tbz w22, #0, #0x4101a0c",
+        "4101a04: add x23, sp, #0x20",
+        "4101a08: b #0x4101a34",
+        "4101a0c: ldr x0, [x21]",
+        "4101a10: ldr x8, [x24, #0x320]",
+        "4101a14: ldr w21, [x0, #0x1e0]",
+        "4101a18: blr x8",
+        "4101a1c: mov w3, w0",
+        "4101a20: ldr x8, [x25, #0xc40]",
+        "4101a24: mov x0, x20",
+        "4101a28: mov x1, x19",
+        "4101a2c: mov w2, w21",
+        "4101a30: blr x8",
+        "4101a34: ldp x0, x1, [x23]",
+        "4101a38: ldp x20, x19, [sp, #0x60]",
+        "4101a3c: ldp x22, x21, [sp, #0x50]",
+        "4101a40: ldp x24, x23, [sp, #0x40]",
+        "4101a44: ldp x30, x25, [sp, #0x30]",
+        "4101a48: add sp, sp, #0x70",
+        "4101a4c: ret "
+      ]
+    },
+    {
+      "name": "metadata-only scratch wrapper",
+      "rva": "0x23854ec",
+      "length": 56,
+      "sha256": "0c48dce4d41c5ffa588ddf665a5e5191beee35919f05d392a75dcf4213708172",
+      "bytesHex": "ff8300d1fe0b00f9683601f0e403032ae303022ae2030091ff0300f9082d46f9ff0b00b900013fd6fe0b40f900000012ff830091c0035fd6",
+      "instructions": [
+        "23854ec: sub sp, sp, #0x20",
+        "23854f0: str x30, [sp, #0x10]",
+        "23854f4: adrp x8, #0x4a54000",
+        "23854f8: mov w4, w3",
+        "23854fc: mov w3, w2",
+        "2385500: mov x2, sp",
+        "2385504: str xzr, [sp]",
+        "2385508: ldr x8, [x8, #0xc58]",
+        "238550c: str wzr, [sp, #8]",
+        "2385510: blr x8",
+        "2385514: ldr x30, [sp, #0x10]",
+        "2385518: and w0, w0, #1",
+        "238551c: add sp, sp, #0x20",
+        "2385520: ret "
+      ]
+    },
+    {
+      "name": "whole navigation metadata query wrapper",
+      "rva": "0x2385768",
+      "length": 284,
+      "sha256": "3383912d2f88cb75759c4b664b86761199fc465f9f5a32922adc417a3fd30328",
+      "bytesHex": "ff4301d1fe6701a9f85f02a9f65703a9f44f04a9f83501d0f603042af703032af30302aaf40301aaf50300aa084745f900013fd6b93d01d028c346f900013fd6080040f9c80400b4080d40b9090840b91f01096b41040054084745f900013fd628c346f900013fd6080040f9090940f9690300b4290d40b9081940b93f01086be1020054084745f900013fd628c346f900013fd6283d01f0090040f9e1230091e20315aae30313aae403172a200940f9e503162a084d43f9e6031f2aff0700f900013fd6e80740f9880100b4090040f929e14739890200390e000014e0031f2af44f44a9f65743a9f85f42a9fe6741a9ff430191c0035fd6a932403989020039a90a40b9aa0240f9690a00b96a0200f91f0100f1e0079f1af2ffff17",
+      "instructions": [
+        "2385768: sub sp, sp, #0x50",
+        "238576c: stp x30, x25, [sp, #0x10]",
+        "2385770: stp x24, x23, [sp, #0x20]",
+        "2385774: stp x22, x21, [sp, #0x30]",
+        "2385778: stp x20, x19, [sp, #0x40]",
+        "238577c: adrp x24, #0x4a43000",
+        "2385780: mov w22, w4",
+        "2385784: mov w23, w3",
+        "2385788: mov x19, x2",
+        "238578c: mov x20, x1",
+        "2385790: mov x21, x0",
+        "2385794: ldr x8, [x24, #0xa88]",
+        "2385798: blr x8",
+        "238579c: adrp x25, #0x4b3b000",
+        "23857a0: ldr x8, [x25, #0xd80]",
+        "23857a4: blr x8",
+        "23857a8: ldr x8, [x0]",
+        "23857ac: cbz x8, #0x2385844",
+        "23857b0: ldr w8, [x8, #0xc]",
+        "23857b4: ldr w9, [x0, #8]",
+        "23857b8: cmp w8, w9",
+        "23857bc: b.ne #0x2385844",
+        "23857c0: ldr x8, [x24, #0xa88]",
+        "23857c4: blr x8",
+        "23857c8: ldr x8, [x25, #0xd80]",
+        "23857cc: blr x8",
+        "23857d0: ldr x8, [x0]",
+        "23857d4: ldr x9, [x8, #0x10]",
+        "23857d8: cbz x9, #0x2385844",
+        "23857dc: ldr w9, [x9, #0xc]",
+        "23857e0: ldr w8, [x8, #0x18]",
+        "23857e4: cmp w9, w8",
+        "23857e8: b.ne #0x2385844",
+        "23857ec: ldr x8, [x24, #0xa88]",
+        "23857f0: blr x8",
+        "23857f4: ldr x8, [x25, #0xd80]",
+        "23857f8: blr x8",
+        "23857fc: adrp x8, #0x4b2c000",
+        "2385800: ldr x9, [x0]",
+        "2385804: add x1, sp, #8",
+        "2385808: mov x2, x21",
+        "238580c: mov x3, x19",
+        "2385810: mov w4, w23",
+        "2385814: ldr x0, [x9, #0x10]",
+        "2385818: mov w5, w22",
+        "238581c: ldr x8, [x8, #0x698]",
+        "2385820: mov w6, wzr",
+        "2385824: str xzr, [sp, #8]",
+        "2385828: blr x8",
+        "238582c: ldr x8, [sp, #8]",
+        "2385830: cbz x8, #0x2385860",
+        "2385834: ldr x9, [x0]",
+        "2385838: ldrb w9, [x9, #0x1f8]",
+        "238583c: strb w9, [x20]",
+        "2385840: b #0x2385878",
+        "2385844: mov w0, wzr",
+        "2385848: ldp x20, x19, [sp, #0x40]",
+        "238584c: ldp x22, x21, [sp, #0x30]",
+        "2385850: ldp x24, x23, [sp, #0x20]",
+        "2385854: ldp x30, x25, [sp, #0x10]",
+        "2385858: add sp, sp, #0x50",
+        "238585c: ret ",
+        "2385860: ldrb w9, [x21, #0xc]",
+        "2385864: strb w9, [x20]",
+        "2385868: ldr w9, [x21, #8]",
+        "238586c: ldr x10, [x21]",
+        "2385870: str w9, [x19, #8]",
+        "2385874: str x10, [x19]",
+        "2385878: cmp x8, #0",
+        "238587c: cset w0, ne",
+        "2385880: b #0x2385848"
+      ]
+    },
+    {
+      "name": "nonzero singleton getter",
+      "rva": "0x223e8e8",
+      "length": 100,
+      "sha256": "276f10520e3ad1f177972e0e1e972c6e77ecfddacca9e3cf762ea3bb19f1bddf",
+      "bytesHex": "fe0f1ef8f44f01a9685901f0001d42f9400200b5284a01b008612991140140f9684901d0800240f908ad44f900013fd6735901f0090040f973e21091684901b0e10313aa690200f9084947f9800240f900013fd6600240f9f44f41a9fe0742f8c0035fd6",
+      "instructions": [
+        "223e8e8: str x30, [sp, #-0x20]!",
+        "223e8ec: stp x20, x19, [sp, #0x10]",
+        "223e8f0: adrp x8, #0x4d6d000",
+        "223e8f4: ldr x0, [x8, #0x438]",
+        "223e8f8: cbnz x0, #0x223e940",
+        "223e8fc: adrp x8, #0x4b83000",
+        "223e900: add x8, x8, #0xa58",
+        "223e904: ldr x20, [x8]",
+        "223e908: adrp x8, #0x4b6c000",
+        "223e90c: ldr x0, [x20]",
+        "223e910: ldr x8, [x8, #0x958]",
+        "223e914: blr x8",
+        "223e918: adrp x19, #0x4d6d000",
+        "223e91c: ldr x9, [x0]",
+        "223e920: add x19, x19, #0x438",
+        "223e924: adrp x8, #0x4b6b000",
+        "223e928: mov x1, x19",
+        "223e92c: str x9, [x19]",
+        "223e930: ldr x8, [x8, #0xe90]",
+        "223e934: ldr x0, [x20]",
+        "223e938: blr x8",
+        "223e93c: ldr x0, [x19]",
+        "223e940: ldp x20, x19, [sp, #0x10]",
+        "223e944: ldr x30, [sp], #0x20",
+        "223e948: ret "
+      ]
+    },
+    {
+      "name": "navigation handle getter",
+      "rva": "0x37140fc",
+      "length": 8,
+      "sha256": "12ac2b437bb218a632b30c2a67f503b28b8727115973b111be80e281e7d07d53",
+      "bytesHex": "00c00191c0035fd6",
+      "instructions": [
+        "37140fc: add x0, x0, #0x70",
+        "3714100: ret "
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "input": {
+        "worldAccepted": true,
+        "primaryAccepted": false,
+        "navigationAccepted": false,
+        "secondaryAccepted": false,
+        "query": "node",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          7000,
+          850,
+          3000
+        ],
+        "metadata": 3,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": false,
+        "primaryAccepted": true,
+        "navigationAccepted": true,
+        "secondaryAccepted": false,
+        "query": "node",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          5000,
+          222,
+          -1000
+        ],
+        "metadata": 3,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            1000,
+            70,
+            -2000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        },
+        {
+          "kind": "primary",
+          "current": [
+            1000,
+            70,
+            -2000
+          ],
+          "destination": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "navigation",
+          "point": [
+            5000,
+            222,
+            -1000
+          ],
+          "flags": 0
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": false,
+        "primaryAccepted": true,
+        "navigationAccepted": false,
+        "secondaryAccepted": false,
+        "query": "node",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          1000,
+          70,
+          -2000
+        ],
+        "metadata": 3,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            1000,
+            70,
+            -2000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        },
+        {
+          "kind": "primary",
+          "current": [
+            1000,
+            70,
+            -2000
+          ],
+          "destination": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "navigation",
+          "point": [
+            5000,
+            222,
+            -1000
+          ],
+          "flags": 0
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            1000,
+            70,
+            -2000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": false,
+        "primaryAccepted": false,
+        "navigationAccepted": false,
+        "secondaryAccepted": true,
+        "query": "node",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 3,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            1000,
+            70,
+            -2000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        },
+        {
+          "kind": "primary",
+          "current": [
+            1000,
+            70,
+            -2000
+          ],
+          "destination": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "secondary",
+          "destination": [
+            7000,
+            850,
+            3000
+          ]
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": false,
+        "primaryAccepted": false,
+        "navigationAccepted": false,
+        "secondaryAccepted": false,
+        "query": "node",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          7000,
+          850,
+          3000
+        ],
+        "metadata": 3,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            1000,
+            70,
+            -2000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        },
+        {
+          "kind": "primary",
+          "current": [
+            1000,
+            70,
+            -2000
+          ],
+          "destination": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "secondary",
+          "destination": [
+            7000,
+            850,
+            3000
+          ]
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": true,
+        "primaryAccepted": false,
+        "navigationAccepted": false,
+        "secondaryAccepted": false,
+        "query": "no-node",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          7000,
+          850,
+          3000
+        ],
+        "metadata": 0,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": false,
+        "primaryAccepted": true,
+        "navigationAccepted": true,
+        "secondaryAccepted": false,
+        "query": "no-node",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          5000,
+          222,
+          -1000
+        ],
+        "metadata": 0,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            1000,
+            70,
+            -2000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        },
+        {
+          "kind": "primary",
+          "current": [
+            1000,
+            70,
+            -2000
+          ],
+          "destination": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "navigation",
+          "point": [
+            5000,
+            222,
+            -1000
+          ],
+          "flags": 0
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": false,
+        "primaryAccepted": true,
+        "navigationAccepted": false,
+        "secondaryAccepted": false,
+        "query": "no-node",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          1000,
+          70,
+          -2000
+        ],
+        "metadata": 0,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            1000,
+            70,
+            -2000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        },
+        {
+          "kind": "primary",
+          "current": [
+            1000,
+            70,
+            -2000
+          ],
+          "destination": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "navigation",
+          "point": [
+            5000,
+            222,
+            -1000
+          ],
+          "flags": 0
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            1000,
+            70,
+            -2000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": false,
+        "primaryAccepted": false,
+        "navigationAccepted": false,
+        "secondaryAccepted": true,
+        "query": "no-node",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 0,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            1000,
+            70,
+            -2000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        },
+        {
+          "kind": "primary",
+          "current": [
+            1000,
+            70,
+            -2000
+          ],
+          "destination": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "secondary",
+          "destination": [
+            7000,
+            850,
+            3000
+          ]
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": false,
+        "primaryAccepted": false,
+        "navigationAccepted": false,
+        "secondaryAccepted": false,
+        "query": "no-node",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          7000,
+          850,
+          3000
+        ],
+        "metadata": 0,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            1000,
+            70,
+            -2000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        },
+        {
+          "kind": "primary",
+          "current": [
+            1000,
+            70,
+            -2000
+          ],
+          "destination": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "secondary",
+          "destination": [
+            7000,
+            850,
+            3000
+          ]
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": true,
+        "primaryAccepted": false,
+        "navigationAccepted": false,
+        "secondaryAccepted": false,
+        "query": "invalid-navigation",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          7000,
+          850,
+          3000
+        ],
+        "metadata": 17,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": false,
+        "primaryAccepted": true,
+        "navigationAccepted": true,
+        "secondaryAccepted": false,
+        "query": "invalid-navigation",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          5000,
+          222,
+          -1000
+        ],
+        "metadata": 17,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "primary",
+          "current": [
+            1000,
+            70,
+            -2000
+          ],
+          "destination": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "navigation",
+          "point": [
+            5000,
+            222,
+            -1000
+          ],
+          "flags": 0
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": false,
+        "primaryAccepted": true,
+        "navigationAccepted": false,
+        "secondaryAccepted": false,
+        "query": "invalid-navigation",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          1000,
+          70,
+          -2000
+        ],
+        "metadata": 17,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "primary",
+          "current": [
+            1000,
+            70,
+            -2000
+          ],
+          "destination": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "navigation",
+          "point": [
+            5000,
+            222,
+            -1000
+          ],
+          "flags": 0
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": false,
+        "primaryAccepted": false,
+        "navigationAccepted": false,
+        "secondaryAccepted": true,
+        "query": "invalid-navigation",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "primary",
+          "current": [
+            1000,
+            70,
+            -2000
+          ],
+          "destination": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "secondary",
+          "destination": [
+            7000,
+            850,
+            3000
+          ]
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": false,
+        "primaryAccepted": false,
+        "navigationAccepted": false,
+        "secondaryAccepted": false,
+        "query": "invalid-navigation",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          7000,
+          850,
+          3000
+        ],
+        "metadata": 17,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "primary",
+          "current": [
+            1000,
+            70,
+            -2000
+          ],
+          "destination": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "secondary",
+          "destination": [
+            7000,
+            850,
+            3000
+          ]
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": true,
+        "primaryAccepted": false,
+        "navigationAccepted": false,
+        "secondaryAccepted": false,
+        "query": "node-different-metadata",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          7000,
+          850,
+          3000
+        ],
+        "metadata": 5,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": false,
+        "primaryAccepted": true,
+        "navigationAccepted": true,
+        "secondaryAccepted": false,
+        "query": "node-different-metadata",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          5000,
+          222,
+          -1000
+        ],
+        "metadata": 3,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            1000,
+            70,
+            -2000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        },
+        {
+          "kind": "primary",
+          "current": [
+            1000,
+            70,
+            -2000
+          ],
+          "destination": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "navigation",
+          "point": [
+            5000,
+            222,
+            -1000
+          ],
+          "flags": 0
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": false,
+        "primaryAccepted": true,
+        "navigationAccepted": false,
+        "secondaryAccepted": false,
+        "query": "node-different-metadata",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          1000,
+          70,
+          -2000
+        ],
+        "metadata": 3,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            1000,
+            70,
+            -2000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        },
+        {
+          "kind": "primary",
+          "current": [
+            1000,
+            70,
+            -2000
+          ],
+          "destination": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "navigation",
+          "point": [
+            5000,
+            222,
+            -1000
+          ],
+          "flags": 0
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            1000,
+            70,
+            -2000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": false,
+        "primaryAccepted": false,
+        "navigationAccepted": false,
+        "secondaryAccepted": true,
+        "query": "node-different-metadata",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 3,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            1000,
+            70,
+            -2000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        },
+        {
+          "kind": "primary",
+          "current": [
+            1000,
+            70,
+            -2000
+          ],
+          "destination": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "secondary",
+          "destination": [
+            7000,
+            850,
+            3000
+          ]
+        }
+      ]
+    },
+    {
+      "input": {
+        "worldAccepted": false,
+        "primaryAccepted": false,
+        "navigationAccepted": false,
+        "secondaryAccepted": false,
+        "query": "node-different-metadata",
+        "current": [
+          1000,
+          70,
+          -2000
+        ],
+        "destination": [
+          7000,
+          850,
+          3000
+        ],
+        "primary": [
+          5000,
+          222,
+          -1000
+        ],
+        "secondary": [
+          -1000,
+          -333,
+          8000
+        ],
+        "metadata": 17
+      },
+      "result": {
+        "position": [
+          7000,
+          850,
+          3000
+        ],
+        "metadata": 5,
+        "destinationAfter": [
+          7000,
+          850,
+          3000
+        ],
+        "currentAfter": [
+          1000,
+          70,
+          -2000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "world",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            1000,
+            70,
+            -2000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        },
+        {
+          "kind": "primary",
+          "current": [
+            1000,
+            70,
+            -2000
+          ],
+          "destination": [
+            7000,
+            850,
+            3000
+          ],
+          "flags": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "secondary",
+          "destination": [
+            7000,
+            850,
+            3000
+          ]
+        },
+        {
+          "kind": "metadata",
+          "point": [
+            7000,
+            850,
+            3000
+          ],
+          "masks": [
+            129,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "correction": {
+    "historicalProof": "public/reference/native-combat/flash-projection.json",
+    "finding": "4a54c40 points23854ec, a metadata/navigation scratch wrapper, not a height setter. Its query writes a separate scratch point; the supplied candidate/current XYZ remain unchanged. No groundY is inferred here."
+  },
+  "contract": {
+    "worldFlags": [
+      0,
+      0
+    ],
+    "categoryMask": 129,
+    "secondaryMask": 0,
+    "accepted": "World-accepted candidate updates metadata and returns candidateXYZ unchanged.",
+    "rejected": "Updates current-point metadata first. Primary projection success plus nav acceptance returns projected point; nav rejection selects current and queries its metadata again. Primary failure tries secondary projection. Secondary failure returns original candidate after another metadata query.",
+    "metadata": "Node presence writes map metadata3; absent node writes input frame0; invalid navigation handle returnsfalse without touching seed.23854ec discards the query scratchXYZ.",
+    "mutation": "No physical commit, height adjustment or input pointXYZ mutation belongs to these selected postprocessor paths."
+  },
+  "limits": [
+    "Actual world validation, primary/secondary projector outputs and navigation query geometry remain supplied provider outcomes.",
+    "Metadata endpoints use synthetic mapframe3 while candidate is commonframe0 to expose writes; arbitrary frame conversions are outside the helper.",
+    "Entity/actor mask selection, handle generations and nonzero singleton are explicitly prepared; no native active world service or Flash context observed.",
+    "This does not replace the earlier optimized-wrapper2385b30 height stage or later Leave correction."
+  ],
+  "generator": {
+    "path": "tools/extraction/build_native_flash_postprocessor.py",
+    "sha256": "395d3b5f9f3fa62eb2c242a951979d7f2a31513f78b98193cf1ee62ebaafb495"
+  }
+}

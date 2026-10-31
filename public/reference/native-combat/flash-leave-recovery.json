@@ -1,0 +1,6639 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original2389050/23893f0 through actual original five-map35b5654 geometry, conditioned on explicit supplied BSS radii. No target operations.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/flash-fallback-navigation.json",
+      "sha256": "db925e9695a3ae21b64c33d2e3704ee015a6c9b95877fc9ca155f3dd83d67d8d"
+    },
+    {
+      "path": "public/reference/native-combat/flash-leave.json",
+      "sha256": "1502571297daab998de93072802e49d729ad4f8129fc98203133607d4397e2b0"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-five-map-core.json",
+      "sha256": "f5f8fb3f10f28c3c07e4d91b58da58e2844e535648f9b096a04a0af915643947"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-primary-projection.json",
+      "sha256": "303349863ff980a7c14bf4bfe9e03931685e0a48d0046cb749f673d91f3136d5"
+    },
+    {
+      "path": "public/reference/native-combat/flash-optimized-search.json",
+      "sha256": "fb29f909fe0ba4226b67802bddd6fa2ea28c11edd3bb7d6379f393c49fe7071d"
+    }
+  ],
+  "helper": {
+    "path": "src/native-flash-leave-recovery.ts",
+    "sha256": "02eee9be8139c879b760511e7bf7f6cbd9021190625e2f6c46a5b1687a7aedfa"
+  },
+  "globalTable": {
+    "path": "/Users/teodev/Developer/hok-reference/volume-0/d35a73e1a13e5716.bin",
+    "sha256": "91b056762abba796ca2a39dee8eff6221b378cf592d8eef3911617a6e86dacc7",
+    "rows": [
+      {
+        "id": 928,
+        "value": 4000,
+        "byteOffset": 7240,
+        "rawHex": "a0030000a00f0000"
+      },
+      {
+        "id": 929,
+        "value": 2000,
+        "byteOffset": 7248,
+        "rawHex": "a1030000d0070000"
+      }
+    ]
+  },
+  "recoveryRadii": {
+    "radiusARva": "0x4c01878",
+    "radiusBRva": "0x4c0187c",
+    "valuesRecovered": false,
+    "fixtureValues": "Explicit host provider pairs1000/2000,500/1500,2000/3000; none is asserted as source default."
+  },
+  "code": [
+    {
+      "name": "whole initial-invalid recovery",
+      "rva": "0x2389050",
+      "length": 452,
+      "bytesHex": "fd7bbaa9fc6f01a9fa6702a9f85f03a9f65704a9f44f05a9683601f09f0000395d3601f0f40304aaf603052af50303aa089542f9e30314aae503072afb03072af303062afc0302aa040140b9f70301aaa8b345f9f80300aa00013fd68802403988000034f90300aafa0301aa10000014683601f065030012e00318aae10317aae2031caae30314aa086542f9e603132a040140b9a8b345f900013fd6f90300aa88024039fa0301aa4801003441bf4092e00319aaf44f45a9f65744a9f85f43a9fa6742a9fc6f41a9fd7bc6a8c0035fd6684301f0080105911b0140f9a8324039693340391f01096ba0000054a936403968374039e9010034c8010034a80240b9690340b91f01096ba1040054a80a40b9690b40b91f01096b21040054a80640b9690740b91f01096b20fcff541c00001489000034bc0240f9bd0a40b908000014284301f0e00315aa081d46f900013fd6fc0300aafd0301aa6837403988000034600340f9610b40b905000014284301f0e0031baa081d46f900013fd69f03006be1000054bf03016ba100005488ff60d309fc60d31f01096ba0f8ff54483601f0c4020012e00318aae10317aae20315aae30314aa08a945f9e503132a00013fd6a9ffff17",
+      "sha256": "6048c4ae1ecd79b0ca7aaf0420b9d3ecfdc67b03e74f9f9a82ddcf49860499a6",
+      "instructions": [
+        "2389050: stp x29, x30, [sp, #-0x60]!",
+        "2389054: stp x28, x27, [sp, #0x10]",
+        "2389058: stp x26, x25, [sp, #0x20]",
+        "238905c: stp x24, x23, [sp, #0x30]",
+        "2389060: stp x22, x21, [sp, #0x40]",
+        "2389064: stp x20, x19, [sp, #0x50]",
+        "2389068: adrp x8, #0x4a58000",
+        "238906c: strb wzr, [x4]",
+        "2389070: adrp x29, #0x4a54000",
+        "2389074: mov x20, x4",
+        "2389078: mov w22, w5",
+        "238907c: mov x21, x3",
+        "2389080: ldr x8, [x8, #0x528]",
+        "2389084: mov x3, x20",
+        "2389088: mov w5, w7",
+        "238908c: mov w27, w7",
+        "2389090: mov w19, w6",
+        "2389094: mov x28, x2",
+        "2389098: ldr w4, [x8]",
+        "238909c: mov x23, x1",
+        "23890a0: ldr x8, [x29, #0xb60]",
+        "23890a4: mov x24, x0",
+        "23890a8: blr x8",
+        "23890ac: ldrb w8, [x20]",
+        "23890b0: cbz w8, #0x23890c0",
+        "23890b4: mov x25, x0",
+        "23890b8: mov x26, x1",
+        "23890bc: b #0x23890fc",
+        "23890c0: adrp x8, #0x4a58000",
+        "23890c4: and w5, w27, #1",
+        "23890c8: mov x0, x24",
+        "23890cc: mov x1, x23",
+        "23890d0: mov x2, x28",
+        "23890d4: mov x3, x20",
+        "23890d8: ldr x8, [x8, #0x4c8]",
+        "23890dc: mov w6, w19",
+        "23890e0: ldr w4, [x8]",
+        "23890e4: ldr x8, [x29, #0xb60]",
+        "23890e8: blr x8",
+        "23890ec: mov x25, x0",
+        "23890f0: ldrb w8, [x20]",
+        "23890f4: mov x26, x1",
+        "23890f8: cbz w8, #0x2389120",
+        "23890fc: and x1, x26, #0xffffffffffff",
+        "2389100: mov x0, x25",
+        "2389104: ldp x20, x19, [sp, #0x50]",
+        "2389108: ldp x22, x21, [sp, #0x40]",
+        "238910c: ldp x24, x23, [sp, #0x30]",
+        "2389110: ldp x26, x25, [sp, #0x20]",
+        "2389114: ldp x28, x27, [sp, #0x10]",
+        "2389118: ldp x29, x30, [sp], #0x60",
+        "238911c: ret ",
+        "2389120: adrp x8, #0x4bf8000",
+        "2389124: add x8, x8, #0x140",
+        "2389128: ldr x27, [x8]",
+        "238912c: ldrb w8, [x21, #0xc]",
+        "2389130: ldrb w9, [x27, #0xc]",
+        "2389134: cmp w8, w9",
+        "2389138: b.eq #0x238914c",
+        "238913c: ldrb w9, [x21, #0xd]",
+        "2389140: ldrb w8, [x27, #0xd]",
+        "2389144: cbz w9, #0x2389180",
+        "2389148: cbz w8, #0x2389180",
+        "238914c: ldr w8, [x21]",
+        "2389150: ldr w9, [x27]",
+        "2389154: cmp w8, w9",
+        "2389158: b.ne #0x23891ec",
+        "238915c: ldr w8, [x21, #8]",
+        "2389160: ldr w9, [x27, #8]",
+        "2389164: cmp w8, w9",
+        "2389168: b.ne #0x23891ec",
+        "238916c: ldr w8, [x21, #4]",
+        "2389170: ldr w9, [x27, #4]",
+        "2389174: cmp w8, w9",
+        "2389178: b.eq #0x23890fc",
+        "238917c: b #0x23891ec",
+        "2389180: cbz w9, #0x2389190",
+        "2389184: ldr x28, [x21]",
+        "2389188: ldr w29, [x21, #8]",
+        "238918c: b #0x23891ac",
+        "2389190: adrp x8, #0x4bf0000",
+        "2389194: mov x0, x21",
+        "2389198: ldr x8, [x8, #0xc38]",
+        "238919c: blr x8",
+        "23891a0: mov x28, x0",
+        "23891a4: mov x29, x1",
+        "23891a8: ldrb w8, [x27, #0xd]",
+        "23891ac: cbz w8, #0x23891bc",
+        "23891b0: ldr x0, [x27]",
+        "23891b4: ldr w1, [x27, #8]",
+        "23891b8: b #0x23891cc",
+        "23891bc: adrp x8, #0x4bf0000",
+        "23891c0: mov x0, x27",
+        "23891c4: ldr x8, [x8, #0xc38]",
+        "23891c8: blr x8",
+        "23891cc: cmp w28, w0",
+        "23891d0: b.ne #0x23891ec",
+        "23891d4: cmp w29, w1",
+        "23891d8: b.ne #0x23891ec",
+        "23891dc: lsr x8, x28, #0x20",
+        "23891e0: lsr x9, x0, #0x20",
+        "23891e4: cmp w8, w9",
+        "23891e8: b.eq #0x23890fc",
+        "23891ec: adrp x8, #0x4a54000",
+        "23891f0: and w4, w22, #1",
+        "23891f4: mov x0, x24",
+        "23891f8: mov x1, x23",
+        "23891fc: mov x2, x21",
+        "2389200: mov x3, x20",
+        "2389204: ldr x8, [x8, #0xb50]",
+        "2389208: mov w5, w19",
+        "238920c: blr x8",
+        "2389210: b #0x23890b4"
+      ]
+    },
+    {
+      "name": "whole completed-current-invalid recovery",
+      "rva": "0x23893f0",
+      "length": 536,
+      "bytesHex": "ffc301d1fe1300f9fa6703a9f85f04a9f65705a9f44f06a9773601f07f000039384301f0f50301aaf60300aae00302aae89642f9f30303aaf40302aa010140b9089741f900013fd6883240392b7c409289364039aa3240390b1d60b32b1d58b35f01086be02f00a980000054ab364039eb010034c9010034ab3240291f010071ad0a40b90efc60d34801881a295d58d38a010e4bac01014b6001004b0c1d60b3810109aa407d60b306000014284301f0e1030091e00315aa08bd47f900013fd6e89642f9593601f0e00701a9e2430091e00316aae10315aa040140b9e30313aa28b345f9e5031f2ae6031f2a00013fd668024039f70301aa68000034e10317aa3b0000147a3601f0e00314aa486742f9010140b9089741f900013fd6883240392b7c409289364039aa3240390b1d60b32b1d58b35f01086be02f00a980000054ab364039eb010034c9010034ab3240291f010071ad0a40b90efc60d34801881a295d58d38a010e4bac01014b6001004b0c1d60b3810109aa407d60b306000014284301f0e1030091e00315aa08bd47f900013fd6486742f9e00701a9e2430091e00316aae10315aae30313aa040140b9e5031f2a28b345f9e6031f2a00013fd66802403948010035483601f0e00316aae10315aae20314aae30313aae4031f2a08a945f9e5031f2a00013fd637bc40b3fe1340f9379c40b3377c40b3e10317aaf44f46a9f65745a9f85f44a9fa6743a9ffc30191c0035fd6",
+      "sha256": "4235baf250b82220d47d9f951169dcd56f04bfe24a8231d6c75dfd74684b8106",
+      "instructions": [
+        "23893f0: sub sp, sp, #0x70",
+        "23893f4: str x30, [sp, #0x20]",
+        "23893f8: stp x26, x25, [sp, #0x30]",
+        "23893fc: stp x24, x23, [sp, #0x40]",
+        "2389400: stp x22, x21, [sp, #0x50]",
+        "2389404: stp x20, x19, [sp, #0x60]",
+        "2389408: adrp x23, #0x4a58000",
+        "238940c: strb wzr, [x3]",
+        "2389410: adrp x24, #0x4bf0000",
+        "2389414: mov x21, x1",
+        "2389418: mov x22, x0",
+        "238941c: mov x0, x2",
+        "2389420: ldr x8, [x23, #0x528]",
+        "2389424: mov x19, x3",
+        "2389428: mov x20, x2",
+        "238942c: ldr w1, [x8]",
+        "2389430: ldr x8, [x24, #0x328]",
+        "2389434: blr x8",
+        "2389438: ldrb w8, [x20, #0xc]",
+        "238943c: and x11, x1, #0xffffffff",
+        "2389440: ldrb w9, [x20, #0xd]",
+        "2389444: ldrb w10, [x21, #0xc]",
+        "2389448: bfi x11, x8, #0x20, #8",
+        "238944c: bfi x11, x9, #0x28, #8",
+        "2389450: cmp w10, w8",
+        "2389454: stp x0, x11, [sp]",
+        "2389458: b.eq #0x2389468",
+        "238945c: ldrb w11, [x21, #0xd]",
+        "2389460: cbz w11, #0x238949c",
+        "2389464: cbz w9, #0x238949c",
+        "2389468: ldp w11, w12, [x21]",
+        "238946c: cmp w8, #0",
+        "2389470: ldr w13, [x21, #8]",
+        "2389474: lsr x14, x0, #0x20",
+        "2389478: csel w8, w10, w8, eq",
+        "238947c: lsl x9, x9, #0x28",
+        "2389480: sub w10, w12, w14",
+        "2389484: sub w12, w13, w1",
+        "2389488: sub w0, w11, w0",
+        "238948c: bfi x12, x8, #0x20, #8",
+        "2389490: orr x1, x12, x9",
+        "2389494: bfi x0, x10, #0x20, #0x20",
+        "2389498: b #0x23894b0",
+        "238949c: adrp x8, #0x4bf0000",
+        "23894a0: mov x1, sp",
+        "23894a4: mov x0, x21",
+        "23894a8: ldr x8, [x8, #0xf78]",
+        "23894ac: blr x8",
+        "23894b0: ldr x8, [x23, #0x528]",
+        "23894b4: adrp x25, #0x4a54000",
+        "23894b8: stp x0, x1, [sp, #0x10]",
+        "23894bc: add x2, sp, #0x10",
+        "23894c0: mov x0, x22",
+        "23894c4: mov x1, x21",
+        "23894c8: ldr w4, [x8]",
+        "23894cc: mov x3, x19",
+        "23894d0: ldr x8, [x25, #0xb60]",
+        "23894d4: mov w5, wzr",
+        "23894d8: mov w6, wzr",
+        "23894dc: blr x8",
+        "23894e0: ldrb w8, [x19]",
+        "23894e4: mov x23, x1",
+        "23894e8: cbz w8, #0x23894f4",
+        "23894ec: mov x1, x23",
+        "23894f0: b #0x23895dc",
+        "23894f4: adrp x26, #0x4a58000",
+        "23894f8: mov x0, x20",
+        "23894fc: ldr x8, [x26, #0x4c8]",
+        "2389500: ldr w1, [x8]",
+        "2389504: ldr x8, [x24, #0x328]",
+        "2389508: blr x8",
+        "238950c: ldrb w8, [x20, #0xc]",
+        "2389510: and x11, x1, #0xffffffff",
+        "2389514: ldrb w9, [x20, #0xd]",
+        "2389518: ldrb w10, [x21, #0xc]",
+        "238951c: bfi x11, x8, #0x20, #8",
+        "2389520: bfi x11, x9, #0x28, #8",
+        "2389524: cmp w10, w8",
+        "2389528: stp x0, x11, [sp]",
+        "238952c: b.eq #0x238953c",
+        "2389530: ldrb w11, [x21, #0xd]",
+        "2389534: cbz w11, #0x2389570",
+        "2389538: cbz w9, #0x2389570",
+        "238953c: ldp w11, w12, [x21]",
+        "2389540: cmp w8, #0",
+        "2389544: ldr w13, [x21, #8]",
+        "2389548: lsr x14, x0, #0x20",
+        "238954c: csel w8, w10, w8, eq",
+        "2389550: lsl x9, x9, #0x28",
+        "2389554: sub w10, w12, w14",
+        "2389558: sub w12, w13, w1",
+        "238955c: sub w0, w11, w0",
+        "2389560: bfi x12, x8, #0x20, #8",
+        "2389564: orr x1, x12, x9",
+        "2389568: bfi x0, x10, #0x20, #0x20",
+        "238956c: b #0x2389584",
+        "2389570: adrp x8, #0x4bf0000",
+        "2389574: mov x1, sp",
+        "2389578: mov x0, x21",
+        "238957c: ldr x8, [x8, #0xf78]",
+        "2389580: blr x8",
+        "2389584: ldr x8, [x26, #0x4c8]",
+        "2389588: stp x0, x1, [sp, #0x10]",
+        "238958c: add x2, sp, #0x10",
+        "2389590: mov x0, x22",
+        "2389594: mov x1, x21",
+        "2389598: mov x3, x19",
+        "238959c: ldr w4, [x8]",
+        "23895a0: mov w5, wzr",
+        "23895a4: ldr x8, [x25, #0xb60]",
+        "23895a8: mov w6, wzr",
+        "23895ac: blr x8",
+        "23895b0: ldrb w8, [x19]",
+        "23895b4: cbnz w8, #0x23895dc",
+        "23895b8: adrp x8, #0x4a54000",
+        "23895bc: mov x0, x22",
+        "23895c0: mov x1, x21",
+        "23895c4: mov x2, x20",
+        "23895c8: mov x3, x19",
+        "23895cc: mov w4, wzr",
+        "23895d0: ldr x8, [x8, #0xb50]",
+        "23895d4: mov w5, wzr",
+        "23895d8: blr x8",
+        "23895dc: bfxil x23, x1, #0, #0x30",
+        "23895e0: ldr x30, [sp, #0x20]",
+        "23895e4: bfxil x23, x1, #0, #0x28",
+        "23895e8: bfxil x23, x1, #0, #0x20",
+        "23895ec: mov x1, x23",
+        "23895f0: ldp x20, x19, [sp, #0x60]",
+        "23895f4: ldp x22, x21, [sp, #0x50]",
+        "23895f8: ldp x24, x23, [sp, #0x40]",
+        "23895fc: ldp x26, x25, [sp, #0x30]",
+        "2389600: add sp, sp, #0x70",
+        "2389604: ret "
+      ]
+    },
+    {
+      "name": "whole perpendicular fallback",
+      "rva": "0x237fa68",
+      "length": 672,
+      "bytesHex": "ffc301d1fe6703a9f85f04a9f65705a9f44f06a9c83601b0c93601b00821139129a114919f0000728a4301d00811899a6965ff90f40303aaf80302aa0296845203e88e52080140f9f50301aaf60300aa2095c23de0430091e1030091170140b96205a07248e541f96303a072f303052ae00300ad00013fd6e8a740a9994301b0e08300910a0380b9017d8052eb0340f9ec0f40f9297d089bed030a4bad7d40930e0b80b98b7d0b9b2d7d0d9b087d0c9b6c350e9b1f0100f16a7d0a9b8d0108ca0fa5889aadfd7e93effd4193ad0140b229290e9bab310f9b6a0dc89a2b0108ca6bfd7e936b0140b269250f9b280dc89a299741f9ffab0429e82300b920013fd6083340392a7c409209374039e103172a0a1d60b3289741f92a1d58b3e02b00a9e003009100013fd6e83340392b7c4092e9374039aa3240390b1d60b32b1d58b35f01086be02f01a980000054ab364039eb010034c9010034ab3240291f010071ad0a40b90efc60d34801881a295d58d38a010e0bac01010b6001000b0c1d60b3810109aa407d60b306000014884301b0e1430091e00315aa08bd47f900013fd6b93601b0e00700a9e2030091e00316aae10315aae30314aa28b345f9e403172ae5031f2ae603132a00013fd688024039f80301aa68000034e10318aa27000014a8324039e97340391f01096b61000054ea77403905000014aa3640390a020034ea774039ca010034ab324029edbf4229ae0a40b93f010071f01340b90801891a89010d4bc1010f4b6001104b011d60b3411d58b3207d60b306000014884301b0e1430091e00315aa08bd47f900013fd628b345f9e00700a9e2030091e00316aae10315aae30314aae403172ae5031f2ae603132a00013fd638bc40b3389c40b3387c40b3e10318aaf44f46a9f65745a9f85f44a9fe6743a9ffc30191c0035fd6",
+      "sha256": "4eceec8df27f29710d47203da5fbc0b5e5a4759cec42a678c8856425f244d402",
+      "instructions": [
+        "237fa68: sub sp, sp, #0x70",
+        "237fa6c: stp x30, x25, [sp, #0x30]",
+        "237fa70: stp x24, x23, [sp, #0x40]",
+        "237fa74: stp x22, x21, [sp, #0x50]",
+        "237fa78: stp x20, x19, [sp, #0x60]",
+        "237fa7c: adrp x8, #0x4a58000",
+        "237fa80: adrp x9, #0x4a58000",
+        "237fa84: add x8, x8, #0x4c8",
+        "237fa88: add x9, x9, #0x528",
+        "237fa8c: tst w4, #1",
+        "237fa90: adrp x10, #0x4bf1000",
+        "237fa94: csel x8, x8, x9, ne",
+        "237fa98: adrp x9, #0x102b000",
+        "237fa9c: mov x20, x3",
+        "237faa0: mov x24, x2",
+        "237faa4: mov w2, #0x24b0",
+        "237faa8: mov w3, #0x7740",
+        "237faac: ldr x8, [x8]",
+        "237fab0: mov x21, x1",
+        "237fab4: mov x22, x0",
+        "237fab8: ldr q0, [x9, #0xa50]",
+        "237fabc: add x0, sp, #0x10",
+        "237fac0: mov x1, sp",
+        "237fac4: ldr w23, [x8]",
+        "237fac8: movk w2, #0x2b, lsl #16",
+        "237facc: ldr x8, [x10, #0x3c8]",
+        "237fad0: movk w3, #0x1b, lsl #16",
+        "237fad4: mov w19, w5",
+        "237fad8: stp q0, q0, [sp]",
+        "237fadc: blr x8",
+        "237fae0: ldp x8, x9, [sp, #8]",
+        "237fae4: adrp x25, #0x4bf0000",
+        "237fae8: add x0, sp, #0x20",
+        "237faec: ldrsw x10, [x24]",
+        "237faf0: mov w1, #0x3e8",
+        "237faf4: ldr x11, [sp]",
+        "237faf8: ldr x12, [sp, #0x18]",
+        "237fafc: mul x9, x9, x8",
+        "237fb00: neg w13, w10",
+        "237fb04: sxtw x13, w13",
+        "237fb08: ldrsw x14, [x24, #8]",
+        "237fb0c: mul x11, x12, x11",
+        "237fb10: mul x13, x9, x13",
+        "237fb14: mul x8, x8, x12",
+        "237fb18: madd x12, x11, x14, x13",
+        "237fb1c: cmp x8, #0",
+        "237fb20: mul x10, x11, x10",
+        "237fb24: eor x13, x12, x8",
+        "237fb28: cinc x15, x8, lt",
+        "237fb2c: asr x13, x13, #0x3e",
+        "237fb30: asr x15, x15, #1",
+        "237fb34: orr x13, x13, #1",
+        "237fb38: madd x9, x9, x14, x10",
+        "237fb3c: madd x11, x13, x15, x12",
+        "237fb40: sdiv x10, x11, x8",
+        "237fb44: eor x11, x9, x8",
+        "237fb48: asr x11, x11, #0x3e",
+        "237fb4c: orr x11, x11, #1",
+        "237fb50: madd x9, x11, x15, x9",
+        "237fb54: sdiv x8, x9, x8",
+        "237fb58: ldr x9, [x25, #0x328]",
+        "237fb5c: stp wzr, w10, [sp, #0x24]",
+        "237fb60: str w8, [sp, #0x20]",
+        "237fb64: blr x9",
+        "237fb68: ldrb w8, [x24, #0xc]",
+        "237fb6c: and x10, x1, #0xffffffff",
+        "237fb70: ldrb w9, [x24, #0xd]",
+        "237fb74: mov w1, w23",
+        "237fb78: bfi x10, x8, #0x20, #8",
+        "237fb7c: ldr x8, [x25, #0x328]",
+        "237fb80: bfi x10, x9, #0x28, #8",
+        "237fb84: stp x0, x10, [sp]",
+        "237fb88: mov x0, sp",
+        "237fb8c: blr x8",
+        "237fb90: ldrb w8, [sp, #0xc]",
+        "237fb94: and x11, x1, #0xffffffff",
+        "237fb98: ldrb w9, [sp, #0xd]",
+        "237fb9c: ldrb w10, [x21, #0xc]",
+        "237fba0: bfi x11, x8, #0x20, #8",
+        "237fba4: bfi x11, x9, #0x28, #8",
+        "237fba8: cmp w10, w8",
+        "237fbac: stp x0, x11, [sp, #0x10]",
+        "237fbb0: b.eq #0x237fbc0",
+        "237fbb4: ldrb w11, [x21, #0xd]",
+        "237fbb8: cbz w11, #0x237fbf4",
+        "237fbbc: cbz w9, #0x237fbf4",
+        "237fbc0: ldp w11, w12, [x21]",
+        "237fbc4: cmp w8, #0",
+        "237fbc8: ldr w13, [x21, #8]",
+        "237fbcc: lsr x14, x0, #0x20",
+        "237fbd0: csel w8, w10, w8, eq",
+        "237fbd4: lsl x9, x9, #0x28",
+        "237fbd8: add w10, w12, w14",
+        "237fbdc: add w12, w13, w1",
+        "237fbe0: add w0, w11, w0",
+        "237fbe4: bfi x12, x8, #0x20, #8",
+        "237fbe8: orr x1, x12, x9",
+        "237fbec: bfi x0, x10, #0x20, #0x20",
+        "237fbf0: b #0x237fc08",
+        "237fbf4: adrp x8, #0x4bf0000",
+        "237fbf8: add x1, sp, #0x10",
+        "237fbfc: mov x0, x21",
+        "237fc00: ldr x8, [x8, #0xf78]",
+        "237fc04: blr x8",
+        "237fc08: adrp x25, #0x4a54000",
+        "237fc0c: stp x0, x1, [sp]",
+        "237fc10: mov x2, sp",
+        "237fc14: mov x0, x22",
+        "237fc18: mov x1, x21",
+        "237fc1c: mov x3, x20",
+        "237fc20: ldr x8, [x25, #0xb60]",
+        "237fc24: mov w4, w23",
+        "237fc28: mov w5, wzr",
+        "237fc2c: mov w6, w19",
+        "237fc30: blr x8",
+        "237fc34: ldrb w8, [x20]",
+        "237fc38: mov x24, x1",
+        "237fc3c: cbz w8, #0x237fc48",
+        "237fc40: mov x1, x24",
+        "237fc44: b #0x237fce0",
+        "237fc48: ldrb w8, [x21, #0xc]",
+        "237fc4c: ldrb w9, [sp, #0x1c]",
+        "237fc50: cmp w8, w9",
+        "237fc54: b.ne #0x237fc60",
+        "237fc58: ldrb w10, [sp, #0x1d]",
+        "237fc5c: b #0x237fc70",
+        "237fc60: ldrb w10, [x21, #0xd]",
+        "237fc64: cbz w10, #0x237fca4",
+        "237fc68: ldrb w10, [sp, #0x1d]",
+        "237fc6c: cbz w10, #0x237fca4",
+        "237fc70: ldp w11, w12, [x21]",
+        "237fc74: ldp w13, w15, [sp, #0x14]",
+        "237fc78: ldr w14, [x21, #8]",
+        "237fc7c: cmp w9, #0",
+        "237fc80: ldr w16, [sp, #0x10]",
+        "237fc84: csel w8, w8, w9, eq",
+        "237fc88: sub w9, w12, w13",
+        "237fc8c: sub w1, w14, w15",
+        "237fc90: sub w0, w11, w16",
+        "237fc94: bfi x1, x8, #0x20, #8",
+        "237fc98: bfi x1, x10, #0x28, #8",
+        "237fc9c: bfi x0, x9, #0x20, #0x20",
+        "237fca0: b #0x237fcb8",
+        "237fca4: adrp x8, #0x4bf0000",
+        "237fca8: add x1, sp, #0x10",
+        "237fcac: mov x0, x21",
+        "237fcb0: ldr x8, [x8, #0xf78]",
+        "237fcb4: blr x8",
+        "237fcb8: ldr x8, [x25, #0xb60]",
+        "237fcbc: stp x0, x1, [sp]",
+        "237fcc0: mov x2, sp",
+        "237fcc4: mov x0, x22",
+        "237fcc8: mov x1, x21",
+        "237fccc: mov x3, x20",
+        "237fcd0: mov w4, w23",
+        "237fcd4: mov w5, wzr",
+        "237fcd8: mov w6, w19",
+        "237fcdc: blr x8",
+        "237fce0: bfxil x24, x1, #0, #0x30",
+        "237fce4: bfxil x24, x1, #0, #0x28",
+        "237fce8: bfxil x24, x1, #0, #0x20",
+        "237fcec: mov x1, x24",
+        "237fcf0: ldp x20, x19, [sp, #0x60]",
+        "237fcf4: ldp x22, x21, [sp, #0x50]",
+        "237fcf8: ldp x24, x23, [sp, #0x40]",
+        "237fcfc: ldp x30, x25, [sp, #0x30]",
+        "237fd00: add sp, sp, #0x70",
+        "237fd04: ret "
+      ]
+    },
+    {
+      "name": "whole radius clamp",
+      "rva": "0x237fe1c",
+      "length": 524,
+      "bytesHex": "ffc301d1fe1300f9fa6703a9f85f04a9f65705a9f44f06a9283040399a7c249b49304039f303062af603052af90302aaf50301aaf803042af40303aaf70300aa1f01096ba0000054a8364039480100342837403908010034a80240b9290340b9aa0a40b92b0b40b90001094b41010b4b06000014884301b0e00315aae10319aa08d547f900013fd6087c209b297c219b0801098b1f011aeb0a020054a83601b0c4020012e00317aae10315aae20319aae30314aae503132a06ad45f9f44f46a9f65745a9f85f44a9fa6743a9fe1340f9ffc30191c0001fd629334039a83240393f01086b61000054a93640390500001429374039c9010034a9364039890100342a2f4029acba40292d0b40b9af0240b96b010c4ba1010e4b40010f4b011d60b3211d58b3607d60b306000014884301b0e00319aae10315aa08d547f900013fd6884301b0e00701a9e0430091e103182a088d41f900013fd6a8324039e97340391f01096b61000054ea77403905000014aa3640390a020034ea774039ca010034eb334229adbe4029ee1b40b93f010071b00240b90801891aa9010c0be1010e0b00020b0b011d60b3411d58b3207d60b306000014884301b0e1430091e00315aa08bd47f900013fd6a83601b0e00700a9c4020012e2030091e00317aae10315aa08ad45f9e30314aae503132a00013fd6f44f46a9f65745a9f85f44a9fa6743a9fe1340f9ffc30191c0035fd6",
+      "sha256": "7257d342fcdfecaf38beaaa9037a34940a963e288011cb9ad1434d96aa36fc48",
+      "instructions": [
+        "237fe1c: sub sp, sp, #0x70",
+        "237fe20: str x30, [sp, #0x20]",
+        "237fe24: stp x26, x25, [sp, #0x30]",
+        "237fe28: stp x24, x23, [sp, #0x40]",
+        "237fe2c: stp x22, x21, [sp, #0x50]",
+        "237fe30: stp x20, x19, [sp, #0x60]",
+        "237fe34: ldrb w8, [x1, #0xc]",
+        "237fe38: smull x26, w4, w4",
+        "237fe3c: ldrb w9, [x2, #0xc]",
+        "237fe40: mov w19, w6",
+        "237fe44: mov w22, w5",
+        "237fe48: mov x25, x2",
+        "237fe4c: mov x21, x1",
+        "237fe50: mov w24, w4",
+        "237fe54: mov x20, x3",
+        "237fe58: mov x23, x0",
+        "237fe5c: cmp w8, w9",
+        "237fe60: b.eq #0x237fe74",
+        "237fe64: ldrb w8, [x21, #0xd]",
+        "237fe68: cbz w8, #0x237fe90",
+        "237fe6c: ldrb w8, [x25, #0xd]",
+        "237fe70: cbz w8, #0x237fe90",
+        "237fe74: ldr w8, [x21]",
+        "237fe78: ldr w9, [x25]",
+        "237fe7c: ldr w10, [x21, #8]",
+        "237fe80: ldr w11, [x25, #8]",
+        "237fe84: sub w0, w8, w9",
+        "237fe88: sub w1, w10, w11",
+        "237fe8c: b #0x237fea4",
+        "237fe90: adrp x8, #0x4bf0000",
+        "237fe94: mov x0, x21",
+        "237fe98: mov x1, x25",
+        "237fe9c: ldr x8, [x8, #0xfa8]",
+        "237fea0: blr x8",
+        "237fea4: smull x8, w0, w0",
+        "237fea8: smull x9, w1, w1",
+        "237feac: add x8, x8, x9",
+        "237feb0: cmp x8, x26",
+        "237feb4: b.ge #0x237fef4",
+        "237feb8: adrp x8, #0x4a54000",
+        "237febc: and w4, w22, #1",
+        "237fec0: mov x0, x23",
+        "237fec4: mov x1, x21",
+        "237fec8: mov x2, x25",
+        "237fecc: mov x3, x20",
+        "237fed0: mov w5, w19",
+        "237fed4: ldr x6, [x8, #0xb58]",
+        "237fed8: ldp x20, x19, [sp, #0x60]",
+        "237fedc: ldp x22, x21, [sp, #0x50]",
+        "237fee0: ldp x24, x23, [sp, #0x40]",
+        "237fee4: ldp x26, x25, [sp, #0x30]",
+        "237fee8: ldr x30, [sp, #0x20]",
+        "237feec: add sp, sp, #0x70",
+        "237fef0: br x6",
+        "237fef4: ldrb w9, [x25, #0xc]",
+        "237fef8: ldrb w8, [x21, #0xc]",
+        "237fefc: cmp w9, w8",
+        "237ff00: b.ne #0x237ff0c",
+        "237ff04: ldrb w9, [x21, #0xd]",
+        "237ff08: b #0x237ff1c",
+        "237ff0c: ldrb w9, [x25, #0xd]",
+        "237ff10: cbz w9, #0x237ff48",
+        "237ff14: ldrb w9, [x21, #0xd]",
+        "237ff18: cbz w9, #0x237ff48",
+        "237ff1c: ldp w10, w11, [x25]",
+        "237ff20: ldp w12, w14, [x21, #4]",
+        "237ff24: ldr w13, [x25, #8]",
+        "237ff28: ldr w15, [x21]",
+        "237ff2c: sub w11, w11, w12",
+        "237ff30: sub w1, w13, w14",
+        "237ff34: sub w0, w10, w15",
+        "237ff38: bfi x1, x8, #0x20, #8",
+        "237ff3c: bfi x1, x9, #0x28, #8",
+        "237ff40: bfi x0, x11, #0x20, #0x20",
+        "237ff44: b #0x237ff5c",
+        "237ff48: adrp x8, #0x4bf0000",
+        "237ff4c: mov x0, x25",
+        "237ff50: mov x1, x21",
+        "237ff54: ldr x8, [x8, #0xfa8]",
+        "237ff58: blr x8",
+        "237ff5c: adrp x8, #0x4bf0000",
+        "237ff60: stp x0, x1, [sp, #0x10]",
+        "237ff64: add x0, sp, #0x10",
+        "237ff68: mov w1, w24",
+        "237ff6c: ldr x8, [x8, #0x318]",
+        "237ff70: blr x8",
+        "237ff74: ldrb w8, [x21, #0xc]",
+        "237ff78: ldrb w9, [sp, #0x1c]",
+        "237ff7c: cmp w8, w9",
+        "237ff80: b.ne #0x237ff8c",
+        "237ff84: ldrb w10, [sp, #0x1d]",
+        "237ff88: b #0x237ff9c",
+        "237ff8c: ldrb w10, [x21, #0xd]",
+        "237ff90: cbz w10, #0x237ffd0",
+        "237ff94: ldrb w10, [sp, #0x1d]",
+        "237ff98: cbz w10, #0x237ffd0",
+        "237ff9c: ldp w11, w12, [sp, #0x10]",
+        "237ffa0: ldp w13, w15, [x21, #4]",
+        "237ffa4: ldr w14, [sp, #0x18]",
+        "237ffa8: cmp w9, #0",
+        "237ffac: ldr w16, [x21]",
+        "237ffb0: csel w8, w8, w9, eq",
+        "237ffb4: add w9, w13, w12",
+        "237ffb8: add w1, w15, w14",
+        "237ffbc: add w0, w16, w11",
+        "237ffc0: bfi x1, x8, #0x20, #8",
+        "237ffc4: bfi x1, x10, #0x28, #8",
+        "237ffc8: bfi x0, x9, #0x20, #0x20",
+        "237ffcc: b #0x237ffe4",
+        "237ffd0: adrp x8, #0x4bf0000",
+        "237ffd4: add x1, sp, #0x10",
+        "237ffd8: mov x0, x21",
+        "237ffdc: ldr x8, [x8, #0xf78]",
+        "237ffe0: blr x8",
+        "237ffe4: adrp x8, #0x4a54000",
+        "237ffe8: stp x0, x1, [sp]",
+        "237ffec: and w4, w22, #1",
+        "237fff0: mov x2, sp",
+        "237fff4: mov x0, x23",
+        "237fff8: mov x1, x21",
+        "237fffc: ldr x8, [x8, #0xb58]",
+        "2380000: mov x3, x20",
+        "2380004: mov w5, w19",
+        "2380008: blr x8",
+        "238000c: ldp x20, x19, [sp, #0x60]",
+        "2380010: ldp x22, x21, [sp, #0x50]",
+        "2380014: ldp x24, x23, [sp, #0x40]",
+        "2380018: ldp x26, x25, [sp, #0x30]",
+        "238001c: ldr x30, [sp, #0x20]",
+        "2380020: add sp, sp, #0x70",
+        "2380024: ret "
+      ]
+    },
+    {
+      "name": "whole entity projection wrapper",
+      "rva": "0x237fd08",
+      "length": 276,
+      "bytesHex": "ff8301d1fe6f01a9fa6702a9f85f03a9f65704a9f44f05a939360190f303052af603042af50303aaf40302aaf70301aa284745f9f80300aa00013fd6fa3d019048c346f900013fd6080040f9480500b4080d40b9090840b91f01096bc1040054284745f900013fd648c346f900013fd6683d01b0000040f9e10318aa084146f900013fd6e83e0190f90300aa000340f9087941f91ae041b900013fd6e83e0190fb03002a000340f9089141f900013fd6893101b0a83601b0e603002ac7020012e00319aae10317aa29c146f9e20314aa08b945f9e30315aae4031a2ae5031b2a290140f9f30b00b9e90300f900013fd602000014800640a9f44f45a9f65744a9f85f43a9fa6742a9fe6f41a9ff830191c0035fd6",
+      "sha256": "8d50a4be0db23b5bd6f3a6b38f372b6a124f0f950c2bd4ea8ca580d2b88f9fdb",
+      "instructions": [
+        "237fd08: sub sp, sp, #0x60",
+        "237fd0c: stp x30, x27, [sp, #0x10]",
+        "237fd10: stp x26, x25, [sp, #0x20]",
+        "237fd14: stp x24, x23, [sp, #0x30]",
+        "237fd18: stp x22, x21, [sp, #0x40]",
+        "237fd1c: stp x20, x19, [sp, #0x50]",
+        "237fd20: adrp x25, #0x4a43000",
+        "237fd24: mov w19, w5",
+        "237fd28: mov w22, w4",
+        "237fd2c: mov x21, x3",
+        "237fd30: mov x20, x2",
+        "237fd34: mov x23, x1",
+        "237fd38: ldr x8, [x25, #0xa88]",
+        "237fd3c: mov x24, x0",
+        "237fd40: blr x8",
+        "237fd44: adrp x26, #0x4b3b000",
+        "237fd48: ldr x8, [x26, #0xd80]",
+        "237fd4c: blr x8",
+        "237fd50: ldr x8, [x0]",
+        "237fd54: cbz x8, #0x237fdfc",
+        "237fd58: ldr w8, [x8, #0xc]",
+        "237fd5c: ldr w9, [x0, #8]",
+        "237fd60: cmp w8, w9",
+        "237fd64: b.ne #0x237fdfc",
+        "237fd68: ldr x8, [x25, #0xa88]",
+        "237fd6c: blr x8",
+        "237fd70: ldr x8, [x26, #0xd80]",
+        "237fd74: blr x8",
+        "237fd78: adrp x8, #0x4b2c000",
+        "237fd7c: ldr x0, [x0]",
+        "237fd80: mov x1, x24",
+        "237fd84: ldr x8, [x8, #0xc80]",
+        "237fd88: blr x8",
+        "237fd8c: adrp x8, #0x4b5b000",
+        "237fd90: mov x25, x0",
+        "237fd94: ldr x0, [x24]",
+        "237fd98: ldr x8, [x8, #0x2f0]",
+        "237fd9c: ldr w26, [x0, #0x1e0]",
+        "237fda0: blr x8",
+        "237fda4: adrp x8, #0x4b5b000",
+        "237fda8: mov w27, w0",
+        "237fdac: ldr x0, [x24]",
+        "237fdb0: ldr x8, [x8, #0x320]",
+        "237fdb4: blr x8",
+        "237fdb8: adrp x9, #0x49b0000",
+        "237fdbc: adrp x8, #0x4a54000",
+        "237fdc0: mov w6, w0",
+        "237fdc4: and w7, w22, #1",
+        "237fdc8: mov x0, x25",
+        "237fdcc: mov x1, x23",
+        "237fdd0: ldr x9, [x9, #0xd80]",
+        "237fdd4: mov x2, x20",
+        "237fdd8: ldr x8, [x8, #0xb70]",
+        "237fddc: mov x3, x21",
+        "237fde0: mov w4, w26",
+        "237fde4: mov w5, w27",
+        "237fde8: ldr x9, [x9]",
+        "237fdec: str w19, [sp, #8]",
+        "237fdf0: str x9, [sp]",
+        "237fdf4: blr x8",
+        "237fdf8: b #0x237fe00",
+        "237fdfc: ldp x0, x1, [x20]",
+        "237fe00: ldp x20, x19, [sp, #0x50]",
+        "237fe04: ldp x22, x21, [sp, #0x40]",
+        "237fe08: ldp x24, x23, [sp, #0x30]",
+        "237fe0c: ldp x26, x25, [sp, #0x20]",
+        "237fe10: ldp x30, x27, [sp, #0x10]",
+        "237fe14: add sp, sp, #0x60",
+        "237fe18: ret "
+      ]
+    },
+    {
+      "name": "whole physical projection receiver",
+      "rva": "0x2380100",
+      "length": 208,
+      "bytesHex": "ffc301d1fe1300f9fa6703a9f85f04a9f65705a9f44f06a9f60302aa180040f9380200b4080f40b9090840b91f01096ba1010054f303062af403052af503042af70303aafa7b40b9f93b40f907010036280040f9296040f8e80b00f9e96301f809000014c00640a913000014a8360190e00301aae10316aa08a145f900013fd6e00701a9683d0190e1430091e00318aae20316aae30317aae403152a088543f9e503142ae603132ae70319aafa0300b900013fd6f44f46a9f65745a9f85f44a9fa6743a9fe1340f9ffc30191c0035fd6",
+      "sha256": "d91c02a3b77c705e62ceee0ca37292969f148bb51aecf974ae70f3a91a935c87",
+      "instructions": [
+        "2380100: sub sp, sp, #0x70",
+        "2380104: str x30, [sp, #0x20]",
+        "2380108: stp x26, x25, [sp, #0x30]",
+        "238010c: stp x24, x23, [sp, #0x40]",
+        "2380110: stp x22, x21, [sp, #0x50]",
+        "2380114: stp x20, x19, [sp, #0x60]",
+        "2380118: mov x22, x2",
+        "238011c: ldr x24, [x0]",
+        "2380120: cbz x24, #0x2380164",
+        "2380124: ldr w8, [x24, #0xc]",
+        "2380128: ldr w9, [x0, #8]",
+        "238012c: cmp w8, w9",
+        "2380130: b.ne #0x2380164",
+        "2380134: mov w19, w6",
+        "2380138: mov w20, w5",
+        "238013c: mov w21, w4",
+        "2380140: mov x23, x3",
+        "2380144: ldr w26, [sp, #0x78]",
+        "2380148: ldr x25, [sp, #0x70]",
+        "238014c: tbz w7, #0, #0x238016c",
+        "2380150: ldr x8, [x1]",
+        "2380154: ldur x9, [x1, #6]",
+        "2380158: str x8, [sp, #0x10]",
+        "238015c: stur x9, [sp, #0x16]",
+        "2380160: b #0x2380184",
+        "2380164: ldp x0, x1, [x22]",
+        "2380168: b #0x23801b4",
+        "238016c: adrp x8, #0x4a54000",
+        "2380170: mov x0, x1",
+        "2380174: mov x1, x22",
+        "2380178: ldr x8, [x8, #0xb40]",
+        "238017c: blr x8",
+        "2380180: stp x0, x1, [sp, #0x10]",
+        "2380184: adrp x8, #0x4b2c000",
+        "2380188: add x1, sp, #0x10",
+        "238018c: mov x0, x24",
+        "2380190: mov x2, x22",
+        "2380194: mov x3, x23",
+        "2380198: mov w4, w21",
+        "238019c: ldr x8, [x8, #0x708]",
+        "23801a0: mov w5, w20",
+        "23801a4: mov w6, w19",
+        "23801a8: mov x7, x25",
+        "23801ac: str w26, [sp]",
+        "23801b0: blr x8",
+        "23801b4: ldp x20, x19, [sp, #0x60]",
+        "23801b8: ldp x22, x21, [sp, #0x50]",
+        "23801bc: ldp x24, x23, [sp, #0x40]",
+        "23801c0: ldp x26, x25, [sp, #0x30]",
+        "23801c4: ldr x30, [sp, #0x20]",
+        "23801c8: add sp, sp, #0x70",
+        "23801cc: ret "
+      ]
+    },
+    {
+      "name": "whole segment extension",
+      "rva": "0x237f7e4",
+      "length": 412,
+      "bytesHex": "ff4301d1fe1300f9f65703a9f44f04a935360190f30301aaf40300aaa84645f900013fd6f63d0190c8ca46f900013fd6090040f9a84645f9351140b900013fd6c8ca46f900013fd60a0040f98932403968324039561540b93f01086b61000054693640390500001489364039c901003469364039890100348a2e40296cba40298d0a40b96f0240b96b010c4ba1010e4b40010f4b011d60b3211d58b3607d60b306000014884301b0e00314aae10313aa08d547f900013fd6087c209b894301d02a7c219be00701a908010a8b29d141f9e00308aa20013fd6087c151ba9759152691bad72087d299b09fd60d308fd7fd30831890b894301b01f01166bc8c2881a0101000b289541f9e043009100013fd6e87340392b7c4092e97740396a3240390b1d60b32b1d58b35f01086be02f00a9800000546b364039eb010034c90100346b3240291f0100716d0a40b90efc60d34801881a295d58d38a010e0bac01010b6001000b0c1d60b3810109aa407d60b306000014884301b0e1030091e00313aa08bd47f900013fd6f44f44a9f65743a9fe1340f9ff430191c0035fd6",
+      "sha256": "bb4f883842974e38be1ce753fdbcacd45f0108bff84d74fbf810b3d19d696eb9",
+      "instructions": [
+        "237f7e4: sub sp, sp, #0x50",
+        "237f7e8: str x30, [sp, #0x20]",
+        "237f7ec: stp x22, x21, [sp, #0x30]",
+        "237f7f0: stp x20, x19, [sp, #0x40]",
+        "237f7f4: adrp x21, #0x4a43000",
+        "237f7f8: mov x19, x1",
+        "237f7fc: mov x20, x0",
+        "237f800: ldr x8, [x21, #0xa88]",
+        "237f804: blr x8",
+        "237f808: adrp x22, #0x4b3b000",
+        "237f80c: ldr x8, [x22, #0xd90]",
+        "237f810: blr x8",
+        "237f814: ldr x9, [x0]",
+        "237f818: ldr x8, [x21, #0xa88]",
+        "237f81c: ldr w21, [x9, #0x10]",
+        "237f820: blr x8",
+        "237f824: ldr x8, [x22, #0xd90]",
+        "237f828: blr x8",
+        "237f82c: ldr x10, [x0]",
+        "237f830: ldrb w9, [x20, #0xc]",
+        "237f834: ldrb w8, [x19, #0xc]",
+        "237f838: ldr w22, [x10, #0x14]",
+        "237f83c: cmp w9, w8",
+        "237f840: b.ne #0x237f84c",
+        "237f844: ldrb w9, [x19, #0xd]",
+        "237f848: b #0x237f85c",
+        "237f84c: ldrb w9, [x20, #0xd]",
+        "237f850: cbz w9, #0x237f888",
+        "237f854: ldrb w9, [x19, #0xd]",
+        "237f858: cbz w9, #0x237f888",
+        "237f85c: ldp w10, w11, [x20]",
+        "237f860: ldp w12, w14, [x19, #4]",
+        "237f864: ldr w13, [x20, #8]",
+        "237f868: ldr w15, [x19]",
+        "237f86c: sub w11, w11, w12",
+        "237f870: sub w1, w13, w14",
+        "237f874: sub w0, w10, w15",
+        "237f878: bfi x1, x8, #0x20, #8",
+        "237f87c: bfi x1, x9, #0x28, #8",
+        "237f880: bfi x0, x11, #0x20, #0x20",
+        "237f884: b #0x237f89c",
+        "237f888: adrp x8, #0x4bf0000",
+        "237f88c: mov x0, x20",
+        "237f890: mov x1, x19",
+        "237f894: ldr x8, [x8, #0xfa8]",
+        "237f898: blr x8",
+        "237f89c: smull x8, w0, w0",
+        "237f8a0: adrp x9, #0x4bf1000",
+        "237f8a4: smull x10, w1, w1",
+        "237f8a8: stp x0, x1, [sp, #0x10]",
+        "237f8ac: add x8, x8, x10",
+        "237f8b0: ldr x9, [x9, #0x3a0]",
+        "237f8b4: mov x0, x8",
+        "237f8b8: blr x9",
+        "237f8bc: mul w8, w0, w21",
+        "237f8c0: mov w9, #0x8bad",
+        "237f8c4: movk w9, #0x68db, lsl #16",
+        "237f8c8: smull x8, w8, w9",
+        "237f8cc: lsr x9, x8, #0x20",
+        "237f8d0: lsr x8, x8, #0x3f",
+        "237f8d4: add w8, w8, w9, asr #12",
+        "237f8d8: adrp x9, #0x4bf0000",
+        "237f8dc: cmp w8, w22",
+        "237f8e0: csel w8, w22, w8, gt",
+        "237f8e4: add w1, w8, w0",
+        "237f8e8: ldr x8, [x9, #0x328]",
+        "237f8ec: add x0, sp, #0x10",
+        "237f8f0: blr x8",
+        "237f8f4: ldrb w8, [sp, #0x1c]",
+        "237f8f8: and x11, x1, #0xffffffff",
+        "237f8fc: ldrb w9, [sp, #0x1d]",
+        "237f900: ldrb w10, [x19, #0xc]",
+        "237f904: bfi x11, x8, #0x20, #8",
+        "237f908: bfi x11, x9, #0x28, #8",
+        "237f90c: cmp w10, w8",
+        "237f910: stp x0, x11, [sp]",
+        "237f914: b.eq #0x237f924",
+        "237f918: ldrb w11, [x19, #0xd]",
+        "237f91c: cbz w11, #0x237f958",
+        "237f920: cbz w9, #0x237f958",
+        "237f924: ldp w11, w12, [x19]",
+        "237f928: cmp w8, #0",
+        "237f92c: ldr w13, [x19, #8]",
+        "237f930: lsr x14, x0, #0x20",
+        "237f934: csel w8, w10, w8, eq",
+        "237f938: lsl x9, x9, #0x28",
+        "237f93c: add w10, w12, w14",
+        "237f940: add w12, w13, w1",
+        "237f944: add w0, w11, w0",
+        "237f948: bfi x12, x8, #0x20, #8",
+        "237f94c: orr x1, x12, x9",
+        "237f950: bfi x0, x10, #0x20, #0x20",
+        "237f954: b #0x237f96c",
+        "237f958: adrp x8, #0x4bf0000",
+        "237f95c: mov x1, sp",
+        "237f960: mov x0, x19",
+        "237f964: ldr x8, [x8, #0xf78]",
+        "237f968: blr x8",
+        "237f96c: ldp x20, x19, [sp, #0x40]",
+        "237f970: ldp x22, x21, [sp, #0x30]",
+        "237f974: ldr x30, [sp, #0x20]",
+        "237f978: add sp, sp, #0x50",
+        "237f97c: ret "
+      ]
+    },
+    {
+      "name": "Physics table initializer prefix",
+      "rva": "0x2baa6bc",
+      "length": 220,
+      "bytesHex": "ff0301d1fe5702a9f44f03a9c8f400b0084545f900013fd688fc00b008c946f900013fd628f000b0f5f700d009748052e103009108fd47f9140040f9e90300b9130140f9a88e41f9e00313aa00013fd6080440b929748052aa8e41f9e1030091e00313aa881200b9e90300b940013fd6080440b9e9af8052aa8e41f9e1030091e00313aa881600b9e90300b940013fd6080440b909b08052aa8e41f9e1030091e00313aa881a00b9e90300b940013fd629f000b008f80090e1530091e2630091e303009129f947f90a0440b908d147f9290140f98a1e00b9290140f9",
+      "sha256": "9e5fbadd1869657ef4f1da697ea88d2042b803b2daab1b01faf5f112211ffb04",
+      "instructions": [
+        "2baa6bc: sub sp, sp, #0x40",
+        "2baa6c0: stp x30, x21, [sp, #0x20]",
+        "2baa6c4: stp x20, x19, [sp, #0x30]",
+        "2baa6c8: adrp x8, #0x4a43000",
+        "2baa6cc: ldr x8, [x8, #0xa88]",
+        "2baa6d0: blr x8",
+        "2baa6d4: adrp x8, #0x4b3b000",
+        "2baa6d8: ldr x8, [x8, #0xd90]",
+        "2baa6dc: blr x8",
+        "2baa6e0: adrp x8, #0x49af000",
+        "2baa6e4: adrp x21, #0x4aa8000",
+        "2baa6e8: mov w9, #0x3a0",
+        "2baa6ec: mov x1, sp",
+        "2baa6f0: ldr x8, [x8, #0xff8]",
+        "2baa6f4: ldr x20, [x0]",
+        "2baa6f8: str w9, [sp]",
+        "2baa6fc: ldr x19, [x8]",
+        "2baa700: ldr x8, [x21, #0x318]",
+        "2baa704: mov x0, x19",
+        "2baa708: blr x8",
+        "2baa70c: ldr w8, [x0, #4]",
+        "2baa710: mov w9, #0x3a1",
+        "2baa714: ldr x10, [x21, #0x318]",
+        "2baa718: mov x1, sp",
+        "2baa71c: mov x0, x19",
+        "2baa720: str w8, [x20, #0x10]",
+        "2baa724: str w9, [sp]",
+        "2baa728: blr x10",
+        "2baa72c: ldr w8, [x0, #4]",
+        "2baa730: mov w9, #0x57f",
+        "2baa734: ldr x10, [x21, #0x318]",
+        "2baa738: mov x1, sp",
+        "2baa73c: mov x0, x19",
+        "2baa740: str w8, [x20, #0x14]",
+        "2baa744: str w9, [sp]",
+        "2baa748: blr x10",
+        "2baa74c: ldr w8, [x0, #4]",
+        "2baa750: mov w9, #0x580",
+        "2baa754: ldr x10, [x21, #0x318]",
+        "2baa758: mov x1, sp",
+        "2baa75c: mov x0, x19",
+        "2baa760: str w8, [x20, #0x18]",
+        "2baa764: str w9, [sp]",
+        "2baa768: blr x10",
+        "2baa76c: adrp x9, #0x49af000",
+        "2baa770: adrp x8, #0x4aaa000",
+        "2baa774: add x1, sp, #0x14",
+        "2baa778: add x2, sp, #0x18",
+        "2baa77c: mov x3, sp",
+        "2baa780: ldr x9, [x9, #0xff0]",
+        "2baa784: ldr w10, [x0, #4]",
+        "2baa788: ldr x8, [x8, #0xfa0]",
+        "2baa78c: ldr x9, [x9]",
+        "2baa790: str w10, [x20, #0x1c]",
+        "2baa794: ldr x9, [x9]"
+      ]
+    },
+    {
+      "name": "trig rational constants",
+      "rva": "0x434fc04",
+      "length": 96,
+      "bytesHex": "fe0f1ef8f44f01a9c84300f0f30301aaf40300aae00302aae10303aa089140f900013fd6093300d00a7c7e930b3300d008e28452293944f9290140f92969aab86b3d44f96b0140f9892200a96969aab8692200a9f44f41a9fe0742f8c0035fd6",
+      "sha256": "a9ac704b7349b6c693b53411bc18a60f0d57cf1a6050856c8dc51ade9f735451",
+      "instructions": [
+        "434fc04: str x30, [sp, #-0x20]!",
+        "434fc08: stp x20, x19, [sp, #0x10]",
+        "434fc0c: adrp x8, #0x4bca000",
+        "434fc10: mov x19, x1",
+        "434fc14: mov x20, x0",
+        "434fc18: mov x0, x2",
+        "434fc1c: mov x1, x3",
+        "434fc20: ldr x8, [x8, #0x120]",
+        "434fc24: blr x8",
+        "434fc28: adrp x9, #0x49b1000",
+        "434fc2c: sbfiz x10, x0, #2, #0x20",
+        "434fc30: adrp x11, #0x49b1000",
+        "434fc34: mov w8, #0x2710",
+        "434fc38: ldr x9, [x9, #0x870]",
+        "434fc3c: ldr x9, [x9]",
+        "434fc40: ldrsw x9, [x9, x10]",
+        "434fc44: ldr x11, [x11, #0x878]",
+        "434fc48: ldr x11, [x11]",
+        "434fc4c: stp x9, x8, [x20]",
+        "434fc50: ldrsw x9, [x11, x10]",
+        "434fc54: stp x9, x8, [x19]",
+        "434fc58: ldp x20, x19, [sp, #0x10]",
+        "434fc5c: ldr x30, [sp], #0x20",
+        "434fc60: ret "
+      ]
+    }
+  ],
+  "pointerFixups": {
+    "0x4a58528": "0x4c01878",
+    "0x4a584c8": "0x4c0187c",
+    "0x4a54b60": "0x237fe1c",
+    "0x4a54b58": "0x237fd08",
+    "0x4a54b70": "0x2380100",
+    "0x4a54b40": "0x237f7e4",
+    "0x4b2c708": "0x35b5654",
+    "0x4bf13c8": "0x434fc04"
+  },
+  "emulation": {
+    "fixtures": [
+      {
+        "completed": false,
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "initial": [
+          4000,
+          70,
+          0
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 1000,
+        "radiusB": 2000,
+        "positionRaw": [
+          -569,
+          0,
+          0
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              4000,
+              70,
+              0
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              1000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              1000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -400,
+              70,
+              0
+            ],
+            "center": [
+              1000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              4000,
+              70,
+              0
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              2000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              2000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -800,
+              70,
+              0
+            ],
+            "center": [
+              2000,
+              70,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "initial": [
+          4000,
+          70,
+          0
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 1000,
+        "radiusB": 2000,
+        "positionRaw": [
+          -569,
+          0,
+          0
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              -1000,
+              70,
+              0
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              -1000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              -1000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              400,
+              70,
+              0
+            ],
+            "center": [
+              -1000,
+              70,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          -13164,
+          70,
+          77
+        ],
+        "initial": [
+          -9164,
+          70,
+          77
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 1000,
+        "radiusB": 2000,
+        "positionRaw": [
+          -12969,
+          0,
+          77
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -13164,
+              70,
+              77
+            ],
+            "candidate": [
+              -9164,
+              70,
+              77
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -13164,
+              70,
+              77
+            ],
+            "center": [
+              -12164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -13164,
+              70,
+              77
+            ],
+            "center": [
+              -12164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -13564,
+              70,
+              77
+            ],
+            "center": [
+              -12164,
+              70,
+              77
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          -13164,
+          70,
+          77
+        ],
+        "initial": [
+          -9164,
+          70,
+          77
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 1000,
+        "radiusB": 2000,
+        "positionRaw": [
+          -12969,
+          0,
+          77
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -13164,
+              70,
+              77
+            ],
+            "candidate": [
+              -14164,
+              70,
+              77
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -13164,
+              70,
+              77
+            ],
+            "center": [
+              -14164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -13164,
+              70,
+              77
+            ],
+            "center": [
+              -14164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -12764,
+              70,
+              77
+            ],
+            "center": [
+              -14164,
+              70,
+              77
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          -9164,
+          70,
+          77
+        ],
+        "initial": [
+          -5164,
+          70,
+          77
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 1000,
+        "radiusB": 2000,
+        "positionRaw": [
+          -9668,
+          0,
+          76
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -5164,
+              70,
+              77
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -8164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -8164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9564,
+              70,
+              77
+            ],
+            "center": [
+              -8164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -5164,
+              70,
+              77
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -7164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -7164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9964,
+              70,
+              77
+            ],
+            "center": [
+              -7164,
+              70,
+              77
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          -9164,
+          70,
+          77
+        ],
+        "initial": [
+          -5164,
+          70,
+          77
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 1000,
+        "radiusB": 2000,
+        "positionRaw": [
+          -9668,
+          0,
+          76
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -10164,
+              70,
+              77
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -10164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -10164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -8764,
+              70,
+              77
+            ],
+            "center": [
+              -10164,
+              70,
+              77
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          -90000,
+          37,
+          -90000
+        ],
+        "initial": [
+          -95000,
+          37,
+          -95000
+        ],
+        "direction": [
+          -707,
+          0,
+          -707
+        ],
+        "radiusA": 1000,
+        "radiusB": 2000,
+        "positionRaw": [
+          -89293,
+          37,
+          -90707
+        ],
+        "success": false,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -95000,
+              37,
+              -95000
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -90707,
+              37,
+              -90707
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -90707,
+              37,
+              -90707
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -89718,
+              37,
+              -89718
+            ],
+            "center": [
+              -90707,
+              37,
+              -90707
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -95000,
+              37,
+              -95000
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -91414,
+              37,
+              -91414
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -91414,
+              37,
+              -91414
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -89436,
+              37,
+              -89436
+            ],
+            "center": [
+              -91414,
+              37,
+              -91414
+            ]
+          },
+          {
+            "rva": "0x237fa68"
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -90707,
+              37,
+              -89293
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -90707,
+              37,
+              -89293
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -90707,
+              37,
+              -89293
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -89718,
+              37,
+              -90282
+            ],
+            "center": [
+              -90707,
+              37,
+              -89293
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -89293,
+              37,
+              -90707
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -89293,
+              37,
+              -90707
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -89293,
+              37,
+              -90707
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -90282,
+              37,
+              -89718
+            ],
+            "center": [
+              -89293,
+              37,
+              -90707
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          -90000,
+          37,
+          -90000
+        ],
+        "initial": [
+          -95000,
+          37,
+          -95000
+        ],
+        "direction": [
+          -707,
+          0,
+          -707
+        ],
+        "radiusA": 1000,
+        "radiusB": 2000,
+        "positionRaw": [
+          -89293,
+          37,
+          -90707
+        ],
+        "success": false,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -89293,
+              37,
+              -89293
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -89293,
+              37,
+              -89293
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -89293,
+              37,
+              -89293
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -90282,
+              37,
+              -90282
+            ],
+            "center": [
+              -89293,
+              37,
+              -89293
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -88586,
+              37,
+              -88586
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -88586,
+              37,
+              -88586
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -88586,
+              37,
+              -88586
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -90564,
+              37,
+              -90564
+            ],
+            "center": [
+              -88586,
+              37,
+              -88586
+            ]
+          },
+          {
+            "rva": "0x237fa68"
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -90707,
+              37,
+              -89293
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -90707,
+              37,
+              -89293
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -90707,
+              37,
+              -89293
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -89718,
+              37,
+              -90282
+            ],
+            "center": [
+              -90707,
+              37,
+              -89293
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -89293,
+              37,
+              -90707
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -89293,
+              37,
+              -90707
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -89293,
+              37,
+              -90707
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -90282,
+              37,
+              -89718
+            ],
+            "center": [
+              -89293,
+              37,
+              -90707
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          54000,
+          70,
+          0
+        ],
+        "initial": [
+          58000,
+          70,
+          0
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 1000,
+        "radiusB": 2000,
+        "positionRaw": [
+          54150,
+          0,
+          0
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              54000,
+              70,
+              0
+            ],
+            "candidate": [
+              58000,
+              70,
+              0
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              54000,
+              70,
+              0
+            ],
+            "center": [
+              55000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              54000,
+              70,
+              0
+            ],
+            "center": [
+              55000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              53600,
+              70,
+              0
+            ],
+            "center": [
+              55000,
+              70,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          54000,
+          70,
+          0
+        ],
+        "initial": [
+          58000,
+          70,
+          0
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 1000,
+        "radiusB": 2000,
+        "positionRaw": [
+          54150,
+          0,
+          0
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              54000,
+              70,
+              0
+            ],
+            "candidate": [
+              53000,
+              70,
+              0
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              54000,
+              70,
+              0
+            ],
+            "center": [
+              53000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              54000,
+              70,
+              0
+            ],
+            "center": [
+              53000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              54400,
+              70,
+              0
+            ],
+            "center": [
+              53000,
+              70,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          -9164,
+          70,
+          77
+        ],
+        "initial": [
+          -5164,
+          70,
+          77
+        ],
+        "direction": [
+          0,
+          0,
+          0
+        ],
+        "radiusA": 1000,
+        "radiusB": 2000,
+        "positionRaw": [
+          -9668,
+          0,
+          76
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -5164,
+              70,
+              77
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -8164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -8164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9564,
+              70,
+              77
+            ],
+            "center": [
+              -8164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -5164,
+              70,
+              77
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -7164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -7164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9964,
+              70,
+              77
+            ],
+            "center": [
+              -7164,
+              70,
+              77
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          -9164,
+          70,
+          77
+        ],
+        "initial": [
+          -5164,
+          70,
+          77
+        ],
+        "direction": [
+          0,
+          0,
+          0
+        ],
+        "radiusA": 1000,
+        "radiusB": 2000,
+        "positionRaw": [
+          -9164,
+          70,
+          77
+        ],
+        "success": false,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -9164,
+              70,
+              77
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -9164,
+              70,
+              77
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x237fa68"
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -9164,
+              70,
+              77
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -9164,
+              70,
+              77
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "initial": [
+          300,
+          70,
+          0
+        ],
+        "direction": [
+          707,
+          0,
+          707
+        ],
+        "radiusA": 1000,
+        "radiusB": 2000,
+        "positionRaw": [
+          -23,
+          0,
+          23
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              300,
+              70,
+              0
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              300,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              300,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -120,
+              70,
+              0
+            ],
+            "center": [
+              300,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              300,
+              70,
+              0
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              300,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              300,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -120,
+              70,
+              0
+            ],
+            "center": [
+              300,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x237fa68"
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              707,
+              70,
+              -707
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              707,
+              70,
+              -707
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              707,
+              70,
+              -707
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -282,
+              70,
+              282
+            ],
+            "center": [
+              707,
+              70,
+              -707
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "initial": [
+          300,
+          70,
+          0
+        ],
+        "direction": [
+          707,
+          0,
+          707
+        ],
+        "radiusA": 1000,
+        "radiusB": 2000,
+        "positionRaw": [
+          25,
+          0,
+          25
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              -707,
+              70,
+              -707
+            ],
+            "radius": 1000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              -707,
+              70,
+              -707
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              -707,
+              70,
+              -707
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              282,
+              70,
+              282
+            ],
+            "center": [
+              -707,
+              70,
+              -707
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "initial": [
+          4000,
+          70,
+          0
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 500,
+        "radiusB": 1500,
+        "positionRaw": [
+          -569,
+          0,
+          0
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              4000,
+              70,
+              0
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              500,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              500,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -200,
+              70,
+              0
+            ],
+            "center": [
+              500,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              4000,
+              70,
+              0
+            ],
+            "radius": 1500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              1500,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              1500,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -600,
+              70,
+              0
+            ],
+            "center": [
+              1500,
+              70,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "initial": [
+          4000,
+          70,
+          0
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 500,
+        "radiusB": 1500,
+        "positionRaw": [
+          -569,
+          0,
+          0
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              -500,
+              70,
+              0
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              -500,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              -500,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              200,
+              70,
+              0
+            ],
+            "center": [
+              -500,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              -1500,
+              70,
+              0
+            ],
+            "radius": 1500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              -1500,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              -1500,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              600,
+              70,
+              0
+            ],
+            "center": [
+              -1500,
+              70,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          -13164,
+          70,
+          77
+        ],
+        "initial": [
+          -9164,
+          70,
+          77
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 500,
+        "radiusB": 1500,
+        "positionRaw": [
+          -12969,
+          0,
+          77
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -13164,
+              70,
+              77
+            ],
+            "candidate": [
+              -9164,
+              70,
+              77
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -13164,
+              70,
+              77
+            ],
+            "center": [
+              -12664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -13164,
+              70,
+              77
+            ],
+            "center": [
+              -12664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -13364,
+              70,
+              77
+            ],
+            "center": [
+              -12664,
+              70,
+              77
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          -13164,
+          70,
+          77
+        ],
+        "initial": [
+          -9164,
+          70,
+          77
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 500,
+        "radiusB": 1500,
+        "positionRaw": [
+          -12969,
+          0,
+          77
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -13164,
+              70,
+              77
+            ],
+            "candidate": [
+              -13664,
+              70,
+              77
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -13164,
+              70,
+              77
+            ],
+            "center": [
+              -13664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -13164,
+              70,
+              77
+            ],
+            "center": [
+              -13664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -12964,
+              70,
+              77
+            ],
+            "center": [
+              -13664,
+              70,
+              77
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          -9164,
+          70,
+          77
+        ],
+        "initial": [
+          -5164,
+          70,
+          77
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 500,
+        "radiusB": 1500,
+        "positionRaw": [
+          -9668,
+          0,
+          76
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -5164,
+              70,
+              77
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -8664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -8664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9364,
+              70,
+              77
+            ],
+            "center": [
+              -8664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -5164,
+              70,
+              77
+            ],
+            "radius": 1500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -7664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -7664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9764,
+              70,
+              77
+            ],
+            "center": [
+              -7664,
+              70,
+              77
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          -9164,
+          70,
+          77
+        ],
+        "initial": [
+          -5164,
+          70,
+          77
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 500,
+        "radiusB": 1500,
+        "positionRaw": [
+          -9668,
+          0,
+          76
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -9664,
+              70,
+              77
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -8964,
+              70,
+              77
+            ],
+            "center": [
+              -9664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -10664,
+              70,
+              77
+            ],
+            "radius": 1500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -10664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -10664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -8564,
+              70,
+              77
+            ],
+            "center": [
+              -10664,
+              70,
+              77
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          -90000,
+          37,
+          -90000
+        ],
+        "initial": [
+          -95000,
+          37,
+          -95000
+        ],
+        "direction": [
+          -707,
+          0,
+          -707
+        ],
+        "radiusA": 500,
+        "radiusB": 1500,
+        "positionRaw": [
+          -89646,
+          37,
+          -90354
+        ],
+        "success": false,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -95000,
+              37,
+              -95000
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -90354,
+              37,
+              -90354
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -90354,
+              37,
+              -90354
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -89859,
+              37,
+              -89859
+            ],
+            "center": [
+              -90354,
+              37,
+              -90354
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -95000,
+              37,
+              -95000
+            ],
+            "radius": 1500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -91061,
+              37,
+              -91061
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -91061,
+              37,
+              -91061
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -89576,
+              37,
+              -89576
+            ],
+            "center": [
+              -91061,
+              37,
+              -91061
+            ]
+          },
+          {
+            "rva": "0x237fa68"
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -90354,
+              37,
+              -89646
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -90354,
+              37,
+              -89646
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -90354,
+              37,
+              -89646
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -89859,
+              37,
+              -90141
+            ],
+            "center": [
+              -90354,
+              37,
+              -89646
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -89646,
+              37,
+              -90354
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -89646,
+              37,
+              -90354
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -89646,
+              37,
+              -90354
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -90141,
+              37,
+              -89859
+            ],
+            "center": [
+              -89646,
+              37,
+              -90354
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          -90000,
+          37,
+          -90000
+        ],
+        "initial": [
+          -95000,
+          37,
+          -95000
+        ],
+        "direction": [
+          -707,
+          0,
+          -707
+        ],
+        "radiusA": 500,
+        "radiusB": 1500,
+        "positionRaw": [
+          -89646,
+          37,
+          -90354
+        ],
+        "success": false,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -89646,
+              37,
+              -89646
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -89646,
+              37,
+              -89646
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -89646,
+              37,
+              -89646
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -90141,
+              37,
+              -90141
+            ],
+            "center": [
+              -89646,
+              37,
+              -89646
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -88939,
+              37,
+              -88939
+            ],
+            "radius": 1500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -88939,
+              37,
+              -88939
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -88939,
+              37,
+              -88939
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -90424,
+              37,
+              -90424
+            ],
+            "center": [
+              -88939,
+              37,
+              -88939
+            ]
+          },
+          {
+            "rva": "0x237fa68"
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -90354,
+              37,
+              -89646
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -90354,
+              37,
+              -89646
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -90354,
+              37,
+              -89646
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -89859,
+              37,
+              -90141
+            ],
+            "center": [
+              -90354,
+              37,
+              -89646
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -89646,
+              37,
+              -90354
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -89646,
+              37,
+              -90354
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -89646,
+              37,
+              -90354
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -90141,
+              37,
+              -89859
+            ],
+            "center": [
+              -89646,
+              37,
+              -90354
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          54000,
+          70,
+          0
+        ],
+        "initial": [
+          58000,
+          70,
+          0
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 500,
+        "radiusB": 1500,
+        "positionRaw": [
+          54150,
+          0,
+          0
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              54000,
+              70,
+              0
+            ],
+            "candidate": [
+              58000,
+              70,
+              0
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              54000,
+              70,
+              0
+            ],
+            "center": [
+              54500,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              54000,
+              70,
+              0
+            ],
+            "center": [
+              54500,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              53800,
+              70,
+              0
+            ],
+            "center": [
+              54500,
+              70,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          54000,
+          70,
+          0
+        ],
+        "initial": [
+          58000,
+          70,
+          0
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 500,
+        "radiusB": 1500,
+        "positionRaw": [
+          54150,
+          0,
+          0
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              54000,
+              70,
+              0
+            ],
+            "candidate": [
+              53500,
+              70,
+              0
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              54000,
+              70,
+              0
+            ],
+            "center": [
+              53500,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              54000,
+              70,
+              0
+            ],
+            "center": [
+              53500,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              54200,
+              70,
+              0
+            ],
+            "center": [
+              53500,
+              70,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          -9164,
+          70,
+          77
+        ],
+        "initial": [
+          -5164,
+          70,
+          77
+        ],
+        "direction": [
+          0,
+          0,
+          0
+        ],
+        "radiusA": 500,
+        "radiusB": 1500,
+        "positionRaw": [
+          -9668,
+          0,
+          76
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -5164,
+              70,
+              77
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -8664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -8664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9364,
+              70,
+              77
+            ],
+            "center": [
+              -8664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -5164,
+              70,
+              77
+            ],
+            "radius": 1500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -7664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -7664,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9764,
+              70,
+              77
+            ],
+            "center": [
+              -7664,
+              70,
+              77
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          -9164,
+          70,
+          77
+        ],
+        "initial": [
+          -5164,
+          70,
+          77
+        ],
+        "direction": [
+          0,
+          0,
+          0
+        ],
+        "radiusA": 500,
+        "radiusB": 1500,
+        "positionRaw": [
+          -9164,
+          70,
+          77
+        ],
+        "success": false,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -9164,
+              70,
+              77
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -9164,
+              70,
+              77
+            ],
+            "radius": 1500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x237fa68"
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -9164,
+              70,
+              77
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -9164,
+              70,
+              77
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "initial": [
+          300,
+          70,
+          0
+        ],
+        "direction": [
+          707,
+          0,
+          707
+        ],
+        "radiusA": 500,
+        "radiusB": 1500,
+        "positionRaw": [
+          -23,
+          0,
+          23
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              300,
+              70,
+              0
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              300,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              300,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -120,
+              70,
+              0
+            ],
+            "center": [
+              300,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              300,
+              70,
+              0
+            ],
+            "radius": 1500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              300,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              300,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -120,
+              70,
+              0
+            ],
+            "center": [
+              300,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x237fa68"
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              354,
+              70,
+              -354
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              354,
+              70,
+              -354
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              354,
+              70,
+              -354
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -141,
+              70,
+              141
+            ],
+            "center": [
+              354,
+              70,
+              -354
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "initial": [
+          300,
+          70,
+          0
+        ],
+        "direction": [
+          707,
+          0,
+          707
+        ],
+        "radiusA": 500,
+        "radiusB": 1500,
+        "positionRaw": [
+          25,
+          0,
+          25
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              -354,
+              70,
+              -354
+            ],
+            "radius": 500
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              -354,
+              70,
+              -354
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              -354,
+              70,
+              -354
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              141,
+              70,
+              141
+            ],
+            "center": [
+              -354,
+              70,
+              -354
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "initial": [
+          4000,
+          70,
+          0
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 2000,
+        "radiusB": 3000,
+        "positionRaw": [
+          -569,
+          0,
+          0
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              4000,
+              70,
+              0
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              2000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              2000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -800,
+              70,
+              0
+            ],
+            "center": [
+              2000,
+              70,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "initial": [
+          4000,
+          70,
+          0
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 2000,
+        "radiusB": 3000,
+        "positionRaw": [
+          -569,
+          0,
+          0
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              -2000,
+              70,
+              0
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              -2000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              -2000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              800,
+              70,
+              0
+            ],
+            "center": [
+              -2000,
+              70,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          -13164,
+          70,
+          77
+        ],
+        "initial": [
+          -9164,
+          70,
+          77
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 2000,
+        "radiusB": 3000,
+        "positionRaw": [
+          -13784,
+          0,
+          77
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -13164,
+              70,
+              77
+            ],
+            "candidate": [
+              -9164,
+              70,
+              77
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -13164,
+              70,
+              77
+            ],
+            "center": [
+              -11164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -13164,
+              70,
+              77
+            ],
+            "center": [
+              -11164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -13964,
+              70,
+              77
+            ],
+            "center": [
+              -11164,
+              70,
+              77
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          -13164,
+          70,
+          77
+        ],
+        "initial": [
+          -9164,
+          70,
+          77
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 2000,
+        "radiusB": 3000,
+        "positionRaw": [
+          -12653,
+          0,
+          76
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -13164,
+              70,
+              77
+            ],
+            "candidate": [
+              -15164,
+              70,
+              77
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -13164,
+              70,
+              77
+            ],
+            "center": [
+              -15164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -13164,
+              70,
+              77
+            ],
+            "center": [
+              -15164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -12364,
+              70,
+              77
+            ],
+            "center": [
+              -15164,
+              70,
+              77
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          -9164,
+          70,
+          77
+        ],
+        "initial": [
+          -5164,
+          70,
+          77
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 2000,
+        "radiusB": 3000,
+        "positionRaw": [
+          -9668,
+          0,
+          76
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -5164,
+              70,
+              77
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -7164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -7164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9964,
+              70,
+              77
+            ],
+            "center": [
+              -7164,
+              70,
+              77
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          -9164,
+          70,
+          77
+        ],
+        "initial": [
+          -5164,
+          70,
+          77
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 2000,
+        "radiusB": 3000,
+        "positionRaw": [
+          -9668,
+          0,
+          76
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -11164,
+              70,
+              77
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -11164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -11164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -8364,
+              70,
+              77
+            ],
+            "center": [
+              -11164,
+              70,
+              77
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          -90000,
+          37,
+          -90000
+        ],
+        "initial": [
+          -95000,
+          37,
+          -95000
+        ],
+        "direction": [
+          -707,
+          0,
+          -707
+        ],
+        "radiusA": 2000,
+        "radiusB": 3000,
+        "positionRaw": [
+          -88586,
+          37,
+          -91414
+        ],
+        "success": false,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -95000,
+              37,
+              -95000
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -91414,
+              37,
+              -91414
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -91414,
+              37,
+              -91414
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -89436,
+              37,
+              -89436
+            ],
+            "center": [
+              -91414,
+              37,
+              -91414
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -95000,
+              37,
+              -95000
+            ],
+            "radius": 3000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -92121,
+              37,
+              -92121
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -92121,
+              37,
+              -92121
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -89153,
+              37,
+              -89153
+            ],
+            "center": [
+              -92121,
+              37,
+              -92121
+            ]
+          },
+          {
+            "rva": "0x237fa68"
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -91414,
+              37,
+              -88586
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -91414,
+              37,
+              -88586
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -91414,
+              37,
+              -88586
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -89436,
+              37,
+              -90564
+            ],
+            "center": [
+              -91414,
+              37,
+              -88586
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -88586,
+              37,
+              -91414
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -88586,
+              37,
+              -91414
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -88586,
+              37,
+              -91414
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -90564,
+              37,
+              -89436
+            ],
+            "center": [
+              -88586,
+              37,
+              -91414
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          -90000,
+          37,
+          -90000
+        ],
+        "initial": [
+          -95000,
+          37,
+          -95000
+        ],
+        "direction": [
+          -707,
+          0,
+          -707
+        ],
+        "radiusA": 2000,
+        "radiusB": 3000,
+        "positionRaw": [
+          -88586,
+          37,
+          -91414
+        ],
+        "success": false,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -88586,
+              37,
+              -88586
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -88586,
+              37,
+              -88586
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -88586,
+              37,
+              -88586
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -90564,
+              37,
+              -90564
+            ],
+            "center": [
+              -88586,
+              37,
+              -88586
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -87879,
+              37,
+              -87879
+            ],
+            "radius": 3000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -87879,
+              37,
+              -87879
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -87879,
+              37,
+              -87879
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -90847,
+              37,
+              -90847
+            ],
+            "center": [
+              -87879,
+              37,
+              -87879
+            ]
+          },
+          {
+            "rva": "0x237fa68"
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -91414,
+              37,
+              -88586
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -91414,
+              37,
+              -88586
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -91414,
+              37,
+              -88586
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -89436,
+              37,
+              -90564
+            ],
+            "center": [
+              -91414,
+              37,
+              -88586
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -90000,
+              37,
+              -90000
+            ],
+            "candidate": [
+              -88586,
+              37,
+              -91414
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -88586,
+              37,
+              -91414
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -90000,
+              37,
+              -90000
+            ],
+            "center": [
+              -88586,
+              37,
+              -91414
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -90564,
+              37,
+              -89436
+            ],
+            "center": [
+              -88586,
+              37,
+              -91414
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          54000,
+          70,
+          0
+        ],
+        "initial": [
+          58000,
+          70,
+          0
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 2000,
+        "radiusB": 3000,
+        "positionRaw": [
+          54150,
+          0,
+          0
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              54000,
+              70,
+              0
+            ],
+            "candidate": [
+              58000,
+              70,
+              0
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              54000,
+              70,
+              0
+            ],
+            "center": [
+              56000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              54000,
+              70,
+              0
+            ],
+            "center": [
+              56000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              53200,
+              70,
+              0
+            ],
+            "center": [
+              56000,
+              70,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          54000,
+          70,
+          0
+        ],
+        "initial": [
+          58000,
+          70,
+          0
+        ],
+        "direction": [
+          1000,
+          0,
+          0
+        ],
+        "radiusA": 2000,
+        "radiusB": 3000,
+        "positionRaw": [
+          54150,
+          0,
+          0
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              54000,
+              70,
+              0
+            ],
+            "candidate": [
+              52000,
+              70,
+              0
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              54000,
+              70,
+              0
+            ],
+            "center": [
+              52000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              54000,
+              70,
+              0
+            ],
+            "center": [
+              52000,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              54800,
+              70,
+              0
+            ],
+            "center": [
+              52000,
+              70,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          -9164,
+          70,
+          77
+        ],
+        "initial": [
+          -5164,
+          70,
+          77
+        ],
+        "direction": [
+          0,
+          0,
+          0
+        ],
+        "radiusA": 2000,
+        "radiusB": 3000,
+        "positionRaw": [
+          -9668,
+          0,
+          76
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -5164,
+              70,
+              77
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -7164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -7164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9964,
+              70,
+              77
+            ],
+            "center": [
+              -7164,
+              70,
+              77
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          -9164,
+          70,
+          77
+        ],
+        "initial": [
+          -5164,
+          70,
+          77
+        ],
+        "direction": [
+          0,
+          0,
+          0
+        ],
+        "radiusA": 2000,
+        "radiusB": 3000,
+        "positionRaw": [
+          -9164,
+          70,
+          77
+        ],
+        "success": false,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -9164,
+              70,
+              77
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -9164,
+              70,
+              77
+            ],
+            "radius": 3000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x237fa68"
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -9164,
+              70,
+              77
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              -9164,
+              70,
+              77
+            ],
+            "candidate": [
+              -9164,
+              70,
+              77
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -9164,
+              70,
+              77
+            ],
+            "center": [
+              -9164,
+              70,
+              77
+            ]
+          }
+        ]
+      },
+      {
+        "completed": false,
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "initial": [
+          300,
+          70,
+          0
+        ],
+        "direction": [
+          707,
+          0,
+          707
+        ],
+        "radiusA": 2000,
+        "radiusB": 3000,
+        "positionRaw": [
+          -23,
+          0,
+          23
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              300,
+              70,
+              0
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              300,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              300,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -120,
+              70,
+              0
+            ],
+            "center": [
+              300,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              300,
+              70,
+              0
+            ],
+            "radius": 3000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              300,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              300,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -120,
+              70,
+              0
+            ],
+            "center": [
+              300,
+              70,
+              0
+            ]
+          },
+          {
+            "rva": "0x237fa68"
+          },
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              1414,
+              70,
+              -1414
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              1414,
+              70,
+              -1414
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              1414,
+              70,
+              -1414
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              -564,
+              70,
+              564
+            ],
+            "center": [
+              1414,
+              70,
+              -1414
+            ]
+          }
+        ]
+      },
+      {
+        "completed": true,
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "initial": [
+          300,
+          70,
+          0
+        ],
+        "direction": [
+          707,
+          0,
+          707
+        ],
+        "radiusA": 2000,
+        "radiusB": 3000,
+        "positionRaw": [
+          25,
+          0,
+          25
+        ],
+        "success": true,
+        "calls": [
+          {
+            "rva": "0x237fe1c",
+            "current": [
+              0,
+              70,
+              0
+            ],
+            "candidate": [
+              -1414,
+              70,
+              -1414
+            ],
+            "radius": 2000
+          },
+          {
+            "rva": "0x237fd08",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              -1414,
+              70,
+              -1414
+            ]
+          },
+          {
+            "rva": "0x2380100",
+            "trial": [
+              0,
+              70,
+              0
+            ],
+            "center": [
+              -1414,
+              70,
+              -1414
+            ]
+          },
+          {
+            "rva": "0x35b5654",
+            "trial": [
+              564,
+              70,
+              564
+            ],
+            "center": [
+              -1414,
+              70,
+              -1414
+            ]
+          }
+        ]
+      }
+    ],
+    "targetInvocations": 0,
+    "projectionOutputStubs": 0,
+    "endpointOutputStubs": 0,
+    "actualMapCount": 5,
+    "adapters": [
+      "Previously proved five-map oracle and byte-key scratch storage adapter.",
+      "Prepared masks129/0/0, frame0 initialized, actual retained primary geometry and B9false5/6 conversions.",
+      "RadiiA/B are explicit host inputs; source extension config928/929=4000/2000."
+    ]
+  },
+  "contract": {
+    "initial": "2389050 tests initial94 with radiusA then radiusB via237fe1c; failure and nonzero direction select perpendicular fallback237fa68.",
+    "completed": "23893f0 constructs current minus normalize(direction,radiusA/B); it then uses the same237fe1c and perpendicular fallback. This is backward recovery, not an unchanged-current assumption.",
+    "radiusClamp": "237fe1c retains candidate if XZdistanceSquared<radiusSquared; otherwise candidate=current+normalize(candidate-current,radius).",
+    "projection": "237fd08/2380100 calls237f7e4(current,candidate), extending from candidate through current by min(trunc(distance*4000/10000),2000);35b5654 receives that trial and the clamped candidate as center. This is segment projection, not point acceptance.",
+    "perpendicular": "Original angle numerator2827440 denominator1800000 yields frozen tableindex1024,sine10000,cosine0. Two probes use normalized(directionZ,0,-directionX) and its negative, at radiusA.",
+    "failure": "Final geometry failure still returns the last candidate packet with successfalse. Caller381221c must select its own completion-dependent fallback; returned failure point is not committed.",
+    "ground": "These recovery workers return geometryY or failed candidateY.381221c separately applies height/postprocessor and physical request."
+  },
+  "limits": [
+    "Recovery radii BSS values have no retained binding; production invalid-point Leave remains unsupported without an explicit radius provider.",
+    "Whole381221c is not executed in these fixtures; existing flash-leave proof retains exact caller selection with explicit recovery success/failure.",
+    "Retained five-map/frame0/masks129/0/0 and unchanged primary cache are explicit policy; no source live cast.",
+    "Conditional helper is bounded to horizontal direction, same initial/currentY, radii1..6000 and componentsabs<=100000; rare post-ring navigation remains outside this projection path."
+  ],
+  "generator": {
+    "path": "tools/extraction/build_native_flash_leave_recovery.py",
+    "sha256": "e7f71c8d1cca40569514d29358c57d686eece0d10f059303fb896cc13905ecef"
+  }
+}

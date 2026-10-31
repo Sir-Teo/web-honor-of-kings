@@ -1,0 +1,2721 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original2383444/23834ec/2384060 Flash fallback using original displacement, actual retained five-map geometry, captured null state and explicit height terms. No target execution.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/flash-outer-optimized.json",
+      "sha256": "e500d2d544c390ddd0907e82e527d9b7c89f3602415e9f062a7815d0ae37e021"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-five-map-core.json",
+      "sha256": "f5f8fb3f10f28c3c07e4d91b58da58e2844e535648f9b096a04a0af915643947"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-poststep-navigation.json",
+      "sha256": "94c3e17a24d598b957d9e943fc66ae86c71409a0fc0575633a019b1fdd6fffc8"
+    },
+    {
+      "path": "public/reference/native-navigation/stateless-primary-resolver.json",
+      "sha256": "4cb46e40bfaea12f28e55c0d30349dcf3be43eb80c96ae267d9fb631cf0bffcf"
+    },
+    {
+      "path": "src/native-flat-navigation-mesh-profile.ts",
+      "sha256": "b446fe71963cdc5c85e2037ce1507f5c0d21282b78ae52b5042baf162a1959af"
+    },
+    {
+      "path": "src/native-flat-navigation-stateless.ts",
+      "sha256": "a00c293313c232bc8ec896de87c00162fca72283be33fac0124f8c99e728d83a"
+    },
+    {
+      "path": "src/native-navigation-recovery.ts",
+      "sha256": "2c052f98103543984350be42f013a79111976d62c825205d03ac2fc7d6271462"
+    },
+    {
+      "path": "tools/extraction/build_native_arthur_poststep_navigation.py",
+      "sha256": "7dfd121f3ca24b597bcec14da3fef7521e1a901963ca863f4f501b5af806242d"
+    },
+    {
+      "path": "tools/extraction/build_native_flash_outer_optimized.py",
+      "sha256": "131e93466de6545725a6c51688fea25dc037d241e05193c2774d398b202fb69b"
+    }
+  ],
+  "helper": {
+    "path": "src/native-flash-fallback-navigation.ts",
+    "sha256": "8dfeaa05862aa54f0ca78e134cbc65a099c7a37f8761e960e2427d0b488e13fc"
+  },
+  "capturedState": {
+    "summaryPath": "/Users/teodev/Developer/hok-reference/recovered/arthur-solo/poststep-height-inputs-1029-ba/summary.json",
+    "summarySha256": "b3d1da4022757efec5d1ed0fd67ea5597abf3bdf77debd4cecb9217737a8209c",
+    "rva": "0x4d6c3f0",
+    "bytesHex": "000000000000000000000000000000000000000000000070",
+    "pointer": 0,
+    "generation": 0,
+    "stableUsedBytes": true
+  },
+  "policy": {
+    "initializedFrame": 0,
+    "masks": [
+      129,
+      0,
+      0
+    ],
+    "entityF4": 1,
+    "entityE4E7": [
+      0,
+      0
+    ],
+    "entityFA": 1,
+    "registryKeys": [
+      0,
+      5,
+      6,
+      13,
+      14
+    ],
+    "heightParentNull": true,
+    "componentAbsMax": 100000,
+    "displacementXZAbsMax": 6000,
+    "displacementY": 0
+  },
+  "code": [
+    {
+      "name": "whole fallback transform wrapper",
+      "rva": "0x2383444",
+      "length": 168,
+      "sha256": "f1dc647027777e1e769f2dcd1a4559c388b8a3efe8723c37eabd2f9a13d42825",
+      "bytesHex": "fe0f1cf8f85f01a9f65702a9f44f03a9090040f9f603042af703032af40300aaf30302aaf50301aa2a2940b9f80308aaea000034282540f9095140b9c9000034091940f9290540790400001428c1009105000014e9031faa080940f90a03805228210a9b693e01f0000140f928fd41f900013fd6883601b0e4020012c5020012e10314aae20315aae30313aa06e945f9e80318aaf44f43a9f65742a9f85f41a9fe0744f8c0001fd6",
+      "instructions": [
+        "2383444: str x30, [sp, #-0x40]!",
+        "2383448: stp x24, x23, [sp, #0x10]",
+        "238344c: stp x22, x21, [sp, #0x20]",
+        "2383450: stp x20, x19, [sp, #0x30]",
+        "2383454: ldr x9, [x0]",
+        "2383458: mov w22, w4",
+        "238345c: mov w23, w3",
+        "2383460: mov x20, x0",
+        "2383464: mov x19, x2",
+        "2383468: mov x21, x1",
+        "238346c: ldr w10, [x9, #0x28]",
+        "2383470: mov x24, x8",
+        "2383474: cbz w10, #0x2383490",
+        "2383478: ldr x8, [x9, #0x48]",
+        "238347c: ldr w9, [x8, #0x50]",
+        "2383480: cbz w9, #0x2383498",
+        "2383484: ldr x9, [x8, #0x30]",
+        "2383488: ldrh w9, [x9, #2]",
+        "238348c: b #0x238349c",
+        "2383490: add x8, x9, #0x30",
+        "2383494: b #0x23834a8",
+        "2383498: mov x9, xzr",
+        "238349c: ldr x8, [x8, #0x10]",
+        "23834a0: mov w10, #0x18",
+        "23834a4: madd x8, x9, x10, x8",
+        "23834a8: adrp x9, #0x4b52000",
+        "23834ac: ldr x0, [x8]",
+        "23834b0: ldr x8, [x9, #0x3f8]",
+        "23834b4: blr x8",
+        "23834b8: adrp x8, #0x4a54000",
+        "23834bc: and w4, w23, #1",
+        "23834c0: and w5, w22, #1",
+        "23834c4: mov x1, x20",
+        "23834c8: mov x2, x21",
+        "23834cc: mov x3, x19",
+        "23834d0: ldr x6, [x8, #0xbd0]",
+        "23834d4: mov x8, x24",
+        "23834d8: ldp x20, x19, [sp, #0x30]",
+        "23834dc: ldp x22, x21, [sp, #0x20]",
+        "23834e0: ldp x24, x23, [sp, #0x10]",
+        "23834e4: ldr x30, [sp], #0x40",
+        "23834e8: br x6"
+      ]
+    },
+    {
+      "name": "whole navigation receiver gate",
+      "rva": "0x23834ec",
+      "length": 652,
+      "sha256": "6760073d741a26204f069874780cf2dea5a69127b3d24584d3ed7e4469d9bd1c",
+      "bytesHex": "fe6fbba9fa6701a9f85f02a9f65703a9f44f04a9f30308aa483601f0f90300aa20008052f50301aac02aa07208e944f9e10319aa3a008052f703052af803042af40303aaf60302aada2aa07200013fd6683101b009208052fb0313aa081d40f9691a00790a0140f9480940b94b0140f9693a0079680a00b96b0200f9480940b94b0140f9695a0079681a00b9a80240f96b0a00f9490940b94a0140f97f0f03b869831fb86a031ff87f3300b8a80100b4090d40b9aa0a40b93f010a6b21010054092940b9c9030034092540f92a5140b9aa0300342a1940f94a0540791b000014683101b02a008052400f0011081940f9080140f909314039693200390935403969360039090940b9080140f9690a00b9680200f96ad60039483601f0e10313aaf44f44a9f65743a9f85f42a9fa6741a902f944f9fe6fc5a840001fd609c1009105000014ea031faa290940f90b03805249250b9b290140f9201540f9600100b40a0c40b92b3140b95f010b6be1000054080040f921b140b9085540f900013fd6a80240f90200001420b140b9600300b9092940b9e9000034082540f9095140b9c9000034091940f9290540790400001408c1009105000014e9031faa080940f90a03805228210a9b7b3e01f0000140f968ff41f900013fd609304039a80240f969d2003909d14339a9010034883601b005030012e6020012e00313aae10319aae20316aa08f945f9e30315aae40314aa00013fd640070011c0ffff17092940b9e9000034082540f9095140b9c9000034091940f9290540790400001408c1009105000014e9031faa080940f90a03805228210a9b000140f968ff41f900013fd6083040392a008052683200390834403968360039080840b9090040f9400b0011680a00b9690200f9a3ffff17",
+      "instructions": [
+        "23834ec: stp x30, x27, [sp, #-0x50]!",
+        "23834f0: stp x26, x25, [sp, #0x10]",
+        "23834f4: stp x24, x23, [sp, #0x20]",
+        "23834f8: stp x22, x21, [sp, #0x30]",
+        "23834fc: stp x20, x19, [sp, #0x40]",
+        "2383500: mov x19, x8",
+        "2383504: adrp x8, #0x4a4e000",
+        "2383508: mov x25, x0",
+        "238350c: mov w0, #1",
+        "2383510: mov x21, x1",
+        "2383514: movk w0, #0x156, lsl #16",
+        "2383518: ldr x8, [x8, #0x9d0]",
+        "238351c: mov x1, x25",
+        "2383520: mov w26, #1",
+        "2383524: mov w23, w5",
+        "2383528: mov w24, w4",
+        "238352c: mov x20, x3",
+        "2383530: mov x22, x2",
+        "2383534: movk w26, #0x156, lsl #16",
+        "2383538: blr x8",
+        "238353c: adrp x8, #0x49b0000",
+        "2383540: mov w9, #0x100",
+        "2383544: mov x27, x19",
+        "2383548: ldr x8, [x8, #0x38]",
+        "238354c: strh w9, [x19, #0xc]",
+        "2383550: ldr x10, [x8]",
+        "2383554: ldr w8, [x10, #8]",
+        "2383558: ldr x11, [x10]",
+        "238355c: strh w9, [x19, #0x1c]",
+        "2383560: str w8, [x19, #8]",
+        "2383564: str x11, [x19]",
+        "2383568: ldr w8, [x10, #8]",
+        "238356c: ldr x11, [x10]",
+        "2383570: strh w9, [x19, #0x2c]",
+        "2383574: str w8, [x19, #0x18]",
+        "2383578: ldr x8, [x21]",
+        "238357c: str x11, [x19, #0x10]",
+        "2383580: ldr w9, [x10, #8]",
+        "2383584: ldr x10, [x10]",
+        "2383588: str wzr, [x27, #0x30]!",
+        "238358c: stur w9, [x27, #-8]",
+        "2383590: stur x10, [x27, #-0x10]",
+        "2383594: stur wzr, [x27, #3]",
+        "2383598: cbz x8, #0x23835cc",
+        "238359c: ldr w9, [x8, #0xc]",
+        "23835a0: ldr w10, [x21, #8]",
+        "23835a4: cmp w9, w10",
+        "23835a8: b.ne #0x23835cc",
+        "23835ac: ldr w9, [x8, #0x28]",
+        "23835b0: cbz w9, #0x2383628",
+        "23835b4: ldr x9, [x8, #0x48]",
+        "23835b8: ldr w10, [x9, #0x50]",
+        "23835bc: cbz w10, #0x2383630",
+        "23835c0: ldr x10, [x9, #0x30]",
+        "23835c4: ldrh w10, [x10, #2]",
+        "23835c8: b #0x2383634",
+        "23835cc: adrp x8, #0x49b0000",
+        "23835d0: mov w10, #1",
+        "23835d4: add w0, w26, #3",
+        "23835d8: ldr x8, [x8, #0x30]",
+        "23835dc: ldr x8, [x8]",
+        "23835e0: ldrb w9, [x8, #0xc]",
+        "23835e4: strb w9, [x19, #0xc]",
+        "23835e8: ldrb w9, [x8, #0xd]",
+        "23835ec: strb w9, [x19, #0xd]",
+        "23835f0: ldr w9, [x8, #8]",
+        "23835f4: ldr x8, [x8]",
+        "23835f8: str w9, [x19, #8]",
+        "23835fc: str x8, [x19]",
+        "2383600: strb w10, [x19, #0x35]",
+        "2383604: adrp x8, #0x4a4e000",
+        "2383608: mov x1, x19",
+        "238360c: ldp x20, x19, [sp, #0x40]",
+        "2383610: ldp x22, x21, [sp, #0x30]",
+        "2383614: ldp x24, x23, [sp, #0x20]",
+        "2383618: ldp x26, x25, [sp, #0x10]",
+        "238361c: ldr x2, [x8, #0x9f0]",
+        "2383620: ldp x30, x27, [sp], #0x50",
+        "2383624: br x2",
+        "2383628: add x9, x8, #0x30",
+        "238362c: b #0x2383640",
+        "2383630: mov x10, xzr",
+        "2383634: ldr x9, [x9, #0x10]",
+        "2383638: mov w11, #0x18",
+        "238363c: madd x9, x10, x11, x9",
+        "2383640: ldr x9, [x9]",
+        "2383644: ldr x0, [x9, #0x28]",
+        "2383648: cbz x0, #0x2383674",
+        "238364c: ldr w10, [x0, #0xc]",
+        "2383650: ldr w11, [x9, #0x30]",
+        "2383654: cmp w10, w11",
+        "2383658: b.ne #0x2383674",
+        "238365c: ldr x8, [x0]",
+        "2383660: ldr w1, [x9, #0xb0]",
+        "2383664: ldr x8, [x8, #0xa8]",
+        "2383668: blr x8",
+        "238366c: ldr x8, [x21]",
+        "2383670: b #0x2383678",
+        "2383674: ldr w0, [x9, #0xb0]",
+        "2383678: str w0, [x27]",
+        "238367c: ldr w9, [x8, #0x28]",
+        "2383680: cbz w9, #0x238369c",
+        "2383684: ldr x8, [x8, #0x48]",
+        "2383688: ldr w9, [x8, #0x50]",
+        "238368c: cbz w9, #0x23836a4",
+        "2383690: ldr x9, [x8, #0x30]",
+        "2383694: ldrh w9, [x9, #2]",
+        "2383698: b #0x23836a8",
+        "238369c: add x8, x8, #0x30",
+        "23836a0: b #0x23836b4",
+        "23836a4: mov x9, xzr",
+        "23836a8: ldr x8, [x8, #0x10]",
+        "23836ac: mov w10, #0x18",
+        "23836b0: madd x8, x9, x10, x8",
+        "23836b4: adrp x27, #0x4b52000",
+        "23836b8: ldr x0, [x8]",
+        "23836bc: ldr x8, [x27, #0x3f8]",
+        "23836c0: blr x8",
+        "23836c4: ldrb w9, [x0, #0xc]",
+        "23836c8: ldr x8, [x21]",
+        "23836cc: strb w9, [x19, #0x34]",
+        "23836d0: ldrb w9, [x8, #0xf4]",
+        "23836d4: cbz w9, #0x2383708",
+        "23836d8: adrp x8, #0x4a54000",
+        "23836dc: and w5, w24, #1",
+        "23836e0: and w6, w23, #1",
+        "23836e4: mov x0, x19",
+        "23836e8: mov x1, x25",
+        "23836ec: mov x2, x22",
+        "23836f0: ldr x8, [x8, #0xbf0]",
+        "23836f4: mov x3, x21",
+        "23836f8: mov x4, x20",
+        "23836fc: blr x8",
+        "2383700: add w0, w26, #1",
+        "2383704: b #0x2383604",
+        "2383708: ldr w9, [x8, #0x28]",
+        "238370c: cbz w9, #0x2383728",
+        "2383710: ldr x8, [x8, #0x48]",
+        "2383714: ldr w9, [x8, #0x50]",
+        "2383718: cbz w9, #0x2383730",
+        "238371c: ldr x9, [x8, #0x30]",
+        "2383720: ldrh w9, [x9, #2]",
+        "2383724: b #0x2383734",
+        "2383728: add x8, x8, #0x30",
+        "238372c: b #0x2383740",
+        "2383730: mov x9, xzr",
+        "2383734: ldr x8, [x8, #0x10]",
+        "2383738: mov w10, #0x18",
+        "238373c: madd x8, x9, x10, x8",
+        "2383740: ldr x0, [x8]",
+        "2383744: ldr x8, [x27, #0x3f8]",
+        "2383748: blr x8",
+        "238374c: ldrb w8, [x0, #0xc]",
+        "2383750: mov w10, #1",
+        "2383754: strb w8, [x19, #0xc]",
+        "2383758: ldrb w8, [x0, #0xd]",
+        "238375c: strb w8, [x19, #0xd]",
+        "2383760: ldr w8, [x0, #8]",
+        "2383764: ldr x9, [x0]",
+        "2383768: add w0, w26, #2",
+        "238376c: str w8, [x19, #8]",
+        "2383770: str x9, [x19]",
+        "2383774: b #0x2383600"
+      ]
+    },
+    {
+      "name": "whole ordinary navigator",
+      "rva": "0x2384060",
+      "length": 1564,
+      "sha256": "bc325af4ba9f65ff11a2c9053f6462613b073cdcaba74459c6aa620be1b986b2",
+      "bytesHex": "ff8304d1fd7b0ca9fc6f0da9fa670ea9f85f0fa9f65710a9f44f11a9553601d0f30300aaa0008052bd008052c02aa072e65300b9a8ea44f9e55f00b9fa0304aaf60303aae23300f9f40301aadd2aa07200013fd6c80240f9f73501f019e943391c9143391b9d4339e84645f900013fd6b83d01f008c346f900013fd6080040f9680400b4080d40b9090840b91f01096be1030054e84645f97f030071fb079f1a9f030071fc079f1a00013fd608c346f900013fd6483d0190000040f9e1031c2ae2031b2ae303192a084946f900013fd6080040f9280200b4080d40b9f90300aa090840b91f01096b81010054e13340f9280040b9290840b90a01092aaa03003588324039a00f00110600001488324039a00700110300001488324039a00b001168320039483601d0893640396936003902f944f9880a40b9290080528a0240f9e10313aaf65750a9680a00b96a0200f969d60039f44f51a9f85f4fa9fa674ea9fc6f4da9fd7b4ca9ff83049140001fd600e4006f8a3240392b3040390c008012ffab00b95f010b6bff331729e05b00fde05300fd810000542c344039f7031aaa060000148c364039f7031aaaec0100342c344039ac0100348ebe40292d0440b97f010071900240b94a018b1acb010d0be101090b0002080b411d60b3811d58b3607d60b30500001468430190e00314aa08bd47f900013fd6a8130011a9ea44f9e00709a9e003082ae10314aaff4700f920013fd6b53e01f0c00240f93b0340f9a89241f918e041b900013fd6fc03002ac00240f9a89241f900013fd6483d01901f000071e9079f1ae1230291e3430291e4f30291085d43f9e5c30291e6830291e0031baae20314aae703182aff1300b9e9230039fc0300b900013fd6e84740f9480c00b40800ecd2ffff06a9ff8300b9093d01d0fb0300aae83f00f9ff8700b9080040f901e1079128ad42f9e0a3019100013fd6e00240f9200500b4080c40b9e90a40b91f01096ba1040054083601d008f945f900013fd6e8635729c00240f9e95b40f9fa5340f9fcab40b91de041b9e8a704a9a89241f900013fd688360190085146f9e95f40b9e02300b9e79b44a9e3a30191e423029129010012e00313aae10319aae2031baae503182af61f00f9ffc30039e9a30039fd1b00b9fcdf00a9fa0300f900013fd6083601d0e00240f9080146f900013fd622000014e85f5729c00240f9fa5b40f9f85340f9fcab40b9e82700f91de041b9a89241f900013fd688360190085146f9e95340b94b4f0190ea5f40b9e02300b96bc10f91e3a3019129010012e42302914a010012e00313aae10319aae2031baae503172ae6031aaae72740f9f61f00f9e9c30039eaa30039fd1b00b9fcaf00a9f80300f900013fd688360190089946f900013fd6483d0190080947f900013fd66836403968020034600640b915000014883240392b008052a0170011e10313aa683200398836403968360039483601d0890a40b98a0240f96bd6003908f944f9690a00b96a0200f900013fd66e00001468430190089547f9e00313aa00013fd668324039603200b9e973423968d200391f01096ba000005469364039e8774239a901003488010034680240b9e99340b91f01096bc1000054680a40b9e99b40b91f01096be8179f1a1b000014e8031f2a1900001489000034770240f9780a40b90800001468430190087d47f9e00313aa00013fd6f70300aaf80301aae877423988000034e04b40f9e19b40b90500001468430190087d47f9e043029100013fd6ff02006be8179f1a1f03016be9179f1a0801090a0801005268d60039c80240f9092940b9e9000034082540f9095140b9c9000034091940f9290540790400001408c1009105000014e9031faa080940f90a03805228210a9b080140f9001540f9600100b4090c40b90a3140b93f010a6be1000054090040f901b140b9285540f900013fd6e303002a0200001403b140b9283601d0643240b9086145f9e00316aae10314aae23340f900013fd6e103002a6836403968000034610600b90500001468430190088d47f9e00313aa00013fd608008012e98740b9080500111f01096ba3ffff54ff8700b9e88340b9c8000034283f01f0ff8300b9081947f9e0a3019100013fd6f44f51a9f65750a9f85f4fa9fa674ea9fc6f4da9fd7b4ca9ff830491c0035fd6",
+      "instructions": [
+        "2384060: sub sp, sp, #0x120",
+        "2384064: stp x29, x30, [sp, #0xc0]",
+        "2384068: stp x28, x27, [sp, #0xd0]",
+        "238406c: stp x26, x25, [sp, #0xe0]",
+        "2384070: stp x24, x23, [sp, #0xf0]",
+        "2384074: stp x22, x21, [sp, #0x100]",
+        "2384078: stp x20, x19, [sp, #0x110]",
+        "238407c: adrp x21, #0x4a4e000",
+        "2384080: mov x19, x0",
+        "2384084: mov w0, #5",
+        "2384088: mov w29, #5",
+        "238408c: movk w0, #0x156, lsl #16",
+        "2384090: str w6, [sp, #0x50]",
+        "2384094: ldr x8, [x21, #0x9d0]",
+        "2384098: str w5, [sp, #0x5c]",
+        "238409c: mov x26, x4",
+        "23840a0: mov x22, x3",
+        "23840a4: str x2, [sp, #0x60]",
+        "23840a8: mov x20, x1",
+        "23840ac: movk w29, #0x156, lsl #16",
+        "23840b0: blr x8",
+        "23840b4: ldr x8, [x22]",
+        "23840b8: adrp x23, #0x4a43000",
+        "23840bc: ldrb w25, [x8, #0xfa]",
+        "23840c0: ldrb w28, [x8, #0xe4]",
+        "23840c4: ldrb w27, [x8, #0xe7]",
+        "23840c8: ldr x8, [x23, #0xa88]",
+        "23840cc: blr x8",
+        "23840d0: adrp x24, #0x4b3b000",
+        "23840d4: ldr x8, [x24, #0xd80]",
+        "23840d8: blr x8",
+        "23840dc: ldr x8, [x0]",
+        "23840e0: cbz x8, #0x238416c",
+        "23840e4: ldr w8, [x8, #0xc]",
+        "23840e8: ldr w9, [x0, #8]",
+        "23840ec: cmp w8, w9",
+        "23840f0: b.ne #0x238416c",
+        "23840f4: ldr x8, [x23, #0xa88]",
+        "23840f8: cmp w27, #0",
+        "23840fc: cset w27, ne",
+        "2384100: cmp w28, #0",
+        "2384104: cset w28, ne",
+        "2384108: blr x8",
+        "238410c: ldr x8, [x24, #0xd80]",
+        "2384110: blr x8",
+        "2384114: adrp x8, #0x4b2c000",
+        "2384118: ldr x0, [x0]",
+        "238411c: mov w1, w28",
+        "2384120: mov w2, w27",
+        "2384124: mov w3, w25",
+        "2384128: ldr x8, [x8, #0xc90]",
+        "238412c: blr x8",
+        "2384130: ldr x8, [x0]",
+        "2384134: cbz x8, #0x2384178",
+        "2384138: ldr w8, [x8, #0xc]",
+        "238413c: mov x25, x0",
+        "2384140: ldr w9, [x0, #8]",
+        "2384144: cmp w8, w9",
+        "2384148: b.ne #0x2384178",
+        "238414c: ldr x1, [sp, #0x60]",
+        "2384150: ldr w8, [x1]",
+        "2384154: ldr w9, [x1, #8]",
+        "2384158: orr w10, w8, w9",
+        "238415c: cbnz w10, #0x23841d0",
+        "2384160: ldrb w8, [x20, #0xc]",
+        "2384164: add w0, w29, #3",
+        "2384168: b #0x2384180",
+        "238416c: ldrb w8, [x20, #0xc]",
+        "2384170: add w0, w29, #1",
+        "2384174: b #0x2384180",
+        "2384178: ldrb w8, [x20, #0xc]",
+        "238417c: add w0, w29, #2",
+        "2384180: strb w8, [x19, #0xc]",
+        "2384184: adrp x8, #0x4a4e000",
+        "2384188: ldrb w9, [x20, #0xd]",
+        "238418c: strb w9, [x19, #0xd]",
+        "2384190: ldr x2, [x8, #0x9f0]",
+        "2384194: ldr w8, [x20, #8]",
+        "2384198: mov w9, #1",
+        "238419c: ldr x10, [x20]",
+        "23841a0: mov x1, x19",
+        "23841a4: ldp x22, x21, [sp, #0x100]",
+        "23841a8: str w8, [x19, #8]",
+        "23841ac: str x10, [x19]",
+        "23841b0: strb w9, [x19, #0x35]",
+        "23841b4: ldp x20, x19, [sp, #0x110]",
+        "23841b8: ldp x24, x23, [sp, #0xf0]",
+        "23841bc: ldp x26, x25, [sp, #0xe0]",
+        "23841c0: ldp x28, x27, [sp, #0xd0]",
+        "23841c4: ldp x29, x30, [sp, #0xc0]",
+        "23841c8: add sp, sp, #0x120",
+        "23841cc: br x2",
+        "23841d0: movi v0.2d, #0000000000000000",
+        "23841d4: ldrb w10, [x20, #0xc]",
+        "23841d8: ldrb w11, [x1, #0xc]",
+        "23841dc: mov w12, #-1",
+        "23841e0: str wzr, [sp, #0xa8]",
+        "23841e4: cmp w10, w11",
+        "23841e8: stp wzr, w12, [sp, #0xb8]",
+        "23841ec: str d0, [sp, #0xb0]",
+        "23841f0: str d0, [sp, #0xa0]",
+        "23841f4: b.ne #0x2384204",
+        "23841f8: ldrb w12, [x1, #0xd]",
+        "23841fc: mov x23, x26",
+        "2384200: b #0x2384218",
+        "2384204: ldrb w12, [x20, #0xd]",
+        "2384208: mov x23, x26",
+        "238420c: cbz w12, #0x2384248",
+        "2384210: ldrb w12, [x1, #0xd]",
+        "2384214: cbz w12, #0x2384248",
+        "2384218: ldp w14, w15, [x20, #4]",
+        "238421c: ldr w13, [x1, #4]",
+        "2384220: cmp w11, #0",
+        "2384224: ldr w16, [x20]",
+        "2384228: csel w10, w10, w11, eq",
+        "238422c: add w11, w14, w13",
+        "2384230: add w1, w15, w9",
+        "2384234: add w0, w16, w8",
+        "2384238: bfi x1, x10, #0x20, #8",
+        "238423c: bfi x1, x12, #0x28, #8",
+        "2384240: bfi x0, x11, #0x20, #0x20",
+        "2384244: b #0x2384258",
+        "2384248: adrp x8, #0x4bf0000",
+        "238424c: mov x0, x20",
+        "2384250: ldr x8, [x8, #0xf78]",
+        "2384254: blr x8",
+        "2384258: add w8, w29, #4",
+        "238425c: ldr x9, [x21, #0x9d0]",
+        "2384260: stp x0, x1, [sp, #0x90]",
+        "2384264: mov w0, w8",
+        "2384268: mov x1, x20",
+        "238426c: str xzr, [sp, #0x88]",
+        "2384270: blr x9",
+        "2384274: adrp x21, #0x4b5b000",
+        "2384278: ldr x0, [x22]",
+        "238427c: ldr x27, [x25]",
+        "2384280: ldr x8, [x21, #0x320]",
+        "2384284: ldr w24, [x0, #0x1e0]",
+        "2384288: blr x8",
+        "238428c: mov w28, w0",
+        "2384290: ldr x0, [x22]",
+        "2384294: ldr x8, [x21, #0x320]",
+        "2384298: blr x8",
+        "238429c: adrp x8, #0x4b2c000",
+        "23842a0: cmp w0, #0",
+        "23842a4: cset w9, ne",
+        "23842a8: add x1, sp, #0x88",
+        "23842ac: add x3, sp, #0x90",
+        "23842b0: add x4, sp, #0xbc",
+        "23842b4: ldr x8, [x8, #0x6b8]",
+        "23842b8: add x5, sp, #0xb0",
+        "23842bc: add x6, sp, #0xa0",
+        "23842c0: mov x0, x27",
+        "23842c4: mov x2, x20",
+        "23842c8: mov w7, w24",
+        "23842cc: str wzr, [sp, #0x10]",
+        "23842d0: strb w9, [sp, #8]",
+        "23842d4: str w28, [sp]",
+        "23842d8: blr x8",
+        "23842dc: ldr x8, [sp, #0x88]",
+        "23842e0: cbz x8, #0x2384468",
+        "23842e4: mov x8, #0x6000000000000000",
+        "23842e8: stp xzr, xzr, [sp, #0x68]",
+        "23842ec: str wzr, [sp, #0x80]",
+        "23842f0: adrp x9, #0x4b26000",
+        "23842f4: mov x27, x0",
+        "23842f8: str x8, [sp, #0x78]",
+        "23842fc: str wzr, [sp, #0x84]",
+        "2384300: ldr x8, [x0]",
+        "2384304: add x1, x8, #0x1f8",
+        "2384308: ldr x8, [x9, #0x558]",
+        "238430c: add x0, sp, #0x68",
+        "2384310: blr x8",
+        "2384314: ldr x0, [x23]",
+        "2384318: cbz x0, #0x23843bc",
+        "238431c: ldr w8, [x0, #0xc]",
+        "2384320: ldr w9, [x23, #8]",
+        "2384324: cmp w8, w9",
+        "2384328: b.ne #0x23843bc",
+        "238432c: adrp x8, #0x4a46000",
+        "2384330: ldr x8, [x8, #0xbf0]",
+        "2384334: blr x8",
+        "2384338: ldp w8, w24, [sp, #0xb8]",
+        "238433c: ldr x0, [x22]",
+        "2384340: ldr x9, [sp, #0xb0]",
+        "2384344: ldr x26, [sp, #0xa0]",
+        "2384348: ldr w28, [sp, #0xa8]",
+        "238434c: ldr w29, [x0, #0x1e0]",
+        "2384350: stp x8, x9, [sp, #0x48]",
+        "2384354: ldr x8, [x21, #0x320]",
+        "2384358: blr x8",
+        "238435c: adrp x8, #0x4a54000",
+        "2384360: ldr x8, [x8, #0xca0]",
+        "2384364: ldr w9, [sp, #0x5c]",
+        "2384368: str w0, [sp, #0x20]",
+        "238436c: ldp x7, x6, [sp, #0x48]",
+        "2384370: add x3, sp, #0x68",
+        "2384374: add x4, sp, #0x88",
+        "2384378: and w9, w9, #1",
+        "238437c: mov x0, x19",
+        "2384380: mov x1, x25",
+        "2384384: mov x2, x27",
+        "2384388: mov w5, w24",
+        "238438c: str x22, [sp, #0x38]",
+        "2384390: strb wzr, [sp, #0x30]",
+        "2384394: strb w9, [sp, #0x28]",
+        "2384398: str w29, [sp, #0x18]",
+        "238439c: stp x28, x23, [sp, #8]",
+        "23843a0: str x26, [sp]",
+        "23843a4: blr x8",
+        "23843a8: adrp x8, #0x4a46000",
+        "23843ac: ldr x0, [x23]",
+        "23843b0: ldr x8, [x8, #0xc00]",
+        "23843b4: blr x8",
+        "23843b8: b #0x2384440",
+        "23843bc: ldp w8, w23, [sp, #0xb8]",
+        "23843c0: ldr x0, [x22]",
+        "23843c4: ldr x26, [sp, #0xb0]",
+        "23843c8: ldr x24, [sp, #0xa0]",
+        "23843cc: ldr w28, [sp, #0xa8]",
+        "23843d0: str x8, [sp, #0x48]",
+        "23843d4: ldr w29, [x0, #0x1e0]",
+        "23843d8: ldr x8, [x21, #0x320]",
+        "23843dc: blr x8",
+        "23843e0: adrp x8, #0x4a54000",
+        "23843e4: ldr x8, [x8, #0xca0]",
+        "23843e8: ldr w9, [sp, #0x50]",
+        "23843ec: adrp x11, #0x4d6c000",
+        "23843f0: ldr w10, [sp, #0x5c]",
+        "23843f4: str w0, [sp, #0x20]",
+        "23843f8: add x11, x11, #0x3f0",
+        "23843fc: add x3, sp, #0x68",
+        "2384400: and w9, w9, #1",
+        "2384404: add x4, sp, #0x88",
+        "2384408: and w10, w10, #1",
+        "238440c: mov x0, x19",
+        "2384410: mov x1, x25",
+        "2384414: mov x2, x27",
+        "2384418: mov w5, w23",
+        "238441c: mov x6, x26",
+        "2384420: ldr x7, [sp, #0x48]",
+        "2384424: str x22, [sp, #0x38]",
+        "2384428: strb w9, [sp, #0x30]",
+        "238442c: strb w10, [sp, #0x28]",
+        "2384430: str w29, [sp, #0x18]",
+        "2384434: stp x28, x11, [sp, #8]",
+        "2384438: str x24, [sp]",
+        "238443c: blr x8",
+        "2384440: adrp x8, #0x4a54000",
+        "2384444: ldr x8, [x8, #0xd30]",
+        "2384448: blr x8",
+        "238444c: adrp x8, #0x4b2c000",
+        "2384450: ldr x8, [x8, #0xe10]",
+        "2384454: blr x8",
+        "2384458: ldrb w8, [x19, #0xd]",
+        "238445c: cbz w8, #0x23844a8",
+        "2384460: ldr w0, [x19, #4]",
+        "2384464: b #0x23844b8",
+        "2384468: ldrb w8, [x20, #0xc]",
+        "238446c: mov w11, #1",
+        "2384470: add w0, w29, #5",
+        "2384474: mov x1, x19",
+        "2384478: strb w8, [x19, #0xc]",
+        "238447c: ldrb w8, [x20, #0xd]",
+        "2384480: strb w8, [x19, #0xd]",
+        "2384484: adrp x8, #0x4a4e000",
+        "2384488: ldr w9, [x20, #8]",
+        "238448c: ldr x10, [x20]",
+        "2384490: strb w11, [x19, #0x35]",
+        "2384494: ldr x8, [x8, #0x9f0]",
+        "2384498: str w9, [x19, #8]",
+        "238449c: str x10, [x19]",
+        "23844a0: blr x8",
+        "23844a4: b #0x238465c",
+        "23844a8: adrp x8, #0x4bf0000",
+        "23844ac: ldr x8, [x8, #0xf28]",
+        "23844b0: mov x0, x19",
+        "23844b4: blr x8",
+        "23844b8: ldrb w8, [x19, #0xc]",
+        "23844bc: str w0, [x19, #0x30]",
+        "23844c0: ldrb w9, [sp, #0x9c]",
+        "23844c4: strb w8, [x19, #0x34]",
+        "23844c8: cmp w8, w9",
+        "23844cc: b.eq #0x23844e0",
+        "23844d0: ldrb w9, [x19, #0xd]",
+        "23844d4: ldrb w8, [sp, #0x9d]",
+        "23844d8: cbz w9, #0x238450c",
+        "23844dc: cbz w8, #0x238450c",
+        "23844e0: ldr w8, [x19]",
+        "23844e4: ldr w9, [sp, #0x90]",
+        "23844e8: cmp w8, w9",
+        "23844ec: b.ne #0x2384504",
+        "23844f0: ldr w8, [x19, #8]",
+        "23844f4: ldr w9, [sp, #0x98]",
+        "23844f8: cmp w8, w9",
+        "23844fc: cset w8, eq",
+        "2384500: b #0x238456c",
+        "2384504: mov w8, wzr",
+        "2384508: b #0x238456c",
+        "238450c: cbz w9, #0x238451c",
+        "2384510: ldr x23, [x19]",
+        "2384514: ldr w24, [x19, #8]",
+        "2384518: b #0x2384538",
+        "238451c: adrp x8, #0x4bf0000",
+        "2384520: ldr x8, [x8, #0xef8]",
+        "2384524: mov x0, x19",
+        "2384528: blr x8",
+        "238452c: mov x23, x0",
+        "2384530: mov x24, x1",
+        "2384534: ldrb w8, [sp, #0x9d]",
+        "2384538: cbz w8, #0x2384548",
+        "238453c: ldr x0, [sp, #0x90]",
+        "2384540: ldr w1, [sp, #0x98]",
+        "2384544: b #0x2384558",
+        "2384548: adrp x8, #0x4bf0000",
+        "238454c: ldr x8, [x8, #0xef8]",
+        "2384550: add x0, sp, #0x90",
+        "2384554: blr x8",
+        "2384558: cmp w23, w0",
+        "238455c: cset w8, eq",
+        "2384560: cmp w24, w1",
+        "2384564: cset w9, eq",
+        "2384568: and w8, w8, w9",
+        "238456c: eor w8, w8, #1",
+        "2384570: strb w8, [x19, #0x35]",
+        "2384574: ldr x8, [x22]",
+        "2384578: ldr w9, [x8, #0x28]",
+        "238457c: cbz w9, #0x2384598",
+        "2384580: ldr x8, [x8, #0x48]",
+        "2384584: ldr w9, [x8, #0x50]",
+        "2384588: cbz w9, #0x23845a0",
+        "238458c: ldr x9, [x8, #0x30]",
+        "2384590: ldrh w9, [x9, #2]",
+        "2384594: b #0x23845a4",
+        "2384598: add x8, x8, #0x30",
+        "238459c: b #0x23845b0",
+        "23845a0: mov x9, xzr",
+        "23845a4: ldr x8, [x8, #0x10]",
+        "23845a8: mov w10, #0x18",
+        "23845ac: madd x8, x9, x10, x8",
+        "23845b0: ldr x8, [x8]",
+        "23845b4: ldr x0, [x8, #0x28]",
+        "23845b8: cbz x0, #0x23845e4",
+        "23845bc: ldr w9, [x0, #0xc]",
+        "23845c0: ldr w10, [x8, #0x30]",
+        "23845c4: cmp w9, w10",
+        "23845c8: b.ne #0x23845e4",
+        "23845cc: ldr x9, [x0]",
+        "23845d0: ldr w1, [x8, #0xb0]",
+        "23845d4: ldr x8, [x9, #0xa8]",
+        "23845d8: blr x8",
+        "23845dc: mov w3, w0",
+        "23845e0: b #0x23845e8",
+        "23845e4: ldr w3, [x8, #0xb0]",
+        "23845e8: adrp x8, #0x4a4a000",
+        "23845ec: ldr w4, [x19, #0x30]",
+        "23845f0: ldr x8, [x8, #0xac0]",
+        "23845f4: mov x0, x22",
+        "23845f8: mov x1, x20",
+        "23845fc: ldr x2, [sp, #0x60]",
+        "2384600: blr x8",
+        "2384604: mov w1, w0",
+        "2384608: ldrb w8, [x19, #0xd]",
+        "238460c: cbz w8, #0x2384618",
+        "2384610: str w1, [x19, #4]",
+        "2384614: b #0x2384628",
+        "2384618: adrp x8, #0x4bf0000",
+        "238461c: ldr x8, [x8, #0xf18]",
+        "2384620: mov x0, x19",
+        "2384624: blr x8",
+        "2384628: mov w8, #-1",
+        "238462c: ldr w9, [sp, #0x84]",
+        "2384630: add w8, w8, #1",
+        "2384634: cmp w8, w9",
+        "2384638: b.lo #0x238462c",
+        "238463c: str wzr, [sp, #0x84]",
+        "2384640: ldr w8, [sp, #0x80]",
+        "2384644: cbz w8, #0x238465c",
+        "2384648: adrp x8, #0x4b6b000",
+        "238464c: str wzr, [sp, #0x80]",
+        "2384650: ldr x8, [x8, #0xe30]",
+        "2384654: add x0, sp, #0x68",
+        "2384658: blr x8",
+        "238465c: ldp x20, x19, [sp, #0x110]",
+        "2384660: ldp x22, x21, [sp, #0x100]",
+        "2384664: ldp x24, x23, [sp, #0xf0]",
+        "2384668: ldp x26, x25, [sp, #0xe0]",
+        "238466c: ldp x28, x27, [sp, #0xd0]",
+        "2384670: ldp x29, x30, [sp, #0xc0]",
+        "2384674: add sp, sp, #0x120",
+        "2384678: ret "
+      ]
+    },
+    {
+      "name": "height arithmetic consumer",
+      "rva": "0x22ceb68",
+      "length": 132,
+      "sha256": "32d6bbc49795c9ddf622fc33e9ccd8ddfd1997144590fe068869e6475a938bcf",
+      "bytesHex": "090040f9285940f9080100b40a0d40b92bb940b95f010b6b61000054088140b902000014e8031f2a4a0440b90801040b2b2940b908010a0beb000034292540f92a5140b9ca0000342a1940f94a0540790400001429c1009105000014ea031faa290940f90b03805249250b9b290140f929b540b92901040b1f01096b00c1891ac0035fd6",
+      "instructions": [
+        "22ceb68: ldr x9, [x0]",
+        "22ceb6c: ldr x8, [x9, #0xb0]",
+        "22ceb70: cbz x8, #0x22ceb90",
+        "22ceb74: ldr w10, [x8, #0xc]",
+        "22ceb78: ldr w11, [x9, #0xb8]",
+        "22ceb7c: cmp w10, w11",
+        "22ceb80: b.ne #0x22ceb8c",
+        "22ceb84: ldr w8, [x8, #0x80]",
+        "22ceb88: b #0x22ceb90",
+        "22ceb8c: mov w8, wzr",
+        "22ceb90: ldr w10, [x2, #4]",
+        "22ceb94: add w8, w8, w4",
+        "22ceb98: ldr w11, [x9, #0x28]",
+        "22ceb9c: add w8, w8, w10",
+        "22ceba0: cbz w11, #0x22cebbc",
+        "22ceba4: ldr x9, [x9, #0x48]",
+        "22ceba8: ldr w10, [x9, #0x50]",
+        "22cebac: cbz w10, #0x22cebc4",
+        "22cebb0: ldr x10, [x9, #0x30]",
+        "22cebb4: ldrh w10, [x10, #2]",
+        "22cebb8: b #0x22cebc8",
+        "22cebbc: add x9, x9, #0x30",
+        "22cebc0: b #0x22cebd4",
+        "22cebc4: mov x10, xzr",
+        "22cebc8: ldr x9, [x9, #0x10]",
+        "22cebcc: mov w11, #0x18",
+        "22cebd0: madd x9, x10, x11, x9",
+        "22cebd4: ldr x9, [x9]",
+        "22cebd8: ldr w9, [x9, #0xb4]",
+        "22cebdc: add w9, w9, w4",
+        "22cebe0: cmp w8, w9",
+        "22cebe4: csel w0, w8, w9, gt",
+        "22cebe8: ret "
+      ]
+    },
+    {
+      "name": "outer fallback argument producer",
+      "rva": "0x2388f78",
+      "length": 88,
+      "sha256": "f186caaba6812d6050c5f59c4801897efc536b131ca8373e01f5ec96f027e4f4",
+      "bytesHex": "68360190224f019042c00f91e00313aae10315aae3031f2a09e545f9e8230091e4031f2a20013fd6e9f34039e82b4079ea0740f989020039eb1340b9e9f74039e8db0079680240f9ea3300f9eb6b00b9098103391a000014",
+      "instructions": [
+        "2388f78: adrp x8, #0x4a54000",
+        "2388f7c: adrp x2, #0x4d6c000",
+        "2388f80: add x2, x2, #0x3f0",
+        "2388f84: mov x0, x19",
+        "2388f88: mov x1, x21",
+        "2388f8c: mov w3, wzr",
+        "2388f90: ldr x9, [x8, #0xbc8]",
+        "2388f94: add x8, sp, #8",
+        "2388f98: mov w4, wzr",
+        "2388f9c: blr x9",
+        "2388fa0: ldrb w9, [sp, #0x3c]",
+        "2388fa4: ldrh w8, [sp, #0x14]",
+        "2388fa8: ldr x10, [sp, #8]",
+        "2388fac: strb w9, [x20]",
+        "2388fb0: ldr w11, [sp, #0x10]",
+        "2388fb4: ldrb w9, [sp, #0x3d]",
+        "2388fb8: strh w8, [sp, #0x6c]",
+        "2388fbc: ldr x8, [x19]",
+        "2388fc0: str x10, [sp, #0x60]",
+        "2388fc4: str w11, [sp, #0x68]",
+        "2388fc8: strb w9, [x8, #0xe0]",
+        "2388fcc: b #0x2389034"
+      ]
+    }
+  ],
+  "pointerFixups": {
+    "0x4a54bc8": "0x2383444",
+    "0x4a54bd0": "0x23834ec",
+    "0x4a54bf0": "0x2384060"
+  },
+  "emulation": {
+    "targetInvocations": 0,
+    "geometryOutputStubs": 0,
+    "endpointOutputStubs": 0,
+    "fixtures": [
+      {
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "displacement": [
+          4000,
+          0,
+          0
+        ],
+        "physicalB0": 70,
+        "physicalB4": 30,
+        "entityHeightTerm80": 0,
+        "currentPointAccepted": true,
+        "requestedPointAccepted": true,
+        "result": {
+          "positionRaw": [
+            4000,
+            30,
+            0
+          ],
+          "outputStatus": 0,
+          "metadata": 0,
+          "ownerE0": 0
+        },
+        "rawResultHex": "a00f00001e000000000000000001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa00000000000000aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x3df4c64"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x23878c0"
+          }
+        ]
+      },
+      {
+        "current": [
+          -13164,
+          70,
+          77
+        ],
+        "displacement": [
+          4000,
+          0,
+          0
+        ],
+        "physicalB0": 70,
+        "physicalB4": 30,
+        "entityHeightTerm80": 0,
+        "currentPointAccepted": true,
+        "requestedPointAccepted": false,
+        "result": {
+          "positionRaw": [
+            -9668,
+            30,
+            76
+          ],
+          "outputStatus": 0,
+          "metadata": 0,
+          "ownerE0": 1
+        },
+        "rawResultHex": "3cdaffff1e0000004c0000000001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa00000000000100aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x3df4c64"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x23878c0"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x238686c"
+          }
+        ]
+      },
+      {
+        "current": [
+          54000,
+          70,
+          0
+        ],
+        "displacement": [
+          4000,
+          0,
+          0
+        ],
+        "physicalB0": 70,
+        "physicalB4": 30,
+        "entityHeightTerm80": 0,
+        "currentPointAccepted": true,
+        "requestedPointAccepted": false,
+        "result": {
+          "positionRaw": [
+            54150,
+            30,
+            0
+          ],
+          "outputStatus": 0,
+          "metadata": 0,
+          "ownerE0": 1
+        },
+        "rawResultHex": "86d300001e000000000000000001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa00000000000100aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x3df4c64"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x23878c0"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x238686c"
+          }
+        ]
+      },
+      {
+        "current": [
+          -90000,
+          37,
+          -90000
+        ],
+        "displacement": [
+          -5000,
+          0,
+          -5000
+        ],
+        "physicalB0": 70,
+        "physicalB4": 30,
+        "entityHeightTerm80": 0,
+        "currentPointAccepted": false,
+        "requestedPointAccepted": false,
+        "result": {
+          "positionRaw": [
+            -90000,
+            37,
+            -90000
+          ],
+          "outputStatus": 70,
+          "metadata": 0,
+          "ownerE0": 1
+        },
+        "rawResultHex": "70a0feff2500000070a0feff0001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa46000000000100aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              -5000,
+              0,
+              -5000
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              -5000,
+              0,
+              -5000
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              -5000,
+              0,
+              -5000
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          }
+        ]
+      },
+      {
+        "current": [
+          -9164,
+          70,
+          77
+        ],
+        "displacement": [
+          -4000,
+          0,
+          0
+        ],
+        "physicalB0": 70,
+        "physicalB4": 30,
+        "entityHeightTerm80": 0,
+        "currentPointAccepted": false,
+        "requestedPointAccepted": true,
+        "result": {
+          "positionRaw": [
+            -11709,
+            30,
+            1714
+          ],
+          "outputStatus": 0,
+          "metadata": 0,
+          "ownerE0": 1
+        },
+        "rawResultHex": "43d2ffff1e000000b20600000001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa00000000000100aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              -4000,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              -4000,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              -4000,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x3df4c64"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x3df4dd8"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x23878c0"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x238686c"
+          }
+        ]
+      },
+      {
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "displacement": [
+          0,
+          0,
+          0
+        ],
+        "physicalB0": 70,
+        "physicalB4": 30,
+        "entityHeightTerm80": 0,
+        "currentPointAccepted": true,
+        "requestedPointAccepted": true,
+        "result": {
+          "positionRaw": [
+            0,
+            70,
+            0
+          ],
+          "outputStatus": 70,
+          "metadata": 0,
+          "ownerE0": 1
+        },
+        "rawResultHex": "0000000046000000000000000001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa46000000000100aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          }
+        ]
+      },
+      {
+        "current": [
+          -90000,
+          37,
+          -90000
+        ],
+        "displacement": [
+          0,
+          0,
+          0
+        ],
+        "physicalB0": 70,
+        "physicalB4": 30,
+        "entityHeightTerm80": 0,
+        "currentPointAccepted": false,
+        "requestedPointAccepted": false,
+        "result": {
+          "positionRaw": [
+            -90000,
+            37,
+            -90000
+          ],
+          "outputStatus": 70,
+          "metadata": 0,
+          "ownerE0": 1
+        },
+        "rawResultHex": "70a0feff2500000070a0feff0001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa46000000000100aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          }
+        ]
+      },
+      {
+        "current": [
+          -16813,
+          0,
+          -17192
+        ],
+        "displacement": [
+          990,
+          0,
+          0
+        ],
+        "physicalB0": 70,
+        "physicalB4": 30,
+        "entityHeightTerm80": 0,
+        "currentPointAccepted": true,
+        "requestedPointAccepted": true,
+        "result": {
+          "positionRaw": [
+            -15823,
+            30,
+            -17192
+          ],
+          "outputStatus": 0,
+          "metadata": 0,
+          "ownerE0": 0
+        },
+        "rawResultHex": "31c2ffff1e000000d8bcffff0001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa00000000000000aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              990,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              990,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              990,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x3df4c64"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x23878c0"
+          }
+        ]
+      },
+      {
+        "current": [
+          0,
+          -70,
+          0
+        ],
+        "displacement": [
+          2828,
+          0,
+          2828
+        ],
+        "physicalB0": 70,
+        "physicalB4": 30,
+        "entityHeightTerm80": 0,
+        "currentPointAccepted": true,
+        "requestedPointAccepted": true,
+        "result": {
+          "positionRaw": [
+            2828,
+            30,
+            2828
+          ],
+          "outputStatus": 0,
+          "metadata": 0,
+          "ownerE0": 0
+        },
+        "rawResultHex": "0c0b00001e0000000c0b00000001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa00000000000000aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              2828,
+              0,
+              2828
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              2828,
+              0,
+              2828
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              2828,
+              0,
+              2828
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x3df4c64"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x23878c0"
+          }
+        ]
+      },
+      {
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "displacement": [
+          -2828,
+          0,
+          -2828
+        ],
+        "physicalB0": 70,
+        "physicalB4": 30,
+        "entityHeightTerm80": 0,
+        "currentPointAccepted": true,
+        "requestedPointAccepted": true,
+        "result": {
+          "positionRaw": [
+            -2828,
+            30,
+            -2828
+          ],
+          "outputStatus": 0,
+          "metadata": 0,
+          "ownerE0": 0
+        },
+        "rawResultHex": "f4f4ffff1e000000f4f4ffff0001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa00000000000000aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              -2828,
+              0,
+              -2828
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              -2828,
+              0,
+              -2828
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              -2828,
+              0,
+              -2828
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x3df4c64"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x23878c0"
+          }
+        ]
+      },
+      {
+        "current": [
+          -58000,
+          20,
+          -17000
+        ],
+        "displacement": [
+          -4000,
+          0,
+          0
+        ],
+        "physicalB0": 70,
+        "physicalB4": 30,
+        "entityHeightTerm80": 0,
+        "currentPointAccepted": false,
+        "requestedPointAccepted": false,
+        "result": {
+          "positionRaw": [
+            -58000,
+            20,
+            -17000
+          ],
+          "outputStatus": 70,
+          "metadata": 0,
+          "ownerE0": 1
+        },
+        "rawResultHex": "701dffff1400000098bdffff0001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa46000000000100aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              -4000,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              -4000,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              -4000,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x3df4c64"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x3df4dd8"
+          }
+        ]
+      },
+      {
+        "current": [
+          -60000,
+          20,
+          -17000
+        ],
+        "displacement": [
+          4000,
+          0,
+          0
+        ],
+        "physicalB0": 70,
+        "physicalB4": 30,
+        "entityHeightTerm80": 0,
+        "currentPointAccepted": false,
+        "requestedPointAccepted": false,
+        "result": {
+          "positionRaw": [
+            -60000,
+            20,
+            -17000
+          ],
+          "outputStatus": 70,
+          "metadata": 0,
+          "ownerE0": 1
+        },
+        "rawResultHex": "a015ffff1400000098bdffff0001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa46000000000100aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x3df4c64"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x3df4dd8"
+          }
+        ]
+      },
+      {
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "displacement": [
+          4000,
+          0,
+          0
+        ],
+        "physicalB0": 900,
+        "physicalB4": -30,
+        "entityHeightTerm80": 0,
+        "currentPointAccepted": true,
+        "requestedPointAccepted": true,
+        "result": {
+          "positionRaw": [
+            4000,
+            0,
+            0
+          ],
+          "outputStatus": 0,
+          "metadata": 0,
+          "ownerE0": 0
+        },
+        "rawResultHex": "a00f000000000000000000000001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa00000000000000aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x3df4c64"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x23878c0"
+          }
+        ]
+      },
+      {
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "displacement": [
+          0,
+          0,
+          0
+        ],
+        "physicalB0": 900,
+        "physicalB4": -30,
+        "entityHeightTerm80": 0,
+        "currentPointAccepted": true,
+        "requestedPointAccepted": true,
+        "result": {
+          "positionRaw": [
+            0,
+            70,
+            0
+          ],
+          "outputStatus": 900,
+          "metadata": 0,
+          "ownerE0": 1
+        },
+        "rawResultHex": "0000000046000000000000000001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa84030000000100aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          }
+        ]
+      },
+      {
+        "current": [
+          -90000,
+          37,
+          -90000
+        ],
+        "displacement": [
+          -5000,
+          0,
+          -5000
+        ],
+        "physicalB0": 900,
+        "physicalB4": -30,
+        "entityHeightTerm80": 0,
+        "currentPointAccepted": false,
+        "requestedPointAccepted": false,
+        "result": {
+          "positionRaw": [
+            -90000,
+            37,
+            -90000
+          ],
+          "outputStatus": 900,
+          "metadata": 0,
+          "ownerE0": 1
+        },
+        "rawResultHex": "70a0feff2500000070a0feff0001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa84030000000100aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              -5000,
+              0,
+              -5000
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              -5000,
+              0,
+              -5000
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              -5000,
+              0,
+              -5000
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          }
+        ]
+      },
+      {
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "displacement": [
+          4000,
+          0,
+          0
+        ],
+        "physicalB0": -50,
+        "physicalB4": 70,
+        "entityHeightTerm80": -11,
+        "currentPointAccepted": true,
+        "requestedPointAccepted": true,
+        "result": {
+          "positionRaw": [
+            4000,
+            70,
+            0
+          ],
+          "outputStatus": 0,
+          "metadata": 0,
+          "ownerE0": 0
+        },
+        "rawResultHex": "a00f000046000000000000000001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa00000000000000aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x3df4c64"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x23878c0"
+          }
+        ]
+      },
+      {
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "displacement": [
+          0,
+          0,
+          0
+        ],
+        "physicalB0": -50,
+        "physicalB4": 70,
+        "entityHeightTerm80": -11,
+        "currentPointAccepted": true,
+        "requestedPointAccepted": true,
+        "result": {
+          "positionRaw": [
+            0,
+            70,
+            0
+          ],
+          "outputStatus": -50,
+          "metadata": 0,
+          "ownerE0": 1
+        },
+        "rawResultHex": "0000000046000000000000000001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaaceffffff000100aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          }
+        ]
+      },
+      {
+        "current": [
+          -90000,
+          37,
+          -90000
+        ],
+        "displacement": [
+          -5000,
+          0,
+          -5000
+        ],
+        "physicalB0": -50,
+        "physicalB4": 70,
+        "entityHeightTerm80": -11,
+        "currentPointAccepted": false,
+        "requestedPointAccepted": false,
+        "result": {
+          "positionRaw": [
+            -90000,
+            37,
+            -90000
+          ],
+          "outputStatus": -50,
+          "metadata": 0,
+          "ownerE0": 1
+        },
+        "rawResultHex": "70a0feff2500000070a0feff0001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaaceffffff000100aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              -5000,
+              0,
+              -5000
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              -5000,
+              0,
+              -5000
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              -5000,
+              0,
+              -5000
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          }
+        ]
+      },
+      {
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "displacement": [
+          4000,
+          0,
+          0
+        ],
+        "physicalB0": 2147483647,
+        "physicalB4": 1,
+        "entityHeightTerm80": 0,
+        "currentPointAccepted": true,
+        "requestedPointAccepted": true,
+        "result": {
+          "positionRaw": [
+            4000,
+            1,
+            0
+          ],
+          "outputStatus": 0,
+          "metadata": 0,
+          "ownerE0": 0
+        },
+        "rawResultHex": "a00f000001000000000000000001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa00000000000000aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x3df4c64"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x23878c0"
+          }
+        ]
+      },
+      {
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "displacement": [
+          0,
+          0,
+          0
+        ],
+        "physicalB0": 2147483647,
+        "physicalB4": 1,
+        "entityHeightTerm80": 0,
+        "currentPointAccepted": true,
+        "requestedPointAccepted": true,
+        "result": {
+          "positionRaw": [
+            0,
+            70,
+            0
+          ],
+          "outputStatus": 2147483647,
+          "metadata": 0,
+          "ownerE0": 1
+        },
+        "rawResultHex": "0000000046000000000000000001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaaffffff7f000100aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          }
+        ]
+      },
+      {
+        "current": [
+          -90000,
+          37,
+          -90000
+        ],
+        "displacement": [
+          -5000,
+          0,
+          -5000
+        ],
+        "physicalB0": 2147483647,
+        "physicalB4": 1,
+        "entityHeightTerm80": 0,
+        "currentPointAccepted": false,
+        "requestedPointAccepted": false,
+        "result": {
+          "positionRaw": [
+            -90000,
+            37,
+            -90000
+          ],
+          "outputStatus": 2147483647,
+          "metadata": 0,
+          "ownerE0": 1
+        },
+        "rawResultHex": "70a0feff2500000070a0feff0001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaaffffff7f000100aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              -5000,
+              0,
+              -5000
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              -5000,
+              0,
+              -5000
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              -5000,
+              0,
+              -5000
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          }
+        ]
+      },
+      {
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "displacement": [
+          4000,
+          0,
+          0
+        ],
+        "physicalB0": 0,
+        "physicalB4": 0,
+        "entityHeightTerm80": 50,
+        "currentPointAccepted": true,
+        "requestedPointAccepted": true,
+        "result": {
+          "positionRaw": [
+            4000,
+            50,
+            0
+          ],
+          "outputStatus": 0,
+          "metadata": 0,
+          "ownerE0": 0
+        },
+        "rawResultHex": "a00f000032000000000000000001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa00000000000000aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x3df4c64"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x23878c0"
+          }
+        ]
+      },
+      {
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "displacement": [
+          0,
+          0,
+          0
+        ],
+        "physicalB0": 0,
+        "physicalB4": 0,
+        "entityHeightTerm80": 50,
+        "currentPointAccepted": true,
+        "requestedPointAccepted": true,
+        "result": {
+          "positionRaw": [
+            0,
+            70,
+            0
+          ],
+          "outputStatus": 0,
+          "metadata": 0,
+          "ownerE0": 1
+        },
+        "rawResultHex": "0000000046000000000000000001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa00000000000100aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          }
+        ]
+      },
+      {
+        "current": [
+          -90000,
+          37,
+          -90000
+        ],
+        "displacement": [
+          -5000,
+          0,
+          -5000
+        ],
+        "physicalB0": 0,
+        "physicalB4": 0,
+        "entityHeightTerm80": 50,
+        "currentPointAccepted": false,
+        "requestedPointAccepted": false,
+        "result": {
+          "positionRaw": [
+            -90000,
+            37,
+            -90000
+          ],
+          "outputStatus": 0,
+          "metadata": 0,
+          "ownerE0": 1
+        },
+        "rawResultHex": "70a0feff2500000070a0feff0001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa00000000000100aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              -5000,
+              0,
+              -5000
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              -5000,
+              0,
+              -5000
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              -5000,
+              0,
+              -5000
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          }
+        ]
+      },
+      {
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "displacement": [
+          4000,
+          0,
+          0
+        ],
+        "physicalB0": -70,
+        "physicalB4": -30,
+        "entityHeightTerm80": -90,
+        "currentPointAccepted": true,
+        "requestedPointAccepted": true,
+        "result": {
+          "positionRaw": [
+            4000,
+            -30,
+            0
+          ],
+          "outputStatus": 0,
+          "metadata": 0,
+          "ownerE0": 0
+        },
+        "rawResultHex": "a00f0000e2ffffff000000000001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaa00000000000000aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              4000,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x3df4c64"
+          },
+          {
+            "kind": "native-call",
+            "rva": "0x23878c0"
+          }
+        ]
+      },
+      {
+        "current": [
+          0,
+          70,
+          0
+        ],
+        "displacement": [
+          0,
+          0,
+          0
+        ],
+        "physicalB0": -70,
+        "physicalB4": -30,
+        "entityHeightTerm80": -90,
+        "currentPointAccepted": true,
+        "requestedPointAccepted": true,
+        "result": {
+          "positionRaw": [
+            0,
+            70,
+            0
+          ],
+          "outputStatus": -70,
+          "metadata": 0,
+          "ownerE0": 1
+        },
+        "rawResultHex": "0000000046000000000000000001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaabaffffff000100aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              0,
+              0,
+              0
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          }
+        ]
+      },
+      {
+        "current": [
+          -90000,
+          37,
+          -90000
+        ],
+        "displacement": [
+          -5000,
+          0,
+          -5000
+        ],
+        "physicalB0": -70,
+        "physicalB4": -30,
+        "entityHeightTerm80": -90,
+        "currentPointAccepted": false,
+        "requestedPointAccepted": false,
+        "result": {
+          "positionRaw": [
+            -90000,
+            37,
+            -90000
+          ],
+          "outputStatus": -70,
+          "metadata": 0,
+          "ownerE0": 1
+        },
+        "rawResultHex": "70a0feff2500000070a0feff0001aaaa0000000000000000000000000001aaaa0000000000000000000000000001aaaabaffffff000100aa",
+        "calls": [
+          {
+            "kind": "argument-forward",
+            "rva": "0x2383444",
+            "displacementArgument": 1,
+            "displacement": [
+              -5000,
+              0,
+              -5000
+            ],
+            "stateArgument": 2,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x23834ec",
+            "displacementArgument": 2,
+            "displacement": [
+              -5000,
+              0,
+              -5000
+            ],
+            "stateArgument": 3,
+            "statePointer": "0x4d6c3f0"
+          },
+          {
+            "kind": "argument-forward",
+            "rva": "0x2384060",
+            "displacementArgument": 2,
+            "displacement": [
+              -5000,
+              0,
+              -5000
+            ],
+            "stateArgument": 4,
+            "statePointer": "0x4d6c3f0"
+          }
+        ]
+      }
+    ],
+    "adapters": [
+      "Previously proved byte-key find/reserve/append scratch storage adapter; original branch/geometry instructions unchanged.",
+      "Captured null movement-state bytes and chosen full primary geometry relocated to host memory; actual five-map admission retained.",
+      "Current transform position, rawB0/B4 and dynamic term80 are prepared inputs; original height arithmetic executes."
+    ]
+  },
+  "contract": {
+    "arguments": "Outer2388d30 retains originalx1 displacement inx21;2388f78 passes that aswrapperX1. Global4d6c3f0 is the null MoveDirectionState handle. ReceiverX2 and navigatorX2 retain original displacement, not zero.",
+    "normal": "Point/segment selection and null-state wall resolver determine XYZ. ResultY=max(wrap32(dynamic80+geometryY+deltaY),wrap32(B4+geometryY)); rawB0 is NOT an extra floor in this wrapper.",
+    "early": "True inputXZzero or no selected point/segment node copies actual currentXYZ, retains status rawB0 and sets result35=1. Geometry/height are not invented for this early path.",
+    "outputs": "Result34 is frame0 metadata here; result35 is copied into ownerE0 by the outerwrapper. Direct fallback itself returns the structured result; it does not commit actor position."
+  },
+  "limits": [
+    "Ordinary nav fallback is source-selected only after optimized search failure. Direct fixtures exercise it independently and do not claim every input reaches that outer branch.",
+    "Chosen primary900cell cache, actual five-map domain and null-state admission remain explicit; no fresh all-cell equality or live Flash cast.",
+    "The port retains unsupported for rare post-ring rational repair, out-of-domain steps, alternate state/frame/masks and different height/parent policy.",
+    "Later41017d0,keepY,physical commit and Leave remain separate."
+  ],
+  "generator": {
+    "path": "tools/extraction/build_native_flash_fallback_navigation.py",
+    "sha256": "e2be5db281a3c82385a536c7022267b99b7e2ec8c1cb64208c8b60f3e6815fb7"
+  }
+}

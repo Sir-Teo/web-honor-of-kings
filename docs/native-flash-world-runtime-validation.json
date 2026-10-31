@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "Flash world and restored runtime source addenda before normal Game wiring",
+  "previousCommit": "50fc486",
+  "tests": {
+    "passed": 2512,
+    "failed": 0,
+    "command": "npm test"
+  },
+  "builds": [
+    "npm run build",
+    "npm run build:pages",
+    "node scripts/verify-pages-build.mjs"
+  ],
+  "normalGameFlash": "Still provisional at this checkpoint; new browser clock and movement components tested separately.",
+  "implementationUnchanged": [
+    {
+      "path": "src/game.ts",
+      "sha256": "13a67efbae256bddbb4c1cfe2aa94eca89fa22da1e04ff56953ec1176513b11a"
+    },
+    {
+      "path": "src/main.ts",
+      "sha256": "44a233dbed0d903d58900a1a990292c8dcc833e29ee018188473b09def252c35"
+    },
+    {
+      "path": "tests/helpers/integration-chain.mjs",
+      "sha256": "561bb028481fdbfd788cd4d0d7eda3319539194a92361e4c61e720b4daa271f1"
+    }
+  ],
+  "additiveArtifacts": [
+    {
+      "path": "docs/native-flash-fallback-navigation.md",
+      "sha256": "e26bc18835d8172a336548625fcfb7742f6d8a577213375cb8a4dc0888eb4c90"
+    },
+    {
+      "path": "docs/native-flash-initial-recovery.md",
+      "sha256": "a3079053331553c8ef4f85f5100471957b0b251d1d6466731523f545184855a5"
+    },
+    {
+      "path": "docs/native-flash-joint-teleport.md",
+      "sha256": "fcb2a5cc8c6d033ae1e3da61906847e29c9f7104b1e73311466be6ca07a8f194"
+    },
+    {
+      "path": "docs/native-flash-leave-recovery-restored.md",
+      "sha256": "1479240921c3819e03908e3af117f75bc8ce5a2cb6369e640112cdadd13e0495"
+    },
+    {
+      "path": "docs/native-flash-leave-recovery.md",
+      "sha256": "e2735ffd07484efcbd216daddb7418797dfb2ba54143e002eb946a2093fd66f8"
+    },
+    {
+      "path": "docs/native-flash-leave.md",
+      "sha256": "ed2c7fc1039dca21b10fe0df2ef2aaf5dfc5b42ff34b76272ccb505364bf9b49"
+    },
+    {
+      "path": "docs/native-flash-outer-optimized.md",
+      "sha256": "32c34089b7280a39df41d4324887d6cab7d77ba6c6d28a4ec4f698c8828fbca5"
+    },
+    {
+      "path": "docs/native-flash-postprocessor.md",
+      "sha256": "d9f7b1b1a136c892214b16bbf4ea909ad03c1a4816108bd1f369d85c6d260551"
+    },
+    {
+      "path": "docs/native-flash-world-and-runtime.md",
+      "sha256": "630773823f4f6b3b5b14194d0992ffd5d1f2f6d93a63ce1483f2ce5c275d7b96"
+    },
+    {
+      "path": "docs/native-world-circle-projection.md",
+      "sha256": "263c95e276515a527752e88a4ddb0bd5021d5ce9454a73e40e3b4a778e9ee26a"
+    },
+    {
+      "path": "docs/native-world-provider-geometry.md",
+      "sha256": "09bfb9cd2485fd070175de890d9be5441cac566b0a1a1e0b4b9119a0d8ff0182"
+    },
+    {
+      "path": "public/reference/native-combat/flash-fallback-navigation.json",
+      "sha256": "db925e9695a3ae21b64c33d2e3704ee015a6c9b95877fc9ca155f3dd83d67d8d"
+    },
+    {
+      "path": "public/reference/native-combat/flash-initial-recovery.json",
+      "sha256": "d2beea3cdd119ae64cb9740d6afddbd9c9b998be528a0784bffcea3a0c24f6d9"
+    },
+    {
+      "path": "public/reference/native-combat/flash-joint-teleport.json",
+      "sha256": "4fc6f5bdc4a296a532001345cf7feddb23d48832763bb5d9db57e1ec089b1cb0"
+    },
+    {
+      "path": "public/reference/native-combat/flash-leave-recovery-restored.json",
+      "sha256": "0c62df76c1282994b28106e363b6a8630b7e31c261af54eddc90c922920e70f2"
+    },
+    {
+      "path": "public/reference/native-combat/flash-leave-recovery.json",
+      "sha256": "63ad74a46dbd27c6fa693b23a737eead7fde93da5c73b5de847ee1da7137da84"
+    },
+    {
+      "path": "public/reference/native-combat/flash-leave.json",
+      "sha256": "1502571297daab998de93072802e49d729ad4f8129fc98203133607d4397e2b0"
+    },
+    {
+      "path": "public/reference/native-combat/flash-outer-optimized.json",
+      "sha256": "e500d2d544c390ddd0907e82e527d9b7c89f3602415e9f062a7815d0ae37e021"
+    },
+    {
+      "path": "public/reference/native-combat/flash-postprocessor.json",
+      "sha256": "119ff181f321ed9e35766a73aba18e53448626c875c0552826364b03fe8dea6e"
+    },
+    {
+      "path": "public/reference/native-combat/world-circle-projection.json",
+      "sha256": "08af4b3650ae5c7444078da8400ae69d56d00517b58d1db22c43bcd08de196ed"
+    },
+    {
+      "path": "public/reference/native-combat/world-provider-geometry.json",
+      "sha256": "2f43f59eb2de3533c647548f42794bea9a29ee7abd7f6a4b7bebd5b31921caa1"
+    },
+    {
+      "path": "src/browser-flash-movement.ts",
+      "sha256": "928c642b69dc61e083dd609be3c28a30d0ed81bbc1a8006dada9d9ef3965c96b"
+    },
+    {
+      "path": "src/browser-flash-profile.ts",
+      "sha256": "08fd5de0117b2b89271aa91616c42e26fc1af22adb4ddca048514093a3e01348"
+    },
+    {
+      "path": "src/browser-flash.ts",
+      "sha256": "57a9adcdcf63e9d9c84df6f87dd1c9f384bb13e6d1032018acf335557dd442f0"
+    },
+    {
+      "path": "src/native-flash-fallback-navigation.ts",
+      "sha256": "8dfeaa05862aa54f0ca78e134cbc65a099c7a37f8761e960e2427d0b488e13fc"
+    },
+    {
+      "path": "src/native-flash-frozen-world.ts",
+      "sha256": "cc8f58159b20522d0d58f226bbe05589e65f89fbdb47315ed2091f5652e45a37"
+    },
+    {
+      "path": "src/native-flash-initial-recovery.ts",
+      "sha256": "f1424c988119ce1c949637e22009539509c800289a456835fc294c73ef79253b"
+    },
+    {
+      "path": "src/native-flash-leave-recovery-restored.ts",
+      "sha256": "e34d23706fded974670ad801be5a958104ef12bc6ebb8a3dcd80d488c6de3075"
+    },
+    {
+      "path": "src/native-flash-leave-recovery.ts",
+      "sha256": "02eee9be8139c879b760511e7bf7f6cbd9021190625e2f6c46a5b1687a7aedfa"
+    },
+    {
+      "path": "src/native-flash-outer-optimized.ts",
+      "sha256": "360f7a5271fa087f9a96f5257f1619b4827171d68398bff89ea10834acbe1f28"
+    },
+    {
+      "path": "src/native-flash-postprocessor.ts",
+      "sha256": "c89022d9088f8c8ab3b993b0f832ef7ee62342bbb5b7c7e8a5a3f514b319501e"
+    },
+    {
+      "path": "src/native-world-provider-geometry.ts",
+      "sha256": "114f3656c891b815c5da931c089433223ea78be94b250f87b1caf6d79b45abf1"
+    },
+    {
+      "path": "tests/browser-flash-clock.test.mjs",
+      "sha256": "53f58206f4be64fe386b16b107712bab68f1f320d770a4cb886ddf56d12c80a0"
+    },
+    {
+      "path": "tests/browser-flash-movement.test.mjs",
+      "sha256": "05689aebf6ab76aa4dc6fba02b689c7ac984b207421177bcda8e91a45d92c683"
+    },
+    {
+      "path": "tests/native-flash-fallback-navigation.test.mjs",
+      "sha256": "3e999a4e5b3422c62958a51c36daf3abf3664379dfd100c2a86dde78e6fde348"
+    },
+    {
+      "path": "tests/native-flash-frozen-world.test.mjs",
+      "sha256": "143d9a288a7474ed2d8e8b3817f79fdc8ae04c69841dbbb69c5c2909601ded2d"
+    },
+    {
+      "path": "tests/native-flash-initial-recovery.test.mjs",
+      "sha256": "712c86b3c967f22e7756a5a3abfcb68bb28f11cc9bc1d01cf2208fdbae73649e"
+    },
+    {
+      "path": "tests/native-flash-joint-teleport.test.mjs",
+      "sha256": "a99b424f2ff773ec05a43d965db73c197fac8dea2a9c26bd262a61cf81f37603"
+    },
+    {
+      "path": "tests/native-flash-leave-recovery-restored.test.mjs",
+      "sha256": "8a80c3b1b1faae6ed6323eda4d4dd1e9578477cb69f53cef79e6db4397058656"
+    },
+    {
+      "path": "tests/native-flash-leave-recovery.test.mjs",
+      "sha256": "8aa0c3322a61defd33d22f63cf69d4a015d22c38954124593fae016f4cc15fe3"
+    },
+    {
+      "path": "tests/native-flash-leave.test.mjs",
+      "sha256": "d3179e69238e14d4867a33cb7c4ec4a3cea59882041c29e7bac4faf2d14044fc"
+    },
+    {
+      "path": "tests/native-flash-outer-optimized.test.mjs",
+      "sha256": "86cd214b3d33a8b43a9e12544aaa30af8f914098344d7dc707a049a3f3c5fcf1"
+    },
+    {
+      "path": "tests/native-flash-postprocessor.test.mjs",
+      "sha256": "3d1c0b45398e75c78ba51206bfa86c2d2a20a04bec376aeebe18eebd58e73abe"
+    },
+    {
+      "path": "tests/native-world-circle-projection.test.mjs",
+      "sha256": "9a7987f15961b16eebd652fbd6a399c0062f2196bcfc34aa7908272b21700a9f"
+    },
+    {
+      "path": "tests/native-world-provider-geometry.test.mjs",
+      "sha256": "6a0f6fea81858b4c2bb6c858a1dd24e68c8cf1e697ce45f714f6654ec583af09"
+    },
+    {
+      "path": "tools/extraction/build_native_flash_fallback_navigation.py",
+      "sha256": "e2be5db281a3c82385a536c7022267b99b7e2ec8c1cb64208c8b60f3e6815fb7"
+    },
+    {
+      "path": "tools/extraction/build_native_flash_initial_recovery.py",
+      "sha256": "fc83525647c18d7ae518616ce05ec2f095dca68085af3e4af1337735b76778fc"
+    },
+    {
+      "path": "tools/extraction/build_native_flash_joint_teleport.py",
+      "sha256": "17e7c1b693ade7caae5da170ccc7a07052c20880c20197a109affa4f6a4580fb"
+    },
+    {
+      "path": "tools/extraction/build_native_flash_leave.py",
+      "sha256": "fcfd25a389cd5d9a3628ce60d5fe315fe2d4dca14416b3c2d082686e4c02e8df"
+    },
+    {
+      "path": "tools/extraction/build_native_flash_leave_recovery.py",
+      "sha256": "e7f71c8d1cca40569514d29358c57d686eece0d10f059303fb896cc13905ecef"
+    },
+    {
+      "path": "tools/extraction/build_native_flash_leave_recovery_restored.py",
+      "sha256": "8dc789f8423267f31818fe84ed4b9b69af40fee5b6fba02b1b4ef1896f211ddd"
+    },
+    {
+      "path": "tools/extraction/build_native_flash_outer_optimized.py",
+      "sha256": "131e93466de6545725a6c51688fea25dc037d241e05193c2774d398b202fb69b"
+    },
+    {
+      "path": "tools/extraction/build_native_flash_postprocessor.py",
+      "sha256": "395d3b5f9f3fa62eb2c242a951979d7f2a31513f78b98193cf1ee62ebaafb495"
+    },
+    {
+      "path": "tools/extraction/build_native_world_circle_projection.py",
+      "sha256": "67340ae5ced9d697232e9dba08bda870fe73b6330b699c5560df1e8cead08730"
+    },
+    {
+      "path": "tools/extraction/build_native_world_provider_geometry.py",
+      "sha256": "48399f3621e58a89e4b71f9de47c9a5ec0a020aef8c48417d84bc36e813b02ba"
+    },
+    {
+      "path": "tools/extraction/capture_native_flash_recovery_radii.py",
+      "sha256": "16be754fb45e759aa8ebcf28a5acf2fa650114e129c110d087e8d21c0fb4078b"
+    },
+    {
+      "path": "tools/reference/build_flash_gameplay_profile.py",
+      "sha256": "0d340fd5f6f06eddab70db173be44517731f3ec0238b4f7411be2c5b1a72a034"
+    }
+  ],
+  "logs": [
+    {
+      "path": "docs/verification/flash-world-runtime-1031/build.log",
+      "sha256": "cc9b1c0caf18e16c79a743b1ce2cdaa4b5a763aea1042969e944b86fe34f62c5"
+    },
+    {
+      "path": "docs/verification/flash-world-runtime-1031/pages.log",
+      "sha256": "70b24332e28879771754fee7778266ab30d401255b22473073cac5e7e83c91f0"
+    },
+    {
+      "path": "docs/verification/flash-world-runtime-1031/tests.log",
+      "sha256": "f3d10abbb3ec10993a22297bab19eda8fa48b28f17439d18200009be6d4150c2"
+    }
+  ],
+  "limits": [
+    "The complete Leave cleanup is still being audited separately; C5false alone does not establish no motion.",
+    "Restored snapshot radii do not establish a newly observed native Flash cast, current slot or universal module identity.",
+    "Selected frozen frame0, no new category9 registrations and ordinary zero-offset browser physics remain explicit policies.",
+    "Native presentation, keepY buff545150 and temporary direction coupling remain unported."
+  ]
+}
