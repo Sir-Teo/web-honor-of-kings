@@ -1,0 +1,13 @@
+Angela R has multiple authored cooldown request stages. This bounded addendum proves their local ordering while leaving the complete root/recast lifecycle open.
+
+Root U1 declares3750 action milliseconds and has stop-only SkillCDTrigger track37, explicitslot3. Its ChangeSkill track14 requests14231 for3300 with recover14230 and bAbort=true. The omitted ChangeSkill defaults include bOvertimeCD=true and both elapsed reduction flagsfalse. Recast U11 declares200; ordinary cooldown track0 precedes restore ChangeSkill track1, whose omitted effectTime0 invokes immediate recovery after activation.
+
+Fresh Action reset writes01000000 atAction+237, setting23a=true. Original ActionStop preserves that flag except when incoming reasonW2==1; natural ActionUpdate requests reason0. Existing stop-loop evidence then admits eligible stop-only tracks. This proves a possible ordinary natural-stop cooldown stage, not that every external cancel uses reason0.
+
+Eight fixtures execute complete native ChangeUnit activation/recovery, actual preferred-slot reference installer2fa8500, and the bAbort guard. Recovery installs14230 preferred first, then requests default CDStart with W1..W5 allzero when bOvertimeCD=true, then emits recovery/combo notifications. The root's base Slot+e0 remains14230 throughout. These routines modify preferred1e0, so preferred14231's own20000 configured cooldown does not establish that GetCD used it. The independent base-only GetCD proof governs cachedCD.
+
+Zero-time recast activation installs14230, emits activation notification, immediately recovers14230, then requests cooldown and emits recovery notification. Thus U11's own ordinary cooldown tick is not necessarily its only request. Native bAbort is template+b1→request20→unit8a;2c4ce90 responds by invoking recovery. Existing slot abort callsites stop the Action before invoking this guard. This flag does not directly stop the root at3300.
+
+Complete recovery2c4d164 has no direct ActionStop. Its typed notification subscribers, FSM effects, exact recast caller ordering, current slot/cache ownership, and final root-stop/CD carry still need composition. Do not equate3300 replacement expiry,3300 rotation/Forbid windows and3750 root end, or infer an inactive interval between them. Fixtures record notifications and CDStart requests without dispatching observers or mutating countdowns. Source context lookup supplies valid declared14230/14231 carriers; it does not execute whole skill-data allocation.
+
+Artifacts: `angela-r-cooldown-recovery.json`, `build_native_angela_r_cooldown_recovery.py`, and three focused tests. No Game, countdown or existing proof changed.

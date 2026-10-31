@@ -1,0 +1,19 @@
+usage: capture_native_event507_observers.py [-h] --output OUTPUT
+                                            --serial SERIAL [--adb ADB]
+                                            [--max-listeners MAX_LISTENERS]
+                                            [--max-code-targets MAX_CODE_TARGETS]
+
+Guarded passive inventory of the existing reference app's event507 observers.
+Requires an already running, externally paused reference process. Does not
+launch an emulator/app, change pause state, invoke target functions, attach,
+hook or write process memory. Writes only new host-side receipt files under
+--output. Run with the retained reference venv; --serial must identify the
+restored clone.
+
+options:
+  -h, --help            show this help message and exit
+  --output OUTPUT
+  --serial SERIAL
+  --adb ADB
+  --max-listeners MAX_LISTENERS
+  --max-code-targets MAX_CODE_TARGETS

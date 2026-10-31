@@ -1,0 +1,7879 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original whole hero slots1/2/3 countdown with valid owner/SkillComponent, actual native rate and bounded actual ready callback; no target operations.",
+  "generator": {
+    "path": "tools/extraction/build_native_hero_cooldown_tick.py",
+    "sha256": "9b510b3193155a7570920051080155c9931e84712db44eaa49938ddeb7231b9f"
+  },
+  "harnessDefinition": {
+    "path": "tools/extraction/build_native_basic_attack_cd_state.py",
+    "sha256": "a6923b44f1653aff94b29b9e13c4b509eff2a72bce3937a3ed35a95a452526b8",
+    "function": "fixture",
+    "oldPublishingCodeExecuted": false,
+    "transformedFunctionSha256": "c2fc61fc71c4d154a0b704b6ed054361147fb94437b6b29ebf1403b2fe377ac5"
+  },
+  "helper": {
+    "path": "src/native-hero-cooldown-tick.ts",
+    "sha256": "b69a5ffc2e859a7f1da09877527b9f0ff0e3d80fbc6631a59831134ce70693d9"
+  },
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/basic-attack-cd-state.json",
+      "sha256": "c7125e36b936b703047e8c460bb08a13d921d9368dee7a5882845b28030669cb"
+    },
+    {
+      "path": "public/reference/native-combat/flash-cooldown.json",
+      "sha256": "fd1e22e9553c18f5e93ccd3cb20fa58d75cde17b14b0cbaf6d73268f81ae839f"
+    }
+  ],
+  "code": [
+    {
+      "name": "whole hero cooldown tick",
+      "rva": "0x2c47f20",
+      "length": 832,
+      "bytesHex": "ff8302d1fe2b00f9fa6706a9f85f07a9f65708a9f44f09a90840403968170037f40300aa0844403908170035890e40f928d54039a8160035f503012a285940f9e80400b40a0d40b929b940b95f01096b610400540900eed213b940f9ffff03a9e92700f9131600b4690e40b90a7941b93f010a6bc115005408e10591f31f00f90001c03de003843c6826412908050011680a00b9e84340b93f01086be1140054880e40f969f700f001a940b9289940f9e00313aa00013fd6087c151ba9759152691bad72f7031f2a087d299b09fd7fd308fd6c931501090b06000014f3031faa0800eed237008052ffff03a9e82700f998fc00d096f2009108db46f9e00316aa00013fd60800154b09db46f9084d8813c80200b9e00316aa20013fd6f503002a08db46f9e00316aa00013fd61f0000710c02005428f000d0890e40f92a0080529f3e00b908e544f92ad5003940009052a01da07200013fd6880e40f9e9f300d0008940f928d540f9e1031f2a00013fd69a0e40f959ab40b9d905003408db46f9e00316aa00013fd6f503002a8002019108db46f900013fd608f500b0f603002a800e40f9081d47f900013fd60900eed2485b40f9ffff00a9e90f00f9680100b4090d40b94abb40b93f010a6be10000544083cb3ce80700f9e003813c090940b929050011090900b928eb00f02920805208f947f9f9570429f6030529e9630079890e40f9080140f92ad5403921c10291080140f900f541f9ca030034a8f800b008d947f9e223009100013fd61d000014bf0200710c05005497060037680e40b9e94340b91f01096b8104005468fa41f9480400b4090d40b96afa43b93f010a6bc103005429eb00f0ea03154b29f947f90a2900b9290140f9280140f969fa41f908d141f9088140b9282d00b913000014a8f800b008e147f9e223009100013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6b7010037680e40b9e94340b91f01096b21010054680a40b908050071680a00b9a1000054680240f9080940f9e00313aa00013fd6f44f49a9f65748a9f85f47a9fa6746a9fe2b40f9ff830291c0035fd63700805272ffff17f3031faa370080526fffff17f7031f2a6dffff17",
+      "sha256": "157cebbdfbd5fed833dbd8d5d620b2bbd4d06f0ec02336c2f2e3083a0ec7c887",
+      "instructions": [
+        "2c47f20: sub sp, sp, #0xa0",
+        "2c47f24: str x30, [sp, #0x50]",
+        "2c47f28: stp x26, x25, [sp, #0x60]",
+        "2c47f2c: stp x24, x23, [sp, #0x70]",
+        "2c47f30: stp x22, x21, [sp, #0x80]",
+        "2c47f34: stp x20, x19, [sp, #0x90]",
+        "2c47f38: ldrb w8, [x0, #0x10]",
+        "2c47f3c: tbnz w8, #0, #0x2c48228",
+        "2c47f40: mov x20, x0",
+        "2c47f44: ldrb w8, [x0, #0x11]",
+        "2c47f48: cbnz w8, #0x2c48228",
+        "2c47f4c: ldr x9, [x20, #0x18]",
+        "2c47f50: ldrb w8, [x9, #0x35]",
+        "2c47f54: cbnz w8, #0x2c48228",
+        "2c47f58: mov w21, w1",
+        "2c47f5c: ldr x8, [x9, #0xb0]",
+        "2c47f60: cbz x8, #0x2c47ffc",
+        "2c47f64: ldr w10, [x8, #0xc]",
+        "2c47f68: ldr w9, [x9, #0xb8]",
+        "2c47f6c: cmp w10, w9",
+        "2c47f70: b.ne #0x2c47ffc",
+        "2c47f74: mov x9, #0x7000000000000000",
+        "2c47f78: ldr x19, [x8, #0x170]",
+        "2c47f7c: stp xzr, xzr, [sp, #0x38]",
+        "2c47f80: str x9, [sp, #0x48]",
+        "2c47f84: cbz x19, #0x2c48244",
+        "2c47f88: ldr w9, [x19, #0xc]",
+        "2c47f8c: ldr w10, [x8, #0x178]",
+        "2c47f90: cmp w9, w10",
+        "2c47f94: b.ne #0x2c4824c",
+        "2c47f98: add x8, x8, #0x178",
+        "2c47f9c: str x19, [sp, #0x38]",
+        "2c47fa0: ldr q0, [x8]",
+        "2c47fa4: stur q0, [sp, #0x40]",
+        "2c47fa8: ldp w8, w9, [x19, #8]",
+        "2c47fac: add w8, w8, #1",
+        "2c47fb0: str w8, [x19, #8]",
+        "2c47fb4: ldr w8, [sp, #0x40]",
+        "2c47fb8: cmp w9, w8",
+        "2c47fbc: b.ne #0x2c48258",
+        "2c47fc0: ldr x8, [x20, #0x18]",
+        "2c47fc4: adrp x9, #0x4b36000",
+        "2c47fc8: ldr w1, [x8, #0xa8]",
+        "2c47fcc: ldr x8, [x9, #0x130]",
+        "2c47fd0: mov x0, x19",
+        "2c47fd4: blr x8",
+        "2c47fd8: mul w8, w0, w21",
+        "2c47fdc: mov w9, #0x8bad",
+        "2c47fe0: movk w9, #0x68db, lsl #16",
+        "2c47fe4: mov w23, wzr",
+        "2c47fe8: smull x8, w8, w9",
+        "2c47fec: lsr x9, x8, #0x3f",
+        "2c47ff0: asr x8, x8, #0x2c",
+        "2c47ff4: add w21, w8, w9",
+        "2c47ff8: b #0x2c48010",
+        "2c47ffc: mov x19, xzr",
+        "2c48000: mov x8, #0x7000000000000000",
+        "2c48004: mov w23, #1",
+        "2c48008: stp xzr, xzr, [sp, #0x38]",
+        "2c4800c: str x8, [sp, #0x48]",
+        "2c48010: adrp x24, #0x4bda000",
+        "2c48014: add x22, x20, #0x3c",
+        "2c48018: ldr x8, [x24, #0xdb0]",
+        "2c4801c: mov x0, x22",
+        "2c48020: blr x8",
+        "2c48024: sub w8, w0, w21",
+        "2c48028: ldr x9, [x24, #0xdb0]",
+        "2c4802c: ror w8, w8, #0x13",
+        "2c48030: str w8, [x22]",
+        "2c48034: mov x0, x22",
+        "2c48038: blr x9",
+        "2c4803c: mov w21, w0",
+        "2c48040: ldr x8, [x24, #0xdb0]",
+        "2c48044: mov x0, x22",
+        "2c48048: blr x8",
+        "2c4804c: cmp w0, #0",
+        "2c48050: b.gt #0x2c48090",
+        "2c48054: adrp x8, #0x4a4e000",
+        "2c48058: ldr x9, [x20, #0x18]",
+        "2c4805c: mov w10, #1",
+        "2c48060: str wzr, [x20, #0x3c]",
+        "2c48064: ldr x8, [x8, #0x9c8]",
+        "2c48068: strb w10, [x9, #0x35]",
+        "2c4806c: mov w0, #0x8002",
+        "2c48070: movk w0, #0xed, lsl #16",
+        "2c48074: blr x8",
+        "2c48078: ldr x8, [x20, #0x18]",
+        "2c4807c: adrp x9, #0x4ac6000",
+        "2c48080: ldr x0, [x8, #0x110]",
+        "2c48084: ldr x8, [x9, #0x1a8]",
+        "2c48088: mov w1, wzr",
+        "2c4808c: blr x8",
+        "2c48090: ldr x26, [x20, #0x18]",
+        "2c48094: ldr w25, [x26, #0xa8]",
+        "2c48098: cbz w25, #0x2c48150",
+        "2c4809c: ldr x8, [x24, #0xdb0]",
+        "2c480a0: mov x0, x22",
+        "2c480a4: blr x8",
+        "2c480a8: mov w21, w0",
+        "2c480ac: add x0, x20, #0x40",
+        "2c480b0: ldr x8, [x24, #0xdb0]",
+        "2c480b4: blr x8",
+        "2c480b8: adrp x8, #0x4ae9000",
+        "2c480bc: mov w22, w0",
+        "2c480c0: ldr x0, [x20, #0x18]",
+        "2c480c4: ldr x8, [x8, #0xe38]",
+        "2c480c8: blr x8",
+        "2c480cc: mov x9, #0x7000000000000000",
+        "2c480d0: ldr x8, [x26, #0xb0]",
+        "2c480d4: stp xzr, xzr, [sp, #8]",
+        "2c480d8: str x9, [sp, #0x18]",
+        "2c480dc: cbz x8, #0x2c48108",
+        "2c480e0: ldr w9, [x8, #0xc]",
+        "2c480e4: ldr w10, [x26, #0xb8]",
+        "2c480e8: cmp w9, w10",
+        "2c480ec: b.ne #0x2c48108",
+        "2c480f0: ldur q0, [x26, #0xb8]",
+        "2c480f4: str x8, [sp, #8]",
+        "2c480f8: stur q0, [sp, #0x10]",
+        "2c480fc: ldr w9, [x8, #8]",
+        "2c48100: add w9, w9, #1",
+        "2c48104: str w9, [x8, #8]",
+        "2c48108: adrp x8, #0x49af000",
+        "2c4810c: mov w9, #0x101",
+        "2c48110: ldr x8, [x8, #0xff0]",
+        "2c48114: stp w25, w21, [sp, #0x20]",
+        "2c48118: stp w22, w0, [sp, #0x28]",
+        "2c4811c: strh w9, [sp, #0x30]",
+        "2c48120: ldr x9, [x20, #0x18]",
+        "2c48124: ldr x8, [x8]",
+        "2c48128: ldrb w10, [x9, #0x35]",
+        "2c4812c: add x1, x9, #0xb0",
+        "2c48130: ldr x8, [x8]",
+        "2c48134: ldr x0, [x8, #0x3e8]",
+        "2c48138: cbz w10, #0x2c481b0",
+        "2c4813c: adrp x8, #0x4b5d000",
+        "2c48140: ldr x8, [x8, #0xfb0]",
+        "2c48144: add x2, sp, #8",
+        "2c48148: blr x8",
+        "2c4814c: b #0x2c481c0",
+        "2c48150: cmp w21, #0",
+        "2c48154: b.gt #0x2c481f4",
+        "2c48158: tbnz w23, #0, #0x2c48228",
+        "2c4815c: ldr w8, [x19, #0xc]",
+        "2c48160: ldr w9, [sp, #0x40]",
+        "2c48164: cmp w8, w9",
+        "2c48168: b.ne #0x2c481f8",
+        "2c4816c: ldr x8, [x19, #0x3f0]",
+        "2c48170: cbz x8, #0x2c481f8",
+        "2c48174: ldr w9, [x8, #0xc]",
+        "2c48178: ldr w10, [x19, #0x3f8]",
+        "2c4817c: cmp w9, w10",
+        "2c48180: b.ne #0x2c481f8",
+        "2c48184: adrp x9, #0x49af000",
+        "2c48188: neg w10, w21",
+        "2c4818c: ldr x9, [x9, #0xff0]",
+        "2c48190: str w10, [x8, #0x28]",
+        "2c48194: ldr x9, [x9]",
+        "2c48198: ldr x8, [x9]",
+        "2c4819c: ldr x9, [x19, #0x3f0]",
+        "2c481a0: ldr x8, [x8, #0x3a0]",
+        "2c481a4: ldr w8, [x8, #0x80]",
+        "2c481a8: str w8, [x9, #0x2c]",
+        "2c481ac: b #0x2c481f8",
+        "2c481b0: adrp x8, #0x4b5d000",
+        "2c481b4: ldr x8, [x8, #0xfc0]",
+        "2c481b8: add x2, sp, #8",
+        "2c481bc: blr x8",
+        "2c481c0: ldr x0, [sp, #8]",
+        "2c481c4: cbz x0, #0x2c481f4",
+        "2c481c8: ldr w8, [x0, #0xc]",
+        "2c481cc: ldr w9, [sp, #0x10]",
+        "2c481d0: cmp w8, w9",
+        "2c481d4: b.ne #0x2c481f4",
+        "2c481d8: ldr w8, [x0, #8]",
+        "2c481dc: subs w8, w8, #1",
+        "2c481e0: str w8, [x0, #8]",
+        "2c481e4: b.ne #0x2c481f4",
+        "2c481e8: ldr x8, [x0]",
+        "2c481ec: ldr x8, [x8, #0x10]",
+        "2c481f0: blr x8",
+        "2c481f4: tbnz w23, #0, #0x2c48228",
+        "2c481f8: ldr w8, [x19, #0xc]",
+        "2c481fc: ldr w9, [sp, #0x40]",
+        "2c48200: cmp w8, w9",
+        "2c48204: b.ne #0x2c48228",
+        "2c48208: ldr w8, [x19, #8]",
+        "2c4820c: subs w8, w8, #1",
+        "2c48210: str w8, [x19, #8]",
+        "2c48214: b.ne #0x2c48228",
+        "2c48218: ldr x8, [x19]",
+        "2c4821c: ldr x8, [x8, #0x10]",
+        "2c48220: mov x0, x19",
+        "2c48224: blr x8",
+        "2c48228: ldp x20, x19, [sp, #0x90]",
+        "2c4822c: ldp x22, x21, [sp, #0x80]",
+        "2c48230: ldp x24, x23, [sp, #0x70]",
+        "2c48234: ldp x26, x25, [sp, #0x60]",
+        "2c48238: ldr x30, [sp, #0x50]",
+        "2c4823c: add sp, sp, #0xa0",
+        "2c48240: ret ",
+        "2c48244: mov w23, #1",
+        "2c48248: b #0x2c48010",
+        "2c4824c: mov x19, xzr",
+        "2c48250: mov w23, #1",
+        "2c48254: b #0x2c48010",
+        "2c48258: mov w23, wzr",
+        "2c4825c: b #0x2c48010"
+      ]
+    },
+    {
+      "name": "whole owner slot rate getter",
+      "rva": "0x368bf74",
+      "length": 40,
+      "bytesHex": "0848218b083d44b91f050071ab000054e803012a0808088b007d44b9c0035fd600e28452c0035fd6",
+      "sha256": "5c1f6c475bc65525065bdc833ae518bb60707939a55f765321635e3a1f0248ae",
+      "instructions": [
+        "368bf74: add x8, x0, w1, uxtw #2",
+        "368bf78: ldr w8, [x8, #0x43c]",
+        "368bf7c: cmp w8, #1",
+        "368bf80: b.lt #0x368bf94",
+        "368bf84: mov w8, w1",
+        "368bf88: add x8, x0, x8, lsl #2",
+        "368bf8c: ldr w0, [x8, #0x47c]",
+        "368bf90: ret ",
+        "368bf94: mov w0, #0x2710",
+        "368bf98: ret "
+      ]
+    },
+    {
+      "name": "whole native ready-state callback",
+      "rva": "0x2c47540",
+      "length": 640,
+      "bytesHex": "ff8301d1fe5f03a9f65704a9f44f05a9f50300aab60e41f8c85a40f9095940b93f791d7241120054f30300aa00ad40f9f403012a095040b93f05007121020054c97240f9294540f9c90100b4291d433989010035086540f9081143396800003508d04e39a800003408f700f008a940f900013fd6600000365700805202000014f7031f2aca5a40f949b940f9090200b4a80240f92b0d40b94c7941b90aa940b97f010c6bc10500542b090a8b6b3543b97f010071ebd79f1af7020b2aea00003529d14d39a900003526000014a80240f909a940b969040034091140b93f010071ac00005409d9403969000035e8021e322900001449eb0090e10315aa29f947f908d54039290140f91f010071e8179f1a290140f917011d33299142f92aad40f920610591480940f900013fd608f500d01f000072a00240f909028052e913891a08c545f9f502092a00013fd6a8021b321f000072a812881a0f000014eafbff3548eb0090e10315aa08f947f9080140f9080140f9089142f909ad40f900610591280940f900013fd6e8021c321f000072e812881a69a240391f01096b410000547406003649eb00904aeb00b00c00eed229f947f968a200394a2940f96b0a40f9290140f9410140f96ba940b92d0140f9ffb301a9c95a40f9ff0b00f9e82f0129a0f541f9690000b5c8ba40b988010034c082cb3ce90b00f9e083813c090100b4280d40b90a00261e1f010a6b81000054280940b908050011280900b9a8f800f0ff2b00b908d144f9e223009100013fd6e00b40f9c00100b4080c40b9e91b40b91f01096b41010054080840b908050071080800b9c1000054080040f9e923009133210091080940f900013fd6f44f45a9f65744a9fe5f43a9ff830191c0035fd6",
+      "sha256": "610e5508c86524b86a845a833a58e2d2ac9af084f0dab844c0d8f20f406686e2",
+      "instructions": [
+        "2c47540: sub sp, sp, #0x60",
+        "2c47544: stp x30, x23, [sp, #0x30]",
+        "2c47548: stp x22, x21, [sp, #0x40]",
+        "2c4754c: stp x20, x19, [sp, #0x50]",
+        "2c47550: mov x21, x0",
+        "2c47554: ldr x22, [x21, #0x10]!",
+        "2c47558: ldr x8, [x22, #0xb0]",
+        "2c4755c: ldr w9, [x8, #0x58]",
+        "2c47560: tst w9, #0xfffffffb",
+        "2c47564: b.ne #0x2c477ac",
+        "2c47568: mov x19, x0",
+        "2c4756c: ldr x0, [x8, #0x158]",
+        "2c47570: mov w20, w1",
+        "2c47574: ldr w9, [x0, #0x50]",
+        "2c47578: cmp w9, #1",
+        "2c4757c: b.ne #0x2c475c0",
+        "2c47580: ldr x9, [x22, #0xe0]",
+        "2c47584: ldr x9, [x9, #0x88]",
+        "2c47588: cbz x9, #0x2c475c0",
+        "2c4758c: ldrb w9, [x9, #0xc7]",
+        "2c47590: cbnz w9, #0x2c475c0",
+        "2c47594: ldr x8, [x8, #0xc8]",
+        "2c47598: ldrb w8, [x8, #0xc4]",
+        "2c4759c: cbnz w8, #0x2c475a8",
+        "2c475a0: ldrb w8, [x0, #0x3b4]",
+        "2c475a4: cbz w8, #0x2c475b8",
+        "2c475a8: adrp x8, #0x4b2a000",
+        "2c475ac: ldr x8, [x8, #0x150]",
+        "2c475b0: blr x8",
+        "2c475b4: tbz w0, #0, #0x2c475c0",
+        "2c475b8: mov w23, #2",
+        "2c475bc: b #0x2c475c4",
+        "2c475c0: mov w23, wzr",
+        "2c475c4: ldr x10, [x22, #0xb0]",
+        "2c475c8: ldr x9, [x10, #0x170]",
+        "2c475cc: cbz x9, #0x2c4760c",
+        "2c475d0: ldr x8, [x21]",
+        "2c475d4: ldr w11, [x9, #0xc]",
+        "2c475d8: ldr w12, [x10, #0x178]",
+        "2c475dc: ldr w10, [x8, #0xa8]",
+        "2c475e0: cmp w11, w12",
+        "2c475e4: b.ne #0x2c4769c",
+        "2c475e8: add x11, x9, x10, lsl #2",
+        "2c475ec: ldr w11, [x11, #0x334]",
+        "2c475f0: cmp w11, #0",
+        "2c475f4: cset w11, gt",
+        "2c475f8: orr w23, w23, w11",
+        "2c475fc: cbnz w10, #0x2c47618",
+        "2c47600: ldrb w9, [x9, #0x374]",
+        "2c47604: cbnz w9, #0x2c47618",
+        "2c47608: b #0x2c476a0",
+        "2c4760c: ldr x8, [x21]",
+        "2c47610: ldr w9, [x8, #0xa8]",
+        "2c47614: cbz w9, #0x2c476a0",
+        "2c47618: ldr w9, [x8, #0x10]",
+        "2c4761c: cmp w9, #0",
+        "2c47620: b.gt #0x2c47634",
+        "2c47624: ldrb w9, [x8, #0x36]",
+        "2c47628: cbnz w9, #0x2c47634",
+        "2c4762c: orr w8, w23, #4",
+        "2c47630: b #0x2c476d4",
+        "2c47634: adrp x9, #0x49af000",
+        "2c47638: mov x1, x21",
+        "2c4763c: ldr x9, [x9, #0xff0]",
+        "2c47640: ldrb w8, [x8, #0x35]",
+        "2c47644: ldr x9, [x9]",
+        "2c47648: cmp w8, #0",
+        "2c4764c: cset w8, eq",
+        "2c47650: ldr x9, [x9]",
+        "2c47654: bfi w23, w8, #3, #1",
+        "2c47658: ldr x9, [x9, #0x520]",
+        "2c4765c: ldr x10, [x9, #0x158]",
+        "2c47660: add x0, x9, #0x158",
+        "2c47664: ldr x8, [x10, #0x10]",
+        "2c47668: blr x8",
+        "2c4766c: adrp x8, #0x4ae9000",
+        "2c47670: tst w0, #1",
+        "2c47674: ldr x0, [x21]",
+        "2c47678: mov w9, #0x10",
+        "2c4767c: csel w9, wzr, w9, ne",
+        "2c47680: ldr x8, [x8, #0xb88]",
+        "2c47684: orr w21, w23, w9",
+        "2c47688: blr x8",
+        "2c4768c: orr w8, w21, #0x20",
+        "2c47690: tst w0, #1",
+        "2c47694: csel w8, w21, w8, ne",
+        "2c47698: b #0x2c476d4",
+        "2c4769c: cbnz w10, #0x2c47618",
+        "2c476a0: adrp x8, #0x49af000",
+        "2c476a4: mov x1, x21",
+        "2c476a8: ldr x8, [x8, #0xff0]",
+        "2c476ac: ldr x8, [x8]",
+        "2c476b0: ldr x8, [x8]",
+        "2c476b4: ldr x8, [x8, #0x520]",
+        "2c476b8: ldr x9, [x8, #0x158]",
+        "2c476bc: add x0, x8, #0x158",
+        "2c476c0: ldr x8, [x9, #0x10]",
+        "2c476c4: blr x8",
+        "2c476c8: orr w8, w23, #0x10",
+        "2c476cc: tst w0, #1",
+        "2c476d0: csel w8, w23, w8, ne",
+        "2c476d4: ldrb w9, [x19, #0x28]",
+        "2c476d8: cmp w8, w9",
+        "2c476dc: b.ne #0x2c476e4",
+        "2c476e0: tbz w20, #0, #0x2c477ac",
+        "2c476e4: adrp x9, #0x49af000",
+        "2c476e8: adrp x10, #0x49b0000",
+        "2c476ec: mov x12, #0x7000000000000000",
+        "2c476f0: ldr x9, [x9, #0xff0]",
+        "2c476f4: strb w8, [x19, #0x28]",
+        "2c476f8: ldr x10, [x10, #0x50]",
+        "2c476fc: ldr x11, [x19, #0x10]",
+        "2c47700: ldr x9, [x9]",
+        "2c47704: ldr x1, [x10]",
+        "2c47708: ldr w11, [x11, #0xa8]",
+        "2c4770c: ldr x13, [x9]",
+        "2c47710: stp xzr, x12, [sp, #0x18]",
+        "2c47714: ldr x9, [x22, #0xb0]",
+        "2c47718: str xzr, [sp, #0x10]",
+        "2c4771c: stp w8, w11, [sp, #8]",
+        "2c47720: ldr x0, [x13, #0x3e8]",
+        "2c47724: cbnz x9, #0x2c47730",
+        "2c47728: ldr w8, [x22, #0xb8]",
+        "2c4772c: cbz w8, #0x2c4775c",
+        "2c47730: ldur q0, [x22, #0xb8]",
+        "2c47734: str x9, [sp, #0x10]",
+        "2c47738: stur q0, [sp, #0x18]",
+        "2c4773c: cbz x9, #0x2c4775c",
+        "2c47740: ldr w8, [x9, #0xc]",
+        "2c47744: fmov w10, s0",
+        "2c47748: cmp w8, w10",
+        "2c4774c: b.ne #0x2c4775c",
+        "2c47750: ldr w8, [x9, #8]",
+        "2c47754: add w8, w8, #1",
+        "2c47758: str w8, [x9, #8]",
+        "2c4775c: adrp x8, #0x4b5e000",
+        "2c47760: str wzr, [sp, #0x28]",
+        "2c47764: ldr x8, [x8, #0x9a0]",
+        "2c47768: add x2, sp, #8",
+        "2c4776c: blr x8",
+        "2c47770: ldr x0, [sp, #0x10]",
+        "2c47774: cbz x0, #0x2c477ac",
+        "2c47778: ldr w8, [x0, #0xc]",
+        "2c4777c: ldr w9, [sp, #0x18]",
+        "2c47780: cmp w8, w9",
+        "2c47784: b.ne #0x2c477ac",
+        "2c47788: ldr w8, [x0, #8]",
+        "2c4778c: subs w8, w8, #1",
+        "2c47790: str w8, [x0, #8]",
+        "2c47794: b.ne #0x2c477ac",
+        "2c47798: ldr x8, [x0]",
+        "2c4779c: add x9, sp, #8",
+        "2c477a0: add x19, x9, #8",
+        "2c477a4: ldr x8, [x8, #0x10]",
+        "2c477a8: blr x8",
+        "2c477ac: ldp x20, x19, [sp, #0x50]",
+        "2c477b0: ldp x22, x21, [sp, #0x40]",
+        "2c477b4: ldp x30, x23, [sp, #0x30]",
+        "2c477b8: add sp, sp, #0x60",
+        "2c477bc: ret "
+      ]
+    },
+    {
+      "name": "whole config-id getter",
+      "rva": "0x2fabf84",
+      "length": 88,
+      "bytesHex": "fe0f1ef8f44f01a9f30300aa007040f9e00100b4080c40b969ea40b91f01096b4101005434d900b088d243f900013fd6e00000b4607240f988d243f900013fd6000040b902000014e0031f2af44f41a9fe0742f8c0035fd6",
+      "sha256": "2c4bb6196a1da551cc6c45b4aabf12f9b10ed69da17374aee96738512014bc31",
+      "instructions": [
+        "2fabf84: str x30, [sp, #-0x20]!",
+        "2fabf88: stp x20, x19, [sp, #0x10]",
+        "2fabf8c: mov x19, x0",
+        "2fabf90: ldr x0, [x0, #0xe0]",
+        "2fabf94: cbz x0, #0x2fabfd0",
+        "2fabf98: ldr w8, [x0, #0xc]",
+        "2fabf9c: ldr w9, [x19, #0xe8]",
+        "2fabfa0: cmp w8, w9",
+        "2fabfa4: b.ne #0x2fabfcc",
+        "2fabfa8: adrp x20, #0x4ad0000",
+        "2fabfac: ldr x8, [x20, #0x7a0]",
+        "2fabfb0: blr x8",
+        "2fabfb4: cbz x0, #0x2fabfd0",
+        "2fabfb8: ldr x0, [x19, #0xe0]",
+        "2fabfbc: ldr x8, [x20, #0x7a0]",
+        "2fabfc0: blr x8",
+        "2fabfc4: ldr w0, [x0]",
+        "2fabfc8: b #0x2fabfd0",
+        "2fabfcc: mov w0, wzr",
+        "2fabfd0: ldp x20, x19, [sp, #0x10]",
+        "2fabfd4: ldr x30, [sp], #0x20",
+        "2fabfd8: ret "
+      ]
+    },
+    {
+      "name": "config row getter",
+      "rva": "0x2d2c1d8",
+      "length": 8,
+      "bytesHex": "004440f9c0035fd6",
+      "sha256": "e22509159eb9c3b897155eb8b2b6f0173dadac1f476c0f92d8d8f930abbe4347",
+      "instructions": [
+        "2d2c1d8: ldr x0, [x0, #0x88]",
+        "2d2c1dc: ret "
+      ]
+    },
+    {
+      "name": "controller raw3d5 getter",
+      "rva": "0x3586cc0",
+      "length": 8,
+      "bytesHex": "00544f39c0035fd6",
+      "sha256": "58af84336b5f331e2e5bd639c470589475f133b5ab680429b7c796df62d2cf73",
+      "instructions": [
+        "3586cc0: ldrb w0, [x0, #0x3d5]",
+        "3586cc4: ret "
+      ]
+    },
+    {
+      "name": "whole slot availability predicate",
+      "rva": "0x2fa95f8",
+      "length": 80,
+      "bytesHex": "fe4fbfa9e8d800b0f30300aa000c40f9086942f900013fd66001003708da0090e00313aa089d45f900013fd6c000003668d240391f010071e0079f1afe4fc1a8c0035fd620008052fe4fc1a8c0035fd6",
+      "sha256": "2e0053f3e5359a9deca882ed555d1b6b12bf4440ca84c041e952baa84920528b",
+      "instructions": [
+        "2fa95f8: stp x30, x19, [sp, #-0x10]!",
+        "2fa95fc: adrp x8, #0x4ac6000",
+        "2fa9600: mov x19, x0",
+        "2fa9604: ldr x0, [x0, #0x18]",
+        "2fa9608: ldr x8, [x8, #0x4d0]",
+        "2fa960c: blr x8",
+        "2fa9610: tbnz w0, #0, #0x2fa963c",
+        "2fa9614: adrp x8, #0x4ae9000",
+        "2fa9618: mov x0, x19",
+        "2fa961c: ldr x8, [x8, #0xb38]",
+        "2fa9620: blr x8",
+        "2fa9624: tbz w0, #0, #0x2fa963c",
+        "2fa9628: ldrb w8, [x19, #0x34]",
+        "2fa962c: cmp w8, #0",
+        "2fa9630: cset w0, ne",
+        "2fa9634: ldp x30, x19, [sp], #0x10",
+        "2fa9638: ret ",
+        "2fa963c: mov w0, #1",
+        "2fa9640: ldp x30, x19, [sp], #0x10",
+        "2fa9644: ret "
+      ]
+    },
+    {
+      "name": "whole ordinary resource predicate",
+      "rva": "0x2c4be68",
+      "length": 64,
+      "bytesHex": "fe4fbfa9081440f9c80000b4c8f300f0f30300aa086142f900013fd68000003620008052fe4fc1a8c0035fd6686240b91f010071e0d79f1afe4fc1a8c0035fd6",
+      "sha256": "97a390f4d5a8cda2fa2275d0f2e70983511f100c1f7b5c291d96a2b5991f114d",
+      "instructions": [
+        "2c4be68: stp x30, x19, [sp, #-0x10]!",
+        "2c4be6c: ldr x8, [x0, #0x28]",
+        "2c4be70: cbz x8, #0x2c4be88",
+        "2c4be74: adrp x8, #0x4ac6000",
+        "2c4be78: mov x19, x0",
+        "2c4be7c: ldr x8, [x8, #0x4c0]",
+        "2c4be80: blr x8",
+        "2c4be84: tbz w0, #0, #0x2c4be94",
+        "2c4be88: mov w0, #1",
+        "2c4be8c: ldp x30, x19, [sp], #0x10",
+        "2c4be90: ret ",
+        "2c4be94: ldr w8, [x19, #0x60]",
+        "2c4be98: cmp w8, #0",
+        "2c4be9c: cset w0, gt",
+        "2c4bea0: ldp x30, x19, [sp], #0x10",
+        "2c4bea4: ret "
+      ]
+    },
+    {
+      "name": "native ready/progress event thunks",
+      "rva": "0x3942f8c",
+      "length": 40,
+      "bytesHex": "c89000b0e30301aaa13e8052043143f980001fd6c89000b0e30301aa213c8052043143f980001fd6",
+      "sha256": "ea8d88c60b91a558d1374febd6e8a9c58558af82b42b9688d6f86c821f0f5d0e",
+      "instructions": [
+        "3942f8c: adrp x8, #0x4b5b000",
+        "3942f90: mov x3, x1",
+        "3942f94: mov w1, #0x1f5",
+        "3942f98: ldr x4, [x8, #0x660]",
+        "3942f9c: br x4",
+        "3942fa0: adrp x8, #0x4b5b000",
+        "3942fa4: mov x3, x1",
+        "3942fa8: mov w1, #0x1e1",
+        "3942fac: ldr x4, [x8, #0x660]",
+        "3942fb0: br x4"
+      ]
+    }
+  ],
+  "pointerFixups": {
+    "0x4ac6230": "0x2c47f20",
+    "0x4b36130": "0x368bf74",
+    "0x4ac61a8": "0x2c47540",
+    "0x4ae9e38": "0x2fabf84",
+    "0x4b5dfb0": "0x3942f8c",
+    "0x4b5dfc0": "0x3942fa0"
+  },
+  "fixtures": [
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 0,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 1,
+          "remaining": 100,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 0,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 99,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 1,
+          "remaining": 1,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 99,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 1,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 8192,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 100,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 1,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 100,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 101,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 1,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 101,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 0,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 1,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 0,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": null,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "deltaMs": 1000,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 1,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 1,
+          "remaining": 2147483646,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 2147483647,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 1,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 2147483646,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 4294955007,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 1,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 1,
+          "remaining": 2147483647,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": -2147483648,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 1,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 2147483647,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 4294963199,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": -1,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 1,
+          "remaining": 101,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 2147483647,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 101,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 827392,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 1,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 67,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 1,
+          "remaining": 33,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 33,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 270336,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": -1,
+      "rateValue": 5000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 67,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 1,
+          "remaining": 33,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 33,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 270336,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 1,
+      "rateValue": 5000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 33,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 1,
+          "remaining": 67,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 67,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 548864,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 1,
+      "rateValue": 15000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 100,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 1,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 1,
+      "rateValue": 0,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 0,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 1,
+          "remaining": 100,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 1,
+      "rateValue": -5000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": -33,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 1,
+          "remaining": 133,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 133,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 1089536,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 1,
+      "rateValue": 2147483647,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 214748,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 1,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 1,
+      "rateValue": -1,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 0,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 1,
+          "remaining": 100,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 1,
+      "rateValue": 40000000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": -161496,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 1,
+          "remaining": 161596,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 161596,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 1323794432,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 1,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": null,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 2,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 1,
+          "remaining": 34,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 34,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 278528,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 1
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": null,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 2
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": null,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 1,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 2,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "ready-state-event",
+          "flags": 2,
+          "slotIndex": 1
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 1,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 1,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 1,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 1,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 1,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 1,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x3586cc0"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 1,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 1,
+        "controller3b4": 0,
+        "controller3d5": 1,
+        "ownerCfgC4": 1,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 2,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x3586cc0"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "ready-state-event",
+          "flags": 2,
+          "slotIndex": 1
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 1,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 1,
+        "controller3b4": 1,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x3586cc0"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 1,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 1,
+        "controller3b4": 1,
+        "controller3d5": 1,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 2,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x3586cc0"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "ready-state-event",
+          "flags": 2,
+          "slotIndex": 1
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 1,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 1,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 1,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "ready-state-event",
+          "flags": 1,
+          "slotIndex": 1
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 1,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 0,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 4,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "ready-state-event",
+          "flags": 4,
+          "slotIndex": 1
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 1,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": false,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 16,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "ready-state-event",
+          "flags": 16,
+          "slotIndex": 1
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 1,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 1,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 1,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 1,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900001
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 0,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 2,
+          "remaining": 100,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 0,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 99,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 2,
+          "remaining": 1,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 99,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 1,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 8192,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 100,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 2,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 100,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 101,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 2,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 101,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 0,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 2,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 0,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": null,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "deltaMs": 1000,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 1,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 2,
+          "remaining": 2147483646,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 2147483647,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 1,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 2147483646,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 4294955007,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 1,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 2,
+          "remaining": 2147483647,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": -2147483648,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 1,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 2147483647,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 4294963199,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": -1,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 2,
+          "remaining": 101,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 2147483647,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 101,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 827392,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 1,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 67,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 2,
+          "remaining": 33,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 33,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 270336,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": -1,
+      "rateValue": 5000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 67,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 2,
+          "remaining": 33,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 33,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 270336,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 1,
+      "rateValue": 5000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 33,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 2,
+          "remaining": 67,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 67,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 548864,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 1,
+      "rateValue": 15000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 100,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 2,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 1,
+      "rateValue": 0,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 0,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 2,
+          "remaining": 100,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 1,
+      "rateValue": -5000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": -33,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 2,
+          "remaining": 133,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 133,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 1089536,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 1,
+      "rateValue": 2147483647,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 214748,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 2,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 1,
+      "rateValue": -1,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 0,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 2,
+          "remaining": 100,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 1,
+      "rateValue": 40000000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": -161496,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 2,
+          "remaining": 161596,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 161596,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 1323794432,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 1,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": null,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 2,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 2,
+          "remaining": 34,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 34,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 278528,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 1
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": null,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 2
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": null,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 1,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 2,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "ready-state-event",
+          "flags": 2,
+          "slotIndex": 2
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 2,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 1,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 1,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 2,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 1,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 1,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x3586cc0"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 2,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 1,
+        "controller3b4": 0,
+        "controller3d5": 1,
+        "ownerCfgC4": 1,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 2,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x3586cc0"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "ready-state-event",
+          "flags": 2,
+          "slotIndex": 2
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 2,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 1,
+        "controller3b4": 1,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x3586cc0"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 2,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 1,
+        "controller3b4": 1,
+        "controller3d5": 1,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 2,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x3586cc0"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "ready-state-event",
+          "flags": 2,
+          "slotIndex": 2
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 2,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 1,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 1,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "ready-state-event",
+          "flags": 1,
+          "slotIndex": 2
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 2,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 0,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 4,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "ready-state-event",
+          "flags": 4,
+          "slotIndex": 2
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 2,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": false,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 16,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "ready-state-event",
+          "flags": 16,
+          "slotIndex": 2
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 2,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 2,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 1,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 2,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900002
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 0,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 3,
+          "remaining": 100,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 0,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 99,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 3,
+          "remaining": 1,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 99,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 1,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 8192,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 100,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 3,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 100,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 101,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 3,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 101,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 0,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 3,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 0,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": null,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "deltaMs": 1000,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 1,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 3,
+          "remaining": 2147483646,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 2147483647,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 1,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 2147483646,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 4294955007,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 1,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 3,
+          "remaining": 2147483647,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": -2147483648,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 1,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 2147483647,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 4294963199,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": -1,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 3,
+          "remaining": 101,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 2147483647,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 101,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 827392,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 1,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 67,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 3,
+          "remaining": 33,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 33,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 270336,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": -1,
+      "rateValue": 5000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 67,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 3,
+          "remaining": 33,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 33,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 270336,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 1,
+      "rateValue": 5000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 33,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 3,
+          "remaining": 67,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 67,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 548864,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 1,
+      "rateValue": 15000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 100,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 3,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 1,
+      "rateValue": 0,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 0,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 3,
+          "remaining": 100,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 1,
+      "rateValue": -5000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": -33,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 3,
+          "remaining": 133,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 133,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 1089536,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 1,
+      "rateValue": 2147483647,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 214748,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 3,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 1,
+      "rateValue": -1,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 0,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 3,
+          "remaining": 100,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 1,
+      "rateValue": 40000000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": -161496,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 3,
+          "remaining": 161596,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 67,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 161596,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 1323794432,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 1,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": null,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 2,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 481,
+          "slotIndex": 3,
+          "remaining": 34,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 34,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 278528,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 1
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": null,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 2
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": null,
+      "readyCallbackBefore": null,
+      "readyStateFlagsAfter": 0,
+      "calls": [],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 100,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "encodedWordsAfter": {
+        "0x3c": 819200,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 1,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 2,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "ready-state-event",
+          "flags": 2,
+          "slotIndex": 3
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 3,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 1,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 1,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 3,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 1,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 1,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x3586cc0"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 3,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 1,
+        "controller3b4": 0,
+        "controller3d5": 1,
+        "ownerCfgC4": 1,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 2,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x3586cc0"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "ready-state-event",
+          "flags": 2,
+          "slotIndex": 3
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 3,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 1,
+        "controller3b4": 1,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x3586cc0"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 3,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 1,
+        "controller3b4": 1,
+        "controller3d5": 1,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 2,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x3586cc0"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "ready-state-event",
+          "flags": 2,
+          "slotIndex": 3
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 3,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 1,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 1,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "ready-state-event",
+          "flags": 1,
+          "slotIndex": 3
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 3,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 0,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 4,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "ready-state-event",
+          "flags": 4,
+          "slotIndex": 3
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 3,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 0,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": false,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 16,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fa95f8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c4be68"
+        },
+        {
+          "kind": "ready-state-event",
+          "flags": 16,
+          "slotIndex": 3
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 3,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    },
+    {
+      "slotIndex": 3,
+      "rateCount": 0,
+      "rateValue": 10000,
+      "flags": {
+        "flag10": 0,
+        "flag11": 0
+      },
+      "owner": {
+        "actorType": 1,
+        "controller50": 0,
+        "controller3b4": 0,
+        "controller3d5": 0,
+        "ownerCfgC4": 0,
+        "rowC7": 0,
+        "component334": 0,
+        "rank": 1,
+        "resourceGate": true,
+        "initialReadyFlags": 0
+      },
+      "effectiveDeltaMs": 66,
+      "readyCallbackBefore": {
+        "slotReady": 1,
+        "encodedRemaining": 0
+      },
+      "readyStateFlagsAfter": 0,
+      "calls": [
+        {
+          "kind": "original-call",
+          "rva": "0x368bf74"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2c47540"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2fabf84"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "original-call",
+          "rva": "0x2d2c1d8"
+        },
+        {
+          "kind": "cooldown-event",
+          "event": 501,
+          "slotIndex": 3,
+          "remaining": 0,
+          "total": 1000,
+          "configId": 900003
+        }
+      ],
+      "kind": "tick",
+      "before": {
+        "remainingMs": 50,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": false
+      },
+      "deltaMs": 66,
+      "requestedRemainingMs": 0,
+      "requestedTotalMs": 0,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 1000,
+        "cachedCalculatedMs": 950,
+        "ready": true
+      },
+      "encodedWordsAfter": {
+        "0x3c": 0,
+        "0x40": 8192000,
+        "0x44": 7782400
+      }
+    }
+  ],
+  "contract": {
+    "gates": "CD10bit0 or any CD11 or Slot35ready returns before owner rate and decrement. CD10bit1 alone does not pause.",
+    "rate": "Valid owner and SkillComponent select native368bf74: count[43c+4slot]>=1 uses rate[47c+4slot]; otherwise10000. EffectiveDelta=trunc(wrap32(rate*ActorDelta)/10000).",
+    "state": "Native encodedROR19 remaining3c subtracts effectiveDelta with signed32 wrap. Result<=0 clamps0 and setsSlot35ready1 before ready-state callback. Equality reachesready; total40/cache44 remain untouched.",
+    "nonbasic": "Slots1/2/3 send ready event501 or progress event481 with actual config getter, and never enter slot0 smart-overshoot storage.",
+    "readyCallback": "Whole2c47540 computes separate ready-state flags from actorType, rawcontroller50/3b4/3d5, cfgC7/ownerCfgC4, component334slot, rank, resource predicate and supplied global availability gate. This callback does not undo already-written timer/Slot35.",
+    "rawNames": "ActorRoot58 is actorType. Controller50==1 is retained raw; dead semantic identity is not proved here."
+  },
+  "emulation": {
+    "targetInvocations": 0,
+    "timerArithmeticStubs": 0,
+    "rateOutputStubs": 0,
+    "completeOriginalReadyCallback": true,
+    "adapters": [
+      "Original prior timer memory harness definitions only, widened for matching owner/component/config handles.",
+      "Global UI/availability virtual returns explicit preparedboolean; resource+28null branch executes original availability code.",
+      "Final ready/progress/state notification endpoints only record native computed packets without mutation.",
+      "Prepared skill config IDs900001..900003 test original carrier/getter only; no selected hero/native skill installation claim."
+    ]
+  },
+  "limits": [
+    "ActorDelta is explicit effective integer input to this method, not wallclock or outerdead/caller update scheduling.",
+    "No full cast readiness, animation/controller/command acceptance follows from Slot35 or separate ready-state flags.",
+    "Global availability callback and notification listeners remain explicit nonmutating prepared inputs; dynamic callbacks can change timers outside this profile.",
+    "No cooldown start/GetCD/cache refresh or actual active hero slot binding is claimed."
+  ]
+}

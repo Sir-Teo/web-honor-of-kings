@@ -1,0 +1,5518 @@
+{
+  "schemaVersion": 1,
+  "scope": "Whole original cache refresh composed with ordinary owner/property GetCD; nonmutating notification endpoint, no live cache timing observation.",
+  "generator": {
+    "path": "tools/extraction/build_native_skill_cd_cache.py",
+    "sha256": "3967ad14864b61e914be1a932d1eda737de09d1c4d89167d1ee5cfc853ef5b69"
+  },
+  "helper": {
+    "path": "src/native-skill-cd-cache.ts",
+    "sha256": "fdc645cdbccde0fc9bac061d5e69c833c370116976818a5cc83e1bb44ace169e"
+  },
+  "nativeSource": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "harnessDefinition": {
+    "path": "tools/extraction/build_native_skill_cdr.py",
+    "sha256": "b03ce78fce41adae66fe94b709d4645a0fb18a9a1200c5edf63674878ec8506a",
+    "definitionsSha256": "c8df40067b803c36cb996f4d183cceddacdc55654e778224b405f3bcd0c175c2",
+    "previousPublishingCodeExecuted": false
+  },
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/skill-cdr.json",
+      "sha256": "06ef44ada43006b4d06cf82791083c95fb1f7af7f44b9c12388f2d6640d8c342"
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-cd-state.json",
+      "sha256": "c7125e36b936b703047e8c460bb08a13d921d9368dee7a5882845b28030669cb"
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-cooldown.json",
+      "sha256": "ac50fe8fb8bdc5b193d344348d4e732de0dcc037cd0b90cdb8fae1871d828fa9"
+    }
+  ],
+  "pointerFixups": {
+    "0x4ac4b58": "0x2c2e440",
+    "0x4bdadb0": "0x40d46cc",
+    "0x4ac4cc8": "0x2c300fc",
+    "0x4aebb40": "0x2fcf684",
+    "0x4a73c20": "0x260c478",
+    "0x4aebaf0": "0x2fcefb0",
+    "0x4aebaf8": "0x2fcf014",
+    "0x4aac340": "0x2a2c6d8",
+    "0x4aac2e8": "0x2a2b760",
+    "0x4ac4b48": "0x2c2e208",
+    "0x47304d0": "0x2c488a4",
+    "0x4ac6240": "0x2c48304",
+    "0x4a4e9e8": "0x232de28",
+    "0x4ae9e38": "0x2fabf84",
+    "0x4ad07a0": "0x2d2c1d8",
+    "0x4b5dfd0": "0x3942fb4"
+  },
+  "code": [
+    {
+      "label": "complete cache refresh",
+      "rva": "0x2c48988",
+      "length": 456,
+      "bytesHex": "ffc301d1fe6703a9f85f04a9f65705a9f44f06a908e04039c80c0035080040f9f403012ae103022af30300aa083940f900013fd628f000d0f503002a60009052a01da07208f544f900013fd697fc00d0a002003648eb009039fd00f0e103152a08c941f9180140f928c742f9000340f900013fd660120191e8da46f9160340f900013fd6e103002a28c742f9e00316aa00013fd628fd00f0000340f9082543f900013fd676120191e8da46f9e00316aa00013fd6bf02006bc0070054a84e9513c80200b974070036790e40f9e00316aae8da46f938ab40b900013fd6f403002ae8da46f9e00316aa00013fd608f500b0f503002a600e40f9081d47f900013fd60900eed2285b40f9ff7f00a9e90b00f9680100b4090d40b92abb40b93f010a6be10000542083cb3ce80300f9e083803c090940b929050011090900b928eb00f0092080524aeb009008f947f9f8530329f50304294a2940f9e9530079080140f9a9f800b0410140f9080140f900f541f928e947f9e203009100013fd6e00340f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f44f46a9f65745a9f85f44a9fe6743a9ffc30191c0035fd6",
+      "sha256": "41bf6333850ec3481f4230d2ea7389b46c76c4505b9330cfca1a1b4b40fcc666",
+      "instructions": [
+        "2c48988: sub sp, sp, #0x70",
+        "2c4898c: stp x30, x25, [sp, #0x30]",
+        "2c48990: stp x24, x23, [sp, #0x40]",
+        "2c48994: stp x22, x21, [sp, #0x50]",
+        "2c48998: stp x20, x19, [sp, #0x60]",
+        "2c4899c: ldrb w8, [x0, #0x38]",
+        "2c489a0: cbnz w8, #0x2c48b38",
+        "2c489a4: ldr x8, [x0]",
+        "2c489a8: mov w20, w1",
+        "2c489ac: mov w1, w2",
+        "2c489b0: mov x19, x0",
+        "2c489b4: ldr x8, [x8, #0x70]",
+        "2c489b8: blr x8",
+        "2c489bc: adrp x8, #0x4a4e000",
+        "2c489c0: mov w21, w0",
+        "2c489c4: mov w0, #0x8003",
+        "2c489c8: movk w0, #0xed, lsl #16",
+        "2c489cc: ldr x8, [x8, #0x9e8]",
+        "2c489d0: blr x8",
+        "2c489d4: adrp x23, #0x4bda000",
+        "2c489d8: tbz w0, #0, #0x2c48a2c",
+        "2c489dc: adrp x8, #0x49b0000",
+        "2c489e0: adrp x25, #0x4bef000",
+        "2c489e4: mov w1, w21",
+        "2c489e8: ldr x8, [x8, #0x390]",
+        "2c489ec: ldr x24, [x8]",
+        "2c489f0: ldr x8, [x25, #0x588]",
+        "2c489f4: ldr x0, [x24]",
+        "2c489f8: blr x8",
+        "2c489fc: add x0, x19, #0x44",
+        "2c48a00: ldr x8, [x23, #0xdb0]",
+        "2c48a04: ldr x22, [x24]",
+        "2c48a08: blr x8",
+        "2c48a0c: mov w1, w0",
+        "2c48a10: ldr x8, [x25, #0x588]",
+        "2c48a14: mov x0, x22",
+        "2c48a18: blr x8",
+        "2c48a1c: adrp x8, #0x4bef000",
+        "2c48a20: ldr x0, [x24]",
+        "2c48a24: ldr x8, [x8, #0x648]",
+        "2c48a28: blr x8",
+        "2c48a2c: add x22, x19, #0x44",
+        "2c48a30: ldr x8, [x23, #0xdb0]",
+        "2c48a34: mov x0, x22",
+        "2c48a38: blr x8",
+        "2c48a3c: cmp w21, w0",
+        "2c48a40: b.eq #0x2c48b38",
+        "2c48a44: ror w8, w21, #0x13",
+        "2c48a48: str w8, [x22]",
+        "2c48a4c: tbz w20, #0, #0x2c48b38",
+        "2c48a50: ldr x25, [x19, #0x18]",
+        "2c48a54: mov x0, x22",
+        "2c48a58: ldr x8, [x23, #0xdb0]",
+        "2c48a5c: ldr w24, [x25, #0xa8]",
+        "2c48a60: blr x8",
+        "2c48a64: mov w20, w0",
+        "2c48a68: ldr x8, [x23, #0xdb0]",
+        "2c48a6c: mov x0, x22",
+        "2c48a70: blr x8",
+        "2c48a74: adrp x8, #0x4ae9000",
+        "2c48a78: mov w21, w0",
+        "2c48a7c: ldr x0, [x19, #0x18]",
+        "2c48a80: ldr x8, [x8, #0xe38]",
+        "2c48a84: blr x8",
+        "2c48a88: mov x9, #0x7000000000000000",
+        "2c48a8c: ldr x8, [x25, #0xb0]",
+        "2c48a90: stp xzr, xzr, [sp]",
+        "2c48a94: str x9, [sp, #0x10]",
+        "2c48a98: cbz x8, #0x2c48ac4",
+        "2c48a9c: ldr w9, [x8, #0xc]",
+        "2c48aa0: ldr w10, [x25, #0xb8]",
+        "2c48aa4: cmp w9, w10",
+        "2c48aa8: b.ne #0x2c48ac4",
+        "2c48aac: ldur q0, [x25, #0xb8]",
+        "2c48ab0: str x8, [sp]",
+        "2c48ab4: stur q0, [sp, #8]",
+        "2c48ab8: ldr w9, [x8, #8]",
+        "2c48abc: add w9, w9, #1",
+        "2c48ac0: str w9, [x8, #8]",
+        "2c48ac4: adrp x8, #0x49af000",
+        "2c48ac8: mov w9, #0x100",
+        "2c48acc: adrp x10, #0x49b0000",
+        "2c48ad0: ldr x8, [x8, #0xff0]",
+        "2c48ad4: stp w24, w20, [sp, #0x18]",
+        "2c48ad8: stp w21, w0, [sp, #0x20]",
+        "2c48adc: ldr x10, [x10, #0x50]",
+        "2c48ae0: strh w9, [sp, #0x28]",
+        "2c48ae4: ldr x8, [x8]",
+        "2c48ae8: adrp x9, #0x4b5d000",
+        "2c48aec: ldr x1, [x10]",
+        "2c48af0: ldr x8, [x8]",
+        "2c48af4: ldr x0, [x8, #0x3e8]",
+        "2c48af8: ldr x8, [x9, #0xfd0]",
+        "2c48afc: mov x2, sp",
+        "2c48b00: blr x8",
+        "2c48b04: ldr x0, [sp]",
+        "2c48b08: cbz x0, #0x2c48b38",
+        "2c48b0c: ldr w8, [x0, #0xc]",
+        "2c48b10: ldr w9, [sp, #8]",
+        "2c48b14: cmp w8, w9",
+        "2c48b18: b.ne #0x2c48b38",
+        "2c48b1c: ldr w8, [x0, #8]",
+        "2c48b20: subs w8, w8, #1",
+        "2c48b24: str w8, [x0, #8]",
+        "2c48b28: b.ne #0x2c48b38",
+        "2c48b2c: ldr x8, [x0]",
+        "2c48b30: ldr x8, [x8, #0x10]",
+        "2c48b34: blr x8",
+        "2c48b38: ldp x20, x19, [sp, #0x60]",
+        "2c48b3c: ldp x22, x21, [sp, #0x50]",
+        "2c48b40: ldp x24, x23, [sp, #0x40]",
+        "2c48b44: ldp x30, x25, [sp, #0x30]",
+        "2c48b48: add sp, sp, #0x70",
+        "2c48b4c: ret "
+      ]
+    },
+    {
+      "label": "GetCD virtual thunk",
+      "rva": "0x2c488a4",
+      "length": 12,
+      "bytesHex": "e8f300d0022141f940001fd6",
+      "sha256": "2591a00422c80108d4b136532cb3d45564555c11d9d39a0b80f1cff10d428436",
+      "instructions": [
+        "2c488a4: adrp x8, #0x4ac6000",
+        "2c488a8: ldr x2, [x8, #0x240]",
+        "2c488ac: br x2"
+      ]
+    },
+    {
+      "label": "debug gate",
+      "rva": "0x232de28",
+      "length": 136,
+      "bytesHex": "fe0f1ef8f44f01a9093401f0a89999528899b9720a7c0f534b01805229c941f9340140f9497da89b29fd63d3880240f929a90b1b0a2141b94925c91ae901003608914439a8010035e84101d0f303002a081d46f900013fd600010036084601d0800240f9e103132af44f41a902bd42f9fe0742f840001fd6f44f41a9e0031f2afe0742f8c0035fd6",
+      "sha256": "a805a9eb91b6aae36c0d1d9ba61481fd63c73f13e04a3b5bb79d9d6a21498217",
+      "instructions": [
+        "232de28: str x30, [sp, #-0x20]!",
+        "232de2c: stp x20, x19, [sp, #0x10]",
+        "232de30: adrp x9, #0x49b0000",
+        "232de34: mov w8, #0xcccd",
+        "232de38: movk w8, #0xcccc, lsl #16",
+        "232de3c: lsr w10, w0, #0xf",
+        "232de40: mov w11, #0xa",
+        "232de44: ldr x9, [x9, #0x390]",
+        "232de48: ldr x20, [x9]",
+        "232de4c: umull x9, w10, w8",
+        "232de50: lsr x9, x9, #0x23",
+        "232de54: ldr x8, [x20]",
+        "232de58: msub w9, w9, w11, w10",
+        "232de5c: ldr w10, [x8, #0x120]",
+        "232de60: lsr w9, w10, w9",
+        "232de64: tbz w9, #0, #0x232dea0",
+        "232de68: ldrb w8, [x8, #0x124]",
+        "232de6c: cbnz w8, #0x232dea0",
+        "232de70: adrp x8, #0x4b6b000",
+        "232de74: mov w19, w0",
+        "232de78: ldr x8, [x8, #0xc38]",
+        "232de7c: blr x8",
+        "232de80: tbz w0, #0, #0x232dea0",
+        "232de84: adrp x8, #0x4bef000",
+        "232de88: ldr x0, [x20]",
+        "232de8c: mov w1, w19",
+        "232de90: ldp x20, x19, [sp, #0x10]",
+        "232de94: ldr x2, [x8, #0x578]",
+        "232de98: ldr x30, [sp], #0x20",
+        "232de9c: br x2",
+        "232dea0: ldp x20, x19, [sp, #0x10]",
+        "232dea4: mov w0, wzr",
+        "232dea8: ldr x30, [sp], #0x20",
+        "232deac: ret "
+      ]
+    },
+    {
+      "label": "current configured skill ID getter",
+      "rva": "0x2fabf84",
+      "length": 88,
+      "bytesHex": "fe0f1ef8f44f01a9f30300aa007040f9e00100b4080c40b969ea40b91f01096b4101005434d900b088d243f900013fd6e00000b4607240f988d243f900013fd6000040b902000014e0031f2af44f41a9fe0742f8c0035fd6",
+      "sha256": "2c4bb6196a1da551cc6c45b4aabf12f9b10ed69da17374aee96738512014bc31",
+      "instructions": [
+        "2fabf84: str x30, [sp, #-0x20]!",
+        "2fabf88: stp x20, x19, [sp, #0x10]",
+        "2fabf8c: mov x19, x0",
+        "2fabf90: ldr x0, [x0, #0xe0]",
+        "2fabf94: cbz x0, #0x2fabfd0",
+        "2fabf98: ldr w8, [x0, #0xc]",
+        "2fabf9c: ldr w9, [x19, #0xe8]",
+        "2fabfa0: cmp w8, w9",
+        "2fabfa4: b.ne #0x2fabfcc",
+        "2fabfa8: adrp x20, #0x4ad0000",
+        "2fabfac: ldr x8, [x20, #0x7a0]",
+        "2fabfb0: blr x8",
+        "2fabfb4: cbz x0, #0x2fabfd0",
+        "2fabfb8: ldr x0, [x19, #0xe0]",
+        "2fabfbc: ldr x8, [x20, #0x7a0]",
+        "2fabfc0: blr x8",
+        "2fabfc4: ldr w0, [x0]",
+        "2fabfc8: b #0x2fabfd0",
+        "2fabfcc: mov w0, wzr",
+        "2fabfd0: ldp x20, x19, [sp, #0x10]",
+        "2fabfd4: ldr x30, [sp], #0x20",
+        "2fabfd8: ret "
+      ]
+    },
+    {
+      "label": "raw row getter",
+      "rva": "0x2d2c1d8",
+      "length": 8,
+      "bytesHex": "004440f9c0035fd6",
+      "sha256": "e22509159eb9c3b897155eb8b2b6f0173dadac1f476c0f92d8d8f930abbe4347",
+      "instructions": [
+        "2d2c1d8: ldr x0, [x0, #0x88]",
+        "2d2c1dc: ret "
+      ]
+    },
+    {
+      "label": "notification ID502 forwarding",
+      "rva": "0x3942fb4",
+      "length": 20,
+      "bytesHex": "c89000b0e30301aac13e8052043143f980001fd6",
+      "sha256": "ac0084a1b509758bd7e3d691295da7d0e6eabcdbc3fb7af3bf1c6b21cb4360f8",
+      "instructions": [
+        "3942fb4: adrp x8, #0x4b5b000",
+        "3942fb8: mov x3, x1",
+        "3942fbc: mov w1, #0x1f6",
+        "3942fc0: ldr x4, [x8, #0x660]",
+        "3942fc4: br x4"
+      ]
+    },
+    {
+      "label": "preferred config installer",
+      "rva": "0x2fa8500",
+      "length": 156,
+      "bytesHex": "fe0f1ef8f44f01a9f30300aa00f040f9290040f9f40301aa68ea41b91f0009eb81000054890a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6880240f968f200f9890640f969f600f98a0a40f96afa00f9e80000b40a0d40b95f01096b81000054090940b929050011090900b9f44f41a9fe0742f8c0035fd6",
+      "sha256": "726bb8ba4d27c2486d8fead2e9e68e68c8ca81829816ce9cac80c998e9805f00",
+      "instructions": [
+        "2fa8500: str x30, [sp, #-0x20]!",
+        "2fa8504: stp x20, x19, [sp, #0x10]",
+        "2fa8508: mov x19, x0",
+        "2fa850c: ldr x0, [x0, #0x1e0]",
+        "2fa8510: ldr x9, [x1]",
+        "2fa8514: mov x20, x1",
+        "2fa8518: ldr w8, [x19, #0x1e8]",
+        "2fa851c: cmp x0, x9",
+        "2fa8520: b.ne #0x2fa8530",
+        "2fa8524: ldr w9, [x20, #8]",
+        "2fa8528: cmp w8, w9",
+        "2fa852c: b.eq #0x2fa8590",
+        "2fa8530: cbz x0, #0x2fa855c",
+        "2fa8534: ldr w9, [x0, #0xc]",
+        "2fa8538: cmp w9, w8",
+        "2fa853c: b.ne #0x2fa855c",
+        "2fa8540: ldr w8, [x0, #8]",
+        "2fa8544: subs w8, w8, #1",
+        "2fa8548: str w8, [x0, #8]",
+        "2fa854c: b.ne #0x2fa855c",
+        "2fa8550: ldr x8, [x0]",
+        "2fa8554: ldr x8, [x8, #0x10]",
+        "2fa8558: blr x8",
+        "2fa855c: ldr x8, [x20]",
+        "2fa8560: str x8, [x19, #0x1e0]",
+        "2fa8564: ldr x9, [x20, #8]",
+        "2fa8568: str x9, [x19, #0x1e8]",
+        "2fa856c: ldr x10, [x20, #0x10]",
+        "2fa8570: str x10, [x19, #0x1f0]",
+        "2fa8574: cbz x8, #0x2fa8590",
+        "2fa8578: ldr w10, [x8, #0xc]",
+        "2fa857c: cmp w10, w9",
+        "2fa8580: b.ne #0x2fa8590",
+        "2fa8584: ldr w9, [x8, #8]",
+        "2fa8588: add w9, w9, #1",
+        "2fa858c: str w9, [x8, #8]",
+        "2fa8590: ldp x20, x19, [sp, #0x10]",
+        "2fa8594: ldr x30, [sp], #0x20",
+        "2fa8598: ret "
+      ]
+    },
+    {
+      "label": "whole GetCD",
+      "rva": "0x2c48304",
+      "length": 1440,
+      "bytesHex": "ff0302d1fe6f03a9fa6704a9f85f05a9f65706a9f44f07a9f40300aa3f040071e12f00b98b07005448eb009069fc00d0e1b30091080540f929dd42f9080140f9001d40f9e823009120013fd6f70740f9f70700b436f000d033019052b31da072e8c240b960120051e1230091c9e244f9e80b00b920013fd6880e40f9095940f9890700b42a0d40b90bb940b95f010b6b01070054380d41f9d80600b40a0f40b9292142b95f01096b41060054096740b93f390072e0050054f9031faafa031faaf50240b91ba301910e0000140001198be1230091e203152ae3031f2a080040f9080940f900013fd6096740b95a07009139b30191283940925f0308eb82030054297d1e53e8031baa29feff34680340f9efffff17890e40f9287140f9e80000b40a0d40b929e940b95f01096b61000054174540f917f9ffb528f000d029019052a91da072201500510500001428f000d029019052a91da0722035001108e544f900013fd6e0031f2a07010014880e40f9893640b9ea0b40b94901090b8a424039e90b00b92a010037099142394902003400f10091080040f9080940f900013fd6880e40f90d000014095940f9730e0051091e00b42a0d40b908b940b95f01086b811d005428b940f908d95039081d0035e8000014001140b9f55241b9bf0600712b030054095940f9090400b42a0d40b90bb940b95f010b6b810300542ac540f94a0300b44b0d40b9299141b97f01096bc1020054493d40f9c91600b42b0d40b94a8140b97f010a6b4116005488fc00d020a1009108d946f900013fd6880e40f9ad0000140ad9403909040051eb5641b9297da90a5f010071ea0b40b92901801a29290b1be90b00b9095940f9a90400b42a0d40b908b940b95f01086b21040054380d41f9f80300b4080f40b9292142b91f01096b61030054086740b91f39007200030054f9031faafa031faaf50240b91ba301910e0000140001198be1230091e203152a23008052080040f9080940f900013fd6086740b95a07009139b30191093940925f0309ebc2000054097d1e53e8031baa29feff34680340f9efffff17c8e244f9600a0051e123009100013fd6880e40f9095940f9a90600b42a0d40b90bb940b95f010b6b2106005408a940b938c540f9080500511f0d007128010054e8f30090005b42f921008052e2031f2a08a545f900013fd6f503002a02000014f5031f2a085b42f999fc00d000d1019128db46f900013fd6883240b9aa02004b095b42f91a010a0b28db46f920b1019100013fd6085b42f9f503002a00d1019128db46f900013fd65f03156be90b80b9a4ca407a0ae28452a8c29a1a0800080b48c128cb087d099b69298bd2c910a7f2c9bad8f2a98de6f2087d499b09fd7fd308fd4bd30801090be80b00b9e80b40b960060051c9e244f9e1230091087da80ae80b00b920013fd6880e40f909a940b989090035f5664539bf06007120090054095940f9290800b42a0d40b908b940b95f01086ba107005428c540f9e9f3009021008052e2031f2af70b40b9004142f928a545f900013fd615010034087c151be9a39052693daa72087d299b09fd7fd308fd65930001090b08e284528a0e40f9e97e081b0800080b280dc81a495940f9e80b00b9690400b42b0d40b94ab940b97f010a6be103005435b940f9b50300b4aa0e40b9297941b95f01096b21030054a0fa41f9e00200b4090c40b9aafa43b93f010a6b6102005448f400d0088d44f900013fd660010036e80b40b90d0000142000805209040051ea5641b93f01156beb0b40b9a9c2891a292d0a1b56ffff17a8fa41f9e90b40b9082940b92801084b087da80ae80b00b9e8f300d0e1230091e00314aa082941f900013fd6880e40f9095940f9690100b42a0d40b90bb940b95f010b6be100005429b940f929d950398900003408a940b948000034ff0b00b9c8e244f9e1230091e003132a00013fd6e00b40b9f44f47a9f65746a9f85f45a9fa6744a9fe6f43a9ff030291c0035fd6",
+      "sha256": "17a3f0177dbec4a72158cb7719e1b8d4a3f07e0a8138db325cd0586c4c636647",
+      "instructions": [
+        "2c48304: sub sp, sp, #0x80",
+        "2c48308: stp x30, x27, [sp, #0x30]",
+        "2c4830c: stp x26, x25, [sp, #0x40]",
+        "2c48310: stp x24, x23, [sp, #0x50]",
+        "2c48314: stp x22, x21, [sp, #0x60]",
+        "2c48318: stp x20, x19, [sp, #0x70]",
+        "2c4831c: mov x20, x0",
+        "2c48320: cmp w1, #1",
+        "2c48324: str w1, [sp, #0x2c]",
+        "2c48328: b.lt #0x2c48418",
+        "2c4832c: adrp x8, #0x49b0000",
+        "2c48330: adrp x9, #0x4bd6000",
+        "2c48334: add x1, sp, #0x2c",
+        "2c48338: ldr x8, [x8, #8]",
+        "2c4833c: ldr x9, [x9, #0x5b8]",
+        "2c48340: ldr x8, [x8]",
+        "2c48344: ldr x0, [x8, #0x38]",
+        "2c48348: add x8, sp, #8",
+        "2c4834c: blr x9",
+        "2c48350: ldr x23, [sp, #8]",
+        "2c48354: cbz x23, #0x2c48450",
+        "2c48358: adrp x22, #0x4a4e000",
+        "2c4835c: mov w19, #0x8009",
+        "2c48360: movk w19, #0xed, lsl #16",
+        "2c48364: ldr w8, [x23, #0xc0]",
+        "2c48368: sub w0, w19, #4",
+        "2c4836c: add x1, sp, #8",
+        "2c48370: ldr x9, [x22, #0x9c0]",
+        "2c48374: str w8, [sp, #8]",
+        "2c48378: blr x9",
+        "2c4837c: ldr x8, [x20, #0x18]",
+        "2c48380: ldr x9, [x8, #0xb0]",
+        "2c48384: cbz x9, #0x2c48474",
+        "2c48388: ldr w10, [x9, #0xc]",
+        "2c4838c: ldr w11, [x8, #0xb8]",
+        "2c48390: cmp w10, w11",
+        "2c48394: b.ne #0x2c48474",
+        "2c48398: ldr x24, [x9, #0x218]",
+        "2c4839c: cbz x24, #0x2c48474",
+        "2c483a0: ldr w10, [x24, #0xc]",
+        "2c483a4: ldr w9, [x9, #0x220]",
+        "2c483a8: cmp w10, w9",
+        "2c483ac: b.ne #0x2c48474",
+        "2c483b0: ldr w9, [x24, #0x64]",
+        "2c483b4: tst w9, #0x7fff",
+        "2c483b8: b.eq #0x2c48474",
+        "2c483bc: mov x25, xzr",
+        "2c483c0: mov x26, xzr",
+        "2c483c4: ldr w21, [x23]",
+        "2c483c8: add x27, x24, #0x68",
+        "2c483cc: b #0x2c48404",
+        "2c483d0: add x0, x8, x25",
+        "2c483d4: add x1, sp, #8",
+        "2c483d8: mov w2, w21",
+        "2c483dc: mov w3, wzr",
+        "2c483e0: ldr x8, [x0]",
+        "2c483e4: ldr x8, [x8, #0x10]",
+        "2c483e8: blr x8",
+        "2c483ec: ldr w9, [x24, #0x64]",
+        "2c483f0: add x26, x26, #1",
+        "2c483f4: add x25, x25, #0x6c",
+        "2c483f8: and x8, x9, #0x7fff",
+        "2c483fc: cmp x26, x8",
+        "2c48400: b.hs #0x2c48470",
+        "2c48404: lsr w9, w9, #0x1e",
+        "2c48408: mov x8, x27",
+        "2c4840c: cbz w9, #0x2c483d0",
+        "2c48410: ldr x8, [x27]",
+        "2c48414: b #0x2c483d0",
+        "2c48418: ldr x9, [x20, #0x18]",
+        "2c4841c: ldr x8, [x9, #0xe0]",
+        "2c48420: cbz x8, #0x2c4843c",
+        "2c48424: ldr w10, [x8, #0xc]",
+        "2c48428: ldr w9, [x9, #0xe8]",
+        "2c4842c: cmp w10, w9",
+        "2c48430: b.ne #0x2c4843c",
+        "2c48434: ldr x23, [x8, #0x88]",
+        "2c48438: cbnz x23, #0x2c48358",
+        "2c4843c: adrp x8, #0x4a4e000",
+        "2c48440: mov w9, #0x8009",
+        "2c48444: movk w9, #0xed, lsl #16",
+        "2c48448: sub w0, w9, #5",
+        "2c4844c: b #0x2c48460",
+        "2c48450: adrp x8, #0x4a4e000",
+        "2c48454: mov w9, #0x8009",
+        "2c48458: movk w9, #0xed, lsl #16",
+        "2c4845c: add w0, w9, #0xd",
+        "2c48460: ldr x8, [x8, #0x9c8]",
+        "2c48464: blr x8",
+        "2c48468: mov w0, wzr",
+        "2c4846c: b #0x2c48888",
+        "2c48470: ldr x8, [x20, #0x18]",
+        "2c48474: ldr w9, [x20, #0x34]",
+        "2c48478: ldr w10, [sp, #8]",
+        "2c4847c: add w9, w10, w9",
+        "2c48480: ldrb w10, [x20, #0x10]",
+        "2c48484: str w9, [sp, #8]",
+        "2c48488: tbnz w10, #0, #0x2c484ac",
+        "2c4848c: ldrb w9, [x8, #0xa4]",
+        "2c48490: cbz w9, #0x2c484d8",
+        "2c48494: add x0, x8, #0x3c",
+        "2c48498: ldr x8, [x0]",
+        "2c4849c: ldr x8, [x8, #0x10]",
+        "2c484a0: blr x8",
+        "2c484a4: ldr x8, [x20, #0x18]",
+        "2c484a8: b #0x2c484dc",
+        "2c484ac: ldr x9, [x8, #0xb0]",
+        "2c484b0: sub w19, w19, #3",
+        "2c484b4: cbz x9, #0x2c48874",
+        "2c484b8: ldr w10, [x9, #0xc]",
+        "2c484bc: ldr w8, [x8, #0xb8]",
+        "2c484c0: cmp w10, w8",
+        "2c484c4: b.ne #0x2c48874",
+        "2c484c8: ldr x8, [x9, #0x170]",
+        "2c484cc: ldrb w8, [x8, #0x436]",
+        "2c484d0: cbnz w8, #0x2c48870",
+        "2c484d4: b #0x2c48874",
+        "2c484d8: ldr w0, [x8, #0x10]",
+        "2c484dc: ldr w21, [x23, #0x150]",
+        "2c484e0: cmp w21, #1",
+        "2c484e4: b.lt #0x2c48548",
+        "2c484e8: ldr x9, [x8, #0xb0]",
+        "2c484ec: cbz x9, #0x2c4856c",
+        "2c484f0: ldr w10, [x9, #0xc]",
+        "2c484f4: ldr w11, [x8, #0xb8]",
+        "2c484f8: cmp w10, w11",
+        "2c484fc: b.ne #0x2c4856c",
+        "2c48500: ldr x10, [x9, #0x188]",
+        "2c48504: cbz x10, #0x2c4856c",
+        "2c48508: ldr w11, [x10, #0xc]",
+        "2c4850c: ldr w9, [x9, #0x190]",
+        "2c48510: cmp w11, w9",
+        "2c48514: b.ne #0x2c4856c",
+        "2c48518: ldr x9, [x10, #0x78]",
+        "2c4851c: cbz x9, #0x2c487f4",
+        "2c48520: ldr w11, [x9, #0xc]",
+        "2c48524: ldr w10, [x10, #0x80]",
+        "2c48528: cmp w11, w10",
+        "2c4852c: b.ne #0x2c487f4",
+        "2c48530: adrp x8, #0x4bda000",
+        "2c48534: add x0, x9, #0x28",
+        "2c48538: ldr x8, [x8, #0xdb0]",
+        "2c4853c: blr x8",
+        "2c48540: ldr x8, [x20, #0x18]",
+        "2c48544: b #0x2c487f8",
+        "2c48548: ldrb w10, [x8, #0x36]",
+        "2c4854c: sub w9, w0, #1",
+        "2c48550: ldr w11, [x23, #0x154]",
+        "2c48554: bic w9, w9, w9, asr #31",
+        "2c48558: cmp w10, #0",
+        "2c4855c: ldr w10, [sp, #8]",
+        "2c48560: csel w9, w9, w0, eq",
+        "2c48564: madd w9, w9, w11, w10",
+        "2c48568: str w9, [sp, #8]",
+        "2c4856c: ldr x9, [x8, #0xb0]",
+        "2c48570: cbz x9, #0x2c48604",
+        "2c48574: ldr w10, [x9, #0xc]",
+        "2c48578: ldr w8, [x8, #0xb8]",
+        "2c4857c: cmp w10, w8",
+        "2c48580: b.ne #0x2c48604",
+        "2c48584: ldr x24, [x9, #0x218]",
+        "2c48588: cbz x24, #0x2c48604",
+        "2c4858c: ldr w8, [x24, #0xc]",
+        "2c48590: ldr w9, [x9, #0x220]",
+        "2c48594: cmp w8, w9",
+        "2c48598: b.ne #0x2c48604",
+        "2c4859c: ldr w8, [x24, #0x64]",
+        "2c485a0: tst w8, #0x7fff",
+        "2c485a4: b.eq #0x2c48604",
+        "2c485a8: mov x25, xzr",
+        "2c485ac: mov x26, xzr",
+        "2c485b0: ldr w21, [x23]",
+        "2c485b4: add x27, x24, #0x68",
+        "2c485b8: b #0x2c485f0",
+        "2c485bc: add x0, x8, x25",
+        "2c485c0: add x1, sp, #8",
+        "2c485c4: mov w2, w21",
+        "2c485c8: mov w3, #1",
+        "2c485cc: ldr x8, [x0]",
+        "2c485d0: ldr x8, [x8, #0x10]",
+        "2c485d4: blr x8",
+        "2c485d8: ldr w8, [x24, #0x64]",
+        "2c485dc: add x26, x26, #1",
+        "2c485e0: add x25, x25, #0x6c",
+        "2c485e4: and x9, x8, #0x7fff",
+        "2c485e8: cmp x26, x9",
+        "2c485ec: b.hs #0x2c48604",
+        "2c485f0: lsr w9, w8, #0x1e",
+        "2c485f4: mov x8, x27",
+        "2c485f8: cbz w9, #0x2c485bc",
+        "2c485fc: ldr x8, [x27]",
+        "2c48600: b #0x2c485bc",
+        "2c48604: ldr x8, [x22, #0x9c0]",
+        "2c48608: sub w0, w19, #2",
+        "2c4860c: add x1, sp, #8",
+        "2c48610: blr x8",
+        "2c48614: ldr x8, [x20, #0x18]",
+        "2c48618: ldr x9, [x8, #0xb0]",
+        "2c4861c: cbz x9, #0x2c486f0",
+        "2c48620: ldr w10, [x9, #0xc]",
+        "2c48624: ldr w11, [x8, #0xb8]",
+        "2c48628: cmp w10, w11",
+        "2c4862c: b.ne #0x2c486f0",
+        "2c48630: ldr w8, [x8, #0xa8]",
+        "2c48634: ldr x24, [x9, #0x188]",
+        "2c48638: sub w8, w8, #1",
+        "2c4863c: cmp w8, #3",
+        "2c48640: b.hi #0x2c48664",
+        "2c48644: adrp x8, #0x4ac4000",
+        "2c48648: ldr x0, [x24, #0x4b0]",
+        "2c4864c: mov w1, #1",
+        "2c48650: mov w2, wzr",
+        "2c48654: ldr x8, [x8, #0xb48]",
+        "2c48658: blr x8",
+        "2c4865c: mov w21, w0",
+        "2c48660: b #0x2c48668",
+        "2c48664: mov w21, wzr",
+        "2c48668: ldr x8, [x24, #0x4b0]",
+        "2c4866c: adrp x25, #0x4bda000",
+        "2c48670: add x0, x8, #0x74",
+        "2c48674: ldr x8, [x25, #0xdb0]",
+        "2c48678: blr x8",
+        "2c4867c: ldr w8, [x20, #0x30]",
+        "2c48680: sub w10, w21, w0",
+        "2c48684: ldr x9, [x24, #0x4b0]",
+        "2c48688: add w26, w8, w10",
+        "2c4868c: ldr x8, [x25, #0xdb0]",
+        "2c48690: add x0, x9, #0x6c",
+        "2c48694: blr x8",
+        "2c48698: ldr x8, [x24, #0x4b0]",
+        "2c4869c: mov w21, w0",
+        "2c486a0: add x0, x8, #0x74",
+        "2c486a4: ldr x8, [x25, #0xdb0]",
+        "2c486a8: blr x8",
+        "2c486ac: cmp w26, w21",
+        "2c486b0: ldrsw x9, [sp, #8]",
+        "2c486b4: ccmp w21, #0, #4, gt",
+        "2c486b8: mov w10, #0x2710",
+        "2c486bc: csel w8, w21, w26, gt",
+        "2c486c0: add w8, w0, w8",
+        "2c486c4: sub x8, x10, w8, sxtw",
+        "2c486c8: mul x8, x8, x9",
+        "2c486cc: mov x9, #0x594b",
+        "2c486d0: movk x9, #0x3886, lsl #16",
+        "2c486d4: movk x9, #0xc5d6, lsl #32",
+        "2c486d8: movk x9, #0x346d, lsl #48",
+        "2c486dc: smulh x8, x8, x9",
+        "2c486e0: lsr x9, x8, #0x3f",
+        "2c486e4: lsr x8, x8, #0xb",
+        "2c486e8: add w8, w8, w9",
+        "2c486ec: str w8, [sp, #8]",
+        "2c486f0: ldr w8, [sp, #8]",
+        "2c486f4: sub w0, w19, #1",
+        "2c486f8: ldr x9, [x22, #0x9c0]",
+        "2c486fc: add x1, sp, #8",
+        "2c48700: bic w8, w8, w8, asr #31",
+        "2c48704: str w8, [sp, #8]",
+        "2c48708: blr x9",
+        "2c4870c: ldr x8, [x20, #0x18]",
+        "2c48710: ldr w9, [x8, #0xa8]",
+        "2c48714: cbnz w9, #0x2c48844",
+        "2c48718: ldrb w21, [x23, #0x159]",
+        "2c4871c: cmp w21, #1",
+        "2c48720: b.eq #0x2c48844",
+        "2c48724: ldr x9, [x8, #0xb0]",
+        "2c48728: cbz x9, #0x2c4882c",
+        "2c4872c: ldr w10, [x9, #0xc]",
+        "2c48730: ldr w8, [x8, #0xb8]",
+        "2c48734: cmp w10, w8",
+        "2c48738: b.ne #0x2c4882c",
+        "2c4873c: ldr x8, [x9, #0x188]",
+        "2c48740: adrp x9, #0x4ac4000",
+        "2c48744: mov w1, #1",
+        "2c48748: mov w2, wzr",
+        "2c4874c: ldr w23, [sp, #8]",
+        "2c48750: ldr x0, [x8, #0x480]",
+        "2c48754: ldr x8, [x9, #0xb48]",
+        "2c48758: blr x8",
+        "2c4875c: cbz w21, #0x2c4877c",
+        "2c48760: mul w8, w0, w21",
+        "2c48764: mov w9, #0x851f",
+        "2c48768: movk w9, #0x51eb, lsl #16",
+        "2c4876c: smull x8, w8, w9",
+        "2c48770: lsr x9, x8, #0x3f",
+        "2c48774: asr x8, x8, #0x25",
+        "2c48778: add w0, w8, w9",
+        "2c4877c: mov w8, #0x2710",
+        "2c48780: ldr x10, [x20, #0x18]",
+        "2c48784: mul w9, w23, w8",
+        "2c48788: add w8, w0, w8",
+        "2c4878c: sdiv w8, w9, w8",
+        "2c48790: ldr x9, [x10, #0xb0]",
+        "2c48794: str w8, [sp, #8]",
+        "2c48798: cbz x9, #0x2c48824",
+        "2c4879c: ldr w11, [x9, #0xc]",
+        "2c487a0: ldr w10, [x10, #0xb8]",
+        "2c487a4: cmp w11, w10",
+        "2c487a8: b.ne #0x2c48824",
+        "2c487ac: ldr x21, [x9, #0x170]",
+        "2c487b0: cbz x21, #0x2c48824",
+        "2c487b4: ldr w10, [x21, #0xc]",
+        "2c487b8: ldr w9, [x9, #0x178]",
+        "2c487bc: cmp w10, w9",
+        "2c487c0: b.ne #0x2c48824",
+        "2c487c4: ldr x0, [x21, #0x3f0]",
+        "2c487c8: cbz x0, #0x2c48824",
+        "2c487cc: ldr w9, [x0, #0xc]",
+        "2c487d0: ldr w10, [x21, #0x3f8]",
+        "2c487d4: cmp w9, w10",
+        "2c487d8: b.ne #0x2c48824",
+        "2c487dc: adrp x8, #0x4ad2000",
+        "2c487e0: ldr x8, [x8, #0x918]",
+        "2c487e4: blr x8",
+        "2c487e8: tbz w0, #0, #0x2c48814",
+        "2c487ec: ldr w8, [sp, #8]",
+        "2c487f0: b #0x2c48824",
+        "2c487f4: mov w0, #1",
+        "2c487f8: sub w9, w0, #1",
+        "2c487fc: ldr w10, [x23, #0x154]",
+        "2c48800: cmp w9, w21",
+        "2c48804: ldr w11, [sp, #8]",
+        "2c48808: csel w9, w21, w9, gt",
+        "2c4880c: madd w9, w9, w10, w11",
+        "2c48810: b #0x2c48568",
+        "2c48814: ldr x8, [x21, #0x3f0]",
+        "2c48818: ldr w9, [sp, #8]",
+        "2c4881c: ldr w8, [x8, #0x28]",
+        "2c48820: sub w8, w9, w8",
+        "2c48824: bic w8, w8, w8, asr #31",
+        "2c48828: str w8, [sp, #8]",
+        "2c4882c: adrp x8, #0x4ac6000",
+        "2c48830: add x1, sp, #8",
+        "2c48834: mov x0, x20",
+        "2c48838: ldr x8, [x8, #0x250]",
+        "2c4883c: blr x8",
+        "2c48840: ldr x8, [x20, #0x18]",
+        "2c48844: ldr x9, [x8, #0xb0]",
+        "2c48848: cbz x9, #0x2c48874",
+        "2c4884c: ldr w10, [x9, #0xc]",
+        "2c48850: ldr w11, [x8, #0xb8]",
+        "2c48854: cmp w10, w11",
+        "2c48858: b.ne #0x2c48874",
+        "2c4885c: ldr x9, [x9, #0x170]",
+        "2c48860: ldrb w9, [x9, #0x436]",
+        "2c48864: cbz w9, #0x2c48874",
+        "2c48868: ldr w8, [x8, #0xa8]",
+        "2c4886c: cbz w8, #0x2c48874",
+        "2c48870: str wzr, [sp, #8]",
+        "2c48874: ldr x8, [x22, #0x9c0]",
+        "2c48878: add x1, sp, #8",
+        "2c4887c: mov w0, w19",
+        "2c48880: blr x8",
+        "2c48884: ldr w0, [sp, #8]",
+        "2c48888: ldp x20, x19, [sp, #0x70]",
+        "2c4888c: ldp x22, x21, [sp, #0x60]",
+        "2c48890: ldp x24, x23, [sp, #0x50]",
+        "2c48894: ldp x26, x25, [sp, #0x40]",
+        "2c48898: ldp x30, x27, [sp, #0x30]",
+        "2c4889c: add sp, sp, #0x80",
+        "2c488a0: ret "
+      ]
+    },
+    {
+      "label": "outer getter",
+      "rva": "0x2c2e208",
+      "length": 568,
+      "bytesHex": "fe5fbda9f65701a9f44f02a908004539c8000034f44f42a9e0031f2af65741a9fe5fc3a8c0035fd677fd009016300291f30300aae00316aaf503022af403012ae8da46f900013fd6e0000034e00316aae1da46f9f44f42a9f65741a9fe5fc3a820001fd6a8f400d081020012e00313aa08ad45f900013fd6685240f9f403002a480900b4090d40b96aaa40b93f010a6bc108005409054bb989080034e9f500b0618640b9e00308aa297145f920013fd61f04003160060054685240f909068052087545f91f2003d50920a99b2939403989050035e903002ab50000360a0680522a210a9b4a354039ca0400350a06805235210a9ba80e41b8a9c25f381f0500714b01005489010034087d141ba9759152691bad72087d299b09fd7fd308fd6c931401090b1700001449020034f4031f2a14000014a8f400d0e00313aa089d45f900013fd6a80240b98902004b287d081ba9759152691bad72087d299b09fd7fd308fd6c930801090b1401000b0500001460220191e8da46f900013fd6f403002aa8f400d0e00313aa08d545f900013fd6a8f400d00100140be00313aa086546f900013fd6f403002a689240b9e8020034a9f400d00ae2845215010a0be00313aa289d45f900013fd65501f8378802004ba9759152691bad72087d151b087d299b09fd7fd308fd6c930801090b1401000ba8f400d0e00313aae103142a086546f900013fd6f403002a60220191e8da46f900013fd6e8f300d0628640b9636a40f9e103142af44f42a9f65741a904a141f9fe5fc3a880001fd6",
+      "sha256": "ffdbc33c7c970715a1cc1c83a49d902eac3b396320030859e3fdbcfa18bc2ebe",
+      "instructions": [
+        "2c2e208: stp x30, x23, [sp, #-0x30]!",
+        "2c2e20c: stp x22, x21, [sp, #0x10]",
+        "2c2e210: stp x20, x19, [sp, #0x20]",
+        "2c2e214: ldrb w8, [x0, #0x140]",
+        "2c2e218: cbz w8, #0x2c2e230",
+        "2c2e21c: ldp x20, x19, [sp, #0x20]",
+        "2c2e220: mov w0, wzr",
+        "2c2e224: ldp x22, x21, [sp, #0x10]",
+        "2c2e228: ldp x30, x23, [sp], #0x30",
+        "2c2e22c: ret ",
+        "2c2e230: adrp x23, #0x4bda000",
+        "2c2e234: add x22, x0, #0x8c",
+        "2c2e238: mov x19, x0",
+        "2c2e23c: mov x0, x22",
+        "2c2e240: mov w21, w2",
+        "2c2e244: mov w20, w1",
+        "2c2e248: ldr x8, [x23, #0xdb0]",
+        "2c2e24c: blr x8",
+        "2c2e250: cbz w0, #0x2c2e26c",
+        "2c2e254: mov x0, x22",
+        "2c2e258: ldr x1, [x23, #0xdb0]",
+        "2c2e25c: ldp x20, x19, [sp, #0x20]",
+        "2c2e260: ldp x22, x21, [sp, #0x10]",
+        "2c2e264: ldp x30, x23, [sp], #0x30",
+        "2c2e268: br x1",
+        "2c2e26c: adrp x8, #0x4ac4000",
+        "2c2e270: and w1, w20, #1",
+        "2c2e274: mov x0, x19",
+        "2c2e278: ldr x8, [x8, #0xb58]",
+        "2c2e27c: blr x8",
+        "2c2e280: ldr x8, [x19, #0xa0]",
+        "2c2e284: mov w20, w0",
+        "2c2e288: cbz x8, #0x2c2e3b0",
+        "2c2e28c: ldr w9, [x8, #0xc]",
+        "2c2e290: ldr w10, [x19, #0xa8]",
+        "2c2e294: cmp w9, w10",
+        "2c2e298: b.ne #0x2c2e3b0",
+        "2c2e29c: ldr w9, [x8, #0xb04]",
+        "2c2e2a0: cbz w9, #0x2c2e3b0",
+        "2c2e2a4: adrp x9, #0x4aeb000",
+        "2c2e2a8: ldr w1, [x19, #0x84]",
+        "2c2e2ac: mov x0, x8",
+        "2c2e2b0: ldr x9, [x9, #0xae0]",
+        "2c2e2b4: blr x9",
+        "2c2e2b8: cmn w0, #1",
+        "2c2e2bc: b.eq #0x2c2e388",
+        "2c2e2c0: ldr x8, [x19, #0xa0]",
+        "2c2e2c4: mov w9, #0x30",
+        "2c2e2c8: ldr x8, [x8, #0xae8]",
+        "2c2e2cc: nop ",
+        "2c2e2d0: umaddl x9, w0, w9, x8",
+        "2c2e2d4: ldrb w9, [x9, #0xe]",
+        "2c2e2d8: cbnz w9, #0x2c2e388",
+        "2c2e2dc: mov w9, w0",
+        "2c2e2e0: tbz w21, #0, #0x2c2e2f4",
+        "2c2e2e4: mov w10, #0x30",
+        "2c2e2e8: madd x10, x9, x10, x8",
+        "2c2e2ec: ldrb w10, [x10, #0xd]",
+        "2c2e2f0: cbnz w10, #0x2c2e388",
+        "2c2e2f4: mov w10, #0x30",
+        "2c2e2f8: madd x21, x9, x10, x8",
+        "2c2e2fc: ldr w8, [x21, #0x10]!",
+        "2c2e300: ldurb w9, [x21, #-4]",
+        "2c2e304: cmp w8, #1",
+        "2c2e308: b.lt #0x2c2e330",
+        "2c2e30c: cbz w9, #0x2c2e33c",
+        "2c2e310: mul w8, w8, w20",
+        "2c2e314: mov w9, #0x8bad",
+        "2c2e318: movk w9, #0x68db, lsl #16",
+        "2c2e31c: smull x8, w8, w9",
+        "2c2e320: lsr x9, x8, #0x3f",
+        "2c2e324: asr x8, x8, #0x2c",
+        "2c2e328: add w20, w8, w9",
+        "2c2e32c: b #0x2c2e388",
+        "2c2e330: cbz w9, #0x2c2e378",
+        "2c2e334: mov w20, wzr",
+        "2c2e338: b #0x2c2e388",
+        "2c2e33c: adrp x8, #0x4ac4000",
+        "2c2e340: mov x0, x19",
+        "2c2e344: ldr x8, [x8, #0xb38]",
+        "2c2e348: blr x8",
+        "2c2e34c: ldr w8, [x21]",
+        "2c2e350: sub w9, w20, w0",
+        "2c2e354: mul w8, w9, w8",
+        "2c2e358: mov w9, #0x8bad",
+        "2c2e35c: movk w9, #0x68db, lsl #16",
+        "2c2e360: smull x8, w8, w9",
+        "2c2e364: lsr x9, x8, #0x3f",
+        "2c2e368: asr x8, x8, #0x2c",
+        "2c2e36c: add w8, w8, w9",
+        "2c2e370: add w20, w8, w0",
+        "2c2e374: b #0x2c2e388",
+        "2c2e378: add x0, x19, #0x48",
+        "2c2e37c: ldr x8, [x23, #0xdb0]",
+        "2c2e380: blr x8",
+        "2c2e384: mov w20, w0",
+        "2c2e388: adrp x8, #0x4ac4000",
+        "2c2e38c: mov x0, x19",
+        "2c2e390: ldr x8, [x8, #0xba8]",
+        "2c2e394: blr x8",
+        "2c2e398: adrp x8, #0x4ac4000",
+        "2c2e39c: add w1, w0, w20",
+        "2c2e3a0: mov x0, x19",
+        "2c2e3a4: ldr x8, [x8, #0xcc8]",
+        "2c2e3a8: blr x8",
+        "2c2e3ac: mov w20, w0",
+        "2c2e3b0: ldr w8, [x19, #0x90]",
+        "2c2e3b4: cbz w8, #0x2c2e410",
+        "2c2e3b8: adrp x9, #0x4ac4000",
+        "2c2e3bc: mov w10, #0x2710",
+        "2c2e3c0: add w21, w8, w10",
+        "2c2e3c4: mov x0, x19",
+        "2c2e3c8: ldr x8, [x9, #0xb38]",
+        "2c2e3cc: blr x8",
+        "2c2e3d0: tbnz w21, #0x1f, #0x2c2e3f8",
+        "2c2e3d4: sub w8, w20, w0",
+        "2c2e3d8: mov w9, #0x8bad",
+        "2c2e3dc: movk w9, #0x68db, lsl #16",
+        "2c2e3e0: mul w8, w8, w21",
+        "2c2e3e4: smull x8, w8, w9",
+        "2c2e3e8: lsr x9, x8, #0x3f",
+        "2c2e3ec: asr x8, x8, #0x2c",
+        "2c2e3f0: add w8, w8, w9",
+        "2c2e3f4: add w20, w8, w0",
+        "2c2e3f8: adrp x8, #0x4ac4000",
+        "2c2e3fc: mov x0, x19",
+        "2c2e400: mov w1, w20",
+        "2c2e404: ldr x8, [x8, #0xcc8]",
+        "2c2e408: blr x8",
+        "2c2e40c: mov w20, w0",
+        "2c2e410: add x0, x19, #0x48",
+        "2c2e414: ldr x8, [x23, #0xdb0]",
+        "2c2e418: blr x8",
+        "2c2e41c: adrp x8, #0x4aac000",
+        "2c2e420: ldr w2, [x19, #0x84]",
+        "2c2e424: ldr x3, [x19, #0xd0]",
+        "2c2e428: mov w1, w20",
+        "2c2e42c: ldp x20, x19, [sp, #0x20]",
+        "2c2e430: ldp x22, x21, [sp, #0x10]",
+        "2c2e434: ldr x4, [x8, #0x340]",
+        "2c2e438: ldp x30, x23, [sp], #0x30",
+        "2c2e43c: br x4"
+      ]
+    },
+    {
+      "label": "baseline callback and outer finalratio",
+      "rva": "0x2c2e440",
+      "length": 508,
+      "bytesHex": "fe5fbda9f65701a9f44f02a908004539c8000034f44f42a9e0031f2af65741a9fe5fc3a8c0035fd6f30300aaf403012a005c40f976fd0090600100b408a0413928010034080040f9e10313aa22008052080940f900013fd6f503002a140800374d00001460520191c8da46f900013fd6f503002a60820191c8da46f900013fd6a8759152097c151b681bad7260620191287d289b09fd7fd308fd6c931501090bc8da46f900013fd668720191b702000bc9da46f9e00308aa20013fd6680a40f9f503002a480100b4090d40b96a1a40b93f010a6bc1000054a9f400d0e00308aa29a144f920013fd602000014e0031f2a1500150b60220191c8da46f900013fd668420191f702000bc9da46f9e00308aa20013fd668920191f702004bc9da46f9e00308aa20013fd608e2845269298bd20800080bc910a7f2c9bad8f2087d379ba98de6f2087d499b09fd7fd308fd4bd30801090bb502080bf401003660a20191c8da46f900013fd608e2845269298bd20800080bc910a7f2c9bad8f2087d359ba98de6f2087d499b09fd7fd308fd4bd31501090b60c20191c8da46f900013fd660010035688640b91fc5007108020054290080522821c89a8900acd22920c0f26900e0f21f0109ea20010054a8f400d0e00313aae103152af44f42a9f65741a9026546f9fe5fc3a840001fd6685a4239e8feff35b57eb50af5ffff17",
+      "sha256": "b7effb1796dfd7667daaead56108b6462490535fe873dcd83d12e3539196ad82",
+      "instructions": [
+        "2c2e440: stp x30, x23, [sp, #-0x30]!",
+        "2c2e444: stp x22, x21, [sp, #0x10]",
+        "2c2e448: stp x20, x19, [sp, #0x20]",
+        "2c2e44c: ldrb w8, [x0, #0x140]",
+        "2c2e450: cbz w8, #0x2c2e468",
+        "2c2e454: ldp x20, x19, [sp, #0x20]",
+        "2c2e458: mov w0, wzr",
+        "2c2e45c: ldp x22, x21, [sp, #0x10]",
+        "2c2e460: ldp x30, x23, [sp], #0x30",
+        "2c2e464: ret ",
+        "2c2e468: mov x19, x0",
+        "2c2e46c: mov w20, w1",
+        "2c2e470: ldr x0, [x0, #0xb8]",
+        "2c2e474: adrp x22, #0x4bda000",
+        "2c2e478: cbz x0, #0x2c2e4a4",
+        "2c2e47c: ldrb w8, [x0, #0x68]",
+        "2c2e480: cbz w8, #0x2c2e4a4",
+        "2c2e484: ldr x8, [x0]",
+        "2c2e488: mov x1, x19",
+        "2c2e48c: mov w2, #1",
+        "2c2e490: ldr x8, [x8, #0x10]",
+        "2c2e494: blr x8",
+        "2c2e498: mov w21, w0",
+        "2c2e49c: tbnz w20, #0, #0x2c2e59c",
+        "2c2e4a0: b #0x2c2e5d4",
+        "2c2e4a4: add x0, x19, #0x54",
+        "2c2e4a8: ldr x8, [x22, #0xdb0]",
+        "2c2e4ac: blr x8",
+        "2c2e4b0: mov w21, w0",
+        "2c2e4b4: add x0, x19, #0x60",
+        "2c2e4b8: ldr x8, [x22, #0xdb0]",
+        "2c2e4bc: blr x8",
+        "2c2e4c0: mov w8, #0x8bad",
+        "2c2e4c4: mul w9, w0, w21",
+        "2c2e4c8: movk w8, #0x68db, lsl #16",
+        "2c2e4cc: add x0, x19, #0x58",
+        "2c2e4d0: smull x8, w9, w8",
+        "2c2e4d4: lsr x9, x8, #0x3f",
+        "2c2e4d8: asr x8, x8, #0x2c",
+        "2c2e4dc: add w21, w8, w9",
+        "2c2e4e0: ldr x8, [x22, #0xdb0]",
+        "2c2e4e4: blr x8",
+        "2c2e4e8: add x8, x19, #0x5c",
+        "2c2e4ec: add w23, w21, w0",
+        "2c2e4f0: ldr x9, [x22, #0xdb0]",
+        "2c2e4f4: mov x0, x8",
+        "2c2e4f8: blr x9",
+        "2c2e4fc: ldr x8, [x19, #0x10]",
+        "2c2e500: mov w21, w0",
+        "2c2e504: cbz x8, #0x2c2e52c",
+        "2c2e508: ldr w9, [x8, #0xc]",
+        "2c2e50c: ldr w10, [x19, #0x18]",
+        "2c2e510: cmp w9, w10",
+        "2c2e514: b.ne #0x2c2e52c",
+        "2c2e518: adrp x9, #0x4ac4000",
+        "2c2e51c: mov x0, x8",
+        "2c2e520: ldr x9, [x9, #0x940]",
+        "2c2e524: blr x9",
+        "2c2e528: b #0x2c2e530",
+        "2c2e52c: mov w0, wzr",
+        "2c2e530: add w21, w0, w21",
+        "2c2e534: add x0, x19, #0x48",
+        "2c2e538: ldr x8, [x22, #0xdb0]",
+        "2c2e53c: blr x8",
+        "2c2e540: add x8, x19, #0x50",
+        "2c2e544: add w23, w23, w0",
+        "2c2e548: ldr x9, [x22, #0xdb0]",
+        "2c2e54c: mov x0, x8",
+        "2c2e550: blr x9",
+        "2c2e554: add x8, x19, #0x64",
+        "2c2e558: sub w23, w23, w0",
+        "2c2e55c: ldr x9, [x22, #0xdb0]",
+        "2c2e560: mov x0, x8",
+        "2c2e564: blr x9",
+        "2c2e568: mov w8, #0x2710",
+        "2c2e56c: mov x9, #0x594b",
+        "2c2e570: add w8, w0, w8",
+        "2c2e574: movk x9, #0x3886, lsl #16",
+        "2c2e578: movk x9, #0xc5d6, lsl #32",
+        "2c2e57c: smull x8, w8, w23",
+        "2c2e580: movk x9, #0x346d, lsl #48",
+        "2c2e584: smulh x8, x8, x9",
+        "2c2e588: lsr x9, x8, #0x3f",
+        "2c2e58c: lsr x8, x8, #0xb",
+        "2c2e590: add w8, w8, w9",
+        "2c2e594: add w21, w21, w8",
+        "2c2e598: tbz w20, #0, #0x2c2e5d4",
+        "2c2e59c: add x0, x19, #0x68",
+        "2c2e5a0: ldr x8, [x22, #0xdb0]",
+        "2c2e5a4: blr x8",
+        "2c2e5a8: mov w8, #0x2710",
+        "2c2e5ac: mov x9, #0x594b",
+        "2c2e5b0: add w8, w0, w8",
+        "2c2e5b4: movk x9, #0x3886, lsl #16",
+        "2c2e5b8: movk x9, #0xc5d6, lsl #32",
+        "2c2e5bc: smull x8, w8, w21",
+        "2c2e5c0: movk x9, #0x346d, lsl #48",
+        "2c2e5c4: smulh x8, x8, x9",
+        "2c2e5c8: lsr x9, x8, #0x3f",
+        "2c2e5cc: lsr x8, x8, #0xb",
+        "2c2e5d0: add w21, w8, w9",
+        "2c2e5d4: add x0, x19, #0x70",
+        "2c2e5d8: ldr x8, [x22, #0xdb0]",
+        "2c2e5dc: blr x8",
+        "2c2e5e0: cbnz w0, #0x2c2e60c",
+        "2c2e5e4: ldr w8, [x19, #0x84]",
+        "2c2e5e8: cmp w8, #0x31",
+        "2c2e5ec: b.hi #0x2c2e62c",
+        "2c2e5f0: mov w9, #1",
+        "2c2e5f4: lsl x8, x9, x8",
+        "2c2e5f8: mov x9, #0x60040000",
+        "2c2e5fc: movk x9, #0x101, lsl #32",
+        "2c2e600: movk x9, #3, lsl #48",
+        "2c2e604: tst x8, x9",
+        "2c2e608: b.eq #0x2c2e62c",
+        "2c2e60c: adrp x8, #0x4ac4000",
+        "2c2e610: mov x0, x19",
+        "2c2e614: mov w1, w21",
+        "2c2e618: ldp x20, x19, [sp, #0x20]",
+        "2c2e61c: ldp x22, x21, [sp, #0x10]",
+        "2c2e620: ldr x2, [x8, #0xcc8]",
+        "2c2e624: ldp x30, x23, [sp], #0x30",
+        "2c2e628: br x2",
+        "2c2e62c: ldrb w8, [x19, #0x96]",
+        "2c2e630: cbnz w8, #0x2c2e60c",
+        "2c2e634: bic w21, w21, w21, asr #31",
+        "2c2e638: b #0x2c2e60c"
+      ]
+    },
+    {
+      "label": "encoded integer decoder",
+      "rva": "0x40d46cc",
+      "length": 12,
+      "bytesHex": "080040b900358813c0035fd6",
+      "sha256": "2ab46f073d5b545a4b3e13623ec3207af25576cc68dd005e438b832fa427072a",
+      "instructions": [
+        "40d46cc: ldr w8, [x0]",
+        "40d46d0: ror w0, w8, #0xd",
+        "40d46d4: ret "
+      ]
+    },
+    {
+      "label": "actual function wrapper virtual10",
+      "rva": "0x3b07d08",
+      "length": 16,
+      "bytesHex": "031040f9e00301aae103022a60001fd6",
+      "sha256": "9a587f162b5d0a067df1c35eed503b12dae727c2a2f377cdeb7c7513d9f47702",
+      "instructions": [
+        "3b07d08: ldr x3, [x0, #0x20]",
+        "3b07d0c: mov x0, x1",
+        "3b07d10: mov w1, w2",
+        "3b07d14: br x3"
+      ]
+    },
+    {
+      "label": "dynamic callback trampoline",
+      "rva": "0x2fcf6dc",
+      "length": 12,
+      "bytesHex": "e8d8009002a145f940001fd6",
+      "sha256": "6e97e9bfa52051e868a580950cabf293cd7521df97e7ffc515abc24cf9dbe9cd",
+      "instructions": [
+        "2fcf6dc: adrp x8, #0x4aeb000",
+        "2fcf6e0: ldr x2, [x8, #0xb40]",
+        "2fcf6e4: br x2"
+      ]
+    },
+    {
+      "label": "dynamic callback selector",
+      "rva": "0x2fcf684",
+      "length": 88,
+      "bytesHex": "fe0f1ef8f44f01a9095040f928d50090f303012af40300aa290940f9081146f9215d40b900013fd6e8d80090e9d8009008c12b9129012c917f060071e103002a0801899ae00314aaf44f41a9020140f9fe0742f840001fd6",
+      "sha256": "046a73b71c575c2a410b01f6339c363e1b0c298f41c5099f57507f57c9a4687d",
+      "instructions": [
+        "2fcf684: str x30, [sp, #-0x20]!",
+        "2fcf688: stp x20, x19, [sp, #0x10]",
+        "2fcf68c: ldr x9, [x0, #0xa0]",
+        "2fcf690: adrp x8, #0x4a73000",
+        "2fcf694: mov w19, w1",
+        "2fcf698: mov x20, x0",
+        "2fcf69c: ldr x9, [x9, #0x10]",
+        "2fcf6a0: ldr x8, [x8, #0xc20]",
+        "2fcf6a4: ldr w1, [x9, #0x5c]",
+        "2fcf6a8: blr x8",
+        "2fcf6ac: adrp x8, #0x4aeb000",
+        "2fcf6b0: adrp x9, #0x4aeb000",
+        "2fcf6b4: add x8, x8, #0xaf0",
+        "2fcf6b8: add x9, x9, #0xb00",
+        "2fcf6bc: cmp w19, #1",
+        "2fcf6c0: mov w1, w0",
+        "2fcf6c4: csel x8, x8, x9, eq",
+        "2fcf6c8: mov x0, x20",
+        "2fcf6cc: ldp x20, x19, [sp, #0x10]",
+        "2fcf6d0: ldr x2, [x8]",
+        "2fcf6d4: ldr x30, [sp], #0x20",
+        "2fcf6d8: br x2"
+      ]
+    },
+    {
+      "label": "dynamic base zero id exit",
+      "rva": "0x260c478",
+      "length": 300,
+      "bytesHex": "fe0f1cf8f85f01a9f65702a9f44f03a9782e01d0f40300aa00200191f503012a08db46f900013fd696e20191f303002a08db46f9e00316aa00013fd61f040071ab060054081d01f0e00316aa08f947f9080140f9080140f908dd41f9177540f908db46f900013fd6282301f0e103002ae00317aa22008052e303152a087d46f900013fd6400300b4898640b908e28452290500513f450071c80200546a57ff904a3936918b0000104c6969386b090c8b60011fd6081440b90e000014081840b90c000014081c40b90a000014082040b908000014081040b906000014084040b904000014082440b91301130b08e2845269298bd2087d339bc910a7f2c9bad8f2a98de6f2087d499b09fd7fd308fd4bd31301090be003132af44f43a9f65742a9f85f41a9fe0744f8c0035fd6",
+      "sha256": "516289fc7c96379d16c2c88745f6dc2b097b092dfcc656f16ce0580fe2431b8e",
+      "instructions": [
+        "260c478: str x30, [sp, #-0x40]!",
+        "260c47c: stp x24, x23, [sp, #0x10]",
+        "260c480: stp x22, x21, [sp, #0x20]",
+        "260c484: stp x20, x19, [sp, #0x30]",
+        "260c488: adrp x24, #0x4bda000",
+        "260c48c: mov x20, x0",
+        "260c490: add x0, x0, #0x48",
+        "260c494: mov w21, w1",
+        "260c498: ldr x8, [x24, #0xdb0]",
+        "260c49c: blr x8",
+        "260c4a0: add x22, x20, #0x78",
+        "260c4a4: mov w19, w0",
+        "260c4a8: ldr x8, [x24, #0xdb0]",
+        "260c4ac: mov x0, x22",
+        "260c4b0: blr x8",
+        "260c4b4: cmp w0, #1",
+        "260c4b8: b.lt #0x260c58c",
+        "260c4bc: adrp x8, #0x49af000",
+        "260c4c0: mov x0, x22",
+        "260c4c4: ldr x8, [x8, #0xff0]",
+        "260c4c8: ldr x8, [x8]",
+        "260c4cc: ldr x8, [x8]",
+        "260c4d0: ldr x8, [x8, #0x3b8]",
+        "260c4d4: ldr x23, [x8, #0xe8]",
+        "260c4d8: ldr x8, [x24, #0xdb0]",
+        "260c4dc: blr x8",
+        "260c4e0: adrp x8, #0x4a73000",
+        "260c4e4: mov w1, w0",
+        "260c4e8: mov x0, x23",
+        "260c4ec: mov w2, #1",
+        "260c4f0: mov w3, w21",
+        "260c4f4: ldr x8, [x8, #0xcf8]",
+        "260c4f8: blr x8",
+        "260c4fc: cbz x0, #0x260c564",
+        "260c500: ldr w9, [x20, #0x84]",
+        "260c504: mov w8, #0x2710",
+        "260c508: sub w9, w9, #1",
+        "260c50c: cmp w9, #0x11",
+        "260c510: b.hi #0x260c568",
+        "260c514: adrp x10, #0x10f8000",
+        "260c518: add x10, x10, #0xd8e",
+        "260c51c: adr x11, #0x260c52c",
+        "260c520: ldrb w12, [x10, x9]",
+        "260c524: add x11, x11, x12, lsl #2",
+        "260c528: br x11",
+        "260c52c: ldr w8, [x0, #0x14]",
+        "260c530: b #0x260c568",
+        "260c534: ldr w8, [x0, #0x18]",
+        "260c538: b #0x260c568",
+        "260c53c: ldr w8, [x0, #0x1c]",
+        "260c540: b #0x260c568",
+        "260c544: ldr w8, [x0, #0x20]",
+        "260c548: b #0x260c568",
+        "260c54c: ldr w8, [x0, #0x10]",
+        "260c550: b #0x260c568",
+        "260c554: ldr w8, [x0, #0x40]",
+        "260c558: b #0x260c568",
+        "260c55c: ldr w8, [x0, #0x24]",
+        "260c560: add w19, w8, w19",
+        "260c564: mov w8, #0x2710",
+        "260c568: mov x9, #0x594b",
+        "260c56c: smull x8, w8, w19",
+        "260c570: movk x9, #0x3886, lsl #16",
+        "260c574: movk x9, #0xc5d6, lsl #32",
+        "260c578: movk x9, #0x346d, lsl #48",
+        "260c57c: smulh x8, x8, x9",
+        "260c580: lsr x9, x8, #0x3f",
+        "260c584: lsr x8, x8, #0xb",
+        "260c588: add w19, w8, w9",
+        "260c58c: mov w0, w19",
+        "260c590: ldp x20, x19, [sp, #0x30]",
+        "260c594: ldp x22, x21, [sp, #0x20]",
+        "260c598: ldp x24, x23, [sp, #0x10]",
+        "260c59c: ldr x30, [sp], #0x40",
+        "260c5a0: ret "
+      ]
+    },
+    {
+      "label": "callback level handle resolver",
+      "rva": "0x2fcefb0",
+      "length": 100,
+      "bytesHex": "fe0f1ef8f44f01a9095040f9f30300aaf403012a283d40f9680100b40a0d40b9298140b95f01096be100005469e0009000a1009128d946f900013fd6e203002a0200001422008052e8d800b0e00313aae103142af44f41a9037d45f9fe0742f860001fd6",
+      "sha256": "247e22dd08cd39c8bf89a30f8ebfed047ac3ea77929b2ac1c3c0164a27e6f983",
+      "instructions": [
+        "2fcefb0: str x30, [sp, #-0x20]!",
+        "2fcefb4: stp x20, x19, [sp, #0x10]",
+        "2fcefb8: ldr x9, [x0, #0xa0]",
+        "2fcefbc: mov x19, x0",
+        "2fcefc0: mov w20, w1",
+        "2fcefc4: ldr x8, [x9, #0x78]",
+        "2fcefc8: cbz x8, #0x2fceff4",
+        "2fcefcc: ldr w10, [x8, #0xc]",
+        "2fcefd0: ldr w9, [x9, #0x80]",
+        "2fcefd4: cmp w10, w9",
+        "2fcefd8: b.ne #0x2fceff4",
+        "2fcefdc: adrp x9, #0x4bda000",
+        "2fcefe0: add x0, x8, #0x28",
+        "2fcefe4: ldr x8, [x9, #0xdb0]",
+        "2fcefe8: blr x8",
+        "2fcefec: mov w2, w0",
+        "2fceff0: b #0x2fceff8",
+        "2fceff4: mov w2, #1",
+        "2fceff8: adrp x8, #0x4aeb000",
+        "2fceffc: mov x0, x19",
+        "2fcf000: mov w1, w20",
+        "2fcf004: ldp x20, x19, [sp, #0x10]",
+        "2fcf008: ldr x3, [x8, #0xaf8]",
+        "2fcf00c: ldr x30, [sp], #0x20",
+        "2fcf010: br x3"
+      ]
+    },
+    {
+      "label": "callback total arithmetic",
+      "rva": "0x2fcf014",
+      "length": 360,
+      "bytesHex": "fe0f1af8fc6f01a9fa6702a9f85f03a9f65704a9f44f05a95be000f0f30300aa00300191f503022af403012a68db46f900013fd6f703002a6052019168db46f900013fd6f603002a6082019168db46f900013fd6f903002a6062019168db46f900013fd6f803002a6042019168db46f900013fd6fa03002a6092019168db46f900013fd6fc03002a6072019168db46f900013fd6680a40f9fb03002a480100b4090d40b96a1a40b93f010a6bc1000054a9d700b0e00308aa29a144f920013fd602000014e0031f2aa8060051a9759152691bad722a7f161be87e081bf65744a9087d299b497d299b0afd7fd308fd6c9308010a0b2afd7fd329fd6c930801140b29010a0b0801180b0801090b09e2845208011a4b8903090bf85f43a9287d289b69298bd2c910a7f2c9bad8f2a98de6f2fa6742a9087d499b09fd7fd308fd4bd30801090ba9d700b06803080b0101000be00313aaf44f45a9fc6f41a9226546f9fe0746f840001fd6",
+      "sha256": "85e5b804d85c6fdf0951b02b2af87f36ca4cf2206bae7f94ef4cd02c60b0c9b7",
+      "instructions": [
+        "2fcf014: str x30, [sp, #-0x60]!",
+        "2fcf018: stp x28, x27, [sp, #0x10]",
+        "2fcf01c: stp x26, x25, [sp, #0x20]",
+        "2fcf020: stp x24, x23, [sp, #0x30]",
+        "2fcf024: stp x22, x21, [sp, #0x40]",
+        "2fcf028: stp x20, x19, [sp, #0x50]",
+        "2fcf02c: adrp x27, #0x4bda000",
+        "2fcf030: mov x19, x0",
+        "2fcf034: add x0, x0, #0x4c",
+        "2fcf038: mov w21, w2",
+        "2fcf03c: mov w20, w1",
+        "2fcf040: ldr x8, [x27, #0xdb0]",
+        "2fcf044: blr x8",
+        "2fcf048: mov w23, w0",
+        "2fcf04c: add x0, x19, #0x54",
+        "2fcf050: ldr x8, [x27, #0xdb0]",
+        "2fcf054: blr x8",
+        "2fcf058: mov w22, w0",
+        "2fcf05c: add x0, x19, #0x60",
+        "2fcf060: ldr x8, [x27, #0xdb0]",
+        "2fcf064: blr x8",
+        "2fcf068: mov w25, w0",
+        "2fcf06c: add x0, x19, #0x58",
+        "2fcf070: ldr x8, [x27, #0xdb0]",
+        "2fcf074: blr x8",
+        "2fcf078: mov w24, w0",
+        "2fcf07c: add x0, x19, #0x50",
+        "2fcf080: ldr x8, [x27, #0xdb0]",
+        "2fcf084: blr x8",
+        "2fcf088: mov w26, w0",
+        "2fcf08c: add x0, x19, #0x64",
+        "2fcf090: ldr x8, [x27, #0xdb0]",
+        "2fcf094: blr x8",
+        "2fcf098: mov w28, w0",
+        "2fcf09c: add x0, x19, #0x5c",
+        "2fcf0a0: ldr x8, [x27, #0xdb0]",
+        "2fcf0a4: blr x8",
+        "2fcf0a8: ldr x8, [x19, #0x10]",
+        "2fcf0ac: mov w27, w0",
+        "2fcf0b0: cbz x8, #0x2fcf0d8",
+        "2fcf0b4: ldr w9, [x8, #0xc]",
+        "2fcf0b8: ldr w10, [x19, #0x18]",
+        "2fcf0bc: cmp w9, w10",
+        "2fcf0c0: b.ne #0x2fcf0d8",
+        "2fcf0c4: adrp x9, #0x4ac4000",
+        "2fcf0c8: mov x0, x8",
+        "2fcf0cc: ldr x9, [x9, #0x940]",
+        "2fcf0d0: blr x9",
+        "2fcf0d4: b #0x2fcf0dc",
+        "2fcf0d8: mov w0, wzr",
+        "2fcf0dc: sub w8, w21, #1",
+        "2fcf0e0: mov w9, #0x8bad",
+        "2fcf0e4: movk w9, #0x68db, lsl #16",
+        "2fcf0e8: mul w10, w25, w22",
+        "2fcf0ec: mul w8, w23, w8",
+        "2fcf0f0: ldp x22, x21, [sp, #0x40]",
+        "2fcf0f4: smull x8, w8, w9",
+        "2fcf0f8: smull x9, w10, w9",
+        "2fcf0fc: lsr x10, x8, #0x3f",
+        "2fcf100: asr x8, x8, #0x2c",
+        "2fcf104: add w8, w8, w10",
+        "2fcf108: lsr x10, x9, #0x3f",
+        "2fcf10c: asr x9, x9, #0x2c",
+        "2fcf110: add w8, w8, w20",
+        "2fcf114: add w9, w9, w10",
+        "2fcf118: add w8, w8, w24",
+        "2fcf11c: add w8, w8, w9",
+        "2fcf120: mov w9, #0x2710",
+        "2fcf124: sub w8, w8, w26",
+        "2fcf128: add w9, w28, w9",
+        "2fcf12c: ldp x24, x23, [sp, #0x30]",
+        "2fcf130: smull x8, w9, w8",
+        "2fcf134: mov x9, #0x594b",
+        "2fcf138: movk x9, #0x3886, lsl #16",
+        "2fcf13c: movk x9, #0xc5d6, lsl #32",
+        "2fcf140: movk x9, #0x346d, lsl #48",
+        "2fcf144: ldp x26, x25, [sp, #0x20]",
+        "2fcf148: smulh x8, x8, x9",
+        "2fcf14c: lsr x9, x8, #0x3f",
+        "2fcf150: lsr x8, x8, #0xb",
+        "2fcf154: add w8, w8, w9",
+        "2fcf158: adrp x9, #0x4ac4000",
+        "2fcf15c: add w8, w27, w8",
+        "2fcf160: add w1, w8, w0",
+        "2fcf164: mov x0, x19",
+        "2fcf168: ldp x20, x19, [sp, #0x50]",
+        "2fcf16c: ldp x28, x27, [sp, #0x10]",
+        "2fcf170: ldr x2, [x9, #0xcc8]",
+        "2fcf174: ldr x30, [sp], #0x60",
+        "2fcf178: br x2"
+      ]
+    },
+    {
+      "label": "clamp helper",
+      "rva": "0x2c300fc",
+      "length": 148,
+      "bytesHex": "fe0f1df8f65701a9f44f02a956fd00d015b00191f40300aae00315aaf303012ac8da46f900013fd61f0400716b010054c8da46f9e00315aa00013fd6f503002a80d20191c8da46f900013fd60800150b1f01136b73c2881a94c20191c8da46f9e00314aa00013fd6c0000034c8da46f9e00314aa00013fd67f02006b73c2801ae003132af44f42a9f65741a9fe0743f8c0035fd6",
+      "sha256": "7f73506c8be1f4ec5c92a5dc0ae78f990db604760f87d79b4eadc6347e983b18",
+      "instructions": [
+        "2c300fc: str x30, [sp, #-0x30]!",
+        "2c30100: stp x22, x21, [sp, #0x10]",
+        "2c30104: stp x20, x19, [sp, #0x20]",
+        "2c30108: adrp x22, #0x4bda000",
+        "2c3010c: add x21, x0, #0x6c",
+        "2c30110: mov x20, x0",
+        "2c30114: mov x0, x21",
+        "2c30118: mov w19, w1",
+        "2c3011c: ldr x8, [x22, #0xdb0]",
+        "2c30120: blr x8",
+        "2c30124: cmp w0, #1",
+        "2c30128: b.lt #0x2c30154",
+        "2c3012c: ldr x8, [x22, #0xdb0]",
+        "2c30130: mov x0, x21",
+        "2c30134: blr x8",
+        "2c30138: mov w21, w0",
+        "2c3013c: add x0, x20, #0x74",
+        "2c30140: ldr x8, [x22, #0xdb0]",
+        "2c30144: blr x8",
+        "2c30148: add w8, w0, w21",
+        "2c3014c: cmp w8, w19",
+        "2c30150: csel w19, w19, w8, gt",
+        "2c30154: add x20, x20, #0x70",
+        "2c30158: ldr x8, [x22, #0xdb0]",
+        "2c3015c: mov x0, x20",
+        "2c30160: blr x8",
+        "2c30164: cbz w0, #0x2c3017c",
+        "2c30168: ldr x8, [x22, #0xdb0]",
+        "2c3016c: mov x0, x20",
+        "2c30170: blr x8",
+        "2c30174: cmp w19, w0",
+        "2c30178: csel w19, w19, w0, gt",
+        "2c3017c: mov w0, w19",
+        "2c30180: ldp x20, x19, [sp, #0x20]",
+        "2c30184: ldp x22, x21, [sp, #0x10]",
+        "2c30188: ldr x30, [sp], #0x30",
+        "2c3018c: ret "
+      ]
+    },
+    {
+      "label": "conversion map key search",
+      "rva": "0x2a2b760",
+      "length": 116,
+      "bytesHex": "081c40b9680000b9c8020034ea031f2a0905805205000014e8030b2a6b0000b97f010a6be90100544b01080b0d0040f96b7d01536c7da99bac696cb82d0040b9bf010c6babfeff549f010d6bea0000546a050011eb03082a7f010a6b68feff54e0031f2ac0035fd6200080526b0000b9c0035fd6",
+      "sha256": "106e81c459f118431a056f1abae3e12dbce9f1b1cb5683b9dffad02dcbedbd09",
+      "instructions": [
+        "2a2b760: ldr w8, [x0, #0x1c]",
+        "2a2b764: str w8, [x3]",
+        "2a2b768: cbz w8, #0x2a2b7c0",
+        "2a2b76c: mov w10, wzr",
+        "2a2b770: mov w9, #0x28",
+        "2a2b774: b #0x2a2b788",
+        "2a2b778: mov w8, w11",
+        "2a2b77c: str w11, [x3]",
+        "2a2b780: cmp w11, w10",
+        "2a2b784: b.ls #0x2a2b7c0",
+        "2a2b788: add w11, w10, w8",
+        "2a2b78c: ldr x13, [x0]",
+        "2a2b790: lsr w11, w11, #1",
+        "2a2b794: umull x12, w11, w9",
+        "2a2b798: ldr w12, [x13, x12]",
+        "2a2b79c: ldr w13, [x1]",
+        "2a2b7a0: cmp w13, w12",
+        "2a2b7a4: b.lt #0x2a2b778",
+        "2a2b7a8: cmp w12, w13",
+        "2a2b7ac: b.ge #0x2a2b7c8",
+        "2a2b7b0: add w10, w11, #1",
+        "2a2b7b4: mov w11, w8",
+        "2a2b7b8: cmp w11, w10",
+        "2a2b7bc: b.hi #0x2a2b788",
+        "2a2b7c0: mov w0, wzr",
+        "2a2b7c4: ret ",
+        "2a2b7c8: mov w0, #1",
+        "2a2b7cc: str w11, [x3]",
+        "2a2b7d0: ret "
+      ]
+    },
+    {
+      "label": "final conversion miss return",
+      "rva": "0x2a2c6d8",
+      "length": 252,
+      "bytesHex": "ff4301d1fe5f02a9f65703a9f44f04a908040190f50303aaf303012af403002ae20f00b9e1330091087541f9e2430091e3530091e00315aaff1700b900013fd620050036f71740b9ff060031c0040054a80240f9090580526b0101f07602144bdf0200712a008052e822099b4ac58a1ae1230091e26300910021009168b947f9e3730091ea230039ff1f00b900013fd6a0020036e81f40b91f05003140020054a90240f90a0580520b040190df020071e3d79f1ae003142ae9260a9b8a048052e103132ae203142a290540f91f2003d508250a9b0411009168a541f900013fd6f303002ae003132af44f44a9f65743a9fe5f42a9ff430191c0035fd6",
+      "sha256": "16923ba1f59e9bfca4dc72921cb909a31fa882fed070bdfcaf610ebc25cb2a51",
+      "instructions": [
+        "2a2c6d8: sub sp, sp, #0x50",
+        "2a2c6dc: stp x30, x23, [sp, #0x20]",
+        "2a2c6e0: stp x22, x21, [sp, #0x30]",
+        "2a2c6e4: stp x20, x19, [sp, #0x40]",
+        "2a2c6e8: adrp x8, #0x4aac000",
+        "2a2c6ec: mov x21, x3",
+        "2a2c6f0: mov w19, w1",
+        "2a2c6f4: mov w20, w0",
+        "2a2c6f8: str w2, [sp, #0xc]",
+        "2a2c6fc: add x1, sp, #0xc",
+        "2a2c700: ldr x8, [x8, #0x2e8]",
+        "2a2c704: add x2, sp, #0x10",
+        "2a2c708: add x3, sp, #0x14",
+        "2a2c70c: mov x0, x21",
+        "2a2c710: str wzr, [sp, #0x14]",
+        "2a2c714: blr x8",
+        "2a2c718: tbz w0, #0, #0x2a2c7bc",
+        "2a2c71c: ldr w23, [sp, #0x14]",
+        "2a2c720: cmn w23, #1",
+        "2a2c724: b.eq #0x2a2c7bc",
+        "2a2c728: ldr x8, [x21]",
+        "2a2c72c: mov w9, #0x28",
+        "2a2c730: adrp x11, #0x4a5b000",
+        "2a2c734: sub w22, w19, w20",
+        "2a2c738: cmp w22, #0",
+        "2a2c73c: mov w10, #1",
+        "2a2c740: madd x8, x23, x9, x8",
+        "2a2c744: cinc w10, w10, le",
+        "2a2c748: add x1, sp, #8",
+        "2a2c74c: add x2, sp, #0x18",
+        "2a2c750: add x0, x8, #8",
+        "2a2c754: ldr x8, [x11, #0xf70]",
+        "2a2c758: add x3, sp, #0x1c",
+        "2a2c75c: strb w10, [sp, #8]",
+        "2a2c760: str wzr, [sp, #0x1c]",
+        "2a2c764: blr x8",
+        "2a2c768: tbz w0, #0, #0x2a2c7bc",
+        "2a2c76c: ldr w8, [sp, #0x1c]",
+        "2a2c770: cmn w8, #1",
+        "2a2c774: b.eq #0x2a2c7bc",
+        "2a2c778: ldr x9, [x21]",
+        "2a2c77c: mov w10, #0x28",
+        "2a2c780: adrp x11, #0x4aac000",
+        "2a2c784: cmp w22, #0",
+        "2a2c788: cset w3, gt",
+        "2a2c78c: mov w0, w20",
+        "2a2c790: madd x9, x23, x10, x9",
+        "2a2c794: mov w10, #0x24",
+        "2a2c798: mov w1, w19",
+        "2a2c79c: mov w2, w20",
+        "2a2c7a0: ldr x9, [x9, #8]",
+        "2a2c7a4: nop ",
+        "2a2c7a8: madd x8, x8, x10, x9",
+        "2a2c7ac: add x4, x8, #4",
+        "2a2c7b0: ldr x8, [x11, #0x348]",
+        "2a2c7b4: blr x8",
+        "2a2c7b8: mov w19, w0",
+        "2a2c7bc: mov w0, w19",
+        "2a2c7c0: ldp x20, x19, [sp, #0x40]",
+        "2a2c7c4: ldp x22, x21, [sp, #0x30]",
+        "2a2c7c8: ldp x30, x23, [sp, #0x20]",
+        "2a2c7cc: add sp, sp, #0x50",
+        "2a2c7d0: ret "
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "skillId": 14210,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 5000,
+        "cachedCalculatedMs": 5000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 4500,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 5000,
+        "cachedCalculatedMs": 4500,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 5000
+        },
+        {
+          "stageId": 15564807,
+          "value": 5000
+        },
+        {
+          "stageId": 15564808,
+          "value": 4500
+        },
+        {
+          "stageId": 15564809,
+          "value": 4500
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 5000,
+        "cachedCalculatedMs": 5000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 4500,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 5000,
+        "cachedCalculatedMs": 4500,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 5000
+        },
+        {
+          "stageId": 15564807,
+          "value": 5000
+        },
+        {
+          "stageId": 15564808,
+          "value": 4500
+        },
+        {
+          "stageId": 15564809,
+          "value": 4500
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 5000,
+        "cachedCalculatedMs": 5000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 5000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 5000,
+        "cachedCalculatedMs": 5000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 5000
+        },
+        {
+          "stageId": 15564807,
+          "value": 5000
+        },
+        {
+          "stageId": 15564808,
+          "value": 5000
+        },
+        {
+          "stageId": 15564809,
+          "value": 5000
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 5000,
+        "cachedCalculatedMs": 5000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 4500,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 5000,
+        "cachedCalculatedMs": 5000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 14210,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 5000,
+        "cachedCalculatedMs": 5000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 4500,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 5000,
+        "cachedCalculatedMs": 4500,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 1,
+          "value1": 4500,
+          "value2": 4500,
+          "skillId": 14210,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "000025000000000007000000000000000000000000000000010000009411000094110000823700000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 5000
+        },
+        {
+          "stageId": 15564807,
+          "value": 5000
+        },
+        {
+          "stageId": 15564808,
+          "value": 4500
+        },
+        {
+          "stageId": 15564809,
+          "value": 4500
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 5000,
+        "cachedCalculatedMs": 5000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 4500,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 5000,
+        "cachedCalculatedMs": 4500,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 1,
+          "value1": 4500,
+          "value2": 4500,
+          "skillId": 14210,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "000025000000000007000000000000000000000000000000010000009411000094110000823700000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 5000
+        },
+        {
+          "stageId": 15564807,
+          "value": 5000
+        },
+        {
+          "stageId": 15564808,
+          "value": 4500
+        },
+        {
+          "stageId": 15564809,
+          "value": 4500
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 5000,
+        "cachedCalculatedMs": 5000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 5000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 5000,
+        "cachedCalculatedMs": 5000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 5000
+        },
+        {
+          "stageId": 15564807,
+          "value": 5000
+        },
+        {
+          "stageId": 15564808,
+          "value": 5000
+        },
+        {
+          "stageId": 15564809,
+          "value": 5000
+        }
+      ]
+    },
+    {
+      "skillId": 14210,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 5000,
+        "cachedCalculatedMs": 5000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 4500,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 5000,
+        "cachedCalculatedMs": 5000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 14220,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 9000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 9000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 10000
+        },
+        {
+          "stageId": 15564807,
+          "value": 10000
+        },
+        {
+          "stageId": 15564808,
+          "value": 9000
+        },
+        {
+          "stageId": 15564809,
+          "value": 9000
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 9000,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 9000,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 10000
+        },
+        {
+          "stageId": 15564807,
+          "value": 10000
+        },
+        {
+          "stageId": 15564808,
+          "value": 9000
+        },
+        {
+          "stageId": 15564809,
+          "value": 9000
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 10000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 10000
+        },
+        {
+          "stageId": 15564807,
+          "value": 10000
+        },
+        {
+          "stageId": 15564808,
+          "value": 10000
+        },
+        {
+          "stageId": 15564809,
+          "value": 10000
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 9000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 14220,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 9000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 9000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 2,
+          "value1": 9000,
+          "value2": 9000,
+          "skillId": 14220,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "0000250000000000070000000000000000000000000000000200000028230000282300008c3700000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 10000
+        },
+        {
+          "stageId": 15564807,
+          "value": 10000
+        },
+        {
+          "stageId": 15564808,
+          "value": 9000
+        },
+        {
+          "stageId": 15564809,
+          "value": 9000
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 9000,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 9000,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 2,
+          "value1": 9000,
+          "value2": 9000,
+          "skillId": 14220,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "0000250000000000070000000000000000000000000000000200000028230000282300008c3700000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 10000
+        },
+        {
+          "stageId": 15564807,
+          "value": 10000
+        },
+        {
+          "stageId": 15564808,
+          "value": 9000
+        },
+        {
+          "stageId": 15564809,
+          "value": 9000
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 10000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 10000
+        },
+        {
+          "stageId": 15564807,
+          "value": 10000
+        },
+        {
+          "stageId": 15564808,
+          "value": 10000
+        },
+        {
+          "stageId": 15564809,
+          "value": 10000
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 9000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 14230,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 25000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 22500,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 22500,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 25000
+        },
+        {
+          "stageId": 15564807,
+          "value": 25000
+        },
+        {
+          "stageId": 15564808,
+          "value": 22500
+        },
+        {
+          "stageId": 15564809,
+          "value": 22500
+        }
+      ]
+    },
+    {
+      "skillId": 14230,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 25000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 22500,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 22500,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 25000
+        },
+        {
+          "stageId": 15564807,
+          "value": 25000
+        },
+        {
+          "stageId": 15564808,
+          "value": 22500
+        },
+        {
+          "stageId": 15564809,
+          "value": 22500
+        }
+      ]
+    },
+    {
+      "skillId": 14230,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 25000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 25000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 25000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 25000
+        },
+        {
+          "stageId": 15564807,
+          "value": 25000
+        },
+        {
+          "stageId": 15564808,
+          "value": 25000
+        },
+        {
+          "stageId": 15564809,
+          "value": 25000
+        }
+      ]
+    },
+    {
+      "skillId": 14230,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 25000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 22500,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 25000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 14230,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 25000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 22500,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 22500,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 3,
+          "value1": 22500,
+          "value2": 22500,
+          "skillId": 14230,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "00002500000000000700000000000000000000000000000003000000e4570000e4570000963700000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 25000
+        },
+        {
+          "stageId": 15564807,
+          "value": 25000
+        },
+        {
+          "stageId": 15564808,
+          "value": 22500
+        },
+        {
+          "stageId": 15564809,
+          "value": 22500
+        }
+      ]
+    },
+    {
+      "skillId": 14230,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 25000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 22500,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 22500,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 3,
+          "value1": 22500,
+          "value2": 22500,
+          "skillId": 14230,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "00002500000000000700000000000000000000000000000003000000e4570000e4570000963700000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 25000
+        },
+        {
+          "stageId": 15564807,
+          "value": 25000
+        },
+        {
+          "stageId": 15564808,
+          "value": 22500
+        },
+        {
+          "stageId": 15564809,
+          "value": 22500
+        }
+      ]
+    },
+    {
+      "skillId": 14230,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 25000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 25000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 25000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 25000
+        },
+        {
+          "stageId": 15564807,
+          "value": 25000
+        },
+        {
+          "stageId": 15564808,
+          "value": 25000
+        },
+        {
+          "stageId": 15564809,
+          "value": 25000
+        }
+      ]
+    },
+    {
+      "skillId": 14230,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 25000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 22500,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 25000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 16610,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 8000,
+        "cachedCalculatedMs": 8000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 7200,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 8000,
+        "cachedCalculatedMs": 7200,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 8000
+        },
+        {
+          "stageId": 15564807,
+          "value": 8000
+        },
+        {
+          "stageId": 15564808,
+          "value": 7200
+        },
+        {
+          "stageId": 15564809,
+          "value": 7200
+        }
+      ]
+    },
+    {
+      "skillId": 16610,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 8000,
+        "cachedCalculatedMs": 8000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 7200,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 8000,
+        "cachedCalculatedMs": 7200,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 8000
+        },
+        {
+          "stageId": 15564807,
+          "value": 8000
+        },
+        {
+          "stageId": 15564808,
+          "value": 7200
+        },
+        {
+          "stageId": 15564809,
+          "value": 7200
+        }
+      ]
+    },
+    {
+      "skillId": 16610,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 8000,
+        "cachedCalculatedMs": 8000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 8000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 8000,
+        "cachedCalculatedMs": 8000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 8000
+        },
+        {
+          "stageId": 15564807,
+          "value": 8000
+        },
+        {
+          "stageId": 15564808,
+          "value": 8000
+        },
+        {
+          "stageId": 15564809,
+          "value": 8000
+        }
+      ]
+    },
+    {
+      "skillId": 16610,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 8000,
+        "cachedCalculatedMs": 8000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 7200,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 8000,
+        "cachedCalculatedMs": 8000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 16610,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 8000,
+        "cachedCalculatedMs": 8000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 7200,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 8000,
+        "cachedCalculatedMs": 7200,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 1,
+          "value1": 7200,
+          "value2": 7200,
+          "skillId": 16610,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "00002500000000000700000000000000000000000000000001000000201c0000201c0000e24000000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 8000
+        },
+        {
+          "stageId": 15564807,
+          "value": 8000
+        },
+        {
+          "stageId": 15564808,
+          "value": 7200
+        },
+        {
+          "stageId": 15564809,
+          "value": 7200
+        }
+      ]
+    },
+    {
+      "skillId": 16610,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 8000,
+        "cachedCalculatedMs": 8000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 7200,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 8000,
+        "cachedCalculatedMs": 7200,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 1,
+          "value1": 7200,
+          "value2": 7200,
+          "skillId": 16610,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "00002500000000000700000000000000000000000000000001000000201c0000201c0000e24000000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 8000
+        },
+        {
+          "stageId": 15564807,
+          "value": 8000
+        },
+        {
+          "stageId": 15564808,
+          "value": 7200
+        },
+        {
+          "stageId": 15564809,
+          "value": 7200
+        }
+      ]
+    },
+    {
+      "skillId": 16610,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 8000,
+        "cachedCalculatedMs": 8000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 8000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 8000,
+        "cachedCalculatedMs": 8000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 8000
+        },
+        {
+          "stageId": 15564807,
+          "value": 8000
+        },
+        {
+          "stageId": 15564808,
+          "value": 8000
+        },
+        {
+          "stageId": 15564809,
+          "value": 8000
+        }
+      ]
+    },
+    {
+      "skillId": 16610,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 8000,
+        "cachedCalculatedMs": 8000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 7200,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 8000,
+        "cachedCalculatedMs": 8000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 16620,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 12000,
+        "cachedCalculatedMs": 12000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 10800,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 12000,
+        "cachedCalculatedMs": 10800,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 12000
+        },
+        {
+          "stageId": 15564807,
+          "value": 12000
+        },
+        {
+          "stageId": 15564808,
+          "value": 10800
+        },
+        {
+          "stageId": 15564809,
+          "value": 10800
+        }
+      ]
+    },
+    {
+      "skillId": 16620,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 12000,
+        "cachedCalculatedMs": 12000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 10800,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 12000,
+        "cachedCalculatedMs": 10800,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 12000
+        },
+        {
+          "stageId": 15564807,
+          "value": 12000
+        },
+        {
+          "stageId": 15564808,
+          "value": 10800
+        },
+        {
+          "stageId": 15564809,
+          "value": 10800
+        }
+      ]
+    },
+    {
+      "skillId": 16620,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 12000,
+        "cachedCalculatedMs": 12000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 12000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 12000,
+        "cachedCalculatedMs": 12000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 12000
+        },
+        {
+          "stageId": 15564807,
+          "value": 12000
+        },
+        {
+          "stageId": 15564808,
+          "value": 12000
+        },
+        {
+          "stageId": 15564809,
+          "value": 12000
+        }
+      ]
+    },
+    {
+      "skillId": 16620,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 12000,
+        "cachedCalculatedMs": 12000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 10800,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 12000,
+        "cachedCalculatedMs": 12000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 16620,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 12000,
+        "cachedCalculatedMs": 12000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 10800,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 12000,
+        "cachedCalculatedMs": 10800,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 2,
+          "value1": 10800,
+          "value2": 10800,
+          "skillId": 16620,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "00002500000000000700000000000000000000000000000002000000302a0000302a0000ec4000000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 12000
+        },
+        {
+          "stageId": 15564807,
+          "value": 12000
+        },
+        {
+          "stageId": 15564808,
+          "value": 10800
+        },
+        {
+          "stageId": 15564809,
+          "value": 10800
+        }
+      ]
+    },
+    {
+      "skillId": 16620,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 12000,
+        "cachedCalculatedMs": 12000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 10800,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 12000,
+        "cachedCalculatedMs": 10800,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 2,
+          "value1": 10800,
+          "value2": 10800,
+          "skillId": 16620,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "00002500000000000700000000000000000000000000000002000000302a0000302a0000ec4000000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 12000
+        },
+        {
+          "stageId": 15564807,
+          "value": 12000
+        },
+        {
+          "stageId": 15564808,
+          "value": 10800
+        },
+        {
+          "stageId": 15564809,
+          "value": 10800
+        }
+      ]
+    },
+    {
+      "skillId": 16620,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 12000,
+        "cachedCalculatedMs": 12000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 12000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 12000,
+        "cachedCalculatedMs": 12000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 12000
+        },
+        {
+          "stageId": 15564807,
+          "value": 12000
+        },
+        {
+          "stageId": 15564808,
+          "value": 12000
+        },
+        {
+          "stageId": 15564809,
+          "value": 12000
+        }
+      ]
+    },
+    {
+      "skillId": 16620,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 12000,
+        "cachedCalculatedMs": 12000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 10800,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 12000,
+        "cachedCalculatedMs": 12000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 16630,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 42000,
+        "cachedCalculatedMs": 42000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 37800,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 42000,
+        "cachedCalculatedMs": 37800,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 42000
+        },
+        {
+          "stageId": 15564807,
+          "value": 42000
+        },
+        {
+          "stageId": 15564808,
+          "value": 37800
+        },
+        {
+          "stageId": 15564809,
+          "value": 37800
+        }
+      ]
+    },
+    {
+      "skillId": 16630,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 42000,
+        "cachedCalculatedMs": 42000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 37800,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 42000,
+        "cachedCalculatedMs": 37800,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 42000
+        },
+        {
+          "stageId": 15564807,
+          "value": 42000
+        },
+        {
+          "stageId": 15564808,
+          "value": 37800
+        },
+        {
+          "stageId": 15564809,
+          "value": 37800
+        }
+      ]
+    },
+    {
+      "skillId": 16630,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 42000,
+        "cachedCalculatedMs": 42000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 42000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 42000,
+        "cachedCalculatedMs": 42000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 42000
+        },
+        {
+          "stageId": 15564807,
+          "value": 42000
+        },
+        {
+          "stageId": 15564808,
+          "value": 42000
+        },
+        {
+          "stageId": 15564809,
+          "value": 42000
+        }
+      ]
+    },
+    {
+      "skillId": 16630,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 42000,
+        "cachedCalculatedMs": 42000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 37800,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 42000,
+        "cachedCalculatedMs": 42000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 16630,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 42000,
+        "cachedCalculatedMs": 42000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 37800,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 42000,
+        "cachedCalculatedMs": 37800,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 3,
+          "value1": 37800,
+          "value2": 37800,
+          "skillId": 16630,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "00002500000000000700000000000000000000000000000003000000a8930000a8930000f64000000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 42000
+        },
+        {
+          "stageId": 15564807,
+          "value": 42000
+        },
+        {
+          "stageId": 15564808,
+          "value": 37800
+        },
+        {
+          "stageId": 15564809,
+          "value": 37800
+        }
+      ]
+    },
+    {
+      "skillId": 16630,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 42000,
+        "cachedCalculatedMs": 42000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 37800,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 42000,
+        "cachedCalculatedMs": 37800,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 3,
+          "value1": 37800,
+          "value2": 37800,
+          "skillId": 16630,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "00002500000000000700000000000000000000000000000003000000a8930000a8930000f64000000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 42000
+        },
+        {
+          "stageId": 15564807,
+          "value": 42000
+        },
+        {
+          "stageId": 15564808,
+          "value": 37800
+        },
+        {
+          "stageId": 15564809,
+          "value": 37800
+        }
+      ]
+    },
+    {
+      "skillId": 16630,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 42000,
+        "cachedCalculatedMs": 42000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 42000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 42000,
+        "cachedCalculatedMs": 42000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 42000
+        },
+        {
+          "stageId": 15564807,
+          "value": 42000
+        },
+        {
+          "stageId": 15564808,
+          "value": 42000
+        },
+        {
+          "stageId": 15564809,
+          "value": 42000
+        }
+      ]
+    },
+    {
+      "skillId": 16630,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 42000,
+        "cachedCalculatedMs": 42000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 37800,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 42000,
+        "cachedCalculatedMs": 42000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 16910,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 9000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 9000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 10000
+        },
+        {
+          "stageId": 15564807,
+          "value": 10000
+        },
+        {
+          "stageId": 15564808,
+          "value": 9000
+        },
+        {
+          "stageId": 15564809,
+          "value": 9000
+        }
+      ]
+    },
+    {
+      "skillId": 16910,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 9000,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 9000,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 10000
+        },
+        {
+          "stageId": 15564807,
+          "value": 10000
+        },
+        {
+          "stageId": 15564808,
+          "value": 9000
+        },
+        {
+          "stageId": 15564809,
+          "value": 9000
+        }
+      ]
+    },
+    {
+      "skillId": 16910,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 10000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 10000
+        },
+        {
+          "stageId": 15564807,
+          "value": 10000
+        },
+        {
+          "stageId": 15564808,
+          "value": 10000
+        },
+        {
+          "stageId": 15564809,
+          "value": 10000
+        }
+      ]
+    },
+    {
+      "skillId": 16910,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 9000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 16910,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 9000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 9000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 1,
+          "value1": 9000,
+          "value2": 9000,
+          "skillId": 16910,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "0000250000000000070000000000000000000000000000000100000028230000282300000e4200000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 10000
+        },
+        {
+          "stageId": 15564807,
+          "value": 10000
+        },
+        {
+          "stageId": 15564808,
+          "value": 9000
+        },
+        {
+          "stageId": 15564809,
+          "value": 9000
+        }
+      ]
+    },
+    {
+      "skillId": 16910,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 9000,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 9000,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 1,
+          "value1": 9000,
+          "value2": 9000,
+          "skillId": 16910,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "0000250000000000070000000000000000000000000000000100000028230000282300000e4200000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 10000
+        },
+        {
+          "stageId": 15564807,
+          "value": 10000
+        },
+        {
+          "stageId": 15564808,
+          "value": 9000
+        },
+        {
+          "stageId": 15564809,
+          "value": 9000
+        }
+      ]
+    },
+    {
+      "skillId": 16910,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 10000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 10000
+        },
+        {
+          "stageId": 15564807,
+          "value": 10000
+        },
+        {
+          "stageId": 15564808,
+          "value": 10000
+        },
+        {
+          "stageId": 15564809,
+          "value": 10000
+        }
+      ]
+    },
+    {
+      "skillId": 16910,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 9000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 10000,
+        "cachedCalculatedMs": 10000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 16920,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 7000,
+        "cachedCalculatedMs": 7000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 6300,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 7000,
+        "cachedCalculatedMs": 6300,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 7000
+        },
+        {
+          "stageId": 15564807,
+          "value": 7000
+        },
+        {
+          "stageId": 15564808,
+          "value": 6300
+        },
+        {
+          "stageId": 15564809,
+          "value": 6300
+        }
+      ]
+    },
+    {
+      "skillId": 16920,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 7000,
+        "cachedCalculatedMs": 7000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 6300,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 7000,
+        "cachedCalculatedMs": 6300,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 7000
+        },
+        {
+          "stageId": 15564807,
+          "value": 7000
+        },
+        {
+          "stageId": 15564808,
+          "value": 6300
+        },
+        {
+          "stageId": 15564809,
+          "value": 6300
+        }
+      ]
+    },
+    {
+      "skillId": 16920,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 7000,
+        "cachedCalculatedMs": 7000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 7000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 7000,
+        "cachedCalculatedMs": 7000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 7000
+        },
+        {
+          "stageId": 15564807,
+          "value": 7000
+        },
+        {
+          "stageId": 15564808,
+          "value": 7000
+        },
+        {
+          "stageId": 15564809,
+          "value": 7000
+        }
+      ]
+    },
+    {
+      "skillId": 16920,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 7000,
+        "cachedCalculatedMs": 7000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 6300,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 7000,
+        "cachedCalculatedMs": 7000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 16920,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 7000,
+        "cachedCalculatedMs": 7000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 6300,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 7000,
+        "cachedCalculatedMs": 6300,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 2,
+          "value1": 6300,
+          "value2": 6300,
+          "skillId": 16920,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "000025000000000007000000000000000000000000000000020000009c1800009c180000184200000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 7000
+        },
+        {
+          "stageId": 15564807,
+          "value": 7000
+        },
+        {
+          "stageId": 15564808,
+          "value": 6300
+        },
+        {
+          "stageId": 15564809,
+          "value": 6300
+        }
+      ]
+    },
+    {
+      "skillId": 16920,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 7000,
+        "cachedCalculatedMs": 7000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 6300,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 7000,
+        "cachedCalculatedMs": 6300,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 2,
+          "value1": 6300,
+          "value2": 6300,
+          "skillId": 16920,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "000025000000000007000000000000000000000000000000020000009c1800009c180000184200000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 7000
+        },
+        {
+          "stageId": 15564807,
+          "value": 7000
+        },
+        {
+          "stageId": 15564808,
+          "value": 6300
+        },
+        {
+          "stageId": 15564809,
+          "value": 6300
+        }
+      ]
+    },
+    {
+      "skillId": 16920,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 7000,
+        "cachedCalculatedMs": 7000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 7000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 7000,
+        "cachedCalculatedMs": 7000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 7000
+        },
+        {
+          "stageId": 15564807,
+          "value": 7000
+        },
+        {
+          "stageId": 15564808,
+          "value": 7000
+        },
+        {
+          "stageId": 15564809,
+          "value": 7000
+        }
+      ]
+    },
+    {
+      "skillId": 16920,
+      "slotIndex": 2,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 7000,
+        "cachedCalculatedMs": 7000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 6300,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 7000,
+        "cachedCalculatedMs": 7000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 16930,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 45000,
+        "cachedCalculatedMs": 45000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 40500,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 45000,
+        "cachedCalculatedMs": 40500,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 45000
+        },
+        {
+          "stageId": 15564807,
+          "value": 45000
+        },
+        {
+          "stageId": 15564808,
+          "value": 40500
+        },
+        {
+          "stageId": 15564809,
+          "value": 40500
+        }
+      ]
+    },
+    {
+      "skillId": 16930,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 45000,
+        "cachedCalculatedMs": 45000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 40500,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 45000,
+        "cachedCalculatedMs": 40500,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 45000
+        },
+        {
+          "stageId": 15564807,
+          "value": 45000
+        },
+        {
+          "stageId": 15564808,
+          "value": 40500
+        },
+        {
+          "stageId": 15564809,
+          "value": 40500
+        }
+      ]
+    },
+    {
+      "skillId": 16930,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 45000,
+        "cachedCalculatedMs": 45000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 45000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 45000,
+        "cachedCalculatedMs": 45000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 45000
+        },
+        {
+          "stageId": 15564807,
+          "value": 45000
+        },
+        {
+          "stageId": 15564808,
+          "value": 45000
+        },
+        {
+          "stageId": 15564809,
+          "value": 45000
+        }
+      ]
+    },
+    {
+      "skillId": 16930,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 45000,
+        "cachedCalculatedMs": 45000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 40500,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 45000,
+        "cachedCalculatedMs": 45000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 16930,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 45000,
+        "cachedCalculatedMs": 45000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 40500,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 45000,
+        "cachedCalculatedMs": 40500,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 3,
+          "value1": 40500,
+          "value2": 40500,
+          "skillId": 16930,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "00002500000000000700000000000000000000000000000003000000349e0000349e0000224200000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 45000
+        },
+        {
+          "stageId": 15564807,
+          "value": 45000
+        },
+        {
+          "stageId": 15564808,
+          "value": 40500
+        },
+        {
+          "stageId": 15564809,
+          "value": 40500
+        }
+      ]
+    },
+    {
+      "skillId": 16930,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 45000,
+        "cachedCalculatedMs": 45000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 40500,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 45000,
+        "cachedCalculatedMs": 40500,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 3,
+          "value1": 40500,
+          "value2": 40500,
+          "skillId": 16930,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "00002500000000000700000000000000000000000000000003000000349e0000349e0000224200000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 45000
+        },
+        {
+          "stageId": 15564807,
+          "value": 45000
+        },
+        {
+          "stageId": 15564808,
+          "value": 40500
+        },
+        {
+          "stageId": 15564809,
+          "value": 40500
+        }
+      ]
+    },
+    {
+      "skillId": 16930,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 45000,
+        "cachedCalculatedMs": 45000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 45000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 45000,
+        "cachedCalculatedMs": 45000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 45000
+        },
+        {
+          "stageId": 15564807,
+          "value": 45000
+        },
+        {
+          "stageId": 15564808,
+          "value": 45000
+        },
+        {
+          "stageId": 15564809,
+          "value": 45000
+        }
+      ]
+    },
+    {
+      "skillId": 16930,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 45000,
+        "cachedCalculatedMs": 45000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 40500,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 45000,
+        "cachedCalculatedMs": 45000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 80115,
+      "slotIndex": 6,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 120000,
+        "cachedCalculatedMs": 120000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 120000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 120000,
+        "cachedCalculatedMs": 120000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 120000
+        },
+        {
+          "stageId": 15564807,
+          "value": 120000
+        },
+        {
+          "stageId": 15564808,
+          "value": 120000
+        },
+        {
+          "stageId": 15564809,
+          "value": 120000
+        }
+      ]
+    },
+    {
+      "skillId": 80115,
+      "slotIndex": 6,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 120000,
+        "cachedCalculatedMs": 120000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 120000,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 120000,
+        "cachedCalculatedMs": 120000,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 120000
+        },
+        {
+          "stageId": 15564807,
+          "value": 120000
+        },
+        {
+          "stageId": 15564808,
+          "value": 120000
+        },
+        {
+          "stageId": 15564809,
+          "value": 120000
+        }
+      ]
+    },
+    {
+      "skillId": 80115,
+      "slotIndex": 6,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 120000,
+        "cachedCalculatedMs": 120000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": false,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 120000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 120000,
+        "cachedCalculatedMs": 120000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 120000
+        },
+        {
+          "stageId": 15564807,
+          "value": 120000
+        },
+        {
+          "stageId": 15564808,
+          "value": 120000
+        },
+        {
+          "stageId": 15564809,
+          "value": 120000
+        }
+      ]
+    },
+    {
+      "skillId": 80115,
+      "slotIndex": 6,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 120000,
+        "cachedCalculatedMs": 120000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": false,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 120000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 120000,
+        "cachedCalculatedMs": 120000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 80115,
+      "slotIndex": 6,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 120000,
+        "cachedCalculatedMs": 120000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 120000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 120000,
+        "cachedCalculatedMs": 120000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 120000
+        },
+        {
+          "stageId": 15564807,
+          "value": 120000
+        },
+        {
+          "stageId": 15564808,
+          "value": 120000
+        },
+        {
+          "stageId": 15564809,
+          "value": 120000
+        }
+      ]
+    },
+    {
+      "skillId": 80115,
+      "slotIndex": 6,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 0,
+        "totalMs": 120000,
+        "cachedCalculatedMs": 120000,
+        "ready": true
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 120000,
+      "after": {
+        "remainingMs": 0,
+        "totalMs": 120000,
+        "cachedCalculatedMs": 120000,
+        "ready": true
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 120000
+        },
+        {
+          "stageId": 15564807,
+          "value": 120000
+        },
+        {
+          "stageId": 15564808,
+          "value": 120000
+        },
+        {
+          "stageId": 15564809,
+          "value": 120000
+        }
+      ]
+    },
+    {
+      "skillId": 80115,
+      "slotIndex": 6,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 120000,
+        "cachedCalculatedMs": 120000,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 120000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 120000,
+        "cachedCalculatedMs": 120000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 120000
+        },
+        {
+          "stageId": 15564807,
+          "value": 120000
+        },
+        {
+          "stageId": 15564808,
+          "value": 120000
+        },
+        {
+          "stageId": 15564809,
+          "value": 120000
+        }
+      ]
+    },
+    {
+      "skillId": 80115,
+      "slotIndex": 6,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 120000,
+        "cachedCalculatedMs": 120000,
+        "ready": false
+      },
+      "extra54": 1000,
+      "notify": true,
+      "cacheDisabled38": true,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 120000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 120000,
+        "cachedCalculatedMs": 120000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 0,
+      "originalDebugQueries": 0,
+      "notifications": [],
+      "stageLogs": []
+    },
+    {
+      "skillId": 14210,
+      "slotIndex": 1,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 77,
+        "totalMs": 99,
+        "cachedCalculatedMs": 1,
+        "ready": false
+      },
+      "extra54": 3000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": false,
+      "preparedNativeCalculatedMs": 5000,
+      "after": {
+        "remainingMs": 77,
+        "totalMs": 99,
+        "cachedCalculatedMs": 5000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 1,
+          "value1": 5000,
+          "value2": 5000,
+          "skillId": 14210,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 0,
+          "ownerHandleValid": false,
+          "bytesHex": "000000000000000000000000000000000000000000000070010000008813000088130000823700000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 5000
+        },
+        {
+          "stageId": 15564807,
+          "value": 5000
+        },
+        {
+          "stageId": 15564808,
+          "value": 5000
+        },
+        {
+          "stageId": 15564809,
+          "value": 5000
+        }
+      ]
+    },
+    {
+      "skillId": 80115,
+      "slotIndex": 6,
+      "rank": 1,
+      "preferred": null,
+      "before": {
+        "remainingMs": 77,
+        "totalMs": 99,
+        "cachedCalculatedMs": 1,
+        "ready": false
+      },
+      "extra54": 3000,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": false,
+      "preparedNativeCalculatedMs": 120000,
+      "after": {
+        "remainingMs": 77,
+        "totalMs": 99,
+        "cachedCalculatedMs": 120000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 6,
+          "value1": 120000,
+          "value2": 120000,
+          "skillId": 80115,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 0,
+          "ownerHandleValid": false,
+          "bytesHex": "00000000000000000000000000000000000000000000007006000000c0d40100c0d40100f33801000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 120000
+        },
+        {
+          "stageId": 15564807,
+          "value": 120000
+        },
+        {
+          "stageId": 15564808,
+          "value": 120000
+        },
+        {
+          "stageId": 15564809,
+          "value": 120000
+        }
+      ]
+    },
+    {
+      "skillId": 14230,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": {
+        "skillId": 14231,
+        "rowBytesHex": "97370000000000000000000000000000000000000000000000000000000000005b50bdb3476e90692fbdbfb3476e906995dde11a1b5e9c3395dde11a1b5e9c338fd90b8aa70d30fe8fd90b8aa70d30fe0000000000000000000000000000000000000200000000000000000000000000000000000000000049f8a0f100607b0e0000000000000000000000000000000049f8a0f100ed460e00000000000000000000000000000000000000000000000000000000000000000000000000000000204e00000000000049f8a0f100d87b0e00000000000000000100000100000000000000000000000000000000c4090000c4090000e02e0000e02e0000e02e0000000000000000000000000000e02e000000000000182e000000320000000000000002020000010000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000001de1fca06c6a919e49f8a0f100737b0e49f8a0f100787b0e0000000000000000dee4fca06c6a919e49f8a0f1007d7b0e49f8a0f100827b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d2000000d200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000c4090000000000000000000000000000000000000000000000000100000000000000000049f8a0f100907b0e49f8a0f100a17b0e49f8a0f100b27b0e49f8a0f100be7b0e49f8a0f100c57b0e49f8a0f100d17b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f1008d460e49f8a0f100bd360e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "rowSha256": "a8a0b8fce5c47d3c82bd93ed3e1dfd1fc25923c57e1cbe13809328c07083abd6",
+        "sourceByteOffset": 372248,
+        "actualInstaller": "0x2fa8500",
+        "baseE0Unchanged": true
+      },
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 19999,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 25000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 25000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 3,
+          "value1": 25000,
+          "value2": 25000,
+          "skillId": 14230,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "00002500000000000700000000000000000000000000000003000000a8610000a8610000963700000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 25000
+        },
+        {
+          "stageId": 15564807,
+          "value": 25000
+        },
+        {
+          "stageId": 15564808,
+          "value": 25000
+        },
+        {
+          "stageId": 15564809,
+          "value": 25000
+        }
+      ]
+    },
+    {
+      "skillId": 14230,
+      "slotIndex": 3,
+      "rank": 1,
+      "preferred": {
+        "skillId": 14231,
+        "rowBytesHex": "97370000000000000000000000000000000000000000000000000000000000005b50bdb3476e90692fbdbfb3476e906995dde11a1b5e9c3395dde11a1b5e9c338fd90b8aa70d30fe8fd90b8aa70d30fe0000000000000000000000000000000000000200000000000000000000000000000000000000000049f8a0f100607b0e0000000000000000000000000000000049f8a0f100ed460e00000000000000000000000000000000000000000000000000000000000000000000000000000000204e00000000000049f8a0f100d87b0e00000000000000000100000100000000000000000000000000000000c4090000c4090000e02e0000e02e0000e02e0000000000000000000000000000e02e000000000000182e000000320000000000000002020000010000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000001de1fca06c6a919e49f8a0f100737b0e49f8a0f100787b0e0000000000000000dee4fca06c6a919e49f8a0f1007d7b0e49f8a0f100827b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d2000000d200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000c4090000000000000000000000000000000000000000000000000100000000000000000049f8a0f100907b0e49f8a0f100a17b0e49f8a0f100b27b0e49f8a0f100be7b0e49f8a0f100c57b0e49f8a0f100d17b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f1008d460e49f8a0f100bd360e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "rowSha256": "a8a0b8fce5c47d3c82bd93ed3e1dfd1fc25923c57e1cbe13809328c07083abd6",
+        "sourceByteOffset": 372248,
+        "actualInstaller": "0x2fa8500",
+        "baseE0Unchanged": true
+      },
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 19999,
+        "ready": false
+      },
+      "extra54": 750,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 23125,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 23125,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 3,
+          "value1": 23125,
+          "value2": 23125,
+          "skillId": 14230,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "00002500000000000700000000000000000000000000000003000000555a0000555a0000963700000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 25000
+        },
+        {
+          "stageId": 15564807,
+          "value": 25000
+        },
+        {
+          "stageId": 15564808,
+          "value": 23125
+        },
+        {
+          "stageId": 15564809,
+          "value": 23125
+        }
+      ]
+    },
+    {
+      "skillId": 14230,
+      "slotIndex": 3,
+      "rank": 2,
+      "preferred": {
+        "skillId": 14231,
+        "rowBytesHex": "97370000000000000000000000000000000000000000000000000000000000005b50bdb3476e90692fbdbfb3476e906995dde11a1b5e9c3395dde11a1b5e9c338fd90b8aa70d30fe8fd90b8aa70d30fe0000000000000000000000000000000000000200000000000000000000000000000000000000000049f8a0f100607b0e0000000000000000000000000000000049f8a0f100ed460e00000000000000000000000000000000000000000000000000000000000000000000000000000000204e00000000000049f8a0f100d87b0e00000000000000000100000100000000000000000000000000000000c4090000c4090000e02e0000e02e0000e02e0000000000000000000000000000e02e000000000000182e000000320000000000000002020000010000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000001de1fca06c6a919e49f8a0f100737b0e49f8a0f100787b0e0000000000000000dee4fca06c6a919e49f8a0f1007d7b0e49f8a0f100827b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d2000000d200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000c4090000000000000000000000000000000000000000000000000100000000000000000049f8a0f100907b0e49f8a0f100a17b0e49f8a0f100b27b0e49f8a0f100be7b0e49f8a0f100c57b0e49f8a0f100d17b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f1008d460e49f8a0f100bd360e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "rowSha256": "a8a0b8fce5c47d3c82bd93ed3e1dfd1fc25923c57e1cbe13809328c07083abd6",
+        "sourceByteOffset": 372248,
+        "actualInstaller": "0x2fa8500",
+        "baseE0Unchanged": true
+      },
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 19999,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 22500,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 22500,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 3,
+          "value1": 22500,
+          "value2": 22500,
+          "skillId": 14230,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "00002500000000000700000000000000000000000000000003000000e4570000e4570000963700000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 25000
+        },
+        {
+          "stageId": 15564807,
+          "value": 22500
+        },
+        {
+          "stageId": 15564808,
+          "value": 22500
+        },
+        {
+          "stageId": 15564809,
+          "value": 22500
+        }
+      ]
+    },
+    {
+      "skillId": 14230,
+      "slotIndex": 3,
+      "rank": 2,
+      "preferred": {
+        "skillId": 14231,
+        "rowBytesHex": "97370000000000000000000000000000000000000000000000000000000000005b50bdb3476e90692fbdbfb3476e906995dde11a1b5e9c3395dde11a1b5e9c338fd90b8aa70d30fe8fd90b8aa70d30fe0000000000000000000000000000000000000200000000000000000000000000000000000000000049f8a0f100607b0e0000000000000000000000000000000049f8a0f100ed460e00000000000000000000000000000000000000000000000000000000000000000000000000000000204e00000000000049f8a0f100d87b0e00000000000000000100000100000000000000000000000000000000c4090000c4090000e02e0000e02e0000e02e0000000000000000000000000000e02e000000000000182e000000320000000000000002020000010000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000001de1fca06c6a919e49f8a0f100737b0e49f8a0f100787b0e0000000000000000dee4fca06c6a919e49f8a0f1007d7b0e49f8a0f100827b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d2000000d200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000c4090000000000000000000000000000000000000000000000000100000000000000000049f8a0f100907b0e49f8a0f100a17b0e49f8a0f100b27b0e49f8a0f100be7b0e49f8a0f100c57b0e49f8a0f100d17b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f1008d460e49f8a0f100bd360e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "rowSha256": "a8a0b8fce5c47d3c82bd93ed3e1dfd1fc25923c57e1cbe13809328c07083abd6",
+        "sourceByteOffset": 372248,
+        "actualInstaller": "0x2fa8500",
+        "baseE0Unchanged": true
+      },
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 19999,
+        "ready": false
+      },
+      "extra54": 750,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 20812,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 20812,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 3,
+          "value1": 20812,
+          "value2": 20812,
+          "skillId": 14230,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "000025000000000007000000000000000000000000000000030000004c5100004c510000963700000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 25000
+        },
+        {
+          "stageId": 15564807,
+          "value": 22500
+        },
+        {
+          "stageId": 15564808,
+          "value": 20812
+        },
+        {
+          "stageId": 15564809,
+          "value": 20812
+        }
+      ]
+    },
+    {
+      "skillId": 14230,
+      "slotIndex": 3,
+      "rank": 3,
+      "preferred": {
+        "skillId": 14231,
+        "rowBytesHex": "97370000000000000000000000000000000000000000000000000000000000005b50bdb3476e90692fbdbfb3476e906995dde11a1b5e9c3395dde11a1b5e9c338fd90b8aa70d30fe8fd90b8aa70d30fe0000000000000000000000000000000000000200000000000000000000000000000000000000000049f8a0f100607b0e0000000000000000000000000000000049f8a0f100ed460e00000000000000000000000000000000000000000000000000000000000000000000000000000000204e00000000000049f8a0f100d87b0e00000000000000000100000100000000000000000000000000000000c4090000c4090000e02e0000e02e0000e02e0000000000000000000000000000e02e000000000000182e000000320000000000000002020000010000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000001de1fca06c6a919e49f8a0f100737b0e49f8a0f100787b0e0000000000000000dee4fca06c6a919e49f8a0f1007d7b0e49f8a0f100827b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d2000000d200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000c4090000000000000000000000000000000000000000000000000100000000000000000049f8a0f100907b0e49f8a0f100a17b0e49f8a0f100b27b0e49f8a0f100be7b0e49f8a0f100c57b0e49f8a0f100d17b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f1008d460e49f8a0f100bd360e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "rowSha256": "a8a0b8fce5c47d3c82bd93ed3e1dfd1fc25923c57e1cbe13809328c07083abd6",
+        "sourceByteOffset": 372248,
+        "actualInstaller": "0x2fa8500",
+        "baseE0Unchanged": true
+      },
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 19999,
+        "ready": false
+      },
+      "extra54": 0,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 20000,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 20000,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 3,
+          "value1": 20000,
+          "value2": 20000,
+          "skillId": 14230,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "00002500000000000700000000000000000000000000000003000000204e0000204e0000963700000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 25000
+        },
+        {
+          "stageId": 15564807,
+          "value": 20000
+        },
+        {
+          "stageId": 15564808,
+          "value": 20000
+        },
+        {
+          "stageId": 15564809,
+          "value": 20000
+        }
+      ]
+    },
+    {
+      "skillId": 14230,
+      "slotIndex": 3,
+      "rank": 3,
+      "preferred": {
+        "skillId": 14231,
+        "rowBytesHex": "97370000000000000000000000000000000000000000000000000000000000005b50bdb3476e90692fbdbfb3476e906995dde11a1b5e9c3395dde11a1b5e9c338fd90b8aa70d30fe8fd90b8aa70d30fe0000000000000000000000000000000000000200000000000000000000000000000000000000000049f8a0f100607b0e0000000000000000000000000000000049f8a0f100ed460e00000000000000000000000000000000000000000000000000000000000000000000000000000000204e00000000000049f8a0f100d87b0e00000000000000000100000100000000000000000000000000000000c4090000c4090000e02e0000e02e0000e02e0000000000000000000000000000e02e000000000000182e000000320000000000000002020000010000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000001de1fca06c6a919e49f8a0f100737b0e49f8a0f100787b0e0000000000000000dee4fca06c6a919e49f8a0f1007d7b0e49f8a0f100827b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d2000000d200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000c4090000000000000000000000000000000000000000000000000100000000000000000049f8a0f100907b0e49f8a0f100a17b0e49f8a0f100b27b0e49f8a0f100be7b0e49f8a0f100c57b0e49f8a0f100d17b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000049f8a0f1008d460e49f8a0f100bd360e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "rowSha256": "a8a0b8fce5c47d3c82bd93ed3e1dfd1fc25923c57e1cbe13809328c07083abd6",
+        "sourceByteOffset": 372248,
+        "actualInstaller": "0x2fa8500",
+        "baseE0Unchanged": true
+      },
+      "before": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 19999,
+        "ready": false
+      },
+      "extra54": 750,
+      "notify": true,
+      "cacheDisabled38": false,
+      "ownerValid": true,
+      "preparedNativeCalculatedMs": 18500,
+      "after": {
+        "remainingMs": 1500,
+        "totalMs": 25000,
+        "cachedCalculatedMs": 18500,
+        "ready": false
+      },
+      "ownerReferenceCountAfter": 2,
+      "nativeCalculations": 1,
+      "originalDebugQueries": 1,
+      "notifications": [
+        {
+          "eventId": 502,
+          "slotIndex": 3,
+          "value1": 18500,
+          "value2": 18500,
+          "skillId": 14230,
+          "flags": [
+            0,
+            1
+          ],
+          "ownerGeneration": 7,
+          "ownerHandleValid": true,
+          "bytesHex": "000025000000000007000000000000000000000000000000030000004448000044480000963700000001"
+        }
+      ],
+      "stageLogs": [
+        {
+          "stageId": 15564805,
+          "value": 25000
+        },
+        {
+          "stageId": 15564807,
+          "value": 20000
+        },
+        {
+          "stageId": 15564808,
+          "value": 18500
+        },
+        {
+          "stageId": 15564809,
+          "value": 18500
+        }
+      ]
+    }
+  ],
+  "emulation": {
+    "engine": "Host Unicorn ARM64",
+    "targetInvocations": 0,
+    "wholeOriginalRefresh": true,
+    "wholeOriginalGetCD": true,
+    "wholeOrdinaryPropertyGetter": true,
+    "calculationOutputStubs": 0,
+    "configIdOutputStubs": 0,
+    "timerStateOutputStubs": 0,
+    "preparation": "Existing exact ordinary GetCD fixture initializes typed carriers and computes once before supplied timer fields; no old publishing code runs.",
+    "endpoints": [
+      "GetCD logging records scalars without mutation",
+      "Native notification502 wrapper runs, then the final subscriber dispatcher only records its exact packet."
+    ],
+    "debug": "Original232de28 runs with declared zero debug feature mask; it is not a supplied return result."
+  },
+  "contract": {
+    "guard": "CD38 nonzero returns before calculation/debug/cache comparison/notification.",
+    "cache": "Otherwise actual GetCD is compared with decoded44. Difference writes only44, encodedROR19. Remaining3c,total40 and Slot35 are preserved.",
+    "notify": "Only changed cache with notify bit0 set emits source event502. Both scalar packet values are the newly written cache, not old/new. Original current-config ID getter supplies rowID.",
+    "preferred": "Actual2fa8500 changes preferred1e0 only. CurrentGetCD2c48418..438 resolves baseE0/e8\u2192row88, so14231 preferred does not replace14230 base cooldown. Six rank/equipment cases prove this by original execution."
+  },
+  "limits": [
+    "Only ordinary nonbasic1/2/3/6 profiles, source current rows and unmodified GetCD/owner fields are composed.",
+    "Notification listeners may have additional effects; these fixtures explicitly exclude subscriber mutation and do not claim UI delivery.",
+    "Cache refresh caller scheduling and property-change registration are separate from this worker.",
+    "Preferred-config installation does not by itself establish full AngelaR replacement/recast/root-stop ordering or active native slot state.",
+    "No Game edits, live process reads, native target invocations, hooks or writes."
+  ]
+}

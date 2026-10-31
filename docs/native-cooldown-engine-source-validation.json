@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "Shared native cooldown state, ordinary producer/Actor order and bounded AngelaR investigation before Game wiring",
+  "generator": {
+    "path": "tools/reference/build_cooldown_engine_source_validation.py",
+    "sha256": "57ee0b503304c52bb45d24a2e1afd95b09c0f8ef82006a969a4a61d1442deea1"
+  },
+  "previousGameSeal": {
+    "path": "public/reference/native-combat/skill-cdr-integration.json",
+    "sha256": "e6f6c639d290f2fe388e7c7af3979b785d29bd357a72145a36a28941bc902c41"
+  },
+  "normalGameUnchanged": {
+    "role": "game",
+    "path": "src/game.ts",
+    "sha256": "c29ca9338110b6a15d6a49855b31a1639317afe49711ea5dcb14898bf22cd9dc"
+  },
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2586,
+      "pass": 2586,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "builds": [
+    "npm run build",
+    "npm run build:pages",
+    "node scripts/verify-pages-build.mjs"
+  ],
+  "proofs": [
+    {
+      "path": "public/reference/native-combat/hero-cooldown-trigger-phases.json",
+      "sha256": "4f9e8170b428cc456a453ead1e2211a1c3739896765ff6298a6d1154ecb39871"
+    },
+    {
+      "path": "public/reference/native-combat/hero-cooldown-tick.json",
+      "sha256": "9c7192aa15b6b72a7a230f67fd1f1d8def33e231a6869e47ff27f2c782e7e8fe"
+    },
+    {
+      "path": "public/reference/native-combat/skill-cd-cache.json",
+      "sha256": "4a78f3ba3664d890a287fddeb836c6752ec2d9df4853e2cb74c31d8f2d3acd78"
+    },
+    {
+      "path": "public/reference/native-combat/skill-cd-property-listeners.json",
+      "sha256": "0cf0370580c218b1720475eaaf2f1f6d1dfe3f7f4ae5b7a639749aae3b5c2ca5"
+    },
+    {
+      "path": "public/reference/native-combat/skill-slot-clock-order.json",
+      "sha256": "305d692f80d0d67295de12699d52a8fd4c5f77b3ca73e85a3884dbf9c9eb7d84"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-cooldown-recovery.json",
+      "sha256": "e631510adf513863448ce94f4fa19060020b5cda6eb04674d6f676b8f174e974"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-charge-receiver.json",
+      "sha256": "3c1527675cd4938e107d19152be20152c9c7355b104a3c466c0020f2538cf64b"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-recast-admission.json",
+      "sha256": "ac8d0b3bda750c0eacb34dcb81e62b2428ef48b18579f0f2e517ade66cf8a3c8"
+    }
+  ],
+  "stagedSources": [
+    {
+      "path": "src/browser-hero-cooldowns.ts",
+      "sha256": "b923064fda8665172328b1ad6d087ab63f1c28e20124505782366448e0d008da"
+    },
+    {
+      "path": "src/native-hero-cooldown-tick.ts",
+      "sha256": "b69a5ffc2e859a7f1da09877527b9f0ff0e3d80fbc6631a59831134ce70693d9"
+    },
+    {
+      "path": "src/native-skill-cd-cache.ts",
+      "sha256": "fdc645cdbccde0fc9bac061d5e69c833c370116976818a5cc83e1bb44ace169e"
+    },
+    {
+      "path": "tests/browser-hero-cooldowns.test.mjs",
+      "sha256": "7503c04c9b161f20b11cd83d314663b8ed1e14356d83a31258743cdfd3bd23f1"
+    },
+    {
+      "path": "tests/native-skill-cd-cache.test.mjs",
+      "sha256": "06404dacd7b915013d015d1bfb2a611031a28e52cdd0118afa01baca157fac7e"
+    },
+    {
+      "path": "tools/extraction/capture_native_event507_observers.py",
+      "sha256": "69502ec26efbc88e80f892b6c1266e0a92b267f278a254b63c33d225335e8bf3"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/verification/cooldown-engine-source-1031/build.log",
+      "sha256": "a40592cb339c8a64ccfa8da347142812da240472de018a6108e8afdca611945c"
+    },
+    {
+      "path": "docs/verification/cooldown-engine-source-1031/collector-help.log",
+      "sha256": "72ebe961e37b1578f3e4d906af02da98a0cf77c0047c4c0f57e986dcc87e48fb"
+    },
+    {
+      "path": "docs/verification/cooldown-engine-source-1031/pages-verifier.json",
+      "sha256": "3a6fee97acb87dafc97b026c9770a5b8bd33497000ebd101695f8f91e1ee9cd4"
+    },
+    {
+      "path": "docs/verification/cooldown-engine-source-1031/pages.log",
+      "sha256": "804dc6f492f4f387ee18512409bcfafba081aaf13f90624cfd88fd61b8601bdd"
+    },
+    {
+      "path": "docs/verification/cooldown-engine-source-1031/tests.log",
+      "sha256": "5071e6479b7cd8410e94767686e52ad4c291e32ede3143024018e62a06a55398"
+    }
+  ],
+  "findings": [
+    "Six ordinary Q/E roots request cooldown on their first positive eligible Action pass.",
+    "Remaining3c,total40,cache44 andSlot35 are separate; owner rates use MULW before signed division.",
+    "Original cache refresh changes44 only under nonmutating listeners; property19 equipment updates reach it synchronously.",
+    "Whole Actor\u2192SkillComponent\u2192Slot execution ticksCD before ChangeSkillUnit; strict-negative expiry starts a fresh cooldown after that tick.",
+    "Preferred14231 alone leaves base14230GetCD unchanged; later accepted execution can promote the preferred configuration.",
+    "AngelaR stop-only, timed recovery and controller abort/recast requests must be joined; configured refresh-button notifications return before FSM transition."
+  ],
+  "limits": [
+    "The new browser component is tested in isolation and not connected to the normal Game at this checkpoint.",
+    "Game remains at the previous CDR implementation; existing remaining arrays and start policies are not newly certified.",
+    "Dynamic event507 observers and complete AngelaR command/root/replacement/notification lifecycle remain under investigation.",
+    "The passive507 collector was syntax/help checked only; no new device observation or empty507 list is claimed.",
+    "Source fixtures remain explicitly prepared; native current slot observation, all notifications and whole skill parity are not claimed."
+  ]
+}

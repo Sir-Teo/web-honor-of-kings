@@ -1,0 +1,2527 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "path": "tools/extraction/build_native_hero_cooldown_trigger_phases.py",
+    "sha256": "dd85f5d191d8cad4c9df54fcf3030babada13b4eeb766a0a920939d2239761b9"
+  },
+  "nativeSource": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/skill-damage-types.json",
+      "sha256": "4a4e17910499a5a649caffa48cb4dff9385d831aa31b7f45e96d406dc587d4fe"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-u1-actual-track-start.json",
+      "sha256": "1c48a012b13777540e7e4fb3afc4996c063d24c0ed28968442ba3392d239ebcc"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-u1-cd-trigger.json",
+      "sha256": "b7c2d863976c0aff17964496970edf5b51ab94fd49fc615155b7cb516534c973"
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-passive-zero-startup.json",
+      "sha256": "a3f2a53a59581a3bf40e85d98a67566eaf8381dfa24550c355bfa81f7418235e"
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s1-lifetime.json",
+      "sha256": "dc082ccea293d6e59800b62b649ebd36cba77a3d4b53d56b39a7126bbca16af8"
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s1.json",
+      "sha256": "2517ece85e512b662a28c97942daa4faed02d65955f023e24d45923a8036dd6e"
+    }
+  ],
+  "fixtureGenerators": [
+    {
+      "path": "tools/extraction/build_native_hou_yi_passive_zero_startup.py",
+      "sha256": "eee8a523fcfbfa4d4c01a0953b3bdc2598fc80e00bc32686d1467b22ee8caba3"
+    },
+    {
+      "path": "tools/extraction/build_native_arthur_u1_cd_trigger.py",
+      "sha256": "517ce47493197df39a5829684e4c8b045f47c462ba9d14c04ebf2e86c4060292"
+    }
+  ],
+  "roots": [
+    {
+      "skillId": 14210,
+      "programKey": "b6dce0f3c45d047d",
+      "sourceSha256": "4b888ff9a45983216ee47173f5b469a3c668f7a99f4ce08d063642c5a4b8d759",
+      "declaredDurationMs": 1066,
+      "cooldownTrack": {
+        "index": 12,
+        "typeHash": "0xf16f957a",
+        "eventClass": "AGE::SkillCDTriggerTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 1231,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 1243,
+                "rawHex": "0000000000"
+              }
+            ]
+          }
+        ]
+      },
+      "reachableCooldownEvents": [
+        {
+          "programKey": "b6dce0f3c45d047d",
+          "logicalPath": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/S1",
+          "track": {
+            "index": 12,
+            "typeHash": "0xf16f957a",
+            "eventClass": "AGE::SkillCDTriggerTick",
+            "enabled": true,
+            "kind": 0,
+            "skinOrAvatarIds": null,
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 1231,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 0,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 1243,
+                    "rawHex": "0000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "path": []
+        }
+      ],
+      "phase": "first-positive-eligible-root-Action-pass",
+      "contextSlot": 1,
+      "runnerFixtures": [
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 0,
+          "events": []
+        },
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 1,
+          "events": [
+            [
+              "enter",
+              1
+            ]
+          ]
+        },
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 16,
+          "events": [
+            [
+              "enter",
+              16
+            ]
+          ]
+        },
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 66,
+          "events": [
+            [
+              "enter",
+              66
+            ]
+          ]
+        }
+      ],
+      "contextFixtures": [
+        {
+          "input": {
+            "contextSlotC8": 1,
+            "contextGenerationValid": true,
+            "slotGenerationValid": true,
+            "slotReady": true
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": [
+            {
+              "cdPointer": "0x204000",
+              "w1": 0,
+              "ratioW2": 0,
+              "elapsedW3": 0,
+              "overrideW4": 0,
+              "specifiedCfgW5": 0
+            }
+          ]
+        },
+        {
+          "input": {
+            "contextSlotC8": 1,
+            "contextGenerationValid": true,
+            "slotGenerationValid": true,
+            "slotReady": false
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": [
+            {
+              "cdPointer": "0x204000",
+              "w1": 0,
+              "ratioW2": 0,
+              "elapsedW3": 0,
+              "overrideW4": 0,
+              "specifiedCfgW5": 0
+            }
+          ]
+        },
+        {
+          "input": {
+            "contextSlotC8": 1,
+            "contextGenerationValid": false,
+            "slotGenerationValid": true,
+            "slotReady": true
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": []
+        },
+        {
+          "input": {
+            "contextSlotC8": 1,
+            "contextGenerationValid": true,
+            "slotGenerationValid": false,
+            "slotReady": true
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": []
+        }
+      ]
+    },
+    {
+      "skillId": 14220,
+      "programKey": "358860a2070bc182",
+      "sourceSha256": "9db7596a56f6ebdfe59bc6ca82f1ff63dfff792f866bf2711a8098c47ad86ff0",
+      "declaredDurationMs": 1000,
+      "cooldownTrack": {
+        "index": 9,
+        "typeHash": "0xf16f957a",
+        "eventClass": "AGE::SkillCDTriggerTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 786,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 798,
+                "rawHex": "0000000000"
+              }
+            ]
+          }
+        ]
+      },
+      "reachableCooldownEvents": [
+        {
+          "programKey": "358860a2070bc182",
+          "logicalPath": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/S2",
+          "track": {
+            "index": 9,
+            "typeHash": "0xf16f957a",
+            "eventClass": "AGE::SkillCDTriggerTick",
+            "enabled": true,
+            "kind": 0,
+            "skinOrAvatarIds": null,
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 786,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 0,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 798,
+                    "rawHex": "0000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "path": []
+        }
+      ],
+      "phase": "first-positive-eligible-root-Action-pass",
+      "contextSlot": 2,
+      "runnerFixtures": [
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 0,
+          "events": []
+        },
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 1,
+          "events": [
+            [
+              "enter",
+              1
+            ]
+          ]
+        },
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 16,
+          "events": [
+            [
+              "enter",
+              16
+            ]
+          ]
+        },
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 66,
+          "events": [
+            [
+              "enter",
+              66
+            ]
+          ]
+        }
+      ],
+      "contextFixtures": [
+        {
+          "input": {
+            "contextSlotC8": 2,
+            "contextGenerationValid": true,
+            "slotGenerationValid": true,
+            "slotReady": true
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": [
+            {
+              "cdPointer": "0x204000",
+              "w1": 0,
+              "ratioW2": 0,
+              "elapsedW3": 0,
+              "overrideW4": 0,
+              "specifiedCfgW5": 0
+            }
+          ]
+        },
+        {
+          "input": {
+            "contextSlotC8": 2,
+            "contextGenerationValid": true,
+            "slotGenerationValid": true,
+            "slotReady": false
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": [
+            {
+              "cdPointer": "0x204000",
+              "w1": 0,
+              "ratioW2": 0,
+              "elapsedW3": 0,
+              "overrideW4": 0,
+              "specifiedCfgW5": 0
+            }
+          ]
+        },
+        {
+          "input": {
+            "contextSlotC8": 2,
+            "contextGenerationValid": false,
+            "slotGenerationValid": true,
+            "slotReady": true
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": []
+        },
+        {
+          "input": {
+            "contextSlotC8": 2,
+            "contextGenerationValid": true,
+            "slotGenerationValid": false,
+            "slotReady": true
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": []
+        }
+      ]
+    },
+    {
+      "skillId": 16610,
+      "programKey": "d543aa2927487ae5",
+      "sourceSha256": "2f123f8bb0cdb4d48650895b6c3ec12e792e87f700567c181f58ce24b2fbbfd5",
+      "declaredDurationMs": 100,
+      "cooldownTrack": {
+        "index": 3,
+        "typeHash": "0xf16f957a",
+        "eventClass": "AGE::SkillCDTriggerTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 371,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 383,
+                "rawHex": "0000000000"
+              }
+            ]
+          }
+        ]
+      },
+      "reachableCooldownEvents": [
+        {
+          "programKey": "d543aa2927487ae5",
+          "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/S1",
+          "track": {
+            "index": 3,
+            "typeHash": "0xf16f957a",
+            "eventClass": "AGE::SkillCDTriggerTick",
+            "enabled": true,
+            "kind": 0,
+            "skinOrAvatarIds": null,
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 371,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 0,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 383,
+                    "rawHex": "0000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "path": []
+        },
+        {
+          "programKey": "028a0b0570c683ff",
+          "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/A4",
+          "track": {
+            "index": 25,
+            "typeHash": "0xf16f957a",
+            "eventClass": "AGE::SkillCDTriggerTick",
+            "enabled": true,
+            "kind": 0,
+            "skinOrAvatarIds": null,
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 2329,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 0,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 2341,
+                    "rawHex": "0000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "path": [
+            {
+              "from": "program:d543aa2927487ae5",
+              "to": "program:028a0b0570c683ff",
+              "kind": "AGEChangeSkillConfiguredTarget",
+              "configuredSkillId": 16603,
+              "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/A4",
+              "proof": {
+                "programKey": "d543aa2927487ae5",
+                "track": 0,
+                "event": 0,
+                "property": "changeSkillID",
+                "sourceByteOffset": 175,
+                "enabled": true,
+                "trackKind": 0,
+                "skinOrAvatarIds": null,
+                "conditions": [],
+                "startMs": 0,
+                "durationMs": 0
+              },
+              "qualification": "NamedAGEfieldrecordsconfiguredreplacement; cancellationandruntimeoverridesremainseparate."
+            }
+          ]
+        },
+        {
+          "programKey": "0700422cf501f8d6",
+          "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/A1",
+          "track": {
+            "index": 14,
+            "typeHash": "0xf16f957a",
+            "eventClass": "AGE::SkillCDTriggerTick",
+            "enabled": true,
+            "kind": 0,
+            "skinOrAvatarIds": null,
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 1169,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 0,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 1181,
+                    "rawHex": "0000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "path": [
+            {
+              "from": "program:d543aa2927487ae5",
+              "to": "program:028a0b0570c683ff",
+              "kind": "AGEChangeSkillConfiguredTarget",
+              "configuredSkillId": 16603,
+              "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/A4",
+              "proof": {
+                "programKey": "d543aa2927487ae5",
+                "track": 0,
+                "event": 0,
+                "property": "changeSkillID",
+                "sourceByteOffset": 175,
+                "enabled": true,
+                "trackKind": 0,
+                "skinOrAvatarIds": null,
+                "conditions": [],
+                "startMs": 0,
+                "durationMs": 0
+              },
+              "qualification": "NamedAGEfieldrecordsconfiguredreplacement; cancellationandruntimeoverridesremainseparate."
+            },
+            {
+              "from": "program:028a0b0570c683ff",
+              "to": "program:0700422cf501f8d6",
+              "kind": "AGEChangeSkillConfiguredTarget",
+              "configuredSkillId": 16600,
+              "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/A1",
+              "proof": {
+                "programKey": "028a0b0570c683ff",
+                "track": 9,
+                "event": 0,
+                "property": "changeSkillID",
+                "sourceByteOffset": 710,
+                "enabled": true,
+                "trackKind": 0,
+                "skinOrAvatarIds": null,
+                "conditions": [],
+                "startMs": 0,
+                "durationMs": 0
+              },
+              "qualification": "NamedAGEfieldrecordsconfiguredreplacement; cancellationandruntimeoverridesremainseparate."
+            }
+          ]
+        },
+        {
+          "programKey": "04b36d74f6c1d041",
+          "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/A2",
+          "track": {
+            "index": 14,
+            "typeHash": "0xf16f957a",
+            "eventClass": "AGE::SkillCDTriggerTick",
+            "enabled": true,
+            "kind": 0,
+            "skinOrAvatarIds": null,
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 1169,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 0,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 1181,
+                    "rawHex": "0000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "path": [
+            {
+              "from": "program:d543aa2927487ae5",
+              "to": "program:028a0b0570c683ff",
+              "kind": "AGEChangeSkillConfiguredTarget",
+              "configuredSkillId": 16603,
+              "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/A4",
+              "proof": {
+                "programKey": "d543aa2927487ae5",
+                "track": 0,
+                "event": 0,
+                "property": "changeSkillID",
+                "sourceByteOffset": 175,
+                "enabled": true,
+                "trackKind": 0,
+                "skinOrAvatarIds": null,
+                "conditions": [],
+                "startMs": 0,
+                "durationMs": 0
+              },
+              "qualification": "NamedAGEfieldrecordsconfiguredreplacement; cancellationandruntimeoverridesremainseparate."
+            },
+            {
+              "from": "program:028a0b0570c683ff",
+              "to": "program:0700422cf501f8d6",
+              "kind": "AGEChangeSkillConfiguredTarget",
+              "configuredSkillId": 16600,
+              "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/A1",
+              "proof": {
+                "programKey": "028a0b0570c683ff",
+                "track": 9,
+                "event": 0,
+                "property": "changeSkillID",
+                "sourceByteOffset": 710,
+                "enabled": true,
+                "trackKind": 0,
+                "skinOrAvatarIds": null,
+                "conditions": [],
+                "startMs": 0,
+                "durationMs": 0
+              },
+              "qualification": "NamedAGEfieldrecordsconfiguredreplacement; cancellationandruntimeoverridesremainseparate."
+            },
+            {
+              "from": "program:0700422cf501f8d6",
+              "to": "program:04b36d74f6c1d041",
+              "kind": "AGEChangeSkillConfiguredTarget",
+              "configuredSkillId": 16601,
+              "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/A2",
+              "proof": {
+                "programKey": "0700422cf501f8d6",
+                "track": 7,
+                "event": 0,
+                "property": "changeSkillID",
+                "sourceByteOffset": 584,
+                "enabled": true,
+                "trackKind": 0,
+                "skinOrAvatarIds": null,
+                "conditions": [],
+                "startMs": 0,
+                "durationMs": 0
+              },
+              "qualification": "NamedAGEfieldrecordsconfiguredreplacement; cancellationandruntimeoverridesremainseparate."
+            }
+          ]
+        }
+      ],
+      "phase": "first-positive-eligible-root-Action-pass",
+      "contextSlot": 1,
+      "runnerFixtures": [
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 0,
+          "events": []
+        },
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 1,
+          "events": [
+            [
+              "enter",
+              1
+            ]
+          ]
+        },
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 16,
+          "events": [
+            [
+              "enter",
+              16
+            ]
+          ]
+        },
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 66,
+          "events": [
+            [
+              "enter",
+              66
+            ]
+          ]
+        }
+      ],
+      "contextFixtures": [
+        {
+          "input": {
+            "contextSlotC8": 1,
+            "contextGenerationValid": true,
+            "slotGenerationValid": true,
+            "slotReady": true
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": [
+            {
+              "cdPointer": "0x204000",
+              "w1": 0,
+              "ratioW2": 0,
+              "elapsedW3": 0,
+              "overrideW4": 0,
+              "specifiedCfgW5": 0
+            }
+          ]
+        },
+        {
+          "input": {
+            "contextSlotC8": 1,
+            "contextGenerationValid": true,
+            "slotGenerationValid": true,
+            "slotReady": false
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": [
+            {
+              "cdPointer": "0x204000",
+              "w1": 0,
+              "ratioW2": 0,
+              "elapsedW3": 0,
+              "overrideW4": 0,
+              "specifiedCfgW5": 0
+            }
+          ]
+        },
+        {
+          "input": {
+            "contextSlotC8": 1,
+            "contextGenerationValid": false,
+            "slotGenerationValid": true,
+            "slotReady": true
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": []
+        },
+        {
+          "input": {
+            "contextSlotC8": 1,
+            "contextGenerationValid": true,
+            "slotGenerationValid": false,
+            "slotReady": true
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": []
+        }
+      ]
+    },
+    {
+      "skillId": 16620,
+      "programKey": "d6c50950a43e303e",
+      "sourceSha256": "5a2edc84bc7e397eac5c2170f7f95d77c306bf995fe1a59cef393286e4ea1f07",
+      "declaredDurationMs": 30,
+      "cooldownTrack": {
+        "index": 0,
+        "typeHash": "0xf16f957a",
+        "eventClass": "AGE::SkillCDTriggerTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 129,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 141,
+                "rawHex": "0000000000"
+              }
+            ]
+          }
+        ]
+      },
+      "reachableCooldownEvents": [
+        {
+          "programKey": "d6c50950a43e303e",
+          "logicalPath": "Prefab_Characters/Prefab_Hero/166_YaSeWang/skill/S2",
+          "track": {
+            "index": 0,
+            "typeHash": "0xf16f957a",
+            "eventClass": "AGE::SkillCDTriggerTick",
+            "enabled": true,
+            "kind": 0,
+            "skinOrAvatarIds": null,
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 129,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 0,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 141,
+                    "rawHex": "0000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "path": []
+        }
+      ],
+      "phase": "first-positive-eligible-root-Action-pass",
+      "contextSlot": 2,
+      "runnerFixtures": [
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 0,
+          "events": []
+        },
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 1,
+          "events": [
+            [
+              "enter",
+              1
+            ]
+          ]
+        },
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 16,
+          "events": [
+            [
+              "enter",
+              16
+            ]
+          ]
+        },
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 66,
+          "events": [
+            [
+              "enter",
+              66
+            ]
+          ]
+        }
+      ],
+      "contextFixtures": [
+        {
+          "input": {
+            "contextSlotC8": 2,
+            "contextGenerationValid": true,
+            "slotGenerationValid": true,
+            "slotReady": true
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": [
+            {
+              "cdPointer": "0x204000",
+              "w1": 0,
+              "ratioW2": 0,
+              "elapsedW3": 0,
+              "overrideW4": 0,
+              "specifiedCfgW5": 0
+            }
+          ]
+        },
+        {
+          "input": {
+            "contextSlotC8": 2,
+            "contextGenerationValid": true,
+            "slotGenerationValid": true,
+            "slotReady": false
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": [
+            {
+              "cdPointer": "0x204000",
+              "w1": 0,
+              "ratioW2": 0,
+              "elapsedW3": 0,
+              "overrideW4": 0,
+              "specifiedCfgW5": 0
+            }
+          ]
+        },
+        {
+          "input": {
+            "contextSlotC8": 2,
+            "contextGenerationValid": false,
+            "slotGenerationValid": true,
+            "slotReady": true
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": []
+        },
+        {
+          "input": {
+            "contextSlotC8": 2,
+            "contextGenerationValid": true,
+            "slotGenerationValid": false,
+            "slotReady": true
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": []
+        }
+      ]
+    },
+    {
+      "skillId": 16910,
+      "programKey": "492bc9a83b49dab5",
+      "sourceSha256": "19165d052adacc6c49fb40c45e9d790a7fef7d87fd2f0e76f37f3a02580392d0",
+      "declaredDurationMs": 30,
+      "cooldownTrack": {
+        "index": 0,
+        "typeHash": "0xf16f957a",
+        "eventClass": "AGE::SkillCDTriggerTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 145,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 157,
+                "rawHex": "0000000000"
+              }
+            ]
+          }
+        ]
+      },
+      "reachableCooldownEvents": [
+        {
+          "programKey": "492bc9a83b49dab5",
+          "logicalPath": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/S1",
+          "track": {
+            "index": 0,
+            "typeHash": "0xf16f957a",
+            "eventClass": "AGE::SkillCDTriggerTick",
+            "enabled": true,
+            "kind": 0,
+            "skinOrAvatarIds": null,
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 145,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 0,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 157,
+                    "rawHex": "0000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "path": []
+        },
+        {
+          "programKey": "9e47788b8cff92f7",
+          "logicalPath": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/A4",
+          "track": {
+            "index": 8,
+            "typeHash": "0xf16f957a",
+            "eventClass": "AGE::SkillCDTriggerTick",
+            "enabled": true,
+            "kind": 0,
+            "skinOrAvatarIds": null,
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 653,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 0,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 665,
+                    "rawHex": "0000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "path": [
+            {
+              "from": "program:492bc9a83b49dab5",
+              "to": "combine:169100",
+              "kind": "HitCombine",
+              "eventClass": "AGE::HitTriggerTick",
+              "proof": {
+                "programKey": "492bc9a83b49dab5",
+                "track": 2,
+                "event": 0,
+                "property": "SelfSkillCombineID_1",
+                "sourceByteOffset": 296,
+                "enabled": true,
+                "trackKind": 0,
+                "skinOrAvatarIds": null,
+                "conditions": [],
+                "startMs": 0,
+                "durationMs": 0
+              }
+            },
+            {
+              "from": "combine:169100",
+              "to": "program:9e47788b8cff92f7",
+              "kind": "ChangeSkill55ConfiguredTarget",
+              "functionIndex": 0,
+              "functionType": 55,
+              "parameters": [
+                0,
+                16903,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "configuredSkillId": 16903,
+              "logicalPath": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/A4",
+              "qualification": "Handlerreadsparam1 intoreplacementpayload; nativecontextcanremapskillID. Configuredtargetdoesnotresolveeveryactoroverride."
+            }
+          ]
+        }
+      ],
+      "phase": "first-positive-eligible-root-Action-pass",
+      "contextSlot": 1,
+      "runnerFixtures": [
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 0,
+          "events": []
+        },
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 1,
+          "events": [
+            [
+              "enter",
+              1
+            ]
+          ]
+        },
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 16,
+          "events": [
+            [
+              "enter",
+              16
+            ]
+          ]
+        },
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 66,
+          "events": [
+            [
+              "enter",
+              66
+            ]
+          ]
+        }
+      ],
+      "contextFixtures": [
+        {
+          "input": {
+            "contextSlotC8": 1,
+            "contextGenerationValid": true,
+            "slotGenerationValid": true,
+            "slotReady": true
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": [
+            {
+              "cdPointer": "0x204000",
+              "w1": 0,
+              "ratioW2": 0,
+              "elapsedW3": 0,
+              "overrideW4": 0,
+              "specifiedCfgW5": 0
+            }
+          ]
+        },
+        {
+          "input": {
+            "contextSlotC8": 1,
+            "contextGenerationValid": true,
+            "slotGenerationValid": true,
+            "slotReady": false
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": [
+            {
+              "cdPointer": "0x204000",
+              "w1": 0,
+              "ratioW2": 0,
+              "elapsedW3": 0,
+              "overrideW4": 0,
+              "specifiedCfgW5": 0
+            }
+          ]
+        },
+        {
+          "input": {
+            "contextSlotC8": 1,
+            "contextGenerationValid": false,
+            "slotGenerationValid": true,
+            "slotReady": true
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": []
+        },
+        {
+          "input": {
+            "contextSlotC8": 1,
+            "contextGenerationValid": true,
+            "slotGenerationValid": false,
+            "slotReady": true
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": []
+        }
+      ]
+    },
+    {
+      "skillId": 16920,
+      "programKey": "4aad28cfd883b183",
+      "sourceSha256": "f0bf325fde6c020a7e749ec2073ebc51feb1eb268c9e39219e9bbfe012e9251e",
+      "declaredDurationMs": 1500,
+      "cooldownTrack": {
+        "index": 12,
+        "typeHash": "0xf16f957a",
+        "eventClass": "AGE::SkillCDTriggerTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 1025,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 1037,
+                "rawHex": "0000000000"
+              }
+            ]
+          }
+        ]
+      },
+      "reachableCooldownEvents": [
+        {
+          "programKey": "4aad28cfd883b183",
+          "logicalPath": "Prefab_Characters/Prefab_Hero/169_HouYi/skill/S2",
+          "track": {
+            "index": 12,
+            "typeHash": "0xf16f957a",
+            "eventClass": "AGE::SkillCDTriggerTick",
+            "enabled": true,
+            "kind": 0,
+            "skinOrAvatarIds": null,
+            "conditions": [],
+            "flags": 0,
+            "eventFlags9": 0,
+            "eventFlagsAB": 0,
+            "events": [
+              {
+                "index": 0,
+                "sourceByteOffset": 1025,
+                "startMs": 0,
+                "durationMs": 0,
+                "properties": [
+                  {
+                    "name": "targetId",
+                    "value": 0,
+                    "propertyIndex": 0,
+                    "nativeType": "int32",
+                    "nativeFieldOffset": 72,
+                    "sourceByteOffset": 1037,
+                    "rawHex": "0000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "path": []
+        }
+      ],
+      "phase": "first-positive-eligible-root-Action-pass",
+      "contextSlot": 2,
+      "runnerFixtures": [
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 0,
+          "events": []
+        },
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 1,
+          "events": [
+            [
+              "enter",
+              1
+            ]
+          ]
+        },
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 16,
+          "events": [
+            [
+              "enter",
+              16
+            ]
+          ]
+        },
+        {
+          "eventFamily": "Tick",
+          "startMs": 0,
+          "freshPreviousTrackTimeMs": 0,
+          "currentMs": 66,
+          "events": [
+            [
+              "enter",
+              66
+            ]
+          ]
+        }
+      ],
+      "contextFixtures": [
+        {
+          "input": {
+            "contextSlotC8": 2,
+            "contextGenerationValid": true,
+            "slotGenerationValid": true,
+            "slotReady": true
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": [
+            {
+              "cdPointer": "0x204000",
+              "w1": 0,
+              "ratioW2": 0,
+              "elapsedW3": 0,
+              "overrideW4": 0,
+              "specifiedCfgW5": 0
+            }
+          ]
+        },
+        {
+          "input": {
+            "contextSlotC8": 2,
+            "contextGenerationValid": true,
+            "slotGenerationValid": true,
+            "slotReady": false
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": [
+            {
+              "cdPointer": "0x204000",
+              "w1": 0,
+              "ratioW2": 0,
+              "elapsedW3": 0,
+              "overrideW4": 0,
+              "specifiedCfgW5": 0
+            }
+          ]
+        },
+        {
+          "input": {
+            "contextSlotC8": 2,
+            "contextGenerationValid": false,
+            "slotGenerationValid": true,
+            "slotReady": true
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": []
+        },
+        {
+          "input": {
+            "contextSlotC8": 2,
+            "contextGenerationValid": true,
+            "slotGenerationValid": false,
+            "slotReady": true
+          },
+          "templateDefaultsHex": "ffffffff000000000000000000000000000000000000000000000000000000",
+          "requests": []
+        }
+      ]
+    }
+  ],
+  "angelaRExcluded": {
+    "root": "f095c06a024f39f9",
+    "cooldownTracks": [
+      {
+        "index": 37,
+        "typeHash": "0xf16f957a",
+        "eventClass": "AGE::SkillCDTriggerTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 1,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 4007,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 4019,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "useSlotType",
+                "value": true,
+                "propertyIndex": 1,
+                "nativeType": "bool",
+                "nativeFieldOffset": 96,
+                "sourceByteOffset": 4029,
+                "rawHex": "0001"
+              },
+              {
+                "name": "slotType",
+                "value": 3,
+                "propertyIndex": 2,
+                "nativeType": "int32",
+                "nativeFieldOffset": 76,
+                "sourceByteOffset": 4036,
+                "rawHex": "0003000000"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "changeSkillTracks": [
+      {
+        "index": 14,
+        "typeHash": "0xb693893c",
+        "eventClass": "AGE::ChangeSkillTriggerTick",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 1131,
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "value": 0,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 72,
+                "sourceByteOffset": 1143,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "slotType",
+                "value": 3,
+                "propertyIndex": 2,
+                "nativeType": "int32",
+                "nativeFieldOffset": 76,
+                "sourceByteOffset": 1153,
+                "rawHex": "0003000000"
+              },
+              {
+                "name": "effectTime",
+                "value": 3300,
+                "propertyIndex": 3,
+                "nativeType": "int32",
+                "nativeFieldOffset": 80,
+                "sourceByteOffset": 1163,
+                "rawHex": "00e40c0000"
+              },
+              {
+                "name": "changeSkillID",
+                "value": 14231,
+                "propertyIndex": 4,
+                "nativeType": "int32",
+                "nativeFieldOffset": 84,
+                "sourceByteOffset": 1173,
+                "rawHex": "0097370000"
+              },
+              {
+                "name": "recoverSkillID",
+                "value": 14230,
+                "propertyIndex": 19,
+                "nativeType": "int32",
+                "nativeFieldOffset": 144,
+                "sourceByteOffset": 1183,
+                "rawHex": "0096370000"
+              },
+              {
+                "name": "bAbort",
+                "value": true,
+                "propertyIndex": 28,
+                "nativeType": "bool",
+                "nativeFieldOffset": 177,
+                "sourceByteOffset": 1193,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "recastProgram": {
+      "key": "616fe78993627dd2",
+      "logicalPath": "Prefab_Characters/Prefab_Hero/142_CaiWenJi/skill/U11",
+      "canonicalRawPath": "/rawassets/shared/prefab_characters/prefab_hero/142_caiwenji/skill/u11.bytes",
+      "sourceSha256": "114767f9eb356bb43d49e9c415ddcad67f4e0a7d48cc331f4ff32c71e3fd160f",
+      "bytes": 232,
+      "declaredDurationMs": 200,
+      "flags": 0,
+      "tracks": [
+        {
+          "index": 0,
+          "typeHash": "0xf16f957a",
+          "eventClass": "AGE::SkillCDTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "skinOrAvatarIds": null,
+          "conditions": [],
+          "flags": 0,
+          "eventFlags9": 0,
+          "eventFlagsAB": 0,
+          "events": [
+            {
+              "index": 0,
+              "sourceByteOffset": 128,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "name": "targetId",
+                  "value": 0,
+                  "propertyIndex": 0,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 72,
+                  "sourceByteOffset": 140,
+                  "rawHex": "0000000000"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "typeHash": "0xb693893c",
+          "eventClass": "AGE::ChangeSkillTriggerTick",
+          "enabled": true,
+          "kind": 0,
+          "skinOrAvatarIds": null,
+          "conditions": [],
+          "flags": 0,
+          "eventFlags9": 0,
+          "eventFlagsAB": 0,
+          "events": [
+            {
+              "index": 0,
+              "sourceByteOffset": 176,
+              "startMs": 0,
+              "durationMs": 0,
+              "properties": [
+                {
+                  "name": "targetId",
+                  "value": 0,
+                  "propertyIndex": 0,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 72,
+                  "sourceByteOffset": 188,
+                  "rawHex": "0000000000"
+                },
+                {
+                  "name": "slotType",
+                  "value": 3,
+                  "propertyIndex": 2,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 76,
+                  "sourceByteOffset": 198,
+                  "rawHex": "0003000000"
+                },
+                {
+                  "name": "changeSkillID",
+                  "value": 14230,
+                  "propertyIndex": 4,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 84,
+                  "sourceByteOffset": 208,
+                  "rawHex": "0096370000"
+                },
+                {
+                  "name": "recoverSkillID",
+                  "value": 14230,
+                  "propertyIndex": 19,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 144,
+                  "sourceByteOffset": 218,
+                  "rawHex": "0096370000"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "code": [
+    {
+      "rva": "0x2d25e6c",
+      "bytesHex": "ff4301d1fe1300f9f65703a9f44f04a91f4801b9f30300aa08ac41b9280300340805088bf4031faa15f17dd356ed00d00400001494620091bf0214eb2002005468ca40f9006974f8080840f909a5413929ffff3509a14139e9feff3509a94139a9feff35081140791f39007241feff5461da4839c82247f900013fd6eeffff17",
+      "sha256": "bb181f6fab7a4ec1f5556ca7edd5411735e4be06c23ada38d8d1e02d7a0778e9",
+      "instructions": [
+        "2d25e6c: sub sp, sp, #0x50",
+        "2d25e70: str x30, [sp, #0x20]",
+        "2d25e74: stp x22, x21, [sp, #0x30]",
+        "2d25e78: stp x20, x19, [sp, #0x40]",
+        "2d25e7c: str wzr, [x0, #0x148]",
+        "2d25e80: mov x19, x0",
+        "2d25e84: ldr w8, [x0, #0x1ac]",
+        "2d25e88: cbz w8, #0x2d25eec",
+        "2d25e8c: add x8, x8, x8, lsl #1",
+        "2d25e90: mov x20, xzr",
+        "2d25e94: lsl x21, x8, #3",
+        "2d25e98: adrp x22, #0x4acf000",
+        "2d25e9c: b #0x2d25eac",
+        "2d25ea0: add x20, x20, #0x18",
+        "2d25ea4: cmp x21, x20",
+        "2d25ea8: b.eq #0x2d25eec",
+        "2d25eac: ldr x8, [x19, #0x190]",
+        "2d25eb0: ldr x0, [x8, x20]",
+        "2d25eb4: ldr x8, [x0, #0x10]",
+        "2d25eb8: ldrb w9, [x8, #0x69]",
+        "2d25ebc: cbnz w9, #0x2d25ea0",
+        "2d25ec0: ldrb w9, [x8, #0x68]",
+        "2d25ec4: cbnz w9, #0x2d25ea0",
+        "2d25ec8: ldrb w9, [x8, #0x6a]",
+        "2d25ecc: cbnz w9, #0x2d25ea0",
+        "2d25ed0: ldrh w8, [x8, #8]",
+        "2d25ed4: tst w8, #0x7fff",
+        "2d25ed8: b.ne #0x2d25ea0",
+        "2d25edc: ldrb w1, [x19, #0x236]",
+        "2d25ee0: ldr x8, [x22, #0xe40]",
+        "2d25ee4: blr x8",
+        "2d25ee8: b #0x2d25ea0"
+      ]
+    },
+    {
+      "rva": "0x2d1f39c",
+      "bytesHex": "ff8301d1fe1300f9f85f03a9f65704a9f44f05a9081840b9f303012af50300aa16700091097d1e5369000035e80316aa02000014c80240f9080140f9083140b91f01136bcc190054f40315aa970e45f888025cf8ea0e40f90bad41394a0940f958a941396b0f003449000034d60240f9c00240f9a96e40b90a3040b95f01136b6a0000543f010a6bcd000054eb2241b97f010a6b4c0600547f01136b0c0600547804003408b1413928040034c8e900b00900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00317aa2200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9080040f9e10314aa085940f900013fd648f500d0a0d20091e10316aa08a544f900013fd6c00240f9a96e40b90a3040b9083440b908010a0b1f01136b2a0e00543f01086bec0d005448f500d0b7d20091e00317aae10316aa08dd44f900013fd61f040031e00c005498040034a80a40f908b1413928040034c8e900b0b82a40f90900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00318aa4200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9e10314aa080040f9086140f900013fd648f500d0e00317aae10316aa08b544f900013fd63600001449000034d60240f9c00240f9093040b93f01136b8a000054aa6e40b95f01096bcd000054ea2241b95f01096b8c0500545f01136b4c0500547804003408b1413928040034c8e900b00900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00317aa6200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9080040f9e10314aa085940f900013fd628008052a8f20139a83640b9093900123f05007121020054a98e43f8087d1e531f010071a802899a000140f9083040b91f01136b8d000054890240f9292141b93301130b090040f96202084be10314aa286940f900013fd6f44f45a9f65744a9f85f43a9fe1340f9ff830191c0035fd6",
+      "sha256": "b89e0617b8319f8104c7f90c77be7af582c997cfa6dfb792ea5b60604fcbdbc0",
+      "instructions": [
+        "2d1f39c: sub sp, sp, #0x60",
+        "2d1f3a0: str x30, [sp, #0x20]",
+        "2d1f3a4: stp x24, x23, [sp, #0x30]",
+        "2d1f3a8: stp x22, x21, [sp, #0x40]",
+        "2d1f3ac: stp x20, x19, [sp, #0x50]",
+        "2d1f3b0: ldr w8, [x0, #0x18]",
+        "2d1f3b4: mov w19, w1",
+        "2d1f3b8: mov x21, x0",
+        "2d1f3bc: add x22, x0, #0x1c",
+        "2d1f3c0: lsr w9, w8, #0x1e",
+        "2d1f3c4: cbnz w9, #0x2d1f3d0",
+        "2d1f3c8: mov x8, x22",
+        "2d1f3cc: b #0x2d1f3d4",
+        "2d1f3d0: ldr x8, [x22]",
+        "2d1f3d4: ldr x8, [x8]",
+        "2d1f3d8: ldr w8, [x8, #0x30]",
+        "2d1f3dc: cmp w8, w19",
+        "2d1f3e0: b.gt #0x2d1f718",
+        "2d1f3e4: mov x20, x21",
+        "2d1f3e8: ldr x23, [x20, #0x50]!",
+        "2d1f3ec: ldur x8, [x20, #-0x40]",
+        "2d1f3f0: ldr x10, [x23, #0x18]",
+        "2d1f3f4: ldrb w11, [x8, #0x6b]",
+        "2d1f3f8: ldr x10, [x10, #0x10]",
+        "2d1f3fc: ldrb w24, [x10, #0x6a]",
+        "2d1f400: cbz w11, #0x2d1f5ec",
+        "2d1f404: cbz w9, #0x2d1f40c",
+        "2d1f408: ldr x22, [x22]",
+        "2d1f40c: ldr x0, [x22]",
+        "2d1f410: ldr w9, [x21, #0x6c]",
+        "2d1f414: ldr w10, [x0, #0x30]",
+        "2d1f418: cmp w10, w19",
+        "2d1f41c: b.ge #0x2d1f428",
+        "2d1f420: cmp w9, w10",
+        "2d1f424: b.le #0x2d1f43c",
+        "2d1f428: ldr w11, [x23, #0x120]",
+        "2d1f42c: cmp w11, w10",
+        "2d1f430: b.gt #0x2d1f4f8",
+        "2d1f434: cmp w11, w19",
+        "2d1f438: b.gt #0x2d1f4f8",
+        "2d1f43c: cbz w24, #0x2d1f4c8",
+        "2d1f440: ldrb w8, [x8, #0x6c]",
+        "2d1f444: cbz w8, #0x2d1f4c8",
+        "2d1f448: adrp x8, #0x4a58000",
+        "2d1f44c: mov x9, #0x7000000000000000",
+        "2d1f450: stp xzr, xzr, [sp, #8]",
+        "2d1f454: ldr x8, [x8, #0x680]",
+        "2d1f458: str x9, [sp, #0x18]",
+        "2d1f45c: add x0, sp, #8",
+        "2d1f460: mov x1, x21",
+        "2d1f464: blr x8",
+        "2d1f468: ldp w8, w10, [x21, #8]",
+        "2d1f46c: adrp x9, #0x4ad0000",
+        "2d1f470: add w8, w8, #1",
+        "2d1f474: ldr x9, [x9, #0x4d0]",
+        "2d1f478: str w10, [sp, #0x10]",
+        "2d1f47c: str w8, [x21, #8]",
+        "2d1f480: add x1, sp, #8",
+        "2d1f484: mov x0, x23",
+        "2d1f488: mov w2, #1",
+        "2d1f48c: blr x9",
+        "2d1f490: ldr x0, [sp, #8]",
+        "2d1f494: cbz x0, #0x2d1f4c4",
+        "2d1f498: ldr w8, [x0, #0xc]",
+        "2d1f49c: ldr w9, [sp, #0x10]",
+        "2d1f4a0: cmp w8, w9",
+        "2d1f4a4: b.ne #0x2d1f4c4",
+        "2d1f4a8: ldr w8, [x0, #8]",
+        "2d1f4ac: subs w8, w8, #1",
+        "2d1f4b0: str w8, [x0, #8]",
+        "2d1f4b4: b.ne #0x2d1f4c4",
+        "2d1f4b8: ldr x8, [x0]",
+        "2d1f4bc: ldr x8, [x8, #0x10]",
+        "2d1f4c0: blr x8",
+        "2d1f4c4: ldr x0, [x22]",
+        "2d1f4c8: ldr x8, [x0]",
+        "2d1f4cc: mov x1, x20",
+        "2d1f4d0: ldr x8, [x8, #0xb0]",
+        "2d1f4d4: blr x8",
+        "2d1f4d8: adrp x8, #0x4bc9000",
+        "2d1f4dc: add x0, x21, #0x34",
+        "2d1f4e0: mov x1, x22",
+        "2d1f4e4: ldr x8, [x8, #0x948]",
+        "2d1f4e8: blr x8",
+        "2d1f4ec: ldr x0, [x22]",
+        "2d1f4f0: ldr w9, [x21, #0x6c]",
+        "2d1f4f4: ldr w10, [x0, #0x30]",
+        "2d1f4f8: ldr w8, [x0, #0x34]",
+        "2d1f4fc: add w8, w8, w10",
+        "2d1f500: cmp w8, w19",
+        "2d1f504: b.ge #0x2d1f6c8",
+        "2d1f508: cmp w9, w8",
+        "2d1f50c: b.gt #0x2d1f6c8",
+        "2d1f510: adrp x8, #0x4bc9000",
+        "2d1f514: add x23, x21, #0x34",
+        "2d1f518: mov x0, x23",
+        "2d1f51c: mov x1, x22",
+        "2d1f520: ldr x8, [x8, #0x9b8]",
+        "2d1f524: blr x8",
+        "2d1f528: cmn w0, #1",
+        "2d1f52c: b.eq #0x2d1f6c8",
+        "2d1f530: cbz w24, #0x2d1f5c0",
+        "2d1f534: ldr x8, [x21, #0x10]",
+        "2d1f538: ldrb w8, [x8, #0x6c]",
+        "2d1f53c: cbz w8, #0x2d1f5c0",
+        "2d1f540: adrp x8, #0x4a58000",
+        "2d1f544: ldr x24, [x21, #0x50]",
+        "2d1f548: mov x9, #0x7000000000000000",
+        "2d1f54c: stp xzr, xzr, [sp, #8]",
+        "2d1f550: ldr x8, [x8, #0x680]",
+        "2d1f554: str x9, [sp, #0x18]",
+        "2d1f558: add x0, sp, #8",
+        "2d1f55c: mov x1, x21",
+        "2d1f560: blr x8",
+        "2d1f564: ldp w8, w10, [x21, #8]",
+        "2d1f568: adrp x9, #0x4ad0000",
+        "2d1f56c: add w8, w8, #1",
+        "2d1f570: ldr x9, [x9, #0x4d0]",
+        "2d1f574: str w10, [sp, #0x10]",
+        "2d1f578: str w8, [x21, #8]",
+        "2d1f57c: add x1, sp, #8",
+        "2d1f580: mov x0, x24",
+        "2d1f584: mov w2, #2",
+        "2d1f588: blr x9",
+        "2d1f58c: ldr x0, [sp, #8]",
+        "2d1f590: cbz x0, #0x2d1f5c0",
+        "2d1f594: ldr w8, [x0, #0xc]",
+        "2d1f598: ldr w9, [sp, #0x10]",
+        "2d1f59c: cmp w8, w9",
+        "2d1f5a0: b.ne #0x2d1f5c0",
+        "2d1f5a4: ldr w8, [x0, #8]",
+        "2d1f5a8: subs w8, w8, #1",
+        "2d1f5ac: str w8, [x0, #8]",
+        "2d1f5b0: b.ne #0x2d1f5c0",
+        "2d1f5b4: ldr x8, [x0]",
+        "2d1f5b8: ldr x8, [x8, #0x10]",
+        "2d1f5bc: blr x8",
+        "2d1f5c0: ldr x0, [x22]",
+        "2d1f5c4: mov x1, x20",
+        "2d1f5c8: ldr x8, [x0]",
+        "2d1f5cc: ldr x8, [x8, #0xc0]",
+        "2d1f5d0: blr x8",
+        "2d1f5d4: adrp x8, #0x4bc9000",
+        "2d1f5d8: mov x0, x23",
+        "2d1f5dc: mov x1, x22",
+        "2d1f5e0: ldr x8, [x8, #0x968]",
+        "2d1f5e4: blr x8",
+        "2d1f5e8: b #0x2d1f6c0",
+        "2d1f5ec: cbz w9, #0x2d1f5f4",
+        "2d1f5f0: ldr x22, [x22]",
+        "2d1f5f4: ldr x0, [x22]",
+        "2d1f5f8: ldr w9, [x0, #0x30]",
+        "2d1f5fc: cmp w9, w19",
+        "2d1f600: b.ge #0x2d1f610",
+        "2d1f604: ldr w10, [x21, #0x6c]",
+        "2d1f608: cmp w10, w9",
+        "2d1f60c: b.le #0x2d1f624",
+        "2d1f610: ldr w10, [x23, #0x120]",
+        "2d1f614: cmp w10, w9",
+        "2d1f618: b.gt #0x2d1f6c8",
+        "2d1f61c: cmp w10, w19",
+        "2d1f620: b.gt #0x2d1f6c8",
+        "2d1f624: cbz w24, #0x2d1f6b0",
+        "2d1f628: ldrb w8, [x8, #0x6c]",
+        "2d1f62c: cbz w8, #0x2d1f6b0",
+        "2d1f630: adrp x8, #0x4a58000",
+        "2d1f634: mov x9, #0x7000000000000000",
+        "2d1f638: stp xzr, xzr, [sp, #8]",
+        "2d1f63c: ldr x8, [x8, #0x680]",
+        "2d1f640: str x9, [sp, #0x18]",
+        "2d1f644: add x0, sp, #8",
+        "2d1f648: mov x1, x21",
+        "2d1f64c: blr x8",
+        "2d1f650: ldp w8, w10, [x21, #8]",
+        "2d1f654: adrp x9, #0x4ad0000",
+        "2d1f658: add w8, w8, #1",
+        "2d1f65c: ldr x9, [x9, #0x4d0]",
+        "2d1f660: str w10, [sp, #0x10]",
+        "2d1f664: str w8, [x21, #8]",
+        "2d1f668: add x1, sp, #8",
+        "2d1f66c: mov x0, x23",
+        "2d1f670: mov w2, #3",
+        "2d1f674: blr x9",
+        "2d1f678: ldr x0, [sp, #8]",
+        "2d1f67c: cbz x0, #0x2d1f6ac",
+        "2d1f680: ldr w8, [x0, #0xc]",
+        "2d1f684: ldr w9, [sp, #0x10]",
+        "2d1f688: cmp w8, w9",
+        "2d1f68c: b.ne #0x2d1f6ac",
+        "2d1f690: ldr w8, [x0, #8]",
+        "2d1f694: subs w8, w8, #1",
+        "2d1f698: str w8, [x0, #8]",
+        "2d1f69c: b.ne #0x2d1f6ac",
+        "2d1f6a0: ldr x8, [x0]",
+        "2d1f6a4: ldr x8, [x8, #0x10]",
+        "2d1f6a8: blr x8",
+        "2d1f6ac: ldr x0, [x22]",
+        "2d1f6b0: ldr x8, [x0]",
+        "2d1f6b4: mov x1, x20",
+        "2d1f6b8: ldr x8, [x8, #0xb0]",
+        "2d1f6bc: blr x8",
+        "2d1f6c0: mov w8, #1",
+        "2d1f6c4: strb w8, [x21, #0x7c]",
+        "2d1f6c8: ldr w8, [x21, #0x34]",
+        "2d1f6cc: and w9, w8, #0x7fff",
+        "2d1f6d0: cmp w9, #1",
+        "2d1f6d4: b.ne #0x2d1f718",
+        "2d1f6d8: ldr x9, [x21, #0x38]!",
+        "2d1f6dc: lsr w8, w8, #0x1e",
+        "2d1f6e0: cmp w8, #0",
+        "2d1f6e4: csel x8, x21, x9, eq",
+        "2d1f6e8: ldr x0, [x8]",
+        "2d1f6ec: ldr w8, [x0, #0x30]",
+        "2d1f6f0: cmp w8, w19",
+        "2d1f6f4: b.le #0x2d1f704",
+        "2d1f6f8: ldr x9, [x20]",
+        "2d1f6fc: ldr w9, [x9, #0x120]",
+        "2d1f700: add w19, w9, w19",
+        "2d1f704: ldr x9, [x0]",
+        "2d1f708: sub w2, w19, w8",
+        "2d1f70c: mov x1, x20",
+        "2d1f710: ldr x8, [x9, #0xd0]",
+        "2d1f714: blr x8",
+        "2d1f718: ldp x20, x19, [sp, #0x50]",
+        "2d1f71c: ldp x22, x21, [sp, #0x40]",
+        "2d1f720: ldp x24, x23, [sp, #0x30]",
+        "2d1f724: ldr x30, [sp, #0x20]",
+        "2d1f728: add sp, sp, #0x60",
+        "2d1f72c: ret "
+      ]
+    },
+    {
+      "rva": "0x2e2c8b0",
+      "bytesHex": "fe0f1df8f65701a9f44f02a908e100d0f30300aa20009052f40301aa4009a07208e544f900013fd6600a40f9950240f90894413903200191e800003648e300d0e1031f2ae20313aa083d44f900013fd6e30300aa28e50090610040b9e00315aa08f941f900013fd6751e40f9090040f9684240b90a0840b9bf0209eb00014a7a80030054f60300aa950100b4a90e40b93f01086b21010054a80a40b908050071a80a00b9a1000054a80240f9e00315aa080940f900013fd6d50240f9751e00f9c80640f9682200f9c90a40f9692600f9150100b4a90e40b93f01086b01010054a80a40b908050011a80a00b9751e40f9550a00b4a90e40b9684240b93f01086bc1090054602a40f9a9ba40f9685a40b91f0009eb81000054a97a41b91f01096b40030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6a0ba40f9602a00f9a8be40f9682e00f9a9c240f9693200f9000100b4090c40b93f01086b01010054080840b908050011080800b9602a40f9800500b4090c40b9685a40b93f01086b0105005429dc0090880240f92ae5009062a20191293940f900e940f948bd40f9210140f900013fd6600a40f90894413903800191e800083648e300d021008052e20313aa084544f900013fd6e30300aa68004039e8020034600a40f90894413903300191e800103648e300d041008052e20313aa083d44f900013fd6e30300aa68e500d0e00313aaf44f42a9f65741a9610040b902cd40f9fe0743f840001fd6f44f42a9f65741a9fe0743f8c0035fd668e500d0e00313aae10314aaf44f42a9f65741a902c540f9fe0743f840001fd6",
+      "sha256": "fdfeb6f72604fece072df921375901f6878dede0e1eac4b7494f10613d61b920",
+      "instructions": [
+        "2e2c8b0: str x30, [sp, #-0x30]!",
+        "2e2c8b4: stp x22, x21, [sp, #0x10]",
+        "2e2c8b8: stp x20, x19, [sp, #0x20]",
+        "2e2c8bc: adrp x8, #0x4a4e000",
+        "2e2c8c0: mov x19, x0",
+        "2e2c8c4: mov w0, #0x8001",
+        "2e2c8c8: mov x20, x1",
+        "2e2c8cc: movk w0, #0x4a, lsl #16",
+        "2e2c8d0: ldr x8, [x8, #0x9c8]",
+        "2e2c8d4: blr x8",
+        "2e2c8d8: ldr x0, [x19, #0x10]",
+        "2e2c8dc: ldr x21, [x20]",
+        "2e2c8e0: ldrb w8, [x0, #0x65]",
+        "2e2c8e4: add x3, x0, #0x48",
+        "2e2c8e8: tbz w8, #0, #0x2e2c904",
+        "2e2c8ec: adrp x8, #0x4a96000",
+        "2e2c8f0: mov w1, wzr",
+        "2e2c8f4: mov x2, x19",
+        "2e2c8f8: ldr x8, [x8, #0x878]",
+        "2e2c8fc: blr x8",
+        "2e2c900: mov x3, x0",
+        "2e2c904: adrp x8, #0x4ad0000",
+        "2e2c908: ldr w1, [x3]",
+        "2e2c90c: mov x0, x21",
+        "2e2c910: ldr x8, [x8, #0x3f0]",
+        "2e2c914: blr x8",
+        "2e2c918: ldr x21, [x19, #0x38]",
+        "2e2c91c: ldr x9, [x0]",
+        "2e2c920: ldr w8, [x19, #0x40]",
+        "2e2c924: ldr w10, [x0, #8]",
+        "2e2c928: cmp x21, x9",
+        "2e2c92c: ccmp w8, w10, #0, eq",
+        "2e2c930: b.eq #0x2e2c9a0",
+        "2e2c934: mov x22, x0",
+        "2e2c938: cbz x21, #0x2e2c968",
+        "2e2c93c: ldr w9, [x21, #0xc]",
+        "2e2c940: cmp w9, w8",
+        "2e2c944: b.ne #0x2e2c968",
+        "2e2c948: ldr w8, [x21, #8]",
+        "2e2c94c: subs w8, w8, #1",
+        "2e2c950: str w8, [x21, #8]",
+        "2e2c954: b.ne #0x2e2c968",
+        "2e2c958: ldr x8, [x21]",
+        "2e2c95c: mov x0, x21",
+        "2e2c960: ldr x8, [x8, #0x10]",
+        "2e2c964: blr x8",
+        "2e2c968: ldr x21, [x22]",
+        "2e2c96c: str x21, [x19, #0x38]",
+        "2e2c970: ldr x8, [x22, #8]",
+        "2e2c974: str x8, [x19, #0x40]",
+        "2e2c978: ldr x9, [x22, #0x10]",
+        "2e2c97c: str x9, [x19, #0x48]",
+        "2e2c980: cbz x21, #0x2e2c9a0",
+        "2e2c984: ldr w9, [x21, #0xc]",
+        "2e2c988: cmp w9, w8",
+        "2e2c98c: b.ne #0x2e2c9ac",
+        "2e2c990: ldr w8, [x21, #8]",
+        "2e2c994: add w8, w8, #1",
+        "2e2c998: str w8, [x21, #8]",
+        "2e2c99c: ldr x21, [x19, #0x38]",
+        "2e2c9a0: cbz x21, #0x2e2cae8",
+        "2e2c9a4: ldr w9, [x21, #0xc]",
+        "2e2c9a8: ldr w8, [x19, #0x40]",
+        "2e2c9ac: cmp w9, w8",
+        "2e2c9b0: b.ne #0x2e2cae8",
+        "2e2c9b4: ldr x0, [x19, #0x50]",
+        "2e2c9b8: ldr x9, [x21, #0x170]",
+        "2e2c9bc: ldr w8, [x19, #0x58]",
+        "2e2c9c0: cmp x0, x9",
+        "2e2c9c4: b.ne #0x2e2c9d4",
+        "2e2c9c8: ldr w9, [x21, #0x178]",
+        "2e2c9cc: cmp w8, w9",
+        "2e2c9d0: b.eq #0x2e2ca38",
+        "2e2c9d4: cbz x0, #0x2e2ca00",
+        "2e2c9d8: ldr w9, [x0, #0xc]",
+        "2e2c9dc: cmp w9, w8",
+        "2e2c9e0: b.ne #0x2e2ca00",
+        "2e2c9e4: ldr w8, [x0, #8]",
+        "2e2c9e8: subs w8, w8, #1",
+        "2e2c9ec: str w8, [x0, #8]",
+        "2e2c9f0: b.ne #0x2e2ca00",
+        "2e2c9f4: ldr x8, [x0]",
+        "2e2c9f8: ldr x8, [x8, #0x10]",
+        "2e2c9fc: blr x8",
+        "2e2ca00: ldr x0, [x21, #0x170]",
+        "2e2ca04: str x0, [x19, #0x50]",
+        "2e2ca08: ldr x8, [x21, #0x178]",
+        "2e2ca0c: str x8, [x19, #0x58]",
+        "2e2ca10: ldr x9, [x21, #0x180]",
+        "2e2ca14: str x9, [x19, #0x60]",
+        "2e2ca18: cbz x0, #0x2e2ca38",
+        "2e2ca1c: ldr w9, [x0, #0xc]",
+        "2e2ca20: cmp w9, w8",
+        "2e2ca24: b.ne #0x2e2ca44",
+        "2e2ca28: ldr w8, [x0, #8]",
+        "2e2ca2c: add w8, w8, #1",
+        "2e2ca30: str w8, [x0, #8]",
+        "2e2ca34: ldr x0, [x19, #0x50]",
+        "2e2ca38: cbz x0, #0x2e2cae8",
+        "2e2ca3c: ldr w9, [x0, #0xc]",
+        "2e2ca40: ldr w8, [x19, #0x58]",
+        "2e2ca44: cmp w9, w8",
+        "2e2ca48: b.ne #0x2e2cae8",
+        "2e2ca4c: adrp x9, #0x49b0000",
+        "2e2ca50: ldr x8, [x20]",
+        "2e2ca54: adrp x10, #0x4ad0000",
+        "2e2ca58: add x2, x19, #0x68",
+        "2e2ca5c: ldr x9, [x9, #0x70]",
+        "2e2ca60: ldr x0, [x8, #0x1d0]",
+        "2e2ca64: ldr x8, [x10, #0x178]",
+        "2e2ca68: ldr x1, [x9]",
+        "2e2ca6c: blr x8",
+        "2e2ca70: ldr x0, [x19, #0x10]",
+        "2e2ca74: ldrb w8, [x0, #0x65]",
+        "2e2ca78: add x3, x0, #0x60",
+        "2e2ca7c: tbz w8, #1, #0x2e2ca98",
+        "2e2ca80: adrp x8, #0x4a96000",
+        "2e2ca84: mov w1, #1",
+        "2e2ca88: mov x2, x19",
+        "2e2ca8c: ldr x8, [x8, #0x888]",
+        "2e2ca90: blr x8",
+        "2e2ca94: mov x3, x0",
+        "2e2ca98: ldrb w8, [x3]",
+        "2e2ca9c: cbz w8, #0x2e2caf8",
+        "2e2caa0: ldr x0, [x19, #0x10]",
+        "2e2caa4: ldrb w8, [x0, #0x65]",
+        "2e2caa8: add x3, x0, #0x4c",
+        "2e2caac: tbz w8, #2, #0x2e2cac8",
+        "2e2cab0: adrp x8, #0x4a96000",
+        "2e2cab4: mov w1, #2",
+        "2e2cab8: mov x2, x19",
+        "2e2cabc: ldr x8, [x8, #0x878]",
+        "2e2cac0: blr x8",
+        "2e2cac4: mov x3, x0",
+        "2e2cac8: adrp x8, #0x4ada000",
+        "2e2cacc: mov x0, x19",
+        "2e2cad0: ldp x20, x19, [sp, #0x20]",
+        "2e2cad4: ldp x22, x21, [sp, #0x10]",
+        "2e2cad8: ldr w1, [x3]",
+        "2e2cadc: ldr x2, [x8, #0x198]",
+        "2e2cae0: ldr x30, [sp], #0x30",
+        "2e2cae4: br x2",
+        "2e2cae8: ldp x20, x19, [sp, #0x20]",
+        "2e2caec: ldp x22, x21, [sp, #0x10]",
+        "2e2caf0: ldr x30, [sp], #0x30",
+        "2e2caf4: ret ",
+        "2e2caf8: adrp x8, #0x4ada000",
+        "2e2cafc: mov x0, x19",
+        "2e2cb00: mov x1, x20",
+        "2e2cb04: ldp x20, x19, [sp, #0x20]",
+        "2e2cb08: ldp x22, x21, [sp, #0x10]",
+        "2e2cb0c: ldr x2, [x8, #0x188]",
+        "2e2cb10: ldr x30, [sp], #0x30",
+        "2e2cb14: br x2"
+      ]
+    },
+    {
+      "rva": "0x2e2cb24",
+      "bytesHex": "fe4fbfa908e100d0f30300aa400090524009a07208e544f900013fd6683640f9680100b4090d40b96a7240b93f010a6be100005469e500d001c940b9e00313aa22cd40f9fe4fc1a840001fd6fe4fc1a8c0035fd6ff4302d1fe2300f9fa6705a9f85f06a9f65707a9f44f08a908e100d0f50300aa60009052f403012a4009a07208e544f900013fd629dc0090a82a40f90a0380529f420071290142f91f2003d58822aa9b08010391290140f90831899a130140f9090940b97f0200f12009407a402200540081c03cf31700f9e003833cd32100b4680e40b91700261e1f01176ba10000546922412929050011690a00b9f73340b91f01176b011f0054a00a40f90894c139038c01918800f83768004039480100351500001448e300d0084544f9e1008052e20315aa00013fd6e30300aa68004039a801003468aa40f9680100b4090d40b96a5a41b93f010a6be1000054091d40b93f0500718b000054081940b91601094b02000014f6031f2aa00a40f90894413903840191e800183648e300d0084544f961008052e20315aa00013fd6e30300aa680040396800003468d64039e8190034a00a40f90894413903880191e800283648e300d0084544f9a1008052e20315aa00013fd6e30300aa6800403968050034a00a40f90894413903500191e800303648e300d0083d44f9c1008052e20315aa00013fd6e30300aa680040b91f050071cb030054a00a40f90894413903500191e800303648e300d0083d44f9c1008052e20315aa00013fd6e30300aa680040b909e284120801090b1f0900316c070054a00a40f90894413903500191e800303648e300d0083d44f9c1008052e20315aa00013fd6e30300aa680040b909e284523801084b2e000014a00a40f9777e40f909944139084001912901203649e300d0293d44f981008052e20315aae30308aa20013fd6e80300aaa00a40f90998413903700191180140b92901103648e300d0083d44f941018052e20315aa00013fd6e30300aaa00a40f909984139790040b903600191e900003648e300d0083d44f901018052e20315aa00013fd6e30300aac8e400d0650040b9086941f9e00317aae1031f2ae203182ae303162ae403192a00013fd633000014f8031f2aa00a40f908944139035001910801303648e300d0083d44f9c1008052e20315aa00013fd6e30300aaa00a40f9a93640f9790040b903700191089841393aa941b9767e40f92801103648e300d0083d44f941018052e20315aa00013fd6e30300aaa00a40f908984139770040b903600191e800003648e300d0083d44f901018052e20315aa00013fd6e30300aa487f181b29eb8252e936ba72650040b9087da99bc9e400d008fd6dd30201190b286941f9e00316aae1031f2ae3031f2ae403172a00013fd6a00a40f90898413903900191e800083648e300d0084544f921018052e20315aa00013fd6e30300aa68004039c805003408dc00f0e10313aa0a00eed208f947f9290c4bf8080140f9080140f9ffff00a9ea0f00f9ff53002900f541f9e8030091690000b52a0840b98a0100346082cb3ce90700f9e007803d090100b42a0d40b90b00261e5f010b6b810000542a0940b94a0500112a0900b989e900f014210091ff2300b9280141f9e203009100013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f73340b9680e40b91f01176b21010054680a40b908050071680a00b9a1000054680240f9080940f9e00313aa00013fd6f44f48a9f65747a9f85f46a9fa6745a9fe2340f9ff430291c0035fd6",
+      "sha256": "a967c7cafae2de99891fbc27f60a4acbdbf820f52d74341f6bbb478139a4eea5",
+      "instructions": [
+        "2e2cb24: stp x30, x19, [sp, #-0x10]!",
+        "2e2cb28: adrp x8, #0x4a4e000",
+        "2e2cb2c: mov x19, x0",
+        "2e2cb30: mov w0, #0x8002",
+        "2e2cb34: movk w0, #0x4a, lsl #16",
+        "2e2cb38: ldr x8, [x8, #0x9c8]",
+        "2e2cb3c: blr x8",
+        "2e2cb40: ldr x8, [x19, #0x68]",
+        "2e2cb44: cbz x8, #0x2e2cb70",
+        "2e2cb48: ldr w9, [x8, #0xc]",
+        "2e2cb4c: ldr w10, [x19, #0x70]",
+        "2e2cb50: cmp w9, w10",
+        "2e2cb54: b.ne #0x2e2cb70",
+        "2e2cb58: adrp x9, #0x4ada000",
+        "2e2cb5c: ldr w1, [x8, #0xc8]",
+        "2e2cb60: mov x0, x19",
+        "2e2cb64: ldr x2, [x9, #0x198]",
+        "2e2cb68: ldp x30, x19, [sp], #0x10",
+        "2e2cb6c: br x2",
+        "2e2cb70: ldp x30, x19, [sp], #0x10",
+        "2e2cb74: ret ",
+        "2e2cb78: sub sp, sp, #0x90",
+        "2e2cb7c: str x30, [sp, #0x40]",
+        "2e2cb80: stp x26, x25, [sp, #0x50]",
+        "2e2cb84: stp x24, x23, [sp, #0x60]",
+        "2e2cb88: stp x22, x21, [sp, #0x70]",
+        "2e2cb8c: stp x20, x19, [sp, #0x80]",
+        "2e2cb90: adrp x8, #0x4a4e000",
+        "2e2cb94: mov x21, x0",
+        "2e2cb98: mov w0, #0x8003",
+        "2e2cb9c: mov w20, w1",
+        "2e2cba0: movk w0, #0x4a, lsl #16",
+        "2e2cba4: ldr x8, [x8, #0x9c8]",
+        "2e2cba8: blr x8",
+        "2e2cbac: adrp x9, #0x49b0000",
+        "2e2cbb0: ldr x8, [x21, #0x50]",
+        "2e2cbb4: mov w10, #0x18",
+        "2e2cbb8: cmp w20, #0x10",
+        "2e2cbbc: ldr x9, [x9, #0x400]",
+        "2e2cbc0: nop ",
+        "2e2cbc4: umaddl x8, w20, w10, x8",
+        "2e2cbc8: add x8, x8, #0xc0",
+        "2e2cbcc: ldr x9, [x9]",
+        "2e2cbd0: csel x8, x8, x9, lo",
+        "2e2cbd4: ldr x19, [x8]",
+        "2e2cbd8: ldr w9, [x8, #8]",
+        "2e2cbdc: cmp x19, #0",
+        "2e2cbe0: ccmp w9, #0, #0, eq",
+        "2e2cbe4: b.eq #0x2e2d02c",
+        "2e2cbe8: ldur q0, [x8, #8]",
+        "2e2cbec: str x19, [sp, #0x28]",
+        "2e2cbf0: stur q0, [sp, #0x30]",
+        "2e2cbf4: cbz x19, #0x2e2d02c",
+        "2e2cbf8: ldr w8, [x19, #0xc]",
+        "2e2cbfc: fmov w23, s0",
+        "2e2cc00: cmp w8, w23",
+        "2e2cc04: b.ne #0x2e2cc18",
+        "2e2cc08: ldp w9, w8, [x19, #8]",
+        "2e2cc0c: add w9, w9, #1",
+        "2e2cc10: str w9, [x19, #8]",
+        "2e2cc14: ldr w23, [sp, #0x30]",
+        "2e2cc18: cmp w8, w23",
+        "2e2cc1c: b.ne #0x2e2cffc",
+        "2e2cc20: ldr x0, [x21, #0x10]",
+        "2e2cc24: ldrsb w8, [x0, #0x65]",
+        "2e2cc28: add x3, x0, #0x63",
+        "2e2cc2c: tbnz w8, #0x1f, #0x2e2cc3c",
+        "2e2cc30: ldrb w8, [x3]",
+        "2e2cc34: cbnz w8, #0x2e2cc5c",
+        "2e2cc38: b #0x2e2cc8c",
+        "2e2cc3c: adrp x8, #0x4a96000",
+        "2e2cc40: ldr x8, [x8, #0x888]",
+        "2e2cc44: mov w1, #7",
+        "2e2cc48: mov x2, x21",
+        "2e2cc4c: blr x8",
+        "2e2cc50: mov x3, x0",
+        "2e2cc54: ldrb w8, [x3]",
+        "2e2cc58: cbz w8, #0x2e2cc8c",
+        "2e2cc5c: ldr x8, [x19, #0x150]",
+        "2e2cc60: cbz x8, #0x2e2cc8c",
+        "2e2cc64: ldr w9, [x8, #0xc]",
+        "2e2cc68: ldr w10, [x19, #0x158]",
+        "2e2cc6c: cmp w9, w10",
+        "2e2cc70: b.ne #0x2e2cc8c",
+        "2e2cc74: ldr w9, [x8, #0x1c]",
+        "2e2cc78: cmp w9, #1",
+        "2e2cc7c: b.lt #0x2e2cc8c",
+        "2e2cc80: ldr w8, [x8, #0x18]",
+        "2e2cc84: sub w22, w8, w9",
+        "2e2cc88: b #0x2e2cc90",
+        "2e2cc8c: mov w22, wzr",
+        "2e2cc90: ldr x0, [x21, #0x10]",
+        "2e2cc94: ldrb w8, [x0, #0x65]",
+        "2e2cc98: add x3, x0, #0x61",
+        "2e2cc9c: tbz w8, #3, #0x2e2ccb8",
+        "2e2cca0: adrp x8, #0x4a96000",
+        "2e2cca4: ldr x8, [x8, #0x888]",
+        "2e2cca8: mov w1, #3",
+        "2e2ccac: mov x2, x21",
+        "2e2ccb0: blr x8",
+        "2e2ccb4: mov x3, x0",
+        "2e2ccb8: ldrb w8, [x3]",
+        "2e2ccbc: cbz w8, #0x2e2ccc8",
+        "2e2ccc0: ldrb w8, [x19, #0x35]",
+        "2e2ccc4: cbz w8, #0x2e2d000",
+        "2e2ccc8: ldr x0, [x21, #0x10]",
+        "2e2cccc: ldrb w8, [x0, #0x65]",
+        "2e2ccd0: add x3, x0, #0x62",
+        "2e2ccd4: tbz w8, #5, #0x2e2ccf0",
+        "2e2ccd8: adrp x8, #0x4a96000",
+        "2e2ccdc: ldr x8, [x8, #0x888]",
+        "2e2cce0: mov w1, #5",
+        "2e2cce4: mov x2, x21",
+        "2e2cce8: blr x8",
+        "2e2ccec: mov x3, x0",
+        "2e2ccf0: ldrb w8, [x3]",
+        "2e2ccf4: cbz w8, #0x2e2cda0",
+        "2e2ccf8: ldr x0, [x21, #0x10]",
+        "2e2ccfc: ldrb w8, [x0, #0x65]",
+        "2e2cd00: add x3, x0, #0x54",
+        "2e2cd04: tbz w8, #6, #0x2e2cd20",
+        "2e2cd08: adrp x8, #0x4a96000",
+        "2e2cd0c: ldr x8, [x8, #0x878]",
+        "2e2cd10: mov w1, #6",
+        "2e2cd14: mov x2, x21",
+        "2e2cd18: blr x8",
+        "2e2cd1c: mov x3, x0",
+        "2e2cd20: ldr w8, [x3]",
+        "2e2cd24: cmp w8, #1",
+        "2e2cd28: b.lt #0x2e2cda0",
+        "2e2cd2c: ldr x0, [x21, #0x10]",
+        "2e2cd30: ldrb w8, [x0, #0x65]",
+        "2e2cd34: add x3, x0, #0x54",
+        "2e2cd38: tbz w8, #6, #0x2e2cd54",
+        "2e2cd3c: adrp x8, #0x4a96000",
+        "2e2cd40: ldr x8, [x8, #0x878]",
+        "2e2cd44: mov w1, #6",
+        "2e2cd48: mov x2, x21",
+        "2e2cd4c: blr x8",
+        "2e2cd50: mov x3, x0",
+        "2e2cd54: ldr w8, [x3]",
+        "2e2cd58: mov w9, #-0x2711",
+        "2e2cd5c: add w8, w8, w9",
+        "2e2cd60: cmn w8, #2",
+        "2e2cd64: b.gt #0x2e2ce50",
+        "2e2cd68: ldr x0, [x21, #0x10]",
+        "2e2cd6c: ldrb w8, [x0, #0x65]",
+        "2e2cd70: add x3, x0, #0x54",
+        "2e2cd74: tbz w8, #6, #0x2e2cd90",
+        "2e2cd78: adrp x8, #0x4a96000",
+        "2e2cd7c: ldr x8, [x8, #0x878]",
+        "2e2cd80: mov w1, #6",
+        "2e2cd84: mov x2, x21",
+        "2e2cd88: blr x8",
+        "2e2cd8c: mov x3, x0",
+        "2e2cd90: ldr w8, [x3]",
+        "2e2cd94: mov w9, #0x2710",
+        "2e2cd98: sub w24, w9, w8",
+        "2e2cd9c: b #0x2e2ce54",
+        "2e2cda0: ldr x0, [x21, #0x10]",
+        "2e2cda4: ldr x23, [x19, #0xf8]",
+        "2e2cda8: ldrb w9, [x0, #0x65]",
+        "2e2cdac: add x8, x0, #0x50",
+        "2e2cdb0: tbz w9, #4, #0x2e2cdd4",
+        "2e2cdb4: adrp x9, #0x4a96000",
+        "2e2cdb8: ldr x9, [x9, #0x878]",
+        "2e2cdbc: mov w1, #4",
+        "2e2cdc0: mov x2, x21",
+        "2e2cdc4: mov x3, x8",
+        "2e2cdc8: blr x9",
+        "2e2cdcc: mov x8, x0",
+        "2e2cdd0: ldr x0, [x21, #0x10]",
+        "2e2cdd4: ldrb w9, [x0, #0x66]",
+        "2e2cdd8: add x3, x0, #0x5c",
+        "2e2cddc: ldr w24, [x8]",
+        "2e2cde0: tbz w9, #2, #0x2e2ce04",
+        "2e2cde4: adrp x8, #0x4a96000",
+        "2e2cde8: ldr x8, [x8, #0x878]",
+        "2e2cdec: mov w1, #0xa",
+        "2e2cdf0: mov x2, x21",
+        "2e2cdf4: blr x8",
+        "2e2cdf8: mov x3, x0",
+        "2e2cdfc: ldr x0, [x21, #0x10]",
+        "2e2ce00: ldrb w9, [x0, #0x66]",
+        "2e2ce04: ldr w25, [x3]",
+        "2e2ce08: add x3, x0, #0x58",
+        "2e2ce0c: tbz w9, #0, #0x2e2ce28",
+        "2e2ce10: adrp x8, #0x4a96000",
+        "2e2ce14: ldr x8, [x8, #0x878]",
+        "2e2ce18: mov w1, #8",
+        "2e2ce1c: mov x2, x21",
+        "2e2ce20: blr x8",
+        "2e2ce24: mov x3, x0",
+        "2e2ce28: adrp x8, #0x4ac6000",
+        "2e2ce2c: ldr w5, [x3]",
+        "2e2ce30: ldr x8, [x8, #0x2d0]",
+        "2e2ce34: mov x0, x23",
+        "2e2ce38: mov w1, wzr",
+        "2e2ce3c: mov w2, w24",
+        "2e2ce40: mov w3, w22",
+        "2e2ce44: mov w4, w25",
+        "2e2ce48: blr x8",
+        "2e2ce4c: b #0x2e2cf18",
+        "2e2ce50: mov w24, wzr",
+        "2e2ce54: ldr x0, [x21, #0x10]",
+        "2e2ce58: ldrb w8, [x0, #0x65]",
+        "2e2ce5c: add x3, x0, #0x54",
+        "2e2ce60: tbz w8, #6, #0x2e2ce80",
+        "2e2ce64: adrp x8, #0x4a96000",
+        "2e2ce68: ldr x8, [x8, #0x878]",
+        "2e2ce6c: mov w1, #6",
+        "2e2ce70: mov x2, x21",
+        "2e2ce74: blr x8",
+        "2e2ce78: mov x3, x0",
+        "2e2ce7c: ldr x0, [x21, #0x10]",
+        "2e2ce80: ldr x9, [x21, #0x68]",
+        "2e2ce84: ldr w25, [x3]",
+        "2e2ce88: add x3, x0, #0x5c",
+        "2e2ce8c: ldrb w8, [x0, #0x66]",
+        "2e2ce90: ldr w26, [x9, #0x1a8]",
+        "2e2ce94: ldr x22, [x19, #0xf8]",
+        "2e2ce98: tbz w8, #2, #0x2e2cebc",
+        "2e2ce9c: adrp x8, #0x4a96000",
+        "2e2cea0: ldr x8, [x8, #0x878]",
+        "2e2cea4: mov w1, #0xa",
+        "2e2cea8: mov x2, x21",
+        "2e2ceac: blr x8",
+        "2e2ceb0: mov x3, x0",
+        "2e2ceb4: ldr x0, [x21, #0x10]",
+        "2e2ceb8: ldrb w8, [x0, #0x66]",
+        "2e2cebc: ldr w23, [x3]",
+        "2e2cec0: add x3, x0, #0x58",
+        "2e2cec4: tbz w8, #0, #0x2e2cee0",
+        "2e2cec8: adrp x8, #0x4a96000",
+        "2e2cecc: ldr x8, [x8, #0x878]",
+        "2e2ced0: mov w1, #8",
+        "2e2ced4: mov x2, x21",
+        "2e2ced8: blr x8",
+        "2e2cedc: mov x3, x0",
+        "2e2cee0: mul w8, w26, w24",
+        "2e2cee4: mov w9, #0x1759",
+        "2e2cee8: movk w9, #0xd1b7, lsl #16",
+        "2e2ceec: ldr w5, [x3]",
+        "2e2cef0: umull x8, w8, w9",
+        "2e2cef4: adrp x9, #0x4ac6000",
+        "2e2cef8: lsr x8, x8, #0x2d",
+        "2e2cefc: add w2, w8, w25",
+        "2e2cf00: ldr x8, [x9, #0x2d0]",
+        "2e2cf04: mov x0, x22",
+        "2e2cf08: mov w1, wzr",
+        "2e2cf0c: mov w3, wzr",
+        "2e2cf10: mov w4, w23",
+        "2e2cf14: blr x8",
+        "2e2cf18: ldr x0, [x21, #0x10]",
+        "2e2cf1c: ldrb w8, [x0, #0x66]",
+        "2e2cf20: add x3, x0, #0x64",
+        "2e2cf24: tbz w8, #1, #0x2e2cf40",
+        "2e2cf28: adrp x8, #0x4a96000",
+        "2e2cf2c: ldr x8, [x8, #0x888]",
+        "2e2cf30: mov w1, #9",
+        "2e2cf34: mov x2, x21",
+        "2e2cf38: blr x8",
+        "2e2cf3c: mov x3, x0",
+        "2e2cf40: ldrb w8, [x3]",
+        "2e2cf44: cbz w8, #0x2e2cffc",
+        "2e2cf48: adrp x8, #0x49af000",
+        "2e2cf4c: mov x1, x19",
+        "2e2cf50: mov x10, #0x7000000000000000",
+        "2e2cf54: ldr x8, [x8, #0xff0]",
+        "2e2cf58: ldr x9, [x1, #0xb0]!",
+        "2e2cf5c: ldr x8, [x8]",
+        "2e2cf60: ldr x8, [x8]",
+        "2e2cf64: stp xzr, xzr, [sp, #8]",
+        "2e2cf68: str x10, [sp, #0x18]",
+        "2e2cf6c: stp wzr, w20, [sp]",
+        "2e2cf70: ldr x0, [x8, #0x3e8]",
+        "2e2cf74: mov x8, sp",
+        "2e2cf78: cbnz x9, #0x2e2cf84",
+        "2e2cf7c: ldr w10, [x1, #8]",
+        "2e2cf80: cbz w10, #0x2e2cfb0",
+        "2e2cf84: ldur q0, [x19, #0xb8]",
+        "2e2cf88: str x9, [sp, #8]",
+        "2e2cf8c: str q0, [sp, #0x10]",
+        "2e2cf90: cbz x9, #0x2e2cfb0",
+        "2e2cf94: ldr w10, [x9, #0xc]",
+        "2e2cf98: fmov w11, s0",
+        "2e2cf9c: cmp w10, w11",
+        "2e2cfa0: b.ne #0x2e2cfb0",
+        "2e2cfa4: ldr w10, [x9, #8]",
+        "2e2cfa8: add w10, w10, #1",
+        "2e2cfac: str w10, [x9, #8]",
+        "2e2cfb0: adrp x9, #0x4b5f000",
+        "2e2cfb4: add x20, x8, #8",
+        "2e2cfb8: str wzr, [sp, #0x20]",
+        "2e2cfbc: ldr x8, [x9, #0x200]",
+        "2e2cfc0: mov x2, sp",
+        "2e2cfc4: blr x8",
+        "2e2cfc8: ldr x0, [sp, #8]",
+        "2e2cfcc: cbz x0, #0x2e2cffc",
+        "2e2cfd0: ldr w8, [x0, #0xc]",
+        "2e2cfd4: ldr w9, [sp, #0x10]",
+        "2e2cfd8: cmp w8, w9",
+        "2e2cfdc: b.ne #0x2e2cffc",
+        "2e2cfe0: ldr w8, [x0, #8]",
+        "2e2cfe4: subs w8, w8, #1",
+        "2e2cfe8: str w8, [x0, #8]",
+        "2e2cfec: b.ne #0x2e2cffc",
+        "2e2cff0: ldr x8, [x0]",
+        "2e2cff4: ldr x8, [x8, #0x10]",
+        "2e2cff8: blr x8",
+        "2e2cffc: ldr w23, [sp, #0x30]",
+        "2e2d000: ldr w8, [x19, #0xc]",
+        "2e2d004: cmp w8, w23",
+        "2e2d008: b.ne #0x2e2d02c",
+        "2e2d00c: ldr w8, [x19, #8]",
+        "2e2d010: subs w8, w8, #1",
+        "2e2d014: str w8, [x19, #8]",
+        "2e2d018: b.ne #0x2e2d02c",
+        "2e2d01c: ldr x8, [x19]",
+        "2e2d020: ldr x8, [x8, #0x10]",
+        "2e2d024: mov x0, x19",
+        "2e2d028: blr x8",
+        "2e2d02c: ldp x20, x19, [sp, #0x80]",
+        "2e2d030: ldp x22, x21, [sp, #0x70]",
+        "2e2d034: ldp x24, x23, [sp, #0x60]",
+        "2e2d038: ldp x26, x25, [sp, #0x50]",
+        "2e2d03c: ldr x30, [sp, #0x40]",
+        "2e2d040: add sp, sp, #0x90",
+        "2e2d044: ret "
+      ]
+    },
+    {
+      "rva": "0x28e4264",
+      "bytesHex": "fe0f1ef8f44f01a9a9eb0090f30300aa00e4006f0800ecd229213b911f0800b91f3800b9081800f9090000f9008000ad1f3c00b91f2000f9fc1eda97c8eb00d008212e91680200f9e00313aaf71eda9708ec00907fc204f8082124917fc205f87f4205f87f3206b8680200f908008012684a00b9e00313aaec1eda9768960191682200f9f44f41a9fe0742f8c0035fd6",
+      "sha256": "4bdb74b7afccaaebec08b330323b1cb1fae2f9cecc79d353fff73e0982d813f5",
+      "instructions": [
+        "28e4264: str x30, [sp, #-0x20]!",
+        "28e4268: stp x20, x19, [sp, #0x10]",
+        "28e426c: adrp x9, #0x4658000",
+        "28e4270: mov x19, x0",
+        "28e4274: movi v0.2d, #0000000000000000",
+        "28e4278: mov x8, #0x6000000000000000",
+        "28e427c: add x9, x9, #0xec8",
+        "28e4280: str wzr, [x0, #8]",
+        "28e4284: str wzr, [x0, #0x38]",
+        "28e4288: str x8, [x0, #0x30]",
+        "28e428c: str x9, [x0]",
+        "28e4290: stp q0, q0, [x0, #0x10]",
+        "28e4294: str wzr, [x0, #0x3c]",
+        "28e4298: str xzr, [x0, #0x40]",
+        "28e429c: bl #0x1f6be8c",
+        "28e42a0: adrp x8, #0x465e000",
+        "28e42a4: add x8, x8, #0xb88",
+        "28e42a8: str x8, [x19]",
+        "28e42ac: mov x0, x19",
+        "28e42b0: bl #0x1f6be8c",
+        "28e42b4: adrp x8, #0x4664000",
+        "28e42b8: stur xzr, [x19, #0x4c]",
+        "28e42bc: add x8, x8, #0x908",
+        "28e42c0: stur xzr, [x19, #0x5c]",
+        "28e42c4: stur xzr, [x19, #0x54]",
+        "28e42c8: stur wzr, [x19, #0x63]",
+        "28e42cc: str x8, [x19]",
+        "28e42d0: mov w8, #-1",
+        "28e42d4: str w8, [x19, #0x48]",
+        "28e42d8: mov x0, x19",
+        "28e42dc: bl #0x1f6be8c",
+        "28e42e0: add x8, x19, #0x65",
+        "28e42e4: str x8, [x19, #0x40]",
+        "28e42e8: ldp x20, x19, [sp, #0x10]",
+        "28e42ec: ldr x30, [sp], #0x20",
+        "28e42f0: ret "
+      ]
+    }
+  ],
+  "contract": [
+    "Six ordinary root tracks enabled, no conditions,flags9/AB0, literal target0 and omittedremainingdefaults. ActionStart enables ordinary tracks; complete runner waitsatfreshprevious0/current0 and entersatpositive1/16/66.",
+    "Constructor defaults useSlotTypefalse,ratios/overrides0/repeatedfalse. Valid current SkillUseContext+c8 selects actualslot; requeststarts preparedcachedCD. Readyfalse doesnotveto default repeatedfalse.",
+    "This is Action-entry timing, not proof that user input or acceptance triggers positive root updateinline. Any synchronouspositive/reentrantActionpass wouldcountasfirsteligiblepass; no arbitraryone-render-framewait/native66 is introduced.",
+    "ArthurQ rootchangesbasic16603 beforeCDtrack3; nestedA4/basicCD events belongtotheir own actualcontexts andmustnotresetQslot1 byrootinheritance.",
+    "HouYiQ16910 CDtrack0 precedes selfeffect/replacement; function55 snapshotsCURRENT replacementCD onleave, preservesremaining/total throughmode0 whilecachedCDrecalculates. Native source lifetimeproof retainsactualsnapshot/rebuild joins. No staleaccept-timeCDsnapshot.",
+    "AngelaR14230 excluded: itsCDtrack37 hasflags9=1,useSlotTypetrue,slot3 andnoordinaryentry. U11recastordinaryCDtrack0 precedesrestoreChangeSkilltrack1. Separate stop/recover/carry closure needed."
+  ],
+  "limits": [
+    "Eventrunner andcontextrequestfixtures compose actualoriginalinstructions buteventcallbacksandCDStartare record-only endpoints. Wholecommandacceptance/rootbirth,immediate/reentrantcaller,slotcachegeneration andobservermutations remainexplicit.",
+    "Reachability edges retain conditions and replacement descriptors, not evidence every reachable child executes percast.",
+    "NoActorcountdown lifecycle orGame/frozenproof changes."
+  ]
+}

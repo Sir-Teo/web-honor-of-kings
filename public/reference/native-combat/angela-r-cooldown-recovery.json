@@ -1,0 +1,1013 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "path": "tools/extraction/build_native_angela_r_cooldown_recovery.py",
+    "sha256": "5d576f723f6cdcde908e7922421f5417fb239cd4d30df32ae3f83006b1ff6dc0"
+  },
+  "nativeSource": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/hero-cooldown-trigger-phases.json",
+      "sha256": "4f9e8170b428cc456a453ead1e2211a1c3739896765ff6298a6d1154ecb39871"
+    },
+    {
+      "path": "public/reference/native-combat/basic-attack-cycle.json",
+      "sha256": "5cce9131f2a369e22b7afd1ebbedd9bfd0182070ef6c60c87f92e185f6ccb5c9"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-u1-actual-track-start.json",
+      "sha256": "1c48a012b13777540e7e4fb3afc4996c063d24c0ed28968442ba3392d239ebcc"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-u1-cd-trigger.json",
+      "sha256": "b7c2d863976c0aff17964496970edf5b51ab94fd49fc615155b7cb516534c973"
+    }
+  ],
+  "unitFixtures": [
+    {
+      "mode": "initial",
+      "bOvertimeCD": true,
+      "trace": [
+        {
+          "kind": "resolve-config",
+          "skillId": 14231
+        },
+        {
+          "kind": "install-preferred",
+          "skillId": 14231
+        },
+        {
+          "kind": "activate-notify"
+        }
+      ],
+      "baseE0Pointer": "0x1002000",
+      "preferred1E0Pointer": "0x1003000",
+      "unitActive": 1,
+      "recoverId": 14230,
+      "qualification": "Config lookup endpoint supplies valid typed contexts; actual preferred installer executes; CDStart records request only; typed notifications do not dispatch subscribers."
+    },
+    {
+      "mode": "initial",
+      "bOvertimeCD": false,
+      "trace": [
+        {
+          "kind": "resolve-config",
+          "skillId": 14231
+        },
+        {
+          "kind": "install-preferred",
+          "skillId": 14231
+        },
+        {
+          "kind": "activate-notify"
+        }
+      ],
+      "baseE0Pointer": "0x1002000",
+      "preferred1E0Pointer": "0x1003000",
+      "unitActive": 1,
+      "recoverId": 14230,
+      "qualification": "Config lookup endpoint supplies valid typed contexts; actual preferred installer executes; CDStart records request only; typed notifications do not dispatch subscribers."
+    },
+    {
+      "mode": "expiry",
+      "bOvertimeCD": true,
+      "trace": [
+        {
+          "kind": "resolve-config",
+          "skillId": 14230
+        },
+        {
+          "kind": "install-preferred",
+          "skillId": 14230
+        },
+        {
+          "kind": "CDStart",
+          "args": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseSkill": 14230,
+          "preferredSkill": 14230
+        },
+        {
+          "kind": "recover-notify"
+        },
+        {
+          "kind": "combo-notify"
+        }
+      ],
+      "baseE0Pointer": "0x1002000",
+      "preferred1E0Pointer": "0x1002000",
+      "unitActive": 0,
+      "recoverId": 0,
+      "qualification": "Config lookup endpoint supplies valid typed contexts; actual preferred installer executes; CDStart records request only; typed notifications do not dispatch subscribers."
+    },
+    {
+      "mode": "expiry",
+      "bOvertimeCD": false,
+      "trace": [
+        {
+          "kind": "resolve-config",
+          "skillId": 14230
+        },
+        {
+          "kind": "install-preferred",
+          "skillId": 14230
+        },
+        {
+          "kind": "recover-notify"
+        },
+        {
+          "kind": "combo-notify"
+        }
+      ],
+      "baseE0Pointer": "0x1002000",
+      "preferred1E0Pointer": "0x1002000",
+      "unitActive": 0,
+      "recoverId": 0,
+      "qualification": "Config lookup endpoint supplies valid typed contexts; actual preferred installer executes; CDStart records request only; typed notifications do not dispatch subscribers."
+    },
+    {
+      "mode": "slot-abort",
+      "bOvertimeCD": true,
+      "trace": [
+        {
+          "kind": "resolve-config",
+          "skillId": 14230
+        },
+        {
+          "kind": "install-preferred",
+          "skillId": 14230
+        },
+        {
+          "kind": "CDStart",
+          "args": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseSkill": 14230,
+          "preferredSkill": 14230
+        },
+        {
+          "kind": "recover-notify"
+        },
+        {
+          "kind": "combo-notify"
+        }
+      ],
+      "baseE0Pointer": "0x1002000",
+      "preferred1E0Pointer": "0x1002000",
+      "unitActive": 0,
+      "recoverId": 0,
+      "qualification": "Config lookup endpoint supplies valid typed contexts; actual preferred installer executes; CDStart records request only; typed notifications do not dispatch subscribers."
+    },
+    {
+      "mode": "slot-abort",
+      "bOvertimeCD": false,
+      "trace": [
+        {
+          "kind": "resolve-config",
+          "skillId": 14230
+        },
+        {
+          "kind": "install-preferred",
+          "skillId": 14230
+        },
+        {
+          "kind": "recover-notify"
+        },
+        {
+          "kind": "combo-notify"
+        }
+      ],
+      "baseE0Pointer": "0x1002000",
+      "preferred1E0Pointer": "0x1002000",
+      "unitActive": 0,
+      "recoverId": 0,
+      "qualification": "Config lookup endpoint supplies valid typed contexts; actual preferred installer executes; CDStart records request only; typed notifications do not dispatch subscribers."
+    },
+    {
+      "mode": "recast-zero",
+      "bOvertimeCD": true,
+      "trace": [
+        {
+          "kind": "resolve-config",
+          "skillId": 14230
+        },
+        {
+          "kind": "install-preferred",
+          "skillId": 14230
+        },
+        {
+          "kind": "activate-notify"
+        },
+        {
+          "kind": "resolve-config",
+          "skillId": 14230
+        },
+        {
+          "kind": "install-preferred",
+          "skillId": 14230
+        },
+        {
+          "kind": "CDStart",
+          "args": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseSkill": 14230,
+          "preferredSkill": 14230
+        },
+        {
+          "kind": "recover-notify"
+        }
+      ],
+      "baseE0Pointer": "0x1002000",
+      "preferred1E0Pointer": "0x1002000",
+      "unitActive": 0,
+      "recoverId": 0,
+      "qualification": "Config lookup endpoint supplies valid typed contexts; actual preferred installer executes; CDStart records request only; typed notifications do not dispatch subscribers."
+    },
+    {
+      "mode": "recast-zero",
+      "bOvertimeCD": false,
+      "trace": [
+        {
+          "kind": "resolve-config",
+          "skillId": 14230
+        },
+        {
+          "kind": "install-preferred",
+          "skillId": 14230
+        },
+        {
+          "kind": "activate-notify"
+        },
+        {
+          "kind": "resolve-config",
+          "skillId": 14230
+        },
+        {
+          "kind": "install-preferred",
+          "skillId": 14230
+        },
+        {
+          "kind": "recover-notify"
+        }
+      ],
+      "baseE0Pointer": "0x1002000",
+      "preferred1E0Pointer": "0x1002000",
+      "unitActive": 0,
+      "recoverId": 0,
+      "qualification": "Config lookup endpoint supplies valid typed contexts; actual preferred installer executes; CDStart records request only; typed notifications do not dispatch subscribers."
+    }
+  ],
+  "resetFlagFixtures": [
+    {
+      "poison": 0,
+      "bytes237to23a": "00000001"
+    },
+    {
+      "poison": 170,
+      "bytes237to23a": "00000001"
+    },
+    {
+      "poison": 255,
+      "bytes237to23a": "00000001"
+    }
+  ],
+  "stopFlagFixtures": [
+    {
+      "previous": 0,
+      "reasonW2": 0,
+      "flag23a": 0
+    },
+    {
+      "previous": 0,
+      "reasonW2": 1,
+      "flag23a": 0
+    },
+    {
+      "previous": 0,
+      "reasonW2": 2,
+      "flag23a": 0
+    },
+    {
+      "previous": 0,
+      "reasonW2": 16,
+      "flag23a": 0
+    },
+    {
+      "previous": 1,
+      "reasonW2": 0,
+      "flag23a": 1
+    },
+    {
+      "previous": 1,
+      "reasonW2": 1,
+      "flag23a": 0
+    },
+    {
+      "previous": 1,
+      "reasonW2": 2,
+      "flag23a": 1
+    },
+    {
+      "previous": 1,
+      "reasonW2": 16,
+      "flag23a": 1
+    }
+  ],
+  "code": [
+    {
+      "rva": "0x2c4c898",
+      "bytesHex": "ff8302d1fe5f07a9f65708a9f44f09a908f000d0f30300aa20008052c01da07208e544f900013fd6682240f989f70090602640b901c10291295141f9e863019120013fd6602240f908f040f9080100b4080d40b90a80079109e841b90b8003911f01096b48018b9a0200001408800391080140f9e9f400b0141140b9288545f9e163019100013fd6280080526946423968420039e9000034682240f9c9f300d0008940f928d540f9e1031f2a00013fd6682240f901a940b93f3c0071600000543f240071e1050054095940f9a90500b42a0d40b908b940b95f01086b2105005420dd40f9e00400b4080c40b929c141b91f01096b6104005468f700b0084540f900013fd6e0030036682240f96afc00d0752640b9095940f90b7d40f916a940b937dd40f960f1009148d946f900013fd6e812168b69f700b0e403002a0a1149390b154939293d40f9070d49390581447928008052e00317aae103162ae203152ae303152a26008052eb630039e8830039ea430039ff230039ff03007920013fd668624139e8000034c8f300d0622640b908cd42f9e00313aae103142a00013fd66e2240f90900eed2600e40fdffff03a96d2640b9cfa940b9e92700f90008a00e684640396a324239ed2b00b96b3a4239ef3700b96c3e4239e84b013969664239e0c302fccf5940f96d3642396f0000b5d0b940b9b0010034c081cb3cef1f00f9e003843c2f0100b4ee0d40b91000261edf01106ba1000054e80940b908050011e80900b968464039ea4301396a364179eb470139ec4f0139e9530139ed570139eaaf0079a801003408eb00f029eb00906af800f008f947f9292940f9080140f9210140f9080140f900f541f948b143f9e2a3009100013fd6681e40b91f010071ac000054680240f9083540f9e00313aa00013fd6e01f40f9c00100b4080c40b9e94340b91f01096b41010054080840b908050071080800b9c1000054080040f9e9a3009133410091080940f900013fd6e02f40f9800100b4080c40b9e96340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f44f49a9f65748a9fe5f47a9ff830291c0035fd6",
+      "sha256": "8551823ea15b5041d4747fed202cfe04c576feee1430cd2435a0c9515c390f8f",
+      "instructions": [
+        "2c4c898: sub sp, sp, #0xa0",
+        "2c4c89c: stp x30, x23, [sp, #0x70]",
+        "2c4c8a0: stp x22, x21, [sp, #0x80]",
+        "2c4c8a4: stp x20, x19, [sp, #0x90]",
+        "2c4c8a8: adrp x8, #0x4a4e000",
+        "2c4c8ac: mov x19, x0",
+        "2c4c8b0: mov w0, #1",
+        "2c4c8b4: movk w0, #0xee, lsl #16",
+        "2c4c8b8: ldr x8, [x8, #0x9c8]",
+        "2c4c8bc: blr x8",
+        "2c4c8c0: ldr x8, [x19, #0x40]",
+        "2c4c8c4: adrp x9, #0x4b3c000",
+        "2c4c8c8: ldr w0, [x19, #0x24]",
+        "2c4c8cc: add x1, x8, #0xb0",
+        "2c4c8d0: ldr x9, [x9, #0x2a0]",
+        "2c4c8d4: add x8, sp, #0x58",
+        "2c4c8d8: blr x9",
+        "2c4c8dc: ldr x0, [x19, #0x40]",
+        "2c4c8e0: ldr x8, [x0, #0x1e0]",
+        "2c4c8e4: cbz x8, #0x2c4c904",
+        "2c4c8e8: ldr w8, [x8, #0xc]",
+        "2c4c8ec: add x10, x0, #0x1e0",
+        "2c4c8f0: ldr w9, [x0, #0x1e8]",
+        "2c4c8f4: add x11, x0, #0xe0",
+        "2c4c8f8: cmp w8, w9",
+        "2c4c8fc: csel x8, x10, x11, eq",
+        "2c4c900: b #0x2c4c908",
+        "2c4c904: add x8, x0, #0xe0",
+        "2c4c908: ldr x8, [x8]",
+        "2c4c90c: adrp x9, #0x4ae9000",
+        "2c4c910: ldr w20, [x8, #0x10]",
+        "2c4c914: ldr x8, [x9, #0xb08]",
+        "2c4c918: add x1, sp, #0x58",
+        "2c4c91c: blr x8",
+        "2c4c920: mov w8, #1",
+        "2c4c924: ldrb w9, [x19, #0x91]",
+        "2c4c928: strb w8, [x19, #0x10]",
+        "2c4c92c: cbz w9, #0x2c4c948",
+        "2c4c930: ldr x8, [x19, #0x40]",
+        "2c4c934: adrp x9, #0x4ac6000",
+        "2c4c938: ldr x0, [x8, #0x110]",
+        "2c4c93c: ldr x8, [x9, #0x1a8]",
+        "2c4c940: mov w1, wzr",
+        "2c4c944: blr x8",
+        "2c4c948: ldr x8, [x19, #0x40]",
+        "2c4c94c: ldr w1, [x8, #0xa8]",
+        "2c4c950: cmp w1, #0xf",
+        "2c4c954: b.eq #0x2c4c960",
+        "2c4c958: cmp w1, #9",
+        "2c4c95c: b.ne #0x2c4ca18",
+        "2c4c960: ldr x9, [x8, #0xb0]",
+        "2c4c964: cbz x9, #0x2c4ca18",
+        "2c4c968: ldr w10, [x9, #0xc]",
+        "2c4c96c: ldr w8, [x8, #0xb8]",
+        "2c4c970: cmp w10, w8",
+        "2c4c974: b.ne #0x2c4ca18",
+        "2c4c978: ldr x0, [x9, #0x1b8]",
+        "2c4c97c: cbz x0, #0x2c4ca18",
+        "2c4c980: ldr w8, [x0, #0xc]",
+        "2c4c984: ldr w9, [x9, #0x1c0]",
+        "2c4c988: cmp w8, w9",
+        "2c4c98c: b.ne #0x2c4ca18",
+        "2c4c990: adrp x8, #0x4b39000",
+        "2c4c994: ldr x8, [x8, #0x88]",
+        "2c4c998: blr x8",
+        "2c4c99c: tbz w0, #0, #0x2c4ca18",
+        "2c4c9a0: ldr x8, [x19, #0x40]",
+        "2c4c9a4: adrp x10, #0x4bda000",
+        "2c4c9a8: ldr w21, [x19, #0x24]",
+        "2c4c9ac: ldr x9, [x8, #0xb0]",
+        "2c4c9b0: ldr x11, [x8, #0xf8]",
+        "2c4c9b4: ldr w22, [x8, #0xa8]",
+        "2c4c9b8: ldr x23, [x9, #0x1b8]",
+        "2c4c9bc: add x0, x11, #0x3c",
+        "2c4c9c0: ldr x8, [x10, #0xdb0]",
+        "2c4c9c4: blr x8",
+        "2c4c9c8: add x8, x23, x22, lsl #4",
+        "2c4c9cc: adrp x9, #0x4b39000",
+        "2c4c9d0: mov w4, w0",
+        "2c4c9d4: ldrb w10, [x8, #0x244]",
+        "2c4c9d8: ldrb w11, [x8, #0x245]",
+        "2c4c9dc: ldr x9, [x9, #0x78]",
+        "2c4c9e0: ldrb w7, [x8, #0x243]",
+        "2c4c9e4: ldrh w5, [x8, #0x240]",
+        "2c4c9e8: mov w8, #1",
+        "2c4c9ec: mov x0, x23",
+        "2c4c9f0: mov w1, w22",
+        "2c4c9f4: mov w2, w21",
+        "2c4c9f8: mov w3, w21",
+        "2c4c9fc: mov w6, #1",
+        "2c4ca00: strb w11, [sp, #0x18]",
+        "2c4ca04: strb w8, [sp, #0x20]",
+        "2c4ca08: strb w10, [sp, #0x10]",
+        "2c4ca0c: strb wzr, [sp, #8]",
+        "2c4ca10: strh wzr, [sp]",
+        "2c4ca14: blr x9",
+        "2c4ca18: ldrb w8, [x19, #0x58]",
+        "2c4ca1c: cbz w8, #0x2c4ca38",
+        "2c4ca20: adrp x8, #0x4ac6000",
+        "2c4ca24: ldr w2, [x19, #0x24]",
+        "2c4ca28: ldr x8, [x8, #0x598]",
+        "2c4ca2c: mov x0, x19",
+        "2c4ca30: mov w1, w20",
+        "2c4ca34: blr x8",
+        "2c4ca38: ldr x14, [x19, #0x40]",
+        "2c4ca3c: mov x9, #0x7000000000000000",
+        "2c4ca40: ldr d0, [x19, #0x18]",
+        "2c4ca44: stp xzr, xzr, [sp, #0x38]",
+        "2c4ca48: ldr w13, [x19, #0x24]",
+        "2c4ca4c: ldr w15, [x14, #0xa8]",
+        "2c4ca50: str x9, [sp, #0x48]",
+        "2c4ca54: rev64 v0.2s, v0.2s",
+        "2c4ca58: ldrb w8, [x19, #0x11]",
+        "2c4ca5c: ldrb w10, [x19, #0x8c]",
+        "2c4ca60: str w13, [sp, #0x28]",
+        "2c4ca64: ldrb w11, [x19, #0x8e]",
+        "2c4ca68: str w15, [sp, #0x34]",
+        "2c4ca6c: ldrb w12, [x19, #0x8f]",
+        "2c4ca70: strb w8, [sp, #0x52]",
+        "2c4ca74: ldrb w9, [x19, #0x99]",
+        "2c4ca78: stur d0, [sp, #0x2c]",
+        "2c4ca7c: ldr x15, [x14, #0xb0]",
+        "2c4ca80: ldrb w13, [x19, #0x8d]",
+        "2c4ca84: cbnz x15, #0x2c4ca90",
+        "2c4ca88: ldr w16, [x14, #0xb8]",
+        "2c4ca8c: cbz w16, #0x2c4cac0",
+        "2c4ca90: ldur q0, [x14, #0xb8]",
+        "2c4ca94: str x15, [sp, #0x38]",
+        "2c4ca98: stur q0, [sp, #0x40]",
+        "2c4ca9c: cbz x15, #0x2c4cac0",
+        "2c4caa0: ldr w14, [x15, #0xc]",
+        "2c4caa4: fmov w16, s0",
+        "2c4caa8: cmp w14, w16",
+        "2c4caac: b.ne #0x2c4cac0",
+        "2c4cab0: ldr w8, [x15, #8]",
+        "2c4cab4: add w8, w8, #1",
+        "2c4cab8: str w8, [x15, #8]",
+        "2c4cabc: ldrb w8, [x19, #0x11]",
+        "2c4cac0: strb w10, [sp, #0x50]",
+        "2c4cac4: ldrh w10, [x19, #0x9a]",
+        "2c4cac8: strb w11, [sp, #0x51]",
+        "2c4cacc: strb w12, [sp, #0x53]",
+        "2c4cad0: strb w9, [sp, #0x54]",
+        "2c4cad4: strb w13, [sp, #0x55]",
+        "2c4cad8: strh w10, [sp, #0x56]",
+        "2c4cadc: cbz w8, #0x2c4cb10",
+        "2c4cae0: adrp x8, #0x49af000",
+        "2c4cae4: adrp x9, #0x49b0000",
+        "2c4cae8: adrp x10, #0x4b5b000",
+        "2c4caec: ldr x8, [x8, #0xff0]",
+        "2c4caf0: ldr x9, [x9, #0x50]",
+        "2c4caf4: ldr x8, [x8]",
+        "2c4caf8: ldr x1, [x9]",
+        "2c4cafc: ldr x8, [x8]",
+        "2c4cb00: ldr x0, [x8, #0x3e8]",
+        "2c4cb04: ldr x8, [x10, #0x760]",
+        "2c4cb08: add x2, sp, #0x28",
+        "2c4cb0c: blr x8",
+        "2c4cb10: ldr w8, [x19, #0x1c]",
+        "2c4cb14: cmp w8, #0",
+        "2c4cb18: b.gt #0x2c4cb2c",
+        "2c4cb1c: ldr x8, [x19]",
+        "2c4cb20: ldr x8, [x8, #0x68]",
+        "2c4cb24: mov x0, x19",
+        "2c4cb28: blr x8",
+        "2c4cb2c: ldr x0, [sp, #0x38]",
+        "2c4cb30: cbz x0, #0x2c4cb68",
+        "2c4cb34: ldr w8, [x0, #0xc]",
+        "2c4cb38: ldr w9, [sp, #0x40]",
+        "2c4cb3c: cmp w8, w9",
+        "2c4cb40: b.ne #0x2c4cb68",
+        "2c4cb44: ldr w8, [x0, #8]",
+        "2c4cb48: subs w8, w8, #1",
+        "2c4cb4c: str w8, [x0, #8]",
+        "2c4cb50: b.ne #0x2c4cb68",
+        "2c4cb54: ldr x8, [x0]",
+        "2c4cb58: add x9, sp, #0x28",
+        "2c4cb5c: add x19, x9, #0x10",
+        "2c4cb60: ldr x8, [x8, #0x10]",
+        "2c4cb64: blr x8",
+        "2c4cb68: ldr x0, [sp, #0x58]",
+        "2c4cb6c: cbz x0, #0x2c4cb9c",
+        "2c4cb70: ldr w8, [x0, #0xc]",
+        "2c4cb74: ldr w9, [sp, #0x60]",
+        "2c4cb78: cmp w8, w9",
+        "2c4cb7c: b.ne #0x2c4cb9c",
+        "2c4cb80: ldr w8, [x0, #8]",
+        "2c4cb84: subs w8, w8, #1",
+        "2c4cb88: str w8, [x0, #8]",
+        "2c4cb8c: b.ne #0x2c4cb9c",
+        "2c4cb90: ldr x8, [x0]",
+        "2c4cb94: ldr x8, [x8, #0x10]",
+        "2c4cb98: blr x8",
+        "2c4cb9c: ldp x20, x19, [sp, #0x90]",
+        "2c4cba0: ldp x22, x21, [sp, #0x80]",
+        "2c4cba4: ldp x30, x23, [sp, #0x70]",
+        "2c4cba8: add sp, sp, #0xa0",
+        "2c4cbac: ret "
+      ]
+    },
+    {
+      "rva": "0x2c4d164",
+      "bytesHex": "ff8301d1fe5704a9f44f05a908f000b0f30300aa40008052c01da07208e544f900013fd6682a40b97f420039281f0034682240f9e81e00b4090d40b96a4a40b93f010a6b611e005469524039a901003409f140f9e91d00b42a0d40b90be941b95f010b6b611d0054294540f9291d00b4290140b96a2640b93f010a6ba11c0054612e40b9c1040034095940f9890400b42a0d40b908b940b95f01086b01040054200141f9c00300b4080c40b9290942b91f01096b41030054e8f400f00900eed2ff7f00a9080141f9e90b00f9e203009100013fd6f403002ae00340f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd69f0600716b000054683240b9682a00b9613640b9e1040034692240f9285940f9880400b40a0d40b929b940b95f01096b01040054000141f9c00300b4090c40b9080942b93f01086b41030054e8f400f00900eed2ff7f00a9080141f9e90b00f9e203009100013fd6f403002ae00340f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd69f0600716b000054683a40b9682a00b9682240f969f700f0602a40b901c10291295141f9e8a3009120013fd6e8f40090602240f9088545f9e1a3009100013fd6684a403988020034692a4329684e40396b0242396c8640b929010a4b6a2240f91f010071c8f300b0e903891a7f010071407d40f9eb038c1a086941f96301090be1031f2ae2031f2ae4031f2ae5031f2a00013fd668624139c8000034c8f300b0618a442908cd42f9e00313aa00013fd615eb00d014eb00f068464039b5fa47f9942a40f9a80500346c2240f90e00eed2682a40b9ff7f00a9696a42398aa940b9ee0b00f98d5940f96b6e42396d0100b4ae0d40b98fb940b9df010f6be10000548081cb3ced0300f9e083803cac0940b98c050011ac0900b9ea230329aa0240f9e983003969f800d0eb870039810240f9480140f900f541f928b943f9e203009100013fd6e00340f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6682240b91f0500716b050054a80240f97f2200b96a2240f90c00eed2810240f9090140f9ff7f00a948a940b9ec0b00f94b5940f920f541f9699640b96b0100b46c0d40b94db940b99f010d6be10000544081cb3ceb0300f9e083803c6a0940b94a0500116a0900b96af800d0e87f0329e92300b94ac143f9e203009140013fd6e00340f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e01740f97f2a00b9800100b4080c40b9e93340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f44f45a9fe5744a9ff830191c0035fd6",
+      "sha256": "9da3bc076c6ce74568d8bb0966f49f1cfb702b37e8d01446a4fa6cb9b0ddf391",
+      "instructions": [
+        "2c4d164: sub sp, sp, #0x60",
+        "2c4d168: stp x30, x21, [sp, #0x40]",
+        "2c4d16c: stp x20, x19, [sp, #0x50]",
+        "2c4d170: adrp x8, #0x4a4e000",
+        "2c4d174: mov x19, x0",
+        "2c4d178: mov w0, #2",
+        "2c4d17c: movk w0, #0xee, lsl #16",
+        "2c4d180: ldr x8, [x8, #0x9c8]",
+        "2c4d184: blr x8",
+        "2c4d188: ldr w8, [x19, #0x28]",
+        "2c4d18c: strb wzr, [x19, #0x10]",
+        "2c4d190: cbz w8, #0x2c4d574",
+        "2c4d194: ldr x8, [x19, #0x40]",
+        "2c4d198: cbz x8, #0x2c4d574",
+        "2c4d19c: ldr w9, [x8, #0xc]",
+        "2c4d1a0: ldr w10, [x19, #0x48]",
+        "2c4d1a4: cmp w9, w10",
+        "2c4d1a8: b.ne #0x2c4d574",
+        "2c4d1ac: ldrb w9, [x19, #0x14]",
+        "2c4d1b0: cbz w9, #0x2c4d1e4",
+        "2c4d1b4: ldr x9, [x8, #0x1e0]",
+        "2c4d1b8: cbz x9, #0x2c4d574",
+        "2c4d1bc: ldr w10, [x9, #0xc]",
+        "2c4d1c0: ldr w11, [x8, #0x1e8]",
+        "2c4d1c4: cmp w10, w11",
+        "2c4d1c8: b.ne #0x2c4d574",
+        "2c4d1cc: ldr x9, [x9, #0x88]",
+        "2c4d1d0: cbz x9, #0x2c4d574",
+        "2c4d1d4: ldr w9, [x9]",
+        "2c4d1d8: ldr w10, [x19, #0x24]",
+        "2c4d1dc: cmp w9, w10",
+        "2c4d1e0: b.ne #0x2c4d574",
+        "2c4d1e4: ldr w1, [x19, #0x2c]",
+        "2c4d1e8: cbz w1, #0x2c4d280",
+        "2c4d1ec: ldr x9, [x8, #0xb0]",
+        "2c4d1f0: cbz x9, #0x2c4d280",
+        "2c4d1f4: ldr w10, [x9, #0xc]",
+        "2c4d1f8: ldr w8, [x8, #0xb8]",
+        "2c4d1fc: cmp w10, w8",
+        "2c4d200: b.ne #0x2c4d280",
+        "2c4d204: ldr x0, [x9, #0x200]",
+        "2c4d208: cbz x0, #0x2c4d280",
+        "2c4d20c: ldr w8, [x0, #0xc]",
+        "2c4d210: ldr w9, [x9, #0x208]",
+        "2c4d214: cmp w8, w9",
+        "2c4d218: b.ne #0x2c4d280",
+        "2c4d21c: adrp x8, #0x4aec000",
+        "2c4d220: mov x9, #0x7000000000000000",
+        "2c4d224: stp xzr, xzr, [sp]",
+        "2c4d228: ldr x8, [x8, #0x200]",
+        "2c4d22c: str x9, [sp, #0x10]",
+        "2c4d230: mov x2, sp",
+        "2c4d234: blr x8",
+        "2c4d238: mov w20, w0",
+        "2c4d23c: ldr x0, [sp]",
+        "2c4d240: cbz x0, #0x2c4d270",
+        "2c4d244: ldr w8, [x0, #0xc]",
+        "2c4d248: ldr w9, [sp, #8]",
+        "2c4d24c: cmp w8, w9",
+        "2c4d250: b.ne #0x2c4d270",
+        "2c4d254: ldr w8, [x0, #8]",
+        "2c4d258: subs w8, w8, #1",
+        "2c4d25c: str w8, [x0, #8]",
+        "2c4d260: b.ne #0x2c4d270",
+        "2c4d264: ldr x8, [x0]",
+        "2c4d268: ldr x8, [x8, #0x10]",
+        "2c4d26c: blr x8",
+        "2c4d270: cmp w20, #1",
+        "2c4d274: b.lt #0x2c4d280",
+        "2c4d278: ldr w8, [x19, #0x30]",
+        "2c4d27c: str w8, [x19, #0x28]",
+        "2c4d280: ldr w1, [x19, #0x34]",
+        "2c4d284: cbz w1, #0x2c4d320",
+        "2c4d288: ldr x9, [x19, #0x40]",
+        "2c4d28c: ldr x8, [x9, #0xb0]",
+        "2c4d290: cbz x8, #0x2c4d320",
+        "2c4d294: ldr w10, [x8, #0xc]",
+        "2c4d298: ldr w9, [x9, #0xb8]",
+        "2c4d29c: cmp w10, w9",
+        "2c4d2a0: b.ne #0x2c4d320",
+        "2c4d2a4: ldr x0, [x8, #0x200]",
+        "2c4d2a8: cbz x0, #0x2c4d320",
+        "2c4d2ac: ldr w9, [x0, #0xc]",
+        "2c4d2b0: ldr w8, [x8, #0x208]",
+        "2c4d2b4: cmp w9, w8",
+        "2c4d2b8: b.ne #0x2c4d320",
+        "2c4d2bc: adrp x8, #0x4aec000",
+        "2c4d2c0: mov x9, #0x7000000000000000",
+        "2c4d2c4: stp xzr, xzr, [sp]",
+        "2c4d2c8: ldr x8, [x8, #0x200]",
+        "2c4d2cc: str x9, [sp, #0x10]",
+        "2c4d2d0: mov x2, sp",
+        "2c4d2d4: blr x8",
+        "2c4d2d8: mov w20, w0",
+        "2c4d2dc: ldr x0, [sp]",
+        "2c4d2e0: cbz x0, #0x2c4d310",
+        "2c4d2e4: ldr w8, [x0, #0xc]",
+        "2c4d2e8: ldr w9, [sp, #8]",
+        "2c4d2ec: cmp w8, w9",
+        "2c4d2f0: b.ne #0x2c4d310",
+        "2c4d2f4: ldr w8, [x0, #8]",
+        "2c4d2f8: subs w8, w8, #1",
+        "2c4d2fc: str w8, [x0, #8]",
+        "2c4d300: b.ne #0x2c4d310",
+        "2c4d304: ldr x8, [x0]",
+        "2c4d308: ldr x8, [x8, #0x10]",
+        "2c4d30c: blr x8",
+        "2c4d310: cmp w20, #1",
+        "2c4d314: b.lt #0x2c4d320",
+        "2c4d318: ldr w8, [x19, #0x38]",
+        "2c4d31c: str w8, [x19, #0x28]",
+        "2c4d320: ldr x8, [x19, #0x40]",
+        "2c4d324: adrp x9, #0x4b3c000",
+        "2c4d328: ldr w0, [x19, #0x28]",
+        "2c4d32c: add x1, x8, #0xb0",
+        "2c4d330: ldr x9, [x9, #0x2a0]",
+        "2c4d334: add x8, sp, #0x28",
+        "2c4d338: blr x9",
+        "2c4d33c: adrp x8, #0x4ae9000",
+        "2c4d340: ldr x0, [x19, #0x40]",
+        "2c4d344: ldr x8, [x8, #0xb08]",
+        "2c4d348: add x1, sp, #0x28",
+        "2c4d34c: blr x8",
+        "2c4d350: ldrb w8, [x19, #0x12]",
+        "2c4d354: cbz w8, #0x2c4d3a4",
+        "2c4d358: ldp w9, w10, [x19, #0x18]",
+        "2c4d35c: ldrb w8, [x19, #0x13]",
+        "2c4d360: ldrb w11, [x19, #0x80]",
+        "2c4d364: ldr w12, [x19, #0x84]",
+        "2c4d368: sub w9, w9, w10",
+        "2c4d36c: ldr x10, [x19, #0x40]",
+        "2c4d370: cmp w8, #0",
+        "2c4d374: adrp x8, #0x4ac6000",
+        "2c4d378: csel w9, wzr, w9, eq",
+        "2c4d37c: cmp w11, #0",
+        "2c4d380: ldr x0, [x10, #0xf8]",
+        "2c4d384: csel w11, wzr, w12, eq",
+        "2c4d388: ldr x8, [x8, #0x2d0]",
+        "2c4d38c: add w3, w11, w9",
+        "2c4d390: mov w1, wzr",
+        "2c4d394: mov w2, wzr",
+        "2c4d398: mov w4, wzr",
+        "2c4d39c: mov w5, wzr",
+        "2c4d3a0: blr x8",
+        "2c4d3a4: ldrb w8, [x19, #0x58]",
+        "2c4d3a8: cbz w8, #0x2c4d3c0",
+        "2c4d3ac: adrp x8, #0x4ac6000",
+        "2c4d3b0: ldp w1, w2, [x19, #0x24]",
+        "2c4d3b4: ldr x8, [x8, #0x598]",
+        "2c4d3b8: mov x0, x19",
+        "2c4d3bc: blr x8",
+        "2c4d3c0: adrp x21, #0x49af000",
+        "2c4d3c4: adrp x20, #0x49b0000",
+        "2c4d3c8: ldrb w8, [x19, #0x11]",
+        "2c4d3cc: ldr x21, [x21, #0xff0]",
+        "2c4d3d0: ldr x20, [x20, #0x50]",
+        "2c4d3d4: cbz w8, #0x2c4d488",
+        "2c4d3d8: ldr x12, [x19, #0x40]",
+        "2c4d3dc: mov x14, #0x7000000000000000",
+        "2c4d3e0: ldr w8, [x19, #0x28]",
+        "2c4d3e4: stp xzr, xzr, [sp]",
+        "2c4d3e8: ldrb w9, [x19, #0x9a]",
+        "2c4d3ec: ldr w10, [x12, #0xa8]",
+        "2c4d3f0: str x14, [sp, #0x10]",
+        "2c4d3f4: ldr x13, [x12, #0xb0]",
+        "2c4d3f8: ldrb w11, [x19, #0x9b]",
+        "2c4d3fc: cbz x13, #0x2c4d428",
+        "2c4d400: ldr w14, [x13, #0xc]",
+        "2c4d404: ldr w15, [x12, #0xb8]",
+        "2c4d408: cmp w14, w15",
+        "2c4d40c: b.ne #0x2c4d428",
+        "2c4d410: ldur q0, [x12, #0xb8]",
+        "2c4d414: str x13, [sp]",
+        "2c4d418: stur q0, [sp, #8]",
+        "2c4d41c: ldr w12, [x13, #8]",
+        "2c4d420: add w12, w12, #1",
+        "2c4d424: str w12, [x13, #8]",
+        "2c4d428: stp w10, w8, [sp, #0x18]",
+        "2c4d42c: ldr x10, [x21]",
+        "2c4d430: strb w9, [sp, #0x20]",
+        "2c4d434: adrp x9, #0x4b5b000",
+        "2c4d438: strb w11, [sp, #0x21]",
+        "2c4d43c: ldr x1, [x20]",
+        "2c4d440: ldr x8, [x10]",
+        "2c4d444: ldr x0, [x8, #0x3e8]",
+        "2c4d448: ldr x8, [x9, #0x770]",
+        "2c4d44c: mov x2, sp",
+        "2c4d450: blr x8",
+        "2c4d454: ldr x0, [sp]",
+        "2c4d458: cbz x0, #0x2c4d488",
+        "2c4d45c: ldr w8, [x0, #0xc]",
+        "2c4d460: ldr w9, [sp, #8]",
+        "2c4d464: cmp w8, w9",
+        "2c4d468: b.ne #0x2c4d488",
+        "2c4d46c: ldr w8, [x0, #8]",
+        "2c4d470: subs w8, w8, #1",
+        "2c4d474: str w8, [x0, #8]",
+        "2c4d478: b.ne #0x2c4d488",
+        "2c4d47c: ldr x8, [x0]",
+        "2c4d480: ldr x8, [x8, #0x10]",
+        "2c4d484: blr x8",
+        "2c4d488: ldr w8, [x19, #0x20]",
+        "2c4d48c: cmp w8, #1",
+        "2c4d490: b.lt #0x2c4d53c",
+        "2c4d494: ldr x8, [x21]",
+        "2c4d498: str wzr, [x19, #0x20]",
+        "2c4d49c: ldr x10, [x19, #0x40]",
+        "2c4d4a0: mov x12, #0x7000000000000000",
+        "2c4d4a4: ldr x1, [x20]",
+        "2c4d4a8: ldr x9, [x8]",
+        "2c4d4ac: stp xzr, xzr, [sp]",
+        "2c4d4b0: ldr w8, [x10, #0xa8]",
+        "2c4d4b4: str x12, [sp, #0x10]",
+        "2c4d4b8: ldr x11, [x10, #0xb0]",
+        "2c4d4bc: ldr x0, [x9, #0x3e8]",
+        "2c4d4c0: ldr w9, [x19, #0x94]",
+        "2c4d4c4: cbz x11, #0x2c4d4f0",
+        "2c4d4c8: ldr w12, [x11, #0xc]",
+        "2c4d4cc: ldr w13, [x10, #0xb8]",
+        "2c4d4d0: cmp w12, w13",
+        "2c4d4d4: b.ne #0x2c4d4f0",
+        "2c4d4d8: ldur q0, [x10, #0xb8]",
+        "2c4d4dc: str x11, [sp]",
+        "2c4d4e0: stur q0, [sp, #8]",
+        "2c4d4e4: ldr w10, [x11, #8]",
+        "2c4d4e8: add w10, w10, #1",
+        "2c4d4ec: str w10, [x11, #8]",
+        "2c4d4f0: adrp x10, #0x4b5b000",
+        "2c4d4f4: stp w8, wzr, [sp, #0x18]",
+        "2c4d4f8: str w9, [sp, #0x20]",
+        "2c4d4fc: ldr x10, [x10, #0x780]",
+        "2c4d500: mov x2, sp",
+        "2c4d504: blr x10",
+        "2c4d508: ldr x0, [sp]",
+        "2c4d50c: cbz x0, #0x2c4d53c",
+        "2c4d510: ldr w8, [x0, #0xc]",
+        "2c4d514: ldr w9, [sp, #8]",
+        "2c4d518: cmp w8, w9",
+        "2c4d51c: b.ne #0x2c4d53c",
+        "2c4d520: ldr w8, [x0, #8]",
+        "2c4d524: subs w8, w8, #1",
+        "2c4d528: str w8, [x0, #8]",
+        "2c4d52c: b.ne #0x2c4d53c",
+        "2c4d530: ldr x8, [x0]",
+        "2c4d534: ldr x8, [x8, #0x10]",
+        "2c4d538: blr x8",
+        "2c4d53c: ldr x0, [sp, #0x28]",
+        "2c4d540: str wzr, [x19, #0x28]",
+        "2c4d544: cbz x0, #0x2c4d574",
+        "2c4d548: ldr w8, [x0, #0xc]",
+        "2c4d54c: ldr w9, [sp, #0x30]",
+        "2c4d550: cmp w8, w9",
+        "2c4d554: b.ne #0x2c4d574",
+        "2c4d558: ldr w8, [x0, #8]",
+        "2c4d55c: subs w8, w8, #1",
+        "2c4d560: str w8, [x0, #8]",
+        "2c4d564: b.ne #0x2c4d574",
+        "2c4d568: ldr x8, [x0]",
+        "2c4d56c: ldr x8, [x8, #0x10]",
+        "2c4d570: blr x8",
+        "2c4d574: ldp x20, x19, [sp, #0x50]",
+        "2c4d578: ldp x30, x21, [sp, #0x40]",
+        "2c4d57c: add sp, sp, #0x60",
+        "2c4d580: ret "
+      ]
+    },
+    {
+      "rva": "0x2fa8500",
+      "bytesHex": "fe0f1ef8f44f01a9f30300aa00f040f9290040f9f40301aa68ea41b91f0009eb81000054890a40b91f01096b20030054600100b4090c40b93f01086b01010054080840b908050071080800b981000054080040f9080940f900013fd6880240f968f200f9890640f969f600f98a0a40f96afa00f9e80000b40a0d40b95f01096b81000054090940b929050011090900b9f44f41a9fe0742f8c0035fd6",
+      "sha256": "726bb8ba4d27c2486d8fead2e9e68e68c8ca81829816ce9cac80c998e9805f00",
+      "instructions": [
+        "2fa8500: str x30, [sp, #-0x20]!",
+        "2fa8504: stp x20, x19, [sp, #0x10]",
+        "2fa8508: mov x19, x0",
+        "2fa850c: ldr x0, [x0, #0x1e0]",
+        "2fa8510: ldr x9, [x1]",
+        "2fa8514: mov x20, x1",
+        "2fa8518: ldr w8, [x19, #0x1e8]",
+        "2fa851c: cmp x0, x9",
+        "2fa8520: b.ne #0x2fa8530",
+        "2fa8524: ldr w9, [x20, #8]",
+        "2fa8528: cmp w8, w9",
+        "2fa852c: b.eq #0x2fa8590",
+        "2fa8530: cbz x0, #0x2fa855c",
+        "2fa8534: ldr w9, [x0, #0xc]",
+        "2fa8538: cmp w9, w8",
+        "2fa853c: b.ne #0x2fa855c",
+        "2fa8540: ldr w8, [x0, #8]",
+        "2fa8544: subs w8, w8, #1",
+        "2fa8548: str w8, [x0, #8]",
+        "2fa854c: b.ne #0x2fa855c",
+        "2fa8550: ldr x8, [x0]",
+        "2fa8554: ldr x8, [x8, #0x10]",
+        "2fa8558: blr x8",
+        "2fa855c: ldr x8, [x20]",
+        "2fa8560: str x8, [x19, #0x1e0]",
+        "2fa8564: ldr x9, [x20, #8]",
+        "2fa8568: str x9, [x19, #0x1e8]",
+        "2fa856c: ldr x10, [x20, #0x10]",
+        "2fa8570: str x10, [x19, #0x1f0]",
+        "2fa8574: cbz x8, #0x2fa8590",
+        "2fa8578: ldr w10, [x8, #0xc]",
+        "2fa857c: cmp w10, w9",
+        "2fa8580: b.ne #0x2fa8590",
+        "2fa8584: ldr w9, [x8, #8]",
+        "2fa8588: add w9, w9, #1",
+        "2fa858c: str w9, [x8, #8]",
+        "2fa8590: ldp x20, x19, [sp, #0x10]",
+        "2fa8594: ldr x30, [sp], #0x20",
+        "2fa8598: ret "
+      ]
+    },
+    {
+      "rva": "0x2c4ce90",
+      "bytesHex": "0828423988000034080040f9013540f920001fd608404239880100343f40007140ffff54082040f9080100b4090d40b90a4840b93f010a6b8100005408a940b91f01016b21feff54c0035fd6",
+      "sha256": "1208ec37771dba4c0242d0a441f5cb058fb229b5e4c13b424e2f037a62ab725e",
+      "instructions": [
+        "2c4ce90: ldrb w8, [x0, #0x8a]",
+        "2c4ce94: cbz w8, #0x2c4cea4",
+        "2c4ce98: ldr x8, [x0]",
+        "2c4ce9c: ldr x1, [x8, #0x68]",
+        "2c4cea0: br x1",
+        "2c4cea4: ldrb w8, [x0, #0x90]",
+        "2c4cea8: cbz w8, #0x2c4ced8",
+        "2c4ceac: cmp w1, #0x10",
+        "2c4ceb0: b.eq #0x2c4ce98",
+        "2c4ceb4: ldr x8, [x0, #0x40]",
+        "2c4ceb8: cbz x8, #0x2c4ced8",
+        "2c4cebc: ldr w9, [x8, #0xc]",
+        "2c4cec0: ldr w10, [x0, #0x48]",
+        "2c4cec4: cmp w9, w10",
+        "2c4cec8: b.ne #0x2c4ced8",
+        "2c4cecc: ldr w8, [x8, #0xa8]",
+        "2c4ced0: cmp w8, w1",
+        "2c4ced4: b.ne #0x2c4ce98",
+        "2c4ced8: ret "
+      ]
+    },
+    {
+      "rva": "0x2d28908",
+      "bytesHex": "fe5fbda9f65701a9f44f02a948e40090f40300aaf30300aa0b20a0522a00a05295e90090080940f9808e43f88cfe0791080140f9090140f9890e00f949e40090291540f9080540f98b0100b90b718252",
+      "sha256": "b8a1c2221fc3b81fb205a622454ed5e41dcc6aa838e70a35aa3cab190e3f7608",
+      "instructions": [
+        "2d28908: stp x30, x23, [sp, #-0x30]!",
+        "2d2890c: stp x22, x21, [sp, #0x10]",
+        "2d28910: stp x20, x19, [sp, #0x20]",
+        "2d28914: adrp x8, #0x49b0000",
+        "2d28918: mov x20, x0",
+        "2d2891c: mov x19, x0",
+        "2d28920: mov w11, #0x1000000",
+        "2d28924: mov w10, #0x10000",
+        "2d28928: adrp x21, #0x4a58000",
+        "2d2892c: ldr x8, [x8, #0x10]",
+        "2d28930: ldr x0, [x20, #0x38]!",
+        "2d28934: add x12, x20, #0x1ff",
+        "2d28938: ldr x8, [x8]",
+        "2d2893c: ldr x9, [x8]",
+        "2d28940: str x9, [x20, #0x18]",
+        "2d28944: adrp x9, #0x49b0000",
+        "2d28948: ldr x9, [x9, #0x28]",
+        "2d2894c: ldr x8, [x8, #8]",
+        "2d28950: str w11, [x12]",
+        "2d28954: mov w11, #0x1388"
+      ]
+    },
+    {
+      "rva": "0x2d260a0",
+      "bytesHex": "6aea48398a0000345f040071ea079f1a6aea0839",
+      "sha256": "d026551e012647552a71e5ec65292fd5dcf4f145cde318349f8ff0188e7cf434",
+      "instructions": [
+        "2d260a0: ldrb w10, [x19, #0x23a]",
+        "2d260a4: cbz w10, #0x2d260b4",
+        "2d260a8: cmp w2, #1",
+        "2d260ac: cset w10, ne",
+        "2d260b0: strb w10, [x19, #0x23a]"
+      ]
+    },
+    {
+      "rva": "0x2d2691c",
+      "bytesHex": "48ed00d069ee483908b941f969020035e00313aae1031f2ae2031f2a00013fd608000014",
+      "sha256": "6740ffb8e52c86bf4f008513d008ab25454c95b1eb519ff6798e52514ca43e96",
+      "instructions": [
+        "2d2691c: adrp x8, #0x4ad0000",
+        "2d26920: ldrb w9, [x19, #0x23b]",
+        "2d26924: ldr x8, [x8, #0x370]",
+        "2d26928: cbnz w9, #0x2d26974",
+        "2d2692c: mov x0, x19",
+        "2d26930: mov w1, wzr",
+        "2d26934: mov w2, wzr",
+        "2d26938: blr x8",
+        "2d2693c: b #0x2d2695c"
+      ]
+    },
+    {
+      "rva": "0x2a912f8",
+      "bytesHex": "e00240f96800403903c40291e89b0039080c433908012036280001b0084544f981038052e20313aa00013fd6e30300aae00240f96800403903c80291e8830039",
+      "sha256": "bae8edd1b6bfa206a3460a6a13dfa219090e1eec10a36c6d5a6cd66e53f7d835",
+      "instructions": [
+        "2a912f8: ldr x0, [x23]",
+        "2a912fc: ldrb w8, [x3]",
+        "2a91300: add x3, x0, #0xb1",
+        "2a91304: strb w8, [sp, #0x26]",
+        "2a91308: ldrb w8, [x0, #0xc3]",
+        "2a9130c: tbz w8, #4, #0x2a9132c",
+        "2a91310: adrp x8, #0x4a96000",
+        "2a91314: ldr x8, [x8, #0x888]",
+        "2a91318: mov w1, #0x1c",
+        "2a9131c: mov x2, x19",
+        "2a91320: blr x8",
+        "2a91324: mov x3, x0",
+        "2a91328: ldr x0, [x23]",
+        "2a9132c: ldrb w8, [x3]",
+        "2a91330: add x3, x0, #0xb2",
+        "2a91334: strb w8, [sp, #0x20]"
+      ]
+    },
+    {
+      "rva": "0x2c4cdc4",
+      "bytesHex": "2880403908280239297c403909440039",
+      "sha256": "45049afccc18d027f166f5cea6a79eb80101005e70e515137efee08362ed4602",
+      "instructions": [
+        "2c4cdc4: ldrb w8, [x1, #0x20]",
+        "2c4cdc8: strb w8, [x0, #0x8a]",
+        "2c4cdcc: ldrb w9, [x1, #0x1f]",
+        "2c4cdd0: strb w9, [x0, #0x11]"
+      ]
+    }
+  ],
+  "sourceDefaults": {
+    "slotType": 0,
+    "bCurSlot": false,
+    "bCheckCondition": false,
+    "bOvertimeCD": true,
+    "bReduceCDByChangeSkillTime": false,
+    "bReduceCDByPrevChangeTime": false,
+    "bSendEvent": true,
+    "bUseCombo": true,
+    "bComboColor2": false,
+    "bUpdateSlotEnabled": false,
+    "bAbort": false,
+    "bUseStop": true,
+    "bResetIndicator": true,
+    "bChangeIndicate": false,
+    "bSameSkillIgnoreChangeIndicator": false,
+    "bReloadSkillIndicatorConfig": false,
+    "bRefreshButtonDown": false,
+    "bInheritChargeProgress": false,
+    "bOtherSkillAbort": false,
+    "bCheckChangeSkillIDWhenRecover": false,
+    "bCheckBuffIDWhenRecover": false,
+    "bCheckNoBuff": false,
+    "bKeepLeftEffectTime": false,
+    "bResumeCDWhenRecover": false,
+    "bNotResetOnDead": false
+  },
+  "contract": [
+    "FreshActionreset2d28914..50 writes01000000 atAction237, establishing23a=1. Stop incomingreasonW2=1 clearsit; otherreasonspreserveexistingtrue. NaturalActionUpdate2692c..38 requestsreason0, soordinarynaturalstopadmitseligibleflags9=1 track37.",
+    "RChangeSkillbAbort templateB1\u2192eventrequest20\u2192unit8a; consumer2c4ce90 invokesunitvirtual68 recovery. It is not a directActionStop. Slot abort paths callActionStop first, then2c4ce90.",
+    "OriginalwholeChangeUnitexpiry/recovery2c4d164 doesnotcallActionStop. It restorespreferred14230, thendefaultCDStartifbOvertimeCDtrue, thennotifications. bOvertimeCDdefaulttrue andbothreduceflagsfalse produceW1..W5all0.",
+    "Originalzero-timeactivation installsrequestedpreferred14230, sendsactivationnotification, immediatelyinvokesrecoverywhenremaining<=0, installsrecover14230 andrequestsdefaultCDStart. ThusU11authoredCDtrack0 isnotnecessarilytheonlyrequest.",
+    "Actual2fa8500preferredinstaller executesinfixtures andleavesSlotE0base14230unchanged. Preferred14231 isnotproofGetCDcalculatesits20000row; base-onlyGetCDcacheproofisindependent."
+  ],
+  "limits": [
+    "No final3300-versus3750Rterminationclaim: callbacks/subscribers/FSM/inputabort/recastcaller timing androotstopdispatch stillneedcomposition. Rootdeclared3750 andreplacementtimer3300 aredistinct.",
+    "Unitfixtures use actualvalidcontextcarriers fromdeclaredlookupendpoint; no wholeHeroSkillData allocation/currentmodeacceptance.",
+    "CDStart is a request endpoint, no remaining/countdown/cachedCD mutation claimed. Cachemarker25000 isdeclared andnotanencodedCDcalculation.",
+    "Notificationsrecordedwithoutsubscriberdispatch; no assertionthat everyemittednotificationisUI-only.",
+    "ResetfragmentandStopflagfragment executeoriginalstores; completeActionStop gates andevent37explicit-slotbodyremainseparatedependencies. No Game/frozen edits."
+  ]
+}
