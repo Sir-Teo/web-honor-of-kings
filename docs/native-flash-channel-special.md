@@ -1,0 +1,7 @@
+The configured Flash80115 row does not activate the selected-context branch of the special prohibition bypass. Its exact raw byte+c5 is0. Registered TDR field validation names this byte `bBIngnoreDisable`; the observed managed registration offset iscd, a separately recorded8-byte bias. The native predicate reads payload+c5 directly.
+
+The full pointer chain is SkillComponent selected slot handle atc0+18*index, validated against generation, then slot+1e0 preferred config context or fallback slot+e0 current context, again generation-validated, then context+88 row pointer, finally row+c5==1. The existing row-backed GetCD proof independently uses the same current-context+88 row pointer. No label-only inference was used.
+
+Twelve original ARM64 fixtures execute the whole3686c88 routine for prepared indices5/6/9 and preferred/current context selection. With the actual embedded Flash row they returnfalse. Explicit counterfactual byte1 fixtures returntrue and are labeled as such. Owner+1b8's alternative provider is absent in these fixtures; a changed preferred context, that provider, or actor ignoreMask408 remains outside this result.
+
+This addendum narrows one source-row bypass, while actual native selected Flash slot and whole command admission remain unbound. The earlier eligibility proof is unchanged. Artifacts: `flash-channel-special.json`, `build_native_flash_channel_special.py`, and two focused tests in `native-flash-channel-special.test.mjs`.

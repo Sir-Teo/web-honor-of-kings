@@ -1,0 +1,293 @@
+[
+  {
+    "step": "codex-rank2-R",
+    "receipt": {
+      "hero": "angela",
+      "level": 15,
+      "ranks": [
+        2,
+        6,
+        2
+      ],
+      "inventory": [
+        "1214"
+      ],
+      "property19Basis": 750,
+      "haste": 0.075,
+      "cooldownSeconds": [
+        0,
+        0,
+        20.812
+      ],
+      "flashCooldownSeconds": 0,
+      "flash": {
+        "rootMs": null,
+        "ownerLifeId": null,
+        "moveEnded": true,
+        "cooldownMs": 0,
+        "ready": true,
+        "accepted": 0,
+        "cooldownStarts": 0,
+        "moveEnters": 0,
+        "moveUpdates": 0,
+        "moveLeaves": 0,
+        "completedRoots": 0,
+        "cancelled": 0,
+        "positionRequests": 0,
+        "unsupported": 0,
+        "lastUnsupported": null,
+        "skillId": 80115,
+        "profile": "browser-selected-slot6-neutral-CD-frozen-frame0-ordinary-zero-offset"
+      },
+      "frame": {
+        "logicFrames": 0,
+        "actorFrames": 0,
+        "lastDeltaMs": 0,
+        "pendingActorMs": null
+      }
+    }
+  },
+  {
+    "step": "channel-Flash-rejected",
+    "receipt": {
+      "hero": "angela",
+      "level": 15,
+      "ranks": [
+        2,
+        6,
+        2
+      ],
+      "inventory": [
+        "1214"
+      ],
+      "property19Basis": 750,
+      "haste": 0.075,
+      "cooldownSeconds": [
+        0,
+        0,
+        20.812
+      ],
+      "flashCooldownSeconds": 0,
+      "flash": {
+        "rootMs": null,
+        "ownerLifeId": null,
+        "moveEnded": true,
+        "cooldownMs": 0,
+        "ready": true,
+        "accepted": 0,
+        "cooldownStarts": 0,
+        "moveEnters": 0,
+        "moveUpdates": 0,
+        "moveLeaves": 0,
+        "completedRoots": 0,
+        "cancelled": 0,
+        "positionRequests": 0,
+        "unsupported": 0,
+        "lastUnsupported": null,
+        "skillId": 80115,
+        "profile": "browser-selected-slot6-neutral-CD-frozen-frame0-ordinary-zero-offset"
+      },
+      "frame": {
+        "logicFrames": 0,
+        "actorFrames": 0,
+        "lastDeltaMs": 0,
+        "pendingActorMs": null
+      }
+    }
+  },
+  {
+    "step": "prepared3999-Q",
+    "receipt": {
+      "hero": "angela",
+      "level": 15,
+      "ranks": [
+        2,
+        6,
+        2
+      ],
+      "inventory": [],
+      "property19Basis": 3999,
+      "haste": 0.3999,
+      "cooldownSeconds": [
+        2.88,
+        0,
+        0
+      ],
+      "flashCooldownSeconds": 0,
+      "flash": {
+        "rootMs": null,
+        "ownerLifeId": null,
+        "moveEnded": true,
+        "cooldownMs": 0,
+        "ready": true,
+        "accepted": 0,
+        "cooldownStarts": 0,
+        "moveEnters": 0,
+        "moveUpdates": 0,
+        "moveLeaves": 0,
+        "completedRoots": 0,
+        "cancelled": 0,
+        "positionRequests": 0,
+        "unsupported": 0,
+        "lastUnsupported": null,
+        "skillId": 80115,
+        "profile": "browser-selected-slot6-neutral-CD-frozen-frame0-ordinary-zero-offset"
+      },
+      "frame": {
+        "logicFrames": 0,
+        "actorFrames": 0,
+        "lastDeltaMs": 0,
+        "pendingActorMs": null
+      }
+    }
+  },
+  {
+    "step": "three-boots-cap",
+    "receipt": {
+      "hero": "angela",
+      "level": 15,
+      "ranks": [
+        2,
+        6,
+        2
+      ],
+      "inventory": [
+        "1423",
+        "1423",
+        "1423"
+      ],
+      "property19Basis": 4000,
+      "haste": 0.4,
+      "cooldownSeconds": [
+        0,
+        0,
+        0
+      ],
+      "flashCooldownSeconds": 0,
+      "flash": {
+        "rootMs": null,
+        "ownerLifeId": null,
+        "moveEnded": true,
+        "cooldownMs": 0,
+        "ready": true,
+        "accepted": 0,
+        "cooldownStarts": 0,
+        "moveEnters": 0,
+        "moveUpdates": 0,
+        "moveLeaves": 0,
+        "completedRoots": 0,
+        "cancelled": 0,
+        "positionRequests": 0,
+        "unsupported": 0,
+        "lastUnsupported": null,
+        "skillId": 80115,
+        "profile": "browser-selected-slot6-neutral-CD-frozen-frame0-ordinary-zero-offset"
+      },
+      "frame": {
+        "logicFrames": 0,
+        "actorFrames": 0,
+        "lastDeltaMs": 0,
+        "pendingActorMs": null
+      }
+    }
+  },
+  {
+    "step": "capped-equipment-Flash",
+    "receipt": {
+      "hero": "angela",
+      "level": 15,
+      "ranks": [
+        2,
+        6,
+        2
+      ],
+      "inventory": [
+        "1423",
+        "1423",
+        "1423"
+      ],
+      "property19Basis": 4000,
+      "haste": 0.4,
+      "cooldownSeconds": [
+        0,
+        0,
+        0
+      ],
+      "flashCooldownSeconds": 119.934,
+      "flash": {
+        "rootMs": 66,
+        "ownerLifeId": "21@1",
+        "moveEnded": false,
+        "cooldownMs": 119934,
+        "ready": false,
+        "accepted": 1,
+        "cooldownStarts": 1,
+        "moveEnters": 1,
+        "moveUpdates": 1,
+        "moveLeaves": 0,
+        "completedRoots": 0,
+        "cancelled": 0,
+        "positionRequests": 1,
+        "unsupported": 0,
+        "lastUnsupported": null,
+        "skillId": 80115,
+        "profile": "browser-selected-slot6-neutral-CD-frozen-frame0-ordinary-zero-offset"
+      },
+      "frame": {
+        "logicFrames": 1,
+        "actorFrames": 1,
+        "lastDeltaMs": 66,
+        "pendingActorMs": null
+      }
+    }
+  },
+  {
+    "step": "sold-one-Q",
+    "receipt": {
+      "hero": "angela",
+      "level": 15,
+      "ranks": [
+        2,
+        6,
+        2
+      ],
+      "inventory": [
+        "1423",
+        "1423"
+      ],
+      "property19Basis": 3000,
+      "haste": 0.3,
+      "cooldownSeconds": [
+        3.36,
+        0,
+        0
+      ],
+      "flashCooldownSeconds": 119.934,
+      "flash": {
+        "rootMs": 66,
+        "ownerLifeId": "21@1",
+        "moveEnded": false,
+        "cooldownMs": 119934,
+        "ready": false,
+        "accepted": 1,
+        "cooldownStarts": 1,
+        "moveEnters": 1,
+        "moveUpdates": 1,
+        "moveLeaves": 0,
+        "completedRoots": 0,
+        "cancelled": 0,
+        "positionRequests": 1,
+        "unsupported": 0,
+        "lastUnsupported": null,
+        "skillId": 80115,
+        "profile": "browser-selected-slot6-neutral-CD-frozen-frame0-ordinary-zero-offset"
+      },
+      "frame": {
+        "logicFrames": 1,
+        "actorFrames": 1,
+        "lastDeltaMs": 66,
+        "pendingActorMs": null
+      }
+    }
+  }
+]

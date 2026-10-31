@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "path": "tools/extraction/build_native_flash_channel_special.py",
+    "sha256": "965ef3db15f627d3c868b7d7be398ef419ee7f6144187c45e06c14cefcd8c88b"
+  },
+  "dependencies": [
+    {
+      "path": "tools/extraction/build_native_flash_channel_eligibility.py",
+      "sha256": "b8b0b81b58c2957ec8ad375d19ebf0eb7c92e990d6a490a67c31c7fdadcc8326"
+    },
+    {
+      "path": "public/reference/native-combat/flash-cooldown.json",
+      "sha256": "fd1e22e9553c18f5e93ccd3cb20fa58d75cde17b14b0cbaf6d73268f81ae839f"
+    },
+    {
+      "path": "public/reference/native-roster/field-offset-validation.json",
+      "sha256": "2aa11039178838fdab0bb57f2c8be2f388278d12cf58bef6240ed9b700ea3ede"
+    },
+    {
+      "path": "public/reference/native-combat/flash-channel-eligibility.json",
+      "sha256": "93827dd7c9ab15d99f81dd50326871071991f0572dcb7ab7551de9b79e32c6f6"
+    },
+    {
+      "path": "public/reference/native-combat/skill-rank-cooldown.json",
+      "sha256": "6916881622fc0cedb5be9516d484e14822ac267991e9794b9daba3b3c89270e5"
+    }
+  ],
+  "nativeSource": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "source": {
+    "skillId": 80115,
+    "rowSha256": "ed5dbbda0b604e957a8077b32c7053ab1836fd96f04d36fb8546c8ad183b72fd",
+    "field": {
+      "field": "bBIngnoreDisable",
+      "tdrOffset": 197,
+      "registeredOffset": 205,
+      "difference": 8
+    },
+    "exactByte": 0
+  },
+  "chain": [
+    "SkillComponent+c0+18*index resolves slot handle and generation.",
+    "Valid slot+1e0 preferred context is tried first; absent/invalid/no88 pointer falls back to slot+e0 current context.",
+    "Each valid context+88 is dereferenced to row; LDRB at3686d5c reads row+c5 and compares exactly1.",
+    "Current row-backed GetCD proof independently uses slot+e0 context+88 as ResSkillCfgInfo row. Registered field validation maps TDRc5 to bBIngnoreDisable, with managed registration bias8 separately retained. Native code reads pointed payloadc5 without adding8."
+  ],
+  "fixtures": [
+    {
+      "index": 5,
+      "preferredContext": false,
+      "sourceByte": 0,
+      "counterfactualByte": null,
+      "ownerAlternativeAbsent": true,
+      "result": 0,
+      "slotRefCount": 2
+    },
+    {
+      "index": 5,
+      "preferredContext": false,
+      "sourceByte": 0,
+      "counterfactualByte": 1,
+      "ownerAlternativeAbsent": true,
+      "result": 1,
+      "slotRefCount": 2
+    },
+    {
+      "index": 5,
+      "preferredContext": true,
+      "sourceByte": 0,
+      "counterfactualByte": null,
+      "ownerAlternativeAbsent": true,
+      "result": 0,
+      "slotRefCount": 2
+    },
+    {
+      "index": 5,
+      "preferredContext": true,
+      "sourceByte": 0,
+      "counterfactualByte": 1,
+      "ownerAlternativeAbsent": true,
+      "result": 1,
+      "slotRefCount": 2
+    },
+    {
+      "index": 6,
+      "preferredContext": false,
+      "sourceByte": 0,
+      "counterfactualByte": null,
+      "ownerAlternativeAbsent": true,
+      "result": 0,
+      "slotRefCount": 2
+    },
+    {
+      "index": 6,
+      "preferredContext": false,
+      "sourceByte": 0,
+      "counterfactualByte": 1,
+      "ownerAlternativeAbsent": true,
+      "result": 1,
+      "slotRefCount": 2
+    },
+    {
+      "index": 6,
+      "preferredContext": true,
+      "sourceByte": 0,
+      "counterfactualByte": null,
+      "ownerAlternativeAbsent": true,
+      "result": 0,
+      "slotRefCount": 2
+    },
+    {
+      "index": 6,
+      "preferredContext": true,
+      "sourceByte": 0,
+      "counterfactualByte": 1,
+      "ownerAlternativeAbsent": true,
+      "result": 1,
+      "slotRefCount": 2
+    },
+    {
+      "index": 9,
+      "preferredContext": false,
+      "sourceByte": 0,
+      "counterfactualByte": null,
+      "ownerAlternativeAbsent": true,
+      "result": 0,
+      "slotRefCount": 2
+    },
+    {
+      "index": 9,
+      "preferredContext": false,
+      "sourceByte": 0,
+      "counterfactualByte": 1,
+      "ownerAlternativeAbsent": true,
+      "result": 1,
+      "slotRefCount": 2
+    },
+    {
+      "index": 9,
+      "preferredContext": true,
+      "sourceByte": 0,
+      "counterfactualByte": null,
+      "ownerAlternativeAbsent": true,
+      "result": 0,
+      "slotRefCount": 2
+    },
+    {
+      "index": 9,
+      "preferredContext": true,
+      "sourceByte": 0,
+      "counterfactualByte": 1,
+      "ownerAlternativeAbsent": true,
+      "result": 1,
+      "slotRefCount": 2
+    }
+  ],
+  "code": [
+    {
+      "rva": "0x3686c88",
+      "bytesHex": "ff0301d1fe5702a9f44f03a93f3c007169000054f4031f2a5e0000140903805208000391f40300aa0a00eed22920a99bffff00a9ea0f00f9330140f9290940b97f0200f12009407a00050054e903012a0a038052f30700f91f2003d528210a9b0081c03c1500261ee003813c330400b4680e40b91f01156ba10000546922412929050011690a00b9f51340b91f01156b0103005468f240f9e80000b4090d40b96aea41b93f010a6b61000054084540f9280100b5687240f9c80100b4090d40b96aea40b93f010a6b41010054084540f9080100b4081543391f050071a10000543400805220000014f5031f2af3031faa880a40f900dd40f9200300b4090c40b908c141b93f01086ba102005488a500d0087544f900013fd6083c00131f050071eb01005469a500f0013d0012280546f9e00314aa00013fd620010036489e009008e544f920019052a030a07200013fd634008052930000b50e000014f4031f2a930100b4680e40b91f01156b21010054680a40b908050071680a00b9a1000054680240f9080940f9e00313aa00013fd6e003142af44f43a9fe5742a9ff030191c0035fd60488a597f30300aae0230091ae00d797e00313aa0474a597",
+      "sha256": "9dd6e9e5a5e269e1ac552d52a3e1eb1f7a188c8aca2516e626789b18a560aba8",
+      "instructions": [
+        "3686c88: sub sp, sp, #0x40",
+        "3686c8c: stp x30, x21, [sp, #0x20]",
+        "3686c90: stp x20, x19, [sp, #0x30]",
+        "3686c94: cmp w1, #0xf",
+        "3686c98: b.ls #0x3686ca4",
+        "3686c9c: mov w20, wzr",
+        "3686ca0: b #0x3686e18",
+        "3686ca4: mov w9, #0x18",
+        "3686ca8: add x8, x0, #0xc0",
+        "3686cac: mov x20, x0",
+        "3686cb0: mov x10, #0x7000000000000000",
+        "3686cb4: umaddl x9, w1, w9, x8",
+        "3686cb8: stp xzr, xzr, [sp, #8]",
+        "3686cbc: str x10, [sp, #0x18]",
+        "3686cc0: ldr x19, [x9]",
+        "3686cc4: ldr w9, [x9, #8]",
+        "3686cc8: cmp x19, #0",
+        "3686ccc: ccmp w9, #0, #0, eq",
+        "3686cd0: b.eq #0x3686d70",
+        "3686cd4: mov w9, w1",
+        "3686cd8: mov w10, #0x18",
+        "3686cdc: str x19, [sp, #8]",
+        "3686ce0: nop ",
+        "3686ce4: madd x8, x9, x10, x8",
+        "3686ce8: ldur q0, [x8, #8]",
+        "3686cec: fmov w21, s0",
+        "3686cf0: stur q0, [sp, #0x10]",
+        "3686cf4: cbz x19, #0x3686d78",
+        "3686cf8: ldr w8, [x19, #0xc]",
+        "3686cfc: cmp w8, w21",
+        "3686d00: b.ne #0x3686d14",
+        "3686d04: ldp w9, w8, [x19, #8]",
+        "3686d08: add w9, w9, #1",
+        "3686d0c: str w9, [x19, #8]",
+        "3686d10: ldr w21, [sp, #0x10]",
+        "3686d14: cmp w8, w21",
+        "3686d18: b.ne #0x3686d78",
+        "3686d1c: ldr x8, [x19, #0x1e0]",
+        "3686d20: cbz x8, #0x3686d3c",
+        "3686d24: ldr w9, [x8, #0xc]",
+        "3686d28: ldr w10, [x19, #0x1e8]",
+        "3686d2c: cmp w9, w10",
+        "3686d30: b.ne #0x3686d3c",
+        "3686d34: ldr x8, [x8, #0x88]",
+        "3686d38: cbnz x8, #0x3686d5c",
+        "3686d3c: ldr x8, [x19, #0xe0]",
+        "3686d40: cbz x8, #0x3686d78",
+        "3686d44: ldr w9, [x8, #0xc]",
+        "3686d48: ldr w10, [x19, #0xe8]",
+        "3686d4c: cmp w9, w10",
+        "3686d50: b.ne #0x3686d78",
+        "3686d54: ldr x8, [x8, #0x88]",
+        "3686d58: cbz x8, #0x3686d78",
+        "3686d5c: ldrb w8, [x8, #0xc5]",
+        "3686d60: cmp w8, #1",
+        "3686d64: b.ne #0x3686d78",
+        "3686d68: mov w20, #1",
+        "3686d6c: b #0x3686dec",
+        "3686d70: mov w21, wzr",
+        "3686d74: mov x19, xzr",
+        "3686d78: ldr x8, [x20, #0x10]",
+        "3686d7c: ldr x0, [x8, #0x1b8]",
+        "3686d80: cbz x0, #0x3686de4",
+        "3686d84: ldr w9, [x0, #0xc]",
+        "3686d88: ldr w8, [x8, #0x1c0]",
+        "3686d8c: cmp w9, w8",
+        "3686d90: b.ne #0x3686de4",
+        "3686d94: adrp x8, #0x4b38000",
+        "3686d98: ldr x8, [x8, #0x8e8]",
+        "3686d9c: blr x8",
+        "3686da0: sxth w8, w0",
+        "3686da4: cmp w8, #1",
+        "3686da8: b.lt #0x3686de4",
+        "3686dac: adrp x9, #0x4b35000",
+        "3686db0: and w1, w8, #0xffff",
+        "3686db4: ldr x8, [x9, #0xc08]",
+        "3686db8: mov x0, x20",
+        "3686dbc: blr x8",
+        "3686dc0: tbz w0, #0, #0x3686de4",
+        "3686dc4: adrp x8, #0x4a4e000",
+        "3686dc8: ldr x8, [x8, #0x9c8]",
+        "3686dcc: mov w0, #0x8009",
+        "3686dd0: movk w0, #0x185, lsl #16",
+        "3686dd4: blr x8",
+        "3686dd8: mov w20, #1",
+        "3686ddc: cbnz x19, #0x3686dec",
+        "3686de0: b #0x3686e18",
+        "3686de4: mov w20, wzr",
+        "3686de8: cbz x19, #0x3686e18",
+        "3686dec: ldr w8, [x19, #0xc]",
+        "3686df0: cmp w8, w21",
+        "3686df4: b.ne #0x3686e18",
+        "3686df8: ldr w8, [x19, #8]",
+        "3686dfc: subs w8, w8, #1",
+        "3686e00: str w8, [x19, #8]",
+        "3686e04: b.ne #0x3686e18",
+        "3686e08: ldr x8, [x19]",
+        "3686e0c: ldr x8, [x8, #0x10]",
+        "3686e10: mov x0, x19",
+        "3686e14: blr x8",
+        "3686e18: mov w0, w20",
+        "3686e1c: ldp x20, x19, [sp, #0x30]",
+        "3686e20: ldp x30, x21, [sp, #0x20]",
+        "3686e24: add sp, sp, #0x40",
+        "3686e28: ret ",
+        "3686e2c: bl #0x1fe8e3c",
+        "3686e30: mov x19, x0",
+        "3686e34: add x0, sp, #8",
+        "3686e38: bl #0x2c470f0",
+        "3686e3c: mov x0, x19",
+        "3686e40: bl #0x1fe3e50"
+      ]
+    }
+  ],
+  "limits": [
+    "Actual configuredFlash80115 row bytec5 is0: this row route does not supply special bypass. Preferred/replaced context can point elsewhere.",
+    "Owner1b8 alternative deliberately absent; live special result still requires owner state.",
+    "Counterfactual byte1 cases demonstrate original predicate, not a source configuration change.",
+    "NativeFlash selected slot and ignoreMask408 remain unobserved. No whole command acceptance or Game change."
+  ]
+}

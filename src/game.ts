@@ -15,6 +15,8 @@ import { NATIVE_ACTOR_COLLISION_CONFIG_PROFILES } from './native-actor-collision
 import { createNativeAngelaRepeatState, admitNativeAngelaRepeatContext, consumeNativeAngelaRepeatBasis, tickNativeAngelaRepeatContext, type NativeAngelaRepeatConditions } from './native-angela-repeat';
 import { nativeSkillEnergyCost } from './native-skill-energy';
 import {nativeSkillRankCooldownMs} from './native-skill-rank-cooldown';
+import {nativeOrdinaryEquipmentCdrPropertyPrepared,nativeSkillOwnerCooldownPrepared} from './native-skill-cdr';
+import {BROWSER_SKILL_CDR_PROFILE} from './browser-skill-cdr-profile';
 import {nativeArthurU1DefaultCdStartRequestPrepared} from './native-arthur-u1-cd-trigger';
 import {nativeArthurCdStartArithmeticPrepared} from './native-arthur-cd-start-arithmetic';
 import {nativeArthurSharedFreshActionRegistrationPrepared,nativeArthurOrdinaryBuffStartupPrepared} from './native-arthur-cross-family-order';
@@ -864,9 +866,7 @@ export class Game {
     this.player.inventoryInstances.push({ key: instanceKey, itemId: id });
     const added = this.changeEquipmentBasis(id, 1); this.applyEquipmentPools(added.health, added.mana);
     this.addBootMovementEffect(id, instanceKey);
-    // Native CD/actor-property overrides and passives are separate; this is the
-    // existing practice cap applied to the exact source percentage basis.
-    this.player.haste = Math.min(.4, this.player.inventory.reduce((sum, id) => sum + (getEquipment(id)?.haste ?? 0), 0));
+    this.refreshEquipmentCooldownProperty(this.player);
     this.announcement = { text: item.name.toUpperCase(), subtext: item.description, life: 1.7 };
     return true;
   }
@@ -878,8 +878,26 @@ export class Game {
     const delta = this.changeEquipmentBasis(id, -1); this.applyEquipmentPools(delta.health, delta.mana);
     this.removeBootMovementEffect(this.player.inventoryInstances[index].key);
     this.player.inventory.splice(index, 1); this.player.inventoryInstances.splice(index, 1); this.player.gold += item.salePrice;
-    this.player.haste = Math.min(.4, this.player.inventory.reduce((sum, id) => sum + (getEquipment(id)?.haste ?? 0), 0));
+    this.refreshEquipmentCooldownProperty(this.player);
     return true;
+  }
+
+  private refreshEquipmentCooldownProperty(unit:Unit){
+    const extra54=unit.inventory.reduce((sum,id)=>(sum+(getEquipment(id)?.native.raw.dwCDReduce??0))|0,0);
+    const value=nativeOrdinaryEquipmentCdrPropertyPrepared({extra54,upper6c:BROWSER_SKILL_CDR_PROFILE.upper6c,lower70:BROWSER_SKILL_CDR_PROFILE.lower70,
+      upperExtra74:BROWSER_SKILL_CDR_PROFILE.upperExtra74},{actualProperty19NoCallbackOrOverrides:true,otherAccumulatorsNeutral:true,
+      selectedPolicyBoundsResolved:true,conversionKeyMissResolved:true});
+    unit.haste=value/10000;
+  }
+
+  private configuredSkillCooldownMs(unit:Unit,skillId:number,slotIndex:number){
+    const preOwnerCooldownMs=nativeSkillRankCooldownMs(skillId,unit.skillRanks[slotIndex-1],false,
+      {actualSourceSlotAndUnchangedConfigResolved:true,rawSlotA4False:true,levelGrowthSelectorZero:true,noFlatAdjustmentOrCooldownHooks:true});
+    return nativeSkillOwnerCooldownPrepared({preOwnerCooldownMs,slotIndex,ownerHandleValid:true,property19Total:Math.round(unit.haste*10000),
+      upper6c:BROWSER_SKILL_CDR_PROFILE.upper6c,upperExtra74:BROWSER_SKILL_CDR_PROFILE.upperExtra74,
+      skillAdjustment30:BROWSER_SKILL_CDR_PROFILE.skillAdjustment30,owner170Byte436:BROWSER_SKILL_CDR_PROFILE.owner170Byte436},
+      {currentSlotConfigAndRawRankResolved:true,noCooldownObserverHooks:true,actualProperty19AndBoundsResolved:true,
+      actualOwnerHandleAndComponent436Resolved:true,ordinaryNonbasicSlot:true}).calculatedMs;
   }
 
   recall() {
@@ -1804,8 +1822,7 @@ export class Game {
       rootStep:(cast,step)=>{
         const unit=this.units.find(u=>u.id===cast.sourceId);if(!unit)return;
         if(step.firstPositive){unit.basicAnimation=cast.root.animation;unit.animationName='Spell3';unit.animationSequence++;}
-        if(step.cdRequest){const cache=Math.trunc(nativeSkillRankCooldownMs(16930,unit.skillRanks[2],false,{
-          actualSourceSlotAndUnchangedConfigResolved:true,rawSlotA4False:true,levelGrowthSelectorZero:true,noFlatAdjustmentOrCooldownHooks:true})*(1-unit.haste));
+        if(step.cdRequest){const cache=this.configuredSkillCooldownMs(unit,16930,3);
           unit.cooldowns[2]=nativeArthurCdStartArithmeticPrepared({cache,ratio:step.cdRequest.ratioW2,elapsed:step.cdRequest.elapsedW3,override:step.cdRequest.overrideW4}).remaining/1000;this.houYiUltimateDiagnostics.cooldownStarts++;}
         if(step.releaseRequested)this.houYiUltimateDiagnostics.releases++;
         this.houYiUltimateDiagnostics.rootPolicyRequests+=step.requests.filter(r=>(r.operation==='enter'||r.operation==='tick')&&[0,1,4,5,13].includes(r.track)).length;
@@ -1987,12 +2004,11 @@ export class Game {
         source.basicAnimation=root.animation;source.animationName='Spell3';source.animationSequence++;
         // Actual ordinary root7 resolves the valid context's slotC8=3. Its
         // omitted defaults start CD even if already not ready. The browser
-        // supplies configured cache plus its existing haste policy; native
-        // actor reduction/cache hooks and early-stop refund remain separate.
+        // supplies the configured ordinary owner/property19 integer cache;
+        // other actor/cache hooks and early-stop refund remain separate.
         const request=nativeArthurU1DefaultCdStartRequestPrepared({contextSlotC8:3,
           contextGenerationValid:true,slotGenerationValid:true,slotReady:source.cooldowns[2]<=0},true)!;
-        const cache=Math.trunc(nativeSkillRankCooldownMs(16630,source.skillRanks[2],false,
-          {actualSourceSlotAndUnchangedConfigResolved:true,rawSlotA4False:true,levelGrowthSelectorZero:true,noFlatAdjustmentOrCooldownHooks:true})*(1-source.haste));
+        const cache=this.configuredSkillCooldownMs(source,16630,3);
         const cd=nativeArthurCdStartArithmeticPrepared({cache,ratio:request.ratioW2,elapsed:request.elapsedW3,override:request.overrideW4});
         source.cooldowns[request.slotIndex-1]=cd.remaining/1000;this.arthurUltimateDiagnostics.cooldownStarts++;
       }
@@ -2902,12 +2918,11 @@ export class Game {
       unit.animationName = unit.heroId === 'angela' && index === 2 ? 'Spell3_1' : `Spell${index + 1}`; unit.animationSequence++;
     }
     if(skill.kind!=='whirling-strike'&&distance(target,unit.pos)>1e-9)unit.heading = Math.atan2(target.y - unit.pos.y, target.x - unit.pos.x);
-    // Source raw rank growth precedes the existing browser haste adapter.
-    // Native actor reductions, hooks and cooldown-trigger/reset timing remain
-    // separate; a configured scalar is not a native ready/cache observation.
+    // Configured raw rank and ordinary property19 feed native integer CD.
+    // Other actor modifiers, hooks, cache refresh and reset timing remain
+    // separate; a configured scalar is not a live ready/cache observation.
     unit.mana -= energyCost;
-    if(skill.kind!=='excalibur'&&skill.kind!=='burning-sun-arrow')unit.cooldowns[index] = nativeSkillRankCooldownMs(skill.nativeSkillId!,unit.skillRanks[index],false,
-      {actualSourceSlotAndUnchangedConfigResolved:true,rawSlotA4False:true,levelGrowthSelectorZero:true,noFlatAdjustmentOrCooldownHooks:true})/1000*(1-unit.haste);
+    if(skill.kind!=='excalibur'&&skill.kind!=='burning-sun-arrow')unit.cooldowns[index] = this.configuredSkillCooldownMs(unit,skill.nativeSkillId!,index+1)/1000;
     for (let i = 0; i < 10; i++) this.spawnParticle(unit.pos, getHero(unit.heroId).color, 110);
     return true;
   }

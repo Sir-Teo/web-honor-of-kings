@@ -1,3 +1,4 @@
+import {SKILL_CDR_STAGE} from './helpers/skill-cdr-stage.mjs';
 import {FLASH_STAGE} from './helpers/flash-stage.mjs';
 import {RECALL_STAGE} from './helpers/recall-stage.mjs';
 import test from 'node:test';
@@ -18,12 +19,13 @@ const manaStage={proofPath:'public/reference/native-combat/mana-regeneration-int
 const mana=await load(manaStage.proofPath);
 const recall=JSON.parse(await readFile(RECALL_STAGE.proofPath));
 const flash=JSON.parse(await readFile(FLASH_STAGE.proofPath));
+const cdr=JSON.parse(await readFile(SKILL_CDR_STAGE.proofPath));
 const recovery=await load(RECOVERY_STAGE.proofPath);
 const mainPath='public/reference/native-entities/jungle-source-camp-integration.json',mainDigest='ade74d16fd2ce98659d00afebc27fb96b7a89b372f2b9c6bb6de079a6a154237';
 const mainRow=(await load(mainPath)).implementation.find(r=>r.role==='main');
 const checkMain=async row=>{assert.equal(row.sha256,mainRow.sha256);return assertImplementationSupersessions({proofPath:mainPath,proofSha256:mainDigest,collection:'implementation',row:mainRow,stages:[RECALL_STAGE]});};
 const check=async row=>row.path==='src/game.ts'?
- assertImplementationSupersessions({proofPath:path,proofSha256:DIGEST,collection:'implementation',row,stages:[manaStage,RECOVERY_STAGE,RECALL_STAGE,FLASH_STAGE]}):
+ assertImplementationSupersessions({proofPath:path,proofSha256:DIGEST,collection:'implementation',row,stages:[manaStage,RECOVERY_STAGE,RECALL_STAGE,FLASH_STAGE,SKILL_CDR_STAGE]}):
  row.path==='src/main.ts'?checkMain(row):assert.equal(sha(await readFile(row.path)),row.sha256,row.path);
 
 test('attack seal authenticates twelve source proofs, twenty helper/profile roles and nine profile edges',async()=>{
@@ -51,7 +53,7 @@ test('Game and loader have exact explicit predecessors while all historical alia
  const loader=p.supersessions.find(r=>r.path==='src/native-jungle.ts');assert.deepEqual(loader.historical.map(r=>[r.proofPath,r.collection,r.role,r.sha256]),[
   ['public/reference/native-entities/jungle-alternate-integration.json','implementation','loader','b1edc88e2248bfa8f16471798163e21a64f669418411fcbf1b2cd67e324aa0d5'],
   ['public/reference/native-hud-overhead/monster-overhead-integration.json','historicalConsumersUnchanged','loader','b1edc88e2248bfa8f16471798163e21a64f669418411fcbf1b2cd67e324aa0d5']]);
- for(const chain of p.supersessions)for(const h of chain.historical){const old=await load(h.proofPath),row=old[h.collection].find(r=>r.path===chain.path),isGame=chain.path==='src/game.ts';assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:isGame?[stage,manaStage,RECOVERY_STAGE,RECALL_STAGE,FLASH_STAGE]:[stage]}),isGame?flash.implementation.find(r=>r.role==='game'):chain.current);}
+ for(const chain of p.supersessions)for(const h of chain.historical){const old=await load(h.proofPath),row=old[h.collection].find(r=>r.path===chain.path),isGame=chain.path==='src/game.ts';assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:isGame?[stage,manaStage,RECOVERY_STAGE,RECALL_STAGE,FLASH_STAGE,SKILL_CDR_STAGE]:[stage]}),isGame?cdr.implementation.find(r=>r.role==='game'):chain.current);}
  const gold=await load(p.dependencies[0].path);assert.deepEqual(p.preservedHistoricalBindings,gold.preservedHistoricalBindings);assert.equal(p.preservedHistoricalBindings.length,29);
  for(const b of p.preservedHistoricalBindings){await check({path:b.proofPath,sha256:b.proofSha256});assert.deepEqual((await load(b.proofPath))[b.collection].filter(r=>r.path===b.historical.path),[b.historical]);
   if(b.terminal.path==='src/native-jungle.ts')assert.deepEqual(await assertImplementationSupersessions({proofPath:b.proofPath,proofSha256:b.proofSha256,collection:b.collection,row:b.historical,stages:[stage]}),loader.current);else await check(b.terminal);

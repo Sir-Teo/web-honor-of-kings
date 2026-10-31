@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "scope": "Configured Map20011 ordinary hero equipment property19 and native integer nonbasic cooldown arithmetic; current live cache/whole skill parity remain separate.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/flash-integration.json",
+      "sha256": "61e2176c1c2ffbf6c49818e8a25aa4bb94a7e48efe62d17c13bb6b72c10e1346"
+    },
+    {
+      "path": "public/reference/native-combat/skill-cdr.json",
+      "sha256": "06ef44ada43006b4d06cf82791083c95fb1f7af7f44b9c12388f2d6640d8c342"
+    },
+    {
+      "path": "public/reference/native-combat/map-property-cap-policy.json",
+      "sha256": "0a58caa221a4b513e3530dd661336ba0acf2d179efd5704f4a6ea2590e06e2b7"
+    },
+    {
+      "path": "public/reference/native-combat/skill-rank-cooldown.json",
+      "sha256": "6916881622fc0cedb5be9516d484e14822ac267991e9794b9daba3b3c89270e5"
+    },
+    {
+      "path": "public/reference/native-equipment/stat-application.json",
+      "sha256": "dd0e79ce849b87d29c761b5ed2c92dfb536918b88620f368109c9f9480fbf424"
+    },
+    {
+      "path": "public/reference/native-combat/skill-cdr-initialization.json",
+      "sha256": "eac59bee5a913eb9d63248f645d138f219f101d2d7ae9e8be4f25c38710ccf3a"
+    }
+  ],
+  "implementation": [
+    {
+      "role": "game",
+      "path": "src/game.ts",
+      "sha256": "c29ca9338110b6a15d6a49855b31a1639317afe49711ea5dcb14898bf22cd9dc"
+    },
+    {
+      "role": "runtime",
+      "path": "src/native-skill-cdr.ts",
+      "sha256": "3a890d7b54af0aa7ad19c30c6a4af41541f919eccca899d2394e6b402beb24dc"
+    },
+    {
+      "role": "profile",
+      "path": "src/browser-skill-cdr-profile.ts",
+      "sha256": "f2f9c10a2c3fdc27c4517bdcf873e8a6b5438c981bdf346868ae608653d8f042"
+    },
+    {
+      "role": "profileGenerator",
+      "path": "tools/reference/build_skill_cdr_gameplay_profile.py",
+      "sha256": "9cc7735f8dfd953a46609842b03624881465e787c204bb0af7fb2010038d1e4f"
+    }
+  ],
+  "supersessions": [
+    {
+      "path": "src/game.ts",
+      "historical": [
+        {
+          "proofPath": "public/reference/native-combat/flash-integration.json",
+          "proofSha256": "61e2176c1c2ffbf6c49818e8a25aa4bb94a7e48efe62d17c13bb6b72c10e1346",
+          "collection": "implementation",
+          "role": "game",
+          "sha256": "90e2f359ad066d19e3c61cc1f00e0f5725510580269f4ad478dd18b5f5fc2370"
+        }
+      ],
+      "current": {
+        "role": "game",
+        "path": "src/game.ts",
+        "sha256": "c29ca9338110b6a15d6a49855b31a1639317afe49711ea5dcb14898bf22cd9dc"
+      }
+    }
+  ],
+  "historicalSourceSnapshot": {
+    "role": "game",
+    "path": "test-fixtures/game-before-skill-cdr-1031.ts.gz",
+    "sha256": "3e916b92110f0a39b2ec8ca42a727ca40aff686f42986180da1832da000451d5",
+    "decompressedSha256": "90e2f359ad066d19e3c61cc1f00e0f5725510580269f4ad478dd18b5f5fc2370"
+  },
+  "previousFlashImplementationUnchanged": [
+    {
+      "role": "runtime",
+      "path": "src/browser-flash.ts",
+      "sha256": "57a9adcdcf63e9d9c84df6f87dd1c9f384bb13e6d1032018acf335557dd442f0"
+    },
+    {
+      "role": "movement",
+      "path": "src/browser-flash-movement.ts",
+      "sha256": "cadd5b8cf3ca07a0a3616ef14565821cee5fb342941cd61612b332c9cc40e3de"
+    },
+    {
+      "role": "profile",
+      "path": "src/browser-flash-profile.ts",
+      "sha256": "def298c4808b92a6c5c1233e664e847cc74995b23249d1230f98229855e1c905"
+    },
+    {
+      "role": "profileGenerator",
+      "path": "tools/reference/build_flash_gameplay_profile.py",
+      "sha256": "03b14396d7a2c15f52a821ccb62ce4c84f7be8d3839eae9bf045f33360ecf103"
+    },
+    {
+      "role": "initialTarget",
+      "path": "src/native-flash-initial-target.ts",
+      "sha256": "3136b8ab96e8396fccad141ad8ce7522991d257cefa2572e627bc9a93ff9eaf7"
+    },
+    {
+      "role": "initialRecovery",
+      "path": "src/native-flash-initial-recovery.ts",
+      "sha256": "f1424c988119ce1c949637e22009539509c800289a456835fc294c73ef79253b"
+    },
+    {
+      "role": "outerOptimized",
+      "path": "src/native-flash-outer-optimized.ts",
+      "sha256": "360f7a5271fa087f9a96f5257f1619b4827171d68398bff89ea10834acbe1f28"
+    },
+    {
+      "role": "fallback",
+      "path": "src/native-flash-fallback-navigation.ts",
+      "sha256": "8dfeaa05862aa54f0ca78e134cbc65a099c7a37f8761e960e2427d0b488e13fc"
+    },
+    {
+      "role": "postprocessor",
+      "path": "src/native-flash-postprocessor.ts",
+      "sha256": "c89022d9088f8c8ab3b993b0f832ef7ee62342bbb5b7c7e8a5a3f514b319501e"
+    },
+    {
+      "role": "world",
+      "path": "src/native-flash-frozen-world.ts",
+      "sha256": "cc8f58159b20522d0d58f226bbe05589e65f89fbdb47315ed2091f5652e45a37"
+    },
+    {
+      "role": "leaveRecovery",
+      "path": "src/native-flash-leave-recovery-restored.ts",
+      "sha256": "e34d23706fded974670ad801be5a958104ef12bc6ebb8a3dcd80d488c6de3075"
+    },
+    {
+      "role": "leaveCleanup",
+      "path": "src/native-flash-leave-cleanup.ts",
+      "sha256": "03394d6d652b398420717a061569042fe1e7052f33fe10541c3dcdc2fbbb822c"
+    }
+  ],
+  "unchangedHud": {
+    "role": "main",
+    "path": "src/main.ts",
+    "sha256": "44a233dbed0d903d58900a1a990292c8dcc833e29ee018188473b09def252c35"
+  },
+  "generator": {
+    "role": "generator",
+    "path": "tools/reference/build_skill_cdr_integration.py",
+    "sha256": "418da1ff1faf31693cda30d2cc71b9ba6918ee9e327cfc1493262ca8a455edc8"
+  },
+  "policies": {
+    "mapId": 20011,
+    "capPolicy": 0,
+    "propertyId": 19,
+    "upper": 4000,
+    "lower": 0,
+    "staticOverride86": 0,
+    "equipment": "per-instance raw dwCDReduce in extra54; ratio10000; neutral other accumulators and ordinary null callback; source policy clamp then store basis/10000 in existing haste field",
+    "cache": "source configured raw rank before ordinary native owner reduction; signed integer milliseconds before browser seconds bridge",
+    "trigger": "existing configured trigger phases preserved; Arthur/HouYi U1 wait for first positive root Action; other existing cast-start policies retained",
+    "flash": "source Flash slot6 skips property19 Total under ordinary zero optional modifiers; configured120000 remains unchanged",
+    "optionalFields": "SkillCD30=0,upperExtra74=0,owner170byte436=0,no owner observer mutations",
+    "storage": "nearest integer haste*10000 recovers exact resolved property basis points"
+  },
+  "limits": [
+    "Configured profile uses ordinary hero provider and no later override86 mutation; alternate providers/context/conversion/percentage/buff contributions remain separate.",
+    "Equipment passives and active effects beyond already supported effects are not synthesized by raw dwCDReduce.",
+    "Native cooldown cache refresh, current-slot initialization, full integer countdown for all hero skills and complete trigger/reset behavior remain unfinished.",
+    "Prepared source arithmetic and configured cap do not claim a freshly observed live effective property or cooldown.",
+    "Earlier Flash/Recall/Recovery/mana proof bytes, stage helper literals and original chain verifier remain unchanged."
+  ]
+}

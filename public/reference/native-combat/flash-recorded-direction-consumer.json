@@ -1,0 +1,822 @@
+{
+  "schemaVersion": 1,
+  "authority": "Original retained ARM64 consumer and counter methods executed offline with explicit dictionary/read/direction-request endpoints. No native process access.",
+  "generator": {
+    "path": "tools/extraction/build_native_flash_recorded_direction_consumer.py",
+    "sha256": "7df331df5257f10624246efaf5e7b0c038778532725d3079ca3d285de958a15d"
+  },
+  "nativeImage": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "dependencies": {
+    "public/reference/native-combat/flash-direction.json": "5b82047b17e261c10e05abb749d74cb785912ef3608cb1a45d59fdace925fbd8",
+    "public/reference/native-combat/angela-s3-geometry.json": "e2fd0e2308c7431b7b38e53bebb3c2e4f60031e5a6b6887ad79fa4b5234ef7c5",
+    "public/reference/native-combat/skill-damage-types.json": "4a4e17910499a5a649caffa48cb4dff9385d831aa31b7f45e96d406dc587d4fe"
+  },
+  "pointerJoins": {
+    "0x49b0bb0": "0x4a584e8",
+    "0x4a584e8": "0x4d5ca70",
+    "0x4adae40": "0x2e44b4c",
+    "0x4b2a760": "0x358e2b0",
+    "0x4b2a750": "0x358e244",
+    "0x4b4a668": "0x38017cc",
+    "0x4b4a638": "0x3800d58"
+  },
+  "code": [
+    {
+      "name": "Recorded direction consumer",
+      "rva": "0x2e44b4c",
+      "length": 428,
+      "bytesHex": "ff0301d1fe5702a9f44f03a9f30300aa000840f9084c4139a80010370044019108004039480100355d00001488e200d00344019141008052e20313aa084544f900013fd608004039a80a0034681e40f9680a00b4090d40b96a4240b93f010a6be109005409b940f9a90900b42a0d40b9087941b95f01086b210900546adb0090284540b929a100914a2142f91f0100714801899a150140f9a80240f9080800b4090d40b9aa0a40b93f010a6b81070054090940f9490700b4290d40b9081940b93f01086bc106005468db00902ae000b0e2030091081140f9080140f90001c03d68db009008d945f9e003803da90240f9140140f9200940f9486545f9e10314aa00013fd6c0040036681e40f929e700d0a100805200ad40f928b143f900013fd6681e40f929e800d0e103009122008052e3031f2a00a140f9283543f900013fd6681e40f929e700d0a100805200ad40f928a943f900013fd6a80240f9a9ec00b0e2630091e3730091e10314aaff1f00b9080940f913410091282546f9e00313aa00013fd6c0000036a8ec00b0e11f40b9e00313aa08e545f900013fd6f44f43a9fe5742a9ff030191c0035fd6",
+      "sha256": "7bedbfed8120ea7d5143f61d04973d09c7400fa710764f98d70ca5dbf0322c30",
+      "instructions": [
+        "2e44b4c: sub sp, sp, #0x40",
+        "2e44b50: stp x30, x21, [sp, #0x20]",
+        "2e44b54: stp x20, x19, [sp, #0x30]",
+        "2e44b58: mov x19, x0",
+        "2e44b5c: ldr x0, [x0, #0x10]",
+        "2e44b60: ldrb w8, [x0, #0x53]",
+        "2e44b64: tbnz w8, #2, #0x2e44b78",
+        "2e44b68: add x0, x0, #0x51",
+        "2e44b6c: ldrb w8, [x0]",
+        "2e44b70: cbnz w8, #0x2e44b98",
+        "2e44b74: b #0x2e44ce8",
+        "2e44b78: adrp x8, #0x4a96000",
+        "2e44b7c: add x3, x0, #0x51",
+        "2e44b80: mov w1, #2",
+        "2e44b84: mov x2, x19",
+        "2e44b88: ldr x8, [x8, #0x888]",
+        "2e44b8c: blr x8",
+        "2e44b90: ldrb w8, [x0]",
+        "2e44b94: cbz w8, #0x2e44ce8",
+        "2e44b98: ldr x8, [x19, #0x38]",
+        "2e44b9c: cbz x8, #0x2e44ce8",
+        "2e44ba0: ldr w9, [x8, #0xc]",
+        "2e44ba4: ldr w10, [x19, #0x40]",
+        "2e44ba8: cmp w9, w10",
+        "2e44bac: b.ne #0x2e44ce8",
+        "2e44bb0: ldr x9, [x8, #0x170]",
+        "2e44bb4: cbz x9, #0x2e44ce8",
+        "2e44bb8: ldr w10, [x9, #0xc]",
+        "2e44bbc: ldr w8, [x8, #0x178]",
+        "2e44bc0: cmp w10, w8",
+        "2e44bc4: b.ne #0x2e44ce8",
+        "2e44bc8: adrp x10, #0x49b0000",
+        "2e44bcc: ldr w8, [x9, #0x44]",
+        "2e44bd0: add x9, x9, #0x28",
+        "2e44bd4: ldr x10, [x10, #0x440]",
+        "2e44bd8: cmp w8, #0",
+        "2e44bdc: csel x8, x10, x9, eq",
+        "2e44be0: ldr x21, [x8]",
+        "2e44be4: ldr x8, [x21]",
+        "2e44be8: cbz x8, #0x2e44ce8",
+        "2e44bec: ldr w9, [x8, #0xc]",
+        "2e44bf0: ldr w10, [x21, #8]",
+        "2e44bf4: cmp w9, w10",
+        "2e44bf8: b.ne #0x2e44ce8",
+        "2e44bfc: ldr x9, [x8, #0x10]",
+        "2e44c00: cbz x9, #0x2e44ce8",
+        "2e44c04: ldr w9, [x9, #0xc]",
+        "2e44c08: ldr w8, [x8, #0x18]",
+        "2e44c0c: cmp w9, w8",
+        "2e44c10: b.ne #0x2e44ce8",
+        "2e44c14: adrp x8, #0x49b0000",
+        "2e44c18: adrp x10, #0x4a49000",
+        "2e44c1c: mov x2, sp",
+        "2e44c20: ldr x8, [x8, #0x20]",
+        "2e44c24: ldr x8, [x8]",
+        "2e44c28: ldr q0, [x8]",
+        "2e44c2c: adrp x8, #0x49b0000",
+        "2e44c30: ldr x8, [x8, #0xbb0]",
+        "2e44c34: str q0, [sp]",
+        "2e44c38: ldr x9, [x21]",
+        "2e44c3c: ldr x20, [x8]",
+        "2e44c40: ldr x0, [x9, #0x10]",
+        "2e44c44: ldr x8, [x10, #0xac8]",
+        "2e44c48: mov x1, x20",
+        "2e44c4c: blr x8",
+        "2e44c50: tbz w0, #0, #0x2e44ce8",
+        "2e44c54: ldr x8, [x19, #0x38]",
+        "2e44c58: adrp x9, #0x4b2a000",
+        "2e44c5c: mov w1, #5",
+        "2e44c60: ldr x0, [x8, #0x158]",
+        "2e44c64: ldr x8, [x9, #0x760]",
+        "2e44c68: blr x8",
+        "2e44c6c: ldr x8, [x19, #0x38]",
+        "2e44c70: adrp x9, #0x4b4a000",
+        "2e44c74: mov x1, sp",
+        "2e44c78: mov w2, #1",
+        "2e44c7c: mov w3, wzr",
+        "2e44c80: ldr x0, [x8, #0x140]",
+        "2e44c84: ldr x8, [x9, #0x668]",
+        "2e44c88: blr x8",
+        "2e44c8c: ldr x8, [x19, #0x38]",
+        "2e44c90: adrp x9, #0x4b2a000",
+        "2e44c94: mov w1, #5",
+        "2e44c98: ldr x0, [x8, #0x158]",
+        "2e44c9c: ldr x8, [x9, #0x750]",
+        "2e44ca0: blr x8",
+        "2e44ca4: ldr x8, [x21]",
+        "2e44ca8: adrp x9, #0x4bd9000",
+        "2e44cac: add x2, sp, #0x18",
+        "2e44cb0: add x3, sp, #0x1c",
+        "2e44cb4: mov x1, x20",
+        "2e44cb8: str wzr, [sp, #0x1c]",
+        "2e44cbc: ldr x8, [x8, #0x10]",
+        "2e44cc0: add x19, x8, #0x10",
+        "2e44cc4: ldr x8, [x9, #0xc48]",
+        "2e44cc8: mov x0, x19",
+        "2e44ccc: blr x8",
+        "2e44cd0: tbz w0, #0, #0x2e44ce8",
+        "2e44cd4: adrp x8, #0x4bd9000",
+        "2e44cd8: ldr w1, [sp, #0x1c]",
+        "2e44cdc: mov x0, x19",
+        "2e44ce0: ldr x8, [x8, #0xbc8]",
+        "2e44ce4: blr x8",
+        "2e44ce8: ldp x20, x19, [sp, #0x30]",
+        "2e44cec: ldp x30, x21, [sp, #0x20]",
+        "2e44cf0: add sp, sp, #0x40",
+        "2e44cf4: ret "
+      ]
+    },
+    {
+      "name": "SetAttackDir enter tail",
+      "rva": "0x2e4490c",
+      "length": 24,
+      "bytesHex": "a8e400d0e00314aa082147f900013fd6881e40f9094942b9",
+      "sha256": "cb747ad69ba920c5def55f95fdad7be66faea0b63684783434f331cee48aba92",
+      "instructions": [
+        "2e4490c: adrp x8, #0x4ada000",
+        "2e44910: mov x0, x20",
+        "2e44914: ldr x8, [x8, #0xe40]",
+        "2e44918: blr x8",
+        "2e4491c: ldr x8, [x20, #0x38]",
+        "2e44920: ldr w9, [x8, #0x248]"
+      ]
+    },
+    {
+      "name": "SetAttackDir leave",
+      "rva": "0x2e449a8",
+      "length": 148,
+      "bytesHex": "fe0f1ef8f44f01a948e000d0f40300aa40009052f30301aa000ba07208e544f900013fd6a8e400d0e00314aa082147f900013fd6881e40f9880100b4090d40b98a4240b93f010a6b0101005489824139c900003429e700d000ad40f9a100805228b143f900013fd6a8e400d0e00314aa083147f900013fd668e300d0e00314aae10313aaf44f41a9026d45f9fe0742f840001fd6",
+      "sha256": "ab48495a829419ad67cf5c9f9976eb047170f23d1a5d8d6c927be04b20443c72",
+      "instructions": [
+        "2e449a8: str x30, [sp, #-0x20]!",
+        "2e449ac: stp x20, x19, [sp, #0x10]",
+        "2e449b0: adrp x8, #0x4a4e000",
+        "2e449b4: mov x20, x0",
+        "2e449b8: mov w0, #0x8002",
+        "2e449bc: mov x19, x1",
+        "2e449c0: movk w0, #0x58, lsl #16",
+        "2e449c4: ldr x8, [x8, #0x9c8]",
+        "2e449c8: blr x8",
+        "2e449cc: adrp x8, #0x4ada000",
+        "2e449d0: mov x0, x20",
+        "2e449d4: ldr x8, [x8, #0xe40]",
+        "2e449d8: blr x8",
+        "2e449dc: ldr x8, [x20, #0x38]",
+        "2e449e0: cbz x8, #0x2e44a10",
+        "2e449e4: ldr w9, [x8, #0xc]",
+        "2e449e8: ldr w10, [x20, #0x40]",
+        "2e449ec: cmp w9, w10",
+        "2e449f0: b.ne #0x2e44a10",
+        "2e449f4: ldrb w9, [x20, #0x60]",
+        "2e449f8: cbz w9, #0x2e44a10",
+        "2e449fc: adrp x9, #0x4b2a000",
+        "2e44a00: ldr x0, [x8, #0x158]",
+        "2e44a04: mov w1, #5",
+        "2e44a08: ldr x8, [x9, #0x760]",
+        "2e44a0c: blr x8",
+        "2e44a10: adrp x8, #0x4ada000",
+        "2e44a14: mov x0, x20",
+        "2e44a18: ldr x8, [x8, #0xe60]",
+        "2e44a1c: blr x8",
+        "2e44a20: adrp x8, #0x4ab2000",
+        "2e44a24: mov x0, x20",
+        "2e44a28: mov x1, x19",
+        "2e44a2c: ldp x20, x19, [sp, #0x10]",
+        "2e44a30: ldr x2, [x8, #0xad8]",
+        "2e44a34: ldr x30, [sp], #0x20",
+        "2e44a38: br x2"
+      ]
+    },
+    {
+      "name": "SetAttackDir update",
+      "rva": "0x2e44a48",
+      "length": 64,
+      "bytesHex": "fe57bea9f44f01a9a8e400d0f303022af40301aaf50300aa082147f900013fd668e300d0e10314aae203132ae00315aaf44f41a9037d45f9fe57c2a860001fd6",
+      "sha256": "768214152ab4956f062a63f98f8f80a04854061d8b212e810484e901246d806d",
+      "instructions": [
+        "2e44a48: stp x30, x21, [sp, #-0x20]!",
+        "2e44a4c: stp x20, x19, [sp, #0x10]",
+        "2e44a50: adrp x8, #0x4ada000",
+        "2e44a54: mov w19, w2",
+        "2e44a58: mov x20, x1",
+        "2e44a5c: mov x21, x0",
+        "2e44a60: ldr x8, [x8, #0xe40]",
+        "2e44a64: blr x8",
+        "2e44a68: adrp x8, #0x4ab2000",
+        "2e44a6c: mov x1, x20",
+        "2e44a70: mov w2, w19",
+        "2e44a74: mov x0, x21",
+        "2e44a78: ldp x20, x19, [sp, #0x10]",
+        "2e44a7c: ldr x3, [x8, #0xaf8]",
+        "2e44a80: ldp x30, x21, [sp], #0x20",
+        "2e44a84: br x3"
+      ]
+    },
+    {
+      "name": "Controller decrement",
+      "rva": "0x358e2b0",
+      "length": 108,
+      "bytesHex": "ffc300d1fe5701a9f44f02a908a60090f40300aa00068052f303012ae1330039e1330091083145f9002ca07200013fd695ca338be9ac0090e00314aae103132ae2031f2aa83e42b9290144f908050051a83e02b920013fd6a03e42b9f44f42a9fe5741a9ffc30091c0035fd6",
+      "sha256": "4c135a65a735a4184baa65208e59a6f1ba1ec236f0486a4a873d35122663abe9",
+      "instructions": [
+        "358e2b0: sub sp, sp, #0x30",
+        "358e2b4: stp x30, x21, [sp, #0x10]",
+        "358e2b8: stp x20, x19, [sp, #0x20]",
+        "358e2bc: adrp x8, #0x4a4e000",
+        "358e2c0: mov x20, x0",
+        "358e2c4: mov w0, #0x30",
+        "358e2c8: mov w19, w1",
+        "358e2cc: strb w1, [sp, #0xc]",
+        "358e2d0: add x1, sp, #0xc",
+        "358e2d4: ldr x8, [x8, #0xa60]",
+        "358e2d8: movk w0, #0x160, lsl #16",
+        "358e2dc: blr x8",
+        "358e2e0: add x21, x20, w19, sxtw #2",
+        "358e2e4: adrp x9, #0x4b2a000",
+        "358e2e8: mov x0, x20",
+        "358e2ec: mov w1, w19",
+        "358e2f0: mov w2, wzr",
+        "358e2f4: ldr w8, [x21, #0x23c]",
+        "358e2f8: ldr x9, [x9, #0x800]",
+        "358e2fc: sub w8, w8, #1",
+        "358e300: str w8, [x21, #0x23c]",
+        "358e304: blr x9",
+        "358e308: ldr w0, [x21, #0x23c]",
+        "358e30c: ldp x20, x19, [sp, #0x20]",
+        "358e310: ldp x30, x21, [sp, #0x10]",
+        "358e314: add sp, sp, #0x30",
+        "358e318: ret "
+      ]
+    },
+    {
+      "name": "Controller increment",
+      "rva": "0x358e244",
+      "length": 108,
+      "bytesHex": "ffc300d1fe5701a9f44f02a908a60090f40300aae0058052f303012ae1330039e1330091083145f9002ca07200013fd695ca338be9ac0090e00314aae103132a22008052a83e42b9290144f908050011a83e02b920013fd6a03e42b9f44f42a9fe5741a9ffc30091c0035fd6",
+      "sha256": "cc0e8b5e2cdce44993dc1895b737b717d93932e6932fb28e2ba92c92bc17886c",
+      "instructions": [
+        "358e244: sub sp, sp, #0x30",
+        "358e248: stp x30, x21, [sp, #0x10]",
+        "358e24c: stp x20, x19, [sp, #0x20]",
+        "358e250: adrp x8, #0x4a4e000",
+        "358e254: mov x20, x0",
+        "358e258: mov w0, #0x2f",
+        "358e25c: mov w19, w1",
+        "358e260: strb w1, [sp, #0xc]",
+        "358e264: add x1, sp, #0xc",
+        "358e268: ldr x8, [x8, #0xa60]",
+        "358e26c: movk w0, #0x160, lsl #16",
+        "358e270: blr x8",
+        "358e274: add x21, x20, w19, sxtw #2",
+        "358e278: adrp x9, #0x4b2a000",
+        "358e27c: mov x0, x20",
+        "358e280: mov w1, w19",
+        "358e284: mov w2, #1",
+        "358e288: ldr w8, [x21, #0x23c]",
+        "358e28c: ldr x9, [x9, #0x800]",
+        "358e290: add w8, w8, #1",
+        "358e294: str w8, [x21, #0x23c]",
+        "358e298: blr x9",
+        "358e29c: ldr w0, [x21, #0x23c]",
+        "358e2a0: ldp x20, x19, [sp, #0x20]",
+        "358e2a4: ldp x30, x21, [sp, #0x10]",
+        "358e2a8: add sp, sp, #0x30",
+        "358e2ac: ret "
+      ]
+    },
+    {
+      "name": "Movement direction request",
+      "rva": "0x38017cc",
+      "length": 120,
+      "bytesHex": "fe4fbfa9489a00b0f30300aa081d43f900013fd640010036680a40f9094942b929010034083541f9095140b909010034091940f92905407906000014fe4fc1a8c0035fd60841099105000014e9031faa080940f90a03805228210a9b499a00b0080140f9e00313aa22ed44f901410291fe4fc1a840001fd6",
+      "sha256": "ef59be6e4035109c666bf52c6fc6032c946512ae1a736e152e14d858d90feffa",
+      "instructions": [
+        "38017cc: stp x30, x19, [sp, #-0x10]!",
+        "38017d0: adrp x8, #0x4b4a000",
+        "38017d4: mov x19, x0",
+        "38017d8: ldr x8, [x8, #0x638]",
+        "38017dc: blr x8",
+        "38017e0: tbz w0, #0, #0x3801808",
+        "38017e4: ldr x8, [x19, #0x10]",
+        "38017e8: ldr w9, [x8, #0x248]",
+        "38017ec: cbz w9, #0x3801810",
+        "38017f0: ldr x8, [x8, #0x268]",
+        "38017f4: ldr w9, [x8, #0x50]",
+        "38017f8: cbz w9, #0x3801818",
+        "38017fc: ldr x9, [x8, #0x30]",
+        "3801800: ldrh w9, [x9, #2]",
+        "3801804: b #0x380181c",
+        "3801808: ldp x30, x19, [sp], #0x10",
+        "380180c: ret ",
+        "3801810: add x8, x8, #0x250",
+        "3801814: b #0x3801828",
+        "3801818: mov x9, xzr",
+        "380181c: ldr x8, [x8, #0x10]",
+        "3801820: mov w10, #0x18",
+        "3801824: madd x8, x9, x10, x8",
+        "3801828: adrp x9, #0x4b4a000",
+        "380182c: ldr x8, [x8]",
+        "3801830: mov x0, x19",
+        "3801834: ldr x2, [x9, #0x9d8]",
+        "3801838: add x1, x8, #0x90",
+        "380183c: ldp x30, x19, [sp], #0x10",
+        "3801840: br x2"
+      ]
+    },
+    {
+      "name": "Direction application admission",
+      "rva": "0x3800d58",
+      "length": 448,
+      "bytesHex": "ff0301d1fe0b00f9f65702a9f44f03a9689200d069008052c922a072f40301aaf30300aa20015e11082545f9e1730091f603032ae273003900013fd6489700b0e00313aa08d547f900013fd6888d0090f50300aa081d40f9890240b9080140f90a0140b93f010a6b21010054890a40b90a0940b93f010a6ba1000054890640b9080540b93f01086be0000054d6010037a80240f908ad40f9085142b91f0500712b010054689200d080008052c031a072e10314aa088145f900013fd6e0031f2a3b000014889f0090e00314aa017d8052089541f900013fd696324039297c4092883640396a9200d0b40240f9c91e60b3091d58b348f544f9e02700a960008052c022a07200013fd640020036888d0090e103162a08c941f9150140f9689f00f0a00240f908fd42f900013fd6689f00f0a00240f9e1030091081d43f900013fd6689f00f0a00240f9082543f900013fd6884a42b9e8000034883641f9095140b9c9000034091940f929054079040000148842099105000014e9031faa080940f90a03805228210a9b000140f9e1030091080040f908a540f900013fd6e87340392000805268fa033960060439f44f43a9f65742a9fe0b40f9ff030191c0035fd6",
+      "sha256": "96060fd3a25aa0368d9a9ce8626e44ce6287a69a959f6353555865d60f84b350",
+      "instructions": [
+        "3800d58: sub sp, sp, #0x40",
+        "3800d5c: str x30, [sp, #0x10]",
+        "3800d60: stp x22, x21, [sp, #0x20]",
+        "3800d64: stp x20, x19, [sp, #0x30]",
+        "3800d68: adrp x8, #0x4a4e000",
+        "3800d6c: mov w9, #3",
+        "3800d70: movk w9, #0x116, lsl #16",
+        "3800d74: mov x20, x1",
+        "3800d78: mov x19, x0",
+        "3800d7c: add w0, w9, #0x780, lsl #12",
+        "3800d80: ldr x8, [x8, #0xa48]",
+        "3800d84: add x1, sp, #0x1c",
+        "3800d88: mov w22, w3",
+        "3800d8c: strb w2, [sp, #0x1c]",
+        "3800d90: blr x8",
+        "3800d94: adrp x8, #0x4ae9000",
+        "3800d98: mov x0, x19",
+        "3800d9c: ldr x8, [x8, #0xfa8]",
+        "3800da0: blr x8",
+        "3800da4: adrp x8, #0x49b0000",
+        "3800da8: mov x21, x0",
+        "3800dac: ldr x8, [x8, #0x38]",
+        "3800db0: ldr w9, [x20]",
+        "3800db4: ldr x8, [x8]",
+        "3800db8: ldr w10, [x8]",
+        "3800dbc: cmp w9, w10",
+        "3800dc0: b.ne #0x3800de4",
+        "3800dc4: ldr w9, [x20, #8]",
+        "3800dc8: ldr w10, [x8, #8]",
+        "3800dcc: cmp w9, w10",
+        "3800dd0: b.ne #0x3800de4",
+        "3800dd4: ldr w9, [x20, #4]",
+        "3800dd8: ldr w8, [x8, #4]",
+        "3800ddc: cmp w9, w8",
+        "3800de0: b.eq #0x3800dfc",
+        "3800de4: tbnz w22, #0, #0x3800e1c",
+        "3800de8: ldr x8, [x21]",
+        "3800dec: ldr x8, [x8, #0x158]",
+        "3800df0: ldr w8, [x8, #0x250]",
+        "3800df4: cmp w8, #1",
+        "3800df8: b.lt #0x3800e1c",
+        "3800dfc: adrp x8, #0x4a4e000",
+        "3800e00: mov w0, #4",
+        "3800e04: movk w0, #0x18e, lsl #16",
+        "3800e08: mov x1, x20",
+        "3800e0c: ldr x8, [x8, #0xb00]",
+        "3800e10: blr x8",
+        "3800e14: mov w0, wzr",
+        "3800e18: b #0x3800f04",
+        "3800e1c: adrp x8, #0x4bf0000",
+        "3800e20: mov x0, x20",
+        "3800e24: mov w1, #0x3e8",
+        "3800e28: ldr x8, [x8, #0x328]",
+        "3800e2c: blr x8",
+        "3800e30: ldrb w22, [x20, #0xc]",
+        "3800e34: and x9, x1, #0xffffffff",
+        "3800e38: ldrb w8, [x20, #0xd]",
+        "3800e3c: adrp x10, #0x4a4e000",
+        "3800e40: ldr x20, [x21]",
+        "3800e44: bfi x9, x22, #0x20, #8",
+        "3800e48: bfi x9, x8, #0x28, #8",
+        "3800e4c: ldr x8, [x10, #0x9e8]",
+        "3800e50: stp x0, x9, [sp]",
+        "3800e54: mov w0, #3",
+        "3800e58: movk w0, #0x116, lsl #16",
+        "3800e5c: blr x8",
+        "3800e60: tbz w0, #0, #0x3800ea8",
+        "3800e64: adrp x8, #0x49b0000",
+        "3800e68: mov w1, w22",
+        "3800e6c: ldr x8, [x8, #0x390]",
+        "3800e70: ldr x21, [x8]",
+        "3800e74: adrp x8, #0x4bef000",
+        "3800e78: ldr x0, [x21]",
+        "3800e7c: ldr x8, [x8, #0x5f8]",
+        "3800e80: blr x8",
+        "3800e84: adrp x8, #0x4bef000",
+        "3800e88: ldr x0, [x21]",
+        "3800e8c: mov x1, sp",
+        "3800e90: ldr x8, [x8, #0x638]",
+        "3800e94: blr x8",
+        "3800e98: adrp x8, #0x4bef000",
+        "3800e9c: ldr x0, [x21]",
+        "3800ea0: ldr x8, [x8, #0x648]",
+        "3800ea4: blr x8",
+        "3800ea8: ldr w8, [x20, #0x248]",
+        "3800eac: cbz w8, #0x3800ec8",
+        "3800eb0: ldr x8, [x20, #0x268]",
+        "3800eb4: ldr w9, [x8, #0x50]",
+        "3800eb8: cbz w9, #0x3800ed0",
+        "3800ebc: ldr x9, [x8, #0x30]",
+        "3800ec0: ldrh w9, [x9, #2]",
+        "3800ec4: b #0x3800ed4",
+        "3800ec8: add x8, x20, #0x250",
+        "3800ecc: b #0x3800ee0",
+        "3800ed0: mov x9, xzr",
+        "3800ed4: ldr x8, [x8, #0x10]",
+        "3800ed8: mov w10, #0x18",
+        "3800edc: madd x8, x9, x10, x8",
+        "3800ee0: ldr x0, [x8]",
+        "3800ee4: mov x1, sp",
+        "3800ee8: ldr x8, [x0]",
+        "3800eec: ldr x8, [x8, #0x148]",
+        "3800ef0: blr x8",
+        "3800ef4: ldrb w8, [sp, #0x1c]",
+        "3800ef8: mov w0, #1",
+        "3800efc: strb w8, [x19, #0xfe]",
+        "3800f00: strb w0, [x19, #0x101]",
+        "3800f04: ldp x20, x19, [sp, #0x30]",
+        "3800f08: ldp x22, x21, [sp, #0x20]",
+        "3800f0c: ldr x30, [sp, #0x10]",
+        "3800f10: add sp, sp, #0x40",
+        "3800f14: ret "
+      ]
+    }
+  ],
+  "sourceTracks": [
+    {
+      "index": 7,
+      "typeHash": "0x51ec7d74",
+      "eventClass": "AGE::SetAttackDirDuration",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 674,
+          "startMs": 0,
+          "durationMs": 150,
+          "properties": [
+            {
+              "name": "attackerId",
+              "value": 0,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 76,
+              "sourceByteOffset": 686,
+              "rawHex": "0000000000"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "typeHash": "0x3de056b0",
+      "eventClass": "AGE::RotateActorDuration",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 722,
+          "startMs": 300,
+          "durationMs": 3000,
+          "properties": [
+            {
+              "name": "targetId",
+              "value": 0,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 76,
+              "sourceByteOffset": 734,
+              "rawHex": "0000000000"
+            },
+            {
+              "name": "rotateSpeed",
+              "value": 45,
+              "propertyIndex": 1,
+              "nativeType": "int32",
+              "nativeFieldOffset": 80,
+              "sourceByteOffset": 744,
+              "rawHex": "002d000000"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "input": {
+        "enabled": true,
+        "found": true,
+        "actorValid": true,
+        "contextValid": true,
+        "counter5": 1,
+        "vector": [
+          0,
+          0,
+          1000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "typedRead",
+          "found": true
+        },
+        {
+          "kind": "controllerNotify",
+          "index": 5,
+          "enabled": 0,
+          "counter5": 0
+        },
+        {
+          "kind": "directionRequest",
+          "counter5": 0,
+          "vector": [
+            0,
+            0,
+            1000
+          ],
+          "w2": 1,
+          "w3": 0
+        },
+        {
+          "kind": "controllerNotify",
+          "index": 5,
+          "enabled": 1,
+          "counter5": 1
+        },
+        {
+          "kind": "find"
+        },
+        {
+          "kind": "remove",
+          "index": 4
+        }
+      ],
+      "finalCounter5": 1
+    },
+    {
+      "input": {
+        "enabled": true,
+        "found": true,
+        "actorValid": true,
+        "contextValid": true,
+        "counter5": 1,
+        "vector": [
+          -600,
+          50,
+          800
+        ]
+      },
+      "calls": [
+        {
+          "kind": "typedRead",
+          "found": true
+        },
+        {
+          "kind": "controllerNotify",
+          "index": 5,
+          "enabled": 0,
+          "counter5": 0
+        },
+        {
+          "kind": "directionRequest",
+          "counter5": 0,
+          "vector": [
+            -600,
+            50,
+            800
+          ],
+          "w2": 1,
+          "w3": 0
+        },
+        {
+          "kind": "controllerNotify",
+          "index": 5,
+          "enabled": 1,
+          "counter5": 1
+        },
+        {
+          "kind": "find"
+        },
+        {
+          "kind": "remove",
+          "index": 4
+        }
+      ],
+      "finalCounter5": 1
+    },
+    {
+      "input": {
+        "enabled": true,
+        "found": true,
+        "actorValid": true,
+        "contextValid": true,
+        "counter5": 2,
+        "vector": [
+          0,
+          0,
+          1000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "typedRead",
+          "found": true
+        },
+        {
+          "kind": "controllerNotify",
+          "index": 5,
+          "enabled": 0,
+          "counter5": 1
+        },
+        {
+          "kind": "directionRequest",
+          "counter5": 1,
+          "vector": [
+            0,
+            0,
+            1000
+          ],
+          "w2": 1,
+          "w3": 0
+        },
+        {
+          "kind": "controllerNotify",
+          "index": 5,
+          "enabled": 1,
+          "counter5": 2
+        },
+        {
+          "kind": "find"
+        },
+        {
+          "kind": "remove",
+          "index": 4
+        }
+      ],
+      "finalCounter5": 2
+    },
+    {
+      "input": {
+        "enabled": true,
+        "found": true,
+        "actorValid": true,
+        "contextValid": true,
+        "counter5": 0,
+        "vector": [
+          0,
+          0,
+          1000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "typedRead",
+          "found": true
+        },
+        {
+          "kind": "controllerNotify",
+          "index": 5,
+          "enabled": 0,
+          "counter5": -1
+        },
+        {
+          "kind": "directionRequest",
+          "counter5": -1,
+          "vector": [
+            0,
+            0,
+            1000
+          ],
+          "w2": 1,
+          "w3": 0
+        },
+        {
+          "kind": "controllerNotify",
+          "index": 5,
+          "enabled": 1,
+          "counter5": 0
+        },
+        {
+          "kind": "find"
+        },
+        {
+          "kind": "remove",
+          "index": 4
+        }
+      ],
+      "finalCounter5": 0
+    },
+    {
+      "input": {
+        "enabled": false,
+        "found": true,
+        "actorValid": true,
+        "contextValid": true,
+        "counter5": 1,
+        "vector": [
+          0,
+          0,
+          1000
+        ]
+      },
+      "calls": [],
+      "finalCounter5": 1
+    },
+    {
+      "input": {
+        "enabled": true,
+        "found": false,
+        "actorValid": true,
+        "contextValid": true,
+        "counter5": 1,
+        "vector": [
+          0,
+          0,
+          1000
+        ]
+      },
+      "calls": [
+        {
+          "kind": "typedRead",
+          "found": false
+        }
+      ],
+      "finalCounter5": 1
+    },
+    {
+      "input": {
+        "enabled": true,
+        "found": true,
+        "actorValid": false,
+        "contextValid": true,
+        "counter5": 1,
+        "vector": [
+          0,
+          0,
+          1000
+        ]
+      },
+      "calls": [],
+      "finalCounter5": 1
+    },
+    {
+      "input": {
+        "enabled": true,
+        "found": true,
+        "actorValid": true,
+        "contextValid": false,
+        "counter5": 1,
+        "vector": [
+          0,
+          0,
+          1000
+        ]
+      },
+      "calls": [],
+      "finalCounter5": 1
+    }
+  ],
+  "contract": {
+    "flag": "Template+51 bChangeRotateByFlash gates this consumer; its omitted template default is not admitted here.",
+    "lifecycle": "4adae40 calls2e44b4c from SetAttackDir Enter, Update and Leave. S3 source track7 exists0..150ms; this is not a continuously active300..3300ms beam consumer.",
+    "request": "Validated actor/SkillComponent/current-context/bag; typed key read. Success decrements controller counter5 at+250, submits recorded vector withw2=1,w3=0 to38017cc, increments counter5, then finds/removes key. Counts restore even if direction endpoint would reject.",
+    "movementGate": "38017cc calls3800d58. Its nonzero-vector/w3false branch rejects when current actor controller+250>=1. Hence originalcounter2 remains1 during request and can still deny; temporary release is not unconditional force.",
+    "ongoing": "S3 RotateActor ordinary unchanged defaults do not select recordPos. Its move-command provider and bounded-turn consumer are established separately by angela-s3-geometry; no direct recorded-key read is established in this event."
+  },
+  "limits": [
+    "Direction-request fixture endpoint records arguments and does not pretend to apply native movement/physical-forward/beam pose. Dictionary operations and type getter are prepared endpoints.",
+    "No active native Flash/S3 interleaving, command acceptance, actor2 follow, current frame scheduling or beam-direction mutation observed.",
+    "Consumer flag default, all indirect key users, and cross-action update ordering remain separate obligations. Do not set browser channel direction from this key on the basis of these fixtures."
+  ]
+}

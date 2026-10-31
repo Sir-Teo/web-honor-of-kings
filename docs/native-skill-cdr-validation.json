@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "Native integer ordinary equipment cooldown stage; configured cap and separately scoped Flash channel/direction findings",
+  "generator": {
+    "path": "tools/reference/build_skill_cdr_validation.py",
+    "sha256": "a22d104cd14fc8bd8f997ff86cff0e6b2d38f746937cc8550a57391f03d03b3a"
+  },
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2552,
+      "pass": 2552,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "builds": [
+    "npm run build",
+    "npm run build:pages",
+    "node scripts/verify-pages-build.mjs"
+  ],
+  "proofs": [
+    {
+      "path": "public/reference/native-combat/skill-cdr-integration.json",
+      "sha256": "e6f6c639d290f2fe388e7c7af3979b785d29bd357a72145a36a28941bc902c41"
+    },
+    {
+      "path": "public/reference/native-combat/skill-cdr.json",
+      "sha256": "06ef44ada43006b4d06cf82791083c95fb1f7af7f44b9c12388f2d6640d8c342"
+    },
+    {
+      "path": "public/reference/native-combat/map-property-cap-policy.json",
+      "sha256": "0a58caa221a4b513e3530dd661336ba0acf2d179efd5704f4a6ea2590e06e2b7"
+    },
+    {
+      "path": "public/reference/native-combat/skill-cdr-initialization.json",
+      "sha256": "eac59bee5a913eb9d63248f645d138f219f101d2d7ae9e8be4f25c38710ccf3a"
+    },
+    {
+      "path": "public/reference/native-combat/flash-channel-eligibility.json",
+      "sha256": "93827dd7c9ab15d99f81dd50326871071991f0572dcb7ab7551de9b79e32c6f6"
+    },
+    {
+      "path": "public/reference/native-combat/flash-channel-special.json",
+      "sha256": "8d866789f50f46382f62551fdb0d516ff47fd2e8ed237eebf75afba34cfeba80"
+    },
+    {
+      "path": "public/reference/native-combat/flash-recorded-direction-consumer.json",
+      "sha256": "0a23681685ba1f6f12d3f6de1c7cefa3221acc89449b226c95d5e04f1d9f0880"
+    },
+    {
+      "path": "public/reference/native-combat/set-attack-dir-defaults.json",
+      "sha256": "27393d01738f9ddb2d06a9b99ab120c775b542b15211c77ecf38c8c95ae89ac1"
+    }
+  ],
+  "implementation": [
+    {
+      "role": "game",
+      "path": "src/game.ts",
+      "sha256": "c29ca9338110b6a15d6a49855b31a1639317afe49711ea5dcb14898bf22cd9dc"
+    },
+    {
+      "role": "runtime",
+      "path": "src/native-skill-cdr.ts",
+      "sha256": "3a890d7b54af0aa7ad19c30c6a4af41541f919eccca899d2394e6b402beb24dc"
+    },
+    {
+      "role": "profile",
+      "path": "src/browser-skill-cdr-profile.ts",
+      "sha256": "f2f9c10a2c3fdc27c4517bdcf873e8a6b5438c981bdf346868ae608653d8f042"
+    },
+    {
+      "role": "profileGenerator",
+      "path": "tools/reference/build_skill_cdr_gameplay_profile.py",
+      "sha256": "9cc7735f8dfd953a46609842b03624881465e787c204bb0af7fb2010038d1e4f"
+    }
+  ],
+  "verificationSources": [
+    {
+      "path": "src/native-skill-cdr.ts",
+      "sha256": "3a890d7b54af0aa7ad19c30c6a4af41541f919eccca899d2394e6b402beb24dc"
+    },
+    {
+      "path": "src/browser-skill-cdr-profile.ts",
+      "sha256": "f2f9c10a2c3fdc27c4517bdcf873e8a6b5438c981bdf346868ae608653d8f042"
+    },
+    {
+      "path": "src/game.ts",
+      "sha256": "c29ca9338110b6a15d6a49855b31a1639317afe49711ea5dcb14898bf22cd9dc"
+    },
+    {
+      "path": "tests/browser-skill-cdr.test.mjs",
+      "sha256": "0a99e42c84fbe67e02a1ad462ecbfc2c16b26ac89ceedcdd7a967b4b7660b867"
+    },
+    {
+      "path": "tests/native-skill-cdr.test.mjs",
+      "sha256": "d8a541a733d7031cd60ebbd5447f5b60587de6cdb1faf1019008dde54c07e5e2"
+    },
+    {
+      "path": "tests/native-skill-cdr-integration.test.mjs",
+      "sha256": "11300ac62f1223a7156c874e369312e169e358584f0119f42d2a10c4b8682ebd"
+    },
+    {
+      "path": "tests/helpers/skill-cdr-stage.mjs",
+      "sha256": "dbcf49da30de4a220dc43053b441f528065de66dafd0ff1f7ed72756bccbb11c"
+    },
+    {
+      "path": "tools/interaction/skill-cdr-scene.ts",
+      "sha256": "c938b5ce0124538203e76b4798b628d1a7e579b56f1b05cb2899c4160202eccc"
+    },
+    {
+      "path": "tools/interaction/skill-cdr-scene.html",
+      "sha256": "0133dd9fdaca502f56c2d376e1de11e6da401f914ec7df067692ed6928393d9e"
+    },
+    {
+      "path": "tools/interaction/build-skill-cdr-scene.mjs",
+      "sha256": "79da0a7412c80c1769c5d874f9de0e9dd36079d31b2986bc7b3a7756b86b3a86"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/verification/skill-cdr-1031/browser-logs.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "docs/verification/skill-cdr-1031/browser-receipts.json",
+      "sha256": "4ec35ee415e798b962c7cc8a48b554091de5c52c33754b835a2755ef2c595e04"
+    },
+    {
+      "path": "docs/verification/skill-cdr-1031/build.log",
+      "sha256": "cc2b0fce2da66fbeab5825c3dc0a161454c5f149aa3824fbe36e36c3e6cfdbd9"
+    },
+    {
+      "path": "docs/verification/skill-cdr-1031/capped-equipment-Flash.png",
+      "sha256": "1498193bbe70d33b918a40d8e7a4cfb5e02500205e158f10133e2147b74d25da"
+    },
+    {
+      "path": "docs/verification/skill-cdr-1031/codex-rank2-R.png",
+      "sha256": "c782504925e68366f1d3fd0a2807a1e4ce5da9c090e1bab124c02e15eeaab72c"
+    },
+    {
+      "path": "docs/verification/skill-cdr-1031/pages-verifier.json",
+      "sha256": "68c7f9c7d3bdbf3f40ed350eecda0fd02b4bb8ad208512e7116198f57aa907d0"
+    },
+    {
+      "path": "docs/verification/skill-cdr-1031/pages.log",
+      "sha256": "a49fba8fcf046a2c94cc5ee33956ac58eda0c599d87fd031de298b6ac39b1b4c"
+    },
+    {
+      "path": "docs/verification/skill-cdr-1031/prepared3999-Q.png",
+      "sha256": "f225b719c258180aa3375f60daecbedeb3ff1a73c27213da9ea674a84a9a2cb0"
+    },
+    {
+      "path": "docs/verification/skill-cdr-1031/sold-one-Q.png",
+      "sha256": "a0c4c62034c045260a683d0f7c81def1188b34da960631e82147ca09d9a62ea5"
+    },
+    {
+      "path": "docs/verification/skill-cdr-1031/tests.log",
+      "sha256": "a98e170eab19c52282498494e7fc91a136d6e7b0e2cb750d5b7642048f1aaa5d"
+    }
+  ],
+  "browser": {
+    "actualGame": true,
+    "preparedHero": "angela",
+    "preparedRank2": true,
+    "rawEquipmentPurchaseAndSale": true,
+    "prepared3999Boundary": true,
+    "ordinaryFlashWith4000Cdr": true,
+    "warnings": 0,
+    "errors": 0
+  },
+  "limits": [
+    "Configured profile uses ordinary hero provider and no later override86 mutation; alternate providers/context/conversion/percentage/buff contributions remain separate.",
+    "Equipment passives and active effects beyond already supported effects are not synthesized by raw dwCDReduce.",
+    "Native cooldown cache refresh, current-slot initialization, full integer countdown for all hero skills and complete trigger/reset behavior remain unfinished.",
+    "Prepared source arithmetic and configured cap do not claim a freshly observed live effective property or cooldown.",
+    "Earlier Flash/Recall/Recovery/mana proof bytes, stage helper literals and original chain verifier remain unchanged.",
+    "Flash channel/direction proofs do not establish native active-slot installation, all ignore/provider bypasses or arbitrary spell redirection."
+  ]
+}
