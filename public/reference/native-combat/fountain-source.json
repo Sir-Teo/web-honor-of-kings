@@ -1,0 +1,4114 @@
+{
+  "schemaVersion": 1,
+  "authority": "Retained original scene/type-tree ledger, exact source file identities and resource path hash joins; configuration only.",
+  "generator": {
+    "path": "/Users/teodev/Developer/web-honor-of-kings/tools/extraction/build_native_fountain_source.py",
+    "sha256": "a8361bcf28ff4bf4accc21cb29bb80b6305949b6555110e662e8f6eed317590e"
+  },
+  "decoderInputs": [
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/tools/extraction/build_native_skill_damage_profile.py",
+      "sha256": "7d79a72d957b7cca0907e41c17d1f1b680405cb564fcb1db67fd23cabd19543f"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/tools/extraction/build_native_recovery_source.py",
+      "sha256": "52fa33ccb33116ae1594d3db306cc85e7cad96f45a7ee7b330c118e515b25392"
+    },
+    {
+      "path": "/Users/teodev/Developer/web-honor-of-kings/tools/extraction/summarize_scene_config.py",
+      "sha256": "cf36fa8fa91b76fa0772d753c8d610e8471e6c454921117f31f67d62f4a5d3a9"
+    }
+  ],
+  "inputLedgers": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/native-scene-config.json",
+      "sha256": "fd28e2f05d4daa7557c42da54cb2a6cd18df8d9378f2ae140cba523e90c8cef9"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/boot-effect-rows.json",
+      "sha256": "7fc1fa8ec0e7caf5904f32a141ca102687c346749e7d9c378fdda8ec4f22a5ba"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/native-class-name-index/names.json",
+      "sha256": "339e3a4bea8a28759f5a6418a9f80fec334a5fc21dc0c4c2fd407265660ecbe7"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-native-schemas/schemas.json",
+      "sha256": "3d21aac799c8d380433c6054be0c8d1d352e1aace92c0d1ae1dc515856a3545f"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/age-damage-schemas/schemas.json",
+      "sha256": "40f5b4b99299e7c5291b02647ef053929a8b81e988e4e8fc77ad3d162e3aea58"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "public/reference/native-scene/config.json",
+      "sha256": "e37372602292855884ddde1b1cd620a57ab4f37e50ba636f12531b41413fb4b9"
+    }
+  ],
+  "sceneSources": [
+    {
+      "key": "a52159d957e9f607",
+      "sha256": "71f955fd299646df1d5d136c15b024852b42f3fe4368ffe8480d4445621a0d3d"
+    },
+    {
+      "key": "1cd66375ce632345",
+      "sha256": "abc9c548164623024d7270a59369f050c8e36b3a2c5e4ce68e2d97daa3b4eaa6"
+    }
+  ],
+  "scenes": [
+    {
+      "sceneKey": "a52159d957e9f607",
+      "areas": [
+        {
+          "component": {
+            "file_key": "a52159d957e9f607",
+            "path_id": "3233048062627858706",
+            "scriptName": "AreaEventTrigger",
+            "data": {
+              "m_GameObject": {
+                "m_FileID": 2,
+                "m_PathID": "1165892928479121616"
+              },
+              "m_Enabled": 1,
+              "m_Script": {
+                "m_FileID": 1,
+                "m_PathID": "7395001755266259772"
+              },
+              "m_Name": "",
+              "CampType": 0,
+              "uid": 5,
+              "TriggerActions": [
+                {
+                  "Title": "",
+                  "Content": "",
+                  "GlobalVariableName": "",
+                  "GlobalVariableSetter": 0,
+                  "GlobalVariableOperator": 0,
+                  "TriggerType": 2,
+                  "RefObjList": [],
+                  "TimingActionsInter": [],
+                  "EnterUniqueId": 0,
+                  "LeaveUniqueId": 0,
+                  "UpdateUniqueId": 90015,
+                  "bEnable": 1,
+                  "bStopWhenLeaving": 0,
+                  "bSrc": 1,
+                  "bAtker": 0,
+                  "TotalTime": 0,
+                  "ActiveTime": 0,
+                  "Offset_x": 0,
+                  "Offset_y": 0,
+                  "IdList": [],
+                  "PostEventType": 0,
+                  "ePostEventType": 0,
+                  "bTakeOnSrc": 1,
+                  "bTakeOnAtker": 0,
+                  "bTakeOnOthers": 0,
+                  "OtherSrcFilter": {
+                    "TargetActorOutBattle": 0,
+                    "OnlyEffectNotFullHpOrMpActor": 0,
+                    "bPlayerCaptain": 0,
+                    "bOnlyAidCanPickup": 0,
+                    "ConfigID": [],
+                    "ActorType": [],
+                    "SubType": [],
+                    "SoliderType": [],
+                    "CmpType": []
+                  },
+                  "strParam": []
+                }
+              ],
+              "ID": 0,
+              "DelayTime": 0,
+              "Radius": 6000,
+              "Capacity": 10,
+              "AliveTicks": 0,
+              "TriggerTimes": 0,
+              "bDeactivateSelf": 0,
+              "bClearCacheActorsWhenDeactivateSelf": 0,
+              "UpdateInterval": 250,
+              "bSimpleUpdate": 1,
+              "CoolDownCount": 0,
+              "CoolDownTime": 0,
+              "CoolMode": 0,
+              "CoolingAtStart": 0,
+              "FisrtCoolDownTime": 0,
+              "IgnoreDeathActor": 1,
+              "bDeadAsLeave": 0,
+              "TargetActorOutBattle": 0,
+              "TargetActorTypes": [
+                0,
+                1
+              ],
+              "TargetActorSubTypes": [],
+              "TargetActorCamps": [
+                2
+              ],
+              "bPlayerCaptain": 0,
+              "bTriggerByTeam": 0,
+              "bIsCaptain": 0,
+              "OnlyEffectNotFullHpOrMpActor": 0,
+              "Difficulty": 0,
+              "CurGlobalVariableList": [],
+              "GlobalVariableFilterList": [],
+              "sourceActor": {
+                "m_FileID": 2,
+                "m_PathID": "-8335933718150311418"
+              },
+              "NextTriggerList": [],
+              "actionWhenFull": 0,
+              "EnterSound": "",
+              "LeaveSound": "",
+              "checkComplementary": 0,
+              "diffSetObject": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              }
+            }
+          },
+          "spatial": {
+            "gameObjectPathID": "1165892928479121616",
+            "transformPathID": "-7565885391288613223",
+            "name": "Trigger_HPbuff_Red",
+            "localPosition": {
+              "x": 116.61000061035156,
+              "y": 0.0,
+              "z": 39.86000061035156
+            },
+            "worldPosition": {
+              "x": 54.40999984741211,
+              "y": 0.800000011920929,
+              "z": 54.46000099182129
+            },
+            "worldMatrixColumnVector": [
+              [
+                2.8284269803736777,
+                0.0,
+                0.7071068030891894,
+                54.40999984741211
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.800000011920929
+              ],
+              [
+                -2.8284272123567575,
+                0.0,
+                0.7071067450934194,
+                54.46000099182129
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "ancestryNames": [
+              "Trigger_HPbuff_Red",
+              "SpeedUp",
+              "Xiagu_Tongyong_Design_5%",
+              "PVP_16_Design_"
+            ],
+            "activeSelf": true
+          },
+          "transformAncestry": [
+            {
+              "file_key": "a52159d957e9f607",
+              "path_id": "-7565885391288613223",
+              "data": {
+                "m_GameObject": {
+                  "m_FileID": 2,
+                  "m_PathID": "1165892928479121616"
+                },
+                "m_LocalRotation": {
+                  "x": 0.0,
+                  "y": 0.3826834559440613,
+                  "z": 0.0,
+                  "w": 0.9238795042037964
+                },
+                "m_LocalPosition": {
+                  "x": 116.61000061035156,
+                  "y": 0.0,
+                  "z": 39.86000061035156
+                },
+                "m_LocalScale": {
+                  "x": 4.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Children": [],
+                "m_Father": {
+                  "m_FileID": 2,
+                  "m_PathID": "-2675879848862618738"
+                }
+              }
+            },
+            {
+              "file_key": "a52159d957e9f607",
+              "path_id": "-2675879848862618738",
+              "data": {
+                "m_GameObject": {
+                  "m_FileID": 2,
+                  "m_PathID": "5667383439798884807"
+                },
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": -0.0,
+                  "z": -0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": -62.20000076293945,
+                  "y": 0.800000011920929,
+                  "z": 14.600000381469727
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Children": [
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "8692973736260263269"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "7215602495733352076"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-3903094317211628017"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "4164214996478350669"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3644187859255397210"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7565885391288613223"
+                  }
+                ],
+                "m_Father": {
+                  "m_FileID": 2,
+                  "m_PathID": "-9100071445125176230"
+                }
+              }
+            },
+            {
+              "file_key": "a52159d957e9f607",
+              "path_id": "-9100071445125176230",
+              "data": {
+                "m_GameObject": {
+                  "m_FileID": 2,
+                  "m_PathID": "8873591031965222871"
+                },
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": -0.0,
+                  "z": -0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Children": [
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "1883402850241979317"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2833651616292207172"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "1805896625607019932"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2675879848862618738"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "2545708273852392"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7575510302596421026"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2969339560938299127"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-671812608417769090"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-8772988324785055633"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "6942541105238693574"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7628212458915845499"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3558531357134414831"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-8258322332628119648"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "1598729781940098561"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-1862036047392283759"
+                  }
+                ],
+                "m_Father": {
+                  "m_FileID": 2,
+                  "m_PathID": "-6730996797422068528"
+                }
+              }
+            },
+            {
+              "file_key": "a52159d957e9f607",
+              "path_id": "-6730996797422068528",
+              "data": {
+                "m_GameObject": {
+                  "m_FileID": 2,
+                  "m_PathID": "-929269688442613172"
+                },
+                "m_LocalRotation": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Children": [
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-9100071445125176230"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "1664271319834948528"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2156631736685679973"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "5067217731100924926"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-189585825863861307"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "8298881330083399610"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-5181555167972047680"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-6028704960748669900"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-4115441889092544235"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "2739558345793260737"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-6782944351105536546"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "708187220389099583"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "8009261006459324312"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-956881961960684866"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7400445758096955304"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "4719973075160575815"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3041923836336033570"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "7289995144239669075"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "7873071772096739783"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "4082894990308505460"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "2107943879725860936"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3005595111882258060"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2573046011081435241"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3871840396490091551"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2999966026636036003"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-5577731157443880295"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "1236331086443101412"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3253450369840640494"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "2373034510242617179"
+                  }
+                ],
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": "0"
+                }
+              }
+            }
+          ],
+          "sourceActor": {
+            "file_key": "a52159d957e9f607",
+            "path_id": "8086319483101691951",
+            "scriptName": "ActorConfig",
+            "data": {
+              "m_GameObject": {
+                "m_FileID": 2,
+                "m_PathID": "-8335933718150311418"
+              },
+              "m_Enabled": 1,
+              "m_Script": {
+                "m_FileID": 1,
+                "m_PathID": "5337544750557038848"
+              },
+              "m_Name": "",
+              "ActorType": 2,
+              "ConfigID": 35,
+              "CmpType": 2,
+              "BattleOrder": 0,
+              "BattleOrderDepend": [],
+              "Scale": {
+                "x": 1,
+                "y": 1,
+                "z": 1
+              },
+              "PathIndex": 0,
+              "theOrganPos": 3,
+              "theOrganBranch": 0,
+              "Invincible": 0,
+              "CampValideSpawn": 0,
+              "CanMovable": 1,
+              "isStatic": 1
+            }
+          }
+        },
+        {
+          "component": {
+            "file_key": "a52159d957e9f607",
+            "path_id": "6159492816946599037",
+            "scriptName": "AreaEventTrigger",
+            "data": {
+              "m_GameObject": {
+                "m_FileID": 2,
+                "m_PathID": "-7504422688444860683"
+              },
+              "m_Enabled": 1,
+              "m_Script": {
+                "m_FileID": 1,
+                "m_PathID": "7395001755266259772"
+              },
+              "m_Name": "",
+              "CampType": 0,
+              "uid": 4,
+              "TriggerActions": [
+                {
+                  "Title": "",
+                  "Content": "",
+                  "GlobalVariableName": "",
+                  "GlobalVariableSetter": 0,
+                  "GlobalVariableOperator": 0,
+                  "TriggerType": 2,
+                  "RefObjList": [],
+                  "TimingActionsInter": [],
+                  "EnterUniqueId": 0,
+                  "LeaveUniqueId": 0,
+                  "UpdateUniqueId": 90015,
+                  "bEnable": 1,
+                  "bStopWhenLeaving": 0,
+                  "bSrc": 1,
+                  "bAtker": 0,
+                  "TotalTime": 0,
+                  "ActiveTime": 0,
+                  "Offset_x": 0,
+                  "Offset_y": 0,
+                  "IdList": [],
+                  "PostEventType": 0,
+                  "ePostEventType": 0,
+                  "bTakeOnSrc": 1,
+                  "bTakeOnAtker": 0,
+                  "bTakeOnOthers": 0,
+                  "OtherSrcFilter": {
+                    "TargetActorOutBattle": 0,
+                    "OnlyEffectNotFullHpOrMpActor": 0,
+                    "bPlayerCaptain": 0,
+                    "bOnlyAidCanPickup": 0,
+                    "ConfigID": [],
+                    "ActorType": [],
+                    "SubType": [],
+                    "SoliderType": [],
+                    "CmpType": []
+                  },
+                  "strParam": []
+                }
+              ],
+              "ID": 0,
+              "DelayTime": 0,
+              "Radius": 6000,
+              "Capacity": 10,
+              "AliveTicks": 0,
+              "TriggerTimes": 0,
+              "bDeactivateSelf": 0,
+              "bClearCacheActorsWhenDeactivateSelf": 0,
+              "UpdateInterval": 250,
+              "bSimpleUpdate": 1,
+              "CoolDownCount": 0,
+              "CoolDownTime": 0,
+              "CoolMode": 0,
+              "CoolingAtStart": 0,
+              "FisrtCoolDownTime": 0,
+              "IgnoreDeathActor": 1,
+              "bDeadAsLeave": 0,
+              "TargetActorOutBattle": 0,
+              "TargetActorTypes": [
+                0,
+                1
+              ],
+              "TargetActorSubTypes": [],
+              "TargetActorCamps": [
+                1
+              ],
+              "bPlayerCaptain": 0,
+              "bTriggerByTeam": 0,
+              "bIsCaptain": 0,
+              "OnlyEffectNotFullHpOrMpActor": 0,
+              "Difficulty": 0,
+              "CurGlobalVariableList": [],
+              "GlobalVariableFilterList": [],
+              "sourceActor": {
+                "m_FileID": 2,
+                "m_PathID": "-3781260766958580502"
+              },
+              "NextTriggerList": [],
+              "actionWhenFull": 0,
+              "EnterSound": "",
+              "LeaveSound": "",
+              "checkComplementary": 0,
+              "diffSetObject": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              }
+            }
+          },
+          "spatial": {
+            "gameObjectPathID": "-7504422688444860683",
+            "transformPathID": "3644187859255397210",
+            "name": "Trigger_HPbuff_Blue",
+            "localPosition": {
+              "x": 7.0,
+              "y": 0.0,
+              "z": -69.69999694824219
+            },
+            "worldPosition": {
+              "x": -55.20000076293945,
+              "y": 0.800000011920929,
+              "z": -55.09999656677246
+            },
+            "worldMatrixColumnVector": [
+              [
+                0.7071067450934194,
+                0.0,
+                2.8284270437693584,
+                -55.20000076293945
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.800000011920929
+              ],
+              [
+                -0.7071068030891894,
+                0.0,
+                2.8284268117862923,
+                -55.09999656677246
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "ancestryNames": [
+              "Trigger_HPbuff_Blue",
+              "SpeedUp",
+              "Xiagu_Tongyong_Design_5%",
+              "PVP_16_Design_"
+            ],
+            "activeSelf": true
+          },
+          "transformAncestry": [
+            {
+              "file_key": "a52159d957e9f607",
+              "path_id": "3644187859255397210",
+              "data": {
+                "m_GameObject": {
+                  "m_FileID": 2,
+                  "m_PathID": "-7504422688444860683"
+                },
+                "m_LocalRotation": {
+                  "x": 0.0,
+                  "y": 0.3826834559440613,
+                  "z": 0.0,
+                  "w": 0.9238795042037964
+                },
+                "m_LocalPosition": {
+                  "x": 7.0,
+                  "y": 0.0,
+                  "z": -69.69999694824219
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 3.999999761581421
+                },
+                "m_Children": [],
+                "m_Father": {
+                  "m_FileID": 2,
+                  "m_PathID": "-2675879848862618738"
+                }
+              }
+            },
+            {
+              "file_key": "a52159d957e9f607",
+              "path_id": "-2675879848862618738",
+              "data": {
+                "m_GameObject": {
+                  "m_FileID": 2,
+                  "m_PathID": "5667383439798884807"
+                },
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": -0.0,
+                  "z": -0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": -62.20000076293945,
+                  "y": 0.800000011920929,
+                  "z": 14.600000381469727
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Children": [
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "8692973736260263269"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "7215602495733352076"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-3903094317211628017"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "4164214996478350669"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3644187859255397210"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7565885391288613223"
+                  }
+                ],
+                "m_Father": {
+                  "m_FileID": 2,
+                  "m_PathID": "-9100071445125176230"
+                }
+              }
+            },
+            {
+              "file_key": "a52159d957e9f607",
+              "path_id": "-9100071445125176230",
+              "data": {
+                "m_GameObject": {
+                  "m_FileID": 2,
+                  "m_PathID": "8873591031965222871"
+                },
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": -0.0,
+                  "z": -0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Children": [
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "1883402850241979317"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2833651616292207172"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "1805896625607019932"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2675879848862618738"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "2545708273852392"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7575510302596421026"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2969339560938299127"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-671812608417769090"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-8772988324785055633"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "6942541105238693574"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7628212458915845499"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3558531357134414831"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-8258322332628119648"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "1598729781940098561"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-1862036047392283759"
+                  }
+                ],
+                "m_Father": {
+                  "m_FileID": 2,
+                  "m_PathID": "-6730996797422068528"
+                }
+              }
+            },
+            {
+              "file_key": "a52159d957e9f607",
+              "path_id": "-6730996797422068528",
+              "data": {
+                "m_GameObject": {
+                  "m_FileID": 2,
+                  "m_PathID": "-929269688442613172"
+                },
+                "m_LocalRotation": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Children": [
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-9100071445125176230"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "1664271319834948528"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2156631736685679973"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "5067217731100924926"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-189585825863861307"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "8298881330083399610"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-5181555167972047680"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-6028704960748669900"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-4115441889092544235"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "2739558345793260737"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-6782944351105536546"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "708187220389099583"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "8009261006459324312"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-956881961960684866"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7400445758096955304"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "4719973075160575815"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3041923836336033570"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "7289995144239669075"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "7873071772096739783"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "4082894990308505460"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "2107943879725860936"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3005595111882258060"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2573046011081435241"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3871840396490091551"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2999966026636036003"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-5577731157443880295"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "1236331086443101412"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3253450369840640494"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "2373034510242617179"
+                  }
+                ],
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": "0"
+                }
+              }
+            }
+          ],
+          "sourceActor": {
+            "file_key": "a52159d957e9f607",
+            "path_id": "3849808461310187106",
+            "scriptName": "ActorConfig",
+            "data": {
+              "m_GameObject": {
+                "m_FileID": 2,
+                "m_PathID": "-3781260766958580502"
+              },
+              "m_Enabled": 1,
+              "m_Script": {
+                "m_FileID": 1,
+                "m_PathID": "5337544750557038848"
+              },
+              "m_Name": "",
+              "ActorType": 2,
+              "ConfigID": 21,
+              "CmpType": 1,
+              "BattleOrder": 0,
+              "BattleOrderDepend": [],
+              "Scale": {
+                "x": 1,
+                "y": 1,
+                "z": 1
+              },
+              "PathIndex": 0,
+              "theOrganPos": 3,
+              "theOrganBranch": 0,
+              "Invincible": 0,
+              "CampValideSpawn": 0,
+              "CanMovable": 1,
+              "isStatic": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "sceneKey": "1cd66375ce632345",
+      "areas": [
+        {
+          "component": {
+            "file_key": "1cd66375ce632345",
+            "path_id": "-4212004024485688322",
+            "scriptName": "AreaEventTrigger",
+            "data": {
+              "m_GameObject": {
+                "m_FileID": 2,
+                "m_PathID": "-7225168824246430568"
+              },
+              "m_Enabled": 1,
+              "m_Script": {
+                "m_FileID": 1,
+                "m_PathID": "7395001755266259772"
+              },
+              "m_Name": "",
+              "CampType": 0,
+              "uid": 14,
+              "TriggerActions": [
+                {
+                  "Title": "",
+                  "Content": "",
+                  "GlobalVariableName": "",
+                  "GlobalVariableSetter": 0,
+                  "GlobalVariableOperator": 0,
+                  "TriggerType": 2,
+                  "RefObjList": [],
+                  "TimingActionsInter": [],
+                  "EnterUniqueId": 0,
+                  "LeaveUniqueId": 0,
+                  "UpdateUniqueId": 90015,
+                  "bEnable": 1,
+                  "bStopWhenLeaving": 0,
+                  "bSrc": 1,
+                  "bAtker": 0,
+                  "TotalTime": 0,
+                  "ActiveTime": 0,
+                  "Offset_x": 0,
+                  "Offset_y": 0,
+                  "IdList": [],
+                  "PostEventType": 0,
+                  "ePostEventType": 0,
+                  "bTakeOnSrc": 1,
+                  "bTakeOnAtker": 0,
+                  "bTakeOnOthers": 0,
+                  "OtherSrcFilter": {
+                    "TargetActorOutBattle": 0,
+                    "OnlyEffectNotFullHpOrMpActor": 0,
+                    "bPlayerCaptain": 0,
+                    "bOnlyAidCanPickup": 0,
+                    "ConfigID": [],
+                    "ActorType": [],
+                    "SubType": [],
+                    "SoliderType": [],
+                    "CmpType": []
+                  },
+                  "strParam": []
+                }
+              ],
+              "ID": 0,
+              "DelayTime": 0,
+              "Radius": 6000,
+              "Capacity": 10,
+              "AliveTicks": 0,
+              "TriggerTimes": 0,
+              "bDeactivateSelf": 0,
+              "bClearCacheActorsWhenDeactivateSelf": 0,
+              "UpdateInterval": 250,
+              "bSimpleUpdate": 1,
+              "CoolDownCount": 0,
+              "CoolDownTime": 0,
+              "CoolMode": 0,
+              "CoolingAtStart": 0,
+              "FisrtCoolDownTime": 0,
+              "IgnoreDeathActor": 1,
+              "bDeadAsLeave": 0,
+              "TargetActorOutBattle": 0,
+              "TargetActorTypes": [
+                0,
+                1
+              ],
+              "TargetActorSubTypes": [],
+              "TargetActorCamps": [
+                1
+              ],
+              "bPlayerCaptain": 0,
+              "bTriggerByTeam": 0,
+              "bIsCaptain": 0,
+              "OnlyEffectNotFullHpOrMpActor": 0,
+              "Difficulty": 0,
+              "CurGlobalVariableList": [],
+              "GlobalVariableFilterList": [],
+              "sourceActor": {
+                "m_FileID": 2,
+                "m_PathID": "-2045377938716849137"
+              },
+              "NextTriggerList": [],
+              "actionWhenFull": 0,
+              "EnterSound": "",
+              "LeaveSound": "",
+              "checkComplementary": 0,
+              "diffSetObject": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              }
+            }
+          },
+          "spatial": {
+            "gameObjectPathID": "-7225168824246430568",
+            "transformPathID": "8653488288913520677",
+            "name": "Trigger_HPbuff_Blue",
+            "localPosition": {
+              "x": 7.0,
+              "y": 0.0,
+              "z": -69.69999694824219
+            },
+            "worldPosition": {
+              "x": -55.20000076293945,
+              "y": 0.800000011920929,
+              "z": -55.09999656677246
+            },
+            "worldMatrixColumnVector": [
+              [
+                0.7071067450934194,
+                0.0,
+                2.8284272123567575,
+                -55.20000076293945
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.800000011920929
+              ],
+              [
+                -0.7071068030891894,
+                0.0,
+                2.8284269803736777,
+                -55.09999656677246
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "ancestryNames": [
+              "Trigger_HPbuff_Blue",
+              "SpeedUp",
+              "Xiagu_Tongyong_Design_5%",
+              "PVP_16_Design_prefab"
+            ],
+            "activeSelf": true
+          },
+          "transformAncestry": [
+            {
+              "file_key": "1cd66375ce632345",
+              "path_id": "8653488288913520677",
+              "data": {
+                "m_GameObject": {
+                  "m_FileID": 2,
+                  "m_PathID": "-7225168824246430568"
+                },
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": 0.3826834559440613,
+                  "z": -0.0,
+                  "w": 0.9238795042037964
+                },
+                "m_LocalPosition": {
+                  "x": 7.0,
+                  "y": 0.0,
+                  "z": -69.69999694824219
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 4.0
+                },
+                "m_Children": [],
+                "m_Father": {
+                  "m_FileID": 2,
+                  "m_PathID": "-6901929552098786525"
+                }
+              }
+            },
+            {
+              "file_key": "1cd66375ce632345",
+              "path_id": "-6901929552098786525",
+              "data": {
+                "m_GameObject": {
+                  "m_FileID": 2,
+                  "m_PathID": "3830903337535539302"
+                },
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": -0.0,
+                  "z": -0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": -62.20000076293945,
+                  "y": 0.800000011920929,
+                  "z": 14.600000381469727
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Children": [
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-4007892631600377621"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-1774239810256838742"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3983480709630231827"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "5732560728322086691"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "8653488288913520677"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "2808761475244294603"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "1988631996360479327"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-4489924294883397302"
+                  }
+                ],
+                "m_Father": {
+                  "m_FileID": 2,
+                  "m_PathID": "5828006168131403120"
+                }
+              }
+            },
+            {
+              "file_key": "1cd66375ce632345",
+              "path_id": "5828006168131403120",
+              "data": {
+                "m_GameObject": {
+                  "m_FileID": 2,
+                  "m_PathID": "-5672781456796677251"
+                },
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": -0.0,
+                  "z": -0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Children": [
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-8019729282688490439"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-4204251253115294354"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2568573032158787525"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-6901929552098786525"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-8898139232434875370"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7322881242340462321"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-5234432707277018368"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-5315743245497887064"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7118081077563410544"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7661158657768809824"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-6369062947311138319"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3007244273706345050"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-6146348301385661943"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-953522911451043503"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2238868801331335972"
+                  }
+                ],
+                "m_Father": {
+                  "m_FileID": 2,
+                  "m_PathID": "5169409002053042190"
+                }
+              }
+            },
+            {
+              "file_key": "1cd66375ce632345",
+              "path_id": "5169409002053042190",
+              "data": {
+                "m_GameObject": {
+                  "m_FileID": 2,
+                  "m_PathID": "-6541529030976173097"
+                },
+                "m_LocalRotation": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Children": [
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "6543580910666618254"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "8835243256568037118"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-8863191325924671125"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-4615585823087546637"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "5828006168131403120"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-489802450770842630"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "5714568158950687139"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2182020958246180421"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-1332498950550881985"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2146851510015460436"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3466761752169621103"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-3760709473650059694"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-91097782734604131"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-4477474327504657733"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-8855009000930347481"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2839413283010007749"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-6469985094140352767"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-3389455271858842704"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7447805743812585505"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2713098332267759064"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "620634334906171713"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-1279538229843381844"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-6081251636461538085"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-6260268584587039943"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7545725079398277068"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "4303448300201539110"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "8813544726194169328"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "4969998300995636872"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-1015335894847659156"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "27020455742418167"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "7121646872332227924"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-1335624501285301652"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2496922171305887457"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-4977566945845167414"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-3344056510114999305"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "5420615391945563354"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "6193364407033414584"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7919445295012428933"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-5642701590375948872"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-3724543431509258717"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3066760281922160492"
+                  }
+                ],
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": "0"
+                }
+              }
+            }
+          ],
+          "sourceActor": {
+            "file_key": "1cd66375ce632345",
+            "path_id": "4480615639632271719",
+            "scriptName": "ActorConfig",
+            "data": {
+              "m_GameObject": {
+                "m_FileID": 2,
+                "m_PathID": "-2045377938716849137"
+              },
+              "m_Enabled": 1,
+              "m_Script": {
+                "m_FileID": 1,
+                "m_PathID": "5337544750557038848"
+              },
+              "m_Name": "",
+              "ActorType": 2,
+              "ConfigID": 21,
+              "CmpType": 1,
+              "BattleOrder": 0,
+              "BattleOrderDepend": [],
+              "Scale": {
+                "x": 1,
+                "y": 1,
+                "z": 1
+              },
+              "PathIndex": 0,
+              "theOrganPos": 3,
+              "theOrganBranch": 0,
+              "Invincible": 0,
+              "CampValideSpawn": 0,
+              "CanMovable": 1,
+              "isStatic": 1
+            }
+          }
+        },
+        {
+          "component": {
+            "file_key": "1cd66375ce632345",
+            "path_id": "7320020610168218757",
+            "scriptName": "AreaEventTrigger",
+            "data": {
+              "m_GameObject": {
+                "m_FileID": 2,
+                "m_PathID": "4441562327954243147"
+              },
+              "m_Enabled": 1,
+              "m_Script": {
+                "m_FileID": 1,
+                "m_PathID": "7395001755266259772"
+              },
+              "m_Name": "",
+              "CampType": 0,
+              "uid": 15,
+              "TriggerActions": [
+                {
+                  "Title": "",
+                  "Content": "",
+                  "GlobalVariableName": "",
+                  "GlobalVariableSetter": 0,
+                  "GlobalVariableOperator": 0,
+                  "TriggerType": 2,
+                  "RefObjList": [],
+                  "TimingActionsInter": [],
+                  "EnterUniqueId": 0,
+                  "LeaveUniqueId": 0,
+                  "UpdateUniqueId": 90015,
+                  "bEnable": 1,
+                  "bStopWhenLeaving": 0,
+                  "bSrc": 1,
+                  "bAtker": 0,
+                  "TotalTime": 0,
+                  "ActiveTime": 0,
+                  "Offset_x": 0,
+                  "Offset_y": 0,
+                  "IdList": [],
+                  "PostEventType": 0,
+                  "ePostEventType": 0,
+                  "bTakeOnSrc": 1,
+                  "bTakeOnAtker": 0,
+                  "bTakeOnOthers": 0,
+                  "OtherSrcFilter": {
+                    "TargetActorOutBattle": 0,
+                    "OnlyEffectNotFullHpOrMpActor": 0,
+                    "bPlayerCaptain": 0,
+                    "bOnlyAidCanPickup": 0,
+                    "ConfigID": [],
+                    "ActorType": [],
+                    "SubType": [],
+                    "SoliderType": [],
+                    "CmpType": []
+                  },
+                  "strParam": []
+                }
+              ],
+              "ID": 0,
+              "DelayTime": 0,
+              "Radius": 6000,
+              "Capacity": 10,
+              "AliveTicks": 0,
+              "TriggerTimes": 0,
+              "bDeactivateSelf": 0,
+              "bClearCacheActorsWhenDeactivateSelf": 0,
+              "UpdateInterval": 250,
+              "bSimpleUpdate": 1,
+              "CoolDownCount": 0,
+              "CoolDownTime": 0,
+              "CoolMode": 0,
+              "CoolingAtStart": 0,
+              "FisrtCoolDownTime": 0,
+              "IgnoreDeathActor": 1,
+              "bDeadAsLeave": 0,
+              "TargetActorOutBattle": 0,
+              "TargetActorTypes": [
+                0,
+                1
+              ],
+              "TargetActorSubTypes": [],
+              "TargetActorCamps": [
+                2
+              ],
+              "bPlayerCaptain": 0,
+              "bTriggerByTeam": 0,
+              "bIsCaptain": 0,
+              "OnlyEffectNotFullHpOrMpActor": 0,
+              "Difficulty": 0,
+              "CurGlobalVariableList": [],
+              "GlobalVariableFilterList": [],
+              "sourceActor": {
+                "m_FileID": 2,
+                "m_PathID": "3942943758241760735"
+              },
+              "NextTriggerList": [],
+              "actionWhenFull": 0,
+              "EnterSound": "",
+              "LeaveSound": "",
+              "checkComplementary": 0,
+              "diffSetObject": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              }
+            }
+          },
+          "spatial": {
+            "gameObjectPathID": "4441562327954243147",
+            "transformPathID": "2808761475244294603",
+            "name": "Trigger_HPbuff_Red",
+            "localPosition": {
+              "x": 116.6100082397461,
+              "y": 0.0,
+              "z": 39.860015869140625
+            },
+            "worldPosition": {
+              "x": 54.41000747680664,
+              "y": 0.800000011920929,
+              "z": 54.46001625061035
+            },
+            "worldMatrixColumnVector": [
+              [
+                2.8284269803736777,
+                0.0,
+                0.7071068030891894,
+                54.41000747680664
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.800000011920929
+              ],
+              [
+                -2.8284272123567575,
+                0.0,
+                0.7071067450934194,
+                54.46001625061035
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "ancestryNames": [
+              "Trigger_HPbuff_Red",
+              "SpeedUp",
+              "Xiagu_Tongyong_Design_5%",
+              "PVP_16_Design_prefab"
+            ],
+            "activeSelf": true
+          },
+          "transformAncestry": [
+            {
+              "file_key": "1cd66375ce632345",
+              "path_id": "2808761475244294603",
+              "data": {
+                "m_GameObject": {
+                  "m_FileID": 2,
+                  "m_PathID": "4441562327954243147"
+                },
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": 0.3826834559440613,
+                  "z": -0.0,
+                  "w": 0.9238795042037964
+                },
+                "m_LocalPosition": {
+                  "x": 116.6100082397461,
+                  "y": 0.0,
+                  "z": 39.860015869140625
+                },
+                "m_LocalScale": {
+                  "x": 4.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Children": [],
+                "m_Father": {
+                  "m_FileID": 2,
+                  "m_PathID": "-6901929552098786525"
+                }
+              }
+            },
+            {
+              "file_key": "1cd66375ce632345",
+              "path_id": "-6901929552098786525",
+              "data": {
+                "m_GameObject": {
+                  "m_FileID": 2,
+                  "m_PathID": "3830903337535539302"
+                },
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": -0.0,
+                  "z": -0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": -62.20000076293945,
+                  "y": 0.800000011920929,
+                  "z": 14.600000381469727
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Children": [
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-4007892631600377621"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-1774239810256838742"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3983480709630231827"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "5732560728322086691"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "8653488288913520677"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "2808761475244294603"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "1988631996360479327"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-4489924294883397302"
+                  }
+                ],
+                "m_Father": {
+                  "m_FileID": 2,
+                  "m_PathID": "5828006168131403120"
+                }
+              }
+            },
+            {
+              "file_key": "1cd66375ce632345",
+              "path_id": "5828006168131403120",
+              "data": {
+                "m_GameObject": {
+                  "m_FileID": 2,
+                  "m_PathID": "-5672781456796677251"
+                },
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": -0.0,
+                  "z": -0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Children": [
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-8019729282688490439"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-4204251253115294354"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2568573032158787525"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-6901929552098786525"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-8898139232434875370"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7322881242340462321"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-5234432707277018368"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-5315743245497887064"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7118081077563410544"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7661158657768809824"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-6369062947311138319"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3007244273706345050"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-6146348301385661943"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-953522911451043503"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2238868801331335972"
+                  }
+                ],
+                "m_Father": {
+                  "m_FileID": 2,
+                  "m_PathID": "5169409002053042190"
+                }
+              }
+            },
+            {
+              "file_key": "1cd66375ce632345",
+              "path_id": "5169409002053042190",
+              "data": {
+                "m_GameObject": {
+                  "m_FileID": 2,
+                  "m_PathID": "-6541529030976173097"
+                },
+                "m_LocalRotation": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Children": [
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "6543580910666618254"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "8835243256568037118"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-8863191325924671125"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-4615585823087546637"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "5828006168131403120"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-489802450770842630"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "5714568158950687139"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2182020958246180421"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-1332498950550881985"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2146851510015460436"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3466761752169621103"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-3760709473650059694"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-91097782734604131"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-4477474327504657733"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-8855009000930347481"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2839413283010007749"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-6469985094140352767"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-3389455271858842704"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7447805743812585505"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2713098332267759064"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "620634334906171713"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-1279538229843381844"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-6081251636461538085"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-6260268584587039943"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7545725079398277068"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "4303448300201539110"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "8813544726194169328"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "4969998300995636872"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-1015335894847659156"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "27020455742418167"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "7121646872332227924"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-1335624501285301652"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-2496922171305887457"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-4977566945845167414"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-3344056510114999305"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "5420615391945563354"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "6193364407033414584"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-7919445295012428933"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-5642701590375948872"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "-3724543431509258717"
+                  },
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": "3066760281922160492"
+                  }
+                ],
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": "0"
+                }
+              }
+            }
+          ],
+          "sourceActor": {
+            "file_key": "1cd66375ce632345",
+            "path_id": "5161683442168430638",
+            "scriptName": "ActorConfig",
+            "data": {
+              "m_GameObject": {
+                "m_FileID": 2,
+                "m_PathID": "3942943758241760735"
+              },
+              "m_Enabled": 1,
+              "m_Script": {
+                "m_FileID": 1,
+                "m_PathID": "5337544750557038848"
+              },
+              "m_Name": "",
+              "ActorType": 2,
+              "ConfigID": 35,
+              "CmpType": 2,
+              "BattleOrder": 0,
+              "BattleOrderDepend": [],
+              "Scale": {
+                "x": 1,
+                "y": 1,
+                "z": 1
+              },
+              "PathIndex": 0,
+              "theOrganPos": 3,
+              "theOrganBranch": 0,
+              "Invincible": 0,
+              "CampValideSpawn": 0,
+              "CanMovable": 1,
+              "isStatic": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "combine": {
+    "tableKey": "d87f9dff4a929959",
+    "tableSha256": "7c9d730f7404faa8c88a44f9f92863c576bf3883c4d5ed06485c1950091c3052",
+    "rowIndex": 397,
+    "rowSha256": "41379d51fa851e734bade1e88da0dfd748d1b74a3008c3976b0e18c20bbf3df2",
+    "rowHex": "9f5f0100000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000010000000000000000000000000000003d284e044f0bd56fbb2650044f0bd56f0000000000000000b8ffd3aa003b813600000000000000000000000000000000000000000000000003000000000000000100000005000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003a0000000000000001000000f4010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004d0000000000000001000000f401000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "row": {
+      "iCfgID": 90015,
+      "bDeadNoExec": 0,
+      "bMaintainDepend": 0,
+      "wChangeDurationProperty": 0,
+      "iDependCfgID": 0,
+      "iNeedCheckDependSkillSlotMask": 0,
+      "iMutexEffectType": -1,
+      "astMutexCfgIDs_bytes": {
+        "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "elementType": "ResDT_IntParamArrayNode",
+        "elements": [
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          }
+        ]
+      },
+      "astOverrideCfgIDs_bytes": {
+        "hex": "00000000000000000000000000000000",
+        "elementType": "ResDT_IntParamArrayNode",
+        "elements": [
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          },
+          {
+            "iParam": 0
+          }
+        ]
+      },
+      "iTriggerRate": 0,
+      "iCroupID": 0,
+      "bClearRule": 0,
+      "bRemoveRuleID": 0,
+      "bOverlayType": 0,
+      "bOverlayRule": 3,
+      "bOverlayMaxGrowType": 0,
+      "iOverlayFadeRate": 0,
+      "iDurationOverlayFadeCD": 0,
+      "iDurationOverlayFadeRate": 0,
+      "iValueReductParam": 0,
+      "iValueReductRate": 0,
+      "iOverlayMax": 1,
+      "bEffectType": 0,
+      "bEffectSubType": 0,
+      "bControlEffectType": 0,
+      "bShowType": 0,
+      "bFloatTextID": 0,
+      "bShowMultiFloatText": 0,
+      "bNotHostOnlyFloatText": 0,
+      "bFellowObjFloatText": 0,
+      "strIdSkillCombineName": {
+        "idHex": "0x6fd50b4f044e283d",
+        "kind": "StaticStringId2"
+      },
+      "strIdSkillCombineDesc": {
+        "idHex": "0x6fd50b4f045026bb",
+        "kind": "StaticStringId2"
+      },
+      "strIdUnactiveSkillCombineDesc": {
+        "idHex": "0x0000000000000000",
+        "kind": "StaticStringId2"
+      },
+      "strIdPrefab": {
+        "idHex": "0x36813b00aad3ffb8",
+        "kind": "StaticStringId",
+        "dictionaryOffset": 14288108,
+        "text": "Prefab_Characters/Prefab_Organ/Spring/HealInstant",
+        "textHash": "0x013c2a5552c60a8b"
+      },
+      "iDuration": 0,
+      "iDurationGrow": 0,
+      "iChangeDurationPropertyRate": 0,
+      "iAdditionalCharingDuration": 0,
+      "iAdditionalCharingDurationGrowth": 0,
+      "iDurationMax": 0,
+      "astSkillFuncInfo_bytes": {
+        "hex": "03000000000000000100000005000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003a0000000000000001000000f4010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004d0000000000000001000000f401000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "elementType": "ResDT_SkillFunc",
+        "elements": [
+          {
+            "nSkillFuncType": 3,
+            "dwSkillFuncFreq": 0,
+            "astSkillFuncParam_bytes": {
+              "hex": "01000000050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 1
+                },
+                {
+                  "iParam": 5
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            },
+            "astSkillFuncGroup_bytes": {
+              "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            },
+            "astSkillFuncExtraParam_bytes": {
+              "hex": "00000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            }
+          },
+          {
+            "nSkillFuncType": 58,
+            "dwSkillFuncFreq": 0,
+            "astSkillFuncParam_bytes": {
+              "hex": "01000000f40100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 1
+                },
+                {
+                  "iParam": 500
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            },
+            "astSkillFuncGroup_bytes": {
+              "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            },
+            "astSkillFuncExtraParam_bytes": {
+              "hex": "00000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            }
+          },
+          {
+            "nSkillFuncType": 77,
+            "dwSkillFuncFreq": 0,
+            "astSkillFuncParam_bytes": {
+              "hex": "01000000f40100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 1
+                },
+                {
+                  "iParam": 500
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            },
+            "astSkillFuncGroup_bytes": {
+              "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            },
+            "astSkillFuncExtraParam_bytes": {
+              "hex": "00000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            }
+          },
+          {
+            "nSkillFuncType": -1,
+            "dwSkillFuncFreq": 0,
+            "astSkillFuncParam_bytes": {
+              "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            },
+            "astSkillFuncGroup_bytes": {
+              "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            },
+            "astSkillFuncExtraParam_bytes": {
+              "hex": "00000000000000000000000000000000",
+              "elementType": "ResDT_IntParamArrayNode",
+              "elements": [
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                },
+                {
+                  "iParam": 0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "bSrcType": 0,
+      "bIsNotifyCSharp": 0,
+      "bIsShowBuff": 0,
+      "bShowBuffGroup": 0,
+      "bGroupCompactShowIndex": 0,
+      "iGroupCompactShowOffset": 0,
+      "iGrowthByTimeStart": 0,
+      "strIdIconPath": {
+        "idHex": "0x0000000000000000",
+        "kind": "StaticStringId"
+      },
+      "strIdUnactiveIconPath": {
+        "idHex": "0x0000000000000000",
+        "kind": "StaticStringId"
+      },
+      "bIsOnlyShowHostPlayerOriginateBuff": 0,
+      "bIsGroupBySrc": 0,
+      "bShowBuffPriority": 0,
+      "bGrowthType": 0,
+      "iGrowthBuffID": 0,
+      "iGrowthByTimeEnd": 0,
+      "iGrowthByTimeInterval": 0,
+      "bDynamicUpdateRule": 0,
+      "bIsInheritByKiller": 0,
+      "bEffectiveTargetType": 0,
+      "iLongRangeReduction": 0,
+      "bIsAssistEffect": 0,
+      "bAgeImmeExcute": 1,
+      "bAgeImmeStop": 0,
+      "bNotGetHate": 0,
+      "bIsInheritByHeroChange": 0,
+      "bStatSlotType": 0,
+      "strIdNameReplacement": {
+        "idHex": "0x0000000000000000",
+        "kind": "StaticStringId"
+      },
+      "strIdNameReplacementFriend": {
+        "idHex": "0x0000000000000000",
+        "kind": "StaticStringId"
+      },
+      "strIdNameReplacementEnemy": {
+        "idHex": "0x0000000000000000",
+        "kind": "StaticStringId"
+      },
+      "strIdNameReplacementColor": {
+        "idHex": "0x0000000000000000",
+        "kind": "StaticStringId"
+      },
+      "bTakeEffectCountMax": 0,
+      "bIsRecordTakeEffectCountWhenAddBuff": 0,
+      "bUsageType": 0,
+      "iSpecialPropertyShowPriority": 0,
+      "strIdSpecialPropertyShowName": {
+        "idHex": "0x0000000000000000",
+        "kind": "StaticStringId"
+      },
+      "bSpecialPropertyType": 0,
+      "bSpecialPropertyShowType": 0,
+      "bOpenFloatDigitIceEffect": 0,
+      "bCancelMergeFloatDigit": 0,
+      "bIsSpecilFloatDigit": 0,
+      "bCampImpKey": 0,
+      "bIconFrameType": 0,
+      "strIdIconFramePath": {
+        "idHex": "0x0000000000000000",
+        "kind": "StaticStringId"
+      },
+      "bIconGrayWhenInactive": 0,
+      "bIconGrayWhenActive": 0,
+      "dwTogetherUpdateGroupID": 0,
+      "iShowTime": 0,
+      "iGrowthLevelMax": 0,
+      "bIsShowMultiSameBuff": 0,
+      "bIsNeedRecoverEpEffect": 0,
+      "bBuffMeleeRemoteType": 0,
+      "bIsDisableStopActionWhenOverlayReplace": 0,
+      "bDonotRemoveWhenCallActorStateChange": 0,
+      "bPerformanceFlag": 0,
+      "bHurtCritTypeMask": 0,
+      "iIgnoreImmune": 0,
+      "bSpecialDigitType": 0
+    }
+  },
+  "program": {
+    "key": "f987a2b8cb8fdccf",
+    "logicalPath": "Prefab_Characters/Prefab_Organ/Spring/HealInstant",
+    "sourceSha256": "afc669027650523781941d97c65bc1b8d92e2fb22121f1d8a62b9bbc4e0b5174",
+    "bytesHex": "e90300004e0900000000000000000000030000000400000073656c660000000006000000746172676574010000000600000062756c6c65740200000000000000881300000214000000f05f98cf28000000000100000000000000000000000001000000000000000000000001000000000500000000030000000dcfa766820000000001000000000000000000000000010000000000000000000000050000000005000000000100000001050000000001000000063a00000000350000007072656661625f736b696c6c5f656666656374732f636f6d6d6f6e5f656666656374732f616c6c6865726f5f6a69617875655f30310805000000000000003f24020000000000f05f98cf280000000001000000000000000000000000010000000000000000000000010000000005000000003a000000412903754700000000010000000000000000000000000100000000000000000000000400000000050000000001000000240500000000000000002d0200000000012e090000000001000000323300002f3e2a1e5100000000010000000000000000010000000300000001010000000000000024130000040000000005000000000100000002020000000001070d000000000100000004000000426f726e0806000000000100000001d248004c4a000000000100000000000000000100000003000000010100000056130000000000000300000000050000000001000000060d000000000100000004000000426f726e0706000000000100000000684a5df1410000000001000000000000000001000000030000000101000000000000000000000003000000000500000000010000000105000000000ae80d0002050000000004000000760de411a3000000000100000000000000000200000006000000000300000001010000000000000088130000050000000005000000000100000004050000000001000000084a00000000450000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3133315f6c696261692f31333130362f4c694261695f627566665f31340f0c0000000007000000426f6e6532323932020000000000760de411a5000000000100000000000000000200000006000000010300000001010000000000000088130000050000000005000000000100000004050000000001000000084c00000000470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3133315f6c696261692f31333130362f4c694261695f627566665f31345f660f0c0000000007000000426f6e6532323932020000000000684a5df1410000000001000000000000000001000000030000000101000000000000000000000003000000000500000000010000000105000000007403020002050000000004000000760de411a3000000000100000000000000000200000009000000000300000001010000000000000088130000050000000005000000000100000004050000000001000000084a00000000450000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3133315f6c696261692f31333130362f4c694261695f627566665f31340f0c0000000007000000426f6e6532333032020000000000760de411a5000000000100000000000000000200000009000000010300000001010000000000000088130000050000000005000000000100000004050000000001000000084c00000000470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3133315f6c696261692f31333130362f4c694261695f627566665f31345f680f0c0000000007000000426f6e6532333032020000000000684a5df14100000000010000000000000000010000000300000001010000000000000000000000030000000005000000000100000001050000000014e80d0002050000000004000000760de411a300000000010000000000000000020000000c000000000300000001010000000000000088130000050000000005000000000100000004050000000001000000084a00000000450000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3133315f6c696261692f31333130362f4c694261695f627566665f31340f0c0000000007000000426f6e6532333232020000000000760de411a500000000010000000000000000020000000c000000010300000001010000000000000088130000050000000005000000000100000004050000000001000000084c00000000470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3133315f6c696261692f31333130362f4c694261695f627566665f31345f670f0c0000000007000000426f6e6532333232020000000000684a5df141000000000100000000000000000100000003000000010100000000000000000000000300000000050000000001000000010500000000a6e70d0002050000000004000000760de411a300000000010000000000000000020000000f000000000300000001010000000000000088130000050000000005000000000100000004050000000001000000084a00000000450000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3133315f6c696261692f31333130362f4c694261695f627566665f31340f0c0000000007000000426f6e6532333132020000000000760de411a500000000010000000000000000020000000f000000010300000001010000000000000088130000050000000005000000000100000004050000000001000000084c00000000470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3133315f6c696261692f31333130362f4c694261695f627566665f31345f650f0c0000000007000000426f6e6532333132020000000000412903755c00000000010000000000000000000000000100000000000000000000000600000000050000000001000000240500000000000000002a0200000000012b090000000001000000f70100002c0200000000012e09000000000100000032330000f05f98cf2d00000000010000000000000000010000001200000001010000000000000000000000010000000005000000004d00000034120000",
+    "declaredMs": 5000,
+    "flags": 2,
+    "tracks": [
+      {
+        "index": 0,
+        "eventClass": "AGE::SkillFuncInstant",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "SkillFuncType",
+                "nativeType": "int32",
+                "value": 3,
+                "propertyIndex": 0,
+                "sourceByteOffset": 111,
+                "rawHex": "0003000000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "eventClass": "AGE::TriggerParticleTick",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 0,
+                "sourceByteOffset": 159,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "objectSpaceId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 1,
+                "sourceByteOffset": 169,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "resourceName",
+                "nativeType": "StringId",
+                "value": "prefab_skill_effects/common_effects/allhero_jiaxue_01",
+                "propertyIndex": 6,
+                "sourceByteOffset": 179,
+                "rawHex": "00350000007072656661625f736b696c6c5f656666656374732f636f6d6d6f6e5f656666656374732f616c6c6865726f5f6a69617875655f3031"
+              },
+              {
+                "name": "lifeTime",
+                "nativeType": "float",
+                "value": 0.5,
+                "propertyIndex": 8,
+                "sourceByteOffset": 242,
+                "rawHex": "000000003f"
+              },
+              {
+                "name": "applyActionSpeedToParticle",
+                "nativeType": "bool",
+                "value": false,
+                "propertyIndex": 36,
+                "sourceByteOffset": 252,
+                "rawHex": "0000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "eventClass": "AGE::SkillFuncInstant",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "SkillFuncType",
+                "nativeType": "int32",
+                "value": 58,
+                "propertyIndex": 0,
+                "sourceByteOffset": 297,
+                "rawHex": "003a000000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "eventClass": "AGE::FilterTargetType",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 0,
+                "sourceByteOffset": 345,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "operatorType",
+                "nativeType": "int32",
+                "value": 0,
+                "propertyIndex": 36,
+                "sourceByteOffset": 355,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "bSelectSkinID",
+                "nativeType": "bool",
+                "value": true,
+                "propertyIndex": 45,
+                "sourceByteOffset": 365,
+                "rawHex": "0001"
+              },
+              {
+                "name": "skinIDs",
+                "nativeType": "TArray<int32>",
+                "value": [
+                  13106
+                ],
+                "propertyIndex": 46,
+                "sourceByteOffset": 372,
+                "rawHex": "000100000032330000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "eventClass": "AGE::SetAnimationParamsDuration",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [
+          {
+            "id": 3,
+            "value": true
+          }
+        ],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 4900,
+            "properties": [
+              {
+                "name": "targetId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 0,
+                "sourceByteOffset": 429,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "bForceClear",
+                "nativeType": "bool",
+                "value": true,
+                "propertyIndex": 2,
+                "sourceByteOffset": 439,
+                "rawHex": "0001"
+              },
+              {
+                "name": "boolNames",
+                "nativeType": "TArray<StringId>",
+                "value": [
+                  "Born"
+                ],
+                "propertyIndex": 7,
+                "sourceByteOffset": 446,
+                "rawHex": "000100000004000000426f726e"
+              },
+              {
+                "name": "boolValues",
+                "nativeType": "TArray<bool>",
+                "value": [
+                  true
+                ],
+                "propertyIndex": 8,
+                "sourceByteOffset": 464,
+                "rawHex": "000100000001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "eventClass": "AGE::SetAnimationParamsTick",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [
+          {
+            "id": 3,
+            "value": true
+          }
+        ],
+        "events": [
+          {
+            "startMs": 4950,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 0,
+                "sourceByteOffset": 518,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "boolNames",
+                "nativeType": "TArray<StringId>",
+                "value": [
+                  "Born"
+                ],
+                "propertyIndex": 6,
+                "sourceByteOffset": 528,
+                "rawHex": "000100000004000000426f726e"
+              },
+              {
+                "name": "boolValues",
+                "nativeType": "TArray<bool>",
+                "value": [
+                  false
+                ],
+                "propertyIndex": 7,
+                "sourceByteOffset": 546,
+                "rawHex": "000100000000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 6,
+        "eventClass": "AGE::CheckBuffCountTick",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [
+          {
+            "id": 3,
+            "value": true
+          }
+        ],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "propertyIndex": 0,
+                "sourceByteOffset": 600,
+                "rawHex": "0001000000",
+                "namedValueDecoded": false
+              },
+              {
+                "propertyIndex": 1,
+                "sourceByteOffset": 610,
+                "rawHex": "000ae80d00",
+                "namedValueDecoded": false
+              },
+              {
+                "propertyIndex": 2,
+                "sourceByteOffset": 620,
+                "rawHex": "0004000000",
+                "namedValueDecoded": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 7,
+        "eventClass": "AGE::TriggerParticle",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [
+          {
+            "id": 6,
+            "value": false
+          },
+          {
+            "id": 3,
+            "value": true
+          }
+        ],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 5000,
+            "properties": [
+              {
+                "name": "targetId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 0,
+                "sourceByteOffset": 678,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "objectSpaceId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 4,
+                "sourceByteOffset": 688,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "resourceName",
+                "nativeType": "StringId",
+                "value": "prefab_skill_effects/hero_skill_effects/131_libai/13106/LiBai_buff_14",
+                "propertyIndex": 8,
+                "sourceByteOffset": 698,
+                "rawHex": "00450000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3133315f6c696261692f31333130362f4c694261695f627566665f3134"
+              },
+              {
+                "name": "bindPointName",
+                "nativeType": "StringId",
+                "value": "Bone229",
+                "propertyIndex": 15,
+                "sourceByteOffset": 777,
+                "rawHex": "0007000000426f6e65323239"
+              },
+              {
+                "name": "applyActionSpeedToParticle",
+                "nativeType": "bool",
+                "value": false,
+                "propertyIndex": 50,
+                "sourceByteOffset": 794,
+                "rawHex": "0000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 8,
+        "eventClass": "AGE::TriggerParticle",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [
+          {
+            "id": 6,
+            "value": true
+          },
+          {
+            "id": 3,
+            "value": true
+          }
+        ],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 5000,
+            "properties": [
+              {
+                "name": "targetId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 0,
+                "sourceByteOffset": 849,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "objectSpaceId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 4,
+                "sourceByteOffset": 859,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "resourceName",
+                "nativeType": "StringId",
+                "value": "prefab_skill_effects/hero_skill_effects/131_libai/13106/LiBai_buff_14_f",
+                "propertyIndex": 8,
+                "sourceByteOffset": 869,
+                "rawHex": "00470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3133315f6c696261692f31333130362f4c694261695f627566665f31345f66"
+              },
+              {
+                "name": "bindPointName",
+                "nativeType": "StringId",
+                "value": "Bone229",
+                "propertyIndex": 15,
+                "sourceByteOffset": 950,
+                "rawHex": "0007000000426f6e65323239"
+              },
+              {
+                "name": "applyActionSpeedToParticle",
+                "nativeType": "bool",
+                "value": false,
+                "propertyIndex": 50,
+                "sourceByteOffset": 967,
+                "rawHex": "0000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 9,
+        "eventClass": "AGE::CheckBuffCountTick",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [
+          {
+            "id": 3,
+            "value": true
+          }
+        ],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "propertyIndex": 0,
+                "sourceByteOffset": 1017,
+                "rawHex": "0001000000",
+                "namedValueDecoded": false
+              },
+              {
+                "propertyIndex": 1,
+                "sourceByteOffset": 1027,
+                "rawHex": "0074030200",
+                "namedValueDecoded": false
+              },
+              {
+                "propertyIndex": 2,
+                "sourceByteOffset": 1037,
+                "rawHex": "0004000000",
+                "namedValueDecoded": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 10,
+        "eventClass": "AGE::TriggerParticle",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [
+          {
+            "id": 9,
+            "value": false
+          },
+          {
+            "id": 3,
+            "value": true
+          }
+        ],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 5000,
+            "properties": [
+              {
+                "name": "targetId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 0,
+                "sourceByteOffset": 1095,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "objectSpaceId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 4,
+                "sourceByteOffset": 1105,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "resourceName",
+                "nativeType": "StringId",
+                "value": "prefab_skill_effects/hero_skill_effects/131_libai/13106/LiBai_buff_14",
+                "propertyIndex": 8,
+                "sourceByteOffset": 1115,
+                "rawHex": "00450000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3133315f6c696261692f31333130362f4c694261695f627566665f3134"
+              },
+              {
+                "name": "bindPointName",
+                "nativeType": "StringId",
+                "value": "Bone230",
+                "propertyIndex": 15,
+                "sourceByteOffset": 1194,
+                "rawHex": "0007000000426f6e65323330"
+              },
+              {
+                "name": "applyActionSpeedToParticle",
+                "nativeType": "bool",
+                "value": false,
+                "propertyIndex": 50,
+                "sourceByteOffset": 1211,
+                "rawHex": "0000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 11,
+        "eventClass": "AGE::TriggerParticle",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [
+          {
+            "id": 9,
+            "value": true
+          },
+          {
+            "id": 3,
+            "value": true
+          }
+        ],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 5000,
+            "properties": [
+              {
+                "name": "targetId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 0,
+                "sourceByteOffset": 1266,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "objectSpaceId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 4,
+                "sourceByteOffset": 1276,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "resourceName",
+                "nativeType": "StringId",
+                "value": "prefab_skill_effects/hero_skill_effects/131_libai/13106/LiBai_buff_14_h",
+                "propertyIndex": 8,
+                "sourceByteOffset": 1286,
+                "rawHex": "00470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3133315f6c696261692f31333130362f4c694261695f627566665f31345f68"
+              },
+              {
+                "name": "bindPointName",
+                "nativeType": "StringId",
+                "value": "Bone230",
+                "propertyIndex": 15,
+                "sourceByteOffset": 1367,
+                "rawHex": "0007000000426f6e65323330"
+              },
+              {
+                "name": "applyActionSpeedToParticle",
+                "nativeType": "bool",
+                "value": false,
+                "propertyIndex": 50,
+                "sourceByteOffset": 1384,
+                "rawHex": "0000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 12,
+        "eventClass": "AGE::CheckBuffCountTick",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [
+          {
+            "id": 3,
+            "value": true
+          }
+        ],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "propertyIndex": 0,
+                "sourceByteOffset": 1434,
+                "rawHex": "0001000000",
+                "namedValueDecoded": false
+              },
+              {
+                "propertyIndex": 1,
+                "sourceByteOffset": 1444,
+                "rawHex": "0014e80d00",
+                "namedValueDecoded": false
+              },
+              {
+                "propertyIndex": 2,
+                "sourceByteOffset": 1454,
+                "rawHex": "0004000000",
+                "namedValueDecoded": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 13,
+        "eventClass": "AGE::TriggerParticle",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [
+          {
+            "id": 12,
+            "value": false
+          },
+          {
+            "id": 3,
+            "value": true
+          }
+        ],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 5000,
+            "properties": [
+              {
+                "name": "targetId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 0,
+                "sourceByteOffset": 1512,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "objectSpaceId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 4,
+                "sourceByteOffset": 1522,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "resourceName",
+                "nativeType": "StringId",
+                "value": "prefab_skill_effects/hero_skill_effects/131_libai/13106/LiBai_buff_14",
+                "propertyIndex": 8,
+                "sourceByteOffset": 1532,
+                "rawHex": "00450000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3133315f6c696261692f31333130362f4c694261695f627566665f3134"
+              },
+              {
+                "name": "bindPointName",
+                "nativeType": "StringId",
+                "value": "Bone232",
+                "propertyIndex": 15,
+                "sourceByteOffset": 1611,
+                "rawHex": "0007000000426f6e65323332"
+              },
+              {
+                "name": "applyActionSpeedToParticle",
+                "nativeType": "bool",
+                "value": false,
+                "propertyIndex": 50,
+                "sourceByteOffset": 1628,
+                "rawHex": "0000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 14,
+        "eventClass": "AGE::TriggerParticle",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [
+          {
+            "id": 12,
+            "value": true
+          },
+          {
+            "id": 3,
+            "value": true
+          }
+        ],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 5000,
+            "properties": [
+              {
+                "name": "targetId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 0,
+                "sourceByteOffset": 1683,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "objectSpaceId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 4,
+                "sourceByteOffset": 1693,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "resourceName",
+                "nativeType": "StringId",
+                "value": "prefab_skill_effects/hero_skill_effects/131_libai/13106/LiBai_buff_14_g",
+                "propertyIndex": 8,
+                "sourceByteOffset": 1703,
+                "rawHex": "00470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3133315f6c696261692f31333130362f4c694261695f627566665f31345f67"
+              },
+              {
+                "name": "bindPointName",
+                "nativeType": "StringId",
+                "value": "Bone232",
+                "propertyIndex": 15,
+                "sourceByteOffset": 1784,
+                "rawHex": "0007000000426f6e65323332"
+              },
+              {
+                "name": "applyActionSpeedToParticle",
+                "nativeType": "bool",
+                "value": false,
+                "propertyIndex": 50,
+                "sourceByteOffset": 1801,
+                "rawHex": "0000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 15,
+        "eventClass": "AGE::CheckBuffCountTick",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [
+          {
+            "id": 3,
+            "value": true
+          }
+        ],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "propertyIndex": 0,
+                "sourceByteOffset": 1851,
+                "rawHex": "0001000000",
+                "namedValueDecoded": false
+              },
+              {
+                "propertyIndex": 1,
+                "sourceByteOffset": 1861,
+                "rawHex": "00a6e70d00",
+                "namedValueDecoded": false
+              },
+              {
+                "propertyIndex": 2,
+                "sourceByteOffset": 1871,
+                "rawHex": "0004000000",
+                "namedValueDecoded": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 16,
+        "eventClass": "AGE::TriggerParticle",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [
+          {
+            "id": 15,
+            "value": false
+          },
+          {
+            "id": 3,
+            "value": true
+          }
+        ],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 5000,
+            "properties": [
+              {
+                "name": "targetId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 0,
+                "sourceByteOffset": 1929,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "objectSpaceId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 4,
+                "sourceByteOffset": 1939,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "resourceName",
+                "nativeType": "StringId",
+                "value": "prefab_skill_effects/hero_skill_effects/131_libai/13106/LiBai_buff_14",
+                "propertyIndex": 8,
+                "sourceByteOffset": 1949,
+                "rawHex": "00450000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3133315f6c696261692f31333130362f4c694261695f627566665f3134"
+              },
+              {
+                "name": "bindPointName",
+                "nativeType": "StringId",
+                "value": "Bone231",
+                "propertyIndex": 15,
+                "sourceByteOffset": 2028,
+                "rawHex": "0007000000426f6e65323331"
+              },
+              {
+                "name": "applyActionSpeedToParticle",
+                "nativeType": "bool",
+                "value": false,
+                "propertyIndex": 50,
+                "sourceByteOffset": 2045,
+                "rawHex": "0000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 17,
+        "eventClass": "AGE::TriggerParticle",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [
+          {
+            "id": 15,
+            "value": true
+          },
+          {
+            "id": 3,
+            "value": true
+          }
+        ],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 5000,
+            "properties": [
+              {
+                "name": "targetId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 0,
+                "sourceByteOffset": 2100,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "objectSpaceId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 4,
+                "sourceByteOffset": 2110,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "resourceName",
+                "nativeType": "StringId",
+                "value": "prefab_skill_effects/hero_skill_effects/131_libai/13106/LiBai_buff_14_e",
+                "propertyIndex": 8,
+                "sourceByteOffset": 2120,
+                "rawHex": "00470000007072656661625f736b696c6c5f656666656374732f6865726f5f736b696c6c5f656666656374732f3133315f6c696261692f31333130362f4c694261695f627566665f31345f65"
+              },
+              {
+                "name": "bindPointName",
+                "nativeType": "StringId",
+                "value": "Bone231",
+                "propertyIndex": 15,
+                "sourceByteOffset": 2201,
+                "rawHex": "0007000000426f6e65323331"
+              },
+              {
+                "name": "applyActionSpeedToParticle",
+                "nativeType": "bool",
+                "value": false,
+                "propertyIndex": 50,
+                "sourceByteOffset": 2218,
+                "rawHex": "0000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 18,
+        "eventClass": "AGE::FilterTargetType",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "targetId",
+                "nativeType": "int32",
+                "value": 1,
+                "propertyIndex": 0,
+                "sourceByteOffset": 2263,
+                "rawHex": "0001000000"
+              },
+              {
+                "name": "operatorType",
+                "nativeType": "int32",
+                "value": 0,
+                "propertyIndex": 36,
+                "sourceByteOffset": 2273,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "bFilterConfigID",
+                "nativeType": "bool",
+                "value": true,
+                "propertyIndex": 42,
+                "sourceByteOffset": 2283,
+                "rawHex": "0001"
+              },
+              {
+                "name": "configIds",
+                "nativeType": "TArray<int32>",
+                "value": [
+                  503
+                ],
+                "propertyIndex": 43,
+                "sourceByteOffset": 2290,
+                "rawHex": "0001000000f7010000"
+              },
+              {
+                "name": "bAnd",
+                "nativeType": "bool",
+                "value": true,
+                "propertyIndex": 44,
+                "sourceByteOffset": 2304,
+                "rawHex": "0001"
+              },
+              {
+                "name": "skinIDs",
+                "nativeType": "TArray<int32>",
+                "value": [
+                  13106
+                ],
+                "propertyIndex": 46,
+                "sourceByteOffset": 2311,
+                "rawHex": "000100000032330000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 19,
+        "eventClass": "AGE::SkillFuncInstant",
+        "enabled": true,
+        "kind": 0,
+        "flags": 0,
+        "conditions": [
+          {
+            "id": 18,
+            "value": true
+          }
+        ],
+        "events": [
+          {
+            "startMs": 0,
+            "durationMs": 0,
+            "properties": [
+              {
+                "name": "SkillFuncType",
+                "nativeType": "int32",
+                "value": 77,
+                "propertyIndex": 0,
+                "sourceByteOffset": 2368,
+                "rawHex": "004d000000"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "actorInfo": {
+    "logicalPath": "/RawAssets/Shared/Prefab_Characters/Prefab_Organ/Spring/Spring_Actorinfo.actorinfo",
+    "key": "75f8e0d707e9fded",
+    "sha256": "3073786ce49eb4757a1afb88395d146f9eb193e6dfa2c37e1fc3d5fb5ac35cf8",
+    "xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<Root Type=\"Assets.Scripts.GameLogic.CActorInfo\">\r\n  <ActorName>\u6cc9\u6c34</ActorName>\r\n  <useMecanim>0</useMecanim>\r\n  <animSubType>0</animSubType>\r\n  <ArtPrefabLOD Type=\"System.String[]\">\r\n    <Item Type=\"System.String\">Prefab_Characters/Prefab_Organ/Spring/Spring</Item>\r\n    <Item Type=\"System.String\">Prefab_Characters/Prefab_Organ/Spring/Spring</Item>\r\n    <Item Type=\"System.String\">Prefab_Characters/Prefab_Organ/Spring/Spring</Item>\r\n    <Item Type=\"System.String\">Prefab_Characters/Prefab_Organ/Spring/Spring</Item>\r\n    <Item Type=\"System.String\">Prefab_Characters/Prefab_Organ/Spring/Spring</Item>\r\n    <Item Type=\"System.String\"></Item>\r\n  </ArtPrefabLOD>\r\n  <enemyCampUseDifferentArtPrefab>0</enemyCampUseDifferentArtPrefab>\r\n  <ArtLobbyShowLOD Type=\"System.String[]\">\r\n    <Item Type=\"System.String\"></Item>\r\n    <Item Type=\"System.String\"></Item>\r\n  </ArtLobbyShowLOD>\r\n  <ArtLobbyShowInfoSetPaths Type=\"System.String[]\">\r\n    <Item Type=\"System.String\"></Item>\r\n    <Item Type=\"System.String\"></Item>\r\n  </ArtLobbyShowInfoSetPaths>\r\n  <SoundBanks Type=\"System.String[]\" />\r\n  <SkinPrefab Type=\"Assets.Scripts.GameLogic.SkinElement[]\" />\r\n  <UseNewAnimaSoundType>0</UseNewAnimaSoundType>\r\n  <shadowHeight>1.5</shadowHeight>\r\n  <AnimaSound Type=\"Assets.Scripts.GameLogic.AnimaSoundElement[]\" />\r\n  <TransConfigs Type=\"Assets.Scripts.GameLogic.TransformConfig[]\">\r\n    <Item Type=\"Assets.Scripts.GameLogic.TransformConfig\">\r\n      <Offset Type=\"UnityEngine.Vector3\">\r\n        <x>0</x>\r\n        <y>0</y>\r\n        <z>0</z>\r\n      </Offset>\r\n      <Scale>1</Scale>\r\n    </Item>\r\n  </TransConfigs>\r\n  <InteractiveAnimaVfx Type=\"Assets.Scripts.GameLogic.InteractiveAnimaVfxElement[]\" />\r\n  <LobbySoundBanks Type=\"System.String[]\" />\r\n  <LobbyScale>1</LobbyScale>\r\n  <LobbyScale2>1</LobbyScale2>\r\n  <collisionType>0</collisionType>\r\n  <iCollisionCenter Type=\"VInt3\">\r\n    <x>0</x>\r\n    <y>200</y>\r\n    <z>0</z>\r\n  </iCollisionCenter>\r\n  <iCollisionSize Type=\"VInt3\">\r\n    <x>400</x>\r\n    <y>400</y>\r\n    <z>400</z>\r\n  </iCollisionSize>\r\n  <iBulletHeight>200</iBulletHeight>\r\n  <iAttackLineHeight>4500</iAttackLineHeight>\r\n  <fowVolume>0</fowVolume>\r\n  <fowUpdateFrameCnt>0</fowUpdateFrameCnt>\r\n  <BtResourcePath></BtResourcePath>\r\n  <deadAgePath></deadAgePath>\r\n  <ActSounds Type=\"Assets.Scripts.GameLogic.ActSound[]\" />\r\n  <callMonsterConfigID>0</callMonsterConfigID>\r\n  <hudHeight>3000</hudHeight>\r\n  <HudType>3</HudType>\r\n</Root>"
+  },
+  "findings": [
+    "Both scene variants configure two enabled living Hero/Monster camp-specific healing areas: radius6000, capacity10, UpdateInterval250, simpleUpdate1.",
+    "Their sole enabled type2 update action names combine90015; enter/leave IDs are0. SourceActor and transform ancestry are retained separately.",
+    "90015 resolves to exact HealInstant5000, with one-shot type3/58 events at0. Later conditional skin/config tracks and type77 are retained, not promoted to selected ordinary consumers."
+  ],
+  "limits": [
+    "Configured250 does not by itself establish actual first-visit/overshoot/zero timing or native scheduler phase.",
+    "Area shape/candidate order, capacity policy, camp/type/native activation and mutable runtime overrides require their own consumers.",
+    "XML/AGE/table/static scene evidence is not an active native fountain observation; no Game behavior is changed by this generator."
+  ]
+}

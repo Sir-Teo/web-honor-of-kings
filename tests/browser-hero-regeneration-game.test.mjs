@@ -34,9 +34,10 @@ test('ordinary integer setter caps HP and makes the fractional browser-to-native
  const f=fixture();f.p.hp=1000.75;for(let i=0;i<76;i++)f.tick();assert.equal(f.p.hp,1047);
  const cap=fixture();cap.p.maxHp=1000.75;cap.p.hp=1000.75;for(let i=0;i<76;i++)cap.tick();assert.equal(cap.p.hp,1000);assert.equal(cap.state().integerBridgeLoss,.75);
 });
-test('ordinary clock also ticks at base independently of the still-provisional fountain heal',()=>{
- const f=fixture();f.p.pos={...f.p.spawn};f.p.hp=100;f.tick();assert.ok(f.p.hp>100);assert.equal(f.state().playerAccumulatorMs,66);assert.equal(f.state().requests,0);
- for(let i=0;i<75;i++)f.tick();assert.equal(f.state().requests,1);assert.equal(f.state().playerAccumulatorMs,16);
+test('ordinary clock also ticks at base independently of global fountain packets',()=>{
+ const f=fixture();f.p.pos={...f.p.spawn};f.p.hp=100;f.tick();assert.equal(f.p.hp,100);assert.equal(f.state().playerAccumulatorMs,66);assert.equal(f.state().requests,0);
+ for(let i=0;i<3;i++)f.tick();assert.equal(f.p.hp,100+Math.trunc(f.p.maxHp*.05));assert.equal(f.state().requests,0);
+ for(let i=0;i<72;i++)f.tick();assert.equal(f.state().requests,1);assert.equal(f.state().playerAccumulatorMs,16);
 });
 test('pause freezes the Actor regeneration clock and resumes with the retained remainder',()=>{
  const f=fixture();for(let i=0;i<40;i++)f.tick();f.g.setPaused(true);for(let i=0;i<100;i++)f.tick();assert.equal(f.state().playerAccumulatorMs,2640);assert.equal(f.p.hp,1000);

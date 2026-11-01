@@ -1,0 +1,618 @@
+{
+  "schemaVersion": 1,
+  "sourceBinarySha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40",
+  "generator": {
+    "path": "tools/extraction/build_native_fountain_range.py",
+    "sha256": "e5e7286fdf0169be027371111f50220927cb6836c92a0b5d158ec39390fada5d"
+  },
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/fountain-source.json",
+      "sha256": "8937e0103f0cf0bd399afb041e75ebc9f4bbb8fdff555209f9f0d56b33e040d8"
+    }
+  ],
+  "fixtures": [
+    {
+      "center": [
+        0,
+        800,
+        0
+      ],
+      "radiusRaw": 6000,
+      "candidates": [
+        {
+          "point": [
+            5999,
+            0,
+            0
+          ]
+        }
+      ],
+      "queryLimit": 40,
+      "selectedIndices": [
+        0
+      ]
+    },
+    {
+      "center": [
+        0,
+        800,
+        0
+      ],
+      "radiusRaw": 6000,
+      "candidates": [
+        {
+          "point": [
+            6000,
+            0,
+            0
+          ]
+        }
+      ],
+      "queryLimit": 40,
+      "selectedIndices": []
+    },
+    {
+      "center": [
+        0,
+        800,
+        0
+      ],
+      "radiusRaw": 6000,
+      "candidates": [
+        {
+          "point": [
+            -5999,
+            0,
+            0
+          ]
+        }
+      ],
+      "queryLimit": 40,
+      "selectedIndices": [
+        0
+      ]
+    },
+    {
+      "center": [
+        0,
+        800,
+        0
+      ],
+      "radiusRaw": 6000,
+      "candidates": [
+        {
+          "point": [
+            -6000,
+            0,
+            0
+          ]
+        }
+      ],
+      "queryLimit": 40,
+      "selectedIndices": []
+    },
+    {
+      "center": [
+        0,
+        800,
+        0
+      ],
+      "radiusRaw": 6000,
+      "candidates": [
+        {
+          "point": [
+            3600,
+            0,
+            4800
+          ]
+        }
+      ],
+      "queryLimit": 40,
+      "selectedIndices": []
+    },
+    {
+      "center": [
+        0,
+        800,
+        0
+      ],
+      "radiusRaw": 6000,
+      "candidates": [
+        {
+          "point": [
+            3599,
+            0,
+            4800
+          ]
+        }
+      ],
+      "queryLimit": 40,
+      "selectedIndices": [
+        0
+      ]
+    },
+    {
+      "center": [
+        0,
+        800,
+        0
+      ],
+      "radiusRaw": 6000,
+      "candidates": [
+        {
+          "point": [
+            0,
+            2147483647,
+            0
+          ]
+        }
+      ],
+      "queryLimit": 40,
+      "selectedIndices": [
+        0
+      ]
+    },
+    {
+      "center": [
+        0,
+        800,
+        0
+      ],
+      "radiusRaw": 6000,
+      "candidates": [
+        {
+          "point": [
+            6001,
+            800,
+            0
+          ]
+        }
+      ],
+      "queryLimit": 40,
+      "selectedIndices": []
+    },
+    {
+      "center": [
+        2147483647,
+        0,
+        0
+      ],
+      "radiusRaw": 6000,
+      "candidates": [
+        {
+          "point": [
+            -2147483648,
+            0,
+            0
+          ]
+        }
+      ],
+      "queryLimit": 40,
+      "selectedIndices": [
+        0
+      ]
+    },
+    {
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "radiusRaw": 6000,
+      "candidates": [
+        {
+          "point": [
+            0,
+            0,
+            0
+          ],
+          "filterAccepted": false
+        },
+        {
+          "point": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "queryLimit": 40,
+      "selectedIndices": [
+        1
+      ]
+    },
+    {
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "radiusRaw": 6000,
+      "candidates": [
+        {
+          "point": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            7,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            8,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            9,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            11,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            12,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            13,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            14,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            15,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            16,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            17,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            18,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            19,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            20,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            21,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            22,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            23,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            24,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            25,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            26,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            27,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            28,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            29,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            30,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            31,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            32,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            33,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            34,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            35,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            36,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            37,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            38,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            39,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            40,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            41,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            42,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            43,
+            0,
+            0
+          ]
+        },
+        {
+          "point": [
+            44,
+            0,
+            0
+          ]
+        }
+      ],
+      "queryLimit": 40,
+      "selectedIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ]
+    }
+  ],
+  "code": [
+    {
+      "rva": "0x36918b8",
+      "length": 344,
+      "bytesHex": "e9aa00f000710091287d47f900013fd6689d00f077924639e02f00f9e16300b9083947f900013fd6f40300aa754240b976c20791289e00f00900eed297040034084143f9ffff07a9e94700f9e0e30191e10313aa00013fd6682a412949a500b008050011298946f9ea8300b9680a00b9e1630191e5e30191e00314aae203152ae30316aa0405805220013fd6f403002ae03f40f9f49f00b920e2ffb4080c40b9e98340b91f01096ba1e1ff54080840b908050071080800b921e1ff54080040f9080940f900013fd605ffff17084143f9ffff07a9e94700f9e0e30191e10313aa00013fd6682a412949a500b008050011298146f9ea8300b9680a00b9e1630191e5e30191e00314aae203152ae30316aa0405805220013fd6f403002ae03f40f9f49f00b9c0ddffb4080c40b9e98340b91f01096b41ddff54080840b908050071080800b9c1dcff54080040f9080940f900013fd6e2feff17",
+      "sha256": "ce9029d5636db24b3cd7c916004e98d9621076e6ab69ffbdfd62b04cc67417cd"
+    },
+    {
+      "rva": "0x36f7e20",
+      "length": 644,
+      "bytesHex": "ffc301d1fd7b01a9fc6f02a9fa6703a9f85f04a9f65705a9f44f06a9c8950090e30700f989098052f7031f2a08f947f9080140f9080140f919c541f9287340b91f010071880d80522801889a296b68b8e8179f1a9f0400714b100054291000345b7c229bf30305aaf403042af60301aafa031faaf7031f2a0c0380529c0d8052e10300f968000036f5031a2a04000014282b40f908797ab815011a0b3d1b40f9600240f91f2003d5b876ac9b600100b4080c40b9690a40b91f01096be1000054e8a100f0e10318aa08ad41f900013fd60c038052000b0036080340f9094942b9e9000034083541f9095140b9c9000034091940f929054079040000140841099105000014e9031faa080940f91f2003d528210c9b000140f9080040f9084940f900013fd6c80a40b9090840b90a0040b9cb0240b92801084b49010b4b087d289b2821299b1f011beb62060054e80740f90c038052f60313aaf3031baa090340f9fc03142afb222c9bf403152af5060011600340f9680b40b91f0009eba100005489760c9b290940b91f01096b80040054800100b4090c40b93f01086b21010054080840b908050071080800b9a1000054080040f9080940f900013fd60c038052080340f91f2003d58a760c9beb0740f9e97e4093680300f91f2003d52b2d0c9b490540f9690500f94a0940f96a0900f9680100b40a0d40b95f01096b01010054090940b9f703152a29050011090900b9040000140c03805207000014f703152af4031c2afb0313aaf30316aaf60340f99c0d8052287340b95a0700911f0100718809805208019c9a296b68b8e8179f1a5f0309eb62000054ff02146b4bf1ff54e003172af44f46a9f65745a9f85f44a9fa6743a9fc6f42a9fd7b41a9ffc30191c0035fd6",
+      "sha256": "f00499df0cf8ddb895a7e42021fae14024e069d4226d5b4ba94d5d15c13e9edf"
+    }
+  ],
+  "contract": [
+    "Original complete36f7e20 point-query body with supplied actor vector, successful filter and physical-position endpoints; no target execution.",
+    "Area no-shape/non-captain fallback supplies center, configured Radius and literal40 maximum. XZ signed32 subtraction, signed64 squares and unsigned strict-less comparison exclude tangency; Y and recipient radius do not participate.",
+    "Filter refusal precedes range acceptance and output limit; accepted input order is retained in this supplied direct vector."
+  ],
+  "limits": [
+    "Actual shape installation/absence, native vector ordering, candidate/control/camp/type filtering and current physical-point suppliers remain separately admitted.",
+    "Serialized healing-area records have no captured collider on the selected GameObjects; absence of every optional runtime shape/provider is not proved.",
+    "No native active fountain observation or full healing dispatcher/manager proof."
+  ]
+}

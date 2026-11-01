@@ -1,0 +1,744 @@
+{
+  "schemaVersion": 1,
+  "sourceBinarySha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40",
+  "generator": {
+    "path": "tools/extraction/build_native_fountain_timing.py",
+    "sha256": "e82f22cb3fdf50bd64fb5d0fe9aac1c0af61202d8f71b19404d79ca4d74bba52"
+  },
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/fountain-source.json",
+      "sha256": "8937e0103f0cf0bd399afb041e75ebc9f4bbb8fdff555209f9f0d56b33e040d8"
+    }
+  ],
+  "initializationPrefixes": [
+    {
+      "intervalMs": 0,
+      "remainingMs": 0,
+      "stoppedAtRva": "0x3690398",
+      "events": [
+        {
+          "operation": "base-init",
+          "ownerValid": true
+        }
+      ]
+    },
+    {
+      "intervalMs": 250,
+      "remainingMs": 250,
+      "stoppedAtRva": "0x3690398",
+      "events": [
+        {
+          "operation": "base-init",
+          "ownerValid": true
+        }
+      ]
+    },
+    {
+      "intervalMs": 500,
+      "remainingMs": 500,
+      "stoppedAtRva": "0x3690398",
+      "events": [
+        {
+          "operation": "base-init",
+          "ownerValid": true
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "name": "zero-before-first-due",
+      "inputs": {
+        "interval": 250,
+        "cap": 0,
+        "count": 0,
+        "query_count": 0,
+        "deactivate": false
+      },
+      "preparedRemainingOverride": null,
+      "initialization": {
+        "intervalMs": 250,
+        "remainingMs": 250,
+        "stoppedAtRva": "0x3690398",
+        "events": [
+          {
+            "operation": "base-init",
+            "ownerValid": true
+          }
+        ]
+      },
+      "trace": [
+        {
+          "deltaMs": 0,
+          "beforeRemainingMs": 250,
+          "remainingMs": 250,
+          "updateCount": 0,
+          "deactivated": false,
+          "events": []
+        }
+      ]
+    },
+    {
+      "name": "one-millisecond",
+      "inputs": {
+        "interval": 250,
+        "cap": 0,
+        "count": 0,
+        "query_count": 0,
+        "deactivate": false
+      },
+      "preparedRemainingOverride": null,
+      "initialization": {
+        "intervalMs": 250,
+        "remainingMs": 250,
+        "stoppedAtRva": "0x3690398",
+        "events": [
+          {
+            "operation": "base-init",
+            "ownerValid": true
+          }
+        ]
+      },
+      "trace": [
+        {
+          "deltaMs": 1,
+          "beforeRemainingMs": 250,
+          "remainingMs": 249,
+          "updateCount": 0,
+          "deactivated": false,
+          "events": []
+        }
+      ]
+    },
+    {
+      "name": "paired66-cadence",
+      "inputs": {
+        "interval": 250,
+        "cap": 0,
+        "count": 0,
+        "query_count": 0,
+        "deactivate": false
+      },
+      "preparedRemainingOverride": null,
+      "initialization": {
+        "intervalMs": 250,
+        "remainingMs": 250,
+        "stoppedAtRva": "0x3690398",
+        "events": [
+          {
+            "operation": "base-init",
+            "ownerValid": true
+          }
+        ]
+      },
+      "trace": [
+        {
+          "deltaMs": 66,
+          "beforeRemainingMs": 250,
+          "remainingMs": 184,
+          "updateCount": 0,
+          "deactivated": false,
+          "events": []
+        },
+        {
+          "deltaMs": 66,
+          "beforeRemainingMs": 184,
+          "remainingMs": 118,
+          "updateCount": 0,
+          "deactivated": false,
+          "events": []
+        },
+        {
+          "deltaMs": 66,
+          "beforeRemainingMs": 118,
+          "remainingMs": 52,
+          "updateCount": 0,
+          "deactivated": false,
+          "events": []
+        },
+        {
+          "deltaMs": 66,
+          "beforeRemainingMs": 52,
+          "remainingMs": 250,
+          "updateCount": 1,
+          "deactivated": false,
+          "events": [
+            {
+              "operation": "query",
+              "remainingMs": 250,
+              "countBefore": 0
+            }
+          ]
+        },
+        {
+          "deltaMs": 66,
+          "beforeRemainingMs": 250,
+          "remainingMs": 184,
+          "updateCount": 1,
+          "deactivated": false,
+          "events": []
+        },
+        {
+          "deltaMs": 66,
+          "beforeRemainingMs": 184,
+          "remainingMs": 118,
+          "updateCount": 1,
+          "deactivated": false,
+          "events": []
+        },
+        {
+          "deltaMs": 66,
+          "beforeRemainingMs": 118,
+          "remainingMs": 52,
+          "updateCount": 1,
+          "deactivated": false,
+          "events": []
+        },
+        {
+          "deltaMs": 66,
+          "beforeRemainingMs": 52,
+          "remainingMs": 250,
+          "updateCount": 2,
+          "deactivated": false,
+          "events": [
+            {
+              "operation": "query",
+              "remainingMs": 250,
+              "countBefore": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "equality-and-zero",
+      "inputs": {
+        "interval": 250,
+        "cap": 0,
+        "count": 0,
+        "query_count": 0,
+        "deactivate": false
+      },
+      "preparedRemainingOverride": null,
+      "initialization": {
+        "intervalMs": 250,
+        "remainingMs": 250,
+        "stoppedAtRva": "0x3690398",
+        "events": [
+          {
+            "operation": "base-init",
+            "ownerValid": true
+          }
+        ]
+      },
+      "trace": [
+        {
+          "deltaMs": 249,
+          "beforeRemainingMs": 250,
+          "remainingMs": 1,
+          "updateCount": 0,
+          "deactivated": false,
+          "events": []
+        },
+        {
+          "deltaMs": 0,
+          "beforeRemainingMs": 1,
+          "remainingMs": 1,
+          "updateCount": 0,
+          "deactivated": false,
+          "events": []
+        },
+        {
+          "deltaMs": 1,
+          "beforeRemainingMs": 1,
+          "remainingMs": 250,
+          "updateCount": 1,
+          "deactivated": false,
+          "events": [
+            {
+              "operation": "query",
+              "remainingMs": 250,
+              "countBefore": 0
+            }
+          ]
+        },
+        {
+          "deltaMs": 0,
+          "beforeRemainingMs": 250,
+          "remainingMs": 250,
+          "updateCount": 1,
+          "deactivated": false,
+          "events": []
+        },
+        {
+          "deltaMs": 250,
+          "beforeRemainingMs": 250,
+          "remainingMs": 250,
+          "updateCount": 2,
+          "deactivated": false,
+          "events": [
+            {
+              "operation": "query",
+              "remainingMs": 250,
+              "countBefore": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "exact-interval",
+      "inputs": {
+        "interval": 250,
+        "cap": 0,
+        "count": 0,
+        "query_count": 0,
+        "deactivate": false
+      },
+      "preparedRemainingOverride": null,
+      "initialization": {
+        "intervalMs": 250,
+        "remainingMs": 250,
+        "stoppedAtRva": "0x3690398",
+        "events": [
+          {
+            "operation": "base-init",
+            "ownerValid": true
+          }
+        ]
+      },
+      "trace": [
+        {
+          "deltaMs": 250,
+          "beforeRemainingMs": 250,
+          "remainingMs": 250,
+          "updateCount": 1,
+          "deactivated": false,
+          "events": [
+            {
+              "operation": "query",
+              "remainingMs": 250,
+              "countBefore": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "overshoot-discard",
+      "inputs": {
+        "interval": 250,
+        "cap": 0,
+        "count": 0,
+        "query_count": 0,
+        "deactivate": false
+      },
+      "preparedRemainingOverride": null,
+      "initialization": {
+        "intervalMs": 250,
+        "remainingMs": 250,
+        "stoppedAtRva": "0x3690398",
+        "events": [
+          {
+            "operation": "base-init",
+            "ownerValid": true
+          }
+        ]
+      },
+      "trace": [
+        {
+          "deltaMs": 1000,
+          "beforeRemainingMs": 250,
+          "remainingMs": 250,
+          "updateCount": 1,
+          "deactivated": false,
+          "events": [
+            {
+              "operation": "query",
+              "remainingMs": 250,
+              "countBefore": 0
+            }
+          ]
+        },
+        {
+          "deltaMs": 0,
+          "beforeRemainingMs": 250,
+          "remainingMs": 250,
+          "updateCount": 1,
+          "deactivated": false,
+          "events": []
+        },
+        {
+          "deltaMs": 249,
+          "beforeRemainingMs": 250,
+          "remainingMs": 1,
+          "updateCount": 1,
+          "deactivated": false,
+          "events": []
+        },
+        {
+          "deltaMs": 1,
+          "beforeRemainingMs": 1,
+          "remainingMs": 250,
+          "updateCount": 2,
+          "deactivated": false,
+          "events": [
+            {
+              "operation": "query",
+              "remainingMs": 250,
+              "countBefore": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "partial-then-large",
+      "inputs": {
+        "interval": 250,
+        "cap": 0,
+        "count": 0,
+        "query_count": 0,
+        "deactivate": false
+      },
+      "preparedRemainingOverride": null,
+      "initialization": {
+        "intervalMs": 250,
+        "remainingMs": 250,
+        "stoppedAtRva": "0x3690398",
+        "events": [
+          {
+            "operation": "base-init",
+            "ownerValid": true
+          }
+        ]
+      },
+      "trace": [
+        {
+          "deltaMs": 66,
+          "beforeRemainingMs": 250,
+          "remainingMs": 184,
+          "updateCount": 0,
+          "deactivated": false,
+          "events": []
+        },
+        {
+          "deltaMs": 1000,
+          "beforeRemainingMs": 184,
+          "remainingMs": 250,
+          "updateCount": 1,
+          "deactivated": false,
+          "events": [
+            {
+              "operation": "query",
+              "remainingMs": 250,
+              "countBefore": 0
+            }
+          ]
+        },
+        {
+          "deltaMs": 66,
+          "beforeRemainingMs": 250,
+          "remainingMs": 184,
+          "updateCount": 1,
+          "deactivated": false,
+          "events": []
+        }
+      ]
+    },
+    {
+      "name": "prepared-zero-countdown",
+      "inputs": {
+        "interval": 250,
+        "cap": 0,
+        "count": 0,
+        "query_count": 0,
+        "deactivate": false
+      },
+      "preparedRemainingOverride": 0,
+      "initialization": {
+        "intervalMs": 250,
+        "remainingMs": 250,
+        "stoppedAtRva": "0x3690398",
+        "events": [
+          {
+            "operation": "base-init",
+            "ownerValid": true
+          }
+        ]
+      },
+      "trace": [
+        {
+          "deltaMs": 0,
+          "beforeRemainingMs": 0,
+          "remainingMs": 250,
+          "updateCount": 1,
+          "deactivated": false,
+          "events": [
+            {
+              "operation": "query",
+              "remainingMs": 250,
+              "countBefore": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "already-capped",
+      "inputs": {
+        "interval": 250,
+        "cap": 1,
+        "count": 1,
+        "query_count": 0,
+        "deactivate": false
+      },
+      "preparedRemainingOverride": null,
+      "initialization": {
+        "intervalMs": 250,
+        "remainingMs": 250,
+        "stoppedAtRva": "0x3690398",
+        "events": [
+          {
+            "operation": "base-init",
+            "ownerValid": true
+          }
+        ]
+      },
+      "trace": [
+        {
+          "deltaMs": 1000,
+          "beforeRemainingMs": 250,
+          "remainingMs": 250,
+          "updateCount": 1,
+          "deactivated": false,
+          "events": []
+        }
+      ]
+    },
+    {
+      "name": "becomes-capped",
+      "inputs": {
+        "interval": 250,
+        "cap": 1,
+        "count": 0,
+        "query_count": 0,
+        "deactivate": true
+      },
+      "preparedRemainingOverride": null,
+      "initialization": {
+        "intervalMs": 250,
+        "remainingMs": 250,
+        "stoppedAtRva": "0x3690398",
+        "events": [
+          {
+            "operation": "base-init",
+            "ownerValid": true
+          }
+        ]
+      },
+      "trace": [
+        {
+          "deltaMs": 250,
+          "beforeRemainingMs": 250,
+          "remainingMs": 250,
+          "updateCount": 1,
+          "deactivated": true,
+          "events": [
+            {
+              "operation": "query",
+              "remainingMs": 250,
+              "countBefore": 0
+            }
+          ]
+        },
+        {
+          "deltaMs": 66,
+          "beforeRemainingMs": 250,
+          "remainingMs": 250,
+          "updateCount": 1,
+          "deactivated": true,
+          "events": []
+        }
+      ]
+    },
+    {
+      "name": "two-target-workers",
+      "inputs": {
+        "interval": 250,
+        "cap": 0,
+        "count": 0,
+        "query_count": 2,
+        "deactivate": false
+      },
+      "preparedRemainingOverride": null,
+      "initialization": {
+        "intervalMs": 250,
+        "remainingMs": 250,
+        "stoppedAtRva": "0x3690398",
+        "events": [
+          {
+            "operation": "base-init",
+            "ownerValid": true
+          }
+        ]
+      },
+      "trace": [
+        {
+          "deltaMs": 250,
+          "beforeRemainingMs": 250,
+          "remainingMs": 250,
+          "updateCount": 1,
+          "deactivated": false,
+          "events": [
+            {
+              "operation": "query",
+              "remainingMs": 250,
+              "countBefore": 0
+            },
+            {
+              "operation": "target-worker",
+              "index": 0
+            },
+            {
+              "operation": "target-worker",
+              "index": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "bindings": {
+    "0x4acaea8": "0x2cb5d6c",
+    "0x4a4e9c8": "0x232dbd8",
+    "0x4b363f8": "0x3691234",
+    "0x4b36488": "0x3693520"
+  },
+  "code": [
+    {
+      "rva": "0x3690370",
+      "length": 40,
+      "bytesHex": "ff8302d1fe3b00f9f65708a9f44f09a9c8a100d0f30300aa085547f900013fd6685e40b9685606b9",
+      "sha256": "ab45eca3832152ce8abbd786ed7613d9cce339818d5f48fb3cd7973cce6516ac",
+      "instructions": [
+        "3690370: sub sp, sp, #0xa0",
+        "3690374: str x30, [sp, #0x70]",
+        "3690378: stp x22, x21, [sp, #0x80]",
+        "369037c: stp x20, x19, [sp, #0x90]",
+        "3690380: adrp x8, #0x4aca000",
+        "3690384: mov x19, x0",
+        "3690388: ldr x8, [x8, #0xea8]",
+        "369038c: blr x8",
+        "3690390: ldr w8, [x19, #0x5c]",
+        "3690394: str w8, [x19, #0x654]"
+      ]
+    },
+    {
+      "rva": "0x3691c88",
+      "length": 336,
+      "bytesHex": "fe5fbda9f65701a9f44f02a9e89d00b0f30300aae0008052f403012a8021a07208e544f900013fd6685a40b91f0500718b000054695246b93f01086bca000054685646b90801144b1f010071685606b9ad000054f44f42a9f65741a9fe5fc3a8c0035fd628a500b0695e40b9e00313aa08fd41f9695606b900013fd6f403002a08040071eb0300541f9d0071e90480520831891a75c207911605001137a500b00a000014e84642f9e00313aae10315aa00013fd668125d3988010035d60600f1b5620091e001005468225d39c8feff34a80240f908ad40f9085140b91f05007121feff54f6ffff1728a500b029008052e00313aa085542f9694a1d3900013fd6695246b9685a40b9290500113f01086b695206b9ab0000541f0500716b000054681a5d3968421d3968465d3948f9ff3428a500b0e00313aae103142af44f42a9f65741a9027542f9fe5fc3a840001fd6",
+      "sha256": "ffdfd5b479661e3198df0f5227600d0a19768d5f8dd53704750e9e942a3569cc",
+      "instructions": [
+        "3691c88: stp x30, x23, [sp, #-0x30]!",
+        "3691c8c: stp x22, x21, [sp, #0x10]",
+        "3691c90: stp x20, x19, [sp, #0x20]",
+        "3691c94: adrp x8, #0x4a4e000",
+        "3691c98: mov x19, x0",
+        "3691c9c: mov w0, #7",
+        "3691ca0: mov w20, w1",
+        "3691ca4: movk w0, #0x10c, lsl #16",
+        "3691ca8: ldr x8, [x8, #0x9c8]",
+        "3691cac: blr x8",
+        "3691cb0: ldr w8, [x19, #0x58]",
+        "3691cb4: cmp w8, #1",
+        "3691cb8: b.lt #0x3691cc8",
+        "3691cbc: ldr w9, [x19, #0x650]",
+        "3691cc0: cmp w9, w8",
+        "3691cc4: b.ge #0x3691cdc",
+        "3691cc8: ldr w8, [x19, #0x654]",
+        "3691ccc: sub w8, w8, w20",
+        "3691cd0: cmp w8, #0",
+        "3691cd4: str w8, [x19, #0x654]",
+        "3691cd8: b.le #0x3691cec",
+        "3691cdc: ldp x20, x19, [sp, #0x20]",
+        "3691ce0: ldp x22, x21, [sp, #0x10]",
+        "3691ce4: ldp x30, x23, [sp], #0x30",
+        "3691ce8: ret ",
+        "3691cec: adrp x8, #0x4b36000",
+        "3691cf0: ldr w9, [x19, #0x5c]",
+        "3691cf4: mov x0, x19",
+        "3691cf8: ldr x8, [x8, #0x3f8]",
+        "3691cfc: str w9, [x19, #0x654]",
+        "3691d00: blr x8",
+        "3691d04: mov w20, w0",
+        "3691d08: subs w8, w0, #1",
+        "3691d0c: b.lt #0x3691d88",
+        "3691d10: cmp w8, #0x27",
+        "3691d14: mov w9, #0x27",
+        "3691d18: csel w8, w8, w9, lo",
+        "3691d1c: add x21, x19, #0x1f0",
+        "3691d20: add w22, w8, #1",
+        "3691d24: adrp x23, #0x4b36000",
+        "3691d28: b #0x3691d50",
+        "3691d2c: ldr x8, [x23, #0x488]",
+        "3691d30: mov x0, x19",
+        "3691d34: mov x1, x21",
+        "3691d38: blr x8",
+        "3691d3c: ldrb w8, [x19, #0x744]",
+        "3691d40: cbnz w8, #0x3691d70",
+        "3691d44: subs x22, x22, #1",
+        "3691d48: add x21, x21, #0x18",
+        "3691d4c: b.eq #0x3691d88",
+        "3691d50: ldrb w8, [x19, #0x748]",
+        "3691d54: cbz w8, #0x3691d2c",
+        "3691d58: ldr x8, [x21]",
+        "3691d5c: ldr x8, [x8, #0x158]",
+        "3691d60: ldr w8, [x8, #0x50]",
+        "3691d64: cmp w8, #1",
+        "3691d68: b.ne #0x3691d2c",
+        "3691d6c: b #0x3691d44",
+        "3691d70: adrp x8, #0x4b36000",
+        "3691d74: mov w9, #1",
+        "3691d78: mov x0, x19",
+        "3691d7c: ldr x8, [x8, #0x4a8]",
+        "3691d80: strb w9, [x19, #0x752]",
+        "3691d84: blr x8",
+        "3691d88: ldr w9, [x19, #0x650]",
+        "3691d8c: ldr w8, [x19, #0x58]",
+        "3691d90: add w9, w9, #1",
+        "3691d94: cmp w9, w8",
+        "3691d98: str w9, [x19, #0x650]",
+        "3691d9c: b.lt #0x3691db0",
+        "3691da0: cmp w8, #1",
+        "3691da4: b.lt #0x3691db0",
+        "3691da8: ldrb w8, [x19, #0x746]",
+        "3691dac: strb w8, [x19, #0x750]",
+        "3691db0: ldrb w8, [x19, #0x751]",
+        "3691db4: cbz w8, #0x3691cdc",
+        "3691db8: adrp x8, #0x4b36000",
+        "3691dbc: mov x0, x19",
+        "3691dc0: mov w1, w20",
+        "3691dc4: ldp x20, x19, [sp, #0x20]",
+        "3691dc8: ldp x22, x21, [sp, #0x10]",
+        "3691dcc: ldr x2, [x8, #0x4e8]",
+        "3691dd0: ldp x30, x23, [sp], #0x30",
+        "3691dd4: br x2"
+      ]
+    }
+  ],
+  "findings": [
+    "Initialization prefix copies configured UpdateInterval5c to countdown654 after a supplied nonmutating baseInit. The fixture stops at3690398; it does not run full Init.",
+    "Whole original SimpleUpdate subtracts integer delta; positive remaining returns. Equality or negative remaining resets to250 before exactly one query. Overshoot is discarded, not carried or replayed.",
+    "With initialized250 and repeated66 deltas, queries occur at visits4/8: local264/528ms. Zero delta before due does not query, but a separately prepared zero countdown does query even with zero delta.",
+    "Every due visit increments update count650 even when query returnszero. A positive TriggerTimes cap is checked before countdown subtraction and can copy deactivation746 to750 when reached.",
+    "A supplied positive two-target query requests each target worker once in vector order; successful heal dispatch and target eligibility are not emulated."
+  ],
+  "limits": [
+    "Host Unicorn original-code execution, not active native AreaEventTrigger or wall-clock observations.",
+    "Debug/baseInit/query/target-worker endpoints are supplied nonmutating providers. Query geometry, filters, buffers and actual update-buff execution are separate.",
+    "Selected fixtures clear optional744/748/751 paths and use actual configured250ms/uncapped simple-update source inputs unless explicitly labeled counterexamples.",
+    "Outer native manager order, delays/activation/cooldown installation, action clocks and full Init callbacks remain outside this local clock proof."
+  ]
+}

@@ -6,7 +6,9 @@ function fixture(key='266008:1',spawn=spawns.find(s=>s.plan.member.configuredKey
  const g=new api.Game('hou-yi');g.units=[g.player];g.waveScheduler={update:()=>[],nextBatchSeconds:Infinity};g.jungleCamps.advanceTo=()=>[];
  g.updatePlayer=()=>{};g.updateBot=()=>{};g.advanceHeroRegeneration=()=>{};g.spawnBrowserJungleMonster(spawn);
  const m=g.units.find(u=>u.nativeJungleSpawnId===spawn.id),raw=g.arthurUltimateRawPosition(m);
- g.player.pos=api.sourceToSimulation({x:raw.x/1000,z:(raw.z+2000)/1000});g.player.nativeElevation=raw.y/1000;g.player.spawn={x:-1e9,y:-1e9};
+ g.player.pos=api.sourceToSimulation({x:raw.x/1000,z:(raw.z+2000)/1000});g.player.nativeElevation=raw.y/1000;
+ // Respawn outside combat/fountain while retaining a valid native raw point.
+ g.player.spawn=api.sourceToSimulation({x:0,z:50});
  g.player.hp=g.player.maxHp=1e6;g.player.armor=0;return{g,m,raw};
 }
 function step(g,n=1){for(let i=0;i<n;i++){g.updateNativeLogic(66);g.updateNativeActors(66);}}

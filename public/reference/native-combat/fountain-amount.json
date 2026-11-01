@@ -1,0 +1,1217 @@
+{
+  "schemaVersion": 1,
+  "sourceBinarySha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40",
+  "generator": {
+    "path": "tools/extraction/build_native_fountain_amount.py",
+    "sha256": "2c558cfbe7a1056093f15a5dcc0ef1da5e44d00f119ca008581806c005619a9b"
+  },
+  "harnessInputs": [
+    {
+      "path": "tools/extraction/build_native_angela_s2_slow.py",
+      "sha256": "9fb1ace6e039b02273f345bc1197c5234fe1f033235cb3e1c08b9a43fa8dc13f"
+    },
+    {
+      "path": "tools/extraction/build_native_arthur_s1_combat.py",
+      "sha256": "fa123af9993d5ecb849327041f9b251e090ccc529ee7b3bd408d384d3dcfc692"
+    },
+    {
+      "path": "tools/extraction/build_native_recovery_mana.py",
+      "sha256": "c03a6ffc8f6309579bab19cc4af6598e7632e3f07042fa9775927dffd17614b4"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/recovery-timing.json",
+      "sha256": "070c333eb478b1bd8ac07404038e526480aaadad317907e28aea5e2006dbf90b"
+    },
+    {
+      "path": "public/reference/native-combat/recovery-mana.json",
+      "sha256": "83e7bcc03dbb0a03b3677fa3e1808619f3552d9efadad3682dc2b567b3450c41"
+    }
+  ],
+  "decodedTable": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/boot-effect-rows.json",
+    "sha256": "7fc1fa8ec0e7caf5904f32a141ca102687c346749e7d9c378fdda8ec4f22a5ba"
+  },
+  "row": {
+    "combineId": 90015,
+    "sourceKey": "d87f9dff4a929959",
+    "tableSha256": "7c9d730f7404faa8c88a44f9f92863c576bf3883c4d5ed06485c1950091c3052",
+    "index": 397,
+    "byteOffset": 416208,
+    "rowSha256": "41379d51fa851e734bade1e88da0dfd748d1b74a3008c3976b0e18c20bbf3df2",
+    "bytesHex": "9f5f0100000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000010000000000000000000000000000003d284e044f0bd56fbb2650044f0bd56f0000000000000000b8ffd3aa003b813600000000000000000000000000000000000000000000000003000000000000000100000005000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003a0000000000000001000000f4010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004d0000000000000001000000f401000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "functionBlockOffset": 184,
+    "functions": [
+      {
+        "functionType": 3,
+        "frequency": 0,
+        "parameters": [
+          1,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "growth": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "extra": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "functionType": 58,
+        "frequency": 0,
+        "parameters": [
+          1,
+          500,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "growth": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "extra": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "functionType": 77,
+        "frequency": 0,
+        "parameters": [
+          1,
+          500,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "growth": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "extra": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "registration": {
+    "capturePath": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/lian-po-amount-methods-1028-b/schemas.json",
+    "captureSha256": "705e9f184468d595943282b368a9b14c7f6212188452f0802b2d227862ca9004",
+    "methods": [
+      {
+        "methodIndex": 5,
+        "descriptor": "0x7383995df0",
+        "attribute": "0x73d3a7a8d0",
+        "functionType": 3,
+        "callback": "0x72feff7ec8",
+        "callbackRva": "0x4131ec8"
+      },
+      {
+        "methodIndex": 19,
+        "descriptor": "0x738399b1c0",
+        "attribute": "0x73d3a7c110",
+        "functionType": 58,
+        "callback": "0x72ff1d79fc",
+        "callbackRva": "0x43119fc"
+      },
+      {
+        "methodIndex": 22,
+        "descriptor": "0x738399c8d0",
+        "attribute": "0x73d3a7c510",
+        "functionType": 77,
+        "callback": "0x72ff1d82e8",
+        "callbackRva": "0x43122e8"
+      }
+    ],
+    "pairedCaptures": [
+      {
+        "name": "SkillFuncHurtDelegator-method-5",
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-29T00:45:29.824668+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x7383995df0",
+          "length": 128,
+          "sha256": "62b226ad000e2aaa1152aa8d92052085f1901262da3c6da86c9bd6e6ea1fdc9a",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/lian-po-amount-methods-1028-b/263-SkillFuncHurtDelegator-method-5.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "20a1b3f9720000b410e2e073730000b40000000000000000000000000000000001800100d0a8a7d3730000b4000000000000000000000000000000000000000010f57e23740000b4b0568443740000b400000000b05280424fa97bbcabffff6b0100000001000000c87efffe7200000000000000000000002000000000000000"
+      },
+      {
+        "name": "end-SkillFuncHurtDelegator-method-5",
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-29T00:47:25.659195+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x7383995df0",
+          "length": 128,
+          "sha256": "62b226ad000e2aaa1152aa8d92052085f1901262da3c6da86c9bd6e6ea1fdc9a",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/lian-po-amount-methods-1028-b/655-end-SkillFuncHurtDelegator-method-5.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "20a1b3f9720000b410e2e073730000b40000000000000000000000000000000001800100d0a8a7d3730000b4000000000000000000000000000000000000000010f57e23740000b4b0568443740000b400000000b05280424fa97bbcabffff6b0100000001000000c87efffe7200000000000000000000002000000000000000"
+      },
+      {
+        "name": "SkillFuncHurtDelegator-attribute-5",
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-29T00:45:30.031698+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x73d3a7a8d0",
+          "length": 16,
+          "sha256": "7d11ba9020e05afd4918d2385015d50095f202ad68316879c963deaaa39e24d2",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/lian-po-amount-methods-1028-b/264-SkillFuncHurtDelegator-attribute-5.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "1090acf9720000b40100000003000000"
+      },
+      {
+        "name": "end-SkillFuncHurtDelegator-attribute-5",
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-29T00:47:26.301985+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x73d3a7a8d0",
+          "length": 16,
+          "sha256": "7d11ba9020e05afd4918d2385015d50095f202ad68316879c963deaaa39e24d2",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/lian-po-amount-methods-1028-b/656-end-SkillFuncHurtDelegator-attribute-5.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "1090acf9720000b40100000003000000"
+      },
+      {
+        "name": "SkillFuncPropertyDelegator-method-19",
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-29T00:44:25.465408+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x738399b1c0",
+          "length": 128,
+          "sha256": "58634e66d97ecacbe39d5091274dbd7cd574ddcc3f6ca0585aefe83a3da3c351",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/lian-po-amount-methods-1028-b/067-SkillFuncPropertyDelegator-method-19.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "20a1b3f9720000b4d0d5e073730000b4000000000000000000000000000000000180010010c1a7d3730000b4000000000000000000000000000000000000000010f57e23740000b4f0698443740000b400000000f06880420f967bbcabffff6b0100000001000000fc791dff7200000000000000000000002000000000000000"
+      },
+      {
+        "name": "end-SkillFuncPropertyDelegator-method-19",
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-29T00:46:20.696235+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x738399b1c0",
+          "length": 128,
+          "sha256": "58634e66d97ecacbe39d5091274dbd7cd574ddcc3f6ca0585aefe83a3da3c351",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/lian-po-amount-methods-1028-b/459-end-SkillFuncPropertyDelegator-method-19.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "20a1b3f9720000b4d0d5e073730000b4000000000000000000000000000000000180010010c1a7d3730000b4000000000000000000000000000000000000000010f57e23740000b4f0698443740000b400000000f06880420f967bbcabffff6b0100000001000000fc791dff7200000000000000000000002000000000000000"
+      },
+      {
+        "name": "SkillFuncPropertyDelegator-attribute-19",
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-29T00:44:26.188661+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x73d3a7c110",
+          "length": 16,
+          "sha256": "e828676bb5100d753a93b142bba4d3c2e5529217e55d45b390e80cc30aaf68cc",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/lian-po-amount-methods-1028-b/068-SkillFuncPropertyDelegator-attribute-19.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "1090acf9720000b4010000003a000000"
+      },
+      {
+        "name": "end-SkillFuncPropertyDelegator-attribute-19",
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-29T00:46:20.967444+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x73d3a7c110",
+          "length": 16,
+          "sha256": "e828676bb5100d753a93b142bba4d3c2e5529217e55d45b390e80cc30aaf68cc",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/lian-po-amount-methods-1028-b/460-end-SkillFuncPropertyDelegator-attribute-19.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "1090acf9720000b4010000003a000000"
+      },
+      {
+        "name": "SkillFuncPropertyDelegator-method-22",
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-29T00:44:29.543865+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x738399c8d0",
+          "length": 128,
+          "sha256": "1f18891b2a39ce1430e61c7fcc1b5fb4f2f66ce4a42fef811d1e31d3cbc6ec7f",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/lian-po-amount-methods-1028-b/074-SkillFuncPropertyDelegator-method-22.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "20a1b3f9720000b4d0d5e073730000b4000000000000000000000000000000000180010010c5a7d3730000b4000000000000000000000000000000000000000010f57e23740000b490688443740000b400000000906880426f977bbcabffff6b0100000001000000e8821dff7200000000000000000000002000000000000000"
+      },
+      {
+        "name": "end-SkillFuncPropertyDelegator-method-22",
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-29T00:46:22.538456+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x738399c8d0",
+          "length": 128,
+          "sha256": "1f18891b2a39ce1430e61c7fcc1b5fb4f2f66ce4a42fef811d1e31d3cbc6ec7f",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/lian-po-amount-methods-1028-b/466-end-SkillFuncPropertyDelegator-method-22.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "20a1b3f9720000b4d0d5e073730000b4000000000000000000000000000000000180010010c5a7d3730000b4000000000000000000000000000000000000000010f57e23740000b490688443740000b400000000906880426f977bbcabffff6b0100000001000000e8821dff7200000000000000000000002000000000000000"
+      },
+      {
+        "name": "SkillFuncPropertyDelegator-attribute-22",
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-29T00:44:29.802033+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x73d3a7c510",
+          "length": 16,
+          "sha256": "7182b3c2b0cb922652e7c58291cc99450f653a24b9ac2a3b03ef9d0623b38155",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/lian-po-amount-methods-1028-b/075-SkillFuncPropertyDelegator-attribute-22.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "1090acf9720000b4010000004d000000"
+      },
+      {
+        "name": "end-SkillFuncPropertyDelegator-attribute-22",
+        "receipt": {
+          "authority": "passive observation of selected running Android process",
+          "timeUtc": "2026-10-29T00:46:22.792838+00:00",
+          "serial": "emulator-5554",
+          "package": "com.levelinfinite.sgameGlobal.midaspay",
+          "pid": 3236,
+          "address": "0x73d3a7c510",
+          "length": 16,
+          "sha256": "7182b3c2b0cb922652e7c58291cc99450f653a24b9ac2a3b03ef9d0623b38155",
+          "method": "existing su0 procfs read; no ptrace or target invocation",
+          "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/lian-po-amount-methods-1028-b/467-end-SkillFuncPropertyDelegator-attribute-22.bin",
+          "limits": [
+            "Addresses and pointer values are specific to this process lifetime.",
+            "Bytes may change while reading; no freeze or atomic snapshot claimed."
+          ]
+        },
+        "bytesHex": "1090acf9720000b4010000004d000000"
+      }
+    ]
+  },
+  "hpBaselineFixtures": [
+    {
+      "targetMaximumHp": 0,
+      "targetCurrentHp": 0,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 1,
+      "flat": 5,
+      "rawBaseline": 0
+    },
+    {
+      "targetMaximumHp": 1,
+      "targetCurrentHp": 0,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 1,
+      "flat": 5,
+      "rawBaseline": 0
+    },
+    {
+      "targetMaximumHp": 19,
+      "targetCurrentHp": 0,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 1,
+      "flat": 5,
+      "rawBaseline": 0
+    },
+    {
+      "targetMaximumHp": 20,
+      "targetCurrentHp": 0,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 1,
+      "flat": 5,
+      "rawBaseline": 1
+    },
+    {
+      "targetMaximumHp": 99,
+      "targetCurrentHp": 0,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 1,
+      "flat": 5,
+      "rawBaseline": 4
+    },
+    {
+      "targetMaximumHp": 3328,
+      "targetCurrentHp": 0,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 1,
+      "flat": 5,
+      "rawBaseline": 166
+    },
+    {
+      "targetMaximumHp": 3628,
+      "targetCurrentHp": 0,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 1,
+      "flat": 5,
+      "rawBaseline": 181
+    },
+    {
+      "targetMaximumHp": 4578,
+      "targetCurrentHp": 0,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 1,
+      "flat": 5,
+      "rawBaseline": 228
+    },
+    {
+      "targetMaximumHp": 7000,
+      "targetCurrentHp": 0,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 1,
+      "flat": 5,
+      "rawBaseline": 350
+    },
+    {
+      "targetMaximumHp": 20000,
+      "targetCurrentHp": 0,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 1,
+      "flat": 5,
+      "rawBaseline": 1000
+    },
+    {
+      "targetMaximumHp": 2147483647,
+      "targetCurrentHp": 0,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 1,
+      "flat": 5,
+      "rawBaseline": 107374182
+    },
+    {
+      "targetMaximumHp": 3628,
+      "targetCurrentHp": 3628,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 1,
+      "flat": 5,
+      "rawBaseline": 181
+    },
+    {
+      "targetMaximumHp": 4578,
+      "targetCurrentHp": 4578,
+      "extraAD": 0,
+      "payloadD4": 0,
+      "baseTermEnabled": false,
+      "selector": 1,
+      "flat": 5,
+      "rawBaseline": 228
+    }
+  ],
+  "amountLookupTables": [
+    {
+      "path": "/Users/teodev/Developer/hok-reference/recovered/arthur-s1-amount-numerator-jump.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T19:26:36.681321+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fbfbfe63",
+        "length": 11,
+        "sha256": "a110e39143067bdb1f92bc6b5e5d186f7a40045d034ecf0c7fe29b0dafbc2a69",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/recovered/arthur-s1-amount-numerator-jump.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "000713030900030703030b"
+    },
+    {
+      "path": "/Users/teodev/Developer/hok-reference/android-runtime/skill-amount-outer-denominator-table.bin",
+      "receipt": {
+        "authority": "passive observation of selected running Android process",
+        "timeUtc": "2026-10-28T00:00:10.534154+00:00",
+        "serial": "emulator-5554",
+        "package": "com.levelinfinite.sgameGlobal.midaspay",
+        "pid": 3236,
+        "address": "0x72fbfbffbc",
+        "length": 44,
+        "sha256": "db4fa3a46e5f172d71971e404b79092eaab6c899d869bb1eabf03604386dee40",
+        "method": "existing su0 procfs read; no ptrace or target invocation",
+        "output": "/Users/teodev/Developer/hok-reference/android-runtime/skill-amount-outer-denominator-table.bin",
+        "limits": [
+          "Addresses and pointer values are specific to this process lifetime.",
+          "Bytes may change while reading; no freeze or atomic snapshot claimed."
+        ]
+      },
+      "bytesHex": "0100000064000000640000006400000064000000640000001027000064000000102700001027000010270000"
+    }
+  ],
+  "energyRequestFixtures": [
+    {
+      "input": {
+        "currentMana": 0,
+        "maximumMana": 0,
+        "calculationType": 1,
+        "amount": 500,
+        "phase": 0,
+        "resourceKind": 0,
+        "resolvedConfigKind": 0,
+        "functionType": 58
+      },
+      "request": {
+        "desiredMana": 0,
+        "notify": 0
+      },
+      "callbackAccepted": true,
+      "preSetterMaximumDeltas": [
+        0
+      ],
+      "parameterReads": [
+        9,
+        11,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        12,
+        13,
+        15,
+        0,
+        10
+      ]
+    },
+    {
+      "input": {
+        "currentMana": 1,
+        "maximumMana": 1,
+        "calculationType": 1,
+        "amount": 500,
+        "phase": 0,
+        "resourceKind": 0,
+        "resolvedConfigKind": 0,
+        "functionType": 58
+      },
+      "request": {
+        "desiredMana": 1,
+        "notify": 0
+      },
+      "callbackAccepted": true,
+      "preSetterMaximumDeltas": [
+        0
+      ],
+      "parameterReads": [
+        9,
+        11,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        12,
+        13,
+        15,
+        0,
+        10
+      ]
+    },
+    {
+      "input": {
+        "currentMana": 19,
+        "maximumMana": 19,
+        "calculationType": 1,
+        "amount": 500,
+        "phase": 0,
+        "resourceKind": 0,
+        "resolvedConfigKind": 0,
+        "functionType": 58
+      },
+      "request": {
+        "desiredMana": 19,
+        "notify": 0
+      },
+      "callbackAccepted": true,
+      "preSetterMaximumDeltas": [
+        0
+      ],
+      "parameterReads": [
+        9,
+        11,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        12,
+        13,
+        15,
+        0,
+        10
+      ]
+    },
+    {
+      "input": {
+        "currentMana": 20,
+        "maximumMana": 20,
+        "calculationType": 1,
+        "amount": 500,
+        "phase": 0,
+        "resourceKind": 0,
+        "resolvedConfigKind": 0,
+        "functionType": 58
+      },
+      "request": {
+        "desiredMana": 21,
+        "notify": 0
+      },
+      "callbackAccepted": true,
+      "preSetterMaximumDeltas": [
+        1
+      ],
+      "parameterReads": [
+        9,
+        11,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        12,
+        13,
+        15,
+        0,
+        10
+      ]
+    },
+    {
+      "input": {
+        "currentMana": 99,
+        "maximumMana": 99,
+        "calculationType": 1,
+        "amount": 500,
+        "phase": 0,
+        "resourceKind": 0,
+        "resolvedConfigKind": 0,
+        "functionType": 58
+      },
+      "request": {
+        "desiredMana": 103,
+        "notify": 0
+      },
+      "callbackAccepted": true,
+      "preSetterMaximumDeltas": [
+        4
+      ],
+      "parameterReads": [
+        9,
+        11,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        12,
+        13,
+        15,
+        0,
+        10
+      ]
+    },
+    {
+      "input": {
+        "currentMana": 100,
+        "maximumMana": 600,
+        "calculationType": 1,
+        "amount": 500,
+        "phase": 0,
+        "resourceKind": 0,
+        "resolvedConfigKind": 0,
+        "functionType": 58
+      },
+      "request": {
+        "desiredMana": 130,
+        "notify": 0
+      },
+      "callbackAccepted": true,
+      "preSetterMaximumDeltas": [
+        -470
+      ],
+      "parameterReads": [
+        9,
+        11,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        12,
+        13,
+        15,
+        0,
+        10
+      ]
+    },
+    {
+      "input": {
+        "currentMana": 100,
+        "maximumMana": 601,
+        "calculationType": 1,
+        "amount": 500,
+        "phase": 0,
+        "resourceKind": 0,
+        "resolvedConfigKind": 0,
+        "functionType": 58
+      },
+      "request": {
+        "desiredMana": 130,
+        "notify": 0
+      },
+      "callbackAccepted": true,
+      "preSetterMaximumDeltas": [
+        -471
+      ],
+      "parameterReads": [
+        9,
+        11,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        12,
+        13,
+        15,
+        0,
+        10
+      ]
+    },
+    {
+      "input": {
+        "currentMana": 100,
+        "maximumMana": 640,
+        "calculationType": 1,
+        "amount": 500,
+        "phase": 0,
+        "resourceKind": 0,
+        "resolvedConfigKind": 0,
+        "functionType": 58
+      },
+      "request": {
+        "desiredMana": 132,
+        "notify": 0
+      },
+      "callbackAccepted": true,
+      "preSetterMaximumDeltas": [
+        -508
+      ],
+      "parameterReads": [
+        9,
+        11,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        12,
+        13,
+        15,
+        0,
+        10
+      ]
+    },
+    {
+      "input": {
+        "currentMana": 100,
+        "maximumMana": 10000,
+        "calculationType": 1,
+        "amount": 500,
+        "phase": 0,
+        "resourceKind": 0,
+        "resolvedConfigKind": 0,
+        "functionType": 58
+      },
+      "request": {
+        "desiredMana": 600,
+        "notify": 0
+      },
+      "callbackAccepted": true,
+      "preSetterMaximumDeltas": [
+        -9400
+      ],
+      "parameterReads": [
+        9,
+        11,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        12,
+        13,
+        15,
+        0,
+        10
+      ]
+    },
+    {
+      "input": {
+        "currentMana": 100,
+        "maximumMana": 600,
+        "calculationType": 1,
+        "amount": 500,
+        "phase": 0,
+        "resourceKind": 0,
+        "resolvedConfigKind": 3,
+        "functionType": 77
+      },
+      "request": null,
+      "callbackAccepted": false,
+      "preSetterMaximumDeltas": [],
+      "parameterReads": []
+    },
+    {
+      "input": {
+        "currentMana": 0,
+        "maximumMana": 0,
+        "calculationType": 1,
+        "amount": 500,
+        "phase": 0,
+        "resourceKind": 1,
+        "resolvedConfigKind": 0,
+        "functionType": 58
+      },
+      "request": null,
+      "callbackAccepted": false,
+      "preSetterMaximumDeltas": [],
+      "parameterReads": [
+        9,
+        11,
+        10
+      ]
+    },
+    {
+      "input": {
+        "currentMana": 0,
+        "maximumMana": 0,
+        "calculationType": 1,
+        "amount": 500,
+        "phase": 0,
+        "resourceKind": 1,
+        "resolvedConfigKind": 3,
+        "functionType": 77
+      },
+      "request": null,
+      "callbackAccepted": false,
+      "preSetterMaximumDeltas": [],
+      "parameterReads": []
+    },
+    {
+      "input": {
+        "currentMana": 600,
+        "maximumMana": 600,
+        "calculationType": 1,
+        "amount": 500,
+        "phase": 0,
+        "resourceKind": 0,
+        "resolvedConfigKind": 0,
+        "functionType": 58
+      },
+      "request": {
+        "desiredMana": 630,
+        "notify": 0
+      },
+      "callbackAccepted": true,
+      "preSetterMaximumDeltas": [
+        30
+      ],
+      "parameterReads": [
+        9,
+        11,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        12,
+        13,
+        15,
+        0,
+        10
+      ]
+    },
+    {
+      "input": {
+        "currentMana": 640,
+        "maximumMana": 640,
+        "calculationType": 1,
+        "amount": 500,
+        "phase": 0,
+        "resourceKind": 0,
+        "resolvedConfigKind": 0,
+        "functionType": 58
+      },
+      "request": {
+        "desiredMana": 672,
+        "notify": 0
+      },
+      "callbackAccepted": true,
+      "preSetterMaximumDeltas": [
+        32
+      ],
+      "parameterReads": [
+        9,
+        11,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        12,
+        13,
+        15,
+        0,
+        10
+      ]
+    }
+  ],
+  "phaseControls": [
+    {
+      "input": {
+        "currentMana": 100,
+        "maximumMana": 600,
+        "calculationType": 1,
+        "amount": 500,
+        "phase": 0,
+        "resourceKind": 0,
+        "resolvedConfigKind": 0,
+        "functionType": 58
+      },
+      "request": {
+        "desiredMana": 130,
+        "notify": 0
+      },
+      "callbackAccepted": true,
+      "preSetterMaximumDeltas": [
+        -470
+      ],
+      "parameterReads": [
+        9,
+        11,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        12,
+        13,
+        15,
+        0,
+        10
+      ]
+    },
+    {
+      "input": {
+        "currentMana": 100,
+        "maximumMana": 600,
+        "calculationType": 1,
+        "amount": 500,
+        "phase": 1,
+        "resourceKind": 0,
+        "resolvedConfigKind": 0,
+        "functionType": 58
+      },
+      "request": {
+        "desiredMana": 130,
+        "notify": 0
+      },
+      "callbackAccepted": true,
+      "preSetterMaximumDeltas": [
+        -470
+      ],
+      "parameterReads": [
+        9,
+        11,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        12,
+        13,
+        15,
+        0,
+        10
+      ]
+    },
+    {
+      "input": {
+        "currentMana": 100,
+        "maximumMana": 600,
+        "calculationType": 1,
+        "amount": 500,
+        "phase": 2,
+        "resourceKind": 0,
+        "resolvedConfigKind": 0,
+        "functionType": 58
+      },
+      "request": null,
+      "callbackAccepted": true,
+      "preSetterMaximumDeltas": [],
+      "parameterReads": [
+        9,
+        11,
+        10
+      ]
+    }
+  ],
+  "addedBindings": {
+    "0x4bee408": "0x431206c",
+    "0x476b6b8": "0x2f75688",
+    "0x4ae7390": "0x2f75680"
+  },
+  "addedCode": [
+    {
+      "rva": "0x431206c",
+      "length": 636,
+      "bytesHex": "fd7bbda9f65701a9f44f02a9ff0309d1e8390090f30300aa091041b9e0039052e1f30891202ea072083145f9e9f3083900013fd6e0030091e10313aaf4030091d66bae97e846009008f141f9e00300916100805200013fd6f303002ae0fb40f994c20791800100b4080c40b9e9fb41b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f6030091e0b740f9d5a205919f7e00a99f0a00f9800100b4080c40b9e97341b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e0ab40f9d4420591bf7e00a9bf0a00f9800100b4080c40b9e95b41b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f6030091e02740f9d52201919f7e00a99f0a00f9800100b4080c40b9e95340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e01b40f9d4c20091bf7e00a9bf0a00f9800100b4080c40b9e93b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e8030091e00f40f9156100919f7e00a99f0a00f9800100b4080c40b9e92340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e00340f9bf7e00a9bf0a00f9800100b4080c40b9e90b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd660020012ff030991f44f42a9f65741a9fd7bc3a8c0035fd6ff7f00a9ff0b00f9e55a739704000014060000140200001404000014bf7e00a9bf0a00f9de5a73979f7e00a99f0a00f9db5a7397f30300aae0030091bf9c9d97e00313aadb467397",
+      "sha256": "78cfd5036ace4022374b0a645dc902e7a20b4ea34a4c28ae5168123f91cb4558"
+    },
+    {
+      "rva": "0x43122e8",
+      "length": 12,
+      "bytesHex": "e8460090010542f920001fd6",
+      "sha256": "51a8259b03606907529323dd22d9c35c56f63a43532ffae1e2c30257a75c3a8d"
+    },
+    {
+      "rva": "0x2f75680",
+      "length": 20,
+      "bytesHex": "20008052c0035fd688db00d001c941f920001fd6",
+      "sha256": "005de1ce8c326c5f3ecb52ed2c6d08be1a771c2dcceb192285c87725a8b3011c"
+    }
+  ],
+  "findings": [
+    "Function3 nominal unchanged-row request is trunc(maximumHP*5/100), using the independently bound original HP selector/denominator calculator; final heal modifiers and commit remain separate.",
+    "Function58 uses ordinary configured kind0 and mode1/amount500: trunc(wrap32(maximumMagic*500)/10000), then wrap32 current addition. Selected ordinary-sized fixtures need no overflow simplification.",
+    "Function77 exact callback43122e8 forwards to431206c, which calls4311588 with literal resource kind3. Actual Magic0/NoEnergy1 kind getters both reject it before amount/property setters.",
+    "Selected Angela142/HouYi169 Magic0 therefore receive only function58 energy requests; Arthur166 NoEnergy1 receives neither58 nor77. Hero class/config installation remains the independent factory admission."
+  ],
+  "limits": [
+    "Host original-code fixtures with supplied target maxHP, parameter literals and zero optional amount coefficients; no active native fountain observation.",
+    "HP fixtures execute the nominal calculator, not complete function3 heal hooks/permissions/setter. Resource fixtures execute whole58/77 request callbacks, but replace final setter with a recorder.",
+    "No AreaEventTrigger selection/radius/cadence, SkillFuncInstant timing, Game phase, heal bonuses/reductions or actual HP/MP commit is established here."
+  ]
+}

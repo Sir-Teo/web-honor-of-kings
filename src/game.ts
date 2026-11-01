@@ -45,6 +45,10 @@ import {browserFlashEnterFrozenMove,browserFlashUpdateFrozenMove,browserFlashLea
 import type {NativeRawInt3} from './native-navigation-wall-kernels';
 import {nativeRecoverySelectionForPvp16Prepared} from './native-recovery-selection';
 import {nativeRecoveryDamageClearPrepared} from './native-recovery-damage-clear';
+import {NATIVE_FOUNTAIN_PROFILE} from './native-fountain-profile';
+import {createNativeFountainClock,advanceNativeFountainClock,nativeFountainContainsRaw} from './native-fountain';
+import {nativeRecoveryHealthBaselinePrepared} from './native-recovery-timing';
+import {nativeRecoveryManaRequestPrepared} from './native-recovery-mana';
 import {NATIVE_JUNGLE_CONFIGURED_ACTORS,NATIVE_JUNGLE_TARGET_INPUTS} from './native-jungle-configured-registry';
 import {nativeJungleConfiguredSpherePrepared,nativeJungleConfiguredStatsPrepared,type NativeConfiguredJungleKey} from './native-jungle-configured';
 import {nativeJungleCategoryForKey} from './native-jungle-hou-yi-16930-eligibility';
@@ -413,6 +417,8 @@ export class Game {
   private afterglowCasts:{source:number;rootMs:number;targetRaw:NativeRawPoint}[]=[];
   private afterglowSlows=new WeakMap<Unit,{model:BrowserHouYiS2Slow;host:AfterglowSlowHost}>();
   private afterglowSlowDiagnostics={requests:0,auxiliaryAdds:0,auxiliaryRemoves:0,ownerLoss:0};
+  private fountainAreas=NATIVE_FOUNTAIN_PROFILE.areas.map(area=>({...area,clock:createNativeFountainClock()}));
+  private fountainDiagnostics={candidateVisits:0,hpPackets:0,manaPackets:0,appliedHealth:0,appliedMana:0,integerBridgeLoss:0};
   private basicReplacements=new WeakMap<Unit,NativeBasicReplacement>();
   private basicCooldowns=new WeakMap<Unit,NativeBasicCooldownState>();
   private structureCounters=new WeakMap<Unit,BrowserStructureCounter>();
@@ -3732,6 +3738,40 @@ export class Game {
     this.monsterRespawns = this.monsterRespawns.filter((respawn) => respawn.remaining > 0);
     for (const request of this.waveScheduler.update(waveDelta)) this.spawnNativeMinion(request);
     this.waveTimer = this.waveScheduler.nextBatchSeconds;
+    this.advanceFountain(waveDelta);
+  }
+
+  private advanceFountain(deltaMs:number){
+    for(const area of this.fountainAreas){
+      if(!advanceNativeFountainClock(area.clock,deltaMs))continue;
+      const team=area.camp===1?'blue':'red';let accepted=0;
+      for(const unit of this.units){
+        if(unit.team!==team||!(unit.kind==='hero'||unit.kind==='minion'&&unit.nativeUnitKey||unit.kind==='monster'&&unit.nativeJungleKey))continue;
+        if(!nativeFountainContainsRaw(area.centerRaw,this.movementRawPosition(unit.pos)))continue;
+        accepted++;this.fountainDiagnostics.candidateVisits++;
+        // Source simpleUpdate ignores dead actors after the query budget.
+        if(!unit.dead){
+          const currentHp=Math.trunc(unit.hp),maximumHp=Math.trunc(unit.maxHp);
+          const amount=nativeRecoveryHealthBaselinePrepared(maximumHp,1,NATIVE_FOUNTAIN_PROFILE.hpPercent,true);
+          const hp=nativeHeroRegenerationHPCommitPrepared({currentHP:currentHp,desiredHP:(currentHp+amount)|0,maximumHP:maximumHp},
+            {positiveDeltaPermissionResolved:true,ordinarySetterNoOverride:true,noSetterHookMutation:true});
+          this.fountainDiagnostics.hpPackets++;this.fountainDiagnostics.appliedHealth+=Math.max(0,hp-unit.hp);
+          this.fountainDiagnostics.integerBridgeLoss+=Math.max(0,unit.hp-hp);unit.hp=hp;
+          if(unit.heroId){
+            const resourceKind=BROWSER_MANA_REGENERATION_PROFILE.rows[getHero(unit.heroId).officialId as 142|166|169].energyType;
+            const request=nativeRecoveryManaRequestPrepared({currentMana:Math.trunc(unit.mana),maximumMana:Math.trunc(unit.maxMana),
+              calculationType:1,amount:NATIVE_FOUNTAIN_PROFILE.magicBasisPoints,phase:0,resourceKind,resolvedConfigKind:0},
+              {actualFunction58AndLiteralParameters:true,validTargetAndResourceHandles:true,noOtherAmountTermsOrParameterOverrides:true,neutralEnergyPreSetterHooks:true});
+            if(request){
+              const mana=Math.min(Math.trunc(unit.maxMana),Math.max(0,request.desiredMana));
+              this.fountainDiagnostics.manaPackets++;this.fountainDiagnostics.appliedMana+=Math.max(0,mana-unit.mana);
+              this.fountainDiagnostics.integerBridgeLoss+=Math.max(0,unit.mana-mana);unit.mana=mana;
+            }
+          }
+        }
+        if(accepted===NATIVE_FOUNTAIN_PROFILE.queryLimit)break;
+      }
+    }
   }
 
   private advancePassiveBattleGold(){
@@ -3769,7 +3809,7 @@ export class Game {
     this.heroRegeneration.set(unit,{accumulatorMs:pulse.accumulatorMs});
     if(unit.dead)this.heroRegenerationDiagnostics.deadUpdates++;
     if(!pulse.request)return;
-    // Existing generic damage/fountain paths can hold fractional HP. This
+    // Existing generic damage paths can hold fractional HP. This
     // explicit bridge samples integer current/max HP for the native setter;
     // it is not a claim that the full HP pipeline already uses native integers.
     const hp=nativeHeroRegenerationHPCommitPrepared({currentHP:Math.trunc(unit.hp),desiredHP:pulse.request.desiredHP,maximumHP:Math.trunc(unit.maxHp)},
@@ -3801,7 +3841,7 @@ export class Game {
     this.manaRegeneration.set(unit,{remainingMs:pulse.remainingMs});
     if(unit.dead)this.manaRegenerationDiagnostics.deadUpdates++;
     if(!pulse.request)return;
-    // Existing fountain/Recovery paths can still produce fractions. The
+    // Other legacy energy paths can still produce fractions. The
     // admitted ordinary setter bridge samples integer current/maximum mana.
     const mana=Math.min(Math.trunc(unit.maxMana),Math.max(0,pulse.request.desiredMana));
     this.manaRegenerationDiagnostics.requests++;
@@ -3878,14 +3918,6 @@ export class Game {
         }
         continue;
       }
-      if (unit.kind === 'hero') {
-        const atBase = distance(unit.pos, unit.spawn) < 180;
-        // Fountain mana remains an independent provisional browser effect.
-        if(atBase)unit.mana=Math.min(unit.maxMana,unit.mana+unit.maxMana*.2*dt);
-        // Fountain healing remains a separate provisional browser effect.
-        // Ordinary Property16 regeneration above keeps ticking at base too.
-        if(atBase)unit.hp = Math.min(unit.maxHp, unit.hp + unit.maxHp * 0.15 * dt);
-      }
       this.advanceArthurKnockupPhysical(unit,waveDelta);
       const previous = { ...unit.pos };
       if (unit.player) this.updatePlayer(dt, waveDelta);
@@ -3942,6 +3974,8 @@ export class Game {
   /** Explicit inspection snapshot. Avoid collecting source histories in the render loop. */
   renderState() {
     return { ...this.sceneState(), recallChannel:this.recallChannel.inspect(),
+      fountain:{...this.fountainDiagnostics,areas:this.fountainAreas.map(area=>({...area,clock:{...area.clock}})),
+        policy:NATIVE_FOUNTAIN_PROFILE.policy},
       recovery:{...this.recovery.inspect(),...this.recoveryDiagnostics,selectedMapId:20011 as const,
         damageClearPolicy:'accepted-ordinary-hurt;packet13bfalse;valid-source-Unit;before-shield' as const},
       flash:{...this.flashAction.inspect(),...this.flashDiagnostics,skillId:BROWSER_FLASH_PROFILE.skillId,

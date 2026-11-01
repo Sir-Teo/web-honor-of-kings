@@ -38,7 +38,8 @@ test('dead actors consume positive countdown then hold it without mana gain unti
 test('ordinary setter bridge caps mana and records fractional conversion separately from fountain',()=>{
   const f=fixture();f.p.mana=100.75;f.tick();assert.equal(f.p.mana,103);
   const cap=fixture();cap.p.maxMana=102.75;cap.tick();assert.equal(cap.p.mana,102);
-  const base=fixture();base.p.pos={...base.p.spawn};base.tick();assert.ok(base.p.mana>103);assert.equal(base.state().requests,1);assert.equal(base.state().playerRemainingMs,1000);
+  const base=fixture();base.p.pos={...base.p.spawn};base.tick();assert.equal(base.p.mana,103);assert.equal(base.state().requests,1);assert.equal(base.state().playerRemainingMs,1000);
+  for(let i=0;i<3;i++)base.tick();assert.equal(base.p.mana,103+Math.trunc(base.p.maxMana*.05));assert.equal(base.state().requests,1);
 });
 test('skill costs spend the same mana pool without restarting natural recovery',()=>{
   const f=fixture();f.tick();assert.equal(f.g.castSkill(0),true);assert.equal(f.p.mana,63);assert.equal(f.state().playerRemainingMs,1000);
