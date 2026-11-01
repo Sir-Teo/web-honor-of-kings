@@ -103,7 +103,7 @@ test('AD is sampled at query and physical defense at deferred hurt tick',()=>{
 
 test('ordinary lane recipient gets source conditional control through500 inclusive; heroes do not',()=>{
   const {g,p,t}=fixture('minion');g.basicAttack(p,t);frame(g,201);frame(g,1);assert.equal(t.hp,49667);assert.equal(g.isStunned(t),true);
-  const before={...t.pos};g.updateBot(t,.1,100);assert.deepEqual(t.pos,before);g.advanceArthurBasicControls(t,499);assert.equal(g.isStunned(t),true);g.advanceArthurBasicControls(t,1);assert.equal(g.isStunned(t),false);
+  const before={...t.pos};g.updateBot(t,.1,100);assert.deepEqual(t.pos,before);frame(g,499);assert.equal(g.isStunned(t),true);frame(g,1);assert.equal(g.isStunned(t),false);
 });
 
 test('ordinary action movement restriction begins after0 and includes500, independent of the charge effect',()=>{

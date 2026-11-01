@@ -11,15 +11,16 @@ const rank = document.querySelector<HTMLSelectElement>('#rank')!;
 const spinTarget=document.querySelector<HTMLSelectElement>('#spin-target')!;
 let session:SimulationSession,worldHero=hero.value as HeroId;
 function configureControls(){
-  const c=session.config,combat=c.scenario.endsWith('-s2');
+  const c=session.config,combat=c.scenario.endsWith('-s2')||!!session.basic;
   scenario.value=c.scenario;hero.value=c.hero;hero.disabled=combat;
   seed.value=String(c.seed);rank.value=String(c.rank);spinTarget.value=c.spinTarget;
   if(!combat)worldHero=c.hero;
-  document.querySelector<HTMLElement>('#rank-control')!.hidden=!combat;
+  document.querySelector<HTMLElement>('#rank-control')!.hidden=!session.prepared&&!session.spin;
   document.querySelector<HTMLElement>('#combat-controls')!.hidden=!session.prepared;
   document.querySelector<HTMLElement>('#fountain-controls')!.hidden=!session.fountain;
   document.querySelector<HTMLElement>('#spin-controls')!.hidden=!session.spin;
-  document.querySelector<HTMLElement>('#spin-target-control')!.hidden=!session.spin;
+  document.querySelector<HTMLElement>('#spin-target-control')!.hidden=!session.spin&&!session.basic;
+  document.querySelector<HTMLElement>('#basic-controls')!.hidden=!session.basic;
   if(session.prepared){
     const caster=session.prepared.casterHero==='angela'?'Angela':'Hou Yi';
     document.querySelector('#combat-description')!.textContent=`Controlled scene: stationary ${caster} casts S2 at Arthur through the real skill and area path. AI, waves and regeneration are disabled; the target's movement baseline is 3600. Remove the area to isolate slow expiry.`;
@@ -31,7 +32,7 @@ function reset(){
   configureControls();
 }
 function show(message = '') {
-  const {game,prepared,fountain,spin,totalCpuMs}=session;
+  const {game,prepared,fountain,spin,basic,totalCpuMs}=session;
   const diagnostics=game.renderState(),scene=diagnostics,state=game.snapshot();
   const data=session.report(message,diagnostics,state),slow=data.slow;
   report.textContent = JSON.stringify(data, null, 2);
@@ -46,8 +47,9 @@ function show(message = '') {
     const s=data.spin!,cast=s.casts[0],clock=(ms:number|null|undefined)=>ms==null?'inactive':`${ms} ms`;
     document.querySelector('#spin-status')!.textContent=`Target HP ${s.targetHealth}/${s.targetMaximumHealth} · root ${clock(cast?.rootMs)} · child ${clock(cast?.childMs)} · ring ${clock(s.effects[0]?.actionMs)} · ${s.pendingHurts} pending hurt · ${s.hurtPackets} damage packets · caster ${s.animation||'ordinary'} · target ${s.targetAnimation||'ordinary'} · control ${s.targetControl?.entered?'active: '+s.targetControl.remainingActionMs+' ms remaining':'inactive'}`;
   }
+  if(basic){const b=data.basic!;document.querySelector('#basic-status')!.textContent=`Target HP ${b.targetHealth}/${b.targetMaximumHealth} · ${b.pendingRoots} roots · ${b.pendingHurts} pending hurt · ${b.appliedPrimaryHurts} damage packets · target ${b.targetAnimation||'ordinary'} · movement ${b.targetMovementRaw} · control ${b.targetControl?.entered?'active: '+b.targetControl.remainingActionMs+' ms remaining':'inactive'}`;}
   ctx.clearRect(0, 0, map.width, map.height);ctx.textAlign='left';
-  const controlled = prepared || fountain || spin;
+  const controlled = prepared || fountain || spin || basic;
   const mapPoint = (pos: {x: number; y: number}) => controlled
     ? {x: map.width / 2 + (pos.x - scene.player.pos.x) / 480 * map.width, y: map.height / 2 + (pos.y - scene.player.pos.y) / 480 * map.width}
     : {x: pos.x / scene.world.width * map.width, y: pos.y / scene.world.height * map.height};
@@ -65,7 +67,7 @@ function show(message = '') {
     ctx.beginPath(); ctx.arc(x, y, unit.player ? 5 : unit.kind === 'hero' ? 4 : 2.5, 0, Math.PI * 2); ctx.fill();
     if (prepared) { ctx.font = '14px system-ui'; ctx.fillText(unit.player ? 'Arthur target' : prepared.casterHero === 'angela' ? 'Angela caster' : 'Hou Yi caster', x + 10, y - 10); }
     if (fountain) {ctx.font = '14px system-ui'; ctx.fillText('Player', x + 10, y - 10);}
-    if(spin){ctx.font='24px system-ui';ctx.textAlign=unit.player?'right':'left';ctx.fillText(unit.player?'Arthur':'Target',x+(unit.player?-16:16),y+(unit.player?-18:28));}
+    if(spin||basic){ctx.font='24px system-ui';ctx.textAlign=unit.player?'right':'left';ctx.fillText(unit.player?'Arthur':'Target',x+(unit.player?-16:16),y+(unit.player?-18:28));}
   }
 }
 function action(run: () => void) { try { run(); } catch (error) { summary.textContent = error instanceof Error ? error.message : String(error); } }
@@ -74,7 +76,7 @@ scenario.addEventListener('change', () => action(() => { reset(); show(); }));
 rank.addEventListener('change', () => action(() => { reset(); show(); }));
 spinTarget.addEventListener('change',()=>action(()=>{reset();show();}));
 hero.addEventListener('change', () => action(() => { worldHero = hero.value as HeroId; reset(); show(); }));
-for(const id of ['cast-s2','remove-pool','enter-fountain','leave-fountain','drain-resources','cast-spin','move-spin-caster'] as const)
+for(const id of ['cast-s2','remove-pool','enter-fountain','leave-fountain','drain-resources','cast-spin','move-spin-caster','attack-once'] as const)
   document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>show(session.command(id))));
 for(const [id,count] of [['step',1],['second',16],['minute',910]] as const)
   document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>{session.advance(count);show();}));
@@ -98,5 +100,5 @@ replayFile.addEventListener('change',async()=>{
   }catch(error){summary.textContent=error instanceof Error?error.message:String(error);}
 });
 const initialScenario = new URLSearchParams(location.search).get('scenario');
-if (initialScenario === 'angela-s2' || initialScenario === 'hou-yi-s2' || initialScenario === 'fountain' || initialScenario === 'arthur-s2') scenario.value = initialScenario;
+if (initialScenario === 'angela-s2' || initialScenario === 'hou-yi-s2' || initialScenario === 'fountain' || initialScenario === 'arthur-s2'||initialScenario==='arthur-basic') scenario.value = initialScenario;
 reset(); show();

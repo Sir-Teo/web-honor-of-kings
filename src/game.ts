@@ -95,6 +95,7 @@ import {nativeS2PoolEntryDirection} from './native-angela-s2-pool-entry-policy';
 import {nativeArthurSpinBaseline,createNativeArthurSpinEffect,advanceNativeArthurSpinEffect,nativeArthurSpinRepeatRejected,nativeArthurSpinSphere3D,type NativeArthurSpinEffectState} from './native-arthur-s2-combat';
 import {BrowserArthurSpin,type BrowserArthurSpinHost} from './browser-arthur-spin';
 import {BrowserArthurSpinControl,arthurSpinControlEligible} from './browser-arthur-spin-control';
+import {BrowserHitControl} from './browser-hit-control';
 import {nativeHouYiS2OrdinaryAmount,NATIVE_HOU_YI_S2_PROFILE} from './native-hou-yi-s2';
 import {nativeHouYiS2SectorSphere3D} from './native-hou-yi-s2-sector';
 import {nativeHouYiS2TargetHistoryRejects} from './native-hou-yi-s2-hit-policy';
@@ -140,7 +141,7 @@ import {createNativeArthurDirectTrackState,advanceNativeArthurDirectTracksPrepar
 import {nativeArthurA4TargetNullPrepared} from './native-arthur-a4-query';
 import {createBrowserArthurBasicAction,advanceBrowserArthurBasicAction,type BrowserArthurBasicAction} from './browser-arthur-basic';
 import {nativeArthurBasicAmountPrepared,nativeArthurBasicHurtStartupPrepared,nativeArthurBasicHurtTickPrepared} from './native-arthur-basic';
-import {NATIVE_ARTHUR_BASIC_STRUCTURE_SPHERES} from './native-arthur-basic-profile';
+import {NATIVE_ARTHUR_BASIC,NATIVE_ARTHUR_BASIC_STRUCTURE_SPHERES} from './native-arthur-basic-profile';
 import {nativeArthurBoxSphere3DPrepared,nativeArthurQueryBirthPrepared,NATIVE_ARTHUR_QUERY_BOXES} from './native-arthur-box';
 import {nativeArthurChargedTypePredicatesPrepared,nativeArthurChargedDistance31Prepared,nativeArthurChargedBonusFromSlot1Prepared} from './native-arthur-s1-charged';
 import {nativeArthurChargedBasePacket} from './native-arthur-s1-combat';
@@ -445,8 +446,8 @@ export class Game {
   private arthurSelf=new WeakMap<Unit,BrowserArthurS1Self>();
   private arthurBasicCasts:{source:number;action:BrowserArthurBasicAction}[]=[];
   private arthurBasicHurts:{source:number;target:number;actionMs:number;amount:number}[]=[];
-  private arthurBasicControls=new WeakMap<Unit,{actionMs:number}[]>();
-  private arthurBasicDiagnostics={queryWorkers:0,acceptedVictims:0,appliedPrimaryHurts:0,unsupportedRoots:0};
+  private arthurBasicControls=new WeakMap<Unit,{model:BrowserHitControl;animationToken:number;chargedActionId?:number}[]>();
+  private arthurBasicDiagnostics={queryWorkers:0,acceptedVictims:0,appliedPrimaryHurts:0,unsupportedRoots:0,controlEnters:0,controlLeaves:0};
   private arthurMarks=new BrowserArthurMarks();
   private arthurMarkDamageRequests=0;
   private arthurChargedPrimary=new BrowserArthurChargedPrimary();
@@ -1051,6 +1052,18 @@ export class Game {
 
   private flushTargetActionStops(phase:'pre'|'post'){
     for(const unit of this.units){
+      const basicControls=this.arthurBasicControls.get(unit);
+      if(basicControls){
+        let retained=0;
+        for(const control of basicControls){
+          if(unit.dead||control.model.ownerLifeId!==this.jungleLifeId(unit)||
+            (control.chargedActionId!==undefined&&!this.arthurChargedPrimary.actionActive(control.chargedActionId)))control.model.requestStop();
+          if(!control.model.flushStops()){basicControls[retained++]=control;continue;}
+          if(unit.animationSequence===control.animationToken&&unit.animationName==='Hit'){unit.animationName='';unit.animationSequence++;}
+          this.arthurBasicDiagnostics.controlLeaves++;
+        }
+        basicControls.length=retained;if(!retained)this.arthurBasicControls.delete(unit);
+      }
       const spinControl=this.arthurSpinControls.get(unit);
       if(spinControl){
         if(unit.dead||spinControl.model.ownerLifeId!==this.jungleLifeId(unit))spinControl.model.requestStop();
@@ -1536,6 +1549,7 @@ export class Game {
 
   private advanceTargetStatusActions(deltaMs:number){
     for(const unit of this.units){
+      this.advanceArthurBasicControls(unit,deltaMs);
       this.arthurSpinControls.get(unit)?.model.advance(deltaMs);
       const control=this.cinderControls.get(unit),wasControlled=control?.blocksAbilities();
       control?.advance(deltaMs);
@@ -1573,6 +1587,7 @@ export class Game {
   }
 
   private moveSpeed(unit: Unit) {
+    if(this.arthurBasicControls.get(unit)?.length)return 0;
     if(this.arthurSpinControls.get(unit)?.model.blocksAbilities())return 0;
     if(this.houYiUltimate.movementForbidden(unit.id))return 0;
     if(this.arthurUltimateRoots.some(cast=>cast.source===unit.id&&!cast.root.ended&&cast.root.rootMs>0&&cast.root.rootMs<=950))return 0;
@@ -2577,7 +2592,7 @@ export class Game {
       // shield gain; native final clamps/output hooks remain unported.
       if(armor.damage>0)this.applyDamageAmount(source,target,armor.damage);
       if(event.combineId===166100&&!target.dead&&target.nativeUnitKey&&target.immune<=0&&this.arthurMarkActor(target.id)?.category==='ordinary-minion'){
-        const controls=this.arthurBasicControls.get(target)??[];controls.push({actionMs:event.actionMs});this.arthurBasicControls.set(target,controls);
+        this.enterArthurBasicControl(target,event.actionMs,event.actionId);
       }
     }
   }
@@ -2610,9 +2625,16 @@ export class Game {
   }
 
   private advanceArthurBasicControls(unit:Unit,deltaMs:number){
-    const controls=this.arthurBasicControls.get(unit);if(!controls)return;
-    const next=controls.map(control=>({actionMs:control.actionMs+deltaMs})).filter(control=>control.actionMs<=500);
-    if(next.length)this.arthurBasicControls.set(unit,next);else this.arthurBasicControls.delete(unit);
+    for(const control of this.arthurBasicControls.get(unit)??[])control.model.advance(deltaMs);
+  }
+
+  private enterArthurBasicControl(target:Unit,deltaMs:number,chargedActionId?:number){
+    // Both retained A1E1/S1E1 Forbid/Hit tracks follow their HP request. This
+    // keeps the existing live-target/immunity policy; native abort hooks stay open.
+    target.channel=0;target.basicAnimation=undefined;target.animationName='Hit';target.animationSequence++;
+    const controls=this.arthurBasicControls.get(target)??[];
+    controls.push({model:new BrowserHitControl(this.jungleLifeId(target),deltaMs,NATIVE_ARTHUR_BASIC.primaryDeclaredMs),animationToken:target.animationSequence,chargedActionId});
+    this.arthurBasicControls.set(target,controls);this.arthurBasicDiagnostics.controlEnters++;
   }
 
   private advanceArthurBasicHurts(snapshot:typeof this.arthurBasicHurts,deltaMs:number){
@@ -2627,9 +2649,10 @@ export class Game {
       // Literal A1E1 filter admits ordinary lane units, excludes heroes/organs.
       // This browser selects unchanged nominal500, no control-duration modifier
       // and separate contributions; native overlay/abort arbitration is open.
-      if(!target.dead&&target.nativeUnitKey&&target.immune<=0&&nativeArthurChargedTypePredicatesPrepared('ordinary-minion',{
+      const category=this.arthurMarkActor(target.id)?.category;
+      if(!target.dead&&category&&target.immune<=0&&nativeArthurChargedTypePredicatesPrepared(category,{
         ordinarySourceHero:true,validCategoryControllerAndStaticRow:true,sourceDefaultAggregateContextAndLiteralFlags:true}).basePacketControlFilter){
-        const controls=this.arthurBasicControls.get(target)??[];controls.push({actionMs:hurt.actionMs});this.arthurBasicControls.set(target,controls);
+        this.enterArthurBasicControl(target,deltaMs);
       }
     }
   }
@@ -3953,7 +3976,6 @@ export class Game {
         unit[status] = Math.max(0, unit[status] - dt);
       }
       this.arthurMarks.advanceActorMarks(unit.id,waveDelta);
-      this.advanceArthurBasicControls(unit,waveDelta);
       this.advanceHouYiVolley(unit,waveDelta);
       this.advanceBasicReplacement(unit,waveDelta);
       this.arthurSelf.get(unit)?.advance(waveDelta);
@@ -4121,6 +4143,7 @@ export class Game {
       arthurPassive:{...this.arthurPassiveDiagnostics,player:this.arthurPassives.get(this.player)?.actions.presentation()??null,
         propertyPolicy:'ordinary-pools-and-pre-controller-source-movement' as const,phasePolicy:this.nativeLogicFrames?'source-d74-false-actions-before-actors':'legacy-actor-before-action-snapshot'},
       arthurBasic:{...this.arthurBasicDiagnostics,pendingRoots:this.arthurBasicCasts.length,pendingHurts:this.arthurBasicHurts.length,
+        controls:this.units.flatMap(unit=>(this.arthurBasicControls.get(unit)??[]).map(control=>({targetId:unit.id,combineId:control.chargedActionId===undefined?166000:166100,actionId:control.chargedActionId,...control.model.inspect()}))),
         playerRoots:this.arthurBasicCasts.filter(cast=>cast.source===this.player.id).length},
       arthurMarks:{...this.arthurMarks.presentation(),pendingChargedAdds:this.arthurPendingRootCommands.filter(command=>command.combineId===166120).length,appliedMagicalRequests:this.arthurMarkDamageRequests,
         playerAuraPercent:this.arthurMarks.movementPercent(this.player.id)},

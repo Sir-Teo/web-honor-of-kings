@@ -82,6 +82,7 @@ export class BrowserArthurChargedPrimary {
   removeTarget(targetId:number){actorId(targetId);if(this.busy)throw new Error('Lifecycle cleanup must occur outside the primary snapshot');for(const a of this.actions)if(a.targetId===targetId){a.contextActive=false;a.stopRequested=true;}}
   removeSource(sourceId:number){actorId(sourceId);if(this.busy)throw new Error('Lifecycle cleanup must occur outside the primary snapshot');for(const a of this.actions)if(a.sourceId===sourceId){a.contextActive=false;a.stopRequested=true;}}
   reset(){if(this.busy)throw new Error('Lifecycle cleanup must occur outside the primary snapshot');this.actions=[];}
+  actionActive(actionId:number){return this.actions.some(a=>a.actionId===actionId&&a.contextActive&&!a.stopRequested&&!a.disposed);}
   inspect(){return this.actions.map(a=>({...a}));}
   presentation(){return{...this.counts,pendingActions:this.actions.length,activeContexts:this.actions.filter(a=>a.contextActive).length,contextPolicy:'target-combine-rule2-fifo-cleanup' as const};}
 }

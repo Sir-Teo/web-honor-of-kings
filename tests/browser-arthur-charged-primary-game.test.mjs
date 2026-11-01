@@ -65,8 +65,10 @@ test('cross-caster direct requests share target/combine admission rather than a 
 
 test('base packet adds nominal500ms lane control and excludes hero recipients',()=>{
  const q=fixture();q.t.heroId=undefined;q.t.kind='minion';q.t.nativeUnitKey='166000:1';charge(q);frame(q.g,66);
- assert.equal(q.g.isStunned(q.t),true);assert.equal(q.g.arthurBasicControls.get(q.t)[0].actionMs,66);
- q.g.advanceArthurBasicControls(q.t,434);assert.equal(q.g.isStunned(q.t),true);q.g.advanceArthurBasicControls(q.t,1);assert.equal(q.g.isStunned(q.t),false);
+ assert.equal(q.g.isStunned(q.t),true);assert.equal(q.g.renderState().arthurBasic.controls[0].currentMs,66);
+ // Isolate expiry from the later query's rule2 stop/rejection of this parent.
+ q.g.arthurChargedRoots=[];q.g.arthurPendingRootCommands=[];
+ frame(q.g,434);assert.equal(q.g.isStunned(q.t),true);frame(q.g,1);assert.equal(q.g.isStunned(q.t),false);
  const r=fixture();charge(r);frame(r.g,66);assert.equal(r.g.isStunned(r.t),false);
 });
 
