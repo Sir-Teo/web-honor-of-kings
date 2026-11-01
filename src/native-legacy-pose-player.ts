@@ -28,8 +28,10 @@ export function loadNativeLegacyPoseClip(hero:NativeLegacyHero,name:string) {
   return promise;
 }
 
-/** Explicit single-state pose inspector. No implicit loop, transition, clock or extra mixer tick. */
-export function createNativeLegacyPosePlayer(root:THREE.Object3D,hero:NativeLegacyHero) {
+/** Explicit single-state pose inspector. No implicit loop, transition, clock or extra mixer tick.
+ * Rendering callers may defer world matrices until their scene traversal;
+ * standalone inspection updates them immediately by default. */
+export function createNativeLegacyPosePlayer(root:THREE.Object3D,hero:NativeLegacyHero,updateWorldMatrices=true) {
   const profile=profiles[hero],objects=new Map<string,THREE.Object3D>(),nodes:NativeLegacyPoseTarget['nodes'][number][]=[];
   const candidates:THREE.Object3D[]=[];
   root.traverse(object=>{if(object.userData.nativePathId===profile.rootTransform.pathId&&object.userData.nativeFileKey===profile.rootTransform.fileKey)candidates.push(object);});
@@ -52,7 +54,7 @@ export function createNativeLegacyPosePlayer(root:THREE.Object3D,hero:NativeLega
       else if(pose.attribute==='rotation')object.quaternion.set(pose.values[0],-pose.values[1],-pose.values[2],pose.values[3]);
       else object.scale.fromArray(pose.values);
     }
-    root.updateMatrixWorld(true);
+    if(updateWorldMatrices)root.updateMatrixWorld(true);
   }
   return{restore,capture(){
     const saved=[...objects.values()].map(object=>({object,position:object.position.clone(),quaternion:object.quaternion.clone(),scale:object.scale.clone()}));

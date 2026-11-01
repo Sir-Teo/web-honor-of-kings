@@ -125,9 +125,11 @@ export class NativeHeroAnimator {
   private readonly preparedSources=new Set<SourceClip>();
   private disposed=false;
   private angelaEntry:{idleTime:number;previousClock:number;clipClock:NativeAngelaS1QueuedClock;idle:NativeLegacyFadeWeightState;spell:NativeLegacyFadeWeightState}|null=null;
-  constructor(readonly root: THREE.Object3D, source: NativeAnimationSource) {
+  constructor(readonly root: THREE.Object3D, source: NativeAnimationSource, options:{deferWorldMatrices?:boolean}={}) {
     this.legacyHero=source.legacy?.hero;
-    this.sourcePlayer=source.legacy?createNativeLegacyPosePlayer(root,source.legacy.hero):null;
+    // The battlefield renders after setting actor placement; its scene traversal
+    // owns world matrices. Standalone animators keep immediate inspection poses.
+    this.sourcePlayer=source.legacy?createNativeLegacyPosePlayer(root,source.legacy.hero,!options.deferWorldMatrices):null;
     this.sourceClips=source.legacy?.clips??new Map();
     this.mixer = new THREE.AnimationMixer(root);
     const paths=source.clips.length?nativeAnimationPaths(root):null;

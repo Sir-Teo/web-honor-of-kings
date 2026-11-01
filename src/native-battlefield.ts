@@ -368,7 +368,7 @@ export class NativeBattlefield {
             model.scale.setScalar(NATIVE_HERO_PROFILE[unit.heroId!].battleScaleNativeFloat32);
             addNativeHeroOutlineDraws(model,this.heroOutlineMaterials.get(unit.heroId!)!);bindNativeBodyDrawMatrices(model);
           }
-          actor.add(model);this.animators.set(unit.id,new NativeHeroAnimator(model,this.animationSources.get(key)!));
+          actor.add(model);this.animators.set(unit.id,new NativeHeroAnimator(model,this.animationSources.get(key)!,{deferWorldMatrices:true}));
         }
         this.actors.set(unit.id,actor);this.scene.add(actor);
       }
