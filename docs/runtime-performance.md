@@ -26,6 +26,20 @@ The local production match load was measured with the browser cache disabled, af
 
 The original proof JSON, source inputs, compressed predecessors and original chain verifier remain unchanged. Historical tests explicitly authenticate the archived Game/main/battlefield sources that those proofs described. New runtime revisions are checked with current behavior tests; they no longer require extending every historical whole-file hash chain. Archived generator replays use isolated source trees and the exact captured implementations. This preserves historical evidence without claiming that its old whole-file digest describes current code.
 
+## Target search CPU
+
+CPU profiling highlighted the repeated AI/tower nearest-target searches. They now scan the existing actor list directly, sharing the same eligibility predicate with other enemy queries. Candidate type filters run before tower-protection scans. This removes temporary enemy arrays from both nearest searches while preserving live death/protection checks, surface-distance versus raw-center ranking and stable actor order on ties. No cached target or protection state needs invalidation.
+
+A same-process comparison bundled the captured previous Game and current Game separately, warmed each with 60 simulated seconds per hero, then ran two 300-second samples per hero and version with reversed version order. AI, waves, jungle and normal combat remained enabled. Complete diagnostic/HUD digests matched across all four samples for each hero. Mean host simulation CPU was:
+
+| Hero | Previous | Current | Reduction |
+| --- | ---: | ---: | ---: |
+| Arthur | 2843ms | 2457ms | 13.6% |
+| Angela | 2778ms | 2375ms | 14.5% |
+| Hou Yi | 2851ms | 2371ms | 16.8% |
+
+The individual timings and state digests are saved in `artifacts/performance/target-search-comparison.json`. These are local CPU measurements over the selected seeded scenarios, excluding renderer/network/device costs; they do not establish an overall mobile frame-rate change. Three focused regressions cover role/death filtering, distinct distance rankings, ties and immediate structure exposure. Run them with `npm run test:game -- target-search` (171ms observed), or use `npm run perf -- --hero all --seconds 300 --seed 42` to measure the current implementation. All 2,786 tests, the Pages production build and its 237-mesh artifact verifier passed at this checkpoint.
+
 ## Lossless mesh delivery and faster iteration
 
 Map/structure meshes were the largest easily removable loading cost: the server sent their OBJ text without HTTP compression. The new preparation command derives gzip carriers for 237 unique meshes, preserving all 18,649,260 source bytes exactly in 3,826,342 compressed bytes. Original files and source identities remain unchanged. The browser uses the standard [DecompressionStream API](https://compression.spec.whatwg.org/#interface-decompression-stream) and retains the original loader for unsupported browsers, inspection paths outside the prepared families, or missing derived files.

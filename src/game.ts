@@ -1162,16 +1162,19 @@ export class Game {
     };
   }
 
+  private isEnemyOf(unit: Unit, other: Unit) {
+    return !other.dead && other.id !== unit.id && other.team !== unit.team && (unit.team === 'neutral' || other.team === 'neutral' || other.kind !== 'monster');
+  }
+
   private enemiesOf(unit: Unit) {
-    return this.units.filter((other) => !other.dead && other.id !== unit.id && other.team !== unit.team && (unit.team === 'neutral' || other.team === 'neutral' || other.kind !== 'monster'));
+    return this.units.filter(other => this.isEnemyOf(unit, other));
   }
 
   private nearestEnemy(unit: Unit, range: number, predicate: (target: Unit) => boolean = () => true) {
     let nearest: Unit | undefined;
     let best = range;
-    for (const target of this.enemiesOf(unit)) {
-      if (this.structureProtected(target)) continue;
-      if (!predicate(target)) continue;
+    for (const target of this.units) {
+      if (!this.isEnemyOf(unit, target) || !predicate(target) || this.structureProtected(target)) continue;
       const gap = distance(unit.pos, target.pos) - target.radius;
       if (gap < best) { best = gap; nearest = target; }
     }
@@ -1198,8 +1201,8 @@ export class Game {
     const range=this.basicSearchRangeRaw(unit);
     if(range===undefined)return this.nearestEnemy(unit,unit.range+(unit.charge>0?200:45),predicate);
     const origin=this.movementRawPosition(unit.pos);let nearest:Unit|undefined,best=Infinity;
-    for(const target of this.enemiesOf(unit)){
-      if(this.structureProtected(target)||!predicate(target))continue;
+    for(const target of this.units){
+      if(!this.isEnemyOf(unit,target)||!predicate(target)||this.structureProtected(target))continue;
       const candidate=this.movementRawPosition(target.pos);
       if(!nativeAttackSearchReachRaw({originRaw:[origin.x,origin.y,origin.z],candidateRaw:[candidate.x,candidate.y,candidate.z],effectiveSlotRangeRaw:range,commonNativeFrame:true}))continue;
       // Browser ranking policy: nearest raw center, stable unit order on ties.
