@@ -6,6 +6,8 @@ Subsequent checkpoints connect [normal nearest ranking](native-minion-nearest-ga
 
 The later [waypoint integration](native-minion-waypoint-gameplay.md) connects the ordinary finite-route getter's two ordered advancement stages for all31 keys. Native route/cache installation, route-distance abandonment and complete BT scheduling remain separate.
 
+The subsequent [target-consumer source checkpoint](native-minion-targets-source.md) executes the complete normal admission/replacement wrappers, priority query and candidate consumer. It closes category ordering and current-target fallback without translating BT visits into rendered-frame timers. Persistent Game targeting still needs route/pursuit abandonment and visitation integration.
+
 | Selected family | Units | Program key | Nodes |
 | --- | ---: | --- | ---: |
 | Normal |23|`a10b779693106ed2`|160|
