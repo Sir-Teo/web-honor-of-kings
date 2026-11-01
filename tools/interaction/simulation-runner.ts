@@ -1,4 +1,4 @@
-import {SimulationSession,SIMULATION_FRAME_LIMIT,validateReplay,type SimulationCommand} from './simulation-session';
+import {SimulationSession,SIMULATION_FRAME_LIMIT,validateReplay,type SimulationCommand,type SimulationReplay} from './simulation-session';
 import {replayFingerprintDifference} from './simulation-comparison';
 
 export interface SimulationRunOptions{
@@ -44,4 +44,39 @@ export async function replaySimulation(value:unknown,options:SimulationRunOption
   const difference=status==='cancelled'||recipe.expectedFingerprint===undefined?null:
     replayFingerprintDifference(recipe.expectedFingerprint,session.fingerprint());
   return{status,session,matched:status==='cancelled'||recipe.expectedFingerprint===undefined?null:difference===null,difference};
+}
+
+/** Rebuild earlier frames from inputs, retaining the recorded future. Forward
+ * navigation resumes the current Game; only a new command discards the future.
+ * Cancellation publishes forward progress but discards a private rewind. */
+export class SimulationTimeline{
+  private current:SimulationSession;
+  private future:SimulationReplay|null=null;
+  constructor(session:SimulationSession){this.current=session;}
+  get session(){return this.current;}
+  get recordedThrough(){return Math.max(this.current.frames,this.future?.frames??0);}
+  command(kind:SimulationCommand['kind']){
+    const message=this.current.command(kind);
+    this.future=null;
+    return message;
+  }
+  async seek(target:number,options:SimulationRunOptions){
+    if(!Number.isSafeInteger(target)||target<0||target>SIMULATION_FRAME_LIMIT)
+      throw new RangeError(`Target frame must be an integer between 0 and ${SIMULATION_FRAME_LIMIT}`);
+    if(options.signal.aborted)return'cancelled' as const;
+    if(target<this.current.frames){
+      const history=this.future??this.current.inputReplay();
+      const prefix={version:1,config:history.config,frames:target,commands:history.commands.filter(c=>c.frame<=target)};
+      const result=await replaySimulation(prefix,options);
+      if(result.status==='cancelled'||options.signal.aborted)return'cancelled' as const;
+      this.future=history;this.current=result.session;
+      return result.status;
+    }
+    // A cancelled same-frame group may already have delivered some commands;
+    // resume by command count, rather than dropping or repeating the group.
+    const commands=this.future?.commands.slice(this.current.commandCount).filter(c=>c.frame<=target)??[];
+    const status=await run(this.current,target,commands,options,false);
+    if(this.future&&this.current.frames>=this.future.frames&&this.current.commandCount===this.future.commands.length)this.future=null;
+    return status;
+  }
 }

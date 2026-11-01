@@ -111,8 +111,12 @@ export class SimulationSession{
       control:d.angelaControl,afterglowSlow:d.afterglowSlow,fountain:d.fountain,spin:d.arthurSpin,basic:d.arthurBasic,charged:d.arthurCharged,basicInputPending:this.basic?.pendingAttack,
       basicCharge:this.basic&&d.arthurSelf?{self:d.arthurSelf,marks:d.arthurMarks,silence:d.arthurSilence}:undefined});
   }
+  get commandCount(){return this.commands.length;}
+  inputReplay():SimulationReplay{
+    return{version:1,config:{...this.config},frames:this.frames,commands:this.commands.map(c=>({...c}))};
+  }
   toReplay():SimulationReplay{
-    return{version:1,config:{...this.config},frames:this.frames,commands:this.commands.map(c=>({...c})),expectedFingerprint:this.fingerprint()};
+    return{...this.inputReplay(),expectedFingerprint:this.fingerprint()};
   }
   static fromReplay(value:unknown){
     const r=validateReplay(value),session=new SimulationSession(r.config);

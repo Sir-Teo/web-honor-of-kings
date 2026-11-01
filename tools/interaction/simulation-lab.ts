@@ -1,6 +1,6 @@
 import type {HeroId} from '../../src/heroes';
 import {SimulationSession,SIMULATION_FRAME_LIMIT,type SimulationConfig} from './simulation-session';
-import {runSimulationToFrame,replaySimulation,type SimulationRunOptions} from './simulation-runner';
+import {SimulationTimeline,replaySimulation,type SimulationRunOptions} from './simulation-runner';
 import {formatReplayDifference,type ReplayDifference} from './simulation-comparison';
 const hero = document.querySelector<HTMLSelectElement>('#hero')!;
 const seed = document.querySelector<HTMLInputElement>('#seed')!;
@@ -15,6 +15,7 @@ const targetFrame=document.querySelector<HTMLInputElement>('#target-frame')!;
 const cancelRun=document.querySelector<HTMLButtonElement>('#cancel-run')!;
 targetFrame.max=String(SIMULATION_FRAME_LIMIT);
 let session:SimulationSession,worldHero=hero.value as HeroId;
+let timeline:SimulationTimeline;
 let activeRun:{controller:AbortController}|null=null;
 function configureControls(){
   const c=session.config,combat=c.scenario.endsWith('-s2')||!!session.basic;
@@ -35,6 +36,7 @@ function configureControls(){
 function reset(){
   session=new SimulationSession({scenario:scenario.value as SimulationConfig['scenario'],hero:worldHero,
     seed:Number(seed.value),rank:Number(rank.value),spinTarget:spinTarget.value as 'hero'|'minion'});
+  timeline=new SimulationTimeline(session);
   configureControls();
 }
 function show(message = '',difference:ReplayDifference|null=null) {
@@ -45,8 +47,10 @@ function show(message = '',difference:ReplayDifference|null=null) {
   mismatch.hidden=!difference;mismatch.textContent=difference?formatReplayDifference(difference):'';
   report.textContent = JSON.stringify(data, null, 2);
   report.dataset.receipt = JSON.stringify(data);
-  targetFrame.min=String(session.frames);
-  if(targetFrame.valueAsNumber<session.frames)targetFrame.value=String(session.frames);
+  document.querySelector<HTMLButtonElement>('#step-back')!.disabled=session.frames===0;
+  const timelineStatus=document.querySelector<HTMLElement>('#timeline-status')!;
+  timelineStatus.hidden=timeline.recordedThrough<=session.frames;
+  timelineStatus.textContent=`Recorded through frame ${timeline.recordedThrough}. Forward steps retain recorded commands. A new command starts a branch here.`;
   summary.textContent = `Frame ${session.frames} · ${state.time.toFixed(2)} s simulated · ${totalCpuMs.toFixed(1)} ms CPU · ${scene.units.length} actors${message ? ' · ' + message : ''}`;
   if (slow) document.querySelector('#combat-status')!.textContent = `Control ${slow.control.active ? 'active' : 'inactive'} · ${slow.control.remainingActionMs} ms remaining. Slow ${slow.slowPercent}% · movement ${slow.movementRaw} / ${slow.baselineMovementRaw} · active areas ${slow.activeAreas}`;
   if (fountain) {
@@ -86,13 +90,13 @@ function action(run: () => void) {
   if(stopRun())show(`Run stopped at frame ${session.frames}`);
   try { run(); } catch (error) { summary.textContent = error instanceof Error ? error.message : String(error); }
 }
-function startTask(label:string,work:(options:SimulationRunOptions)=>Promise<{message:string;session?:SimulationSession;difference?:ReplayDifference|null}>){
+function startTask(label:string,work:(options:SimulationRunOptions)=>Promise<{message:string;session?:SimulationSession;timeline?:SimulationTimeline;difference?:ReplayDifference|null}>){
   action(()=>{
     const job={controller:new AbortController()};activeRun=job;cancelRun.hidden=false;show(label);
     void work({signal:job.controller.signal,onProgress:frame=>{if(activeRun===job)summary.textContent=`${label} · frame ${frame}`;}}).then(result=>{
       if(activeRun!==job)return;
       activeRun=null;cancelRun.hidden=true;
-      if(result.session)session=result.session;
+      if(result.session){session=result.session;timeline=result.timeline??new SimulationTimeline(session);}
       configureControls();show(result.message,result.difference);
     }).catch(error=>{
       if(activeRun!==job)return;
@@ -101,10 +105,10 @@ function startTask(label:string,work:(options:SimulationRunOptions)=>Promise<{me
   });
 }
 function advanceTo(frame:number){
-  const current=session;
+  const current=timeline;
   startTask(`Running to frame ${frame}`,async options=>{
-    const status=await runSimulationToFrame(current,frame,options);
-    return{message:status==='ended'?`Match ended at frame ${current.frames}`:`Reached frame ${current.frames}`};
+    const status=await current.seek(frame,options),session=current.session;
+    return{session,timeline:current,message:status==='ended'?`Match ended at frame ${session.frames}`:`Reached frame ${session.frames}`};
   });
 }
 function replayResult(result:Awaited<ReturnType<typeof replaySimulation>>){
@@ -117,8 +121,9 @@ rank.addEventListener('change', () => action(() => { reset(); show(); }));
 spinTarget.addEventListener('change',()=>action(()=>{reset();show();}));
 hero.addEventListener('change', () => action(() => { worldHero = hero.value as HeroId; reset(); show(); }));
 for(const id of ['cast-s2','remove-pool','enter-fountain','leave-fountain','drain-resources','cast-spin','move-spin-caster','attack-once','ally-attack','cast-charge'] as const)
-  document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>show(session.command(id))));
-document.querySelector('#step')!.addEventListener('click',()=>action(()=>{session.advance(1);show();}));
+  document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>show(timeline.command(id))));
+document.querySelector('#step')!.addEventListener('click',()=>advanceTo(session.frames+1));
+document.querySelector('#step-back')!.addEventListener('click',()=>advanceTo(Math.max(0,session.frames-1)));
 for(const [id,count] of [['second',16],['minute',910]] as const)
   document.querySelector('#'+id)!.addEventListener('click',()=>advanceTo(session.frames+count));
 document.querySelector('#run-to-frame')!.addEventListener('submit',event=>{event.preventDefault();advanceTo(targetFrame.valueAsNumber);});
