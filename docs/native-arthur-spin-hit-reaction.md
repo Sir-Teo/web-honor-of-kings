@@ -1,0 +1,21 @@
+# Whirling Strike conditional hit reaction
+
+S2E1 now installs its conditional500ms hit reaction on configured ordinary lane minions. The supported heroes, normal organs and advanced jungle monsters do not pass that reaction filter. Damage remains independent: the existing unconditional physical hurt still applies to admitted hero/jungle targets, and normal organs remain excluded by the ring query.
+
+The reaction starts at the first positive delayed166200 hurt update. It samples that Action's full birth delta, blocks movement, rotation and skill/basic commands, and requests the target's `Hit` pose before HP damage. Actor time does not age it. Exact500 remains active; strict crossing queues Leave for Game's shared pre/post Action stop drain. Pause freezes it. Each reaction owns its animation sequence, so release cannot clear a later pose or another restriction.
+
+## Source join
+
+The [compact source join](../public/reference/native-combat/arthur-s2-hit-reaction.json) pins four existing captures and its generator. S2E1's complete typed FilterTargetType record matches S1E1's, including explicit operator0, target1, field offsets/types and category flags. The retained original whole aggregate fixtures therefore supply the same prepared Hero/ordinary-minion/advanced-monster/Organ mapping. This is a source-record identity join, not a fresh native control execution or current controller observation.
+
+S2E1's conditional tracks all require condition0true: SetBehaviourModeTick requests clearMove and stopCurSkill; ForbidAbilityDuration authors move/skill/move-rotate restrictions at0..500; PlayAnimDuration requests `Hit` at0..500 with applyActionSpeedfalse. Its unconditional SkillFuncInstant follows those tracks. Row166200 has rule3/max1, zero duration override and immediate execution/stopfalse. The compact TypeScript profile imports no full capture JSON.
+
+Game retains the existing configured category adapter and immunity pre-gate, nominal500 duration and unit Action rate. Lane movement and attacks are currently per-Actor commands rather than retained native controller handles: the reaction stops the attack pose and prevents further commands while active. Already released browser projectiles remain independent. Native abort callbacks, actual retained move/skill queues, duration modifiers, immunity/hooks and Hit playback speed/layer/recovery remain unclosed. The authored animation request is represented through the existing browser animator; no native pixel/playback parity is claimed.
+
+## Replacement and lifecycle
+
+An accepted replacement166200 query queues the old reaction's Leave before the new non-immediate hurt enters on a later Action pass. Restrictions are not stacked indefinitely across casters. Source death retains an already accepted target reaction; target death or generation changes release its owned state under Game's explicit lifecycle policy. A lethal packet can enter the earlier authored tracks, then release during target cleanup while preserving `Dead`. The qualified Arthur knockup path now recognizes this additional movement restriction instead of silently assuming it absent.
+
+Run `npm run test:game -- arthur-s2 arthur-marks-game`. In `/tools/interaction/simulation-lab.html?scenario=arthur-s2`, select **Native lane minion**, cast and step four66ms frames. The source melee target retains2046HP/180armor and reaches1873HP, with a `Hit` request and434Action milliseconds remaining. The Hero target remains the existing zero-armor comparison. Move the caster away to inspect independent reaction expiry, then replay; target kind is part of the reset/replay settings.
+
+Validated on 2026-11-01: all42 focused tests and all2870 full-suite tests pass. The Pages production build and237 packed-mesh verification pass. At390px portrait, the real-Game lab shows1873/2046HP and434ms remaining after four steps, releases the reaction after moving the caster away, and reports `Replay matched` while retaining the minion selection. The hero comparison still takes225 damage without control. There is no horizontal overflow or browser warning/error. The [browser receipt](../artifacts/performance/arthur-spin-hit-reaction-browser.json) records these desktop checks; they do not measure physical-phone performance or native animation parity.

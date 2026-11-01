@@ -1,0 +1,435 @@
+{
+  "schemaVersion": 1,
+  "authority": "Retained source-program identity join and original shared category fixtures; no new target invocation or live control claim.",
+  "generator": {
+    "path": "tools/extraction/build_native_arthur_s2_hit_reaction.py",
+    "sha256": "c18486014a05db9c0f6def91965635819810a3ac7f349a6528400e24731c32e1"
+  },
+  "inputs": [
+    {
+      "url": "/reference/native-combat/arthur-s2-combat.json",
+      "sha256": "417ecd396c0b2d3a79bd160f1cedb2bce3dc75ab0807e3394bcabbac1fa69cdf"
+    },
+    {
+      "url": "/reference/native-combat/arthur-s1-combat.json",
+      "sha256": "567ddca63ba823cf2e5322b89956dbd88092b19ef412f336a7ac9f51de4eaf48"
+    },
+    {
+      "url": "/reference/native-combat/arthur-s1-charged.json",
+      "sha256": "8c9ac547b480f61a892ead52635bff35ea26994a110423cea1dda91c877a8fbd"
+    },
+    {
+      "url": "/reference/native-combat/arthur-s2-lifecycle.json",
+      "sha256": "a2c008fe90fa4baf30bd5da0c53dc3287bca28185f12e29890ea4e45ef9c46cf"
+    }
+  ],
+  "program": {
+    "key": "22056719d050c9bb",
+    "sourceSha256": "aa8a46d7af29d143d7cf3d66ef853cb03669840093ed2a59350d101710a16474",
+    "declaredDurationMs": 500
+  },
+  "filterJoin": {
+    "actualS2Track": {
+      "index": 0,
+      "typeHash": "0x75032941",
+      "eventClass": "AGE::FilterTargetType",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 132,
+          "startMs": 0,
+          "durationMs": 0,
+          "properties": [
+            {
+              "name": "targetId",
+              "value": 1,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 168,
+              "sourceByteOffset": 144,
+              "rawHex": "0001000000"
+            },
+            {
+              "name": "bFilterHero",
+              "value": true,
+              "propertyIndex": 1,
+              "nativeType": "bool",
+              "nativeFieldOffset": 260,
+              "sourceByteOffset": 154,
+              "rawHex": "0001"
+            },
+            {
+              "name": "bFilterCallActor",
+              "value": true,
+              "propertyIndex": 2,
+              "nativeType": "bool",
+              "nativeFieldOffset": 261,
+              "sourceByteOffset": 161,
+              "rawHex": "0001"
+            },
+            {
+              "name": "bFilterMonsterAdvanced",
+              "value": true,
+              "propertyIndex": 6,
+              "nativeType": "bool",
+              "nativeFieldOffset": 265,
+              "sourceByteOffset": 168,
+              "rawHex": "0001"
+            },
+            {
+              "name": "bFilterOrgan",
+              "value": true,
+              "propertyIndex": 12,
+              "nativeType": "bool",
+              "nativeFieldOffset": 270,
+              "sourceByteOffset": 175,
+              "rawHex": "0001"
+            },
+            {
+              "name": "operatorType",
+              "value": 0,
+              "propertyIndex": 36,
+              "nativeType": "int32",
+              "nativeFieldOffset": 196,
+              "sourceByteOffset": 182,
+              "rawHex": "0000000000"
+            }
+          ]
+        }
+      ]
+    },
+    "equivalentS1Track": {
+      "index": 0,
+      "typeHash": "0x75032941",
+      "eventClass": "AGE::FilterTargetType",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 132,
+          "startMs": 0,
+          "durationMs": 0,
+          "properties": [
+            {
+              "name": "targetId",
+              "value": 1,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 168,
+              "sourceByteOffset": 144,
+              "rawHex": "0001000000"
+            },
+            {
+              "name": "bFilterHero",
+              "value": true,
+              "propertyIndex": 1,
+              "nativeType": "bool",
+              "nativeFieldOffset": 260,
+              "sourceByteOffset": 154,
+              "rawHex": "0001"
+            },
+            {
+              "name": "bFilterCallActor",
+              "value": true,
+              "propertyIndex": 2,
+              "nativeType": "bool",
+              "nativeFieldOffset": 261,
+              "sourceByteOffset": 161,
+              "rawHex": "0001"
+            },
+            {
+              "name": "bFilterMonsterAdvanced",
+              "value": true,
+              "propertyIndex": 6,
+              "nativeType": "bool",
+              "nativeFieldOffset": 265,
+              "sourceByteOffset": 168,
+              "rawHex": "0001"
+            },
+            {
+              "name": "bFilterOrgan",
+              "value": true,
+              "propertyIndex": 12,
+              "nativeType": "bool",
+              "nativeFieldOffset": 270,
+              "sourceByteOffset": 175,
+              "rawHex": "0001"
+            },
+            {
+              "name": "operatorType",
+              "value": 0,
+              "propertyIndex": 36,
+              "nativeType": "int32",
+              "nativeFieldOffset": 196,
+              "sourceByteOffset": 182,
+              "rawHex": "0000000000"
+            }
+          ]
+        }
+      ]
+    },
+    "literalTypedPropertiesIdentical": true
+  },
+  "conditionalTracks": [
+    {
+      "index": 1,
+      "typeHash": "0x8ea6d68a",
+      "eventClass": "AGE::SetBehaviourModeTick",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [
+        {
+          "id": 0,
+          "value": true
+        }
+      ],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 223,
+          "startMs": 0,
+          "durationMs": 0,
+          "properties": [
+            {
+              "name": "targetId",
+              "value": 1,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 72,
+              "sourceByteOffset": 235,
+              "rawHex": "0001000000"
+            },
+            {
+              "name": "clearMove",
+              "value": true,
+              "propertyIndex": 2,
+              "nativeType": "bool",
+              "nativeFieldOffset": 85,
+              "sourceByteOffset": 245,
+              "rawHex": "0001"
+            },
+            {
+              "name": "stopCurSkill",
+              "value": true,
+              "propertyIndex": 3,
+              "nativeType": "bool",
+              "nativeFieldOffset": 86,
+              "sourceByteOffset": 252,
+              "rawHex": "0001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "typeHash": "0x6c29c8ce",
+      "eventClass": "AGE::ForbidAbilityDuration",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [
+        {
+          "id": 0,
+          "value": true
+        }
+      ],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 493,
+          "startMs": 0,
+          "durationMs": 500,
+          "properties": [
+            {
+              "name": "attackerId",
+              "value": 1,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 144,
+              "sourceByteOffset": 505,
+              "rawHex": "0001000000"
+            },
+            {
+              "name": "forbidMove",
+              "value": true,
+              "propertyIndex": 1,
+              "nativeType": "bool",
+              "nativeFieldOffset": 164,
+              "sourceByteOffset": 515,
+              "rawHex": "0001"
+            },
+            {
+              "name": "forbidSkill",
+              "value": true,
+              "propertyIndex": 4,
+              "nativeType": "bool",
+              "nativeFieldOffset": 167,
+              "sourceByteOffset": 522,
+              "rawHex": "0001"
+            },
+            {
+              "name": "forbidMoveRotate",
+              "value": true,
+              "propertyIndex": 39,
+              "nativeType": "bool",
+              "nativeFieldOffset": 200,
+              "sourceByteOffset": 529,
+              "rawHex": "0001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "typeHash": "0x9ff39e9b",
+      "eventClass": "AGE::PlayAnimDuration",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [
+        {
+          "id": 0,
+          "value": true
+        }
+      ],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 567,
+          "startMs": 0,
+          "durationMs": 500,
+          "properties": [
+            {
+              "name": "targetId",
+              "value": 1,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 96,
+              "sourceByteOffset": 579,
+              "rawHex": "0001000000"
+            },
+            {
+              "name": "clipName",
+              "value": "Hit",
+              "propertyIndex": 1,
+              "nativeType": "StringId",
+              "nativeFieldOffset": 80,
+              "sourceByteOffset": 589,
+              "rawHex": "0003000000486974"
+            },
+            {
+              "name": "applyActionSpeed",
+              "value": false,
+              "propertyIndex": 9,
+              "nativeType": "bool",
+              "nativeFieldOffset": 145,
+              "sourceByteOffset": 602,
+              "rawHex": "0000"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "hurtTrack": {
+    "index": 6,
+    "typeHash": "0xcf985ff0",
+    "eventClass": "AGE::SkillFuncInstant",
+    "enabled": true,
+    "kind": 0,
+    "skinOrAvatarIds": null,
+    "conditions": [],
+    "flags": 0,
+    "eventFlags9": 0,
+    "eventFlagsAB": 0,
+    "events": [
+      {
+        "index": 0,
+        "sourceByteOffset": 718,
+        "startMs": 0,
+        "durationMs": 0,
+        "properties": []
+      }
+    ]
+  },
+  "categoryFixtures": [
+    {
+      "family": "baseControl",
+      "category": "hero",
+      "actorType": 0,
+      "cfgId": 166,
+      "rowCc": 0,
+      "result": false
+    },
+    {
+      "family": "baseControl",
+      "category": "ordinary-minion",
+      "actorType": 1,
+      "cfgId": 1670,
+      "rowCc": 0,
+      "result": true
+    },
+    {
+      "family": "baseControl",
+      "category": "advanced-monster",
+      "actorType": 1,
+      "cfgId": 52600,
+      "rowCc": 3,
+      "result": false
+    },
+    {
+      "family": "baseControl",
+      "category": "organ",
+      "actorType": 2,
+      "cfgId": 46,
+      "rowCc": 0,
+      "result": false
+    }
+  ],
+  "combine": {
+    "id": 166200,
+    "rowSha256": "5b6e986f2dd9eba0efba1d262fc6a442d8c467008677bb585f935a34f2a86faa",
+    "overlayRule": 3,
+    "maximumOwnLayers": 1,
+    "durationOverrideMs": 0,
+    "immediateExecute": false,
+    "immediateStop": false
+  },
+  "selectedBrowserPolicy": {
+    "durationMs": 500,
+    "actionRate": "1/1",
+    "finalDurationModifiers": "neutral",
+    "finalControlPermission": "existing Game immunity pre-gate",
+    "clock": "same already-entered S2E1 Action, not Actor time"
+  },
+  "limits": [
+    "Existing whole aggregate fixtures require the original raw actor/controller/static category and default context; unknown/special/CALL actors remain outside the join.",
+    "This joins source records; it does not freshly execute ForbidAbility/animation/controller consumers or prove live category/rate/context installation.",
+    "Native duration modifiers, immunity/hooks, current-skill abort effects, animation subtype/speed/layers/recovery and full shared manager ordering remain separate."
+  ]
+}

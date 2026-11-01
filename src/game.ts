@@ -94,6 +94,7 @@ import {BROWSER_ANGELA_S2_FLIGHT,BROWSER_ANGELA_S2_CONDITIONAL,BROWSER_ANGELA_S2
 import {nativeS2PoolEntryDirection} from './native-angela-s2-pool-entry-policy';
 import {nativeArthurSpinBaseline,createNativeArthurSpinEffect,advanceNativeArthurSpinEffect,nativeArthurSpinRepeatRejected,nativeArthurSpinSphere3D,type NativeArthurSpinEffectState} from './native-arthur-s2-combat';
 import {BrowserArthurSpin,type BrowserArthurSpinHost} from './browser-arthur-spin';
+import {BrowserArthurSpinControl,arthurSpinControlEligible} from './browser-arthur-spin-control';
 import {nativeHouYiS2OrdinaryAmount,NATIVE_HOU_YI_S2_PROFILE} from './native-hou-yi-s2';
 import {nativeHouYiS2SectorSphere3D} from './native-hou-yi-s2-sector';
 import {nativeHouYiS2TargetHistoryRejects} from './native-hou-yi-s2-hit-policy';
@@ -422,7 +423,8 @@ export class Game {
   private fountainDiagnostics={candidateVisits:0,hpPackets:0,manaPackets:0,appliedHealth:0,appliedMana:0,integerBridgeLoss:0};
   private arthurSpin=new BrowserArthurSpin();
   private arthurSpinHurts=new Map<number,{source:number;target:number;sourceLife:string;targetLife:string}>();
-  private arthurSpinDiagnostics={effectRequests:0,hurtRequests:0,hurtPackets:0,ownerLoss:0};
+  private arthurSpinDiagnostics={effectRequests:0,hurtRequests:0,hurtPackets:0,ownerLoss:0,controlEnters:0,controlLeaves:0,clearMoveRequests:0,stopSkillRequests:0};
+  private arthurSpinControls=new WeakMap<Unit,{model:BrowserArthurSpinControl;animationToken:number}>();
   private arthurSpinHost:BrowserArthurSpinHost={
     ownerValid:(id,life)=>{const unit=this.units.find(u=>u.id===id);return !!unit&&!unit.dead&&this.jungleLifeId(unit)===life;},
     playAnimation:id=>{const unit=this.units.find(u=>u.id===id)!;
@@ -1049,6 +1051,11 @@ export class Game {
 
   private flushTargetActionStops(phase:'pre'|'post'){
     for(const unit of this.units){
+      const spinControl=this.arthurSpinControls.get(unit);
+      if(spinControl){
+        if(unit.dead||spinControl.model.ownerLifeId!==this.jungleLifeId(unit))spinControl.model.requestStop();
+        if(spinControl.model.flushStops())this.leaveArthurSpinControl(unit,spinControl.animationToken);
+      }
       const control=this.cinderControls.get(unit);
       if(control){
         const ownerLost=unit.dead||control.ownerLifeId!==this.jungleLifeId(unit);
@@ -1474,7 +1481,7 @@ export class Game {
     if (kind === 'stun') { target.channel = 0; if (target.player) this.recallChannel.cancel(); }
   }
 
-  private isStunned(unit:Unit){return unit.stun>0||!!this.houYiUltimateControls.get(unit)?.size||!!this.arthurUltimateControls.get(unit.id)?.size||!!this.arthurBasicControls.get(unit)?.length||(this.cinderControls.get(unit)?.blocksAbilities()??false);}
+  private isStunned(unit:Unit){return unit.stun>0||!!this.houYiUltimateControls.get(unit)?.size||!!this.arthurUltimateControls.get(unit.id)?.size||!!this.arthurBasicControls.get(unit)?.length||(this.arthurSpinControls.get(unit)?.model.blocksAbilities()??false)||(this.cinderControls.get(unit)?.blocksAbilities()??false);}
   private isSkillSilenced(unit:Unit){return unit.silence>0||this.arthurSilence.skillsForbidden(unit.id);}
 
   private enterCinderControl(source:Unit,target:Unit,fullFrameDeltaMs:number){
@@ -1529,6 +1536,7 @@ export class Game {
 
   private advanceTargetStatusActions(deltaMs:number){
     for(const unit of this.units){
+      this.arthurSpinControls.get(unit)?.model.advance(deltaMs);
       const control=this.cinderControls.get(unit),wasControlled=control?.blocksAbilities();
       control?.advance(deltaMs);
       if(control?.blocksAbilities()&&!wasControlled){unit.channel=0;if(unit.player)this.recallChannel.cancel();}
@@ -1565,6 +1573,7 @@ export class Game {
   }
 
   private moveSpeed(unit: Unit) {
+    if(this.arthurSpinControls.get(unit)?.model.blocksAbilities())return 0;
     if(this.houYiUltimate.movementForbidden(unit.id))return 0;
     if(this.arthurUltimateRoots.some(cast=>cast.source===unit.id&&!cast.root.ended&&cast.root.rootMs>0&&cast.root.rootMs<=950))return 0;
     if (unit.forbidMove > 0||this.angelaRMovementBlocked(unit)||this.arthurBasicCasts.some(cast=>cast.source===unit.id&&cast.action.rootMs>0&&cast.action.rootMs<=500&&!cast.action.unsupported)) return 0;
@@ -2395,7 +2404,7 @@ export class Game {
   }as const;}
 
   private arthurKnockupUntrackedControl(target:Unit){return target.stun>0||target.forbidMove>0||!!this.houYiUltimateControls.get(target)?.size||
-    !!this.arthurBasicControls.get(target)?.length||!!this.cinderControls.get(target)?.blocksAbilities()||this.arthurUltimateInputBlocked(target);}
+    !!this.arthurBasicControls.get(target)?.length||!!this.arthurSpinControls.get(target)?.model.blocksAbilities()||!!this.cinderControls.get(target)?.blocksAbilities()||this.arthurUltimateInputBlocked(target);}
 
   /** Qualified Game physical profile: initialized no-parent/common frame, flat
    * positive ground and all supported counter1 contributions tracked.
@@ -3465,10 +3474,28 @@ export class Game {
     for(const hurt of snapshot.values()){
       const source=this.units.find(u=>u.id===hurt.source),target=this.units.find(u=>u.id===hurt.target);
       if(!source||!target||target.dead||this.jungleLifeId(source)!==hurt.sourceLife||this.jungleLifeId(target)!==hurt.targetLife){this.arthurSpinDiagnostics.ownerLoss++;continue;}
+      const category=this.arthurMarkActor(target.id)?.category;
+      if(category&&target.immune<=0&&arthurSpinControlEligible(category))this.enterArthurSpinControl(target,deltaMs);
       const amount=nativeArthurSpinBaseline(source.skillRanks[1],Math.trunc(source.attack));
       const armor=nativeArmorStage({amount,defense:Math.trunc(target.armor),targetLevel:target.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.physical});
       this.applyDamageAmount(source,target,armor.damage);this.arthurSpinDiagnostics.hurtPackets++;
     }
+  }
+
+  private enterArthurSpinControl(target:Unit,deltaMs:number){
+    const previous=this.arthurSpinControls.get(target);
+    if(previous){previous.model.requestStop();previous.model.flushStops();this.leaveArthurSpinControl(target,previous.animationToken);}
+    // Game lane movement is a per-Actor command, not a retained native move
+    // handle. The restriction blocks the next command; released shots survive.
+    this.arthurSpinDiagnostics.clearMoveRequests++;this.arthurSpinDiagnostics.stopSkillRequests++;
+    target.channel=0;target.basicAnimation=undefined;target.animationName='Hit';target.animationSequence++;
+    this.arthurSpinControls.set(target,{model:new BrowserArthurSpinControl(this.jungleLifeId(target),deltaMs),animationToken:target.animationSequence});
+    this.arthurSpinDiagnostics.controlEnters++;
+  }
+
+  private leaveArthurSpinControl(target:Unit,token:number){
+    if(target.animationSequence===token&&target.animationName==='Hit'){target.animationName='';target.animationSequence++;}
+    this.arthurSpinControls.delete(target);this.arthurSpinDiagnostics.controlLeaves++;
   }
 
   private updateAreas(dt: number,integerDeltaMs=Math.trunc(dt*1000)) {
@@ -3519,6 +3546,7 @@ export class Game {
               // Rule3/max1 pending166200 contexts replace by target, across
               // casters. New non-immediate children wait for a later Action.
               this.arthurSpinHurts.delete(enemy.id);this.arthurSpinHurts.set(enemy.id,{source:source.id,target:enemy.id,sourceLife:this.jungleLifeId(source),targetLife:this.jungleLifeId(enemy)});
+              this.arthurSpinControls.get(enemy)?.model.requestStop();
               this.arthurSpinDiagnostics.hurtRequests++;
               this.arthurMarks.request(166130,source.id,enemy.id,integerDeltaMs);
               continue;
@@ -4013,7 +4041,8 @@ export class Game {
   renderState() {
     return { ...this.sceneState(), recallChannel:this.recallChannel.inspect(),
       arthurSpin:{...this.arthurSpinDiagnostics,casts:this.arthurSpin.inspect(),pendingHurts:this.arthurSpinHurts.size,
-        policy:'ordinary16600-unit-rate;D72-D73false;separate-fixed-Action-snapshots;Game-candidate-order-and-neutral-hurt' as const},
+        controls:this.units.flatMap(unit=>{const control=this.arthurSpinControls.get(unit);return control?[{targetId:unit.id,...control.model.inspect()}]:[];}),
+        policy:'ordinary16600-unit-rate;D72-D73false;separate-fixed-Action-snapshots;conditional-nominal500-control;Game-candidate-order-and-neutral-hurt' as const},
       fountain:{...this.fountainDiagnostics,areas:this.fountainAreas.map(area=>({...area,clock:{...area.clock}})),
         policy:NATIVE_FOUNTAIN_PROFILE.policy},
       recovery:{...this.recovery.inspect(),...this.recoveryDiagnostics,selectedMapId:20011 as const,

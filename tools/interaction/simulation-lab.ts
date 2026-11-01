@@ -11,12 +11,14 @@ const map = document.querySelector<HTMLCanvasElement>('#map')!;
 const ctx = map.getContext('2d')!;
 const scenario = document.querySelector<HTMLSelectElement>('#scenario')!;
 const rank = document.querySelector<HTMLSelectElement>('#rank')!;
+const spinTarget=document.querySelector<HTMLSelectElement>('#spin-target')!;
 let game: Game, randomState = 42, frames = 0, totalCpuMs = 0;
 let scenarioHero: HeroId, scenarioSeed: number;
 let prepared: AngelaS2SlowScenario | HouYiS2SlowScenario | null = null, worldHero = hero.value as HeroId;
 let fountain: FountainScenario | null = null;
 let spin: ArthurSpinScenario | null = null;
 let scenarioKind = 'world', scenarioRank = 1;
+let scenarioSpinTarget:'hero'|'minion'='hero';
 type Command = {frame: number; kind: SlowScenarioCommand | FountainCommand | SpinCommand};
 let commands: Command[] = [];
 function seeded<T>(run: () => T) {
@@ -28,6 +30,7 @@ function reset() {
   const value = Number(seed.value);
   if (!Number.isSafeInteger(value) || value < 0 || value > 0xffffffff) throw Error('Seed must be an integer between 0 and 4294967295');
   scenarioKind = scenario.value; scenarioRank = Number(rank.value);
+  scenarioSpinTarget=spinTarget.value as 'hero'|'minion';
   const combat = scenarioKind === 'angela-s2' || scenarioKind === 'hou-yi-s2' || scenarioKind === 'arthur-s2';
   scenarioHero = combat ? 'arthur' : worldHero;
   hero.value = scenarioHero; hero.disabled = combat;
@@ -35,12 +38,13 @@ function reset() {
   prepared = scenarioKind === 'angela-s2' ? seeded(() => new AngelaS2SlowScenario(scenarioRank))
     : scenarioKind === 'hou-yi-s2' ? seeded(() => new HouYiS2SlowScenario(scenarioRank)) : null;
   fountain = scenarioKind === 'fountain' ? seeded(() => new FountainScenario(scenarioHero)) : null;
-  spin = scenarioKind === 'arthur-s2' ? seeded(() => new ArthurSpinScenario(scenarioRank)) : null;
+  spin = scenarioKind === 'arthur-s2' ? seeded(() => new ArthurSpinScenario(scenarioRank,scenarioSpinTarget)) : null;
   game = prepared?.game ?? fountain?.game ?? spin?.game ?? seeded(() => new Game(scenarioHero));
   document.querySelector<HTMLElement>('#rank-control')!.hidden = !prepared&&!spin;
   document.querySelector<HTMLElement>('#combat-controls')!.hidden = !prepared;
   document.querySelector<HTMLElement>('#fountain-controls')!.hidden = !fountain;
   document.querySelector<HTMLElement>('#spin-controls')!.hidden = !spin;
+  document.querySelector<HTMLElement>('#spin-target-control')!.hidden = !spin;
   if (prepared) {
     const caster = prepared.casterHero === 'angela' ? 'Angela' : 'Hou Yi';
     document.querySelector('#combat-description')!.textContent = `Controlled scene: stationary ${caster} casts S2 at Arthur through the real skill and area path. AI, waves and regeneration are disabled; the target's movement baseline is 3600. Remove the area to isolate slow expiry.`;
@@ -97,7 +101,7 @@ function show(message = '') {
   }
   if(spin){
     const s=spin.report(diagnostics),cast=s.casts[0],clock=(ms:number|null|undefined)=>ms==null?'inactive':`${ms} ms`;
-    document.querySelector('#spin-status')!.textContent=`Target HP ${s.targetHealth}/10000 · root ${clock(cast?.rootMs)} · child ${clock(cast?.childMs)} · ring ${clock(s.effects[0]?.actionMs)} · ${s.pendingHurts} pending hurt · ${s.hurtPackets} damage packets · animation ${s.animation||'ordinary'}`;
+    document.querySelector('#spin-status')!.textContent=`Target HP ${s.targetHealth}/${s.targetMaximumHealth} · root ${clock(cast?.rootMs)} · child ${clock(cast?.childMs)} · ring ${clock(s.effects[0]?.actionMs)} · ${s.pendingHurts} pending hurt · ${s.hurtPackets} damage packets · caster ${s.animation||'ordinary'} · target ${s.targetAnimation||'ordinary'} · control ${s.targetControl?.entered?'active: '+s.targetControl.remainingActionMs+' ms remaining':'inactive'}`;
   }
   ctx.clearRect(0, 0, map.width, map.height);
   const controlled = prepared || fountain || spin;
@@ -125,6 +129,7 @@ function action(run: () => void) { try { run(); } catch (error) { summary.textCo
 document.querySelector('#reset')!.addEventListener('click', () => action(() => { reset(); show(); }));
 scenario.addEventListener('change', () => action(() => { reset(); show(); }));
 rank.addEventListener('change', () => action(() => { reset(); show(); }));
+spinTarget.addEventListener('change',()=>action(()=>{reset();show();}));
 hero.addEventListener('change', () => action(() => { worldHero = hero.value as HeroId; reset(); show(); }));
 for (const id of ['cast-s2', 'remove-pool', 'enter-fountain', 'leave-fountain', 'drain-resources', 'cast-spin', 'move-spin-caster'] as const) document.querySelector('#' + id)!.addEventListener('click', () => action(() => {
   const message = seeded(() => command(id)); if (message === undefined) return;
@@ -135,7 +140,7 @@ for (const [id, count] of [['step', 1], ['second', 16], ['minute', 910]] as cons
 }
 document.querySelector('#replay')!.addEventListener('click', () => action(() => {
   const previous = fingerprint(), count = frames, script = commands.map(command => ({...command}));
-  scenario.value = scenarioKind; rank.value = String(scenarioRank); hero.value = scenarioHero; seed.value = String(scenarioSeed);
+  scenario.value = scenarioKind; rank.value = String(scenarioRank); spinTarget.value=scenarioSpinTarget;hero.value = scenarioHero; seed.value = String(scenarioSeed);
   reset(); advance(count, script); commands = script;
   show(fingerprint() === previous ? 'Replay matched' : 'Replay mismatch');
 }));
