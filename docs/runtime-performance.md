@@ -4,6 +4,7 @@ The project targets touch play in a landscape phone viewport. It is currently a 
 
 ## Changes
 
+- Hero selection loads only its own UI/data. `match-runtime.ts` defers simulation, equipment and match controls until confirmation; Three's Pages URL setup also runs in the lazy path. An immediate loading screen can return to heroes before that import completes, and a generation guard rejects late completion. Native 3D inspection routes initialize the same URL setup explicitly.
 - `Game.sceneState()` contains the scene data consumed by rendering and aiming. `renderState()` remains the explicit full diagnostic view, including query histories and source-policy reports.
 - Normal rendering no longer writes over 100 native diagnostic DOM attributes per frame. `?diagnostics` retains those receipts for inspection.
 - Repeated map instances share one mesh download per scene load, including concurrent requests. Each instance still parses its own geometry and retains its own transforms/materials.
@@ -13,6 +14,10 @@ The project targets touch play in a landscape phone viewport. It is currently a 
 - The dev-only simulation lab provides touch-sized step/run/reset/replay controls. No renderer or native art downloads are required.
 
 ## Local measurements
+
+The production hero-selection startup now downloads15,358 bytes of JavaScript response bodies, compared with412,375 bytes before the lazy boundary:96.28% less. Decoded JavaScript falls from2,060,376 to48,061 bytes. These are browser Resource Timing receipts from the local Pages preview, including bootstrap, main and their startup dependencies; they exclude CSS, fonts and hero artwork. Match code still downloads after confirmation. Single navigation times are retained in the receipt but do not establish a repeatable startup latency or physical-phone improvement.
+
+All2,833 tests, the Pages build and237-mesh verifier passed at this checkpoint. Two focused boundary/Pages-loader regressions took0.23 seconds. A held production runtime download showed the preparing screen; cancellation returned to heroes, and completed runtime delivery left zero canvases and zero native scene requests. A fresh Angela confirmation then loaded the native battlefield and advanced218 paired logical/Actor frames. Equipment, restart and quit worked at actual844×390 with no horizontal overflow or captured warning/error. Receipts and screenshots are `artifacts/performance/startup-lazy-browser.json`, `startup-lazy-selection.png` and `startup-lazy-match.png`. Raw interception was cleared after the cancellation check. The full-suite run also exposed an older intermittent AI fixture using invalid infinite cooldowns; it now supplies valid finite blocked cooldowns.
 
 On the development Mac, the initial 120-second scenarios ran in approximately 1–1.4 seconds. The seeded Angela scenario with 79 actors measured 116 microseconds per full diagnostic projection before the change, and 89 microseconds per scene-only projection afterwards: about 24% less projection CPU time. This is a small part of the frame budget; it is not a claim of a 24% overall frame-rate improvement. Simulation time remained within measurement noise.
 

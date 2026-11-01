@@ -47,7 +47,7 @@ test('browser walking faces its actual source-metric displacement', () => {
 test('provisional ranged retreat increases distance inside its source-metric close range', () => {
   const game=isolate('hou-yi'),origin=game.movementRawPosition(game.player.pos),target=enemy(game,sourceToSimulation({x:(origin.x+3000)/1000,z:origin.z/1000}));
   game.player.player=false; // This fixture exercises bot strategy, not joystick navigation.
-  game.player.attackTimer=Infinity;game.player.cooldowns=[Infinity,Infinity,Infinity];
+  game.player.attackTimer=Infinity;game.player.cooldowns=[10000,10000,10000];
   const before=Math.hypot(game.player.pos.x-target.pos.x,game.player.pos.y-target.pos.y);
   game.updateBot(game.player,1/30,33);
   const after=Math.hypot(game.player.pos.x-target.pos.x,game.player.pos.y-target.pos.y);

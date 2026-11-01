@@ -1,16 +1,8 @@
 import './style.css';
-import { Game } from './game';
+import type { Game } from './game';
 import { getHero, HEROES, type HeroId } from './heroes';
 import type { InputState, Point } from './types';
 import type { NativeBattlefield } from './native-battlefield';
-import { getEquipment } from './items';
-import { mountNativeEquipmentShop } from './native-equipment-shop';
-import { layoutNativeHud } from './native-hud';
-import { mountNativeJoystick } from './native-joystick-control';
-import { PracticeKillQueue } from './native-kill-queue';
-import { mountNativeKillBanner } from './native-kill-banner';
-import {browserAngelaS1ActiveTouchAxes} from './browser-angela-touch-input';
-import {BrowserNativeFrameClock} from './browser-native-frame-clock';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 let selectedHero: HeroId = 'arthur';
@@ -110,12 +102,25 @@ function gameTemplate(heroId: HeroId) {
   </main>`;
 }
 
-function startMatch(heroId: HeroId) {
+async function startMatch(heroId: HeroId) {
   if (animationFrame) cancelAnimationFrame(animationFrame);
   matchEvents?.abort(); nativeBattlefield?.dispose(); nativeBattlefield = null; matchEvents = new AbortController();
   const signal = matchEvents.signal;
   const generation = ++matchGeneration;
   selectedHero = heroId;
+  game = null;
+  app.innerHTML = '<main class="game-shell"><div class="battlefield-loading"><div><p role="status">Preparing match…</p><button class="secondary-small">Back to heroes</button></div></div></main>';
+  app.querySelector('button')!.addEventListener('click', () => {if(generation===matchGeneration)showLanding();}, {signal});
+  let runtime: typeof import('./match-runtime');
+  try {runtime = await import('./match-runtime');}
+  catch (error) {
+    if (generation !== matchGeneration) return;
+    console.error('Match runtime could not load', error);
+    app.querySelector('[role="status"]')!.textContent = 'Could not prepare the match. Check your connection and return to heroes to try again.';
+    return;
+  }
+  if (generation !== matchGeneration) return;
+  const {Game,getEquipment,mountNativeEquipmentShop,layoutNativeHud,mountNativeJoystick,PracticeKillQueue,mountNativeKillBanner,browserAngelaS1ActiveTouchAxes,BrowserNativeFrameClock} = runtime;
   app.innerHTML = gameTemplate(heroId);
   game = new Game(heroId);
   const jungleTemplateKeys=game.nativeJungleTemplateKeys;
@@ -432,6 +437,8 @@ function startMatch(heroId: HeroId) {
 }
 
 const nativeInspection = new URLSearchParams(location.search).get('inspectNative');
+if (nativeInspection || ['inspectBeam','inspectProjectile','inspectBody'].some(key=>new URLSearchParams(location.search).has(key)))
+  await import('./native-loading-manager');
 if (new URLSearchParams(location.search).has('inspectBeam')) {
   void import('./native-angela-s3-viewer').then(({mountNativeAngelaS3Viewer})=>mountNativeAngelaS3Viewer(app)).catch((error:unknown)=>{console.error(error);app.textContent='Native ultimate preview could not load; inspect browser diagnostics.';});
 } else if (new URLSearchParams(location.search).has('inspectProjectile')) {

@@ -1,10 +1,8 @@
-import {DefaultLoadingManager} from 'three';
 import {deploymentAssetUrl,normalizeDeploymentBase,relocateDeploymentReferences,relocateDeploymentMarkup} from './deployment-urls';
 
 const base=normalizeDeploymentBase(import.meta.env.BASE_URL);
 if(base!=='/'){
   const origin=location.origin,resolve=(url:string)=>deploymentAssetUrl(url,base,origin);
-  DefaultLoadingManager.setURLModifier(resolve);
   const html=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
   if(html?.set)Object.defineProperty(Element.prototype,'innerHTML',{...html,set(value:string){html.set!.call(this,relocateDeploymentMarkup(value,base));}});
   const nativeFetch=globalThis.fetch.bind(globalThis);

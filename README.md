@@ -25,6 +25,8 @@ With the dev server running, open [the simulation lab](http://127.0.0.1:5173/too
 
 Normal play uses a scene-only projection and a 10Hz HUD. Add `?diagnostics` to the game URL to enable the full native inspection report and DOM receipts. Historical source seals authenticate the archived revision in `test-fixtures/runtime-history/`; current gameplay has behavioral regression tests. The complete `npm test` and production build remain release checks. See [the performance audit](docs/runtime-performance.md) for measurements and remaining work.
 
+Match simulation, equipment and Three.js load after hero confirmation. Production hero-selection JavaScript is15.4KB compressed locally, down from412.4KB; hero artwork/fonts are separate. A preparing screen supports returning to heroes while code loads, and late completion cannot launch an abandoned match.
+
 Dev, build and full-test commands automatically prepare lossless compressed map/structure meshes. Unchanged preparation takes about 70 ms locally; generated transport files are ignored by Git. The original recovered assets remain unchanged. Use `npm run assets:mesh` to prepare them explicitly or `node scripts/pack-native-meshes.mjs --check` to verify the cache.
 
 The loading screen includes **Back to heroes** for touch cancellation. Leaving aborts scene/config/mesh loading and stops queued map work; pause menus also remain usable above the loading curtain. [Cancellation checks](docs/runtime-performance.md#cancelled-match-loading) cover resource cleanup, restart and a fresh successful match.
