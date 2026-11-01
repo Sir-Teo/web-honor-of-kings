@@ -20,6 +20,7 @@ import {BrowserHeroCooldowns} from './browser-hero-cooldowns';
 import {BrowserAngelaRCooldownLifecycle,type BrowserAngelaRCooldownHost} from './browser-angela-r-cooldown-lifecycle';
 import {NATIVE_ANGELA_R_LIFECYCLE_PROFILE as ANGELA_R} from './native-angela-r-lifecycle-profile';
 import {BrowserAngelaSelfEffect} from './browser-angela-self-effect';
+import {BrowserAngelaBeamQuery} from './browser-angela-beam-query';
 import {BROWSER_SKILL_CDR_PROFILE} from './browser-skill-cdr-profile';
 import {nativeArthurU1DefaultCdStartRequestPrepared} from './native-arthur-u1-cd-trigger';
 import {nativeArthurSharedFreshActionRegistrationPrepared,nativeArthurOrdinaryBuffStartupPrepared} from './native-arthur-cross-family-order';
@@ -257,6 +258,7 @@ interface Unit {
   animationSequence: number; animationName: string; basicAnimation?:BrowserBasicAnimation;
   nativeTemplate?: string; nativeUnitKey?: string; nativeJungleKey?: NativeConfiguredJungleKey; nativeJungleSpawnId?:string; nativeJungleCampId?:string; nativeJungleAggressorId?:number; nativeConfigId?: number; nativeStructureId?: string; nativeElevation?: number; nativeDeathSeconds: number; corpseRemaining: number;
   burns: Record<number, NativeAngelaMark>;
+  auxiliaryBurns: Record<number, NativeAngelaMark>;
 }
 
 type PracticeConfiguredSphere = {typeRaw:number;centerRaw:readonly number[];browserRadiusRaw:number};
@@ -317,7 +319,8 @@ interface Area {
   damageType?: NativeSkillDamageType;
   color: string;
   kind: 'spin' | 'cinder' | 'beam' | 'afterglow' | 'impact';
-  angle?: number; length?: number; beamStarted?: boolean;
+  angle?: number; length?: number;
+  nativeBeam?:{query:BrowserAngelaBeamQuery;ownerLifeId:string};
   nativePool?:{relativeMs:number;firstFrameDeltaMs?:number;motion:NativeS2PoolMotionState;query:NativeS2QueryClock;ended:boolean;centerYRaw:number;radiusWorld:2.2;history:Map<number,{acceptedCount:number;lastAcceptedRelativeMs?:number}>};
   nativeSpin?:{effect:NativeArthurSpinEffectState;radiusWorld:3.5;history:Map<number,{acceptedCount:number;lastAcceptedRelativeMs?:number}>};
   nativeAfterglow?:BrowserHouYiS2Action;
@@ -394,6 +397,8 @@ export class Game {
     unknownFieldCandidates:0,deferredStopRequests:0,physicalFlightUnavailable:0,flightInstalls:0,flightLeaves:0,flightLandings:0,unsupportedFlightSteps:0};
   private angelaCinderCasts:{source:number;rootMs:number;target:Point;direction:NativeRawPoint;damage:number;damageType:NativeSkillDamageType}[]=[];
   private angelaRepeats = createNativeAngelaRepeatState();
+  private angelaAuxiliaryChildren:{source:number;target:number;sourceLifeId:string;targetLifeId:string;requestedMs:number;entered:boolean}[]=[];
+  private angelaBeamDiagnostics={damageQueries:0,auxiliaryQueries:0,damageDispatches:0,auxiliaryRequests:0,auxiliaryEntries:0,auxiliaryLeaves:0,auxiliaryOwnerLoss:0};
   private cinderControls=new WeakMap<Unit,{elapsedMs:number}[]>();
   private afterglowCasts:{source:number;rootMs:number;targetRaw:NativeRawPoint}[]=[];
   private afterglowSlows=new WeakMap<Unit,{percent64:number;contexts:{combineId:169290|169291;elapsedMs:number;appliedAmount114:number}[]}>();
@@ -504,7 +509,7 @@ export class Game {
       dead: false, name: kind, pathIndex: 1, level: 1, xp: 0, xpNext: 0, cooldowns: [0, 0, 0],
       respawn: 0, shield: 0, slow: 0, root: 0, ranged: false,
       gold: 300, inventory: [], inventoryInstances: [], bootMovementEffects: [], bootFlatMovementRaw: 0, nextBootEffectSequence: 0, armor: 0, magicArmor: 0, power: 0, haste: 0, itemMoveSpeedBasisRaw: 0, itemAttackSpeedRaw: 0, kills: 0, deaths: 0,
-      skillRanks: [1, 0, 0], skillPoints: 0, towerOrder: 0, spawn: { ...pos }, heading: team === 'blue' ? -Math.PI / 4 : Math.PI * 0.75, forbidMove: 0, silence: 0, stun: 0, immune: 0, channel: 0, charge: 0, volley: 0, attackStacks: 0, stackTime: 0, flameStacks: 0, flameTime: 0, animationSequence: 0, animationName: '', nativeDeathSeconds: 0, corpseRemaining: 0, burns: {}, ...options,
+      skillRanks: [1, 0, 0], skillPoints: 0, towerOrder: 0, spawn: { ...pos }, heading: team === 'blue' ? -Math.PI / 4 : Math.PI * 0.75, forbidMove: 0, silence: 0, stun: 0, immune: 0, channel: 0, charge: 0, volley: 0, attackStacks: 0, stackTime: 0, flameStacks: 0, flameTime: 0, animationSequence: 0, animationName: '', nativeDeathSeconds: 0, corpseRemaining: 0, burns: {}, auxiliaryBurns: {}, ...options,
     };
     if(unit.kind==='hero'&&unit.heroId)unit.xpNext=nativeHeroXpThreshold(getHero(unit.heroId).officialId as NativeHeroXpId,unit.level);
     if(unit.heroId||this.structureSourceConfig(unit)){this.basicCooldowns.set(unit,nativeInitialBasicCooldownState(true,true));unit.attackTimer=options.attackTimer??0;}
@@ -3047,7 +3052,7 @@ export class Game {
       const lifecycle=this.angelaRLifecycle(unit);if(!lifecycle.accept(this.jungleLifeId(unit)))return false;
       this.angelaRDiagnostics.accepted++;
       unit.channel=1;unit.heading=angle;
-      this.areas.push({ pos: { ...unit.pos }, radius: UNC.beamWidth, team: unit.team as Team, source: unit.id, delay: NATIVE_BEAM_TIMING.startSeconds, duration: NATIVE_BEAM_TIMING.endSeconds, tick: 0, beamStarted: false, damage: damage * .22, damageType, color, kind: 'beam', angle, length: 620 });
+      this.areas.push({ pos: { ...unit.pos }, radius: UNC.beamWidth, team: unit.team as Team, source: unit.id, delay: NATIVE_BEAM_TIMING.startSeconds, duration: NATIVE_BEAM_TIMING.endSeconds, tick: 0, damage: damage * .22, damageType, color, kind: 'beam', angle, length: 620, nativeBeam:{query:new BrowserAngelaBeamQuery(),ownerLifeId:this.jungleLifeId(unit)} });
     } else if (kind === 'arrow-volley') this.enterHouYiVolley(unit);
     else if (kind === 'afterglow') this.afterglowCasts.push({source:unit.id,rootMs:0,targetRaw:this.movementRawPosition(this.preparedAfterglowTarget(unit,target))});
     else if (kind === 'burning-sun-arrow') {
@@ -3337,8 +3342,12 @@ export class Game {
   }
 
   private updateAreas(dt: number,integerDeltaMs=Math.trunc(dt*1000)) {
+    // Fixed old-child snapshot before this pass's beam producers. D73=false:
+    // a new142101 child cannot enter synchronously at query acceptance.
+    this.advanceAngelaAuxiliaryActions(integerDeltaMs);
     const newAfterglowChildren=this.releaseAfterglowCasts(integerDeltaMs);
     for (const area of this.areas) {
+      if(area.nativeBeam){this.updateAngelaBeam(area,dt);continue;}
       if(area.nativeAfterglow){if(!newAfterglowChildren.has(area.nativeAfterglow))this.updateAfterglowArea(area,integerDeltaMs);continue;}
       const pool=area.nativePool,spin=area.nativeSpin;
       let spinQuery=false,spinRelativeMs=0;
@@ -3348,16 +3357,7 @@ export class Game {
         pool.motion=advanceNativeS2PoolMotion(pool.motion,pool.relativeMs,BROWSER_ANGELA_S2_POOL).state;
         const display=nativeDisplayLocalPoint(pool.motion.position);area.pos=sourceToSimulation(display);pool.centerYRaw=pool.motion.position.y;
       }
-      const remaining = area.duration - dt;
-      // AGE's one-event runner admits currentTime == end, but leaves before
-      // updating when currentTime > end. A crossing frame adds no final hit.
-      if (area.kind === 'beam' && remaining < -1e-9) { area.duration = 0; continue; }
-      area.delay -= dt;
-      if (area.kind !== 'beam') area.tick -= dt;
-      else if (area.delay <= 1e-9) {
-        if (!area.beamStarted) { area.beamStarted = true; area.tick = 0; }
-        else area.tick -= dt;
-      }
+      area.delay -= dt;area.tick -= dt;
       const source = this.units.find((unit) => unit.id === area.source);
       if (!source || source.dead) { area.duration = 0;if(pool)pool.ended=true;if(spin)spin.effect.ended=true;continue; }
       if (area.kind === 'spin') area.pos = { ...source.pos };
@@ -3368,22 +3368,10 @@ export class Game {
         const step=advanceNativeArthurSpinEffect(spin.effect,spin.effect.requestedActionMs+integerDeltaMs,true,true);
         spin.effect=step.state;spinQuery=step.workerInvoked;spinRelativeMs=step.queryRelativeMs??5000;
       }
-      if (area.kind === 'beam') {
-        if (this.isStunned(source) || (source.channel <= 0 && remaining > 1e-9)) { area.duration = 0; continue; }
-        area.pos = { ...source.pos };
-        if (source.player && (this.input.pointerWorld.x || this.input.pointerWorld.y)) {
-          const desired = Math.atan2(this.input.pointerWorld.y - source.pos.y, this.input.pointerWorld.x - source.pos.x);
-          const delta = Math.atan2(Math.sin(desired - area.angle!), Math.cos(desired - area.angle!));
-          area.angle! += clamp(delta, -dt, dt); source.heading = area.angle!;
-        }
-      }
       let poolQuery=false;
       if(pool){const query=advanceNativeS2QueryClock(pool.query,'pool',pool.relativeMs,true);pool.query=query.state;poolQuery=query.workerInvoked;}
       if (area.delay <= 1e-9 && (spin?spinQuery:pool?poolQuery:area.tick <= 1e-9)) {
-        // Native first-eligible beam update checks immediately; later updates
-        // retain interval overshoot and perform at most one check per update.
-        if (area.kind === 'beam') area.tick += NATIVE_BEAM_TIMING.intervalSeconds;
-        else area.tick = area.kind === 'cinder' ? UNC.poolTick : 999;
+        area.tick = area.kind === 'cinder' ? UNC.poolTick : 999;
         let spinCandidates=0;
         for (const enemy of this.enemiesOf(source)) {
           if((pool||spin)&&(enemy.kind==='tower'||enemy.kind==='base'))continue;
@@ -3406,13 +3394,6 @@ export class Game {
                 triggerShapeFlags:0,targetShapeFlags:0,alreadyUpdatedGeometry:true,initializedCommonFrame:true}).intersects;
             }
           }
-          if (area.kind === 'beam') {
-            const dx = enemy.pos.x - area.pos.x, dy = enemy.pos.y - area.pos.y;
-            const along = dx * Math.cos(area.angle!) + dy * Math.sin(area.angle!);
-            const perpendicular = Math.abs(-dx * Math.sin(area.angle!) + dy * Math.cos(area.angle!));
-            hit = this.angelaBeamOverlaps(area,source,enemy) ??
-              (along >= 0 && along <= (area.length ?? 620) && perpendicular < area.radius + enemy.radius);
-          }
           if (hit && area.damage > 0) {
             if(spin){
               // Explicit browser candidate order/budget. The shared166130
@@ -3433,7 +3414,7 @@ export class Game {
               pool.history.set(enemy.id,{acceptedCount:history.acceptedCount+1,lastAcceptedRelativeMs:pool.relativeMs});
             }
             this.dealDamage(source, enemy, area.damage, true, area.damageType,
-              source.heroId==='angela' ? area.kind==='cinder'?14220:area.kind==='beam'?14230:undefined : undefined);
+              source.heroId==='angela' ? area.kind==='cinder'?14220:undefined : undefined);
             if (area.kind === 'afterglow' || area.kind === 'cinder') this.applyControl(enemy, 'slow', UNC.slow);
           }
         }
@@ -3441,7 +3422,64 @@ export class Game {
       }
       area.duration = spin?Math.max(0,(5000-spin.effect.requestedActionMs)/1000):pool?(3000-pool.relativeMs)/1000:area.duration-dt;
     }
-    this.areas = this.areas.filter((area) => area.nativeAfterglow?!area.nativeAfterglow.ended:area.nativeSpin?!area.nativeSpin.effect.ended:area.nativePool?!area.nativePool.ended:area.duration > 0);
+    this.areas = this.areas.filter((area) => area.nativeBeam?!area.nativeBeam.query.inspect().ended:area.nativeAfterglow?!area.nativeAfterglow.ended:area.nativeSpin?!area.nativeSpin.effect.ended:area.nativePool?!area.nativePool.ended:area.duration > 0);
+  }
+
+  private advanceAngelaAuxiliaryActions(deltaMs:number){
+    this.angelaAuxiliaryChildren=this.angelaAuxiliaryChildren.filter(child=>{
+      const source=this.units.find(u=>u.id===child.source),target=this.units.find(u=>u.id===child.target);
+      // Explicit Game owner-loss policy, separate from raw-ID query histories.
+      if(!source||!target||source.dead||target.dead||this.jungleLifeId(source)!==child.sourceLifeId||this.jungleLifeId(target)!==child.targetLifeId){
+        this.angelaBeamDiagnostics.auxiliaryOwnerLoss++;return false;
+      }
+      child.requestedMs+=deltaMs;
+      if(!child.entered&&child.requestedMs>0){
+        child.entered=true;target.auxiliaryBurns[source.id]=addNativeAngelaMark(target.auxiliaryBurns[source.id]);
+        this.angelaBeamDiagnostics.auxiliaryEntries++;
+      }
+      // Raw row duration0 preserves authored3000. A fresh whole skip still
+      // enters then leaves; Leave does not remove the actor-owned14201 mark.
+      if(child.requestedMs>3000){this.angelaBeamDiagnostics.auxiliaryLeaves++;return false;}
+      return true;
+    });
+  }
+
+  private updateAngelaBeam(area:Area,dt:number){
+    const beam=area.nativeBeam!,source=this.units.find(u=>u.id===area.source),root=source&&this.angelaR.get(source)?.inspect().root;
+    if(beam.query.inspect().ended||!source||source.dead||beam.ownerLifeId!==this.jungleLifeId(source)||!root||root.stopped||this.isStunned(source)){
+      beam.query.stop();area.duration=0;return;
+    }
+    area.pos={...source.pos};
+    // Existing browser steering calibration is retained. Native conversion and
+    // integer trig remain unresolved; source45 is not assumed degrees/second.
+    if(source.player&&(this.input.pointerWorld.x||this.input.pointerWorld.y)){
+      const desired=Math.atan2(this.input.pointerWorld.y-source.pos.y,this.input.pointerWorld.x-source.pos.x);
+      const delta=Math.atan2(Math.sin(desired-area.angle!),Math.cos(desired-area.angle!));
+      area.angle!+=clamp(delta,-dt,dt);source.heading=area.angle!;
+    }
+    const queries=beam.query.advance(root.currentMs);
+    area.delay=Math.max(0,(300-root.currentMs)/1000);area.duration=Math.max(0,(3300-root.currentMs)/1000);
+    // Current Game candidate enumeration, successful ordinary dispatch and
+    // per-component order are explicit policies. No candidate32 truncation.
+    for(const track of queries){
+      this.angelaBeamDiagnostics[track===28?'damageQueries':'auxiliaryQueries']++;
+      for(const target of this.enemiesOf(source)){
+        if(target.kind==='tower'||target.kind==='base'||track===29&&target.kind==='monster')continue;
+        const dx=target.pos.x-area.pos.x,dy=target.pos.y-area.pos.y;
+        const along=dx*Math.cos(area.angle!)+dy*Math.sin(area.angle!);
+        const perpendicular=Math.abs(-dx*Math.sin(area.angle!)+dy*Math.cos(area.angle!));
+        const hit=this.angelaBeamOverlaps(area,source,target)??(along>=0&&along<=(area.length??620)&&perpendicular<area.radius+target.radius);
+        if(!hit||!beam.query.acceptCandidate(track,target.id))continue;
+        if(track===28){
+          this.angelaBeamDiagnostics.damageDispatches++;
+          this.dealDamage(source,target,area.damage,true,area.damageType,14230);
+        }else{
+          this.angelaBeamDiagnostics.auxiliaryRequests++;
+          this.angelaAuxiliaryChildren.push({source:source.id,target:target.id,sourceLifeId:this.jungleLifeId(source),targetLifeId:this.jungleLifeId(target),requestedMs:0,entered:false});
+        }
+      }
+    }
+    if(queries.length)for(let i=0;i<8;i++)this.spawnParticle(area.pos,area.color,area.radius);
   }
 
   private preparedAfterglowTarget(source:Unit,target:Point):Point{
@@ -3697,6 +3735,7 @@ export class Game {
       // Existing practice timer-before-impact phase; native relative phase is
       // not bound. Source expiry zeros layers and retains the mark object.
       for (const [id, burn] of Object.entries(unit.burns)) unit.burns[Number(id)]=advanceNativeAngelaMark(burn,waveDelta);
+      for (const [id, mark] of Object.entries(unit.auxiliaryBurns)) unit.auxiliaryBurns[Number(id)]=advanceNativeAngelaMark(mark,waveDelta);
 
       this.advanceHeroCooldownActor(unit,waveDelta);
       const angelaR=this.angelaR.get(unit);if(angelaR)angelaR.advanceActors(waveDelta,this.angelaRHost(unit,angelaR));
@@ -3711,7 +3750,7 @@ export class Game {
             this.resetArthurUltimateGeneration(unit);
             this.resetHouYiUltimateGeneration(unit);
             this.angelaR.delete(unit);this.clearAngelaRSelfEffect(unit);
-            unit.dead = false; unit.nativeElevation=0; unit.hp = unit.maxHp; unit.mana = unit.maxMana; unit.channel = 0; unit.forbidMove = 0; unit.immune = 0; unit.shield = 0; unit.stun = 0; unit.silence = 0; unit.charge = 0; unit.volley = 0; unit.attackStacks = 0; unit.flameStacks = 0; unit.burns = {}; this.cinderControls.delete(unit); this.afterglowSlows.delete(unit); this.basicReplacements.delete(unit); this.arthurChargeReplacements.delete(unit); this.arthurSelf.get(unit)?.reset(); this.arthurSelf.delete(unit); this.arthurBasicControls.delete(unit); this.arthurChargedRoots=this.arthurChargedRoots.filter(cast=>cast.source!==unit.id); this.arthurChargedPrimary.removeTarget(unit.id); this.arthurChargedPrimary.removeSource(unit.id); this.arthurSilence.removeTarget(unit.id); this.arthurSilence.removeSource(unit.id); this.arthurPendingRootCommands=this.arthurPendingRootCommands.filter(request=>request.target!==unit.id&&request.source!==unit.id); this.arthurMarks.removeTarget(unit.id); this.arthurBasicCasts=this.arthurBasicCasts.filter(c=>c.source!==unit.id); this.arthurBasicHurts=this.arthurBasicHurts.filter(h=>h.target!==unit.id); this.houYiPassives.delete(unit); this.houYiVolleys.delete(unit); unit.animationName = ''; unit.animationSequence++; unit.pos = { ...unit.spawn }; unit.pathIndex = 1;
+            unit.dead = false; unit.nativeElevation=0; unit.hp = unit.maxHp; unit.mana = unit.maxMana; unit.channel = 0; unit.forbidMove = 0; unit.immune = 0; unit.shield = 0; unit.stun = 0; unit.silence = 0; unit.charge = 0; unit.volley = 0; unit.attackStacks = 0; unit.flameStacks = 0; unit.burns = {}; unit.auxiliaryBurns = {}; this.cinderControls.delete(unit); this.afterglowSlows.delete(unit); this.basicReplacements.delete(unit); this.arthurChargeReplacements.delete(unit); this.arthurSelf.get(unit)?.reset(); this.arthurSelf.delete(unit); this.arthurBasicControls.delete(unit); this.arthurChargedRoots=this.arthurChargedRoots.filter(cast=>cast.source!==unit.id); this.arthurChargedPrimary.removeTarget(unit.id); this.arthurChargedPrimary.removeSource(unit.id); this.arthurSilence.removeTarget(unit.id); this.arthurSilence.removeSource(unit.id); this.arthurPendingRootCommands=this.arthurPendingRootCommands.filter(request=>request.target!==unit.id&&request.source!==unit.id); this.arthurMarks.removeTarget(unit.id); this.arthurBasicCasts=this.arthurBasicCasts.filter(c=>c.source!==unit.id); this.arthurBasicHurts=this.arthurBasicHurts.filter(h=>h.target!==unit.id); this.houYiPassives.delete(unit); this.houYiVolleys.delete(unit); unit.animationName = ''; unit.animationSequence++; unit.pos = { ...unit.spawn }; unit.pathIndex = 1;
             if (unit.player) {unit.nativeElevation=0;this.playerNavigation.reset();this.announcement = { text: 'BACK IN THE FIGHT', subtext: 'Your legend continues', life: 2 };}
           }
         }
@@ -3783,6 +3822,10 @@ export class Game {
       heroCooldowns:{player:this.heroCooldowns.get(this.player)?.inspect(),equipmentProperty19:{...this.equipmentCooldownDiagnostics,latest:this.equipmentCooldownDiagnostics.latest.map(r=>({...r,cachesMs:[...r.cachesMs]}))},
         policy:'six-QE-first-positive-Action;integer-Actor;neutral-CD-flags-rate;AngelaR-source-root-and-replacement' as const},
       angelaR:{player:this.angelaR.get(this.player)?.inspect(),selfEffect:this.angelaRSelfEffects.get(this.player)?.inspect()??null,...this.angelaRDiagnostics,
+        beam:{...this.angelaBeamDiagnostics,children:this.angelaAuxiliaryChildren.map(c=>({...c})),
+          queries:this.areas.filter(a=>a.nativeBeam).map(a=>({source:a.source,...a.nativeBeam!.query.inspect()})),
+          marks:this.units.filter(u=>Object.keys(u.auxiliaryBurns).length).map(u=>({target:u.id,marks:Object.entries(u.auxiliaryBurns).map(([source,mark])=>({source:Number(source),...mark}))})),
+          policy:'root-integer-tracks28-29;raw-ID-history;unbounded-candidates;D73false-next-area-pass;own-Actor14201-clock' as const},
         inputPolicy:'browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay' as const,
         selfEffectPolicy:'first-positive-selfHit5-before-ChangeSkill14;one-full-frame-child-start;rank-AP-neutral-baseline;own-kind3-admission;queued-depletion-pre-post-drains' as const},
       frame:{logicFrames:this.nativeLogicFrames,actorFrames:this.nativeActorFrames,lastDeltaMs:this.nativeLastDeltaMs,pendingActorMs:this.nativePendingActorMs},

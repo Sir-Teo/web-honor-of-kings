@@ -32,6 +32,8 @@ Tests use compressed, hash-verified original inputs in `test-fixtures/native-ref
 
 ## Current implementation
 
+Angela R now uses separate integer root-time beam query tracks and raw actor-ID histories. Its auxiliary142101 children enter on a later Action pass, add independent14201 marks without damage, and retain a separate Actor expiry clock. [Beam integration](docs/native-angela-beam-gameplay.md) records the selected phase/owner-loss policies and remaining native scheduling, movement and presentation gaps.
+
 Recovery now uses configured PVP16 skill90003: its first positive root tick starts a60-second cooldown and queues a separate five-second periodic effect. The selected66ms Game schedule delivers five106HP/32mana requests; Arthur's NoEnergy class receives HP only. Source damage clearing interrupts it before shield/HP processing for hero/structure hits while lane-minion and jungle hits preserve it. [Recovery validation](docs/native-browser-recovery-validation.json) records2,413 passing tests, both builds, rendered packet/interruption checks and the normal HUD countdown. Active native slot observation, full receiver/controller hooks and effect/audio parity remain unfinished.
 
 Recall now uses Map20011's source7000ms Action channel and a matching HUD bar. The conditional speed-up is inactive for that configured map; normal66ms steps return at7.062s. Pause freezes the channel, and accepted shielded hits still cancel it. [Recall validation](docs/native-browser-recall-validation.json) records2,434 passing tests, both builds, rendered timing/interruption receipts and the normal HUD. Native destination selection, trailing slot lifecycle, complete command/abort handling and effect/audio parity remain unfinished.

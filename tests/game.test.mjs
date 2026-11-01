@@ -4,6 +4,7 @@ import { build } from 'esbuild';
 
 const result = await build({ stdin: { contents: "export { Game } from './src/game'; export { sourceToSimulation, simulationToSource } from './src/native-layout';", resolveDir: process.cwd() }, bundle: true, write: false, format: 'esm', platform: 'node', target: 'es2022' });
 const { Game, sourceToSimulation, simulationToSource } = await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text + '\n//# sourceURL=virtual:game-test-bundle\n').toString('base64')}`);
+const beamStep = (game, ms) => { game.updateProjectiles(ms/1000,ms); game.updateAreas(ms/1000,ms); };
 const step = (game, seconds) => { for (let i = 0; i < Math.ceil(seconds * 30); i++) game.update(1 / 30); };
 const isolate = (hero = 'hou-yi') => {
   const game = new Game(hero);
@@ -155,7 +156,7 @@ test('Angela selected S2/S3 hurt stages exclude organs without conflating upstre
     const game=isolate('angela'),organ=game.createUnit(kind,'red',{x:1100,y:800},{hp:10000,maxHp:10000,radius:25});
     game.player.skillRanks[1]=1;game.skillEffect(game.player,'chaos-cinder',organ.pos,100);for(let i=0;i<60;i++)game.updateProjectiles(.02);game.updateAreas(.01);
     assert.equal(organ.hp,10000);assert.deepEqual(organ.burns,{});assert.ok(game.areas.some(area=>area.kind==='cinder'),'ignored organ does not stop source flight; travel completion creates the pool');
-    game.areas=[];game.player.skillRanks[2]=1;game.skillEffect(game.player,'blazing-brilliance',organ.pos,100);game.updateAreas(.3);
+    game.areas=[];game.player.skillRanks[2]=1;game.skillEffect(game.player,'blazing-brilliance',organ.pos,100);beamStep(game,300);
     assert.equal(organ.hp,10000);assert.deepEqual(organ.burns,{});
   }
 });
@@ -318,7 +319,7 @@ test('Angela beam channels, grants shield and crowd-control immunity, and deals 
   game.player.skillRanks[2]=1;game.skillEffect(game.player, 'blazing-brilliance', target.pos, 100); assert.ok(game.player.channel > 0); assert.equal(game.player.shield,0); game.updateProjectiles(.001,1); assert.ok(game.player.shield > 0);
   game.applyControl(game.player, 'stun', 2); assert.equal(game.player.stun, 0);
   const start = { ...game.player.pos }; game.setInput({ move: { x: 1, y: 0 }, aim: { x: 1, y: 0 }, pointerWorld: { x: 0, y: 0 }, attack: false }); game.updatePlayer(.2); assert.deepEqual(game.player.pos, start);
-  game.updateAreas(.01); const firstHit = target.hp; game.updateAreas(.3); assert.ok(target.hp < firstHit); assert.equal(offAxis.hp, 1000);
+  beamStep(game,10); const firstHit = target.hp; beamStep(game,300); assert.ok(target.hp < firstHit); assert.equal(offAxis.hp, 1000);
 });
 
 test('ordinary Angela beam uses source Box24 length, width and XYZ sphere tangency in the native metric',()=>{
@@ -329,7 +330,7 @@ test('ordinary Angela beam uses source Box24 length, width and XYZ sphere tangen
     const game=isolate('angela'),raw=game.movementRawPosition(game.player.pos);game.player.skillRanks[2]=1;
     const target=enemy(game,sourceToSimulation({x:(raw.x+dx)/1000,z:(raw.z+dz)/1000}),{heroId:'arthur',nativeElevation:elevation,hp:10000,maxHp:10000,magicArmor:0,radius:9999});
     game.skillEffect(game.player,'blazing-brilliance',sourceToSimulation({x:raw.x/1000,z:raw.z/1000+20}),100);
-    game.updateAreas(.3);assert.equal(target.hp<10000,expected,`source metric dx${dx}/dz${dz}/height${elevation}`);
+    beamStep(game,300);assert.equal(target.hp<10000,expected,`source metric dx${dx}/dz${dz}/height${elevation}`);
   }
 });
 test('Hou Yi volley enhances basic attacks and targets additional enemies instead of firing an instant skill fan', () => {
@@ -491,44 +492,39 @@ test('practice consumes native queued births and pause freezes the initial 10-se
 });
 
 
-test('Angela beam checks at the first eligible300ms update, then keeps native250ms interval remainder', () => {
-  const game=isolate('angela'); const target=enemy(game,{x:1200,y:800},{hp:10000,maxHp:10000});
-  game.player.skillRanks[2]=1;game.skillEffect(game.player,'blazing-brilliance',target.pos,100);
-  assert.equal(game.player.channel>0,true); assert.equal(game.areas[0].duration,3.3);
-  game.updateAreas(.29); assert.equal(target.hp,10000);
-  game.updateAreas(.01); const first=target.hp; assert.ok(first<10000);
-  game.updateAreas(.249); assert.equal(target.hp,first);
-  game.updateAreas(.001); assert.ok(target.hp<first);
-  const second=target.hp; game.updateAreas(.3); assert.ok(target.hp<second);
-  assert.ok(Math.abs(game.areas[0].tick-.2)<1e-8,'source accumulator keeps50ms overshoot');
-});
-
-test('beam exact end remains eligible while crossing past end leaves without a final check', () => {
-  function fixture() {
-    const game=isolate('angela'), target=enemy(game,{x:1200,y:800},{hp:10000,maxHp:10000});
-    game.player.skillRanks[2]=1;game.skillEffect(game.player,'blazing-brilliance',target.pos,100);
-    game.updateAreas(.3);
-    return {game,target};
-  }
-  const exact=fixture();
-  exact.game.areas[0].duration=.25; exact.game.areas[0].tick=.25; exact.game.player.channel=0;
-  const before=exact.target.hp; exact.game.updateAreas(.25);
-  assert.ok(exact.target.hp<before,'a cleared channel flag cannot suppress the inclusive end');
-  assert.equal(exact.game.areas.length,0);
-  const crossing=fixture();
-  crossing.game.areas[0].duration=.2; crossing.game.areas[0].tick=.2;
-  const health=crossing.target.hp; crossing.game.updateAreas(.25);
-  assert.equal(crossing.target.hp,health); assert.equal(crossing.game.areas.length,0);
-});
-
-test('a late first eligible beam update starts the interval clock at that update', () => {
+test('Angela beam uses shared integer root time and retains per-track interval remainder', () => {
   const game=isolate('angela'),target=enemy(game,{x:1200,y:800},{hp:10000,maxHp:10000});
   game.player.skillRanks[2]=1;game.skillEffect(game.player,'blazing-brilliance',target.pos,100);
-  game.updateAreas(.4); const first=target.hp; assert.ok(first<10000);
-  game.updateAreas(.249); assert.equal(target.hp,first);
-  game.updateAreas(.001); assert.ok(target.hp<first);
+  assert.equal(game.areas[0].duration,3.3);
+  game.updateAreas(.3,300);assert.equal(target.hp,10000,'area-only update cannot advance the root');
+  beamStep(game,290);assert.equal(target.hp,10000);
+  beamStep(game,10);const first=target.hp;assert.ok(first<10000);
+  beamStep(game,249);assert.equal(target.hp,first);
+  beamStep(game,1);assert.ok(target.hp<first);
+  const second=target.hp;beamStep(game,300);assert.ok(target.hp<second);
+  assert.deepEqual(game.areas[0].nativeBeam.query.inspect().tracks.map(t=>t.accumulatorMs),[50,50]);
 });
 
+test('beam exact integer end queries while crossing past it leaves without a final check', () => {
+  function fixture(){
+    const game=isolate('angela'),target=enemy(game,{x:1200,y:800},{hp:10000,maxHp:10000});
+    game.player.skillRanks[2]=1;game.skillEffect(game.player,'blazing-brilliance',target.pos,100);beamStep(game,300);
+    return{game,target};
+  }
+  const exact=fixture();for(const ms of [1000,1000,750])beamStep(exact.game,ms);const before=exact.target.hp;beamStep(exact.game,250);
+  assert.ok(exact.target.hp<before);assert.equal(exact.game.areas.length,1);
+  const endHp=exact.target.hp;beamStep(exact.game,0);assert.equal(exact.target.hp,endHp);assert.equal(exact.game.areas.length,1);
+  beamStep(exact.game,1);assert.equal(exact.target.hp,endHp);assert.equal(exact.game.areas.length,0);
+  const crossing=fixture();for(const ms of [1000,1000,800])beamStep(crossing.game,ms);const health=crossing.target.hp;beamStep(crossing.game,250);
+  assert.equal(crossing.target.hp,health);assert.equal(crossing.game.areas.length,0);
+});
+
+test('a late first eligible beam update starts each interval at that update', () => {
+  const game=isolate('angela'),target=enemy(game,{x:1200,y:800},{hp:10000,maxHp:10000});
+  game.player.skillRanks[2]=1;game.skillEffect(game.player,'blazing-brilliance',target.pos,100);
+  beamStep(game,400);const first=target.hp;assert.ok(first<10000);
+  beamStep(game,249);assert.equal(target.hp,first);beamStep(game,1);assert.ok(target.hp<first);
+});
 
 test('all lane towers use source ActorConfig coordinates and source lane/tier tags', async () => {
   const source=JSON.parse(await (await import('node:fs/promises')).readFile('public/reference/native-entities/structure-profile.json','utf8'));

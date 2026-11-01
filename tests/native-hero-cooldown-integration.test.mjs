@@ -1,3 +1,4 @@
+import {ANGELA_BEAM_STAGE} from './helpers/angela-beam-stage.mjs';
 import {ANGELA_SELF_EFFECT_STAGE} from './helpers/angela-self-effect-stage.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,11 +17,11 @@ const angelaSelfEffect=JSON.parse(await readFile(ANGELA_SELF_EFFECT_STAGE.proofP
 test('Game hero cooldown seal authenticates source composition and exact CDR predecessor',async()=>{
  assert.equal(sha(bytes),stage.proofSha256);
  for(const r of [...p.dependencies,...p.implementation,...p.previousCdrImplementationUnchanged,p.generator,p.historicalSourceSnapshot,p.unchangedHud]){
-  if(r.path==='src/game.ts')await assertImplementationSupersessions({proofPath:stage.proofPath,proofSha256:stage.proofSha256,collection:'implementation',row:r,stages:[ANGELA_R_STAGE,ANGELA_SELF_EFFECT_STAGE]});
+  if(r.path==='src/game.ts')await assertImplementationSupersessions({proofPath:stage.proofPath,proofSha256:stage.proofSha256,collection:'implementation',row:r,stages:[ANGELA_R_STAGE,ANGELA_SELF_EFFECT_STAGE,ANGELA_BEAM_STAGE]});
   else assert.equal(sha(await readFile(r.path)),r.sha256,r.path);
  }
  const c=p.supersessions[0],h=c.historical[0],old=JSON.parse(await readFile(h.proofPath)),row=old[h.collection].find(r=>r.path===c.path);
- assert.equal(p.supersessions.length,1);assert.equal(c.path,'src/game.ts');assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:[stage,ANGELA_R_STAGE,ANGELA_SELF_EFFECT_STAGE]}),angelaSelfEffect.implementation.find(r=>r.role==='game'));
+ assert.equal(p.supersessions.length,1);assert.equal(c.path,'src/game.ts');assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:[stage,ANGELA_R_STAGE,ANGELA_SELF_EFFECT_STAGE,ANGELA_BEAM_STAGE]}),JSON.parse(await readFile(ANGELA_BEAM_STAGE.proofPath)).implementation.find(r=>r.role==='game'));
  assert.equal(sha(gunzipSync(await readFile(p.historicalSourceSnapshot.path))),row.sha256);
  assert.equal(sha(await readFile('tests/helpers/integration-chain.mjs')),'561bb028481fdbfd788cd4d0d7eda3319539194a92361e4c61e720b4daa271f1');
 });

@@ -1,0 +1,1683 @@
+{
+  "scope": "Prepared actual Game through browser UI; manually separated Action/Actor phases, not native runtime evidence",
+  "receipts": [
+    {
+      "label": "Acceptance has no hit or auxiliary child",
+      "receipt": {
+        "targetHp": 50000,
+        "damagingMarks": null,
+        "auxiliaryMarks": null,
+        "rCooldown": 0,
+        "slot": {
+          "remainingMs": 0,
+          "totalMs": 0,
+          "cachedCalculatedMs": 25000,
+          "ready": true
+        },
+        "channelFlag": 1,
+        "mana": 9910,
+        "shieldProxy": 0,
+        "controlProxy": 0,
+        "inventory": [],
+        "rank": 1,
+        "liveBeams": 1,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 0,
+            "currentMs": 0,
+            "entered": false,
+            "contextActionAttached": true,
+            "stopQueued": false,
+            "stopped": false,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": false,
+            "paused": false,
+            "remainingMs": 0,
+            "comboRemainingMs": 0,
+            "fullMs": 0,
+            "recoverSkillId": 0,
+            "preferredSkillId": null
+          },
+          "accepted": 1,
+          "activations": 0,
+          "recoveries": 0,
+          "cooldownRequests": 0,
+          "stopTracks": 0,
+          "aborts": 0,
+          "deniedAborts": 0
+        },
+        "selfEffect": null,
+        "accepted": 1,
+        "cancels": 0,
+        "deniedCancels": 0,
+        "rootStops": 0,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 0,
+        "selfEffectLeaves": 0,
+        "selfEffectDepletions": 0,
+        "selfEffectPreDrains": 0,
+        "selfEffectPostDrains": 0,
+        "kind3Rejections": 0,
+        "beam": {
+          "damageQueries": 0,
+          "auxiliaryQueries": 0,
+          "damageDispatches": 0,
+          "auxiliaryRequests": 0,
+          "auxiliaryEntries": 0,
+          "auxiliaryLeaves": 0,
+          "auxiliaryOwnerLoss": 0,
+          "children": [],
+          "queries": [
+            {
+              "source": 21,
+              "rootMs": 0,
+              "ended": false,
+              "tracks": [
+                {
+                  "track": 28,
+                  "first": true,
+                  "previousRelativeMs": 0,
+                  "accumulatorMs": 0,
+                  "workerInvoked": false,
+                  "acceptedFlag": false,
+                  "accepted": []
+                },
+                {
+                  "track": 29,
+                  "first": true,
+                  "previousRelativeMs": 0,
+                  "accumulatorMs": 0,
+                  "workerInvoked": false,
+                  "acceptedFlag": false,
+                  "accepted": []
+                }
+              ]
+            }
+          ],
+          "marks": [],
+          "policy": "root-integer-tracks28-29;raw-ID-history;unbounded-candidates;D73false-next-area-pass;own-Actor14201-clock"
+        },
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "first-positive-selfHit5-before-ChangeSkill14;one-full-frame-child-start;rank-AP-neutral-baseline;own-kind3-admission;queued-depletion-pre-post-drains"
+      }
+    },
+    {
+      "label": "First300ms pair dispatches damage and queues auxiliary child",
+      "receipt": {
+        "targetHp": 49840,
+        "damagingMarks": {
+          "count": 1,
+          "elapsedMs": 0
+        },
+        "auxiliaryMarks": null,
+        "rCooldown": 0,
+        "slot": {
+          "remainingMs": 0,
+          "totalMs": 0,
+          "cachedCalculatedMs": 25000,
+          "ready": true
+        },
+        "channelFlag": 1,
+        "mana": 9910,
+        "shieldProxy": 850,
+        "controlProxy": 0,
+        "inventory": [],
+        "rank": 1,
+        "liveBeams": 1,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 300,
+            "currentMs": 300,
+            "entered": true,
+            "contextActionAttached": true,
+            "stopQueued": false,
+            "stopped": false,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": true,
+            "paused": false,
+            "remainingMs": 3300,
+            "comboRemainingMs": 3300,
+            "fullMs": 3300,
+            "recoverSkillId": 14230,
+            "preferredSkillId": 14231
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 0,
+          "cooldownRequests": 0,
+          "stopTracks": 0,
+          "aborts": 0,
+          "deniedAborts": 0
+        },
+        "selfEffect": {
+          "ownerLifeId": "21@1",
+          "remainingActionMs": 3000,
+          "requestedActionMs": 300,
+          "entered": true,
+          "stopQueued": false,
+          "stopped": false,
+          "stopReason": null,
+          "remainingShield": 850,
+          "initialShield": 850,
+          "amountRank": 1,
+          "effectiveApSnapshot": 0,
+          "kind3Count": 1
+        },
+        "accepted": 1,
+        "cancels": 0,
+        "deniedCancels": 0,
+        "rootStops": 0,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 0,
+        "selfEffectDepletions": 0,
+        "selfEffectPreDrains": 0,
+        "selfEffectPostDrains": 0,
+        "kind3Rejections": 0,
+        "beam": {
+          "damageQueries": 1,
+          "auxiliaryQueries": 1,
+          "damageDispatches": 1,
+          "auxiliaryRequests": 1,
+          "auxiliaryEntries": 0,
+          "auxiliaryLeaves": 0,
+          "auxiliaryOwnerLoss": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 0,
+              "entered": false
+            }
+          ],
+          "queries": [
+            {
+              "source": 21,
+              "rootMs": 300,
+              "ended": false,
+              "tracks": [
+                {
+                  "track": 28,
+                  "first": false,
+                  "previousRelativeMs": 0,
+                  "accumulatorMs": 0,
+                  "workerInvoked": true,
+                  "acceptedFlag": true,
+                  "accepted": [
+                    {
+                      "actorId": 31,
+                      "count": 1,
+                      "lastRelativeMs": 0
+                    }
+                  ]
+                },
+                {
+                  "track": 29,
+                  "first": false,
+                  "previousRelativeMs": 0,
+                  "accumulatorMs": 0,
+                  "workerInvoked": true,
+                  "acceptedFlag": true,
+                  "accepted": [
+                    {
+                      "actorId": 31,
+                      "count": 1,
+                      "lastRelativeMs": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "marks": [],
+          "policy": "root-integer-tracks28-29;raw-ID-history;unbounded-candidates;D73false-next-area-pass;own-Actor14201-clock"
+        },
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "first-positive-selfHit5-before-ChangeSkill14;one-full-frame-child-start;rank-AP-neutral-baseline;own-kind3-admission;queued-depletion-pre-post-drains"
+      }
+    },
+    {
+      "label": "Zero Action does not enter fresh auxiliary",
+      "receipt": {
+        "targetHp": 49840,
+        "damagingMarks": {
+          "count": 1,
+          "elapsedMs": 0
+        },
+        "auxiliaryMarks": null,
+        "rCooldown": 0,
+        "slot": {
+          "remainingMs": 0,
+          "totalMs": 0,
+          "cachedCalculatedMs": 25000,
+          "ready": true
+        },
+        "channelFlag": 1,
+        "mana": 9910,
+        "shieldProxy": 850,
+        "controlProxy": 0,
+        "inventory": [],
+        "rank": 1,
+        "liveBeams": 1,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 300,
+            "currentMs": 300,
+            "entered": true,
+            "contextActionAttached": true,
+            "stopQueued": false,
+            "stopped": false,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": true,
+            "paused": false,
+            "remainingMs": 3300,
+            "comboRemainingMs": 3300,
+            "fullMs": 3300,
+            "recoverSkillId": 14230,
+            "preferredSkillId": 14231
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 0,
+          "cooldownRequests": 0,
+          "stopTracks": 0,
+          "aborts": 0,
+          "deniedAborts": 0
+        },
+        "selfEffect": {
+          "ownerLifeId": "21@1",
+          "remainingActionMs": 3000,
+          "requestedActionMs": 300,
+          "entered": true,
+          "stopQueued": false,
+          "stopped": false,
+          "stopReason": null,
+          "remainingShield": 850,
+          "initialShield": 850,
+          "amountRank": 1,
+          "effectiveApSnapshot": 0,
+          "kind3Count": 1
+        },
+        "accepted": 1,
+        "cancels": 0,
+        "deniedCancels": 0,
+        "rootStops": 0,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 0,
+        "selfEffectDepletions": 0,
+        "selfEffectPreDrains": 0,
+        "selfEffectPostDrains": 0,
+        "kind3Rejections": 0,
+        "beam": {
+          "damageQueries": 1,
+          "auxiliaryQueries": 1,
+          "damageDispatches": 1,
+          "auxiliaryRequests": 1,
+          "auxiliaryEntries": 0,
+          "auxiliaryLeaves": 0,
+          "auxiliaryOwnerLoss": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 0,
+              "entered": false
+            }
+          ],
+          "queries": [
+            {
+              "source": 21,
+              "rootMs": 300,
+              "ended": false,
+              "tracks": [
+                {
+                  "track": 28,
+                  "first": false,
+                  "previousRelativeMs": 0,
+                  "accumulatorMs": 0,
+                  "workerInvoked": false,
+                  "acceptedFlag": false,
+                  "accepted": [
+                    {
+                      "actorId": 31,
+                      "count": 1,
+                      "lastRelativeMs": 0
+                    }
+                  ]
+                },
+                {
+                  "track": 29,
+                  "first": false,
+                  "previousRelativeMs": 0,
+                  "accumulatorMs": 0,
+                  "workerInvoked": false,
+                  "acceptedFlag": false,
+                  "accepted": [
+                    {
+                      "actorId": 31,
+                      "count": 1,
+                      "lastRelativeMs": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "marks": [],
+          "policy": "root-integer-tracks28-29;raw-ID-history;unbounded-candidates;D73false-next-area-pass;own-Actor14201-clock"
+        },
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "first-positive-selfHit5-before-ChangeSkill14;one-full-frame-child-start;rank-AP-neutral-baseline;own-kind3-admission;queued-depletion-pre-post-drains"
+      }
+    },
+    {
+      "label": "Later positive Action enters14201 without extra HP or14200 layer",
+      "receipt": {
+        "targetHp": 49840,
+        "damagingMarks": {
+          "count": 1,
+          "elapsedMs": 0
+        },
+        "auxiliaryMarks": {
+          "count": 1,
+          "elapsedMs": 0
+        },
+        "rCooldown": 0,
+        "slot": {
+          "remainingMs": 0,
+          "totalMs": 0,
+          "cachedCalculatedMs": 25000,
+          "ready": true
+        },
+        "channelFlag": 1,
+        "mana": 9910,
+        "shieldProxy": 850,
+        "controlProxy": 0,
+        "inventory": [],
+        "rank": 1,
+        "liveBeams": 1,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 301,
+            "currentMs": 301,
+            "entered": true,
+            "contextActionAttached": true,
+            "stopQueued": false,
+            "stopped": false,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": true,
+            "paused": false,
+            "remainingMs": 3300,
+            "comboRemainingMs": 3300,
+            "fullMs": 3300,
+            "recoverSkillId": 14230,
+            "preferredSkillId": 14231
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 0,
+          "cooldownRequests": 0,
+          "stopTracks": 0,
+          "aborts": 0,
+          "deniedAborts": 0
+        },
+        "selfEffect": {
+          "ownerLifeId": "21@1",
+          "remainingActionMs": 2999,
+          "requestedActionMs": 301,
+          "entered": true,
+          "stopQueued": false,
+          "stopped": false,
+          "stopReason": null,
+          "remainingShield": 850,
+          "initialShield": 850,
+          "amountRank": 1,
+          "effectiveApSnapshot": 0,
+          "kind3Count": 1
+        },
+        "accepted": 1,
+        "cancels": 0,
+        "deniedCancels": 0,
+        "rootStops": 0,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 0,
+        "selfEffectDepletions": 0,
+        "selfEffectPreDrains": 0,
+        "selfEffectPostDrains": 0,
+        "kind3Rejections": 0,
+        "beam": {
+          "damageQueries": 1,
+          "auxiliaryQueries": 1,
+          "damageDispatches": 1,
+          "auxiliaryRequests": 1,
+          "auxiliaryEntries": 1,
+          "auxiliaryLeaves": 0,
+          "auxiliaryOwnerLoss": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 1,
+              "entered": true
+            }
+          ],
+          "queries": [
+            {
+              "source": 21,
+              "rootMs": 301,
+              "ended": false,
+              "tracks": [
+                {
+                  "track": 28,
+                  "first": false,
+                  "previousRelativeMs": 1,
+                  "accumulatorMs": 1,
+                  "workerInvoked": false,
+                  "acceptedFlag": false,
+                  "accepted": [
+                    {
+                      "actorId": 31,
+                      "count": 1,
+                      "lastRelativeMs": 0
+                    }
+                  ]
+                },
+                {
+                  "track": 29,
+                  "first": false,
+                  "previousRelativeMs": 1,
+                  "accumulatorMs": 1,
+                  "workerInvoked": false,
+                  "acceptedFlag": false,
+                  "accepted": [
+                    {
+                      "actorId": 31,
+                      "count": 1,
+                      "lastRelativeMs": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "marks": [
+            {
+              "target": 31,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            }
+          ],
+          "policy": "root-integer-tracks28-29;raw-ID-history;unbounded-candidates;D73false-next-area-pass;own-Actor14201-clock"
+        },
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "first-positive-selfHit5-before-ChangeSkill14;one-full-frame-child-start;rank-AP-neutral-baseline;own-kind3-admission;queued-depletion-pre-post-drains"
+      }
+    },
+    {
+      "label": "Second250ms pair queues another auxiliary child",
+      "receipt": {
+        "targetHp": 49670,
+        "damagingMarks": {
+          "count": 2,
+          "elapsedMs": 0
+        },
+        "auxiliaryMarks": {
+          "count": 1,
+          "elapsedMs": 0
+        },
+        "rCooldown": 0,
+        "slot": {
+          "remainingMs": 0,
+          "totalMs": 0,
+          "cachedCalculatedMs": 25000,
+          "ready": true
+        },
+        "channelFlag": 1,
+        "mana": 9910,
+        "shieldProxy": 850,
+        "controlProxy": 0,
+        "inventory": [],
+        "rank": 1,
+        "liveBeams": 1,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 551,
+            "currentMs": 551,
+            "entered": true,
+            "contextActionAttached": true,
+            "stopQueued": false,
+            "stopped": false,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": true,
+            "paused": false,
+            "remainingMs": 3300,
+            "comboRemainingMs": 3300,
+            "fullMs": 3300,
+            "recoverSkillId": 14230,
+            "preferredSkillId": 14231
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 0,
+          "cooldownRequests": 0,
+          "stopTracks": 0,
+          "aborts": 0,
+          "deniedAborts": 0
+        },
+        "selfEffect": {
+          "ownerLifeId": "21@1",
+          "remainingActionMs": 2749,
+          "requestedActionMs": 551,
+          "entered": true,
+          "stopQueued": false,
+          "stopped": false,
+          "stopReason": null,
+          "remainingShield": 850,
+          "initialShield": 850,
+          "amountRank": 1,
+          "effectiveApSnapshot": 0,
+          "kind3Count": 1
+        },
+        "accepted": 1,
+        "cancels": 0,
+        "deniedCancels": 0,
+        "rootStops": 0,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 0,
+        "selfEffectDepletions": 0,
+        "selfEffectPreDrains": 0,
+        "selfEffectPostDrains": 0,
+        "kind3Rejections": 0,
+        "beam": {
+          "damageQueries": 2,
+          "auxiliaryQueries": 2,
+          "damageDispatches": 2,
+          "auxiliaryRequests": 2,
+          "auxiliaryEntries": 1,
+          "auxiliaryLeaves": 0,
+          "auxiliaryOwnerLoss": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 251,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 0,
+              "entered": false
+            }
+          ],
+          "queries": [
+            {
+              "source": 21,
+              "rootMs": 551,
+              "ended": false,
+              "tracks": [
+                {
+                  "track": 28,
+                  "first": false,
+                  "previousRelativeMs": 251,
+                  "accumulatorMs": 1,
+                  "workerInvoked": true,
+                  "acceptedFlag": true,
+                  "accepted": [
+                    {
+                      "actorId": 31,
+                      "count": 2,
+                      "lastRelativeMs": 251
+                    }
+                  ]
+                },
+                {
+                  "track": 29,
+                  "first": false,
+                  "previousRelativeMs": 251,
+                  "accumulatorMs": 1,
+                  "workerInvoked": true,
+                  "acceptedFlag": true,
+                  "accepted": [
+                    {
+                      "actorId": 31,
+                      "count": 2,
+                      "lastRelativeMs": 251
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "marks": [
+            {
+              "target": 31,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            }
+          ],
+          "policy": "root-integer-tracks28-29;raw-ID-history;unbounded-candidates;D73false-next-area-pass;own-Actor14201-clock"
+        },
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "first-positive-selfHit5-before-ChangeSkill14;one-full-frame-child-start;rank-AP-neutral-baseline;own-kind3-admission;queued-depletion-pre-post-drains"
+      }
+    },
+    {
+      "label": "R cancel queues root stop and retains children before drain",
+      "receipt": {
+        "targetHp": 49670,
+        "damagingMarks": {
+          "count": 2,
+          "elapsedMs": 0
+        },
+        "auxiliaryMarks": {
+          "count": 1,
+          "elapsedMs": 0
+        },
+        "rCooldown": 25,
+        "slot": {
+          "remainingMs": 25000,
+          "totalMs": 25000,
+          "cachedCalculatedMs": 25000,
+          "ready": false
+        },
+        "channelFlag": 1,
+        "mana": 9910,
+        "shieldProxy": 850,
+        "controlProxy": 0,
+        "inventory": [],
+        "rank": 1,
+        "liveBeams": 1,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 551,
+            "currentMs": 551,
+            "entered": true,
+            "contextActionAttached": false,
+            "stopQueued": true,
+            "stopped": false,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": false,
+            "paused": false,
+            "remainingMs": 3300,
+            "comboRemainingMs": 0,
+            "fullMs": 3300,
+            "recoverSkillId": 0,
+            "preferredSkillId": 14230
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 1,
+          "cooldownRequests": 1,
+          "stopTracks": 0,
+          "aborts": 1,
+          "deniedAborts": 0
+        },
+        "selfEffect": {
+          "ownerLifeId": "21@1",
+          "remainingActionMs": 2749,
+          "requestedActionMs": 551,
+          "entered": true,
+          "stopQueued": false,
+          "stopped": false,
+          "stopReason": null,
+          "remainingShield": 850,
+          "initialShield": 850,
+          "amountRank": 1,
+          "effectiveApSnapshot": 0,
+          "kind3Count": 1
+        },
+        "accepted": 1,
+        "cancels": 1,
+        "deniedCancels": 0,
+        "rootStops": 0,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 0,
+        "selfEffectDepletions": 0,
+        "selfEffectPreDrains": 0,
+        "selfEffectPostDrains": 0,
+        "kind3Rejections": 0,
+        "beam": {
+          "damageQueries": 2,
+          "auxiliaryQueries": 2,
+          "damageDispatches": 2,
+          "auxiliaryRequests": 2,
+          "auxiliaryEntries": 1,
+          "auxiliaryLeaves": 0,
+          "auxiliaryOwnerLoss": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 251,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 0,
+              "entered": false
+            }
+          ],
+          "queries": [
+            {
+              "source": 21,
+              "rootMs": 551,
+              "ended": false,
+              "tracks": [
+                {
+                  "track": 28,
+                  "first": false,
+                  "previousRelativeMs": 251,
+                  "accumulatorMs": 1,
+                  "workerInvoked": true,
+                  "acceptedFlag": true,
+                  "accepted": [
+                    {
+                      "actorId": 31,
+                      "count": 2,
+                      "lastRelativeMs": 251
+                    }
+                  ]
+                },
+                {
+                  "track": 29,
+                  "first": false,
+                  "previousRelativeMs": 251,
+                  "accumulatorMs": 1,
+                  "workerInvoked": true,
+                  "acceptedFlag": true,
+                  "accepted": [
+                    {
+                      "actorId": 31,
+                      "count": 2,
+                      "lastRelativeMs": 251
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "marks": [
+            {
+              "target": 31,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            }
+          ],
+          "policy": "root-integer-tracks28-29;raw-ID-history;unbounded-candidates;D73false-next-area-pass;own-Actor14201-clock"
+        },
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "first-positive-selfHit5-before-ChangeSkill14;one-full-frame-child-start;rank-AP-neutral-baseline;own-kind3-admission;queued-depletion-pre-post-drains"
+      }
+    },
+    {
+      "label": "Action drain stops beam; accepted auxiliary enters without extra HP",
+      "receipt": {
+        "targetHp": 49670,
+        "damagingMarks": {
+          "count": 2,
+          "elapsedMs": 0
+        },
+        "auxiliaryMarks": {
+          "count": 2,
+          "elapsedMs": 0
+        },
+        "rCooldown": 25,
+        "slot": {
+          "remainingMs": 25000,
+          "totalMs": 25000,
+          "cachedCalculatedMs": 25000,
+          "ready": false
+        },
+        "channelFlag": 0,
+        "mana": 9910,
+        "shieldProxy": 850,
+        "controlProxy": 0,
+        "inventory": [],
+        "rank": 1,
+        "liveBeams": 0,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 551,
+            "currentMs": 551,
+            "entered": true,
+            "contextActionAttached": false,
+            "stopQueued": false,
+            "stopped": true,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": false,
+            "paused": false,
+            "remainingMs": 3300,
+            "comboRemainingMs": 0,
+            "fullMs": 3300,
+            "recoverSkillId": 0,
+            "preferredSkillId": 14230
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 1,
+          "cooldownRequests": 2,
+          "stopTracks": 1,
+          "aborts": 1,
+          "deniedAborts": 0
+        },
+        "selfEffect": {
+          "ownerLifeId": "21@1",
+          "remainingActionMs": 2748,
+          "requestedActionMs": 552,
+          "entered": true,
+          "stopQueued": false,
+          "stopped": false,
+          "stopReason": null,
+          "remainingShield": 850,
+          "initialShield": 850,
+          "amountRank": 1,
+          "effectiveApSnapshot": 0,
+          "kind3Count": 1
+        },
+        "accepted": 1,
+        "cancels": 1,
+        "deniedCancels": 0,
+        "rootStops": 1,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 0,
+        "selfEffectDepletions": 0,
+        "selfEffectPreDrains": 0,
+        "selfEffectPostDrains": 0,
+        "kind3Rejections": 0,
+        "beam": {
+          "damageQueries": 2,
+          "auxiliaryQueries": 2,
+          "damageDispatches": 2,
+          "auxiliaryRequests": 2,
+          "auxiliaryEntries": 2,
+          "auxiliaryLeaves": 0,
+          "auxiliaryOwnerLoss": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 252,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 1,
+              "entered": true
+            }
+          ],
+          "queries": [],
+          "marks": [
+            {
+              "target": 31,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 2,
+                  "elapsedMs": 0
+                }
+              ]
+            }
+          ],
+          "policy": "root-integer-tracks28-29;raw-ID-history;unbounded-candidates;D73false-next-area-pass;own-Actor14201-clock"
+        },
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "first-positive-selfHit5-before-ChangeSkill14;one-full-frame-child-start;rank-AP-neutral-baseline;own-kind3-admission;queued-depletion-pre-post-drains"
+      }
+    },
+    {
+      "label": "Actor3036 clears layers independently of child Actions",
+      "receipt": {
+        "targetHp": 50000,
+        "damagingMarks": {
+          "count": 0,
+          "elapsedMs": 3036
+        },
+        "auxiliaryMarks": {
+          "count": 0,
+          "elapsedMs": 3036
+        },
+        "rCooldown": 21.964,
+        "slot": {
+          "remainingMs": 21964,
+          "totalMs": 25000,
+          "cachedCalculatedMs": 25000,
+          "ready": false
+        },
+        "channelFlag": 0,
+        "mana": 9910,
+        "shieldProxy": 850,
+        "controlProxy": 0,
+        "inventory": [],
+        "rank": 1,
+        "liveBeams": 0,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 551,
+            "currentMs": 551,
+            "entered": true,
+            "contextActionAttached": false,
+            "stopQueued": false,
+            "stopped": true,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": false,
+            "paused": false,
+            "remainingMs": 3300,
+            "comboRemainingMs": 0,
+            "fullMs": 3300,
+            "recoverSkillId": 0,
+            "preferredSkillId": 14230
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 1,
+          "cooldownRequests": 2,
+          "stopTracks": 1,
+          "aborts": 1,
+          "deniedAborts": 0
+        },
+        "selfEffect": {
+          "ownerLifeId": "21@1",
+          "remainingActionMs": 2748,
+          "requestedActionMs": 552,
+          "entered": true,
+          "stopQueued": false,
+          "stopped": false,
+          "stopReason": null,
+          "remainingShield": 850,
+          "initialShield": 850,
+          "amountRank": 1,
+          "effectiveApSnapshot": 0,
+          "kind3Count": 1
+        },
+        "accepted": 1,
+        "cancels": 1,
+        "deniedCancels": 0,
+        "rootStops": 1,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 0,
+        "selfEffectDepletions": 0,
+        "selfEffectPreDrains": 0,
+        "selfEffectPostDrains": 0,
+        "kind3Rejections": 0,
+        "beam": {
+          "damageQueries": 2,
+          "auxiliaryQueries": 2,
+          "damageDispatches": 2,
+          "auxiliaryRequests": 2,
+          "auxiliaryEntries": 2,
+          "auxiliaryLeaves": 0,
+          "auxiliaryOwnerLoss": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 252,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 1,
+              "entered": true
+            }
+          ],
+          "queries": [],
+          "marks": [
+            {
+              "target": 31,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3036
+                }
+              ]
+            }
+          ],
+          "policy": "root-integer-tracks28-29;raw-ID-history;unbounded-candidates;D73false-next-area-pass;own-Actor14201-clock"
+        },
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "first-positive-selfHit5-before-ChangeSkill14;one-full-frame-child-start;rank-AP-neutral-baseline;own-kind3-admission;queued-depletion-pre-post-drains"
+      }
+    },
+    {
+      "label": "Exact3300 retains active query state after final eligible hit",
+      "receipt": {
+        "targetHp": 48670,
+        "damagingMarks": {
+          "count": 7,
+          "elapsedMs": 0
+        },
+        "auxiliaryMarks": {
+          "count": 6,
+          "elapsedMs": 0
+        },
+        "rCooldown": 0,
+        "slot": {
+          "remainingMs": 0,
+          "totalMs": 0,
+          "cachedCalculatedMs": 25000,
+          "ready": true
+        },
+        "channelFlag": 1,
+        "mana": 9910,
+        "shieldProxy": 850,
+        "controlProxy": 0,
+        "inventory": [],
+        "rank": 1,
+        "liveBeams": 0,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 3300,
+            "currentMs": 3300,
+            "entered": true,
+            "contextActionAttached": true,
+            "stopQueued": false,
+            "stopped": false,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": true,
+            "paused": false,
+            "remainingMs": 3300,
+            "comboRemainingMs": 3300,
+            "fullMs": 3300,
+            "recoverSkillId": 14230,
+            "preferredSkillId": 14231
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 0,
+          "cooldownRequests": 0,
+          "stopTracks": 0,
+          "aborts": 0,
+          "deniedAborts": 0
+        },
+        "selfEffect": {
+          "ownerLifeId": "21@1",
+          "remainingActionMs": 0,
+          "requestedActionMs": 3300,
+          "entered": true,
+          "stopQueued": false,
+          "stopped": false,
+          "stopReason": null,
+          "remainingShield": 850,
+          "initialShield": 850,
+          "amountRank": 1,
+          "effectiveApSnapshot": 0,
+          "kind3Count": 1
+        },
+        "accepted": 1,
+        "cancels": 0,
+        "deniedCancels": 0,
+        "rootStops": 0,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 0,
+        "selfEffectDepletions": 0,
+        "selfEffectPreDrains": 0,
+        "selfEffectPostDrains": 0,
+        "kind3Rejections": 0,
+        "beam": {
+          "damageQueries": 7,
+          "auxiliaryQueries": 7,
+          "damageDispatches": 7,
+          "auxiliaryRequests": 7,
+          "auxiliaryEntries": 6,
+          "auxiliaryLeaves": 0,
+          "auxiliaryOwnerLoss": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 3000,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 2500,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 2000,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 1500,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 1000,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 500,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 0,
+              "entered": false
+            }
+          ],
+          "queries": [
+            {
+              "source": 21,
+              "rootMs": 3300,
+              "ended": false,
+              "tracks": [
+                {
+                  "track": 28,
+                  "first": false,
+                  "previousRelativeMs": 3000,
+                  "accumulatorMs": 1500,
+                  "workerInvoked": true,
+                  "acceptedFlag": true,
+                  "accepted": [
+                    {
+                      "actorId": 31,
+                      "count": 7,
+                      "lastRelativeMs": 3000
+                    }
+                  ]
+                },
+                {
+                  "track": 29,
+                  "first": false,
+                  "previousRelativeMs": 3000,
+                  "accumulatorMs": 1500,
+                  "workerInvoked": true,
+                  "acceptedFlag": true,
+                  "accepted": [
+                    {
+                      "actorId": 31,
+                      "count": 7,
+                      "lastRelativeMs": 3000
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "marks": [
+            {
+              "target": 31,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 6,
+                  "elapsedMs": 0
+                }
+              ]
+            }
+          ],
+          "policy": "root-integer-tracks28-29;raw-ID-history;unbounded-candidates;D73false-next-area-pass;own-Actor14201-clock"
+        },
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "first-positive-selfHit5-before-ChangeSkill14;one-full-frame-child-start;rank-AP-neutral-baseline;own-kind3-admission;queued-depletion-pre-post-drains"
+      }
+    },
+    {
+      "label": "Same-clock3300 worker drains backlog while target timestamp rejects extra hit",
+      "receipt": {
+        "targetHp": 48670,
+        "damagingMarks": {
+          "count": 7,
+          "elapsedMs": 0
+        },
+        "auxiliaryMarks": {
+          "count": 6,
+          "elapsedMs": 0
+        },
+        "rCooldown": 0,
+        "slot": {
+          "remainingMs": 0,
+          "totalMs": 0,
+          "cachedCalculatedMs": 25000,
+          "ready": true
+        },
+        "channelFlag": 1,
+        "mana": 9910,
+        "shieldProxy": 850,
+        "controlProxy": 0,
+        "inventory": [],
+        "rank": 1,
+        "liveBeams": 0,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 3300,
+            "currentMs": 3300,
+            "entered": true,
+            "contextActionAttached": true,
+            "stopQueued": false,
+            "stopped": false,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": true,
+            "paused": false,
+            "remainingMs": 3300,
+            "comboRemainingMs": 3300,
+            "fullMs": 3300,
+            "recoverSkillId": 14230,
+            "preferredSkillId": 14231
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 0,
+          "cooldownRequests": 0,
+          "stopTracks": 0,
+          "aborts": 0,
+          "deniedAborts": 0
+        },
+        "selfEffect": {
+          "ownerLifeId": "21@1",
+          "remainingActionMs": 0,
+          "requestedActionMs": 3300,
+          "entered": true,
+          "stopQueued": false,
+          "stopped": false,
+          "stopReason": null,
+          "remainingShield": 850,
+          "initialShield": 850,
+          "amountRank": 1,
+          "effectiveApSnapshot": 0,
+          "kind3Count": 1
+        },
+        "accepted": 1,
+        "cancels": 0,
+        "deniedCancels": 0,
+        "rootStops": 0,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 0,
+        "selfEffectDepletions": 0,
+        "selfEffectPreDrains": 0,
+        "selfEffectPostDrains": 0,
+        "kind3Rejections": 0,
+        "beam": {
+          "damageQueries": 8,
+          "auxiliaryQueries": 8,
+          "damageDispatches": 7,
+          "auxiliaryRequests": 7,
+          "auxiliaryEntries": 6,
+          "auxiliaryLeaves": 0,
+          "auxiliaryOwnerLoss": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 3000,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 2500,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 2000,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 1500,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 1000,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 500,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 0,
+              "entered": false
+            }
+          ],
+          "queries": [
+            {
+              "source": 21,
+              "rootMs": 3300,
+              "ended": false,
+              "tracks": [
+                {
+                  "track": 28,
+                  "first": false,
+                  "previousRelativeMs": 3000,
+                  "accumulatorMs": 1250,
+                  "workerInvoked": true,
+                  "acceptedFlag": false,
+                  "accepted": [
+                    {
+                      "actorId": 31,
+                      "count": 7,
+                      "lastRelativeMs": 3000
+                    }
+                  ]
+                },
+                {
+                  "track": 29,
+                  "first": false,
+                  "previousRelativeMs": 3000,
+                  "accumulatorMs": 1250,
+                  "workerInvoked": true,
+                  "acceptedFlag": false,
+                  "accepted": [
+                    {
+                      "actorId": 31,
+                      "count": 7,
+                      "lastRelativeMs": 3000
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "marks": [
+            {
+              "target": 31,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 6,
+                  "elapsedMs": 0
+                }
+              ]
+            }
+          ],
+          "policy": "root-integer-tracks28-29;raw-ID-history;unbounded-candidates;D73false-next-area-pass;own-Actor14201-clock"
+        },
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "first-positive-selfHit5-before-ChangeSkill14;one-full-frame-child-start;rank-AP-neutral-baseline;own-kind3-admission;queued-depletion-pre-post-drains"
+      }
+    },
+    {
+      "label": "Strict3301 crossing removes query without forced final hit",
+      "receipt": {
+        "targetHp": 48670,
+        "damagingMarks": {
+          "count": 7,
+          "elapsedMs": 0
+        },
+        "auxiliaryMarks": {
+          "count": 7,
+          "elapsedMs": 0
+        },
+        "rCooldown": 0,
+        "slot": {
+          "remainingMs": 0,
+          "totalMs": 0,
+          "cachedCalculatedMs": 25000,
+          "ready": true
+        },
+        "channelFlag": 0,
+        "mana": 9910,
+        "shieldProxy": 0,
+        "controlProxy": 0,
+        "inventory": [],
+        "rank": 1,
+        "liveBeams": 0,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 3301,
+            "currentMs": 3301,
+            "entered": true,
+            "contextActionAttached": true,
+            "stopQueued": false,
+            "stopped": false,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": true,
+            "paused": false,
+            "remainingMs": 3300,
+            "comboRemainingMs": 3300,
+            "fullMs": 3300,
+            "recoverSkillId": 14230,
+            "preferredSkillId": 14231
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 0,
+          "cooldownRequests": 0,
+          "stopTracks": 0,
+          "aborts": 0,
+          "deniedAborts": 0
+        },
+        "selfEffect": null,
+        "accepted": 1,
+        "cancels": 0,
+        "deniedCancels": 0,
+        "rootStops": 0,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 1,
+        "selfEffectDepletions": 0,
+        "selfEffectPreDrains": 0,
+        "selfEffectPostDrains": 1,
+        "kind3Rejections": 0,
+        "beam": {
+          "damageQueries": 8,
+          "auxiliaryQueries": 8,
+          "damageDispatches": 7,
+          "auxiliaryRequests": 7,
+          "auxiliaryEntries": 7,
+          "auxiliaryLeaves": 1,
+          "auxiliaryOwnerLoss": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 2501,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 2001,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 1501,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 1001,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 501,
+              "entered": true
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 1,
+              "entered": true
+            }
+          ],
+          "queries": [],
+          "marks": [
+            {
+              "target": 31,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 7,
+                  "elapsedMs": 0
+                }
+              ]
+            }
+          ],
+          "policy": "root-integer-tracks28-29;raw-ID-history;unbounded-candidates;D73false-next-area-pass;own-Actor14201-clock"
+        },
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "first-positive-selfHit5-before-ChangeSkill14;one-full-frame-child-start;rank-AP-neutral-baseline;own-kind3-admission;queued-depletion-pre-post-drains"
+      }
+    }
+  ]
+}

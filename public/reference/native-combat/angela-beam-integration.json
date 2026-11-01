@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "scope": "Actual Game integer Angela R track28/29 and deferred auxiliary142101 integration; prepared browser composition, not whole native runtime parity.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/angela-self-effect-integration.json",
+      "sha256": "bc5e5073638e813ac4a1253407aa0404828c58f78fd22c5ce40b13228d87b6e8"
+    },
+    {
+      "role": "scheduler",
+      "path": "public/reference/native-combat/angela-r-hit-scheduler.json",
+      "sha256": "3f629a26ef0990fe781e97c724c1514595b70dd4878187f24f57d0b862f51b34"
+    },
+    {
+      "role": "auxiliaryStartup",
+      "path": "public/reference/native-combat/angela-auxiliary-startup.json",
+      "sha256": "b7cef5baa14b24ef1f0340f7af51644d08702538cf367989f8cbd3667919d2cb"
+    },
+    {
+      "role": "auxiliaryMark",
+      "path": "public/reference/native-combat/angela-auxiliary-mark.json",
+      "sha256": "41b66ff5f2d088988da8db43980072fcc72fecc46ec1d416cd2dfb893067e48f"
+    },
+    {
+      "role": "categories",
+      "path": "public/reference/native-combat/angela-s23-eligibility.json",
+      "sha256": "4cffb82dfba0ed2b58f5ecedb919fe7e546a208d5d2a99bd3814077d91904ca6"
+    },
+    {
+      "role": "markClock",
+      "path": "src/native-angela-passive.ts",
+      "sha256": "5592a4983d12dfc646983ea32d32040dcfa2b6ede423cbbf5da906f68a1645f3"
+    }
+  ],
+  "implementation": [
+    {
+      "role": "game",
+      "path": "src/game.ts",
+      "sha256": "6e2173dc42a92f6ecdce392aa919d473d86f875b2906ae35fa387093c8ee238c"
+    },
+    {
+      "role": "query",
+      "path": "src/browser-angela-beam-query.ts",
+      "sha256": "a01d1f8494ac3a6183fe915b0c0aea51d53cbf5d83a1f5ca3141ff0682b8e652"
+    },
+    {
+      "role": "profile",
+      "path": "src/browser-angela-beam-query-profile.ts",
+      "sha256": "1252111283c16f445677b8c16dc0a2f3497a65ac98dc9d425d9ec688c233bb54"
+    }
+  ],
+  "previousSelfEffectImplementationUnchanged": [
+    {
+      "role": "selfEffect",
+      "path": "src/browser-angela-self-effect.ts",
+      "sha256": "3f318bbf714dc2e0d0f6b3251b1bf3fef8913d2bd0b4f427974a9c1e99d1c3a0"
+    },
+    {
+      "role": "profile",
+      "path": "src/browser-angela-self-effect-profile.ts",
+      "sha256": "99615b9914c9a5f490482a4ae87e16f115c6b23b91cfc637d7cad5110477e7dc"
+    },
+    {
+      "role": "profileGenerator",
+      "path": "tools/reference/build_angela_self_effect_profile.py",
+      "sha256": "6ce1764e630b52aef1fec618a64c5fb965c8b11a2a144f3cb3ab14590ff6cc50"
+    },
+    {
+      "role": "entry",
+      "path": "src/native-angela-r-self-effect-startup.ts",
+      "sha256": "27d45f10ea8ce2ab2a7956337c1f85ead4427f3b74f11ecdf4687ca491117c02"
+    },
+    {
+      "role": "amount",
+      "path": "src/native-angela-r-shield-amount.ts",
+      "sha256": "01b045f8cdce4ab566c34218bd3e37a440184af3de1c1e348b8d23daa9dc59ee"
+    },
+    {
+      "role": "control",
+      "path": "src/native-superarmor-control.ts",
+      "sha256": "83b165c18f5eef061eb96cb157aa255c268c8233cb15b17fb676a2ef4ba92f2d"
+    },
+    {
+      "role": "controlProfile",
+      "path": "src/native-superarmor-control-profile.ts",
+      "sha256": "15be676d8a719586a6f5aa090dec2a1e64caf1ebca43a6455aef343450cc5c99"
+    }
+  ],
+  "supersessions": [
+    {
+      "path": "src/game.ts",
+      "historical": [
+        {
+          "proofPath": "public/reference/native-combat/angela-self-effect-integration.json",
+          "proofSha256": "bc5e5073638e813ac4a1253407aa0404828c58f78fd22c5ce40b13228d87b6e8",
+          "collection": "implementation",
+          "role": "game",
+          "sha256": "ab3f93006a8cb19ddb679df788bcf010a9e7d6123871b1731afd619cbcd95802"
+        }
+      ],
+      "current": {
+        "role": "game",
+        "path": "src/game.ts",
+        "sha256": "6e2173dc42a92f6ecdce392aa919d473d86f875b2906ae35fa387093c8ee238c"
+      }
+    }
+  ],
+  "historicalSourceSnapshot": {
+    "role": "game",
+    "path": "test-fixtures/game-before-angela-beam-1101.ts.gz",
+    "sha256": "9b1bc98dc0c8ddef761ab88e93e5edcb3c441358d1fb86be228c481c96b32948",
+    "decompressedSha256": "ab3f93006a8cb19ddb679df788bcf010a9e7d6123871b1731afd619cbcd95802"
+  },
+  "unchangedHud": {
+    "role": "main",
+    "path": "src/main.ts",
+    "sha256": "44a233dbed0d903d58900a1a990292c8dcc833e29ee018188473b09def252c35"
+  },
+  "generator": {
+    "role": "generator",
+    "path": "tools/reference/build_angela_beam_integration.py",
+    "sha256": "ae3d2b8c26e35566e89c335ffa63cac5b295874a2cc3a122f514087d0d812f33"
+  },
+  "policies": {
+    "clock": "Both components consume current integer root Action time, not area floating seconds. Inclusive3300 query remains; strict crossing has no final query. Root stop removes beam while accepted independent children remain.",
+    "history": "Independent per-track raw unsigned Game actor ID histories; no life suffix. Source owner life is separately checked. Unbounded current Game enemy enumeration, selected clear component flags and successful ordinary effect dispatch.",
+    "categories": "Ordinary tower/crystal excluded on both tracks; monsters excluded only on29. Configured spheres use original Box24 helper; unconfigured targets retain explicit legacy proxy geometry.",
+    "auxiliary": "Unchanged142101 row, effective max0, layer1, no additive-max or duration modifiers, D73false. Multiple fresh children coexist. Fixed old-child snapshot before current beam producers defers entry until a later positive Action pass. Row duration0 preserves3000 authored Action; strict crossing enters then leaves even on fresh skip.",
+    "mark": "Candidate-owned14201 keyed separately by originating raw actor ID. Enter adds once, no HURT/TRIGGERMARK, no damaging14200 increment. Existing shared mark helper supplies cap10, refresh and inclusive3000 Actor expiry. Child Leave does not clear mark.",
+    "ordering": "Selected Game old auxiliary children then current beam tracks28/29 in candidate array order. Paired Game frame uses existing Actor-before-Action scheduling; independent phase calls remain available for validation.",
+    "ownerLoss": "Explicit Game policy drops children with dead, missing or changed-life source/target. Hero respawn clears auxiliary marks. Raw query history still has no generation suffix.",
+    "steering": "Existing browser steering calibration retained; no unsupported45degrees/second conversion inferred."
+  },
+  "limits": [
+    "Current native collision providers, actor flags, enumeration order, dispatch failures, mutable observers and global manager membership remain unobserved admissions.",
+    "No whole query-to-mark native runtime execution is claimed. This composes retained bounded source contracts with explicit Game phase and owner-loss policies.",
+    "Damage142300 and damaging passive14200 still use existing immediate Game receiver adapter; complete native damage/child scheduling and movement142901 remain separate.",
+    "Auxiliary S1 and S2 producers are not connected by this R-only checkpoint. Visual/audio effects and native angular conversion remain unfinished.",
+    "Original proofs, source generators, stage helper literals and chain verifier remain frozen. This successor preserves their exact historical Game source."
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "Actual Game integer Angela R beam pair and deferred auxiliary14201 marks",
+  "generator": {
+    "path": "tools/reference/build_angela_beam_validation.py",
+    "sha256": "6b9e67290a3c8cde298efa6d3098c62b81eba426fdfa8a04009183934d3b2aab"
+  },
+  "integration": {
+    "path": "public/reference/native-combat/angela-beam-integration.json",
+    "sha256": "2c7b4f2ea69fc29086833d12d90a913f6790a69f89a05a5943925754cd6f8f65"
+  },
+  "sources": [
+    {
+      "path": "src/game.ts",
+      "sha256": "6e2173dc42a92f6ecdce392aa919d473d86f875b2906ae35fa387093c8ee238c"
+    },
+    {
+      "path": "tests/browser-angela-beam-gameplay.test.mjs",
+      "sha256": "a8356e7fe329ffcf937a9ea240eb8abb0d4e3af0ca4b8558c776745b2a30a39a"
+    },
+    {
+      "path": "tests/native-angela-beam-integration.test.mjs",
+      "sha256": "a13007921c7509327e9fea9e671d5a62faee858b217863377e2ddbf58c3b8225"
+    },
+    {
+      "path": "tests/helpers/angela-beam-stage.mjs",
+      "sha256": "a5a07466ed812e2a4be0f5d4a1dc008f5a72492fbd74752b06b5a5a4b646c2b6"
+    },
+    {
+      "path": "tools/interaction/angela-beam-scene.ts",
+      "sha256": "fcf534b547749c2f4a4b3ac989d941a45996165e6fc309be07dcb01d30a1cb4b"
+    },
+    {
+      "path": "tools/interaction/angela-beam-scene.html",
+      "sha256": "33ea03f7d72489b363c5fd33ccb8b6cde5a35c1c7c60725ea14af8ab0d3abd31"
+    },
+    {
+      "path": "tools/interaction/build-angela-beam-scene.mjs",
+      "sha256": "a3f9ae74094c6e7c030cdccbfeb93e83c39f55e259dac3fdc88d552872d8e912"
+    },
+    {
+      "path": "docs/native-angela-beam-gameplay.md",
+      "sha256": "c4bdd6da90207e0a4cab1968cc194df20620a785c8ec0a60abb022668942ed0d"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/verification/angela-beam-1101/actor-expiry.png",
+      "sha256": "0753afda9823e1e0727cd2cd22312ba6bedb9395620d03e9cf7d77af03392e7a"
+    },
+    {
+      "path": "docs/verification/angela-beam-1101/browser-logs.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "docs/verification/angela-beam-1101/browser-receipts.json",
+      "sha256": "e71f7646e1e668e404ac045f10ab4e773dc1ff07d188dde373ed9378628b4fd4"
+    },
+    {
+      "path": "docs/verification/angela-beam-1101/build.log",
+      "sha256": "ecb324d5b3c483113c86af823e9a8c9d4fb9a8339666702a5f8cddb53e395be4"
+    },
+    {
+      "path": "docs/verification/angela-beam-1101/cancel-retains-children.png",
+      "sha256": "413b86e4fb59d99248d59324468431a3478bd3ebe0547c1318149ffebf097209"
+    },
+    {
+      "path": "docs/verification/angela-beam-1101/deferred-mark.png",
+      "sha256": "8469e10c6756049a5b449b7089663132e98a6c48183bc84c290e70dfd21e6075"
+    },
+    {
+      "path": "docs/verification/angela-beam-1101/pages-verifier.json",
+      "sha256": "f225c8a31567c02341732c2cf4cb88069dc363f78f45eeb147ec86798a164b51"
+    },
+    {
+      "path": "docs/verification/angela-beam-1101/pages.log",
+      "sha256": "3e55211ab331a6790d467dfa6c7b19cd279f614c28a7c561e742fb9924105985"
+    },
+    {
+      "path": "docs/verification/angela-beam-1101/tests.log",
+      "sha256": "4e043edd7cfeb846abef65de4333063da3effaea303d0fe0c8b2abc57a86c829"
+    }
+  ],
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2717,
+      "pass": 2717,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "builds": [
+    "npm run build",
+    "npm run build:pages",
+    "node scripts/verify-pages-build.mjs"
+  ],
+  "pages": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-uqTQ92x9.js",
+    "files": 5044,
+    "bytes": 757474408,
+    "verified": true
+  },
+  "browser": {
+    "receipts": 11,
+    "warningErrors": 0,
+    "scope": "Prepared actual Game through browser UI; manually separated Action/Actor phases, not native runtime evidence"
+  },
+  "findings": [
+    "Independent integer root-time28/29 queries replace floating beam scheduling, with raw-ID history and no32-candidate cap.",
+    "Game regression admits65 configured hero candidates, plus a monster only on damage track; neither track admits normal organs.",
+    "Auxiliary142101 children coexist, wait for a later positive Action pass, and add separate14201 marks without another HP packet or damaging14200 stack.",
+    "Accepted children survive queued root cancellation. Strict child Action expiry and inclusive mark Actor expiry remain independent.",
+    "Exact3300 remains query-active through a zero-delta backlog visit; timestamp gate rejects repeat hit. Strict3301 has no forced final damage.",
+    "All2717 regressions, both builds and Pages asset verification pass;11 rendered-browser receipts and three screenshots retained with no warning/error logs."
+  ],
+  "limits": [
+    "Current native collision providers, actor flags, enumeration order, dispatch failures, mutable observers and global manager membership remain unobserved admissions.",
+    "No whole query-to-mark native runtime execution is claimed. This composes retained bounded source contracts with explicit Game phase and owner-loss policies.",
+    "Damage142300 and damaging passive14200 still use existing immediate Game receiver adapter; complete native damage/child scheduling and movement142901 remain separate.",
+    "Auxiliary S1 and S2 producers are not connected by this R-only checkpoint. Visual/audio effects and native angular conversion remain unfinished.",
+    "Original proofs, source generators, stage helper literals and chain verifier remain frozen. This successor preserves their exact historical Game source.",
+    "Browser fixture disables AI/regeneration and separates phases manually. It does not observe or certify native runtime scheduler/visual parity.",
+    "Changes are verified locally; this record does not assert a new live-site deployment."
+  ]
+}
