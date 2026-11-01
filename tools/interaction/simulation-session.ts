@@ -12,7 +12,8 @@ export type SimulationConfig={scenario:ScenarioKind;hero:HeroId;seed:number;rank
 export type SimulationCommand={frame:number;kind:SlowScenarioCommand|FountainCommand|SpinCommand|BasicCommand};
 export type SimulationReplay={version:1;config:SimulationConfig;frames:number;commands:SimulationCommand[];expectedFingerprint?:string};
 export const REPLAY_COMPARISON='exact state; scene unit headings allow 4 scaled Number.EPSILON';
-const MAX_FRAMES=Math.ceil(3600*1000/66),MAX_COMMANDS=10000;
+export const SIMULATION_FRAME_LIMIT=Math.ceil(3600*1000/66);
+const MAX_COMMANDS=10000;
 const allowedCommands:Record<ScenarioKind,readonly SimulationCommand['kind'][]>={
   world:[],fountain:['enter-fountain','leave-fountain','drain-resources'],
   'arthur-s2':['cast-spin','move-spin-caster'],'angela-s2':['cast-s2','remove-pool'],'hou-yi-s2':['cast-s2','remove-pool'],
@@ -38,7 +39,7 @@ function configFrom(value:unknown):SimulationConfig{
 /** Validate the complete recipe before constructing or advancing Game. */
 export function validateReplay(value:unknown):SimulationReplay{
   const r=record(value);if(r.version!==1)throw Error('Unsupported replay version');
-  const config=configFrom(r.config),frames=integer(r.frames,0,MAX_FRAMES,'Frames');
+  const config=configFrom(r.config),frames=integer(r.frames,0,SIMULATION_FRAME_LIMIT,'Frames');
   if(!Array.isArray(r.commands)||r.commands.length>MAX_COMMANDS)throw Error('Replay needs at most10000 commands');
   let previousFrame=0;
   const commands=r.commands.map(value=>{
@@ -88,7 +89,7 @@ export class SimulationSession{
     this.commands.push({frame:this.frames,kind});return message;
   }
   advance(count:number){
-    integer(count,0,MAX_FRAMES-this.frames,'Additional frames');
+    integer(count,0,SIMULATION_FRAME_LIMIT-this.frames,'Additional frames');
     const started=performance.now();
     this.seeded(()=>{for(let i=0;i<count&&!this.game.matchResult;i++,this.frames++){
       if(this.prepared)this.prepared.prepareInput();

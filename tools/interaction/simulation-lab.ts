@@ -1,5 +1,6 @@
 import type {HeroId} from '../../src/heroes';
-import {SimulationSession,type SimulationConfig} from './simulation-session';
+import {SimulationSession,SIMULATION_FRAME_LIMIT,type SimulationConfig} from './simulation-session';
+import {runSimulationToFrame,replaySimulation,type SimulationRunOptions} from './simulation-runner';
 import {formatReplayDifference,type ReplayDifference} from './simulation-comparison';
 const hero = document.querySelector<HTMLSelectElement>('#hero')!;
 const seed = document.querySelector<HTMLInputElement>('#seed')!;
@@ -10,7 +11,11 @@ const ctx = map.getContext('2d')!;
 const scenario = document.querySelector<HTMLSelectElement>('#scenario')!;
 const rank = document.querySelector<HTMLSelectElement>('#rank')!;
 const spinTarget=document.querySelector<HTMLSelectElement>('#spin-target')!;
+const targetFrame=document.querySelector<HTMLInputElement>('#target-frame')!;
+const cancelRun=document.querySelector<HTMLButtonElement>('#cancel-run')!;
+targetFrame.max=String(SIMULATION_FRAME_LIMIT);
 let session:SimulationSession,worldHero=hero.value as HeroId;
+let activeRun:{controller:AbortController}|null=null;
 function configureControls(){
   const c=session.config,combat=c.scenario.endsWith('-s2')||!!session.basic;
   scenario.value=c.scenario;hero.value=c.hero;hero.disabled=combat;
@@ -40,7 +45,9 @@ function show(message = '',difference:ReplayDifference|null=null) {
   mismatch.hidden=!difference;mismatch.textContent=difference?formatReplayDifference(difference):'';
   report.textContent = JSON.stringify(data, null, 2);
   report.dataset.receipt = JSON.stringify(data);
-  summary.textContent = `${state.time.toFixed(2)} s simulated · ${totalCpuMs.toFixed(1)} ms CPU · ${scene.units.length} actors${message ? ' · ' + message : ''}`;
+  targetFrame.min=String(session.frames);
+  if(targetFrame.valueAsNumber<session.frames)targetFrame.value=String(session.frames);
+  summary.textContent = `Frame ${session.frames} · ${state.time.toFixed(2)} s simulated · ${totalCpuMs.toFixed(1)} ms CPU · ${scene.units.length} actors${message ? ' · ' + message : ''}`;
   if (slow) document.querySelector('#combat-status')!.textContent = `Control ${slow.control.active ? 'active' : 'inactive'} · ${slow.control.remainingActionMs} ms remaining. Slow ${slow.slowPercent}% · movement ${slow.movementRaw} / ${slow.baselineMovementRaw} · active areas ${slow.activeAreas}`;
   if (fountain) {
     const f = data.fountain!;
@@ -74,7 +81,36 @@ function show(message = '',difference:ReplayDifference|null=null) {
     if(spin||basic){ctx.font='24px system-ui';ctx.textAlign=unit.player?'right':'left';ctx.fillText(unit.player?'Arthur':basic&&unit.heroId==='arthur'?'Ally':'Target',x+(unit.player?-16:16),y+(unit.player?-18:28));}
   }
 }
-function action(run: () => void) { try { run(); } catch (error) { summary.textContent = error instanceof Error ? error.message : String(error); } }
+function stopRun(){const previous=activeRun;activeRun=null;previous?.controller.abort();cancelRun.hidden=true;return !!previous;}
+function action(run: () => void) {
+  if(stopRun())show(`Run stopped at frame ${session.frames}`);
+  try { run(); } catch (error) { summary.textContent = error instanceof Error ? error.message : String(error); }
+}
+function startTask(label:string,work:(options:SimulationRunOptions)=>Promise<{message:string;session?:SimulationSession;difference?:ReplayDifference|null}>){
+  action(()=>{
+    const job={controller:new AbortController()};activeRun=job;cancelRun.hidden=false;show(label);
+    void work({signal:job.controller.signal,onProgress:frame=>{if(activeRun===job)summary.textContent=`${label} · frame ${frame}`;}}).then(result=>{
+      if(activeRun!==job)return;
+      activeRun=null;cancelRun.hidden=true;
+      if(result.session)session=result.session;
+      configureControls();show(result.message,result.difference);
+    }).catch(error=>{
+      if(activeRun!==job)return;
+      stopRun();show();summary.textContent=error instanceof Error?error.message:String(error);
+    });
+  });
+}
+function advanceTo(frame:number){
+  const current=session;
+  startTask(`Running to frame ${frame}`,async options=>{
+    const status=await runSimulationToFrame(current,frame,options);
+    return{message:status==='ended'?`Match ended at frame ${current.frames}`:`Reached frame ${current.frames}`};
+  });
+}
+function replayResult(result:Awaited<ReturnType<typeof replaySimulation>>){
+  return{session:result.session,message:result.matched===null?'Replay loaded':result.matched?'Replay matched':'Replay mismatch',difference:result.difference};
+}
+cancelRun.addEventListener('click',()=>action(()=>show(`Run cancelled at frame ${session.frames}`)));
 document.querySelector('#reset')!.addEventListener('click', () => action(() => { reset(); show(); }));
 scenario.addEventListener('change', () => action(() => { reset(); show(); }));
 rank.addEventListener('change', () => action(() => { reset(); show(); }));
@@ -82,26 +118,27 @@ spinTarget.addEventListener('change',()=>action(()=>{reset();show();}));
 hero.addEventListener('change', () => action(() => { worldHero = hero.value as HeroId; reset(); show(); }));
 for(const id of ['cast-s2','remove-pool','enter-fountain','leave-fountain','drain-resources','cast-spin','move-spin-caster','attack-once','ally-attack','cast-charge'] as const)
   document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>show(session.command(id))));
-for(const [id,count] of [['step',1],['second',16],['minute',910]] as const)
-  document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>{session.advance(count);show();}));
-document.querySelector('#replay')!.addEventListener('click',()=>action(()=>{
-  const result=SimulationSession.fromReplay(session.toReplay());session=result.session;
-  configureControls();show(result.matched?'Replay matched':'Replay mismatch',result.difference);
-}));
+document.querySelector('#step')!.addEventListener('click',()=>action(()=>{session.advance(1);show();}));
+for(const [id,count] of [['second',16],['minute',910]] as const)
+  document.querySelector('#'+id)!.addEventListener('click',()=>advanceTo(session.frames+count));
+document.querySelector('#run-to-frame')!.addEventListener('submit',event=>{event.preventDefault();advanceTo(targetFrame.valueAsNumber);});
+document.querySelector('#replay')!.addEventListener('click',()=>{
+  const recipe=session.toReplay();startTask('Replaying saved scenario',async options=>replayResult(await replaySimulation(recipe,options)));
+});
 document.querySelector('#save-replay')!.addEventListener('click',()=>action(()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify(session.toReplay(),null,2)+'\n'],{type:'application/json'}));
   const link=document.createElement('a');link.href=url;link.download=`${session.config.scenario}-replay.json`;
   link.click();URL.revokeObjectURL(url);show('Replay saved');
 }));
 const replayFile=document.querySelector<HTMLInputElement>('#replay-file')!;
-document.querySelector('#load-replay')!.addEventListener('click',()=>replayFile.click());
-replayFile.addEventListener('change',async()=>{
+document.querySelector('#load-replay')!.addEventListener('click',()=>action(()=>replayFile.click()));
+replayFile.addEventListener('change',()=>{
   const file=replayFile.files?.[0];replayFile.value='';if(!file)return;
-  try{
+  startTask('Loading replay',async options=>{
     if(file.size>12_000_000)throw Error('Replay file exceeds12MB');
-    const result=SimulationSession.fromReplay(JSON.parse(await file.text()));
-    session=result.session;configureControls();show(result.matched===null?'Replay loaded':result.matched?'Replay matched':'Replay mismatch',result.difference);
-  }catch(error){summary.textContent=error instanceof Error?error.message:String(error);}
+    const text=await file.text();if(options.signal.aborted)return{message:'Replay cancelled'};
+    return replayResult(await replaySimulation(JSON.parse(text),options));
+  });
 });
 const initialScenario = new URLSearchParams(location.search).get('scenario');
 if (initialScenario === 'angela-s2' || initialScenario === 'hou-yi-s2' || initialScenario === 'fountain' || initialScenario === 'arthur-s2'||initialScenario==='arthur-basic') scenario.value = initialScenario;
