@@ -48,6 +48,8 @@ Tests use compressed, hash-verified original inputs in `test-fixtures/native-ref
 
 ## Current implementation
 
+Angela S2 now applies its rank-scaled30–60% additive movement contribution with a nominal1500ms Action lifetime, saved-value restoration and queued same-ID replacement. The simulation lab includes a controlled real-cast scenario with rank selection, pool removal and command replay. [Slow integration](docs/native-angela-s2-slow-gameplay.md) records the source fixtures, Game baseline assumptions and remaining native timing/controller/property/visual limits.
+
 Angela S1/S2 now request the shared deferred142101 auxiliary children. S2 uses independent query tracks and source mode0 candidate selection with an explicit browser range policy; R’s ordinary lane-unit auxiliary filtering is corrected. [Cross-skill integration](docs/native-angela-auxiliary-gameplay.md) records2,747 passing tests, both builds, actual cast checks and a controlled65-target query. Native RNG/vector construction, full dispatch/receiver scheduling and presentation remain qualified.
 
 Angela’s passive movement now uses its own142901 layers, capped replacement, full-frame immediate birth and strict-past3000ms Action expiry. Its saved percentage contribution combines with equipment and source slows before speed calculation. [Movement integration](docs/native-angela-movement-gameplay.md) records2,732 passing tests, both builds and rendered checks, including actual S1 production and walking. Native context/scheduling, full Property15 and effect/audio parity remain qualified.

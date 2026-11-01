@@ -308,11 +308,13 @@ test('Arthur spin follows him and damages enemies over multiple ticks without mo
   game.player.pos.x += 10; game.updateAreas(.75); assert.equal(target.hp, health); game.updateAreas(.3); assert.ok(target.hp < health); assert.equal(game.areas[0].pos.x, game.player.pos.x); assert.deepEqual(tower.pos, fixed);
 });
 test('Angela fires multiple fireballs and her cinder stuns then leaves a slow pool', () => {
-  const game = isolate('angela'); const target = enemy(game, { x: 1200, y: 800 });
+  const game = isolate('angela'); const target = enemy(game, { x: 1200, y: 800 }, {speed:3600});
   game.skillEffect(game.player, 'scorching-barrage', target.pos, 100); assert.equal(game.projectiles.length, 5);assert.ok(game.projectiles.every(p=>p.nativeMotion.requestedTimeMs===0));game.projectiles = [];
   game.player.skillRanks[1]=1;game.skillEffect(game.player, 'chaos-cinder', target.pos, 100); assert.equal(game.projectiles.length,0); for (let i = 0; i < 60; i++) game.updateProjectiles(.02);
   assert.equal(game.isStunned(target),true); assert.equal(target.hp,1000,'initial control combine has no standalone hurt');assert.deepEqual(target.burns,{});
-  assert.ok(game.areas.some((area) => area.kind === 'cinder')); game.updateAreas(.01); assert.ok(target.slow > 0);assert.ok(target.hp<1000,'separate pool hurt remains active');
+  assert.ok(game.areas.some((area) => area.kind === 'cinder')); game.updateAreas(.01);
+  assert.equal(game.moveSpeed(target),2520,'rank1 contributes3000 basis points to movement');
+  assert.equal(target.slow,0,'S2 owns an Action effect rather than the generic Actor timer');assert.ok(target.hp<1000,'separate pool hurt remains active');
 });
 test('Angela beam channels, grants shield and crowd-control immunity, and deals sustained directional damage', () => {
   const game = isolate('angela'); const target = enemy(game); const offAxis = enemy(game, { x: 1000, y: 1000 });
