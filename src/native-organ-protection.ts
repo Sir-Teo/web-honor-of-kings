@@ -6,6 +6,7 @@ export interface NativeProtectionActor {actorId:number;camp:1|2;actorType:number
 export interface NativeProtectionTrackedActor extends NativeProtectionActor {frameStamp:number}
 export interface NativeOrganProtectionState {counter6d0:number;tracked:readonly NativeProtectionTrackedActor[]}
 export interface NativeOrganProtectionScanAdmission {standardContextAtMostThree:true;completeOpposingPredicateAcceptedList:true;allTrackedHandlesValid:true;actorTypesUnchanged:true;noPoolingOrExternalReset:true;notificationEffectsExcluded:true}
+export interface ProtectionTrackingInput{ownerCamp:1|2;ownerActorId:number;frameIndex:number;periodFrames:5|10;accepted:readonly NativeProtectionActor[]}
 /** Modulo is source frame index, not milliseconds. Period5/10 is explicitly supplied. */
 export function nativeOrganProtectionScanDue(frameIndex:number,ownerActorId:number,periodFrames:5|10){uint(frameIndex);uint(ownerActorId);if(periodFrames!==5&&periodFrames!==10)throw new RangeError('Prepared source scan period5/10 required');return frameIndex%periodFrames===ownerActorId%periodFrames;}
 /** Source subtype filter is separate from area admission; all opposing actor
@@ -18,8 +19,15 @@ export function nativeOrganProtectionCounter(counter6d0:number,eventState:0|1|2,
 }
 /** Prepared complete current predicate results; this function does not invent
  * visibility, current radius, physical positions, invalid-handle or nav checks. */
-export function nativeOrganProtectionScan(state:NativeOrganProtectionState,input:{ownerCamp:1|2;ownerActorId:number;frameIndex:number;periodFrames:5|10;accepted:readonly NativeProtectionActor[]},a:NativeOrganProtectionScanAdmission){
+export function nativeOrganProtectionScan(state:NativeOrganProtectionState,input:ProtectionTrackingInput,a:NativeOrganProtectionScanAdmission){
  for(const k of ['standardContextAtMostThree','completeOpposingPredicateAcceptedList','allTrackedHandlesValid','actorTypesUnchanged','noPoolingOrExternalReset','notificationEffectsExcluded']as const)if(a[k]!==true)throw new RangeError('Explicit prepared protection scan admissions required');
+ return advanceOrganProtectionTracking(state,input);
+}
+/** Pure source tracking/counter algorithm for an explicitly supplied list.
+ * Reusing it with a browser candidate policy does not establish native view,
+ * nav, controller/handle or notification bindings. The native wrapper above
+ * retains its stronger admission checks. */
+export function advanceOrganProtectionTracking(state:NativeOrganProtectionState,input:ProtectionTrackingInput){
  int(state.counter6d0);if(input.ownerCamp!==1&&input.ownerCamp!==2)throw new RangeError('Ordinary camp1/2 required');
  const opponent=input.ownerCamp===1?2:1;const check=(r:NativeProtectionActor)=>{uint(r.actorId);int(r.actorType);int(r.monsterSubtype);if(r.camp!==opponent)throw new RangeError('Opposing-camp list required');};
  const tracked=state.tracked.map(r=>{check(r);uint(r.frameStamp);return{...r};});const unique=(rows:readonly NativeProtectionActor[])=>{if(new Set(rows.map(r=>r.actorId)).size!==rows.length)throw new RangeError('Unique source actor IDs required');};unique(tracked);unique(input.accepted);input.accepted.forEach(check);

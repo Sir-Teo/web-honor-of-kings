@@ -81,6 +81,7 @@ import { getEquipment, quoteEquipmentRecipe } from './items';
 import { nativeSkillMovementSeconds } from './native-skill-movement';
 import { NATIVE_BEAM_TIMING } from './native-beam-timing';
 import { NATIVE_TOWER_PROFILES, NATIVE_BASE_PROFILES } from './native-structure-profile';
+import {BrowserTowerProtection} from './browser-tower-protection';
 import { NATIVE_WAVE_PROFILE, NATIVE_WAVE_UNITS } from './native-wave-profile';
 import { NativeWaveScheduler, type NativeWaveSpawnRequest } from './native-wave-scheduler';
 import { NATIVE_ANGELA_HIT_FILTER_PROFILE } from './native-angela-hit-filter-profile';
@@ -502,6 +503,8 @@ export class Game {
   private flashDiagnostics={positionRequests:0,unsupported:0,lastUnsupported:null as string|null};
   private flashPositionCache:{raw:NativeRawInt3;proxy:Point;elevation:number}|null=null;
   private heroCooldowns=new WeakMap<Unit,BrowserHeroCooldowns>();
+  private towerProtection=new BrowserTowerProtection();
+  private towerProtectionFrame=0;
   private heroCooldownViews=new WeakMap<Unit,{seconds:[number,number,number];published:number[]|null}>();
   private equipmentCooldownExtra54=new WeakMap<Unit,number>();
   private equipmentCooldownDiagnostics={writes:0,latest:[] as {extra54:number;total:number;cachesMs:number[]}[]};
@@ -573,8 +576,9 @@ export class Game {
     }
     for (const profile of NATIVE_TOWER_PROFILES) {
       const stats=this.preparedStructureStats(profile.cfgId,0);
-      this.createUnit('tower', profile.team, sourceToSimulation(profile.position), { name: profile.localizedName ?? 'Tower', ...stats, radius: 42, range: 310, ranged: true,
+      const tower=this.createUnit('tower', profile.team, sourceToSimulation(profile.position), { name: profile.localizedName ?? 'Tower', ...stats, radius: 42, range: 310, ranged: true,
         lane: profile.lane!, towerOrder: profile.protectionOrderForCurrentSimulator!, nativeTemplate: profile.templateId!, nativeConfigId: profile.cfgId, nativeStructureId: profile.id, nativeElevation: profile.position.y });
+      this.towerProtection.register(tower.id,profile.id);
     }
     for (let index = 0; index < 5; index++) {
       const lane = index === 0 ? this.heroId === 'angela' ? 'mid' : this.heroId === 'hou-yi' ? 'bottom' : 'top' : LANE_NAMES[(index - 1) % 3];
@@ -1361,7 +1365,11 @@ export class Game {
     if(target.player&&nativeRecoveryDamageClearPrepared({incomingRule:1,packetSuppressClear13b:false,
       sourceHandleValid:true,sourceActorType:source.kind==='monster'||source.kind==='minion'?1:source.kind==='tower'||source.kind==='base'?2:0},true))this.recovery.clearEffectForDamage(this.jungleLifeId(target));
     let remaining=amount;
-    if ((target.kind === 'tower' || target.kind === 'base') && !this.units.some((unit) => unit.kind === 'minion' && !unit.dead && unit.team === source.team && distance(unit.pos, target.pos) < 360)) remaining *= 0.2;
+    if(target.kind==='tower'){
+      const protectedAmount=this.towerProtection.damage(target.id,source.kind==='hero'?0:source.kind==='minion'||source.kind==='monster'?1:2,remaining,this.logicalElapsedMs);
+      if(protectedAmount!==null)remaining=protectedAmount;
+      else if(!this.units.some(unit=>unit.kind==='minion'&&!unit.dead&&unit.team===source.team&&distance(unit.pos,target.pos)<360))remaining*=.2;
+    }else if(target.kind==='base'&&!this.units.some(unit=>unit.kind==='minion'&&!unit.dead&&unit.team===source.team&&distance(unit.pos,target.pos)<360))remaining*=.2;
     if (target.player) this.recallChannel.cancel();
     const selfEffect=this.angelaRSelfEffects.get(target);
     if(selfEffect&&selfEffect.ownerLifeId!==this.jungleLifeId(target))this.clearAngelaRSelfEffect(target);
@@ -1397,6 +1405,7 @@ export class Game {
     // different unit; a hero respawn retains its ID after this cleanup.
     this.angelaRepeats={...this.angelaRepeats,contexts:this.angelaRepeats.contexts.filter(context=>context.targetKey!==String(target.id))};
     target.dead = true; target.animationName = 'Dead'; target.animationSequence++;
+    if(target.kind==='tower')this.towerProtection.remove(target.id);
     this.leaveJungleProjectileSlow(this.jungleLifeId(target));
     if(target.nativeJungleSpawnId){
       const life=this.jungleLifeId(target);this.retiredJungleSources.set(life,target);
@@ -3839,6 +3848,11 @@ export class Game {
     for (const request of this.waveScheduler.update(waveDelta)) this.spawnNativeMinion(request);
     this.waveTimer = this.waveScheduler.nextBatchSeconds;
     this.advanceFountain(waveDelta);
+    this.towerProtection.advance(++this.towerProtectionFrame,this.units.map(unit=>{
+      const raw=this.movementRawPosition(unit.pos);
+      return{id:unit.id,kind:unit.kind,team:unit.team,dead:unit.dead,nativeUnitKey:unit.nativeUnitKey,
+        position:{x:raw.x,y:Math.round((unit.nativeElevation??0)*1000),z:raw.z}};
+    }));
   }
 
   private advanceFountain(deltaMs:number){
@@ -4072,7 +4086,7 @@ export class Game {
 
   /** Explicit inspection snapshot. Avoid collecting source histories in the render loop. */
   renderState() {
-    return { ...this.sceneState(), recallChannel:this.recallChannel.inspect(),
+    return { ...this.sceneState(), recallChannel:this.recallChannel.inspect(),towerProtection:this.towerProtection.inspect(),
       arthurSpin:{...this.arthurSpinDiagnostics,casts:this.arthurSpin.inspect(),pendingHurts:this.arthurSpinHurts.size,
         controls:this.units.flatMap(unit=>{const control=this.arthurSpinControls.get(unit);return control?[{targetId:unit.id,...control.model.inspect()}]:[];}),
         policy:'ordinary16600-unit-rate;D72-D73false;separate-fixed-Action-snapshots;conditional-nominal500-control;Game-candidate-order-and-neutral-hurt' as const},
