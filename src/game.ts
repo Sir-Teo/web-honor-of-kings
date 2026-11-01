@@ -502,7 +502,7 @@ export class Game {
   private flashDiagnostics={positionRequests:0,unsupported:0,lastUnsupported:null as string|null};
   private flashPositionCache:{raw:NativeRawInt3;proxy:Point;elevation:number}|null=null;
   private heroCooldowns=new WeakMap<Unit,BrowserHeroCooldowns>();
-  private heroCooldownViews=new WeakMap<Unit,readonly number[]>();
+  private heroCooldownViews=new WeakMap<Unit,{seconds:[number,number,number];published:number[]|null}>();
   private equipmentCooldownExtra54=new WeakMap<Unit,number>();
   private equipmentCooldownDiagnostics={writes:0,latest:[] as {extra54:number;total:number;cachesMs:number[]}[]};
   private angelaR=new WeakMap<Unit,BrowserAngelaRCooldownLifecycle>();
@@ -968,23 +968,30 @@ export class Game {
     if(!slots){
       const ids=getHero(unit.heroId).skills.map(s=>s.nativeSkillId!) as [number,number,number];
       slots=new BrowserHeroCooldowns(ids,ids.map((id,i)=>this.configuredSkillCooldownMs(unit,id,i+1)) as [number,number,number]);
-      this.heroCooldowns.set(unit,slots);this.heroCooldownViews.set(unit,[0,0,0]);
+      this.heroCooldowns.set(unit,slots);this.heroCooldownViews.set(unit,{seconds:[0,0,0],published:null});
     }
     // The legacy seconds array is a presentation mirror. An external edit is
     // an explicit browser fixture/restoration request, preserving total/cache
     // and pending ownership. Normal Game transitions use the native state.
-    const mirror=this.heroCooldownViews.get(unit)!;
+    const mirror=this.heroCooldownViews.get(unit)!.seconds;
+    let restored=false;
     for(const i of [0,1,2] as const)if(unit.cooldowns[i]!==mirror[i]){
       const value=unit.cooldowns[i];if(!Number.isFinite(value)||value<0)throw new RangeError('Prepared nonnegative cooldown seconds required');
       const before=slots.state(i),remainingMs=Math.trunc(value*1000);
       slots.installPreparedState(i,{...before,remainingMs,ready:remainingMs===0},true);
+      restored=true;
     }
-    this.publishHeroCooldownView(unit,slots);return slots;
+    this.publishHeroCooldownView(unit,slots,restored);return slots;
   }
 
-  private publishHeroCooldownView(unit:Unit,slots:BrowserHeroCooldowns){
-    unit.cooldowns=([0,1,2] as const).map(i=>slots.state(i).remainingMs/1000);
-    this.heroCooldownViews.set(unit,[...unit.cooldowns]);
+  private publishHeroCooldownView(unit:Unit,slots:BrowserHeroCooldowns,restored=false){
+    const q=slots.remainingMs(0)/1000,e=slots.remainingMs(1)/1000,r=slots.remainingMs(2)/1000;
+    const view=this.heroCooldownViews.get(unit)!;
+    // Preserve detached public arrays when values change or a fixture edits
+    // them. Reuse only the private comparison tuple and unchanged views.
+    if(restored||view.published!==unit.cooldowns||unit.cooldowns[0]!==q||unit.cooldowns[1]!==e||unit.cooldowns[2]!==r)unit.cooldowns=[q,e,r];
+    view.published=unit.cooldowns;
+    view.seconds[0]=q;view.seconds[1]=e;view.seconds[2]=r;
   }
 
   private refreshHeroCooldownCaches(unit:Unit){

@@ -48,3 +48,14 @@ test('ordinary-root adapter rejects unknown heroes, slots, clocks and unproven s
  assert.throws(()=>new Clock([14210,14220,16930],[1,2,3]),RangeError);const c=make();assert.throws(()=>c.acceptOrdinaryRoot(2,'hero@1'),RangeError);
  assert.throws(()=>c.advanceActions(.5,()=>true),RangeError);assert.throws(()=>c.advanceActors(-1,clocks),RangeError);assert.throws(()=>c.installPreparedState(0,c.state(0),false),RangeError);
 });
+
+test('scalar remaining reads match every original timer case without exposing mutable slot state',()=>{
+ const proof=JSON.parse(readFileSync('public/reference/native-combat/hero-cooldown-tick.json'));
+ for(const f of proof.fixtures){const c=make(),i=f.slotIndex-1;c.installPreparedState(i,f.before,true);
+  assert.equal(c.remainingMs(i),f.before.remainingMs);const detached=c.state(i);detached.remainingMs=123456;
+  assert.equal(c.remainingMs(i),f.before.remainingMs);
+  const input=[...clocks];input[i]={...f.flags,rateCount:f.rateCount,rateValue:f.rateValue};c.advanceActors(f.deltaMs,input);
+  assert.equal(c.remainingMs(i),f.after.remainingMs);
+ }
+ const c=make();for(const i of [-1,3,NaN,'0'])assert.throws(()=>c.remainingMs(i),RangeError);
+});

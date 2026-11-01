@@ -62,5 +62,6 @@ export class BrowserHeroCooldowns {
   this.states[i]=copy(state);
  }
  state(i:Index){index(i);return copy(this.states[i]);}
+ remainingMs(i:Index){index(i);return this.states[i].remainingMs;}
  inspect(){return{slots:this.states.map(copy),pendingOwners:[...this.pending],...this.diagnostics};}
 }

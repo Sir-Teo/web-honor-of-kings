@@ -31,6 +31,12 @@
       "historicalSha256": "e447c6fcdbb58984233e2935a50b1c623e019ec62af0818e2436ac06ce746b33",
       "archive": "test-fixtures/runtime-history/native-source-animation.ts.gz",
       "archiveSha256": "9c652f68858abbf6225c3fed2e43f33f3ff35be87bff076b17f95e54d983bf79"
+    },
+    {
+      "path": "src/browser-hero-cooldowns.ts",
+      "historicalSha256": "b923064fda8665172328b1ad6d087ab63f1c28e20124505782366448e0d008da",
+      "archive": "test-fixtures/runtime-history/browser-hero-cooldowns.ts.gz",
+      "archiveSha256": "a09bae158c12ad781131479315adc8e483cbe8fdd6986860ac9455fdf3d7aca5"
     }
   ]
 }

@@ -66,3 +66,29 @@ test('pending owner loss cancels only the unstarted request; death does not refu
  f.p.dead=false;assert.equal(cast(f),true);f.g.updateProjectiles(.066,66);f.p.dead=true;f.g.advanceHeroCooldownActor(f.p,66);assert.equal(slot(f).remainingMs,4934);
  const g=fixture();cast(g);g.g.jungleActorLives.set(g.p,2);g.g.updateProjectiles(.066,66);assert.equal(inspect(g).starts,0);assert.equal(inspect(g).cancelledPending,1);
 });
+
+test('unchanged cooldown reads reuse presentation arrays while running transitions detach earlier values',()=>{
+ const f=fixture(),idle=f.p.cooldowns,mirror=f.g.heroCooldownViews.get(f.p);
+ for(let i=0;i<100;i++)assert.equal(f.g.heroCooldownReady(f.p,0),true);
+ assert.equal(f.p.cooldowns,idle);assert.equal(f.g.heroCooldownViews.get(f.p),mirror);assert.notEqual(idle,mirror.seconds);
+ cast(f);assert.equal(f.p.cooldowns,idle);assert.equal(f.g.heroCooldownReady(f.p,0),false);
+ f.g.updateProjectiles(.066,66);const started=f.p.cooldowns;assert.notEqual(started,idle);assert.deepEqual(idle,[0,0,0]);assert.equal(started[0],5);
+ for(let i=0;i<100;i++)assert.equal(f.g.heroCooldownReady(f.p,0),false);
+ assert.equal(f.p.cooldowns,started);f.g.advanceHeroCooldownActor(f.p,66);
+ assert.notEqual(f.p.cooldowns,started);assert.equal(started[0],5);assert.equal(f.p.cooldowns[0],4.934);assert.equal(f.g.heroCooldownViews.get(f.p),mirror);
+});
+
+test('fixture restoration normalizes seconds, detaches edited arrays and preserves independent native fields',()=>{
+ const f=fixture();cast(f);f.g.updateProjectiles(.066,66);const before=slot(f),edited=f.p.cooldowns;
+ edited[0]=1.2349;assert.equal(f.g.heroCooldownReady(f.p,0),false);
+ assert.deepEqual(slot(f),{...before,remainingMs:1234});assert.equal(f.p.cooldowns[0],1.234);assert.notEqual(f.p.cooldowns,edited);
+ edited[0]=7;assert.equal(f.p.cooldowns[0],1.234);assert.equal(slot(f).remainingMs,1234);
+ const exact=f.p.cooldowns;exact[0]=2;f.g.heroCooldownReady(f.p,0);assert.notEqual(f.p.cooldowns,exact,'even an exact integer-ms edit is detached');
+ assert.deepEqual(slot(f),{...before,remainingMs:2000});
+ const replacement=[...f.p.cooldowns];f.p.cooldowns=replacement;f.g.heroCooldownReady(f.p,0);
+ assert.notEqual(f.p.cooldowns,replacement,'an equal-valued replacement is also detached');replacement[0]=8;
+ assert.equal(f.p.cooldowns[0],2);assert.equal(slot(f).remainingMs,2000);
+ for(const invalid of [-1,NaN,Infinity]){
+  const valid=[...f.p.cooldowns];f.p.cooldowns[0]=invalid;assert.throws(()=>f.g.heroCooldownReady(f.p,0),RangeError);f.p.cooldowns=valid;
+ }
+});
