@@ -36,7 +36,7 @@ test('source-clock loader retries manifest/hash failures, coalesces requests and
 }));
 test('source-clock identities, complete clip coverage and durations fail visibly and a repaired manifest retries',()=>run(async()=>{
  const {loadClockFixture}=await compileSimulation("export{loadNativeAnimations as loadClockFixture}from'./native-animation';");
- for(const invalid of ['duration','sha','file','path','duplicate','missing']){mode=invalid;await assert.rejects(loadClockFixture('hou-yi','source-curves'),/clock/,invalid);}
+ for(const invalid of ['duration','sha','file','path','duplicate','missing']){mode=invalid;await assert.rejects(loadClockFixture('hou-yi','source-curves'),/clock|manifest/,invalid);}
  mode='good';const source=await loadClockFixture('hou-yi','source-curves');assert.equal(source.clips.length,14);
  loaded.set('hou-yi',await loadNativeAnimations('hou-yi','source-curves'));
  assert.ok(source.clips.every(c=>c.tracks.length===0));assert.equal(source.legacy.clips.size,14);

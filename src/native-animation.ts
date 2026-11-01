@@ -13,11 +13,44 @@ interface SourceClip {
   name: string; duration: number; times: number[]; tracks: SourceTrack[];
   property_tracks?: { path: string; attribute: string | number; width: number; target_class: number; values: number[] }[];
 }
-interface AnimationManifest { heroes: Record<string, { clips: { name: string; file?: string; error?: string; duration?:number;
+interface AnimationManifest { heroes: Record<string, { clips: { name: string; file?: string; error?: string; duration?:number;track_count?:number;
   source?:{file_key:string;path_id:string;sha256:string} }[] }> }
 export interface NativeAnimationSource {
   clips: SourceClip[];
   legacy?: {hero: NativeLegacyHero; clips: ReadonlyMap<string, VerifiedNativeLegacyClip>};
+}
+function validAnimationEntries(value:unknown,requireNames:boolean){
+  if(!Array.isArray(value)||!value.length)return false;
+  const names=new Set<string>();let files=0;
+  for(const row of value){
+    if(!row||typeof row!=='object'||Array.isArray(row))return false;
+    if(requireNames||row.name!==undefined){
+      if(typeof row.name!=='string'||!row.name||names.has(row.name))return false;
+      names.add(row.name);
+    }
+    if(row.file!==undefined){if(typeof row.file!=='string'||!row.file)return false;files++;}
+    else if(typeof row.error!=='string')return false;
+    if(row.duration!==undefined&&(!Number.isFinite(row.duration)||row.duration<0))return false;
+    if(row.track_count!==undefined&&(!Number.isSafeInteger(row.track_count)||row.track_count<0))return false;
+  }
+  return files>0;
+}
+/** Validate consumed sampled data once before caching; retain original arrays,
+ * extra source metadata and numeric precision. This helper never runs per frame. */
+function sampledClip(value:unknown,url:string,expected:{name?:string;duration?:number;track_count?:number}):SourceClip{
+  const clip=value as SourceClip,label='Invalid native animation clip: '+url;
+  if(!clip||typeof clip!=='object'||Array.isArray(clip)||typeof clip.name!=='string'||!clip.name||
+    !Number.isFinite(clip.duration)||clip.duration<0||!Array.isArray(clip.times)||!Array.isArray(clip.tracks)||
+    (expected.name!==undefined&&clip.name!==expected.name)||(expected.duration!==undefined&&clip.duration!==expected.duration)||
+    (expected.track_count!==undefined&&clip.tracks.length!==expected.track_count)||
+    (clip.tracks.length>0&&clip.times.length===0)||
+    !clip.times.every((time,index)=>Number.isFinite(time)&&(index===0||time>=clip.times[index-1])))throw new Error(label);
+  for(const track of clip.tracks){
+    if(!track||typeof track!=='object'||Array.isArray(track)||typeof track.path!=='string'||
+      !['position','rotation','scale'].includes(track.attribute)||track.width!==(track.attribute==='rotation'?4:3)||
+      !Array.isArray(track.values)||track.values.length!==clip.times.length*track.width||!track.values.every(Number.isFinite))throw new Error(label);
+  }
+  return clip;
 }
 const sources = new Map<string, Promise<NativeAnimationSource>>();
 const sourceCurveSets = new Map<string, Promise<NativeAnimationSource>>();
@@ -32,16 +65,20 @@ export function loadNativeAnimations(hero: string,mode:'complete'|'source-curves
   const sourceOnly=mode==='source-curves'&&hasNativeLegacyPose(hero),cache=sourceOnly?sourceCurveSets:sources;
   if (!cache.has(hero)) cache.set(hero, (async () => {
     const base = '/assets/native/heroes/animations/';
-    manifestPromise ??= fetch(`${base}manifest.json`).then((response) => {
+    manifestPromise ??= fetch(`${base}manifest.json`).then(async(response) => {
       if (!response.ok) throw new Error(`Native animation manifest: ${response.status}`);
-      return response.json() as Promise<AnimationManifest>;
+      const data=await response.json() as AnimationManifest;
+      if(!data||typeof data!=='object'||!data.heroes||typeof data.heroes!=='object'||Array.isArray(data.heroes))throw new Error('Invalid native animation manifest');
+      return data;
     }).catch(error=>{manifestPromise=null;throw error;});
     const manifest = await manifestPromise;
+    const entries=Object.hasOwn(manifest.heroes,hero)?manifest.heroes[hero]?.clips:undefined;
+    if(!validAnimationEntries(entries,true)){manifestPromise=null;throw new Error(`Invalid native animation manifest clips: ${hero}`);}
     if(sourceOnly&&hasNativeLegacyPose(hero)){
-      const legacy=await legacySource(hero),entries=manifest.heroes[hero]?.clips.filter(c=>c.file)??[];
+      const legacy=await legacySource(hero);
       const mismatch=(message:string):never=>{manifestPromise=null;throw new Error(message);};
       const names=new Set<string>();
-      const clips=entries.map(row=>{
+      const clips=entries!.filter(c=>c.file).map(row=>{
         const original=legacy.clips.get(row.name),identity=original?.clip.source;
         if(names.has(row.name)||!original||row.duration!==original.clip.stop-original.clip.start||
           row.source?.file_key!==identity?.fileKey||row.source?.path_id!==identity?.pathId||row.source?.sha256!==identity?.sha256)
@@ -51,10 +88,10 @@ export function loadNativeAnimations(hero: string,mode:'complete'|'source-curves
       if(names.size!==legacy.clips.size)mismatch(`Incomplete native legacy clock set: ${hero}`);
       return{clips,legacy};
     }
-    const clips = await Promise.all((manifest.heroes[hero]?.clips ?? []).filter((clip) => clip.file).map(async (clip) => {
+    const clips = await Promise.all(entries!.filter((clip) => clip.file).map(async (clip) => {
       const response = await fetch(base + clip.file!);
       if (!response.ok) throw new Error(`Native animation ${clip.name}: ${response.status}`);
-      return response.json() as Promise<SourceClip>;
+      return sampledClip(await response.json(),base+clip.file,clip);
     }));
     const legacy = hasNativeLegacyPose(hero) ? await legacySource(hero) : undefined;
     return { clips, legacy };
@@ -69,12 +106,13 @@ export function loadNativeAnimationSet(manifestUrl: string): Promise<NativeAnima
   if (!animationSets.has(manifestUrl)) animationSets.set(manifestUrl, (async () => {
     const response = await fetch(manifestUrl);
     if (!response.ok) throw new Error(`Native animation set: ${response.status}`);
-    const manifest = await response.json() as { clips: { file?: string }[] };
+    const manifest = await response.json() as { clips: { file?: string;name?:string;duration?:number;track_count?:number }[] };
+    if(!manifest||!validAnimationEntries(manifest.clips,false))throw new Error(`Invalid native animation set manifest: ${manifestUrl}`);
     const base = manifestUrl.slice(0, manifestUrl.lastIndexOf('/') + 1);
     const clips = await Promise.all(manifest.clips.filter((clip) => clip.file).map(async (clip) => {
       const response = await fetch(base + clip.file!);
       if (!response.ok) throw new Error(`Native clip: ${response.status}`);
-      return response.json() as Promise<SourceClip>;
+      return sampledClip(await response.json(),base+clip.file,clip);
     }));
     return { clips };
   })().catch(error=>{animationSets.delete(manifestUrl);throw error;}));
