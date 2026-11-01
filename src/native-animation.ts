@@ -60,7 +60,7 @@ export function loadNativeAnimationSet(manifestUrl: string): Promise<NativeAnima
 
 /** Bind paths exactly relative to the native animation component root; absent unweighted/effect bones
  * are reported and omitted, never retargeted to similarly named bones. */
-export function compileNativeAnimation(root: THREE.Object3D, source: SourceClip) {
+function nativeAnimationPaths(root:THREE.Object3D){
   const nativeRootId = root.userData.nativeAnimationRootPathId as string | undefined;
   const nativeRootFile = root.userData.nativeAnimationRootFileKey as string | undefined;
   const roots: THREE.Object3D[] = [];
@@ -68,28 +68,47 @@ export function compileNativeAnimation(root: THREE.Object3D, source: SourceClip)
     if (nativeRootId && object.userData.nativePathId === nativeRootId && (!nativeRootFile || object.userData.nativeFileKey === nativeRootFile)) roots.push(object);
   });
   if (roots.length !== 1) throw new Error('Native animation component root unresolved');
-  const paths: { object: THREE.Object3D; path: string }[] = [];
+  const paths=new Map<string,THREE.Object3D[]>();
   function visit(object: THREE.Object3D, path: string) {
-    paths.push({ object, path });
+    const matches=paths.get(path);if(matches)matches.push(object);else paths.set(path,[object]);
     object.children.forEach((child) => visit(child, path ? `${path}/${child.name}` : child.name));
   }
   visit(roots[0], '');
+  return paths;
+}
+// SourceClip data comes from the cached immutable recovered exports. Actor
+// tracks/mixers remain separate; only their read-only sample buffers are shared.
+const animationBuffers=new WeakMap<SourceClip,{times:Float32Array;values:Map<SourceTrack,Float32Array>;owners:number}>();
+function bindNativeAnimation(paths:ReturnType<typeof nativeAnimationPaths>,source:SourceClip,shareBuffers:boolean){
+  let buffers=shareBuffers?animationBuffers.get(source):undefined;
   const tracks: THREE.KeyframeTrack[] = [], missing: string[] = [];
   for (const track of source.tracks) {
     const width = track.attribute === 'rotation' ? 4 : 3;
     if (!['rotation', 'position', 'scale'].includes(track.attribute) || track.width !== width || track.values.length !== source.times.length * width) throw new Error(`Invalid native track ${track.path}:${track.attribute}`);
-    const matches = paths.filter(({ path }) => path === track.path);
+    const matches = paths.get(track.path)??[];
     if (matches.length > 1) throw new Error(`Ambiguous native animation path ${track.path}`);
     if (!matches.length) { missing.push(track.path); continue; }
-    const values = Float32Array.from(track.values);
-    if (track.attribute === 'position') for (let index = 0; index < values.length; index += 3) values[index] *= -1;
-    if (track.attribute === 'rotation') for (let index = 0; index < values.length; index += 4) { values[index + 1] *= -1; values[index + 2] *= -1; }
-    const name = `${matches[0].object.uuid}.${track.attribute === 'rotation' ? 'quaternion' : track.attribute}`;
+    if(shareBuffers&&!buffers){buffers={times:Float32Array.from(source.times),values:new Map(),owners:0};animationBuffers.set(source,buffers);}
+    let values=buffers?.values.get(track);
+    if(!values){
+      values=Float32Array.from(track.values);
+      if (track.attribute === 'position') for (let index = 0; index < values.length; index += 3) values[index] *= -1;
+      if (track.attribute === 'rotation') for (let index = 0; index < values.length; index += 4) { values[index + 1] *= -1; values[index + 2] *= -1; }
+      buffers?.values.set(track,values);
+    }
+    const times=buffers?.times??source.times;
+    const name = `${matches[0].uuid}.${track.attribute === 'rotation' ? 'quaternion' : track.attribute}`;
     tracks.push(track.attribute === 'rotation'
-      ? new THREE.QuaternionKeyframeTrack(name, source.times, values)
-      : new THREE.VectorKeyframeTrack(name, source.times, values));
+      ? new THREE.QuaternionKeyframeTrack(name, times, values)
+      : new THREE.VectorKeyframeTrack(name, times, values));
   }
   return { clip: new THREE.AnimationClip(source.name, source.duration, tracks), missing };
+}
+
+/** Standalone compilation owns mutable key arrays for inspectors and callers
+ * that trim/scale tracks. Gameplay animator buffers are shared internally. */
+export function compileNativeAnimation(root:THREE.Object3D,source:SourceClip){
+  return bindNativeAnimation(nativeAnimationPaths(root),source,false);
 }
 
 export class NativeHeroAnimator {
@@ -103,17 +122,27 @@ export class NativeHeroAnimator {
   private readonly sourcePlayer: ReturnType<typeof createNativeLegacyPosePlayer> | null;
   private readonly sourceClips: ReadonlyMap<string, VerifiedNativeLegacyClip>;
   private readonly legacyHero:NativeLegacyHero|undefined;
+  private readonly preparedSources=new Set<SourceClip>();
+  private disposed=false;
   private angelaEntry:{idleTime:number;previousClock:number;clipClock:NativeAngelaS1QueuedClock;idle:NativeLegacyFadeWeightState;spell:NativeLegacyFadeWeightState}|null=null;
   constructor(readonly root: THREE.Object3D, source: NativeAnimationSource) {
     this.legacyHero=source.legacy?.hero;
     this.sourcePlayer=source.legacy?createNativeLegacyPosePlayer(root,source.legacy.hero):null;
     this.sourceClips=source.legacy?.clips??new Map();
     this.mixer = new THREE.AnimationMixer(root);
-    for (const clip of source.clips) {
-      const compiled = compileNativeAnimation(root, clip);
-      this.clips.set(clip.name, compiled.clip); this.missingBindings.set(clip.name, compiled.missing);
-      const original=this.sourceClips.get(clip.name);
-      if(original&&original.clip.stop-original.clip.start!==compiled.clip.duration)throw new Error(`Source/clock clip duration differs: ${clip.name}`);
+    const paths=source.clips.length?nativeAnimationPaths(root):null;
+    try{for (const clip of source.clips) {
+        const compiled = bindNativeAnimation(paths!,clip,true);
+        this.clips.set(clip.name, compiled.clip); this.missingBindings.set(clip.name, compiled.missing);
+        const original=this.sourceClips.get(clip.name);
+        if(original&&original.clip.stop-original.clip.start!==compiled.clip.duration)throw new Error(`Source/clock clip duration differs: ${clip.name}`);
+      }
+    }catch(error){
+      for(const clip of source.clips)if(animationBuffers.get(clip)?.owners===0)animationBuffers.delete(clip);
+      throw error;
+    }
+    for(const clip of source.clips)if(!this.preparedSources.has(clip)){
+      const buffers=animationBuffers.get(clip);if(buffers){buffers.owners++;this.preparedSources.add(clip);}
     }
   }
   play(name: string, once = false) {
@@ -203,5 +232,10 @@ export class NativeHeroAnimator {
       }else this.sourcePlayer.sample(source,source.clip.start+this.active.time);
     }
   }
-  dispose() { this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.root); }
+  dispose() {
+    if(this.disposed)return;this.disposed=true;
+    this.mixer.stopAllAction();this.mixer.uncacheRoot(this.root);
+    for(const clip of this.preparedSources){const buffers=animationBuffers.get(clip);if(buffers&&--buffers.owners===0)animationBuffers.delete(clip);}
+    this.preparedSources.clear();
+  }
 }
