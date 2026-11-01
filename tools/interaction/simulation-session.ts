@@ -4,6 +4,8 @@ import {AngelaS2SlowScenario,HouYiS2SlowScenario,type SlowScenarioCommand} from 
 import {FountainScenario,type FountainCommand} from './fountain-scenario';
 import {ArthurSpinScenario,type SpinCommand} from './arthur-spin-scenario';
 import {ArthurBasicScenario,type BasicCommand} from './arthur-basic-scenario';
+import {replayFingerprintDifference} from './simulation-comparison';
+export {replayFingerprintDifference,replayFingerprintsMatch} from './simulation-comparison';
 
 export type ScenarioKind='world'|'fountain'|'arthur-s2'|'angela-s2'|'hou-yi-s2'|'arthur-basic';
 export type SimulationConfig={scenario:ScenarioKind;hero:HeroId;seed:number;rank:number;spinTarget:'hero'|'minion'};
@@ -47,20 +49,6 @@ export function validateReplay(value:unknown):SimulationReplay{
   if(r.expectedFingerprint!==undefined&&(typeof r.expectedFingerprint!=='string'||r.expectedFingerprint.length>10_000_000))throw Error('Invalid expected replay state');
   return{version:1,config,frames,commands,expectedFingerprint:r.expectedFingerprint as string|undefined};
 }
-/** Browser/Node atan2 can differ by a few representable doubles. Preserve
- * exact gameplay values; tolerate only that measured unit-heading difference. */
-export function replayFingerprintsMatch(expected:string,actual:string):boolean{
-  function equal(a:unknown,b:unknown,path:string):boolean{
-    if(a===b)return true;
-    if(/^scene\.units\.\d+\.heading$/.test(path)&&typeof a==='number'&&typeof b==='number'&&Number.isFinite(a)&&Number.isFinite(b))
-      return Math.abs(a-b)<=4*Number.EPSILON*Math.max(1,Math.abs(a),Math.abs(b));
-    if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
-    const keys=Object.keys(a),other=Object.keys(b);if(keys.length!==other.length)return false;
-    return keys.every(key=>Object.hasOwn(b,key)&&equal((a as Record<string,unknown>)[key],(b as Record<string,unknown>)[key],path?path+'.'+key:key));
-  }
-  try{return equal(JSON.parse(expected),JSON.parse(actual),'');}catch{return false;}
-}
-
 /** Shared browser/CLI driver. No DOM, graphics, idle loop or async RNG scope. */
 export class SimulationSession{
   readonly config:Readonly<SimulationConfig>;
@@ -133,7 +121,8 @@ export class SimulationSession{
     }
     session.advance(r.frames-session.frames);
     if(session.frames!==r.frames)throw Error('Replay continues after the match ended');
-    return{session,matched:r.expectedFingerprint===undefined?null:replayFingerprintsMatch(r.expectedFingerprint,session.fingerprint())};
+    const difference=r.expectedFingerprint===undefined?null:replayFingerprintDifference(r.expectedFingerprint,session.fingerprint());
+    return{session,matched:r.expectedFingerprint===undefined?null:difference===null,difference};
   }
   report(message='',d=this.game.renderState(),state=this.game.snapshot()){
     return{scenario:this.config.scenario,hero:this.config.hero,seed:this.config.seed,config:{...this.config},comparisonPolicy:REPLAY_COMPARISON,frames:this.frames,simulatedSeconds:state.time,

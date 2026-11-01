@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {compileSimulation,simulate} from '../scripts/simulation.mjs';
-const {Game,SimulationSession,validateReplay,replayFingerprintsMatch}=await compileSimulation("export{Game}from'./game';export*from'../tools/interaction/simulation-session';");
+const {Game,SimulationSession,validateReplay,replayFingerprintsMatch,replayFingerprintDifference}=await compileSimulation("export{Game}from'./game';export*from'../tools/interaction/simulation-session';");
 const config=(scenario='arthur-s2',extra={})=>({scenario,hero:'angela',seed:42,rank:1,spinTarget:'minion',...extra});
 const json=value=>JSON.parse(JSON.stringify(value));
 
@@ -38,7 +38,54 @@ test('world driver preserves existing all-hero AI/waves/jungle simulation across
 test('recipes detect changed commands/results; absent expected state explicitly stays unverified',()=>{
   const session=new SimulationSession(config());session.command('cast-spin');session.advance(4);
   const changed=session.toReplay();changed.commands=[];assert.equal(SimulationSession.fromReplay(changed).matched,false);
-  delete changed.expectedFingerprint;assert.equal(SimulationSession.fromReplay(changed).matched,null);
+  delete changed.expectedFingerprint;const unverified=SimulationSession.fromReplay(changed);assert.equal(unverified.matched,null);assert.equal(unverified.difference,null);
+});
+test('replay differences identify exact HP, position and clock paths without mutating either state',()=>{
+  const expected={scene:{units:[{hp:2046,pos:{x:1,y:2}}]},frame:{lastDeltaMs:66}};
+  for(const [mutate,path,before,after]of [
+    [s=>s.scene.units[0].hp--,'$.scene.units[0].hp','2046','2045'],
+    [s=>s.scene.units[0].pos.x+=.5,'$.scene.units[0].pos.x','1','1.5'],
+    [s=>s.frame.lastDeltaMs++,'$.frame.lastDeltaMs','66','67'],
+  ]){
+    const actual=json(expected);mutate(actual);const one=JSON.stringify(expected),two=JSON.stringify(actual);
+    assert.deepEqual(replayFingerprintDifference(one,two),{path,reason:'value',expected:before,actual:after});
+    assert.equal(JSON.stringify(expected),one);assert.equal(JSON.stringify(actual),two);
+  }
+});
+test('first difference keeps deterministic field order and explains shape, type and invalid JSON changes',()=>{
+  const diff=(a,b)=>replayFingerprintDifference(JSON.stringify(a),JSON.stringify(b));
+  assert.deepEqual(diff({b:1,a:2},{b:3,a:4}),{path:'$.b',reason:'value',expected:'1',actual:'3'});
+  assert.deepEqual(diff({a:1},{}),{path:'$.a',reason:'missing',expected:'1',actual:'<missing>'});
+  assert.deepEqual(diff({}, {a:1}),{path:'$.a',reason:'extra',expected:'<missing>',actual:'1'});
+  assert.deepEqual(diff([1],[1,2]),{path:'$.length',reason:'length',expected:'1',actual:'2'});
+  assert.deepEqual(diff({a:1},{a:'1'}),{path:'$.a',reason:'type',expected:'1',actual:'"1"'});
+  assert.deepEqual(diff({a:null},{a:{}}),{path:'$.a',reason:'type',expected:'null',actual:'Object (0 keys)'});
+  assert.deepEqual(diff({a:[]},{a:{}}),{path:'$.a',reason:'type',expected:'Array (0 items)',actual:'Object (0 keys)'});
+  assert.deepEqual(diff({'a.b':[false]},{'a.b':[true]}),{path:'$["a.b"][0]',reason:'value',expected:'false',actual:'true'});
+  assert.equal(replayFingerprintDifference('invalid','{}').reason,'invalid-expected-json');
+  assert.equal(replayFingerprintDifference('{}','invalid').reason,'invalid-actual-json');
+  assert.equal(diff({a:null,b:true},{b:true,a:null}),null);
+});
+test('difference previews stay bounded while long strings and full values still compare exactly',()=>{
+  const one='a'.repeat(1000),two=one+'b',d=replayFingerprintDifference(JSON.stringify({one}),JSON.stringify({one:two}));
+  assert.equal(d.path,'$.one');assert.equal(d.reason,'value');assert.ok(d.expected.length<=120);assert.ok(d.actual.length<=120);
+  assert.equal(replayFingerprintsMatch(JSON.stringify({one}),JSON.stringify({one:two})),false);
+});
+test('heading tolerance cannot escape the actual scene-unit array or hide a subsequent exact difference',()=>{
+  const one={scene:{units:[{heading:2.586715562992342,hp:2046}]}},two=json(one);
+  two.scene.units[0].heading=2.5867155629923415;two.scene.units[0].hp--;
+  assert.equal(replayFingerprintDifference(JSON.stringify(one),JSON.stringify(two)).path,'$.scene.units[0].hp');
+  for(const pair of [[{'scene.units.0.heading':1},{'scene.units.0.heading':1+Number.EPSILON}],
+    [{scene:{units:{0:{heading:1}}}},{scene:{units:{0:{heading:1+Number.EPSILON}}}}]])
+    assert.equal(replayFingerprintsMatch(JSON.stringify(pair[0]),JSON.stringify(pair[1])),false);
+});
+test('real replay comparison exposes a changed expected target HP with the actual matching recipe result',()=>{
+  const session=new SimulationSession(config());session.command('cast-spin');session.advance(4);
+  const recipe=session.toReplay(),expected=JSON.parse(recipe.expectedFingerprint),target=expected.scene.units.findIndex(u=>!u.player);
+  const hp=expected.scene.units[target].hp;expected.scene.units[target].hp=hp+1;recipe.expectedFingerprint=JSON.stringify(expected);
+  const result=SimulationSession.fromReplay(recipe);assert.equal(result.matched,false);
+  assert.deepEqual(result.difference,{path:`$.scene.units[${target}].hp`,reason:'value',expected:String(hp+1),actual:String(hp)});
+  assert.equal(result.session.report().spin.targetHealth,hp);
 });
 test('cross-engine heading tolerance is tiny and cannot hide HP, position, clock, shape or meaningful rotation changes',()=>{
   const state={scene:{units:[{heading:2.586715562992342,hp:2046,pos:{x:1,y:2}}]},frame:{lastDeltaMs:66}};
@@ -74,9 +121,11 @@ test('CLI consumes the same recipe, writes inspectable results and fails on mism
     const path=join(directory,'replay.json');await writeFile(path,JSON.stringify(session.toReplay()));
     const run=(...args)=>spawnSync(process.execPath,['scripts/simulate.mjs','--replay',path,...args],{encoding:'utf8'});
     const result=run();assert.equal(result.status,0,result.stderr);const report=JSON.parse(result.stdout).results[0];
-    assert.equal(report.expectedMatched,true);assert.equal(report.spin.targetHealth,1873);assert.equal(report.spin.targetControl.remainingActionMs,434);
-    const changed=session.toReplay();changed.commands=[];await writeFile(path,JSON.stringify(changed));
-    const mismatch=run();assert.equal(mismatch.status,1);assert.equal(JSON.parse(mismatch.stdout).results[0].expectedMatched,false);
+    assert.equal(report.expectedMatched,true);assert.equal(report.replayDifference,null);assert.equal(report.spin.targetHealth,1873);assert.equal(report.spin.targetControl.remainingActionMs,434);
+    const changed=session.toReplay(),expected=JSON.parse(changed.expectedFingerprint);expected.scene.units[1].hp++;
+    changed.expectedFingerprint=JSON.stringify(expected);await writeFile(path,JSON.stringify(changed));
+    const mismatch=run();assert.equal(mismatch.status,1);const failure=JSON.parse(mismatch.stdout).results[0];assert.equal(failure.expectedMatched,false);
+    assert.deepEqual(failure.replayDifference,{path:'$.scene.units[1].hp',reason:'value',expected:'1874',actual:'1873'});
     const conflicting=run('--seed','1');assert.equal(conflicting.status,1);assert.match(conflicting.stderr,/omit --hero/);
   }finally{await rm(directory,{recursive:true,force:true});}
 });

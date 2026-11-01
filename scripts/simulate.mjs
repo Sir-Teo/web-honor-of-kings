@@ -21,6 +21,7 @@ const results = (values.replay ? [null] : selected).map(hero => {
     const result=module.SimulationSession.fromReplay(replay);
     game=result.session.game;report=result.session.report();
     report.expectedMatched=result.matched;
+    report.replayDifference=result.difference;
     report.digest=createHash('sha256').update(result.session.fingerprint()).digest('hex');
     if(result.matched===false)process.exitCode=1;
   }else ({game,report}=simulate(module.Game,{hero,seconds:Number(values.seconds),seed:Number(values.seed)}));

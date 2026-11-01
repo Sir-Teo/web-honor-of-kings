@@ -1,5 +1,6 @@
 import type {HeroId} from '../../src/heroes';
 import {SimulationSession,type SimulationConfig} from './simulation-session';
+import {formatReplayDifference,type ReplayDifference} from './simulation-comparison';
 const hero = document.querySelector<HTMLSelectElement>('#hero')!;
 const seed = document.querySelector<HTMLInputElement>('#seed')!;
 const summary = document.querySelector<HTMLElement>('#summary')!;
@@ -31,10 +32,12 @@ function reset(){
     seed:Number(seed.value),rank:Number(rank.value),spinTarget:spinTarget.value as 'hero'|'minion'});
   configureControls();
 }
-function show(message = '') {
+function show(message = '',difference:ReplayDifference|null=null) {
   const {game,prepared,fountain,spin,basic,totalCpuMs}=session;
   const diagnostics=game.renderState(),scene=diagnostics,state=game.snapshot();
-  const data=session.report(message,diagnostics,state),slow=data.slow;
+  const data={...session.report(message,diagnostics,state),replayDifference:difference},slow=data.slow;
+  const mismatch=document.querySelector<HTMLElement>('#replay-difference')!;
+  mismatch.hidden=!difference;mismatch.textContent=difference?formatReplayDifference(difference):'';
   report.textContent = JSON.stringify(data, null, 2);
   report.dataset.receipt = JSON.stringify(data);
   summary.textContent = `${state.time.toFixed(2)} s simulated · ${totalCpuMs.toFixed(1)} ms CPU · ${scene.units.length} actors${message ? ' · ' + message : ''}`;
@@ -82,7 +85,7 @@ for(const [id,count] of [['step',1],['second',16],['minute',910]] as const)
   document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>{session.advance(count);show();}));
 document.querySelector('#replay')!.addEventListener('click',()=>action(()=>{
   const result=SimulationSession.fromReplay(session.toReplay());session=result.session;
-  configureControls();show(result.matched?'Replay matched':'Replay mismatch');
+  configureControls();show(result.matched?'Replay matched':'Replay mismatch',result.difference);
 }));
 document.querySelector('#save-replay')!.addEventListener('click',()=>action(()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify(session.toReplay(),null,2)+'\n'],{type:'application/json'}));
@@ -96,7 +99,7 @@ replayFile.addEventListener('change',async()=>{
   try{
     if(file.size>12_000_000)throw Error('Replay file exceeds12MB');
     const result=SimulationSession.fromReplay(JSON.parse(await file.text()));
-    session=result.session;configureControls();show(result.matched===null?'Replay loaded':result.matched?'Replay matched':'Replay mismatch');
+    session=result.session;configureControls();show(result.matched===null?'Replay loaded':result.matched?'Replay matched':'Replay mismatch',result.difference);
   }catch(error){summary.textContent=error instanceof Error?error.message:String(error);}
 });
 const initialScenario = new URLSearchParams(location.search).get('scenario');
