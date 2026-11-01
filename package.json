@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "assets:mesh": "node scripts/pack-native-meshes.mjs",
-    "predev": "npm run assets:mesh",
-    "prebuild": "npm run assets:mesh",
-    "prebuild:pages": "npm run assets:mesh",
-    "pretest": "npm run assets:mesh",
+    "predev": "npm run assets:prepare",
+    "prebuild": "npm run assets:prepare",
+    "prebuild:pages": "npm run assets:prepare",
+    "pretest": "npm run assets:prepare",
     "dev": "vite --host 127.0.0.1",
     "dev:mobile": "npm run dev -- --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
@@ -19,7 +19,9 @@
     "test:game": "node scripts/test-game.mjs",
     "check": "npm run test:smoke && tsc --noEmit",
     "sim": "node scripts/simulate.mjs",
-    "perf": "node scripts/simulate.mjs --perf"
+    "perf": "node scripts/simulate.mjs --perf",
+    "assets:runtime": "node scripts/prepare-runtime-profiles.mjs",
+    "assets:prepare": "node scripts/prepare-runtime-profiles.mjs && node scripts/pack-native-meshes.mjs"
   },
   "devDependencies": {
     "@types/three": "^0.186.0",

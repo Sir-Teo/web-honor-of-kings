@@ -102,8 +102,9 @@ test('frozen generator regenerates the same seal and refuses an absent productio
   assert.equal(sha(historical),p.implementation.find(r=>r.role==='game').sha256);
   for(const name of ['public','docs','tests','test-fixtures'])await symlink(join(process.cwd(),name),join(snapshot,name));
   await cp('tools',join(snapshot,'tools'),{recursive:true});await mkdir(join(snapshot,'src'));
-  for(const name of await readdir('src'))if(!['game.ts','main.ts','native-battlefield.ts'].includes(name))await symlink(join(process.cwd(),'src',name),join(snapshot,'src',name));
+  for(const name of await readdir('src'))if(!['game.ts','main.ts','native-battlefield.ts','native-monster-overhead.ts'].includes(name))await symlink(join(process.cwd(),'src',name),join(snapshot,'src',name));
   await writeFile(join(snapshot,'src/native-battlefield.ts'),await historicalSource('src/native-battlefield.ts'));
+  await writeFile(join(snapshot,'src/native-monster-overhead.ts'),await historicalSource('src/native-monster-overhead.ts'));
   await writeFile(join(snapshot,'src/game.ts'),historical);
   const mainSnapshot=recall.historicalSourceSnapshots.find(r=>r.role==='main'),historicalMain=gunzipSync(await readFile(mainSnapshot.path));assert.equal(sha(historicalMain),mainRow.sha256);await writeFile(join(snapshot,'src/main.ts'),historicalMain);
   // Some frozen proof rows retain the original Mac's absolute repository

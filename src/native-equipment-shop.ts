@@ -1,5 +1,5 @@
 import './native-equipment-shop.css';
-import { nativeEquipmentProfile, nativeEquipmentCategories, type NativeEquipmentProfileRow } from './native-equipment-profile';
+import { nativeEquipmentRuntimeProfile, nativeEquipmentRuntimeCategories, type NativeEquipmentRuntimeRow } from './native-equipment-runtime-profile';
 import { nativeEquipmentLayout } from './native-equipment-layout';
 import { groupNativeShopTiers, layoutNativeShopTiers, nativeShopTierPolicy } from './native-shop-tier-policy';
 import { solveNativeShopRoot } from './native-shop-root-policy';
@@ -14,7 +14,7 @@ export interface NativeEquipmentShopOptions {
 export interface NativeEquipmentShopState { gold: number; inventory: number[] }
 const MAIN = 'Form_Battle_Equip/Center/Panel_Main';
 const SIMPLE = `${MAIN}/Panel_EquipItemSimple/ScrollRect/Panel_ItemContentSimple/Panel_ItemList0`;
-const rows: readonly NativeEquipmentProfileRow[] = nativeEquipmentProfile;
+const rows: readonly NativeEquipmentRuntimeRow[] = nativeEquipmentRuntimeProfile;
 const byId = new Map(rows.map(row => [row.id, row]));
 const categoryLabels: Record<number, string> = { 1: 'Attack', 2: 'Magic', 3: 'Defense', 4: 'Movement', 5: 'Jungle', 6: 'Vision', 7: 'Roaming' };
 /** Native usage-mask predicate; recommendation population is a separate source path. */
@@ -23,7 +23,7 @@ export function nativeShopInventorySlots(inventory: readonly number[]) {
   const indexed = inventory.map((id, index) => ({ row: byId.get(id), index }));
   return { common: indexed.filter(entry => entry.row?.raw.bType === 0).slice(0, 6), horizon: indexed.find(entry => entry.row?.raw.bType === 2) };
 }
-export const nativeShopCategories = nativeEquipmentCategories.filter(category => rows.some(row => ((row.usageMaskRaw >>> category.value) & 1) !== 0));
+export const nativeShopCategories = nativeEquipmentRuntimeCategories.filter(category => rows.some(row => ((row.usageMaskRaw >>> category.value) & 1) !== 0));
 interface ChromeEntry {
   canonicalPng?: string;
   canonicalIncludesCanvasGroupAlpha?: boolean;
@@ -33,7 +33,7 @@ interface ChromeManifest { paths: Record<string, ChromeEntry> }
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string) => {
   const node = document.createElement(tag); node.className = className; if (text !== undefined) node.textContent = text; return node;
 };
-function icon(row: NativeEquipmentProfileRow) { const image = el('img', 'native-equip-icon'); image.src = row.iconUrl; image.alt = ''; image.draggable = false; return image; }
+function icon(row: NativeEquipmentRuntimeRow) { const image = el('img', 'native-equip-icon'); image.src = row.iconUrl; image.alt = ''; image.draggable = false; return image; }
 function textOnly(value: string | null | undefined) { return (value ?? '').replace(/<br\s*\/?\s*>/gi, '\n').replace(/<[^>]*>/g, ''); }
 function formatGold(value: number) { return Math.max(0, Math.trunc(Number.isFinite(value) ? value : 0)).toLocaleString('en-US'); }
 /** Standalone normal-form view. Gameplay pricing/eligibility is supplied by the host. */

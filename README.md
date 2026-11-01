@@ -36,6 +36,8 @@ Dev, build and full-test commands automatically prepare lossless compressed map/
 
 Scene diffuse images preload through a six-worker queue, sharing source images while retaining each material's UV settings and source ordering. `npm run test:game -- scene` checks loading, concurrency, failures and cancellation in about0.2 seconds locally.
 
+Gameplay and monster HUD rendering import compact generated data projections. Full equipment/source HUD records remain available for inspection and evidence tests. Dev, build and full-test preparation reuse unchanged projections; `npm run assets:runtime` regenerates them explicitly, and `node scripts/prepare-runtime-profiles.mjs --check` detects stale output.
+
 The loading screen includes **Back to heroes** for touch cancellation. Leaving aborts scene/config/mesh loading and stops queued map work; pause menus also remain usable above the loading curtain. [Cancellation checks](docs/runtime-performance.md#cancelled-match-loading) cover resource cleanup, restart and a fresh successful match.
 
 ## GitHub Pages

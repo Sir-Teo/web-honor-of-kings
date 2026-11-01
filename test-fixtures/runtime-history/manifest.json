@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "Explicit source revision after Angela auxiliary integration. Historical evidence verifies archived sources; current gameplay and performance have independent behavior checks.",
+  "scope": "Explicit archived runtime revisions, including the original monster HUD renderer. Historical evidence verifies archived sources; current gameplay and performance have independent behavior checks.",
   "sources": [
     {
       "path": "src/game.ts",
@@ -19,6 +19,12 @@
       "historicalSha256": "4440cb89d091cb60b564a7de8af0e86ad0cc17361833fcae3e4c197b80317270",
       "archive": "test-fixtures/runtime-history/native-battlefield.ts.gz",
       "archiveSha256": "b42e32e257141047b238c64e4d10f2962e4844493f7534088b79e0b35c08ac6f"
+    },
+    {
+      "path": "src/native-monster-overhead.ts",
+      "historicalSha256": "c32624abacc2d9c250d0fc7fe9904d59e7a7da49bdd7a7284e40681184c44551",
+      "archive": "test-fixtures/runtime-history/native-monster-overhead.ts.gz",
+      "archiveSha256": "6f2c4ba55adbf999af4dddcf1b175dd139f1e838d27247190cfd539df489fbf4"
     }
   ]
 }

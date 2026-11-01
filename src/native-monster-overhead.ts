@@ -1,4 +1,4 @@
-import {NATIVE_MONSTER_OVERHEAD_PROFILE as inputs} from './native-monster-overhead-profile';
+import {NATIVE_MONSTER_OVERHEAD_ACTORS as inputs} from './native-monster-overhead-runtime-profile';
 import {NATIVE_MONSTER_OVERHEAD_MESH_PROFILE as meshes} from './native-monster-overhead-mesh-profile';
 import {nativeMonsterOverheadProfileKey} from './native-monster-overhead-selection';
 import {planNativeMonsterOverhead,type NativeMonsterOverheadPlannerGuards,type NativeMonsterOverheadMeshProfileKey} from './native-monster-overhead-planner';
@@ -6,7 +6,7 @@ import {planNativeMonsterOverhead,type NativeMonsterOverheadPlannerGuards,type N
 export interface NativeMonsterOverheadMode {isMengJingZhouHuiMap:boolean;isSoulGrow:boolean}
 interface ActorHud {resolved:boolean;hudType?:number;hudHeightWorld?:number}
 export function resolveNativeMonsterOverhead(key:string,mode?:NativeMonsterOverheadMode){
- const primary=inputs.actors.primary as Readonly<Record<string,ActorHud>>,alternate=inputs.actors.alternate as Readonly<Record<string,ActorHud>>;
+ const primary=inputs.primary as Readonly<Record<string,ActorHud>>,alternate=inputs.alternate as Readonly<Record<string,ActorHud>>;
  const row=primary[key]??alternate[key];if(!row?.resolved||row.hudType===undefined)return;
  if(row.hudType===4&&!mode)return;
  const profile=nativeMonsterOverheadProfileKey(row.hudType,{ordinaryPrefabRoute:true,

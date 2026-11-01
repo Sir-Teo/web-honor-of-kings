@@ -1,9 +1,9 @@
-import { nativeEquipmentProfile, type NativeEquipmentProfileRow } from './native-equipment-profile';
+import { nativeEquipmentRuntimeProfile, type NativeEquipmentRuntimeRow } from './native-equipment-runtime-profile';
 
 export type EquipmentCategory = 'Attack' | 'Magic' | 'Defense' | 'Movement' | 'Jungle' | 'Vision' | 'Support';
 export interface Equipment {
   id: string; nativeId: number; name: string; icon: string; category: EquipmentCategory; usageMask: number;
-  cost: number; salePrice: number; description: string; native: NativeEquipmentProfileRow;
+  cost: number; salePrice: number; description: string; native: NativeEquipmentRuntimeRow;
   attack: number; power: number; health: number; mana: number; armor: number; magicArmor: number;
   haste: number; moveSpeedBasisRaw: number; moveSpeedPercent: number; attackSpeedPercent: number;
   slot: 'common' | 'horizon';
@@ -14,7 +14,7 @@ const plain = (text: string | null) => (text ?? '').replace(/<\/?(?:color|size|b
  * overrides and other effect/active groups remain separate; Game handles only the seven proven boots movement effects in group1411.
  * The practice calculator uses these base flat/percentage values explicitly;
  * it does not claim the native actor-property engine has been reconstructed. */
-export const EQUIPMENT: Equipment[] = nativeEquipmentProfile.map(row => ({
+export const EQUIPMENT: Equipment[] = nativeEquipmentRuntimeProfile.map(row => ({
   id: String(row.id), nativeId: row.id, name: row.name ?? String(row.id), icon: row.iconUrl,
   category: categories.find((_, index) => (row.usageMaskRaw & (1 << (index + 1))) !== 0) ?? 'Attack', usageMask: row.usageMaskRaw,
   cost: row.buyPriceRaw, salePrice: row.salePriceRaw, description: [row.description, row.description2, row.additionalDescription].map(plain).filter(Boolean).join('\n'), native: row,
