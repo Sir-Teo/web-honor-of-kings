@@ -9,7 +9,7 @@ const point=(x,z=0,y=0)=>({...m.sourceToSimulation({x:10+x/1000,z:-10+z/1000}),n
 function fixture(key='166001:1'){
  const g=new m.Game('arthur');g.units=[];const p=point(0),source=g.createUnit('minion','blue',p,{nativeUnitKey:key,attack:100,attackTimer:0,range:99999,ranged:true});source.id=31;
  const enemy=(x,z=0,options={})=>g.createUnit('hero','red',point(x,z),{heroId:'angela',hp:10000,maxHp:10000,armor:0,...options});
- return{g,source,enemy,query:(range=7000)=>g.nearestNormalMinionEnemy(source,range),bot:()=>g.updateBot(source,0,0)};
+ return{g,source,enemy,query:(range=7000)=>g.nearestNormalMinionEnemy(source,range),bot:()=>g.updateBot(source,0,0,true)};
 }
 test('compact normal-lane sight keeps23 exact source assignments and excludes all eight siege keys',async()=>{
  const bytes=await readFile('public/reference/native-minion-behavior/profile.json'),p=JSON.parse(bytes),sha=b=>createHash('sha256').update(b).digest('hex');

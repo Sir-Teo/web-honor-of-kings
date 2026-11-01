@@ -76,6 +76,8 @@ import { nativeBootMovementDefinition, nativeBootMovementBaselineRaw, nativeNext
 import { nativeMinionStats } from './native-minion-stats';
 import {nativeMinionMoveTargetStatus} from './native-minion-move-target';
 import {NativeMinionAttackPath} from './native-minion-attack-path';
+import {nativeMinionFrameSelected} from './native-minion-update';
+import {NATIVE_MINION_AI_DEFAULT_PERIOD} from './native-minion-update-runtime-profile';
 import {nativeRouteDistanceRaw} from './native-route-distance';
 import { getHero, getHeroLevelBaseline, HEROES, type HeroId, type SkillKind } from './heroes';
 import type { InputState, Lane, Point, Snapshot, Team, UnitKind } from './types';
@@ -232,6 +234,8 @@ interface NormalMinionBot{
   selected:Unit|undefined;
   destination:Point|undefined;
   destinationTargetId:number;
+  lastFrame:number;
+  treeStepped:boolean;
 }
 interface Unit {
   readonly presentationMoving?:boolean;
@@ -498,6 +502,8 @@ export class Game {
   private logicalElapsedMs=0;
   private nativePendingActorMs:number|null=null;
   private nativeLogicFrames=0;private nativeActorFrames=0;private nativeLastDeltaMs=0;
+  private actorDecisionFrame=0;
+  private normalMinionUpdatePeriod:number=NATIVE_MINION_AI_DEFAULT_PERIOD;
   private presentationMotion=new WeakMap<Unit,BrowserPresentationMotionState>();
   private nativePresentationMotionActive=false;
   private blueKills = 0;
@@ -3220,10 +3226,10 @@ export class Game {
     return points[unit.pathIndex];
   }
 
-  private updateNormalMinion(unit:Unit,sight:number,deltaMs:number){
+  private updateNormalMinion(unit:Unit,sight:number,deltaMs:number,forceAgentUpdate=false){
     let bot=this.normalMinionBots.get(unit);
     if(!bot){
-      const state:NormalMinionBot={brain:null!,selected:undefined,destination:undefined,destinationTargetId:0};
+      const state:NormalMinionBot={brain:null!,selected:undefined,destination:undefined,destinationTargetId:0,lastFrame:0,treeStepped:false};
       const lookup=(id:number)=>this.units.find(target=>target.id===id);
       const attackable=(target:Unit|undefined)=>!!target&&this.units.includes(target)&&this.isEnemyOf(unit,target)&&!this.structureProtected(target);
       const moveStatus=(range:number)=>{
@@ -3277,9 +3283,11 @@ export class Game {
       });
       this.normalMinionBots.set(unit,state);bot=state;
     }
-    // Browser policy: one admitted tree step per eligible Actor decision.
-    // Native outer period installation and non-Attack_Path controls are open.
-    bot.brain.step();
+    // Fresh source constructor default; Game IDs/frame epoch are prepared
+    // inputs. Birth forcing and dynamic native config installation remain open.
+    bot.lastFrame=this.actorDecisionFrame;
+    bot.treeStepped=forceAgentUpdate||nativeMinionFrameSelected(unit.id,this.actorDecisionFrame,this.normalMinionUpdatePeriod);
+    if(bot.treeStepped)bot.brain.step();
     if(bot.destinationTargetId&&bot.destinationTargetId!==bot.brain.targetId)bot.destination=undefined;
     if(bot.destination&&!this.minionRoots.has(unit))this.moveUniform(unit,bot.destination,deltaMs);
   }
@@ -3302,11 +3310,11 @@ export class Game {
     }
   }
 
-  private updateBot(unit: Unit, dt: number, deltaMs = 0) {
+  private updateBot(unit: Unit, dt: number, deltaMs = 0,forceAgentUpdate=false) {
     if (unit.root > 0 || this.isStunned(unit) || unit.channel > 0 || this.arthurUltimateInputBlocked(unit)) return;
     const sight=unit.kind==='minion'&&unit.nativeUnitKey!==undefined&&Object.hasOwn(NATIVE_NORMAL_MINION_SIGHT_RANGES,unit.nativeUnitKey)?
       NATIVE_NORMAL_MINION_SIGHT_RANGES[unit.nativeUnitKey as keyof typeof NATIVE_NORMAL_MINION_SIGHT_RANGES]:undefined;
-    if(sight!==undefined){this.updateNormalMinion(unit,sight,deltaMs);return;}
+    if(sight!==undefined){this.updateNormalMinion(unit,sight,deltaMs,forceAgentUpdate);return;}
     if(this.minionRoots.has(unit))return;
     if (unit.kind === 'monster') {
       // The ordinary wait branch observes current Skill completion before it
@@ -4201,6 +4209,9 @@ export class Game {
   }
 
   private advanceActors(dt:number,waveDelta:number,sourcePhases:boolean){
+    // Source counter5c advances before logic/micro consumers. This Actor-pass
+    // epoch supplies the same observed value for AI, including the legacy seam.
+    this.actorDecisionFrame=(this.actorDecisionFrame+1)>>>0;
     this.flashAction.advanceActors(waveDelta);
     for (const unit of this.units) {
       const structureCfg=this.structureSourceConfig(unit);

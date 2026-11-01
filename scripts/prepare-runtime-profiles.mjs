@@ -14,8 +14,9 @@ const rawFields=['bType','bLevel','bShowID','wMaxOwnCount','bForbidInShop','dwPh
 export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
   const inputs=await Promise.all(['public/reference/native-equipment/profile.json','public/assets/native/equipment-icons/manifest.json',
     'public/reference/native-hud-overhead/monster-policy.json','public/reference/native-combat/minion-attack-actions.json',
-    'public/reference/native-minion-behavior/profile.json','public/reference/native-minion-behavior/current-line.json'].map(path=>readFile(resolve(root,path))));
-  const [profile,icons,monster,minion,behavior,line]=inputs.map(bytes=>JSON.parse(bytes));
+    'public/reference/native-minion-behavior/profile.json','public/reference/native-minion-behavior/current-line.json',
+    'public/reference/native-minion-behavior/update-defaults.json'].map(path=>readFile(resolve(root,path))));
+  const [profile,icons,monster,minion,behavior,line,update]=inputs.map(bytes=>JSON.parse(bytes));
   const rows=profile.rows.filter(row=>row.matchesDefaultCategoryListAdmission).map(row=>{
     const icon=icons.icons.find(icon=>icon.equipmentIds.includes(row.id)),texture=icons.textures[icon?.textureId];
     assert.ok(icon&&texture,`Missing source icon for equipment ${row.id}`);
@@ -57,6 +58,10 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
   outputs.push(['src/native-minion-line-runtime-profile.ts',header+
     `export const NATIVE_MINION_STRUCTURE_ATTACK_ROUTES_SOURCE = ${JSON.stringify({url:'/reference/native-minion-behavior/current-line.json',sha256:sha(inputs[5])})} as const;\n`+
     `export const NATIVE_MINION_STRUCTURE_ATTACK_ROUTES:Readonly<Partial<Record<number,number>>> = ${JSON.stringify(structureRoutes)};\n`]);
+  assert.equal(update.defaultPeriodRaw,2);assert.equal(update.selectedPeriodOffset,32);
+  outputs.push(['src/native-minion-update-runtime-profile.ts',header+
+    `export const NATIVE_MINION_AI_UPDATE_SOURCE = ${JSON.stringify({url:'/reference/native-minion-behavior/update-defaults.json',sha256:sha(inputs[6])})} as const;\n`+
+    `export const NATIVE_MINION_AI_DEFAULT_PERIOD = ${JSON.stringify(update.defaultPeriodRaw)} as const;\n`]);
   let written=0;
   for(const [path,text] of outputs){
     const destination=resolve(outputRoot,path);let previous;

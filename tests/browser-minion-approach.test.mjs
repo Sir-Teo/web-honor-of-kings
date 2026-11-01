@@ -16,10 +16,10 @@ function fixture(key='166001:1',hero='arthur'){
  // and its independent sight boundary have their own nearest-selector suite.
  g.nearestNormalMinionEnemy=()=>t;
  g.waveScheduler={update:()=>[],nextBatchSeconds:Infinity};g.jungleCamps.advanceTo=()=>[];
- const bot=(delta=66)=>withSeed(1,()=>m.Game.prototype.updateBot.call(g,s,delta/1000,delta));
+ const bot=(delta=66)=>withSeed(1,()=>m.Game.prototype.updateBot.call(g,s,delta/1000,delta,true));
  const tick=n=>{for(let i=0;i<n;i++){g.updateNativeLogic(66);g.updateNativeActors(66);}};
- // Isolate the approach leaf at the first admitted decision. The separate
- // attack-path and paired lab tests cover the initial three gated tree steps.
+ // Force prepared agent visits to isolate the leaf from global admission.
+ // Separate update/paired lab tests cover the default outer and inner gates.
  if(Object.hasOwn(m.NATIVE_NORMAL_MINION_SIGHT_RANGES,key))for(let i=0;i<3;i++)bot(0);
  return{g,s,t,structures,bot,tick,view:()=>g.renderState().minionAttacks};
 }

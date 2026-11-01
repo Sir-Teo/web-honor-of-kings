@@ -10,7 +10,7 @@ const point=(x,z=0)=>m.sourceToSimulation({x:10+x/1000,z:-10+z/1000});
 function fixture(key='166001:1',route=4){
  const g=new m.Game('arthur');g.units=[];const source=g.createUnit('minion','blue',point(0),{nativeUnitKey:key,nativeAttackRouteId:route,ranged:true,range:240,attack:100,attackTimer:0});source.id=31;
  const tower=(x,attackRoute,options={})=>g.createUnit('tower','red',point(x),{...g.preparedStructureStats(cfgByRoute[attackRoute],0),nativeConfigId:cfgByRoute[attackRoute],armor:0,...options});
- return{g,source,tower,query:(radius=8500)=>g.nearestNormalMinionEnemy(source,radius),bot:()=>g.updateBot(source,0,0)};
+ return{g,source,tower,query:(radius=8500)=>g.nearestNormalMinionEnemy(source,radius),bot:()=>g.updateBot(source,0,0,true)};
 }
 test('registered iAktRouteID offset binds all20 selected placements and the compact12-row runtime map',async()=>{
  const bytes=await readFile('public/reference/native-minion-behavior/current-line.json'),sha=b=>createHash('sha256').update(b).digest('hex');

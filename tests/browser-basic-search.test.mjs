@@ -33,8 +33,8 @@ test('player target-mode filtering is applied inside eligible search candidates'
 test('known lane search rows supersede legacy range and bots continue closing until they can acquire',()=>{
  const g=fixture('arthur'),p=g.movementRawPosition(g.player.pos),minion=g.createUnit('minion','blue',{...g.player.pos},{nativeUnitKey:'166000:1',range:99999,speed:3000,attackTimer:0,ranged:false,attack:100});
  const u=enemy(g,{x:4000,z:0}),before={...minion.pos};assert.equal(g.basicSearchRangeRaw(minion),1500);
- for(let i=0;i<3;i++)g.updateBot(minion,0,0);assert.deepEqual(minion.pos,before);g.updateBot(minion,.033,33);
- assert.ok(minion.pos.x>before.x);assert.equal(u.hp,10000);minion.pos=display({x:p.x+2500,z:p.z});g.updateBot(minion,0,0);assert.equal(u.hp,10000);assert.equal(g.renderState().minionAttacks.accepted,1);
+ for(let i=0;i<3;i++)g.updateBot(minion,0,0,true);assert.deepEqual(minion.pos,before);g.updateBot(minion,.033,33,true);
+ assert.ok(minion.pos.x>before.x);assert.equal(u.hp,10000);minion.pos=display({x:p.x+2500,z:p.z});g.updateBot(minion,0,0,true);assert.equal(u.hp,10000);assert.equal(g.renderState().minionAttacks.accepted,1);
  for(let i=0;i<9;i++)g.updateProjectiles(.066,66);assert.equal(u.hp,9900);
  assert.equal(g.basicSearchRangeRaw(g.createUnit('minion','blue',{...g.player.pos},{nativeUnitKey:'unresolved',range:55})),undefined);
 });

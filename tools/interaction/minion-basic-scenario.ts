@@ -15,7 +15,8 @@ type PreparedGame={player:Unit;units:Unit[];
  basicSearchRangeRaw(source:Unit):number;killUnit(source:Unit,target:Unit):void;
  movementRawPosition(position:{x:number;y:number}):{x:number;z:number};
  minionReplacements:WeakMap<Unit,BrowserMinionReplacement>;
- normalMinionBots:WeakMap<Unit,{brain:NativeMinionAttackPath}>;
+ normalMinionBots:WeakMap<Unit,{brain:NativeMinionAttackPath;lastFrame:number;treeStepped:boolean}>;
+ normalMinionUpdatePeriod:number;
  nearestNormalMinionEnemy(source:Unit,sightRaw:number,abandonId?:number,currentLine?:boolean):Unit|undefined;
  nearestEnemy(source:Unit,range:number,predicate:(target:Unit)=>boolean):Unit|undefined;
  updateBot:(unit:Unit,dt:number,deltaMs:number)=>void;updateStructure:()=>void;advanceHeroRegeneration:()=>void;advanceManaRegeneration:()=>void;
@@ -129,7 +130,7 @@ export class MinionBasicScenario{
   return metres===1?'Target placed one metre away':'Target placed twelve metres away';
  }
  report(state=this.game.renderState()){
-  const f=this.game as unknown as PreparedGame,replacement=f.minionReplacements.get(this.source),brain=f.normalMinionBots.get(this.source)?.brain;
+  const f=this.game as unknown as PreparedGame,replacement=f.minionReplacements.get(this.source),bot=f.normalMinionBots.get(this.source),brain=bot?.brain;
   const behavior=brain?.inspect();
   const a=f.movementRawPosition(this.source.pos),b=f.movementRawPosition(this.target.pos);
   return{unitKey:this.unitKey,sourceId:this.source.id,sourceHealth:this.source.hp,sourceDead:this.source.dead,sourceAnimation:this.source.animationName,
@@ -140,6 +141,7 @@ export class MinionBasicScenario{
     waypointIndex:this.source.pathIndex,waypointCount:this.source.routePoints!.length,goalPositionRaw:f.movementRawPosition(this.source.routePoints![this.source.pathIndex])}}:{}),
    ...(this.aiUsed?{ai:{enabled:this.aiEnabled,sightRaw:this.sightRaw,
     ...(behavior?{behavior}:{}),
+    ...(bot?{agent:{lastFrame:bot.lastFrame,period:f.normalMinionUpdatePeriod,treeStepped:bot.treeStepped}}:{}),
     ...(brain?.approachingTargetId?{approachTargetId:brain.approachingTargetId}:{}),
     nextCandidateId:this.source.dead?null:(this.sightRaw===null?f.nearestEnemy(this.source,this.source.range+65,u=>u.team!=='neutral'):f.nearestNormalMinionEnemy(this.source,this.sightRaw,behavior?.abandonTargetId??0))?.id??null,
     activeTargetId:state.minionAttacks.roots.find(r=>r.sourceId===this.source.id)?.targetId??null,

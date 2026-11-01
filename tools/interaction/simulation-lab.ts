@@ -91,7 +91,7 @@ function show(message = '',difference:ReplayDifference|null=null) {
     document.querySelector('#minion-ai-toggle')!.textContent=m.ai?.enabled?'Stop minion AI':'Run minion AI';
     const name=(id:number|null)=>m.ai?.targets.find(t=>t.id===id)?.label??'none';
     const aiStatus=document.querySelector<HTMLElement>('#minion-ai-status')!;
-    aiStatus.hidden=!m.ai;aiStatus.textContent=m.ai?`Bot ${m.ai.enabled?'running':'stopped'} · ${m.ai.sightRaw===null?'siege selection is provisional':'configured sight '+m.ai.sightRaw/1000+'m'} · next candidate ${name(m.ai.nextCandidateId)}${m.ai.behavior?' · selected '+name(m.ai.behavior.targetId):''}${m.ai.approachTargetId===undefined?'':' · chasing '+name(m.ai.approachTargetId)} · active attack target ${name(m.ai.activeTargetId)}`:'';
+    aiStatus.hidden=!m.ai;aiStatus.textContent=m.ai?`Bot ${m.ai.enabled?'running':'stopped'} · ${m.ai.sightRaw===null?'siege selection is provisional':'configured sight '+m.ai.sightRaw/1000+'m'} · next candidate ${name(m.ai.nextCandidateId)}${m.ai.behavior?' · selected '+name(m.ai.behavior.targetId):''}${m.ai.approachTargetId===undefined?'':' · chasing '+name(m.ai.approachTargetId)} · active attack target ${name(m.ai.activeTargetId)}${m.ai.agent?' · Actor '+m.ai.agent.lastFrame+': AI '+(m.ai.agent.treeStepped?'stepped':'held')+' · tree step '+m.ai.behavior!.clock.currentD8:''}`:'';
     document.querySelector<HTMLButtonElement>('#minion-target-boundary')!.disabled=minions.sightRaw===null;
     document.querySelector<HTMLButtonElement>('#minion-priority-target')!.disabled=minions.sightRaw===null;
     document.querySelector<HTMLButtonElement>('#minion-route-next')!.disabled=!m.route||m.sourceDead||m.route.waypointIndex>=m.route.waypointCount-1;

@@ -12,7 +12,7 @@ from angela_death_static import read
 CODE=[(0x2d1afe4,12),(0x2d1acd4,0x310),(0x27e06d8,0x44),
       (0x2d13d7c,0x28),(0x2d1cf30,0x38),(0x40a3ffc,4)]
 
-def fixture(row,actor_id,frames,outer_period=1,gate_periods=(3,),initial=(0,0,False),tree_status=3):
+def fixture(row,actor_id,frames,outer_period=1,gate_periods=(3,),initial=(0,0,False),tree_status=3,root_initializer=None):
  assert len(row)==624 and row[0x101]==0 and row[0xcd]==1 and row[0xcf]==1 and row[0xce]in[1,2,3]
  assert tree_status in [1,2,3]and all(0<=p<=0xffffffff for p in gate_periods)
  u,W,Q,I=machine()
@@ -25,6 +25,7 @@ def fixture(row,actor_id,frames,outer_period=1,gate_periods=(3,),initial=(0,0,Fa
  Q(ctrl+0x10,actor);I(ctrl+0xc,7);Q(ctrl+0x658,monster);W(monster,row)
  I(actor+0x34,actor_id);I(actor+0x58,1);Q(actor+0x158,ctrl);I(actor+0x160,7)
  I(agent+0xd8,initial[0]);I(agent+0xe4,initial[1]);W(agent+0x105,bytes([initial[2]]))
+ initialization=root_initializer(u,W,Q,I,root)if root_initializer else None
  for cell,target in [(0x4acf990,0x2d1acd4),(0x4a901c8,0x27e06d8),(0x4acfc60,0x2d1cf30),(0x4bd6dd0,0x40a3ffc)]:Q(cell,target)
  for a,n in CODE:W(a,read(a,n))
  profile=stubs;reset=stubs+16
@@ -56,7 +57,9 @@ def fixture(row,actor_id,frames,outer_period=1,gate_periods=(3,),initial=(0,0,Fa
   try:u.emu_start(0x2d1afe4,stop,count=5000);assert u.reg_read(UC_ARM64_REG_PC)==stop
   except Exception as e:raise RuntimeError(f'native clock pc={u.reg_read(UC_ARM64_REG_PC):x}')from e
   current.update(after=state(),forceAfter=bool(u.mem_read(agent+0x107,1)[0]));steps.append(current)
- return dict(actorId=actor_id,outerPeriod=outer_period,gatePeriods=list(gate_periods),initial=dict(currentD8=initial[0],lastE4=initial[1],admitted105=initial[2]),treeStatus=tree_status,frames=frames,steps=steps,adapterBytesHex=b''.join(instructions).hex())
+ result=dict(actorId=actor_id,outerPeriod=outer_period,gatePeriods=list(gate_periods),initial=dict(currentD8=initial[0],lastE4=initial[1],admitted105=initial[2]),treeStatus=tree_status,frames=frames,steps=steps,adapterBytesHex=b''.join(instructions).hex())
+ if initialization is not None:result['rootInitialization']=initialization
+ return result
 
 if __name__=='__main__':
  import json
