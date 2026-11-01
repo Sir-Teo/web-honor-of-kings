@@ -13,6 +13,8 @@ Use a landscape viewport. Choose Arthur, Angela, or Hou Yi and confirm to enter 
 
 Touch aiming has one skill-pointer owner alongside joystick/attack input. Pause, capture loss, rotation or app focus loss cancels held aiming; resuming requires a fresh press. [Gesture checks](docs/mobile-input.md) cover cancellation and a real Game mana-spending regression.
 
+The joystick snapshots fixed-shell geometry on press, avoiding layout-geometry reads during movement. Resize cancels the gesture and the next press remeasures it. `npm run test:game -- joystick-control` checks exact source mapping, pointer ownership and cleanup without loading graphics.
+
 For quick development, use the smallest relevant check:
 
 ```sh
