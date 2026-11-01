@@ -123,7 +123,7 @@ export class SimulationSession{
     return JSON.stringify({scene:this.game.sceneState(),hud:this.game.snapshot(),frame:d.frame,slow:d.angelaSlow,
       control:d.angelaControl,afterglowSlow:d.afterglowSlow,fountain:d.fountain,spin:d.arthurSpin,basic:d.arthurBasic,charged:d.arthurCharged,basicInputPending:this.basic?.pendingAttack,
       basicCharge:this.basic&&d.arthurSelf?{self:d.arthurSelf,marks:d.arthurMarks,silence:d.arthurSilence}:undefined,
-      spells:this.spells?.report(d),siege:this.siege?.report(d)});
+      spells:this.spells?.report(d),siege:this.siege?.report(d),minionAttacks:d.minionAttacks.accepted?d.minionAttacks:undefined});
   }
   get commandCount(){return this.commands.length;}
   inputReplay():SimulationReplay{
@@ -148,7 +148,7 @@ export class SimulationSession{
     return{scenario:this.config.scenario,hero:this.config.hero,seed:this.config.seed,config:{...this.config},comparisonPolicy:REPLAY_COMPARISON,frames:this.frames,simulatedSeconds:state.time,
       simulationCpuMs:this.totalCpuMs,millisecondsPerTick:this.frames?this.totalCpuMs/this.frames:0,
       actors:d.units.length,playerHealth:state.playerHealth,playerLevel:state.playerLevel,result:state.result,
-      nativePhases:d.frame,slow:this.prepared?.report(d),fountain:this.fountain?.report(d),spin:this.spin?.report(d),basic:this.basic?.report(d),
+      nativePhases:d.frame,minionAttacks:d.minionAttacks,slow:this.prepared?.report(d),fountain:this.fountain?.report(d),spin:this.spin?.report(d),basic:this.basic?.report(d),
       spells:this.spells?.report(d,state),siege:this.siege?.report(d),
       commands:this.commands.map(c=>({...c})),message};
   }

@@ -13,8 +13,8 @@ const rawFields=['bType','bLevel','bShowID','wMaxOwnCount','bForbidInShop','dwPh
 /** Derived delivery projections. Full source records and evidence stay intact. */
 export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
   const inputs=await Promise.all(['public/reference/native-equipment/profile.json','public/assets/native/equipment-icons/manifest.json',
-    'public/reference/native-hud-overhead/monster-policy.json'].map(path=>readFile(resolve(root,path))));
-  const [profile,icons,monster]=inputs.map(bytes=>JSON.parse(bytes));
+    'public/reference/native-hud-overhead/monster-policy.json','public/reference/native-combat/minion-attack-actions.json'].map(path=>readFile(resolve(root,path))));
+  const [profile,icons,monster,minion]=inputs.map(bytes=>JSON.parse(bytes));
   const rows=profile.rows.filter(row=>row.matchesDefaultCategoryListAdmission).map(row=>{
     const icon=icons.icons.find(icon=>icon.equipmentIds.includes(row.id)),texture=icons.textures[icon?.textureId];
     assert.ok(icon&&texture,`Missing source icon for equipment ${row.id}`);
@@ -35,6 +35,11 @@ export async function prepareRuntimeProfiles({outputRoot=root,check=false}={}){
     ['src/native-monster-overhead-runtime-profile.ts',header+
     `export const NATIVE_MONSTER_OVERHEAD_ACTORS_SOURCE = ${JSON.stringify({url:'/reference/native-hud-overhead/monster-policy.json',sha256:sha(inputs[2])})} as const;\n`+
     `export const NATIVE_MONSTER_OVERHEAD_ACTORS = ${JSON.stringify(actors)} as const;\n`]];
+  assert.equal(minion.schemaVersion,1);
+  outputs.push(['src/native-minion-attack-profile.ts',header+
+    `export const NATIVE_MINION_ATTACK_SOURCE = ${JSON.stringify({url:'/reference/native-combat/minion-attack-actions.json',sha256:sha(inputs[3])},null,2)} as const;\n`+
+    [['NATIVE_MINION_ATTACK_SLOTS','units'],['NATIVE_MINION_ATTACK_ROOTS','roots'],['NATIVE_MINION_ATTACK_COMBINES','combines']]
+      .map(([name,key])=>`export const ${name} = ${JSON.stringify(minion[key],null,2)} as const;\n`).join('')]);
   let written=0;
   for(const [path,text] of outputs){
     const destination=resolve(outputRoot,path);let previous;

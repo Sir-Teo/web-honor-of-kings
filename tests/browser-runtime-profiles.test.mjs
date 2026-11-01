@@ -51,13 +51,13 @@ test('preparation detects stale projections and reuses identical files without r
   const outputRoot=await mkdtemp(join(tmpdir(),'hok-runtime-profiles-'));
   try{
     await mkdir(join(outputRoot,'src'));
-    assert.equal((await prepareRuntimeProfiles({outputRoot})).written,2);
+    assert.equal((await prepareRuntimeProfiles({outputRoot})).written,3);
     const path=join(outputRoot,'src/native-equipment-runtime-profile.ts'),before=await stat(path);
     assert.equal((await prepareRuntimeProfiles({outputRoot})).written,0);assert.equal((await stat(path)).mtimeMs,before.mtimeMs);
     await prepareRuntimeProfiles({outputRoot,check:true});await writeFile(path,'stale');
     await assert.rejects(prepareRuntimeProfiles({outputRoot,check:true}),/Stale runtime projection/);
     assert.equal(await readFile(path,'utf8'),'stale');assert.equal((await prepareRuntimeProfiles({outputRoot})).written,1);
-    for(const name of ['native-equipment-runtime-profile.ts','native-monster-overhead-runtime-profile.ts'])
+    for(const name of ['native-equipment-runtime-profile.ts','native-monster-overhead-runtime-profile.ts','native-minion-attack-profile.ts'])
       assert.equal(await readFile(join(outputRoot,'src',name),'utf8'),await readFile('src/'+name,'utf8'));
   }finally{await rm(outputRoot,{recursive:true,force:true});}
 });

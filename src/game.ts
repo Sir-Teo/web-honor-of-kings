@@ -81,6 +81,7 @@ import { getEquipment, quoteEquipmentRecipe } from './items';
 import { nativeSkillMovementSeconds } from './native-skill-movement';
 import { NATIVE_BEAM_TIMING } from './native-beam-timing';
 import { NATIVE_TOWER_PROFILES, NATIVE_BASE_PROFILES } from './native-structure-profile';
+import {configuredMinionAttack,minionAttackProfile,createBrowserMinionAttack,advanceBrowserMinionAttack,advanceBrowserMinionReplacement,createBrowserMinionFlight,advanceBrowserMinionFlight,type BrowserMinionAttack,type BrowserMinionFlight,type MinionProjectileProfile} from './browser-minion-attack';
 import {BrowserStructureProtection} from './browser-structure-protection';
 import { NATIVE_WAVE_PROFILE, NATIVE_WAVE_UNITS } from './native-wave-profile';
 import { NativeWaveScheduler, type NativeWaveSpawnRequest } from './native-wave-scheduler';
@@ -313,6 +314,7 @@ interface Projectile {
   nativeHouYiStrengthenedPending?:{childIndex:0|1|2;targetId:number};
   nativeHouYiMagicAmount?:{rawNormalAmount:number;param15Raw:10};
   nativeHouYiImpactRequests?:{combineId:number;rawNormalAmount:number;damageType:number;param15Raw?:number}[];
+  nativeMinion?:{targetId:number;profile:MinionProjectileProfile;flight:BrowserMinionFlight|null};
   nativeCinder?:{motion:NativeS2FlightState|null;query:NativeS2QueryClock;direction:NativeRawPoint;start:{rootMs:number;parentPosition:NativeRawPoint;parentForward:NativeRawPoint}|null};
   elevation?: number;
   travelled: number;
@@ -503,6 +505,11 @@ export class Game {
   private flashDiagnostics={positionRequests:0,unsupported:0,lastUnsupported:null as string|null};
   private flashPositionCache:{raw:NativeRawInt3;proxy:Point;elevation:number}|null=null;
   private heroCooldowns=new WeakMap<Unit,BrowserHeroCooldowns>();
+  private minionRoots=new Map<Unit,{action:BrowserMinionAttack;animationSequence:number}>();
+  private minionReplacements=new WeakMap<Unit,{skillId:number;recoverSkillId:number;remainingMs:number|null}>();
+  private minionProjectileSources=new WeakMap<Projectile,Unit>();
+  private minionHurts:{source:Unit;targetId:number;combineId:number}[]=[];
+  private minionAttackDiagnostics={accepted:0,releases:0,projectileBirths:0,impacts:0,hurtRequests:0,appliedHurts:0,cancelledRoots:0};
   private structureProtection=new BrowserStructureProtection();
   private structureProtectionFrame=0;
   private heroCooldownViews=new WeakMap<Unit,{seconds:[number,number,number];published:number[]|null}>();
@@ -1249,11 +1256,16 @@ export class Game {
   }
 
   private basicSearchRangeRaw(unit:Unit):number|undefined{
-    // Prepared browser slot/config: no dynamic override or range-extension map.
+    // Prepared selected slot/config: no range-extension map.
     // Search reach is distinct from request-start, movement and hit admission.
     if(this.chargedBasicSelected(unit))return NATIVE_ARTHUR_CHARGE_SEARCH_CONFIG.configuredSearchRangeRaw;
     if(unit.heroId){const selected=this.selectedBasicSkill(unit);return selected===16903?NATIVE_HOU_YI_S1_ACTION.skillFields.iMaxAttackDistance:NATIVE_CYCLE_BASIC_ATTACK_SEARCH_CONFIG[selected]?.configuredSearchRangeRaw;}
     const structure=this.structureSourceConfig(unit);if(structure)return nativeStructureSourceCatalog[structure].rawMaxAttackDistance;
+    const minionSkill=unit.kind==='minion'?configuredMinionAttack(unit.nativeUnitKey):undefined;
+    if(minionSkill!==undefined){
+      const selected=this.minionReplacements.get(unit)?.skillId??minionSkill;
+      return minionAttackProfile(selected).skillFields.iMaxAttackDistance;
+    }
     return unit.nativeUnitKey?(NATIVE_BASIC_ATTACK_METRIC_INPUTS.minions as Record<string,{configuredSearchRangeRaw:number}>)[unit.nativeUnitKey]?.configuredSearchRangeRaw:undefined;
   }
 
@@ -1407,6 +1419,7 @@ export class Game {
     this.angelaRepeats={...this.angelaRepeats,contexts:this.angelaRepeats.contexts.filter(context=>context.targetKey!==String(target.id))};
     target.dead = true; target.animationName = 'Dead'; target.animationSequence++;
     if(target.kind==='tower'||target.kind==='base')this.structureProtection.remove(target.id);
+    if(target.kind==='minion'){if(this.minionRoots.delete(target))this.minionAttackDiagnostics.cancelledRoots++;this.minionReplacements.delete(target);}
     this.leaveJungleProjectileSlow(this.jungleLifeId(target));
     if(target.nativeJungleSpawnId){
       const life=this.jungleLifeId(target);this.retiredJungleSources.set(life,target);
@@ -1688,6 +1701,7 @@ export class Game {
     // Native skill/move cache, abort and replay consumers remain unported.
     if (this.isStunned(unit) || unit.channel > 0 || this.arthurUltimateInputBlocked(unit)||this.houYiUltimate.inputBlocked(unit.id)) return;
     if(unit.nativeJungleSpawnId){this.acceptJungleAttack(unit,target);return;}
+    if(configuredMinionAttack(unit.nativeUnitKey)!==undefined){this.acceptMinionAttack(unit,target);return;}
     const charged=this.chargedBasicSelected(unit);
     const basicRoot=unit.heroId?(charged?16603:this.selectedBasicSkill(unit)):0;
     const sourceVolley=basicRoot===16903;
@@ -1742,6 +1756,79 @@ export class Game {
         for (const other of others) this.fireProjectile(unit, other.pos, unit.attack * .65, { life: distance(unit.pos, other.pos) / 680 + .15, color: '#ffdc81',houYiHitProducer:'s1-extra' });
       }
     } else this.dealDamage(unit, target, unit.attack);
+  }
+
+  private acceptMinionAttack(source:Unit,target:Unit){
+    if(source.dead||target.dead||source.team===target.team||this.minionRoots.has(source))return;
+    const skillId=this.minionReplacements.get(source)?.skillId??configuredMinionAttack(source.nativeUnitKey)!;
+    const action=createBrowserMinionAttack(skillId,target.id,skillId===10010?Math.floor(Math.random()*10):0);
+    source.heading=Math.atan2(target.pos.y-source.pos.y,target.pos.x-source.pos.x);
+    source.basicAnimation=undefined;source.animationName=action.clipName;source.animationSequence++;source.attackTimer=0;
+    this.minionRoots.set(source,{action,animationSequence:source.animationSequence});this.minionAttackDiagnostics.accepted++;
+  }
+
+  private releaseMinionAttacks(deltaMs:number){
+    const created=new Set<Projectile>();
+    for(const [source,entry]of this.minionRoots){
+      if(source.dead){this.minionRoots.delete(source);this.minionAttackDiagnostics.cancelledRoots++;continue;}
+      const result=advanceBrowserMinionAttack(entry.action,deltaMs),profile=minionAttackProfile(entry.action.skillId);
+      if(result.change)this.minionReplacements.set(source,{skillId:result.change.nextSkillId,recoverSkillId:result.change.recoverSkillId,remainingMs:result.change.effectTimeMs});
+      if(result.release){
+        this.minionAttackDiagnostics.releases++;
+        const target=this.units.find(u=>u.id===entry.action.targetId);
+        if(target&&!target.dead&&source.team!==target.team&&!this.structureProtected(target)){
+          if(profile.projectile){
+            this.fireProjectile(source,target.pos,0,{pos:{...source.pos},velocity:{x:0,y:0},life:profile.projectile.durationMs/1000,
+              nativeMinion:{targetId:target.id,profile:profile.projectile,flight:null},damageType:NATIVE_DAMAGE_TYPE.physical});
+            const projectile=this.projectiles[this.projectiles.length-1];this.minionProjectileSources.set(projectile,source);created.add(projectile);
+          }else{
+            // Preserve the accepted-victim browser policy. Source triggerId1's
+            // full native shape/candidate controller remains separate.
+            this.minionHurts.push({source,targetId:target.id,combineId:profile.combineId!});this.minionAttackDiagnostics.hurtRequests++;
+          }
+        }
+      }
+      if(entry.action.ended){
+        this.minionRoots.delete(source);
+        if(source.animationSequence===entry.animationSequence){source.animationName='';source.animationSequence++;}
+      }
+    }
+    return created;
+  }
+
+  private updateMinionProjectile(projectile:Projectile,deltaMs:number){
+    const native=projectile.nativeMinion!,source=this.minionProjectileSources.get(projectile),target=this.units.find(u=>u.id===native.targetId);
+    if(!source||!target||target.dead||source.team===target.team||this.structureProtected(target)){projectile.life=0;return;}
+    if(!native.flight){
+      if(deltaMs===0)return;
+      const forward=nativeProjectileNormalize1000(this.movementRawDirection(source.pos,{x:Math.cos(source.heading),y:Math.sin(source.heading)})),t=native.profile.translationRaw;
+      const birth=nativeOrdinarySpawnRaw({...this.movementRawPosition(source.pos),y:Math.round((source.nativeElevation??0)*1000)},forward,{x:t[0],y:t[1],z:t[2]},false);
+      native.flight=createBrowserMinionFlight(native.profile,target.id,birth.position);this.minionAttackDiagnostics.projectileBirths++;
+    }
+    const flight=native.flight,configured=this.basicTargetInputs(target),raw={...this.movementRawPosition(target.pos),y:Math.round((target.nativeElevation??0)*1000)};
+    // Unknown hand-built targets retain an explicit flat destination proxy.
+    // Ordinary configured Game recipients use the shared native producer.
+    const destination=configured?nativeOrdinaryBasicDestination({movingPositionRaw:flight.positionRaw,targetPositionRaw:raw,
+      targetCollisionSizeXRaw:configured.collisionSizeXRaw,targetBulletHeightRaw:configured.bulletHeightRaw,targetActorRoot380Raw:0,
+      ordinaryMoveTypeZeroGravityZero:true,targetPrecisePosition:false,validTargetAndNativeActorInfo:true,sameCellZeroInteger:true,unchangedPreparedInputs:true}).resolvedDestinationRaw:raw;
+    const previous=projectile.pos,hit=advanceBrowserMinionFlight(flight,deltaMs,destination),display=nativeDisplayLocalPoint(flight.positionRaw);
+    projectile.pos=sourceToSimulation(display);projectile.elevation=display.y;projectile.travelled+=distance(previous,projectile.pos);
+    projectile.life=flight.ended?0:Math.max(Number.EPSILON,(native.profile.durationMs-flight.childMs)/1000);
+    if(hit){this.minionHurts.push({source,targetId:target.id,combineId:native.profile.combineId});this.minionAttackDiagnostics.impacts++;this.minionAttackDiagnostics.hurtRequests++;}
+  }
+
+  private advanceMinionHurts(snapshot:typeof this.minionHurts,deltaMs:number){
+    if(deltaMs===0){this.minionHurts.push(...snapshot);return;}
+    for(const hurt of snapshot){const target=this.units.find(u=>u.id===hurt.targetId);
+      if(!target||target.dead||hurt.source.team===target.team||this.structureProtected(target))continue;
+      // All four selected SkillFuncInstant rows are physical, flat0, AD10000,
+      // no growth/optional terms and non-immediate. Source AD is read at Tick
+      // under the browser's neutral modifier policy, then ordinary armor.
+      const armor=nativeArmorStage({amount:Math.trunc(hurt.source.attack),defense:Math.trunc(target.armor),targetLevel:target.level,
+        flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.physical});
+      if(armor.damage>0)this.applyDamageAmount(hurt.source,target,armor.damage);
+      this.minionAttackDiagnostics.appliedHurts++;
+    }
   }
 
   private selectedBasicSkill(unit:Unit){return this.houYiVolleys.get(unit)?.identity.currentSkillId??this.basicReplacements.get(unit)?.selectedSkillId??getHero(unit.heroId!).officialId*100;}
@@ -1827,13 +1914,14 @@ export class Game {
   }
 
   private advanceBasicCooldown(unit:Unit,deltaMs:number,dt:number){
-    if(unit.nativeJungleSpawnId){unit.attackTimer=0;return;}
+    if(unit.nativeJungleSpawnId||configuredMinionAttack(unit.nativeUnitKey)!==undefined){unit.attackTimer=0;return;}
     const current=this.basicCooldowns.get(unit);
     if(!current){unit.attackTimer-=dt;return;}
     const next=nativeTickBasicCooldown(current,deltaMs,BROWSER_BASIC_CD);this.basicCooldowns.set(unit,next);unit.attackTimer=next.remainingMs/1000;
   }
 
   private basicCooldownReady(unit:Unit){
+    if(configuredMinionAttack(unit.nativeUnitKey)!==undefined)return !this.minionRoots.has(unit);
     if(unit.nativeJungleSpawnId)return this.jungleCombat.canAttack(this.jungleLifeId(unit),this.jungleAttackHost());
     const state=this.basicCooldowns.get(unit);return state?nativeBasicCooldownReadyGate(state):unit.attackTimer<=0;
   }
@@ -3043,12 +3131,12 @@ export class Game {
     const ranged = native.soldierTypeEnum !== 'RES_SOLDIER_TYPE_MELEE';
     const stats = nativeMinionStats(request.unitKey, this.elapsed * 1000);
     // Ordinary native ValueProperty path. Selected actor family/mode overrides
-    // remain unobserved; native raw speed is used, while range/cadence stay proxies.
+    // remain unobserved; selected skill range/roots govern ordinary attacks.
     this.createUnit('minion', team, sourceToSimulation(profile.spawnAnchor), {
       name: native.localizedName ?? 'Minion', nativeUnitKey: request.unitKey, nativeTemplate: native.templateId, nativeConfigId: native.cfgId, nativeDeathSeconds: native.deathClipSeconds,
       hp: stats.maxHp, maxHp: stats.maxHp, attack: stats.attack, armor: stats.armor, magicArmor: stats.magicArmor,
       radius: ranged ? 15 : 18, speed: stats.speedRaw, range: ranged ? 240 : 55,
-      attackRate: ranged ? 1.25 : 1.05, ranged, lane, pathIndex: 0, routePoints: profile.routePoints.map(sourceToSimulation),
+      attackTimer:0, ranged, lane, pathIndex: 0, routePoints: profile.routePoints.map(sourceToSimulation),
     });
   }
 
@@ -3089,6 +3177,7 @@ export class Game {
   }
 
   private updateBot(unit: Unit, dt: number, deltaMs = 0) {
+    if(this.minionRoots.has(unit))return; // Browser waits for its accepted root to finish.
     if (unit.root > 0 || this.isStunned(unit) || unit.channel > 0 || this.arthurUltimateInputBlocked(unit)) return;
     if (unit.kind === 'monster') {
       // The ordinary wait branch observes current Skill completion before it
@@ -3414,8 +3503,12 @@ export class Game {
     this.releaseHouYiStrengthenedCasts(integerDeltaMs);
     const newStrengthenedChildren=this.advanceHouYiStrengthenedFanouts(fanoutSnapshot,integerDeltaMs);
     this.releaseAngelaCinderCasts(integerDeltaMs);
+    const oldMinionHurts=this.minionHurts;this.minionHurts=[];
+    this.advanceMinionHurts(oldMinionHurts,integerDeltaMs);
+    const newMinionChildren=this.releaseMinionAttacks(integerDeltaMs);
     const newBasicChildren=this.releaseOrdinaryBasicCasts(integerDeltaMs);
     for (const projectile of this.projectiles) {
+      if(projectile.nativeMinion){if(!newMinionChildren.has(projectile))this.updateMinionProjectile(projectile,integerDeltaMs);continue;}
       if(projectile.nativeStructure||projectile.nativeStructurePending){if(!newStructureChildren.has(projectile))this.updateStructureProjectile(projectile,integerDeltaMs);continue;}
       if(projectile.nativeHouYiExtra||projectile.nativeHouYiExtraPending){if(!newS1Children.has(projectile))this.updateHouYiExtraProjectile(projectile,integerDeltaMs);continue;}
       if(projectile.nativeHouYiS1||projectile.nativeHouYiS1Pending){if(!newS1Children.has(projectile))this.updateHouYiS1Projectile(projectile,integerDeltaMs);continue;}
@@ -3476,7 +3569,7 @@ export class Game {
     // Source S1 children can be born behind a spawn at the edge of the flat
     // practice bounds. Their action lifetime owns removal; the old presentation
     // rectangle must not destroy them before their movement/visual tracks enter.
-    this.projectiles = this.projectiles.filter((projectile) => projectile.life > 0 && (projectile.nativeMotion ||projectile.nativeCinder||projectile.nativeStructure||projectile.nativeStructurePending||projectile.nativeBasic||projectile.nativeBasicPending||projectile.nativeHouYiStrengthened||projectile.nativeHouYiStrengthenedPending||projectile.nativeHouYiS1||projectile.nativeHouYiS1Pending||projectile.nativeHouYiExtra||projectile.nativeHouYiExtraPending||
+    this.projectiles = this.projectiles.filter((projectile) => projectile.life > 0 && (projectile.nativeMinion||projectile.nativeMotion ||projectile.nativeCinder||projectile.nativeStructure||projectile.nativeStructurePending||projectile.nativeBasic||projectile.nativeBasicPending||projectile.nativeHouYiStrengthened||projectile.nativeHouYiStrengthenedPending||projectile.nativeHouYiS1||projectile.nativeHouYiS1Pending||projectile.nativeHouYiExtra||projectile.nativeHouYiExtraPending||
       projectile.pos.x >= PROXY_BOUNDS.minX && projectile.pos.y >= PROXY_BOUNDS.minY && projectile.pos.x <= PROXY_BOUNDS.maxX && projectile.pos.y <= PROXY_BOUNDS.maxY));
     for(const unit of this.units){this.houYiPassives.get(unit)?.drain();this.syncHouYiPassive(unit);}
   }
@@ -4005,6 +4098,8 @@ export class Game {
       this.arthurMarks.advanceActorMarks(unit.id,waveDelta);
       this.advanceHouYiVolley(unit,waveDelta);
       this.advanceBasicReplacement(unit,waveDelta);
+      const minionReplacement=this.minionReplacements.get(unit);
+      if(minionReplacement)advanceBrowserMinionReplacement(minionReplacement,waveDelta);
       this.arthurSelf.get(unit)?.advance(waveDelta);
       this.houYiPassives.get(unit)?.advance(waveDelta);this.syncHouYiPassive(unit);
       if(sourcePhases)this.deliverArthurPassive(unit,waveDelta);else this.advanceArthurPassive(unit,waveDelta);
@@ -4088,7 +4183,9 @@ export class Game {
 
   /** Explicit inspection snapshot. Avoid collecting source histories in the render loop. */
   renderState() {
-    return { ...this.sceneState(), recallChannel:this.recallChannel.inspect(),structureProtection:this.structureProtection.inspect(),
+    return { ...this.sceneState(), minionAttacks:{...this.minionAttackDiagnostics,pendingHurts:this.minionHurts.length,
+      roots:[...this.minionRoots].map(([unit,{action}])=>({sourceId:unit.id,skillId:action.skillId,targetId:action.targetId,rootMs:action.rootMs,released:action.released})),
+      projectiles:this.projectiles.filter(p=>p.nativeMinion).length,policy:'selected31-lane-slots;unit-root-child-rate;prepared-RNG0..9;fixed-Action-snapshots;current-victim;neutral-hurt-modifiers' as const}, recallChannel:this.recallChannel.inspect(),structureProtection:this.structureProtection.inspect(),
       arthurSpin:{...this.arthurSpinDiagnostics,casts:this.arthurSpin.inspect(),pendingHurts:this.arthurSpinHurts.size,
         controls:this.units.flatMap(unit=>{const control=this.arthurSpinControls.get(unit);return control?[{targetId:unit.id,...control.model.inspect()}]:[];}),
         policy:'ordinary16600-unit-rate;D72-D73false;separate-fixed-Action-snapshots;conditional-nominal500-control;Game-candidate-order-and-neutral-hurt' as const},

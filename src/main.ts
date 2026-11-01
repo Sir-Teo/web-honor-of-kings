@@ -365,6 +365,7 @@ async function startMatch(heroId: HeroId) {
         if ('jungle' in renderState) {
           canvas.dataset.jungleCamps=JSON.stringify(renderState.jungle);
           if('structureProtection' in renderState)canvas.dataset.structureProtection=JSON.stringify(renderState.structureProtection);
+          if('minionAttacks' in renderState)canvas.dataset.minionAttacks=JSON.stringify(renderState.minionAttacks);
           canvas.dataset.jungleActors=JSON.stringify(renderState.units.filter(u=>u.nativeJungleSpawnId).map(u=>({id:u.id,key:u.nativeJungleKey,spawnId:u.nativeJungleSpawnId,pos:u.pos,elevation:u.nativeElevation,hp:u.hp,maxHp:u.maxHp})));
         }
         if (nativeBattlefield) nativeBattlefield.renderMinimap(minimapCtx, minimap.width, minimap.height, renderState);

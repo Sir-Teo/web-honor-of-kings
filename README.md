@@ -69,6 +69,8 @@ Tests use compressed, hash-verified original inputs in `test-fixtures/native-ref
 
 ## Current implementation
 
+All31 configured lane-unit keys now use authored attack windups, skill cycles, separate projectile/hurt Actions and integer homing. This replaces instant melee hits, immediate ranged shots and guessed repeat timers. [Minion attack gameplay](docs/native-minion-attack-gameplay.md) records source joins, browser preparation and remaining AI/animation/audio limits. `npm run test:game -- minion-attacks` exercises the normal Game path.
+
 Lane towers and both crystals now apply recovered siege protection with frame-gated minion tracking. Crystals include the basic-attack flat block and early four-minute reduction, preserving ability-slot distinctions for mixed physical/magical basic packets. [Tower siege gameplay](docs/native-tower-siege-gameplay.md) and [crystal siege gameplay](docs/native-crystal-siege-gameplay.md) describe the source joins and browser policies. `npm run test:game -- protection` exercises real attack delivery, minion entry/exit, deadline boundaries and victory.
 
 Open the lab with `?scenario=tower-siege` or `?scenario=crystal-siege` to choose any hero, queue or hold real attacks, place/remove a supporting minion and seek across the four-minute boundary. Source HP/armor remain intact. [Siege lab controls and verification](docs/simulation-replays.md#tower-and-crystal-siege) cover replay, backward inspection and CLI reproduction.
