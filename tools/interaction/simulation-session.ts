@@ -20,7 +20,7 @@ export const SIMULATION_FRAME_LIMIT=Math.ceil(3600*1000/66);
 const MAX_COMMANDS=10000;
 const allowedCommands:Record<ScenarioKind,readonly SimulationCommand['kind'][]>={
   world:[],fountain:['enter-fountain','leave-fountain','drain-resources'],
-  'minion-basic':['minion-attack','minion-auto-attack','minion-target-near','minion-target-far','minion-source-die','minion-target-die'],
+  'minion-basic':['minion-attack','minion-auto-attack','minion-target-near','minion-target-far','minion-source-die','minion-target-die','minion-ai-toggle','minion-target-pair','minion-target-boundary'],
   'arthur-s2':['cast-spin','move-spin-caster'],'angela-s2':['cast-s2','remove-pool'],'hou-yi-s2':['cast-s2','remove-pool'],
   'arthur-basic':['attack-once','ally-attack','cast-charge'],
   'tower-siege':['siege-attack','siege-auto-attack','siege-minion-enter','siege-minion-leave','siege-minion-die'],
@@ -97,7 +97,7 @@ export class SimulationSession{
     if(!allowedCommands[this.config.scenario].includes(kind))throw Error('Command does not belong to this scenario');
     if(this.commands.length>=MAX_COMMANDS)throw Error('Replay command limit reached');
     const message=this.seeded(()=>{
-      if(kind==='minion-attack'||kind==='minion-auto-attack'||kind==='minion-target-near'||kind==='minion-target-far'||kind==='minion-source-die'||kind==='minion-target-die')return this.minions!.command(kind);
+      if(kind==='minion-attack'||kind==='minion-auto-attack'||kind==='minion-target-near'||kind==='minion-target-far'||kind==='minion-source-die'||kind==='minion-target-die'||kind==='minion-ai-toggle'||kind==='minion-target-pair'||kind==='minion-target-boundary')return this.minions!.command(kind);
       if(kind==='siege-attack'||kind==='siege-auto-attack'||kind==='siege-minion-enter'||kind==='siege-minion-leave'||kind==='siege-minion-die')return this.siege!.command(kind);
       if(kind==='cast-s2'||kind==='remove-pool')return this.prepared!.command(kind);
       if(kind==='cast-spin'||kind==='move-spin-caster')return this.spin!.command(kind);

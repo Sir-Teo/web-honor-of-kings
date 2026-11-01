@@ -4,6 +4,7 @@ import {SimulationTimeline,replaySimulation,type SimulationRunOptions} from './s
 import {formatReplayDifference,type ReplayDifference} from './simulation-comparison';
 import {NATIVE_MINION_ATTACK_SLOTS} from '../../src/native-minion-attack-profile';
 import {NATIVE_WAVE_UNITS} from '../../src/native-wave-profile';
+import {sourceToSimulation} from '../../src/native-layout';
 const hero = document.querySelector<HTMLSelectElement>('#hero')!;
 const seed = document.querySelector<HTMLInputElement>('#seed')!;
 const summary = document.querySelector<HTMLElement>('#summary')!;
@@ -86,6 +87,11 @@ function show(message = '',difference:ReplayDifference|null=null) {
   if(minions){const m=data.minions!,a=m.attacks,root=a.roots[0];
     document.querySelector('#minion-status')!.textContent=`Target HP ${m.targetHealth}/${m.targetMaximumHealth} · selected skill ${m.selectedSkillId} · range ${m.searchRangeRaw} · root ${root?root.skillId+' at '+root.rootMs+' ms':'inactive'} · ${a.releases} releases · ${a.projectiles} projectiles · ${a.appliedHurts} damage requests · source ${m.sourceDead?'dead':m.sourceAnimation||'ordinary'}${m.attackPending?' · attack queued':''}`;
     document.querySelector('#minion-auto-attack')!.textContent=m.autoAttack?'Release repeated attacks':'Repeat attacks';
+    document.querySelector('#minion-ai-toggle')!.textContent=m.ai?.enabled?'Stop minion AI':'Run minion AI';
+    const name=(id:number|null)=>m.ai?.targets.find(t=>t.id===id)?.label??'none';
+    const aiStatus=document.querySelector<HTMLElement>('#minion-ai-status')!;
+    aiStatus.hidden=!m.ai;aiStatus.textContent=m.ai?`Bot ${m.ai.enabled?'running':'stopped'} · ${m.ai.sightRaw===null?'siege selection is provisional':'configured sight '+m.ai.sightRaw/1000+'m'} · next candidate ${name(m.ai.nextCandidateId)} · active attack target ${name(m.ai.activeTargetId)}`:'';
+    document.querySelector<HTMLButtonElement>('#minion-target-boundary')!.disabled=minions.sightRaw===null;
   }
   ctx.clearRect(0, 0, map.width, map.height);ctx.textAlign='left';
   const controlled = prepared || fountain || spin || basic || spells || siege || minions;
@@ -103,6 +109,10 @@ function show(message = '',difference:ReplayDifference|null=null) {
   if(spin)for(const area of scene.areas)if(area.nativeSpin){const point=mapPoint(area.pos),scale=map.width/480;
     ctx.beginPath();ctx.ellipse(point.x,point.y,spin.ringRadius.x*scale,spin.ringRadius.y*scale,0,0,Math.PI*2);ctx.strokeStyle='#e6ba57';ctx.stroke();}
   if(minions)for(const projectile of scene.projectiles){const p=mapPoint(projectile.pos);ctx.fillStyle='#e6ba57';ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();}
+  if(minions&&data.minions?.ai?.sightRaw){const source=mapPoint(minions.source.pos),a=data.minions.ai.sourcePositionRaw,r=data.minions.ai.sightRaw;
+    const x=mapPoint(sourceToSimulation({x:(a.x+r)/1000,z:a.z/1000})),z=mapPoint(sourceToSimulation({x:a.x/1000,z:(a.z+r)/1000}));
+    ctx.beginPath();ctx.ellipse(source.x,source.y,Math.abs(x.x-source.x),Math.abs(z.y-source.y),0,0,Math.PI*2);ctx.strokeStyle='#8edabb';ctx.stroke();
+  }
   for (const unit of scene.units) {
     if (unit.dead) continue;
     ctx.fillStyle = unit.player ? '#ffe382' : unit.team === 'blue' ? '#6bd5fa' : unit.team === 'red' ? '#ff7f87' : '#8c9ca7';
@@ -110,7 +120,7 @@ function show(message = '',difference:ReplayDifference|null=null) {
     ctx.beginPath(); ctx.arc(x, y, unit.player ? 5 : unit.kind === 'hero' ? 4 : 2.5, 0, Math.PI * 2); ctx.fill();
     if (prepared) { ctx.font = '14px system-ui'; ctx.fillText(unit.player ? 'Arthur target' : prepared.casterHero === 'angela' ? 'Angela caster' : 'Hou Yi caster', x + 10, y - 10); }
     if(siege){ctx.font='14px system-ui';ctx.fillText(unit.player?'Player':unit.kind==='minion'?'Lane minion':unit.kind==='base'?'Crystal':'Tower',x+10,y-10);}
-    if(minions){ctx.font='14px system-ui';ctx.textAlign=unit.player?'left':'right';ctx.fillText(unit.player?'Target':'Lane minion',x+(unit.player?10:-10),y-10);}
+    if(minions){const label=data.minions?.ai?.targets.find(t=>t.id===unit.id)?.label;ctx.font='14px system-ui';ctx.textAlign=unit.id===minions.source.id?'right':'left';ctx.fillText(unit.id===minions.source.id?'Lane minion':label?'Target '+label:'Target',x+(unit.id===minions.source.id?-10:10),y-10);}
     if (fountain) {ctx.font = '14px system-ui'; ctx.fillText('Player', x + 10, y - 10);}
     if (spells) {ctx.font='14px system-ui';ctx.fillText(unit.player?'Player':unit.team==='blue'?'Ally':unit.kind==='monster'?'Jungle source':'Hero source',x+10,y-10);}
     if(spin||basic){ctx.font='24px system-ui';ctx.textAlign=unit.player?'right':'left';ctx.fillText(unit.player?'Arthur':basic&&unit.heroId==='arthur'?'Ally':'Target',x+(unit.player?-16:16),y+(unit.player?-18:28));}
@@ -156,7 +166,7 @@ for(const id of ['cast-s2','remove-pool','enter-fountain','leave-fountain','drai
   document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>show(timeline.command(id))));
 for(const kind of ['siege-attack','siege-auto-attack','siege-minion-enter','siege-minion-leave','siege-minion-die'] as const)
   document.querySelector('#'+kind)!.addEventListener('click',()=>action(()=>show(timeline.command(kind))));
-for(const kind of ['minion-attack','minion-auto-attack','minion-target-near','minion-target-far','minion-source-die','minion-target-die'] as const)
+for(const kind of ['minion-attack','minion-auto-attack','minion-target-near','minion-target-far','minion-source-die','minion-target-die','minion-ai-toggle','minion-target-pair','minion-target-boundary'] as const)
   document.querySelector('#'+kind)!.addEventListener('click',()=>action(()=>show(timeline.command(kind))));
 document.querySelector('#siege-before-deadline')!.addEventListener('click',()=>advanceTo(3636));
 document.querySelector('#siege-after-deadline')!.addEventListener('click',()=>advanceTo(3637));
