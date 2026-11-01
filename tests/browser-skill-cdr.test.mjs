@@ -6,17 +6,17 @@ import {build} from 'esbuild';
 const built=await build({stdin:{contents:"export{Game}from'./src/game';export{sourceToSimulation}from'./src/native-layout';export{BROWSER_SKILL_CDR_PROFILE as P}from'./src/browser-skill-cdr-profile';",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const {Game,sourceToSimulation,P}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
 function fixture(hero='angela',index=0,rank=1,basis=0){
- const g=new Game(hero),p=g.player;g.units=[p];p.pos=sourceToSimulation({x:-20,z:-20});p.skillRanks[index]=rank;p.mana=p.maxMana=10000;p.haste=basis/10000;
+ const g=new Game(hero),p=g.player;g.updatePlayer=()=>{};g.updateBot=()=>{};g.units=[p];p.pos=sourceToSimulation({x:-20,z:-20});p.skillRanks[index]=rank;p.mana=p.maxMana=10000;p.haste=basis/10000;
  const target=g.createUnit('hero','red',sourceToSimulation({x:-19,z:-20}),{heroId:'arthur',hp:50000,maxHp:50000});
  return{g,p,target};
 }
-function cast(f,index){assert.equal(f.g.castSkillFor(f.p,index,f.target.pos),true);if(index<2||(index===2&&(f.p.heroId==='arthur'||f.p.heroId==='hou-yi'))){assert.equal(f.p.cooldowns[index],0);f.g.updateProjectiles(.066,66);}return f.p.cooldowns[index]*1000;}
+function cast(f,index){assert.equal(f.g.castSkillFor(f.p,index,f.target.pos),true);if(index===2&&f.p.heroId==='angela'){assert.equal(f.p.cooldowns[index],0);for(let i=0;i<51;i++){f.g.updateProjectiles(.066,66);f.g.advanceActors(.066,66,false);}return f.p.cooldowns[index]*1000;}if(index<2||(index===2&&(f.p.heroId==='arthur'||f.p.heroId==='hou-yi'))){assert.equal(f.p.cooldowns[index],0);f.g.updateProjectiles(.066,66);}return f.p.cooldowns[index]*1000;}
 test('browser selected Map20011 cooldown profile authenticates policy, ordinary initialization and source arithmetic',()=>{
  for(const d of P.dependencies)assert.equal(createHash('sha256').update(readFileSync('public'+d.url)).digest('hex'),d.sha256,d.url);
  assert.deepEqual([P.mapId,P.policyId,P.propertyId,P.upper6c,P.lower70],[20011,0,19,4000,0]);
  assert.match(P.policies.storage,/exact basis-point/);assert.match(P.policies.modifiers,/other effect modifiers remain unported/);
 });
-test('all nine Game skill caches match their whole native owner-CD fixtures at the selected positive Action trigger phase',()=>{
+test('all nine Game skill caches match their whole native owner-CD fixtures at the first recovered source cooldown request',()=>{
  const source=JSON.parse(readFileSync('public/reference/native-combat/skill-cdr.json'));
  const hero={142:'angela',166:'arthur',169:'hou-yi'};let checked=0;
  for(const r of source.fixtures){

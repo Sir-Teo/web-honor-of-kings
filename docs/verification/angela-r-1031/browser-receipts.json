@@ -1,0 +1,623 @@
+{
+  "scope": "Prepared actual browser Game; Action and Actor phases manually separated; not native runtime input evidence",
+  "receipts": [
+    {
+      "label": "Exact500 denies cancel and retains beam",
+      "receipt": {
+        "rCooldown": 0,
+        "slot": {
+          "remainingMs": 0,
+          "totalMs": 0,
+          "cachedCalculatedMs": 25000,
+          "ready": true
+        },
+        "channelFlag": 1,
+        "mana": 9910,
+        "shieldProxy": 605,
+        "controlProxy": 1,
+        "inventory": [],
+        "rank": 1,
+        "liveBeams": 1,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 500,
+            "currentMs": 500,
+            "entered": true,
+            "contextActionAttached": true,
+            "stopQueued": false,
+            "stopped": false,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": true,
+            "paused": false,
+            "remainingMs": 3300,
+            "comboRemainingMs": 3300,
+            "fullMs": 3300,
+            "recoverSkillId": 14230,
+            "preferredSkillId": 14231
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 0,
+          "cooldownRequests": 0,
+          "stopTracks": 0,
+          "aborts": 0,
+          "deniedAborts": 1
+        },
+        "selfEffect": {
+          "ownerLifeId": "21@1",
+          "remainingActionMs": 2800
+        },
+        "accepted": 1,
+        "cancels": 0,
+        "deniedCancels": 1,
+        "rootStops": 0,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 0,
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "independent3300-Action-proxy;shield-magnitude-and-control-mapping-provisional;depletion-cleanup-unresolved"
+      }
+    },
+    {
+      "label": "501 cancel queues old root and rejects new execution",
+      "receipt": {
+        "rCooldown": 25,
+        "slot": {
+          "remainingMs": 25000,
+          "totalMs": 25000,
+          "cachedCalculatedMs": 25000,
+          "ready": false
+        },
+        "channelFlag": 1,
+        "mana": 9910,
+        "shieldProxy": 605,
+        "controlProxy": 1,
+        "inventory": [],
+        "rank": 1,
+        "liveBeams": 1,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 501,
+            "currentMs": 501,
+            "entered": true,
+            "contextActionAttached": false,
+            "stopQueued": true,
+            "stopped": false,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": false,
+            "paused": false,
+            "remainingMs": 3300,
+            "comboRemainingMs": 0,
+            "fullMs": 3300,
+            "recoverSkillId": 0,
+            "preferredSkillId": 14230
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 1,
+          "cooldownRequests": 1,
+          "stopTracks": 0,
+          "aborts": 1,
+          "deniedAborts": 1
+        },
+        "selfEffect": {
+          "ownerLifeId": "21@1",
+          "remainingActionMs": 2799
+        },
+        "accepted": 1,
+        "cancels": 1,
+        "deniedCancels": 1,
+        "rootStops": 0,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 0,
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "independent3300-Action-proxy;shield-magnitude-and-control-mapping-provisional;depletion-cleanup-unresolved"
+      }
+    },
+    {
+      "label": "Next pre-drain stops beam and retains separate self effect",
+      "receipt": {
+        "rCooldown": 25,
+        "slot": {
+          "remainingMs": 25000,
+          "totalMs": 25000,
+          "cachedCalculatedMs": 25000,
+          "ready": false
+        },
+        "channelFlag": 0,
+        "mana": 9910,
+        "shieldProxy": 605,
+        "controlProxy": 1,
+        "inventory": [],
+        "rank": 1,
+        "liveBeams": 0,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 501,
+            "currentMs": 501,
+            "entered": true,
+            "contextActionAttached": false,
+            "stopQueued": false,
+            "stopped": true,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": false,
+            "paused": false,
+            "remainingMs": 3300,
+            "comboRemainingMs": 0,
+            "fullMs": 3300,
+            "recoverSkillId": 0,
+            "preferredSkillId": 14230
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 1,
+          "cooldownRequests": 2,
+          "stopTracks": 1,
+          "aborts": 1,
+          "deniedAborts": 1
+        },
+        "selfEffect": {
+          "ownerLifeId": "21@1",
+          "remainingActionMs": 2798
+        },
+        "accepted": 1,
+        "cancels": 1,
+        "deniedCancels": 1,
+        "rootStops": 1,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 0,
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "independent3300-Action-proxy;shield-magnitude-and-control-mapping-provisional;depletion-cleanup-unresolved"
+      }
+    },
+    {
+      "label": "Actor ticks cooldown without advancing self effect",
+      "receipt": {
+        "rCooldown": 24.934,
+        "slot": {
+          "remainingMs": 24934,
+          "totalMs": 25000,
+          "cachedCalculatedMs": 25000,
+          "ready": false
+        },
+        "channelFlag": 0,
+        "mana": 9910,
+        "shieldProxy": 605,
+        "controlProxy": 1,
+        "inventory": [],
+        "rank": 1,
+        "liveBeams": 0,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 501,
+            "currentMs": 501,
+            "entered": true,
+            "contextActionAttached": false,
+            "stopQueued": false,
+            "stopped": true,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": false,
+            "paused": false,
+            "remainingMs": 3300,
+            "comboRemainingMs": 0,
+            "fullMs": 3300,
+            "recoverSkillId": 0,
+            "preferredSkillId": 14230
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 1,
+          "cooldownRequests": 2,
+          "stopTracks": 1,
+          "aborts": 1,
+          "deniedAborts": 1
+        },
+        "selfEffect": {
+          "ownerLifeId": "21@1",
+          "remainingActionMs": 2798
+        },
+        "accepted": 1,
+        "cancels": 1,
+        "deniedCancels": 1,
+        "rootStops": 1,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 0,
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "independent3300-Action-proxy;shield-magnitude-and-control-mapping-provisional;depletion-cleanup-unresolved"
+      }
+    },
+    {
+      "label": "Exact 3300ms remains active",
+      "receipt": {
+        "rCooldown": 0,
+        "slot": {
+          "remainingMs": 0,
+          "totalMs": 0,
+          "cachedCalculatedMs": 25000,
+          "ready": true
+        },
+        "channelFlag": 1,
+        "mana": 9910,
+        "shieldProxy": 605,
+        "controlProxy": 1,
+        "inventory": [],
+        "rank": 1,
+        "liveBeams": 1,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 3300,
+            "currentMs": 3300,
+            "entered": true,
+            "contextActionAttached": true,
+            "stopQueued": false,
+            "stopped": false,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": true,
+            "paused": false,
+            "remainingMs": 0,
+            "comboRemainingMs": 0,
+            "fullMs": 3300,
+            "recoverSkillId": 14230,
+            "preferredSkillId": 14231
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 0,
+          "cooldownRequests": 0,
+          "stopTracks": 0,
+          "aborts": 0,
+          "deniedAborts": 0
+        },
+        "selfEffect": {
+          "ownerLifeId": "21@1",
+          "remainingActionMs": 0
+        },
+        "accepted": 1,
+        "cancels": 0,
+        "deniedCancels": 0,
+        "rootStops": 0,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 0,
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "independent3300-Action-proxy;shield-magnitude-and-control-mapping-provisional;depletion-cleanup-unresolved"
+      }
+    },
+    {
+      "label": "Gear updates future cache before recovery",
+      "receipt": {
+        "rCooldown": 0,
+        "slot": {
+          "remainingMs": 0,
+          "totalMs": 0,
+          "cachedCalculatedMs": 23125,
+          "ready": true
+        },
+        "channelFlag": 1,
+        "mana": 9910,
+        "shieldProxy": 605,
+        "controlProxy": 1,
+        "inventory": [
+          "1214"
+        ],
+        "rank": 1,
+        "liveBeams": 1,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 3300,
+            "currentMs": 3300,
+            "entered": true,
+            "contextActionAttached": true,
+            "stopQueued": false,
+            "stopped": false,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": true,
+            "paused": false,
+            "remainingMs": 0,
+            "comboRemainingMs": 0,
+            "fullMs": 3300,
+            "recoverSkillId": 14230,
+            "preferredSkillId": 14231
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 0,
+          "cooldownRequests": 0,
+          "stopTracks": 0,
+          "aborts": 0,
+          "deniedAborts": 0
+        },
+        "selfEffect": {
+          "ownerLifeId": "21@1",
+          "remainingActionMs": 0
+        },
+        "accepted": 1,
+        "cancels": 0,
+        "deniedCancels": 0,
+        "rootStops": 0,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 0,
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "independent3300-Action-proxy;shield-magnitude-and-control-mapping-provisional;depletion-cleanup-unresolved"
+      }
+    },
+    {
+      "label": "First negative replacement tick starts latest cache after CD tick",
+      "receipt": {
+        "rCooldown": 23.125,
+        "slot": {
+          "remainingMs": 23125,
+          "totalMs": 23125,
+          "cachedCalculatedMs": 23125,
+          "ready": false
+        },
+        "channelFlag": 0,
+        "mana": 9910,
+        "shieldProxy": 0,
+        "controlProxy": 0,
+        "inventory": [
+          "1214"
+        ],
+        "rank": 1,
+        "liveBeams": 0,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 3366,
+            "currentMs": 3366,
+            "entered": true,
+            "contextActionAttached": true,
+            "stopQueued": false,
+            "stopped": false,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": false,
+            "paused": false,
+            "remainingMs": -66,
+            "comboRemainingMs": 0,
+            "fullMs": 3300,
+            "recoverSkillId": 0,
+            "preferredSkillId": 14230
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 1,
+          "cooldownRequests": 1,
+          "stopTracks": 0,
+          "aborts": 0,
+          "deniedAborts": 0
+        },
+        "selfEffect": null,
+        "accepted": 1,
+        "cancels": 0,
+        "deniedCancels": 0,
+        "rootStops": 0,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 1,
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "independent3300-Action-proxy;shield-magnitude-and-control-mapping-provisional;depletion-cleanup-unresolved"
+      }
+    },
+    {
+      "label": "Rank updates cache without resetting running CD",
+      "receipt": {
+        "rCooldown": 23.125,
+        "slot": {
+          "remainingMs": 23125,
+          "totalMs": 23125,
+          "cachedCalculatedMs": 20812,
+          "ready": false
+        },
+        "channelFlag": 0,
+        "mana": 9910,
+        "shieldProxy": 0,
+        "controlProxy": 0,
+        "inventory": [
+          "1214"
+        ],
+        "rank": 2,
+        "liveBeams": 0,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 3366,
+            "currentMs": 3366,
+            "entered": true,
+            "contextActionAttached": true,
+            "stopQueued": false,
+            "stopped": false,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": false,
+            "paused": false,
+            "remainingMs": -66,
+            "comboRemainingMs": 0,
+            "fullMs": 3300,
+            "recoverSkillId": 0,
+            "preferredSkillId": 14230
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 1,
+          "cooldownRequests": 1,
+          "stopTracks": 0,
+          "aborts": 0,
+          "deniedAborts": 0
+        },
+        "selfEffect": null,
+        "accepted": 1,
+        "cancels": 0,
+        "deniedCancels": 0,
+        "rootStops": 0,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 1,
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "independent3300-Action-proxy;shield-magnitude-and-control-mapping-provisional;depletion-cleanup-unresolved"
+      }
+    },
+    {
+      "label": "Natural post-drain restarts latest cache at root end",
+      "receipt": {
+        "rCooldown": 20.812,
+        "slot": {
+          "remainingMs": 20812,
+          "totalMs": 20812,
+          "cachedCalculatedMs": 20812,
+          "ready": false
+        },
+        "channelFlag": 0,
+        "mana": 9910,
+        "shieldProxy": 0,
+        "controlProxy": 0,
+        "inventory": [
+          "1214"
+        ],
+        "rank": 2,
+        "liveBeams": 0,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 3762,
+            "currentMs": 3750,
+            "entered": true,
+            "contextActionAttached": false,
+            "stopQueued": false,
+            "stopped": true,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": false,
+            "paused": false,
+            "remainingMs": -66,
+            "comboRemainingMs": 0,
+            "fullMs": 3300,
+            "recoverSkillId": 0,
+            "preferredSkillId": 14230
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 1,
+          "cooldownRequests": 2,
+          "stopTracks": 1,
+          "aborts": 0,
+          "deniedAborts": 0
+        },
+        "selfEffect": null,
+        "accepted": 1,
+        "cancels": 0,
+        "deniedCancels": 0,
+        "rootStops": 1,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 1,
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "independent3300-Action-proxy;shield-magnitude-and-control-mapping-provisional;depletion-cleanup-unresolved"
+      }
+    },
+    {
+      "label": "Following Actor ticks the natural root cooldown once",
+      "receipt": {
+        "rCooldown": 20.746,
+        "slot": {
+          "remainingMs": 20746,
+          "totalMs": 20812,
+          "cachedCalculatedMs": 20812,
+          "ready": false
+        },
+        "channelFlag": 0,
+        "mana": 9910,
+        "shieldProxy": 0,
+        "controlProxy": 0,
+        "inventory": [
+          "1214"
+        ],
+        "rank": 2,
+        "liveBeams": 0,
+        "player": {
+          "root": {
+            "ownerLifeId": "21@1",
+            "requestedMs": 3762,
+            "currentMs": 3750,
+            "entered": true,
+            "contextActionAttached": false,
+            "stopQueued": false,
+            "stopped": true,
+            "allowStopTracks": true
+          },
+          "change": {
+            "active": false,
+            "paused": false,
+            "remainingMs": -66,
+            "comboRemainingMs": 0,
+            "fullMs": 3300,
+            "recoverSkillId": 0,
+            "preferredSkillId": 14230
+          },
+          "accepted": 1,
+          "activations": 1,
+          "recoveries": 1,
+          "cooldownRequests": 2,
+          "stopTracks": 1,
+          "aborts": 0,
+          "deniedAborts": 0
+        },
+        "selfEffect": null,
+        "accepted": 1,
+        "cancels": 0,
+        "deniedCancels": 0,
+        "rootStops": 1,
+        "ownerLossStops": 0,
+        "staleCooldownRequests": 0,
+        "unsupportedExecution": 0,
+        "selfEffectEntries": 1,
+        "selfEffectLeaves": 1,
+        "inputPolicy": "browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay",
+        "selfEffectPolicy": "independent3300-Action-proxy;shield-magnitude-and-control-mapping-provisional;depletion-cleanup-unresolved"
+      }
+    }
+  ]
+}

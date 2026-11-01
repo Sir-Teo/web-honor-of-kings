@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "scope": "Game ordinary current14230 R root/replacement CD and owned-channel same-slot abort projection; native full input and self-effect output remain qualified.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/hero-cooldown-integration.json",
+      "sha256": "a790c6ca9943031ddd9bd2c0d6afdfdb9905b30b80ec475f276ff0e94b9c6c6d"
+    },
+    {
+      "path": "public/reference/native-combat/hero-cooldown-trigger-phases.json",
+      "sha256": "4f9e8170b428cc456a453ead1e2211a1c3739896765ff6298a6d1154ecb39871"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-cooldown-recovery.json",
+      "sha256": "e631510adf513863448ce94f4fa19060020b5cda6eb04674d6f676b8f174e974"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-charge-receiver.json",
+      "sha256": "3c1527675cd4938e107d19152be20152c9c7355b104a3c466c0020f2538cf64b"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-recast-admission.json",
+      "sha256": "ac8d0b3bda750c0eacb34dcb81e62b2428ef48b18579f0f2e517ade66cf8a3c8"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-natural-stop.json",
+      "sha256": "9d533e64f71a8b04c3881555ae9f1d01ee719890ad022e83bdcb48ea5dcfc8cd"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-queued-stop.json",
+      "sha256": "ab9c9c6688e293c81d0b40c43ea08fba341ac67e854576116cee65f51aa62c04"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-context-stop.json",
+      "sha256": "8003ad7612192b6064090ff1230b6b20ad9c94485ae66eddd5a78dc29586d469"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-stop-callback-flag.json",
+      "sha256": "429069aa3f53e853fb1f6d6efdd3e92fc7e9f2d41f2276dd775c90ca07fe4a92"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-abort-windows.json",
+      "sha256": "6c5d7278bdcd46166b09303925c8a81774a10f895bfe13abd5dbb02cbf047fd4"
+    },
+    {
+      "path": "public/reference/native-combat/skill-slot-clock-order.json",
+      "sha256": "305d692f80d0d67295de12699d52a8fd4c5f77b3ca73e85a3884dbf9c9eb7d84"
+    },
+    {
+      "path": "public/reference/native-combat/angela-s3-self-effect.json",
+      "sha256": "82802be40c8ba605260bd8302e85a42c3b1148e3bc40eaaf908ee8f26d3d8ad0"
+    },
+    {
+      "path": "public/reference/native-combat/skill-prechange-routing.json",
+      "sha256": "7cfeb1327c2be46bfc276eed675b5ada814905c9aa2bd64719ee158e9d28acf8"
+    },
+    {
+      "path": "public/reference/native-combat/skill-rank-cache-refresh.json",
+      "sha256": "122841a312022e949aa3237b654d5cf4dedcc2c025d3def436fc218d1eba0c66"
+    }
+  ],
+  "implementation": [
+    {
+      "role": "game",
+      "path": "src/game.ts",
+      "sha256": "8971913b60659bef98e450bb504913a769972dafb174b8bf637c880707bf6924"
+    },
+    {
+      "role": "coordinator",
+      "path": "src/browser-angela-r-cooldown-lifecycle.ts",
+      "sha256": "17bfb6d8ef45610c17e9fe8aae54913a0e2c004a1d207f46e2bbe2537e44412d"
+    },
+    {
+      "role": "profile",
+      "path": "src/native-angela-r-lifecycle-profile.ts",
+      "sha256": "634c51d3a4b5783ef50a039a247980d0bf93a994621b7cb676f239f08e61ccca"
+    },
+    {
+      "role": "profileGenerator",
+      "path": "tools/reference/build_angela_r_lifecycle_profile.py",
+      "sha256": "4bbadd99218fc49dd8aee334eb4fe7cf92026ad682c872b8d568e98dc2f822ed"
+    },
+    {
+      "role": "selfEffectPolicy",
+      "path": "src/browser-angela-r-self-effect-policy.ts",
+      "sha256": "45b20658fb27c39badca8c05b1888160f65e015a35357e27b723b29f91f68cd7"
+    },
+    {
+      "role": "selfEffectPolicyGenerator",
+      "path": "tools/reference/build_angela_r_self_effect_policy.py",
+      "sha256": "d0e3b083227ec6de713321b901f6f00eaa84e60256f142b32ed0444c811b8313"
+    },
+    {
+      "role": "movementProfile",
+      "path": "src/native-skill-movement.ts",
+      "sha256": "2e0074dee9d70a4a338f5ca61e6b2f4768199e5ad629962a88ad5c4feea9744d"
+    }
+  ],
+  "supersessions": [
+    {
+      "path": "src/game.ts",
+      "historical": [
+        {
+          "proofPath": "public/reference/native-combat/hero-cooldown-integration.json",
+          "proofSha256": "a790c6ca9943031ddd9bd2c0d6afdfdb9905b30b80ec475f276ff0e94b9c6c6d",
+          "collection": "implementation",
+          "role": "game",
+          "sha256": "d3dff32b0dc1105b1dc402333843897905a80bec51a736249d93f2b39afa6bca"
+        }
+      ],
+      "current": {
+        "role": "game",
+        "path": "src/game.ts",
+        "sha256": "8971913b60659bef98e450bb504913a769972dafb174b8bf637c880707bf6924"
+      }
+    }
+  ],
+  "historicalSourceSnapshot": {
+    "role": "game",
+    "path": "test-fixtures/game-before-angela-r-1031.ts.gz",
+    "sha256": "a75b4c518e1528d1e822a408927ddd9b4308803c21810bbbd113e3199c81ecad",
+    "decompressedSha256": "d3dff32b0dc1105b1dc402333843897905a80bec51a736249d93f2b39afa6bca"
+  },
+  "previousHeroCooldownImplementationUnchanged": [
+    {
+      "role": "coordinator",
+      "path": "src/browser-hero-cooldowns.ts",
+      "sha256": "b923064fda8665172328b1ad6d087ab63f1c28e20124505782366448e0d008da"
+    },
+    {
+      "role": "actorTick",
+      "path": "src/native-hero-cooldown-tick.ts",
+      "sha256": "b69a5ffc2e859a7f1da09877527b9f0ff0e3d80fbc6631a59831134ce70693d9"
+    },
+    {
+      "role": "cache",
+      "path": "src/native-skill-cd-cache.ts",
+      "sha256": "fdc645cdbccde0fc9bac061d5e69c833c370116976818a5cc83e1bb44ace169e"
+    },
+    {
+      "role": "defaultRequest",
+      "path": "src/native-arthur-u1-cd-trigger.ts",
+      "sha256": "56295ccf67ef2e0f8458dadcb1b049b8ff33cd210ac98a55638de308808353bb"
+    },
+    {
+      "role": "startArithmetic",
+      "path": "src/native-arthur-cd-start-arithmetic.ts",
+      "sha256": "a3ca899d949f7f6fcdeec8a604dd53bb5f5103b2789fad09fd7cc81a78a62fe4"
+    },
+    {
+      "role": "rank",
+      "path": "src/native-skill-rank-cooldown.ts",
+      "sha256": "2d226c728fa65e687bdfcb306a1c9ce66224abc8623171c35ae7ca9dcab80245"
+    }
+  ],
+  "unchangedHud": {
+    "role": "main",
+    "path": "src/main.ts",
+    "sha256": "44a233dbed0d903d58900a1a990292c8dcc833e29ee018188473b09def252c35"
+  },
+  "generator": {
+    "role": "generator",
+    "path": "tools/reference/build_angela_r_integration.py",
+    "sha256": "c1c91b1a486db885bda3121987dbbb234e0fb3e9eef835a84726670efa15bbe6"
+  },
+  "policies": {
+    "skillId": 14230,
+    "slot": 3,
+    "rootMs": 3750,
+    "replacementMs": 3300,
+    "selfEffectActionMs": 3300,
+    "abortBoundaryMs": 500,
+    "root": "No acceptance-time CD. First positive Action installs preferred14231 while current base remains14230. Exact3750 does not stop; greater time clamps then executes stop-only CD in the same post-action drain.",
+    "actor": "Shared integer CD ticks before ChangeUnit. Exact replacement0 stays active; negative restores preferred14230 and starts current-cache CD without a second tick in that Actor phase.",
+    "cancel": "Browser owns current14230 channel context. Exact500 denies reason3; after500 same-slot input queues Stop(0,0), clears context handle, recovers unit, then rejects later readiness without U11/new energy cost. Root cleanup occurs in the next pre-drain.",
+    "controlWindow": "Channel is an Action-owned positive flag; movement uses the independently sourced native skill-movement window. R does not add a duplicate generic Actor forbidMove timer. Other existing controls remain separate.",
+    "input": "The browser current14230 context is explicit. This does not claim every native ordinary second press has that currentE0/currentUseParam state, or that no earlier promotion/input-cache route exists.",
+    "selfEffect": "Independent sourced3300 Action lifetime retains the existing380+15*soulLevel shield calibration and positive control-immunity proxy. Root stop does not clear it; magnitude/mapping/depletion and native cancel cleanup are unresolved.",
+    "ownerLoss": "Explicit browser life-loss reason1 suppresses root-stop CD, while admitted same-life Actor unit recovery can still start CD. Stale-life requests are rejected and respawn resets R ownership without refunding shared CD.",
+    "presentation": "Root stop marks the beam ended, clears channel and requests Idle only when the current browser animation is still Spell3 and no stun/death owns it. Complete native animation recovery is not claimed."
+  },
+  "limits": [
+    "Prepared ordinary unchanged source, unit Action rate, valid actor0/slot3/current14230 and nonmutating notifications/action-end listeners are selected browser admission, not freshly observed live native fields.",
+    "Preferred14231 is not promoted in the selected cancel path. Complete native UI routing, event493 listeners, input-cache replay and later readytrue/U11 execution remain unclosed.",
+    "Independent self-effect timing is sourced; its existing browser magnitude/control proxy and acceptance-time birth are provisional. Native shield modifiers/layers, depletion and full immunity/cancel/death semantics are not certified.",
+    "Existing general Game input gates and post-channel command ownership remain browser policies; this is not a reconstruction of every failed-input or cross-skill abort ordering.",
+    "Earlier source/integration proofs, generators and stage helper literals remain frozen. Their Game chains extend through an explicit successor and historical source snapshot."
+  ]
+}

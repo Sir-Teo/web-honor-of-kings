@@ -494,7 +494,7 @@ test('practice consumes native queued births and pause freezes the initial 10-se
 test('Angela beam checks at the first eligible300ms update, then keeps native250ms interval remainder', () => {
   const game=isolate('angela'); const target=enemy(game,{x:1200,y:800},{hp:10000,maxHp:10000});
   game.player.skillRanks[2]=1;game.skillEffect(game.player,'blazing-brilliance',target.pos,100);
-  assert.equal(game.player.channel,3.3); assert.equal(game.areas[0].duration,3.3);
+  assert.equal(game.player.channel>0,true); assert.equal(game.areas[0].duration,3.3);
   game.updateAreas(.29); assert.equal(target.hp,10000);
   game.updateAreas(.01); const first=target.hp; assert.ok(first<10000);
   game.updateAreas(.249); assert.equal(target.hp,first);
@@ -513,7 +513,7 @@ test('beam exact end remains eligible while crossing past end leaves without a f
   const exact=fixture();
   exact.game.areas[0].duration=.25; exact.game.areas[0].tick=.25; exact.game.player.channel=0;
   const before=exact.target.hp; exact.game.updateAreas(.25);
-  assert.ok(exact.target.hp<before,'expiration of the separate channel timer cannot suppress the inclusive end');
+  assert.ok(exact.target.hp<before,'a cleared channel flag cannot suppress the inclusive end');
   assert.equal(exact.game.areas.length,0);
   const crossing=fixture();
   crossing.game.areas[0].duration=.2; crossing.game.areas[0].tick=.2;

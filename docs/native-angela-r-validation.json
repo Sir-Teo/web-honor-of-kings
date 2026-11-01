@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "Actual Game Angela R root/replacement cooldown and owned-channel cancellation",
+  "generator": {
+    "path": "tools/reference/build_angela_r_validation.py",
+    "sha256": "cdd94c03c96bc8c83def66e7e37b1d473684e7395e38ba7174ada5ed86a9adca"
+  },
+  "integration": {
+    "path": "public/reference/native-combat/angela-r-integration.json",
+    "sha256": "0bee441c111e46fbd9191778cb728c3ae75c77c53841bbafc7da433afda38f30"
+  },
+  "previousSourceCheckpoint": {
+    "path": "docs/native-angela-r-lifecycle-source-validation.json",
+    "sha256": "b01bfe7b325e7b389666943b4eafde59e341cd569525320dd6b4ecd3168e177d"
+  },
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2655,
+      "pass": 2655,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "builds": [
+    "npm run build",
+    "npm run build:pages",
+    "node scripts/verify-pages-build.mjs"
+  ],
+  "pages": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-C5Yt1Sr2.js",
+    "files": 5033,
+    "bytes": 756564589,
+    "verified": true
+  },
+  "sources": [
+    {
+      "path": "src/game.ts",
+      "sha256": "8971913b60659bef98e450bb504913a769972dafb174b8bf637c880707bf6924"
+    },
+    {
+      "path": "src/browser-angela-r-self-effect-policy.ts",
+      "sha256": "45b20658fb27c39badca8c05b1888160f65e015a35357e27b723b29f91f68cd7"
+    },
+    {
+      "path": "tests/browser-angela-r-gameplay.test.mjs",
+      "sha256": "a914350e3780088d91e2ad30afba207e82cbff579053e17c31c186a01256e617"
+    },
+    {
+      "path": "tests/native-angela-r-integration.test.mjs",
+      "sha256": "e8b4bbd6d3b77ae63d2a0365c0808c5eb42cf29c9be75a2a3f6c6bb6f9003c2e"
+    },
+    {
+      "path": "tests/native-skill-prechange-routing.test.mjs",
+      "sha256": "6226ef0523bbbe58277c2f4ba6bb452b75abb8666651257b3d765f8b042f9474"
+    },
+    {
+      "path": "tests/helpers/angela-r-stage.mjs",
+      "sha256": "d610c84dd4b15703bb08f1a6112d98b9faa8fedc7ca21f0187f35a000631333f"
+    },
+    {
+      "path": "tools/interaction/angela-r-scene.ts",
+      "sha256": "ed3b6717add8db44ef34c1a425d7dcf00459ee4f4261c3b579c82d9aabbd7160"
+    },
+    {
+      "path": "tools/interaction/angela-r-scene.html",
+      "sha256": "35a5415d9dcd724f6486604eafb8f1a4dfb0dabd5c470556404c5a5baf45f3bc"
+    },
+    {
+      "path": "tools/interaction/build-angela-r-scene.mjs",
+      "sha256": "916d47fb28833be5b665453e23a69df379306a0317290807a89d1a523f416595"
+    },
+    {
+      "path": "docs/native-angela-r-gameplay.md",
+      "sha256": "6625b70b67eb32661c87320962f96ab23b25cb1f6a4d50084d4e57efb6de689f"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/verification/angela-r-1031/browser-logs.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "docs/verification/angela-r-1031/browser-receipts.json",
+      "sha256": "8ef33296c99acc59c80fde838aad41d6a94c50ea90a90be58b855fe737120fb8"
+    },
+    {
+      "path": "docs/verification/angela-r-1031/build.log",
+      "sha256": "36f642bc3f5f6acc234198a2bd843dffa55149555ea924b2efb646ba007adda7"
+    },
+    {
+      "path": "docs/verification/angela-r-1031/cancel-pre-drain.png",
+      "sha256": "7e5e8a4c05feb18cb1c1a28b2b4253d8f0fc3bfe1f4faced5568f064b5e008f1"
+    },
+    {
+      "path": "docs/verification/angela-r-1031/exact500-active.png",
+      "sha256": "bb70bedc65d747f328aa0a21da7c45249ca5ccc975314ea4fcc4d15841c51e90"
+    },
+    {
+      "path": "docs/verification/angela-r-1031/natural-cache-stop.png",
+      "sha256": "133787ad9e01113adf2672b7b72cbb7639e14b6f74665d6924f74d95f80a1ec1"
+    },
+    {
+      "path": "docs/verification/angela-r-1031/pages-verifier.json",
+      "sha256": "acf23e5addc94130e62284081604f9750c777fc9f25b21679e64141eb51cf246"
+    },
+    {
+      "path": "docs/verification/angela-r-1031/pages.log",
+      "sha256": "c72e72623d934260115038ae1cc7fdb0738dcef607833f18fbc875ee362a6c8c"
+    },
+    {
+      "path": "docs/verification/angela-r-1031/tests.log",
+      "sha256": "d4c23054fd75b5148e97df4466726eff55626b02086d49a4304fda9c22d8d5b0"
+    }
+  ],
+  "findings": [
+    "R no longer starts cooldown on acceptance; recovered replacement and root-stop requests use the current shared cache.",
+    "Exact500 cancellation denial, reason3 recovery, next pre-drain beam stop, strict3300/3750 boundaries and Actor ordering pass actual Game tests.",
+    "Prepared Chrome checks retain ten actual Game receipts with separate phases, rank/equipment cache changes and no captured warning/error messages.",
+    "Previous source proofs, coordinator, generators and stage helper literals remain frozen; historical Game snapshots support an explicit successor chain."
+  ],
+  "limits": [
+    "Prepared ordinary unchanged source, unit Action rate, valid actor0/slot3/current14230 and nonmutating notifications/action-end listeners are selected browser admission, not freshly observed live native fields.",
+    "Preferred14231 is not promoted in the selected cancel path. Complete native UI routing, event493 listeners, input-cache replay and later readytrue/U11 execution remain unclosed.",
+    "Independent self-effect timing is sourced; its existing browser magnitude/control proxy and acceptance-time birth are provisional. Native shield modifiers/layers, depletion and full immunity/cancel/death semantics are not certified.",
+    "Existing general Game input gates and post-channel command ownership remain browser policies; this is not a reconstruction of every failed-input or cross-skill abort ordering.",
+    "Earlier source/integration proofs, generators and stage helper literals remain frozen. Their Game chains extend through an explicit successor and historical source snapshot.",
+    "Prepared Chrome scene uses manual Action/Actor controls with AI/waves/camps/regeneration disabled; these are browser integration checks, not live native second-input evidence."
+  ]
+}

@@ -1,3 +1,4 @@
+import {ANGELA_R_STAGE} from './helpers/angela-r-stage.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -11,14 +12,15 @@ import {withHistoricalGame} from './helpers/historical-source-tree.mjs';
 import {join} from 'node:path';
 const bytes=await readFile(stage.proofPath),p=JSON.parse(bytes),sha=b=>createHash('sha256').update(b).digest('hex');
 const cooldown=JSON.parse(await readFile(HERO_COOLDOWN_STAGE.proofPath));
+const angelaRIntegration=JSON.parse(await readFile(ANGELA_R_STAGE.proofPath));
 test('skill CDR source seal authenticates its exact Flash predecessor and every selected production role',async()=>{
  assert.equal(sha(bytes),stage.proofSha256);
  for(const r of [...p.dependencies,...p.implementation,...p.previousFlashImplementationUnchanged,p.generator,p.historicalSourceSnapshot,p.unchangedHud]){
-  if(r.path==='src/game.ts')await assertImplementationSupersessions({proofPath:stage.proofPath,proofSha256:stage.proofSha256,collection:'implementation',row:r,stages:[HERO_COOLDOWN_STAGE]});
+  if(r.path==='src/game.ts')await assertImplementationSupersessions({proofPath:stage.proofPath,proofSha256:stage.proofSha256,collection:'implementation',row:r,stages:[HERO_COOLDOWN_STAGE,ANGELA_R_STAGE]});
   else assert.equal(sha(await readFile(r.path)),r.sha256,r.path);
  }
  const c=p.supersessions[0],h=c.historical[0],old=JSON.parse(await readFile(h.proofPath)),row=old[h.collection].find(r=>r.path===c.path);
- assert.equal(p.supersessions.length,1);assert.equal(c.path,'src/game.ts');assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:[stage,HERO_COOLDOWN_STAGE]}),cooldown.implementation.find(r=>r.role==='game'));
+ assert.equal(p.supersessions.length,1);assert.equal(c.path,'src/game.ts');assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:[stage,HERO_COOLDOWN_STAGE,ANGELA_R_STAGE]}),angelaRIntegration.implementation.find(r=>r.role==='game'));
  assert.equal(sha(gunzipSync(await readFile(p.historicalSourceSnapshot.path))),row.sha256);
  assert.equal(sha(await readFile('tests/helpers/integration-chain.mjs')),'561bb028481fdbfd788cd4d0d7eda3319539194a92361e4c61e720b4daa271f1');
 });

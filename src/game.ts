@@ -17,6 +17,9 @@ import { nativeSkillEnergyCost } from './native-skill-energy';
 import {nativeSkillRankCooldownMs} from './native-skill-rank-cooldown';
 import {nativeOrdinaryEquipmentCdrPropertyPrepared,nativeSkillOwnerCooldownPrepared} from './native-skill-cdr';
 import {BrowserHeroCooldowns} from './browser-hero-cooldowns';
+import {BrowserAngelaRCooldownLifecycle,type BrowserAngelaRCooldownHost} from './browser-angela-r-cooldown-lifecycle';
+import {NATIVE_ANGELA_R_LIFECYCLE_PROFILE as ANGELA_R} from './native-angela-r-lifecycle-profile';
+import {BROWSER_ANGELA_R_SELF_EFFECT_POLICY as ANGELA_R_SELF} from './browser-angela-r-self-effect-policy';
 import {BROWSER_SKILL_CDR_PROFILE} from './browser-skill-cdr-profile';
 import {nativeArthurU1DefaultCdStartRequestPrepared} from './native-arthur-u1-cd-trigger';
 import {nativeArthurSharedFreshActionRegistrationPrepared,nativeArthurOrdinaryBuffStartupPrepared} from './native-arthur-cross-family-order';
@@ -202,7 +205,7 @@ const BROWSER_STRUCTURE_CONTEXT_D4=true;
 // simulator calibration placeholders, NOT recovered APK or official global stats.
 const UNC = { chargeDuration: 3, silence: 1.2,
   poolDuration: 3, poolTick: .5, stun: 1, slow: 1.5,
-  beamImmuneDuration: 3, beamWidth: 42, beamShield: 380, volleyDuration: 5,
+  beamWidth: 42, volleyDuration: 5,
   stackCap: 3, stackedShots: 3, stackedDamage: 1.3, flameCap: 10, flameDuration: 3 };
 interface Unit {
   readonly presentationMoving?:boolean;
@@ -462,6 +465,9 @@ export class Game {
   private heroCooldownViews=new WeakMap<Unit,readonly number[]>();
   private equipmentCooldownExtra54=new WeakMap<Unit,number>();
   private equipmentCooldownDiagnostics={writes:0,latest:[] as {extra54:number;total:number;cachesMs:number[]}[]};
+  private angelaR=new WeakMap<Unit,BrowserAngelaRCooldownLifecycle>();
+  private angelaRSelfEffects=new WeakMap<Unit,{ownerLifeId:string;remainingActionMs:number}>();
+  private angelaRDiagnostics={accepted:0,cancels:0,deniedCancels:0,rootStops:0,ownerLossStops:0,staleCooldownRequests:0,unsupportedExecution:0,selfEffectEntries:0,selfEffectLeaves:0};
   private terrain: HTMLCanvasElement | null = null;
   private skillPreview: { index: number; target: Point; guideRadiusWorld?:number;effectRadiiWorld?:readonly number[] } | null = null;
   private monsterRespawns: { unit: Unit; remaining: number }[] = [];
@@ -745,6 +751,9 @@ export class Game {
 
   previewSkill(index: number | null, direction?: Point) {
     if (index === null) { this.skillPreview = null; return false; }
+    if(index===2&&this.angelaRInputOwned(this.player)){
+      this.skillPreview=null;return !this.paused&&!this.player.dead&&this.angelaR.get(this.player)!.canAbortSameSlot();
+    }
     if (this.paused || this.player.dead || ![0, 1, 2].includes(index) || !this.player.skillRanks[index] || !this.heroCooldownReady(this.player,index)) return false;
     const vector = direction ?? normalize(this.input.aim);
     const strength=clamp(Math.hypot(vector.x,vector.y),.15,1);
@@ -960,6 +969,59 @@ export class Game {
     // effect currently installs CD pause bits or an independent CD rate.
     const clock={flag10:0,flag11:0,rateCount:0,rateValue:10000};
     slots.advanceActors(deltaMs,[clock,clock,clock]);this.publishHeroCooldownView(unit,slots);
+  }
+
+  private angelaRLifecycle(unit:Unit){
+    let lifecycle=this.angelaR.get(unit);
+    if(!lifecycle){lifecycle=new BrowserAngelaRCooldownLifecycle({unchanged14230U1AndUnitActionRate:true,validActor0Slot3AndCurrentBase14230:true,
+      ordinaryNoLoopDependencyOrReentrantActionCallbacks:true,successfulConfigLookupsAndNonmutatingNotifications:true});this.angelaR.set(unit,lifecycle);}
+    return lifecycle;
+  }
+
+  private angelaRMovementBlocked(unit:Unit){
+    const root=this.angelaR.get(unit)?.inspect().root;
+    return !!root&&!root.stopped&&(!root.entered||root.currentMs<=Math.round(nativeSkillMovementSeconds(ANGELA_R.skillId)*1000));
+  }
+
+  private angelaRInputOwned(unit:Unit){return unit.heroId==='angela'&&unit.channel>0&&this.angelaRMovementBlocked(unit);}
+
+  private angelaRHost(unit:Unit,lifecycle:BrowserAngelaRCooldownLifecycle):BrowserAngelaRCooldownHost{
+    return{
+      startCooldown:request=>{
+        if(lifecycle.inspect().root?.ownerLifeId!==this.jungleLifeId(unit)){this.angelaRDiagnostics.staleCooldownRequests++;return;}
+        this.startHeroCooldown(unit,2,request);
+      },
+      cooldownReady:()=>this.heroCooldownManager(unit)!.state(2).ready,
+      onEvent:event=>{if(event.kind==='root-stopped'){
+        this.angelaRDiagnostics.rootStops++;unit.channel=0;
+        for(const area of this.areas)if(area.kind==='beam'&&area.source===unit.id)area.duration=0;
+        if(!unit.dead&&!this.isStunned(unit)&&unit.animationName.startsWith('Spell3')){unit.animationName='Idle';unit.animationSequence++;}
+      }},
+    };
+  }
+
+  private clearAngelaRSelfEffect(unit:Unit){
+    if(!this.angelaRSelfEffects.has(unit))return;
+    this.angelaRSelfEffects.delete(unit);unit.shield=0;unit.immune=0;this.angelaRDiagnostics.selfEffectLeaves++;
+  }
+
+  private advanceAngelaRActions(deltaMs:number){
+    for(const unit of this.units){
+      const lifecycle=this.angelaR.get(unit);if(!lifecycle)continue;
+      const host=this.angelaRHost(unit,lifecycle),root=lifecycle.inspect().root;
+      if(root&&!root.stopped&&(unit.dead||root.ownerLifeId!==this.jungleLifeId(unit))){
+        // Browser life-loss policy only: suppress the root stop track, while
+        // the existing admitted Actor unit clock can still recover its CD.
+        lifecycle.requestPreparedActionStop(1,true,host);this.angelaRDiagnostics.ownerLossStops++;
+      }
+      lifecycle.advanceActions(deltaMs,host);
+      unit.channel=this.angelaRMovementBlocked(unit)?1:0;
+      const effect=this.angelaRSelfEffects.get(unit);
+      if(effect){
+        effect.remainingActionMs=(effect.remainingActionMs-deltaMs)|0;
+        if(unit.dead||effect.ownerLifeId!==this.jungleLifeId(unit)||effect.remainingActionMs<0)this.clearAngelaRSelfEffect(unit);
+      }
+    }
   }
 
   private configuredSkillCooldownMs(unit:Unit,skillId:number,slotIndex:number){
@@ -1377,7 +1439,7 @@ export class Game {
   private moveSpeed(unit: Unit) {
     if(this.houYiUltimate.movementForbidden(unit.id))return 0;
     if(this.arthurUltimateRoots.some(cast=>cast.source===unit.id&&!cast.root.ended&&cast.root.rootMs>0&&cast.root.rootMs<=950))return 0;
-    if (unit.forbidMove > 0||this.arthurBasicCasts.some(cast=>cast.source===unit.id&&cast.action.rootMs>0&&cast.action.rootMs<=500&&!cast.action.unsupported)) return 0;
+    if (unit.forbidMove > 0||this.angelaRMovementBlocked(unit)||this.arthurBasicCasts.some(cast=>cast.source===unit.id&&cast.action.rootMs>0&&cast.action.rootMs<=500&&!cast.action.unsupported)) return 0;
     if(this.arthurChargedRoots.some(cast=>cast.source===unit.id&&cast.root.rootMs>0&&cast.root.rootMs<=500&&!cast.root.ended))return 0;
     const flame = unit.heroId === 'angela' ? 1 + unit.flameStacks * .02 : 1;
     return nativeMovementBaseSpeed(Math.trunc(this.movementPropertyRaw(unit) * (unit.slow > 0 ? .58 : 1) * flame));
@@ -2953,7 +3015,13 @@ export class Game {
       this.angelaCinderCasts.push({source:unit.id,rootMs:0,target:{...target},direction:nativeProjectileNormalize1000(direction),damage:damage*.4,damageType});
     }
     else if (kind === 'blazing-brilliance') {
-      unit.channel = NATIVE_BEAM_TIMING.endSeconds; unit.immune = UNC.beamImmuneDuration; unit.heading = angle; unit.shield = UNC.beamShield + unit.level * 15;
+      const lifecycle=this.angelaRLifecycle(unit);if(!lifecycle.accept(this.jungleLifeId(unit)))return false;
+      this.angelaRDiagnostics.accepted++;
+      unit.channel=1;unit.heading=angle;
+      // Existing shield amount and control-immunity mapping remain proxies.
+      // Their independent3300 Action lifetime is not removed by root cancel.
+      unit.immune=1;unit.shield=ANGELA_R_SELF.shieldCalibration.flat+unit.level*ANGELA_R_SELF.shieldCalibration.perSoulLevel;
+      this.angelaRSelfEffects.set(unit,{ownerLifeId:this.jungleLifeId(unit),remainingActionMs:ANGELA_R_SELF.effectDurationActionMs});this.angelaRDiagnostics.selfEffectEntries++;
       this.areas.push({ pos: { ...unit.pos }, radius: UNC.beamWidth, team: unit.team as Team, source: unit.id, delay: NATIVE_BEAM_TIMING.startSeconds, duration: NATIVE_BEAM_TIMING.endSeconds, tick: 0, beamStarted: false, damage: damage * .22, damageType, color, kind: 'beam', angle, length: 620 });
     } else if (kind === 'arrow-volley') this.enterHouYiVolley(unit);
     else if (kind === 'afterglow') this.afterglowCasts.push({source:unit.id,rootMs:0,targetRaw:this.movementRawPosition(this.preparedAfterglowTarget(unit,target))});
@@ -2969,7 +3037,17 @@ export class Game {
   }
 
   private castSkillFor(unit: Unit, index: number, target: Point): boolean {
-    if (!unit.heroId || unit.dead || this.isStunned(unit) || this.isSkillSilenced(unit) || !this.heroCooldownReady(unit,index) || !unit.skillRanks[index]) return false;
+    if (!unit.heroId || unit.dead || this.isStunned(unit) || this.isSkillSilenced(unit)) return false;
+    if(index===2&&this.angelaRInputOwned(unit)){
+      const lifecycle=this.angelaR.get(unit)!,result=lifecycle.requestSameSlot3(this.angelaRHost(unit,lifecycle));
+      if(result.outcome==='forbidden')this.angelaRDiagnostics.deniedCancels++;
+      else if(result.outcome==='rejected-after-abort')this.angelaRDiagnostics.cancels++;
+      else if(result.outcome==='execution-boundary')this.angelaRDiagnostics.unsupportedExecution++;
+      // The selected current14230 route aborts before readiness. It does not
+      // execute U11 or spend another skill cost; readytrue is left explicit.
+      return false;
+    }
+    if(!this.heroCooldownReady(unit,index)||!unit.skillRanks[index])return false;
     if (unit.channel > 0 || this.arthurUltimateInputBlocked(unit)||this.houYiUltimate.inputBlocked(unit.id)) return false;
     const skill = getHero(unit.heroId).skills[index];
     if(skill.kind==='afterglow')target=this.preparedAfterglowTarget(unit,target);
@@ -2983,17 +3061,15 @@ export class Game {
     if (!this.skillEffect(unit, skill.kind, target, damage)) return false;
     if(unit.player&&skill.kind==='excalibur')this.playerNavigation.reset();
     if(skill.kind!=='excalibur'&&skill.kind!=='burning-sun-arrow'){
-      unit.forbidMove = Math.max(unit.forbidMove, nativeSkillMovementSeconds(skill.nativeSkillId));
+      if(skill.kind!=='blazing-brilliance')unit.forbidMove = Math.max(unit.forbidMove, nativeSkillMovementSeconds(skill.nativeSkillId));
       unit.animationName = unit.heroId === 'angela' && index === 2 ? 'Spell3_1' : `Spell${index + 1}`; unit.animationSequence++;
     }
     if(skill.kind!=='whirling-strike'&&distance(target,unit.pos)>1e-9)unit.heading = Math.atan2(target.y - unit.pos.y, target.x - unit.pos.x);
     // Six ordinary roots request their default CD at first positive Action.
-    // Arthur/HouYi R keep their recovered root producers. Angela R retains
-    // its existing browser start policy until its queued-stop lifecycle lands.
+    // All R cooldowns use their recovered root/replacement producers.
     unit.mana -= energyCost;
     const slots=this.refreshHeroCooldownCaches(unit)!;
     if(index===0||index===1){if(!slots.acceptOrdinaryRoot(index,this.jungleLifeId(unit)))throw new Error('Accepted ordinary root lost cooldown ownership');}
-    else if(skill.kind!=='excalibur'&&skill.kind!=='burning-sun-arrow')this.startHeroCooldown(unit,2);
     for (let i = 0; i < 10; i++) this.spawnParticle(unit.pos, getHero(unit.heroId).color, 110);
     return true;
   }
@@ -3121,6 +3197,7 @@ export class Game {
   }
 
   private updateProjectiles(dt: number,integerDeltaMs=Math.trunc(dt*1000)) {
+    this.advanceAngelaRActions(integerDeltaMs);
     this.advanceHeroCooldownActions(integerDeltaMs);
     this.houYiUltimate.advanceActions(integerDeltaMs,this.houYiUltimateHost(integerDeltaMs));
     const activeSun=new Set(this.houYiUltimate.snapshots().map(c=>c.castId));for(const id of this.houYiBurstAccepted.keys())if(!activeSun.has(id))this.houYiBurstAccepted.delete(id);
@@ -3571,8 +3648,12 @@ export class Game {
       this.advanceBasicCooldown(unit,waveDelta,dt);
       unit.slow = Math.max(0, unit.slow - dt);
       unit.root = Math.max(0, unit.root - dt);
-      const wasChanneling = unit.channel > 0;
-      for (const status of ['forbidMove', 'stun', 'silence', 'immune', 'channel', 'charge', 'volley', 'stackTime', 'flameTime'] as const) unit[status] = Math.max(0, unit[status] - dt);
+      const angelaRoot=this.angelaR.get(unit)?.inspect().root;
+      for (const status of ['forbidMove', 'stun', 'silence', 'immune', 'channel', 'charge', 'volley', 'stackTime', 'flameTime'] as const) {
+        if(status==='channel'&&angelaRoot&&!angelaRoot.stopped)continue;
+        if(status==='immune'&&this.angelaRSelfEffects.has(unit))continue;
+        unit[status] = Math.max(0, unit[status] - dt);
+      }
       this.advanceCinderControls(unit,waveDelta);
       this.arthurMarks.advanceActorMarks(unit.id,waveDelta);
       this.advanceArthurBasicControls(unit,waveDelta);
@@ -3582,7 +3663,6 @@ export class Game {
       this.arthurSelf.get(unit)?.advance(waveDelta);
       this.houYiPassives.get(unit)?.advance(waveDelta);this.syncHouYiPassive(unit);
       if(sourcePhases)this.deliverArthurPassive(unit,waveDelta);else this.advanceArthurPassive(unit,waveDelta);
-      if (wasChanneling && unit.channel <= 0 && unit.heroId === 'angela') { unit.shield = 0; unit.immune = 0; }
       if (!unit.stackTime&&!this.houYiPassives.has(unit)) unit.attackStacks = 0;
       if (!unit.flameTime) unit.flameStacks = 0;
       // Existing practice timer-before-impact phase; native relative phase is
@@ -3590,6 +3670,7 @@ export class Game {
       for (const [id, burn] of Object.entries(unit.burns)) unit.burns[Number(id)]=advanceNativeAngelaMark(burn,waveDelta);
 
       this.advanceHeroCooldownActor(unit,waveDelta);
+      const angelaR=this.angelaR.get(unit);if(angelaR)angelaR.advanceActors(waveDelta,this.angelaRHost(unit,angelaR));
       this.advanceHeroRegeneration(unit,waveDelta);
       this.advanceManaRegeneration(unit,waveDelta);
       if (unit.dead) {
@@ -3600,6 +3681,7 @@ export class Game {
             this.jungleActorLives.set(unit,(this.jungleActorLives.get(unit)??1)+1);
             this.resetArthurUltimateGeneration(unit);
             this.resetHouYiUltimateGeneration(unit);
+            this.angelaR.delete(unit);this.clearAngelaRSelfEffect(unit);
             unit.dead = false; unit.nativeElevation=0; unit.hp = unit.maxHp; unit.mana = unit.maxMana; unit.channel = 0; unit.forbidMove = 0; unit.immune = 0; unit.shield = 0; unit.stun = 0; unit.silence = 0; unit.charge = 0; unit.volley = 0; unit.attackStacks = 0; unit.flameStacks = 0; unit.burns = {}; this.cinderControls.delete(unit); this.afterglowSlows.delete(unit); this.basicReplacements.delete(unit); this.arthurChargeReplacements.delete(unit); this.arthurSelf.get(unit)?.reset(); this.arthurSelf.delete(unit); this.arthurBasicControls.delete(unit); this.arthurChargedRoots=this.arthurChargedRoots.filter(cast=>cast.source!==unit.id); this.arthurChargedPrimary.removeTarget(unit.id); this.arthurChargedPrimary.removeSource(unit.id); this.arthurSilence.removeTarget(unit.id); this.arthurSilence.removeSource(unit.id); this.arthurPendingRootCommands=this.arthurPendingRootCommands.filter(request=>request.target!==unit.id&&request.source!==unit.id); this.arthurMarks.removeTarget(unit.id); this.arthurBasicCasts=this.arthurBasicCasts.filter(c=>c.source!==unit.id); this.arthurBasicHurts=this.arthurBasicHurts.filter(h=>h.target!==unit.id); this.houYiPassives.delete(unit); this.houYiVolleys.delete(unit); unit.animationName = ''; unit.animationSequence++; unit.pos = { ...unit.spawn }; unit.pathIndex = 1;
             if (unit.player) {unit.nativeElevation=0;this.playerNavigation.reset();this.announcement = { text: 'BACK IN THE FIGHT', subtext: 'Your legend continues', life: 2 };}
           }
@@ -3665,7 +3747,10 @@ export class Game {
       flash:{...this.flashAction.inspect(),...this.flashDiagnostics,skillId:BROWSER_FLASH_PROFILE.skillId,
         profile:'browser-selected-slot6-neutral-CD-frozen-frame0-ordinary-zero-offset' as const},
       heroCooldowns:{player:this.heroCooldowns.get(this.player)?.inspect(),equipmentProperty19:{...this.equipmentCooldownDiagnostics,latest:this.equipmentCooldownDiagnostics.latest.map(r=>({...r,cachesMs:[...r.cachesMs]}))},
-        policy:'six-QE-first-positive-Action;integer-Actor;neutral-CD-flags-rate;AngelaR-existing-start-policy' as const},
+        policy:'six-QE-first-positive-Action;integer-Actor;neutral-CD-flags-rate;AngelaR-source-root-and-replacement' as const},
+      angelaR:{player:this.angelaR.get(this.player)?.inspect(),selfEffect:this.angelaRSelfEffects.get(this.player)?{...this.angelaRSelfEffects.get(this.player)!}:null,...this.angelaRDiagnostics,
+        inputPolicy:'browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay' as const,
+        selfEffectPolicy:'independent3300-Action-proxy;shield-magnitude-and-control-mapping-provisional;depletion-cleanup-unresolved' as const},
       frame:{logicFrames:this.nativeLogicFrames,actorFrames:this.nativeActorFrames,lastDeltaMs:this.nativeLastDeltaMs,pendingActorMs:this.nativePendingActorMs},
       jungle:this.jungleCamps.snapshot(),
       jungleAttacks:{...this.jungleAttackDiagnostics,...this.jungleCombat.inspect(),policy:BROWSER_JUNGLE_GAMEPLAY_POLICY,
