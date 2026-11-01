@@ -74,6 +74,7 @@ import { rescaleNativePool } from './native-pool-ratio';
 import { nativeUniformMovementRaw, nativeMovementBaseSpeed, nativeDisplayLocalPoint, nativeDirectionDisplacementRaw, type NativeRawPoint } from './native-movement';
 import { nativeBootMovementDefinition, nativeBootMovementBaselineRaw, nativeNextBootEffectSequence, reconcileNativeBootMovement, type NativeBootMovementEntry } from './native-boot-movement';
 import { nativeMinionStats } from './native-minion-stats';
+import {nativeMinionMoveTargetStatus} from './native-minion-move-target';
 import { getHero, getHeroLevelBaseline, HEROES, type HeroId, type SkillKind } from './heroes';
 import type { InputState, Lane, Point, Snapshot, Team, UnitKind } from './types';
 import type { PracticeHeroKill } from './native-kill-queue';
@@ -509,6 +510,7 @@ export class Game {
   private flashPositionCache:{raw:NativeRawInt3;proxy:Point;elevation:number}|null=null;
   private heroCooldowns=new WeakMap<Unit,BrowserHeroCooldowns>();
   private minionRoots=new Map<Unit,{action:BrowserMinionAttack;animationSequence:number}>();
+  private minionApproachTargets=new WeakMap<Unit,Unit>();
   private minionReplacements=new WeakMap<Unit,{skillId:number;recoverSkillId:number;remainingMs:number|null}>();
   private minionProjectileSources=new WeakMap<Projectile,Unit>();
   private minionHurts:{source:Unit;targetId:number;combineId:number}[]=[];
@@ -1441,7 +1443,7 @@ export class Game {
     this.angelaRepeats={...this.angelaRepeats,contexts:this.angelaRepeats.contexts.filter(context=>context.targetKey!==String(target.id))};
     target.dead = true; target.animationName = 'Dead'; target.animationSequence++;
     if(target.kind==='tower'||target.kind==='base')this.structureProtection.remove(target.id);
-    if(target.kind==='minion'){if(this.minionRoots.delete(target))this.minionAttackDiagnostics.cancelledRoots++;this.minionReplacements.delete(target);}
+    if(target.kind==='minion'){if(this.minionRoots.delete(target))this.minionAttackDiagnostics.cancelledRoots++;this.minionReplacements.delete(target);this.minionApproachTargets.delete(target);}
     this.leaveJungleProjectileSlow(this.jungleLifeId(target));
     if(target.nativeJungleSpawnId){
       const life=this.jungleLifeId(target);this.retiredJungleSources.set(life,target);
@@ -1784,6 +1786,7 @@ export class Game {
     if(source.dead||target.dead||source.team===target.team||this.minionRoots.has(source))return;
     const skillId=this.minionReplacements.get(source)?.skillId??configuredMinionAttack(source.nativeUnitKey)!;
     const action=createBrowserMinionAttack(skillId,target.id,skillId===10010?Math.floor(Math.random()*10):0);
+    this.minionApproachTargets.delete(source);
     source.heading=Math.atan2(target.pos.y-source.pos.y,target.pos.x-source.pos.x);
     source.basicAnimation=undefined;source.animationName=action.clipName;source.animationSequence++;source.attackTimer=0;
     this.minionRoots.set(source,{action,animationSequence:source.animationSequence});this.minionAttackDiagnostics.accepted++;
@@ -3235,10 +3238,15 @@ export class Game {
     }
     const sight=unit.kind==='minion'&&unit.nativeUnitKey!==undefined&&Object.hasOwn(NATIVE_NORMAL_MINION_SIGHT_RANGES,unit.nativeUnitKey)?
       NATIVE_NORMAL_MINION_SIGHT_RANGES[unit.nativeUnitKey as keyof typeof NATIVE_NORMAL_MINION_SIGHT_RANGES]:undefined;
-    // Prepared source-row sight input for normal lane actors. Current native
-    // sight installation/modifiers, replacement priority and BT retention stay open.
-    const nearby=sight===undefined?this.nearestEnemy(unit,unit.kind==='hero'?430:unit.range+65,enemy=>enemy.team!=='neutral'):
-      this.nearestNormalMinionEnemy(unit,sight);
+    // Resume the Running ordinary movement action with its selected actor.
+    // Browser agent admission and priority preemption remain separate from
+    // this action; sight/current-line filters select only a new candidate.
+    const pursuing=sight===undefined?undefined:this.minionApproachTargets.get(unit);
+    if(pursuing&&(!this.units.includes(pursuing)||!this.isEnemyOf(unit,pursuing)||this.structureProtected(pursuing))){
+      this.minionApproachTargets.delete(unit);return;
+    }
+    const nearby=pursuing??(sight===undefined?this.nearestEnemy(unit,unit.kind==='hero'?430:unit.range+65,enemy=>enemy.team!=='neutral'):
+      this.nearestNormalMinionEnemy(unit,sight));
     const lowHealth = unit.kind === 'hero' && unit.hp < unit.maxHp * 0.22;
     if (lowHealth) {
       const home = unit.spawn;
@@ -3256,10 +3264,19 @@ export class Game {
         // the existing configured browser sphere choice, not a live shape.
         const reached=nativeAttackSearchReachRaw({originRaw:[a.x,a.y,a.z],candidateRaw:[b.x,b.y,b.z],
           effectiveSlotRangeRaw:rawRange+minionTargetShape.browserRadiusRaw,commonNativeFrame:true});
-        if(!reached)this.moveUniform(unit,nearby.pos,deltaMs);
-        else if(this.basicCooldownReady(unit))this.basicAttack(unit,nearby);
+        if(pursuing||!reached){
+          const status=sight===undefined?3:nativeMinionMoveTargetStatus(b.x-a.x,b.z-a.z,sight,rawRange,minionTargetShape.browserRadiusRaw);
+          if(status===3){
+            if(sight!==undefined)this.minionApproachTargets.set(unit,nearby);
+            this.moveUniform(unit,nearby.pos,deltaMs);return;
+          }
+          this.minionApproachTargets.delete(unit);
+          if(status===2)return;
+        }
+        if(this.basicCooldownReady(unit))this.basicAttack(unit,nearby);
         return;
       }
+      if(pursuing)this.minionApproachTargets.delete(unit);
       const gap = rawRange===undefined?distance(unit.pos, nearby.pos):Math.hypot(b.x-a.x,b.z-a.z),strategyRange=rawRange??unit.range;
       // Existing provisional bot strategy, now measured in the same source
       // metric as its search so a legacy stopping radius cannot strand it.

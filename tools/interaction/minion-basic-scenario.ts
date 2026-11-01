@@ -13,6 +13,7 @@ type PreparedGame={player:Unit;units:Unit[];
  basicSearchRangeRaw(source:Unit):number;killUnit(source:Unit,target:Unit):void;
  movementRawPosition(position:{x:number;y:number}):{x:number;z:number};
  minionReplacements:WeakMap<Unit,BrowserMinionReplacement>;
+ minionApproachTargets:WeakMap<Unit,Unit>;
  nearestNormalMinionEnemy(source:Unit,sightRaw:number):Unit|undefined;
  nearestEnemy(source:Unit,range:number,predicate:(target:Unit)=>boolean):Unit|undefined;
  updateBot:(unit:Unit,dt:number,deltaMs:number)=>void;updateStructure:()=>void;advanceHeroRegeneration:()=>void;advanceManaRegeneration:()=>void;
@@ -75,6 +76,7 @@ export class MinionBasicScenario{
   if(this.source.dead||this.target.dead)return'Reset to repeat with a living source and target';
   if(command==='minion-follow-route'){
    const profile=NATIVE_WAVE_PROFILE.red.top;
+   f.minionApproachTargets.delete(this.source);
    this.prepareAiControls();this.routeUsed=true;this.aiEnabled=true;this.attackPending=this.autoAttack=false;
    this.source.pos=sourceToSimulation(profile.spawnAnchor);this.source.lane='top';this.source.pathIndex=0;
    this.source.routePoints=profile.routePoints.map(sourceToSimulation);this.source.nativeAttackRouteId=profile.routeId;
@@ -110,7 +112,7 @@ export class MinionBasicScenario{
   return metres===1?'Target placed one metre away':'Target placed twelve metres away';
  }
  report(state=this.game.renderState()){
-  const f=this.game as unknown as PreparedGame,replacement=f.minionReplacements.get(this.source);
+  const f=this.game as unknown as PreparedGame,replacement=f.minionReplacements.get(this.source),approach=f.minionApproachTargets.get(this.source);
   const a=f.movementRawPosition(this.source.pos),b=f.movementRawPosition(this.target.pos);
   return{unitKey:this.unitKey,sourceId:this.source.id,sourceHealth:this.source.hp,sourceDead:this.source.dead,sourceAnimation:this.source.animationName,
    targetId:this.target.id,targetHealth:this.target.hp,targetMaximumHealth:this.target.maxHp,targetDead:this.target.dead,targetDistanceRaw:Math.hypot(b.x-a.x,b.z-a.z),
@@ -119,6 +121,7 @@ export class MinionBasicScenario{
    ...(this.routeUsed?{route:{team:'red' as const,lane:'top' as const,attackRouteId:this.source.nativeAttackRouteId!,
     waypointIndex:this.source.pathIndex,waypointCount:this.source.routePoints!.length,goalPositionRaw:f.movementRawPosition(this.source.routePoints![this.source.pathIndex])}}:{}),
    ...(this.aiUsed?{ai:{enabled:this.aiEnabled,sightRaw:this.sightRaw,
+    ...(approach?{approachTargetId:approach.id}:{}),
     nextCandidateId:this.source.dead?null:(this.sightRaw===null?f.nearestEnemy(this.source,this.source.range+65,u=>u.team!=='neutral'):f.nearestNormalMinionEnemy(this.source,this.sightRaw))?.id??null,
     activeTargetId:state.minionAttacks.roots.find(r=>r.sourceId===this.source.id)?.targetId??null,
     sourcePositionRaw:a,targets:[this.target,...(this.secondTarget?[this.secondTarget]:[])].map((t,i)=>{const p=f.movementRawPosition(t.pos);return{id:t.id,label:i===0?'A':'B',health:t.hp,dead:t.dead,positionRaw:p,distanceSquared:(p.x-a.x)**2+(p.z-a.z)**2};})}}:{}),};

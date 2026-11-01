@@ -84,3 +84,35 @@ test('unconfigured minions and targets without configured sphere geometry retain
  const target=fixture();target.t.heroId=undefined;target.t.pos=point(100);const start={...target.s.pos};assert.equal(target.g.arthurBasicSphereConfig(target.t),undefined);
  target.bot();assert.notDeepEqual(target.s.pos,start);assert.equal(target.view().accepted,1);
 });
+test('normal minion Running approach keeps its selected actor and follows its current position through attack handoff',()=>{
+ const f=fixture('166000:1');f.t.pos=point(5000);f.bot();assert.equal(f.view().accepted,0);
+ const decoy=f.g.createUnit('hero','blue',point(100),{heroId:'arthur',hp:10000,maxHp:10000});
+ f.g.nearestNormalMinionEnemy=()=>decoy;
+ const requests=[],move=f.g.moveUniform.bind(f.g);f.g.moveUniform=(u,p,ms)=>{requests.push({...p});move(u,p,ms);};
+ f.t.pos=m.sourceToSimulation({x:-20,z:-15});f.bot();assert.equal(f.view().accepted,0);assert.deepEqual(requests,[f.t.pos]);
+ f.t.pos={...f.s.pos};f.bot();assert.equal(f.view().accepted,1);assert.equal(f.view().roots[0].targetId,f.t.id);
+ f.tick(40);decoy.pos={...f.s.pos};f.bot();assert.equal(f.view().accepted,2);assert.equal(f.view().roots[0].targetId,decoy.id);
+});
+test('normal chase includes exact search boundary, clears beyond it and reacquires on a later decision',()=>{
+ const f=fixture('166000:1');f.t.pos=point(5000);f.bot();
+ const a=f.g.movementRawPosition(f.s.pos),at=dx=>m.sourceToSimulation({x:(a.x+dx)/1000,z:a.z/1000});
+ f.t.pos=at(7000);const before={...f.s.pos};f.bot(0);assert.deepEqual(f.s.pos,before);assert.equal(f.g.minionApproachTargets.get(f.s),f.t);
+ f.t.pos=at(7001);f.bot();assert.deepEqual(f.s.pos,before);assert.equal(f.g.minionApproachTargets.get(f.s),undefined);assert.equal(f.view().accepted,0);
+ f.t.pos={...f.s.pos};f.bot();assert.equal(f.view().accepted,1);
+});
+test('dead and removed chase actors stop the movement action before the next target query',()=>{
+ for(const removal of ['dead','removed','protected']){
+  const f=fixture('166000:1');f.t.pos=point(5000);f.bot();const before={...f.s.pos};let queries=0;
+  f.g.nearestNormalMinionEnemy=()=>{queries++;return undefined;};
+  if(removal==='dead')f.t.dead=true;
+  else if(removal==='removed')f.g.units=f.g.units.filter(u=>u!==f.t);
+  else f.g.structureProtected=u=>u===f.t;
+  f.bot();assert.deepEqual(f.s.pos,before);assert.equal(queries,0);assert.equal(f.g.minionApproachTargets.get(f.s),undefined);
+  f.bot();assert.equal(queries,1);
+ }
+});
+test('a separately accepted attack replaces the pending chase instead of resuming stale movement afterward',()=>{
+ const f=fixture('166000:1');f.t.pos=point(5000);f.bot();assert.equal(f.g.minionApproachTargets.get(f.s),f.t);
+ f.t.pos={...f.s.pos};f.g.basicAttack(f.s,f.t);assert.equal(f.view().accepted,1);assert.equal(f.g.minionApproachTargets.get(f.s),undefined);
+ f.tick(40);assert.equal(f.view().appliedHurts,1);
+});

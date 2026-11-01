@@ -84,6 +84,17 @@ test('normal source sight boundary placement excludes both prepared targets with
   assert.equal(SimulationSession.fromReplay(s.toReplay()).matched,true);
  }
 });
+test('melee chase identity, inclusive sight resumption and target loss replay through paired Game phases',async()=>{
+ const s=new SimulationSession(config('166000:1'));s.command('minion-target-pair');s.command('minion-ai-toggle');s.advance(1);
+ assert.equal(receipt(s).ai.approachTargetId,receipt(s).targetId);assert.equal(receipt(s).attacks.accepted,0);
+ s.command('minion-target-boundary');assert.equal(receipt(s).ai.nextCandidateId,null);s.advance(1);
+ assert.equal(receipt(s).ai.approachTargetId,receipt(s).targetId);
+ s.command('minion-target-far');s.advance(1);assert.equal(Object.hasOwn(receipt(s).ai,'approachTargetId'),false);assert.equal(receipt(s).attacks.accepted,0);
+ s.command('minion-target-near');s.advance(15);assert.equal(receipt(s).attacks.accepted,1);assert.equal(receipt(s).attacks.appliedHurts,1);
+ const recipe=s.toReplay();assert.equal((await replaySimulation(recipe,options())).matched,true);
+ const timeline=new SimulationTimeline(s);await timeline.seek(2,options());assert.equal(receipt(timeline.session).ai.approachTargetId,receipt(timeline.session).targetId);
+ await timeline.seek(18,options());assert.deepEqual(timeline.session.toReplay(),recipe);
+});
 test('real bot retargets the second living receiver after target death, while stopping AI preserves accepted flight',()=>{
  const s=new SimulationSession(config('166001:1'));s.command('minion-target-pair');s.command('minion-ai-toggle');s.advance(8);
  assert.equal(receipt(s).attacks.releases,1);s.command('minion-ai-toggle');s.advance(30);assert.equal(receipt(s).ai.enabled,false);assert.equal(receipt(s).attacks.appliedHurts,1);

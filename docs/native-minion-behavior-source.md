@@ -14,6 +14,8 @@ The [decision-clock checkpoint](native-minion-bt-clock.md) composes the original
 
 The subsequent [Parallel checkpoint](native-minion-parallel.md) connects ordered pursuit/attack child passes, terminal result precedence and running-sibling abort requests for the normal tree's node2. It adds a callback helper without inferring recursive abort or accepted-Action cleanup. Full tree composition and movement/skill leaf ownership remain separate.
 
+The later [movement-action integration](native-minion-move-target-gameplay.md) retains a normal minion's selected actor while approaching, checks its current position on resumption and joins source search/reach boundaries to the existing attack handoff. Its1,026 original action fixtures do not close full-tree priority preemption, pursuit abandonment or agent admission.
+
 | Selected family | Units | Program key | Nodes |
 | --- | ---: | --- | ---: |
 | Normal |23|`a10b779693106ed2`|160|
