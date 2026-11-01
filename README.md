@@ -42,6 +42,8 @@ Gameplay and monster HUD rendering import compact generated data projections. Fu
 
 Hero/lane animators share immutable converted sample buffers and index each actor's exact binding paths once. Tracks, mixers and playback state stay per actor; standalone inspector compilation retains independent mutable arrays. `npm run test:game -- animation-sharing` checks buffer sharing, source values and independent playback/disposal.
 
+Gameplay Angela/Hou Yi use authenticated source curves with clock-only clips, skipping duplicate sampled animation downloads and interpolation. Exact manifest identity/duration checks and loading retries remain active. Inspectors keep complete sampled data; Arthur and lane actors retain sampled playback. `npm run test:game -- animation-source-clocks` checks pose/clock parity and loading recovery.
+
 The loading screen includes **Back to heroes** for touch cancellation. Leaving aborts scene/config/mesh loading and stops queued map work; pause menus also remain usable above the loading curtain. [Cancellation checks](docs/runtime-performance.md#cancelled-match-loading) cover resource cleanup, restart and a fresh successful match.
 
 Interrupted loads stay at time zero with **Try again** and **Back to heroes**. Failed animation/index promises can recover on the next attempt; failed game-code loading offers **Reload game**. [Loading recovery](docs/match-loading-recovery.md) records the behavior and checks.

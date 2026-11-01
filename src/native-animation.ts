@@ -13,30 +13,53 @@ interface SourceClip {
   name: string; duration: number; times: number[]; tracks: SourceTrack[];
   property_tracks?: { path: string; attribute: string | number; width: number; target_class: number; values: number[] }[];
 }
-interface AnimationManifest { heroes: Record<string, { clips: { name: string; file?: string; error?: string }[] }> }
+interface AnimationManifest { heroes: Record<string, { clips: { name: string; file?: string; error?: string; duration?:number;
+  source?:{file_key:string;path_id:string;sha256:string} }[] }> }
 export interface NativeAnimationSource {
   clips: SourceClip[];
   legacy?: {hero: NativeLegacyHero; clips: ReadonlyMap<string, VerifiedNativeLegacyClip>};
 }
 const sources = new Map<string, Promise<NativeAnimationSource>>();
+const sourceCurveSets = new Map<string, Promise<NativeAnimationSource>>();
 let manifestPromise: Promise<AnimationManifest> | null = null;
-export function loadNativeAnimations(hero: string): Promise<NativeAnimationSource> {
-  if (!sources.has(hero)) sources.set(hero, (async () => {
+async function legacySource(hero:NativeLegacyHero):Promise<NonNullable<NativeAnimationSource['legacy']>>{
+  return{hero,clips:new Map(await Promise.all(nativeLegacyPoseProfile.heroes[hero].clips.map(async row=>[row.name,await loadNativeLegacyPoseClip(hero,row.name)] as const)))};
+}
+/** Gameplay legacy poses come entirely from authenticated source curves. Their
+ * empty-track clips retain the existing mixer clocks; inspectors keep complete
+ * sampled exports by default. Arthur and lane actors retain sampled playback. */
+export function loadNativeAnimations(hero: string,mode:'complete'|'source-curves'='complete'): Promise<NativeAnimationSource> {
+  const sourceOnly=mode==='source-curves'&&hasNativeLegacyPose(hero),cache=sourceOnly?sourceCurveSets:sources;
+  if (!cache.has(hero)) cache.set(hero, (async () => {
     const base = '/assets/native/heroes/animations/';
     manifestPromise ??= fetch(`${base}manifest.json`).then((response) => {
       if (!response.ok) throw new Error(`Native animation manifest: ${response.status}`);
       return response.json() as Promise<AnimationManifest>;
     }).catch(error=>{manifestPromise=null;throw error;});
     const manifest = await manifestPromise;
+    if(sourceOnly&&hasNativeLegacyPose(hero)){
+      const legacy=await legacySource(hero),entries=manifest.heroes[hero]?.clips.filter(c=>c.file)??[];
+      const mismatch=(message:string):never=>{manifestPromise=null;throw new Error(message);};
+      const names=new Set<string>();
+      const clips=entries.map(row=>{
+        const original=legacy.clips.get(row.name),identity=original?.clip.source;
+        if(names.has(row.name)||!original||row.duration!==original.clip.stop-original.clip.start||
+          row.source?.file_key!==identity?.fileKey||row.source?.path_id!==identity?.pathId||row.source?.sha256!==identity?.sha256)
+          mismatch(`Native legacy clock identity/duration mismatch: ${hero}/${row.name}`);
+        names.add(row.name);return{name:row.name,duration:original!.clip.stop-original!.clip.start,times:[],tracks:[]};
+      });
+      if(names.size!==legacy.clips.size)mismatch(`Incomplete native legacy clock set: ${hero}`);
+      return{clips,legacy};
+    }
     const clips = await Promise.all((manifest.heroes[hero]?.clips ?? []).filter((clip) => clip.file).map(async (clip) => {
       const response = await fetch(base + clip.file!);
       if (!response.ok) throw new Error(`Native animation ${clip.name}: ${response.status}`);
       return response.json() as Promise<SourceClip>;
     }));
-    const legacy = hasNativeLegacyPose(hero) ? {hero, clips:new Map(await Promise.all(nativeLegacyPoseProfile.heroes[hero].clips.map(async row=>[row.name,await loadNativeLegacyPoseClip(hero,row.name)] as const)))} : undefined;
+    const legacy = hasNativeLegacyPose(hero) ? await legacySource(hero) : undefined;
     return { clips, legacy };
-  })().catch(error=>{sources.delete(hero);throw error;}));
-  return sources.get(hero)!;
+  })().catch(error=>{cache.delete(hero);throw error;}));
+  return cache.get(hero)!;
 }
 
 const animationSets = new Map<string, Promise<NativeAnimationSource>>();

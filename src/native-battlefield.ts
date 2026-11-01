@@ -112,7 +112,7 @@ export class NativeBattlefield {
       if (this.closed) { outlineMaterial.dispose(); disposeNativeObject(group); return; }
       this.heroOutlineMaterials.set(hero.id, outlineMaterial);
       this.heroPrototypes.set(hero.id, group);
-      const animationSource = await loadNativeAnimations(hero.id);
+      const animationSource = await loadNativeAnimations(hero.id,'source-curves');
       if (this.closed) return;
       this.animationSources.set(hero.id, animationSource);
     }
