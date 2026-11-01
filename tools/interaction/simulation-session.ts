@@ -6,18 +6,21 @@ import {ArthurSpinScenario,type SpinCommand} from './arthur-spin-scenario';
 import {ArthurBasicScenario,type BasicCommand} from './arthur-basic-scenario';
 import {RecallRecoveryScenario,type RecallRecoveryCommand} from './recall-recovery-scenario';
 import {StructureSiegeScenario,type SiegeCommand} from './structure-siege-scenario';
+import {MinionBasicScenario,type MinionCommand} from './minion-basic-scenario';
+import {configuredMinionAttack} from '../../src/browser-minion-attack';
 import {replayFingerprintDifference} from './simulation-comparison';
 export {replayFingerprintDifference,replayFingerprintsMatch} from './simulation-comparison';
 
-export type ScenarioKind='world'|'fountain'|'arthur-s2'|'angela-s2'|'hou-yi-s2'|'arthur-basic'|'recall-recovery'|'tower-siege'|'crystal-siege';
-export type SimulationConfig={scenario:ScenarioKind;hero:HeroId;seed:number;rank:number;spinTarget:'hero'|'minion'};
-export type SimulationCommand={frame:number;kind:SlowScenarioCommand|FountainCommand|SpinCommand|BasicCommand|RecallRecoveryCommand|SiegeCommand};
+export type ScenarioKind='world'|'fountain'|'arthur-s2'|'angela-s2'|'hou-yi-s2'|'arthur-basic'|'recall-recovery'|'tower-siege'|'crystal-siege'|'minion-basic';
+export type SimulationConfig={scenario:ScenarioKind;hero:HeroId;seed:number;rank:number;spinTarget:'hero'|'minion';minionKey?:string};
+export type SimulationCommand={frame:number;kind:SlowScenarioCommand|FountainCommand|SpinCommand|BasicCommand|RecallRecoveryCommand|SiegeCommand|MinionCommand};
 export type SimulationReplay={version:1;config:SimulationConfig;frames:number;commands:SimulationCommand[];expectedFingerprint?:string};
 export const REPLAY_COMPARISON='exact state; scene unit headings allow 4 scaled Number.EPSILON';
 export const SIMULATION_FRAME_LIMIT=Math.ceil(3600*1000/66);
 const MAX_COMMANDS=10000;
 const allowedCommands:Record<ScenarioKind,readonly SimulationCommand['kind'][]>={
   world:[],fountain:['enter-fountain','leave-fountain','drain-resources'],
+  'minion-basic':['minion-attack','minion-auto-attack','minion-target-near','minion-target-far','minion-source-die','minion-target-die'],
   'arthur-s2':['cast-spin','move-spin-caster'],'angela-s2':['cast-s2','remove-pool'],'hou-yi-s2':['cast-s2','remove-pool'],
   'arthur-basic':['attack-once','ally-attack','cast-charge'],
   'tower-siege':['siege-attack','siege-auto-attack','siege-minion-enter','siege-minion-leave','siege-minion-die'],
@@ -38,8 +41,10 @@ function configFrom(value:unknown):SimulationConfig{
   if(c.hero!=='arthur'&&c.hero!=='angela'&&c.hero!=='hou-yi')throw Error('Unknown replay hero');
   if(c.spinTarget!=='hero'&&c.spinTarget!=='minion')throw Error('Unknown spin target');
   const scenario=c.scenario as ScenarioKind;
+  const minionKey=scenario==='minion-basic'?(c.minionKey??'166000:1'):undefined;
+  if(minionKey!==undefined&&(typeof minionKey!=='string'||configuredMinionAttack(minionKey)===undefined))throw Error('Unknown lane-minion key');
   return{scenario,hero:scenario.endsWith('-s2')||scenario==='arthur-basic'?'arthur':c.hero,seed:integer(c.seed,0,0xffffffff,'Seed'),
-    rank:integer(c.rank,1,6,'Rank'),spinTarget:c.spinTarget};
+    rank:integer(c.rank,1,6,'Rank'),spinTarget:c.spinTarget,...(minionKey===undefined?{}:{minionKey:minionKey as string})};
 }
 /** Validate the complete recipe before constructing or advancing Game. */
 export function validateReplay(value:unknown):SimulationReplay{
@@ -65,6 +70,7 @@ export class SimulationSession{
   readonly basic:ArthurBasicScenario|null;
   readonly spells:RecallRecoveryScenario|null;
   readonly siege:StructureSiegeScenario|null;
+  readonly minions:MinionBasicScenario|null;
   frames=0;
   totalCpuMs=0;
   private randomState:number;
@@ -79,7 +85,8 @@ export class SimulationSession{
     this.basic=c.scenario==='arthur-basic'?this.seeded(()=>new ArthurBasicScenario(c.spinTarget)):null;
     this.spells=c.scenario==='recall-recovery'?this.seeded(()=>new RecallRecoveryScenario(c.hero)):null;
     this.siege=c.scenario==='tower-siege'||c.scenario==='crystal-siege'?this.seeded(()=>new StructureSiegeScenario(c.hero,c.scenario==='tower-siege'?'tower':'base')):null;
-    this.game=this.prepared?.game??this.fountain?.game??this.spin?.game??this.basic?.game??this.spells?.game??this.siege?.game??this.seeded(()=>new Game(c.hero));
+    this.minions=c.scenario==='minion-basic'?this.seeded(()=>new MinionBasicScenario(c.hero,c.minionKey!)):null;
+    this.game=this.prepared?.game??this.fountain?.game??this.spin?.game??this.basic?.game??this.spells?.game??this.siege?.game??this.minions?.game??this.seeded(()=>new Game(c.hero));
   }
   private seeded<T>(run:()=>T):T{
     const previous=Math.random;
@@ -90,6 +97,7 @@ export class SimulationSession{
     if(!allowedCommands[this.config.scenario].includes(kind))throw Error('Command does not belong to this scenario');
     if(this.commands.length>=MAX_COMMANDS)throw Error('Replay command limit reached');
     const message=this.seeded(()=>{
+      if(kind==='minion-attack'||kind==='minion-auto-attack'||kind==='minion-target-near'||kind==='minion-target-far'||kind==='minion-source-die'||kind==='minion-target-die')return this.minions!.command(kind);
       if(kind==='siege-attack'||kind==='siege-auto-attack'||kind==='siege-minion-enter'||kind==='siege-minion-leave'||kind==='siege-minion-die')return this.siege!.command(kind);
       if(kind==='cast-s2'||kind==='remove-pool')return this.prepared!.command(kind);
       if(kind==='cast-spin'||kind==='move-spin-caster')return this.spin!.command(kind);
@@ -109,6 +117,7 @@ export class SimulationSession{
       else if(this.basic)this.basic.prepareInput();
       else if(this.spells)this.spells.prepareInput();
       else if(this.siege)this.siege.prepareInput();
+      else if(this.minions)this.minions.prepareInput();
       else{
         const moves=[{x:1,y:-1},{x:0,y:-1},{x:-1,y:0},{x:0,y:0}];
         this.game.setInput({move:moves[Math.floor(this.frames/90)%4],aim:{x:1,y:-1},pointerWorld:{x:0,y:0},attack:true,targetMode:'all'});
@@ -123,7 +132,7 @@ export class SimulationSession{
     return JSON.stringify({scene:this.game.sceneState(),hud:this.game.snapshot(),frame:d.frame,slow:d.angelaSlow,
       control:d.angelaControl,afterglowSlow:d.afterglowSlow,fountain:d.fountain,spin:d.arthurSpin,basic:d.arthurBasic,charged:d.arthurCharged,basicInputPending:this.basic?.pendingAttack,
       basicCharge:this.basic&&d.arthurSelf?{self:d.arthurSelf,marks:d.arthurMarks,silence:d.arthurSilence}:undefined,
-      spells:this.spells?.report(d),siege:this.siege?.report(d),minionAttacks:d.minionAttacks.accepted?d.minionAttacks:undefined});
+      spells:this.spells?.report(d),siege:this.siege?.report(d),minions:this.minions?.report(d),minionAttacks:d.minionAttacks.accepted?d.minionAttacks:undefined});
   }
   get commandCount(){return this.commands.length;}
   inputReplay():SimulationReplay{
@@ -149,7 +158,7 @@ export class SimulationSession{
       simulationCpuMs:this.totalCpuMs,millisecondsPerTick:this.frames?this.totalCpuMs/this.frames:0,
       actors:d.units.length,playerHealth:state.playerHealth,playerLevel:state.playerLevel,result:state.result,
       nativePhases:d.frame,minionAttacks:d.minionAttacks,slow:this.prepared?.report(d),fountain:this.fountain?.report(d),spin:this.spin?.report(d),basic:this.basic?.report(d),
-      spells:this.spells?.report(d,state),siege:this.siege?.report(d),
+      spells:this.spells?.report(d,state),siege:this.siege?.report(d),minions:this.minions?.report(d),
       commands:this.commands.map(c=>({...c})),message};
   }
 }

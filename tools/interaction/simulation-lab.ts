@@ -2,6 +2,8 @@ import type {HeroId} from '../../src/heroes';
 import {SimulationSession,SIMULATION_FRAME_LIMIT,type SimulationConfig} from './simulation-session';
 import {SimulationTimeline,replaySimulation,type SimulationRunOptions} from './simulation-runner';
 import {formatReplayDifference,type ReplayDifference} from './simulation-comparison';
+import {NATIVE_MINION_ATTACK_SLOTS} from '../../src/native-minion-attack-profile';
+import {NATIVE_WAVE_UNITS} from '../../src/native-wave-profile';
 const hero = document.querySelector<HTMLSelectElement>('#hero')!;
 const seed = document.querySelector<HTMLInputElement>('#seed')!;
 const summary = document.querySelector<HTMLElement>('#summary')!;
@@ -11,6 +13,12 @@ const ctx = map.getContext('2d')!;
 const scenario = document.querySelector<HTMLSelectElement>('#scenario')!;
 const rank = document.querySelector<HTMLSelectElement>('#rank')!;
 const spinTarget=document.querySelector<HTMLSelectElement>('#spin-target')!;
+const minionKey=document.querySelector<HTMLSelectElement>('#minion-key')!;
+for(const [key,skillId]of Object.entries(NATIVE_MINION_ATTACK_SLOTS)){
+  const option=document.createElement('option');option.value=key;
+  option.textContent=`${key} · ${NATIVE_WAVE_UNITS[key as keyof typeof NATIVE_WAVE_UNITS].localizedName??'Lane minion'} · ${skillId}`;
+  minionKey.append(option);
+}
 const targetFrame=document.querySelector<HTMLInputElement>('#target-frame')!;
 const cancelRun=document.querySelector<HTMLButtonElement>('#cancel-run')!;
 targetFrame.max=String(SIMULATION_FRAME_LIMIT);
@@ -21,6 +29,7 @@ function configureControls(){
   const c=session.config,combat=c.scenario.endsWith('-s2')||!!session.basic;
   scenario.value=c.scenario;hero.value=c.hero;hero.disabled=combat;
   seed.value=String(c.seed);rank.value=String(c.rank);spinTarget.value=c.spinTarget;
+  if(c.minionKey)minionKey.value=c.minionKey;
   if(!combat)worldHero=c.hero;
   document.querySelector<HTMLElement>('#rank-control')!.hidden=!session.prepared&&!session.spin;
   document.querySelector<HTMLElement>('#combat-controls')!.hidden=!session.prepared;
@@ -30,6 +39,8 @@ function configureControls(){
   document.querySelector<HTMLElement>('#basic-controls')!.hidden=!session.basic;
   document.querySelector<HTMLElement>('#spell-controls')!.hidden=!session.spells;
   document.querySelector<HTMLElement>('#siege-controls')!.hidden=!session.siege;
+  document.querySelector<HTMLElement>('#minion-controls')!.hidden=!session.minions;
+  document.querySelector<HTMLElement>('#minion-key-control')!.hidden=!session.minions;
   if(session.prepared){
     const caster=session.prepared.casterHero==='angela'?'Angela':'Hou Yi';
     document.querySelector('#combat-description')!.textContent=`Controlled scene: stationary ${caster} casts S2 at Arthur through the real skill and area path. AI, waves and regeneration are disabled; the target's movement baseline is 3600. Remove the area to isolate slow expiry.`;
@@ -37,12 +48,12 @@ function configureControls(){
 }
 function reset(){
   session=new SimulationSession({scenario:scenario.value as SimulationConfig['scenario'],hero:worldHero,
-    seed:Number(seed.value),rank:Number(rank.value),spinTarget:spinTarget.value as 'hero'|'minion'});
+    seed:Number(seed.value),rank:Number(rank.value),spinTarget:spinTarget.value as 'hero'|'minion',minionKey:minionKey.value});
   timeline=new SimulationTimeline(session);
   configureControls();
 }
 function show(message = '',difference:ReplayDifference|null=null) {
-  const {game,prepared,fountain,spin,basic,spells,siege,totalCpuMs}=session;
+  const {game,prepared,fountain,spin,basic,spells,siege,minions,totalCpuMs}=session;
   const diagnostics=game.renderState(),scene=diagnostics,state=game.snapshot();
   const data={...session.report(message,diagnostics,state),replayDifference:difference},slow=data.slow;
   const mismatch=document.querySelector<HTMLElement>('#replay-difference')!;
@@ -72,10 +83,14 @@ function show(message = '',difference:ReplayDifference|null=null) {
     document.querySelector('#siege-status')!.textContent=`${s.targetKind==='base'?'Crystal':'Tower'} HP ${s.targetHealth}/${s.targetMaximumHealth} · ${s.logicalTimeMs} ms · counted minions ${s.controller?.counter??'retired'} · ${s.scans} scans · basic block ${s.basicProtection?.block15c??0}, reduction ${s.basicProtection?.reduction18c??0}/10000 · ${s.damageRequests} damage requests${d?' · last packet '+d.before+' → '+d.after+' (block '+d.block+', reduction '+d.reduction+'/10000, slot '+d.originatingSlot+')':''}${s.attackPending?' · attack queued':''}`;
     document.querySelector('#siege-auto-attack')!.textContent=s.autoAttack?'Release attack input':'Hold attack input';
   }
+  if(minions){const m=data.minions!,a=m.attacks,root=a.roots[0];
+    document.querySelector('#minion-status')!.textContent=`Target HP ${m.targetHealth}/${m.targetMaximumHealth} · selected skill ${m.selectedSkillId} · range ${m.searchRangeRaw} · root ${root?root.skillId+' at '+root.rootMs+' ms':'inactive'} · ${a.releases} releases · ${a.projectiles} projectiles · ${a.appliedHurts} damage requests · source ${m.sourceDead?'dead':m.sourceAnimation||'ordinary'}${m.attackPending?' · attack queued':''}`;
+    document.querySelector('#minion-auto-attack')!.textContent=m.autoAttack?'Release repeated attacks':'Repeat attacks';
+  }
   ctx.clearRect(0, 0, map.width, map.height);ctx.textAlign='left';
-  const controlled = prepared || fountain || spin || basic || spells || siege;
+  const controlled = prepared || fountain || spin || basic || spells || siege || minions;
   const mapPoint = (pos: {x: number; y: number}) => controlled
-    ? {x: map.width / 2 + (pos.x - (siege?.region.center??scene.player.pos).x) / 480 * map.width, y: map.height / 2 + (pos.y - (siege?.region.center??scene.player.pos).y) / 480 * map.width}
+    ? {x: map.width / 2 + (pos.x - (siege?.region.center??minions?.source.pos??scene.player.pos).x) / 480 * map.width, y: map.height / 2 + (pos.y - (siege?.region.center??minions?.source.pos??scene.player.pos).y) / 480 * map.width}
     : {x: pos.x / scene.world.width * map.width, y: pos.y / scene.world.height * map.height};
   if (fountain) {
     const {center, radiusX, radiusY} = fountain.region, point = mapPoint(center), scale = map.width / 480;
@@ -87,6 +102,7 @@ function show(message = '',difference:ReplayDifference|null=null) {
   }
   if(spin)for(const area of scene.areas)if(area.nativeSpin){const point=mapPoint(area.pos),scale=map.width/480;
     ctx.beginPath();ctx.ellipse(point.x,point.y,spin.ringRadius.x*scale,spin.ringRadius.y*scale,0,0,Math.PI*2);ctx.strokeStyle='#e6ba57';ctx.stroke();}
+  if(minions)for(const projectile of scene.projectiles){const p=mapPoint(projectile.pos);ctx.fillStyle='#e6ba57';ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();}
   for (const unit of scene.units) {
     if (unit.dead) continue;
     ctx.fillStyle = unit.player ? '#ffe382' : unit.team === 'blue' ? '#6bd5fa' : unit.team === 'red' ? '#ff7f87' : '#8c9ca7';
@@ -94,6 +110,7 @@ function show(message = '',difference:ReplayDifference|null=null) {
     ctx.beginPath(); ctx.arc(x, y, unit.player ? 5 : unit.kind === 'hero' ? 4 : 2.5, 0, Math.PI * 2); ctx.fill();
     if (prepared) { ctx.font = '14px system-ui'; ctx.fillText(unit.player ? 'Arthur target' : prepared.casterHero === 'angela' ? 'Angela caster' : 'Hou Yi caster', x + 10, y - 10); }
     if(siege){ctx.font='14px system-ui';ctx.fillText(unit.player?'Player':unit.kind==='minion'?'Lane minion':unit.kind==='base'?'Crystal':'Tower',x+10,y-10);}
+    if(minions){ctx.font='14px system-ui';ctx.textAlign=unit.player?'left':'right';ctx.fillText(unit.player?'Target':'Lane minion',x+(unit.player?10:-10),y-10);}
     if (fountain) {ctx.font = '14px system-ui'; ctx.fillText('Player', x + 10, y - 10);}
     if (spells) {ctx.font='14px system-ui';ctx.fillText(unit.player?'Player':unit.team==='blue'?'Ally':unit.kind==='monster'?'Jungle source':'Hero source',x+10,y-10);}
     if(spin||basic){ctx.font='24px system-ui';ctx.textAlign=unit.player?'right':'left';ctx.fillText(unit.player?'Arthur':basic&&unit.heroId==='arthur'?'Ally':'Target',x+(unit.player?-16:16),y+(unit.player?-18:28));}
@@ -133,10 +150,13 @@ document.querySelector('#reset')!.addEventListener('click', () => action(() => {
 scenario.addEventListener('change', () => action(() => { reset(); show(); }));
 rank.addEventListener('change', () => action(() => { reset(); show(); }));
 spinTarget.addEventListener('change',()=>action(()=>{reset();show();}));
+minionKey.addEventListener('change',()=>action(()=>{reset();show();}));
 hero.addEventListener('change', () => action(() => { worldHero = hero.value as HeroId; reset(); show(); }));
 for(const id of ['cast-s2','remove-pool','enter-fountain','leave-fountain','drain-resources','cast-spin','move-spin-caster','attack-once','ally-attack','cast-charge','recall','recover','recall-move','recall-hero-hit','recall-monster-hit','recall-ally-hit'] as const)
   document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>show(timeline.command(id))));
 for(const kind of ['siege-attack','siege-auto-attack','siege-minion-enter','siege-minion-leave','siege-minion-die'] as const)
+  document.querySelector('#'+kind)!.addEventListener('click',()=>action(()=>show(timeline.command(kind))));
+for(const kind of ['minion-attack','minion-auto-attack','minion-target-near','minion-target-far','minion-source-die','minion-target-die'] as const)
   document.querySelector('#'+kind)!.addEventListener('click',()=>action(()=>show(timeline.command(kind))));
 document.querySelector('#siege-before-deadline')!.addEventListener('click',()=>advanceTo(3636));
 document.querySelector('#siege-after-deadline')!.addEventListener('click',()=>advanceTo(3637));
@@ -164,5 +184,7 @@ replayFile.addEventListener('change',()=>{
   });
 });
 const initialScenario = new URLSearchParams(location.search).get('scenario');
-if (initialScenario === 'angela-s2' || initialScenario === 'hou-yi-s2' || initialScenario === 'fountain' || initialScenario === 'arthur-s2'||initialScenario==='arthur-basic'||initialScenario==='recall-recovery'||initialScenario==='tower-siege'||initialScenario==='crystal-siege') scenario.value = initialScenario;
+if (initialScenario === 'angela-s2' || initialScenario === 'hou-yi-s2' || initialScenario === 'fountain' || initialScenario === 'arthur-s2'||initialScenario==='arthur-basic'||initialScenario==='recall-recovery'||initialScenario==='tower-siege'||initialScenario==='crystal-siege'||initialScenario==='minion-basic') scenario.value = initialScenario;
+const initialMinionKey=new URLSearchParams(location.search).get('minionKey');
+if(initialMinionKey&&Object.hasOwn(NATIVE_MINION_ATTACK_SLOTS,initialMinionKey))minionKey.value=initialMinionKey;
 reset(); show();

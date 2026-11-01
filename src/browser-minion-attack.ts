@@ -6,7 +6,7 @@ interface Change{startMs:number;conditions:readonly {id:number;value:boolean}[];
 interface RootProfile{skillId:number;skillFields:{iMaxAttackDistance:number};durationMs:number;releaseMs:number;combineId:number|null;projectile:MinionProjectileProfile|null;
  animations:readonly {clipName:string;conditions:readonly {id:number;value:boolean}[]}[];changes:readonly Change[]}
 const roots=NATIVE_MINION_ATTACK_ROOTS as Readonly<Record<number,RootProfile>>;
-export function configuredMinionAttack(key:string|undefined){return key?(NATIVE_MINION_ATTACK_SLOTS as Readonly<Record<string,number>>)[key]:undefined;}
+export function configuredMinionAttack(key:string|undefined){return key&&Object.hasOwn(NATIVE_MINION_ATTACK_SLOTS,key)?(NATIVE_MINION_ATTACK_SLOTS as Readonly<Record<string,number>>)[key]:undefined;}
 export function minionAttackProfile(skillId:number){const p=roots[skillId];if(!p)throw new RangeError('Selected lane attack skill required');return p;}
 export interface BrowserMinionAttack{skillId:number;targetId:number;rootMs:number;released:boolean;changed:boolean;ended:boolean;clipName:string;selectedChange:Change|null}
 /** Browser supplies a unit-rate root and, for10010, an explicit uniform0..9
