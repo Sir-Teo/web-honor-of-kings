@@ -43,15 +43,15 @@ test('partial absorption, equality and overshoot follow the independent shield d
 });
 test('damage during selected Action traversal retains kind3 until the same-pass post drain and leaves beam/root running',()=>{
  const f=fixture();f.g.castSkill(2);f.action(66);let during;
- f.g.updateAreas=()=>{f.g.applyDamageAmount(f.enemy,f.p,850);during=f.effect();f.g.enterCinderControl(f.p);};f.action(66);
+ f.g.updateAreas=()=>{f.g.applyDamageAmount(f.enemy,f.p,850);during=f.effect();f.g.enterCinderControl(f.enemy,f.p,66);};f.action(66);
  assert.equal(during.stopQueued,true);assert.equal(during.kind3Count,1);assert.equal(f.effect(),null);assert.equal(f.g.isStunned(f.p),false);
  assert.equal(f.g.renderState().angelaR.selfEffectDepletions,1);assert.equal(f.g.renderState().angelaR.selfEffectPostDrains,1);assert.equal(f.p.channel,1);assert.ok(f.g.areas.some(a=>a.kind==='beam'&&a.duration>0));assert.equal(f.p.cooldowns[2],0);
- f.g.updateAreas=()=>{};f.g.enterCinderControl(f.p);assert.equal(f.g.isStunned(f.p),true);
+ f.g.updateAreas=()=>{};f.g.enterCinderControl(f.enemy,f.p,66);assert.equal(f.g.isStunned(f.p),true);
 });
 test('kind3 rejects source control combines while preserving damage and already-admitted control contexts',()=>{
  const f=fixture();f.g.enterAfterglowSlow(f.p,169290,1);assert.ok(f.g.afterglowSlows.get(f.p));f.g.castSkill(2);f.action(66);
  assert.ok(f.g.afterglowSlows.get(f.p),'adding kind3 does not purge existing controls');
- f.g.enterCinderControl(f.p);assert.equal(f.g.isStunned(f.p),false);const old=f.g.afterglowSlows.get(f.p).contexts.length;f.g.enterAfterglowSlow(f.p,169291,1);assert.equal(f.g.afterglowSlows.get(f.p).contexts.length,old);
+ f.g.enterCinderControl(f.enemy,f.p,66);assert.equal(f.g.isStunned(f.p),false);const old=f.g.afterglowSlows.get(f.p).contexts.length;f.g.enterAfterglowSlow(f.p,169291,1);assert.equal(f.g.afterglowSlows.get(f.p).contexts.length,old);
  for(const row of [142291,166190,166390,169390,169396,206001])assert.equal(f.g.angelaRBlocksCombine(f.p,row),true);
  for(const row of [142200,142300,142310,169200])assert.equal(f.g.angelaRBlocksCombine(f.p,row),false);
  const hp=f.p.hp;f.g.applyDamageAmount(f.enemy,f.p,900);assert.equal(f.p.hp,hp-50);assert.equal(f.p.immune,0);

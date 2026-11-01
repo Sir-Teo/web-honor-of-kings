@@ -23,6 +23,7 @@ import {BrowserAngelaSelfEffect} from './browser-angela-self-effect';
 import {BrowserAngelaBeamQuery} from './browser-angela-beam-query';
 import {BrowserAngelaMovement} from './browser-angela-movement';
 import {BrowserAngelaS2Slow,type AngelaSlowHost} from './browser-angela-s2-slow';
+import {BrowserAngelaS2Control} from './browser-angela-s2-control';
 import {BrowserAngelaPoolQuery} from './browser-angela-pool-query';
 import {nativeAngelaMode0SelectedIndicesPrepared} from './native-angela-mode0-selection';
 import {nativeS2PoolOrdinaryCategoryGates} from './native-angela-s2-pool-role-gates';
@@ -84,9 +85,8 @@ import {createNativeS2QueryClock,advanceNativeS2QueryClock,nativeS2PoolSpherePai
 import {startNativeS2Flight,advanceNativeS2Flight,type NativeS2FlightState} from './native-angela-s2-flight';
 import {planNativeS2ConditionalActivation} from './native-angela-s2-conditional-lifecycle';
 import {prepareNativeS2PoolMotion,advanceNativeS2PoolMotion,type NativeS2PoolMotionState} from './native-angela-s2-pool-motion';
-import {BROWSER_ANGELA_S2_FLIGHT,BROWSER_ANGELA_S2_CONDITIONAL,BROWSER_ANGELA_S2_POOL,BROWSER_ANGELA_S2_CONTROL} from './browser-angela-s2-policy';
+import {BROWSER_ANGELA_S2_FLIGHT,BROWSER_ANGELA_S2_CONDITIONAL,BROWSER_ANGELA_S2_POOL} from './browser-angela-s2-policy';
 import {nativeS2PoolEntryDirection} from './native-angela-s2-pool-entry-policy';
-import {sampleNativeS2InitialControl} from './native-angela-s2-initial-control';
 import {nativeArthurSpinBaseline,createNativeArthurSpinEffect,advanceNativeArthurSpinEffect,nativeArthurSpinRepeatRejected,nativeArthurSpinSphere3D,type NativeArthurSpinEffectState} from './native-arthur-s2-combat';
 import {nativeHouYiS2OrdinaryAmount,NATIVE_HOU_YI_S2_PROFILE} from './native-hou-yi-s2';
 import {nativeHouYiS2SectorSphere3D} from './native-hou-yi-s2-sector';
@@ -411,7 +411,7 @@ export class Game {
   // sample; no native RNG state or candidate enumeration is claimed.
   private angelaQueryRangeSample=(count:number)=>Math.floor(Math.random()*count);
   private angelaBeamDiagnostics={damageQueries:0,auxiliaryQueries:0,damageDispatches:0,auxiliaryRequests:0,auxiliaryEntries:0,auxiliaryLeaves:0,auxiliaryOwnerLoss:0};
-  private cinderControls=new WeakMap<Unit,{elapsedMs:number}[]>();
+  private cinderControls=new WeakMap<Unit,BrowserAngelaS2Control>();
   private afterglowCasts:{source:number;rootMs:number;targetRaw:NativeRawPoint}[]=[];
   private afterglowSlows=new WeakMap<Unit,{percent64:number;contexts:{combineId:169290|169291;elapsedMs:number;appliedAmount114:number}[]}>();
   private basicReplacements=new WeakMap<Unit,NativeBasicReplacement>();
@@ -1030,6 +1030,13 @@ export class Game {
 
   private flushAngelaActionStops(phase:'pre'|'post'){
     for(const unit of this.units){
+      const control=this.cinderControls.get(unit);
+      if(control){
+        const ownerLost=unit.dead||control.ownerLifeId!==this.jungleLifeId(unit);
+        if(ownerLost)control.requestOwnerLoss();
+        control.flushStops();
+        if(ownerLost)this.cinderControls.delete(unit);
+      }
       const slow=this.angelaS2Slows.get(unit);
       if(slow){
         const ownerLost=unit.dead||slow.model.ownerLifeId!==this.jungleLifeId(unit);
@@ -1441,22 +1448,18 @@ export class Game {
     if (kind === 'stun') { target.channel = 0; if (target.player) this.recallChannel.cancel(); }
   }
 
-  private isStunned(unit:Unit){return unit.stun>0||!!this.houYiUltimateControls.get(unit)?.size||!!this.arthurUltimateControls.get(unit.id)?.size||!!this.arthurBasicControls.get(unit)?.length||(this.cinderControls.get(unit)?.some(effect=>sampleNativeS2InitialControl(effect.elapsedMs,BROWSER_ANGELA_S2_CONTROL).effectActive)??false);}
+  private isStunned(unit:Unit){return unit.stun>0||!!this.houYiUltimateControls.get(unit)?.size||!!this.arthurUltimateControls.get(unit.id)?.size||!!this.arthurBasicControls.get(unit)?.length||(this.cinderControls.get(unit)?.blocksAbilities()??false);}
   private isSkillSilenced(unit:Unit){return unit.silence>0||this.arthurSilence.skillsForbidden(unit.id);}
 
-  private enterCinderControl(target:Unit){
-    if(target.kind==='tower'||target.kind==='base'||target.immune>0||this.angelaRBlocksCombine(target,142291))return;
-    // Separate action-local contributions. Browser policy selects fresh actions,
-    // no duration/resistance overrides, existing timer-before-impact phase and
-    // current channel/recall interruption. Native buff merge/reentry is separate.
-    const effects=this.cinderControls.get(target)??[];effects.push({elapsedMs:0});this.cinderControls.set(target,effects);
-    target.channel=0;if(target.player)this.recallChannel.cancel();
-  }
-
-  private advanceCinderControls(unit:Unit,deltaMs:number){
-    const effects=this.cinderControls.get(unit);if(!effects)return;
-    const active=effects.map(effect=>({elapsedMs:effect.elapsedMs+deltaMs})).filter(effect=>sampleNativeS2InitialControl(effect.elapsedMs,BROWSER_ANGELA_S2_CONTROL).effectActive);
-    if(active.length)this.cinderControls.set(unit,active);else this.cinderControls.delete(unit);
+  private enterCinderControl(source:Unit,target:Unit,fullFrameDeltaMs:number){
+    if(target.dead||target.kind==='tower'||target.kind==='base'||target.immune>0||this.angelaRBlocksCombine(target,142291))return;
+    const lifeId=this.jungleLifeId(target);
+    let control=this.cinderControls.get(target);
+    if(!control||control.ownerLifeId!==lifeId){control=new BrowserAngelaS2Control(lifeId);this.cinderControls.set(target,control);}
+    // Selected unmodified duration/unit rate; current channel/recall cancellation
+    // remains a browser policy, separate from native delayed skill interruption.
+    control.apply(source.id,this.jungleLifeId(source),fullFrameDeltaMs);
+    if(control.blocksAbilities()){target.channel=0;if(target.player)this.recallChannel.cancel();}
   }
 
   private enterAfterglowSlow(target:Unit,combineId:169290|169291,rank:number){
@@ -1498,8 +1501,13 @@ export class Game {
     state.model.apply(source.id,this.jungleLifeId(source),fullFrameDeltaMs,state.host);this.angelaSlowDiagnostics.requests++;
   }
 
-  private advanceAngelaS2Slows(deltaMs:number){
-    for(const unit of this.units){const state=this.angelaS2Slows.get(unit);if(state)state.model.advance(deltaMs,state.host);}
+  private advanceAngelaS2Effects(deltaMs:number){
+    for(const unit of this.units){
+      const control=this.cinderControls.get(unit),wasControlled=control?.blocksAbilities();
+      control?.advance(deltaMs);
+      if(control?.blocksAbilities()&&!wasControlled){unit.channel=0;if(unit.player)this.recallChannel.cancel();}
+      const state=this.angelaS2Slows.get(unit);if(state)state.model.advance(deltaMs,state.host);
+    }
   }
 
   private advanceAfterglowSlows(target:Unit,deltaMs:number){
@@ -1514,12 +1522,13 @@ export class Game {
 
   private presentationUnit(unit:Unit):Readonly<Unit>{
     const presented=this.nativePresentationMotionActive?{...unit,presentationMoving:!unit.dead&&(this.presentationMotion.get(unit)?.moving??false)}:unit;
-    const effects=this.cinderControls.get(unit),silenced=this.arthurSilence.skillsForbidden(unit.id);
-    const sourceStun=!unit.dead&&(!!this.houYiUltimateControls.get(unit)?.size||[...this.arthurUltimateControls.get(unit.id)??[]].some(token=>token.startsWith('knock:')));
-    if(!effects?.length&&!silenced&&!sourceStun)return presented;
+    const control=this.cinderControls.get(unit),silenced=this.arthurSilence.skillsForbidden(unit.id);
+    const controlled=control?.blocksAbilities()??false;
+    const sourceStun=!unit.dead&&(controlled||!!this.houYiUltimateControls.get(unit)?.size||[...this.arthurUltimateControls.get(unit.id)??[]].some(token=>token.startsWith('knock:')));
+    if(!silenced&&!sourceStun)return presented;
     // Positive at the inclusive endpoint so the existing browser stun pose can
     // still render. This is a presentation signal, not a native duration float.
-    const remaining=effects?.length?Math.max(...effects.map(effect=>Math.max(Number.EPSILON,(1000-effect.elapsedMs)/1000))):0;
+    const remaining=controlled?Math.max(Number.EPSILON,control!.remainingActionMs()/1000):0;
     return {...presented,stun:Math.max(unit.stun,remaining,sourceStun?Number.EPSILON:0),silence:silenced?Math.max(unit.silence,Number.EPSILON):unit.silence};
   }
 
@@ -2369,7 +2378,7 @@ export class Game {
   }as const;}
 
   private arthurKnockupUntrackedControl(target:Unit){return target.stun>0||target.forbidMove>0||!!this.houYiUltimateControls.get(target)?.size||
-    !!this.arthurBasicControls.get(target)?.length||!!this.cinderControls.get(target)?.length||this.arthurUltimateInputBlocked(target);}
+    !!this.arthurBasicControls.get(target)?.length||!!this.cinderControls.get(target)?.blocksAbilities()||this.arthurUltimateInputBlocked(target);}
 
   /** Qualified Game physical profile: initialized no-parent/common frame, flat
    * positive ground and all supported counter1 contributions tracked.
@@ -3222,7 +3231,7 @@ export class Game {
       advanceNativeS2Flight(runtime.motion!,runtime.motion!.childActionMs+deltaMs,BROWSER_ANGELA_S2_FLIGHT,query);
     runtime.start=null;runtime.motion=advanced.state;
     const previous=projectile.pos,display=nativeDisplayLocalPoint(advanced.state.position);projectile.pos=sourceToSimulation(display);projectile.elevation=display.y;projectile.travelled+=distance(previous,projectile.pos);
-    if(accepted){this.enterCinderControl(accepted);for(let i=0;i<10;i++)this.spawnParticle(projectile.pos,projectile.color,140);}
+    if(accepted){this.enterCinderControl(source,accepted,deltaMs);for(let i=0;i<10;i++)this.spawnParticle(projectile.pos,projectile.color,140);}
     if(advanced.dependentResult){
       const plan=planNativeS2ConditionalActivation({actionTimeMs:advanced.state.childActionMs,actionDeltaMs:deltaMs,dependencyPublished:true,object2Position:advanced.state.position},BROWSER_ANGELA_S2_CONDITIONAL);
       this.cinderPool(projectile,plan.firstPoolLocalMs!,runtime.direction);
@@ -3301,7 +3310,7 @@ export class Game {
   }
 
   private advanceProjectiles(dt: number,integerDeltaMs=Math.trunc(dt*1000)) {
-    this.advanceAngelaS2Slows(integerDeltaMs);
+    this.advanceAngelaS2Effects(integerDeltaMs);
     // Fixed old-child snapshot precedes every S1/S2/R producer. In particular,
     // an S1 request made by a projectile cannot enter in this pass's areas.
     this.advanceAngelaAuxiliaryActions(integerDeltaMs);
@@ -3840,7 +3849,6 @@ export class Game {
         if(status==='channel'&&angelaRoot&&!angelaRoot.stopped)continue;
         unit[status] = Math.max(0, unit[status] - dt);
       }
-      this.advanceCinderControls(unit,waveDelta);
       this.arthurMarks.advanceActorMarks(unit.id,waveDelta);
       this.advanceArthurBasicControls(unit,waveDelta);
       this.advanceAfterglowSlows(unit,waveDelta);
@@ -3957,6 +3965,8 @@ export class Game {
       angelaSlow:{...this.angelaSlowDiagnostics,
         targets:this.units.flatMap(unit=>{const state=this.angelaS2Slows.get(unit);return state?[{target:unit.id,...state.model.inspect()}]:[];}),
         policy:'prepared142290-rule4-max1;nominal1500-Action;immediate-full-frame-enter;queued-pre-post-Leave;resistance44zero-Game-immune-snapshot;shared11002' as const},
+      angelaControl:{targets:this.units.flatMap(unit=>{const control=this.cinderControls.get(unit);return control?[{target:unit.id,...control.inspect()}]:[];}),
+        policy:'prepared142291-rule4-max1;nominal1000-Action;immediate-full-frame-enter;queued-pre-post-Leave;neutral-duration-modifiers' as const},
       angelaAuxiliary:{...this.angelaAuxiliaryDiagnostics,children:this.angelaAuxiliaryChildren.map(c=>({...c})),
         pools:this.areas.filter(a=>a.nativePool).map(a=>({source:a.source,...a.nativePool!.query.inspect()})),
         marks:this.units.filter(u=>Object.keys(u.auxiliaryBurns).length).map(u=>({target:u.id,marks:Object.entries(u.auxiliaryBurns).map(([source,mark])=>({source:Number(source),...mark}))})),

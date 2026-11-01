@@ -57,7 +57,7 @@ function advance(count: number, script?: readonly Command[]) {
 }
 function fingerprint() {
   const diagnostics = game.renderState();
-  return JSON.stringify({scene: game.sceneState(), hud: game.snapshot(), frame: diagnostics.frame, slow: diagnostics.angelaSlow});
+  return JSON.stringify({scene: game.sceneState(), hud: game.snapshot(), frame: diagnostics.frame, slow: diagnostics.angelaSlow, control: diagnostics.angelaControl});
 }
 function show(message = '') {
   const scene = game.sceneState(), state = game.snapshot(), diagnostics = game.renderState();
@@ -69,7 +69,7 @@ function show(message = '') {
   report.textContent = JSON.stringify(data, null, 2);
   report.dataset.receipt = JSON.stringify(data);
   summary.textContent = `${state.time.toFixed(2)} s simulated · ${totalCpuMs.toFixed(1)} ms CPU · ${scene.units.length} actors${message ? ' · ' + message : ''}`;
-  if (slow) document.querySelector('#combat-status')!.textContent = `Slow ${slow.slowPercent}% · movement ${slow.movementRaw} / ${slow.baselineMovementRaw} · active pools ${slow.activePools}`;
+  if (slow) document.querySelector('#combat-status')!.textContent = `Control ${slow.control.active ? 'active' : 'inactive'} · ${slow.control.remainingActionMs} ms remaining. Slow ${slow.slowPercent}% · movement ${slow.movementRaw} / ${slow.baselineMovementRaw} · active pools ${slow.activePools}`;
   ctx.clearRect(0, 0, map.width, map.height);
   for (const unit of scene.units) {
     if (unit.dead) continue;

@@ -1,4 +1,5 @@
 import {Game} from '../../src/game';
+import {ANGELA_S2_CONTROL_PROFILE} from '../../src/browser-angela-s2-control';
 import {sourceToSimulation} from '../../src/native-layout';
 
 type ViewUnit = ReturnType<Game['sceneState']>['units'][number];
@@ -45,8 +46,12 @@ export class AngelaS2SlowScenario {
   }
   report(state = this.game.renderState()) {
     const slow = state.angelaSlow.targets.find(row => row.target === this.target.id);
+    const control = state.angelaControl.targets.find(row => row.target === this.target.id);
     return {rank: this.rank, movementRaw: this.prepared.moveSpeed(this.target), baselineMovementRaw: 3600,
       slowPercent: -(slow?.percent64 ?? 0) / 100, activePools: state.areas.filter(area => area.nativePool).length,
+      control: {active: (control?.contributions ?? 0) > 0,
+        remainingActionMs: Math.max(0, ...(control?.effects.filter(effect => effect.entered).map(effect => ANGELA_S2_CONTROL_PROFILE.durationMs - effect.currentMs) ?? [])),
+        effects: control?.effects ?? []},
       effects: slow?.effects ?? [], auxiliaryAdds: state.angelaSlow.auxiliaryAdds, auxiliaryRemoves: state.angelaSlow.auxiliaryRemoves};
   }
 }

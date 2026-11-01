@@ -1,0 +1,361 @@
+{
+  "schemaVersion": 1,
+  "sourceBinarySha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40",
+  "generator": {
+    "path": "tools/extraction/build_native_angela_s2_control_lifecycle.py",
+    "sha256": "d3b79a4f8a5ab08675c351ab586f0ebb15ddc957ecab21e24c68aa986df34c02"
+  },
+  "harnessInputs": [
+    {
+      "path": "tools/extraction/build_native_angela_s2_slow.py",
+      "sha256": "9fb1ace6e039b02273f345bc1197c5234fe1f033235cb3e1c08b9a43fa8dc13f"
+    },
+    {
+      "path": "tools/extraction/build_native_arthur_primary_readmission.py",
+      "sha256": "ed309a96a42aa541062e58a3a935c22047d5b9a2c16b368ae8524c02333d606c"
+    },
+    {
+      "path": "tools/extraction/build_native_buff_context_startup.py",
+      "sha256": "258e5b12d190d01675ec3b6d32f1a2790844ad3947d7f09625c65268c532baab"
+    },
+    {
+      "path": "tools/extraction/build_native_hou_yi_passive_clock.py",
+      "sha256": "a85778bb222e1d3af05a69d9c6aa3ab5ba00a085b111da90caeed32f9ca59262"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/angela-s2-initial-control.json",
+      "sha256": "76f07ce3d763d4816956ad87a036105723e9bda87d58b9c22606c39d317b393c"
+    },
+    {
+      "path": "public/reference/native-combat/buff-context-startup.json",
+      "sha256": "f0c9dba3303aea5cc8fa6064f1f7980aea9a4810219fd60e0222b9aeb0a31bf0"
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-passive-clock.json",
+      "sha256": "3febcb7ed7f71249bc94796b44fb378a7818cc6bd20cf41f1acb756d136e7d20"
+    },
+    {
+      "path": "public/reference/native-combat/angela-s2-slow.json",
+      "sha256": "51a14d9aab19b2a6c349366d81da5563d19b7b073cb5334d42e9b551f96004f4"
+    }
+  ],
+  "row": {
+    "combineId": 142291,
+    "sourceRow": 1113,
+    "sha256": "abbd5acd3e769b2d607300033cbfa2b64480a43cdd0660a152365b40e4131ce0",
+    "fields": {
+      "iCfgID": 142291,
+      "bOverlayRule": 4,
+      "iOverlayMax": 1,
+      "iDuration": 1000,
+      "bAgeImmeExcute": 1,
+      "bAgeImmeStop": 0
+    }
+  },
+  "admissionFixtures": [
+    {
+      "incomingCombineId": 142291,
+      "contexts": [],
+      "events": [
+        {
+          "operation": "setIncomingOverlay",
+          "value": 1
+        }
+      ],
+      "admitted": true,
+      "incomingOverlay": 1
+    },
+    {
+      "incomingCombineId": 142291,
+      "contexts": [
+        {
+          "combineId": 142291
+        }
+      ],
+      "events": [
+        {
+          "operation": "stopOld",
+          "index": 0,
+          "arg1": 0,
+          "arg2": 0
+        },
+        {
+          "operation": "setIncomingOverlay",
+          "value": 1
+        }
+      ],
+      "admitted": true,
+      "incomingOverlay": 1
+    },
+    {
+      "incomingCombineId": 142291,
+      "contexts": [
+        {
+          "combineId": 142291
+        },
+        {
+          "combineId": 142291
+        }
+      ],
+      "events": [
+        {
+          "operation": "stopOld",
+          "index": 1,
+          "arg1": 0,
+          "arg2": 0
+        },
+        {
+          "operation": "stopOld",
+          "index": 0,
+          "arg1": 0,
+          "arg2": 0
+        },
+        {
+          "operation": "setIncomingOverlay",
+          "value": 1
+        }
+      ],
+      "admitted": true,
+      "incomingOverlay": 1
+    },
+    {
+      "incomingCombineId": 142291,
+      "contexts": [
+        {
+          "combineId": 142290
+        }
+      ],
+      "events": [
+        {
+          "operation": "setIncomingOverlay",
+          "value": 1
+        }
+      ],
+      "admitted": true,
+      "incomingOverlay": 1
+    },
+    {
+      "incomingCombineId": 142291,
+      "contexts": [
+        {
+          "combineId": 142291,
+          "actionEnded231": true
+        }
+      ],
+      "events": [
+        {
+          "operation": "setIncomingOverlay",
+          "value": 1
+        }
+      ],
+      "admitted": true,
+      "incomingOverlay": 1
+    },
+    {
+      "incomingCombineId": 142291,
+      "contexts": [
+        {
+          "combineId": 142291,
+          "actionValid": false
+        }
+      ],
+      "events": [
+        {
+          "operation": "setIncomingOverlay",
+          "value": 1
+        }
+      ],
+      "admitted": true,
+      "incomingOverlay": 1
+    },
+    {
+      "incomingCombineId": 142291,
+      "contexts": [
+        {
+          "combineId": 142291,
+          "generationValid": false
+        }
+      ],
+      "events": [
+        {
+          "operation": "setIncomingOverlay",
+          "value": 1
+        }
+      ],
+      "admitted": true,
+      "incomingOverlay": 1
+    }
+  ],
+  "startupFixtures": [
+    {
+      "row3B1": 1,
+      "levelD72": 0,
+      "levelD73": 0,
+      "frameDeltaMs": 0,
+      "validAction": true,
+      "owner60": 1,
+      "calls": [
+        {
+          "operation": "post-duration",
+          "duration": 2000
+        },
+        {
+          "operation": "initial-update",
+          "delta": 0
+        }
+      ]
+    },
+    {
+      "row3B1": 1,
+      "levelD72": 0,
+      "levelD73": 0,
+      "frameDeltaMs": 1,
+      "validAction": true,
+      "owner60": 1,
+      "calls": [
+        {
+          "operation": "post-duration",
+          "duration": 2000
+        },
+        {
+          "operation": "initial-update",
+          "delta": 1
+        }
+      ]
+    },
+    {
+      "row3B1": 1,
+      "levelD72": 0,
+      "levelD73": 0,
+      "frameDeltaMs": 66,
+      "validAction": true,
+      "owner60": 1,
+      "calls": [
+        {
+          "operation": "post-duration",
+          "duration": 2000
+        },
+        {
+          "operation": "initial-update",
+          "delta": 66
+        }
+      ]
+    },
+    {
+      "row3B1": 1,
+      "levelD72": 0,
+      "levelD73": 0,
+      "frameDeltaMs": 1000,
+      "validAction": true,
+      "owner60": 1,
+      "calls": [
+        {
+          "operation": "post-duration",
+          "duration": 2000
+        },
+        {
+          "operation": "initial-update",
+          "delta": 1000
+        }
+      ]
+    }
+  ],
+  "completionFixtures": [
+    {
+      "requestedCurrentMs": 999,
+      "oldStoredCurrentMs": 970,
+      "immediateStopFlag": false,
+      "storedCurrentMs": 999,
+      "events": [
+        [
+          "tracks",
+          999
+        ]
+      ]
+    },
+    {
+      "requestedCurrentMs": 1000,
+      "oldStoredCurrentMs": 970,
+      "immediateStopFlag": false,
+      "storedCurrentMs": 1000,
+      "events": [
+        [
+          "tracks",
+          1000
+        ]
+      ]
+    },
+    {
+      "requestedCurrentMs": 1001,
+      "oldStoredCurrentMs": 970,
+      "immediateStopFlag": false,
+      "storedCurrentMs": 1000,
+      "events": [
+        [
+          "tracks",
+          1000
+        ],
+        [
+          "request-stop",
+          0
+        ]
+      ]
+    }
+  ],
+  "code": [
+    {
+      "rva": "0x2b2f264",
+      "length": 2508,
+      "bytesHex": "ff4302d1fe5f06a9f65707a9f44f08a957000190f40300aa200040f9f30301aae88e46f900013fd61f0000714d030054600240f9085840f9085d41391f35007104194b7aa1060054080040f9084940f900013fd60800eed2ffff04a9e82f00f9080040f9080600b4090d40b90a0840b93f010a6b810500540080c03ce82700f9e003853c090940b929050011090900b92500001448000190600240f921008052e2031f2ae3031f2a089d46f900013fd6680240f9e9fd00b0800a40f90a00eed2ffff04a9011140b9280141f9ea2f00f9e223019100013fd6600b0034e02740f9800100b4080c40b9e95340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd636008052650000140800eed2ffff04a9e82f00f9680240f9e9fd00b0800a40f9011140b928f140f9e323019122008052e4031f2a00013fd6f50300aa000040f9000300b4080c40b9a90a40b91f01096b61010054167040b9600240f9e88e46f900013fd6df02006b4a0a0054a00240f9800100b4080c40b9a90a40b91f01096b01010054680240f9095940f9295d41393f210071610b0054f6031f2a1800001448000190600240f9089546f900013fd660010036600240f9017040b93f040071eb00005448000190089d46f9e2031f2ae3031f2a00013fd6080000142100805248000190600240f9089d46f9e2031f2ae3031f2a00013fd636008052e02740f9c00400b4080c40b9e95340b91f01096b41040054080840b908050071080800b9c1030054080040f9080940f900013fd61a000014680240f9e9fd00b0800a40f9011140b928e941f92200805200013fd6f403002ae02740f9800100b4080c40b9e95340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd63600805274000037680240f916d50439e003162af44f48a9f65747a9fe5f46a9ff430291c0035fd6680240f9095940f92a5d41394a0500515f350071882800544b2effd0f6031f2a6b7901914cf9ff106d796a788c090d8b80011fd648fc00b0088142f9e00314aae10315aae20313aa00013fd6bfffff17167040b9291900513f210071680400544a2effd04ae901918b0000104c6969386b090c8b60011fd6092540f90a2440f92b9940f94c9940f97f010ceb01280054293941b94a3941b93f010a6b8127005448000190083547f9e1031f2a00013fd6e8fd00b0800a40f908d141f9e10313aa00013fd648000190a00240f9c1060011089d46f9e2031f2ae3031f2a00013fd6f6031f2a9affff17eafd00b00900eed2800a40f9ff7f03a9011140b9ffff01a948b140f9e92300f9e91700f9e2031f2ae3031f2ae4031f2ae6031f2ae9630091e7c3009125008052ff230039ff030039e90b00f900013fd6e0630091e6f70794e0c30091e4f70794c106001179ffff17eafd00b00900eed2800a40f9ff7f03a9011140b9ffff01a948b140f9e92300f9e91700f9e2031f2ae3031f2ae4031f2ae6031f2ae9630091e7c3009125008052ff230039ff030039e90b00f900013fd6e0630091ccf70794e0c30091caf70794600240f9087040b91f05007114c59f1ae88e46f900013fd6490001908a02160b5f01006b680240f901c08a1a299d46f9e00308aae2031f2ae3031f2a20013fd656ffff1748000190c1060011089d46f9e2031f2ae3031f2a00013fd6f6031f2a4fffff17097140b93f05007133c59f1ae98e46f9e00308aa20013fd6490001906a02160b5f01006ba80240f901c08a1a299d46f9e00308aae2031f2ae3031f2a20013fd6f6031f2a3dffff1748000190083547f9e1031f2a00013fd6e8fd00b0800a40f908d141f9e10313aa00013fd6600240f9087040b91f05007113c59f1ae88e46f900013fd6490001906a02160b5f01006ba80240f901c08a1a299d46f9e00308aae2031f2ae3031f2a20013fd6f6031f2a22ffff17097140b93f05007133c59f1ae98e46f9e00308aa20013fd6490001906a02160b5f01006ba80240f901c08a1a299d46f9e00308aae2031f2ae3031f2a20013fd6f6031f2a10ffff17eafd00b00900eed2800a40f9ff7f03a9011140b9ffff01a948b140f9e92300f9e91700f9e2031f2ae3031f2ae4031f2ae6031f2ae9630091e7c3009125008052ff230039ff030039e90b00f900013fd6e06300915cf70794e0c300915af70794f6031f2af6feff17292d5039800a40f9011140b90800eed269180034e9fd00b0ff7f03a9e82300f9ffff01a929b140f9e81700f9e2031f2ae3031f2ae4031f2ae6031f2ae86300912a008052e7c3009125008052ff230039e80b00f9ea03003920013fd6c1000014480001b0a00240f9080940f900013fd648fc00b0690240f9088142f9204d00f9e00314aae10315aae20313aa00013fd6d0feff17a00240f90a2540f9092440f94b9940f92c9940f97f010ceb610f00544a3941b9293941b95f01096be10e005448000190083547f9e1031f2a00013fd6e8fd00b0800a40f908d141f9e10313aa00013fd6a3feff17a00240f909904239c9010035080040f9960a40f9155840f9084540f900013fd6e8fd00b0e20300aa086941f9e00316aae10315aa00013fd680d20737680240f9eafd00b00900eed2800a40f9ff7f03a9011140b9ffff01a948b140f9e92300f9e91700f9e2031f2ae3031f2ae4031f2ae6031f2ae9630091e7c3009125008052ff230039ff030039e90b00f900013fd6e0630091f8f60794e0c30091f6f6079448000190600240f936008052089d46f921008052e2031f2ae3031f2a00013fd68bfeff17e0230191ebf60794f6031f2aaefeff1748000190a00240f9083547f9e1031f2a00013fd6e8fd00b0800a40f908d141f9e10313aa00013fd663feff1748000190a00240f9083547f9e1031f2a00013fd6e8fd00b0800a40f908d141f9e10313aa00013fd658feff17eafd00b00900eed2800a40f9ff7f03a9011140b9ffff01a948b140f9e92300f9e91700f9e2031f2ae3031f2ae4031f2ae6031f2ae9630091e7c3009125008052ff230039ff030039e90b00f900013fd6e0630091bdf60794e0c30091bbf6079448000190600240f936008052089d46f921008052e2031f2ae3031f2a00013fd650feff17eafd00b00900eed2800a40f9ff7f03a9011140b9ffff01a948b140f9e92300f9e91700f9e2031f2ae3031f2ae4031f2ae6031f2ae9630091e7c3009125008052ff230039ff030039e90b00f900013fd6e06300919cf60794e0c300919af6079448000190600240f936008052089d46f921008052e2031f2ae3031f2a00013fd62ffeff17e9fd00b0ff7f03a9e82300f9ffff01a929b140f9e81700f9e2031f2ae3031f2ae4031f2ae6031f2ae8630091e7c3009125008052ff230039ff030039e80b00f920013fd6e06300917ef60794e0c300917cf6079448000190600240f936008052089d46f921008052e2031f2ae3031f2a00013fd611feff17",
+      "sha256": "2a58c7d7639660d14ed6d8401f86f5970be0b6b623952b0d506638b0d8b857b6"
+    },
+    {
+      "rva": "0x2b2fee0",
+      "length": 248,
+      "bytesHex": "ffc301d1f44f06a9290040f90800eed2eafd00b0f30302aa000840f9ff2300f9211140b9e8fb04a9347140b9e87f03a948b140f9ff7f02a9e2031f2ae3031f2ae4031f2ae6031f2ae9830091e7e3009125008052ff230039ff030039e90b00f900013fd6e01340f9800100b4080c40b9e92b40b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6e01f40f9800100b4080c40b9e94340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd648000190600240f9e103142ae2031f2ae3031f2a089d46f900013fd6f44f46a9fe2b40f9ffc30191c0035fd6",
+      "sha256": "397f4fd0992d915ba3a365048599e530c7738430ec9a250e1c1b1e17c954bf47"
+    },
+    {
+      "rva": "0x36aaee8",
+      "length": 632,
+      "bytesHex": "ff8301d1fe6702a9f85f03a9f65704a9f44f05a9f30300aa082440f9ff1f00b9e80500b4090d40b96a5240b93f010a6b61050054099940f9290500b42a0d40b9083941b95f01086ba1040054360d41f9760400b4c80e40b9292142b91f01096be1030054c8ba40b91f39007280030054695a40f9f7031faaf8031faa757e40b9d9f20291340140b9100000140001178be1730091e203142ae3031f2ae403152aa5008052080040f9080940f900013fd6c8ba40b918070091f7b20191093940921f0309ebc2000054097d1e53e80319aae9fdff34280340f9edffff176a5a40f949614139690400346b2640f92b0400b4680d40b96c5240b91f010c6ba1030054689940f9680300b40c0d40b96b3941b99f010b6be10200542a1d0012ab1980524a7d0b1b557d0b534a018052a9a60a1b291d001221050071e102005409c540f9283d40f9280600b40a0d40b9298140b95f01096ba105005469a900f000a1009128d946f900013fd6f403002a28000014487140b9e91f40b92001080bf44f45a9f65744a9f85f43a9fe6742a9ff830191c0035fd63f1000714803005400b940f9000300b4090c40b9087941b93f01086b8102005448a400d0098545f9e803009120013fd6e80340f9a80300b4090d40b9ea0b40b93f010a6b210300540ad9403900f1009109914239ea02003489030034080040f9080940f900013fd61900001434008052080000143400805268a400b0e00313aa084140f900013fd69f02006b94b2801a685a40f9e91f40b9087140b98822151b0001090bd1ffff17340080520900001469010034080040f9080940f900013fd6f403002a03000014001140b914040011e0030091e86fd697eeffff17141140b9fcffff17",
+      "sha256": "3cc9a9dbf850faf2edfe15baf6a447af05ee939b9df7d45347b4766a3578bbb2"
+    },
+    {
+      "rva": "0x36ad6d0",
+      "length": 16,
+      "bytesHex": "28c54e391f050071e8179f1a68820139",
+      "sha256": "879933635489444c79768ec804cfdccb4820affecf326d71e67086207324ee55"
+    },
+    {
+      "rva": "0x36acc54",
+      "length": 148,
+      "bytesHex": "e00240f9800400b4080c40b9693240b91f01096ba1010054682640f949a400f0012041b902c1049103610491285d46f9e00313aa00013fd6e00240f9c00200b4080c40b9693240b91f01096b410200546882413928010035e80b40f949a400f0080140f9000142f9282542f900013fd620010036e00240f9e80b40f929a10090080140f908d141f9015940b928c141f900013fd6",
+      "sha256": "3aa9c4fac6159c5915016202d5f20a55882587e6f77012fdb31a37e7897d0287"
+    },
+    {
+      "rva": "0x36a6de4",
+      "length": 16,
+      "bytesHex": "00c87539c0035fd600cc7539c0035fd6",
+      "sha256": "d2d61a31ca51eb6c818e21af5ffe8241e30ce99dd12188ea85c17f23958c10e7"
+    },
+    {
+      "rva": "0x2d267d0",
+      "length": 456,
+      "bytesHex": "ff4301d1fe1300f9f65703a9f44f04a948e90090f30300aa40009052f403012a4000a07208f544f900013fd6a002003648e400d056f600b0e103142a08c941f9150140f9c8c642f9a00240f900013fd6a00240f9614a41b9c8c642f900013fd6a00240f9612241b9c8c642f900013fd648f600b0a00240f9082543f900013fd6612241b949ed00d0684a41b93f00146b0a0700542800084b29d941f9e00313aa614a01b9680a01b920013fd6681244392804003488e900d00900eed2ffff00a9084143f9e90f00f9e0230091e10313aa00013fd6682a412969c249f86072029108050011ea1300b9680a00b9280940f9e123009100013fd6f403002ae00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6f4020037689640f9a80000b4080d40b9693241b91f01096b2002005448ed00d069ee483908b941f969020035e00313aae1031f2ae2031f2a00013fd6080000148802084b29d941f9e00313aae103142a744a01b9680a01b920013fd668e2483928010034684641b9e800003548ed00d008b941f9e00313aa21008052e2031f2a00013fd6f44f44a9f65743a9fe1340f9ff430191c0035fd6",
+      "sha256": "1c812c19438a5ec7a060bb9747660cd9f6914f69f9da671521bf9f5cec2869c1"
+    }
+  ],
+  "contract": [
+    "Rule4/max1 replaces eligible same-ID contexts across casters; source stop dispatch is recorded, not executed.",
+    "Row immediate1 forwards the whole frame delta once; fresh start-zero Duration enters only at positive Action time.",
+    "Exact1000 updates; strict crossing clamps to1000 and requests deferred stop0. Own Forbid contributions persist until Leave."
+  ],
+  "limits": [
+    "Prepared host Unicorn stages, not an observed active native142291 context or whole battle.",
+    "No allocator/hooks/reentrant mutations, duration modifiers, changed Action rates or controller teardown are admitted.",
+    "ForbidAbility counter binding and nominal duration reuse the independently bound initial-control source; whole Forbid enter/leave is not executed here."
+  ]
+}

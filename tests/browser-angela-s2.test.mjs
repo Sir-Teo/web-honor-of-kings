@@ -45,21 +45,23 @@ test('a source removed before root dispatch cancels its pending cast',()=>{
 });
 
 test('initial control blocks through1000 integer milliseconds, freezes while paused, then releases on crossing',()=>{
- const g=fixture();g.waveScheduler={update:()=>[],nextBatchSeconds:Infinity};g.enterCinderControl(g.player);
+ const g=fixture();g.waveScheduler={update:()=>[],nextBatchSeconds:Infinity};g.enterCinderControl(g.player,g.player,1);
  const start={...g.player.pos};g.setInput({move:{x:1,y:0},aim:{x:1,y:0},pointerWorld:{x:0,y:0},attack:false});
- g.paused=true;g.update(.04);g.paused=false;assert.equal(g.cinderControls.get(g.player)[0].elapsedMs,0);
- for(let i=0;i<25;i++)g.update(.04);
- assert.equal(g.cinderControls.get(g.player)[0].elapsedMs,1000);assert.equal(g.isStunned(g.player),true);assert.deepEqual(g.player.pos,start);
+ g.paused=true;assert.equal(g.updateNativeLogic(66),false);g.paused=false;assert.equal(g.cinderControls.get(g.player).inspect().effects[0].currentMs,1);
+ g.updateNativeLogic(999);g.updateNativeActors(999);
+ assert.equal(g.cinderControls.get(g.player).inspect().effects[0].currentMs,1000);assert.equal(g.isStunned(g.player),true);assert.deepEqual(g.player.pos,start);
  assert.ok(g.renderState().player.stun>0);assert.equal(g.castSkillFor(g.player,0,{x:1200,y:800}),false);
- g.update(.001);assert.equal(g.isStunned(g.player),false);assert.notDeepEqual(g.player.pos,start);
+ g.updateNativeLogic(1);g.updateNativeActors(1);assert.equal(g.isStunned(g.player),false);assert.notDeepEqual(g.player.pos,start);
  assert.equal(g.castSkillFor(g.player,0,{x:1200,y:800}),true);
 });
-test('one initial-control contribution can leave without clearing another control or a later fresh action',()=>{
- const g=fixture(),u=g.player;g.enterCinderControl(u);g.advanceCinderControls(u,250);g.enterCinderControl(u);
- g.advanceCinderControls(u,751);assert.equal(g.cinderControls.get(u).length,1);assert.equal(g.isStunned(u),true);
- u.stun=2;g.advanceCinderControls(u,250);assert.equal(g.cinderControls.has(u),false);assert.equal(g.isStunned(u),true);assert.equal(u.stun,2);
+test('same-ID replacement drains only its old contribution and does not clear unrelated control',()=>{
+ const g=fixture(),u=g.player;g.enterCinderControl(u,u,250);g.enterCinderControl(u,u,66);
+ assert.equal(g.cinderControls.get(u).inspect().contributions,2);g.flushAngelaActionStops('post');
+ assert.equal(g.cinderControls.get(u).inspect().contributions,1);assert.equal(g.isStunned(u),true);
+ u.stun=2;g.cinderControls.get(u).advance(935);assert.equal(g.isStunned(u),true);g.flushAngelaActionStops('post');
+ assert.equal(g.cinderControls.get(u).blocksAbilities(),false);assert.equal(g.isStunned(u),true);assert.equal(u.stun,2);
  u.stun=0;assert.equal(g.isStunned(u),false);
 });
 test('current practice immunity rejects the initial control without adding a contribution',()=>{
- const g=fixture();g.player.immune=1;g.enterCinderControl(g.player);assert.equal(g.isStunned(g.player),false);assert.equal(g.cinderControls.has(g.player),false);
+ const g=fixture();g.player.immune=1;g.enterCinderControl(g.player,g.player,66);assert.equal(g.isStunned(g.player),false);assert.equal(g.cinderControls.has(g.player),false);
 });
