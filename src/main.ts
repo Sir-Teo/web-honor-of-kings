@@ -126,7 +126,7 @@ async function startMatch(heroId: HeroId) {
     return;
   }
   if (generation !== matchGeneration) return;
-  const {Game,getEquipment,mountNativeEquipmentShop,layoutNativeHud,mountNativeJoystick,PracticeKillQueue,mountNativeKillBanner,browserAngelaS1ActiveTouchAxes,BrowserNativeFrameClock,mountSkillControls} = runtime;
+  const {Game,getEquipment,mountNativeEquipmentShop,layoutNativeHud,mountNativeJoystick,PracticeKillQueue,mountNativeKillBanner,browserAngelaS1ActiveTouchAxes,BrowserNativeFrameClock,BrowserPresentationGate,mountSkillControls} = runtime;
   app.innerHTML = gameTemplate(heroId);
   game = new Game(heroId);
   const jungleTemplateKeys=game.nativeJungleTemplateKeys;
@@ -134,6 +134,7 @@ async function startMatch(heroId: HeroId) {
   const ctx = canvas.getContext('2d')!;
   let battlefieldLoading = true;
   let battlefieldFailed = false;
+  const presentationGate = new BrowserPresentationGate();
   const loading = document.createElement('div'); loading.className = 'battlefield-loading';
   const loadingPanel = document.createElement('div'), loadingLabel = document.createElement('p');
   loadingLabel.setAttribute('role', 'status'); loadingLabel.textContent = 'Loading battlefield…';
@@ -149,11 +150,14 @@ async function startMatch(heroId: HeroId) {
     nativeCodeReady=true;
     const battlefield = new NativeBattlefield(); nativeBattlefield = battlefield;
     canvas.before(battlefield.canvas); battlefield.resize(canvas.clientWidth, canvas.clientHeight);
+    presentationGate.invalidate();
+    battlefield.canvas.addEventListener('webglcontextrestored', () => presentationGate.invalidate(), {signal});
     await battlefield.load(() => { if (generation === matchGeneration) loadingLabel.textContent = 'Loading battlefield…'; });
     if (generation !== matchGeneration) return;
     await battlefield.loadJungleTemplates(jungleTemplateKeys,() => { if (generation === matchGeneration) loadingLabel.textContent = 'Loading jungle camps…'; });
     if (generation !== matchGeneration) return;
     battlefieldLoading = false; loading.remove();orientationGuard.hidden=false;
+    presentationGate.invalidate();
   }).catch((error: unknown) => {
     if (generation !== matchGeneration) return;
     console.error('Native battlefield could not load', error);
@@ -194,6 +198,7 @@ async function startMatch(heroId: HeroId) {
     nativeBattlefield?.resize(canvas.clientWidth, canvas.clientHeight);
     layoutNativeHud(canvas.parentElement!, canvas.clientWidth, canvas.clientHeight);
     killBanner.resize(canvas.clientWidth, canvas.clientHeight);
+    presentationGate.invalidate();
   };
   resize(); window.addEventListener('resize', resize, { signal });
 
@@ -341,17 +346,21 @@ async function startMatch(heroId: HeroId) {
       if(event.kind==='logic')game.updateNativeLogic(event.delta!);
       else if(event.kind==='micro')game.updateNativeActors(event.delta!);
     }
-    const renderState=diagnosticsEnabled?game.renderState():game.sceneState();
-    if (nativeBattlefield) nativeBattlefield.render(ctx, renderState,running?uiDelta:0);
-    else game.render(ctx, canvas.clientWidth, canvas.clientHeight);
-    if (now - lastMinimapUpdate >= 1000 / 8) {
-      lastMinimapUpdate = now;
-      if ('jungle' in renderState) {
-        canvas.dataset.jungleCamps=JSON.stringify(renderState.jungle);
-        canvas.dataset.jungleActors=JSON.stringify(renderState.units.filter(u=>u.nativeJungleSpawnId).map(u=>({id:u.id,key:u.nativeJungleKey,spawnId:u.nativeJungleSpawnId,pos:u.pos,elevation:u.nativeElevation,hp:u.hp,maxHp:u.maxHp})));
+    // Consume after the clock flushes any pending Actor phase on pause. Keep
+    // one final image, including cleared aim guides and the latest minimap.
+    if (presentationGate.consume(running)) {
+      const renderState=diagnosticsEnabled?game.renderState():game.sceneState();
+      if (nativeBattlefield) nativeBattlefield.render(ctx, renderState,running?uiDelta:0);
+      else game.render(ctx, canvas.clientWidth, canvas.clientHeight);
+      if (!running || now - lastMinimapUpdate >= 1000 / 8) {
+        lastMinimapUpdate = now;
+        if ('jungle' in renderState) {
+          canvas.dataset.jungleCamps=JSON.stringify(renderState.jungle);
+          canvas.dataset.jungleActors=JSON.stringify(renderState.units.filter(u=>u.nativeJungleSpawnId).map(u=>({id:u.id,key:u.nativeJungleKey,spawnId:u.nativeJungleSpawnId,pos:u.pos,elevation:u.nativeElevation,hp:u.hp,maxHp:u.maxHp})));
+        }
+        if (nativeBattlefield) nativeBattlefield.renderMinimap(minimapCtx, minimap.width, minimap.height, renderState);
+        else game.renderMinimap(minimapCtx, minimap.width, minimap.height);
       }
-      if (nativeBattlefield) nativeBattlefield.renderMinimap(minimapCtx, minimap.width, minimap.height, renderState);
-      else game.renderMinimap(minimapCtx, minimap.width, minimap.height);
     }
     killQueue.enqueue(game.drainHeroKillEvents());
     // Browser pause freezes presentation. Native UnityCache.Time time-scale and
