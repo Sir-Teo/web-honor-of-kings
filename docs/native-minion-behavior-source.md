@@ -10,6 +10,8 @@ The subsequent [target-consumer source checkpoint](native-minion-targets-source.
 
 The [route-distance checkpoint](native-minion-route-distance.md) then executes the original pursuit distance consumer with its waypoint side effects and adds the matching arithmetic helper. XZ chooses the projection fraction, XYZ contributes to the floor distance, and the authored10000 comparison uses that integer result. Full BT visitation remains separate.
 
+The [decision-clock checkpoint](native-minion-bt-clock.md) composes the original lane update, completed BaseAgent step, CanUpdateCurFrame and post commit. It joinsD8/E4/105 ordering under declared visits and distinguishes the lane branch's configured outer period20 from the inner node gate. Complete node visitation and persistent Game targeting remain unfinished.
+
 | Selected family | Units | Program key | Nodes |
 | --- | ---: | --- | ---: |
 | Normal |23|`a10b779693106ed2`|160|

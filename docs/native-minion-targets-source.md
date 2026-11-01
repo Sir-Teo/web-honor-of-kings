@@ -22,6 +22,8 @@ Spatial enumeration remains a prepared ordered producer. The original query supp
 
 The normal XML increments `p_chooseTargetCount` after `CanUpdateCurFrame(3)` admits a visit with a positive target ID. It checks greater than5 before calling replacement and resetting the counter. Neither six rendered frames nor a fixed seconds timer follows from that declaration: source field population/reset, parallel/selector-loop visitation and resumptions remain separate.
 
+The subsequent [decision-clock checkpoint](native-minion-bt-clock.md) joinsD8's completed-BaseAgent-step increment and the later105/E4 commit. Prepared gate3 visits admit on steps4/8/12, and repeated checks in the same step share that clock. The configured outer period20 and actual node visitation remain distinct inputs.
+
 The same tree retains route-distance abandonment above10000 and pursuit-count conditions30/16. Keeping a target without those transitions could introduce indefinite chasing. The subsequent [route-distance checkpoint](native-minion-route-distance.md) executes the distance calculation and its prior waypoint advancement together; BT visitation/resumptions still need their own join. The next integration must preserve accepted attack Actions and distinguish the retained bot target from the victim owned by an already accepted root/projectile. The eight siege keys retain their separate unresolved selector scope.
 
 ## Reproduction and verification

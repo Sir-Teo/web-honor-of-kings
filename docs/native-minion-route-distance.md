@@ -22,7 +22,7 @@ The fraction helper reads singleton0x4bf8158+8 before replacing that denominator
 
 The XML's `Greater10000` compares the integer floor result. Exactly10000 survives. Even a Euclidean distance slightly greater than10000 can floor to10000: perpendicular components `(10000,141)` produce10000, while `(10000,142)` produce10001. Replacing this with squared distance greater than100000000 would abandon some targets too early.
 
-The [target-consumer checkpoint](native-minion-targets-source.md) separately proves normal target admission, category replacement and current-ID fallback. Persistent target state still needs the authored route/pursuit transitions and the actual BT visit/resumption rules. A source follow-up identifies0x2d1cf30 as the conditional105 reset/E4 commit consumer; its caller and D8 population remain unjoined. These static observations do not establish an every-third-rendered-frame timer.
+The [target-consumer checkpoint](native-minion-targets-source.md) separately proves normal target admission, category replacement and current-ID fallback. The subsequent [decision-clock checkpoint](native-minion-bt-clock.md) joinsD8's completed-step increment and the later0x2d1cf30 conditional105 reset/E4 commit. Persistent target state still needs the authored route/pursuit transitions and actual BT visit/resumption rules. The outer configured period and node visitation do not become an every-third-rendered-frame timer.
 
 ## Evidence and development checks
 
