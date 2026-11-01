@@ -83,6 +83,7 @@ import { NATIVE_BEAM_TIMING } from './native-beam-timing';
 import { NATIVE_TOWER_PROFILES, NATIVE_BASE_PROFILES } from './native-structure-profile';
 import {configuredMinionAttack,minionAttackProfile,createBrowserMinionAttack,advanceBrowserMinionAttack,advanceBrowserMinionReplacement,createBrowserMinionFlight,advanceBrowserMinionFlight,type BrowserMinionAttack,type BrowserMinionFlight,type MinionProjectileProfile} from './browser-minion-attack';
 import {NATIVE_NORMAL_MINION_SIGHT_RANGES} from './native-minion-sight-runtime-profile';
+import {NATIVE_MINION_STRUCTURE_ATTACK_ROUTES} from './native-minion-line-runtime-profile';
 import {BrowserStructureProtection} from './browser-structure-protection';
 import { NATIVE_WAVE_PROFILE, NATIVE_WAVE_UNITS } from './native-wave-profile';
 import { NativeWaveScheduler, type NativeWaveSpawnRequest } from './native-wave-scheduler';
@@ -270,7 +271,7 @@ interface Unit {
   forbidMove: number; silence: number; stun: number; immune: number; channel: number; charge: number; volley: number;
   attackStacks: number; stackTime: number;
   animationSequence: number; animationName: string; basicAnimation?:BrowserBasicAnimation;
-  nativeTemplate?: string; nativeUnitKey?: string; nativeJungleKey?: NativeConfiguredJungleKey; nativeJungleSpawnId?:string; nativeJungleCampId?:string; nativeJungleAggressorId?:number; nativeConfigId?: number; nativeStructureId?: string; nativeElevation?: number; nativeDeathSeconds: number; corpseRemaining: number;
+  nativeTemplate?: string; nativeUnitKey?: string; nativeAttackRouteId?:number; nativeJungleKey?: NativeConfiguredJungleKey; nativeJungleSpawnId?:string; nativeJungleCampId?:string; nativeJungleAggressorId?:number; nativeConfigId?: number; nativeStructureId?: string; nativeElevation?: number; nativeDeathSeconds: number; corpseRemaining: number;
   burns: Record<number, NativeAngelaMark>;
   auxiliaryBurns: Record<number, NativeAngelaMark>;
 }
@@ -1297,6 +1298,12 @@ export class Game {
     const origin=this.movementRawPosition(unit.pos);let best=sightRaw*sightRaw,nearest:Unit|undefined;
     for(const target of this.units){
       if(!this.isEnemyOf(unit,target)||target.team==='neutral'||this.structureProtected(target))continue;
+      if(unit.nativeAttackRouteId&&(target.kind==='tower'||target.kind==='base')&&target.nativeConfigId!==undefined){
+        const route=NATIVE_MINION_STRUCTURE_ATTACK_ROUTES[target.nativeConfigId];
+        // Primary normal-tree filter: only nonzero source/organ routes must
+        // match. Outer/middle towers and crystals have unrestricted route0.
+        if(route!==undefined&&route!==0&&route!==unit.nativeAttackRouteId)continue;
+      }
       const candidate=this.movementRawPosition(target.pos),dx=candidate.x-origin.x,dz=candidate.z-origin.z;
       // Bounded battlefield integers keep these squared distances exact in
       // Number. Native nearest selection is strict: radius and ties excluded.
@@ -3150,7 +3157,7 @@ export class Game {
       name: native.localizedName ?? 'Minion', nativeUnitKey: request.unitKey, nativeTemplate: native.templateId, nativeConfigId: native.cfgId, nativeDeathSeconds: native.deathClipSeconds,
       hp: stats.maxHp, maxHp: stats.maxHp, attack: stats.attack, armor: stats.armor, magicArmor: stats.magicArmor,
       radius: ranged ? 15 : 18, speed: stats.speedRaw, range: ranged ? 240 : 55,
-      attackTimer:0, ranged, lane, pathIndex: 0, routePoints: profile.routePoints.map(sourceToSimulation),
+      attackTimer:0, ranged, lane, nativeAttackRouteId:profile.routeId, pathIndex: 0, routePoints: profile.routePoints.map(sourceToSimulation),
     });
   }
 
@@ -3220,7 +3227,7 @@ export class Game {
     const sight=unit.kind==='minion'&&unit.nativeUnitKey!==undefined&&Object.hasOwn(NATIVE_NORMAL_MINION_SIGHT_RANGES,unit.nativeUnitKey)?
       NATIVE_NORMAL_MINION_SIGHT_RANGES[unit.nativeUnitKey as keyof typeof NATIVE_NORMAL_MINION_SIGHT_RANGES]:undefined;
     // Prepared source-row sight input for normal lane actors. Current native
-    // sight installation/modifiers, line priority and BT retention stay open.
+    // sight installation/modifiers, replacement priority and BT retention stay open.
     const nearby=sight===undefined?this.nearestEnemy(unit,unit.kind==='hero'?430:unit.range+65,enemy=>enemy.team!=='neutral'):
       this.nearestNormalMinionEnemy(unit,sight);
     const lowHealth = unit.kind === 'hero' && unit.hp < unit.maxHp * 0.22;

@@ -45,19 +45,19 @@ test('shipping JavaScript graph excludes full evidence profiles and retains the 
   const r=await build({entryPoints:['src/main.ts'],bundle:true,write:false,splitting:true,format:'esm',outdir:'/tmp/hok-graph-check',metafile:true,external:['*.css'],define:{'import.meta.env.BASE_URL':'"/"'}});
   const inputs=Object.keys(r.metafile.inputs);
   for(const name of ['native-equipment-profile','native-monster-overhead-profile'])assert.ok(!inputs.includes(`src/${name}.ts`),name);
-  for(const name of ['native-equipment-runtime-profile','native-monster-overhead-runtime-profile','native-minion-sight-runtime-profile'])assert.ok(inputs.includes(`src/${name}.ts`),name);
+  for(const name of ['native-equipment-runtime-profile','native-monster-overhead-runtime-profile','native-minion-sight-runtime-profile','native-minion-line-runtime-profile'])assert.ok(inputs.includes(`src/${name}.ts`),name);
 });
 test('preparation detects stale projections and reuses identical files without reload-triggering writes',async()=>{
   const outputRoot=await mkdtemp(join(tmpdir(),'hok-runtime-profiles-'));
   try{
     await mkdir(join(outputRoot,'src'));
-    assert.equal((await prepareRuntimeProfiles({outputRoot})).written,4);
+    assert.equal((await prepareRuntimeProfiles({outputRoot})).written,5);
     const path=join(outputRoot,'src/native-equipment-runtime-profile.ts'),before=await stat(path);
     assert.equal((await prepareRuntimeProfiles({outputRoot})).written,0);assert.equal((await stat(path)).mtimeMs,before.mtimeMs);
     await prepareRuntimeProfiles({outputRoot,check:true});await writeFile(path,'stale');
     await assert.rejects(prepareRuntimeProfiles({outputRoot,check:true}),/Stale runtime projection/);
     assert.equal(await readFile(path,'utf8'),'stale');assert.equal((await prepareRuntimeProfiles({outputRoot})).written,1);
-    for(const name of ['native-equipment-runtime-profile.ts','native-monster-overhead-runtime-profile.ts','native-minion-attack-profile.ts','native-minion-sight-runtime-profile.ts'])
+    for(const name of ['native-equipment-runtime-profile.ts','native-monster-overhead-runtime-profile.ts','native-minion-attack-profile.ts','native-minion-sight-runtime-profile.ts','native-minion-line-runtime-profile.ts'])
       assert.equal(await readFile(join(outputRoot,'src',name),'utf8'),await readFile('src/'+name,'utf8'));
   }finally{await rm(outputRoot,{recursive:true,force:true});}
 });

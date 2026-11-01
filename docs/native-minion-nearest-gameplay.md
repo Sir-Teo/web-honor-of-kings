@@ -2,6 +2,8 @@
 
 The 23 normal lane-unit keys now select the nearest eligible enemy by raw XZ center distance. They use their configured source sight radius as an explicit browser input: 12 keys use7000 raw units and11 use8500. A candidate exactly on the sight boundary is excluded; equal-distance candidates retain their existing unit order. Display-axis scaling and a target's proxy radius no longer change this selection. Selected actors then pass through the existing approach, attack-root and deferred damage paths.
 
+The later [primary attack-route integration](native-minion-line-gameplay.md) adds the recovered structure-route filter for ordinary world-spawned minions. This nearest-kernel checkpoint and its recorded comparisons predate that addition; effective sight, broadphase and complete BT behavior remain separate.
+
 `Game.nearestNormalMinionEnemy` performs one bounded scan with squared integer distances. Normal dev/build preparation projects the23 assignments into a small TypeScript module and reuses identical output without writes. Runtime JavaScript does not import the full source ledger. This is a gameplay correction; no CPU or physical-phone speed improvement is claimed.
 
 ## Source and prepared inputs

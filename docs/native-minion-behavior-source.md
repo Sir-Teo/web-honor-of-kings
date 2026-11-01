@@ -2,6 +2,8 @@
 
 All31 selected lane-unit ActorInfo resources now resolve to two byte-complete authored behaviac programs. This closes the resource-to-tree join needed for the next lane-AI integration; Target acquisition remains provisional; the later [actor-target approach integration](native-minion-approach-gameplay.md) closes the selected slot/context and movement-threshold join.
 
+Subsequent checkpoints connect [normal nearest ranking](native-minion-nearest-gameplay.md) and the primary selector's [structure attack-route filter](native-minion-line-gameplay.md). Numeric siege priority2 is now source-bound; its initialized category dispatch remains unresolved. The source-map findings and validation below retain their original checkpoint scope.
+
 | Selected family | Units | Program key | Nodes |
 | --- | ---: | --- | ---: |
 | Normal |23|`a10b779693106ed2`|160|
