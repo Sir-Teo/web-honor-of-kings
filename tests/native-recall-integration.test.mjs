@@ -1,3 +1,4 @@
+import {assertSourceBinding} from './helpers/source-history.mjs';
 import {ANGELA_AUXILIARY_STAGE} from './helpers/angela-auxiliary-stage.mjs';
 import {ANGELA_MOVEMENT_STAGE} from './helpers/angela-movement-stage.mjs';
 import {ANGELA_BEAM_STAGE} from './helpers/angela-beam-stage.mjs';
@@ -12,7 +13,7 @@ import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {spawnSync} from 'node:child_process';
 import {RECALL_STAGE as stage} from './helpers/recall-stage.mjs';
-import {assertImplementationSupersessions} from './helpers/integration-chain.mjs';
+import {assertImplementationSupersessions} from './helpers/integration-history.mjs';
 import {FLASH_STAGE} from './helpers/flash-stage.mjs';
 import {withHistoricalGame} from './helpers/historical-source-tree.mjs';
 import {join} from 'node:path';
@@ -25,7 +26,7 @@ test('Recall authenticates source proofs, exact Game/main predecessors and histo
  assert.equal(sha(bytes),stage.proofSha256);
  for(const r of [...p.dependencies,...p.implementation,p.generator,...p.historicalSourceSnapshots]){
   if(r.path==='src/game.ts')await assertImplementationSupersessions({proofPath:stage.proofPath,proofSha256:stage.proofSha256,collection:'implementation',row:r,stages:[FLASH_STAGE,SKILL_CDR_STAGE,HERO_COOLDOWN_STAGE,ANGELA_R_STAGE,ANGELA_SELF_EFFECT_STAGE,ANGELA_BEAM_STAGE,ANGELA_MOVEMENT_STAGE,ANGELA_AUXILIARY_STAGE]});
-  else assert.equal(sha(await readFile(r.path)),r.sha256,r.path);
+  else await assertSourceBinding(r);
  }
  assert.deepEqual(p.supersessions.map(c=>c.path),['src/game.ts','src/main.ts']);
  for(const c of p.supersessions){

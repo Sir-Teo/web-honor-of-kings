@@ -1,3 +1,4 @@
+import {assertSourceBinding} from './helpers/source-history.mjs';
 import {ANGELA_AUXILIARY_STAGE} from './helpers/angela-auxiliary-stage.mjs';
 import {ANGELA_MOVEMENT_STAGE} from './helpers/angela-movement-stage.mjs';
 import {ANGELA_BEAM_STAGE} from './helpers/angela-beam-stage.mjs';
@@ -9,7 +10,7 @@ import {FLASH_STAGE} from './helpers/flash-stage.mjs';
 import {RECALL_STAGE} from './helpers/recall-stage.mjs';
 import {RECOVERY_STAGE} from './helpers/recovery-stage.mjs';
 import test from'node:test';import assert from'node:assert/strict';import{readFile}from'node:fs/promises';import{createHash}from'node:crypto';
-import{assertImplementationSupersessions}from'./helpers/integration-chain.mjs';
+import{assertImplementationSupersessions}from'./helpers/integration-history.mjs';
 const attackStages=[{proofPath:'public/reference/native-jungle-combat/jungle-attack-integration.json',proofSha256:'cd05b5f4a55fef165cfa6919ef9011e5ee2f09a69e41ef837a9139f7eaaa1a6d'}];
 const path='public/reference/native-entities/jungle-source-camp-integration.json',raw=await readFile(path),p=JSON.parse(raw),sha=b=>createHash('sha256').update(b).digest('hex');
 const SEALED_SHA='ade74d16fd2ce98659d00afebc27fb96b7a89b372f2b9c6bb6de079a6a154237';
@@ -19,11 +20,11 @@ const rewardStages=[{proofPath:'public/reference/native-entities/creep-reward-in
 test('source-camp integration authenticates frozen inputs, generator and all implementation terminals',async()=>{
  assert.equal(sha(raw),SEALED_SHA);assert.equal(p.dependencies.length,6);
  for(const d of p.dependencies)assert.equal(sha(await readFile(d.path)),d.sha256,d.name);
- for(const row of p.basicMetricsDependenciesUnchanged)assert.equal(sha(await readFile(row.path)),row.sha256);
+ for(const row of p.basicMetricsDependenciesUnchanged)await assertSourceBinding(row);
  const metrics=JSON.parse(await readFile(p.dependencies.find(d=>d.name==='basicMetrics').path));assert.equal(metrics.admission.nativeRepeatCadence,false);assert.equal(metrics.admission.fullAiParity,false);assert.equal(p.basicMetricsProfileBinding.sha256,'1dac2c07334d69514f6025f68e2da54b49e51e2eb28a84b2cb649d98b8cf0e88');
- for(const row of p.implementation){if(row.path==='src/game.ts'||row.path==='src/main.ts')await assertImplementationSupersessions({proofPath:path,proofSha256:SEALED_SHA,collection:'implementation',row,stages:row.path==='src/game.ts'?rewardStages:[RECALL_STAGE]});else assert.equal(sha(await readFile(row.path)),row.sha256,row.role);}
+ for(const row of p.implementation){if(row.path==='src/game.ts'||row.path==='src/main.ts')await assertImplementationSupersessions({proofPath:path,proofSha256:SEALED_SHA,collection:'implementation',row,stages:row.path==='src/game.ts'?rewardStages:[RECALL_STAGE]});else await assertSourceBinding(row);}
  assert.equal(sha(await readFile(p.generator.path)),p.generator.sha256);
- const camp=JSON.parse(await readFile(p.integration.sourceProof.path));assert.deepEqual(p.campSourceImplementationUnchanged,camp.implementation);assert.deepEqual(p.campSourceDependenciesUnchanged,camp.dependencies);for(const row of [...p.campSourceImplementationUnchanged,...p.campSourceDependenciesUnchanged])assert.equal(sha(await readFile(row.path)),row.sha256);assert.equal(camp.admission.nativeInitialCampSetEstablished,false);assert.equal(camp.admission.nativeBirthSchedulingEstablished,false);
+ const camp=JSON.parse(await readFile(p.integration.sourceProof.path));assert.deepEqual(p.campSourceImplementationUnchanged,camp.implementation);assert.deepEqual(p.campSourceDependenciesUnchanged,camp.dependencies);for(const row of [...p.campSourceImplementationUnchanged,...p.campSourceDependenciesUnchanged])await assertSourceBinding(row);assert.equal(camp.admission.nativeInitialCampSetEstablished,false);assert.equal(camp.admission.nativeBirthSchedulingEstablished,false);
  const roles=Object.fromEntries(p.implementation.map(row=>[row.role,row]));assert.equal(roles.game.path,'src/game.ts');assert.equal(roles.main.path,'src/main.ts');
  assert.deepEqual(p.integration.sourceProfile,p.dependencies.filter(d=>d.name==='campProfile').map(({path,sha256})=>({path,sha256}))[0]);
  assert.deepEqual(p.integration.sourceProof,p.dependencies.filter(d=>d.name==='campSource').map(({path,sha256})=>({path,sha256}))[0]);
@@ -39,7 +40,7 @@ test('Game alone supersedes both exact historical collections and main is a newl
 });
 test('prior battlefield chain and every other historical consumer and dependency remain intact',async()=>{
  assert.equal(p.preservedHistoricalBindings.length,29);
- for(const b of p.preservedHistoricalBindings){const raw=await readFile(b.proofPath);assert.equal(sha(raw),b.proofSha256);const historical=JSON.parse(raw)[b.collection].filter(row=>row.path===b.historical.path);assert.equal(historical.length,1);assert.deepEqual(historical[0],b.historical);if(b.terminal.path==='src/native-jungle.ts')await assertImplementationSupersessions({proofPath:b.proofPath,proofSha256:b.proofSha256,collection:b.collection,row:b.historical,stages:attackStages});else assert.equal(sha(await readFile(b.terminal.path)),b.terminal.sha256);
+ for(const b of p.preservedHistoricalBindings){const raw=await readFile(b.proofPath);assert.equal(sha(raw),b.proofSha256);const historical=JSON.parse(raw)[b.collection].filter(row=>row.path===b.historical.path);assert.equal(historical.length,1);assert.deepEqual(historical[0],b.historical);if(b.terminal.path==='src/native-jungle.ts')await assertImplementationSupersessions({proofPath:b.proofPath,proofSha256:b.proofSha256,collection:b.collection,row:b.historical,stages:attackStages});else await assertSourceBinding(b.terminal);
   if(b.historical.path!=='src/native-battlefield.ts'||b.proofPath!=='public/reference/native-entities/jungle-alternate-integration.json')assert.deepEqual(b.terminal,b.historical);
   else{const monster=JSON.parse(await readFile('public/reference/native-hud-overhead/monster-overhead-integration.json'));assert.equal(monster.supersessions.length,1);assert.deepEqual(b.terminal,monster.supersessions[0].current);assert.equal(monster.supersessions[0].historical.sha256,b.historical.sha256);}
  }

@@ -20,6 +20,7 @@ let animationFrame = 0;
 let matchEvents: AbortController | null = null;
 let matchGeneration = 0;
 let nativeBattlefield: NativeBattlefield | null = null;
+const diagnosticsEnabled = new URLSearchParams(location.search).has('diagnostics');
 
 function heroEmblem(heroId: HeroId) {
   const hero = getHero(heroId);
@@ -177,7 +178,7 @@ function startMatch(heroId: HeroId) {
     if (!game || overlay) return;
     const bounds = canvas.getBoundingClientRect();
     const point = { x: clientX - bounds.left, y: clientY - bounds.top };
-    input.pointerWorld = nativeBattlefield?.screenToWorld(point, game.renderState()) ?? game.screenToWorld(point, canvas.clientWidth, canvas.clientHeight);
+    input.pointerWorld = nativeBattlefield?.screenToWorld(point, game.sceneState()) ?? game.screenToWorld(point, canvas.clientWidth, canvas.clientHeight);
     pointerAimed = true;
   };
   canvas.addEventListener('pointermove', (event) => { if (event.pointerType === 'mouse') aimFromScreen(event.clientX, event.clientY); });
@@ -314,6 +315,7 @@ function startMatch(heroId: HeroId) {
   };
   const formatTime = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
+  let lastHudUpdate = -Infinity, lastMinimapUpdate = -Infinity;
   const loop = (now: number) => {
     if (!game) return;
     const uiDelta = Math.max(0, (now - lastTime) / 1000);
@@ -330,86 +332,94 @@ function startMatch(heroId: HeroId) {
       input.aim = direction;
     }
     game.setInput(input);
-    const running=!game.isPaused&&!game.snapshot().result&&!battlefieldLoading&&!(window.innerWidth<900&&window.innerHeight>window.innerWidth);
+    const running=!game.isPaused&&!game.matchResult&&!battlefieldLoading&&!(window.innerWidth<900&&window.innerHeight>window.innerWidth);
     game.observeRenderDelta(uiDelta);
     for(const event of nativeFrameClock.advance(now,running).events){
       if(event.kind==='logic')game.updateNativeLogic(event.delta!);
       else if(event.kind==='micro')game.updateNativeActors(event.delta!);
     }
-    const renderState=game.renderState();
+    const renderState=diagnosticsEnabled?game.renderState():game.sceneState();
     if (nativeBattlefield) nativeBattlefield.render(ctx, renderState,running?uiDelta:0);
     else game.render(ctx, canvas.clientWidth, canvas.clientHeight);
-    if (frame++ % 8 === 0) {
-      canvas.dataset.jungleCamps=JSON.stringify(renderState.jungle);
-      canvas.dataset.jungleActors=JSON.stringify(renderState.units.filter(u=>u.nativeJungleSpawnId).map(u=>({id:u.id,key:u.nativeJungleKey,spawnId:u.nativeJungleSpawnId,pos:u.pos,elevation:u.nativeElevation,hp:u.hp,maxHp:u.maxHp})));
+    if (now - lastMinimapUpdate >= 1000 / 8) {
+      lastMinimapUpdate = now;
+      if ('jungle' in renderState) {
+        canvas.dataset.jungleCamps=JSON.stringify(renderState.jungle);
+        canvas.dataset.jungleActors=JSON.stringify(renderState.units.filter(u=>u.nativeJungleSpawnId).map(u=>({id:u.id,key:u.nativeJungleKey,spawnId:u.nativeJungleSpawnId,pos:u.pos,elevation:u.nativeElevation,hp:u.hp,maxHp:u.maxHp})));
+      }
       if (nativeBattlefield) nativeBattlefield.renderMinimap(minimapCtx, minimap.width, minimap.height, renderState);
       else game.renderMinimap(minimapCtx, minimap.width, minimap.height);
     }
-    const state = game.snapshot();
     killQueue.enqueue(game.drainHeroKillEvents());
     // Browser pause freezes presentation. Native UnityCache.Time time-scale and
     // priority merging remain unobserved; this clock is independent of sim ms.
     if (!game.isPaused) killQueue.update(uiDelta);
-    if (killQueue.current && !state.result) {
+    if (killQueue.current && !game.matchResult) {
       killBanner.show(killQueue.current); killBanner.sampleTime(killQueue.animationSeconds);
     }
     else killBanner.hide();
-    ui('gold-count').textContent = String(state.gold);
-    const nextShopKey = `${state.gold}:${state.inventory.join('|')}:${state.result ?? ''}`;
-    if (overlay === 'shop' && shopStateKey !== nextShopKey) { shopStateKey = nextShopKey; equipmentShop.update({ gold: state.gold, inventory: state.inventory.map(Number) }); }
-    ui('tower-count').textContent = `♜ ${state.blueTowers} : ${state.redTowers}`;
-    ui('wave-time').textContent = `Wave in ${Math.ceil(state.nextWave)}s`;
-    ui('recall-progress').classList.toggle('hidden', state.recall <= 0);
-    ui('recall-fill').style.width = `${(1 - state.recall / state.recallDuration) * 100}%`;
-    ui<HTMLButtonElement>('recovery-button').disabled = state.recoveryCooldown > 0 || !state.playerAlive;
-    ui<HTMLButtonElement>('flash-button').disabled = state.flashCooldown > 0 || !state.playerAlive;
-    ui('flash-timer').textContent = state.flashCooldown > 0 ? `${Math.ceil(state.flashCooldown)}` : '';
-    ui('recovery-timer').textContent = state.recoveryCooldown > 0 ? `${Math.ceil(state.recoveryCooldown)}` : '';
-    if (inventoryKey !== state.inventory.join('|')) {
-      inventoryKey = state.inventory.join('|');
-      ui('inventory').replaceChildren(...Array.from({ length: 6 }, (_, index) => {
-        const item = getEquipment(state.inventory.filter(id => getEquipment(id)?.slot === 'common')[index]);
-        const slot = document.createElement('span'); slot.className = `inventory-slot ${item ? 'filled' : ''}`; slot.title = item ? `${item.name}: ${item.description}` : 'Empty equipment slot';
-        if (item) { const image = document.createElement('img'); image.src = item.icon; image.alt = ''; slot.append(image); } else slot.textContent = '·'; return slot;
-      }));
-    }
-    if (frame % 8 === 0) {
-      ui('team-portraits').innerHTML = state.scores.filter((score) => score.team === 'blue' && !score.player).map((score) => `<span class="${score.alive ? '' : 'is-dead'}" title="${score.name}">${heroEmblem(score.heroId)}</span>`).join('');
-      if (overlay === 'scores') ui('scoreboard').innerHTML = (['blue', 'red'] as const).map((team) => `<div class="score-team ${team}"><h3>${team === 'blue' ? 'BLUE' : 'RED'}<span>LVL &nbsp; K / D &nbsp; GOLD</span></h3>${state.scores.filter((score) => score.team === team).map((score) => `<div class="score-row ${score.player ? 'is-player' : ''} ${score.alive ? '' : 'is-dead'}"><span>${heroEmblem(score.heroId)}</span><b>${score.name}${score.player ? ' · YOU' : ''}</b><small>${score.level}</small><strong>${score.kills} / ${score.deaths}</strong><em>${score.gold}</em></div>`).join('')}</div>`).join('');
-    }
-    document.querySelector('#blue-score')!.textContent = String(state.blueKills);
-    document.querySelector('#red-score')!.textContent = String(state.redKills);
-    document.querySelector('#match-time')!.textContent = formatTime(state.time);
-    document.querySelector('#player-level')!.textContent = String(state.playerLevel);
-    document.querySelector('#fps')!.textContent = `${Math.round(state.fps)} FPS`;
-    updateBar('health', state.playerHealth, state.playerMaxHealth, `${Math.ceil(state.playerHealth)} / ${state.playerMaxHealth}`);
-    updateBar('mana', state.playerMana, state.playerMaxMana, `${Math.floor(state.playerMana)} / ${state.playerMaxMana}`);
-    const xp = document.querySelector<HTMLElement>('#xp-fill')!; xp.style.width = `${Math.min(100, state.playerXp / state.playerXpNext * 100)}%`;
-    state.cooldowns.forEach((cooldown, index) => {
-      const overlay = document.querySelector(`#cooldown-${index}`)!;
-      overlay.textContent = cooldown > 0.05 ? String(Math.ceil(cooldown)) : '';
-      overlay.parentElement?.classList.toggle('cooling', cooldown > 0.05);
-      const rank = state.skillRanks[index];
-      overlay.parentElement?.classList.toggle('locked', !rank);
-      if (!rank) overlay.textContent = index === 2 && state.playerLevel < 4 ? 'LV 4' : 'LOCKED';
-      ui(`rank-${index}`).textContent = rank ? '•'.repeat(rank) : '';
-      app.querySelector(`[data-upgrade="${index}"]`)?.classList.toggle('hidden', !game!.canUpgradeSkill(index));
-    });
-    const announcement = game.getAnnouncement();
-    const announcementElement = document.querySelector<HTMLElement>('#announcement')!;
-    announcementElement.classList.toggle('visible', announcement.life > 0 && !state.result && !killQueue.current);
-    announcementElement.querySelector('b')!.textContent = announcement.text;
-    announcementElement.querySelector('span')!.textContent = announcement.subtext;
-    document.querySelector('#death-overlay')?.classList.toggle('hidden', state.playerAlive);
-    if (!state.playerAlive) document.querySelector('#respawn-time')!.textContent = String(Math.ceil(state.respawn));
-    if (state.result && !resultShown) {
-      resultShown = true; closeOverlay();
-      document.querySelector('#result-title')!.textContent = state.result === 'blue' ? 'VICTORY' : 'DEFEAT';
-      document.querySelector('#result-copy')!.textContent = state.result === 'blue' ? 'The Red Crystal has been destroyed. Victory.' : 'The Blue Crystal has been destroyed. Defeat.';
-      document.querySelector('#result-kills')!.textContent = String(state.blueKills);
-      document.querySelector('#result-time')!.textContent = formatTime(state.time);
-      document.querySelector('#result-level')!.textContent = String(state.playerLevel);
-      setTimeout(() => { if (generation === matchGeneration) document.querySelector('#result-modal')?.classList.remove('hidden'); }, 900);
+    // Touch input, simulation and animation remain frame driven. HUD text and
+    // bars need only ten updates per second, independent of display refresh rate.
+    if (now - lastHudUpdate >= 100 || (game.matchResult && !resultShown)) {
+      lastHudUpdate = now;
+      const state = game.snapshot();
+      ui('gold-count').textContent = String(state.gold);
+      const nextShopKey = `${state.gold}:${state.inventory.join('|')}:${state.result ?? ''}`;
+      if (overlay === 'shop' && shopStateKey !== nextShopKey) { shopStateKey = nextShopKey; equipmentShop.update({ gold: state.gold, inventory: state.inventory.map(Number) }); }
+      ui('tower-count').textContent = `♜ ${state.blueTowers} : ${state.redTowers}`;
+      ui('wave-time').textContent = `Wave in ${Math.ceil(state.nextWave)}s`;
+      ui('recall-progress').classList.toggle('hidden', state.recall <= 0);
+      ui('recall-fill').style.width = `${(1 - state.recall / state.recallDuration) * 100}%`;
+      ui<HTMLButtonElement>('recovery-button').disabled = state.recoveryCooldown > 0 || !state.playerAlive;
+      ui<HTMLButtonElement>('flash-button').disabled = state.flashCooldown > 0 || !state.playerAlive;
+      ui('flash-timer').textContent = state.flashCooldown > 0 ? `${Math.ceil(state.flashCooldown)}` : '';
+      ui('recovery-timer').textContent = state.recoveryCooldown > 0 ? `${Math.ceil(state.recoveryCooldown)}` : '';
+      if (inventoryKey !== state.inventory.join('|')) {
+        inventoryKey = state.inventory.join('|');
+        ui('inventory').replaceChildren(...Array.from({ length: 6 }, (_, index) => {
+          const item = getEquipment(state.inventory.filter(id => getEquipment(id)?.slot === 'common')[index]);
+          const slot = document.createElement('span'); slot.className = `inventory-slot ${item ? 'filled' : ''}`; slot.title = item ? `${item.name}: ${item.description}` : 'Empty equipment slot';
+          if (item) { const image = document.createElement('img'); image.src = item.icon; image.alt = ''; slot.append(image); } else slot.textContent = '·'; return slot;
+        }));
+      }
+      if (frame++ % 2 === 0) {
+        ui('team-portraits').innerHTML = state.scores.filter((score) => score.team === 'blue' && !score.player).map((score) => `<span class="${score.alive ? '' : 'is-dead'}" title="${score.name}">${heroEmblem(score.heroId)}</span>`).join('');
+        if (overlay === 'scores') ui('scoreboard').innerHTML = (['blue', 'red'] as const).map((team) => `<div class="score-team ${team}"><h3>${team === 'blue' ? 'BLUE' : 'RED'}<span>LVL &nbsp; K / D &nbsp; GOLD</span></h3>${state.scores.filter((score) => score.team === team).map((score) => `<div class="score-row ${score.player ? 'is-player' : ''} ${score.alive ? '' : 'is-dead'}"><span>${heroEmblem(score.heroId)}</span><b>${score.name}${score.player ? ' · YOU' : ''}</b><small>${score.level}</small><strong>${score.kills} / ${score.deaths}</strong><em>${score.gold}</em></div>`).join('')}</div>`).join('');
+      }
+      document.querySelector('#blue-score')!.textContent = String(state.blueKills);
+      document.querySelector('#red-score')!.textContent = String(state.redKills);
+      document.querySelector('#match-time')!.textContent = formatTime(state.time);
+      document.querySelector('#player-level')!.textContent = String(state.playerLevel);
+      document.querySelector('#fps')!.textContent = `${Math.round(state.fps)} FPS`;
+      updateBar('health', state.playerHealth, state.playerMaxHealth, `${Math.ceil(state.playerHealth)} / ${state.playerMaxHealth}`);
+      updateBar('mana', state.playerMana, state.playerMaxMana, `${Math.floor(state.playerMana)} / ${state.playerMaxMana}`);
+      const xp = document.querySelector<HTMLElement>('#xp-fill')!; xp.style.width = `${Math.min(100, state.playerXp / state.playerXpNext * 100)}%`;
+      state.cooldowns.forEach((cooldown, index) => {
+        const overlay = document.querySelector(`#cooldown-${index}`)!;
+        overlay.textContent = cooldown > 0.05 ? String(Math.ceil(cooldown)) : '';
+        overlay.parentElement?.classList.toggle('cooling', cooldown > 0.05);
+        const rank = state.skillRanks[index];
+        overlay.parentElement?.classList.toggle('locked', !rank);
+        if (!rank) overlay.textContent = index === 2 && state.playerLevel < 4 ? 'LV 4' : 'LOCKED';
+        ui(`rank-${index}`).textContent = rank ? '•'.repeat(rank) : '';
+        app.querySelector(`[data-upgrade="${index}"]`)?.classList.toggle('hidden', !game!.canUpgradeSkill(index));
+      });
+      const announcement = game.getAnnouncement();
+      const announcementElement = document.querySelector<HTMLElement>('#announcement')!;
+      announcementElement.classList.toggle('visible', announcement.life > 0 && !state.result && !killQueue.current);
+      announcementElement.querySelector('b')!.textContent = announcement.text;
+      announcementElement.querySelector('span')!.textContent = announcement.subtext;
+      document.querySelector('#death-overlay')?.classList.toggle('hidden', state.playerAlive);
+      if (!state.playerAlive) document.querySelector('#respawn-time')!.textContent = String(Math.ceil(state.respawn));
+      if (state.result && !resultShown) {
+        resultShown = true; closeOverlay();
+        document.querySelector('#result-title')!.textContent = state.result === 'blue' ? 'VICTORY' : 'DEFEAT';
+        document.querySelector('#result-copy')!.textContent = state.result === 'blue' ? 'The Red Crystal has been destroyed. Victory.' : 'The Blue Crystal has been destroyed. Defeat.';
+        document.querySelector('#result-kills')!.textContent = String(state.blueKills);
+        document.querySelector('#result-time')!.textContent = formatTime(state.time);
+        document.querySelector('#result-level')!.textContent = String(state.playerLevel);
+        setTimeout(() => { if (generation === matchGeneration) document.querySelector('#result-modal')?.classList.remove('hidden'); }, 900);
+      }
     }
     animationFrame = requestAnimationFrame(loop);
   };

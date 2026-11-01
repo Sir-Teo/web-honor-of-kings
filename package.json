@@ -8,7 +8,11 @@
     "build": "tsc --noEmit && vite build",
     "build:pages": "tsc --noEmit && vite build --mode pages --outDir dist-pages",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --import ./scripts/reference-fixtures.mjs --test --test-concurrency=4 tests/*.test.mjs"
+    "test": "node --import ./scripts/reference-fixtures.mjs --test --test-concurrency=4 tests/*.test.mjs",
+    "test:smoke": "node --test tests/browser-simulation-smoke.test.mjs",
+    "test:game": "node scripts/test-game.mjs",
+    "sim": "node scripts/simulate.mjs",
+    "perf": "node scripts/simulate.mjs --perf"
   },
   "devDependencies": {
     "@types/three": "^0.186.0",

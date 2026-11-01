@@ -759,6 +759,7 @@ export class Game {
   setInput(input: InputState) { this.input = input; }
   setPaused(paused: boolean) { this.paused = paused; }
   get isPaused() { return this.paused; }
+  get matchResult() { return this.result; }
   getAnnouncement() { return this.announcement; }
   /** Presentation events preserve multiple same-update kills; no native award
    * classification is inferred from provisional practice scores. */
@@ -3879,12 +3880,17 @@ export class Game {
 
   /** Read-only scene view for the native asset renderer. Simulation numbers
    * and legacy map coordinates remain calibration work, separate from art. */
-  renderState() {
+  sceneState() {
     const sun=this.houYiUltimatePresentation();
     return { units: this.units.map(unit=>this.presentationUnit(unit)) as readonly Readonly<Unit>[], projectiles: [...this.projectiles,...sun.projectiles,...this.jungleProjectilePresentation()] as readonly Readonly<Projectile>[],
       areas: [...this.areas,...sun.areas] as readonly Readonly<Area>[], floaters: this.floaters as readonly Readonly<Floater>[],
       camera: { ...this.camera }, player: this.presentationUnit(this.player), preview: this.skillPreview,
-      recall: this.recallRemaining, recallChannel:this.recallChannel.inspect(), world: WORLD, time: this.elapsed,
+      recall: this.recallRemaining, world: WORLD, time: this.elapsed };
+  }
+
+  /** Explicit inspection snapshot. Avoid collecting source histories in the render loop. */
+  renderState() {
+    return { ...this.sceneState(), recallChannel:this.recallChannel.inspect(),
       recovery:{...this.recovery.inspect(),...this.recoveryDiagnostics,selectedMapId:20011 as const,
         damageClearPolicy:'accepted-ordinary-hurt;packet13bfalse;valid-source-Unit;before-shield' as const},
       flash:{...this.flashAction.inspect(),...this.flashDiagnostics,skillId:BROWSER_FLASH_PROFILE.skillId,

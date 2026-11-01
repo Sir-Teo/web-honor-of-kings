@@ -1,4 +1,4 @@
-import {assertImplementationSupersessions} from './helpers/integration-chain.mjs';
+import {assertImplementationSupersessions} from './helpers/integration-history.mjs';
 const attackStages=[{proofPath:'public/reference/native-jungle-combat/jungle-attack-integration.json',proofSha256:'cd05b5f4a55fef165cfa6919ef9011e5ee2f09a69e41ef837a9139f7eaaa1a6d'}];
 import test from'node:test';import assert from'node:assert/strict';import{readFile}from'node:fs/promises';import{resolve,dirname}from'node:path';import{pathToFileURL}from'node:url';import{build}from'esbuild';import*as THREE from'three';
 const root=resolve('.'),base='public/assets/native/jungle',index=JSON.parse(await readFile(base+'/manifest.json','utf8'));

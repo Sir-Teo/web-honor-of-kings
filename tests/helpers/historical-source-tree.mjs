@@ -1,3 +1,4 @@
+import {historicalSource} from './source-history.mjs';
 import {mkdtemp,realpath,symlink,cp,mkdir,readdir,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -8,8 +9,9 @@ export async function withHistoricalGame(sourceBytes,run){
  try{
   for(const name of ['public','docs','tests','test-fixtures'])await symlink(join(process.cwd(),name),join(root,name));
   await cp('tools',join(root,'tools'),{recursive:true});await mkdir(join(root,'src'));
-  for(const name of await readdir('src'))if(name!=='game.ts')await symlink(join(process.cwd(),'src',name),join(root,'src',name));
+  for(const name of await readdir('src'))if(!['game.ts','main.ts','native-battlefield.ts'].includes(name))await symlink(join(process.cwd(),'src',name),join(root,'src',name));
   await writeFile(join(root,'src/game.ts'),sourceBytes);
+  for(const name of ['main','native-battlefield'])await writeFile(join(root,'src',name+'.ts'),await historicalSource('src/'+name+'.ts'));
   return await run(root);
  }finally{await rm(root,{recursive:true,force:true});}
 }

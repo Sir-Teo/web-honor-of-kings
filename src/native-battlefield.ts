@@ -27,7 +27,8 @@ import { NativeProjectileVisualLayer } from './native-projectile-visual-layer';
 import { NativeAngelaS3VisualLayer } from './native-angela-s3-visual-layer';
 import type { Point } from './types';
 
-type SceneState = ReturnType<Game['renderState']>;
+type SceneState = ReturnType<Game['sceneState']>;
+type InspectedSceneState = ReturnType<Game['renderState']>;
 /** Native packaged scene with a provisional bridge to the existing simulation.
  * Exact art is retained. Active camera settings, physics scaling, shaders and
  * animation must be calibrated independently before any parity claim. */
@@ -193,8 +194,7 @@ export class NativeBattlefield {
     ctx.closePath();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
     if(fill){const alpha=ctx.globalAlpha;ctx.globalAlpha=alpha*.18;ctx.fillStyle=color;ctx.fill();ctx.globalAlpha=alpha;}
   }
-  render(ctx: CanvasRenderingContext2D, state: SceneState,presentationDeltaSeconds?:number) {
-    if (!this.ready) { ctx.clearRect(0, 0, this.width, this.height); return; }
+  private writeDiagnostics(state: InspectedSceneState) {
     this.canvas.dataset.nativeNavigationStatus=state.navigation.status??'idle';
     this.canvas.dataset.nativeNavigationContact=String(state.navigation.contacted??false);
     this.canvas.dataset.nativeNavigationResolved=String(state.navigation.resolvedSteps);
@@ -301,6 +301,11 @@ export class NativeBattlefield {
     this.canvas.dataset.nativeStructureAppliedHurts=String(state.structures.appliedPrimaryHurts);
     this.canvas.dataset.nativeStructurePendingHurts=String(state.structures.pendingHurts);
     this.canvas.dataset.nativeStructureCounterPolicy=state.structures.counterContextPolicy;
+  }
+
+  render(ctx: CanvasRenderingContext2D, state: SceneState | InspectedSceneState,presentationDeltaSeconds?:number) {
+    if (!this.ready) { ctx.clearRect(0, 0, this.width, this.height); return; }
+    if ('frame' in state) this.writeDiagnostics(state);
     const motionSampleChanged=state.time!==this.lastSceneTime;
     const dt = Math.max(0, Math.min(.1, presentationDeltaSeconds??(state.time - this.lastSceneTime))); this.lastSceneTime = state.time;
     // Ordinary hero lock uses CharInfo.iBulletHeight in SetTargetTransform.

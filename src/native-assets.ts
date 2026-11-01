@@ -142,6 +142,13 @@ export async function loadNativeScene(base: string, onProgress?: (loaded: number
   const correctedMaterials = new Set<THREE.Material>();
   const extraTextures = new Set<THREE.Texture>();
   const rawObjects = new Map<string, Promise<string>>();
+  const loadRawObject = (file: string) => {
+    if (!rawObjects.has(file)) rawObjects.set(file, fetch(base + file).then(async response => {
+      if (!response.ok) throw new Error(`Native OBJ ${response.status}`);
+      return response.text();
+    }));
+    return rawObjects.get(file)!;
+  };
   const channels = new Map<string, Promise<NativeMeshChannels>>();
   const lightmapTextures = new Map<string, Promise<THREE.Texture>>();
   let highLighting: NativeHighLightmaps | undefined;
@@ -194,12 +201,13 @@ export async function loadNativeScene(base: string, onProgress?: (loaded: number
         const record = manifest.objects[next++];
         const lightEntry = highLighting && record.instance_name && record.materials.some((name) => highFoliageMaterials.has(name))
           ? matchNativeFoliageLightmap(NATIVE_HIGH_FOLIAGE_SHADER, record.instance_name, highLighting.entries) : undefined;
-        let rawObject: string | undefined, nativeChannels: NativeMeshChannels | undefined, correctionTexture: THREE.Texture | undefined;
+        // Shared meshes may have dozens of scene instances. Coalesce their
+        // request while parsing a separate mutable geometry for each instance.
+        let rawObject: string, nativeChannels: NativeMeshChannels | undefined, correctionTexture: THREE.Texture | undefined;
         if (lightEntry) {
           if (!record.attributes || !record.source || !record.vertex_count) throw new Error('Native HIGH foliage has no exact UV1 source');
-          if (!rawObjects.has(record.file)) rawObjects.set(record.file, fetch(base + record.file).then(async (response) => { if (!response.ok) throw new Error(`Native OBJ ${response.status}`); return response.text(); }));
           if (!channels.has(record.attributes.file)) channels.set(record.attributes.file, nativeJson<NativeMeshChannels>(base + record.attributes.file));
-          [rawObject, nativeChannels] = await Promise.all([rawObjects.get(record.file)!, channels.get(record.attributes.file)!]);
+          [rawObject, nativeChannels] = await Promise.all([loadRawObject(record.file), channels.get(record.attributes.file)!]);
           if (nativeChannels.vertex_count !== record.vertex_count || nativeChannels.source.file_key !== record.source.file_key || nativeChannels.source.file_sha256 !== record.source.file_sha256 || nativeChannels.source.path_id !== record.source.path_id || !nativeChannels.channels.uv1) throw new Error('Native HIGH foliage UV1 source mismatch');
           const textureRecord = highLighting!.textures[lightEntry.textureIdentity]; if (!textureRecord) throw new Error('Native HIGH lightmap texture identity missing');
           if (!lightmapTextures.has(lightEntry.textureIdentity)) lightmapTextures.set(lightEntry.textureIdentity, textureLoader.loadAsync(lightingBase + textureRecord.file).then((texture) => {
@@ -209,8 +217,8 @@ export async function loadNativeScene(base: string, onProgress?: (loaded: number
             texture.needsUpdate = true; extraTextures.add(texture); return texture;
           }));
           correctionTexture = await lightmapTextures.get(lightEntry.textureIdentity)!;
-        }
-        const object = rawObject === undefined ? await loader.loadAsync(base + record.file) : loader.parse(rawObject);
+        } else rawObject = await loadRawObject(record.file);
+        const object = loader.parse(rawObject);
         object.name = record.name; object.visible = record.enabled !== false;
         const world = new THREE.Matrix4();
         for (const ancestor of [...record.transform_chain].reverse()) world.multiply(unityObjMatrix({ m_LocalPosition: ancestor.position, m_LocalRotation: ancestor.rotation, m_LocalScale: ancestor.scale }));

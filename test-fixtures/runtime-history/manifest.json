@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "scope": "Explicit source revision after Angela auxiliary integration. Historical evidence verifies archived sources; current gameplay and performance have independent behavior checks.",
+  "sources": [
+    {
+      "path": "src/game.ts",
+      "historicalSha256": "f19c9855d6258fcb9b8f47f353270b67918458e29b76a56169258e9db3911971",
+      "archive": "test-fixtures/runtime-history/game.ts.gz",
+      "archiveSha256": "052d858a70b4d02e030ea4ccb13d99c878a7fb6065c57b867d3a770b422669fc"
+    },
+    {
+      "path": "src/main.ts",
+      "historicalSha256": "44a233dbed0d903d58900a1a990292c8dcc833e29ee018188473b09def252c35",
+      "archive": "test-fixtures/runtime-history/main.ts.gz",
+      "archiveSha256": "e528aef07f5fea4a5c223f915b8fa21e50e2212f0598323eaeb91ccbea241e8c"
+    },
+    {
+      "path": "src/native-battlefield.ts",
+      "historicalSha256": "4440cb89d091cb60b564a7de8af0e86ad0cc17361833fcae3e4c197b80317270",
+      "archive": "test-fixtures/runtime-history/native-battlefield.ts.gz",
+      "archiveSha256": "b42e32e257141047b238c64e4d10f2962e4844493f7534088b79e0b35c08ac6f"
+    }
+  ]
+}

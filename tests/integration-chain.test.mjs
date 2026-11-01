@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {createHash} from 'node:crypto';
-import {assertImplementationSupersessions as verify} from './helpers/integration-chain.mjs';
+import {assertImplementationSupersessions as verify} from './helpers/integration-history.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function fixture(body){
  const dir=await mkdtemp(join(tmpdir(),'hok-integration-chain-'));try{

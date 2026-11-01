@@ -1,3 +1,4 @@
+import {assertSourceBinding} from './helpers/source-history.mjs';
 import {ANGELA_AUXILIARY_STAGE} from './helpers/angela-auxiliary-stage.mjs';
 import {ANGELA_MOVEMENT_STAGE} from './helpers/angela-movement-stage.mjs';
 import {ANGELA_BEAM_STAGE} from './helpers/angela-beam-stage.mjs';
@@ -9,7 +10,7 @@ import {FLASH_STAGE} from './helpers/flash-stage.mjs';
 import {RECALL_STAGE} from './helpers/recall-stage.mjs';
 import {RECOVERY_STAGE} from './helpers/recovery-stage.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {createHash} from 'node:crypto';
-import {assertImplementationSupersessions} from './helpers/integration-chain.mjs';
+import {assertImplementationSupersessions} from './helpers/integration-history.mjs';
 const attackStages=[{proofPath:'public/reference/native-jungle-combat/jungle-attack-integration.json',proofSha256:'cd05b5f4a55fef165cfa6919ef9011e5ee2f09a69e41ef837a9139f7eaaa1a6d'}];
 const raw=await readFile('public/reference/native-hud-overhead/monster-overhead-integration.json'),p=JSON.parse(raw),sha=b=>createHash('sha256').update(b).digest('hex');
 const load=async path=>JSON.parse(await readFile(path));
@@ -26,7 +27,7 @@ test('historical battlefield transition and eleven consumers remain authenticate
  const baseline=old.implementation.find(row=>row.path===chain.path);assert.equal(baseline.role,'battlefield');assert.equal(chain.historical.sha256,baseline.sha256);
  assert.equal(baseline.sha256,'2ac4881264f01e6acc542ba6d5f02b54a7949cfc67f7f938e7736eddaf3753b1');
  assert.deepEqual(chain.current,p.implementation.find(row=>row.path===chain.path));assert.notEqual(chain.current.sha256,baseline.sha256);
- assert.equal(sha(await readFile(chain.path)),chain.current.sha256);
+ await assertSourceBinding(chain.current);
  assert.equal(p.historicalConsumersUnchanged.length,11);assert.deepEqual(p.historicalConsumersUnchanged,old.implementation.filter(row=>row.path!==chain.path));
  for(const row of p.historicalConsumersUnchanged){
   if(row.path==='src/game.ts'){
@@ -35,7 +36,7 @@ test('historical battlefield transition and eleven consumers remain authenticate
      {proofPath:'public/reference/native-entities/creep-reward-integration.json',proofSha256:'3f666b6b7f9ac6aea5dcf3af6be309f0b394c096f75dc65467bc2c3f2104a35f'},
      {proofPath:'public/reference/native-entities/hero-xp-integration.json',proofSha256:'4ae1c6430be133371eba507dd78675231646ee2214ebcc3c71edc5a100b054fc'},
      {proofPath:'public/reference/native-entities/passive-battle-gold-integration.json',proofSha256:'176fb628ec8e4063e8812bf2b457eb0d31280d76f949d15578f9349e0e365b1b'},{proofPath:'public/reference/native-jungle-combat/jungle-attack-integration.json',proofSha256:'cd05b5f4a55fef165cfa6919ef9011e5ee2f09a69e41ef837a9139f7eaaa1a6d'},{proofPath:'public/reference/native-combat/mana-regeneration-integration.json',proofSha256:'220992b5ce8ce358de1b39266813fe3ba80a49a618487bb43afaa5fe7ce59f59'},RECOVERY_STAGE,RECALL_STAGE,FLASH_STAGE,SKILL_CDR_STAGE,HERO_COOLDOWN_STAGE,ANGELA_R_STAGE,ANGELA_SELF_EFFECT_STAGE,ANGELA_BEAM_STAGE,ANGELA_MOVEMENT_STAGE,ANGELA_AUXILIARY_STAGE]});
-  }else if(row.path==='src/native-jungle.ts')await assertImplementationSupersessions({proofPath:'public/reference/native-hud-overhead/monster-overhead-integration.json',proofSha256:sha(raw),collection:'historicalConsumersUnchanged',row,stages:attackStages});else assert.equal(sha(await readFile(row.path)),row.sha256,row.role);
+  }else if(row.path==='src/native-jungle.ts')await assertImplementationSupersessions({proofPath:'public/reference/native-hud-overhead/monster-overhead-integration.json',proofSha256:sha(raw),collection:'historicalConsumersUnchanged',row,stages:attackStages});else await assertSourceBinding(row);
  }
  assert.equal(p.historicalJungleDependenciesUnchanged.length,7);
  assert.deepEqual(p.historicalJungleDependenciesUnchanged,old.dependencies.map(d=>({name:d.name,path:'public'+d.url,sha256:d.sha256})));
@@ -43,7 +44,7 @@ test('historical battlefield transition and eleven consumers remain authenticate
  assert.equal(sha(await readFile(old.generator.path)),old.generator.sha256);
 });
 test('terminal renderer, planner and profiles match their source proofs and current-mode profile binding',async()=>{
- assert.equal(p.implementation.length,8);for(const f of p.implementation)assert.equal(sha(await readFile(f.path)),f.sha256,f.role);
+ assert.equal(p.implementation.length,8);for(const f of p.implementation)await assertSourceBinding(f);
  assert.equal(sha(await readFile(p.generator.path)),p.generator.sha256);
  const byRole=Object.fromEntries(p.implementation.map(row=>[row.role,row]));
  assert.equal(byRole.renderer.path,'src/native-monster-overhead.ts');assert.equal(byRole.planner.path,'src/native-monster-overhead-planner.ts');

@@ -1,3 +1,5 @@
+import {historicalSource} from './helpers/source-history.mjs';
+import {assertSourceBinding} from './helpers/source-history.mjs';
 import {ANGELA_AUXILIARY_STAGE} from './helpers/angela-auxiliary-stage.mjs';
 import {ANGELA_MOVEMENT_STAGE} from './helpers/angela-movement-stage.mjs';
 import {ANGELA_BEAM_STAGE} from './helpers/angela-beam-stage.mjs';
@@ -15,7 +17,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {assertImplementationSupersessions} from './helpers/integration-chain.mjs';
+import {assertImplementationSupersessions} from './helpers/integration-history.mjs';
 import {RECOVERY_STAGE} from './helpers/recovery-stage.mjs';
 const path='public/reference/native-jungle-combat/jungle-attack-integration.json';
 const raw=await readFile(path),p=JSON.parse(raw),sha=b=>createHash('sha256').update(b).digest('hex');
@@ -34,7 +36,7 @@ const mainRow=(await load(mainPath)).implementation.find(r=>r.role==='main');
 const checkMain=async row=>{assert.equal(row.sha256,mainRow.sha256);return assertImplementationSupersessions({proofPath:mainPath,proofSha256:mainDigest,collection:'implementation',row:mainRow,stages:[RECALL_STAGE]});};
 const check=async row=>row.path==='src/game.ts'?
  assertImplementationSupersessions({proofPath:path,proofSha256:DIGEST,collection:'implementation',row,stages:[manaStage,RECOVERY_STAGE,RECALL_STAGE,FLASH_STAGE,SKILL_CDR_STAGE,HERO_COOLDOWN_STAGE,ANGELA_R_STAGE,ANGELA_SELF_EFFECT_STAGE,ANGELA_BEAM_STAGE,ANGELA_MOVEMENT_STAGE,ANGELA_AUXILIARY_STAGE]}):
- row.path==='src/main.ts'?checkMain(row):assert.equal(sha(await readFile(row.path)),row.sha256,row.path);
+ row.path==='src/main.ts'?checkMain(row):await assertSourceBinding(row);
 
 test('attack seal authenticates twelve source proofs, twenty helper/profile roles and nine profile edges',async()=>{
  assert.equal(sha(raw),DIGEST);assert.equal(p.dependencies.length,13);assert.equal(p.implementation.length,22);assert.equal(p.profileBindings.length,9);
@@ -69,7 +71,7 @@ test('Game and loader have exact explicit predecessors while all historical alia
  for(const key of ['xpImplementationsUnchanged','rewardImplementationsUnchanged','previousCampImplementationsUnchanged','xpFixtureHelpersUnchanged','historicalCheckpointsUnchanged']){assert.deepEqual(p[key],gold[key]);for(const row of p[key])await check(row);}
  assert.deepEqual(p.goldImplementationsUnchanged,gold.implementation.filter(r=>r.path!=='src/game.ts'));for(const row of p.goldImplementationsUnchanged)await check(row);
  assert.deepEqual(p.sourceCampBindingsUnchanged,gold.sourceCampBindingsUnchanged);for(const rows of Object.values(p.sourceCampBindingsUnchanged))for(const row of rows)await check(row);
- await checkMain({sha256:'59968ef566588b3e7c1dcb395ec4c8aecdbe339706ceda4ccdc80fb1ec9ae197'});assert.equal(sha(await readFile('src/native-battlefield.ts')),'4440cb89d091cb60b564a7de8af0e86ad0cc17361833fcae3e4c197b80317270');
+ await checkMain({sha256:'59968ef566588b3e7c1dcb395ec4c8aecdbe339706ceda4ccdc80fb1ec9ae197'});await assertSourceBinding({path:'src/native-battlefield.ts',sha256:'4440cb89d091cb60b564a7de8af0e86ad0cc17361833fcae3e4c197b80317270'});
 });
 
 test('GOLD2319 and earlier checkpoints remain historical without claiming complete native scheduling or delivery',async()=>{
@@ -100,7 +102,8 @@ test('frozen generator regenerates the same seal and refuses an absent productio
   assert.equal(sha(historical),p.implementation.find(r=>r.role==='game').sha256);
   for(const name of ['public','docs','tests','test-fixtures'])await symlink(join(process.cwd(),name),join(snapshot,name));
   await cp('tools',join(snapshot,'tools'),{recursive:true});await mkdir(join(snapshot,'src'));
-  for(const name of await readdir('src'))if(!['game.ts','main.ts'].includes(name))await symlink(join(process.cwd(),'src',name),join(snapshot,'src',name));
+  for(const name of await readdir('src'))if(!['game.ts','main.ts','native-battlefield.ts'].includes(name))await symlink(join(process.cwd(),'src',name),join(snapshot,'src',name));
+  await writeFile(join(snapshot,'src/native-battlefield.ts'),await historicalSource('src/native-battlefield.ts'));
   await writeFile(join(snapshot,'src/game.ts'),historical);
   const mainSnapshot=recall.historicalSourceSnapshots.find(r=>r.role==='main'),historicalMain=gunzipSync(await readFile(mainSnapshot.path));assert.equal(sha(historicalMain),mainRow.sha256);await writeFile(join(snapshot,'src/main.ts'),historicalMain);
   // Some frozen proof rows retain the original Mac's absolute repository

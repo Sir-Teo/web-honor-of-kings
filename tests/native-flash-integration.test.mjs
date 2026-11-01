@@ -1,3 +1,4 @@
+import {assertSourceBinding} from './helpers/source-history.mjs';
 import {ANGELA_AUXILIARY_STAGE} from './helpers/angela-auxiliary-stage.mjs';
 import {ANGELA_MOVEMENT_STAGE} from './helpers/angela-movement-stage.mjs';
 import {ANGELA_BEAM_STAGE} from './helpers/angela-beam-stage.mjs';
@@ -10,7 +11,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {spawnSync} from 'node:child_process';
-import {assertImplementationSupersessions} from './helpers/integration-chain.mjs';
+import {assertImplementationSupersessions} from './helpers/integration-history.mjs';
 import {FLASH_STAGE as stage} from './helpers/flash-stage.mjs';
 import {SKILL_CDR_STAGE} from './helpers/skill-cdr-stage.mjs';
 import {withHistoricalGame} from './helpers/historical-source-tree.mjs';
@@ -23,7 +24,7 @@ test('Flash seal authenticates source, production composition and its exact Reca
  assert.equal(sha(bytes),stage.proofSha256);
  for(const r of [...p.dependencies,...p.implementation,p.generator,p.historicalSourceSnapshot,p.unchangedHud]){
   if(r.path==='src/game.ts')await assertImplementationSupersessions({proofPath:stage.proofPath,proofSha256:stage.proofSha256,collection:'implementation',row:r,stages:[SKILL_CDR_STAGE,HERO_COOLDOWN_STAGE,ANGELA_R_STAGE,ANGELA_SELF_EFFECT_STAGE,ANGELA_BEAM_STAGE,ANGELA_MOVEMENT_STAGE,ANGELA_AUXILIARY_STAGE]});
-  else assert.equal(sha(await readFile(r.path)),r.sha256,r.path);
+  else await assertSourceBinding(r);
  }
  assert.equal(p.supersessions.length,1);const c=p.supersessions[0],h=c.historical[0],old=JSON.parse(await readFile(h.proofPath)),row=old[h.collection].find(r=>r.path===c.path);
  assert.equal(c.path,'src/game.ts');assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:[stage,SKILL_CDR_STAGE,HERO_COOLDOWN_STAGE,ANGELA_R_STAGE,ANGELA_SELF_EFFECT_STAGE,ANGELA_BEAM_STAGE,ANGELA_MOVEMENT_STAGE,ANGELA_AUXILIARY_STAGE]}),JSON.parse(await readFile(ANGELA_AUXILIARY_STAGE.proofPath)).implementation.find(r=>r.role==='game'));
