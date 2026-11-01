@@ -5,7 +5,7 @@ import {sourceToSimulation} from '../../src/native-layout';
 type ViewUnit = ReturnType<Game['sceneState']>['units'][number];
 type Unit = {-readonly [K in keyof ViewUnit]: ViewUnit[K]};
 type PreparedGame = {
-  player: Unit; units: Unit[]; camera: {x: number; y: number}; areas: {nativePool?: unknown}[];
+  player: Unit; units: Unit[]; camera: {x: number; y: number}; areas: {nativePool?: unknown; nativeAfterglow?: unknown}[];
   createUnit(kind: 'hero', team: 'red', pos: {x: number; y: number}, options: Partial<Unit>): Unit;
   castSkillFor(unit: Unit, index: number, target: {x: number; y: number}): boolean;
   moveSpeed(unit: Unit): number;
@@ -13,23 +13,23 @@ type PreparedGame = {
   deliverArthurPassive: () => void; waveScheduler: {update: () => never[]; nextBatchSeconds: number};
   jungleCamps: {advanceTo: () => never[]}; playerNavigation: {reset: () => void};
 };
-export type AngelaSlowCommand = 'cast-s2' | 'remove-pool';
+export type SlowScenarioCommand = 'cast-s2' | 'remove-pool';
 
-/** Controlled development scene: real NPC cast/flight/pool and paired Game
+/** Controlled development scene: real NPC S2 cast/area and paired Game
  * phases, with stationary actors, no AI/waves/regeneration, and speed3600. */
-export class AngelaS2SlowScenario {
+class Slot2SlowScenario {
   readonly game = new Game('arthur');
   private readonly prepared = this.game as unknown as PreparedGame;
   private readonly target = this.prepared.player;
   private readonly caster: Unit;
-  constructor(readonly rank: number) {
+  constructor(readonly rank: number, readonly casterHero: 'angela' | 'hou-yi') {
     if (!Number.isInteger(rank) || rank < 1 || rank > 6) throw new RangeError('Configured S2 rank1..6 required');
     const f = this.prepared;
     this.target.pos = sourceToSimulation({x: -20, z: -20});
     this.target.speed = 3600; this.target.hp = this.target.maxHp = 50000; this.target.magicArmor = 0;
     f.units = [this.target]; f.camera = {...this.target.pos}; f.playerNavigation.reset();
     this.caster = f.createUnit('hero', 'red', sourceToSimulation({x: -23, z: -20}), {
-      heroId: 'angela', hp: 50000, maxHp: 50000, mana: 10000, maxMana: 10000, level: 15,
+      heroId: casterHero, hp: 50000, maxHp: 50000, mana: 10000, maxMana: 10000, level: 15,
       skillRanks: [1, rank, 1], speed: 3600,
     });
     f.updateBot = () => {}; f.advanceHeroRegeneration = () => {}; f.advanceManaRegeneration = () => {}; f.deliverArthurPassive = () => {};
@@ -39,19 +39,27 @@ export class AngelaS2SlowScenario {
   prepareInput() {
     this.game.setInput({move: {x: 0, y: 0}, aim: {x: 1, y: 0}, pointerWorld: {...this.caster.pos}, attack: false});
   }
-  command(command: AngelaSlowCommand) {
+  command(command: SlowScenarioCommand) {
     if (command === 'cast-s2') return this.prepared.castSkillFor(this.caster, 1, {...this.target.pos}) ? 'S2 accepted' : 'S2 not ready';
-    this.prepared.areas = this.prepared.areas.filter(area => !area.nativePool);
-    return 'Active pool removed';
+    this.prepared.areas = this.prepared.areas.filter(area => this.casterHero === 'angela' ? !area.nativePool : !area.nativeAfterglow);
+    return 'Active area removed';
   }
   report(state = this.game.renderState()) {
-    const slow = state.angelaSlow.targets.find(row => row.target === this.target.id);
+    const family = this.casterHero === 'angela' ? state.angelaSlow : state.afterglowSlow;
+    const slow = family.targets.find(row => row.target === this.target.id);
     const control = state.angelaControl.targets.find(row => row.target === this.target.id);
     return {rank: this.rank, movementRaw: this.prepared.moveSpeed(this.target), baselineMovementRaw: 3600,
-      slowPercent: -(slow?.percent64 ?? 0) / 100, activePools: state.areas.filter(area => area.nativePool).length,
+      slowPercent: -(slow?.percent64 ?? 0) / 100, activeAreas: state.areas.filter(area => this.casterHero === 'angela' ? area.nativePool : area.nativeAfterglow).length,
       control: {active: (control?.contributions ?? 0) > 0,
         remainingActionMs: Math.max(0, ...(control?.effects.filter(effect => effect.entered).map(effect => ANGELA_S2_CONTROL_PROFILE.durationMs - effect.currentMs) ?? [])),
         effects: control?.effects ?? []},
-      effects: slow?.effects ?? [], auxiliaryAdds: state.angelaSlow.auxiliaryAdds, auxiliaryRemoves: state.angelaSlow.auxiliaryRemoves};
+      effects: slow?.effects ?? [], auxiliaryAdds: family.auxiliaryAdds, auxiliaryRemoves: family.auxiliaryRemoves};
   }
+}
+
+export class AngelaS2SlowScenario extends Slot2SlowScenario {
+  constructor(rank: number) {super(rank, 'angela');}
+}
+export class HouYiS2SlowScenario extends Slot2SlowScenario {
+  constructor(rank: number) {super(rank, 'hou-yi');}
 }

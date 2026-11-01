@@ -67,7 +67,7 @@ test('aura shares the additive channel with boots, equipment, S1 and Afterglow w
   const q=fixture();q.p.speed=3000;q.p.bootFlatMovementRaw=500;q.p.itemMoveSpeedBasisRaw=1000;
   q.g.castSkill(0);q.g.arthurSelf.get(q.p).advance(1);mark(q);
   assert.equal(q.g.moveSpeed(q.p),5250,'3500 × (1+.1+.3+.1)');
-  q.g.afterglowSlows.set(q.p,{percent64:-3000,contexts:[]});assert.equal(q.g.moveSpeed(q.p),4200);
+  q.p.skillRanks[1]=2;q.g.enterAfterglowSlow(q.p,q.p,169290,1);q.g.enterAfterglowSlow(q.p,q.p,169291,1);assert.equal(q.g.moveSpeed(q.p),4200);
 });
 
 test('actor-clock>=5000 expiry rejects triggers independently of the aura action clock',()=>{

@@ -24,6 +24,7 @@ import {BrowserAngelaBeamQuery} from './browser-angela-beam-query';
 import {BrowserAngelaMovement} from './browser-angela-movement';
 import {BrowserAngelaS2Slow,type AngelaSlowHost} from './browser-angela-s2-slow';
 import {BrowserAngelaS2Control} from './browser-angela-s2-control';
+import {BrowserHouYiS2Slow,type AfterglowSlowHost} from './browser-hou-yi-s2-slow';
 import {BrowserAngelaPoolQuery} from './browser-angela-pool-query';
 import {nativeAngelaMode0SelectedIndicesPrepared} from './native-angela-mode0-selection';
 import {nativeS2PoolOrdinaryCategoryGates} from './native-angela-s2-pool-role-gates';
@@ -92,9 +93,6 @@ import {nativeHouYiS2OrdinaryAmount,NATIVE_HOU_YI_S2_PROFILE} from './native-hou
 import {nativeHouYiS2SectorSphere3D} from './native-hou-yi-s2-sector';
 import {nativeHouYiS2TargetHistoryRejects} from './native-hou-yi-s2-hit-policy';
 import {createBrowserHouYiS2Action,advanceBrowserHouYiS2Action,type BrowserHouYiS2Action} from './browser-hou-yi-s2';
-import {nativeHouYiS2PreparedSlowPercent} from './native-hou-yi-s2-slow';
-import {nativeHouYiS2PreparedSlowExit} from './native-hou-yi-s2-slow-state';
-import {nativeHouYiS2PreparedSlowReplacement} from './native-hou-yi-s2-slow-replacement';
 import {nativeBasicAttackCycleStep,nativeBasicAttackAcceptReplacement,nativeBasicAttackAdvanceReplacement,type NativeBasicReplacement} from './native-basic-attack-cycle';
 import {createBrowserOrdinaryBasicFlight,advanceBrowserOrdinaryBasicFlight,type BrowserOrdinaryBasicFlight} from './browser-basic-attack';
 import {nativeOrdinaryBasicAmount} from './native-basic-attack-amount';
@@ -413,7 +411,8 @@ export class Game {
   private angelaBeamDiagnostics={damageQueries:0,auxiliaryQueries:0,damageDispatches:0,auxiliaryRequests:0,auxiliaryEntries:0,auxiliaryLeaves:0,auxiliaryOwnerLoss:0};
   private cinderControls=new WeakMap<Unit,BrowserAngelaS2Control>();
   private afterglowCasts:{source:number;rootMs:number;targetRaw:NativeRawPoint}[]=[];
-  private afterglowSlows=new WeakMap<Unit,{percent64:number;contexts:{combineId:169290|169291;elapsedMs:number;appliedAmount114:number}[]}>();
+  private afterglowSlows=new WeakMap<Unit,{model:BrowserHouYiS2Slow;host:AfterglowSlowHost}>();
+  private afterglowSlowDiagnostics={requests:0,auxiliaryAdds:0,auxiliaryRemoves:0,ownerLoss:0};
   private basicReplacements=new WeakMap<Unit,NativeBasicReplacement>();
   private basicCooldowns=new WeakMap<Unit,NativeBasicCooldownState>();
   private structureCounters=new WeakMap<Unit,BrowserStructureCounter>();
@@ -484,7 +483,7 @@ export class Game {
   private equipmentCooldownDiagnostics={writes:0,latest:[] as {extra54:number;total:number;cachesMs:number[]}[]};
   private angelaR=new WeakMap<Unit,BrowserAngelaRCooldownLifecycle>();
   private angelaRSelfEffects=new WeakMap<Unit,BrowserAngelaSelfEffect>();
-  private angelaActionPhase=false;
+  private targetActionPhase=false;
   private angelaRDiagnostics={accepted:0,cancels:0,deniedCancels:0,rootStops:0,ownerLossStops:0,staleCooldownRequests:0,unsupportedExecution:0,selfEffectEntries:0,selfEffectLeaves:0,selfEffectDepletions:0,selfEffectPreDrains:0,selfEffectPostDrains:0,kind3Rejections:0};
   private terrain: HTMLCanvasElement | null = null;
   private skillPreview: { index: number; target: Point; guideRadiusWorld?:number;effectRadiiWorld?:readonly number[] } | null = null;
@@ -1028,7 +1027,7 @@ export class Game {
     this.angelaRSelfEffects.delete(unit);unit.shield=0;this.angelaRDiagnostics.selfEffectLeaves++;
   }
 
-  private flushAngelaActionStops(phase:'pre'|'post'){
+  private flushTargetActionStops(phase:'pre'|'post'){
     for(const unit of this.units){
       const control=this.cinderControls.get(unit);
       if(control){
@@ -1043,6 +1042,13 @@ export class Game {
         if(ownerLost){slow.model.requestOwnerLoss();this.angelaSlowDiagnostics.ownerLoss++;}
         slow.model.flushStops(slow.host);
         if(ownerLost)this.angelaS2Slows.delete(unit);
+      }
+      const afterglow=this.afterglowSlows.get(unit);
+      if(afterglow){
+        const ownerLost=unit.dead||afterglow.model.ownerLifeId!==this.jungleLifeId(unit);
+        if(ownerLost){afterglow.model.requestOwnerLoss();this.afterglowSlowDiagnostics.ownerLoss++;}
+        afterglow.model.flushStops(afterglow.host);
+        if(ownerLost)this.afterglowSlows.delete(unit);
       }
       const effect=this.angelaRSelfEffects.get(unit);if(!effect)continue;
       if(unit.dead||effect.ownerLifeId!==this.jungleLifeId(unit))effect.requestOwnerLoss();
@@ -1462,20 +1468,29 @@ export class Game {
     if(control.blocksAbilities()){target.channel=0;if(target.player)this.recallChannel.cancel();}
   }
 
-  private enterAfterglowSlow(target:Unit,combineId:169290|169291,rank:number){
+  private slot2SlowHost(target:Unit,ownerLifeId:string,diagnostics:{auxiliaryAdds:number;auxiliaryRemoves:number}):AngelaSlowHost{
+    return{
+      entryInputs:(sourceId,sourceLifeId)=>{
+        const actor=this.units.find(unit=>unit.id===sourceId);
+        if(!actor||this.jungleLifeId(actor)!==sourceLifeId||this.jungleLifeId(target)!==ownerLifeId||target.dead)return;
+        const rank=actor.skillRanks[1];if(rank<1)return;
+        // Selected Game baseline: neutral resistance44/duration modifiers.
+        return{rank,resistance44:0,suppressed:target.immune>0};
+      },
+      auxiliary:phase=>{if(this.jungleLifeId(target)===ownerLifeId)this.dispatchSlowAuxiliary(target,phase,diagnostics);},
+    };
+  }
+
+  private enterAfterglowSlow(source:Unit,target:Unit,combineId:169290|169291,fullFrameDeltaMs:number){
     if(target.dead||target.kind==='tower'||target.kind==='base'||target.immune>0||this.angelaRBlocksCombine(target,combineId))return;
-    // Browser admits unchanged ordinary percent mode, resistance44=0, clear
-    // state7, zero TENACITY/CTRLREDUCE and no duration observers/overrides.
-    // Same-ID replacement is target-owned, with no caster-key filter.
-    const state=this.afterglowSlows.get(target)??{percent64:0,contexts:[]};
-    const plan=nativeHouYiS2PreparedSlowReplacement(combineId,state.contexts.map(c=>({combineId:c.combineId,overlayCount:1,alreadyStopped76:false})),1);
-    for(const index of plan.stopIndicesInOrder){
-      const previous=state.contexts[index];
-      state.percent64=nativeHouYiS2PreparedSlowExit({previousPercent64:state.percent64,recordedAppliedAmount114:previous.appliedAmount114,ordinaryPercentMode:true,admittedSingleEffectExit:true});
-      state.contexts.splice(index,1);
+    const ownerLifeId=this.jungleLifeId(target);
+    let state=this.afterglowSlows.get(target);
+    if(state&&state.model.ownerLifeId!==ownerLifeId){state.model.requestOwnerLoss();state.model.flushStops(state.host);state=undefined;}
+    if(!state){
+      state={model:new BrowserHouYiS2Slow(ownerLifeId),host:this.slot2SlowHost(target,ownerLifeId,this.afterglowSlowDiagnostics)};
+      this.afterglowSlows.set(target,state);
     }
-    const applied=nativeHouYiS2PreparedSlowPercent({resolvedOrdinarySlotLevel:rank,resistanceProperty44:0,previousPercent64:state.percent64,sourceOverlayOne:true,ordinaryPercentMode:true,controllerAllowsMutation:true});
-    state.percent64=applied.nextPercent64;state.contexts.push({combineId,elapsedMs:0,appliedAmount114:applied.removedAmount});this.afterglowSlows.set(target,state);
+    state.model.apply(combineId,source.id,this.jungleLifeId(source),fullFrameDeltaMs,state.host);this.afterglowSlowDiagnostics.requests++;
   }
 
   private enterAngelaS2Slow(source:Unit,target:Unit,fullFrameDeltaMs:number){
@@ -1486,38 +1501,20 @@ export class Game {
       state.model.requestOwnerLoss();state.model.flushStops(state.host);state=undefined;
     }
     if(!state){
-      const host:AngelaSlowHost={
-        entryInputs:(sourceId,sourceLifeId)=>{
-          const actor=this.units.find(unit=>unit.id===sourceId);
-          if(!actor||this.jungleLifeId(actor)!==sourceLifeId||this.jungleLifeId(target)!==ownerLifeId||target.dead)return;
-          const rank=actor.skillRanks[1];if(rank<1)return;
-          // Selected Game baseline: no installed resistance44/duration modifiers.
-          return{rank,resistance44:0,suppressed:target.immune>0};
-        },
-        auxiliary:phase=>{if(this.jungleLifeId(target)===ownerLifeId)this.dispatchSlowAuxiliary(target,phase,this.angelaSlowDiagnostics);},
-      };
+      const host=this.slot2SlowHost(target,ownerLifeId,this.angelaSlowDiagnostics);
       state={model:new BrowserAngelaS2Slow(ownerLifeId),host};this.angelaS2Slows.set(target,state);
     }
     state.model.apply(source.id,this.jungleLifeId(source),fullFrameDeltaMs,state.host);this.angelaSlowDiagnostics.requests++;
   }
 
-  private advanceAngelaS2Effects(deltaMs:number){
+  private advanceTargetStatusActions(deltaMs:number){
     for(const unit of this.units){
       const control=this.cinderControls.get(unit),wasControlled=control?.blocksAbilities();
       control?.advance(deltaMs);
       if(control?.blocksAbilities()&&!wasControlled){unit.channel=0;if(unit.player)this.recallChannel.cancel();}
       const state=this.angelaS2Slows.get(unit);if(state)state.model.advance(deltaMs,state.host);
+      const afterglow=this.afterglowSlows.get(unit);if(afterglow)afterglow.model.advance(deltaMs,afterglow.host);
     }
-  }
-
-  private advanceAfterglowSlows(target:Unit,deltaMs:number){
-    const state=this.afterglowSlows.get(target);if(!state)return;
-    for(let i=state.contexts.length-1;i>=0;i--){
-      const c=state.contexts[i];c.elapsedMs+=deltaMs;
-      if(c.elapsedMs<=NATIVE_HOU_YI_S2_PROFILE.control.rowDurationMs)continue;
-      state.percent64=nativeHouYiS2PreparedSlowExit({previousPercent64:state.percent64,recordedAppliedAmount114:c.appliedAmount114,ordinaryPercentMode:true,admittedSingleEffectExit:true});state.contexts.splice(i,1);
-    }
-    if(!state.contexts.length)this.afterglowSlows.delete(target);
   }
 
   private presentationUnit(unit:Unit):Readonly<Unit>{
@@ -1543,7 +1540,7 @@ export class Game {
     const junglePercent=jungleSlow?.active?-jungleSlow.savedAppliedPercentRaw:0;
     const movement=this.angelaMovement.get(unit),angela=movement?.ownerLifeId===lifeId?movement.movementPercentBasisPoints():0;
     const slow=this.angelaS2Slows.get(unit),angelaSlow=slow?.model.ownerLifeId===lifeId?slow.model.movementPercentBasisPoints():0;
-    const percent64=(((unit.itemMoveSpeedBasisRaw+(this.afterglowSlows.get(unit)?.percent64??0)+(this.houYiUltimateSlows.get(unit)?.percent64??0)+junglePercent+angelaSlow)|0)+arthur+aura+angela)|0;
+    const percent64=(((unit.itemMoveSpeedBasisRaw+(this.afterglowSlows.get(unit)?.model.movementPercentBasisPoints()??0)+(this.houYiUltimateSlows.get(unit)?.percent64??0)+junglePercent+angelaSlow)|0)+arthur+aura+angela)|0;
     return nativeBootMovementBaselineRaw(unit.speed,unit.bootFlatMovementRaw,percent64).afterPercentRaw;
   }
 
@@ -3305,12 +3302,12 @@ export class Game {
   }
 
   private updateProjectiles(dt:number,integerDeltaMs=Math.trunc(dt*1000)){
-    const ownPhase=!this.angelaActionPhase;if(ownPhase)this.flushAngelaActionStops('pre');
-    try{this.advanceProjectiles(dt,integerDeltaMs);}finally{if(ownPhase)this.flushAngelaActionStops('post');}
+    const ownPhase=!this.targetActionPhase;if(ownPhase)this.flushTargetActionStops('pre');
+    try{this.advanceProjectiles(dt,integerDeltaMs);}finally{if(ownPhase)this.flushTargetActionStops('post');}
   }
 
   private advanceProjectiles(dt: number,integerDeltaMs=Math.trunc(dt*1000)) {
-    this.advanceAngelaS2Effects(integerDeltaMs);
+    this.advanceTargetStatusActions(integerDeltaMs);
     // Fixed old-child snapshot precedes every S1/S2/R producer. In particular,
     // an S1 request made by a projectile cannot enter in this pass's areas.
     this.advanceAngelaAuxiliaryActions(integerDeltaMs);
@@ -3661,7 +3658,7 @@ export class Game {
         const amount=nativeHouYiS2OrdinaryAmount(source.skillRanks[1],Math.trunc(source.attack),Math.trunc(base));
         const armor=nativeArmorStage({amount,defense:Math.trunc(enemy.magicArmor),targetLevel:enemy.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.magical});
         this.applyDamageAmount(source,enemy,armor.damage);
-        this.enterAfterglowSlow(enemy,track.slowCombineId,source.skillRanks[1]);
+        this.enterAfterglowSlow(source,enemy,track.slowCombineId,deltaMs);
         // This records the adapter's admitted combine dispatch, even when a
         // shield absorbs HP damage. Native global/death interleaving is separate.
         track.history.set(enemy.id,{lastAcceptedRelativeMs:relativeEventMs,acceptedCount:1});
@@ -3851,7 +3848,6 @@ export class Game {
       }
       this.arthurMarks.advanceActorMarks(unit.id,waveDelta);
       this.advanceArthurBasicControls(unit,waveDelta);
-      this.advanceAfterglowSlows(unit,waveDelta);
       this.advanceHouYiVolley(unit,waveDelta);
       this.advanceBasicReplacement(unit,waveDelta);
       this.arthurSelf.get(unit)?.advance(waveDelta);
@@ -3901,8 +3897,8 @@ export class Game {
   }
 
   private advanceActions(dt:number,waveDelta:number,sourcePhases:boolean){
-    this.flushAngelaActionStops('pre');this.angelaActionPhase=true;
-    try{this.advanceActionPhase(dt,waveDelta,sourcePhases);}finally{this.angelaActionPhase=false;this.flushAngelaActionStops('post');}
+    this.flushTargetActionStops('pre');this.targetActionPhase=true;
+    try{this.advanceActionPhase(dt,waveDelta,sourcePhases);}finally{this.targetActionPhase=false;this.flushTargetActionStops('post');}
   }
 
   private advanceActionPhase(dt:number,waveDelta:number,sourcePhases:boolean){
@@ -3965,6 +3961,9 @@ export class Game {
       angelaSlow:{...this.angelaSlowDiagnostics,
         targets:this.units.flatMap(unit=>{const state=this.angelaS2Slows.get(unit);return state?[{target:unit.id,...state.model.inspect()}]:[];}),
         policy:'prepared142290-rule4-max1;nominal1500-Action;immediate-full-frame-enter;queued-pre-post-Leave;resistance44zero-Game-immune-snapshot;shared11002' as const},
+      afterglowSlow:{...this.afterglowSlowDiagnostics,
+        targets:this.units.flatMap(unit=>{const state=this.afterglowSlows.get(unit);return state?[{target:unit.id,...state.model.inspect()}]:[];}),
+        policy:'prepared169290-169291-rule3-max1;nominal2000-Action;immediate-full-frame;queued-pre-post-Leave;neutral-resistance;shared11002' as const},
       angelaControl:{targets:this.units.flatMap(unit=>{const control=this.cinderControls.get(unit);return control?[{target:unit.id,...control.inspect()}]:[];}),
         policy:'prepared142291-rule4-max1;nominal1000-Action;immediate-full-frame-enter;queued-pre-post-Leave;neutral-duration-modifiers' as const},
       angelaAuxiliary:{...this.angelaAuxiliaryDiagnostics,children:this.angelaAuxiliaryChildren.map(c=>({...c})),

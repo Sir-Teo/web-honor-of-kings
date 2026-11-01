@@ -22,7 +22,7 @@ test('center receives two independent source magical amounts; outer ring receive
  for(let i=0;i<10;i++)frame(g,25);assert.equal(center.hp,9520);assert.equal(outer.hp,9760);
  assert.equal(area.nativeAfterglow.tracks[0].history.get(center.id).acceptedCount,1);
  assert.equal(area.nativeAfterglow.tracks[1].history.get(center.id).acceptedCount,1);
- assert.equal(g.afterglowSlows.get(center).percent64,-2500);assert.equal(g.afterglowSlows.get(outer).percent64,-1250);
+ assert.equal(g.afterglowSlows.get(center).model.movementPercentBasisPoints(),-2500);assert.equal(g.afterglowSlows.get(outer).model.movementPercentBasisPoints(),-1250);
 });
 test('damage uses rank and bonus physical attack, then integer magical mitigation',()=>{
  const g=fixture(),u=target(g,{x:2300,z:0},{armor:0,magicArmor:600});g.player.attack+=101;g.player.power=9999;g.player.skillRanks[1]=3;
@@ -48,16 +48,19 @@ test('source10m preview and cast clamp use source metric along both map axes',()
   assert.equal(g.castSkill(1),true);assert.deepEqual(g.afterglowCasts[0].targetRaw,end);
  }
 });
-test('same-ID slow replaces the old saved contribution; distinct IDs stack and expire strictly after2000ms',()=>{
- const g=fixture(),u=target(g);const before=g.moveSpeed(u);g.enterAfterglowSlow(u,169291,1);g.advanceAfterglowSlows(u,1700);g.enterAfterglowSlow(u,169291,3);
- assert.equal(g.afterglowSlows.get(u).percent64,-1750);assert.equal(g.afterglowSlows.get(u).contexts.length,1);
- g.enterAfterglowSlow(u,169290,1);assert.equal(g.afterglowSlows.get(u).percent64,-3000);assert.ok(g.moveSpeed(u)<before);
- u.itemMoveSpeedBasisRaw=2000;g.advanceAfterglowSlows(u,2000);assert.equal(g.afterglowSlows.get(u).percent64,-3000);
- g.advanceAfterglowSlows(u,1);assert.equal(g.afterglowSlows.has(u),false);assert.equal(u.itemMoveSpeedBasisRaw,2000);assert.ok(g.moveSpeed(u)>before);
+test('same-ID slow queues replacement; distinct IDs stack and restore only on Leave after2000ms',()=>{
+ const g=fixture(),u=target(g),before=g.moveSpeed(u);g.enterAfterglowSlow(g.player,u,169291,1);
+ const state=g.afterglowSlows.get(u);state.model.advance(1699,state.host);g.player.skillRanks[1]=3;g.enterAfterglowSlow(g.player,u,169291,1);
+ assert.equal(state.model.movementPercentBasisPoints(),-3000);assert.equal(state.model.inspect().effects.length,2);
+ g.flushTargetActionStops('post');assert.equal(state.model.movementPercentBasisPoints(),-1750);
+ g.player.skillRanks[1]=1;g.enterAfterglowSlow(g.player,u,169290,1);assert.equal(state.model.movementPercentBasisPoints(),-3000);assert.ok(g.moveSpeed(u)<before);
+ u.itemMoveSpeedBasisRaw=2000;state.model.advance(1999,state.host);assert.equal(state.model.movementPercentBasisPoints(),-3000);
+ state.model.advance(1,state.host);assert.equal(state.model.movementPercentBasisPoints(),-3000);
+ g.flushTargetActionStops('post');assert.equal(state.model.movementPercentBasisPoints(),0);assert.equal(u.itemMoveSpeedBasisRaw,2000);assert.ok(g.moveSpeed(u)>before);
 });
 test('pause freezes action/slow clocks and the adapter cancels children when their source dies',()=>{
- const g=fixture(),u=target(g);cast(g);frame(g,250);g.enterAfterglowSlow(u,169291,1);g.paused=true;g.update(.04);
- assert.equal(g.areas[0].nativeAfterglow.requestedChildMs,0);assert.equal(g.afterglowSlows.get(u).contexts[0].elapsedMs,0);
+ const g=fixture(),u=target(g);cast(g);frame(g,250);g.enterAfterglowSlow(g.player,u,169291,0);g.paused=true;g.update(.04);
+ assert.equal(g.areas[0].nativeAfterglow.requestedChildMs,0);assert.equal(g.afterglowSlows.get(u).model.inspect().effects[0].currentMs,0);
  g.player.dead=true;frame(g,25);assert.equal(g.areas.length,0);assert.equal(u.hp,10000);
 });
 test('crossing700ms adds no final query and1000ms remains a separate whole-action endpoint',()=>{

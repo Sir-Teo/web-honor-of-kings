@@ -46,8 +46,8 @@ test('Game adds Arthur to existing percent64 before multiplication over base plu
   const {g,player}=fixture();player.speed=3000;player.bootFlatMovementRaw=500;player.itemMoveSpeedBasisRaw=1000;
   assert.equal(g.moveSpeed(player),3850);assert.equal(g.castSkill(0),true);const self=g.arthurSelf.get(player);self.advance(0);assert.equal(g.moveSpeed(player),3850);
   self.advance(1);assert.equal(g.moveSpeed(player),4900,'3500×1.4, rather than final3850×1.3');
-  g.afterglowSlows.set(player,{percent64:-3000,contexts:[]});assert.equal(g.moveSpeed(player),3850,'same-channel slow and Arthur cancel before other percent');
-  self.advance(3000);assert.equal(g.moveSpeed(player),2800,'expiry removes only Arthur saved3000');assert.equal(player.itemMoveSpeedBasisRaw,1000);assert.equal(g.afterglowSlows.get(player).percent64,-3000);
+  player.skillRanks[1]=2;g.enterAfterglowSlow(player,player,169290,1);g.enterAfterglowSlow(player,player,169291,1);assert.equal(g.moveSpeed(player),3850,'same-channel slow and Arthur cancel before other percent');
+  self.advance(3000);assert.equal(g.moveSpeed(player),2800,'expiry removes only Arthur saved3000');assert.equal(player.itemMoveSpeedBasisRaw,1000);assert.equal(g.afterglowSlows.get(player).model.movementPercentBasisPoints(),-3000);
 });
 
 test('accepted charged attack drives self removal from its Game root while independent effect clocks remain separate',()=>{

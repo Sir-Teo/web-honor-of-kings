@@ -31,7 +31,7 @@ test('actual pool hits apply rank-scaled additive movement and keep the old gene
 
 test('slow composes with boots, equipment and Afterglow without overwriting independent contributions', () => {
   const f = fixture(); f.target.bootFlatMovementRaw = 300; f.target.itemMoveSpeedBasisRaw = 500;
-  f.g.enterAfterglowSlow(f.target, 169290, 1); f.pool(); f.action(66); f.g.areas = [];
+  f.g.enterAfterglowSlow(f.p, f.target, 169290, 1); f.pool(); f.action(66); f.g.areas = [];
   assert.equal(f.g.moveSpeed(f.target), 2437);
   f.action(1000); f.action(434); assert.equal(f.g.moveSpeed(f.target), 2437);
   f.action(1); assert.equal(f.g.moveSpeed(f.target), 3607);

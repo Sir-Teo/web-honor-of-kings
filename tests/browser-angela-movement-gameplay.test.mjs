@@ -16,8 +16,8 @@ test('passive caster movement counts independently across target marks and is ne
 test('ordinary gear and source slow share passive percentage before final speed calculation and own Leave',()=>{
  const f=fixture();assert.equal(f.p.speed,3600);assert.equal(f.g.buyItem('1411'),true);assert.equal(f.g.buyItem('11110'),true);
  assert.equal(f.g.moveSpeed(f.p),4095);f.hit();assert.equal(f.g.moveSpeed(f.p),4173,'3900*(10000+500+200)/10000, not4095*1.02');
- f.g.enterAfterglowSlow(f.p,169290,1);assert.equal(f.g.moveSpeed(f.p),3685,'shared -1250 slow and +200 passive');
- f.action(1000);f.action(1000);f.action(934);assert.equal(f.view().effect.currentMs,3000);assert.equal(f.g.moveSpeed(f.p),3685);
+ f.g.enterAfterglowSlow(f.p,f.p,169290,1);assert.equal(f.g.moveSpeed(f.p),3685,'shared -1250 slow and +200 passive');
+ f.action(1000);f.action(1000);f.g.enterAfterglowSlow(f.p,f.p,169290,1);f.action(934);assert.equal(f.view().effect.currentMs,3000);assert.equal(f.g.moveSpeed(f.p),3685);
  f.action(1);assert.equal(f.view().effect,null);assert.equal(f.g.moveSpeed(f.p),3607,'own Leave preserves equipment and independent slow');
  assert.equal(f.g.sellItem(0),true);assert.equal(f.g.moveSpeed(f.p),3330);
 });

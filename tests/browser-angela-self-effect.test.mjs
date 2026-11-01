@@ -49,9 +49,9 @@ test('damage during selected Action traversal retains kind3 until the same-pass 
  f.g.updateAreas=()=>{};f.g.enterCinderControl(f.enemy,f.p,66);assert.equal(f.g.isStunned(f.p),true);
 });
 test('kind3 rejects source control combines while preserving damage and already-admitted control contexts',()=>{
- const f=fixture();f.g.enterAfterglowSlow(f.p,169290,1);assert.ok(f.g.afterglowSlows.get(f.p));f.g.castSkill(2);f.action(66);
+ const f=fixture();f.g.enterAfterglowSlow(f.p,f.p,169290,1);assert.ok(f.g.afterglowSlows.get(f.p));f.g.castSkill(2);f.action(66);
  assert.ok(f.g.afterglowSlows.get(f.p),'adding kind3 does not purge existing controls');
- f.g.enterCinderControl(f.enemy,f.p,66);assert.equal(f.g.isStunned(f.p),false);const old=f.g.afterglowSlows.get(f.p).contexts.length;f.g.enterAfterglowSlow(f.p,169291,1);assert.equal(f.g.afterglowSlows.get(f.p).contexts.length,old);
+ f.g.enterCinderControl(f.enemy,f.p,66);assert.equal(f.g.isStunned(f.p),false);const old=f.g.afterglowSlows.get(f.p).model.inspect().effects.length;f.g.enterAfterglowSlow(f.p,f.p,169291,1);assert.equal(f.g.afterglowSlows.get(f.p).model.inspect().effects.length,old);
  for(const row of [142291,166190,166390,169390,169396,206001])assert.equal(f.g.angelaRBlocksCombine(f.p,row),true);
  for(const row of [142200,142300,142310,169200])assert.equal(f.g.angelaRBlocksCombine(f.p,row),false);
  const hp=f.p.hp;f.g.applyDamageAmount(f.enemy,f.p,900);assert.equal(f.p.hp,hp-50);assert.equal(f.p.immune,0);

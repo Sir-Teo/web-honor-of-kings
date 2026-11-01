@@ -1,6 +1,6 @@
 import {Game} from '../../src/game';
 import type {HeroId} from '../../src/heroes';
-import {AngelaS2SlowScenario,type AngelaSlowCommand} from './angela-s2-slow-scenario';
+import {AngelaS2SlowScenario,HouYiS2SlowScenario,type SlowScenarioCommand} from './combat-slow-scenario';
 const hero = document.querySelector<HTMLSelectElement>('#hero')!;
 const seed = document.querySelector<HTMLInputElement>('#seed')!;
 const summary = document.querySelector<HTMLElement>('#summary')!;
@@ -11,9 +11,9 @@ const scenario = document.querySelector<HTMLSelectElement>('#scenario')!;
 const rank = document.querySelector<HTMLSelectElement>('#rank')!;
 let game: Game, randomState = 42, frames = 0, totalCpuMs = 0;
 let scenarioHero: HeroId, scenarioSeed: number;
-let prepared: AngelaS2SlowScenario | null = null, worldHero = hero.value as HeroId;
+let prepared: AngelaS2SlowScenario | HouYiS2SlowScenario | null = null, worldHero = hero.value as HeroId;
 let scenarioKind = 'world', scenarioRank = 1;
-type Command = {frame: number; kind: AngelaSlowCommand};
+type Command = {frame: number; kind: SlowScenarioCommand};
 let commands: Command[] = [];
 function seeded<T>(run: () => T) {
   const previous = Math.random;
@@ -24,13 +24,18 @@ function reset() {
   const value = Number(seed.value);
   if (!Number.isSafeInteger(value) || value < 0 || value > 0xffffffff) throw Error('Seed must be an integer between 0 and 4294967295');
   scenarioKind = scenario.value; scenarioRank = Number(rank.value);
-  scenarioHero = scenarioKind === 'angela-s2' ? 'arthur' : worldHero;
-  hero.value = scenarioHero; hero.disabled = scenarioKind === 'angela-s2';
+  scenarioHero = scenarioKind !== 'world' ? 'arthur' : worldHero;
+  hero.value = scenarioHero; hero.disabled = scenarioKind !== 'world';
   scenarioSeed = value; randomState = value; frames = 0; totalCpuMs = 0; commands = [];
-  prepared = scenarioKind === 'angela-s2' ? seeded(() => new AngelaS2SlowScenario(scenarioRank)) : null;
+  prepared = scenarioKind === 'angela-s2' ? seeded(() => new AngelaS2SlowScenario(scenarioRank))
+    : scenarioKind === 'hou-yi-s2' ? seeded(() => new HouYiS2SlowScenario(scenarioRank)) : null;
   game = prepared?.game ?? seeded(() => new Game(scenarioHero));
   document.querySelector<HTMLElement>('#rank-control')!.hidden = !prepared;
   document.querySelector<HTMLElement>('#combat-controls')!.hidden = !prepared;
+  if (prepared) {
+    const caster = prepared.casterHero === 'angela' ? 'Angela' : 'Hou Yi';
+    document.querySelector('#combat-description')!.textContent = `Controlled scene: stationary ${caster} casts S2 at Arthur through the real skill and area path. AI, waves and regeneration are disabled; the target's movement baseline is 3600. Remove the area to isolate slow expiry.`;
+  }
 }
 function advance(count: number, script?: readonly Command[]) {
   const started = performance.now();
@@ -57,7 +62,7 @@ function advance(count: number, script?: readonly Command[]) {
 }
 function fingerprint() {
   const diagnostics = game.renderState();
-  return JSON.stringify({scene: game.sceneState(), hud: game.snapshot(), frame: diagnostics.frame, slow: diagnostics.angelaSlow, control: diagnostics.angelaControl});
+  return JSON.stringify({scene: game.sceneState(), hud: game.snapshot(), frame: diagnostics.frame, slow: diagnostics.angelaSlow, control: diagnostics.angelaControl, afterglowSlow: diagnostics.afterglowSlow});
 }
 function show(message = '') {
   const scene = game.sceneState(), state = game.snapshot(), diagnostics = game.renderState();
@@ -69,7 +74,7 @@ function show(message = '') {
   report.textContent = JSON.stringify(data, null, 2);
   report.dataset.receipt = JSON.stringify(data);
   summary.textContent = `${state.time.toFixed(2)} s simulated · ${totalCpuMs.toFixed(1)} ms CPU · ${scene.units.length} actors${message ? ' · ' + message : ''}`;
-  if (slow) document.querySelector('#combat-status')!.textContent = `Control ${slow.control.active ? 'active' : 'inactive'} · ${slow.control.remainingActionMs} ms remaining. Slow ${slow.slowPercent}% · movement ${slow.movementRaw} / ${slow.baselineMovementRaw} · active pools ${slow.activePools}`;
+  if (slow) document.querySelector('#combat-status')!.textContent = `Control ${slow.control.active ? 'active' : 'inactive'} · ${slow.control.remainingActionMs} ms remaining. Slow ${slow.slowPercent}% · movement ${slow.movementRaw} / ${slow.baselineMovementRaw} · active areas ${slow.activeAreas}`;
   ctx.clearRect(0, 0, map.width, map.height);
   for (const unit of scene.units) {
     if (unit.dead) continue;
@@ -77,7 +82,7 @@ function show(message = '') {
     const x = prepared ? map.width / 2 + (unit.pos.x - scene.player.pos.x) / 480 * map.width : unit.pos.x / scene.world.width * map.width;
     const y = prepared ? map.height / 2 + (unit.pos.y - scene.player.pos.y) / 480 * map.width : unit.pos.y / scene.world.height * map.height;
     ctx.beginPath(); ctx.arc(x, y, unit.player ? 5 : unit.kind === 'hero' ? 4 : 2.5, 0, Math.PI * 2); ctx.fill();
-    if (prepared) { ctx.font = '14px system-ui'; ctx.fillText(unit.player ? 'Arthur target' : 'Angela caster', x + 10, y - 10); }
+    if (prepared) { ctx.font = '14px system-ui'; ctx.fillText(unit.player ? 'Arthur target' : prepared.casterHero === 'angela' ? 'Angela caster' : 'Hou Yi caster', x + 10, y - 10); }
   }
 }
 function action(run: () => void) { try { run(); } catch (error) { summary.textContent = error instanceof Error ? error.message : String(error); } }
@@ -98,5 +103,6 @@ document.querySelector('#replay')!.addEventListener('click', () => action(() => 
   reset(); advance(count, script); commands = script;
   show(fingerprint() === previous ? 'Replay matched' : 'Replay mismatch');
 }));
-if (new URLSearchParams(location.search).get('scenario') === 'angela-s2') scenario.value = 'angela-s2';
+const initialScenario = new URLSearchParams(location.search).get('scenario');
+if (initialScenario === 'angela-s2' || initialScenario === 'hou-yi-s2') scenario.value = initialScenario;
 reset(); show();

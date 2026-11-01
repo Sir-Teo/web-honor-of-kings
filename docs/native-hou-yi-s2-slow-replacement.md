@@ -1,5 +1,7 @@
 # Afterglow ordinary slow replacement
 
+The [Game lifecycle follow-up](native-hou-yi-s2-slow-gameplay.md) refines the cleanup timing below: source stop requests precede incoming activation, but row immediateStop0 queues Duration Leave. Old and new contributions can therefore coexist until the selected manager stop drain; a returned bulk-removal call is not proof of completed restoration. The historical fixture and helper outputs remain unchanged.
+
 For an admitted ordinary effective maximum1, reapplying the same slow combine stops its prior eligible context and admits a new overlay1 context. The native path does not merely refresh the old timer, add another same-ID percentage, or select a strongest cross-combine slow.
 
 The exact passively read jump table at10f905e maps overlayRule3 to2b2f89c. Both selected rows have `bIsDisableStopActionWhenOverlayReplace=false`, selecting2b2fbb8. That branch invokes4aec160→2fd8178 with the incoming combineID, one layer removal, no originator/receiver filters and false stop-bypass flags. Only after that call returns does it set the incoming overlay1 and return success. Ordinary activation appends and starts the admitted context afterward, through the independently retained context lifecycle.

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compileSimulation, withSeed} from '../scripts/simulation.mjs';
-const {AngelaS2SlowScenario: Scenario} = await compileSimulation("export{AngelaS2SlowScenario}from'../tools/interaction/angela-s2-slow-scenario';");
+const {AngelaS2SlowScenario: Scenario} = await compileSimulation("export{AngelaS2SlowScenario}from'../tools/interaction/combat-slow-scenario';");
 
 test('real cast enters control with the full66ms birth frame exactly once, without Actor aging', () => withSeed(42, () => {
   const scene = new Scenario(1), game = scene.game;
@@ -35,7 +35,7 @@ test('Game stop drain retires an old caster context while preserving replacement
   const game = new Scenario(1).game, target = game.player, source = game.units[1];
   game.enterCinderControl(source, target, 900); game.enterCinderControl(target, target, 66);
   assert.equal(game.cinderControls.get(target).inspect().contributions, 2);
-  game.flushAngelaActionStops('post');
+  game.flushTargetActionStops('post');
   assert.equal(game.cinderControls.get(target).inspect().contributions, 1);
   target.stun = 2;
   game.advanceActions(.935, 935, false);

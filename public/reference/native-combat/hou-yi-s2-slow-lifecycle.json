@@ -1,0 +1,1135 @@
+{
+  "schemaVersion": 1,
+  "sourceBinarySha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40",
+  "generator": {
+    "path": "tools/extraction/build_native_hou_yi_s2_slow_lifecycle.py",
+    "sha256": "e9423211e1e03074c22ef6583d61a41d687b596f91d8ac0d3f1fcfe4ebb8bc58"
+  },
+  "harnessInputs": [
+    {
+      "path": "tools/extraction/build_native_angela_s2_slow.py",
+      "sha256": "9fb1ace6e039b02273f345bc1197c5234fe1f033235cb3e1c08b9a43fa8dc13f"
+    },
+    {
+      "path": "tools/extraction/build_native_arthur_primary_readmission.py",
+      "sha256": "ed309a96a42aa541062e58a3a935c22047d5b9a2c16b368ae8524c02333d606c"
+    },
+    {
+      "path": "tools/extraction/build_native_buff_context_startup.py",
+      "sha256": "258e5b12d190d01675ec3b6d32f1a2790844ad3947d7f09625c65268c532baab"
+    },
+    {
+      "path": "tools/extraction/build_native_angela_s2_initial_control.py",
+      "sha256": "d42b86d9756b53c9b4be6b422010b7eb07547da88f1656ae9c8b89846d900540"
+    },
+    {
+      "path": "tools/extraction/build_native_hou_yi_passive_clock.py",
+      "sha256": "a85778bb222e1d3af05a69d9c6aa3ab5ba00a085b111da90caeed32f9ca59262"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/angela-s2-slow.json",
+      "sha256": "51a14d9aab19b2a6c349366d81da5563d19b7b073cb5334d42e9b551f96004f4"
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s2-slow.json",
+      "sha256": "fac2ee28b8ebbc0ab80b6e3e70ac9aabba84820e4e5890ad486ef639dd386b5e"
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s2-slow-state.json",
+      "sha256": "6aa8d1345c0a5e7decf38dc8adda16112b0727e5aeb2601fd5d417274e465d0a"
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s2-slow-leave.json",
+      "sha256": "64e5db004243a17891371adf7872653807b7c527009b297165ef689446383e7a"
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s2-slow-duration.json",
+      "sha256": "623cd176d8ca66713c7210107288b5ba8c134a8f8e43be61f3b648a6579e4599"
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-s2-slow-replacement.json",
+      "sha256": "29d681de37175d4a6b377bdafb3bf341175d83a488288ef2ec7470da0af7896d"
+    },
+    {
+      "path": "public/reference/native-combat/buff-context-startup.json",
+      "sha256": "f0c9dba3303aea5cc8fa6064f1f7980aea9a4810219fd60e0222b9aeb0a31bf0"
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-passive-clock.json",
+      "sha256": "3febcb7ed7f71249bc94796b44fb378a7818cc6bd20cf41f1acb756d136e7d20"
+    }
+  ],
+  "rows": [
+    {
+      "combineId": 169290,
+      "sourceRow": 1324,
+      "rowSha256": "f0cd66b1d789aa61e9a212f0238785e266e432b116f8c4d630dd523780c31b7a",
+      "fields": {
+        "bOverlayRule": 3,
+        "iOverlayMax": 1,
+        "iDuration": 2000,
+        "bAgeImmeExcute": 1,
+        "bAgeImmeStop": 0
+      },
+      "fixtures": [
+        {
+          "entry": {
+            "state": 0,
+            "liveRank": 1,
+            "liveResistance44": 0,
+            "liveSuppressed": false,
+            "savedApplied114": 1250,
+            "percent64": -750,
+            "snapshotPresent": true,
+            "snapshotValues": [
+              2,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "kind": "snapshot-create",
+                "context": "0x210000",
+                "generation": 12,
+                "type": 272
+              },
+              {
+                "kind": "percent-remove",
+                "value": 1250
+              },
+              {
+                "kind": "aux-add",
+                "combineId": 11002
+              }
+            ]
+          },
+          "leave": {
+            "state": 2,
+            "liveRank": 6,
+            "liveResistance44": 9000,
+            "liveSuppressed": true,
+            "savedApplied114": 1250,
+            "percent64": 500,
+            "snapshotPresent": false,
+            "snapshotValues": null,
+            "events": [
+              {
+                "kind": "snapshot-remove",
+                "context": "0x210000",
+                "remainingReferences": 0
+              },
+              {
+                "kind": "percent-add",
+                "value": 1250
+              },
+              {
+                "kind": "aux-remove",
+                "combineId": 11002,
+                "layers": 1
+              }
+            ]
+          }
+        },
+        {
+          "entry": {
+            "state": 0,
+            "liveRank": 3,
+            "liveResistance44": 0,
+            "liveSuppressed": false,
+            "savedApplied114": 1750,
+            "percent64": -1250,
+            "snapshotPresent": true,
+            "snapshotValues": [
+              2,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "kind": "snapshot-create",
+                "context": "0x210000",
+                "generation": 12,
+                "type": 272
+              },
+              {
+                "kind": "percent-remove",
+                "value": 1750
+              },
+              {
+                "kind": "aux-add",
+                "combineId": 11002
+              }
+            ]
+          },
+          "leave": {
+            "state": 2,
+            "liveRank": 6,
+            "liveResistance44": 9000,
+            "liveSuppressed": true,
+            "savedApplied114": 1750,
+            "percent64": 500,
+            "snapshotPresent": false,
+            "snapshotValues": null,
+            "events": [
+              {
+                "kind": "snapshot-remove",
+                "context": "0x210000",
+                "remainingReferences": 0
+              },
+              {
+                "kind": "percent-add",
+                "value": 1750
+              },
+              {
+                "kind": "aux-remove",
+                "combineId": 11002,
+                "layers": 1
+              }
+            ]
+          }
+        },
+        {
+          "entry": {
+            "state": 0,
+            "liveRank": 6,
+            "liveResistance44": 0,
+            "liveSuppressed": false,
+            "savedApplied114": 2500,
+            "percent64": -2000,
+            "snapshotPresent": true,
+            "snapshotValues": [
+              2,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "kind": "snapshot-create",
+                "context": "0x210000",
+                "generation": 12,
+                "type": 272
+              },
+              {
+                "kind": "percent-remove",
+                "value": 2500
+              },
+              {
+                "kind": "aux-add",
+                "combineId": 11002
+              }
+            ]
+          },
+          "leave": {
+            "state": 2,
+            "liveRank": 6,
+            "liveResistance44": 9000,
+            "liveSuppressed": true,
+            "savedApplied114": 2500,
+            "percent64": 500,
+            "snapshotPresent": false,
+            "snapshotValues": null,
+            "events": [
+              {
+                "kind": "snapshot-remove",
+                "context": "0x210000",
+                "remainingReferences": 0
+              },
+              {
+                "kind": "percent-add",
+                "value": 2500
+              },
+              {
+                "kind": "aux-remove",
+                "combineId": 11002,
+                "layers": 1
+              }
+            ]
+          }
+        },
+        {
+          "entry": {
+            "state": 0,
+            "liveRank": 1,
+            "liveResistance44": 1500,
+            "liveSuppressed": false,
+            "savedApplied114": 1062,
+            "percent64": -562,
+            "snapshotPresent": true,
+            "snapshotValues": [
+              2,
+              0,
+              1500,
+              0
+            ],
+            "events": [
+              {
+                "kind": "snapshot-create",
+                "context": "0x210000",
+                "generation": 12,
+                "type": 272
+              },
+              {
+                "kind": "percent-remove",
+                "value": 1062
+              },
+              {
+                "kind": "aux-add",
+                "combineId": 11002
+              }
+            ]
+          },
+          "leave": {
+            "state": 2,
+            "liveRank": 6,
+            "liveResistance44": 9000,
+            "liveSuppressed": true,
+            "savedApplied114": 1062,
+            "percent64": 500,
+            "snapshotPresent": false,
+            "snapshotValues": null,
+            "events": [
+              {
+                "kind": "snapshot-remove",
+                "context": "0x210000",
+                "remainingReferences": 0
+              },
+              {
+                "kind": "percent-add",
+                "value": 1062
+              },
+              {
+                "kind": "aux-remove",
+                "combineId": 11002,
+                "layers": 1
+              }
+            ]
+          }
+        },
+        {
+          "entry": {
+            "state": 0,
+            "liveRank": 6,
+            "liveResistance44": 10000,
+            "liveSuppressed": false,
+            "savedApplied114": 0,
+            "percent64": 500,
+            "snapshotPresent": true,
+            "snapshotValues": [
+              2,
+              0,
+              10000,
+              0
+            ],
+            "events": [
+              {
+                "kind": "snapshot-create",
+                "context": "0x210000",
+                "generation": 12,
+                "type": 272
+              },
+              {
+                "kind": "percent-remove",
+                "value": 0
+              },
+              {
+                "kind": "aux-add",
+                "combineId": 11002
+              }
+            ]
+          },
+          "leave": {
+            "state": 2,
+            "liveRank": 6,
+            "liveResistance44": 9000,
+            "liveSuppressed": true,
+            "savedApplied114": 0,
+            "percent64": 500,
+            "snapshotPresent": false,
+            "snapshotValues": null,
+            "events": [
+              {
+                "kind": "snapshot-remove",
+                "context": "0x210000",
+                "remainingReferences": 0
+              },
+              {
+                "kind": "percent-add",
+                "value": 0
+              },
+              {
+                "kind": "aux-remove",
+                "combineId": 11002,
+                "layers": 1
+              }
+            ]
+          }
+        },
+        {
+          "entry": {
+            "state": 0,
+            "liveRank": 3,
+            "liveResistance44": 0,
+            "liveSuppressed": true,
+            "savedApplied114": 0,
+            "percent64": 500,
+            "snapshotPresent": true,
+            "snapshotValues": [
+              2,
+              0,
+              0,
+              1
+            ],
+            "events": [
+              {
+                "kind": "snapshot-create",
+                "context": "0x210000",
+                "generation": 12,
+                "type": 272
+              },
+              {
+                "kind": "aux-add",
+                "combineId": 11002
+              }
+            ]
+          },
+          "leave": {
+            "state": 2,
+            "liveRank": 6,
+            "liveResistance44": 9000,
+            "liveSuppressed": false,
+            "savedApplied114": 0,
+            "percent64": 500,
+            "snapshotPresent": false,
+            "snapshotValues": null,
+            "events": [
+              {
+                "kind": "snapshot-remove",
+                "context": "0x210000",
+                "remainingReferences": 0
+              },
+              {
+                "kind": "aux-remove",
+                "combineId": 11002,
+                "layers": 1
+              }
+            ]
+          }
+        }
+      ],
+      "admissionFixtures": [
+        {
+          "incomingCombineId": 169290,
+          "contexts": [],
+          "events": [
+            {
+              "operation": "setIncomingOverlay",
+              "value": 1
+            }
+          ],
+          "admitted": true,
+          "incomingOverlay": 1
+        },
+        {
+          "incomingCombineId": 169290,
+          "contexts": [
+            {
+              "combineId": 169290
+            }
+          ],
+          "events": [
+            {
+              "operation": "stopOld",
+              "index": 0,
+              "arg1": 0,
+              "arg2": 0
+            },
+            {
+              "operation": "setIncomingOverlay",
+              "value": 1
+            }
+          ],
+          "admitted": true,
+          "incomingOverlay": 1
+        },
+        {
+          "incomingCombineId": 169290,
+          "contexts": [
+            {
+              "combineId": 169290
+            },
+            {
+              "combineId": 169291
+            },
+            {
+              "combineId": 169290
+            }
+          ],
+          "events": [
+            {
+              "operation": "stopOld",
+              "index": 2,
+              "arg1": 0,
+              "arg2": 0
+            },
+            {
+              "operation": "stopOld",
+              "index": 0,
+              "arg1": 0,
+              "arg2": 0
+            },
+            {
+              "operation": "setIncomingOverlay",
+              "value": 1
+            }
+          ],
+          "admitted": true,
+          "incomingOverlay": 1
+        },
+        {
+          "incomingCombineId": 169290,
+          "contexts": [
+            {
+              "combineId": 169291
+            }
+          ],
+          "events": [
+            {
+              "operation": "setIncomingOverlay",
+              "value": 1
+            }
+          ],
+          "admitted": true,
+          "incomingOverlay": 1
+        },
+        {
+          "incomingCombineId": 169290,
+          "contexts": [
+            {
+              "combineId": 169290,
+              "stopped76": true
+            }
+          ],
+          "events": [
+            {
+              "operation": "setIncomingOverlay",
+              "value": 1
+            }
+          ],
+          "admitted": true,
+          "incomingOverlay": 1
+        },
+        {
+          "incomingCombineId": 169290,
+          "contexts": [
+            {
+              "combineId": 169290,
+              "generationValid": false
+            }
+          ],
+          "events": [
+            {
+              "operation": "setIncomingOverlay",
+              "value": 1
+            }
+          ],
+          "admitted": true,
+          "incomingOverlay": 1
+        }
+      ]
+    },
+    {
+      "combineId": 169291,
+      "sourceRow": 1325,
+      "rowSha256": "0b6c38793050f579a0484164151f418bd17b59b14352084c8a8bfee2d902a228",
+      "fields": {
+        "bOverlayRule": 3,
+        "iOverlayMax": 1,
+        "iDuration": 2000,
+        "bAgeImmeExcute": 1,
+        "bAgeImmeStop": 0
+      },
+      "fixtures": [
+        {
+          "entry": {
+            "state": 0,
+            "liveRank": 1,
+            "liveResistance44": 0,
+            "liveSuppressed": false,
+            "savedApplied114": 1250,
+            "percent64": -750,
+            "snapshotPresent": true,
+            "snapshotValues": [
+              2,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "kind": "snapshot-create",
+                "context": "0x210000",
+                "generation": 12,
+                "type": 272
+              },
+              {
+                "kind": "percent-remove",
+                "value": 1250
+              },
+              {
+                "kind": "aux-add",
+                "combineId": 11002
+              }
+            ]
+          },
+          "leave": {
+            "state": 2,
+            "liveRank": 6,
+            "liveResistance44": 9000,
+            "liveSuppressed": true,
+            "savedApplied114": 1250,
+            "percent64": 500,
+            "snapshotPresent": false,
+            "snapshotValues": null,
+            "events": [
+              {
+                "kind": "snapshot-remove",
+                "context": "0x210000",
+                "remainingReferences": 0
+              },
+              {
+                "kind": "percent-add",
+                "value": 1250
+              },
+              {
+                "kind": "aux-remove",
+                "combineId": 11002,
+                "layers": 1
+              }
+            ]
+          }
+        },
+        {
+          "entry": {
+            "state": 0,
+            "liveRank": 3,
+            "liveResistance44": 0,
+            "liveSuppressed": false,
+            "savedApplied114": 1750,
+            "percent64": -1250,
+            "snapshotPresent": true,
+            "snapshotValues": [
+              2,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "kind": "snapshot-create",
+                "context": "0x210000",
+                "generation": 12,
+                "type": 272
+              },
+              {
+                "kind": "percent-remove",
+                "value": 1750
+              },
+              {
+                "kind": "aux-add",
+                "combineId": 11002
+              }
+            ]
+          },
+          "leave": {
+            "state": 2,
+            "liveRank": 6,
+            "liveResistance44": 9000,
+            "liveSuppressed": true,
+            "savedApplied114": 1750,
+            "percent64": 500,
+            "snapshotPresent": false,
+            "snapshotValues": null,
+            "events": [
+              {
+                "kind": "snapshot-remove",
+                "context": "0x210000",
+                "remainingReferences": 0
+              },
+              {
+                "kind": "percent-add",
+                "value": 1750
+              },
+              {
+                "kind": "aux-remove",
+                "combineId": 11002,
+                "layers": 1
+              }
+            ]
+          }
+        },
+        {
+          "entry": {
+            "state": 0,
+            "liveRank": 6,
+            "liveResistance44": 0,
+            "liveSuppressed": false,
+            "savedApplied114": 2500,
+            "percent64": -2000,
+            "snapshotPresent": true,
+            "snapshotValues": [
+              2,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "kind": "snapshot-create",
+                "context": "0x210000",
+                "generation": 12,
+                "type": 272
+              },
+              {
+                "kind": "percent-remove",
+                "value": 2500
+              },
+              {
+                "kind": "aux-add",
+                "combineId": 11002
+              }
+            ]
+          },
+          "leave": {
+            "state": 2,
+            "liveRank": 6,
+            "liveResistance44": 9000,
+            "liveSuppressed": true,
+            "savedApplied114": 2500,
+            "percent64": 500,
+            "snapshotPresent": false,
+            "snapshotValues": null,
+            "events": [
+              {
+                "kind": "snapshot-remove",
+                "context": "0x210000",
+                "remainingReferences": 0
+              },
+              {
+                "kind": "percent-add",
+                "value": 2500
+              },
+              {
+                "kind": "aux-remove",
+                "combineId": 11002,
+                "layers": 1
+              }
+            ]
+          }
+        },
+        {
+          "entry": {
+            "state": 0,
+            "liveRank": 1,
+            "liveResistance44": 1500,
+            "liveSuppressed": false,
+            "savedApplied114": 1062,
+            "percent64": -562,
+            "snapshotPresent": true,
+            "snapshotValues": [
+              2,
+              0,
+              1500,
+              0
+            ],
+            "events": [
+              {
+                "kind": "snapshot-create",
+                "context": "0x210000",
+                "generation": 12,
+                "type": 272
+              },
+              {
+                "kind": "percent-remove",
+                "value": 1062
+              },
+              {
+                "kind": "aux-add",
+                "combineId": 11002
+              }
+            ]
+          },
+          "leave": {
+            "state": 2,
+            "liveRank": 6,
+            "liveResistance44": 9000,
+            "liveSuppressed": true,
+            "savedApplied114": 1062,
+            "percent64": 500,
+            "snapshotPresent": false,
+            "snapshotValues": null,
+            "events": [
+              {
+                "kind": "snapshot-remove",
+                "context": "0x210000",
+                "remainingReferences": 0
+              },
+              {
+                "kind": "percent-add",
+                "value": 1062
+              },
+              {
+                "kind": "aux-remove",
+                "combineId": 11002,
+                "layers": 1
+              }
+            ]
+          }
+        },
+        {
+          "entry": {
+            "state": 0,
+            "liveRank": 6,
+            "liveResistance44": 10000,
+            "liveSuppressed": false,
+            "savedApplied114": 0,
+            "percent64": 500,
+            "snapshotPresent": true,
+            "snapshotValues": [
+              2,
+              0,
+              10000,
+              0
+            ],
+            "events": [
+              {
+                "kind": "snapshot-create",
+                "context": "0x210000",
+                "generation": 12,
+                "type": 272
+              },
+              {
+                "kind": "percent-remove",
+                "value": 0
+              },
+              {
+                "kind": "aux-add",
+                "combineId": 11002
+              }
+            ]
+          },
+          "leave": {
+            "state": 2,
+            "liveRank": 6,
+            "liveResistance44": 9000,
+            "liveSuppressed": true,
+            "savedApplied114": 0,
+            "percent64": 500,
+            "snapshotPresent": false,
+            "snapshotValues": null,
+            "events": [
+              {
+                "kind": "snapshot-remove",
+                "context": "0x210000",
+                "remainingReferences": 0
+              },
+              {
+                "kind": "percent-add",
+                "value": 0
+              },
+              {
+                "kind": "aux-remove",
+                "combineId": 11002,
+                "layers": 1
+              }
+            ]
+          }
+        },
+        {
+          "entry": {
+            "state": 0,
+            "liveRank": 3,
+            "liveResistance44": 0,
+            "liveSuppressed": true,
+            "savedApplied114": 0,
+            "percent64": 500,
+            "snapshotPresent": true,
+            "snapshotValues": [
+              2,
+              0,
+              0,
+              1
+            ],
+            "events": [
+              {
+                "kind": "snapshot-create",
+                "context": "0x210000",
+                "generation": 12,
+                "type": 272
+              },
+              {
+                "kind": "aux-add",
+                "combineId": 11002
+              }
+            ]
+          },
+          "leave": {
+            "state": 2,
+            "liveRank": 6,
+            "liveResistance44": 9000,
+            "liveSuppressed": false,
+            "savedApplied114": 0,
+            "percent64": 500,
+            "snapshotPresent": false,
+            "snapshotValues": null,
+            "events": [
+              {
+                "kind": "snapshot-remove",
+                "context": "0x210000",
+                "remainingReferences": 0
+              },
+              {
+                "kind": "aux-remove",
+                "combineId": 11002,
+                "layers": 1
+              }
+            ]
+          }
+        }
+      ],
+      "admissionFixtures": [
+        {
+          "incomingCombineId": 169291,
+          "contexts": [],
+          "events": [
+            {
+              "operation": "setIncomingOverlay",
+              "value": 1
+            }
+          ],
+          "admitted": true,
+          "incomingOverlay": 1
+        },
+        {
+          "incomingCombineId": 169291,
+          "contexts": [
+            {
+              "combineId": 169291
+            }
+          ],
+          "events": [
+            {
+              "operation": "stopOld",
+              "index": 0,
+              "arg1": 0,
+              "arg2": 0
+            },
+            {
+              "operation": "setIncomingOverlay",
+              "value": 1
+            }
+          ],
+          "admitted": true,
+          "incomingOverlay": 1
+        },
+        {
+          "incomingCombineId": 169291,
+          "contexts": [
+            {
+              "combineId": 169291
+            },
+            {
+              "combineId": 169290
+            },
+            {
+              "combineId": 169291
+            }
+          ],
+          "events": [
+            {
+              "operation": "stopOld",
+              "index": 2,
+              "arg1": 0,
+              "arg2": 0
+            },
+            {
+              "operation": "stopOld",
+              "index": 0,
+              "arg1": 0,
+              "arg2": 0
+            },
+            {
+              "operation": "setIncomingOverlay",
+              "value": 1
+            }
+          ],
+          "admitted": true,
+          "incomingOverlay": 1
+        },
+        {
+          "incomingCombineId": 169291,
+          "contexts": [
+            {
+              "combineId": 169290
+            }
+          ],
+          "events": [
+            {
+              "operation": "setIncomingOverlay",
+              "value": 1
+            }
+          ],
+          "admitted": true,
+          "incomingOverlay": 1
+        },
+        {
+          "incomingCombineId": 169291,
+          "contexts": [
+            {
+              "combineId": 169291,
+              "stopped76": true
+            }
+          ],
+          "events": [
+            {
+              "operation": "setIncomingOverlay",
+              "value": 1
+            }
+          ],
+          "admitted": true,
+          "incomingOverlay": 1
+        },
+        {
+          "incomingCombineId": 169291,
+          "contexts": [
+            {
+              "combineId": 169291,
+              "generationValid": false
+            }
+          ],
+          "events": [
+            {
+              "operation": "setIncomingOverlay",
+              "value": 1
+            }
+          ],
+          "admitted": true,
+          "incomingOverlay": 1
+        }
+      ]
+    }
+  ],
+  "startupFixtures": [
+    {
+      "row3B1": 1,
+      "levelD72": 0,
+      "levelD73": 0,
+      "frameDeltaMs": 0,
+      "validAction": true,
+      "owner60": 1,
+      "calls": [
+        {
+          "operation": "post-duration",
+          "duration": 2000
+        },
+        {
+          "operation": "initial-update",
+          "delta": 0
+        }
+      ]
+    },
+    {
+      "row3B1": 1,
+      "levelD72": 0,
+      "levelD73": 0,
+      "frameDeltaMs": 1,
+      "validAction": true,
+      "owner60": 1,
+      "calls": [
+        {
+          "operation": "post-duration",
+          "duration": 2000
+        },
+        {
+          "operation": "initial-update",
+          "delta": 1
+        }
+      ]
+    },
+    {
+      "row3B1": 1,
+      "levelD72": 0,
+      "levelD73": 0,
+      "frameDeltaMs": 66,
+      "validAction": true,
+      "owner60": 1,
+      "calls": [
+        {
+          "operation": "post-duration",
+          "duration": 2000
+        },
+        {
+          "operation": "initial-update",
+          "delta": 66
+        }
+      ]
+    }
+  ],
+  "completionFixtures": [
+    {
+      "requestedCurrentMs": 1999,
+      "oldStoredCurrentMs": 1970,
+      "immediateStopFlag": false,
+      "storedCurrentMs": 1999,
+      "events": [
+        [
+          "tracks",
+          1999
+        ]
+      ]
+    },
+    {
+      "requestedCurrentMs": 2000,
+      "oldStoredCurrentMs": 1970,
+      "immediateStopFlag": false,
+      "storedCurrentMs": 2000,
+      "events": [
+        [
+          "tracks",
+          2000
+        ]
+      ]
+    },
+    {
+      "requestedCurrentMs": 2001,
+      "oldStoredCurrentMs": 1970,
+      "immediateStopFlag": false,
+      "storedCurrentMs": 2000,
+      "events": [
+        [
+          "tracks",
+          2000
+        ],
+        [
+          "request-stop",
+          0
+        ]
+      ]
+    }
+  ],
+  "contract": [
+    "Same original function7 handler/typed snapshot harness as the bound Angela proof, with each exact Afterglow row and parameters installed.",
+    "Rule3/max1 replaces same-ID contexts across casters in reverse order; inner/outer IDs remain independent. Stop requests are recorded, not executed by admission fixtures.",
+    "Nominal2000 Action milliseconds, whole immediate birth frame, exact equality active, queued stop0 on strict crossing; saved114 restores once on Leave.",
+    "Suppression skips movement mutation but preserves separate11002 add/remove requests."
+  ],
+  "limits": [
+    "Prepared host Unicorn providers, not a live native Afterglow context or whole battle.",
+    "Typed snapshot allocation/accessors, invalid optional amount-modifier manager and primitive endpoints retain the seed harness admissions.",
+    "No duration/Action-rate modifiers, allocator observers, reentrant mutation, full manager ordering, controller teardown or visual parity are claimed."
+  ]
+}

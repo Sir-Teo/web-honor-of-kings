@@ -56,9 +56,9 @@ test('initial control blocks through1000 integer milliseconds, freezes while pau
 });
 test('same-ID replacement drains only its old contribution and does not clear unrelated control',()=>{
  const g=fixture(),u=g.player;g.enterCinderControl(u,u,250);g.enterCinderControl(u,u,66);
- assert.equal(g.cinderControls.get(u).inspect().contributions,2);g.flushAngelaActionStops('post');
+ assert.equal(g.cinderControls.get(u).inspect().contributions,2);g.flushTargetActionStops('post');
  assert.equal(g.cinderControls.get(u).inspect().contributions,1);assert.equal(g.isStunned(u),true);
- u.stun=2;g.cinderControls.get(u).advance(935);assert.equal(g.isStunned(u),true);g.flushAngelaActionStops('post');
+ u.stun=2;g.cinderControls.get(u).advance(935);assert.equal(g.isStunned(u),true);g.flushTargetActionStops('post');
  assert.equal(g.cinderControls.get(u).blocksAbilities(),false);assert.equal(g.isStunned(u),true);assert.equal(u.stun,2);
  u.stun=0;assert.equal(g.isStunned(u),false);
 });
