@@ -305,7 +305,8 @@ export class NativeBattlefield {
 
   render(ctx: CanvasRenderingContext2D, state: SceneState | InspectedSceneState,presentationDeltaSeconds?:number) {
     if (!this.ready) { ctx.clearRect(0, 0, this.width, this.height); return; }
-    if ('frame' in state) this.writeDiagnostics(state);
+    const diagnostics = 'frame' in state;
+    if (diagnostics) this.writeDiagnostics(state);
     const motionSampleChanged=state.time!==this.lastSceneTime;
     const dt = Math.max(0, Math.min(.1, presentationDeltaSeconds??(state.time - this.lastSceneTime))); this.lastSceneTime = state.time;
     // Ordinary hero lock uses CharInfo.iBulletHeight in SetTargetTransform.
@@ -382,18 +383,20 @@ export class NativeBattlefield {
       actor.rotation.y = nativeBridgeYaw(unit.heading, state.world.width, state.world.height, groundSize.x, groundSize.z);
     }
     for(const[id,actor]of this.actors)if(!live.has(id))this.disposeActorVisual(id,actor);
-    this.canvas.dataset.nativeJungleVisuals=JSON.stringify([...this.jungleInstances].map(([id,e])=>({id,modelId:e.modelId,pieces:e.pieces.length,
-      materialPolicy:e.materialPolicy,battleScale:e.group.scale.x,unresolvedPropertyClips:(this.animators.get(id)as NativeJungleAnimator).unsupportedPropertyTracks.length})));
-    this.canvas.dataset.nativeRenderedActorHeights=JSON.stringify([...this.actors].filter(([id])=>live.has(id)).map(([id,actor])=>({id,y:actor.position.y})));
+    if(diagnostics){
+      this.canvas.dataset.nativeJungleVisuals=JSON.stringify([...this.jungleInstances].map(([id,e])=>({id,modelId:e.modelId,pieces:e.pieces.length,
+        materialPolicy:e.materialPolicy,battleScale:e.group.scale.x,unresolvedPropertyClips:(this.animators.get(id)as NativeJungleAnimator).unsupportedPropertyTracks.length})));
+      this.canvas.dataset.nativeRenderedActorHeights=JSON.stringify([...this.actors].filter(([id])=>live.has(id)).map(([id,actor])=>({id,y:actor.position.y})));
+    }
     this.projectileVisuals?.sync(state.projectiles,this.camera,projectile=>this.nativePoint(projectile.pos,state,projectile.elevation??0),dt);
-    this.canvas.dataset.nativeProjectileCards=String(this.projectileVisuals?.activeCount??0);
+    if(diagnostics)this.canvas.dataset.nativeProjectileCards=String(this.projectileVisuals?.activeCount??0);
     const isAngela=(source:number)=>state.units.some(unit=>unit.id===source&&unit.heroId==='angela');
     const groundSize=this.terrainBounds.getSize(new THREE.Vector3());
     this.beamVisuals?.sync(state.areas,this.camera,isAngela,area=>({
       origin:this.nativePoint(area.pos,state,state.units.find(unit=>unit.id===area.source)?.nativeElevation??0),
       yaw:nativeBridgeYaw(area.angle??0,state.world.width,state.world.height,groundSize.x,groundSize.z),
     }));
-    this.canvas.dataset.nativeUltimateMainMeshes=String(this.beamVisuals?.activeCount??0);
+    if(diagnostics)this.canvas.dataset.nativeUltimateMainMeshes=String(this.beamVisuals?.activeCount??0);
     this.renderer.render(this.scene, this.camera);
     ctx.clearRect(0, 0, this.width, this.height);
     for (const area of state.areas) {
@@ -423,8 +426,8 @@ export class NativeBattlefield {
     // Native ordinary HP geometry uses the default source HUD profile.
     // ActorInfo heights/soldier pixel scales are source-bound; active variants,
     // visibility and optional runtime overrides still need calibration.
-    const monsterHudDraws:{id:number;key:string;profile:string;cells:number;draws:number;triangles:number;fill:number}[]=[];
-    const monsterHudFallbacks:{id:number;key:string;reason:string}[]=[];
+    const monsterHudDraws: {id:number;key:string;profile:string;cells:number;draws:number;triangles:number;fill:number}[] | undefined = diagnostics ? [] : undefined;
+    const monsterHudFallbacks: {id:number;key:string;reason:string}[] | undefined = diagnostics ? [] : undefined;
     for (const unit of state.units) {
       if (unit.dead) continue;
       const nonheroHud = resolveNativeNonheroOverhead(unit);
@@ -453,9 +456,9 @@ export class NativeBattlefield {
           try{
             const fill=unit.hp/unit.maxHp,result=this.monsterOverhead.draw(ctx,monsterHud.profile,p,this.height,fill);
             if(result.draws!==result.cells)throw new Error('Native monster HUD images unavailable');
-            monsterHudDraws.push({id:unit.id,key:unit.nativeJungleKey,profile:result.profile,cells:result.cells,draws:result.draws,triangles:result.triangles,fill});monsterDrawn=true;
-          }catch(error){monsterHudFallbacks.push({id:unit.id,key:unit.nativeJungleKey,reason:error instanceof Error?error.message:String(error)});}
-        }else if(unit.kind==='monster'&&unit.nativeJungleKey)monsterHudFallbacks.push({id:unit.id,key:unit.nativeJungleKey,reason:'No admitted source monster HUD profile'});
+            monsterHudDraws?.push({id:unit.id,key:unit.nativeJungleKey,profile:result.profile,cells:result.cells,draws:result.draws,triangles:result.triangles,fill});monsterDrawn=true;
+          }catch(error){monsterHudFallbacks?.push({id:unit.id,key:unit.nativeJungleKey,reason:error instanceof Error?error.message:String(error)});}
+        }else if(unit.kind==='monster'&&unit.nativeJungleKey)monsterHudFallbacks?.push({id:unit.id,key:unit.nativeJungleKey,reason:'No admitted source monster HUD profile'});
         if (profile&&!monsterDrawn) this.overhead.draw(ctx, profile, p, this.height, unit.hp / unit.maxHp, camp, nonheroHud?.nativeSizedPixels, unit.kind === 'hero' ? unit.level : undefined, energy,healthTicks);
         else if(!monsterDrawn) {
           // Unrecovered jungle/legacy actors retain the temporary marker HUD.
@@ -464,8 +467,10 @@ export class NativeBattlefield {
         }
       }
     }
-    this.canvas.dataset.nativeMonsterOverhead=JSON.stringify(monsterHudDraws);
-    this.canvas.dataset.nativeMonsterOverheadFallbacks=JSON.stringify(monsterHudFallbacks);
+    if(diagnostics){
+      this.canvas.dataset.nativeMonsterOverhead=JSON.stringify(monsterHudDraws);
+      this.canvas.dataset.nativeMonsterOverheadFallbacks=JSON.stringify(monsterHudFallbacks);
+    }
     for (const projectile of state.projectiles) {
       if(projectile.nativeMotion||projectile.nativeStructurePending||projectile.nativeStructure?.objectStopRequested||projectile.nativeBasicPending||projectile.nativeHouYiStrengthenedPending||projectile.nativeHouYiS1Pending||projectile.nativeHouYiExtraPending)continue; // Pending/stopped actor2 has no drawable pose.
       const p = this.project(projectile.pos, state, projectile.elevation??.7); ctx.fillStyle = projectile.color; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
