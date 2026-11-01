@@ -50,11 +50,11 @@ test('charged target control follows the parent Action, including a rejected rul
   f.frame(434);assert.equal(f.g.arthurChargedPrimary.actionActive(id),false);assert.equal(f.g.renderState().arthurCharged.rejected,2);
   assert.equal(f.control().length,0);assert.equal(f.g.isStunned(f.t),false);assert.equal(f.g.renderState().arthurBasic.controlLeaves,1);
 });
-test('overlapping ordinary contributions release independently without clearing the newest Hit pose',()=>{
+test('ordinary replacement drains the old restriction at request and preserves a newer pose on final Leave',()=>{
   const f=fixture(),other=f.g.createUnit('hero','blue',{...f.p.pos},{heroId:'arthur',attack:333});
-  f.g.basicAttack(other,f.t);f.frame(201);f.frame(66);assert.equal(f.control().length,2);assert.deepEqual(f.control().map(c=>c.currentMs),[333,66]);
-  f.frame(167);assert.equal(f.control().length,2);f.frame(1);assert.equal(f.control().length,1);assert.equal(f.t.animationName,'Hit');
-  f.t.stun=1;f.t.animationName='Stun';f.t.animationSequence++;f.frame(267);
+  f.g.basicAttack(other,f.t);f.frame(201);assert.equal(f.control().length,0);assert.equal(f.g.renderState().arthurBasic.pendingHurts,1);
+  f.frame(66);assert.equal(f.control().length,1);assert.equal(f.control()[0].currentMs,66);assert.equal(f.t.animationName,'Hit');
+  f.t.stun=1;f.t.animationName='Stun';f.t.animationSequence++;f.frame(435);
   assert.equal(f.control().length,0);assert.equal(f.g.isStunned(f.t),true);assert.equal(f.t.animationName,'Stun');
 });
 test('accepted reactions survive source death and release on target death/generation change with owned-pose cleanup',()=>{

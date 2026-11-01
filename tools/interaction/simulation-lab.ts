@@ -47,7 +47,7 @@ function show(message = '') {
     const s=data.spin!,cast=s.casts[0],clock=(ms:number|null|undefined)=>ms==null?'inactive':`${ms} ms`;
     document.querySelector('#spin-status')!.textContent=`Target HP ${s.targetHealth}/${s.targetMaximumHealth} · root ${clock(cast?.rootMs)} · child ${clock(cast?.childMs)} · ring ${clock(s.effects[0]?.actionMs)} · ${s.pendingHurts} pending hurt · ${s.hurtPackets} damage packets · caster ${s.animation||'ordinary'} · target ${s.targetAnimation||'ordinary'} · control ${s.targetControl?.entered?'active: '+s.targetControl.remainingActionMs+' ms remaining':'inactive'}`;
   }
-  if(basic){const b=data.basic!;document.querySelector('#basic-status')!.textContent=`Target HP ${b.targetHealth}/${b.targetMaximumHealth} · ${b.pendingRoots} roots · ${b.pendingHurts} pending hurt · ${b.appliedPrimaryHurts} damage packets · target ${b.targetAnimation||'ordinary'} · movement ${b.targetMovementRaw} · control ${b.targetControl?.entered?'active: '+b.targetControl.remainingActionMs+' ms remaining':'inactive'}`;}
+  if(basic){const b=data.basic!;document.querySelector('#basic-status')!.textContent=`Target HP ${b.targetHealth}/${b.targetMaximumHealth} · ${b.pendingRoots} roots · ${b.pendingHurts} pending hurt · ${b.appliedPrimaryHurts} damage packets · contexts: ${b.activeHurtContexts} · replacements: ${b.hurtReplacements} · target ${b.targetAnimation||'ordinary'} · movement ${b.targetMovementRaw} · control ${b.targetControl?.entered?'active: '+b.targetControl.remainingActionMs+' ms remaining':'inactive'}`;}
   ctx.clearRect(0, 0, map.width, map.height);ctx.textAlign='left';
   const controlled = prepared || fountain || spin || basic;
   const mapPoint = (pos: {x: number; y: number}) => controlled
@@ -67,7 +67,7 @@ function show(message = '') {
     ctx.beginPath(); ctx.arc(x, y, unit.player ? 5 : unit.kind === 'hero' ? 4 : 2.5, 0, Math.PI * 2); ctx.fill();
     if (prepared) { ctx.font = '14px system-ui'; ctx.fillText(unit.player ? 'Arthur target' : prepared.casterHero === 'angela' ? 'Angela caster' : 'Hou Yi caster', x + 10, y - 10); }
     if (fountain) {ctx.font = '14px system-ui'; ctx.fillText('Player', x + 10, y - 10);}
-    if(spin||basic){ctx.font='24px system-ui';ctx.textAlign=unit.player?'right':'left';ctx.fillText(unit.player?'Arthur':'Target',x+(unit.player?-16:16),y+(unit.player?-18:28));}
+    if(spin||basic){ctx.font='24px system-ui';ctx.textAlign=unit.player?'right':'left';ctx.fillText(unit.player?'Arthur':basic&&unit.heroId==='arthur'?'Ally':'Target',x+(unit.player?-16:16),y+(unit.player?-18:28));}
   }
 }
 function action(run: () => void) { try { run(); } catch (error) { summary.textContent = error instanceof Error ? error.message : String(error); } }
@@ -76,7 +76,7 @@ scenario.addEventListener('change', () => action(() => { reset(); show(); }));
 rank.addEventListener('change', () => action(() => { reset(); show(); }));
 spinTarget.addEventListener('change',()=>action(()=>{reset();show();}));
 hero.addEventListener('change', () => action(() => { worldHero = hero.value as HeroId; reset(); show(); }));
-for(const id of ['cast-s2','remove-pool','enter-fountain','leave-fountain','drain-resources','cast-spin','move-spin-caster','attack-once'] as const)
+for(const id of ['cast-s2','remove-pool','enter-fountain','leave-fountain','drain-resources','cast-spin','move-spin-caster','attack-once','ally-attack'] as const)
   document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>show(session.command(id))));
 for(const [id,count] of [['step',1],['second',16],['minute',910]] as const)
   document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>{session.advance(count);show();}));

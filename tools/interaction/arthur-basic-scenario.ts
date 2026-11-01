@@ -4,10 +4,10 @@ import {NATIVE_WAVE_UNITS} from '../../src/native-wave-profile';
 import {nativeMinionStats} from '../../src/native-minion-stats';
 type ViewUnit=ReturnType<Game['sceneState']>['units'][number];
 type Unit={-readonly[K in keyof ViewUnit]:ViewUnit[K]};
-type PreparedGame={player:Unit;units:Unit[];createUnit(kind:'hero'|'minion',team:'red',pos:{x:number;y:number},options:Partial<Unit>):Unit;
+type PreparedGame={player:Unit;units:Unit[];createUnit(kind:'hero'|'minion',team:'red'|'blue',pos:{x:number;y:number},options:Partial<Unit>):Unit;
   updateBot:()=>void;advanceHeroRegeneration:()=>void;advanceManaRegeneration:()=>void;deliverArthurPassive:()=>void;advanceArthurPassiveActions:()=>void;
-  moveSpeed(unit:Unit):number;waveScheduler:{update:()=>never[];nextBatchSeconds:number};jungleCamps:{advanceTo:()=>never[]}};
-export type BasicCommand='attack-once';
+  moveSpeed(unit:Unit):number;basicAttack(unit:Unit,target:Unit):void;waveScheduler:{update:()=>never[];nextBatchSeconds:number};jungleCamps:{advanceTo:()=>never[]}};
+export type BasicCommand='attack-once'|'ally-attack';
 /** Real player attack input and paired Game phases; stationary target, no NPC
  * AI, waves or regeneration. Each command supplies one Actor-input pulse. */
 export class ArthurBasicScenario{
@@ -15,6 +15,7 @@ export class ArthurBasicScenario{
   private readonly player:Unit;
   private readonly target:Unit;
   private attackPending=false;
+  private ally:Unit|null=null;
   constructor(readonly targetKind:'hero'|'minion'='hero'){
     const f=this.game as unknown as PreparedGame;this.player=f.player;f.units=[this.player];
     this.player.pos=sourceToSimulation({x:-20,z:-20});this.player.attack=333;
@@ -32,7 +33,12 @@ export class ArthurBasicScenario{
     this.game.setInput({move:{x:0,y:0},aim:{x:1,y:0},pointerWorld:{...this.target.pos},attack:this.attackPending,targetMode:'all'});
     this.attackPending=false;
   }
-  command(_command:BasicCommand){this.attackPending=true;return'One attack input queued for the next Actor frame';}
+  command(command:BasicCommand){
+    if(command==='attack-once'){this.attackPending=true;return'One attack input queued for the next Actor frame';}
+    const f=this.game as unknown as PreparedGame;
+    this.ally??=f.createUnit('hero','blue',{...this.player.pos},{heroId:'arthur',name:'Ally Arthur',attack:444});
+    f.basicAttack(this.ally,this.target);return'Prepared ally basic root requested with444 physical attack';
+  }
   get pendingAttack(){return this.attackPending;}
   report(state=this.game.renderState()){
     return{...state.arthurBasic,targetKind:this.targetKind,targetHealth:this.target.hp,targetMaximumHealth:this.target.maxHp,

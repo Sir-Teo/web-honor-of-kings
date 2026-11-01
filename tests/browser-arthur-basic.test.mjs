@@ -59,7 +59,7 @@ test('whole-window skip retains native enter/leave evidence and is explicitly ou
 
 test('Game known hero victim waits for hit201 then a separate positive hurt snapshot',()=>{
   const {g,p,t}=fixture();g.basicAttack(p,t);assert.equal(t.hp,50000);assert.equal(g.arthurBasicCasts[0].action.skillId,16600);
-  frame(g,200);assert.equal(t.hp,50000);assert.equal(g.arthurBasicHurts.length,0);frame(g,1);assert.equal(t.hp,50000);assert.equal(g.arthurBasicHurts[0].actionMs,0);
+  frame(g,200);assert.equal(t.hp,50000);assert.equal(g.renderState().arthurBasic.pendingHurts,0);frame(g,1);assert.equal(t.hp,50000);assert.equal(g.arthurBasicHurts.inspect()[0].actionMs,0);
   frame(g,0);assert.equal(t.hp,50000);frame(g,1);assert.equal(t.hp,49667);assert.equal(g.isStunned(t),false);assert.equal(g.renderState().arthurBasic.appliedPrimaryHurts,1);
   frame(g,299);assert.equal(t.hp,49667);assert.equal(g.renderState().arthurBasic.queryWorkers,1);
 });
@@ -72,7 +72,7 @@ test('ordinary A1 and A2 use separate recovered roots with the same physical vic
 
 test('prepared attack-speed root clock stays independent of the primary hurt unit clock',()=>{
   const {g,p,t}=fixture();g.basicAttack(p,t);g.arthurBasicCasts[0].action.rate={numerator:2n,denominator:1n};
-  frame(g,100);assert.equal(g.arthurBasicCasts[0].action.rootMs,200);assert.equal(g.arthurBasicHurts.length,0);frame(g,1);assert.equal(g.arthurBasicCasts[0].action.rootMs,202);assert.equal(g.arthurBasicHurts[0].actionMs,0);
+  frame(g,100);assert.equal(g.arthurBasicCasts[0].action.rootMs,200);assert.equal(g.renderState().arthurBasic.pendingHurts,0);frame(g,1);assert.equal(g.arthurBasicCasts[0].action.rootMs,202);assert.equal(g.arthurBasicHurts.inspect()[0].actionMs,0);
   frame(g,1);assert.equal(t.hp,49667);
 });
 
@@ -83,7 +83,7 @@ test('source actor2 birth uses current source pose at201 and stays frozen under 
 });
 
 test('a victim leaving the source box before first query whiffs; returning inside does not fabricate a second query',()=>{
-  const {g,p,t,point}=fixture();g.basicAttack(p,t);frame(g,200);t.pos=point(6000);frame(g,1);assert.equal(g.arthurBasicHurts.length,0);
+  const {g,p,t,point}=fixture();g.basicAttack(p,t);frame(g,200);t.pos=point(6000);frame(g,1);assert.equal(g.renderState().arthurBasic.pendingHurts,0);
   t.pos=point(2500);frame(g,100);frame(g,200);assert.equal(t.hp,50000);assert.equal(g.renderState().arthurBasic.queryWorkers,1);assert.equal(g.renderState().arthurBasic.acceptedVictims,0);
 });
 
@@ -97,7 +97,7 @@ test('Game query policy retains only selected victim and does not silently claim
 });
 
 test('AD is sampled at query and physical defense at deferred hurt tick',()=>{
-  const {g,p,t}=fixture();g.basicAttack(p,t);p.attack=400;frame(g,201);assert.equal(g.arthurBasicHurts[0].amount,400);p.attack=999;t.armor=600;
+  const {g,p,t}=fixture();g.basicAttack(p,t);p.attack=400;frame(g,201);assert.equal(g.arthurBasicHurts.inspect()[0].amount,400);p.attack=999;t.armor=600;
   frame(g,1);assert.equal(t.hp,50000-m.nativeArmorStage({amount:400,defense:600,targetLevel:t.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:0}).damage);
 });
 
@@ -120,7 +120,7 @@ test('all20 placed tower/crystal victims enter the configured sphere path rather
   const g=new m.Game('arthur'),p=g.player,targets=g.units.filter(u=>u.kind==='tower'||u.kind==='base');assert.equal(targets.length,20);
   p.pos={x:1000,y:800};p.nativeElevation=0;p.attack=333;const origin=g.movementRawPosition(p.pos);
   for(const target of targets){
-    g.units=[p,target];g.arthurBasicCasts=[];g.arthurBasicHurts=[];p.team=target.team==='blue'?'red':'blue';
+    g.units=[p,target];g.arthurBasicCasts=[];g.arthurBasicHurts.reset();p.team=target.team==='blue'?'red':'blue';
     target.pos=m.sourceToSimulation({x:(origin.x+2500)/1000,z:origin.z/1000});target.nativeElevation=0;
     const before=target.hp,accepted=g.renderState().arthurBasic.acceptedVictims;
     assert.equal(g.arthurBasicSphereConfig(target).typeRaw,2);g.basicAttack(p,target);assert.equal(target.hp,before);assert.equal(g.arthurBasicCasts.length,1);
