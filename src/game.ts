@@ -21,6 +21,7 @@ import {BrowserAngelaRCooldownLifecycle,type BrowserAngelaRCooldownHost} from '.
 import {NATIVE_ANGELA_R_LIFECYCLE_PROFILE as ANGELA_R} from './native-angela-r-lifecycle-profile';
 import {BrowserAngelaSelfEffect} from './browser-angela-self-effect';
 import {BrowserAngelaBeamQuery} from './browser-angela-beam-query';
+import {BrowserAngelaMovement} from './browser-angela-movement';
 import {BROWSER_SKILL_CDR_PROFILE} from './browser-skill-cdr-profile';
 import {nativeArthurU1DefaultCdStartRequestPrepared} from './native-arthur-u1-cd-trigger';
 import {nativeArthurSharedFreshActionRegistrationPrepared,nativeArthurOrdinaryBuffStartupPrepared} from './native-arthur-cross-family-order';
@@ -207,7 +208,7 @@ const BROWSER_STRUCTURE_CONTEXT_D4=true;
 const UNC = { chargeDuration: 3, silence: 1.2,
   poolDuration: 3, poolTick: .5, stun: 1, slow: 1.5,
   beamWidth: 42, volleyDuration: 5,
-  stackCap: 3, stackedShots: 3, stackedDamage: 1.3, flameCap: 10, flameDuration: 3 };
+  stackCap: 3, stackedShots: 3, stackedDamage: 1.3 };
 interface Unit {
   readonly presentationMoving?:boolean;
   id: number;
@@ -254,7 +255,7 @@ interface Unit {
   spawn: Point;
   heading: number;
   forbidMove: number; silence: number; stun: number; immune: number; channel: number; charge: number; volley: number;
-  attackStacks: number; stackTime: number; flameStacks: number; flameTime: number;
+  attackStacks: number; stackTime: number;
   animationSequence: number; animationName: string; basicAnimation?:BrowserBasicAnimation;
   nativeTemplate?: string; nativeUnitKey?: string; nativeJungleKey?: NativeConfiguredJungleKey; nativeJungleSpawnId?:string; nativeJungleCampId?:string; nativeJungleAggressorId?:number; nativeConfigId?: number; nativeStructureId?: string; nativeElevation?: number; nativeDeathSeconds: number; corpseRemaining: number;
   burns: Record<number, NativeAngelaMark>;
@@ -397,6 +398,7 @@ export class Game {
     unknownFieldCandidates:0,deferredStopRequests:0,physicalFlightUnavailable:0,flightInstalls:0,flightLeaves:0,flightLandings:0,unsupportedFlightSteps:0};
   private angelaCinderCasts:{source:number;rootMs:number;target:Point;direction:NativeRawPoint;damage:number;damageType:NativeSkillDamageType}[]=[];
   private angelaRepeats = createNativeAngelaRepeatState();
+  private angelaMovement=new WeakMap<Unit,BrowserAngelaMovement>();
   private angelaAuxiliaryChildren:{source:number;target:number;sourceLifeId:string;targetLifeId:string;requestedMs:number;entered:boolean}[]=[];
   private angelaBeamDiagnostics={damageQueries:0,auxiliaryQueries:0,damageDispatches:0,auxiliaryRequests:0,auxiliaryEntries:0,auxiliaryLeaves:0,auxiliaryOwnerLoss:0};
   private cinderControls=new WeakMap<Unit,{elapsedMs:number}[]>();
@@ -509,7 +511,7 @@ export class Game {
       dead: false, name: kind, pathIndex: 1, level: 1, xp: 0, xpNext: 0, cooldowns: [0, 0, 0],
       respawn: 0, shield: 0, slow: 0, root: 0, ranged: false,
       gold: 300, inventory: [], inventoryInstances: [], bootMovementEffects: [], bootFlatMovementRaw: 0, nextBootEffectSequence: 0, armor: 0, magicArmor: 0, power: 0, haste: 0, itemMoveSpeedBasisRaw: 0, itemAttackSpeedRaw: 0, kills: 0, deaths: 0,
-      skillRanks: [1, 0, 0], skillPoints: 0, towerOrder: 0, spawn: { ...pos }, heading: team === 'blue' ? -Math.PI / 4 : Math.PI * 0.75, forbidMove: 0, silence: 0, stun: 0, immune: 0, channel: 0, charge: 0, volley: 0, attackStacks: 0, stackTime: 0, flameStacks: 0, flameTime: 0, animationSequence: 0, animationName: '', nativeDeathSeconds: 0, corpseRemaining: 0, burns: {}, auxiliaryBurns: {}, ...options,
+      skillRanks: [1, 0, 0], skillPoints: 0, towerOrder: 0, spawn: { ...pos }, heading: team === 'blue' ? -Math.PI / 4 : Math.PI * 0.75, forbidMove: 0, silence: 0, stun: 0, immune: 0, channel: 0, charge: 0, volley: 0, attackStacks: 0, stackTime: 0, animationSequence: 0, animationName: '', nativeDeathSeconds: 0, corpseRemaining: 0, burns: {}, auxiliaryBurns: {}, ...options,
     };
     if(unit.kind==='hero'&&unit.heroId)unit.xpNext=nativeHeroXpThreshold(getHero(unit.heroId).officialId as NativeHeroXpId,unit.level);
     if(unit.heroId||this.structureSourceConfig(unit)){this.basicCooldowns.set(unit,nativeInitialBasicCooldownState(true,true));unit.attackTimer=options.attackTimer??0;}
@@ -1185,7 +1187,7 @@ export class Game {
     return nearest;
   }
 
-  private dealDamage(source: Unit, target: Unit, amount: number, skillHit = false, damageType: NativeSkillDamageType = NATIVE_DAMAGE_TYPE.physical, angelaSkillId?: number) {
+  private dealDamage(source: Unit, target: Unit, amount: number, skillHit = false, damageType: NativeSkillDamageType = NATIVE_DAMAGE_TYPE.physical, angelaSkillId?: number,fullFrameDeltaMs=0) {
     if (target.dead || source.team === target.team || this.structureProtected(target)) return;
     if (skillHit && source.heroId==='angela' && NATIVE_ANGELA_SKILL_HURT_PROFILE.excludeNormalOrgans && (target.kind==='tower'||target.kind==='base')) return;
     if(skillHit && source.heroId==='angela' && (angelaSkillId===14220||angelaSkillId===14230)){
@@ -1196,7 +1198,7 @@ export class Game {
       const armor=nativeArmorStage({amount:baseline,defense:Math.trunc(target.magicArmor),targetLevel:target.level,
         flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.magical});
       this.applyDamageAmount(source,target,nativeAngelaS23PostArmorStage(angelaSkillId,armor.damage));
-      this.applyAngelaSkillMark(source,target,angelaSkillId);
+      this.applyAngelaSkillMark(source,target,angelaSkillId,fullFrameDeltaMs);
       return;
     }
     // The recovered armor factor uses basis10000 and coefficient600. This
@@ -1211,7 +1213,7 @@ export class Game {
   /** Ordinary practice adapter: selected hurt, then ADDMARK/TRIGGERMARK with
    * immediate child dispatch. Source roles/count math are bound; native global
    * scheduling, death reentrancy and overridden contexts remain unmatched. */
-  private applyAngelaSkillMark(source: Unit, target: Unit, skillId: number) {
+  private applyAngelaSkillMark(source: Unit, target: Unit, skillId: number,fullFrameDeltaMs=0) {
     if(target.dead || source.team===target.team || target.kind==='tower' || target.kind==='base') return;
     // Practice does not model buff225416 or actor/context substitutions. S2
     // uses the proved absent-buff branch, not a universal present-buff rule.
@@ -1221,12 +1223,16 @@ export class Game {
     const armor=nativeArmorStage({amount,defense:Math.trunc(target.magicArmor),targetLevel:target.level,
       flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.magical});
     this.applyDamageAmount(source,target,nativeAngelaPassivePostArmorStage(armor.damage));
-    // Movement142901 has an independent buff lifetime/stack policy. This
-    // existing self-speed proxy is not derived from the target mark count.
-    source.flameStacks = Math.min(UNC.flameCap,source.flameStacks+1); source.flameTime=UNC.flameDuration;
+    // Selected successful P1E2 caster-self route, after the existing immediate
+    // damage child. Fresh clear-context142901 owns its layers and Action time.
+    let movement=this.angelaMovement.get(source);
+    if(!movement||movement.ownerLifeId!==this.jungleLifeId(source)){
+      movement?.stop();movement=new BrowserAngelaMovement(this.jungleLifeId(source));this.angelaMovement.set(source,movement);
+    }
+    movement.apply(fullFrameDeltaMs);
   }
 
-  private dealAngelaS1Damage(source: Unit, target: Unit) {
+  private dealAngelaS1Damage(source: Unit, target: Unit,fullFrameDeltaMs=0) {
     if (target.dead || source.team===target.team || target.kind==='tower' || target.kind==='base') return;
     const admitted=admitNativeAngelaRepeatContext(this.angelaRepeats,String(target.id),PRACTICE_ANGELA_REPEAT);
     const consumed=consumeNativeAngelaRepeatBasis(admitted.state,admitted.contextId,PRACTICE_ANGELA_REPEAT);
@@ -1238,7 +1244,7 @@ export class Game {
     this.applyDamageAmount(source,target,active);
     // Independent142900 gets its own armor and integer factors; active142100's
     // target repeat factor never attenuates this amount.
-    this.applyAngelaSkillMark(source,target,14210);
+    this.applyAngelaSkillMark(source,target,14210,fullFrameDeltaMs);
   }
 
   private advanceAngelaRepeatActions(deltaMs: number) {
@@ -1246,6 +1252,15 @@ export class Game {
     // explicitly; native cross-action/frame scheduling remains unbound.
     for (const context of [...this.angelaRepeats.contexts])
       this.angelaRepeats=tickNativeAngelaRepeatContext(this.angelaRepeats,context.id,deltaMs,PRACTICE_ANGELA_REPEAT);
+  }
+
+  private advanceAngelaMovementActions(deltaMs:number){
+    for(const unit of this.units){const movement=this.angelaMovement.get(unit);if(!movement)continue;
+      // Explicit browser owner-loss cleanup; universal native death/respawn
+      // effect persistence remains separate from the own Action clock proof.
+      if(unit.dead||movement.ownerLifeId!==this.jungleLifeId(unit)){movement.stop();this.angelaMovement.delete(unit);}
+      else movement.advance(deltaMs);
+    }
   }
 
   private applyDamageAmount(source: Unit, target: Unit, amount: number) {
@@ -1459,12 +1474,13 @@ export class Game {
     // Ordinary source subset: selected boots flat58 precedes raw equipment
     // percent64. Arthur166150 and Afterglow contribute to that same additive
     // channel; Arthur is not a final multiplication over other percentages.
-    // Legacy generic slow/flame, overrides/caps and other passives stay separate.
+    // Legacy generic slow, overrides/caps and other passives stay separate.
     const arthur=this.arthurSelf.get(unit)?.movementPercentBasisPoints()??0;
     const aura=this.arthurMarks.movementPercent(unit.id);
     const jungleSlow=this.jungleProjectileSlows.get(this.jungleLifeId(unit))?.state;
     const junglePercent=jungleSlow?.active?-jungleSlow.savedAppliedPercentRaw:0;
-    const percent64=(((unit.itemMoveSpeedBasisRaw+(this.afterglowSlows.get(unit)?.percent64??0)+(this.houYiUltimateSlows.get(unit)?.percent64??0)+junglePercent)|0)+arthur+aura)|0;
+    const movement=this.angelaMovement.get(unit),angela=movement?.ownerLifeId===this.jungleLifeId(unit)?movement.movementPercentBasisPoints():0;
+    const percent64=(((unit.itemMoveSpeedBasisRaw+(this.afterglowSlows.get(unit)?.percent64??0)+(this.houYiUltimateSlows.get(unit)?.percent64??0)+junglePercent)|0)+arthur+aura+angela)|0;
     return nativeBootMovementBaselineRaw(unit.speed,unit.bootFlatMovementRaw,percent64).afterPercentRaw;
   }
 
@@ -1473,8 +1489,7 @@ export class Game {
     if(this.arthurUltimateRoots.some(cast=>cast.source===unit.id&&!cast.root.ended&&cast.root.rootMs>0&&cast.root.rootMs<=950))return 0;
     if (unit.forbidMove > 0||this.angelaRMovementBlocked(unit)||this.arthurBasicCasts.some(cast=>cast.source===unit.id&&cast.action.rootMs>0&&cast.action.rootMs<=500&&!cast.action.unsupported)) return 0;
     if(this.arthurChargedRoots.some(cast=>cast.source===unit.id&&cast.root.rootMs>0&&cast.root.rootMs<=500&&!cast.root.ended))return 0;
-    const flame = unit.heroId === 'angela' ? 1 + unit.flameStacks * .02 : 1;
-    return nativeMovementBaseSpeed(Math.trunc(this.movementPropertyRaw(unit) * (unit.slow > 0 ? .58 : 1) * flame));
+    return nativeMovementBaseSpeed(Math.trunc(this.movementPropertyRaw(unit) * (unit.slow > 0 ? .58 : 1)));
   }
 
   /** Combined arbitrary-delta fixture seam. Default source frame phases deliver
@@ -3232,6 +3247,9 @@ export class Game {
   }
 
   private advanceProjectiles(dt: number,integerDeltaMs=Math.trunc(dt*1000)) {
+    // Existing movement children are visited before this pass's producers;
+    // fresh immediate children later receive this same full delta exactly once.
+    this.advanceAngelaMovementActions(integerDeltaMs);
     this.advanceAngelaRActions(integerDeltaMs);
     this.advanceHeroCooldownActions(integerDeltaMs);
     this.houYiUltimate.advanceActions(integerDeltaMs,this.houYiUltimateHost(integerDeltaMs));
@@ -3330,7 +3348,7 @@ export class Game {
     // even when it happens in the same outer update.
     const controlOnlyCinder=projectile.effect==='chaos-cinder' && source.heroId==='angela' &&
       nativeAngelaS2HasDirectInitialHurt(14220,NATIVE_ANGELA_S2_INITIAL_IMPACT.childProgramKey,14200)===false;
-    if (projectile.effect==='scorching-barrage') this.dealAngelaS1Damage(source,hit);
+    if (projectile.effect==='scorching-barrage') this.dealAngelaS1Damage(source,hit,deltaMs);
     else if (!controlOnlyCinder && projectile.aoe > 0) {
       for (const target of this.enemiesOf(source)) if (distance(projectile.pos, target.pos) < projectile.aoe + target.radius) {
         this.dealDamage(source, target, projectile.damage, projectile.kind === 'skill', projectile.damageType); this.applyControl(target, 'slow', projectile.slow);
@@ -3347,7 +3365,7 @@ export class Game {
     this.advanceAngelaAuxiliaryActions(integerDeltaMs);
     const newAfterglowChildren=this.releaseAfterglowCasts(integerDeltaMs);
     for (const area of this.areas) {
-      if(area.nativeBeam){this.updateAngelaBeam(area,dt);continue;}
+      if(area.nativeBeam){this.updateAngelaBeam(area,dt,integerDeltaMs);continue;}
       if(area.nativeAfterglow){if(!newAfterglowChildren.has(area.nativeAfterglow))this.updateAfterglowArea(area,integerDeltaMs);continue;}
       const pool=area.nativePool,spin=area.nativeSpin;
       let spinQuery=false,spinRelativeMs=0;
@@ -3414,7 +3432,7 @@ export class Game {
               pool.history.set(enemy.id,{acceptedCount:history.acceptedCount+1,lastAcceptedRelativeMs:pool.relativeMs});
             }
             this.dealDamage(source, enemy, area.damage, true, area.damageType,
-              source.heroId==='angela' ? area.kind==='cinder'?14220:undefined : undefined);
+              source.heroId==='angela' ? area.kind==='cinder'?14220:undefined : undefined,integerDeltaMs);
             if (area.kind === 'afterglow' || area.kind === 'cinder') this.applyControl(enemy, 'slow', UNC.slow);
           }
         }
@@ -3444,7 +3462,7 @@ export class Game {
     });
   }
 
-  private updateAngelaBeam(area:Area,dt:number){
+  private updateAngelaBeam(area:Area,dt:number,fullFrameDeltaMs=0){
     const beam=area.nativeBeam!,source=this.units.find(u=>u.id===area.source),root=source&&this.angelaR.get(source)?.inspect().root;
     if(beam.query.inspect().ended||!source||source.dead||beam.ownerLifeId!==this.jungleLifeId(source)||!root||root.stopped||this.isStunned(source)){
       beam.query.stop();area.duration=0;return;
@@ -3472,7 +3490,7 @@ export class Game {
         if(!hit||!beam.query.acceptCandidate(track,target.id))continue;
         if(track===28){
           this.angelaBeamDiagnostics.damageDispatches++;
-          this.dealDamage(source,target,area.damage,true,area.damageType,14230);
+          this.dealDamage(source,target,area.damage,true,area.damageType,14230,fullFrameDeltaMs);
         }else{
           this.angelaBeamDiagnostics.auxiliaryRequests++;
           this.angelaAuxiliaryChildren.push({source:source.id,target:target.id,sourceLifeId:this.jungleLifeId(source),targetLifeId:this.jungleLifeId(target),requestedMs:0,entered:false});
@@ -3717,7 +3735,7 @@ export class Game {
       unit.slow = Math.max(0, unit.slow - dt);
       unit.root = Math.max(0, unit.root - dt);
       const angelaRoot=this.angelaR.get(unit)?.inspect().root;
-      for (const status of ['forbidMove', 'stun', 'silence', 'immune', 'channel', 'charge', 'volley', 'stackTime', 'flameTime'] as const) {
+      for (const status of ['forbidMove', 'stun', 'silence', 'immune', 'channel', 'charge', 'volley', 'stackTime'] as const) {
         if(status==='channel'&&angelaRoot&&!angelaRoot.stopped)continue;
         unit[status] = Math.max(0, unit[status] - dt);
       }
@@ -3731,7 +3749,6 @@ export class Game {
       this.houYiPassives.get(unit)?.advance(waveDelta);this.syncHouYiPassive(unit);
       if(sourcePhases)this.deliverArthurPassive(unit,waveDelta);else this.advanceArthurPassive(unit,waveDelta);
       if (!unit.stackTime&&!this.houYiPassives.has(unit)) unit.attackStacks = 0;
-      if (!unit.flameTime) unit.flameStacks = 0;
       // Existing practice timer-before-impact phase; native relative phase is
       // not bound. Source expiry zeros layers and retains the mark object.
       for (const [id, burn] of Object.entries(unit.burns)) unit.burns[Number(id)]=advanceNativeAngelaMark(burn,waveDelta);
@@ -3750,7 +3767,7 @@ export class Game {
             this.resetArthurUltimateGeneration(unit);
             this.resetHouYiUltimateGeneration(unit);
             this.angelaR.delete(unit);this.clearAngelaRSelfEffect(unit);
-            unit.dead = false; unit.nativeElevation=0; unit.hp = unit.maxHp; unit.mana = unit.maxMana; unit.channel = 0; unit.forbidMove = 0; unit.immune = 0; unit.shield = 0; unit.stun = 0; unit.silence = 0; unit.charge = 0; unit.volley = 0; unit.attackStacks = 0; unit.flameStacks = 0; unit.burns = {}; unit.auxiliaryBurns = {}; this.cinderControls.delete(unit); this.afterglowSlows.delete(unit); this.basicReplacements.delete(unit); this.arthurChargeReplacements.delete(unit); this.arthurSelf.get(unit)?.reset(); this.arthurSelf.delete(unit); this.arthurBasicControls.delete(unit); this.arthurChargedRoots=this.arthurChargedRoots.filter(cast=>cast.source!==unit.id); this.arthurChargedPrimary.removeTarget(unit.id); this.arthurChargedPrimary.removeSource(unit.id); this.arthurSilence.removeTarget(unit.id); this.arthurSilence.removeSource(unit.id); this.arthurPendingRootCommands=this.arthurPendingRootCommands.filter(request=>request.target!==unit.id&&request.source!==unit.id); this.arthurMarks.removeTarget(unit.id); this.arthurBasicCasts=this.arthurBasicCasts.filter(c=>c.source!==unit.id); this.arthurBasicHurts=this.arthurBasicHurts.filter(h=>h.target!==unit.id); this.houYiPassives.delete(unit); this.houYiVolleys.delete(unit); unit.animationName = ''; unit.animationSequence++; unit.pos = { ...unit.spawn }; unit.pathIndex = 1;
+            unit.dead = false; unit.nativeElevation=0; unit.hp = unit.maxHp; unit.mana = unit.maxMana; unit.channel = 0; unit.forbidMove = 0; unit.immune = 0; unit.shield = 0; unit.stun = 0; unit.silence = 0; unit.charge = 0; unit.volley = 0; unit.attackStacks = 0; this.angelaMovement.get(unit)?.stop(); this.angelaMovement.delete(unit); unit.burns = {}; unit.auxiliaryBurns = {}; this.cinderControls.delete(unit); this.afterglowSlows.delete(unit); this.basicReplacements.delete(unit); this.arthurChargeReplacements.delete(unit); this.arthurSelf.get(unit)?.reset(); this.arthurSelf.delete(unit); this.arthurBasicControls.delete(unit); this.arthurChargedRoots=this.arthurChargedRoots.filter(cast=>cast.source!==unit.id); this.arthurChargedPrimary.removeTarget(unit.id); this.arthurChargedPrimary.removeSource(unit.id); this.arthurSilence.removeTarget(unit.id); this.arthurSilence.removeSource(unit.id); this.arthurPendingRootCommands=this.arthurPendingRootCommands.filter(request=>request.target!==unit.id&&request.source!==unit.id); this.arthurMarks.removeTarget(unit.id); this.arthurBasicCasts=this.arthurBasicCasts.filter(c=>c.source!==unit.id); this.arthurBasicHurts=this.arthurBasicHurts.filter(h=>h.target!==unit.id); this.houYiPassives.delete(unit); this.houYiVolleys.delete(unit); unit.animationName = ''; unit.animationSequence++; unit.pos = { ...unit.spawn }; unit.pathIndex = 1;
             if (unit.player) {unit.nativeElevation=0;this.playerNavigation.reset();this.announcement = { text: 'BACK IN THE FIGHT', subtext: 'Your legend continues', life: 2 };}
           }
         }
@@ -3828,6 +3845,9 @@ export class Game {
           policy:'root-integer-tracks28-29;raw-ID-history;unbounded-candidates;D73false-next-area-pass;own-Actor14201-clock' as const},
         inputPolicy:'browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay' as const,
         selfEffectPolicy:'first-positive-selfHit5-before-ChangeSkill14;one-full-frame-child-start;rank-AP-neutral-baseline;own-kind3-admission;queued-depletion-pre-post-drains' as const},
+      angelaMovement:{player:this.angelaMovement.get(this.player)?.inspect()??null,
+        actors:this.units.filter(u=>this.angelaMovement.has(u)).map(u=>({source:u.id,...this.angelaMovement.get(u)!.inspect()})),
+        policy:'prepared142901-own-rule4-max10;immediate-full-frame-unit-Action;depth0-Leave;ordinary-additive-property15' as const},
       frame:{logicFrames:this.nativeLogicFrames,actorFrames:this.nativeActorFrames,lastDeltaMs:this.nativeLastDeltaMs,pendingActorMs:this.nativePendingActorMs},
       jungle:this.jungleCamps.snapshot(),
       jungleAttacks:{...this.jungleAttackDiagnostics,...this.jungleCombat.inspect(),policy:BROWSER_JUNGLE_GAMEPLAY_POLICY,

@@ -1,0 +1,527 @@
+{
+  "scope": "Actual browser Game and native renderer; prepared passive/slow receiver buttons are distinguished from real S1 projectile cast, with separately controlled Action/Actor clocks; not native runtime parity evidence",
+  "receipts": [
+    {
+      "label": "Boots and movement gear produce4095 raw speed",
+      "receipt": {
+        "movement": null,
+        "speedRaw": 4095,
+        "property15Raw": 4095,
+        "positionRaw": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "targetHp": 50000,
+        "targetMark": null,
+        "otherMark": null,
+        "inventory": [
+          "1411",
+          "11110"
+        ],
+        "bootFlatRaw": 300,
+        "equipmentPercent64": 500,
+        "projectiles": 0,
+        "policy": "prepared142901-own-rule4-max10;immediate-full-frame-unit-Action;depth0-Leave;ordinary-additive-property15"
+      }
+    },
+    {
+      "label": "Own layer1 contributes200 basis points with66ms immediate Action",
+      "receipt": {
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 1,
+            "currentMs": 66,
+            "entered": true,
+            "savedApplied114": 200
+          },
+          "percent64": 200,
+          "applications": 1,
+          "replacements": 0,
+          "entries": 1,
+          "leaves": 0
+        },
+        "speedRaw": 4173,
+        "property15Raw": 4173,
+        "positionRaw": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "targetHp": 49990,
+        "targetMark": {
+          "count": 1,
+          "elapsedMs": 0
+        },
+        "otherMark": null,
+        "inventory": [
+          "1411",
+          "11110"
+        ],
+        "bootFlatRaw": 300,
+        "equipmentPercent64": 500,
+        "projectiles": 0,
+        "policy": "prepared142901-own-rule4-max10;immediate-full-frame-unit-Action;depth0-Leave;ordinary-additive-property15"
+      }
+    },
+    {
+      "label": "Actual40ms walking advances166 raw coordinate units and one Action tick",
+      "receipt": {
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 1,
+            "currentMs": 106,
+            "entered": true,
+            "savedApplied114": 200
+          },
+          "percent64": 200,
+          "applications": 1,
+          "replacements": 0,
+          "entries": 1,
+          "leaves": 0
+        },
+        "speedRaw": 4173,
+        "property15Raw": 4173,
+        "positionRaw": {
+          "x": 166,
+          "y": 0,
+          "z": 0
+        },
+        "targetHp": 49990,
+        "targetMark": {
+          "count": 1,
+          "elapsedMs": 40
+        },
+        "otherMark": null,
+        "inventory": [
+          "1411",
+          "11110"
+        ],
+        "bootFlatRaw": 300,
+        "equipmentPercent64": 500,
+        "projectiles": 0,
+        "policy": "prepared142901-own-rule4-max10;immediate-full-frame-unit-Action;depth0-Leave;ordinary-additive-property15"
+      }
+    },
+    {
+      "label": "Rank1 Afterglow combines additively with gear and passive",
+      "receipt": {
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 1,
+            "currentMs": 106,
+            "entered": true,
+            "savedApplied114": 200
+          },
+          "percent64": 200,
+          "applications": 1,
+          "replacements": 0,
+          "entries": 1,
+          "leaves": 0
+        },
+        "speedRaw": 3685,
+        "property15Raw": 3685,
+        "positionRaw": {
+          "x": 166,
+          "y": 0,
+          "z": 0
+        },
+        "targetHp": 49990,
+        "targetMark": {
+          "count": 1,
+          "elapsedMs": 40
+        },
+        "otherMark": null,
+        "inventory": [
+          "1411",
+          "11110"
+        ],
+        "bootFlatRaw": 300,
+        "equipmentPercent64": 500,
+        "projectiles": 0,
+        "policy": "prepared142901-own-rule4-max10;immediate-full-frame-unit-Action;depth0-Leave;ordinary-additive-property15"
+      }
+    },
+    {
+      "label": "Actor mark expiry does not age own movement Action",
+      "receipt": {
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 1,
+            "currentMs": 66,
+            "entered": true,
+            "savedApplied114": 200
+          },
+          "percent64": 200,
+          "applications": 1,
+          "replacements": 0,
+          "entries": 1,
+          "leaves": 0
+        },
+        "speedRaw": 4173,
+        "property15Raw": 4173,
+        "positionRaw": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "targetHp": 49990,
+        "targetMark": {
+          "count": 0,
+          "elapsedMs": 3000
+        },
+        "otherMark": null,
+        "inventory": [
+          "1411",
+          "11110"
+        ],
+        "bootFlatRaw": 300,
+        "equipmentPercent64": 500,
+        "projectiles": 0,
+        "policy": "prepared142901-own-rule4-max10;immediate-full-frame-unit-Action;depth0-Leave;ordinary-additive-property15"
+      }
+    },
+    {
+      "label": "Exact3000 remains active with separate source slow and gear",
+      "receipt": {
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 1,
+            "currentMs": 3000,
+            "entered": true,
+            "savedApplied114": 200
+          },
+          "percent64": 200,
+          "applications": 1,
+          "replacements": 0,
+          "entries": 1,
+          "leaves": 0
+        },
+        "speedRaw": 3685,
+        "property15Raw": 3685,
+        "positionRaw": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "targetHp": 49990,
+        "targetMark": {
+          "count": 0,
+          "elapsedMs": 3000
+        },
+        "otherMark": null,
+        "inventory": [
+          "1411",
+          "11110"
+        ],
+        "bootFlatRaw": 300,
+        "equipmentPercent64": 500,
+        "projectiles": 0,
+        "policy": "prepared142901-own-rule4-max10;immediate-full-frame-unit-Action;depth0-Leave;ordinary-additive-property15"
+      }
+    },
+    {
+      "label": "Zero update at exact3000 preserves own contribution",
+      "receipt": {
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 1,
+            "currentMs": 3000,
+            "entered": true,
+            "savedApplied114": 200
+          },
+          "percent64": 200,
+          "applications": 1,
+          "replacements": 0,
+          "entries": 1,
+          "leaves": 0
+        },
+        "speedRaw": 3685,
+        "property15Raw": 3685,
+        "positionRaw": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "targetHp": 49990,
+        "targetMark": {
+          "count": 0,
+          "elapsedMs": 3000
+        },
+        "otherMark": null,
+        "inventory": [
+          "1411",
+          "11110"
+        ],
+        "bootFlatRaw": 300,
+        "equipmentPercent64": 500,
+        "projectiles": 0,
+        "policy": "prepared142901-own-rule4-max10;immediate-full-frame-unit-Action;depth0-Leave;ordinary-additive-property15"
+      }
+    },
+    {
+      "label": "Strict3001 Leave removes only saved passive contribution",
+      "receipt": {
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": null,
+          "percent64": 0,
+          "applications": 1,
+          "replacements": 0,
+          "entries": 1,
+          "leaves": 1
+        },
+        "speedRaw": 3607,
+        "property15Raw": 3607,
+        "positionRaw": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "targetHp": 49990,
+        "targetMark": {
+          "count": 0,
+          "elapsedMs": 3000
+        },
+        "otherMark": null,
+        "inventory": [
+          "1411",
+          "11110"
+        ],
+        "bootFlatRaw": 300,
+        "equipmentPercent64": 500,
+        "projectiles": 0,
+        "policy": "prepared142901-own-rule4-max10;immediate-full-frame-unit-Action;depth0-Leave;ordinary-additive-property15"
+      }
+    },
+    {
+      "label": "Selling boots preserves gear and independent source slow",
+      "receipt": {
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": null,
+          "percent64": 0,
+          "applications": 1,
+          "replacements": 0,
+          "entries": 1,
+          "leaves": 1
+        },
+        "speedRaw": 3330,
+        "property15Raw": 3330,
+        "positionRaw": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "targetHp": 49990,
+        "targetMark": {
+          "count": 0,
+          "elapsedMs": 3000
+        },
+        "otherMark": null,
+        "inventory": [
+          "11110"
+        ],
+        "bootFlatRaw": 0,
+        "equipmentPercent64": 500,
+        "projectiles": 0,
+        "policy": "prepared142901-own-rule4-max10;immediate-full-frame-unit-Action;depth0-Leave;ordinary-additive-property15"
+      }
+    },
+    {
+      "label": "Ten own applications reach2000 basis points and4320 raw speed",
+      "receipt": {
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 10,
+            "currentMs": 66,
+            "entered": true,
+            "savedApplied114": 2000
+          },
+          "percent64": 2000,
+          "applications": 10,
+          "replacements": 9,
+          "entries": 10,
+          "leaves": 9
+        },
+        "speedRaw": 4320,
+        "property15Raw": 4320,
+        "positionRaw": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "targetHp": 49450,
+        "targetMark": {
+          "count": 10,
+          "elapsedMs": 0
+        },
+        "otherMark": null,
+        "inventory": [],
+        "bootFlatRaw": 0,
+        "equipmentPercent64": 0,
+        "projectiles": 0,
+        "policy": "prepared142901-own-rule4-max10;immediate-full-frame-unit-Action;depth0-Leave;ordinary-additive-property15"
+      }
+    },
+    {
+      "label": "At exact3000 cap replacement refreshes own10 while another target has mark1",
+      "receipt": {
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 10,
+            "currentMs": 66,
+            "entered": true,
+            "savedApplied114": 2000
+          },
+          "percent64": 2000,
+          "applications": 11,
+          "replacements": 10,
+          "entries": 11,
+          "leaves": 10
+        },
+        "speedRaw": 4320,
+        "property15Raw": 4320,
+        "positionRaw": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "targetHp": 49450,
+        "targetMark": {
+          "count": 0,
+          "elapsedMs": 3000
+        },
+        "otherMark": {
+          "count": 1,
+          "elapsedMs": 0
+        },
+        "inventory": [],
+        "bootFlatRaw": 0,
+        "equipmentPercent64": 0,
+        "projectiles": 0,
+        "policy": "prepared142901-own-rule4-max10;immediate-full-frame-unit-Action;depth0-Leave;ordinary-additive-property15"
+      }
+    },
+    {
+      "label": "Whole effect expires after strict crossing and returns base3600 speed",
+      "receipt": {
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": null,
+          "percent64": 0,
+          "applications": 11,
+          "replacements": 10,
+          "entries": 11,
+          "leaves": 11
+        },
+        "speedRaw": 3600,
+        "property15Raw": 3600,
+        "positionRaw": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "targetHp": 49450,
+        "targetMark": {
+          "count": 0,
+          "elapsedMs": 3000
+        },
+        "otherMark": {
+          "count": 1,
+          "elapsedMs": 0
+        },
+        "inventory": [],
+        "bootFlatRaw": 0,
+        "equipmentPercent64": 0,
+        "projectiles": 0,
+        "policy": "prepared142901-own-rule4-max10;immediate-full-frame-unit-Action;depth0-Leave;ordinary-additive-property15"
+      }
+    },
+    {
+      "label": "After expiry a new application restarts own layer1",
+      "receipt": {
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 1,
+            "currentMs": 66,
+            "entered": true,
+            "savedApplied114": 200
+          },
+          "percent64": 200,
+          "applications": 12,
+          "replacements": 10,
+          "entries": 12,
+          "leaves": 11
+        },
+        "speedRaw": 3672,
+        "property15Raw": 3672,
+        "positionRaw": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "targetHp": 49440,
+        "targetMark": {
+          "count": 1,
+          "elapsedMs": 0
+        },
+        "otherMark": {
+          "count": 1,
+          "elapsedMs": 0
+        },
+        "inventory": [],
+        "bootFlatRaw": 0,
+        "equipmentPercent64": 0,
+        "projectiles": 0,
+        "policy": "prepared142901-own-rule4-max10;immediate-full-frame-unit-Action;depth0-Leave;ordinary-additive-property15"
+      }
+    },
+    {
+      "label": "Actual S1 projectiles produce passive movement through Game",
+      "receipt": {
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 5,
+            "currentMs": 198,
+            "entered": true,
+            "savedApplied114": 1000
+          },
+          "percent64": 1000,
+          "applications": 5,
+          "replacements": 4,
+          "entries": 5,
+          "leaves": 4
+        },
+        "speedRaw": 3960,
+        "property15Raw": 3960,
+        "positionRaw": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "targetHp": 49234,
+        "targetMark": {
+          "count": 5,
+          "elapsedMs": 198
+        },
+        "otherMark": null,
+        "inventory": [],
+        "bootFlatRaw": 0,
+        "equipmentPercent64": 0,
+        "projectiles": 0,
+        "policy": "prepared142901-own-rule4-max10;immediate-full-frame-unit-Action;depth0-Leave;ordinary-additive-property15"
+      }
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "Actual Game142901 independent own-layer movement with additive Property15 subset",
+  "generator": {
+    "path": "tools/reference/build_angela_movement_validation.py",
+    "sha256": "961589447b6557f421cae3b3ef0419c8cdfcf530a809ad49367e6c8f5fe16660"
+  },
+  "integration": {
+    "path": "public/reference/native-combat/angela-movement-integration.json",
+    "sha256": "f8a5b93d419e2eb5b2ed9c5b2ce21a7fa9e3cbefc8a8cd3a5294d017f6397f65"
+  },
+  "sources": [
+    {
+      "path": "src/game.ts",
+      "sha256": "9636a35ab44670f50a6f23ad9474c8578a0de734a1ba5693087f2496c832970b"
+    },
+    {
+      "path": "src/browser-angela-movement.ts",
+      "sha256": "149741c1881045ebb2074dca1470a3514d02aeb03740acaa6ebc2ff753c6da07"
+    },
+    {
+      "path": "src/browser-angela-movement-profile.ts",
+      "sha256": "714f0543476d9590ccee397969178a1f848fe8dc7146f911213e8c488c937e40"
+    },
+    {
+      "path": "tests/browser-angela-movement.test.mjs",
+      "sha256": "e65521c7c48aea107d86c34344fb9bff00362d758ca9b22b6f24c6b14331efc4"
+    },
+    {
+      "path": "tests/browser-angela-movement-gameplay.test.mjs",
+      "sha256": "a14eca6b492ff4d8719324d4ee109aaebfe57907f09fa1781c9f16028e6af8ad"
+    },
+    {
+      "path": "tests/native-angela-movement-integration.test.mjs",
+      "sha256": "c25f360c16a97594068c73b25889c667e0132c97cfb140db0603110e3137d352"
+    },
+    {
+      "path": "tests/helpers/angela-movement-stage.mjs",
+      "sha256": "f9a14c638dfdf2335d9ec4394e2fd086274c73668e4cae1161b819922766ae4e"
+    },
+    {
+      "path": "tools/interaction/angela-movement-scene.ts",
+      "sha256": "f08c9a3e6796ace988a9afeb681f64a48d1be640027f2038a3cabe6fbd904cb4"
+    },
+    {
+      "path": "tools/interaction/angela-movement-scene.html",
+      "sha256": "952113a6ea9ad1c87e4cffac186042e1436ccee3207dbb8a0209defa2afd9e84"
+    },
+    {
+      "path": "tools/interaction/build-angela-movement-scene.mjs",
+      "sha256": "06a927ff67f2fe79625c2e7a92ef5852127a3748b9ded7e1dc12d882e94c3ccd"
+    },
+    {
+      "path": "docs/native-angela-movement-gameplay.md",
+      "sha256": "0a5ff6ac53136d3e8503956a2ef0c46829be6e17a71f340dab014cf0c31f7d51"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/verification/angela-movement-1101/actual-s1.png",
+      "sha256": "ac4cd6c8355871e72af14f9dd78874cb281209f9db15e0516c53b908aeec335d"
+    },
+    {
+      "path": "docs/verification/angela-movement-1101/browser-logs.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "docs/verification/angela-movement-1101/browser-receipts.json",
+      "sha256": "b8d45b872d05012cea5b13f4cb6c5812a327ae31a58e5405d8320692e300d8fd"
+    },
+    {
+      "path": "docs/verification/angela-movement-1101/build.log",
+      "sha256": "bb3438ccdac9ca6066ed66b8c9005579610f36aceb816bcf754f3f277d43f344"
+    },
+    {
+      "path": "docs/verification/angela-movement-1101/cap-refresh.png",
+      "sha256": "3fe2f1a96a737c21564de22cc14dcf327e98e0c6d50a5695c84c3ac3be6017a1"
+    },
+    {
+      "path": "docs/verification/angela-movement-1101/exact-end-with-slow.png",
+      "sha256": "3d2c5d248fe94a634584f676f42c208340a636b8605076329bba94fe47153f5c"
+    },
+    {
+      "path": "docs/verification/angela-movement-1101/gear-walking.png",
+      "sha256": "242b942e6f6b36e84c9cee85a87f4e59c29ae8b8949aceee1ba5b56c475fed09"
+    },
+    {
+      "path": "docs/verification/angela-movement-1101/pages-verifier.json",
+      "sha256": "b7796f716300930179e6673a8436da78da1e5a990d899c2d567189e94dbe90dc"
+    },
+    {
+      "path": "docs/verification/angela-movement-1101/pages.log",
+      "sha256": "9bed8c933f20c70ab555c1e2e4d99fa44d5be8668fc137cc4e65a1ae00624a1f"
+    },
+    {
+      "path": "docs/verification/angela-movement-1101/tests.log",
+      "sha256": "3553cfc8bc6e404d43d6d05a44b242809caa0e3e5b4d77170097777a457d11dc"
+    }
+  ],
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2732,
+      "pass": 2732,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "builds": [
+    "npm run build",
+    "npm run build:pages",
+    "node scripts/verify-pages-build.mjs"
+  ],
+  "pages": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-tdHeumbc.js",
+    "files": 5045,
+    "bytes": 757483342,
+    "verified": true
+  },
+  "browser": {
+    "receipts": 14,
+    "warningErrors": 0,
+    "scope": "Actual browser Game and native renderer; prepared passive/slow receiver buttons are distinguished from real S1 projectile cast, with separately controlled Action/Actor clocks; not native runtime parity evidence"
+  },
+  "findings": [
+    "Separate own142901 rule4 replaces through10 and refreshes at cap, independently of every target mark.",
+    "Full current frame produces one immediate fresh-child update; existing effects get one Action pass. Actor mark clock and default pause remain separate.",
+    "Positive200 basis points per own layer enter the shared ordinary percentage channel; own saved Leave preserves gear and source slows.",
+    "Rendered actual40ms walking gives166 raw units with gear/passive4173 speed. Source slow yields3685; own expiry3607 and boots sale3330 retain other effects.",
+    "Exact3000 and zero repeat preserve contribution. Cap reapplication on a different target with mark1 retains own10; strict crossing expires and a new application restarts at1.",
+    "Actual S1 cast in prepared browser Game produces five projectile hits, five own layers and3960 speed. Full suite2732, both builds and Pages verification pass."
+  ],
+  "limits": [
+    "Selected ordinary source initialization establishes additive byte94true, not every current native Property15 object or alternate compound-mode installation.",
+    "Final native movement getters can include unmodeled overrides, caps, extra accumulators and hooks. This integrates the effect into the existing explicitly qualified ordinary Game property subset.",
+    "No new live native142901 activation or whole passive-to-property differential capture was obtained. Original-code source fixtures and browser regression/runtime checks have distinct scopes.",
+    "Successful source-role/context creation, no additive-max/duration/parameter modifiers, independent Action rate, depth0/no-veto/no-reentrant Leave and Game cross-family order are explicit admissions.",
+    "Existing generic slow remains a separate browser multiplier. Source-based percentage slows combine in percent64 before that proxy and controller movement restrictions.",
+    "All previous proofs, source generators, stage helper literals and chain verifier remain unchanged; the explicit successor retains exact historical Game bytes.",
+    "Browser receiver buttons are prepared admitted calls, not native input or native runtime activation. The separate actual S1 cast verifies the current Game producer path only.",
+    "AI and ordinary regeneration are disabled; prepared target spawn anchors avoid fountain recovery. Native renderer presents existing assets, not complete142901 visual/audio parity.",
+    "This record verifies local source/build/browser state; it does not claim a new live-site deployment."
+  ]
+}
