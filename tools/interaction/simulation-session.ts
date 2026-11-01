@@ -16,7 +16,7 @@ const MAX_FRAMES=Math.ceil(3600*1000/66),MAX_COMMANDS=10000;
 const allowedCommands:Record<ScenarioKind,readonly SimulationCommand['kind'][]>={
   world:[],fountain:['enter-fountain','leave-fountain','drain-resources'],
   'arthur-s2':['cast-spin','move-spin-caster'],'angela-s2':['cast-s2','remove-pool'],'hou-yi-s2':['cast-s2','remove-pool'],
-  'arthur-basic':['attack-once','ally-attack'],
+  'arthur-basic':['attack-once','ally-attack','cast-charge'],
 };
 function record(value:unknown):Record<string,unknown>{
   if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Replay must contain objects');
@@ -82,7 +82,7 @@ export class SimulationSession{
     const message=this.seeded(()=>{
       if(kind==='cast-s2'||kind==='remove-pool')return this.prepared!.command(kind);
       if(kind==='cast-spin'||kind==='move-spin-caster')return this.spin!.command(kind);
-      if(kind==='attack-once'||kind==='ally-attack')return this.basic!.command(kind);
+      if(kind==='attack-once'||kind==='ally-attack'||kind==='cast-charge')return this.basic!.command(kind);
       return this.fountain!.command(kind);
     });
     this.commands.push({frame:this.frames,kind});return message;
@@ -107,7 +107,8 @@ export class SimulationSession{
   fingerprint(){
     const d=this.game.renderState();
     return JSON.stringify({scene:this.game.sceneState(),hud:this.game.snapshot(),frame:d.frame,slow:d.angelaSlow,
-      control:d.angelaControl,afterglowSlow:d.afterglowSlow,fountain:d.fountain,spin:d.arthurSpin,basic:d.arthurBasic,charged:d.arthurCharged,basicInputPending:this.basic?.pendingAttack});
+      control:d.angelaControl,afterglowSlow:d.afterglowSlow,fountain:d.fountain,spin:d.arthurSpin,basic:d.arthurBasic,charged:d.arthurCharged,basicInputPending:this.basic?.pendingAttack,
+      basicCharge:this.basic&&d.arthurSelf?{self:d.arthurSelf,marks:d.arthurMarks,silence:d.arthurSilence}:undefined});
   }
   toReplay():SimulationReplay{
     return{version:1,config:{...this.config},frames:this.frames,commands:this.commands.map(c=>({...c})),expectedFingerprint:this.fingerprint()};

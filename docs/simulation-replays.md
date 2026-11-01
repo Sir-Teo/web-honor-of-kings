@@ -37,3 +37,24 @@ The difference helper checks the structural scene-unit array path directly. A do
 Validated on2026-11-01: eight focused replay tests and all2878 full-suite tests pass, as do TypeScript/the Pages build and237 packed-mesh checks. Browser-exported minion and60-second/910-frame/72-actor Hou Yi battlefield files both match in Node and reload into the390px lab; a second world replay matches too. Invalid-version import preserves the active minion session, with no horizontal overflow or captured browser warnings/errors. Local receipts are `artifacts/performance/portable-replay-browser.json`, `portable-arthur-s2-cli.json` and `portable-world-cli.json`; the downloaded inputs are retained alongside them. The lab remains a development-server tool; these helpers add no dependency to the shipping game.
 
 The field-difference follow-up passes13 replay tests and all2,925 full-suite tests, routine smoke/TypeScript checks, the Pages build and237-mesh verification. In the312×675CSS-pixel desktop lab, importing a retained basic-hit recipe with only its expected minion HP changed produced `$.scene.units[1].hp`, expected1706/actual1705. The CLI reported the identical structured difference and exited1; the unchanged recipe matched and exited0. Loading that matching file hid/cleared the lab explanation, and a further step reached frame7. No horizontal overflow or captured warnings/errors occurred. Local recipes, CLI reports, browser receipt and inspected screenshot use the `artifacts/performance/replay-difference-*` prefix. These verify diagnostic usability and replay behavior, not physical-phone performance.
+
+## Valiant Charge through public input
+
+The Arthur basic-hit scenario accepts `cast-charge` through `Game.castSkill(0)`, alongside its existing one-frame real attack input. Select a hero or native lane minion, click **Cast Valiant Charge**, step once to inspect the self effects, queue **Attack once**, then step twice. This keeps the normal public cast, Actor input, charged-root startup, Move12 dash and damage path; no private self-clock advancement or manually queued primary request is used. The prepared ally button retains its separately documented private-root policy.
+
+At333 attack/rank1 with paired66ms frames, the minion trace is:
+
+| Frame | Charged root | Self movement | Target HP | Reaction |
+| --- | --- | --- | --- | --- |
+| 0, after cast | Absent | Pending | 2046 | Absent |
+| 1 | Absent | +30%, indicator active | 2046 | Absent |
+| 2, after attack input | 0ms | +30%, indicator active | 2046 | Absent |
+| 3 | 66ms, active16603 animation | +30%, indicator removed | 1675 | 434ms left |
+| 6 | 264ms | Own contribution removed | 1675 | 236ms left |
+| 7 | 330ms | Removed | 1675 | Released by rule2 stop/reject |
+
+The target retains2046HP/180armor from its native row. The first direct delivery applies separate base/bonus requests; the later source query stops and rejects the existing rule2 contexts, preserving the already delivered HP result. The hero comparison reaches9517HP at frame3, adds its source-grouped mark on the next pass and reaches9417HP after the separate deferred magical request at frame10, without the ordinary-minion restriction. These are current Game integration traces, not native input/controller or timing observations. Existing source/snapshot/query/abort/HP qualifications in the Arthur S1 documentation remain in force.
+
+The status distinguishes ordinary selected basic16600 from the actual active charged root16603. Its report includes self effects, primary counters, marks and silence. After charge activation, the expected fingerprint additionally retains those self/mark/silence diagnostics under `basicCharge`; ordinary recipes keep their prior shape. A cast saved at the final frame remains pending on replay, and cooldown-rejected attempts stay in command order. No new shipping-game import or native capture is introduced.
+
+Validation passes five new charge-lab tests, the18-test combined charge/replay set, all2,930 tests, routine smoke/TypeScript checks, the Pages build and237 packed-mesh verification. The312×675CSS-pixel browser reproduced frame3 minion HP1675/control434ms, frame7 rule2 rejection/control cleanup, and frame10 hero HP9417 with one deferred magical request. Both browser replays and their exported CLI recipes match. The lab continues to fit without horizontal overflow or captured warnings/errors. Receipts, exported recipes, CLI reports and inspected screenshot use the `artifacts/performance/arthur-charge-lab*` prefix. These are functional checks on the desktop browser; physical-phone performance remains unmeasured.

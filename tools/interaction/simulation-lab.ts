@@ -50,7 +50,8 @@ function show(message = '',difference:ReplayDifference|null=null) {
     const s=data.spin!,cast=s.casts[0],clock=(ms:number|null|undefined)=>ms==null?'inactive':`${ms} ms`;
     document.querySelector('#spin-status')!.textContent=`Target HP ${s.targetHealth}/${s.targetMaximumHealth} · root ${clock(cast?.rootMs)} · child ${clock(cast?.childMs)} · ring ${clock(s.effects[0]?.actionMs)} · ${s.pendingHurts} pending hurt · ${s.hurtPackets} damage packets · caster ${s.animation||'ordinary'} · target ${s.targetAnimation||'ordinary'} · control ${s.targetControl?.entered?'active: '+s.targetControl.remainingActionMs+' ms remaining':'inactive'}`;
   }
-  if(basic){const b=data.basic!;document.querySelector('#basic-status')!.textContent=`Target HP ${b.targetHealth}/${b.targetMaximumHealth} · ${b.pendingRoots} roots · ${b.pendingHurts} pending hurt · ${b.appliedPrimaryHurts} damage packets · contexts: ${b.activeHurtContexts} · replacements: ${b.hurtReplacements} · target ${b.targetAnimation||'ordinary'} · movement ${b.targetMovementRaw} · control ${b.targetControl?.entered?'active: '+b.targetControl.remainingActionMs+' ms remaining':'inactive'}`;}
+  if(basic){const b=data.basic!;document.querySelector('#basic-status')!.textContent=`Target HP ${b.targetHealth}/${b.targetMaximumHealth} · ${b.pendingRoots} roots · ${b.pendingHurts} pending hurt · ${b.appliedPrimaryHurts} ordinary packets · contexts: ${b.activeHurtContexts} · replacements: ${b.hurtReplacements} · target ${b.targetAnimation||'ordinary'} · movement ${b.targetMovementRaw} · control ${b.targetControl?.entered?'active: '+b.targetControl.remainingActionMs+' ms remaining':'inactive'}`;}
+  if(basic){const b=data.basic!;document.querySelector('#charge-status')!.textContent=`Ordinary selection ${b.selectedBasicSkill} · active root ${b.activeRootSkill??'inactive'} · charge indicator ${b.self?.indicatorPresent?'active':'inactive'} · self movement +${(b.self?.movementPercentBasisPoints??0)/100}% · charged root ${b.charged.playerRootMs===null?'inactive':b.charged.playerRootMs+' ms'} · base/bonus packets ${b.charged.appliedBaseRequests}/${b.charged.appliedBonusRequests} · rejected contexts ${b.charged.rejected}`;}
   ctx.clearRect(0, 0, map.width, map.height);ctx.textAlign='left';
   const controlled = prepared || fountain || spin || basic;
   const mapPoint = (pos: {x: number; y: number}) => controlled
@@ -79,7 +80,7 @@ scenario.addEventListener('change', () => action(() => { reset(); show(); }));
 rank.addEventListener('change', () => action(() => { reset(); show(); }));
 spinTarget.addEventListener('change',()=>action(()=>{reset();show();}));
 hero.addEventListener('change', () => action(() => { worldHero = hero.value as HeroId; reset(); show(); }));
-for(const id of ['cast-s2','remove-pool','enter-fountain','leave-fountain','drain-resources','cast-spin','move-spin-caster','attack-once','ally-attack'] as const)
+for(const id of ['cast-s2','remove-pool','enter-fountain','leave-fountain','drain-resources','cast-spin','move-spin-caster','attack-once','ally-attack','cast-charge'] as const)
   document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>show(session.command(id))));
 for(const [id,count] of [['step',1],['second',16],['minute',910]] as const)
   document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>{session.advance(count);show();}));
