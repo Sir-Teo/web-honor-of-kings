@@ -53,3 +53,11 @@ export function nativeOrganProtectionPayload(input:{counter6d0:number;payloadF8:
  if(input.payloadF8===0){if(row.timeB0===0||input.logicalTimeMs<=row.timeB0){block=(block+row.blockAc)|0;reduction=(reduction+row.reduceBc)|0;}if(input.counter6d0===0&&(row.timeB8===0||input.logicalTimeMs<=row.timeB8)){block=(block+row.blockB4)|0;reduction=(reduction+row.reduceC0)|0;}}
  if(input.counter6d0===0)reduction=(reduction+row.noEnemyReduceD8)|0;if(row.reduceMaxDc>=1&&reduction>row.reduceMaxDc)reduction=row.reduceMaxDc;return{block15c:block,reduction18c:reduction};
 }
+
+/** Complete2fe6190 worker with payload+1e bit6 clear: no data-bag scaling.
+ * Positive blocks subtract with signed32 wrap, then clamp to zero. Other
+ * flags, intermediate limits and the full final hurt pipeline are separate. */
+export const NATIVE_STRUCTURE_FLAT_BLOCK_SOURCE={url:'/reference/native-combat/structure-flat-block.json',sha256:'05aa07618c166c697f9e892c62b778b0f076408870d2d3c6a190adf34a94099b'} as const;
+export function nativeOrganProtectionFlatBlockNoScaling(amount:number,block:number){
+ int(amount);int(block);return block>0?Math.max(0,(amount-block)|0):amount;
+}

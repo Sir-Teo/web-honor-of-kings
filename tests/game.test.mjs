@@ -268,7 +268,10 @@ test('destroying an exposed enemy crystal wins and freezes the completed match',
   const game = new Game('arthur');
   const base = game.units.find((unit) => unit.team === 'red' && unit.kind === 'base');
   for (const tower of game.units.filter((unit) => unit.team === 'red' && unit.kind === 'tower' && unit.lane === 'mid')) tower.dead = true;
-  game.createUnit('minion', 'blue', { ...base.pos }); game.dealDamage(game.player, base, 100000);
+  game.createUnit('minion', 'blue', { ...base.pos }, {nativeUnitKey:'166000:1',nativeElevation:base.nativeElevation});
+  // Protection observes arrivals on its logical scan, before the finishing hit.
+  for(let i=0;i<5;i++){game.updateNativeLogic(66);game.updateNativeActors(66);}
+  game.dealDamage(game.player, base, 100000);
   assert.equal(game.snapshot().result, 'blue'); const time = game.snapshot().time; step(game, 3); assert.equal(game.snapshot().time, time);
   assert.equal(game.recall(), false); assert.equal(game.recover(), false); assert.equal(game.buyItem('blade'), false);
 });

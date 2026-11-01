@@ -69,7 +69,7 @@ Tests use compressed, hash-verified original inputs in `test-fixtures/native-ref
 
 ## Current implementation
 
-Lane towers now apply the recovered no-enemy siege reduction and a frame-gated minion tracking lifecycle. Hero damage increases when an opposing lane minion is admitted in source tower range, and protection returns as tracked actors leave. [Tower siege gameplay](docs/native-tower-siege-gameplay.md) covers actual attack damage, phase/range policies and the remaining crystal/native-world limits. `npm run test:game -- tower-protection` exercises real player attack delivery alongside the source tracking rules.
+Lane towers and both crystals now apply recovered siege protection with frame-gated minion tracking. Crystals include the basic-attack flat block and early four-minute reduction, preserving ability-slot distinctions for mixed physical/magical basic packets. [Tower siege gameplay](docs/native-tower-siege-gameplay.md) and [crystal siege gameplay](docs/native-crystal-siege-gameplay.md) describe the source joins and browser policies. `npm run test:game -- protection` exercises real attack delivery, minion entry/exit, deadline boundaries and victory.
 
 Angela S2 now applies its rank-scaled30–60% additive movement contribution with a nominal1500ms Action lifetime, saved-value restoration and queued same-ID replacement. The simulation lab includes a controlled real-cast scenario with rank selection, pool removal and command replay. [Slow integration](docs/native-angela-s2-slow-gameplay.md) records the source fixtures, Game baseline assumptions and remaining native timing/controller/property/visual limits.
 

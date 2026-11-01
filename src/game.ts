@@ -81,7 +81,7 @@ import { getEquipment, quoteEquipmentRecipe } from './items';
 import { nativeSkillMovementSeconds } from './native-skill-movement';
 import { NATIVE_BEAM_TIMING } from './native-beam-timing';
 import { NATIVE_TOWER_PROFILES, NATIVE_BASE_PROFILES } from './native-structure-profile';
-import {BrowserTowerProtection} from './browser-tower-protection';
+import {BrowserStructureProtection} from './browser-structure-protection';
 import { NATIVE_WAVE_PROFILE, NATIVE_WAVE_UNITS } from './native-wave-profile';
 import { NativeWaveScheduler, type NativeWaveSpawnRequest } from './native-wave-scheduler';
 import { NATIVE_ANGELA_HIT_FILTER_PROFILE } from './native-angela-hit-filter-profile';
@@ -503,8 +503,8 @@ export class Game {
   private flashDiagnostics={positionRequests:0,unsupported:0,lastUnsupported:null as string|null};
   private flashPositionCache:{raw:NativeRawInt3;proxy:Point;elevation:number}|null=null;
   private heroCooldowns=new WeakMap<Unit,BrowserHeroCooldowns>();
-  private towerProtection=new BrowserTowerProtection();
-  private towerProtectionFrame=0;
+  private structureProtection=new BrowserStructureProtection();
+  private structureProtectionFrame=0;
   private heroCooldownViews=new WeakMap<Unit,{seconds:[number,number,number];published:number[]|null}>();
   private equipmentCooldownExtra54=new WeakMap<Unit,number>();
   private equipmentCooldownDiagnostics={writes:0,latest:[] as {extra54:number;total:number;cachesMs:number[]}[]};
@@ -571,14 +571,15 @@ export class Game {
   private createWorld() {
     for (const profile of NATIVE_BASE_PROFILES) {
       const stats=this.preparedStructureStats(profile.cfgId,0);
-      this.createUnit('base', profile.team, sourceToSimulation(profile.position), { name: profile.localizedName ?? 'Crystal', ...stats, radius: 70, range: 410, ranged: true,
+      const base=this.createUnit('base', profile.team, sourceToSimulation(profile.position), { name: profile.localizedName ?? 'Crystal', ...stats, radius: 70, range: 410, ranged: true,
         nativeTemplate: profile.templateId!, nativeConfigId: profile.cfgId, nativeStructureId: profile.id, nativeElevation: profile.position.y });
+      this.structureProtection.register(base.id,profile.id);
     }
     for (const profile of NATIVE_TOWER_PROFILES) {
       const stats=this.preparedStructureStats(profile.cfgId,0);
       const tower=this.createUnit('tower', profile.team, sourceToSimulation(profile.position), { name: profile.localizedName ?? 'Tower', ...stats, radius: 42, range: 310, ranged: true,
         lane: profile.lane!, towerOrder: profile.protectionOrderForCurrentSimulator!, nativeTemplate: profile.templateId!, nativeConfigId: profile.cfgId, nativeStructureId: profile.id, nativeElevation: profile.position.y });
-      this.towerProtection.register(tower.id,profile.id);
+      this.structureProtection.register(tower.id,profile.id);
     }
     for (let index = 0; index < 5; index++) {
       const lane = index === 0 ? this.heroId === 'angela' ? 'mid' : this.heroId === 'hou-yi' ? 'bottom' : 'top' : LANE_NAMES[(index - 1) % 3];
@@ -1279,7 +1280,7 @@ export class Game {
     return nearest;
   }
 
-  private dealDamage(source: Unit, target: Unit, amount: number, skillHit = false, damageType: NativeSkillDamageType = NATIVE_DAMAGE_TYPE.physical, angelaSkillId?: number,fullFrameDeltaMs=0) {
+  private dealDamage(source: Unit, target: Unit, amount: number, skillHit = false, damageType: NativeSkillDamageType = NATIVE_DAMAGE_TYPE.physical, angelaSkillId?: number,fullFrameDeltaMs=0,originatingSlot:0|1|2|3=skillHit?1:0) {
     if (target.dead || source.team === target.team || this.structureProtected(target)) return;
     if (skillHit && source.heroId==='angela' && NATIVE_ANGELA_SKILL_HURT_PROFILE.excludeNormalOrgans && (target.kind==='tower'||target.kind==='base')) return;
     if(skillHit && source.heroId==='angela' && (angelaSkillId===14220||angelaSkillId===14230)){
@@ -1289,7 +1290,7 @@ export class Game {
       const baseline=nativeAngelaS23Baseline(angelaSkillId,rank,Math.trunc(source.power),1);
       const armor=nativeArmorStage({amount:baseline,defense:Math.trunc(target.magicArmor),targetLevel:target.level,
         flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.magical});
-      this.applyDamageAmount(source,target,nativeAngelaS23PostArmorStage(angelaSkillId,armor.damage));
+      this.applyDamageAmount(source,target,nativeAngelaS23PostArmorStage(angelaSkillId,armor.damage),angelaSkillId===14220?2:3);
       this.applyAngelaSkillMark(source,target,angelaSkillId,fullFrameDeltaMs);
       return;
     }
@@ -1299,7 +1300,7 @@ export class Game {
     const defense = damageType === NATIVE_DAMAGE_TYPE.magical ? target.magicArmor : target.armor;
     const reduction = nativeArmorReductionBasis({ defense: Math.trunc(defense), targetLevel: target.level,
       flatPenetration: 0, percentPenetrationBasisPoints: 0, damageType });
-    this.applyDamageAmount(source, target, amount * (10000 - reduction) / 10000);
+    this.applyDamageAmount(source, target, amount * (10000 - reduction) / 10000,originatingSlot);
   }
 
   /** Ordinary practice adapter: selected hurt, then ADDMARK/TRIGGERMARK with
@@ -1355,7 +1356,7 @@ export class Game {
     }
   }
 
-  private applyDamageAmount(source: Unit, target: Unit, amount: number) {
+  private applyDamageAmount(source: Unit, target: Unit, amount: number, originatingSlot:0|1|2|3=0) {
     if (target.dead || source.team===target.team || this.structureProtected(target)) return;
     // Admitted ordinary incoming-hurt bridge: packet13b=false and valid
     // source Unit. Native rule6 clearing happens before shield/HP application,
@@ -1365,11 +1366,11 @@ export class Game {
     if(target.player&&nativeRecoveryDamageClearPrepared({incomingRule:1,packetSuppressClear13b:false,
       sourceHandleValid:true,sourceActorType:source.kind==='monster'||source.kind==='minion'?1:source.kind==='tower'||source.kind==='base'?2:0},true))this.recovery.clearEffectForDamage(this.jungleLifeId(target));
     let remaining=amount;
-    if(target.kind==='tower'){
-      const protectedAmount=this.towerProtection.damage(target.id,source.kind==='hero'?0:source.kind==='minion'||source.kind==='monster'?1:2,remaining,this.logicalElapsedMs);
+    if(target.kind==='tower'||target.kind==='base'){
+      const protectedAmount=this.structureProtection.damage(target.id,source.kind==='hero'?0:source.kind==='minion'||source.kind==='monster'?1:2,remaining,this.logicalElapsedMs,originatingSlot);
       if(protectedAmount!==null)remaining=protectedAmount;
       else if(!this.units.some(unit=>unit.kind==='minion'&&!unit.dead&&unit.team===source.team&&distance(unit.pos,target.pos)<360))remaining*=.2;
-    }else if(target.kind==='base'&&!this.units.some(unit=>unit.kind==='minion'&&!unit.dead&&unit.team===source.team&&distance(unit.pos,target.pos)<360))remaining*=.2;
+    }
     if (target.player) this.recallChannel.cancel();
     const selfEffect=this.angelaRSelfEffects.get(target);
     if(selfEffect&&selfEffect.ownerLifeId!==this.jungleLifeId(target))this.clearAngelaRSelfEffect(target);
@@ -1405,7 +1406,7 @@ export class Game {
     // different unit; a hero respawn retains its ID after this cleanup.
     this.angelaRepeats={...this.angelaRepeats,contexts:this.angelaRepeats.contexts.filter(context=>context.targetKey!==String(target.id))};
     target.dead = true; target.animationName = 'Dead'; target.animationSequence++;
-    if(target.kind==='tower')this.towerProtection.remove(target.id);
+    if(target.kind==='tower'||target.kind==='base')this.structureProtection.remove(target.id);
     this.leaveJungleProjectileSlow(this.jungleLifeId(target));
     if(target.nativeJungleSpawnId){
       const life=this.jungleLifeId(target);this.retiredJungleSources.set(life,target);
@@ -2218,7 +2219,7 @@ export class Game {
       if(event.kind==='behaviour-request'){this.houYiUltimateDiagnostics.rootPolicyRequests++;continue;}
       if(event.kind==='damage-request'&&source&&!target.dead&&source.team!==target.team){
         const armor=nativeArmorStage({amount:event.rawAmount,defense:Math.trunc(target.armor),targetLevel:target.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.physical});
-        this.houYiUltimateDiagnostics.appliedHurts++;if(armor.damage>0)this.applyDamageAmount(source,target,armor.damage);
+        this.houYiUltimateDiagnostics.appliedHurts++;if(armor.damage>0)this.applyDamageAmount(source,target,armor.damage,3);
       }
     }
   }
@@ -2401,7 +2402,7 @@ export class Game {
       if(event.kind==='behavior-request'){if(target.immune<=0){target.animationName='Hit';target.animationSequence++;}continue;}
       const armor=nativeArmorStage({amount:event.rawAmount,defense:Math.trunc(target.magicArmor),targetLevel:target.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.magical});
       if(event.combineId===166300)this.arthurUltimateDiagnostics.appliedImpactHurts++;else this.arthurUltimateDiagnostics.appliedFieldHurts++;
-      if(armor.damage>0)this.applyDamageAmount(source,target,armor.damage);
+      if(armor.damage>0)this.applyDamageAmount(source,target,armor.damage,3);
     }
   }
 
@@ -3487,6 +3488,7 @@ export class Game {
     // even when it happens in the same outer update.
     const controlOnlyCinder=projectile.effect==='chaos-cinder' && source.heroId==='angela' &&
       nativeAngelaS2HasDirectInitialHurt(14220,NATIVE_ANGELA_S2_INITIAL_IMPACT.childProgramKey,14200)===false;
+    const originatingSlot=projectile.kind==='attack'?0:projectile.effect==='chaos-cinder'?2:projectile.effect==='burning-sun-arrow'?3:1;
     if (projectile.effect==='scorching-barrage') {
       this.dealAngelaS1Damage(source,hit,deltaMs);
       // Same accepted source component carries Target1 then Target2. The
@@ -3495,9 +3497,9 @@ export class Game {
     }
     else if (!controlOnlyCinder && projectile.aoe > 0) {
       for (const target of this.enemiesOf(source)) if (distance(projectile.pos, target.pos) < projectile.aoe + target.radius) {
-        this.dealDamage(source, target, projectile.damage, projectile.kind === 'skill', projectile.damageType); this.applyControl(target, 'slow', projectile.slow);
+        this.dealDamage(source, target, projectile.damage, projectile.kind === 'skill', projectile.damageType,undefined,deltaMs,originatingSlot); this.applyControl(target, 'slow', projectile.slow);
       }
-    } else if (!controlOnlyCinder) this.dealDamage(source, hit, projectile.damage, projectile.kind === 'skill', projectile.damageType);
+    } else if (!controlOnlyCinder) this.dealDamage(source, hit, projectile.damage, projectile.kind === 'skill', projectile.damageType,undefined,deltaMs,originatingSlot);
     if (projectile.effect === 'chaos-cinder') { this.applyControl(hit, 'stun', UNC.stun); this.cinderPool(projectile); }
     for (let i = 0; i < 10; i++) this.spawnParticle(projectile.pos, projectile.color, 140);
     if (consume) projectile.life = 0;
@@ -3521,7 +3523,7 @@ export class Game {
       if(category&&target.immune<=0&&arthurSpinControlEligible(category))this.enterArthurSpinControl(target,deltaMs);
       const amount=nativeArthurSpinBaseline(source.skillRanks[1],Math.trunc(source.attack));
       const armor=nativeArmorStage({amount,defense:Math.trunc(target.armor),targetLevel:target.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.physical});
-      this.applyDamageAmount(source,target,armor.damage);this.arthurSpinDiagnostics.hurtPackets++;
+      this.applyDamageAmount(source,target,armor.damage,2);this.arthurSpinDiagnostics.hurtPackets++;
     }
   }
 
@@ -3595,7 +3597,7 @@ export class Game {
               continue;
             }
             this.dealDamage(source, enemy, area.damage, true, area.damageType,
-              source.heroId==='angela' ? area.kind==='cinder'?14220:undefined : undefined,integerDeltaMs);
+              source.heroId==='angela' ? area.kind==='cinder'?14220:undefined : undefined,integerDeltaMs,area.kind==='spin'||area.kind==='cinder'||area.kind==='afterglow'?2:3);
             if (area.kind === 'afterglow' || area.kind === 'cinder') this.applyControl(enemy, 'slow', UNC.slow);
           }
         }
@@ -3772,7 +3774,7 @@ export class Game {
         const base=getHeroLevelBaseline('hou-yi',source.level).attack;
         const amount=nativeHouYiS2OrdinaryAmount(source.skillRanks[1],Math.trunc(source.attack),Math.trunc(base));
         const armor=nativeArmorStage({amount,defense:Math.trunc(enemy.magicArmor),targetLevel:enemy.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.magical});
-        this.applyDamageAmount(source,enemy,armor.damage);
+        this.applyDamageAmount(source,enemy,armor.damage,2);
         this.enterAfterglowSlow(source,enemy,track.slowCombineId,deltaMs);
         // This records the adapter's admitted combine dispatch, even when a
         // shield absorbs HP damage. Native global/death interleaving is separate.
@@ -3848,7 +3850,7 @@ export class Game {
     for (const request of this.waveScheduler.update(waveDelta)) this.spawnNativeMinion(request);
     this.waveTimer = this.waveScheduler.nextBatchSeconds;
     this.advanceFountain(waveDelta);
-    this.towerProtection.advance(++this.towerProtectionFrame,this.units.map(unit=>{
+    this.structureProtection.advance(++this.structureProtectionFrame,this.units.map(unit=>{
       const raw=this.movementRawPosition(unit.pos);
       return{id:unit.id,kind:unit.kind,team:unit.team,dead:unit.dead,nativeUnitKey:unit.nativeUnitKey,
         position:{x:raw.x,y:Math.round((unit.nativeElevation??0)*1000),z:raw.z}};
@@ -4086,7 +4088,7 @@ export class Game {
 
   /** Explicit inspection snapshot. Avoid collecting source histories in the render loop. */
   renderState() {
-    return { ...this.sceneState(), recallChannel:this.recallChannel.inspect(),towerProtection:this.towerProtection.inspect(),
+    return { ...this.sceneState(), recallChannel:this.recallChannel.inspect(),structureProtection:this.structureProtection.inspect(),
       arthurSpin:{...this.arthurSpinDiagnostics,casts:this.arthurSpin.inspect(),pendingHurts:this.arthurSpinHurts.size,
         controls:this.units.flatMap(unit=>{const control=this.arthurSpinControls.get(unit);return control?[{targetId:unit.id,...control.model.inspect()}]:[];}),
         policy:'ordinary16600-unit-rate;D72-D73false;separate-fixed-Action-snapshots;conditional-nominal500-control;Game-candidate-order-and-neutral-hurt' as const},
