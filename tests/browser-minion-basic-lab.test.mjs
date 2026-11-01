@@ -1,8 +1,8 @@
 import test from'node:test';
 import assert from'node:assert/strict';
 import{compileSimulation}from'../scripts/simulation.mjs';
-const{SimulationSession,validateReplay,SimulationTimeline,replaySimulation,NATIVE_MINION_ATTACK_SLOTS,nativeMinionStats,configuredMinionAttack}=await compileSimulation(
- "export{SimulationSession,validateReplay}from'../tools/interaction/simulation-session';export{SimulationTimeline,replaySimulation}from'../tools/interaction/simulation-runner';export{NATIVE_MINION_ATTACK_SLOTS}from'./native-minion-attack-profile';export{nativeMinionStats}from'./native-minion-stats';export{configuredMinionAttack}from'./browser-minion-attack';");
+const{SimulationSession,validateReplay,SimulationTimeline,replaySimulation,NATIVE_MINION_ATTACK_SLOTS,nativeMinionStats,configuredMinionAttack,NATIVE_WAVE_PROFILE,sourceToSimulation}=await compileSimulation(
+ "export{SimulationSession,validateReplay}from'../tools/interaction/simulation-session';export{SimulationTimeline,replaySimulation}from'../tools/interaction/simulation-runner';export{NATIVE_MINION_ATTACK_SLOTS}from'./native-minion-attack-profile';export{nativeMinionStats}from'./native-minion-stats';export{configuredMinionAttack}from'./browser-minion-attack';export{NATIVE_WAVE_PROFILE}from'./native-wave-profile';export{sourceToSimulation}from'./native-layout';");
 const config=(minionKey='166000:1',hero='arthur')=>({scenario:'minion-basic',hero,seed:42,rank:1,spinTarget:'hero',minionKey});
 const options=()=>({signal:new AbortController().signal,now:()=>0,yieldControl:async()=>{}});
 const receipt=s=>s.report().minions;
@@ -107,4 +107,36 @@ test('two-target AI recipes replay, rewind and branch through the shared browser
  await timeline.seek(20,options());timeline.command('minion-target-near');await timeline.seek(50,options());assert.ok(receipt(timeline.session).attacks.accepted>receipt(s).attacks.accepted);
  assert.equal(SimulationSession.fromReplay(timeline.session.toReplay()).matched,true);
  const bad=new SimulationSession({...config(),scenario:'world'}).inputReplay();bad.commands=[{frame:0,kind:'minion-ai-toggle'}];assert.throws(()=>validateReplay(bad),/does not belong/);
+});
+test('all31 lab units follow the authored red top route through the actual bot and two-stage waypoint getter',()=>{
+ const profile=NATIVE_WAVE_PROFILE.red.top;
+ for(const key of Object.keys(NATIVE_MINION_ATTACK_SLOTS)){
+  const s=new SimulationSession(config(key));assert.equal(Object.hasOwn(receipt(s),'route'),false);s.command('minion-follow-route');let r=receipt(s);
+  assert.deepEqual(s.minions.source.pos,sourceToSimulation(profile.spawnAnchor));assert.deepEqual(s.minions.source.routePoints,profile.routePoints.map(sourceToSimulation));
+  assert.equal(r.route.attackRouteId,profile.routeId);assert.equal(r.route.waypointIndex,0);assert.equal(r.ai.enabled,true);assert.equal(r.ai.nextCandidateId,null);
+  const actors=s.game.units.length;s.advance(1);r=receipt(s);assert.equal(r.route.waypointIndex,1,key);assert.equal(r.attacks.accepted,0);
+  s.command('minion-route-next');s.advance(1);assert.equal(receipt(s).route.waypointIndex,3,key);assert.equal(s.game.units.length,actors);
+  assert.equal(SimulationSession.fromReplay(s.toReplay()).matched,true,key);
+ }
+});
+test('authored-route controls park both receivers, preserve actors and stop movement when AI is released',()=>{
+ const s=new SimulationSession(config('166001:1'));s.command('minion-target-pair');s.command('minion-follow-route');const count=s.game.units.length;
+ assert.equal(count,3);assert.equal(receipt(s).ai.nextCandidateId,null);s.advance(20);assert.equal(receipt(s).attacks.accepted,0);
+ s.command('minion-ai-toggle');const pos={...s.minions.source.pos},index=s.minions.source.pathIndex;s.advance(20);assert.deepEqual(s.minions.source.pos,pos);assert.equal(s.minions.source.pathIndex,index);
+ s.command('minion-target-near');assert.equal(receipt(s).targetDistanceRaw,1000);s.command('minion-target-far');assert.equal(receipt(s).targetDistanceRaw,12000);
+ s.command('minion-follow-route');assert.equal(s.game.units.length,count);assert.equal(receipt(s).route.waypointIndex,0);assert.equal(receipt(s).ai.nextCandidateId,null);
+ assert.equal(SimulationSession.fromReplay(s.toReplay()).matched,true);
+});
+test('finite lab routes reach their final goal without attacks, wrapping or duplicate actors',()=>{
+ const s=new SimulationSession(config('166001:1'));assert.match(s.command('minion-route-next'),/first/);assert.equal(Object.hasOwn(receipt(s),'route'),false);
+ s.command('minion-follow-route');s.advance(1800);let r=receipt(s);assert.equal(r.route.waypointIndex,r.route.waypointCount-1);assert.equal(r.attacks.accepted,0);assert.equal(s.game.units.length,2);
+ const pos={...s.minions.source.pos};assert.match(s.command('minion-route-next'),/final/);s.advance(20);assert.deepEqual(s.minions.source.pos,pos);
+ assert.equal(SimulationSession.fromReplay(s.toReplay()).matched,true);
+});
+test('authored-route placement, ordered advancement and source death survive replay, rewind and branching',async()=>{
+ const s=new SimulationSession(config('166001:1'));s.command('minion-follow-route');s.advance(1);s.command('minion-route-next');s.advance(20);const recipe=s.toReplay();
+ assert.equal((await replaySimulation(recipe,options())).matched,true);const timeline=new SimulationTimeline(s);await timeline.seek(0,options());assert.equal(receipt(timeline.session).route.waypointIndex,0);
+ await timeline.seek(21,options());assert.deepEqual(timeline.session.toReplay(),recipe);await timeline.seek(1,options());timeline.command('minion-source-die');await timeline.seek(21,options());
+ assert.equal(receipt(timeline.session).sourceDead,true);assert.equal(SimulationSession.fromReplay(timeline.session.toReplay()).matched,true);
+ const bad=new SimulationSession({...config(),scenario:'world'}).inputReplay();bad.commands=[{frame:0,kind:'minion-follow-route'}];assert.throws(()=>validateReplay(bad),/does not belong/);
 });

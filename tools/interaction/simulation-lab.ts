@@ -5,6 +5,7 @@ import {formatReplayDifference,type ReplayDifference} from './simulation-compari
 import {NATIVE_MINION_ATTACK_SLOTS} from '../../src/native-minion-attack-profile';
 import {NATIVE_WAVE_UNITS} from '../../src/native-wave-profile';
 import {sourceToSimulation} from '../../src/native-layout';
+import {MINION_COMMANDS} from './minion-basic-scenario';
 const hero = document.querySelector<HTMLSelectElement>('#hero')!;
 const seed = document.querySelector<HTMLInputElement>('#seed')!;
 const summary = document.querySelector<HTMLElement>('#summary')!;
@@ -92,12 +93,23 @@ function show(message = '',difference:ReplayDifference|null=null) {
     const aiStatus=document.querySelector<HTMLElement>('#minion-ai-status')!;
     aiStatus.hidden=!m.ai;aiStatus.textContent=m.ai?`Bot ${m.ai.enabled?'running':'stopped'} · ${m.ai.sightRaw===null?'siege selection is provisional':'configured sight '+m.ai.sightRaw/1000+'m'} · next candidate ${name(m.ai.nextCandidateId)} · active attack target ${name(m.ai.activeTargetId)}`:'';
     document.querySelector<HTMLButtonElement>('#minion-target-boundary')!.disabled=minions.sightRaw===null;
+    document.querySelector<HTMLButtonElement>('#minion-route-next')!.disabled=!m.route||m.sourceDead||m.route.waypointIndex>=m.route.waypointCount-1;
+    const routeStatus=document.querySelector<HTMLElement>('#minion-route-status')!;
+    routeStatus.hidden=!m.route;routeStatus.textContent=m.route?`Red top route ${m.route.attackRouteId} · goal ${m.route.waypointIndex+1} / ${m.route.waypointCount} · raw position ${m.ai!.sourcePositionRaw.x}, ${m.ai!.sourcePositionRaw.z}`:'';
   }
   ctx.clearRect(0, 0, map.width, map.height);ctx.textAlign='left';
+  const minionPixelScale=minions?map.width/(map.clientWidth||map.width):1;
+  ctx.lineWidth=minionPixelScale;
   const controlled = prepared || fountain || spin || basic || spells || siege || minions;
   const mapPoint = (pos: {x: number; y: number}) => controlled
     ? {x: map.width / 2 + (pos.x - (siege?.region.center??minions?.source.pos??scene.player.pos).x) / 480 * map.width, y: map.height / 2 + (pos.y - (siege?.region.center??minions?.source.pos??scene.player.pos).y) / 480 * map.width}
     : {x: pos.x / scene.world.width * map.width, y: pos.y / scene.world.height * map.height};
+  if(minions&&data.minions?.route){const points=minions.source.routePoints!,current=data.minions.route.waypointIndex;
+    ctx.beginPath();points.forEach((p,i)=>{const q=mapPoint(p);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.strokeStyle='#63869b';ctx.stroke();
+    points.forEach((p,i)=>{const q=mapPoint(p);ctx.fillStyle=i===current?'#ffe382':'#63869b';ctx.beginPath();ctx.arc(q.x,q.y,(i===current?5:3)*minionPixelScale,0,Math.PI*2);ctx.fill();
+      if(q.x>=0&&q.x<=map.width&&q.y>=0&&q.y<=map.height){ctx.font=`${14*minionPixelScale}px system-ui`;ctx.fillText('Waypoint '+(i+1),q.x+10*minionPixelScale,q.y-10*minionPixelScale);}
+    });
+  }
   if (fountain) {
     const {center, radiusX, radiusY} = fountain.region, point = mapPoint(center), scale = map.width / 480;
     ctx.beginPath(); ctx.ellipse(point.x, point.y, radiusX * scale, radiusY * scale, 0, 0, Math.PI * 2);
@@ -117,10 +129,13 @@ function show(message = '',difference:ReplayDifference|null=null) {
     if (unit.dead) continue;
     ctx.fillStyle = unit.player ? '#ffe382' : unit.team === 'blue' ? '#6bd5fa' : unit.team === 'red' ? '#ff7f87' : '#8c9ca7';
     const {x, y} = mapPoint(unit.pos);
-    ctx.beginPath(); ctx.arc(x, y, unit.player ? 5 : unit.kind === 'hero' ? 4 : 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, (unit.player ? 5 : unit.kind === 'hero' ? 4 : 2.5)*minionPixelScale, 0, Math.PI * 2); ctx.fill();
     if (prepared) { ctx.font = '14px system-ui'; ctx.fillText(unit.player ? 'Arthur target' : prepared.casterHero === 'angela' ? 'Angela caster' : 'Hou Yi caster', x + 10, y - 10); }
     if(siege){ctx.font='14px system-ui';ctx.fillText(unit.player?'Player':unit.kind==='minion'?'Lane minion':unit.kind==='base'?'Crystal':'Tower',x+10,y-10);}
-    if(minions){const label=data.minions?.ai?.targets.find(t=>t.id===unit.id)?.label;ctx.font='14px system-ui';ctx.textAlign=unit.id===minions.source.id?'right':'left';ctx.fillText(unit.id===minions.source.id?'Lane minion':label?'Target '+label:'Target',x+(unit.id===minions.source.id?-10:10),y-10);}
+    if(minions){const source=unit.id===minions.source.id,label=data.minions?.ai?.targets.find(t=>t.id===unit.id)?.label;
+      ctx.font=`${14*minionPixelScale}px system-ui`;ctx.textAlign=source?'right':'left';
+      ctx.fillText(source?'Lane minion':label?'Target '+label:'Target',x+(source?-10:10)*minionPixelScale,y+(source&&data.minions?.route?22:-10)*minionPixelScale);
+    }
     if (fountain) {ctx.font = '14px system-ui'; ctx.fillText('Player', x + 10, y - 10);}
     if (spells) {ctx.font='14px system-ui';ctx.fillText(unit.player?'Player':unit.team==='blue'?'Ally':unit.kind==='monster'?'Jungle source':'Hero source',x+10,y-10);}
     if(spin||basic){ctx.font='24px system-ui';ctx.textAlign=unit.player?'right':'left';ctx.fillText(unit.player?'Arthur':basic&&unit.heroId==='arthur'?'Ally':'Target',x+(unit.player?-16:16),y+(unit.player?-18:28));}
@@ -166,7 +181,7 @@ for(const id of ['cast-s2','remove-pool','enter-fountain','leave-fountain','drai
   document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>show(timeline.command(id))));
 for(const kind of ['siege-attack','siege-auto-attack','siege-minion-enter','siege-minion-leave','siege-minion-die'] as const)
   document.querySelector('#'+kind)!.addEventListener('click',()=>action(()=>show(timeline.command(kind))));
-for(const kind of ['minion-attack','minion-auto-attack','minion-target-near','minion-target-far','minion-source-die','minion-target-die','minion-ai-toggle','minion-target-pair','minion-target-boundary'] as const)
+for(const kind of MINION_COMMANDS)
   document.querySelector('#'+kind)!.addEventListener('click',()=>action(()=>show(timeline.command(kind))));
 document.querySelector('#siege-before-deadline')!.addEventListener('click',()=>advanceTo(3636));
 document.querySelector('#siege-after-deadline')!.addEventListener('click',()=>advanceTo(3637));

@@ -6,7 +6,7 @@ import {ArthurSpinScenario,type SpinCommand} from './arthur-spin-scenario';
 import {ArthurBasicScenario,type BasicCommand} from './arthur-basic-scenario';
 import {RecallRecoveryScenario,type RecallRecoveryCommand} from './recall-recovery-scenario';
 import {StructureSiegeScenario,type SiegeCommand} from './structure-siege-scenario';
-import {MinionBasicScenario,type MinionCommand} from './minion-basic-scenario';
+import {MinionBasicScenario,MINION_COMMANDS,type MinionCommand} from './minion-basic-scenario';
 import {configuredMinionAttack} from '../../src/browser-minion-attack';
 import {replayFingerprintDifference} from './simulation-comparison';
 export {replayFingerprintDifference,replayFingerprintsMatch} from './simulation-comparison';
@@ -20,7 +20,7 @@ export const SIMULATION_FRAME_LIMIT=Math.ceil(3600*1000/66);
 const MAX_COMMANDS=10000;
 const allowedCommands:Record<ScenarioKind,readonly SimulationCommand['kind'][]>={
   world:[],fountain:['enter-fountain','leave-fountain','drain-resources'],
-  'minion-basic':['minion-attack','minion-auto-attack','minion-target-near','minion-target-far','minion-source-die','minion-target-die','minion-ai-toggle','minion-target-pair','minion-target-boundary'],
+  'minion-basic':MINION_COMMANDS,
   'arthur-s2':['cast-spin','move-spin-caster'],'angela-s2':['cast-s2','remove-pool'],'hou-yi-s2':['cast-s2','remove-pool'],
   'arthur-basic':['attack-once','ally-attack','cast-charge'],
   'tower-siege':['siege-attack','siege-auto-attack','siege-minion-enter','siege-minion-leave','siege-minion-die'],
@@ -97,13 +97,13 @@ export class SimulationSession{
     if(!allowedCommands[this.config.scenario].includes(kind))throw Error('Command does not belong to this scenario');
     if(this.commands.length>=MAX_COMMANDS)throw Error('Replay command limit reached');
     const message=this.seeded(()=>{
-      if(kind==='minion-attack'||kind==='minion-auto-attack'||kind==='minion-target-near'||kind==='minion-target-far'||kind==='minion-source-die'||kind==='minion-target-die'||kind==='minion-ai-toggle'||kind==='minion-target-pair'||kind==='minion-target-boundary')return this.minions!.command(kind);
+      if(this.minions)return this.minions.command(kind as MinionCommand); // Scoped by allowedCommands above.
       if(kind==='siege-attack'||kind==='siege-auto-attack'||kind==='siege-minion-enter'||kind==='siege-minion-leave'||kind==='siege-minion-die')return this.siege!.command(kind);
       if(kind==='cast-s2'||kind==='remove-pool')return this.prepared!.command(kind);
       if(kind==='cast-spin'||kind==='move-spin-caster')return this.spin!.command(kind);
       if(kind==='attack-once'||kind==='ally-attack'||kind==='cast-charge')return this.basic!.command(kind);
       if(kind==='recall'||kind==='recover'||kind==='recall-move'||kind==='recall-hero-hit'||kind==='recall-monster-hit'||kind==='recall-ally-hit')return this.spells!.command(kind);
-      return this.fountain!.command(kind);
+      return this.fountain!.command(kind as FountainCommand); // Remaining family is scoped by allowedCommands.
     });
     this.commands.push({frame:this.frames,kind});return message;
   }
