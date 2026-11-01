@@ -8,6 +8,8 @@ The later [waypoint integration](native-minion-waypoint-gameplay.md) connects th
 
 The subsequent [target-consumer source checkpoint](native-minion-targets-source.md) executes the complete normal admission/replacement wrappers, priority query and candidate consumer. It closes category ordering and current-target fallback without translating BT visits into rendered-frame timers. Persistent Game targeting still needs route/pursuit abandonment and visitation integration.
 
+The [route-distance checkpoint](native-minion-route-distance.md) then executes the original pursuit distance consumer with its waypoint side effects and adds the matching arithmetic helper. XZ chooses the projection fraction, XYZ contributes to the floor distance, and the authored10000 comparison uses that integer result. Full BT visitation remains separate.
+
 | Selected family | Units | Program key | Nodes |
 | --- | ---: | --- | ---: |
 | Normal |23|`a10b779693106ed2`|160|
