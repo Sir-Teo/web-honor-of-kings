@@ -1,0 +1,5741 @@
+{
+  "scope": "Actual browser Game/renderer casts with controlled AI/regeneration; separate65-target pool uses explicitly prepared range samples64/32. Not native RNG/vector/scheduler observation.",
+  "receipts": [
+    {
+      "label": "Actual S1 first hero secondary waits beyond creating Action pass",
+      "receipt": {
+        "scenario": "Actual casts with configured hero, lane and jungle targets",
+        "auxiliary": {
+          "requests": 5,
+          "s1Requests": 5,
+          "s2Requests": 0,
+          "rRequests": 0,
+          "entries": 0,
+          "leaves": 0,
+          "ownerLoss": 0,
+          "poolDamageQueries": 0,
+          "poolAuxiliaryQueries": 0,
+          "poolDamageDispatches": 0,
+          "rangeSamples": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s1"
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s1"
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s1"
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s1"
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s1"
+            }
+          ],
+          "pools": [],
+          "marks": [],
+          "policy": "S1-same-component-Target2;S2-independent17-18;source225416-absent;mode0-browser-range-sample;old-children-before-all-producers;configured-ordinary-ActorType1-lane-and-jungle"
+        },
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 10,
+            "currentMs": 66,
+            "entered": true,
+            "savedApplied114": 2000
+          },
+          "percent64": 2000,
+          "applications": 10,
+          "replacements": 9,
+          "entries": 10,
+          "leaves": 9
+        },
+        "hero": {
+          "id": 31,
+          "kind": "hero",
+          "hp": 49234,
+          "burn": {
+            "count": 5,
+            "elapsedMs": 66
+          },
+          "auxiliary": null
+        },
+        "lane": {
+          "id": 32,
+          "kind": "minion",
+          "nativeUnitKey": "166003:1",
+          "hp": 1353,
+          "burn": {
+            "count": 5,
+            "elapsedMs": 132
+          },
+          "auxiliary": null
+        },
+        "jungle": {
+          "id": 33,
+          "kind": "monster",
+          "nativeJungleKey": "266008:1",
+          "hp": 2772,
+          "burn": null,
+          "auxiliary": null
+        },
+        "actors": [
+          {
+            "id": 32,
+            "kind": "minion",
+            "nativeUnitKey": "166003:1",
+            "hp": 1353,
+            "burn": {
+              "count": 5,
+              "elapsedMs": 132
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 33,
+            "kind": "monster",
+            "nativeJungleKey": "266008:1",
+            "hp": 2772,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 31,
+            "kind": "hero",
+            "hp": 49234,
+            "burn": {
+              "count": 5,
+              "elapsedMs": 66
+            },
+            "auxiliary": null
+          }
+        ],
+        "liveAreas": 0,
+        "liveProjectiles": 0,
+        "frame": {
+          "logicFrames": 8,
+          "actorFrames": 8,
+          "lastDeltaMs": 66,
+          "pendingActorMs": null
+        }
+      }
+    },
+    {
+      "label": "Actual S1 completes five hero auxiliaries without lane or jungle auxiliary",
+      "receipt": {
+        "scenario": "Actual casts with configured hero, lane and jungle targets",
+        "auxiliary": {
+          "requests": 5,
+          "s1Requests": 5,
+          "s2Requests": 0,
+          "rRequests": 0,
+          "entries": 5,
+          "leaves": 0,
+          "ownerLoss": 0,
+          "poolDamageQueries": 0,
+          "poolAuxiliaryQueries": 0,
+          "poolDamageDispatches": 0,
+          "rangeSamples": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 660,
+              "entered": true,
+              "producer": "s1"
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 660,
+              "entered": true,
+              "producer": "s1"
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 660,
+              "entered": true,
+              "producer": "s1"
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 660,
+              "entered": true,
+              "producer": "s1"
+            },
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 660,
+              "entered": true,
+              "producer": "s1"
+            }
+          ],
+          "pools": [],
+          "marks": [
+            {
+              "target": 31,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 5,
+                  "elapsedMs": 660
+                }
+              ]
+            }
+          ],
+          "policy": "S1-same-component-Target2;S2-independent17-18;source225416-absent;mode0-browser-range-sample;old-children-before-all-producers;configured-ordinary-ActorType1-lane-and-jungle"
+        },
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 10,
+            "currentMs": 726,
+            "entered": true,
+            "savedApplied114": 2000
+          },
+          "percent64": 2000,
+          "applications": 10,
+          "replacements": 9,
+          "entries": 10,
+          "leaves": 9
+        },
+        "hero": {
+          "id": 31,
+          "kind": "hero",
+          "hp": 49234,
+          "burn": {
+            "count": 5,
+            "elapsedMs": 726
+          },
+          "auxiliary": {
+            "count": 5,
+            "elapsedMs": 660
+          }
+        },
+        "lane": {
+          "id": 32,
+          "kind": "minion",
+          "nativeUnitKey": "166003:1",
+          "hp": 1353,
+          "burn": {
+            "count": 5,
+            "elapsedMs": 792
+          },
+          "auxiliary": null
+        },
+        "jungle": {
+          "id": 33,
+          "kind": "monster",
+          "nativeJungleKey": "266008:1",
+          "hp": 2772,
+          "burn": null,
+          "auxiliary": null
+        },
+        "actors": [
+          {
+            "id": 32,
+            "kind": "minion",
+            "nativeUnitKey": "166003:1",
+            "hp": 1353,
+            "burn": {
+              "count": 5,
+              "elapsedMs": 792
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 33,
+            "kind": "monster",
+            "nativeJungleKey": "266008:1",
+            "hp": 2772,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 31,
+            "kind": "hero",
+            "hp": 49234,
+            "burn": {
+              "count": 5,
+              "elapsedMs": 726
+            },
+            "auxiliary": {
+              "count": 5,
+              "elapsedMs": 660
+            }
+          }
+        ],
+        "liveAreas": 0,
+        "liveProjectiles": 0,
+        "frame": {
+          "logicFrames": 18,
+          "actorFrames": 18,
+          "lastDeltaMs": 66,
+          "pendingActorMs": null
+        }
+      }
+    },
+    {
+      "label": "Actual S2 independent17/18 first queries queue hero auxiliary only",
+      "receipt": {
+        "scenario": "Actual casts with configured hero, lane and jungle targets",
+        "auxiliary": {
+          "requests": 1,
+          "s1Requests": 0,
+          "s2Requests": 1,
+          "rRequests": 0,
+          "entries": 0,
+          "leaves": 0,
+          "ownerLoss": 0,
+          "poolDamageQueries": 1,
+          "poolAuxiliaryQueries": 1,
+          "poolDamageDispatches": 3,
+          "rangeSamples": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            }
+          ],
+          "pools": [
+            {
+              "source": 21,
+              "localMs": 66,
+              "ended": false,
+              "tracks": [
+                {
+                  "track": 17,
+                  "first": false,
+                  "previousRelativeMs": 66,
+                  "accumulatorMs": 0,
+                  "worker": true,
+                  "stopped": false,
+                  "accepted": [
+                    {
+                      "actorId": 32,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 66
+                    },
+                    {
+                      "actorId": 33,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 66
+                    },
+                    {
+                      "actorId": 31,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 66
+                    }
+                  ]
+                },
+                {
+                  "track": 18,
+                  "first": false,
+                  "previousRelativeMs": 66,
+                  "accumulatorMs": 0,
+                  "worker": true,
+                  "stopped": false,
+                  "accepted": [
+                    {
+                      "actorId": 31,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 66
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "marks": [],
+          "policy": "S1-same-component-Target2;S2-independent17-18;source225416-absent;mode0-browser-range-sample;old-children-before-all-producers;configured-ordinary-ActorType1-lane-and-jungle"
+        },
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 3,
+            "currentMs": 66,
+            "entered": true,
+            "savedApplied114": 600
+          },
+          "percent64": 600,
+          "applications": 3,
+          "replacements": 2,
+          "entries": 3,
+          "leaves": 2
+        },
+        "hero": {
+          "id": 31,
+          "kind": "hero",
+          "hp": 49865,
+          "burn": {
+            "count": 1,
+            "elapsedMs": 66
+          },
+          "auxiliary": null
+        },
+        "lane": {
+          "id": 32,
+          "kind": "minion",
+          "nativeUnitKey": "166003:1",
+          "hp": 1924,
+          "burn": {
+            "count": 1,
+            "elapsedMs": 66
+          },
+          "auxiliary": null
+        },
+        "jungle": {
+          "id": 33,
+          "kind": "monster",
+          "nativeJungleKey": "266008:1",
+          "hp": 2664,
+          "burn": {
+            "count": 1,
+            "elapsedMs": 66
+          },
+          "auxiliary": null
+        },
+        "actors": [
+          {
+            "id": 32,
+            "kind": "minion",
+            "nativeUnitKey": "166003:1",
+            "hp": 1924,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 66
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 33,
+            "kind": "monster",
+            "nativeJungleKey": "266008:1",
+            "hp": 2664,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 66
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 31,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 66
+            },
+            "auxiliary": null
+          }
+        ],
+        "liveAreas": 1,
+        "liveProjectiles": 0,
+        "frame": {
+          "logicFrames": 4,
+          "actorFrames": 4,
+          "lastDeltaMs": 66,
+          "pendingActorMs": null
+        }
+      }
+    },
+    {
+      "label": "Zero Action does not enter S2 child or add HP packet",
+      "receipt": {
+        "scenario": "Actual casts with configured hero, lane and jungle targets",
+        "auxiliary": {
+          "requests": 1,
+          "s1Requests": 0,
+          "s2Requests": 1,
+          "rRequests": 0,
+          "entries": 0,
+          "leaves": 0,
+          "ownerLoss": 0,
+          "poolDamageQueries": 1,
+          "poolAuxiliaryQueries": 1,
+          "poolDamageDispatches": 3,
+          "rangeSamples": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            }
+          ],
+          "pools": [
+            {
+              "source": 21,
+              "localMs": 66,
+              "ended": false,
+              "tracks": [
+                {
+                  "track": 17,
+                  "first": false,
+                  "previousRelativeMs": 66,
+                  "accumulatorMs": 0,
+                  "worker": false,
+                  "stopped": false,
+                  "accepted": [
+                    {
+                      "actorId": 32,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 66
+                    },
+                    {
+                      "actorId": 33,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 66
+                    },
+                    {
+                      "actorId": 31,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 66
+                    }
+                  ]
+                },
+                {
+                  "track": 18,
+                  "first": false,
+                  "previousRelativeMs": 66,
+                  "accumulatorMs": 0,
+                  "worker": false,
+                  "stopped": false,
+                  "accepted": [
+                    {
+                      "actorId": 31,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 66
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "marks": [],
+          "policy": "S1-same-component-Target2;S2-independent17-18;source225416-absent;mode0-browser-range-sample;old-children-before-all-producers;configured-ordinary-ActorType1-lane-and-jungle"
+        },
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 3,
+            "currentMs": 66,
+            "entered": true,
+            "savedApplied114": 600
+          },
+          "percent64": 600,
+          "applications": 3,
+          "replacements": 2,
+          "entries": 3,
+          "leaves": 2
+        },
+        "hero": {
+          "id": 31,
+          "kind": "hero",
+          "hp": 49865,
+          "burn": {
+            "count": 1,
+            "elapsedMs": 66
+          },
+          "auxiliary": null
+        },
+        "lane": {
+          "id": 32,
+          "kind": "minion",
+          "nativeUnitKey": "166003:1",
+          "hp": 1924,
+          "burn": {
+            "count": 1,
+            "elapsedMs": 66
+          },
+          "auxiliary": null
+        },
+        "jungle": {
+          "id": 33,
+          "kind": "monster",
+          "nativeJungleKey": "266008:1",
+          "hp": 2664,
+          "burn": {
+            "count": 1,
+            "elapsedMs": 66
+          },
+          "auxiliary": null
+        },
+        "actors": [
+          {
+            "id": 32,
+            "kind": "minion",
+            "nativeUnitKey": "166003:1",
+            "hp": 1924,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 66
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 33,
+            "kind": "monster",
+            "nativeJungleKey": "266008:1",
+            "hp": 2664,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 66
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 31,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 66
+            },
+            "auxiliary": null
+          }
+        ],
+        "liveAreas": 1,
+        "liveProjectiles": 0,
+        "frame": {
+          "logicFrames": 4,
+          "actorFrames": 4,
+          "lastDeltaMs": 66,
+          "pendingActorMs": null
+        }
+      }
+    },
+    {
+      "label": "Positive later Action adds14201 without extra HP,14200 or movement",
+      "receipt": {
+        "scenario": "Actual casts with configured hero, lane and jungle targets",
+        "auxiliary": {
+          "requests": 1,
+          "s1Requests": 0,
+          "s2Requests": 1,
+          "rRequests": 0,
+          "entries": 1,
+          "leaves": 0,
+          "ownerLoss": 0,
+          "poolDamageQueries": 1,
+          "poolAuxiliaryQueries": 1,
+          "poolDamageDispatches": 3,
+          "rangeSamples": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            }
+          ],
+          "pools": [
+            {
+              "source": 21,
+              "localMs": 67,
+              "ended": false,
+              "tracks": [
+                {
+                  "track": 17,
+                  "first": false,
+                  "previousRelativeMs": 67,
+                  "accumulatorMs": 1,
+                  "worker": false,
+                  "stopped": false,
+                  "accepted": [
+                    {
+                      "actorId": 32,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 66
+                    },
+                    {
+                      "actorId": 33,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 66
+                    },
+                    {
+                      "actorId": 31,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 66
+                    }
+                  ]
+                },
+                {
+                  "track": 18,
+                  "first": false,
+                  "previousRelativeMs": 67,
+                  "accumulatorMs": 1,
+                  "worker": false,
+                  "stopped": false,
+                  "accepted": [
+                    {
+                      "actorId": 31,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 66
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "marks": [
+            {
+              "target": 31,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            }
+          ],
+          "policy": "S1-same-component-Target2;S2-independent17-18;source225416-absent;mode0-browser-range-sample;old-children-before-all-producers;configured-ordinary-ActorType1-lane-and-jungle"
+        },
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 3,
+            "currentMs": 67,
+            "entered": true,
+            "savedApplied114": 600
+          },
+          "percent64": 600,
+          "applications": 3,
+          "replacements": 2,
+          "entries": 3,
+          "leaves": 2
+        },
+        "hero": {
+          "id": 31,
+          "kind": "hero",
+          "hp": 49865,
+          "burn": {
+            "count": 1,
+            "elapsedMs": 66
+          },
+          "auxiliary": {
+            "count": 1,
+            "elapsedMs": 0
+          }
+        },
+        "lane": {
+          "id": 32,
+          "kind": "minion",
+          "nativeUnitKey": "166003:1",
+          "hp": 1924,
+          "burn": {
+            "count": 1,
+            "elapsedMs": 66
+          },
+          "auxiliary": null
+        },
+        "jungle": {
+          "id": 33,
+          "kind": "monster",
+          "nativeJungleKey": "266008:1",
+          "hp": 2664,
+          "burn": {
+            "count": 1,
+            "elapsedMs": 66
+          },
+          "auxiliary": null
+        },
+        "actors": [
+          {
+            "id": 32,
+            "kind": "minion",
+            "nativeUnitKey": "166003:1",
+            "hp": 1924,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 66
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 33,
+            "kind": "monster",
+            "nativeJungleKey": "266008:1",
+            "hp": 2664,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 66
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 31,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 66
+            },
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          }
+        ],
+        "liveAreas": 1,
+        "liveProjectiles": 0,
+        "frame": {
+          "logicFrames": 4,
+          "actorFrames": 4,
+          "lastDeltaMs": 66,
+          "pendingActorMs": null
+        }
+      }
+    },
+    {
+      "label": "Accepted S2 child survives source-area removal",
+      "receipt": {
+        "scenario": "Actual casts with configured hero, lane and jungle targets",
+        "auxiliary": {
+          "requests": 1,
+          "s1Requests": 0,
+          "s2Requests": 1,
+          "rRequests": 0,
+          "entries": 1,
+          "leaves": 0,
+          "ownerLoss": 0,
+          "poolDamageQueries": 1,
+          "poolAuxiliaryQueries": 1,
+          "poolDamageDispatches": 3,
+          "rangeSamples": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 501,
+              "entered": true,
+              "producer": "s2"
+            }
+          ],
+          "pools": [],
+          "marks": [
+            {
+              "target": 31,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            }
+          ],
+          "policy": "S1-same-component-Target2;S2-independent17-18;source225416-absent;mode0-browser-range-sample;old-children-before-all-producers;configured-ordinary-ActorType1-lane-and-jungle"
+        },
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 3,
+            "currentMs": 567,
+            "entered": true,
+            "savedApplied114": 600
+          },
+          "percent64": 600,
+          "applications": 3,
+          "replacements": 2,
+          "entries": 3,
+          "leaves": 2
+        },
+        "hero": {
+          "id": 31,
+          "kind": "hero",
+          "hp": 49865,
+          "burn": {
+            "count": 1,
+            "elapsedMs": 66
+          },
+          "auxiliary": {
+            "count": 1,
+            "elapsedMs": 0
+          }
+        },
+        "lane": {
+          "id": 32,
+          "kind": "minion",
+          "nativeUnitKey": "166003:1",
+          "hp": 1924,
+          "burn": {
+            "count": 1,
+            "elapsedMs": 66
+          },
+          "auxiliary": null
+        },
+        "jungle": {
+          "id": 33,
+          "kind": "monster",
+          "nativeJungleKey": "266008:1",
+          "hp": 2664,
+          "burn": {
+            "count": 1,
+            "elapsedMs": 66
+          },
+          "auxiliary": null
+        },
+        "actors": [
+          {
+            "id": 32,
+            "kind": "minion",
+            "nativeUnitKey": "166003:1",
+            "hp": 1924,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 66
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 33,
+            "kind": "monster",
+            "nativeJungleKey": "266008:1",
+            "hp": 2664,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 66
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 31,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 66
+            },
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          }
+        ],
+        "liveAreas": 0,
+        "liveProjectiles": 0,
+        "frame": {
+          "logicFrames": 4,
+          "actorFrames": 4,
+          "lastDeltaMs": 66,
+          "pendingActorMs": null
+        }
+      }
+    },
+    {
+      "label": "Exact3000 Actor expiry clears14201 without expiring child Action",
+      "receipt": {
+        "scenario": "Actual casts with configured hero, lane and jungle targets",
+        "auxiliary": {
+          "requests": 1,
+          "s1Requests": 0,
+          "s2Requests": 1,
+          "rRequests": 0,
+          "entries": 1,
+          "leaves": 0,
+          "ownerLoss": 0,
+          "poolDamageQueries": 1,
+          "poolAuxiliaryQueries": 1,
+          "poolDamageDispatches": 3,
+          "rangeSamples": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 501,
+              "entered": true,
+              "producer": "s2"
+            }
+          ],
+          "pools": [],
+          "marks": [
+            {
+              "target": 31,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            }
+          ],
+          "policy": "S1-same-component-Target2;S2-independent17-18;source225416-absent;mode0-browser-range-sample;old-children-before-all-producers;configured-ordinary-ActorType1-lane-and-jungle"
+        },
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 3,
+            "currentMs": 567,
+            "entered": true,
+            "savedApplied114": 600
+          },
+          "percent64": 600,
+          "applications": 3,
+          "replacements": 2,
+          "entries": 3,
+          "leaves": 2
+        },
+        "hero": {
+          "id": 31,
+          "kind": "hero",
+          "hp": 49865,
+          "burn": {
+            "count": 0,
+            "elapsedMs": 3066
+          },
+          "auxiliary": {
+            "count": 0,
+            "elapsedMs": 3000
+          }
+        },
+        "lane": {
+          "id": 32,
+          "kind": "minion",
+          "nativeUnitKey": "166003:1",
+          "hp": 1924,
+          "burn": {
+            "count": 0,
+            "elapsedMs": 3066
+          },
+          "auxiliary": null
+        },
+        "jungle": {
+          "id": 33,
+          "kind": "monster",
+          "nativeJungleKey": "266008:1",
+          "hp": 2664,
+          "burn": {
+            "count": 0,
+            "elapsedMs": 3066
+          },
+          "auxiliary": null
+        },
+        "actors": [
+          {
+            "id": 32,
+            "kind": "minion",
+            "nativeUnitKey": "166003:1",
+            "hp": 1924,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3066
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 33,
+            "kind": "monster",
+            "nativeJungleKey": "266008:1",
+            "hp": 2664,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3066
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 31,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3066
+            },
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          }
+        ],
+        "liveAreas": 0,
+        "liveProjectiles": 0,
+        "frame": {
+          "logicFrames": 4,
+          "actorFrames": 4,
+          "lastDeltaMs": 66,
+          "pendingActorMs": null
+        }
+      }
+    },
+    {
+      "label": "Actual R hurts ordinary lane but queues auxiliary only for hero",
+      "receipt": {
+        "scenario": "Actual casts with configured hero, lane and jungle targets",
+        "auxiliary": {
+          "requests": 1,
+          "s1Requests": 0,
+          "s2Requests": 0,
+          "rRequests": 1,
+          "entries": 0,
+          "leaves": 0,
+          "ownerLoss": 0,
+          "poolDamageQueries": 0,
+          "poolAuxiliaryQueries": 0,
+          "poolDamageDispatches": 0,
+          "rangeSamples": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "r"
+            }
+          ],
+          "pools": [],
+          "marks": [],
+          "policy": "S1-same-component-Target2;S2-independent17-18;source225416-absent;mode0-browser-range-sample;old-children-before-all-producers;configured-ordinary-ActorType1-lane-and-jungle"
+        },
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 2,
+            "currentMs": 500,
+            "entered": true,
+            "savedApplied114": 400
+          },
+          "percent64": 400,
+          "applications": 2,
+          "replacements": 1,
+          "entries": 2,
+          "leaves": 1
+        },
+        "hero": {
+          "id": 31,
+          "kind": "hero",
+          "hp": 49840,
+          "burn": {
+            "count": 1,
+            "elapsedMs": 0
+          },
+          "auxiliary": null
+        },
+        "lane": {
+          "id": 32,
+          "kind": "minion",
+          "nativeUnitKey": "166003:1",
+          "hp": 49840,
+          "burn": {
+            "count": 1,
+            "elapsedMs": 0
+          },
+          "auxiliary": null
+        },
+        "jungle": {
+          "id": 33,
+          "kind": "monster",
+          "nativeJungleKey": "266008:1",
+          "hp": 50000,
+          "burn": null,
+          "auxiliary": null
+        },
+        "actors": [
+          {
+            "id": 32,
+            "kind": "minion",
+            "nativeUnitKey": "166003:1",
+            "hp": 49840,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 33,
+            "kind": "monster",
+            "nativeJungleKey": "266008:1",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 31,
+            "kind": "hero",
+            "hp": 49840,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          }
+        ],
+        "liveAreas": 1,
+        "liveProjectiles": 0,
+        "frame": {
+          "logicFrames": 0,
+          "actorFrames": 0,
+          "lastDeltaMs": 0,
+          "pendingActorMs": null
+        }
+      }
+    },
+    {
+      "label": "R hero auxiliary enters later while ordinary lane stays excluded",
+      "receipt": {
+        "scenario": "Actual casts with configured hero, lane and jungle targets",
+        "auxiliary": {
+          "requests": 1,
+          "s1Requests": 0,
+          "s2Requests": 0,
+          "rRequests": 1,
+          "entries": 1,
+          "leaves": 0,
+          "ownerLoss": 0,
+          "poolDamageQueries": 0,
+          "poolAuxiliaryQueries": 0,
+          "poolDamageDispatches": 0,
+          "rangeSamples": 0,
+          "children": [
+            {
+              "source": 21,
+              "target": 31,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "31@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "r"
+            }
+          ],
+          "pools": [],
+          "marks": [
+            {
+              "target": 31,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            }
+          ],
+          "policy": "S1-same-component-Target2;S2-independent17-18;source225416-absent;mode0-browser-range-sample;old-children-before-all-producers;configured-ordinary-ActorType1-lane-and-jungle"
+        },
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 2,
+            "currentMs": 501,
+            "entered": true,
+            "savedApplied114": 400
+          },
+          "percent64": 400,
+          "applications": 2,
+          "replacements": 1,
+          "entries": 2,
+          "leaves": 1
+        },
+        "hero": {
+          "id": 31,
+          "kind": "hero",
+          "hp": 49840,
+          "burn": {
+            "count": 1,
+            "elapsedMs": 0
+          },
+          "auxiliary": {
+            "count": 1,
+            "elapsedMs": 0
+          }
+        },
+        "lane": {
+          "id": 32,
+          "kind": "minion",
+          "nativeUnitKey": "166003:1",
+          "hp": 49840,
+          "burn": {
+            "count": 1,
+            "elapsedMs": 0
+          },
+          "auxiliary": null
+        },
+        "jungle": {
+          "id": 33,
+          "kind": "monster",
+          "nativeJungleKey": "266008:1",
+          "hp": 50000,
+          "burn": null,
+          "auxiliary": null
+        },
+        "actors": [
+          {
+            "id": 32,
+            "kind": "minion",
+            "nativeUnitKey": "166003:1",
+            "hp": 49840,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 33,
+            "kind": "monster",
+            "nativeJungleKey": "266008:1",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 31,
+            "kind": "hero",
+            "hp": 49840,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          }
+        ],
+        "liveAreas": 1,
+        "liveProjectiles": 0,
+        "frame": {
+          "logicFrames": 0,
+          "actorFrames": 0,
+          "lastDeltaMs": 0,
+          "pendingActorMs": null
+        }
+      }
+    },
+    {
+      "label": "Prepared65-target pool starts at zero without a Duration query",
+      "receipt": {
+        "scenario": "Prepared65-target pool; range samples64 for17 and32 for18",
+        "auxiliary": {
+          "requests": 0,
+          "s1Requests": 0,
+          "s2Requests": 0,
+          "rRequests": 0,
+          "entries": 0,
+          "leaves": 0,
+          "ownerLoss": 0,
+          "poolDamageQueries": 0,
+          "poolAuxiliaryQueries": 0,
+          "poolDamageDispatches": 0,
+          "rangeSamples": 0,
+          "children": [],
+          "pools": [
+            {
+              "source": 21,
+              "localMs": 0,
+              "ended": false,
+              "tracks": [
+                {
+                  "track": 17,
+                  "first": true,
+                  "previousRelativeMs": 0,
+                  "accumulatorMs": 0,
+                  "worker": false,
+                  "stopped": false,
+                  "accepted": []
+                },
+                {
+                  "track": 18,
+                  "first": true,
+                  "previousRelativeMs": 0,
+                  "accumulatorMs": 0,
+                  "worker": false,
+                  "stopped": false,
+                  "accepted": []
+                }
+              ]
+            }
+          ],
+          "marks": [],
+          "policy": "S1-same-component-Target2;S2-independent17-18;source225416-absent;mode0-browser-range-sample;old-children-before-all-producers;configured-ordinary-ActorType1-lane-and-jungle"
+        },
+        "movement": null,
+        "hero": null,
+        "lane": null,
+        "jungle": null,
+        "actors": [
+          {
+            "id": 34,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 35,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 36,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 37,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 38,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 39,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 40,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 41,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 42,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 43,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 44,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 45,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 46,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 47,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 48,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 49,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 50,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 51,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 52,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 53,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 54,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 55,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 56,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 57,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 58,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 59,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 60,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 61,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 62,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 63,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 64,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 65,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 66,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 67,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 68,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 69,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 70,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 71,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 72,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 73,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 74,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 75,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 76,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 77,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 78,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 79,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 80,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 81,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 82,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 83,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 84,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 85,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 86,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 87,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 88,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 89,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 90,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 91,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 92,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 93,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 94,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 95,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 96,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 97,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 98,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          }
+        ],
+        "liveAreas": 1,
+        "liveProjectiles": 0,
+        "frame": {
+          "logicFrames": 0,
+          "actorFrames": 0,
+          "lastDeltaMs": 0,
+          "pendingActorMs": null
+        }
+      }
+    },
+    {
+      "label": "Separate65-target vectors select32 damage and32 different auxiliary candidates",
+      "receipt": {
+        "scenario": "Prepared65-target pool; range samples64 for17 and32 for18",
+        "auxiliary": {
+          "requests": 32,
+          "s1Requests": 0,
+          "s2Requests": 32,
+          "rRequests": 0,
+          "entries": 0,
+          "leaves": 0,
+          "ownerLoss": 0,
+          "poolDamageQueries": 1,
+          "poolAuxiliaryQueries": 1,
+          "poolDamageDispatches": 32,
+          "rangeSamples": 2,
+          "children": [
+            {
+              "source": 21,
+              "target": 66,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "66@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 67,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "67@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 68,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "68@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 69,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "69@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 70,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "70@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 71,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "71@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 72,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "72@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 73,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "73@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 74,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "74@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 75,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "75@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 76,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "76@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 77,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "77@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 78,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "78@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 79,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "79@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 80,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "80@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 81,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "81@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 82,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "82@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 83,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "83@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 84,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "84@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 85,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "85@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 86,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "86@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 87,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "87@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 88,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "88@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 89,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "89@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 90,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "90@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 91,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "91@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 92,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "92@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 93,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "93@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 94,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "94@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 95,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "95@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 96,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "96@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 97,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "97@1",
+              "requestedMs": 0,
+              "entered": false,
+              "producer": "s2"
+            }
+          ],
+          "pools": [
+            {
+              "source": 21,
+              "localMs": 1,
+              "ended": false,
+              "tracks": [
+                {
+                  "track": 17,
+                  "first": false,
+                  "previousRelativeMs": 1,
+                  "accumulatorMs": 0,
+                  "worker": true,
+                  "stopped": false,
+                  "accepted": [
+                    {
+                      "actorId": 98,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 34,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 35,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 36,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 37,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 38,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 39,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 40,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 41,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 42,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 43,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 44,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 45,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 46,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 47,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 48,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 49,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 50,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 51,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 52,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 53,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 54,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 55,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 56,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 57,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 58,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 59,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 60,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 61,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 62,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 63,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 64,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    }
+                  ]
+                },
+                {
+                  "track": 18,
+                  "first": false,
+                  "previousRelativeMs": 1,
+                  "accumulatorMs": 0,
+                  "worker": true,
+                  "stopped": false,
+                  "accepted": [
+                    {
+                      "actorId": 66,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 67,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 68,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 69,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 70,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 71,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 72,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 73,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 74,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 75,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 76,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 77,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 78,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 79,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 80,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 81,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 82,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 83,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 84,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 85,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 86,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 87,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 88,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 89,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 90,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 91,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 92,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 93,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 94,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 95,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 96,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    },
+                    {
+                      "actorId": 97,
+                      "acceptedCount": 1,
+                      "lastAcceptedRelativeMs": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "marks": [],
+          "policy": "S1-same-component-Target2;S2-independent17-18;source225416-absent;mode0-browser-range-sample;old-children-before-all-producers;configured-ordinary-ActorType1-lane-and-jungle"
+        },
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 10,
+            "currentMs": 1,
+            "entered": true,
+            "savedApplied114": 2000
+          },
+          "percent64": 2000,
+          "applications": 32,
+          "replacements": 31,
+          "entries": 32,
+          "leaves": 31
+        },
+        "hero": null,
+        "lane": null,
+        "jungle": null,
+        "actors": [
+          {
+            "id": 34,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 35,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 36,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 37,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 38,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 39,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 40,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 41,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 42,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 43,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 44,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 45,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 46,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 47,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 48,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 49,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 50,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 51,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 52,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 53,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 54,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 55,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 56,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 57,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 58,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 59,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 60,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 61,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 62,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 63,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 64,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 65,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 66,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 67,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 68,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 69,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 70,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 71,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 72,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 73,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 74,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 75,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 76,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 77,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 78,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 79,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 80,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 81,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 82,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 83,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 84,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 85,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 86,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 87,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 88,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 89,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 90,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 91,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 92,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 93,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 94,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 95,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 96,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 97,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 98,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          }
+        ],
+        "liveAreas": 1,
+        "liveProjectiles": 0,
+        "frame": {
+          "logicFrames": 0,
+          "actorFrames": 0,
+          "lastDeltaMs": 0,
+          "pendingActorMs": null
+        }
+      }
+    },
+    {
+      "label": "All32 auxiliary-only candidates enter after source area removal with unchanged HP",
+      "receipt": {
+        "scenario": "Prepared65-target pool; range samples64 for17 and32 for18",
+        "auxiliary": {
+          "requests": 32,
+          "s1Requests": 0,
+          "s2Requests": 32,
+          "rRequests": 0,
+          "entries": 32,
+          "leaves": 0,
+          "ownerLoss": 0,
+          "poolDamageQueries": 1,
+          "poolAuxiliaryQueries": 1,
+          "poolDamageDispatches": 32,
+          "rangeSamples": 2,
+          "children": [
+            {
+              "source": 21,
+              "target": 66,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "66@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 67,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "67@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 68,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "68@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 69,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "69@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 70,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "70@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 71,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "71@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 72,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "72@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 73,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "73@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 74,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "74@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 75,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "75@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 76,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "76@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 77,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "77@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 78,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "78@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 79,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "79@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 80,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "80@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 81,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "81@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 82,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "82@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 83,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "83@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 84,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "84@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 85,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "85@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 86,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "86@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 87,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "87@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 88,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "88@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 89,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "89@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 90,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "90@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 91,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "91@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 92,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "92@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 93,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "93@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 94,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "94@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 95,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "95@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 96,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "96@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 97,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "97@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            }
+          ],
+          "pools": [],
+          "marks": [
+            {
+              "target": 66,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 67,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 68,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 69,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 70,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 71,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 72,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 73,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 74,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 75,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 76,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 77,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 78,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 79,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 80,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 81,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 82,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 83,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 84,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 85,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 86,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 87,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 88,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 89,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 90,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 91,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 92,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 93,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 94,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 95,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 96,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            },
+            {
+              "target": 97,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 1,
+                  "elapsedMs": 0
+                }
+              ]
+            }
+          ],
+          "policy": "S1-same-component-Target2;S2-independent17-18;source225416-absent;mode0-browser-range-sample;old-children-before-all-producers;configured-ordinary-ActorType1-lane-and-jungle"
+        },
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 10,
+            "currentMs": 2,
+            "entered": true,
+            "savedApplied114": 2000
+          },
+          "percent64": 2000,
+          "applications": 32,
+          "replacements": 31,
+          "entries": 32,
+          "leaves": 31
+        },
+        "hero": null,
+        "lane": null,
+        "jungle": null,
+        "actors": [
+          {
+            "id": 34,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 35,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 36,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 37,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 38,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 39,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 40,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 41,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 42,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 43,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 44,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 45,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 46,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 47,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 48,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 49,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 50,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 51,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 52,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 53,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 54,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 55,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 56,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 57,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 58,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 59,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 60,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 61,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 62,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 63,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 64,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 65,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 66,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 67,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 68,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 69,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 70,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 71,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 72,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 73,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 74,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 75,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 76,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 77,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 78,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 79,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 80,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 81,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 82,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 83,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 84,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 85,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 86,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 87,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 88,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 89,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 90,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 91,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 92,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 93,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 94,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 95,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 96,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 97,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 1,
+              "elapsedMs": 0
+            }
+          },
+          {
+            "id": 98,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 1,
+              "elapsedMs": 0
+            },
+            "auxiliary": null
+          }
+        ],
+        "liveAreas": 0,
+        "liveProjectiles": 0,
+        "frame": {
+          "logicFrames": 0,
+          "actorFrames": 0,
+          "lastDeltaMs": 0,
+          "pendingActorMs": null
+        }
+      }
+    },
+    {
+      "label": "Crowd marks expire on Actor clock while32 children retain Action lifetime",
+      "receipt": {
+        "scenario": "Prepared65-target pool; range samples64 for17 and32 for18",
+        "auxiliary": {
+          "requests": 32,
+          "s1Requests": 0,
+          "s2Requests": 32,
+          "rRequests": 0,
+          "entries": 32,
+          "leaves": 0,
+          "ownerLoss": 0,
+          "poolDamageQueries": 1,
+          "poolAuxiliaryQueries": 1,
+          "poolDamageDispatches": 32,
+          "rangeSamples": 2,
+          "children": [
+            {
+              "source": 21,
+              "target": 66,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "66@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 67,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "67@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 68,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "68@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 69,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "69@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 70,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "70@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 71,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "71@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 72,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "72@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 73,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "73@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 74,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "74@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 75,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "75@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 76,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "76@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 77,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "77@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 78,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "78@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 79,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "79@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 80,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "80@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 81,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "81@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 82,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "82@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 83,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "83@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 84,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "84@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 85,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "85@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 86,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "86@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 87,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "87@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 88,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "88@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 89,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "89@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 90,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "90@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 91,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "91@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 92,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "92@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 93,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "93@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 94,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "94@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 95,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "95@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 96,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "96@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            },
+            {
+              "source": 21,
+              "target": 97,
+              "sourceLifeId": "21@1",
+              "targetLifeId": "97@1",
+              "requestedMs": 1,
+              "entered": true,
+              "producer": "s2"
+            }
+          ],
+          "pools": [],
+          "marks": [
+            {
+              "target": 66,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 67,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 68,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 69,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 70,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 71,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 72,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 73,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 74,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 75,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 76,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 77,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 78,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 79,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 80,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 81,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 82,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 83,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 84,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 85,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 86,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 87,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 88,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 89,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 90,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 91,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 92,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 93,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 94,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 95,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 96,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            },
+            {
+              "target": 97,
+              "marks": [
+                {
+                  "source": 21,
+                  "count": 0,
+                  "elapsedMs": 3000
+                }
+              ]
+            }
+          ],
+          "policy": "S1-same-component-Target2;S2-independent17-18;source225416-absent;mode0-browser-range-sample;old-children-before-all-producers;configured-ordinary-ActorType1-lane-and-jungle"
+        },
+        "movement": {
+          "ownerLifeId": "21@1",
+          "effect": {
+            "ownLayers": 10,
+            "currentMs": 2,
+            "entered": true,
+            "savedApplied114": 2000
+          },
+          "percent64": 2000,
+          "applications": 32,
+          "replacements": 31,
+          "entries": 32,
+          "leaves": 31
+        },
+        "hero": null,
+        "lane": null,
+        "jungle": null,
+        "actors": [
+          {
+            "id": 34,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 35,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 36,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 37,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 38,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 39,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 40,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 41,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 42,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 43,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 44,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 45,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 46,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 47,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 48,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 49,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 50,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 51,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 52,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 53,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 54,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 55,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 56,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 57,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 58,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 59,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 60,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 61,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 62,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 63,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 64,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          },
+          {
+            "id": 65,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": null
+          },
+          {
+            "id": 66,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 67,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 68,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 69,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 70,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 71,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 72,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 73,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 74,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 75,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 76,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 77,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 78,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 79,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 80,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 81,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 82,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 83,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 84,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 85,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 86,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 87,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 88,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 89,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 90,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 91,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 92,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 93,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 94,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 95,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 96,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 97,
+            "kind": "hero",
+            "hp": 50000,
+            "burn": null,
+            "auxiliary": {
+              "count": 0,
+              "elapsedMs": 3000
+            }
+          },
+          {
+            "id": 98,
+            "kind": "hero",
+            "hp": 49865,
+            "burn": {
+              "count": 0,
+              "elapsedMs": 3000
+            },
+            "auxiliary": null
+          }
+        ],
+        "liveAreas": 0,
+        "liveProjectiles": 0,
+        "frame": {
+          "logicFrames": 0,
+          "actorFrames": 0,
+          "lastDeltaMs": 0,
+          "pendingActorMs": null
+        }
+      }
+    }
+  ]
+}

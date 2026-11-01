@@ -22,6 +22,9 @@ import {NATIVE_ANGELA_R_LIFECYCLE_PROFILE as ANGELA_R} from './native-angela-r-l
 import {BrowserAngelaSelfEffect} from './browser-angela-self-effect';
 import {BrowserAngelaBeamQuery} from './browser-angela-beam-query';
 import {BrowserAngelaMovement} from './browser-angela-movement';
+import {BrowserAngelaPoolQuery} from './browser-angela-pool-query';
+import {nativeAngelaMode0SelectedIndicesPrepared} from './native-angela-mode0-selection';
+import {nativeS2PoolOrdinaryCategoryGates} from './native-angela-s2-pool-role-gates';
 import {BROWSER_SKILL_CDR_PROFILE} from './browser-skill-cdr-profile';
 import {nativeArthurU1DefaultCdStartRequestPrepared} from './native-arthur-u1-cd-trigger';
 import {nativeArthurSharedFreshActionRegistrationPrepared,nativeArthurOrdinaryBuffStartupPrepared} from './native-arthur-cross-family-order';
@@ -76,7 +79,7 @@ import { NativeWaveScheduler, type NativeWaveSpawnRequest } from './native-wave-
 import { NATIVE_ANGELA_HIT_FILTER_PROFILE } from './native-angela-hit-filter-profile';
 import { NATIVE_ANGELA_S1_COLLISION_PROFILE, NATIVE_ANGELA_SKILL_HURT_PROFILE } from './native-angela-passive-profile';
 import { SIMULATION_WORLD, SIMULATION_CRYSTALS, SIMULATION_SPAWNS, sourceToSimulation, simulationToSource } from './native-layout';
-import {createNativeS2QueryClock,advanceNativeS2QueryClock,nativeS2PoolSpherePair,nativeS2MissileBoxSphere3D,compareNativeS2SelectMode3,nativeS2RepeatRejected,type NativeS2QueryClock} from './native-angela-s2-collision';
+import {createNativeS2QueryClock,advanceNativeS2QueryClock,nativeS2PoolSpherePair,nativeS2MissileBoxSphere3D,compareNativeS2SelectMode3,type NativeS2QueryClock} from './native-angela-s2-collision';
 import {startNativeS2Flight,advanceNativeS2Flight,type NativeS2FlightState} from './native-angela-s2-flight';
 import {planNativeS2ConditionalActivation} from './native-angela-s2-conditional-lifecycle';
 import {prepareNativeS2PoolMotion,advanceNativeS2PoolMotion,type NativeS2PoolMotionState} from './native-angela-s2-pool-motion';
@@ -322,7 +325,7 @@ interface Area {
   kind: 'spin' | 'cinder' | 'beam' | 'afterglow' | 'impact';
   angle?: number; length?: number;
   nativeBeam?:{query:BrowserAngelaBeamQuery;ownerLifeId:string};
-  nativePool?:{relativeMs:number;firstFrameDeltaMs?:number;motion:NativeS2PoolMotionState;query:NativeS2QueryClock;ended:boolean;centerYRaw:number;radiusWorld:2.2;history:Map<number,{acceptedCount:number;lastAcceptedRelativeMs?:number}>};
+  nativePool?:{relativeMs:number;firstFrameDeltaMs?:number;motion:NativeS2PoolMotionState;query:BrowserAngelaPoolQuery;ended:boolean;centerYRaw:number;radiusWorld:2.2;ownerLifeId:string};
   nativeSpin?:{effect:NativeArthurSpinEffectState;radiusWorld:3.5;history:Map<number,{acceptedCount:number;lastAcceptedRelativeMs?:number}>};
   nativeAfterglow?:BrowserHouYiS2Action;
   nativeSunArrow?:true;
@@ -399,7 +402,11 @@ export class Game {
   private angelaCinderCasts:{source:number;rootMs:number;target:Point;direction:NativeRawPoint;damage:number;damageType:NativeSkillDamageType}[]=[];
   private angelaRepeats = createNativeAngelaRepeatState();
   private angelaMovement=new WeakMap<Unit,BrowserAngelaMovement>();
-  private angelaAuxiliaryChildren:{source:number;target:number;sourceLifeId:string;targetLifeId:string;requestedMs:number;entered:boolean}[]=[];
+  private angelaAuxiliaryChildren:{source:number;target:number;sourceLifeId:string;targetLifeId:string;requestedMs:number;entered:boolean;producer?:'s1'|'s2'|'r'}[]=[];
+  private angelaAuxiliaryDiagnostics={requests:0,s1Requests:0,s2Requests:0,rRequests:0,entries:0,leaves:0,ownerLoss:0,poolDamageQueries:0,poolAuxiliaryQueries:0,poolDamageDispatches:0,rangeSamples:0};
+  // Browser range policy only. Original mode0 selection consumes this bounded
+  // sample; no native RNG state or candidate enumeration is claimed.
+  private angelaQueryRangeSample=(count:number)=>Math.floor(Math.random()*count);
   private angelaBeamDiagnostics={damageQueries:0,auxiliaryQueries:0,damageDispatches:0,auxiliaryRequests:0,auxiliaryEntries:0,auxiliaryLeaves:0,auxiliaryOwnerLoss:0};
   private cinderControls=new WeakMap<Unit,{elapsedMs:number}[]>();
   private afterglowCasts:{source:number;rootMs:number;targetRaw:NativeRawPoint}[]=[];
@@ -3127,7 +3134,7 @@ export class Game {
     const currentSourceForward=nativeProjectileNormalize1000(this.movementRawDirection(projectile.pos,{x:Math.cos(source?.heading??0),y:Math.sin(source?.heading??0)}));
     const direction=resolvedDirection??this.movementRawDirection(projectile.pos,projectile.velocity??{x:0,y:0});
     const forward=nativeS2PoolEntryDirection({actionBulletUseDir:direction,currentSourceForward},{selectedMoveType2BulletUseDir:true,commonInitializedFlatFrame:true,noDirectionHookOrCoordinateOverride:true}).direction;
-    const nativePool=source?.heroId==='angela'?{relativeMs:0,firstFrameDeltaMs:initialDeltaMs,motion:prepareNativeS2PoolMotion(position,forward,BROWSER_ANGELA_S2_POOL),query:createNativeS2QueryClock(),ended:false,centerYRaw:position.y,radiusWorld:2.2 as const,history:new Map<number,{acceptedCount:number;lastAcceptedRelativeMs?:number}>()}:undefined;
+    const nativePool=source?.heroId==='angela'?{relativeMs:0,firstFrameDeltaMs:initialDeltaMs,motion:prepareNativeS2PoolMotion(position,forward,BROWSER_ANGELA_S2_POOL),query:new BrowserAngelaPoolQuery(),ended:false,centerYRaw:position.y,radiusWorld:2.2 as const,ownerLifeId:this.jungleLifeId(source)}:undefined;
     this.areas.push({ pos: { ...projectile.pos }, radius: 130, team: projectile.team as Team, source: projectile.source, delay: 0, duration: nativePool?3:UNC.poolDuration, tick: 0, damage: projectile.damage, damageType: projectile.damageType, color: projectile.color, kind: 'cinder',nativePool });
   }
 
@@ -3247,6 +3254,9 @@ export class Game {
   }
 
   private advanceProjectiles(dt: number,integerDeltaMs=Math.trunc(dt*1000)) {
+    // Fixed old-child snapshot precedes every S1/S2/R producer. In particular,
+    // an S1 request made by a projectile cannot enter in this pass's areas.
+    this.advanceAngelaAuxiliaryActions(integerDeltaMs);
     // Existing movement children are visited before this pass's producers;
     // fresh immediate children later receive this same full delta exactly once.
     this.advanceAngelaMovementActions(integerDeltaMs);
@@ -3308,11 +3318,14 @@ export class Game {
           // Source components have separate windows/cadence/budgets. Native
           // candidate enumeration remains separate from this browser unit order.
           for(const query of nativeQueries){
-            let accepted=0;
-            for(const hit of candidates){
-              if((hit.kind==='hero')!==(query.role==='hero')||seen.has(hit.id))continue;
-              if(accepted++>=query.queryBudget)break;
-              seen.add(hit.id);const stop=hit.kind==='hero';this.resolveProjectileHit(projectile,source,hit,stop,integerDeltaMs);
+            if(query.queryBudget!==1&&query.queryBudget!==32)throw new RangeError('Selected S1 source budget required');
+            const vector=candidates.filter(hit=>(hit.kind==='hero')===(query.role==='hero'));
+            // Source mode0 selection precedes per-target accepted history.
+            // A rejected selected record does not refill from another actor.
+            for(const index of nativeAngelaMode0SelectedIndicesPrepared(vector.length,query.queryBudget,this.angelaRangeSample(vector.length,query.queryBudget),
+              {unchangedMode0AndSourcePositiveBudget:true,suppliedVectorAndRangeSample:true,noDynamicSelectionOverrides:true})){
+              const hit=vector[index];if(seen.has(hit.id))continue;
+              seen.add(hit.id);const stop=hit.kind==='hero';this.resolveProjectileHit(projectile,source,hit,stop,integerDeltaMs,query.role==='hero');
               if(stop){stopped=true;break;}
             }
             if(stopped)break;
@@ -3327,7 +3340,7 @@ export class Game {
           if (hit.kind !== 'hero' && nonHeroCount++ >= NATIVE_ANGELA_S1_COLLISION_PROFILE.nonHeroQueryBudget) continue;
           seen.add(hit.id);
           const stop = hit.kind === 'hero' && NATIVE_ANGELA_S1_COLLISION_PROFILE.stopHitProcessingAfterHero;
-          this.resolveProjectileHit(projectile, source, hit, stop,integerDeltaMs);
+          this.resolveProjectileHit(projectile, source, hit, stop,integerDeltaMs,hit.kind==='hero');
           if (stop) break;
         }
       } else if (candidates[0]) this.resolveProjectileHit(projectile, source, candidates[0], true,integerDeltaMs);
@@ -3341,14 +3354,19 @@ export class Game {
     for(const unit of this.units){this.houYiPassives.get(unit)?.drain();this.syncHouYiPassive(unit);}
   }
 
-  private resolveProjectileHit(projectile: Projectile, source: Unit, hit: Unit, consume: boolean,deltaMs=0) {
+  private resolveProjectileHit(projectile: Projectile, source: Unit, hit: Unit, consume: boolean,deltaMs=0,s1Auxiliary=false) {
     if (projectile.kind === 'attack' && source.heroId === 'hou-yi') this.applyHouYiPassiveHit(source,projectile.houYiHitProducer??'ordinary-main',deltaMs);
     // Practice selects ordinary14200/S2B1 dispatch. Its142291 combine applies
     // control, with no direct HURT function. Pool damage is a separate event,
     // even when it happens in the same outer update.
     const controlOnlyCinder=projectile.effect==='chaos-cinder' && source.heroId==='angela' &&
       nativeAngelaS2HasDirectInitialHurt(14220,NATIVE_ANGELA_S2_INITIAL_IMPACT.childProgramKey,14200)===false;
-    if (projectile.effect==='scorching-barrage') this.dealAngelaS1Damage(source,hit,deltaMs);
+    if (projectile.effect==='scorching-barrage') {
+      this.dealAngelaS1Damage(source,hit,deltaMs);
+      // Same accepted source component carries Target1 then Target2. The
+      // second combine is non-damaging142101, not another14200 passive hit.
+      if(s1Auxiliary)this.requestAngelaAuxiliary(source,hit,'s1');
+    }
     else if (!controlOnlyCinder && projectile.aoe > 0) {
       for (const target of this.enemiesOf(source)) if (distance(projectile.pos, target.pos) < projectile.aoe + target.radius) {
         this.dealDamage(source, target, projectile.damage, projectile.kind === 'skill', projectile.damageType); this.applyControl(target, 'slow', projectile.slow);
@@ -3360,24 +3378,16 @@ export class Game {
   }
 
   private updateAreas(dt: number,integerDeltaMs=Math.trunc(dt*1000)) {
-    // Fixed old-child snapshot before this pass's beam producers. D73=false:
-    // a new142101 child cannot enter synchronously at query acceptance.
-    this.advanceAngelaAuxiliaryActions(integerDeltaMs);
     const newAfterglowChildren=this.releaseAfterglowCasts(integerDeltaMs);
     for (const area of this.areas) {
       if(area.nativeBeam){this.updateAngelaBeam(area,dt,integerDeltaMs);continue;}
+      if(area.nativePool){this.updateAngelaPool(area,integerDeltaMs);continue;}
       if(area.nativeAfterglow){if(!newAfterglowChildren.has(area.nativeAfterglow))this.updateAfterglowArea(area,integerDeltaMs);continue;}
-      const pool=area.nativePool,spin=area.nativeSpin;
+      const spin=area.nativeSpin;
       let spinQuery=false,spinRelativeMs=0;
-      if(pool){
-        pool.relativeMs+=pool.firstFrameDeltaMs??integerDeltaMs;delete pool.firstFrameDeltaMs;
-        if(pool.relativeMs>3000){pool.ended=true;area.duration=0;continue;}
-        pool.motion=advanceNativeS2PoolMotion(pool.motion,pool.relativeMs,BROWSER_ANGELA_S2_POOL).state;
-        const display=nativeDisplayLocalPoint(pool.motion.position);area.pos=sourceToSimulation(display);pool.centerYRaw=pool.motion.position.y;
-      }
       area.delay -= dt;area.tick -= dt;
       const source = this.units.find((unit) => unit.id === area.source);
-      if (!source || source.dead) { area.duration = 0;if(pool)pool.ended=true;if(spin)spin.effect.ended=true;continue; }
+      if (!source || source.dead) { area.duration = 0;if(spin)spin.effect.ended=true;continue; }
       if (area.kind === 'spin') area.pos = { ...source.pos };
       if(spin){
         // Browser starts a fresh self effect at cast and follows the current
@@ -3386,13 +3396,11 @@ export class Game {
         const step=advanceNativeArthurSpinEffect(spin.effect,spin.effect.requestedActionMs+integerDeltaMs,true,true);
         spin.effect=step.state;spinQuery=step.workerInvoked;spinRelativeMs=step.queryRelativeMs??5000;
       }
-      let poolQuery=false;
-      if(pool){const query=advanceNativeS2QueryClock(pool.query,'pool',pool.relativeMs,true);pool.query=query.state;poolQuery=query.workerInvoked;}
-      if (area.delay <= 1e-9 && (spin?spinQuery:pool?poolQuery:area.tick <= 1e-9)) {
+      if (area.delay <= 1e-9 && (spin?spinQuery:area.tick <= 1e-9)) {
         area.tick = area.kind === 'cinder' ? UNC.poolTick : 999;
         let spinCandidates=0;
         for (const enemy of this.enemiesOf(source)) {
-          if((pool||spin)&&(enemy.kind==='tower'||enemy.kind==='base'))continue;
+          if(spin&&(enemy.kind==='tower'||enemy.kind==='base'))continue;
           let hit = distance(area.pos, enemy.pos) < area.radius + enemy.radius;
           if(spin){
             const config=this.practiceSphereConfig(enemy);
@@ -3401,15 +3409,6 @@ export class Game {
                 targetCenter:{...this.movementRawPosition(enemy.pos),y:Math.round((enemy.nativeElevation??0)*1000)+config.centerRaw[1]},
                 effectiveTriggerRadiusRaw:3500,effectiveTargetRadiusRaw:config.browserRadiusRaw,installedTriggerKind:2,installedTargetKind:2,
                 triggerShapeFlags:0,targetShapeFlags:0,alreadyUpdatedGeometry:true,initializedCommonFrame:true});
-            }
-          }
-          if(pool){
-            const config=this.practiceSphereConfig(enemy);
-            if(config){
-              const center=this.movementRawPosition(area.pos),target=this.movementRawPosition(enemy.pos);
-              hit=nativeS2PoolSpherePair({poolCenter:{...center,y:pool.centerYRaw},targetCenter:{...target,y:Math.round((enemy.nativeElevation??0)*1000)+config.centerRaw[1]},
-                effectivePoolRadiusRaw:2200,effectiveTargetRadiusRaw:config.browserRadiusRaw,installedTriggerKind:2,installedTargetKind:2,
-                triggerShapeFlags:0,targetShapeFlags:0,alreadyUpdatedGeometry:true,initializedCommonFrame:true}).intersects;
             }
           }
           if (hit && area.damage > 0) {
@@ -3426,11 +3425,6 @@ export class Game {
               this.arthurMarks.request(166130,source.id,enemy.id,integerDeltaMs);
               continue;
             }
-            if(pool){
-              const history=pool.history.get(enemy.id)??{acceptedCount:0};
-              if(nativeS2RepeatRejected('pool',pool.relativeMs,history))continue;
-              pool.history.set(enemy.id,{acceptedCount:history.acceptedCount+1,lastAcceptedRelativeMs:pool.relativeMs});
-            }
             this.dealDamage(source, enemy, area.damage, true, area.damageType,
               source.heroId==='angela' ? area.kind==='cinder'?14220:undefined : undefined,integerDeltaMs);
             if (area.kind === 'afterglow' || area.kind === 'cinder') this.applyControl(enemy, 'slow', UNC.slow);
@@ -3438,7 +3432,7 @@ export class Game {
         }
         for (let i = 0; i < 8; i++) this.spawnParticle(area.pos, area.color, area.radius);
       }
-      area.duration = spin?Math.max(0,(5000-spin.effect.requestedActionMs)/1000):pool?(3000-pool.relativeMs)/1000:area.duration-dt;
+      area.duration = spin?Math.max(0,(5000-spin.effect.requestedActionMs)/1000):area.duration-dt;
     }
     this.areas = this.areas.filter((area) => area.nativeBeam?!area.nativeBeam.query.inspect().ended:area.nativeAfterglow?!area.nativeAfterglow.ended:area.nativeSpin?!area.nativeSpin.effect.ended:area.nativePool?!area.nativePool.ended:area.duration > 0);
   }
@@ -3448,18 +3442,78 @@ export class Game {
       const source=this.units.find(u=>u.id===child.source),target=this.units.find(u=>u.id===child.target);
       // Explicit Game owner-loss policy, separate from raw-ID query histories.
       if(!source||!target||source.dead||target.dead||this.jungleLifeId(source)!==child.sourceLifeId||this.jungleLifeId(target)!==child.targetLifeId){
-        this.angelaBeamDiagnostics.auxiliaryOwnerLoss++;return false;
+        this.angelaAuxiliaryDiagnostics.ownerLoss++;if(child.producer==='r')this.angelaBeamDiagnostics.auxiliaryOwnerLoss++;return false;
       }
       child.requestedMs+=deltaMs;
       if(!child.entered&&child.requestedMs>0){
         child.entered=true;target.auxiliaryBurns[source.id]=addNativeAngelaMark(target.auxiliaryBurns[source.id]);
-        this.angelaBeamDiagnostics.auxiliaryEntries++;
+        this.angelaAuxiliaryDiagnostics.entries++;if(child.producer==='r')this.angelaBeamDiagnostics.auxiliaryEntries++;
       }
       // Raw row duration0 preserves authored3000. A fresh whole skip still
       // enters then leaves; Leave does not remove the actor-owned14201 mark.
-      if(child.requestedMs>3000){this.angelaBeamDiagnostics.auxiliaryLeaves++;return false;}
+      if(child.requestedMs>3000){this.angelaAuxiliaryDiagnostics.leaves++;if(child.producer==='r')this.angelaBeamDiagnostics.auxiliaryLeaves++;return false;}
       return true;
     });
+  }
+
+  private requestAngelaAuxiliary(source:Unit,target:Unit,producer:'s1'|'s2'|'r'){
+    this.angelaAuxiliaryDiagnostics.requests++;this.angelaAuxiliaryDiagnostics[producer==='s1'?'s1Requests':producer==='s2'?'s2Requests':'rRequests']++;
+    if(producer==='r')this.angelaBeamDiagnostics.auxiliaryRequests++;
+    this.angelaAuxiliaryChildren.push({source:source.id,target:target.id,sourceLifeId:this.jungleLifeId(source),targetLifeId:this.jungleLifeId(target),requestedMs:0,entered:false,producer});
+  }
+
+  private angelaRangeSample(count:number,budget:1|32){
+    if(count<=budget)return null;
+    this.angelaAuxiliaryDiagnostics.rangeSamples++;return this.angelaQueryRangeSample(count);
+  }
+
+  private angelaAuxiliaryCategoryPass(target:Unit){
+    if(target.kind==='hero')return true;
+    const lane=target.nativeUnitKey?(NATIVE_WAVE_UNITS as Readonly<Record<string,{cfgId:number}>>)[target.nativeUnitKey]:undefined;
+    const jungle=target.nativeJungleKey?nativeJungleCategoryForKey(target.nativeJungleKey):undefined;
+    const subtype=lane?1:jungle?.staticMonsterType,cfgId=lane?.cfgId??jungle?.cfgId;
+    if(cfgId&&subtype!==undefined&&[1,2,3].includes(subtype)){
+      // Explicit configured-source provider and ActorRoot+50=cfgId selection.
+      // Lane units are native Monster1 too, rather than native Hero0.
+      return nativeS2PoolOrdinaryCategoryGates({nativeActorType:1,nativeStaticSubtype:subtype as 1|2|3,actorField50:cfgId},
+        {ordinaryDurationTemplate:true,noPropertyOrConfigOverrides:true,noSpecialHeroOrMonsterState:true,unchangedSourceSubtypeAndConfigValue:true}).track18CategoryPass;
+    }
+    // Existing unconfigured role proxy. It does not admit special/CALL actors,
+    // zero native config operands or arbitrary current static providers.
+    return false;
+  }
+
+  private updateAngelaPool(area:Area,deltaMs:number){
+    const pool=area.nativePool!,source=this.units.find(u=>u.id===area.source);
+    if(pool.ended||!source||source.dead||pool.ownerLifeId!==this.jungleLifeId(source)){pool.ended=true;pool.query.stop();area.duration=0;return;}
+    pool.relativeMs+=pool.firstFrameDeltaMs??deltaMs;delete pool.firstFrameDeltaMs;
+    if(pool.relativeMs>3000){pool.ended=true;pool.query.stop();area.duration=0;return;}
+    pool.motion=advanceNativeS2PoolMotion(pool.motion,pool.relativeMs,BROWSER_ANGELA_S2_POOL).state;
+    const display=nativeDisplayLocalPoint(pool.motion.position);area.pos=sourceToSimulation(display);pool.centerYRaw=pool.motion.position.y;
+    area.duration=(3000-pool.relativeMs)/1000;
+    // Fresh start-zero Duration waits for positive local time. Source225416 is
+    // explicitly absent in the current Game; candidate marks do not supply it.
+    if(pool.relativeMs===0)return;
+    const queries=pool.query.advance(pool.relativeMs,0);
+    for(const track of queries){
+      this.angelaAuxiliaryDiagnostics[track===17?'poolDamageQueries':'poolAuxiliaryQueries']++;
+      const vector=this.enemiesOf(source).filter(target=>{
+        if(target.kind==='tower'||target.kind==='base'||track===18&&!this.angelaAuxiliaryCategoryPass(target))return false;
+        const config=this.practiceSphereConfig(target);if(!config)return distance(area.pos,target.pos)<area.radius+target.radius;
+        const center=this.movementRawPosition(area.pos),position=this.movementRawPosition(target.pos);
+        return nativeS2PoolSpherePair({poolCenter:{...center,y:pool.centerYRaw},targetCenter:{...position,y:Math.round((target.nativeElevation??0)*1000)+config.centerRaw[1]},
+          effectivePoolRadiusRaw:2200,effectiveTargetRadiusRaw:config.browserRadiusRaw,installedTriggerKind:2,installedTargetKind:2,
+          triggerShapeFlags:0,targetShapeFlags:0,alreadyUpdatedGeometry:true,initializedCommonFrame:true}).intersects;
+      });
+      for(const index of pool.query.selectedIndices(track,vector.length,this.angelaRangeSample(vector.length,32))){
+        const target=vector[index];if(!pool.query.acceptCandidate(track,target.id))continue;
+        if(track===17){
+          this.angelaAuxiliaryDiagnostics.poolDamageDispatches++;this.dealDamage(source,target,area.damage,true,area.damageType,14220,deltaMs);
+          this.applyControl(target,'slow',UNC.slow);
+        }else this.requestAngelaAuxiliary(source,target,'s2');
+      }
+    }
+    if(queries.length)for(let i=0;i<8;i++)this.spawnParticle(area.pos,area.color,area.radius);
   }
 
   private updateAngelaBeam(area:Area,dt:number,fullFrameDeltaMs=0){
@@ -3482,7 +3536,7 @@ export class Game {
     for(const track of queries){
       this.angelaBeamDiagnostics[track===28?'damageQueries':'auxiliaryQueries']++;
       for(const target of this.enemiesOf(source)){
-        if(target.kind==='tower'||target.kind==='base'||track===29&&target.kind==='monster')continue;
+        if(target.kind==='tower'||target.kind==='base'||track===29&&!this.angelaAuxiliaryCategoryPass(target))continue;
         const dx=target.pos.x-area.pos.x,dy=target.pos.y-area.pos.y;
         const along=dx*Math.cos(area.angle!)+dy*Math.sin(area.angle!);
         const perpendicular=Math.abs(-dx*Math.sin(area.angle!)+dy*Math.cos(area.angle!));
@@ -3492,8 +3546,7 @@ export class Game {
           this.angelaBeamDiagnostics.damageDispatches++;
           this.dealDamage(source,target,area.damage,true,area.damageType,14230,fullFrameDeltaMs);
         }else{
-          this.angelaBeamDiagnostics.auxiliaryRequests++;
-          this.angelaAuxiliaryChildren.push({source:source.id,target:target.id,sourceLifeId:this.jungleLifeId(source),targetLifeId:this.jungleLifeId(target),requestedMs:0,entered:false});
+          this.requestAngelaAuxiliary(source,target,'r');
         }
       }
     }
@@ -3839,15 +3892,19 @@ export class Game {
       heroCooldowns:{player:this.heroCooldowns.get(this.player)?.inspect(),equipmentProperty19:{...this.equipmentCooldownDiagnostics,latest:this.equipmentCooldownDiagnostics.latest.map(r=>({...r,cachesMs:[...r.cachesMs]}))},
         policy:'six-QE-first-positive-Action;integer-Actor;neutral-CD-flags-rate;AngelaR-source-root-and-replacement' as const},
       angelaR:{player:this.angelaR.get(this.player)?.inspect(),selfEffect:this.angelaRSelfEffects.get(this.player)?.inspect()??null,...this.angelaRDiagnostics,
-        beam:{...this.angelaBeamDiagnostics,children:this.angelaAuxiliaryChildren.map(c=>({...c})),
+        beam:{...this.angelaBeamDiagnostics,children:this.angelaAuxiliaryChildren.filter(c=>!c.producer||c.producer==='r').map(c=>({...c})),
           queries:this.areas.filter(a=>a.nativeBeam).map(a=>({source:a.source,...a.nativeBeam!.query.inspect()})),
           marks:this.units.filter(u=>Object.keys(u.auxiliaryBurns).length).map(u=>({target:u.id,marks:Object.entries(u.auxiliaryBurns).map(([source,mark])=>({source:Number(source),...mark}))})),
-          policy:'root-integer-tracks28-29;raw-ID-history;unbounded-candidates;D73false-next-area-pass;own-Actor14201-clock' as const},
+          policy:'root-integer-tracks28-29;raw-ID-history;unbounded-candidates;D73false-next-Action-snapshot;own-Actor14201-clock' as const},
         inputPolicy:'browser-current14230-owned-channel;native-mask3-stop-before-ready;no-U11-promotion-or-input-cache-replay' as const,
         selfEffectPolicy:'first-positive-selfHit5-before-ChangeSkill14;one-full-frame-child-start;rank-AP-neutral-baseline;own-kind3-admission;queued-depletion-pre-post-drains' as const},
       angelaMovement:{player:this.angelaMovement.get(this.player)?.inspect()??null,
         actors:this.units.filter(u=>this.angelaMovement.has(u)).map(u=>({source:u.id,...this.angelaMovement.get(u)!.inspect()})),
         policy:'prepared142901-own-rule4-max10;immediate-full-frame-unit-Action;depth0-Leave;ordinary-additive-property15' as const},
+      angelaAuxiliary:{...this.angelaAuxiliaryDiagnostics,children:this.angelaAuxiliaryChildren.map(c=>({...c})),
+        pools:this.areas.filter(a=>a.nativePool).map(a=>({source:a.source,...a.nativePool!.query.inspect()})),
+        marks:this.units.filter(u=>Object.keys(u.auxiliaryBurns).length).map(u=>({target:u.id,marks:Object.entries(u.auxiliaryBurns).map(([source,mark])=>({source:Number(source),...mark}))})),
+        policy:'S1-same-component-Target2;S2-independent17-18;source225416-absent;mode0-browser-range-sample;old-children-before-all-producers;configured-ordinary-ActorType1-lane-and-jungle' as const},
       frame:{logicFrames:this.nativeLogicFrames,actorFrames:this.nativeActorFrames,lastDeltaMs:this.nativeLastDeltaMs,pendingActorMs:this.nativePendingActorMs},
       jungle:this.jungleCamps.snapshot(),
       jungleAttacks:{...this.jungleAttackDiagnostics,...this.jungleCombat.inspect(),policy:BROWSER_JUNGLE_GAMEPLAY_POLICY,

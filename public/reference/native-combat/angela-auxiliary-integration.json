@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "scope": "Game S1 secondary142101, independent S2 tracks17/18, shared deferred auxiliary children and ordinary lane/jungle auxiliary filtering; prepared source composition, not full native dispatch/RNG/phase parity.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/angela-movement-integration.json",
+      "sha256": "f8a5b93d419e2eb5b2ed9c5b2ce21a7fa9e3cbefc8a8cd3a5294d017f6397f65"
+    },
+    {
+      "path": "public/reference/native-combat/angela-mode0-selection.json",
+      "sha256": "12d93f4be8af99db37fde7f4ae62addf695d5fc2d87fc5232b7c6f89c0dc8678"
+    },
+    {
+      "path": "public/reference/native-combat/angela-auxiliary-mark.json",
+      "sha256": "41b66ff5f2d088988da8db43980072fcc72fecc46ec1d416cd2dfb893067e48f"
+    },
+    {
+      "path": "public/reference/native-combat/angela-s2-collision-policy.json",
+      "sha256": "fac7538a8936fe82c29da64be4647606c9dd052eba4ece121742522d761d6b77"
+    },
+    {
+      "path": "public/reference/native-combat/angela-s2-pool-role-gates.json",
+      "sha256": "c2be5015abf49541a0d279ffc900d0671e221807ce26a492ce51ab31753fe46c"
+    },
+    {
+      "path": "public/reference/native-combat/angela-auxiliary-startup.json",
+      "sha256": "b7cef5baa14b24ef1f0340f7af51644d08702538cf367989f8cbd3667919d2cb"
+    },
+    {
+      "role": "ordinaryCategories",
+      "path": "src/native-angela-s2-pool-role-gates.ts",
+      "sha256": "2f34d94c1d797738eb154bdc6e18b75d7ea64550d5a46ab0d43e0c4c55a69db3"
+    },
+    {
+      "role": "sourceProjectileInputs",
+      "path": "src/native-angela-projectile-profile.ts",
+      "sha256": "3bf7cec130a19ed5b19460f0d996a5df9b7db70aeb934a328e0e84f8a36e8a9a"
+    },
+    {
+      "role": "sourceProjectile",
+      "path": "src/native-angela-projectile.ts",
+      "sha256": "47053114e67157aff43aeb7b425d150ef572ec84d2edf14657043afe87db5490"
+    },
+    {
+      "role": "sourcePoolClock",
+      "path": "src/native-angela-s2-collision.ts",
+      "sha256": "53014a3f470417db20261f11b8d71e1faa37b578298eb35cee47f7868bbddf84"
+    },
+    {
+      "role": "configuredJungleCategory",
+      "path": "src/native-jungle-hou-yi-16930-eligibility.ts",
+      "sha256": "b23110352a1ebe4f63e3d697fb980a8e45be22ff7fe8a28366add8d73365e3c2"
+    }
+  ],
+  "implementation": [
+    {
+      "role": "game",
+      "path": "src/game.ts",
+      "sha256": "f19c9855d6258fcb9b8f47f353270b67918458e29b76a56169258e9db3911971"
+    },
+    {
+      "role": "poolPair",
+      "path": "src/browser-angela-pool-query.ts",
+      "sha256": "136f871a39fb380fedfde905421dd75567b0e03d8e888e124ef595b0d76213ce"
+    },
+    {
+      "role": "mode0",
+      "path": "src/native-angela-mode0-selection.ts",
+      "sha256": "fb64a6507adca81d5caa7b6537cc0bd64780d76271664c27ba45a8c8de6934dd"
+    },
+    {
+      "role": "profile",
+      "path": "src/browser-angela-auxiliary-profile.ts",
+      "sha256": "d0833ad5c03c7d61428b180fb730e2e39ab802d2cd8f528dbebc4a3240c3d2ff"
+    },
+    {
+      "role": "profileGenerator",
+      "path": "tools/reference/build_angela_auxiliary_profile.py",
+      "sha256": "343bd6e7dff9769afa58a3f92c5fea32d968cc9f107fc44b7410bc6570c23e6b"
+    }
+  ],
+  "previousMovementImplementationUnchanged": [
+    {
+      "role": "movement",
+      "path": "src/browser-angela-movement.ts",
+      "sha256": "149741c1881045ebb2074dca1470a3514d02aeb03740acaa6ebc2ff753c6da07"
+    },
+    {
+      "role": "profile",
+      "path": "src/browser-angela-movement-profile.ts",
+      "sha256": "714f0543476d9590ccee397969178a1f848fe8dc7146f911213e8c488c937e40"
+    },
+    {
+      "role": "profileGenerator",
+      "path": "tools/reference/build_angela_movement_profile.py",
+      "sha256": "2a9c819b50aa6bdd1a13fab37dca442e127ddccea07c8d2dfb37732a722977d7"
+    }
+  ],
+  "supersessions": [
+    {
+      "path": "src/game.ts",
+      "historical": [
+        {
+          "proofPath": "public/reference/native-combat/angela-movement-integration.json",
+          "proofSha256": "f8a5b93d419e2eb5b2ed9c5b2ce21a7fa9e3cbefc8a8cd3a5294d017f6397f65",
+          "collection": "implementation",
+          "role": "game",
+          "sha256": "9636a35ab44670f50a6f23ad9474c8578a0de734a1ba5693087f2496c832970b"
+        }
+      ],
+      "current": {
+        "role": "game",
+        "path": "src/game.ts",
+        "sha256": "f19c9855d6258fcb9b8f47f353270b67918458e29b76a56169258e9db3911971"
+      }
+    }
+  ],
+  "historicalSourceSnapshot": {
+    "role": "game",
+    "path": "test-fixtures/game-before-angela-auxiliary-1101.ts.gz",
+    "sha256": "77e045512c991ce225fa29e41d72cc3c0f3361dd9444d969b6502c087361f246",
+    "decompressedSha256": "9636a35ab44670f50a6f23ad9474c8578a0de734a1ba5693087f2496c832970b"
+  },
+  "unchangedHud": {
+    "role": "main",
+    "path": "src/main.ts",
+    "sha256": "44a233dbed0d903d58900a1a990292c8dcc833e29ee018188473b09def252c35"
+  },
+  "generator": {
+    "role": "generator",
+    "path": "tools/reference/build_angela_auxiliary_integration.py",
+    "sha256": "744371b72801de9b117b48e17e81e1321bb3b20f9831b3c7850b96d7143fa34c"
+  },
+  "policies": {
+    "s1": "Source hero-oriented accepted component carries142100 then142101. Current ordinary Game roles keep native Monster1 lane/jungle on the nonhero component. Native-motion path uses source mode0 budget1/32 over the chosen Game vector before its accepted-history check. Legacy unconfigured fireProjectile seam retains its declared role/order proxy.",
+    "s2": "Two independent Duration components own first flags,500ms accumulator/previous time and raw unsigned actor-ID histories. Source per-target interval30 rejects equality; per-target/total count limits are-1. Each component selects at most32 records from its own supplied vector. No HP-derived acceptance or refill after a rejected selected record.",
+    "sourceGate": "Game installs no225416 producer and explicitly supplies source absence. Pair supports permanent StopTrack18 under prepared positive source15 aggregate predicate; candidate14200/14201 marks never supply this source buff gate.",
+    "selection": "Original mode0 all-copy when count<=budget; otherwise supplied range sample chooses consecutive wrapping indices. Game Math.random supplies a browser range sample separately per component. Native RNG state and complete upstream vector construction/filter placement remain unobserved.",
+    "categories": "Normal organ excluded. Ordinary Hero0 auxiliary passes. Configured lane source subtype1 and jungle subtype1/2/3 use selected unchanged static provider and ActorRoot+50=nonzero cfgId, so auxiliary rejects both. This fixes prior R browser-kind monster-only filtering. Unknown browser nonhero roles retain an explicit rejection proxy; native zero-config and special/CALL branches are not silently admitted.",
+    "startup": "Fresh S2 start-zero Duration waits for positive local time. Pool movement precedes both component visits. Exact3000 stays eligible; strict crossing stops before a final query. Existing S2 local activation/motion source profile and current Game pool owner-life policy remain selected.",
+    "children": "Shared old auxiliary snapshot now advances at the start of the projectile Action pass before all S1/S2/R producers. Fresh D73false children created by S1 cannot enter in that pass areas. Accepted contexts coexist and later add14201 once, independently of HP, damaging14200, repeat attenuation and142901 movement. Area removal does not cancel accepted children; explicit dead/changed-life cleanup remains.",
+    "receivers": "Existing immediate Game S1/S2 active/passive damage and provisional S2 slow adapter remain. Main hurt death reentrancy, accepted dispatch failure and complete native child/controller/visual/audio scheduling are not closed by this query/auxiliary integration."
+  },
+  "limits": [
+    "Original selector fixtures execute whole source mode dispatcher/selection bodies with prepared vectors/RNG return and append-recording endpoints, not a complete native battle worker.",
+    "Game candidate vectors use current enemy enumeration, ordinary category and configured-sphere/proxy geometry. Native broadphase order, upstream rejection placement, target state/hooks and callbacks remain separate.",
+    "Browser random samples are not native RNG observations. Counts beyond ordinary uint16 and alternate selection modes/overrides remain outside these helpers.",
+    "Source225416 lifetime and aggregate nonordinary branches are not implemented. Source absence is explicit in Game; the staged pair does not fabricate a native observation.",
+    "Ordinary category helper requires actual unchanged static provider and nonzero ActorRoot+50. Game selects configured row identity; no arbitrary native actor-field read, zero-config, subtype6/7 or CALL equivalence is claimed.",
+    "Shared Action snapshot and direct receiver order are browser composition policies. No whole query-to-child-to-mark native runtime observation, complete HP pipeline or effect/audio parity is asserted.",
+    "All preceding seals, original generators, helper literals and chain verifier remain unchanged. Exact historical Game bytes preserve original generator replay."
+  ]
+}

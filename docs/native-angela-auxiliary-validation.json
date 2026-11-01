@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "Actual Game S1/S2/R auxiliary14201 and independent S2 selection/query state",
+  "generator": {
+    "path": "tools/reference/build_angela_auxiliary_validation.py",
+    "sha256": "189e239168378100752d5af4e96c9387386c199512eeb37e1c56dba7daf0ee16"
+  },
+  "integration": {
+    "path": "public/reference/native-combat/angela-auxiliary-integration.json",
+    "sha256": "e0f63d2c80c37916a4e5b205f98ed7baffd65e9de8601530b99511f6fc3070bf"
+  },
+  "selector": {
+    "path": "public/reference/native-combat/angela-mode0-selection.json",
+    "sha256": "12d93f4be8af99db37fde7f4ae62addf695d5fc2d87fc5232b7c6f89c0dc8678"
+  },
+  "sources": [
+    {
+      "path": "src/game.ts",
+      "sha256": "f19c9855d6258fcb9b8f47f353270b67918458e29b76a56169258e9db3911971"
+    },
+    {
+      "path": "src/browser-angela-pool-query.ts",
+      "sha256": "136f871a39fb380fedfde905421dd75567b0e03d8e888e124ef595b0d76213ce"
+    },
+    {
+      "path": "src/native-angela-mode0-selection.ts",
+      "sha256": "fb64a6507adca81d5caa7b6537cc0bd64780d76271664c27ba45a8c8de6934dd"
+    },
+    {
+      "path": "src/browser-angela-auxiliary-profile.ts",
+      "sha256": "d0833ad5c03c7d61428b180fb730e2e39ab802d2cd8f528dbebc4a3240c3d2ff"
+    },
+    {
+      "path": "tests/browser-angela-pool-query.test.mjs",
+      "sha256": "f87ae335e4963cec8ece49a957599687e866388a318253471b6b78d729b8c30a"
+    },
+    {
+      "path": "tests/browser-angela-auxiliary-gameplay.test.mjs",
+      "sha256": "8d01914309030edf5d6a3774ed233f772729ab592d822908f30a38820ee1431a"
+    },
+    {
+      "path": "tests/native-angela-auxiliary-integration.test.mjs",
+      "sha256": "6191f5e10f8f9887f29bc14fd8f6fb8229c46040541c1678a0d8f828a75c2f80"
+    },
+    {
+      "path": "tests/helpers/angela-auxiliary-stage.mjs",
+      "sha256": "6cd22c82c6dadbd296059c31e8aaf308b07edb864a8cd6def868132cac434416"
+    },
+    {
+      "path": "tools/interaction/angela-auxiliary-scene.ts",
+      "sha256": "f107cfb1d3b8567d07c3625b18fa26092e4a6f91ec2822f3f96dc07ded68e52c"
+    },
+    {
+      "path": "tools/interaction/angela-auxiliary-scene.html",
+      "sha256": "085fb0d164841f6b694c84202a0c89954b93cb781542b0102168bdb9135bd1e4"
+    },
+    {
+      "path": "tools/interaction/build-angela-auxiliary-scene.mjs",
+      "sha256": "0a18f1320dca8b4a9e6478c9470c89df9dd0354d6a9082dde6de551dd29d2d35"
+    },
+    {
+      "path": "docs/native-angela-auxiliary-gameplay.md",
+      "sha256": "4d44718140e08a24ea216af6520a4ab91b009e4d7610807934d90f4e60ef5365"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/verification/angela-auxiliary-1101/browser-logs.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "docs/verification/angela-auxiliary-1101/browser-receipts.json",
+      "sha256": "0f839fdc338e2cf7d3f5524bb797e0aed2ad8d2d32adf65aecca80feae893f55"
+    },
+    {
+      "path": "docs/verification/angela-auxiliary-1101/build.log",
+      "sha256": "b74c8d4530ad36c652c11d3dde911c7106ba3410180010c7e000b9ceff0b35f3"
+    },
+    {
+      "path": "docs/verification/angela-auxiliary-1101/pages-verifier.json",
+      "sha256": "eb8d3b0fea4eb7c728f3f98e4fe2f01877247fcc79278641b840fa73df50a97e"
+    },
+    {
+      "path": "docs/verification/angela-auxiliary-1101/pages.log",
+      "sha256": "61248d87aa67473dddc5bcc800daec2175c70aab82a69fddf0509e2899fe9d5e"
+    },
+    {
+      "path": "docs/verification/angela-auxiliary-1101/r-lane-filter.png",
+      "sha256": "e7258115e2d536aa0867728c807758a246abfe3d2ec2687ac563522b288e40e3"
+    },
+    {
+      "path": "docs/verification/angela-auxiliary-1101/s1-deferred.png",
+      "sha256": "21a8f435d4e2f29dba9bd08bfdaeec807b3c2120dba23eb55c60c314a771e8f7"
+    },
+    {
+      "path": "docs/verification/angela-auxiliary-1101/s2-entered.png",
+      "sha256": "6f834133821602ce04205d707b5ab1f3b81cbc9073b4116f126996b2e8982958"
+    },
+    {
+      "path": "docs/verification/angela-auxiliary-1101/selection-generator.log",
+      "sha256": "a22d8a8c4515d6da8b94f76c03944518d41cc5ecd696505a61dc01f98a4f925f"
+    },
+    {
+      "path": "docs/verification/angela-auxiliary-1101/tests.log",
+      "sha256": "00b39f53da1ccff0ad8457909d059a8208655b890b734512c3590750d2693f4b"
+    }
+  ],
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2747,
+      "pass": 2747,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "builds": [
+    "npm run build",
+    "npm run build:pages",
+    "node scripts/verify-pages-build.mjs"
+  ],
+  "pages": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-DfoyLc5-.js",
+    "files": 5047,
+    "bytes": 757563297,
+    "verified": true
+  },
+  "browser": {
+    "receipts": 13,
+    "warningErrors": 0,
+    "scope": "Actual browser Game/renderer casts with controlled AI/regeneration; separate65-target pool uses explicitly prepared range samples64/32. Not native RNG/vector/scheduler observation."
+  },
+  "findings": [
+    "S1 same accepted component queues secondary142101; shared fixed old-child snapshot prevents entry during its creating projectile/area pass.",
+    "S2 independent17/18 components retain own500ms clock/remainder/raw-ID history and source30ms target gate. Native mode0 budgets1/32 match20 original whole selector fixtures.",
+    "Actual S1 produces five hero auxiliaries without ordinary lane/jungle auxiliaries. Actual S2 damages three configured roles while only the hero receives a deferred auxiliary.",
+    "Later14201 entry adds no extra HP packet,14200 layer or movement application. Accepted children survive area removal and retain Action lifetime while Actor expiry clears layers.",
+    "R lane auxiliary admission is corrected using ordinary native ActorType1 rather than browser monster-kind-only filtering.",
+    "Controlled65-target vectors independently select32 damage and32 auxiliary records; auxiliary-only actors retain full HP. Game rejects repeated selected history without automatic refill.",
+    "All2747 tests, both builds, Pages asset verification and13 browser receipts pass. Rendered fixture loads the exact configured native jungle model."
+  ],
+  "limits": [
+    "Original selector fixtures execute whole source mode dispatcher/selection bodies with prepared vectors/RNG return and append-recording endpoints, not a complete native battle worker.",
+    "Game candidate vectors use current enemy enumeration, ordinary category and configured-sphere/proxy geometry. Native broadphase order, upstream rejection placement, target state/hooks and callbacks remain separate.",
+    "Browser random samples are not native RNG observations. Counts beyond ordinary uint16 and alternate selection modes/overrides remain outside these helpers.",
+    "Source225416 lifetime and aggregate nonordinary branches are not implemented. Source absence is explicit in Game; the staged pair does not fabricate a native observation.",
+    "Ordinary category helper requires actual unchanged static provider and nonzero ActorRoot+50. Game selects configured row identity; no arbitrary native actor-field read, zero-config, subtype6/7 or CALL equivalence is claimed.",
+    "Shared Action snapshot and direct receiver order are browser composition policies. No whole query-to-child-to-mark native runtime observation, complete HP pipeline or effect/audio parity is asserted.",
+    "All preceding seals, original generators, helper literals and chain verifier remain unchanged. Exact historical Game bytes preserve original generator replay.",
+    "Original selector runs offline on host ARM64 emulation with explicit RNG/append endpoints; actual browser casts and supplied65-target fixture are different evidence scopes.",
+    "Local source/build/runtime verification does not assert whole native battle parity or a new live-site deployment."
+  ]
+}

@@ -1,0 +1,1903 @@
+{
+  "schemaVersion": 1,
+  "scope": "Prepared original shared mode0 candidate selection for Angela S1 budget1 and S2 budget32; source vectors/RNG state and accepted effect dispatch remain external.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/hou-yi-s1-extra-query.json",
+      "sha256": "8ea38cb0f01319aae47f1a0c2b1119fb2d5e70be0e52d186cde71afde1cff221"
+    },
+    {
+      "path": "public/reference/native-combat/angela-auxiliary-mark.json",
+      "sha256": "41b66ff5f2d088988da8db43980072fcc72fecc46ec1d416cd2dfb893067e48f"
+    },
+    {
+      "path": "public/reference/native-combat/angela-s2-collision-policy.json",
+      "sha256": "fac7538a8936fe82c29da64be4647606c9dd052eba4ece121742522d761d6b77"
+    },
+    {
+      "path": "tools/extraction/build_native_hou_yi_s1_extra_query.py",
+      "sha256": "3b907d3df1146a17d68de973f9721d62b8ba249d8ba8cd075c995eed32a15419"
+    }
+  ],
+  "generator": {
+    "path": "tools/extraction/build_native_angela_mode0_selection.py",
+    "sha256": "7df9a7204dc681e79543aa746d5b7d884416f6a28a065095338cc1634e5eb45d"
+  },
+  "source": {
+    "s1AuxiliaryTracks": [
+      {
+        "programKey": "a5b800ab978faeec",
+        "logicalPath": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b1",
+        "track": {
+          "index": 12,
+          "typeHash": "0xe8c0442",
+          "eventClass": "AGE::HitTriggerDuration",
+          "enabled": true,
+          "kind": 0,
+          "skinOrAvatarIds": null,
+          "conditions": [],
+          "flags": 0,
+          "eventFlags9": 0,
+          "eventFlagsAB": 0,
+          "events": [
+            {
+              "index": 0,
+              "sourceByteOffset": 1553,
+              "startMs": 200,
+              "durationMs": 700,
+              "properties": [
+                {
+                  "name": "triggerId",
+                  "value": 2,
+                  "propertyIndex": 0,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 304,
+                  "sourceByteOffset": 1565,
+                  "rawHex": "0002000000"
+                },
+                {
+                  "name": "attackerId",
+                  "value": 0,
+                  "propertyIndex": 1,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 308,
+                  "sourceByteOffset": 1575,
+                  "rawHex": "0000000000"
+                },
+                {
+                  "name": "bFileterMonter",
+                  "value": true,
+                  "propertyIndex": 18,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 602,
+                  "sourceByteOffset": 1585,
+                  "rawHex": "0001"
+                },
+                {
+                  "name": "bFileterOrgan",
+                  "value": true,
+                  "propertyIndex": 28,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 610,
+                  "sourceByteOffset": 1592,
+                  "rawHex": "0001"
+                },
+                {
+                  "name": "bFilterCallActor",
+                  "value": true,
+                  "propertyIndex": 35,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 616,
+                  "sourceByteOffset": 1599,
+                  "rawHex": "0001"
+                },
+                {
+                  "name": "TriggerActorCount",
+                  "value": 1,
+                  "propertyIndex": 64,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 384,
+                  "sourceByteOffset": 1606,
+                  "rawHex": "0001000000"
+                },
+                {
+                  "name": "CollideMaxCount",
+                  "value": 1,
+                  "propertyIndex": 75,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 412,
+                  "sourceByteOffset": 1616,
+                  "rawHex": "0001000000"
+                },
+                {
+                  "name": "TargetSkillCombine_1",
+                  "value": 142100,
+                  "propertyIndex": 88,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 448,
+                  "sourceByteOffset": 1626,
+                  "rawHex": "00142b0200"
+                },
+                {
+                  "name": "TargetSkillCombine_2",
+                  "value": 142101,
+                  "propertyIndex": 89,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 452,
+                  "sourceByteOffset": 1636,
+                  "rawHex": "00152b0200"
+                },
+                {
+                  "name": "bApplyIntersects2D",
+                  "value": true,
+                  "propertyIndex": 164,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 679,
+                  "sourceByteOffset": 1646,
+                  "rawHex": "0001"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "programKey": "260d81fcd49d9f05",
+        "logicalPath": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b2",
+        "track": {
+          "index": 15,
+          "typeHash": "0xe8c0442",
+          "eventClass": "AGE::HitTriggerDuration",
+          "enabled": true,
+          "kind": 0,
+          "skinOrAvatarIds": null,
+          "conditions": [],
+          "flags": 0,
+          "eventFlags9": 0,
+          "eventFlagsAB": 0,
+          "events": [
+            {
+              "index": 0,
+              "sourceByteOffset": 1927,
+              "startMs": 200,
+              "durationMs": 700,
+              "properties": [
+                {
+                  "name": "triggerId",
+                  "value": 2,
+                  "propertyIndex": 0,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 304,
+                  "sourceByteOffset": 1939,
+                  "rawHex": "0002000000"
+                },
+                {
+                  "name": "attackerId",
+                  "value": 0,
+                  "propertyIndex": 1,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 308,
+                  "sourceByteOffset": 1949,
+                  "rawHex": "0000000000"
+                },
+                {
+                  "name": "bFileterMonter",
+                  "value": true,
+                  "propertyIndex": 18,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 602,
+                  "sourceByteOffset": 1959,
+                  "rawHex": "0001"
+                },
+                {
+                  "name": "bFileterOrgan",
+                  "value": true,
+                  "propertyIndex": 28,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 610,
+                  "sourceByteOffset": 1966,
+                  "rawHex": "0001"
+                },
+                {
+                  "name": "bFilterCallActor",
+                  "value": true,
+                  "propertyIndex": 35,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 616,
+                  "sourceByteOffset": 1973,
+                  "rawHex": "0001"
+                },
+                {
+                  "name": "TriggerActorCount",
+                  "value": 1,
+                  "propertyIndex": 64,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 384,
+                  "sourceByteOffset": 1980,
+                  "rawHex": "0001000000"
+                },
+                {
+                  "name": "CollideMaxCount",
+                  "value": 1,
+                  "propertyIndex": 75,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 412,
+                  "sourceByteOffset": 1990,
+                  "rawHex": "0001000000"
+                },
+                {
+                  "name": "TargetSkillCombine_1",
+                  "value": 142100,
+                  "propertyIndex": 88,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 448,
+                  "sourceByteOffset": 2000,
+                  "rawHex": "00142b0200"
+                },
+                {
+                  "name": "TargetSkillCombine_2",
+                  "value": 142101,
+                  "propertyIndex": 89,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 452,
+                  "sourceByteOffset": 2010,
+                  "rawHex": "00152b0200"
+                },
+                {
+                  "name": "bApplyIntersects2D",
+                  "value": true,
+                  "propertyIndex": 164,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 679,
+                  "sourceByteOffset": 2020,
+                  "rawHex": "0001"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "programKey": "a7c05e1a15f0a5a0",
+        "logicalPath": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b3",
+        "track": {
+          "index": 14,
+          "typeHash": "0xe8c0442",
+          "eventClass": "AGE::HitTriggerDuration",
+          "enabled": true,
+          "kind": 0,
+          "skinOrAvatarIds": null,
+          "conditions": [],
+          "flags": 0,
+          "eventFlags9": 0,
+          "eventFlagsAB": 0,
+          "events": [
+            {
+              "index": 0,
+              "sourceByteOffset": 1822,
+              "startMs": 196,
+              "durationMs": 700,
+              "properties": [
+                {
+                  "name": "triggerId",
+                  "value": 2,
+                  "propertyIndex": 0,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 304,
+                  "sourceByteOffset": 1834,
+                  "rawHex": "0002000000"
+                },
+                {
+                  "name": "attackerId",
+                  "value": 0,
+                  "propertyIndex": 1,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 308,
+                  "sourceByteOffset": 1844,
+                  "rawHex": "0000000000"
+                },
+                {
+                  "name": "bFileterMonter",
+                  "value": true,
+                  "propertyIndex": 18,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 602,
+                  "sourceByteOffset": 1854,
+                  "rawHex": "0001"
+                },
+                {
+                  "name": "bFileterOrgan",
+                  "value": true,
+                  "propertyIndex": 28,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 610,
+                  "sourceByteOffset": 1861,
+                  "rawHex": "0001"
+                },
+                {
+                  "name": "bFilterCallActor",
+                  "value": true,
+                  "propertyIndex": 35,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 616,
+                  "sourceByteOffset": 1868,
+                  "rawHex": "0001"
+                },
+                {
+                  "name": "TriggerActorCount",
+                  "value": 1,
+                  "propertyIndex": 64,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 384,
+                  "sourceByteOffset": 1875,
+                  "rawHex": "0001000000"
+                },
+                {
+                  "name": "CollideMaxCount",
+                  "value": 1,
+                  "propertyIndex": 75,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 412,
+                  "sourceByteOffset": 1885,
+                  "rawHex": "0001000000"
+                },
+                {
+                  "name": "TargetSkillCombine_1",
+                  "value": 142100,
+                  "propertyIndex": 88,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 448,
+                  "sourceByteOffset": 1895,
+                  "rawHex": "00142b0200"
+                },
+                {
+                  "name": "TargetSkillCombine_2",
+                  "value": 142101,
+                  "propertyIndex": 89,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 452,
+                  "sourceByteOffset": 1905,
+                  "rawHex": "00152b0200"
+                },
+                {
+                  "name": "bApplyIntersects2D",
+                  "value": true,
+                  "propertyIndex": 164,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 679,
+                  "sourceByteOffset": 1915,
+                  "rawHex": "0001"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "programKey": "2056efae521b5b0a",
+        "logicalPath": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b4",
+        "track": {
+          "index": 15,
+          "typeHash": "0xe8c0442",
+          "eventClass": "AGE::HitTriggerDuration",
+          "enabled": true,
+          "kind": 0,
+          "skinOrAvatarIds": null,
+          "conditions": [],
+          "flags": 0,
+          "eventFlags9": 0,
+          "eventFlagsAB": 0,
+          "events": [
+            {
+              "index": 0,
+              "sourceByteOffset": 1927,
+              "startMs": 200,
+              "durationMs": 700,
+              "properties": [
+                {
+                  "name": "triggerId",
+                  "value": 2,
+                  "propertyIndex": 0,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 304,
+                  "sourceByteOffset": 1939,
+                  "rawHex": "0002000000"
+                },
+                {
+                  "name": "attackerId",
+                  "value": 0,
+                  "propertyIndex": 1,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 308,
+                  "sourceByteOffset": 1949,
+                  "rawHex": "0000000000"
+                },
+                {
+                  "name": "bFileterMonter",
+                  "value": true,
+                  "propertyIndex": 18,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 602,
+                  "sourceByteOffset": 1959,
+                  "rawHex": "0001"
+                },
+                {
+                  "name": "bFileterOrgan",
+                  "value": true,
+                  "propertyIndex": 28,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 610,
+                  "sourceByteOffset": 1966,
+                  "rawHex": "0001"
+                },
+                {
+                  "name": "bFilterCallActor",
+                  "value": true,
+                  "propertyIndex": 35,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 616,
+                  "sourceByteOffset": 1973,
+                  "rawHex": "0001"
+                },
+                {
+                  "name": "TriggerActorCount",
+                  "value": 1,
+                  "propertyIndex": 64,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 384,
+                  "sourceByteOffset": 1980,
+                  "rawHex": "0001000000"
+                },
+                {
+                  "name": "CollideMaxCount",
+                  "value": 1,
+                  "propertyIndex": 75,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 412,
+                  "sourceByteOffset": 1990,
+                  "rawHex": "0001000000"
+                },
+                {
+                  "name": "TargetSkillCombine_1",
+                  "value": 142100,
+                  "propertyIndex": 88,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 448,
+                  "sourceByteOffset": 2000,
+                  "rawHex": "00142b0200"
+                },
+                {
+                  "name": "TargetSkillCombine_2",
+                  "value": 142101,
+                  "propertyIndex": 89,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 452,
+                  "sourceByteOffset": 2010,
+                  "rawHex": "00152b0200"
+                },
+                {
+                  "name": "bApplyIntersects2D",
+                  "value": true,
+                  "propertyIndex": 164,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 679,
+                  "sourceByteOffset": 2020,
+                  "rawHex": "0001"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "programKey": "a18740cc93c05468",
+        "logicalPath": "prefab_characters/prefab_hero/142_caiwenji/skill/s1b5",
+        "track": {
+          "index": 15,
+          "typeHash": "0xe8c0442",
+          "eventClass": "AGE::HitTriggerDuration",
+          "enabled": true,
+          "kind": 0,
+          "skinOrAvatarIds": null,
+          "conditions": [],
+          "flags": 0,
+          "eventFlags9": 0,
+          "eventFlagsAB": 0,
+          "events": [
+            {
+              "index": 0,
+              "sourceByteOffset": 1927,
+              "startMs": 200,
+              "durationMs": 700,
+              "properties": [
+                {
+                  "name": "triggerId",
+                  "value": 2,
+                  "propertyIndex": 0,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 304,
+                  "sourceByteOffset": 1939,
+                  "rawHex": "0002000000"
+                },
+                {
+                  "name": "attackerId",
+                  "value": 0,
+                  "propertyIndex": 1,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 308,
+                  "sourceByteOffset": 1949,
+                  "rawHex": "0000000000"
+                },
+                {
+                  "name": "bFileterMonter",
+                  "value": true,
+                  "propertyIndex": 18,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 602,
+                  "sourceByteOffset": 1959,
+                  "rawHex": "0001"
+                },
+                {
+                  "name": "bFileterOrgan",
+                  "value": true,
+                  "propertyIndex": 28,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 610,
+                  "sourceByteOffset": 1966,
+                  "rawHex": "0001"
+                },
+                {
+                  "name": "bFilterCallActor",
+                  "value": true,
+                  "propertyIndex": 35,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 616,
+                  "sourceByteOffset": 1973,
+                  "rawHex": "0001"
+                },
+                {
+                  "name": "TriggerActorCount",
+                  "value": 1,
+                  "propertyIndex": 64,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 384,
+                  "sourceByteOffset": 1980,
+                  "rawHex": "0001000000"
+                },
+                {
+                  "name": "CollideMaxCount",
+                  "value": 1,
+                  "propertyIndex": 75,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 412,
+                  "sourceByteOffset": 1990,
+                  "rawHex": "0001000000"
+                },
+                {
+                  "name": "TargetSkillCombine_1",
+                  "value": 142100,
+                  "propertyIndex": 88,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 448,
+                  "sourceByteOffset": 2000,
+                  "rawHex": "00142b0200"
+                },
+                {
+                  "name": "TargetSkillCombine_2",
+                  "value": 142101,
+                  "propertyIndex": 89,
+                  "nativeType": "int32",
+                  "nativeFieldOffset": 452,
+                  "sourceByteOffset": 2010,
+                  "rawHex": "00152b0200"
+                },
+                {
+                  "name": "bApplyIntersects2D",
+                  "value": true,
+                  "propertyIndex": 164,
+                  "nativeType": "bool",
+                  "nativeFieldOffset": 679,
+                  "sourceByteOffset": 2020,
+                  "rawHex": "0001"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "s2PoolTracks": [
+      {
+        "index": 17,
+        "typeHash": "0xe8c0442",
+        "eventClass": "AGE::HitTriggerDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [
+          {
+            "id": 8,
+            "value": true
+          }
+        ],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 2164,
+            "startMs": 0,
+            "durationMs": 3000,
+            "properties": [
+              {
+                "name": "triggerId",
+                "value": 3,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 304,
+                "sourceByteOffset": 2176,
+                "rawHex": "0003000000"
+              },
+              {
+                "name": "attackerId",
+                "value": 0,
+                "propertyIndex": 1,
+                "nativeType": "int32",
+                "nativeFieldOffset": 308,
+                "sourceByteOffset": 2186,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "triggerInterval",
+                "value": 500,
+                "propertyIndex": 4,
+                "nativeType": "int32",
+                "nativeFieldOffset": 320,
+                "sourceByteOffset": 2196,
+                "rawHex": "00f4010000"
+              },
+              {
+                "name": "bFileterOrgan",
+                "value": true,
+                "propertyIndex": 28,
+                "nativeType": "bool",
+                "nativeFieldOffset": 610,
+                "sourceByteOffset": 2206,
+                "rawHex": "0001"
+              },
+              {
+                "name": "TriggerActorCount",
+                "value": 32,
+                "propertyIndex": 64,
+                "nativeType": "int32",
+                "nativeFieldOffset": 384,
+                "sourceByteOffset": 2213,
+                "rawHex": "0020000000"
+              },
+              {
+                "name": "TargetSkillCombine_1",
+                "value": 142200,
+                "propertyIndex": 88,
+                "nativeType": "int32",
+                "nativeFieldOffset": 448,
+                "sourceByteOffset": 2223,
+                "rawHex": "00782b0200"
+              },
+              {
+                "name": "TargetSkillCombine_2",
+                "value": 142290,
+                "propertyIndex": 89,
+                "nativeType": "int32",
+                "nativeFieldOffset": 452,
+                "sourceByteOffset": 2233,
+                "rawHex": "00d22b0200"
+              },
+              {
+                "name": "bApplyIntersects2D",
+                "value": true,
+                "propertyIndex": 164,
+                "nativeType": "bool",
+                "nativeFieldOffset": 679,
+                "sourceByteOffset": 2243,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 18,
+        "typeHash": "0xe8c0442",
+        "eventClass": "AGE::HitTriggerDuration",
+        "enabled": true,
+        "kind": 0,
+        "skinOrAvatarIds": null,
+        "conditions": [
+          {
+            "id": 8,
+            "value": true
+          }
+        ],
+        "flags": 0,
+        "eventFlags9": 0,
+        "eventFlagsAB": 0,
+        "events": [
+          {
+            "index": 0,
+            "sourceByteOffset": 2281,
+            "startMs": 0,
+            "durationMs": 3000,
+            "properties": [
+              {
+                "name": "triggerId",
+                "value": 3,
+                "propertyIndex": 0,
+                "nativeType": "int32",
+                "nativeFieldOffset": 304,
+                "sourceByteOffset": 2293,
+                "rawHex": "0003000000"
+              },
+              {
+                "name": "attackerId",
+                "value": 0,
+                "propertyIndex": 1,
+                "nativeType": "int32",
+                "nativeFieldOffset": 308,
+                "sourceByteOffset": 2303,
+                "rawHex": "0000000000"
+              },
+              {
+                "name": "triggerInterval",
+                "value": 500,
+                "propertyIndex": 4,
+                "nativeType": "int32",
+                "nativeFieldOffset": 320,
+                "sourceByteOffset": 2313,
+                "rawHex": "00f4010000"
+              },
+              {
+                "name": "bFileterMonter",
+                "value": true,
+                "propertyIndex": 18,
+                "nativeType": "bool",
+                "nativeFieldOffset": 602,
+                "sourceByteOffset": 2323,
+                "rawHex": "0001"
+              },
+              {
+                "name": "bFileterOrgan",
+                "value": true,
+                "propertyIndex": 28,
+                "nativeType": "bool",
+                "nativeFieldOffset": 610,
+                "sourceByteOffset": 2330,
+                "rawHex": "0001"
+              },
+              {
+                "name": "TriggerActorCount",
+                "value": 32,
+                "propertyIndex": 64,
+                "nativeType": "int32",
+                "nativeFieldOffset": 384,
+                "sourceByteOffset": 2337,
+                "rawHex": "0020000000"
+              },
+              {
+                "name": "TargetSkillCombine_1",
+                "value": 142101,
+                "propertyIndex": 88,
+                "nativeType": "int32",
+                "nativeFieldOffset": 448,
+                "sourceByteOffset": 2347,
+                "rawHex": "00152b0200"
+              },
+              {
+                "name": "bApplyIntersects2D",
+                "value": true,
+                "propertyIndex": 164,
+                "nativeType": "bool",
+                "nativeFieldOffset": 679,
+                "sourceByteOffset": 2357,
+                "rawHex": "0001"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "selectionJump": {
+    "rva": "0x10faa24",
+    "hex": "001013161d20232b364048",
+    "snapshotSha256": "05e6308fcb6251c35991a5071668da4b7813d94ac4d75bbdbcf6f0e5bf3ec837",
+    "capture": {
+      "pid": 3236,
+      "label": "hou-yi-extra-selection-1028-a",
+      "authority": "One exact initialized selection dispatch table and its source consumer only; no target invocation/write/hook/UI or heap scan.",
+      "tables": {
+        "selection-mode-jump": {
+          "rva": "0x10faa24",
+          "hex": "001013161d20232b364048"
+        }
+      },
+      "stableUsedBytes": true,
+      "changedRanges": [],
+      "host": {
+        "root": "0x6ee72ab000",
+        "actor": "0x6ee8d00438",
+        "generation": 14,
+        "cfgId": 169
+      },
+      "mapsSha256": "5a9eb4b74b6505ef247928281fcd35b6f00b3b029dcd6bcaaf56e3918956becd",
+      "captures": [
+        {
+          "name": "source-0x3c51e94",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:44.124334+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72feb17e94",
+            "length": 124,
+            "sha256": "aaf922fe6cea2bbd90cb79adc7da047a9a51d7ea2374481fc6ecd07235e92ad1",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/000-source-0x3c51e94.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "source-0x25cae60",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:44.613474+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72fd490e60",
+            "length": 108,
+            "sha256": "e7042c451e592334ddc5876146863661ac1857f9fb6e3904ad7fbf2e3367fc68",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/001-source-0x25cae60.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "source-0x3f3dd64",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:45.142209+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72fee03d64",
+            "length": 180,
+            "sha256": "f53b3430507ade709ba6a1ee5899c352b1da1a7fb78dd59f89abe55843ace2a3",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/002-source-0x3f3dd64.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "root-cell",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:45.723680+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72ffac6f50",
+            "length": 8,
+            "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/003-root-cell.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "root-context",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:46.820823+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee72ab2c8",
+            "length": 8,
+            "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/004-root-context.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "host-node",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:47.528380+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee72e26fc",
+            "length": 8,
+            "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/005-host-node.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "host-handle",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:48.225545+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee8eaaac8",
+            "length": 16,
+            "sha256": "7c2aa8ef363e0fce005395cccd0dcb9ec96bfe001fb8f8d2b35456fa333db538",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/006-host-handle.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "actor-generation",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:48.531071+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee8d00444",
+            "length": 4,
+            "sha256": "01b4f6bd5d6a06a7b74a8565ceb4f845afe0ae96a0ac05cf5e86066bf7b538ec",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/007-actor-generation.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "actor-cfg-type",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:49.144648+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee8d00488",
+            "length": 12,
+            "sha256": "814cba8cb3ce15c4f7d965b98fff29f0a76eb6e05c79bcb37e9a4141b238754b",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/008-actor-cfg-type.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "selection-mode-jump",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:49.518393+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72fbfc0a24",
+            "length": 11,
+            "sha256": "fd211d32df93594ff79d847e422b5a1b2614c9d2e91b53bdf9770fc5c043bbd5",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/009-selection-mode-jump.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "selection-source-0x37a0330",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:50.099869+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72fe666330",
+            "length": 388,
+            "sha256": "d5bdeff753e92b7e39e695c76cbaa30912ee5d6e272688d12a7e792864d20435",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/010-selection-source-0x37a0330.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-source-0x3c51e94",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:51.350198+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72feb17e94",
+            "length": 124,
+            "sha256": "aaf922fe6cea2bbd90cb79adc7da047a9a51d7ea2374481fc6ecd07235e92ad1",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/011-end-source-0x3c51e94.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-source-0x25cae60",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:51.772861+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72fd490e60",
+            "length": 108,
+            "sha256": "e7042c451e592334ddc5876146863661ac1857f9fb6e3904ad7fbf2e3367fc68",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/012-end-source-0x25cae60.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-source-0x3f3dd64",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:52.196259+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72fee03d64",
+            "length": 180,
+            "sha256": "f53b3430507ade709ba6a1ee5899c352b1da1a7fb78dd59f89abe55843ace2a3",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/013-end-source-0x3f3dd64.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-root-cell",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:52.597936+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72ffac6f50",
+            "length": 8,
+            "sha256": "4cad658a06d97171bf53414ca15634b468cca907f6ab052795ef2ca9f1422b08",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/014-end-root-cell.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-root-context",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:52.896209+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee72ab2c8",
+            "length": 8,
+            "sha256": "048ff026ae65dda5cbc69403310c3440f6d727ee0b5aa97f100fdd8a1fe2a587",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/015-end-root-context.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-host-node",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:53.265293+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee72e26fc",
+            "length": 8,
+            "sha256": "a54f8cf70d43fc01138282040e51a220149e1f4fc0c0490fcbee7829a8bfbe7e",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/016-end-host-node.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-host-handle",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:53.635293+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee8eaaac8",
+            "length": 16,
+            "sha256": "7c2aa8ef363e0fce005395cccd0dcb9ec96bfe001fb8f8d2b35456fa333db538",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/017-end-host-handle.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-actor-generation",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:53.948618+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee8d00444",
+            "length": 4,
+            "sha256": "01b4f6bd5d6a06a7b74a8565ceb4f845afe0ae96a0ac05cf5e86066bf7b538ec",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/018-end-actor-generation.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-actor-cfg-type",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:54.249830+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x6ee8d00488",
+            "length": 12,
+            "sha256": "814cba8cb3ce15c4f7d965b98fff29f0a76eb6e05c79bcb37e9a4141b238754b",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/019-end-actor-cfg-type.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-selection-mode-jump",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:54.755042+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72fbfc0a24",
+            "length": 11,
+            "sha256": "fd211d32df93594ff79d847e422b5a1b2614c9d2e91b53bdf9770fc5c043bbd5",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/020-end-selection-mode-jump.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        },
+        {
+          "name": "end-selection-source-0x37a0330",
+          "receipt": {
+            "authority": "passive observation of selected running Android process",
+            "timeUtc": "2026-10-29T02:06:55.125983+00:00",
+            "serial": "emulator-5554",
+            "package": "com.levelinfinite.sgameGlobal.midaspay",
+            "pid": 3236,
+            "address": "0x72fe666330",
+            "length": 388,
+            "sha256": "d5bdeff753e92b7e39e695c76cbaa30912ee5d6e272688d12a7e792864d20435",
+            "method": "existing su0 procfs read; no ptrace or target invocation",
+            "output": "/Users/teodev/Developer/hok-reference/recovered/current-tutorial/hou-yi-extra-selection-1028-a/021-end-selection-source-0x37a0330.bin",
+            "limits": [
+              "Addresses and pointer values are specific to this process lifetime.",
+              "Bytes may change while reading; no freeze or atomic snapshot claimed."
+            ]
+          }
+        }
+      ],
+      "limits": [
+        "Sequential passive end equality is not atomic and cannot exclude ABA.",
+        "Initialized selection switch bytes only; current S1 execution is not inferred."
+      ]
+    },
+    "collector": {
+      "path": "tools/extraction/capture_native_hou_yi_extra_selection.py",
+      "sha256": "c23f6e422b803eb1c889f19ea6661afde378d8202373a9246970f64765137d6b"
+    }
+  },
+  "code": [
+    {
+      "label": "Complete mode dispatcher",
+      "rva": "0x37a0330",
+      "length": 388,
+      "bytesHex": "fe0f1ef8f44f01a9f30302aa620040b9681e40b95f00086baa0100543f28007128070054c9cafed0e803012a299128918a0000102b6968384a090b8b40011fd6089d00f008d140f92b000014089d00f0621e40b9e00313aae10304aaf40303aa08f940f900013fd6880240b9691e40b90801096bf3179f1a880200b923000014089d00f008d540f91b000014089d00f008e140f918000014089d00f0e10313aae30304aae4031f2a08e540f900013fd615000014089d00f008f540f90e000014089d00f008dd40f90b000014089d00f0e10313aae30304aa240080523300805208e540f900013fd608000014089d00f008e940f9e00313aae103022ae20304aa00013fd633008052e003132af44f41a9fe0742f8c0035fd6089d00f0e9834039e10313aae30304aa0aed40f9a800001225010012e403082a40013fd6f2ffff17089d00f0e10313aae30304aae403062ae5031f2a08f140f900013fd6eaffff17089d00f0e10313aae30304aae403072a250080523300805208f140f900013fd6e2ffff17",
+      "sha256": "d5bdeff753e92b7e39e695c76cbaa30912ee5d6e272688d12a7e792864d20435",
+      "instructions": [
+        "37a0330: str x30, [sp, #-0x20]!",
+        "37a0334: stp x20, x19, [sp, #0x10]",
+        "37a0338: mov x19, x2",
+        "37a033c: ldr w2, [x3]",
+        "37a0340: ldr w8, [x19, #0x1c]",
+        "37a0344: cmp w2, w8",
+        "37a0348: b.ge #0x37a037c",
+        "37a034c: cmp w1, #0xa",
+        "37a0350: b.hi #0x37a0434",
+        "37a0354: adrp x9, #0x10fa000",
+        "37a0358: mov w8, w1",
+        "37a035c: add x9, x9, #0xa24",
+        "37a0360: adr x10, #0x37a0370",
+        "37a0364: ldrb w11, [x9, x8]",
+        "37a0368: add x10, x10, x11, lsl #2",
+        "37a036c: br x10",
+        "37a0370: adrp x8, #0x4b43000",
+        "37a0374: ldr x8, [x8, #0x1a0]",
+        "37a0378: b #0x37a0424",
+        "37a037c: adrp x8, #0x4b43000",
+        "37a0380: ldr w2, [x19, #0x1c]",
+        "37a0384: mov x0, x19",
+        "37a0388: mov x1, x4",
+        "37a038c: mov x20, x3",
+        "37a0390: ldr x8, [x8, #0x1f0]",
+        "37a0394: blr x8",
+        "37a0398: ldr w8, [x20]",
+        "37a039c: ldr w9, [x19, #0x1c]",
+        "37a03a0: subs w8, w8, w9",
+        "37a03a4: cset w19, eq",
+        "37a03a8: str w8, [x20]",
+        "37a03ac: b #0x37a0438",
+        "37a03b0: adrp x8, #0x4b43000",
+        "37a03b4: ldr x8, [x8, #0x1a8]",
+        "37a03b8: b #0x37a0424",
+        "37a03bc: adrp x8, #0x4b43000",
+        "37a03c0: ldr x8, [x8, #0x1c0]",
+        "37a03c4: b #0x37a0424",
+        "37a03c8: adrp x8, #0x4b43000",
+        "37a03cc: mov x1, x19",
+        "37a03d0: mov x3, x4",
+        "37a03d4: mov w4, wzr",
+        "37a03d8: ldr x8, [x8, #0x1c8]",
+        "37a03dc: blr x8",
+        "37a03e0: b #0x37a0434",
+        "37a03e4: adrp x8, #0x4b43000",
+        "37a03e8: ldr x8, [x8, #0x1e8]",
+        "37a03ec: b #0x37a0424",
+        "37a03f0: adrp x8, #0x4b43000",
+        "37a03f4: ldr x8, [x8, #0x1b8]",
+        "37a03f8: b #0x37a0424",
+        "37a03fc: adrp x8, #0x4b43000",
+        "37a0400: mov x1, x19",
+        "37a0404: mov x3, x4",
+        "37a0408: mov w4, #1",
+        "37a040c: mov w19, #1",
+        "37a0410: ldr x8, [x8, #0x1c8]",
+        "37a0414: blr x8",
+        "37a0418: b #0x37a0438",
+        "37a041c: adrp x8, #0x4b43000",
+        "37a0420: ldr x8, [x8, #0x1d0]",
+        "37a0424: mov x0, x19",
+        "37a0428: mov w1, w2",
+        "37a042c: mov x2, x4",
+        "37a0430: blr x8",
+        "37a0434: mov w19, #1",
+        "37a0438: mov w0, w19",
+        "37a043c: ldp x20, x19, [sp, #0x10]",
+        "37a0440: ldr x30, [sp], #0x20",
+        "37a0444: ret ",
+        "37a0448: adrp x8, #0x4b43000",
+        "37a044c: ldrb w9, [sp, #0x20]",
+        "37a0450: mov x1, x19",
+        "37a0454: mov x3, x4",
+        "37a0458: ldr x10, [x8, #0x1d8]",
+        "37a045c: and w8, w5, #1",
+        "37a0460: and w5, w9, #1",
+        "37a0464: mov w4, w8",
+        "37a0468: blr x10",
+        "37a046c: b #0x37a0434",
+        "37a0470: adrp x8, #0x4b43000",
+        "37a0474: mov x1, x19",
+        "37a0478: mov x3, x4",
+        "37a047c: mov w4, w6",
+        "37a0480: mov w5, wzr",
+        "37a0484: ldr x8, [x8, #0x1e0]",
+        "37a0488: blr x8",
+        "37a048c: b #0x37a0434",
+        "37a0490: adrp x8, #0x4b43000",
+        "37a0494: mov x1, x19",
+        "37a0498: mov x3, x4",
+        "37a049c: mov w4, w7",
+        "37a04a0: mov w5, #1",
+        "37a04a4: mov w19, #1",
+        "37a04a8: ldr x8, [x8, #0x1e0]",
+        "37a04ac: blr x8",
+        "37a04b0: b #0x37a0438"
+      ]
+    },
+    {
+      "label": "Complete mode0 random/cyclic selection",
+      "rva": "0x37a080c",
+      "length": 140,
+      "bytesHex": "fe0f1cf8f85f01a9f65702a9f44f03a9e8a20090f50300aa001c40b9f30302aaf403012a081942f900013fd69f0600714b020054f603002a17038052589900f0a80240f9c93e4092e00313aa2121179b085b45f900013fd6a81e40b9c9060011293d001294060071083d00122a09c81a56a5081b61feff54f44f43a9f65742a9f85f41a9fe0744f8c0035fd6",
+      "sha256": "67f5e3123c480474fc9abf23c096fdba3f61577b4980c65d13c7dfc8461229b4",
+      "instructions": [
+        "37a080c: str x30, [sp, #-0x40]!",
+        "37a0810: stp x24, x23, [sp, #0x10]",
+        "37a0814: stp x22, x21, [sp, #0x20]",
+        "37a0818: stp x20, x19, [sp, #0x30]",
+        "37a081c: adrp x8, #0x4bfc000",
+        "37a0820: mov x21, x0",
+        "37a0824: ldr w0, [x0, #0x1c]",
+        "37a0828: mov x19, x2",
+        "37a082c: mov w20, w1",
+        "37a0830: ldr x8, [x8, #0x430]",
+        "37a0834: blr x8",
+        "37a0838: cmp w20, #1",
+        "37a083c: b.lt #0x37a0884",
+        "37a0840: mov w22, w0",
+        "37a0844: mov w23, #0x18",
+        "37a0848: adrp x24, #0x4acb000",
+        "37a084c: ldr x8, [x21]",
+        "37a0850: and x9, x22, #0xffff",
+        "37a0854: mov x0, x19",
+        "37a0858: madd x1, x9, x23, x8",
+        "37a085c: ldr x8, [x24, #0xab0]",
+        "37a0860: blr x8",
+        "37a0864: ldr w8, [x21, #0x1c]",
+        "37a0868: add w9, w22, #1",
+        "37a086c: and w9, w9, #0xffff",
+        "37a0870: subs w20, w20, #1",
+        "37a0874: and w8, w8, #0xffff",
+        "37a0878: udiv w10, w9, w8",
+        "37a087c: msub w22, w10, w8, w9",
+        "37a0880: b.ne #0x37a084c",
+        "37a0884: ldp x20, x19, [sp, #0x30]",
+        "37a0888: ldp x22, x21, [sp, #0x20]",
+        "37a088c: ldp x24, x23, [sp, #0x10]",
+        "37a0890: ldr x30, [sp], #0x40",
+        "37a0894: ret "
+      ]
+    },
+    {
+      "label": "Complete selected all-copy path",
+      "rva": "0x37a0fb4",
+      "length": 92,
+      "bytesHex": "fe5fbda9f65701a9f44f02a95f040071eb01005408038052f30301aaf40300aaf5031faa567ca89b579900f0880240f9e00313aa0101158be85a45f900013fd6b5620091df0215eb21ffff54f44f42a9f65741a9fe5fc3a8c0035fd6",
+      "sha256": "a005f252803ddd03bfe6b081b8751f5d11ae72ca97443441d578c3b17258ae6d",
+      "instructions": [
+        "37a0fb4: stp x30, x23, [sp, #-0x30]!",
+        "37a0fb8: stp x22, x21, [sp, #0x10]",
+        "37a0fbc: stp x20, x19, [sp, #0x20]",
+        "37a0fc0: cmp w2, #1",
+        "37a0fc4: b.lt #0x37a1000",
+        "37a0fc8: mov w8, #0x18",
+        "37a0fcc: mov x19, x1",
+        "37a0fd0: mov x20, x0",
+        "37a0fd4: mov x21, xzr",
+        "37a0fd8: umull x22, w2, w8",
+        "37a0fdc: adrp x23, #0x4acb000",
+        "37a0fe0: ldr x8, [x20]",
+        "37a0fe4: mov x0, x19",
+        "37a0fe8: add x1, x8, x21",
+        "37a0fec: ldr x8, [x23, #0xab0]",
+        "37a0ff0: blr x8",
+        "37a0ff4: add x21, x21, #0x18",
+        "37a0ff8: cmp x22, x21",
+        "37a0ffc: b.ne #0x37a0fe0",
+        "37a1000: ldp x20, x19, [sp, #0x20]",
+        "37a1004: ldp x22, x21, [sp, #0x10]",
+        "37a1008: ldp x30, x23, [sp], #0x30",
+        "37a100c: ret "
+      ]
+    },
+    {
+      "label": "Source omitted SelectMode initializer",
+      "rva": "0x3512bf0",
+      "length": 40,
+      "bytesHex": "691206914001803d614a803d0175c23dcad8feb0080080123f1100b962060bade1e7076f2001803d",
+      "sha256": "3ffe9f209a0636d2360153d3c970a12415c7db35d62cea5afda7287aecba61d1",
+      "instructions": [
+        "3512bf0: add x9, x19, #0x184",
+        "3512bf4: str q0, [x10]",
+        "3512bf8: str q1, [x19, #0x120]",
+        "3512bfc: ldr q1, [x8, #0x9d0]",
+        "3512c00: adrp x10, #0x102b000",
+        "3512c04: mov w8, #-1",
+        "3512c08: str wzr, [x9, #0x10]",
+        "3512c0c: stp q2, q1, [x19, #0x160]",
+        "3512c10: movi v1.2d, #0xffffffffffffffff",
+        "3512c14: str q0, [x9]"
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "candidateCount": 0,
+      "preparedRandomStart": 0,
+      "selectedIndices": [],
+      "randomRangeCalls": [],
+      "budget": 1
+    },
+    {
+      "candidateCount": 1,
+      "preparedRandomStart": 0,
+      "selectedIndices": [
+        0
+      ],
+      "randomRangeCalls": [],
+      "budget": 1
+    },
+    {
+      "candidateCount": 2,
+      "preparedRandomStart": 0,
+      "selectedIndices": [
+        0
+      ],
+      "randomRangeCalls": [
+        2
+      ],
+      "budget": 1
+    },
+    {
+      "candidateCount": 31,
+      "preparedRandomStart": 30,
+      "selectedIndices": [
+        30
+      ],
+      "randomRangeCalls": [
+        31
+      ],
+      "budget": 1
+    },
+    {
+      "candidateCount": 32,
+      "preparedRandomStart": 31,
+      "selectedIndices": [
+        31
+      ],
+      "randomRangeCalls": [
+        32
+      ],
+      "budget": 1
+    },
+    {
+      "candidateCount": 33,
+      "preparedRandomStart": 0,
+      "selectedIndices": [
+        0
+      ],
+      "randomRangeCalls": [
+        33
+      ],
+      "budget": 1
+    },
+    {
+      "candidateCount": 33,
+      "preparedRandomStart": 32,
+      "selectedIndices": [
+        32
+      ],
+      "randomRangeCalls": [
+        33
+      ],
+      "budget": 1
+    },
+    {
+      "candidateCount": 65,
+      "preparedRandomStart": 0,
+      "selectedIndices": [
+        0
+      ],
+      "randomRangeCalls": [
+        65
+      ],
+      "budget": 1
+    },
+    {
+      "candidateCount": 65,
+      "preparedRandomStart": 64,
+      "selectedIndices": [
+        64
+      ],
+      "randomRangeCalls": [
+        65
+      ],
+      "budget": 1
+    },
+    {
+      "candidateCount": 65535,
+      "preparedRandomStart": 65534,
+      "selectedIndices": [
+        65534
+      ],
+      "randomRangeCalls": [
+        65535
+      ],
+      "budget": 1
+    },
+    {
+      "candidateCount": 0,
+      "preparedRandomStart": 0,
+      "selectedIndices": [],
+      "randomRangeCalls": [],
+      "budget": 32
+    },
+    {
+      "candidateCount": 1,
+      "preparedRandomStart": 0,
+      "selectedIndices": [
+        0
+      ],
+      "randomRangeCalls": [],
+      "budget": 32
+    },
+    {
+      "candidateCount": 2,
+      "preparedRandomStart": 0,
+      "selectedIndices": [
+        0,
+        1
+      ],
+      "randomRangeCalls": [],
+      "budget": 32
+    },
+    {
+      "candidateCount": 31,
+      "preparedRandomStart": 30,
+      "selectedIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "randomRangeCalls": [],
+      "budget": 32
+    },
+    {
+      "candidateCount": 32,
+      "preparedRandomStart": 31,
+      "selectedIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "randomRangeCalls": [],
+      "budget": 32
+    },
+    {
+      "candidateCount": 33,
+      "preparedRandomStart": 0,
+      "selectedIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "randomRangeCalls": [
+        33
+      ],
+      "budget": 32
+    },
+    {
+      "candidateCount": 33,
+      "preparedRandomStart": 32,
+      "selectedIndices": [
+        32,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "randomRangeCalls": [
+        33
+      ],
+      "budget": 32
+    },
+    {
+      "candidateCount": 65,
+      "preparedRandomStart": 0,
+      "selectedIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "randomRangeCalls": [
+        65
+      ],
+      "budget": 32
+    },
+    {
+      "candidateCount": 65,
+      "preparedRandomStart": 64,
+      "selectedIndices": [
+        64,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "randomRangeCalls": [
+        65
+      ],
+      "budget": 32
+    },
+    {
+      "candidateCount": 65535,
+      "preparedRandomStart": 65534,
+      "selectedIndices": [
+        65534,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "randomRangeCalls": [
+        65535
+      ],
+      "budget": 32
+    }
+  ],
+  "findings": [
+    "Omitted SelectMode is constructor0. Positive budgets1/32 use the same source mode0 dispatcher when candidate count exceeds budget.",
+    "If count<=budget, all-copy preserves supplied input order and does not request RNG. Otherwise RNG receives full candidate count; the selected ordinary uint16 domain appends budget consecutive indices from the supplied starting index, wrapping.",
+    "Selection budget bounds selected records, not accepted HP hits. Per-target repeat/count gates and effect failure do not authorize automatic replacement candidates."
+  ],
+  "contract": {
+    "engine": "Host Unicorn original ARM64; no native process or target calls",
+    "actual": "Complete37a0330 dispatcher,37a080c mode0 and37a0fb4 all-copy bodies",
+    "prepared": "Initialized guarded jump bytes from immutable prior proof; supplied vector/count/positive budget; RNG range result and append-recording endpoints; ordinary count<=65535 and budget1/32."
+  },
+  "limits": [
+    "Candidate enumeration, geometry/filter placement and source vector identity are not recovered by selector fixtures.",
+    "Native RNG state/algorithm is not reconstructed. Browser RNG must remain a named policy, never an observed native sample.",
+    "Whole component worker, target filters, accepted dispatch and manager/child scheduling remain separate source contracts.",
+    "S1 source associates secondary142101 with one accepted component, not an independent auxiliary query. S2 tracks17/18 retain separate clocks/histories."
+  ]
+}

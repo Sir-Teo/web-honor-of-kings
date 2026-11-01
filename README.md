@@ -32,6 +32,8 @@ Tests use compressed, hash-verified original inputs in `test-fixtures/native-ref
 
 ## Current implementation
 
+Angela S1/S2 now request the shared deferred142101 auxiliary children. S2 uses independent query tracks and source mode0 candidate selection with an explicit browser range policy; R’s ordinary lane-unit auxiliary filtering is corrected. [Cross-skill integration](docs/native-angela-auxiliary-gameplay.md) records2,747 passing tests, both builds, actual cast checks and a controlled65-target query. Native RNG/vector construction, full dispatch/receiver scheduling and presentation remain qualified.
+
 Angela’s passive movement now uses its own142901 layers, capped replacement, full-frame immediate birth and strict-past3000ms Action expiry. Its saved percentage contribution combines with equipment and source slows before speed calculation. [Movement integration](docs/native-angela-movement-gameplay.md) records2,732 passing tests, both builds and rendered checks, including actual S1 production and walking. Native context/scheduling, full Property15 and effect/audio parity remain qualified.
 
 Angela R now uses separate integer root-time beam query tracks and raw actor-ID histories. Its auxiliary142101 children enter on a later Action pass, add independent14201 marks without damage, and retain a separate Actor expiry clock. [Beam integration](docs/native-angela-beam-gameplay.md) records the selected phase/owner-loss policies and remaining native scheduling, movement and presentation gaps.

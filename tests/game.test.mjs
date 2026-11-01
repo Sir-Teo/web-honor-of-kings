@@ -754,10 +754,10 @@ test('boots flat movement precedes raw equipment percentage in actual native wal
 test('selected Angela pool uses configured Sphere2200 tangency and a world-radius marker',()=>{
  for(const [offset,expected]of [[2600,true],[2601,false]]){
   const game=isolate('angela');game.player.skillRanks[1]=1;
-  game.cinderPool({pos:{...game.player.pos},source:game.player.id,team:'blue',damage:100,damageType:1,color:'#f00'});
+  game.cinderPool({pos:{...game.player.pos},source:game.player.id,team:'blue',damage:100,damageType:1,color:'#f00'},undefined,{x:1000,y:0,z:0});
   const area=game.areas[0],center=game.movementRawPosition(area.pos);
-  const target=enemy(game,sourceToSimulation({x:(center.x+offset)/1000,z:center.z/1000}),{heroId:'arthur',hp:10000,maxHp:10000,magicArmor:0,radius:9999});
-  game.updateAreas(0,0);
+  const target=enemy(game,sourceToSimulation({x:(center.x+offset+1)/1000,z:center.z/1000}),{heroId:'arthur',hp:10000,maxHp:10000,magicArmor:0,radius:9999});
+  game.updateAreas(0,0);assert.equal(target.hp,10000,'fresh zero-time Duration waits');game.updateAreas(.001,1);
   assert.equal(target.hp<10000,expected,'source-configured target sphere replaces generic simulation radius');
   assert.equal(area.nativePool.radiusWorld,2.2);
  }
@@ -774,7 +774,7 @@ test('selected pool accepted-dispatch repeat guard rejects same-clock backlog an
  const game=isolate('angela');game.player.skillRanks[1]=1;
  const target=enemy(game,{...game.player.pos},{heroId:'arthur',hp:10000,maxHp:10000,magicArmor:0});
  game.cinderPool({pos:{...game.player.pos},source:game.player.id,team:'blue',damage:100,damageType:1,color:'#f00'});
- game.updateAreas(0,0);game.updateAreas(2,2000);const after=target.hp;
+ game.updateAreas(.001,1);game.updateAreas(2,2000);const after=target.hp;
  game.updateAreas(0,0);assert.equal(target.hp,after,'query backlog does not bypass per-target repeat rejection');
  game.updateAreas(.03,30);assert.equal(target.hp,after,'exact30ms rejects');
  game.updateAreas(.001,1);assert.ok(target.hp<after,'strictly greater than30ms admits remaining query backlog');

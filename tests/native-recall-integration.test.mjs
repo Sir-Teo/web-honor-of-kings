@@ -1,3 +1,4 @@
+import {ANGELA_AUXILIARY_STAGE} from './helpers/angela-auxiliary-stage.mjs';
 import {ANGELA_MOVEMENT_STAGE} from './helpers/angela-movement-stage.mjs';
 import {ANGELA_BEAM_STAGE} from './helpers/angela-beam-stage.mjs';
 import {ANGELA_SELF_EFFECT_STAGE} from './helpers/angela-self-effect-stage.mjs';
@@ -23,14 +24,14 @@ const angelaSelfEffectIntegration=JSON.parse(await readFile(ANGELA_SELF_EFFECT_S
 test('Recall authenticates source proofs, exact Game/main predecessors and historical snapshots',async()=>{
  assert.equal(sha(bytes),stage.proofSha256);
  for(const r of [...p.dependencies,...p.implementation,p.generator,...p.historicalSourceSnapshots]){
-  if(r.path==='src/game.ts')await assertImplementationSupersessions({proofPath:stage.proofPath,proofSha256:stage.proofSha256,collection:'implementation',row:r,stages:[FLASH_STAGE,SKILL_CDR_STAGE,HERO_COOLDOWN_STAGE,ANGELA_R_STAGE,ANGELA_SELF_EFFECT_STAGE,ANGELA_BEAM_STAGE,ANGELA_MOVEMENT_STAGE]});
+  if(r.path==='src/game.ts')await assertImplementationSupersessions({proofPath:stage.proofPath,proofSha256:stage.proofSha256,collection:'implementation',row:r,stages:[FLASH_STAGE,SKILL_CDR_STAGE,HERO_COOLDOWN_STAGE,ANGELA_R_STAGE,ANGELA_SELF_EFFECT_STAGE,ANGELA_BEAM_STAGE,ANGELA_MOVEMENT_STAGE,ANGELA_AUXILIARY_STAGE]});
   else assert.equal(sha(await readFile(r.path)),r.sha256,r.path);
  }
  assert.deepEqual(p.supersessions.map(c=>c.path),['src/game.ts','src/main.ts']);
  for(const c of p.supersessions){
   const h=c.historical[0],old=JSON.parse(await readFile(h.proofPath)),row=old[h.collection].find(r=>r.path===c.path);
   const isGame=c.path==='src/game.ts';
-  assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:isGame?[stage,FLASH_STAGE,SKILL_CDR_STAGE,HERO_COOLDOWN_STAGE,ANGELA_R_STAGE,ANGELA_SELF_EFFECT_STAGE,ANGELA_BEAM_STAGE,ANGELA_MOVEMENT_STAGE]:[stage]}),isGame?JSON.parse(await readFile(ANGELA_MOVEMENT_STAGE.proofPath)).implementation.find(r=>r.role==='game'):c.current);
+  assert.deepEqual(await assertImplementationSupersessions({...h,row,stages:isGame?[stage,FLASH_STAGE,SKILL_CDR_STAGE,HERO_COOLDOWN_STAGE,ANGELA_R_STAGE,ANGELA_SELF_EFFECT_STAGE,ANGELA_BEAM_STAGE,ANGELA_MOVEMENT_STAGE,ANGELA_AUXILIARY_STAGE]:[stage]}),isGame?JSON.parse(await readFile(ANGELA_AUXILIARY_STAGE.proofPath)).implementation.find(r=>r.role==='game'):c.current);
   const snapshot=p.historicalSourceSnapshots.find(s=>s.role===row.role);assert.equal(sha(gunzipSync(await readFile(snapshot.path))),row.sha256);
  }
  assert.equal(sha(await readFile('tests/helpers/integration-chain.mjs')),'561bb028481fdbfd788cd4d0d7eda3319539194a92361e4c61e720b4daa271f1');
