@@ -29,6 +29,7 @@ function configureControls(){
   document.querySelector<HTMLElement>('#spin-target-control')!.hidden=!session.spin&&!session.basic;
   document.querySelector<HTMLElement>('#basic-controls')!.hidden=!session.basic;
   document.querySelector<HTMLElement>('#spell-controls')!.hidden=!session.spells;
+  document.querySelector<HTMLElement>('#siege-controls')!.hidden=!session.siege;
   if(session.prepared){
     const caster=session.prepared.casterHero==='angela'?'Angela':'Hou Yi';
     document.querySelector('#combat-description')!.textContent=`Controlled scene: stationary ${caster} casts S2 at Arthur through the real skill and area path. AI, waves and regeneration are disabled; the target's movement baseline is 3600. Remove the area to isolate slow expiry.`;
@@ -41,7 +42,7 @@ function reset(){
   configureControls();
 }
 function show(message = '',difference:ReplayDifference|null=null) {
-  const {game,prepared,fountain,spin,basic,spells,totalCpuMs}=session;
+  const {game,prepared,fountain,spin,basic,spells,siege,totalCpuMs}=session;
   const diagnostics=game.renderState(),scene=diagnostics,state=game.snapshot();
   const data={...session.report(message,diagnostics,state),replayDifference:difference},slow=data.slow;
   const mismatch=document.querySelector<HTMLElement>('#replay-difference')!;
@@ -67,15 +68,22 @@ function show(message = '',difference:ReplayDifference|null=null) {
   if(spells){const s=data.spells!;
     document.querySelector('#spell-status')!.textContent=`Recall ${s.recall.active?s.recall.actionMs+' / '+s.recall.channelMs+' ms':'inactive'} · ${s.recall.returned} returns · ${s.recall.cancelled} cancellations · Recovery effect ${s.recovery.effectMs===null?'inactive':s.recovery.effectMs+' ms'} · cooldown ${s.recovery.cooldownMs} ms · ${s.recovery.healthRequests} HP packets · HP ${s.health}/${s.maximumHealth} · mana ${s.mana}/${s.maximumMana} · shield ${s.shield}${s.movePending?' · movement queued':''}`;
   }
+  if(siege){const s=data.siege!,d=s.latestDamage;
+    document.querySelector('#siege-status')!.textContent=`${s.targetKind==='base'?'Crystal':'Tower'} HP ${s.targetHealth}/${s.targetMaximumHealth} · ${s.logicalTimeMs} ms · counted minions ${s.controller?.counter??'retired'} · ${s.scans} scans · basic block ${s.basicProtection?.block15c??0}, reduction ${s.basicProtection?.reduction18c??0}/10000 · ${s.damageRequests} damage requests${d?' · last packet '+d.before+' → '+d.after+' (block '+d.block+', reduction '+d.reduction+'/10000, slot '+d.originatingSlot+')':''}${s.attackPending?' · attack queued':''}`;
+    document.querySelector('#siege-auto-attack')!.textContent=s.autoAttack?'Release attack input':'Hold attack input';
+  }
   ctx.clearRect(0, 0, map.width, map.height);ctx.textAlign='left';
-  const controlled = prepared || fountain || spin || basic || spells;
+  const controlled = prepared || fountain || spin || basic || spells || siege;
   const mapPoint = (pos: {x: number; y: number}) => controlled
-    ? {x: map.width / 2 + (pos.x - scene.player.pos.x) / 480 * map.width, y: map.height / 2 + (pos.y - scene.player.pos.y) / 480 * map.width}
+    ? {x: map.width / 2 + (pos.x - (siege?.region.center??scene.player.pos).x) / 480 * map.width, y: map.height / 2 + (pos.y - (siege?.region.center??scene.player.pos).y) / 480 * map.width}
     : {x: pos.x / scene.world.width * map.width, y: pos.y / scene.world.height * map.height};
   if (fountain) {
     const {center, radiusX, radiusY} = fountain.region, point = mapPoint(center), scale = map.width / 480;
     ctx.beginPath(); ctx.ellipse(point.x, point.y, radiusX * scale, radiusY * scale, 0, 0, Math.PI * 2);
     ctx.fillStyle = '#20675055'; ctx.fill(); ctx.strokeStyle = '#8edabb'; ctx.stroke();
+  }
+  if(siege){const {center,radiusX,radiusY}=siege.region,point=mapPoint(center),scale=map.width/480;
+    ctx.beginPath();ctx.ellipse(point.x,point.y,radiusX*scale,radiusY*map.height/480,0,0,Math.PI*2);ctx.strokeStyle='#e6ba57';ctx.stroke();
   }
   if(spin)for(const area of scene.areas)if(area.nativeSpin){const point=mapPoint(area.pos),scale=map.width/480;
     ctx.beginPath();ctx.ellipse(point.x,point.y,spin.ringRadius.x*scale,spin.ringRadius.y*scale,0,0,Math.PI*2);ctx.strokeStyle='#e6ba57';ctx.stroke();}
@@ -85,6 +93,7 @@ function show(message = '',difference:ReplayDifference|null=null) {
     const {x, y} = mapPoint(unit.pos);
     ctx.beginPath(); ctx.arc(x, y, unit.player ? 5 : unit.kind === 'hero' ? 4 : 2.5, 0, Math.PI * 2); ctx.fill();
     if (prepared) { ctx.font = '14px system-ui'; ctx.fillText(unit.player ? 'Arthur target' : prepared.casterHero === 'angela' ? 'Angela caster' : 'Hou Yi caster', x + 10, y - 10); }
+    if(siege){ctx.font='14px system-ui';ctx.fillText(unit.player?'Player':unit.kind==='minion'?'Lane minion':unit.kind==='base'?'Crystal':'Tower',x+10,y-10);}
     if (fountain) {ctx.font = '14px system-ui'; ctx.fillText('Player', x + 10, y - 10);}
     if (spells) {ctx.font='14px system-ui';ctx.fillText(unit.player?'Player':unit.team==='blue'?'Ally':unit.kind==='monster'?'Jungle source':'Hero source',x+10,y-10);}
     if(spin||basic){ctx.font='24px system-ui';ctx.textAlign=unit.player?'right':'left';ctx.fillText(unit.player?'Arthur':basic&&unit.heroId==='arthur'?'Ally':'Target',x+(unit.player?-16:16),y+(unit.player?-18:28));}
@@ -127,6 +136,10 @@ spinTarget.addEventListener('change',()=>action(()=>{reset();show();}));
 hero.addEventListener('change', () => action(() => { worldHero = hero.value as HeroId; reset(); show(); }));
 for(const id of ['cast-s2','remove-pool','enter-fountain','leave-fountain','drain-resources','cast-spin','move-spin-caster','attack-once','ally-attack','cast-charge','recall','recover','recall-move','recall-hero-hit','recall-monster-hit','recall-ally-hit'] as const)
   document.querySelector('#'+id)!.addEventListener('click',()=>action(()=>show(timeline.command(id))));
+for(const kind of ['siege-attack','siege-auto-attack','siege-minion-enter','siege-minion-leave','siege-minion-die'] as const)
+  document.querySelector('#'+kind)!.addEventListener('click',()=>action(()=>show(timeline.command(kind))));
+document.querySelector('#siege-before-deadline')!.addEventListener('click',()=>advanceTo(3636));
+document.querySelector('#siege-after-deadline')!.addEventListener('click',()=>advanceTo(3637));
 document.querySelector('#step')!.addEventListener('click',()=>advanceTo(session.frames+1));
 document.querySelector('#step-back')!.addEventListener('click',()=>advanceTo(Math.max(0,session.frames-1)));
 for(const [id,count] of [['second',16],['minute',910]] as const)
@@ -151,5 +164,5 @@ replayFile.addEventListener('change',()=>{
   });
 });
 const initialScenario = new URLSearchParams(location.search).get('scenario');
-if (initialScenario === 'angela-s2' || initialScenario === 'hou-yi-s2' || initialScenario === 'fountain' || initialScenario === 'arthur-s2'||initialScenario==='arthur-basic'||initialScenario==='recall-recovery') scenario.value = initialScenario;
+if (initialScenario === 'angela-s2' || initialScenario === 'hou-yi-s2' || initialScenario === 'fountain' || initialScenario === 'arthur-s2'||initialScenario==='arthur-basic'||initialScenario==='recall-recovery'||initialScenario==='tower-siege'||initialScenario==='crystal-siege') scenario.value = initialScenario;
 reset(); show();
