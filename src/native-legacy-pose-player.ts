@@ -1,3 +1,4 @@
+import {assetSha256} from './asset-sha256';
 import * as THREE from 'three';
 import {nativeLegacyPoseProfile} from './native-legacy-pose-profile';
 import {sampleNativeLegacySingleClipPose, type NativeLegacyPoseClip, type NativeLegacyPoseTarget, type NativeLegacySingleClipAdmission} from './native-legacy-pose';
@@ -18,8 +19,7 @@ export function loadNativeLegacyPoseClip(hero:NativeLegacyHero,name:string) {
       if(!row)throw new Error(`Native legacy source clip unavailable: ${hero}/${name}`);
       const response=await fetch(`/assets/native/heroes/source-animations/${row.sourceCurveFile}`);
       if(!response.ok)throw new Error(`Native legacy source clip: ${response.status}`);
-      const bytes=await response.arrayBuffer(),digest=await crypto.subtle.digest('SHA-256',bytes);
-      const curveSha256=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+      const bytes=await response.arrayBuffer(),curveSha256=await assetSha256(bytes);
       if(curveSha256!==row.sourceCurveSha256)throw new Error('Native legacy source curve hash mismatch');
       return{clip:JSON.parse(new TextDecoder().decode(bytes)) as NativeLegacyPoseClip,curveSha256};
     })().catch(error=>{clips.delete(key);throw error;});

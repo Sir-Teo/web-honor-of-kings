@@ -1,3 +1,4 @@
+import {assetSha256} from './asset-sha256';
 import * as THREE from 'three';
 import {NATIVE_ANGELA_S3_MATERIAL_PROFILES as PROFILES} from './native-angela-s3-material-profile';
 
@@ -92,8 +93,8 @@ export async function createNativeAngelaS3Material(input: NativeAngelaS3Material
   if (input.passIndex !== 0 || input.blobIndex !== PROFILE.variant.blobIndex || input.keywords.length !== PROFILE.variant.keywords.length ||
       [...input.keywords].sort().join('|') !== [...PROFILE.variant.keywords].sort().join('|')) throw new Error('Explicit native S3 selected material variant required');
   reflection(input.localSpace);
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input.programCode));
-  if (Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('') !== PROFILE.variant.programSha256) throw new Error('Native particle program SHA256 mismatch');
+  const hash = await assetSha256(input.programCode);
+  if (hash !== PROFILE.variant.programSha256) throw new Error('Native particle program SHA256 mismatch');
   const s = input.sampler;
   if (!s || s.filterMode !== 1 || s.wrapU !== 0 || s.wrapV !== 0 || s.anisotropy !== 1 || s.mipBias !== 0 || s.mipCount !== 1 || typeof s.flipY !== 'boolean' || s.colorDomain !== 'native-encoded-rgb') throw new Error('Explicit source native particle sampler/color domain required');
   if (!input.mainTexture?.isTexture) throw new Error('Explicit native particle texture required');
@@ -135,8 +136,8 @@ export async function loadNativeAngelaS3MaterialAssets(layer:'glow'|'beam'){
   const profile=PROFILES[layer];if(!profile)throw new Error('Exact S3 material layer required');
   async function checked(url:string,sha:string){
     const response=await fetch(url);if(!response.ok)throw new Error(`S3 source HTTP${response.status}`);
-    const bytes=await response.arrayBuffer(),digest=await crypto.subtle.digest('SHA-256',bytes);
-    if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!==sha)throw new Error('S3 source hash mismatch');return bytes;
+    const bytes=await response.arrayBuffer(),hash=await assetSha256(bytes);
+    if(hash!==sha)throw new Error('S3 source hash mismatch');return bytes;
   }
   const[program,png]=await Promise.all([checked(profile.variant.programUrl,profile.variant.programSha256),checked(profile.texture.url,profile.texture.sha256)]);
   const image=new Image(),url=URL.createObjectURL(new Blob([png],{type:'image/png'}));image.src=url;

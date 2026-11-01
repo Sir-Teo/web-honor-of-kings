@@ -38,6 +38,14 @@ The corrected production build was checked at `/web-honor-of-kings/` with a cold
 
 Focused transport/scene/packaging tests exercise source preservation, request sharing, cache repair, deployment paths, unsupported browsers, missing assets and damaged data. Final verification passed all 2,762 tests, the Pages production build and the artifact verifier's 237 exact mesh round trips. The project conventions in `AGENTS.md` keep targeted checks and measured improvements as the default development loop.
 
+## Phone Wi-Fi development
+
+`npm run dev:mobile` prepares assets and starts Vite on the network interface, printing the phone-accessible Network URL. Initial verification found a real difference from localhost: ordinary Wi-Fi HTTP did not expose `crypto.subtle`, so asset verification failed and the native battlefield was removed. The central `assetSha256` helper now keeps native hashing when available and lazily loads the [noble SHA-256 implementation](https://github.com/paulmillr/noble-hashes) otherwise. The fallback chunk is 5.19 KB minified / 2.55 KB gzip; it is separate from the ordinary rendering code. All shader, texture and source-curve digest checks remain active.
+
+The production Wi-Fi HTTP test confirmed `isSecureContext=false` and no SubtleCrypto, then successfully loaded the native canvas and all 237 compressed meshes with no new console errors. Exactly one SHA-256 fallback request used 2,545 encoded bytes. The responsive check used a 675×312 CSS viewport with no document overflow. The localhost comparison had SubtleCrypto, loaded the native canvas without errors and made zero fallback requests. The mobile development server's simulation lab also replayed a minute successfully in 330 ms. These checks verify the development paths in the desktop browser; physical-phone performance remains unmeasured.
+
+Regression coverage compares native/fallback digests with known vectors and Node's reference over Unicode, binary, SHA block boundaries and a 1 MiB input. A real source clip still rejects corrupt bytes, retries successfully and caches only the verified result without Web Crypto. All 2,765 tests, TypeScript checks and the Pages build/artifact verifier passed.
+
 ## Remaining mobile work
 
 The production main chunk is still about 1.82 MB minified / 348 KB gzip. Public assets total roughly 734 MiB, including unused roster/audio variants and source evidence. The measured match load is now about 29.9 MB and still needs improvement for a lightweight mobile startup. Animation samples/source curves, textures and the number of startup requests remain substantial. Asset requests, shader compilation, draw calls, texture memory and frame times must be measured on actual phones before setting quality defaults or declaring the application fast. Native rendering currently caps device pixel ratio at 2; that still has four times the pixel count of a ratio-1 render target.

@@ -21,7 +21,7 @@ npm run sim -- --hero angela --seconds 120 --seed 42
 npm run perf -- --hero angela       # Simulation and scene/diagnostic CPU timings
 ```
 
-With the dev server running, open [the simulation lab](http://127.0.0.1:5173/tools/interaction/simulation-lab.html). It runs the full simulation without loading 3D assets, supports single-frame stepping and one-minute runs, and compares seeded replays. The lab also fits a phone viewport. For a phone on the same trusted network, run `npm run dev -- --host 0.0.0.0` and use the computer's LAN address instead of `127.0.0.1`.
+With the dev server running, open [the simulation lab](http://127.0.0.1:5173/tools/interaction/simulation-lab.html). It runs the full simulation without loading 3D assets, supports single-frame stepping and one-minute runs, and compares seeded replays. The lab also fits a phone viewport. For a phone on the same trusted Wi-Fi network, run `npm run dev:mobile` and open the printed **Network** URL. Use landscape orientation for the game; append `/tools/interaction/simulation-lab.html` to that origin for fast simulation. Asset integrity checks work over ordinary Wi-Fi HTTP as well as HTTPS/localhost.
 
 Normal play uses a scene-only projection and a 10Hz HUD. Add `?diagnostics` to the game URL to enable the full native inspection report and DOM receipts. Historical source seals authenticate the archived revision in `test-fixtures/runtime-history/`; current gameplay has behavioral regression tests. The complete `npm test` and production build remain release checks. See [the performance audit](docs/runtime-performance.md) for measurements and remaining work.
 

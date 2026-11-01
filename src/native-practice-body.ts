@@ -1,3 +1,4 @@
+import {assetSha256} from './asset-sha256';
 import * as THREE from 'three';
 import { createNativeHeroBodyMaterial, NATIVE_HERO_BODY_REFERENCE, type NativeHeroBodyInputs } from './native-hero-body-material';
 import { NATIVE_BODY_OUTPUT_PROFILE } from './native-body-output-profile';
@@ -28,8 +29,8 @@ async function source() {
     const [text,programCode,outlineCode]=await Promise.all([NATIVE_HERO_BODY_REFERENCE.policyUrl,NATIVE_HERO_BODY_REFERENCE.programUrl,NATIVE_HERO_OUTLINE_REFERENCE.programUrl].map(async url=>{
       const response=await fetch(url);if(!response.ok)throw new Error(`Native body source ${response.status}`);return response.text();
     }));
-    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
-    if(Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')!==NATIVE_HERO_BODY_REFERENCE.policySha256)throw new Error('Native body policy hash mismatch');
+    const hash=await assetSha256(text);
+    if(hash!==NATIVE_HERO_BODY_REFERENCE.policySha256)throw new Error('Native body policy hash mismatch');
     return{policy:JSON.parse(text) as Policy,programCode,outlineCode};
   })().catch(error=>{sourcePromise=null;throw error;});
   return sourcePromise;

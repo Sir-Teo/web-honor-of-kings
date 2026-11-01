@@ -10,6 +10,7 @@
     "prebuild:pages": "npm run assets:mesh",
     "pretest": "npm run assets:mesh",
     "dev": "vite --host 127.0.0.1",
+    "dev:mobile": "npm run dev -- --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
     "build:pages": "tsc --noEmit && vite build --mode pages --outDir dist-pages",
     "preview": "vite preview --host 127.0.0.1",
@@ -27,6 +28,7 @@
     "vite": "^7.1.0"
   },
   "dependencies": {
+    "@noble/hashes": "2.4.0",
     "three": "^0.186.1"
   }
 }

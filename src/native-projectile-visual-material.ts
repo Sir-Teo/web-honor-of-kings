@@ -1,3 +1,4 @@
+import {assetSha256} from './asset-sha256';
 import * as THREE from 'three';
 import { NATIVE_ANGELA_S1_PARTICLE_PROFILE as PROFILE } from './native-projectile-visual-profile';
 
@@ -87,8 +88,8 @@ export async function createNativeProjectileVisualMaterial(input: NativeProjecti
   if (input.passIndex !== 0 || input.blobIndex !== 12 || input.keywords.length !== 2 ||
       [...input.keywords].sort().join('|') !== [...PROFILE.variant.keywords].sort().join('|')) throw new Error('Explicit native particle pass0/blob12 Tint/Dummy variant required');
   reflection(input.localSpace);
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input.programCode));
-  if (Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('') !== PROFILE.variant.programSha256) throw new Error('Native particle program SHA256 mismatch');
+  const hash = await assetSha256(input.programCode);
+  if (hash !== PROFILE.variant.programSha256) throw new Error('Native particle program SHA256 mismatch');
   const s = input.sampler;
   if (!s || s.filterMode !== 1 || s.wrapU !== 0 || s.wrapV !== 0 || s.anisotropy !== 1 || s.mipBias !== 0 || s.mipCount !== 1 || typeof s.flipY !== 'boolean' || s.colorDomain !== 'native-encoded-rgb') throw new Error('Explicit source native particle sampler/color domain required');
   if (!input.mainTexture?.isTexture) throw new Error('Explicit native particle texture required');

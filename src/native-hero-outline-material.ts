@@ -1,3 +1,4 @@
+import {assetSha256} from './asset-sha256';
 import * as THREE from 'three';
 import type { NativeHeroBodyMatrices, NativeHeroBodySpace } from './native-hero-body-material';
 export { nativeHeroBodyMatricesFromThree } from './native-hero-body-material';
@@ -74,8 +75,7 @@ export async function createNativeHeroOutlineMaterial(input: NativeHeroOutlineIn
   if (input.passIndex !== 0 || input.blobIndex !== 1) throw new Error('Only explicit native outline pass0/program1 is supported');
   if (input.localSpace !== 'reflected-x' && input.localSpace !== 'unity-native')
     throw new Error('Explicit native outline coordinate space required');
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input.programCode));
-  const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+  const hash = await assetSha256(input.programCode);
   if (hash !== NATIVE_HERO_OUTLINE_REFERENCE.programSha256) throw new Error('Native outline program SHA256 mismatch');
   if (!input.matrices || !input.globals || !input.material) throw new Error('Explicit native outline matrices, globals and material values required');
   const color = input.material._OutlineColor;

@@ -1,3 +1,4 @@
+import {assetSha256} from './asset-sha256';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadNativeHero } from './native-hero';
@@ -44,8 +45,8 @@ export async function mountNativeBodyViewer(app: HTMLElement, selected: string) 
   const [policyText, programCode, outlineCode] = await Promise.all([NATIVE_HERO_BODY_REFERENCE.policyUrl,NATIVE_HERO_BODY_REFERENCE.programUrl,NATIVE_HERO_OUTLINE_REFERENCE.programUrl].map(async url=>{
     const response=await fetch(url); if(!response.ok)throw new Error(`Native body source ${response.status}`); return response.text();
   }));
-  const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(policyText));
-  if(Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')!==NATIVE_HERO_BODY_REFERENCE.policySha256)throw new Error('Native body policy hash mismatch');
+  const hash = await assetSha256(policyText);
+  if(hash!==NATIVE_HERO_BODY_REFERENCE.policySha256)throw new Error('Native body policy hash mismatch');
   const policy = JSON.parse(policyText) as BodyPolicy;
   let model: THREE.Group | null = null, animator: NativeHeroAnimator | null = null, generation = 0;
   let materials: THREE.ShaderMaterial[] = [], currentHero:HeroId='arthur';

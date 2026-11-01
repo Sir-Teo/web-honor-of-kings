@@ -1,3 +1,4 @@
+import {assetSha256} from './asset-sha256';
 import * as THREE from 'three';
 
 export const NATIVE_HERO_BODY_REFERENCE = {
@@ -128,8 +129,7 @@ function shaders(code: string) {
 export async function createNativeHeroBodyMaterial(input: NativeHeroBodyInputs): Promise<THREE.ShaderMaterial> {
   if (input.passIndex !== 1 || input.blobIndex !== 6) throw new Error('Only explicit native plain body pass1/program6 is supported');
   reflection(input.localSpace);
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input.programCode));
-  const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+  const hash = await assetSha256(input.programCode);
   if (hash !== NATIVE_HERO_BODY_REFERENCE.programSha256) throw new Error('Native body program SHA256 mismatch');
   const sampler = input.sampler;
   if (sampler?.filterMode !== 1 || sampler.wrapU !== 0 || sampler.wrapV !== 0 || sampler.anisotropy !== 1 ||
