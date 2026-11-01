@@ -11,6 +11,8 @@ npm run dev
 
 Use a landscape viewport. Choose Arthur, Angela, or Hou Yi and confirm to enter the current practice simulation. WASD moves; mouse aims; click/Space attacks; Q/E/R cast; B opens equipment; F recalls; G activates Recovery; H activates Flash; Tab opens the scoreboard. Touch uses a joystick and drag-to-aim skills.
 
+Touch aiming has one skill-pointer owner alongside joystick/attack input. Pause, capture loss, rotation or app focus loss cancels held aiming; resuming requires a fresh press. [Gesture checks](docs/mobile-input.md) cover cancellation and a real Game mana-spending regression.
+
 For quick development, use the smallest relevant check:
 
 ```sh

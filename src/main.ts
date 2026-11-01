@@ -120,7 +120,7 @@ async function startMatch(heroId: HeroId) {
     return;
   }
   if (generation !== matchGeneration) return;
-  const {Game,getEquipment,mountNativeEquipmentShop,layoutNativeHud,mountNativeJoystick,PracticeKillQueue,mountNativeKillBanner,browserAngelaS1ActiveTouchAxes,BrowserNativeFrameClock} = runtime;
+  const {Game,getEquipment,mountNativeEquipmentShop,layoutNativeHud,mountNativeJoystick,PracticeKillQueue,mountNativeKillBanner,browserAngelaS1ActiveTouchAxes,BrowserNativeFrameClock,mountSkillControls} = runtime;
   app.innerHTML = gameTemplate(heroId);
   game = new Game(heroId);
   const jungleTemplateKeys=game.nativeJungleTemplateKeys;
@@ -183,17 +183,17 @@ async function startMatch(heroId: HeroId) {
   };
   resize(); window.addEventListener('resize', resize, { signal });
 
+  function canUseControls(){return !!game&&!game.isPaused&&!game.matchResult&&!overlay&&!helpVisible&&!battlefieldLoading;}
   const aimFromScreen = (clientX: number, clientY: number) => {
-    if (!game || overlay) return;
+    if (!game || !canUseControls()) return;
     const bounds = canvas.getBoundingClientRect();
     const point = { x: clientX - bounds.left, y: clientY - bounds.top };
     input.pointerWorld = nativeBattlefield?.screenToWorld(point, game.sceneState()) ?? game.screenToWorld(point, canvas.clientWidth, canvas.clientHeight);
     pointerAimed = true;
   };
   canvas.addEventListener('pointermove', (event) => { if (event.pointerType === 'mouse') aimFromScreen(event.clientX, event.clientY); });
-  canvas.addEventListener('pointerdown', (event) => { if (!overlay && event.pointerType === 'mouse' && event.button === 0) { aimFromScreen(event.clientX, event.clientY); attackPointers.set(event.pointerId, 'all'); input.attack = true; canvas.setPointerCapture(event.pointerId); } });
-  window.addEventListener('pointerup', (event) => attackPointers.delete(event.pointerId), { signal });
-  window.addEventListener('pointercancel', (event) => attackPointers.delete(event.pointerId), { signal });
+  canvas.addEventListener('pointerdown', (event) => { if (canUseControls() && event.pointerType === 'mouse' && event.button === 0) { aimFromScreen(event.clientX, event.clientY); attackPointers.set(event.pointerId, 'all'); input.attack = true; canvas.setPointerCapture(event.pointerId); } });
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(name,event=>attackPointers.delete((event as PointerEvent).pointerId),{signal});
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
   const keyChange = (event: KeyboardEvent, down: boolean) => {
@@ -221,58 +221,37 @@ async function startMatch(heroId: HeroId) {
   };
   window.addEventListener('keydown', (event) => keyChange(event, true), { signal });
   window.addEventListener('keyup', (event) => keyChange(event, false), { signal });
-  window.addEventListener('blur', () => { keys.clear(); attackPointers.clear(); input.move = { x: 0, y: 0 }; input.attack = false; if (game && !game.snapshot().result) togglePause(true); }, { signal });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); attackPointers.clear(); input.attack = false; togglePause(true); } }, { signal });
+  window.addEventListener('blur', () => { resetInput(); if (game && !game.matchResult) togglePause(true); }, { signal });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { resetInput(); togglePause(true); } }, { signal });
 
   function castSkill(index: number) {
-    if (!game || game.isPaused || overlay || battlefieldLoading) return;
+    if (!game || !canUseControls()) return;
     if (!game.castSkill(index)) return;
     document.querySelector(`[data-skill="${index}"]`)?.classList.add('cast');
     setTimeout(() => { if (generation === matchGeneration) document.querySelector(`[data-skill="${index}"]`)?.classList.remove('cast'); }, 180);
   }
 
-  app.querySelectorAll<HTMLButtonElement>('[data-skill]').forEach((button) => {
-    const index = Number(button.dataset.skill);
-    let pointer: { id: number; x: number; y: number; cancel: boolean } | null = null;
-    button.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      if (event.pointerType === 'mouse') { castSkill(index); return; }
-      if (!overlay && game?.previewSkill(index)) {
-        pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, cancel: false };
-        button.setPointerCapture(event.pointerId);
-      }
-    });
-    button.addEventListener('pointermove', (event) => {
-      if (!pointer || pointer.id !== event.pointerId) return;
-      const pixels={x:event.clientX-pointer.x,y:event.clientY-pointer.y};
-      const legacyDelta={x:pixels.x/85,y:pixels.y/85};
-      // Already-active browser gesture: press origin/current CSS viewport are
-      // explicit policies; fresh native activation and camera stages are separate.
-      const delta=heroId==='angela'&&index===0?browserAngelaS1ActiveTouchAxes(pixels,{width:canvas.clientWidth,height:canvas.clientHeight}):legacyDelta;
-      pointer.cancel = Math.hypot(legacyDelta.x, legacyDelta.y) > 2.1;
-      if (!pointer.cancel) game?.previewSkill(index, delta);
-      button.classList.toggle('aim-cancel', pointer.cancel);
-    });
-    button.addEventListener('pointerup', (event) => {
-      if (!pointer || pointer.id !== event.pointerId) return;
-      if (!pointer.cancel) castSkill(index);
-      pointer = null; game?.previewSkill(null); button.classList.remove('aim-cancel');
-    });
-    button.addEventListener('pointercancel', () => { pointer = null; game?.previewSkill(null); button.classList.remove('aim-cancel'); });
-  });
+  const skillControls=mountSkillControls(app.querySelectorAll<HTMLButtonElement>('[data-skill]'),{
+    canUse:canUseControls,preview:(index,direction)=>game?.previewSkill(index,direction)??false,cast:castSkill,
+    // Existing press-origin mapping stays explicit; native activation/camera
+    // selection remains separate from this browser ownership adapter.
+    dragDirection:(index,pixels)=>heroId==='angela'&&index===0
+      ?browserAngelaS1ActiveTouchAxes(pixels,{width:canvas.clientWidth,height:canvas.clientHeight})
+      :{x:pixels.x/85,y:pixels.y/85},
+  },signal);
   const attackButton = document.querySelector<HTMLButtonElement>('#attack-button')!;
-  attackButton.addEventListener('pointerdown', (event) => { event.preventDefault(); attackPointers.set(event.pointerId, 'all'); input.attack = true; attackButton.setPointerCapture(event.pointerId); });
-  attackButton.addEventListener('pointerup', (event) => attackPointers.delete(event.pointerId));
-  attackButton.addEventListener('pointercancel', (event) => attackPointers.delete(event.pointerId));
+  attackButton.addEventListener('pointerdown', (event) => { event.preventDefault(); if(!canUseControls())return;attackPointers.set(event.pointerId, 'all'); input.attack = true; attackButton.setPointerCapture(event.pointerId); });
 
   const joystick = document.querySelector<HTMLDivElement>('#joystick')!;
-  const joystickControl = mountNativeJoystick(joystick, input, signal, () => !!game && !game.isPaused && !overlay && !helpVisible && !battlefieldLoading);
+  const joystickControl = mountNativeJoystick(joystick, input, signal, canUseControls);
+  function resetInput(){keys.clear();attackPointers.clear();skillControls.cancel();joystickControl.release();input.attack=false;input.move={x:0,y:0};input.targetMode='all';}
+  window.addEventListener('resize',resetInput,{signal});signal.addEventListener('abort',resetInput,{once:true});
 
 
   function closeOverlay() {
     overlay = null; game?.previewSkill(null);
     ui('shop-panel').classList.add('hidden'); ui('score-modal').classList.add('hidden');
-    keys.clear(); attackPointers.clear(); joystickControl.release(); input.attack = false; input.move = { x: 0, y: 0 };
+    resetInput();
   }
   function toggleOverlay(kind: 'shop' | 'scores') {
     if (!game || game.isPaused || game.snapshot().result) return;
@@ -286,9 +265,7 @@ async function startMatch(heroId: HeroId) {
     game?.upgradeSkill(Number(button.dataset.upgrade));
   }));
   app.querySelectorAll<HTMLButtonElement>('[data-target]').forEach((button) => {
-    button.addEventListener('pointerdown', (event) => { event.preventDefault(); input.targetMode = button.dataset.target as 'minion' | 'structure'; attackPointers.set(event.pointerId, input.targetMode); input.attack = true; button.setPointerCapture(event.pointerId); });
-    button.addEventListener('pointerup', (event) => attackPointers.delete(event.pointerId));
-    button.addEventListener('pointercancel', (event) => attackPointers.delete(event.pointerId));
+    button.addEventListener('pointerdown', (event) => { event.preventDefault();if(!canUseControls())return;input.targetMode = button.dataset.target as 'minion' | 'structure'; attackPointers.set(event.pointerId, input.targetMode); input.attack = true; button.setPointerCapture(event.pointerId); });
   });
 
   function closeHelp() {
@@ -333,7 +310,8 @@ async function startMatch(heroId: HeroId) {
     const horizontal = Number(keys.has('d') || keys.has('arrowright')) - Number(keys.has('a') || keys.has('arrowleft'));
     const vertical = Number(keys.has('s') || keys.has('arrowdown')) - Number(keys.has('w') || keys.has('arrowup'));
     input.attack = attackPointers.size > 0 || keys.has(' ') || keys.has('z') || keys.has('c');
-    input.targetMode = keys.has('z') ? 'minion' : keys.has('c') ? 'structure' : [...attackPointers.values()].at(-1) ?? 'all';
+    let pointerTarget:'all'|'minion'|'structure'='all';for(const mode of attackPointers.values())pointerTarget=mode;
+    input.targetMode = keys.has('z') ? 'minion' : keys.has('c') ? 'structure' : pointerTarget;
     if (overlay || helpVisible) { input.move = { x: 0, y: 0 }; input.attack = false; }
     else if (horizontal || vertical) input.move = { x: horizontal, y: vertical };
     else if (!joystickControl.active) input.move = { x: 0, y: 0 };
