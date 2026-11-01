@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "Staged integer R hit components and source auxiliary/rotation/movement lifecycle boundaries",
+  "generator": {
+    "path": "tools/reference/build_angela_beam_source_validation.py",
+    "sha256": "30924776903b1b9820c836f67d8daa17ce5b84899c64d07ce879ad06dfe64747"
+  },
+  "proofs": [
+    {
+      "path": "public/reference/native-combat/angela-r-hit-scheduler.json",
+      "sha256": "3f629a26ef0990fe781e97c724c1514595b70dd4878187f24f57d0b862f51b34"
+    },
+    {
+      "path": "public/reference/native-combat/angela-s3-rotation.json",
+      "sha256": "a138d6173cbbc552c6da49e79e44b9788bb24110dc750d73494a8fc3330a7ff0"
+    },
+    {
+      "path": "public/reference/native-combat/angela-passive-movement-lifecycle.json",
+      "sha256": "577db46445008c6b0cd595f3e9b2aedb80a75fb7108e92be5045716b4915b354"
+    },
+    {
+      "path": "public/reference/native-combat/angela-auxiliary-startup.json",
+      "sha256": "b7cef5baa14b24ef1f0340f7af51644d08702538cf367989f8cbd3667919d2cb"
+    }
+  ],
+  "previousGameplayCheckpoint": {
+    "path": "docs/native-angela-self-effect-validation.json",
+    "sha256": "77f5938d5066b7e75a5778f8b4ad5cd0baa82a07fbeb671500e182eca8ae65ba"
+  },
+  "unchangedImplementation": [
+    {
+      "role": "game",
+      "path": "src/game.ts",
+      "sha256": "ab3f93006a8cb19ddb679df788bcf010a9e7d6123871b1731afd619cbcd95802"
+    },
+    {
+      "role": "selfEffect",
+      "path": "src/browser-angela-self-effect.ts",
+      "sha256": "3f318bbf714dc2e0d0f6b3251b1bf3fef8913d2bd0b4f427974a9c1e99d1c3a0"
+    },
+    {
+      "role": "profile",
+      "path": "src/browser-angela-self-effect-profile.ts",
+      "sha256": "99615b9914c9a5f490482a4ae87e16f115c6b23b91cfc637d7cad5110477e7dc"
+    },
+    {
+      "role": "profileGenerator",
+      "path": "tools/reference/build_angela_self_effect_profile.py",
+      "sha256": "6ce1764e630b52aef1fec618a64c5fb965c8b11a2a144f3cb3ab14590ff6cc50"
+    },
+    {
+      "role": "entry",
+      "path": "src/native-angela-r-self-effect-startup.ts",
+      "sha256": "27d45f10ea8ce2ab2a7956337c1f85ead4427f3b74f11ecdf4687ca491117c02"
+    },
+    {
+      "role": "amount",
+      "path": "src/native-angela-r-shield-amount.ts",
+      "sha256": "01b045f8cdce4ab566c34218bd3e37a440184af3de1c1e348b8d23daa9dc59ee"
+    },
+    {
+      "role": "control",
+      "path": "src/native-superarmor-control.ts",
+      "sha256": "83b165c18f5eef061eb96cb157aa255c268c8233cb15b17fb676a2ef4ba92f2d"
+    },
+    {
+      "role": "controlProfile",
+      "path": "src/native-superarmor-control-profile.ts",
+      "sha256": "15be676d8a719586a6f5aa090dec2a1e64caf1ebca43a6455aef343450cc5c99"
+    },
+    {
+      "role": "main",
+      "path": "src/main.ts",
+      "sha256": "44a233dbed0d903d58900a1a990292c8dcc833e29ee018188473b09def252c35"
+    }
+  ],
+  "sources": [
+    {
+      "path": "src/browser-angela-beam-query.ts",
+      "sha256": "a01d1f8494ac3a6183fe915b0c0aea51d53cbf5d83a1f5ca3141ff0682b8e652"
+    },
+    {
+      "path": "src/browser-angela-beam-query-profile.ts",
+      "sha256": "1252111283c16f445677b8c16dc0a2f3497a65ac98dc9d425d9ec688c233bb54"
+    },
+    {
+      "path": "tools/reference/build_angela_beam_query_profile.py",
+      "sha256": "ea7065c9729febe6244715914b55a3740a522182b54b0f18b03462dd658cb358"
+    },
+    {
+      "path": "tests/browser-angela-beam-query.test.mjs",
+      "sha256": "04c3eb8716cb1cd02d851ae7cac43457d7bfa13162d5f0a2bfb31a6ca6da3493"
+    },
+    {
+      "path": "tests/native-angela-r-hit-scheduler.test.mjs",
+      "sha256": "a1f2e19145c979ce4b7ecb0cdd8ba3572e8e5ddab76c82bca67e71eb1670fd5d"
+    },
+    {
+      "path": "tests/native-angela-s3-rotation.test.mjs",
+      "sha256": "be92194ac58600d06eee5ce3d6bc0345f61ba25041f6de392c222d020eb5c9e2"
+    },
+    {
+      "path": "tests/native-angela-passive-movement-lifecycle.test.mjs",
+      "sha256": "626653fe95e8f8fdf2aeccd6d927a99d19a598c6393f192eebe4e6443a99ebbc"
+    },
+    {
+      "path": "tests/native-angela-auxiliary-startup.test.mjs",
+      "sha256": "aa5e33202cae6630ffd3f65938b3e2816988d65b0828fea28a9e272328053ecd"
+    },
+    {
+      "path": "docs/native-angela-beam-source.md",
+      "sha256": "c601d0365d366ac1c3015ed0ce2f1b04122f686ccb25fa81fd27ad796b518f64"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/verification/angela-beam-source-1031/auxiliary-generator.log",
+      "sha256": "6172a164f437f467c2a15b6a078d7b01bf6b9d016f62a975c48ae2fbf9311c67"
+    },
+    {
+      "path": "docs/verification/angela-beam-source-1031/build.log",
+      "sha256": "b51916669008b1884607a4abb35742e3c919c5735aaf391a440ff33d06b45aac"
+    },
+    {
+      "path": "docs/verification/angela-beam-source-1031/movement-generator.log",
+      "sha256": "cacd648d2fe6e05d45e8c1e4b5220e913736b6dc46689768abf4b46585abbaa8"
+    },
+    {
+      "path": "docs/verification/angela-beam-source-1031/pages-verifier.json",
+      "sha256": "225c8cf7f23b48946dfb183e6956d3002d4e93b77575ff899e06b5b9daf33600"
+    },
+    {
+      "path": "docs/verification/angela-beam-source-1031/pages.log",
+      "sha256": "8e24d4667233e23400bba397fb0536a3a738b31d5f65a4c7a89fdd46c6e72648"
+    },
+    {
+      "path": "docs/verification/angela-beam-source-1031/profile-generator.log",
+      "sha256": "01368f4725335f66b3675a99be5e5345636adebbd0621fa6dcff712f9227a381"
+    },
+    {
+      "path": "docs/verification/angela-beam-source-1031/rotation-generator.log",
+      "sha256": "d3cc68f6774f6498b70609079fcd874216a1d0c2cfe171dc73250e702622f402"
+    },
+    {
+      "path": "docs/verification/angela-beam-source-1031/scheduler-generator.log",
+      "sha256": "7f0cdf7831f63184697ac910f4179e08d91480cdb70299cd81d47a7dc63159da"
+    },
+    {
+      "path": "docs/verification/angela-beam-source-1031/tests.log",
+      "sha256": "7dcd8967fd11d947ba69b79894dd7f7b049ac93013107f5ad9ce6bbfd975888c"
+    }
+  ],
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2709,
+      "pass": 2709,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "builds": [
+    "npm run build",
+    "npm run build:pages",
+    "node scripts/verify-pages-build.mjs"
+  ],
+  "pages": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-D1U7jFSw.js",
+    "files": 5043,
+    "bytes": 757463221,
+    "verified": true
+  },
+  "findings": [
+    "Staged integer pair matches all six original whole-component cadence schedules, independent eligibility/history, exact end and same-clock backlog/target rejection.",
+    "R omitted candidate/per-target/total accepted caps are-1. Original worker dispatches65 candidates; no other-skill32 cap is imported.",
+    "Auxiliary142101 effective maximum0 admits coexisting fresh children; row duration0 preserves the3000ms authored Action. Mark entry is separate from query and Actor TTL.",
+    "Movement142901 uses own-layer capped replacement and saved contribution undo, with strict-past3000 Action expiry.",
+    "Rotation command/delta/counter routes are retained without inventing the unresolved angle conversion or trig quantization."
+  ],
+  "limits": [
+    "Game remains unchanged; its floating beam loop, omitted auxiliary runtime path, existing speed/steering policies and full integration still require follow-through.",
+    "Staged query caller must separately admit source/target handles, category/collision, effect success and child scheduling. No whole native cast/hit count follows from query cadence.",
+    "Auxiliary admission assumes unchanged row and zero additive-max/duration overrides, D73false and nonmutating boundary callbacks. No whole query-to-mark-map joint execution is claimed.",
+    "Rotation conversion initialization and integer trig quantization remain unresolved; source45 is not an admitted degrees/s conversion.",
+    "Final native movement-stat aggregation, arbitrary property hooks, mutable observers and whole cross-family/owner-loss scheduling remain qualified.",
+    "All source execution is offline host ARM64 emulation; no native VM/process launch, target calls or new UI evidence."
+  ]
+}
