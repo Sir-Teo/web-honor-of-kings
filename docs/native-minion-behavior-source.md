@@ -12,6 +12,8 @@ The [route-distance checkpoint](native-minion-route-distance.md) then executes t
 
 The [decision-clock checkpoint](native-minion-bt-clock.md) composes the original lane update, completed BaseAgent step, CanUpdateCurFrame and post commit. It joinsD8/E4/105 ordering under declared visits and distinguishes the lane branch's configured outer period20 from the inner node gate. Complete node visitation and persistent Game targeting remain unfinished.
 
+The subsequent [Parallel checkpoint](native-minion-parallel.md) connects ordered pursuit/attack child passes, terminal result precedence and running-sibling abort requests for the normal tree's node2. It adds a callback helper without inferring recursive abort or accepted-Action cleanup. Full tree composition and movement/skill leaf ownership remain separate.
+
 | Selected family | Units | Program key | Nodes |
 | --- | ---: | --- | ---: |
 | Normal |23|`a10b779693106ed2`|160|
