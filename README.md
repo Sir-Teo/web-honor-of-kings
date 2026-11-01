@@ -42,6 +42,8 @@ Hero/lane animators share immutable converted sample buffers and index each acto
 
 The loading screen includes **Back to heroes** for touch cancellation. Leaving aborts scene/config/mesh loading and stops queued map work; pause menus also remain usable above the loading curtain. [Cancellation checks](docs/runtime-performance.md#cancelled-match-loading) cover resource cleanup, restart and a fresh successful match.
 
+Interrupted loads stay at time zero with **Try again** and **Back to heroes**. Failed animation/index promises can recover on the next attempt; failed game-code loading offers **Reload game**. [Loading recovery](docs/match-loading-recovery.md) records the behavior and checks.
+
 ## GitHub Pages
 
 Play the published build at [teozeng.dev/web-honor-of-kings](https://teozeng.dev/web-honor-of-kings/).

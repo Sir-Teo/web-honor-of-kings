@@ -26,7 +26,7 @@ export function loadNativeAnimations(hero: string): Promise<NativeAnimationSourc
     manifestPromise ??= fetch(`${base}manifest.json`).then((response) => {
       if (!response.ok) throw new Error(`Native animation manifest: ${response.status}`);
       return response.json() as Promise<AnimationManifest>;
-    });
+    }).catch(error=>{manifestPromise=null;throw error;});
     const manifest = await manifestPromise;
     const clips = await Promise.all((manifest.heroes[hero]?.clips ?? []).filter((clip) => clip.file).map(async (clip) => {
       const response = await fetch(base + clip.file!);
@@ -54,7 +54,7 @@ export function loadNativeAnimationSet(manifestUrl: string): Promise<NativeAnima
       return response.json() as Promise<SourceClip>;
     }));
     return { clips };
-  })());
+  })().catch(error=>{animationSets.delete(manifestUrl);throw error;}));
   return animationSets.get(manifestUrl)!;
 }
 

@@ -13,7 +13,7 @@ export async function loadNativeSkinnedEntity(id: string) {
   indexPromise ??= fetch(`${base}manifest.json`).then((response) => {
     if (!response.ok) throw new Error(`Native entity index: ${response.status}`);
     return response.json() as Promise<EntityIndex>;
-  });
+  }).catch(error=>{indexPromise=null;throw error;});
   const index = await indexPromise, entry = index.entities[id];
   if (!entry || entry.kind !== 'skinned' || !entry.rig || !entry.animations) throw new Error(`Unresolved native skinned template ${id}`);
   const response = await fetch(base + entry.manifest);

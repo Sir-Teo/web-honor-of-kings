@@ -106,17 +106,23 @@ async function startMatch(heroId: HeroId) {
   if (animationFrame) cancelAnimationFrame(animationFrame);
   matchEvents?.abort(); nativeBattlefield?.dispose(); nativeBattlefield = null; matchEvents = new AbortController();
   const signal = matchEvents.signal;
+  const orientationGuard=document.getElementById('orientation-guard')!;
+  orientationGuard.hidden=true;
+  signal.addEventListener('abort',()=>{orientationGuard.hidden=false;},{once:true});
   const generation = ++matchGeneration;
   selectedHero = heroId;
   game = null;
-  app.innerHTML = '<main class="game-shell"><div class="battlefield-loading"><div><p role="status">Preparing match…</p><button class="secondary-small">Back to heroes</button></div></div></main>';
-  app.querySelector('button')!.addEventListener('click', () => {if(generation===matchGeneration)showLanding();}, {signal});
+  app.innerHTML = '<main class="game-shell"><div class="battlefield-loading"><div><p role="status">Preparing match…</p><div class="battlefield-loading-actions"><button class="primary-small" hidden>Reload game</button><button class="secondary-small">Back to heroes</button></div></div></div></main>';
+  app.querySelector('.secondary-small')!.addEventListener('click', () => {if(generation===matchGeneration)showLanding();}, {signal});
+  const reloadMatch=app.querySelector<HTMLButtonElement>('.primary-small')!;
+  reloadMatch.addEventListener('click',()=>{if(generation===matchGeneration)location.reload();},{signal});
   let runtime: typeof import('./match-runtime');
   try {runtime = await import('./match-runtime');}
   catch (error) {
     if (generation !== matchGeneration) return;
     console.error('Match runtime could not load', error);
-    app.querySelector('[role="status"]')!.textContent = 'Could not prepare the match. Check your connection and return to heroes to try again.';
+    app.querySelector('[role="status"]')!.textContent = 'Could not prepare the match. Reload the game or return to heroes.';
+    reloadMatch.hidden=false;reloadMatch.focus();
     return;
   }
   if (generation !== matchGeneration) return;
@@ -127,26 +133,34 @@ async function startMatch(heroId: HeroId) {
   const canvas = document.querySelector<HTMLCanvasElement>('#game-canvas')!;
   const ctx = canvas.getContext('2d')!;
   let battlefieldLoading = true;
+  let battlefieldFailed = false;
   const loading = document.createElement('div'); loading.className = 'battlefield-loading';
   const loadingPanel = document.createElement('div'), loadingLabel = document.createElement('p');
   loadingLabel.setAttribute('role', 'status'); loadingLabel.textContent = 'Loading battlefield…';
   const cancelLoading = document.createElement('button'); cancelLoading.className = 'secondary-small'; cancelLoading.textContent = 'Back to heroes';
   cancelLoading.addEventListener('click', () => {if(generation===matchGeneration)showLanding();}, {signal});
-  loadingPanel.append(loadingLabel,cancelLoading);loading.append(loadingPanel);canvas.after(loading);
+  let nativeCodeReady=false;
+  const retryLoading=document.createElement('button');retryLoading.className='primary-small';retryLoading.textContent='Try again';retryLoading.hidden=true;
+  retryLoading.addEventListener('click',()=>{if(generation===matchGeneration){if(nativeCodeReady)void startMatch(heroId);else location.reload();}},{signal});
+  const loadingActions=document.createElement('div');loadingActions.className='battlefield-loading-actions';loadingActions.append(retryLoading,cancelLoading);
+  loadingPanel.append(loadingLabel,loadingActions);loading.append(loadingPanel);canvas.after(loading);
   void import('./native-battlefield').then(async ({ NativeBattlefield }) => {
     if (generation !== matchGeneration) return;
+    nativeCodeReady=true;
     const battlefield = new NativeBattlefield(); nativeBattlefield = battlefield;
     canvas.before(battlefield.canvas); battlefield.resize(canvas.clientWidth, canvas.clientHeight);
     await battlefield.load(() => { if (generation === matchGeneration) loadingLabel.textContent = 'Loading battlefield…'; });
     if (generation !== matchGeneration) return;
     await battlefield.loadJungleTemplates(jungleTemplateKeys,() => { if (generation === matchGeneration) loadingLabel.textContent = 'Loading jungle camps…'; });
     if (generation !== matchGeneration) return;
-    battlefieldLoading = false; loading.remove();
+    battlefieldLoading = false; loading.remove();orientationGuard.hidden=false;
   }).catch((error: unknown) => {
     if (generation !== matchGeneration) return;
     console.error('Native battlefield could not load', error);
     nativeBattlefield?.dispose(); nativeBattlefield = null;
-    battlefieldLoading = false; loading.remove();
+    battlefieldFailed = true;
+    loadingLabel.textContent='Could not load the battlefield. Try again or return to heroes.';
+    retryLoading.textContent=nativeCodeReady?'Try again':'Reload game';retryLoading.hidden=false;retryLoading.focus();
   });
   const minimap = document.querySelector<HTMLCanvasElement>('#minimap')!;
   const minimapCtx = minimap.getContext('2d')!;
@@ -305,6 +319,7 @@ async function startMatch(heroId: HeroId) {
   let lastHudUpdate = -Infinity, lastMinimapUpdate = -Infinity;
   const loop = (now: number) => {
     if (!game) return;
+    if(battlefieldFailed){animationFrame=0;return;}
     const uiDelta = Math.max(0, (now - lastTime) / 1000);
     lastTime = now;
     const horizontal = Number(keys.has('d') || keys.has('arrowright')) - Number(keys.has('a') || keys.has('arrowleft'));

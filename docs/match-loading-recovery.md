@@ -1,0 +1,15 @@
+# Match loading recovery
+
+An interrupted battlefield load keeps the pre-match loading screen open, with **Try again** and **Back to heroes**. The failed native scene is disposed, gameplay controls stay gated, and the simulation remains at time zero. The match render loop stops while this error screen waits for input. Retry starts a fresh match for the selected hero; existing generation checks prevent completion from an abandoned load from attaching to that new scene. No automatic network retry loop is introduced.
+
+If match code itself cannot load, the action is **Reload game**: reloading also clears the browser's failed JavaScript module state. Asset-fetch failures after code has loaded can retry in the same page. Neither path dismisses an error into a playable fallback battlefield.
+
+Loading/recovery controls remain available in portrait. The normal landscape prompt returns when the battlefield is ready or the loading attempt is abandoned. The game still waits for landscape before advancing simulation.
+
+The shared hero animation manifest, per-template animation sets and entity index now clear rejected promises, including response-body decoding failures. Concurrent callers still share the current request, successful results remain cached, and a failed later stage retains an earlier successful manifest. Other existing source/hash validations remain active. There is no additional parsed-asset cache.
+
+`npm run test:game -- asset-retry` exercises HTTP503, rejected fetch and malformed-JSON recovery, request coalescing and success reuse. The entity-index unit check deliberately stops at a post-index scene-validation failure to avoid requiring browser image loading; production browser checks cover the complete image/rig/animation path. These are browser reconstruction loading policies, separate from the original client's loading UI.
+
+Validated on2026-11-01: four focused tests (the pre-fix run failed), all2891 full-suite tests, smoke/TypeScript checks, the Pages production build and237 packed-mesh checks pass. Controlled production503 responses exercised failed match code, the hero animation manifest and entity index. Reload restored selection after code failure; same-page asset retry loaded the native battlefield. The failed scene had zero native canvases and a00:00 clock. A scoped RAF counter remained871→871 over91.98seconds while the error awaited input; the profiling hook was restored afterwards.
+
+The final390px portrait error screen retains both approximately44px-high buttons without horizontal overflow or an obstructing rotation overlay. Retry in portrait loaded one native canvas with zero logic/Actor frames; the rotation prompt returned. At844×390 after rotation, play advanced1117 paired frames with no new warning/error after recovery. Logs from the injected503s are expected and retained separately. Network interception and viewport overrides were restored. Local receipts/screenshots are `artifacts/performance/asset-retry-browser.json`, `asset-retry-error-phone.png` and `asset-retry-recovered.png`. This validates desktop responsive behavior, not physical-phone/network performance.

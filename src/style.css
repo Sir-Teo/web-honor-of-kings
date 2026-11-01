@@ -104,6 +104,7 @@ kbd { font: 10px Arial, sans-serif; }
 @media (max-width:700px) and (orientation:portrait) { .team-portraits { top: 77px; left: auto; right: 12px; gap: 3px; }.team-portraits > span { width: 22px; height: 22px; } }
 
 #orientation-guard { display: none; }
+#orientation-guard[hidden] { display: none; }
 @media (orientation:portrait) and (max-width:900px) {
   #orientation-guard { position: fixed; z-index: 100; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; background: radial-gradient(ellipse at 50% 35%,#173b60,#06172c 70%); color: #d2e1ef; text-align: center; padding: 35px; }
   #orientation-guard > div { font-size: 65px; color: #b8a779; transform: rotate(-12deg); }
@@ -122,6 +123,9 @@ kbd { font: 10px Arial, sans-serif; }
 .battlefield-loading { position: absolute; z-index: 40; inset: 0; display: grid; place-items: center; background: #071a2df2; color: #ccd9e8; font-size: 17px; letter-spacing: .5px; text-align: center; }
 .battlefield-loading p { margin: 0 0 18px; }
 .battlefield-loading button { min-height: 44px; }
+.battlefield-loading-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.battlefield-loading [hidden] { display: none; }
+.battlefield-loading > div { max-width: min(480px, 100%); padding: 20px; }
 
 /* Exact recovered APK attack and joystick thumb sprites. Layout remains under calibration. */
 .attack-button { border: 0; background: transparent; box-shadow: none; padding: 0; }
