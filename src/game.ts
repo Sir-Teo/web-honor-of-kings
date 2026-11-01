@@ -82,6 +82,7 @@ import { nativeSkillMovementSeconds } from './native-skill-movement';
 import { NATIVE_BEAM_TIMING } from './native-beam-timing';
 import { NATIVE_TOWER_PROFILES, NATIVE_BASE_PROFILES } from './native-structure-profile';
 import {configuredMinionAttack,minionAttackProfile,createBrowserMinionAttack,advanceBrowserMinionAttack,advanceBrowserMinionReplacement,createBrowserMinionFlight,advanceBrowserMinionFlight,type BrowserMinionAttack,type BrowserMinionFlight,type MinionProjectileProfile} from './browser-minion-attack';
+import {NATIVE_NORMAL_MINION_SIGHT_RANGES} from './native-minion-sight-runtime-profile';
 import {BrowserStructureProtection} from './browser-structure-protection';
 import { NATIVE_WAVE_PROFILE, NATIVE_WAVE_UNITS } from './native-wave-profile';
 import { NativeWaveScheduler, type NativeWaveSpawnRequest } from './native-wave-scheduler';
@@ -1287,6 +1288,19 @@ export class Game {
       // Browser ranking policy: nearest raw center, stable unit order on ties.
       // Native priority/visibility/type filters and broadphase order are separate.
       const squared=(candidate.x-origin.x)**2+(candidate.z-origin.z)**2;
+      if(squared<best){best=squared;nearest=target;}
+    }
+    return nearest;
+  }
+
+  private nearestNormalMinionEnemy(unit:Unit,sightRaw:number){
+    const origin=this.movementRawPosition(unit.pos);let best=sightRaw*sightRaw,nearest:Unit|undefined;
+    for(const target of this.units){
+      if(!this.isEnemyOf(unit,target)||target.team==='neutral'||this.structureProtected(target))continue;
+      const candidate=this.movementRawPosition(target.pos),dx=candidate.x-origin.x,dz=candidate.z-origin.z;
+      // Bounded battlefield integers keep these squared distances exact in
+      // Number. Native nearest selection is strict: radius and ties excluded.
+      const squared=dx*dx+dz*dz;
       if(squared<best){best=squared;nearest=target;}
     }
     return nearest;
@@ -3203,7 +3217,12 @@ export class Game {
       }
       return;
     }
-    const nearby = this.nearestEnemy(unit, unit.kind === 'hero' ? 430 : unit.range + 65, (enemy) => enemy.team !== 'neutral');
+    const sight=unit.kind==='minion'&&unit.nativeUnitKey!==undefined&&Object.hasOwn(NATIVE_NORMAL_MINION_SIGHT_RANGES,unit.nativeUnitKey)?
+      NATIVE_NORMAL_MINION_SIGHT_RANGES[unit.nativeUnitKey as keyof typeof NATIVE_NORMAL_MINION_SIGHT_RANGES]:undefined;
+    // Prepared source-row sight input for normal lane actors. Current native
+    // sight installation/modifiers, line priority and BT retention stay open.
+    const nearby=sight===undefined?this.nearestEnemy(unit,unit.kind==='hero'?430:unit.range+65,enemy=>enemy.team!=='neutral'):
+      this.nearestNormalMinionEnemy(unit,sight);
     const lowHealth = unit.kind === 'hero' && unit.hp < unit.maxHp * 0.22;
     if (lowHealth) {
       const home = unit.spawn;

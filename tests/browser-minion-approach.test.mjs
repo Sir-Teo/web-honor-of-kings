@@ -12,6 +12,9 @@ function fixture(key='166001:1',hero='arthur'){
  const s=g.createUnit('minion','red',point(0),{nativeUnitKey:key,nativeTemplate:n.templateId,nativeConfigId:n.cfgId,ranged:n.soldierTypeEnum!=='RES_SOLDIER_TYPE_MELEE',
   hp:stats.maxHp,maxHp:stats.maxHp,attack:stats.attack,speed:stats.speedRaw,range:n.soldierTypeEnum==='RES_SOLDIER_TYPE_MELEE'?55:240,attackTimer:0});
  g.updatePlayer=g.updateBot=g.updateStructure=g.advanceHeroRegeneration=g.advanceManaRegeneration=g.deliverArthurPassive=g.advanceArthurPassiveActions=()=>{};
+ // Approach starts with an already prepared eligible candidate. Acquisition
+ // and its independent sight boundary have their own nearest-selector suite.
+ g.nearestNormalMinionEnemy=()=>t;
  g.waveScheduler={update:()=>[],nextBatchSeconds:Infinity};g.jungleCamps.advanceTo=()=>[];
  const bot=(delta=66)=>withSeed(1,()=>m.Game.prototype.updateBot.call(g,s,delta/1000,delta));
  const tick=n=>{for(let i=0;i<n;i++){g.updateNativeLogic(66);g.updateNativeActors(66);}};
@@ -71,6 +74,7 @@ test('source-configured tower and crystal extents feed the same approach and del
   const f=fixture(),target=f.structures.find(u=>u.kind===kind&&u.team==='blue'),extent=f.g.arthurBasicSphereConfig(target).browserRadiusRaw;
   assert.equal(extent,kind==='tower'?450:2400);target.pos=point(f.g.basicSearchRangeRaw(f.s)+extent);
   f.t.pos=point(-30000);f.g.units=[f.t,f.s,target];assert.equal(f.g.structureProtected(target),false);const hp=target.hp,start={...f.s.pos};
+  f.g.nearestNormalMinionEnemy=()=>target;
   f.bot();assert.deepEqual(f.s.pos,start);assert.equal(f.view().roots[0].targetId,target.id);f.tick(40);
   assert.equal(f.view().appliedHurts,1);assert.ok(target.hp<hp);
  }

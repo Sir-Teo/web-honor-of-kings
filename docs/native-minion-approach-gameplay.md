@@ -2,6 +2,8 @@
 
 Configured lane minions now approach an already selected actor only while its raw XZ distance exceeds the selected attack range plus the target's configured collision extent. At equality, and when closer, they keep position and can start their real attack root. This removes the generic ranged retreat and estimated0.86 stopping multiplier from this configured path. Target acquisition/ranking remains the existing provisional browser policy.
 
+The subsequent [normal nearest-selector integration](native-minion-nearest-gameplay.md) changes fresh acquisition for23 keys. This approach checkpoint and its recorded comparisons predate that change. Approach regressions explicitly supply an already selected target so the independent sight boundary does not alter their prepared context.
+
 The implementation adds one small branch in `Game.updateBot` and reuses the existing integer common-frame reach helper. It supplies the separately proved approach reach to that arithmetic; ordinary center-based target search remains distinct. Game's source-configured size.x sphere choice supplies the target extent for known heroes, lane actors and structures. Unknown identities/geometry retain their explicit legacy fallback. Native effective shape assignment, scaling and later modifiers are not claimed from these configuration values.
 
 | Selected attack | Target extent | Approach reach |
