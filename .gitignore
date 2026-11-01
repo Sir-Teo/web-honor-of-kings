@@ -6,3 +6,4 @@ artifacts/
 *.local
 __pycache__/
 *.py[cod]
+public/assets/native/packed-meshes/

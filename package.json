@@ -4,6 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "assets:mesh": "node scripts/pack-native-meshes.mjs",
+    "predev": "npm run assets:mesh",
+    "prebuild": "npm run assets:mesh",
+    "prebuild:pages": "npm run assets:mesh",
+    "pretest": "npm run assets:mesh",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "build:pages": "tsc --noEmit && vite build --mode pages --outDir dist-pages",
@@ -11,6 +16,7 @@
     "test": "node --import ./scripts/reference-fixtures.mjs --test --test-concurrency=4 tests/*.test.mjs",
     "test:smoke": "node --test tests/browser-simulation-smoke.test.mjs",
     "test:game": "node scripts/test-game.mjs",
+    "check": "npm run test:smoke && tsc --noEmit",
     "sim": "node scripts/simulate.mjs",
     "perf": "node scripts/simulate.mjs --perf"
   },

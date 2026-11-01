@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import {loadNativeMeshText} from './native-mesh-transport';
 import { matchNativeFoliageLightmap, nativeUv1ForObjGroup, NATIVE_HIGH_FOLIAGE_SHADER, type NativeLightmapEntry } from './native-lightmap-mapper';
 
 export interface UnityTransform {
@@ -143,10 +144,7 @@ export async function loadNativeScene(base: string, onProgress?: (loaded: number
   const extraTextures = new Set<THREE.Texture>();
   const rawObjects = new Map<string, Promise<string>>();
   const loadRawObject = (file: string) => {
-    if (!rawObjects.has(file)) rawObjects.set(file, fetch(base + file).then(async response => {
-      if (!response.ok) throw new Error(`Native OBJ ${response.status}`);
-      return response.text();
-    }));
+    if (!rawObjects.has(file)) rawObjects.set(file, loadNativeMeshText(base + file));
     return rawObjects.get(file)!;
   };
   const channels = new Map<string, Promise<NativeMeshChannels>>();
