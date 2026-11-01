@@ -2,6 +2,8 @@
 
 Normal lane minions now retain the actor selected for a Running approach action. Each resumed decision uses that actor's current position. Reaching attack range plus configured target extent completes movement and hands off to the existing deferred attack root. A target outside search range, dead, removed or protected ends the chase; a later decision can acquire another target. A separately accepted attack and source death also release the pending chase.
 
+The subsequent [Attack_Path controller](native-minion-attack-path-gameplay.md) supersedes this movement-only owner with persistent target, priority, pursuit and completion state. The movement ledger and observations below authenticate this earlier `bd207ba` checkpoint.
+
 This applies to the23 configured normal lane keys and known target geometry. Fresh acquisition retains the existing sight/current-line filters. The eight siege keys keep their qualified selector and previous approach path. This is movement-action retention, not the complete authored target lifecycle: priority replacement/preemption, pursuit-time and route-distance abandonment, control branches and native outer agent admission still need integration. The browser continues to visit bots on its existing Actor decisions. A retained chase currently has no periodic priority-preemption pass; full native targeting fidelity is not claimed.
 
 ## Original action

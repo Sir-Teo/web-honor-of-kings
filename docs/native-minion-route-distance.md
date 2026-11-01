@@ -2,6 +2,8 @@
 
 The native route-distance consumer and its waypoint side effects now execute together in477 offline cases. The small `native-route-distance.ts` helper matches the projection and integer distance arithmetic. Persistent Game targets and BT scheduling are still being integrated; this checkpoint does not change the live bot's selection policy.
 
+The subsequent [Attack_Path integration](native-minion-attack-path-gameplay.md) imports this helper into normal Game pursuit/leash decisions, with current-waypoint advancement preceding segment selection. Its source-bound host measurements and Game regressions cover that later runtime use; the source-only evidence below retains its original checkpoint scope.
+
 ## The selected segment can change during the query
 
 Both authored lane trees call `GetDistanceByRouteWay()`. The source CRC/registration block selects0x373915c→0x2d0a5a4. This complete wrapper first calls the existing current-waypoint getter, which can advance up to two nodes. It then asks controller0x3593c68 for the previous point through the original finite previous-node lookup0x2cb7e3c. The selected segment uses the resulting index, rather than the index before this call. At index0, no finite previous node exists and the getter falls back to the cached current goal.

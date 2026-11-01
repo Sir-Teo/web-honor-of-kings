@@ -701,6 +701,8 @@ test('native minion ordinary walking consumes live growth speed rather than the 
   const game=isolate('arthur');game.spawnNativeMinion({team:'blue',lane:'mid',unitKey:'1660000:1',waveId:1,slotIndex:0});
   const minion=game.units.at(-1);assert.equal(minion.speed,2900);
   game.units=[minion];minion.pos=sourceToSimulation({x:0,z:0});minion.routePoints=[sourceToSimulation({x:20,z:0})];minion.pathIndex=0;
+  // Prepare the first admitted tree decision without adding walking time.
+  for(let i=0;i<3;i++)game.updateBot(minion,0,0);
   game.elapsed=360;game.update(.033);assert.equal(minion.speed,2941);near(sourcePointOf(minion).x,displayCount(97));
   game.paused=true;game.elapsed=390;game.update(.04);assert.equal(minion.speed,2941);near(sourcePointOf(minion).x,displayCount(97));
   game.paused=false;game.update(.001);assert.equal(minion.speed,2982);near(sourcePointOf(minion).x,displayCount(99));

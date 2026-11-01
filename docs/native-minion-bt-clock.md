@@ -28,6 +28,8 @@ Consequently the next gameplay join still needs the actual Parallel/SelectorLoop
 
 The later [Parallel checkpoint](native-minion-parallel.md) verifies the ordered child pass and terminal abort requests under declared child execution. Complete tree composition, generic entry/reentry and actual movement/skill lifecycle still determine the visits supplied to this clock.
 
+The subsequent [Attack_Path integration](native-minion-attack-path-gameplay.md) now supplies compiled normal Attack_Path visits to this clock in Game. It preserves completed-step/post ordering under one prepared tree step per eligible Actor decision. It does not infer native outer-period installation or other behavior/control branches from this host policy.
+
 ## Reproduction and checks
 
 `public/reference/native-minion-behavior/bt-clock.json` retains original source code/dispatch, the gate binding, all31 row inputs, each generated adapter's bytes,46 sessions and limits. Cases include periods0/1/2/3/5/7, repeated and mixed gate calls, unsigned wrap, suppressed/forced/stale updates and declared terminal resource requests. Reproduce with `/Users/teodev/Developer/hok-reference/.venv/bin/python tools/extraction/build_native_minion_bt_clock.py`; repeated authoring reports zero writes.

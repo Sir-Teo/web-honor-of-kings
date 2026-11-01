@@ -16,6 +16,8 @@ The subsequent [Parallel checkpoint](native-minion-parallel.md) connects ordered
 
 The later [movement-action integration](native-minion-move-target-gameplay.md) retains a normal minion's selected actor while approaching, checks its current position on resumption and joins source search/reach boundaries to the existing attack handoff. Its1,026 original action fixtures do not close full-tree priority preemption, pursuit abandonment or agent admission.
 
+The [composed Attack_Path integration](native-minion-attack-path-gameplay.md) now joins those normal-tree target, priority, pursuit, movement and completion transitions in Game. The original-fixture-backed clock and Parallel helper run with compiled SelectorLoop control and prepared leaf producers. Native outer admission, other normal behavior/control branches, exact recursive abort and siege category dispatch remain separate; this is not a complete original160-node interpreter execution.
+
 | Selected family | Units | Program key | Nodes |
 | --- | ---: | --- | ---: |
 | Normal |23|`a10b779693106ed2`|160|

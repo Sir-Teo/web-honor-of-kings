@@ -5,21 +5,23 @@ import {NATIVE_WAVE_UNITS,NATIVE_WAVE_PROFILE} from '../../src/native-wave-profi
 import {nativeMinionStats} from '../../src/native-minion-stats';
 import {configuredMinionAttack,type BrowserMinionReplacement} from '../../src/browser-minion-attack';
 import {NATIVE_NORMAL_MINION_SIGHT_RANGES} from '../../src/native-minion-sight-runtime-profile';
+import type {NativeMinionAttackPath} from '../../src/native-minion-attack-path';
 type ViewUnit=ReturnType<Game['sceneState']>['units'][number];
 type Unit={-readonly[K in keyof ViewUnit]:ViewUnit[K]};
 type PreparedGame={player:Unit;units:Unit[];
  createUnit(kind:'minion'|'hero',team:'red'|'blue',pos:{x:number;y:number},options:Partial<Unit>):Unit;
+ spawnNativeMinion(request:{team:'blue';lane:'top';unitKey:string;waveId:number;slotIndex:number}):void;
  basicAttack(source:Unit,target:Unit):void;basicCooldownReady(source:Unit):boolean;basicSearchContains(source:Unit,target:Unit):boolean;
  basicSearchRangeRaw(source:Unit):number;killUnit(source:Unit,target:Unit):void;
  movementRawPosition(position:{x:number;y:number}):{x:number;z:number};
  minionReplacements:WeakMap<Unit,BrowserMinionReplacement>;
- minionApproachTargets:WeakMap<Unit,Unit>;
- nearestNormalMinionEnemy(source:Unit,sightRaw:number):Unit|undefined;
+ normalMinionBots:WeakMap<Unit,{brain:NativeMinionAttackPath}>;
+ nearestNormalMinionEnemy(source:Unit,sightRaw:number,abandonId?:number,currentLine?:boolean):Unit|undefined;
  nearestEnemy(source:Unit,range:number,predicate:(target:Unit)=>boolean):Unit|undefined;
  updateBot:(unit:Unit,dt:number,deltaMs:number)=>void;updateStructure:()=>void;advanceHeroRegeneration:()=>void;advanceManaRegeneration:()=>void;
  deliverArthurPassive:()=>void;advanceArthurPassiveActions:()=>void;
  waveScheduler:{update:()=>never[];nextBatchSeconds:number};jungleCamps:{advanceTo:()=>never[]}};
-export const MINION_COMMANDS=['minion-attack','minion-auto-attack','minion-target-near','minion-target-far','minion-source-die','minion-target-die','minion-ai-toggle','minion-target-pair','minion-target-boundary','minion-follow-route','minion-route-next'] as const;
+export const MINION_COMMANDS=['minion-attack','minion-auto-attack','minion-target-near','minion-target-far','minion-source-die','minion-target-die','minion-ai-toggle','minion-target-pair','minion-target-boundary','minion-priority-target','minion-follow-route','minion-route-next'] as const;
 export type MinionCommand=typeof MINION_COMMANDS[number];
 /** Prepared source/receivers. Manual requests use Game's search/root path;
  * optional AI delegates to the ordinary Game bot with controlled candidates. */
@@ -33,6 +35,7 @@ export class MinionBasicScenario{
  private aiUsed=false;
  private routeUsed=false;
  private secondTarget:Unit|null=null;
+ private laneTarget:Unit|null=null;
  readonly sightRaw:number|null;
  private point=(meters:number)=>sourceToSimulation({x:-20+meters,z:-20});
  private prepareAiControls(){
@@ -76,7 +79,7 @@ export class MinionBasicScenario{
   if(this.source.dead||this.target.dead)return'Reset to repeat with a living source and target';
   if(command==='minion-follow-route'){
    const profile=NATIVE_WAVE_PROFILE.red.top;
-   f.minionApproachTargets.delete(this.source);
+   f.normalMinionBots.delete(this.source);
    this.prepareAiControls();this.routeUsed=true;this.aiEnabled=true;this.attackPending=this.autoAttack=false;
    this.source.pos=sourceToSimulation(profile.spawnAnchor);this.source.lane='top';this.source.pathIndex=0;
    this.source.routePoints=profile.routePoints.map(sourceToSimulation);this.source.nativeAttackRouteId=profile.routeId;
@@ -84,6 +87,7 @@ export class MinionBasicScenario{
    // reaches the no-target movement branch. Existing accepted Actions continue.
    this.target.pos=sourceToSimulation({x:-100,z:-100});
    if(this.secondTarget)this.secondTarget.pos=sourceToSimulation({x:-101,z:-100});
+   if(this.laneTarget)this.laneTarget.pos=sourceToSimulation({x:-102,z:-100});
    return'Following the authored red top route; receivers parked outside sight. Existing accepted Actions continue';
   }
   if(command==='minion-route-next'){
@@ -94,9 +98,22 @@ export class MinionBasicScenario{
   }
   if(command==='minion-attack'){this.aiEnabled=false;this.attackPending=true;return'One prepared minion attack request queued for the next Actor frame';}
   if(command==='minion-auto-attack'){this.aiEnabled=false;this.autoAttack=!this.autoAttack;return this.autoAttack?'Repeating prepared attack requests':'Repeated requests released; existing Actions continue';}
+  if(command==='minion-priority-target'){
+   if(this.sightRaw===null)return'Priority replacement is available for the23 normal lane keys; siege selection remains provisional';
+   this.prepareAiControls();const a=f.movementRawPosition(this.source.pos);
+   this.target.pos=sourceToSimulation({x:(a.x+6000)/1000,z:a.z/1000});
+   if(this.secondTarget)this.secondTarget.pos=sourceToSimulation({x:-101,z:-100});
+   const position=sourceToSimulation({x:(a.x+6500)/1000,z:a.z/1000});
+   if(!this.laneTarget){
+    f.spawnNativeMinion({team:'blue',lane:'top',unitKey:'166000:1',waveId:0,slotIndex:0});this.laneTarget=f.units.at(-1)!;
+   }
+   this.laneTarget.pos=position;
+   return'Hero at6m; enemy lane minion at6.5m. Enable AI and step to observe priority replacement';
+  }
   if(command==='minion-target-pair'||command==='minion-target-boundary'){
    if(command==='minion-target-boundary'&&this.sightRaw===null)return'Sight boundary is available for the23 normal lane keys; siege selection is still provisional';
    this.prepareAiControls();
+   if(this.laneTarget)this.laneTarget.pos=sourceToSimulation({x:-102,z:-100});
    const a=f.movementRawPosition(this.source.pos),relative=(x:number,z=0)=>sourceToSimulation({x:(a.x+x)/1000,z:(a.z+z)/1000});
    if(!this.secondTarget)this.secondTarget=f.createUnit('hero','blue',relative(0,6500),{heroId:this.target.heroId,hp:10000,maxHp:10000,armor:0});
    if(command==='minion-target-pair'){
@@ -112,7 +129,8 @@ export class MinionBasicScenario{
   return metres===1?'Target placed one metre away':'Target placed twelve metres away';
  }
  report(state=this.game.renderState()){
-  const f=this.game as unknown as PreparedGame,replacement=f.minionReplacements.get(this.source),approach=f.minionApproachTargets.get(this.source);
+  const f=this.game as unknown as PreparedGame,replacement=f.minionReplacements.get(this.source),brain=f.normalMinionBots.get(this.source)?.brain;
+  const behavior=brain?.inspect();
   const a=f.movementRawPosition(this.source.pos),b=f.movementRawPosition(this.target.pos);
   return{unitKey:this.unitKey,sourceId:this.source.id,sourceHealth:this.source.hp,sourceDead:this.source.dead,sourceAnimation:this.source.animationName,
    targetId:this.target.id,targetHealth:this.target.hp,targetMaximumHealth:this.target.maxHp,targetDead:this.target.dead,targetDistanceRaw:Math.hypot(b.x-a.x,b.z-a.z),
@@ -121,9 +139,10 @@ export class MinionBasicScenario{
    ...(this.routeUsed?{route:{team:'red' as const,lane:'top' as const,attackRouteId:this.source.nativeAttackRouteId!,
     waypointIndex:this.source.pathIndex,waypointCount:this.source.routePoints!.length,goalPositionRaw:f.movementRawPosition(this.source.routePoints![this.source.pathIndex])}}:{}),
    ...(this.aiUsed?{ai:{enabled:this.aiEnabled,sightRaw:this.sightRaw,
-    ...(approach?{approachTargetId:approach.id}:{}),
-    nextCandidateId:this.source.dead?null:(this.sightRaw===null?f.nearestEnemy(this.source,this.source.range+65,u=>u.team!=='neutral'):f.nearestNormalMinionEnemy(this.source,this.sightRaw))?.id??null,
+    ...(behavior?{behavior}:{}),
+    ...(brain?.approachingTargetId?{approachTargetId:brain.approachingTargetId}:{}),
+    nextCandidateId:this.source.dead?null:(this.sightRaw===null?f.nearestEnemy(this.source,this.source.range+65,u=>u.team!=='neutral'):f.nearestNormalMinionEnemy(this.source,this.sightRaw,behavior?.abandonTargetId??0))?.id??null,
     activeTargetId:state.minionAttacks.roots.find(r=>r.sourceId===this.source.id)?.targetId??null,
-    sourcePositionRaw:a,targets:[this.target,...(this.secondTarget?[this.secondTarget]:[])].map((t,i)=>{const p=f.movementRawPosition(t.pos);return{id:t.id,label:i===0?'A':'B',health:t.hp,dead:t.dead,positionRaw:p,distanceSquared:(p.x-a.x)**2+(p.z-a.z)**2};})}}:{}),};
+    sourcePositionRaw:a,targets:[this.target,...(this.secondTarget?[this.secondTarget]:[]),...(this.laneTarget?[this.laneTarget]:[])].map((t,i)=>{const p=f.movementRawPosition(t.pos);return{id:t.id,label:String.fromCharCode(65+i),kind:t.kind,health:t.hp,dead:t.dead,positionRaw:p,distanceSquared:(p.x-a.x)**2+(p.z-a.z)**2};})}}:{}),};
  }
 }

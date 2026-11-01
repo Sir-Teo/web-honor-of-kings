@@ -3,7 +3,7 @@ import assert from'node:assert/strict';
 import{readFile}from'node:fs/promises';
 import{createHash}from'node:crypto';
 import{compileSimulation,withSeed}from'../scripts/simulation.mjs';
-const m=await compileSimulation("export{Game}from'./game';export{nativeAttackSearchReachRaw}from'./native-attack-search-reach';export{sourceToSimulation}from'./native-layout';export{NATIVE_MINION_ATTACK_SLOTS}from'./native-minion-attack-profile';export{NATIVE_WAVE_UNITS}from'./native-wave-profile';export{nativeMinionStats}from'./native-minion-stats';");
+const m=await compileSimulation("export{Game}from'./game';export{nativeAttackSearchReachRaw}from'./native-attack-search-reach';export{sourceToSimulation}from'./native-layout';export{NATIVE_MINION_ATTACK_SLOTS}from'./native-minion-attack-profile';export{NATIVE_WAVE_UNITS}from'./native-wave-profile';export{nativeMinionStats}from'./native-minion-stats';export{NATIVE_NORMAL_MINION_SIGHT_RANGES}from'./native-minion-sight-runtime-profile';");
 const proof=JSON.parse(await readFile('public/reference/native-minion-behavior/approach.json','utf8'));
 const point=raw=>m.sourceToSimulation({x:-20+raw/1000,z:-20});
 function fixture(key='166001:1',hero='arthur'){
@@ -18,6 +18,9 @@ function fixture(key='166001:1',hero='arthur'){
  g.waveScheduler={update:()=>[],nextBatchSeconds:Infinity};g.jungleCamps.advanceTo=()=>[];
  const bot=(delta=66)=>withSeed(1,()=>m.Game.prototype.updateBot.call(g,s,delta/1000,delta));
  const tick=n=>{for(let i=0;i<n;i++){g.updateNativeLogic(66);g.updateNativeActors(66);}};
+ // Isolate the approach leaf at the first admitted decision. The separate
+ // attack-path and paired lab tests cover the initial three gated tree steps.
+ if(Object.hasOwn(m.NATIVE_NORMAL_MINION_SIGHT_RANGES,key))for(let i=0;i<3;i++)bot(0);
  return{g,s,t,structures,bot,tick,view:()=>g.renderState().minionAttacks};
 }
 test('nine source rows bind range appointment, target-rule fields and complete native helpers without relabeling their offsets',async()=>{
@@ -60,14 +63,14 @@ test('one raw unit beyond approach reach moves first; the next in-range decision
 test('close ranged minions keep their position through real attacks instead of performing the generic retreat',()=>{
  for(const key of ['166001:1','1660012:1','166002:1','1660025:1','1660026:1']){
   const f=fixture(key);f.t.pos=point(100);const start={...f.s.pos};f.bot();assert.deepEqual(f.s.pos,start);assert.equal(f.view().accepted,1);
-  f.tick(40);f.bot();assert.deepEqual(f.s.pos,start);assert.equal(f.view().accepted,2);assert.equal(f.view().appliedHurts,1);
+  f.tick(40);f.bot();f.bot();assert.deepEqual(f.s.pos,start);assert.equal(f.view().accepted,2);assert.equal(f.view().appliedHurts,1);
  }
 });
 test('installed wizard skill changes update approach reach and actor-target basic admission',()=>{
  const f=fixture('1660012:1'),extent=f.g.arthurBasicSphereConfig(f.t).browserRadiusRaw;
  assert.equal(f.g.basicSearchRangeRaw(f.s),6000);f.bot();f.tick(20);assert.equal(f.g.basicSearchRangeRaw(f.s),7000);
- f.t.pos=point(7000+extent);const start={...f.s.pos};f.bot();assert.deepEqual(f.s.pos,start);assert.equal(f.view().roots[0].skillId,10022);
- f.tick(100);f.bot();assert.equal(f.view().roots[0].skillId,10012);
+ f.t.pos=point(7000+extent);const start={...f.s.pos};f.bot();f.bot();assert.deepEqual(f.s.pos,start);assert.equal(f.view().roots[0].skillId,10022);
+ f.tick(100);f.bot();f.bot();assert.equal(f.view().roots[0].skillId,10012);
 });
 test('source-configured tower and crystal extents feed the same approach and delayed damage receiver',()=>{
  for(const kind of ['tower','base']){
@@ -79,10 +82,10 @@ test('source-configured tower and crystal extents feed the same approach and del
   assert.equal(f.view().appliedHurts,1);assert.ok(target.hp<hp);
  }
 });
-test('unconfigured minions and targets without configured sphere geometry retain their explicit legacy strategy',()=>{
+test('unconfigured minions retain legacy strategy; unknown normal-target geometry uses the declared zero-extent input',()=>{
  const unknown=fixture();unknown.s.nativeUnitKey='unknown';unknown.t.pos=point(100);const before={...unknown.s.pos};unknown.bot();assert.notDeepEqual(unknown.s.pos,before);assert.equal(unknown.view().accepted,0);
  const target=fixture();target.t.heroId=undefined;target.t.pos=point(100);const start={...target.s.pos};assert.equal(target.g.arthurBasicSphereConfig(target.t),undefined);
- target.bot();assert.notDeepEqual(target.s.pos,start);assert.equal(target.view().accepted,1);
+ target.bot();assert.deepEqual(target.s.pos,start);assert.equal(target.view().accepted,1);
 });
 test('normal minion Running approach keeps its selected actor and follows its current position through attack handoff',()=>{
  const f=fixture('166000:1');f.t.pos=point(5000);f.bot();assert.equal(f.view().accepted,0);
@@ -91,14 +94,14 @@ test('normal minion Running approach keeps its selected actor and follows its cu
  const requests=[],move=f.g.moveUniform.bind(f.g);f.g.moveUniform=(u,p,ms)=>{requests.push({...p});move(u,p,ms);};
  f.t.pos=m.sourceToSimulation({x:-20,z:-15});f.bot();assert.equal(f.view().accepted,0);assert.deepEqual(requests,[f.t.pos]);
  f.t.pos={...f.s.pos};f.bot();assert.equal(f.view().accepted,1);assert.equal(f.view().roots[0].targetId,f.t.id);
- f.tick(40);decoy.pos={...f.s.pos};f.bot();assert.equal(f.view().accepted,2);assert.equal(f.view().roots[0].targetId,decoy.id);
+ f.tick(40);decoy.pos={...f.s.pos};f.bot();assert.equal(f.view().accepted,1);f.bot();assert.equal(f.view().accepted,2);assert.equal(f.view().roots[0].targetId,f.t.id);
 });
 test('normal chase includes exact search boundary, clears beyond it and reacquires on a later decision',()=>{
  const f=fixture('166000:1');f.t.pos=point(5000);f.bot();
  const a=f.g.movementRawPosition(f.s.pos),at=dx=>m.sourceToSimulation({x:(a.x+dx)/1000,z:a.z/1000});
- f.t.pos=at(7000);const before={...f.s.pos};f.bot(0);assert.deepEqual(f.s.pos,before);assert.equal(f.g.minionApproachTargets.get(f.s),f.t);
- f.t.pos=at(7001);f.bot();assert.deepEqual(f.s.pos,before);assert.equal(f.g.minionApproachTargets.get(f.s),undefined);assert.equal(f.view().accepted,0);
- f.t.pos={...f.s.pos};f.bot();assert.equal(f.view().accepted,1);
+ f.t.pos=at(7000);const before={...f.s.pos};f.bot(0);assert.deepEqual(f.s.pos,before);assert.equal(f.g.normalMinionBots.get(f.s).brain.approachingTargetId,f.t.id);
+ f.t.pos=at(7001);f.bot();assert.deepEqual(f.s.pos,before);assert.equal(f.g.normalMinionBots.get(f.s).brain.approachingTargetId,0);assert.equal(f.view().accepted,0);
+ f.t.pos={...f.s.pos};f.bot();assert.equal(f.view().accepted,0);f.bot();assert.equal(f.view().accepted,1);
 });
 test('dead and removed chase actors stop the movement action before the next target query',()=>{
  for(const removal of ['dead','removed','protected']){
@@ -107,12 +110,12 @@ test('dead and removed chase actors stop the movement action before the next tar
   if(removal==='dead')f.t.dead=true;
   else if(removal==='removed')f.g.units=f.g.units.filter(u=>u!==f.t);
   else f.g.structureProtected=u=>u===f.t;
-  f.bot();assert.deepEqual(f.s.pos,before);assert.equal(queries,0);assert.equal(f.g.minionApproachTargets.get(f.s),undefined);
-  f.bot();assert.equal(queries,1);
+  f.bot();assert.deepEqual(f.s.pos,before);assert.equal(queries,0);assert.equal(f.g.normalMinionBots.get(f.s).brain.approachingTargetId,0);
+  f.bot();f.bot();f.bot();assert.equal(queries,1);
  }
 });
 test('a separately accepted attack replaces the pending chase instead of resuming stale movement afterward',()=>{
- const f=fixture('166000:1');f.t.pos=point(5000);f.bot();assert.equal(f.g.minionApproachTargets.get(f.s),f.t);
- f.t.pos={...f.s.pos};f.g.basicAttack(f.s,f.t);assert.equal(f.view().accepted,1);assert.equal(f.g.minionApproachTargets.get(f.s),undefined);
+ const f=fixture('166000:1');f.t.pos=point(5000);f.bot();assert.equal(f.g.normalMinionBots.get(f.s).brain.approachingTargetId,f.t.id);
+ f.t.pos={...f.s.pos};f.g.basicAttack(f.s,f.t);assert.equal(f.view().accepted,1);assert.equal(f.g.normalMinionBots.get(f.s),undefined);
  f.tick(40);assert.equal(f.view().appliedHurts,1);
 });

@@ -43,6 +43,7 @@ test('all23 normal lane sight boundaries use raw XZ circles and ignore proxy rad
 });
 test('real normal-minion bot input chooses nearest native center across the anisotropic display bridge',()=>{
  const f=fixture(),x=f.enemy(6000),z=f.enemy(0,6500);assert.ok(Math.hypot(z.pos.x-f.source.pos.x,z.pos.y-f.source.pos.y)<Math.hypot(x.pos.x-f.source.pos.x,x.pos.y-f.source.pos.y));
+ for(let i=0;i<3;i++)f.bot();assert.equal(f.g.renderState().minionAttacks.accepted,0);
  f.bot();assert.equal(f.g.renderState().minionAttacks.roots[0].targetId,x.id);
  const out=fixture();out.enemy(m.NATIVE_NORMAL_MINION_SIGHT_RANGES[out.source.nativeUnitKey]+1,0,{radius:99999});out.bot();assert.equal(out.g.renderState().minionAttacks.accepted,0);
 });

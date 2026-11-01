@@ -75,6 +75,8 @@ import { nativeUniformMovementRaw, nativeMovementBaseSpeed, nativeDisplayLocalPo
 import { nativeBootMovementDefinition, nativeBootMovementBaselineRaw, nativeNextBootEffectSequence, reconcileNativeBootMovement, type NativeBootMovementEntry } from './native-boot-movement';
 import { nativeMinionStats } from './native-minion-stats';
 import {nativeMinionMoveTargetStatus} from './native-minion-move-target';
+import {NativeMinionAttackPath} from './native-minion-attack-path';
+import {nativeRouteDistanceRaw} from './native-route-distance';
 import { getHero, getHeroLevelBaseline, HEROES, type HeroId, type SkillKind } from './heroes';
 import type { InputState, Lane, Point, Snapshot, Team, UnitKind } from './types';
 import type { PracticeHeroKill } from './native-kill-queue';
@@ -225,6 +227,12 @@ const UNC = { chargeDuration: 3, silence: 1.2,
   poolDuration: 3, poolTick: .5, stun: 1, slow: 1.5,
   beamWidth: 42, volleyDuration: 5,
   stackCap: 3, stackedShots: 3, stackedDamage: 1.3 };
+interface NormalMinionBot{
+  brain:NativeMinionAttackPath;
+  selected:Unit|undefined;
+  destination:Point|undefined;
+  destinationTargetId:number;
+}
 interface Unit {
   readonly presentationMoving?:boolean;
   id: number;
@@ -510,7 +518,7 @@ export class Game {
   private flashPositionCache:{raw:NativeRawInt3;proxy:Point;elevation:number}|null=null;
   private heroCooldowns=new WeakMap<Unit,BrowserHeroCooldowns>();
   private minionRoots=new Map<Unit,{action:BrowserMinionAttack;animationSequence:number}>();
-  private minionApproachTargets=new WeakMap<Unit,Unit>();
+  private normalMinionBots=new WeakMap<Unit,NormalMinionBot>();
   private minionReplacements=new WeakMap<Unit,{skillId:number;recoverSkillId:number;remainingMs:number|null}>();
   private minionProjectileSources=new WeakMap<Projectile,Unit>();
   private minionHurts:{source:Unit;targetId:number;combineId:number}[]=[];
@@ -1297,16 +1305,19 @@ export class Game {
     return nearest;
   }
 
-  private nearestNormalMinionEnemy(unit:Unit,sightRaw:number){
+  private normalMinionCandidate(unit:Unit,target:Unit,abandonId=0,currentLine=true){
+    if(target.id===abandonId||!this.isEnemyOf(unit,target)||target.team==='neutral'||this.structureProtected(target))return false;
+    if(currentLine&&unit.nativeAttackRouteId&&(target.kind==='tower'||target.kind==='base')&&target.nativeConfigId!==undefined){
+      const route=NATIVE_MINION_STRUCTURE_ATTACK_ROUTES[target.nativeConfigId];
+      if(route!==undefined&&route!==0&&route!==unit.nativeAttackRouteId)return false;
+    }
+    return true;
+  }
+
+  private nearestNormalMinionEnemy(unit:Unit,sightRaw:number,abandonId=0,currentLine=true){
     const origin=this.movementRawPosition(unit.pos);let best=sightRaw*sightRaw,nearest:Unit|undefined;
     for(const target of this.units){
-      if(!this.isEnemyOf(unit,target)||target.team==='neutral'||this.structureProtected(target))continue;
-      if(unit.nativeAttackRouteId&&(target.kind==='tower'||target.kind==='base')&&target.nativeConfigId!==undefined){
-        const route=NATIVE_MINION_STRUCTURE_ATTACK_ROUTES[target.nativeConfigId];
-        // Primary normal-tree filter: only nonzero source/organ routes must
-        // match. Outer/middle towers and crystals have unrestricted route0.
-        if(route!==undefined&&route!==0&&route!==unit.nativeAttackRouteId)continue;
-      }
+      if(!this.normalMinionCandidate(unit,target,abandonId,currentLine))continue;
       const candidate=this.movementRawPosition(target.pos),dx=candidate.x-origin.x,dz=candidate.z-origin.z;
       // Bounded battlefield integers keep these squared distances exact in
       // Number. Native nearest selection is strict: radius and ties excluded.
@@ -1314,6 +1325,21 @@ export class Game {
       if(squared<best){best=squared;nearest=target;}
     }
     return nearest;
+  }
+
+  private replacementNormalMinionTarget(unit:Unit,id:number,sightRaw:number){
+    const current=this.units.find(target=>target.id===id);
+    if(!current||current.kind==='minion'||current.kind==='monster')return id;
+    const origin=this.movementRawPosition(unit.pos),radiusSquared=sightRaw*sightRaw;
+    let bestPriority=3,bestSquared=radiusSquared,winner=id;
+    for(const target of this.units){
+      if(!this.normalMinionCandidate(unit,target))continue;
+      const p=this.movementRawPosition(target.pos),dx=p.x-origin.x,dz=p.z-origin.z,squared=dx*dx+dz*dz;
+      if(squared>=radiusSquared)continue;
+      const priority=target.kind==='minion'?0:target.kind==='tower'||target.kind==='base'?1:2;
+      if(priority<bestPriority||priority===bestPriority&&squared<bestSquared){bestPriority=priority;bestSquared=squared;winner=target.id;}
+    }
+    return winner;
   }
 
   private dealDamage(source: Unit, target: Unit, amount: number, skillHit = false, damageType: NativeSkillDamageType = NATIVE_DAMAGE_TYPE.physical, angelaSkillId?: number,fullFrameDeltaMs=0,originatingSlot:0|1|2|3=skillHit?1:0) {
@@ -1443,7 +1469,7 @@ export class Game {
     this.angelaRepeats={...this.angelaRepeats,contexts:this.angelaRepeats.contexts.filter(context=>context.targetKey!==String(target.id))};
     target.dead = true; target.animationName = 'Dead'; target.animationSequence++;
     if(target.kind==='tower'||target.kind==='base')this.structureProtection.remove(target.id);
-    if(target.kind==='minion'){if(this.minionRoots.delete(target))this.minionAttackDiagnostics.cancelledRoots++;this.minionReplacements.delete(target);this.minionApproachTargets.delete(target);}
+    if(target.kind==='minion'){if(this.minionRoots.delete(target))this.minionAttackDiagnostics.cancelledRoots++;this.minionReplacements.delete(target);this.normalMinionBots.delete(target);}
     this.leaveJungleProjectileSlow(this.jungleLifeId(target));
     if(target.nativeJungleSpawnId){
       const life=this.jungleLifeId(target);this.retiredJungleSources.set(life,target);
@@ -1782,11 +1808,11 @@ export class Game {
     } else this.dealDamage(unit, target, unit.attack);
   }
 
-  private acceptMinionAttack(source:Unit,target:Unit){
+  private acceptMinionAttack(source:Unit,target:Unit,fromBot=false){
     if(source.dead||target.dead||source.team===target.team||this.minionRoots.has(source))return;
     const skillId=this.minionReplacements.get(source)?.skillId??configuredMinionAttack(source.nativeUnitKey)!;
     const action=createBrowserMinionAttack(skillId,target.id,skillId===10010?Math.floor(Math.random()*10):0);
-    this.minionApproachTargets.delete(source);
+    if(!fromBot)this.normalMinionBots.delete(source);
     source.heading=Math.atan2(target.pos.y-source.pos.y,target.pos.x-source.pos.x);
     source.basicAnimation=undefined;source.animationName=action.clipName;source.animationSequence++;source.attackTimer=0;
     this.minionRoots.set(source,{action,animationSequence:source.animationSequence});this.minionAttackDiagnostics.accepted++;
@@ -3171,13 +3197,8 @@ export class Game {
       const points = unit.routePoints;
       if (!points.length) return;
       if(unit.kind==='minion'&&configuredMinionAttack(unit.nativeUnitKey)!==undefined){
-        const speed=this.moveSpeed(unit);if(speed<=0)return;
-        // Prepared finite same-cell route. Segment/half-base-speed progress
-        // runs before an inclusive arrival test of the newly selected goal.
-        // Game's admitted ordinary speed is its base; linked native movement
-        // overrides and full controller/BT visitation remain separate.
-        if(unit.pathIndex<points.length-1)unit.pathIndex+=nativeRouteWaypointAdvanceRaw(this.movementRawPosition(unit.pos),
-          this.movementRawPosition(points[unit.pathIndex]),this.movementRawPosition(points[unit.pathIndex+1]),speed,unit.pathIndex+2<points.length);
+        if(this.moveSpeed(unit)<=0)return;
+        this.currentMinionWaypoint(unit);
       }else if(distance(unit.pos,points[unit.pathIndex])<70&&unit.pathIndex<points.length-1)unit.pathIndex++;
       this.moveUniform(unit, points[unit.pathIndex], deltaMs);
       return;
@@ -3189,6 +3210,78 @@ export class Game {
     const nextIndex = unit.team === 'blue' ? unit.pathIndex : points.length - unit.pathIndex;
     const destination = points[clamp(nextIndex, 0, points.length - 1)];
     this.moveUniform(unit, destination, deltaMs);
+  }
+
+  private currentMinionWaypoint(unit:Unit){
+    const points=unit.routePoints;if(!points?.length)return undefined;
+    const speed=this.moveSpeed(unit);
+    if(speed>0&&unit.pathIndex<points.length-1)unit.pathIndex+=nativeRouteWaypointAdvanceRaw(this.movementRawPosition(unit.pos),
+      this.movementRawPosition(points[unit.pathIndex]),this.movementRawPosition(points[unit.pathIndex+1]),speed,unit.pathIndex+2<points.length);
+    return points[unit.pathIndex];
+  }
+
+  private updateNormalMinion(unit:Unit,sight:number,deltaMs:number){
+    let bot=this.normalMinionBots.get(unit);
+    if(!bot){
+      const state:NormalMinionBot={brain:null!,selected:undefined,destination:undefined,destinationTargetId:0};
+      const lookup=(id:number)=>this.units.find(target=>target.id===id);
+      const attackable=(target:Unit|undefined)=>!!target&&this.units.includes(target)&&this.isEnemyOf(unit,target)&&!this.structureProtected(target);
+      const moveStatus=(range:number)=>{
+        const target=state.selected;
+        if(!attackable(target)){state.destination=undefined;return 2 as const;}
+        const a=this.movementRawPosition(unit.pos),b=this.movementRawPosition(target!.pos);
+        // Unknown geometry keeps a declared zero-extent browser input. Known
+        // configured actors use the previously bound sphere extent.
+        return nativeMinionMoveTargetStatus(b.x-a.x,b.z-a.z,range,this.basicSearchRangeRaw(unit)!,this.arthurBasicSphereConfig(target!)?.browserRadiusRaw??0);
+      };
+      state.brain=new NativeMinionAttackPath(sight,{
+        targetType:id=>{const target=lookup(id);return !target?13:target.kind==='hero'?0:target.kind==='minion'||target.kind==='monster'?1:target.kind==='tower'||target.kind==='base'?2:13;},
+        attackable:id=>attackable(lookup(id)),
+        nearest:(range,abandon,line)=>this.nearestNormalMinionEnemy(unit,range,abandon,line)?.id??0,
+        replacement:(id,range)=>this.replacementNormalMinionTarget(unit,id,range),
+        routeDistance:()=>{
+          const current=this.currentMinionWaypoint(unit);
+          if(!current)return 0; // Prepared lab without an installed route.
+          const previous=unit.routePoints![Math.max(0,unit.pathIndex-1)];
+          return nativeRouteDistanceRaw(this.movementRawPosition(unit.pos),this.movementRawPosition(previous),this.movementRawPosition(current));
+        },
+        selectTarget:id=>{state.selected=lookup(id);},
+        setSkill:()=>state.selected&&this.basicSearchRangeRaw(unit)!==undefined?1:2,
+        needsApproach:()=>{
+          const target=state.selected!,a=this.movementRawPosition(unit.pos),b=this.movementRawPosition(target.pos);
+          const reach=this.basicSearchRangeRaw(unit)!+(this.arthurBasicSphereConfig(target)?.browserRadiusRaw??0);
+          return (b.x-a.x)**2+(b.z-a.z)**2>reach*reach;
+        },
+        canMove:()=>this.moveSpeed(unit)>0?1:2,
+        moveToTarget:range=>{
+          const result=moveStatus(range);
+          if(result===3){state.destination=state.selected!.pos;state.destinationTargetId=state.selected!.id;}
+          else if(result===2){state.destination=undefined;state.selected=undefined;}
+          return result;
+        },
+        idle:()=>{state.destination=undefined;},
+        canUseSkill:()=>this.basicCooldownReady(unit)&&!this.houYiUltimate.inputBlocked(unit.id)?1:2,
+        useSkill:()=>{
+          if(!attackable(state.selected))return 2;
+          this.acceptMinionAttack(unit,state.selected!,true);state.destination=undefined;
+          return this.minionRoots.has(unit)?1:2;
+        },
+        skillCompleted:()=>!this.minionRoots.has(unit),
+        followRoute:()=>{
+          state.selected=undefined;
+          if(!unit.routePoints?.[unit.pathIndex]){state.destination=undefined;state.destinationTargetId=0;return 1;}
+          if(this.moveSpeed(unit)<=0)return 2;
+          state.destination=this.currentMinionWaypoint(unit);state.destinationTargetId=0;return 1;
+        },
+        abortAttackTask:()=>{state.destination=undefined;}, // Accepted AGE roots/children keep their independent owner.
+      });
+      this.normalMinionBots.set(unit,state);bot=state;
+    }
+    // Browser policy: one admitted tree step per eligible Actor decision.
+    // Native outer period installation and non-Attack_Path controls are open.
+    bot.brain.step();
+    if(bot.destinationTargetId&&bot.destinationTargetId!==bot.brain.targetId)bot.destination=undefined;
+    if(bot.destination&&!this.minionRoots.has(unit))this.moveUniform(unit,bot.destination,deltaMs);
   }
 
   private updatePlayer(_dt: number, deltaMs = 0) {
@@ -3210,8 +3303,11 @@ export class Game {
   }
 
   private updateBot(unit: Unit, dt: number, deltaMs = 0) {
-    if(this.minionRoots.has(unit))return; // Browser waits for its accepted root to finish.
     if (unit.root > 0 || this.isStunned(unit) || unit.channel > 0 || this.arthurUltimateInputBlocked(unit)) return;
+    const sight=unit.kind==='minion'&&unit.nativeUnitKey!==undefined&&Object.hasOwn(NATIVE_NORMAL_MINION_SIGHT_RANGES,unit.nativeUnitKey)?
+      NATIVE_NORMAL_MINION_SIGHT_RANGES[unit.nativeUnitKey as keyof typeof NATIVE_NORMAL_MINION_SIGHT_RANGES]:undefined;
+    if(sight!==undefined){this.updateNormalMinion(unit,sight,deltaMs);return;}
+    if(this.minionRoots.has(unit))return;
     if (unit.kind === 'monster') {
       // The ordinary wait branch observes current Skill completion before it
       // issues another pursuit/attack command. Slot replacement is independent.
@@ -3236,17 +3332,7 @@ export class Game {
       }
       return;
     }
-    const sight=unit.kind==='minion'&&unit.nativeUnitKey!==undefined&&Object.hasOwn(NATIVE_NORMAL_MINION_SIGHT_RANGES,unit.nativeUnitKey)?
-      NATIVE_NORMAL_MINION_SIGHT_RANGES[unit.nativeUnitKey as keyof typeof NATIVE_NORMAL_MINION_SIGHT_RANGES]:undefined;
-    // Resume the Running ordinary movement action with its selected actor.
-    // Browser agent admission and priority preemption remain separate from
-    // this action; sight/current-line filters select only a new candidate.
-    const pursuing=sight===undefined?undefined:this.minionApproachTargets.get(unit);
-    if(pursuing&&(!this.units.includes(pursuing)||!this.isEnemyOf(unit,pursuing)||this.structureProtected(pursuing))){
-      this.minionApproachTargets.delete(unit);return;
-    }
-    const nearby=pursuing??(sight===undefined?this.nearestEnemy(unit,unit.kind==='hero'?430:unit.range+65,enemy=>enemy.team!=='neutral'):
-      this.nearestNormalMinionEnemy(unit,sight));
+    const nearby=this.nearestEnemy(unit,unit.kind==='hero'?430:unit.range+65,enemy=>enemy.team!=='neutral');
     const lowHealth = unit.kind === 'hero' && unit.hp < unit.maxHp * 0.22;
     if (lowHealth) {
       const home = unit.spawn;
@@ -3264,19 +3350,10 @@ export class Game {
         // the existing configured browser sphere choice, not a live shape.
         const reached=nativeAttackSearchReachRaw({originRaw:[a.x,a.y,a.z],candidateRaw:[b.x,b.y,b.z],
           effectiveSlotRangeRaw:rawRange+minionTargetShape.browserRadiusRaw,commonNativeFrame:true});
-        if(pursuing||!reached){
-          const status=sight===undefined?3:nativeMinionMoveTargetStatus(b.x-a.x,b.z-a.z,sight,rawRange,minionTargetShape.browserRadiusRaw);
-          if(status===3){
-            if(sight!==undefined)this.minionApproachTargets.set(unit,nearby);
-            this.moveUniform(unit,nearby.pos,deltaMs);return;
-          }
-          this.minionApproachTargets.delete(unit);
-          if(status===2)return;
-        }
-        if(this.basicCooldownReady(unit))this.basicAttack(unit,nearby);
+        if(!reached)this.moveUniform(unit,nearby.pos,deltaMs);
+        else if(this.basicCooldownReady(unit))this.basicAttack(unit,nearby);
         return;
       }
-      if(pursuing)this.minionApproachTargets.delete(unit);
       const gap = rawRange===undefined?distance(unit.pos, nearby.pos):Math.hypot(b.x-a.x,b.z-a.z),strategyRange=rawRange??unit.range;
       // Existing provisional bot strategy, now measured in the same source
       // metric as its search so a legacy stopping radius cannot strand it.

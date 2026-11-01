@@ -91,8 +91,9 @@ function show(message = '',difference:ReplayDifference|null=null) {
     document.querySelector('#minion-ai-toggle')!.textContent=m.ai?.enabled?'Stop minion AI':'Run minion AI';
     const name=(id:number|null)=>m.ai?.targets.find(t=>t.id===id)?.label??'none';
     const aiStatus=document.querySelector<HTMLElement>('#minion-ai-status')!;
-    aiStatus.hidden=!m.ai;aiStatus.textContent=m.ai?`Bot ${m.ai.enabled?'running':'stopped'} · ${m.ai.sightRaw===null?'siege selection is provisional':'configured sight '+m.ai.sightRaw/1000+'m'} · next candidate ${name(m.ai.nextCandidateId)}${m.ai.approachTargetId===undefined?'':' · chasing '+name(m.ai.approachTargetId)} · active attack target ${name(m.ai.activeTargetId)}`:'';
+    aiStatus.hidden=!m.ai;aiStatus.textContent=m.ai?`Bot ${m.ai.enabled?'running':'stopped'} · ${m.ai.sightRaw===null?'siege selection is provisional':'configured sight '+m.ai.sightRaw/1000+'m'} · next candidate ${name(m.ai.nextCandidateId)}${m.ai.behavior?' · selected '+name(m.ai.behavior.targetId):''}${m.ai.approachTargetId===undefined?'':' · chasing '+name(m.ai.approachTargetId)} · active attack target ${name(m.ai.activeTargetId)}`:'';
     document.querySelector<HTMLButtonElement>('#minion-target-boundary')!.disabled=minions.sightRaw===null;
+    document.querySelector<HTMLButtonElement>('#minion-priority-target')!.disabled=minions.sightRaw===null;
     document.querySelector<HTMLButtonElement>('#minion-route-next')!.disabled=!m.route||m.sourceDead||m.route.waypointIndex>=m.route.waypointCount-1;
     const routeStatus=document.querySelector<HTMLElement>('#minion-route-status')!;
     routeStatus.hidden=!m.route;routeStatus.textContent=m.route?`Red top route ${m.route.attackRouteId} · goal ${m.route.waypointIndex+1} / ${m.route.waypointCount} · raw position ${m.ai!.sourcePositionRaw.x}, ${m.ai!.sourcePositionRaw.z}`:'';
@@ -136,7 +137,8 @@ function show(message = '',difference:ReplayDifference|null=null) {
       ctx.font=`${14*minionPixelScale}px system-ui`;ctx.textAlign=source?'right':'left';
       const text=source?'Lane minion':label?'Target '+label:'Target';
       const labelX=source?x-10*minionPixelScale:Math.max(6*minionPixelScale,Math.min(x+10*minionPixelScale,map.width-ctx.measureText(text).width-6*minionPixelScale));
-      if(x>=0&&x<=map.width&&y>=0&&y<=map.height)ctx.fillText(text,labelX,y+(label==='B'||source&&data.minions?.route?22:-10)*minionPixelScale);
+      const below=source?!!data.minions?.route:label!==undefined&&label!=='A';
+      if(x>=0&&x<=map.width&&y>=0&&y<=map.height)ctx.fillText(text,labelX,y+(below?22:-10)*minionPixelScale);
     }
     if (fountain) {ctx.font = '14px system-ui'; ctx.fillText('Player', x + 10, y - 10);}
     if (spells) {ctx.font='14px system-ui';ctx.fillText(unit.player?'Player':unit.team==='blue'?'Ally':unit.kind==='monster'?'Jungle source':'Hero source',x+10,y-10);}

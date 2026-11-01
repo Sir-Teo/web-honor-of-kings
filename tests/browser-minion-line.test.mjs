@@ -47,7 +47,8 @@ test('all23 normal keys exclude mismatched inner routes while unrestricted organ
  }
 });
 test('real normal bot attacks the admitted inner tower and never damages the nearer mismatched route',()=>{
- const f=fixture(),wrong=f.tower(1000,5),own=f.tower(2000,4),wrongHealth=wrong.hp,ownHealth=own.hp;f.bot();assert.equal(f.g.renderState().minionAttacks.roots[0].targetId,own.id);
+ const f=fixture(),wrong=f.tower(1000,5),own=f.tower(2000,4),wrongHealth=wrong.hp,ownHealth=own.hp;
+ for(let i=0;i<3;i++)f.bot();assert.equal(f.g.renderState().minionAttacks.accepted,0);f.bot();assert.equal(f.g.renderState().minionAttacks.roots[0].targetId,own.id);
  const bot=f.g.updateBot.bind(f.g);f.g.updateBot=(u,dt,delta)=>{if(u===f.source)bot(u,dt,delta);};f.g.updatePlayer=f.g.updateStructure=f.g.advanceHeroRegeneration=f.g.advanceManaRegeneration=f.g.deliverArthurPassive=f.g.advanceArthurPassiveActions=()=>{};
  f.g.waveScheduler={update:()=>[],nextBatchSeconds:Infinity};f.g.jungleCamps.advanceTo=()=>[];
  for(let i=0;i<40;i++){f.g.updateNativeLogic(66);f.g.updateNativeActors(66);}

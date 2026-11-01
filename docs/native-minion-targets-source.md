@@ -2,6 +2,8 @@
 
 The next combat integration now has executable source evidence for target admission and replacement. These are separate operations: the replacement wrapper can return its input ID even when that ID is missing or stale. Game still uses its preceding fresh-selection policy; connecting persistent targets requires the route/pursuit abandonment and BT visitation rules alongside these consumers.
 
+The later [Attack_Path integration](native-minion-attack-path-gameplay.md) now connects normal Game retention, admitted replacement checks, pursuit/leash transitions and movement/skill resumptions under prepared host admission. It compares Game replacement against286 represented original cases. This source checkpoint and its recorded no-runtime-change claims predate that integration; native outer admission and other behavior/control branches remain open.
+
 ## Retention and admission
 
 The existing CRC/registration bindings select `IsTargetCanBeAttacked` at0x2d18b14 and `GetNewTargetByPriorityAtkCurLine` at0x2d0da68. Both complete original bodies execute offline. The admission wrapper rejects ID0, missing/stale actor handles, a false controller virtual200 receiver, or a false shared attackability producer. Each rejection requests controller clear. An admitted target returns true without a new sight/distance/category comparison in this wrapper. The fixture records the clear request; it does not execute the underlying controller cleanup or claim full native attackability/visibility.

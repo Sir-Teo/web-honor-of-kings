@@ -67,7 +67,8 @@ test('two prepared targets exercise real raw-nearest bot choice and source appro
  for(const key of normalKeys){
   const s=new SimulationSession(config(key));s.command('minion-target-pair');let r=receipt(s);assert.equal(r.ai.enabled,false);assert.equal(r.ai.targets.length,2);
   assert.equal(r.ai.nextCandidateId,r.targetId);assert.deepEqual(r.ai.targets.map(t=>t.distanceSquared),[6000**2,6500**2]);
-  const before={...s.minions.source.pos};s.command('minion-ai-toggle');s.advance(1);r=receipt(s);
+  const before={...s.minions.source.pos};s.command('minion-ai-toggle');s.advance(3);
+  assert.deepEqual(s.minions.source.pos,before);assert.equal(receipt(s).attacks.accepted,0);s.advance(1);r=receipt(s);
   if(NATIVE_MINION_ATTACK_SLOTS[key]===10010){assert.equal(r.attacks.accepted,0);assert.notDeepEqual(s.minions.source.pos,before);}
   else{assert.equal(r.attacks.accepted,1);assert.equal(r.ai.activeTargetId,r.targetId);assert.deepEqual(s.minions.source.pos,before);}
   s.advance(60);assert.ok(receipt(s).attacks.appliedHurts>0,key);assert.equal(SimulationSession.fromReplay(s.toReplay()).matched,true,key);
@@ -78,25 +79,25 @@ test('normal source sight boundary placement excludes both prepared targets with
   const s=new SimulationSession(config(key));s.command('minion-target-boundary');let r=receipt(s);assert.equal(r.ai.nextCandidateId,null);
   assert.deepEqual(r.ai.targets.map(t=>t.distanceSquared),[r.ai.sightRaw**2,(r.ai.sightRaw+1000)**2]);
   s.command('minion-ai-toggle');s.advance(2);assert.equal(receipt(s).attacks.accepted,0);
-  s.command('minion-target-near');s.advance(1);r=receipt(s);assert.equal(r.attacks.accepted,1);const id=r.ai.activeTargetId;
-  s.command('minion-target-boundary');r=receipt(s);assert.equal(r.ai.nextCandidateId,null);assert.equal(r.ai.activeTargetId,id);
+  s.command('minion-target-near');s.advance(2);r=receipt(s);assert.equal(r.attacks.accepted,1);const id=r.ai.activeTargetId;
+  s.command('minion-ai-toggle');s.command('minion-target-boundary');r=receipt(s);assert.equal(r.ai.nextCandidateId,null);assert.equal(r.ai.activeTargetId,id);
   s.advance(60);assert.equal(receipt(s).attacks.accepted,1);assert.equal(receipt(s).attacks.impacts,key==='166001:1'?1:0);
   assert.equal(SimulationSession.fromReplay(s.toReplay()).matched,true);
  }
 });
 test('melee chase identity, inclusive sight resumption and target loss replay through paired Game phases',async()=>{
- const s=new SimulationSession(config('166000:1'));s.command('minion-target-pair');s.command('minion-ai-toggle');s.advance(1);
+ const s=new SimulationSession(config('166000:1'));s.command('minion-target-pair');s.command('minion-ai-toggle');s.advance(4);
  assert.equal(receipt(s).ai.approachTargetId,receipt(s).targetId);assert.equal(receipt(s).attacks.accepted,0);
  s.command('minion-target-boundary');assert.equal(receipt(s).ai.nextCandidateId,null);s.advance(1);
  assert.equal(receipt(s).ai.approachTargetId,receipt(s).targetId);
  s.command('minion-target-far');s.advance(1);assert.equal(Object.hasOwn(receipt(s).ai,'approachTargetId'),false);assert.equal(receipt(s).attacks.accepted,0);
  s.command('minion-target-near');s.advance(15);assert.equal(receipt(s).attacks.accepted,1);assert.equal(receipt(s).attacks.appliedHurts,1);
  const recipe=s.toReplay();assert.equal((await replaySimulation(recipe,options())).matched,true);
- const timeline=new SimulationTimeline(s);await timeline.seek(2,options());assert.equal(receipt(timeline.session).ai.approachTargetId,receipt(timeline.session).targetId);
- await timeline.seek(18,options());assert.deepEqual(timeline.session.toReplay(),recipe);
+ const timeline=new SimulationTimeline(s);await timeline.seek(5,options());assert.equal(receipt(timeline.session).ai.approachTargetId,receipt(timeline.session).targetId);
+ await timeline.seek(21,options());assert.deepEqual(timeline.session.toReplay(),recipe);
 });
 test('real bot retargets the second living receiver after target death, while stopping AI preserves accepted flight',()=>{
- const s=new SimulationSession(config('166001:1'));s.command('minion-target-pair');s.command('minion-ai-toggle');s.advance(8);
+ const s=new SimulationSession(config('166001:1'));s.command('minion-target-pair');s.command('minion-ai-toggle');s.advance(11);
  assert.equal(receipt(s).attacks.releases,1);s.command('minion-ai-toggle');s.advance(30);assert.equal(receipt(s).ai.enabled,false);assert.equal(receipt(s).attacks.appliedHurts,1);
  s.command('minion-target-die');s.command('minion-ai-toggle');s.advance(70);const r=receipt(s);
  assert.equal(r.targetDead,true);assert.equal(r.ai.nextCandidateId,r.ai.targets[1].id);assert.ok(r.ai.targets[1].health<10000);assert.ok(r.attacks.accepted>1);
@@ -125,7 +126,10 @@ test('all31 lab units follow the authored red top route through the actual bot a
   const s=new SimulationSession(config(key));assert.equal(Object.hasOwn(receipt(s),'route'),false);s.command('minion-follow-route');let r=receipt(s);
   assert.deepEqual(s.minions.source.pos,sourceToSimulation(profile.spawnAnchor));assert.deepEqual(s.minions.source.routePoints,profile.routePoints.map(sourceToSimulation));
   assert.equal(r.route.attackRouteId,profile.routeId);assert.equal(r.route.waypointIndex,0);assert.equal(r.ai.enabled,true);assert.equal(r.ai.nextCandidateId,null);
-  const actors=s.game.units.length;s.advance(1);r=receipt(s);assert.equal(r.route.waypointIndex,1,key);assert.equal(r.attacks.accepted,0);
+  const actors=s.game.units.length,normal=[10010,10012,100121].includes(NATIVE_MINION_ATTACK_SLOTS[key]);
+  if(normal){s.advance(3);assert.equal(receipt(s).route.waypointIndex,0);}
+  s.advance(1);r=receipt(s);assert.equal(r.route.waypointIndex,1,key);assert.equal(r.attacks.accepted,0);
+  if(normal)s.advance(3);
   s.command('minion-route-next');s.advance(1);assert.equal(receipt(s).route.waypointIndex,3,key);assert.equal(s.game.units.length,actors);
   assert.equal(SimulationSession.fromReplay(s.toReplay()).matched,true,key);
  }
@@ -150,4 +154,18 @@ test('authored-route placement, ordered advancement and source death survive rep
  await timeline.seek(21,options());assert.deepEqual(timeline.session.toReplay(),recipe);await timeline.seek(1,options());timeline.command('minion-source-die');await timeline.seek(21,options());
  assert.equal(receipt(timeline.session).sourceDead,true);assert.equal(SimulationSession.fromReplay(timeline.session.toReplay()).matched,true);
  const bad=new SimulationSession({...config(),scenario:'world'}).inputReplay();bad.commands=[{frame:0,kind:'minion-follow-route'}];assert.throws(()=>validateReplay(bad),/does not belong/);
+});
+test('priority setup reuses a real enemy lane actor and replays the sixth-check replacement and accepted attacks',async()=>{
+ const s=new SimulationSession(config('166001:1'));s.command('minion-priority-target');let r=receipt(s);
+ assert.equal(s.game.units.length,3);assert.deepEqual(r.ai.targets.map(t=>t.kind),['hero','minion']);
+ const lane=r.ai.targets[1].id;assert.deepEqual(r.ai.targets.map(t=>t.distanceSquared),[6000**2,6500**2]);
+ s.command('minion-ai-toggle');s.advance(23);r=receipt(s);assert.equal(r.ai.behavior.targetId,r.targetId);assert.equal(r.ai.behavior.chooseTargetCount,5);
+ s.advance(1);r=receipt(s);assert.equal(r.ai.behavior.targetId,lane);assert.equal(r.ai.behavior.chooseTargetCount,0);assert.equal(r.ai.activeTargetId,lane);assert.equal(r.attacks.cancelledRoots,0);
+ const recipe=s.toReplay();assert.equal((await replaySimulation(recipe,options())).matched,true);const timeline=new SimulationTimeline(s);
+ await timeline.seek(23,options());assert.equal(receipt(timeline.session).ai.behavior.targetId,r.targetId);await timeline.seek(24,options());assert.deepEqual(timeline.session.toReplay(),recipe);
+ for(let i=0;i<3;i++)s.command('minion-priority-target');assert.equal(s.game.units.length,3);assert.equal(receipt(s).ai.targets[1].id,lane);
+ s.command('minion-target-pair');assert.equal(s.game.units.length,4);assert.equal(receipt(s).ai.targets[2].id,lane);
+ s.command('minion-follow-route');assert.equal(receipt(s).ai.nextCandidateId,null);assert.equal(s.game.units.length,4);
+ const siege=new SimulationSession(config('166002:1'));assert.match(siege.command('minion-priority-target'),/provisional/);assert.equal(siege.game.units.length,2);
+ assert.equal(SimulationSession.fromReplay(s.toReplay()).matched,true);
 });
