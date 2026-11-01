@@ -53,25 +53,40 @@ test('cancelling at the final progress callback rejects instead of handing back 
     await assert.rejects(loadNativeScene('/fixture/', () => controller.abort(), controller.signal), {name: 'AbortError'});
   } finally {globalThis.fetch = original;}
 });
-test('cancellation waits for the one pending image, releases source and unattached material textures, and starts no more', async () => {
+test('cancellation settles bounded pending images before material construction and starts no more', async () => {
   const original = globalThis.fetch, load = THREE.TextureLoader.prototype.loadAsync, dispose = THREE.Texture.prototype.dispose;
-  const controller = new AbortController(), secondStarted = deferred(), secondImage = deferred(), images = [], disposed = new Map();
-  const first = new THREE.Texture(), second = new THREE.Texture();
+  const controller = new AbortController(), pendingStarted = deferred(), images = [], pending = [], disposed = new Map();
+  const sources = Array.from({length:8},()=>new THREE.Texture());
   THREE.Texture.prototype.dispose = function () {disposed.set(this, (disposed.get(this) ?? 0) + 1); return dispose.call(this);};
   THREE.TextureLoader.prototype.loadAsync = function (url) {
-    images.push(url); if (images.length === 1) return Promise.resolve(first);
-    secondStarted.resolve(); return secondImage.promise;
+    const index=images.length;images.push(url);if(index<2)return Promise.resolve(sources[index]);
+    const task=deferred();pending.push({task,index});if(images.length===8)pendingStarted.resolve();return task.promise;
   };
-  globalThis.fetch = async () => Response.json({variant: 'fixture', objects: [], limits: [], materials: Object.fromEntries(['first', 'second', 'third'].map(name => [name, {
+  globalThis.fetch = async () => Response.json({variant: 'fixture', objects: [], limits: [], materials: Object.fromEntries(Array.from({length:20},(_,i)=>'image'+i).map(name => [name, {
     textures: [{slot: '_MainTex', file: name + '.png', scale: {x: 1, y: 1}, offset: {x: 0, y: 0}}],
   }]))});
   try {
-    const loading = loadNativeScene('/fixture/', undefined, controller.signal); await secondStarted.promise;
-    controller.abort(); secondImage.resolve(second); await assert.rejects(loading, {name: 'AbortError'});
-    assert.deepEqual(images, ['/fixture/first.png', '/fixture/second.png']);
-    assert.equal(disposed.size, 3, 'two source textures and the first material clone');
-    assert.ok(disposed.has(first)); assert.ok(disposed.has(second)); assert.deepEqual([...disposed.values()], [1, 1, 1]);
+    const loading = loadNativeScene('/fixture/', undefined, controller.signal); await pendingStarted.promise;
+    controller.abort();for(const{task,index}of pending)task.resolve(sources[index]);await assert.rejects(loading, {name: 'AbortError'});
+    assert.deepEqual(images,Array.from({length:8},(_,i)=>'/fixture/image'+i+'.png'));
+    assert.equal(disposed.size,8,'preloading owns eight source textures and has not constructed material clones');
+    assert.ok(sources.every(source=>disposed.has(source)));assert.ok([...disposed.values()].every(n=>n===1));
   } finally {globalThis.fetch = original; THREE.TextureLoader.prototype.loadAsync = load; THREE.Texture.prototype.dispose = dispose;}
+});
+test('cancelling the later mesh phase releases every preloaded source and unattached material clone',async()=>{
+  const fetch=globalThis.fetch,load=THREE.TextureLoader.prototype.loadAsync,dispose=THREE.Texture.prototype.dispose;
+  const controller=new AbortController(),started=deferred(),disposed=new Map(),sources=[];let meshes=0;
+  const data=manifest(2);data.materials=Object.fromEntries(['stone','unused'].map(name=>[name,{textures:[{slot:'_MainTex',file:name+'.png',scale:{x:1,y:1},offset:{x:0,y:0}}]}]));
+  THREE.Texture.prototype.dispose=function(){disposed.set(this,(disposed.get(this)??0)+1);return dispose.call(this);};
+  THREE.TextureLoader.prototype.loadAsync=async()=>{const source=new THREE.Texture();sources.push(source);return source;};
+  globalThis.fetch=async(url,{signal}={})=>{
+    if(url.endsWith('manifest.json'))return Response.json(data);
+    return new Promise((resolve,reject)=>{signal.addEventListener('abort',()=>reject(signal.reason),{once:true});if(++meshes===2)started.resolve();});
+  };
+  try{
+    const loading=loadNativeScene('/fixture/',undefined,controller.signal);await started.promise;controller.abort();await assert.rejects(loading,{name:'AbortError'});
+    assert.equal(disposed.size,4);assert.ok(sources.every(source=>disposed.has(source)));assert.ok([...disposed.values()].every(n=>n===1));
+  }finally{globalThis.fetch=fetch;THREE.TextureLoader.prototype.loadAsync=load;THREE.Texture.prototype.dispose=dispose;}
 });
 test('material binding failure releases parsed geometry and all owned materials without a completed scene', async () => {
   const original = globalThis.fetch, geometryDispose = THREE.BufferGeometry.prototype.dispose, materialDispose = THREE.Material.prototype.dispose;

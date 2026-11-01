@@ -29,6 +29,8 @@ Match simulation, equipment and Three.js load after hero confirmation. Productio
 
 Dev, build and full-test commands automatically prepare lossless compressed map/structure meshes. Unchanged preparation takes about 70 ms locally; generated transport files are ignored by Git. The original recovered assets remain unchanged. Use `npm run assets:mesh` to prepare them explicitly or `node scripts/pack-native-meshes.mjs --check` to verify the cache.
 
+Scene diffuse images preload through a six-worker queue, sharing source images while retaining each material's UV settings and source ordering. `npm run test:game -- scene` checks loading, concurrency, failures and cancellation in about0.2 seconds locally.
+
 The loading screen includes **Back to heroes** for touch cancellation. Leaving aborts scene/config/mesh loading and stops queued map work; pause menus also remain usable above the loading curtain. [Cancellation checks](docs/runtime-performance.md#cancelled-match-loading) cover resource cleanup, restart and a fresh successful match.
 
 ## GitHub Pages

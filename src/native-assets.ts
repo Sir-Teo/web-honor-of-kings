@@ -45,6 +45,21 @@ interface NativeMeshChannels {
   channels: { uv1?: number[] };
 }
 
+/** Bound image/mesh work, stop scheduling after failure or cancellation, and
+ * settle in-flight ownership before the scene's shared cleanup runs. */
+async function nativeAssetWorkers<T>(items:readonly T[],visit:(item:T)=>Promise<void>,signal?:AbortSignal){
+  let next=0,failed=false;
+  const workers=await Promise.allSettled(Array.from({length:Math.min(6,items.length)},async()=>{
+    while(!failed&&next<items.length){
+      try{signal?.throwIfAborted();await visit(items[next++]);}
+      catch(error){failed=true;throw error;}
+    }
+  }));
+  const error=workers.find(result=>result.status==='rejected');
+  if(error?.status==='rejected')throw error.reason;
+  signal?.throwIfAborted();
+}
+
 /** HIGH's captured foliage program operates on encoded RGB: A + (L*2-1).
  * NoColorSpace samplers preserve that arithmetic. Its native fragment emits
  * those values directly in the Gamma player, so this material alone bypasses
@@ -175,13 +190,19 @@ export async function loadNativeScene(base: string, onProgress?: (loaded: number
         highFoliageMaterials.add(name);
       }
     }
-    for (const [name, record] of Object.entries(manifest.materials)) {
+    const materialRows=Object.entries(manifest.materials).map(([name,record])=>({name,record,
+      binding:record.textures.find(entry=>['_AlbedoMap','_MainTex','_BaseMap'].includes(entry.slot))}));
+    const imageFiles=[...new Set(materialRows.flatMap(({binding})=>binding?.file?[binding.file]:[]))];
+    await nativeAssetWorkers(imageFiles,async file=>{
+      const source=textureLoader.loadAsync(base+file);textures.set(file,source);await source;
+    },signal);
+    // Construct in source order: asynchronous image completion must not change
+    // material ordering. Each binding still owns its UV scale/offset clone.
+    for(const{name,record,binding}of materialRows){
       signal?.throwIfAborted();
-      const binding = record.textures.find((entry) => ['_AlbedoMap', '_MainTex', '_BaseMap'].includes(entry.slot));
       let map: THREE.Texture | null = null;
       if (binding?.file) {
         // Each material retains its own UV scale/offset; share the source image.
-        if (!textures.has(binding.file)) textures.set(binding.file, textureLoader.loadAsync(base + binding.file));
         const source = await textures.get(binding.file)!;
         signal?.throwIfAborted();
         map = source.clone(); map.colorSpace = THREE.SRGBColorSpace;
@@ -203,93 +224,84 @@ export async function loadNativeScene(base: string, onProgress?: (loaded: number
     }
     const loader = new OBJLoader();
     let completed = 0;
-    // Bounded concurrency keeps full scene recovery from flooding the browser.
-    let next = 0;
-    const workers = await Promise.allSettled(Array.from({ length: Math.min(6, manifest.objects.length) }, async () => {
-      while (next < manifest.objects.length) {
-        signal?.throwIfAborted();
-        const record = manifest.objects[next++];
-        const lightEntry = highLighting && record.instance_name && record.materials.some((name) => highFoliageMaterials.has(name))
-          ? matchNativeFoliageLightmap(NATIVE_HIGH_FOLIAGE_SHADER, record.instance_name, highLighting.entries) : undefined;
-        // Shared meshes may have dozens of scene instances. Coalesce their
-        // request while parsing a separate mutable geometry for each instance.
-        let rawObject: string, nativeChannels: NativeMeshChannels | undefined, correctionTexture: THREE.Texture | undefined;
-        if (lightEntry) {
-          if (!record.attributes || !record.source || !record.vertex_count) throw new Error('Native HIGH foliage has no exact UV1 source');
-          if (!channels.has(record.attributes.file)) channels.set(record.attributes.file, nativeJson<NativeMeshChannels>(base + record.attributes.file, signal));
-          [rawObject, nativeChannels] = await Promise.all([loadRawObject(record.file), channels.get(record.attributes.file)!]);
-          if (nativeChannels.vertex_count !== record.vertex_count || nativeChannels.source.file_key !== record.source.file_key || nativeChannels.source.file_sha256 !== record.source.file_sha256 || nativeChannels.source.path_id !== record.source.path_id || !nativeChannels.channels.uv1) throw new Error('Native HIGH foliage UV1 source mismatch');
-          const textureRecord = highLighting!.textures[lightEntry.textureIdentity]; if (!textureRecord) throw new Error('Native HIGH lightmap texture identity missing');
-          if (!lightmapTextures.has(lightEntry.textureIdentity)) lightmapTextures.set(lightEntry.textureIdentity, textureLoader.loadAsync(lightingBase + textureRecord.file).then((texture) => {
-            texture.colorSpace = THREE.NoColorSpace; texture.generateMipmaps = false;
-            texture.minFilter = texture.magFilter = textureRecord.textureSettings.m_FilterMode === 0 ? THREE.NearestFilter : THREE.LinearFilter;
-            texture.wrapS = nativeWrap(textureRecord.textureSettings.m_WrapU); texture.wrapT = nativeWrap(textureRecord.textureSettings.m_WrapV);
-            texture.needsUpdate = true; extraTextures.add(texture); return texture;
-          }));
-          correctionTexture = await lightmapTextures.get(lightEntry.textureIdentity)!;
-        } else rawObject = await loadRawObject(record.file);
-        signal?.throwIfAborted();
-        const object = loader.parse(rawObject);
-        // Own parsed resources before transform/material validation can fail.
-        group.add(object);
-        object.name = record.name; object.visible = record.enabled !== false;
-        const world = new THREE.Matrix4();
-        for (const ancestor of [...record.transform_chain].reverse()) world.multiply(unityObjMatrix({ m_LocalPosition: ancestor.position, m_LocalRotation: ancestor.rotation, m_LocalScale: ancestor.scale }));
-        object.applyMatrix4(world); object.updateMatrixWorld(true);
-        object.traverse((child) => {
-          if (!(child instanceof THREE.Mesh)) return;
-          const originals = Array.isArray(child.material) ? child.material : [child.material];
-          const instanceSlots = nativeMaterialSlots(child.name, record.materials, originals.map((material) => material.name));
-          const correctedSlots = instanceSlots.map((name) => !!lightEntry && highFoliageMaterials.has(name));
-          if (correctedSlots.some(Boolean)) {
-            if (!nativeChannels?.channels.uv1 || rawObject === undefined) throw new Error('Native HIGH foliage corner mapping unavailable');
-            child.geometry.setAttribute('nativeUv1', new THREE.Float32BufferAttribute(nativeUv1ForObjGroup(rawObject, child.name, nativeChannels.vertex_count, nativeChannels.channels.uv1, child.geometry.getAttribute('position').array), 2));
+    await nativeAssetWorkers(manifest.objects,async record=>{
+      const lightEntry = highLighting && record.instance_name && record.materials.some((name) => highFoliageMaterials.has(name))
+        ? matchNativeFoliageLightmap(NATIVE_HIGH_FOLIAGE_SHADER, record.instance_name, highLighting.entries) : undefined;
+      // Shared meshes may have dozens of scene instances. Coalesce their
+      // request while parsing a separate mutable geometry for each instance.
+      let rawObject: string, nativeChannels: NativeMeshChannels | undefined, correctionTexture: THREE.Texture | undefined;
+      if (lightEntry) {
+        if (!record.attributes || !record.source || !record.vertex_count) throw new Error('Native HIGH foliage has no exact UV1 source');
+        if (!channels.has(record.attributes.file)) channels.set(record.attributes.file, nativeJson<NativeMeshChannels>(base + record.attributes.file, signal));
+        [rawObject, nativeChannels] = await Promise.all([loadRawObject(record.file), channels.get(record.attributes.file)!]);
+        if (nativeChannels.vertex_count !== record.vertex_count || nativeChannels.source.file_key !== record.source.file_key || nativeChannels.source.file_sha256 !== record.source.file_sha256 || nativeChannels.source.path_id !== record.source.path_id || !nativeChannels.channels.uv1) throw new Error('Native HIGH foliage UV1 source mismatch');
+        const textureRecord = highLighting!.textures[lightEntry.textureIdentity]; if (!textureRecord) throw new Error('Native HIGH lightmap texture identity missing');
+        if (!lightmapTextures.has(lightEntry.textureIdentity)) lightmapTextures.set(lightEntry.textureIdentity, textureLoader.loadAsync(lightingBase + textureRecord.file).then((texture) => {
+          texture.colorSpace = THREE.NoColorSpace; texture.generateMipmaps = false;
+          texture.minFilter = texture.magFilter = textureRecord.textureSettings.m_FilterMode === 0 ? THREE.NearestFilter : THREE.LinearFilter;
+          texture.wrapS = nativeWrap(textureRecord.textureSettings.m_WrapU); texture.wrapT = nativeWrap(textureRecord.textureSettings.m_WrapV);
+          texture.needsUpdate = true; extraTextures.add(texture); return texture;
+        }));
+        correctionTexture = await lightmapTextures.get(lightEntry.textureIdentity)!;
+      } else rawObject = await loadRawObject(record.file);
+      signal?.throwIfAborted();
+      const object = loader.parse(rawObject);
+      // Own parsed resources before transform/material validation can fail.
+      group.add(object);
+      object.name = record.name; object.visible = record.enabled !== false;
+      const world = new THREE.Matrix4();
+      for (const ancestor of [...record.transform_chain].reverse()) world.multiply(unityObjMatrix({ m_LocalPosition: ancestor.position, m_LocalRotation: ancestor.rotation, m_LocalScale: ancestor.scale }));
+      object.applyMatrix4(world); object.updateMatrixWorld(true);
+      object.traverse((child) => {
+        if (!(child instanceof THREE.Mesh)) return;
+        const originals = Array.isArray(child.material) ? child.material : [child.material];
+        const instanceSlots = nativeMaterialSlots(child.name, record.materials, originals.map((material) => material.name));
+        const correctedSlots = instanceSlots.map((name) => !!lightEntry && highFoliageMaterials.has(name));
+        if (correctedSlots.some(Boolean)) {
+          if (!nativeChannels?.channels.uv1 || rawObject === undefined) throw new Error('Native HIGH foliage corner mapping unavailable');
+          child.geometry.setAttribute('nativeUv1', new THREE.Float32BufferAttribute(nativeUv1ForObjGroup(rawObject, child.name, nativeChannels.vertex_count, nativeChannels.channels.uv1, child.geometry.getAttribute('position').array), 2));
+        }
+        const gradientName = instanceSlots.find((name) => manifest.materials[name].colors?._DownColor && manifest.materials[name].colors?._TopColor);
+        if (gradientName) {
+          const colors = manifest.materials[gradientName].colors!, low = colors._DownColor, high = colors._TopColor;
+          const uv = child.geometry.getAttribute('uv');
+          const color = new Float32Array(uv.count * 3);
+          for (let vertex = 0; vertex < uv.count; vertex++) {
+            const t = uv.getY(vertex);
+            color[vertex * 3] = low.r + (high.r - low.r) * t;
+            color[vertex * 3 + 1] = low.g + (high.g - low.g) * t;
+            color[vertex * 3 + 2] = low.b + (high.b - low.b) * t;
           }
-          const gradientName = instanceSlots.find((name) => manifest.materials[name].colors?._DownColor && manifest.materials[name].colors?._TopColor);
-          if (gradientName) {
-            const colors = manifest.materials[gradientName].colors!, low = colors._DownColor, high = colors._TopColor;
-            const uv = child.geometry.getAttribute('uv');
-            const color = new Float32Array(uv.count * 3);
-            for (let vertex = 0; vertex < uv.count; vertex++) {
-              const t = uv.getY(vertex);
-              color[vertex * 3] = low.r + (high.r - low.r) * t;
-              color[vertex * 3 + 1] = low.g + (high.g - low.g) * t;
-              color[vertex * 3 + 2] = low.b + (high.b - low.b) * t;
-            }
-            child.geometry.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
+          child.geometry.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
+        }
+        const terrainName = instanceSlots.find((name) => manifest.materials[name].colors?._offside);
+        if (terrainName) {
+          // Exact native vertex GLSL: UV = ((worldXZ + offside.xy)
+          // * offside.z) / offside.w + .5. OBJ UV0 is not this shader's input.
+          const offside = manifest.materials[terrainName].colors!._offside;
+          const positions = child.geometry.getAttribute('position');
+          const uv = new Float32Array(positions.count * 2), point = new THREE.Vector3();
+          for (let vertex = 0; vertex < positions.count; vertex++) {
+            point.fromBufferAttribute(positions, vertex).applyMatrix4(child.matrixWorld);
+            uv[vertex * 2] = ((-point.x + offside.r) * offside.b) / offside.a + .5;
+            uv[vertex * 2 + 1] = ((point.z + offside.g) * offside.b) / offside.a + .5;
           }
-          const terrainName = instanceSlots.find((name) => manifest.materials[name].colors?._offside);
-          if (terrainName) {
-            // Exact native vertex GLSL: UV = ((worldXZ + offside.xy)
-            // * offside.z) / offside.w + .5. OBJ UV0 is not this shader's input.
-            const offside = manifest.materials[terrainName].colors!._offside;
-            const positions = child.geometry.getAttribute('position');
-            const uv = new Float32Array(positions.count * 2), point = new THREE.Vector3();
-            for (let vertex = 0; vertex < positions.count; vertex++) {
-              point.fromBufferAttribute(positions, vertex).applyMatrix4(child.matrixWorld);
-              uv[vertex * 2] = ((-point.x + offside.r) * offside.b) / offside.a + .5;
-              uv[vertex * 2 + 1] = ((point.z + offside.g) * offside.b) / offside.a + .5;
-            }
-            child.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+          child.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        }
+        const resolved = originals.map((material, index) => {
+          const result = materials.get(instanceSlots[index]);
+          if (!result) throw new Error(`Unresolved native material ${material.name} on ${record.name}`);
+          if (correctedSlots[index]) {
+            if (!(result instanceof THREE.MeshBasicMaterial) || !lightEntry || !correctionTexture) throw new Error('Native foliage material binding mismatch');
+            const corrected = nativeFoliageLightmapMaterial(result, correctionTexture, lightEntry); correctedMaterials.add(corrected); return corrected;
           }
-          const resolved = originals.map((material, index) => {
-            const result = materials.get(instanceSlots[index]);
-            if (!result) throw new Error(`Unresolved native material ${material.name} on ${record.name}`);
-            if (correctedSlots[index]) {
-              if (!(result instanceof THREE.MeshBasicMaterial) || !lightEntry || !correctionTexture) throw new Error('Native foliage material binding mismatch');
-              const corrected = nativeFoliageLightmapMaterial(result, correctionTexture, lightEntry); correctedMaterials.add(corrected); return corrected;
-            }
-            return result;
-          });
-          originals.forEach(material => material.dispose());
-          child.material = Array.isArray(child.material) ? resolved : resolved[0];
+          return result;
         });
-        onProgress?.(++completed, manifest.objects.length);
-      }
-    }));
-    const failed = workers.find((result) => result.status === 'rejected');
-    if (failed?.status === 'rejected') throw failed.reason;
-    signal?.throwIfAborted();
+        originals.forEach(material => material.dispose());
+        child.material = Array.isArray(child.material) ? resolved : resolved[0];
+      });
+      onProgress?.(++completed, manifest.objects.length);
+    },signal);
     // TextureLoader's source textures are separate from the material clones.
     for (const source of textures.values()) (await source).dispose();
     const retainedMaterials = new Set<THREE.Material>();
