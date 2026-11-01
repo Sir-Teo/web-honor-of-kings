@@ -1,6 +1,6 @@
 # Lane-minion behavior source map
 
-All31 selected lane-unit ActorInfo resources now resolve to two byte-complete authored behaviac programs. This closes the resource-to-tree join needed for the next lane-AI integration; Game's current bot strategy remains provisional.
+All31 selected lane-unit ActorInfo resources now resolve to two byte-complete authored behaviac programs. This closes the resource-to-tree join needed for the next lane-AI integration; Target acquisition remains provisional; the later [actor-target approach integration](native-minion-approach-gameplay.md) closes the selected slot/context and movement-threshold join.
 
 | Selected family | Units | Program key | Nodes |
 | --- | ---: | --- | ---: |

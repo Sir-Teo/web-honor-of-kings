@@ -3213,6 +3213,18 @@ export class Game {
     }
     if (nearby) {
       const rawRange=this.basicSearchRangeRaw(unit),a=this.movementRawPosition(unit.pos),b=this.movementRawPosition(nearby.pos);
+      const minionTargetShape=unit.kind==='minion'&&configuredMinionAttack(unit.nativeUnitKey)!==undefined?this.arthurBasicSphereConfig(nearby):undefined;
+      if(minionTargetShape&&rawRange!==undefined){
+        // Prepared ordinary actor-target context: approach only beyond range
+        // plus target extent. The earlier candidate search remains separate.
+        // Reuse center arithmetic with the source approach reach; size.x is
+        // the existing configured browser sphere choice, not a live shape.
+        const reached=nativeAttackSearchReachRaw({originRaw:[a.x,a.y,a.z],candidateRaw:[b.x,b.y,b.z],
+          effectiveSlotRangeRaw:rawRange+minionTargetShape.browserRadiusRaw,commonNativeFrame:true});
+        if(!reached)this.moveUniform(unit,nearby.pos,deltaMs);
+        else if(this.basicCooldownReady(unit))this.basicAttack(unit,nearby);
+        return;
+      }
       const gap = rawRange===undefined?distance(unit.pos, nearby.pos):Math.hypot(b.x-a.x,b.z-a.z),strategyRange=rawRange??unit.range;
       // Existing provisional bot strategy, now measured in the same source
       // metric as its search so a legacy stopping radius cannot strand it.
