@@ -27,7 +27,7 @@ const run=fn=>{const f=fixture();try{fn(f);}finally{f.dispose();}};
 test('touch aims without casting, then consumes its owned preview exactly once after releasing capture',()=>run(f=>{
   const button=f.buttons[0];button.send('pointerdown');button.send('pointermove',1,{clientX:155,clientY:127.5});
   assert.equal(f.casts.length,0);assert.deepEqual(f.preview,{index:0,direction:{x:.5,y:.25}});assert.equal(f.controls.active,true);
-  button.send('pointerup');button.send('pointerup');assert.equal(f.casts.length,1);assert.deepEqual(f.casts[0],{index:0,preview:{index:0,direction:{x:.5,y:.25}},captured:false});
+  button.send('pointerup',1,{clientX:155,clientY:127.5});button.send('pointerup');assert.equal(f.casts.length,1);assert.deepEqual(f.casts[0],{index:0,preview:{index:0,direction:{x:.5,y:.25}},captured:false});
   assert.equal(f.preview,null);assert.equal(f.controls.active,false);assert.equal(button.hasPointerCapture(1),false);
 }));
 test('mouse preserves press-to-cast and never creates a touch gesture',()=>run(f=>{
@@ -42,9 +42,9 @@ test('a second skill finger cannot steal aim or cancel the owning finger',()=>ru
 }));
 test('drag cancellation preserves its threshold, allows return to aim, and never casts an outside release',()=>run(f=>{
   const button=f.buttons[0];button.send('pointerdown');button.send('pointermove',1,{clientX:300});assert.equal(button.classes.has('aim-cancel'),true);
-  button.send('pointerup');assert.equal(f.casts.length,0);assert.equal(button.classes.has('aim-cancel'),false);
+  button.send('pointerup',1,{clientX:300});assert.equal(f.casts.length,0);assert.equal(button.classes.has('aim-cancel'),false);
   button.send('pointerdown');button.send('pointermove',1,{clientX:300});button.send('pointermove',1,{clientX:155});assert.equal(button.classes.has('aim-cancel'),false);
-  button.send('pointerup');assert.equal(f.casts.length,1);
+  button.send('pointerup',1,{clientX:155});assert.equal(f.casts.length,1);
 }));
 test('external pause/overlay cancellation rejects the old release after controls resume and accepts a fresh press',()=>run(f=>{
   const button=f.buttons[0];button.send('pointerdown');f.allowed=false;f.controls.cancel();assert.equal(f.preview,null);assert.equal(button.hasPointerCapture(1),false);
@@ -82,8 +82,47 @@ test('real Game spends no mana after a cancelled paused touch, then accepts one 
     f.buttons[0].send('pointerdown');assert.ok(game.sceneState().preview);
     game.setPaused(true);f.controls.cancel();game.setPaused(false);f.buttons[0].send('pointerup');
     assert.equal(game.snapshot().playerMana,initial);assert.equal(game.sceneState().preview,null);assert.equal(f.casts.length,0);
-    f.buttons[0].send('pointerdown');f.buttons[0].send('pointermove',1,{clientX:155});f.buttons[0].send('pointerup');
+    f.buttons[0].send('pointerdown');f.buttons[0].send('pointermove',1,{clientX:155});f.buttons[0].send('pointerup',1,{clientX:155});
     assert.equal(game.snapshot().playerMana,initial-40);assert.equal(game.sceneState().preview,null);assert.equal(f.casts.length,1);
     f.buttons[0].send('pointerup');assert.equal(game.snapshot().playerMana,initial-40);
   }finally{f.dispose();}
+});
+
+test('a release outside the cancel radius never casts even without a preceding move event',()=>run(f=>{
+ const button=f.buttons[0];button.send('pointerdown');button.send('pointerup',1,{clientX:300});
+ assert.equal(f.casts.length,0);assert.equal(f.controls.active,false);assert.equal(f.preview,null);assert.equal(button.hasPointerCapture(1),false);
+}));
+
+test('a changed release position supplies the final aim once, after capture is released',()=>run(f=>{
+ const button=f.buttons[0];button.send('pointerdown');button.send('pointermove',1,{clientX:155});
+ button.send('pointerup',1,{clientX:122,clientY:144});button.send('pointerup',1,{clientX:122,clientY:144});
+ assert.equal(f.casts.length,1);assert.deepEqual(f.casts[0],{index:0,preview:{index:0,direction:{x:.2,y:.4}},captured:false});
+ assert.equal(f.preview,null);
+}));
+
+test('returning from the cancel zone only on release restores aim and accepts one cast',()=>run(f=>{
+ const button=f.buttons[0];button.send('pointerdown');button.send('pointermove',1,{clientX:300});
+ assert.equal(button.classes.has('aim-cancel'),true);button.send('pointerup',1,{clientX:155});
+ assert.equal(f.casts.length,1);assert.deepEqual(f.casts[0].preview,{index:0,direction:{x:.5,y:0}});
+ assert.equal(button.classes.has('aim-cancel'),false);assert.equal(f.controls.active,false);
+}));
+
+test('unchanged taps and already sampled releases preserve their aim without redundant preview calls',()=>run(f=>{
+ const button=f.buttons[0];button.send('pointerdown');button.send('pointerup');
+ assert.deepEqual(f.casts[0].preview,{index:0,direction:undefined});assert.equal(f.previews.length,2);
+ button.send('pointerdown');button.send('pointermove',1,{clientX:155});const sampled=f.previews.length;
+ button.send('pointerup',1,{clientX:155});assert.equal(f.previews.length,sampled+1);
+ assert.deepEqual(f.casts[1].preview,{index:0,direction:{x:.5,y:0}});
+}));
+
+test('real Game rejects an outside endpoint, then spends exactly40 mana on a fresh release-only aim',async()=>{
+ const {loadSimulation}=await import('../scripts/simulation.mjs'),{Game}=await loadSimulation();
+ const game=new Game('angela'),initial=game.snapshot().playerMana,f=fixture(game);
+ try{
+  const button=f.buttons[0];button.send('pointerdown');button.send('pointerup',1,{clientX:300});
+  assert.equal(game.snapshot().playerMana,initial);assert.equal(game.sceneState().preview,null);assert.equal(f.casts.length,0);
+  button.send('pointerdown');button.send('pointerup',1,{clientX:155,clientY:122});
+  assert.equal(game.snapshot().playerMana,initial-40);assert.equal(game.sceneState().preview,null);assert.equal(f.casts.length,1);
+  assert.deepEqual(f.casts[0].preview,{index:0,direction:{x:.5,y:.2}});assert.equal(f.casts[0].captured,false);
+ }finally{f.dispose();}
 });
