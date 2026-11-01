@@ -14,7 +14,7 @@ function fixture(){const g=new Game('angela'),p=g.player;g.units=[p];p.pos=sourc
 }
 const view=f=>f.g.renderState().angelaR;
 const cd=f=>f.g.renderState().heroCooldowns.player.slots[2];
-test('R self-effect timing is independently sourced while its retained browser magnitude remains explicitly provisional',()=>{
+test('historical R proxy policy remains reproducible after its explicit gameplay successor',()=>{
  const text=readFileSync('src/browser-angela-r-self-effect-policy.ts','utf8'),parts=text.split('export const BROWSER_ANGELA_R_SELF_EFFECT_POLICY = '),policy=JSON.parse(parts[1].replace(/ as const;\n$/,''));
  const source=JSON.parse(parts[0].split('export const BROWSER_ANGELA_R_SELF_EFFECT_SOURCE = ')[1].replace(/ as const;\n$/,''));
  const sha=b=>createHash('sha256').update(b).digest('hex');assert.equal(sha(readFileSync('public'+source.proofUrl)),source.proofSha256);assert.equal(sha(readFileSync(source.retainedBrowserGame.path)),source.retainedBrowserGame.sha256);
@@ -41,7 +41,7 @@ test('Game cancel at501 queues beam cleanup, starts CD before ready rejection an
  assert.equal(f.g.previewSkill(2),true);assert.equal(f.g.castSkill(2),false);assert.equal(f.p.mana,mana);assert.equal(view(f).cancels,1);
  assert.equal(view(f).player.root.stopQueued,true);assert.equal(view(f).player.root.stopped,false);assert.equal(cd(f).remainingMs,25000);assert.equal(f.p.channel>0,true);
  f.action(1);assert.equal(view(f).player.root.stopped,true);assert.equal(view(f).player.cooldownRequests,2);assert.equal(f.p.channel,0);assert.equal(f.p.forbidMove,0);assert.ok(f.g.moveSpeed(f.p)>0);
- assert.equal(f.g.areas.some(a=>a.kind==='beam'&&a.duration>0),false);assert.equal(f.p.shield,shield);assert.ok(f.p.immune>0);assert.equal(view(f).selfEffect.remainingActionMs,2798);
+ assert.equal(f.g.areas.some(a=>a.kind==='beam'&&a.duration>0),false);assert.equal(f.p.shield,shield);assert.equal(f.p.immune,0);assert.equal(view(f).selfEffect.kind3Count,1);assert.equal(view(f).selfEffect.remainingActionMs,2798);
  for(const ms of [1000,1000,798])f.action(ms);assert.equal(view(f).selfEffect.remainingActionMs,0);assert.equal(f.p.shield,shield);
  f.action(1);assert.equal(view(f).selfEffect,null);assert.equal(f.p.shield,0);assert.equal(f.p.immune,0);assert.equal(cd(f).remainingMs,25000,'Action-only passes do not tick shared Actor CD');
 });

@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "scope": "Actual Game ordinary self142310 Action birth, prepared shield baseline and own kind3/depletion lifecycle; selected browser integration, not full native shield/input parity.",
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/angela-r-integration.json",
+      "sha256": "0bee441c111e46fbd9191778cb728c3ae75c77c53841bbafc7da433afda38f30"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-self-effect-startup.json",
+      "sha256": "02dca8a0a7d1105a0c2e09c8d82e3f38c694d6e35ac720e6d5964b7a6e0ab064"
+    },
+    {
+      "path": "public/reference/native-combat/angela-s3-shield-amount.json",
+      "sha256": "4b6639879d43573506ce1eb475bd401f8f8a5881fc8453bdf597510796d39886"
+    },
+    {
+      "path": "public/reference/native-combat/angela-s3-shield-depletion.json",
+      "sha256": "9db5c237f0ee4f336cfcf45f81221da7bd5e38f9666409602b3b5ef8063edf8f"
+    },
+    {
+      "path": "public/reference/native-combat/superarmor-control.json",
+      "sha256": "9a8d00cd71d33f4b483df443b2bbd5e3c0cd82b3654169a4aa473ae5b26f45ca"
+    },
+    {
+      "path": "public/reference/native-combat/arthur-cross-family-order.json",
+      "sha256": "f7cb4940361e76bdf9508c0e684ba1aff01d960b03fabcb5385f923bd558dd70"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-queued-stop.json",
+      "sha256": "ab9c9c6688e293c81d0b40c43ea08fba341ac67e854576116cee65f51aa62c04"
+    },
+    {
+      "path": "public/reference/native-combat/angela-s3-self-effect.json",
+      "sha256": "82802be40c8ba605260bd8302e85a42c3b1148e3bc40eaaf908ee8f26d3d8ad0"
+    },
+    {
+      "path": "public/reference/native-combat/event493-source-observers.json",
+      "sha256": "80bd31a9f7d1ca8d7b966da8e41e4886adeead7c0497aff3769779740e372c85"
+    }
+  ],
+  "implementation": [
+    {
+      "role": "game",
+      "path": "src/game.ts",
+      "sha256": "ab3f93006a8cb19ddb679df788bcf010a9e7d6123871b1731afd619cbcd95802"
+    },
+    {
+      "role": "selfEffect",
+      "path": "src/browser-angela-self-effect.ts",
+      "sha256": "3f318bbf714dc2e0d0f6b3251b1bf3fef8913d2bd0b4f427974a9c1e99d1c3a0"
+    },
+    {
+      "role": "profile",
+      "path": "src/browser-angela-self-effect-profile.ts",
+      "sha256": "99615b9914c9a5f490482a4ae87e16f115c6b23b91cfc637d7cad5110477e7dc"
+    },
+    {
+      "role": "profileGenerator",
+      "path": "tools/reference/build_angela_self_effect_profile.py",
+      "sha256": "6ce1764e630b52aef1fec618a64c5fb965c8b11a2a144f3cb3ab14590ff6cc50"
+    },
+    {
+      "role": "entry",
+      "path": "src/native-angela-r-self-effect-startup.ts",
+      "sha256": "27d45f10ea8ce2ab2a7956337c1f85ead4427f3b74f11ecdf4687ca491117c02"
+    },
+    {
+      "role": "amount",
+      "path": "src/native-angela-r-shield-amount.ts",
+      "sha256": "01b045f8cdce4ab566c34218bd3e37a440184af3de1c1e348b8d23daa9dc59ee"
+    },
+    {
+      "role": "control",
+      "path": "src/native-superarmor-control.ts",
+      "sha256": "83b165c18f5eef061eb96cb157aa255c268c8233cb15b17fb676a2ef4ba92f2d"
+    },
+    {
+      "role": "controlProfile",
+      "path": "src/native-superarmor-control-profile.ts",
+      "sha256": "15be676d8a719586a6f5aa090dec2a1e64caf1ebca43a6455aef343450cc5c99"
+    }
+  ],
+  "previousRImplementationUnchanged": [
+    {
+      "role": "coordinator",
+      "path": "src/browser-angela-r-cooldown-lifecycle.ts",
+      "sha256": "17bfb6d8ef45610c17e9fe8aae54913a0e2c004a1d207f46e2bbe2537e44412d"
+    },
+    {
+      "role": "profile",
+      "path": "src/native-angela-r-lifecycle-profile.ts",
+      "sha256": "634c51d3a4b5783ef50a039a247980d0bf93a994621b7cb676f239f08e61ccca"
+    },
+    {
+      "role": "profileGenerator",
+      "path": "tools/reference/build_angela_r_lifecycle_profile.py",
+      "sha256": "4bbadd99218fc49dd8aee334eb4fe7cf92026ad682c872b8d568e98dc2f822ed"
+    },
+    {
+      "role": "selfEffectPolicy",
+      "path": "src/browser-angela-r-self-effect-policy.ts",
+      "sha256": "45b20658fb27c39badca8c05b1888160f65e015a35357e27b723b29f91f68cd7"
+    },
+    {
+      "role": "selfEffectPolicyGenerator",
+      "path": "tools/reference/build_angela_r_self_effect_policy.py",
+      "sha256": "d0e3b083227ec6de713321b901f6f00eaa84e60256f142b32ed0444c811b8313"
+    },
+    {
+      "role": "movementProfile",
+      "path": "src/native-skill-movement.ts",
+      "sha256": "2e0074dee9d70a4a338f5ca61e6b2f4768199e5ad629962a88ad5c4feea9744d"
+    }
+  ],
+  "supersessions": [
+    {
+      "path": "src/game.ts",
+      "historical": [
+        {
+          "proofPath": "public/reference/native-combat/angela-r-integration.json",
+          "proofSha256": "0bee441c111e46fbd9191778cb728c3ae75c77c53841bbafc7da433afda38f30",
+          "collection": "implementation",
+          "role": "game",
+          "sha256": "8971913b60659bef98e450bb504913a769972dafb174b8bf637c880707bf6924"
+        }
+      ],
+      "current": {
+        "role": "game",
+        "path": "src/game.ts",
+        "sha256": "ab3f93006a8cb19ddb679df788bcf010a9e7d6123871b1731afd619cbcd95802"
+      }
+    }
+  ],
+  "historicalSourceSnapshot": {
+    "role": "game",
+    "path": "test-fixtures/game-before-angela-self-effect-1031.ts.gz",
+    "sha256": "497e6299158c29e825710c481cb8563ccd593114d338ff4afe957946a0d759c6",
+    "decompressedSha256": "8971913b60659bef98e450bb504913a769972dafb174b8bf637c880707bf6924"
+  },
+  "unchangedHud": {
+    "role": "main",
+    "path": "src/main.ts",
+    "sha256": "44a233dbed0d903d58900a1a990292c8dcc833e29ee018188473b09def252c35"
+  },
+  "generator": {
+    "role": "generator",
+    "path": "tools/reference/build_angela_self_effect_integration.py",
+    "sha256": "bfe38a865d2bbe838b22ca281f08b04edc5ea44367c09838df7588f148b2e8c4"
+  },
+  "policies": {
+    "birth": "No acceptance-time shield/control. First positive root self-hit5 births before ChangeSkill14. Fresh child inside fixed snapshot receives exactly one full-frame immediate update; zero initial child interval waits for positive entry and a current amount provider.",
+    "amount": "Originating raw slot3 rank and truncated Game power at effect entry bridge to the native signed32 amount helper. Single layer, unchanged row, neutral packet factors, zero shield-property contribution and empty reduction collection are explicit browser admission; existing installed-shield/HP representation remains selected Game policy.",
+    "clock": "Independent3300 Action interval, exact end remains active. Strict-past end queues stop. Actor-only phases do not age or drain the child. Root cancel does not remove it.",
+    "depletion": "Existing accepted numeric Game damage feeds owned shield subtraction, before HP. Equality/overshoot queues own child stop; kind3 remains until the selected Action pre/post drain. During-Action exhaustion is cleaned in the same-pass post drain; outside-Action exhaustion waits for next pre drain. No root stop or cooldown request is generated.",
+    "control": "Own kind3 count is separate from generic unit.immune. Exact source row CONTROL2/mask gate and no installed caster exemption screen new contexts. Existing accepted controls and NEGATIVE damage combines remain independent. Legacy untyped applyControl uses declared browser CONTROL2/mask0 policy.",
+    "ownerLoss": "Explicit browser policy removes old-life child and rejects stale shield/control contribution; complete native death/respawn/refund and callback ordering remain unclosed.",
+    "input": "Existing current14230 R route retained. Event493 has positive mutable observer families; no universal nonmutating claim or complete native input routing."
+  },
+  "limits": [
+    "Prepared same-life valid self/slot3 context and successful fresh child creation inside fixed manager snapshot are selected Game admission, not a newly observed native cast.",
+    "Effective Game power and rank bridge, zero shield-property contribution and empty reduction list do not establish native current property defaults or full installation/overlay arbitration.",
+    "The Game HP adapter remains numeric and can supply fractional fallback damage. Native integer exhaustion fixtures do not certify every generic damage stage or shield ordering with untracked pools.",
+    "Selected Game pre/post Action drains implement the recovered queue boundary, without claiming one global native scheduler for every separately managed gameplay family.",
+    "No caster rule3 exemption producer is installed in Game. Its absent state is explicit; native ignore-mask overrides, mutable observers and full cross-command/owner-loss behavior remain separate.",
+    "All earlier proofs/generators/stage helper literals and the original chain verifier remain frozen. Their Game bindings extend through this explicit successor."
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "Actual Game self142310 entry, prepared rank/AP shield, own kind3 and queued depletion cleanup",
+  "generator": {
+    "path": "tools/reference/build_angela_self_effect_validation.py",
+    "sha256": "c64e6a34dc545f87c52c454effa30e31edff559efb423036cdac379266981842"
+  },
+  "integration": {
+    "path": "public/reference/native-combat/angela-self-effect-integration.json",
+    "sha256": "bc5e5073638e813ac4a1253407aa0404828c58f78fd22c5ce40b13228d87b6e8"
+  },
+  "previousSourceCheckpoint": {
+    "path": "docs/native-angela-r-self-effect-source-validation.json",
+    "sha256": "594d0dd951e3cabe57e991333fa8f7f4e35dde8613eea14eee2281f72d6a63d1"
+  },
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2685,
+      "pass": 2685,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "builds": [
+    "npm run build",
+    "npm run build:pages",
+    "node scripts/verify-pages-build.mjs"
+  ],
+  "pages": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-D1U7jFSw.js",
+    "files": 5039,
+    "bytes": 757082000,
+    "verified": true
+  },
+  "sources": [
+    {
+      "path": "tests/browser-angela-self-effect.test.mjs",
+      "sha256": "6052049fa4de89ca9e837e06ca3eb9b2dd10b7b91e79499179915b41e2fa7c83"
+    },
+    {
+      "path": "tests/browser-angela-r-gameplay.test.mjs",
+      "sha256": "b94914c27fa1d7edea994e554f008111b63161df7ae18a5f0dc5839f641e8de7"
+    },
+    {
+      "path": "tests/native-angela-self-effect-integration.test.mjs",
+      "sha256": "5c854713ae151d1d390871ef379444fedfe482b53b5188ad41bbe54ea58230fe"
+    },
+    {
+      "path": "tests/native-angela-r-integration.test.mjs",
+      "sha256": "926b8af11795146a524a59e95f94da761374752406d13dcbdb762ebc0676725c"
+    },
+    {
+      "path": "tests/helpers/angela-self-effect-stage.mjs",
+      "sha256": "c356501dec01a4b57f278e8f25cc3fde239c28e14d8a4f142e877855b190548b"
+    },
+    {
+      "path": "tools/interaction/angela-self-effect-scene.ts",
+      "sha256": "bcc394be475d9f9fcfdd71891c14e6c108a8cc64cb4cdaa07193b9b708d1356c"
+    },
+    {
+      "path": "tools/interaction/angela-self-effect-scene.html",
+      "sha256": "234f40d4ff4694de257c5e4f04eeac82b22b23aa27449b05ae44da720ba20ab4"
+    },
+    {
+      "path": "tools/interaction/build-angela-self-effect-scene.mjs",
+      "sha256": "e3465c8d448d77d11da0c0be50e121b837b87ff216de350a6645967e8b23a117"
+    },
+    {
+      "path": "docs/native-angela-self-effect-gameplay.md",
+      "sha256": "4828eb81e0df2b1ef31e9cac842ade283b575bb7d50fe2d56c76921d16278706"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/verification/angela-self-effect-1031/beam-after-shield-break.png",
+      "sha256": "71e0bf87e82d3600114f0cfe7ee2156b46ea3883f98ac4b2321cb046ed358cbb"
+    },
+    {
+      "path": "docs/verification/angela-self-effect-1031/beam-with-shield.png",
+      "sha256": "02b47df9ae635073ea377950f60cdd81550733a76506ab8bf4071ed7cd0afc11"
+    },
+    {
+      "path": "docs/verification/angela-self-effect-1031/browser-logs.json",
+      "sha256": "e98f08b6651b26eaba8bd86082bfc113674e8b728af4ac2f8dc19dc6470289b6"
+    },
+    {
+      "path": "docs/verification/angela-self-effect-1031/browser-receipts.json",
+      "sha256": "b3a8a37f21879124bfea862edaae403bd690df819b0d72e2586c1291949afd43"
+    },
+    {
+      "path": "docs/verification/angela-self-effect-1031/browser-reload-error.json",
+      "sha256": "4948437413d326d3743e240845dd3b4a30a3b74cfcacda99eceb9403ca4ed8a7"
+    },
+    {
+      "path": "docs/verification/angela-self-effect-1031/build.log",
+      "sha256": "a4d8c02b2743eb725e9d61e047800047d68672267ea6276bed7cfbf27f250a16"
+    },
+    {
+      "path": "docs/verification/angela-self-effect-1031/pages-verifier.json",
+      "sha256": "07936f1afa0b853893eb7aa598bc6b71c1693a769ff11983dcb9eb5a525f3593"
+    },
+    {
+      "path": "docs/verification/angela-self-effect-1031/pages.log",
+      "sha256": "c851dd5d41bf74446674833e06ddbc12a26ae5b966380f0e80ef9f43e1a749d4"
+    },
+    {
+      "path": "docs/verification/angela-self-effect-1031/rank-ap-entry.png",
+      "sha256": "e84ab5147b7570725984915debcd6fab4433e4c34c2a2bffd62a3dfe03033192"
+    },
+    {
+      "path": "docs/verification/angela-self-effect-1031/tests.log",
+      "sha256": "e59954e129bb218b7aecb85dfab9302cb8814b9de1c39979603e5cfe038b13b2"
+    }
+  ],
+  "findings": [
+    "First positive root self-hit births one immediate child update; no acceptance/zero-Action shield or generic immunity proxy.",
+    "Rank/AP baseline uses the staged signed32 source helper with explicit neutral modifier and installation policy.",
+    "Partial/equal/overshoot shield handling and pre/post cleanup preserve independent root/beam/CD and unrelated generic status.",
+    "Tracked incoming control requests use source row CONTROL2/mask gate; existing controls and damage remain independent.",
+    "Twelve prepared Chrome receipts and screenshots reproduce Action/Actor boundaries and a visible continuing beam after shield cleanup.",
+    "One asset reload failed and is retained. Restarted local server and healthy document retry completed; no warning/error in the scoped healthy retry log."
+  ],
+  "limits": [
+    "Prepared same-life valid self/slot3 context and successful fresh child creation inside fixed manager snapshot are selected Game admission, not a newly observed native cast.",
+    "Effective Game power and rank bridge, zero shield-property contribution and empty reduction list do not establish native current property defaults or full installation/overlay arbitration.",
+    "The Game HP adapter remains numeric and can supply fractional fallback damage. Native integer exhaustion fixtures do not certify every generic damage stage or shield ordering with untracked pools.",
+    "Selected Game pre/post Action drains implement the recovered queue boundary, without claiming one global native scheduler for every separately managed gameplay family.",
+    "No caster rule3 exemption producer is installed in Game. Its absent state is explicit; native ignore-mask overrides, mutable observers and full cross-command/owner-loss behavior remain separate.",
+    "All earlier proofs/generators/stage helper literals and the original chain verifier remain frozen. Their Game bindings extend through this explicit successor.",
+    "Browser scene disables AI and regeneration and uses manual phase/control/damage inputs. It is not a native cast or full battle replay.",
+    "Internal unported child families are not all routed through one universal Buff-admission layer. The selected ingress list is recorded in the gameplay document."
+  ]
+}

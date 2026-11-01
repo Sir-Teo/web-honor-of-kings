@@ -1,0 +1,8 @@
+[
+  {
+    "level": "error",
+    "message": "TypeError: Failed to fetch\n    at http://127.0.0.1:8775/dev-fixtures/angela-self-effect/scene.js:76529:30\n    at Array.map (<anonymous>)\n    at http://127.0.0.1:8775/dev-fixtures/angela-self-effect/scene.js:76528:103\n    at async NativeBattlefield.load (http://127.0.0.1:8775/dev-fixtures/angela-self-effect/scene.js:96585:31)\n    at async http://127.0.0.1:8775/dev-fixtures/angela-self-effect/scene.js:97178:1",
+    "timestamp": "2026-11-01T01:13:03.967Z",
+    "url": "http://127.0.0.1:8775/dev-fixtures/angela-self-effect/scene.js"
+  }
+]

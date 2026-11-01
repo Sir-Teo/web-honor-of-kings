@@ -315,7 +315,7 @@ test('Angela fires multiple fireballs and her cinder stuns then leaves a slow po
 });
 test('Angela beam channels, grants shield and crowd-control immunity, and deals sustained directional damage', () => {
   const game = isolate('angela'); const target = enemy(game); const offAxis = enemy(game, { x: 1000, y: 1000 });
-  game.player.skillRanks[2]=1;game.skillEffect(game.player, 'blazing-brilliance', target.pos, 100); assert.ok(game.player.channel > 0); assert.ok(game.player.shield > 0);
+  game.player.skillRanks[2]=1;game.skillEffect(game.player, 'blazing-brilliance', target.pos, 100); assert.ok(game.player.channel > 0); assert.equal(game.player.shield,0); game.updateProjectiles(.001,1); assert.ok(game.player.shield > 0);
   game.applyControl(game.player, 'stun', 2); assert.equal(game.player.stun, 0);
   const start = { ...game.player.pos }; game.setInput({ move: { x: 1, y: 0 }, aim: { x: 1, y: 0 }, pointerWorld: { x: 0, y: 0 }, attack: false }); game.updatePlayer(.2); assert.deepEqual(game.player.pos, start);
   game.updateAreas(.01); const firstHit = target.hp; game.updateAreas(.3); assert.ok(target.hp < firstHit); assert.equal(offAxis.hp, 1000);
