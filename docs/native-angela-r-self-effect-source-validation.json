@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "Staged Angela R self-effect entry, amount, exhaustion/control and pre-execution observer contracts",
+  "generator": {
+    "path": "tools/reference/build_angela_r_self_effect_source_validation.py",
+    "sha256": "6de120f1a5c0833d9b6626126f94097827521e9c572a45dba59acfbf6ca6d768"
+  },
+  "proofs": [
+    {
+      "path": "public/reference/native-combat/angela-r-self-effect-startup.json",
+      "sha256": "02dca8a0a7d1105a0c2e09c8d82e3f38c694d6e35ac720e6d5964b7a6e0ab064"
+    },
+    {
+      "path": "public/reference/native-combat/angela-s3-shield-amount.json",
+      "sha256": "4b6639879d43573506ce1eb475bd401f8f8a5881fc8453bdf597510796d39886"
+    },
+    {
+      "path": "public/reference/native-combat/angela-s3-shield-depletion.json",
+      "sha256": "9db5c237f0ee4f336cfcf45f81221da7bd5e38f9666409602b3b5ef8063edf8f"
+    },
+    {
+      "path": "public/reference/native-combat/superarmor-control.json",
+      "sha256": "9a8d00cd71d33f4b483df443b2bbd5e3c0cd82b3654169a4aa473ae5b26f45ca"
+    },
+    {
+      "path": "public/reference/native-combat/event493-source-observers.json",
+      "sha256": "80bd31a9f7d1ca8d7b966da8e41e4886adeead7c0497aff3769779740e372c85"
+    }
+  ],
+  "previousGameplayCheckpoint": {
+    "path": "docs/native-angela-r-validation.json",
+    "sha256": "30542106da2fdccf78f81b1f7db5b55cc5945f04c7a7fa8ab2908c0728b13582"
+  },
+  "unchangedImplementation": [
+    {
+      "role": "game",
+      "path": "src/game.ts",
+      "sha256": "8971913b60659bef98e450bb504913a769972dafb174b8bf637c880707bf6924"
+    },
+    {
+      "role": "coordinator",
+      "path": "src/browser-angela-r-cooldown-lifecycle.ts",
+      "sha256": "17bfb6d8ef45610c17e9fe8aae54913a0e2c004a1d207f46e2bbe2537e44412d"
+    },
+    {
+      "role": "profile",
+      "path": "src/native-angela-r-lifecycle-profile.ts",
+      "sha256": "634c51d3a4b5783ef50a039a247980d0bf93a994621b7cb676f239f08e61ccca"
+    },
+    {
+      "role": "profileGenerator",
+      "path": "tools/reference/build_angela_r_lifecycle_profile.py",
+      "sha256": "4bbadd99218fc49dd8aee334eb4fe7cf92026ad682c872b8d568e98dc2f822ed"
+    },
+    {
+      "role": "selfEffectPolicy",
+      "path": "src/browser-angela-r-self-effect-policy.ts",
+      "sha256": "45b20658fb27c39badca8c05b1888160f65e015a35357e27b723b29f91f68cd7"
+    },
+    {
+      "role": "selfEffectPolicyGenerator",
+      "path": "tools/reference/build_angela_r_self_effect_policy.py",
+      "sha256": "d0e3b083227ec6de713321b901f6f00eaa84e60256f142b32ed0444c811b8313"
+    },
+    {
+      "role": "movementProfile",
+      "path": "src/native-skill-movement.ts",
+      "sha256": "2e0074dee9d70a4a338f5ca61e6b2f4768199e5ad629962a88ad5c4feea9744d"
+    },
+    {
+      "role": "main",
+      "path": "src/main.ts",
+      "sha256": "44a233dbed0d903d58900a1a990292c8dcc833e29ee018188473b09def252c35"
+    }
+  ],
+  "sources": [
+    {
+      "path": "src/native-angela-r-self-effect-startup.ts",
+      "sha256": "27d45f10ea8ce2ab2a7956337c1f85ead4427f3b74f11ecdf4687ca491117c02"
+    },
+    {
+      "path": "src/native-angela-r-shield-amount.ts",
+      "sha256": "01b045f8cdce4ab566c34218bd3e37a440184af3de1c1e348b8d23daa9dc59ee"
+    },
+    {
+      "path": "src/native-superarmor-control.ts",
+      "sha256": "83b165c18f5eef061eb96cb157aa255c268c8233cb15b17fb676a2ef4ba92f2d"
+    },
+    {
+      "path": "src/native-superarmor-control-profile.ts",
+      "sha256": "15be676d8a719586a6f5aa090dec2a1e64caf1ebca43a6455aef343450cc5c99"
+    },
+    {
+      "path": "tests/native-angela-r-self-effect-startup.test.mjs",
+      "sha256": "09a7e1fc73b06a6d54a6a2226bc15b8d015308795726a224d93052073e5e7c39"
+    },
+    {
+      "path": "tests/native-angela-r-shield-amount.test.mjs",
+      "sha256": "dcd57c00b10619e104a8e54b83dac658130f1f800973ce847d515953302a732c"
+    },
+    {
+      "path": "tests/native-angela-s3-shield-amount.test.mjs",
+      "sha256": "14899780c58b62e4b024810e6ec14db5b984bfdf3089c96e7e2ade2a126b36cf"
+    },
+    {
+      "path": "tests/native-angela-s3-shield-depletion.test.mjs",
+      "sha256": "7519c2478b792d2a70efa926e4e1b7519cf58606616b8c78000b63379e5ecbcc"
+    },
+    {
+      "path": "tests/native-superarmor-control.test.mjs",
+      "sha256": "a69d2d6375c269618f98b1026c0ed9134af3d02ac3e98ab91ea5a9491c0f16a8"
+    },
+    {
+      "path": "tests/native-event493-source-observers.test.mjs",
+      "sha256": "72da944d0a404def416a86645b177c5a6624b5cb8d291d93f3cab36a633a5a43"
+    },
+    {
+      "path": "tools/extraction/native_superarmor_control_fixture.py",
+      "sha256": "6635a63271125c052152b8b4937134e2947946dbe28994439f1e0c872ce6ceb5"
+    },
+    {
+      "path": "docs/native-angela-r-self-effect-source.md",
+      "sha256": "613a3efdbb82a20ada2442db75b1c0dbac825d5b5abc615d2bf2970e2f624a73"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/verification/angela-r-self-effect-source-1031/amount-generator.log",
+      "sha256": "18041f73a119d32061e772eddaf937bcd1c18079c9d5465c6755590e0a26e6ac"
+    },
+    {
+      "path": "docs/verification/angela-r-self-effect-source-1031/build.log",
+      "sha256": "6646542e2b2666a8f48ee0f737fb71d64b34c7275d4c23407c3eda62d662a508"
+    },
+    {
+      "path": "docs/verification/angela-r-self-effect-source-1031/control-generator.log",
+      "sha256": "8da1031382317b6b264571b61242383b0d97dcc5eb30b9ebf0f1023f9b6df952"
+    },
+    {
+      "path": "docs/verification/angela-r-self-effect-source-1031/depletion-generator.log",
+      "sha256": "7fe752f2b8bc6f5d564ccc1b1c0da30a0ae715d89f46521e844519bc2588c0a0"
+    },
+    {
+      "path": "docs/verification/angela-r-self-effect-source-1031/observers-generator.log",
+      "sha256": "8b7e7ddcd180c14b22f22227f88e8786ebe32dbadec375e29ef11476d357567d"
+    },
+    {
+      "path": "docs/verification/angela-r-self-effect-source-1031/pages-verifier.json",
+      "sha256": "0b0e71c4926b71065f919686a35065930bd30312558fb883cf6812a3c2d73d71"
+    },
+    {
+      "path": "docs/verification/angela-r-self-effect-source-1031/pages.log",
+      "sha256": "d334a3adefdc7a3dbbbe5335c1aa94be6b948ecc737a3f332b0b5bb4c48ad7e2"
+    },
+    {
+      "path": "docs/verification/angela-r-self-effect-source-1031/startup-generator.log",
+      "sha256": "3b708a636413238228909ef28fdf98c9be9352bd4a0fbd5b624494c811b891c9"
+    },
+    {
+      "path": "docs/verification/angela-r-self-effect-source-1031/tests.log",
+      "sha256": "35aedd4f840ef2cab0dc7c1735198494435c78bcd4658c7e0edacc80f9016b3a"
+    }
+  ],
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2673,
+      "pass": 2673,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "builds": [
+    "npm run build",
+    "npm run build:pages",
+    "node scripts/verify-pages-build.mjs"
+  ],
+  "pages": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-C5Yt1Sr2.js",
+    "files": 5038,
+    "bytes": 757064548,
+    "verified": true
+  },
+  "sourceExecution": {
+    "engine": "Host Unicorn ARM64",
+    "targetCalls": 0,
+    "fixtures": {
+      "entryCompositions": 12,
+      "amount": 13,
+      "exhaustionArithmetic": 6,
+      "wholeStop": 4,
+      "control": 223,
+      "observerProducer": 4,
+      "observerCallbacks": 16
+    }
+  },
+  "findings": [
+    "All five new generators reproduce pinned source proofs; original integration/implementation bytes remain unchanged.",
+    "Staged helper outputs match original machine fixtures, with explicit neutral amount admissions and strict provider domains.",
+    "Shield exhaustion positively requests child Action stop; no preservation until3300 rule is inferred.",
+    "CONTROL classification, mask and caster exemptions replace an unqualified class-name immunity inference.",
+    "Event493 has positive mutable observer paths; current instance registration remains unresolved."
+  ],
+  "limits": [
+    "This is a source/helper checkpoint. Game acceptance-time self-effect birth and380+15*soulLevel/control proxies are unchanged.",
+    "Amount is not successful installation; live property defaults, modifier/layer arbitration and effective provider snapshots remain admitted inputs.",
+    "No whole hurt-to-final-kind3-removal execution or whole-manager child birth/double-tick proof is claimed.",
+    "No new live native cast/process/VM evidence. Mutable observers and complete input/owner-loss ordering remain unresolved."
+  ]
+}

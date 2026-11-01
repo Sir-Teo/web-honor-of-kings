@@ -1,0 +1,1158 @@
+{
+  "schemaVersion": 1,
+  "scope": "Prepared fresh ordinary R track5 and independently initialized self142310 Action entry; no allocation, shield amount or full-manager simulation",
+  "dependencies": [
+    {
+      "path": "public/reference/native-combat/angela-s3-self-effect.json",
+      "sha256": "82802be40c8ba605260bd8302e85a42c3b1148e3bc40eaaf908ee8f26d3d8ad0"
+    },
+    {
+      "path": "public/reference/native-combat/buff-context-startup.json",
+      "sha256": "f0c9dba3303aea5cc8fa6064f1f7980aea9a4810219fd60e0222b9aeb0a31bf0"
+    },
+    {
+      "path": "public/reference/native-combat/hou-yi-passive-zero-startup.json",
+      "sha256": "a3f2a53a59581a3bf40e85d98a67566eaf8381dfa24550c355bfa81f7418235e"
+    }
+  ],
+  "nativeSource": {
+    "path": "/Users/teodev/Developer/hok-reference/recovered/gamecore-live-executable/libGameCore-live-code.so",
+    "sha256": "6af82b5f4baaf6cf86140dd25f5cfceb943c2ab9b81af5569da53abb2f481d40"
+  },
+  "rootTrigger": {
+    "index": 5,
+    "typeHash": "0x353f4812",
+    "eventClass": "AGE::HitTriggerTick",
+    "enabled": true,
+    "kind": 0,
+    "skinOrAvatarIds": null,
+    "conditions": [],
+    "flags": 0,
+    "eventFlags9": 0,
+    "eventFlagsAB": 0,
+    "events": [
+      {
+        "index": 0,
+        "sourceByteOffset": 568,
+        "startMs": 0,
+        "durationMs": 0,
+        "properties": [
+          {
+            "name": "targetId",
+            "value": 0,
+            "propertyIndex": 0,
+            "nativeType": "int32",
+            "nativeFieldOffset": 88,
+            "sourceByteOffset": 580,
+            "rawHex": "0000000000"
+          },
+          {
+            "name": "SelfSkillCombineID_1",
+            "value": 142310,
+            "propertyIndex": 7,
+            "nativeType": "int32",
+            "nativeFieldOffset": 104,
+            "sourceByteOffset": 590,
+            "rawHex": "00e62b0200"
+          }
+        ]
+      }
+    ]
+  },
+  "combine": {
+    "id": 142310,
+    "sourceTableKey": "d87f9dff4a929959",
+    "sourceTableSha256": "7c9d730f7404faa8c88a44f9f92863c576bf3883c4d5ed06485c1950091c3052",
+    "rowIndex": 1115,
+    "byteOffset": 1168672,
+    "rowSha256": "52642043c441645f7f78394f232a080185d53d4d7d2005f6dc6465a08e9d76a6",
+    "rowHex": "e62b0200000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000010000000003003b0000000000000000000000000000000000000000000000000000000000000000b8ffd3aa002caa36e40c000000000000000000000000000000000000000000001b000000000000000300000052030000000000006022000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c2010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000101000000000000b8ffd3aa00b86b3600000000000000000000000000000000b8ffd3aa00bf6b3600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "durationMs": 3300,
+    "ageImmediateExecute": 1,
+    "maintainDepend": 0,
+    "clearRule": 0,
+    "functionType": 27,
+    "parameters": [
+      3,
+      850,
+      0,
+      8800,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "growth": [
+      0,
+      450,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "durationTracks": [
+    {
+      "index": 0,
+      "typeHash": "0xf671a164",
+      "eventClass": "AGE::SkillFuncDuration",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 188,
+          "startMs": 0,
+          "durationMs": 1000,
+          "properties": [
+            {
+              "name": "SkillFuncType",
+              "value": 27,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 76,
+              "sourceByteOffset": 200,
+              "rawHex": "001b000000"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "typeHash": "0xf2d9189e",
+      "eventClass": "AGE::SuperArmorDuration",
+      "enabled": true,
+      "kind": 0,
+      "skinOrAvatarIds": null,
+      "conditions": [],
+      "flags": 0,
+      "eventFlags9": 0,
+      "eventFlagsAB": 0,
+      "events": [
+        {
+          "index": 0,
+          "sourceByteOffset": 554,
+          "startMs": 0,
+          "durationMs": 1000,
+          "properties": [
+            {
+              "name": "targetId",
+              "value": 0,
+              "propertyIndex": 0,
+              "nativeType": "int32",
+              "nativeFieldOffset": 88,
+              "sourceByteOffset": 566,
+              "rawHex": "0000000000"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceDurationMs": 3300,
+  "fixtures": [
+    {
+      "freshRootCurrentMs": 0,
+      "fullFrameDeltaMs": 66,
+      "validBuffActionHandle": true,
+      "levelD73Byte": 0,
+      "parentActionLengthMs": 3750,
+      "childActionLengthMs": 3300,
+      "parentRunner": {
+        "eventFamily": "Tick",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 0,
+        "events": []
+      },
+      "buffInitializer": null,
+      "childDurationRunner": null,
+      "expected": {
+        "selfHitEntered": false,
+        "effectContextRequested": false,
+        "initialUpdate": false,
+        "initialDeltaMs": 0,
+        "initialStartZeroEventsEntered": false
+      }
+    },
+    {
+      "freshRootCurrentMs": 0,
+      "fullFrameDeltaMs": 0,
+      "validBuffActionHandle": true,
+      "levelD73Byte": 0,
+      "parentActionLengthMs": 3750,
+      "childActionLengthMs": 3300,
+      "parentRunner": {
+        "eventFamily": "Tick",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 0,
+        "events": []
+      },
+      "buffInitializer": null,
+      "childDurationRunner": null,
+      "expected": {
+        "selfHitEntered": false,
+        "effectContextRequested": false,
+        "initialUpdate": false,
+        "initialDeltaMs": 0,
+        "initialStartZeroEventsEntered": false
+      }
+    },
+    {
+      "freshRootCurrentMs": 1,
+      "fullFrameDeltaMs": 66,
+      "validBuffActionHandle": true,
+      "levelD73Byte": 0,
+      "parentActionLengthMs": 3750,
+      "childActionLengthMs": 3300,
+      "parentRunner": {
+        "eventFamily": "Tick",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 1,
+        "events": [
+          [
+            "enter",
+            1
+          ]
+        ]
+      },
+      "buffInitializer": {
+        "row3B1": 1,
+        "levelD72": 0,
+        "levelD73": 0,
+        "frameDeltaMs": 66,
+        "validAction": true,
+        "owner60": 1,
+        "calls": [
+          {
+            "operation": "post-duration",
+            "duration": 2000
+          },
+          {
+            "operation": "initial-update",
+            "delta": 66
+          }
+        ]
+      },
+      "childDurationRunner": {
+        "eventFamily": "Duration",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 66,
+        "events": [
+          [
+            "enter",
+            66
+          ],
+          [
+            "update",
+            66
+          ]
+        ]
+      },
+      "expected": {
+        "selfHitEntered": true,
+        "effectContextRequested": true,
+        "initialUpdate": true,
+        "initialDeltaMs": 66,
+        "initialStartZeroEventsEntered": true
+      }
+    },
+    {
+      "freshRootCurrentMs": 16,
+      "fullFrameDeltaMs": 66,
+      "validBuffActionHandle": true,
+      "levelD73Byte": 0,
+      "parentActionLengthMs": 3750,
+      "childActionLengthMs": 3300,
+      "parentRunner": {
+        "eventFamily": "Tick",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 16,
+        "events": [
+          [
+            "enter",
+            16
+          ]
+        ]
+      },
+      "buffInitializer": {
+        "row3B1": 1,
+        "levelD72": 0,
+        "levelD73": 0,
+        "frameDeltaMs": 66,
+        "validAction": true,
+        "owner60": 1,
+        "calls": [
+          {
+            "operation": "post-duration",
+            "duration": 2000
+          },
+          {
+            "operation": "initial-update",
+            "delta": 66
+          }
+        ]
+      },
+      "childDurationRunner": {
+        "eventFamily": "Duration",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 66,
+        "events": [
+          [
+            "enter",
+            66
+          ],
+          [
+            "update",
+            66
+          ]
+        ]
+      },
+      "expected": {
+        "selfHitEntered": true,
+        "effectContextRequested": true,
+        "initialUpdate": true,
+        "initialDeltaMs": 66,
+        "initialStartZeroEventsEntered": true
+      }
+    },
+    {
+      "freshRootCurrentMs": 66,
+      "fullFrameDeltaMs": 16,
+      "validBuffActionHandle": true,
+      "levelD73Byte": 0,
+      "parentActionLengthMs": 3750,
+      "childActionLengthMs": 3300,
+      "parentRunner": {
+        "eventFamily": "Tick",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 66,
+        "events": [
+          [
+            "enter",
+            66
+          ]
+        ]
+      },
+      "buffInitializer": {
+        "row3B1": 1,
+        "levelD72": 0,
+        "levelD73": 0,
+        "frameDeltaMs": 16,
+        "validAction": true,
+        "owner60": 1,
+        "calls": [
+          {
+            "operation": "post-duration",
+            "duration": 2000
+          },
+          {
+            "operation": "initial-update",
+            "delta": 16
+          }
+        ]
+      },
+      "childDurationRunner": {
+        "eventFamily": "Duration",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 16,
+        "events": [
+          [
+            "enter",
+            16
+          ],
+          [
+            "update",
+            16
+          ]
+        ]
+      },
+      "expected": {
+        "selfHitEntered": true,
+        "effectContextRequested": true,
+        "initialUpdate": true,
+        "initialDeltaMs": 16,
+        "initialStartZeroEventsEntered": true
+      }
+    },
+    {
+      "freshRootCurrentMs": 66,
+      "fullFrameDeltaMs": 0,
+      "validBuffActionHandle": true,
+      "levelD73Byte": 0,
+      "parentActionLengthMs": 3750,
+      "childActionLengthMs": 3300,
+      "parentRunner": {
+        "eventFamily": "Tick",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 66,
+        "events": [
+          [
+            "enter",
+            66
+          ]
+        ]
+      },
+      "buffInitializer": {
+        "row3B1": 1,
+        "levelD72": 0,
+        "levelD73": 0,
+        "frameDeltaMs": 0,
+        "validAction": true,
+        "owner60": 1,
+        "calls": [
+          {
+            "operation": "post-duration",
+            "duration": 2000
+          },
+          {
+            "operation": "initial-update",
+            "delta": 0
+          }
+        ]
+      },
+      "childDurationRunner": {
+        "eventFamily": "Duration",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 0,
+        "events": []
+      },
+      "expected": {
+        "selfHitEntered": true,
+        "effectContextRequested": true,
+        "initialUpdate": true,
+        "initialDeltaMs": 0,
+        "initialStartZeroEventsEntered": false
+      }
+    },
+    {
+      "freshRootCurrentMs": 66,
+      "fullFrameDeltaMs": 1,
+      "validBuffActionHandle": true,
+      "levelD73Byte": 0,
+      "parentActionLengthMs": 3750,
+      "childActionLengthMs": 3300,
+      "parentRunner": {
+        "eventFamily": "Tick",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 66,
+        "events": [
+          [
+            "enter",
+            66
+          ]
+        ]
+      },
+      "buffInitializer": {
+        "row3B1": 1,
+        "levelD72": 0,
+        "levelD73": 0,
+        "frameDeltaMs": 1,
+        "validAction": true,
+        "owner60": 1,
+        "calls": [
+          {
+            "operation": "post-duration",
+            "duration": 2000
+          },
+          {
+            "operation": "initial-update",
+            "delta": 1
+          }
+        ]
+      },
+      "childDurationRunner": {
+        "eventFamily": "Duration",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 1,
+        "events": [
+          [
+            "enter",
+            1
+          ],
+          [
+            "update",
+            1
+          ]
+        ]
+      },
+      "expected": {
+        "selfHitEntered": true,
+        "effectContextRequested": true,
+        "initialUpdate": true,
+        "initialDeltaMs": 1,
+        "initialStartZeroEventsEntered": true
+      }
+    },
+    {
+      "freshRootCurrentMs": 66,
+      "fullFrameDeltaMs": 66,
+      "validBuffActionHandle": true,
+      "levelD73Byte": 0,
+      "parentActionLengthMs": 3750,
+      "childActionLengthMs": 3300,
+      "parentRunner": {
+        "eventFamily": "Tick",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 66,
+        "events": [
+          [
+            "enter",
+            66
+          ]
+        ]
+      },
+      "buffInitializer": {
+        "row3B1": 1,
+        "levelD72": 0,
+        "levelD73": 0,
+        "frameDeltaMs": 66,
+        "validAction": true,
+        "owner60": 1,
+        "calls": [
+          {
+            "operation": "post-duration",
+            "duration": 2000
+          },
+          {
+            "operation": "initial-update",
+            "delta": 66
+          }
+        ]
+      },
+      "childDurationRunner": {
+        "eventFamily": "Duration",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 66,
+        "events": [
+          [
+            "enter",
+            66
+          ],
+          [
+            "update",
+            66
+          ]
+        ]
+      },
+      "expected": {
+        "selfHitEntered": true,
+        "effectContextRequested": true,
+        "initialUpdate": true,
+        "initialDeltaMs": 66,
+        "initialStartZeroEventsEntered": true
+      }
+    },
+    {
+      "freshRootCurrentMs": 66,
+      "fullFrameDeltaMs": 66,
+      "validBuffActionHandle": true,
+      "levelD73Byte": 1,
+      "parentActionLengthMs": 3750,
+      "childActionLengthMs": 3300,
+      "parentRunner": {
+        "eventFamily": "Tick",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 66,
+        "events": [
+          [
+            "enter",
+            66
+          ]
+        ]
+      },
+      "buffInitializer": {
+        "row3B1": 1,
+        "levelD72": 0,
+        "levelD73": 1,
+        "frameDeltaMs": 66,
+        "validAction": true,
+        "owner60": 1,
+        "calls": [
+          {
+            "operation": "post-duration",
+            "duration": 2000
+          },
+          {
+            "operation": "initial-update",
+            "delta": 66
+          }
+        ]
+      },
+      "childDurationRunner": {
+        "eventFamily": "Duration",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 66,
+        "events": [
+          [
+            "enter",
+            66
+          ],
+          [
+            "update",
+            66
+          ]
+        ]
+      },
+      "expected": {
+        "selfHitEntered": true,
+        "effectContextRequested": true,
+        "initialUpdate": true,
+        "initialDeltaMs": 66,
+        "initialStartZeroEventsEntered": true
+      }
+    },
+    {
+      "freshRootCurrentMs": 66,
+      "fullFrameDeltaMs": 66,
+      "validBuffActionHandle": true,
+      "levelD73Byte": 2,
+      "parentActionLengthMs": 3750,
+      "childActionLengthMs": 3300,
+      "parentRunner": {
+        "eventFamily": "Tick",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 66,
+        "events": [
+          [
+            "enter",
+            66
+          ]
+        ]
+      },
+      "buffInitializer": {
+        "row3B1": 1,
+        "levelD72": 0,
+        "levelD73": 2,
+        "frameDeltaMs": 66,
+        "validAction": true,
+        "owner60": 1,
+        "calls": [
+          {
+            "operation": "post-duration",
+            "duration": 2000
+          },
+          {
+            "operation": "initial-update",
+            "delta": 66
+          }
+        ]
+      },
+      "childDurationRunner": {
+        "eventFamily": "Duration",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 66,
+        "events": [
+          [
+            "enter",
+            66
+          ],
+          [
+            "update",
+            66
+          ]
+        ]
+      },
+      "expected": {
+        "selfHitEntered": true,
+        "effectContextRequested": true,
+        "initialUpdate": true,
+        "initialDeltaMs": 66,
+        "initialStartZeroEventsEntered": true
+      }
+    },
+    {
+      "freshRootCurrentMs": 66,
+      "fullFrameDeltaMs": 66,
+      "validBuffActionHandle": false,
+      "levelD73Byte": 0,
+      "parentActionLengthMs": 3750,
+      "childActionLengthMs": 3300,
+      "parentRunner": {
+        "eventFamily": "Tick",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 66,
+        "events": [
+          [
+            "enter",
+            66
+          ]
+        ]
+      },
+      "buffInitializer": {
+        "row3B1": 1,
+        "levelD72": 0,
+        "levelD73": 0,
+        "frameDeltaMs": 66,
+        "validAction": false,
+        "owner60": 1,
+        "calls": []
+      },
+      "childDurationRunner": null,
+      "expected": {
+        "selfHitEntered": true,
+        "effectContextRequested": true,
+        "initialUpdate": false,
+        "initialDeltaMs": 0,
+        "initialStartZeroEventsEntered": false
+      }
+    },
+    {
+      "freshRootCurrentMs": 1000,
+      "fullFrameDeltaMs": 66,
+      "validBuffActionHandle": true,
+      "levelD73Byte": 0,
+      "parentActionLengthMs": 3750,
+      "childActionLengthMs": 3300,
+      "parentRunner": {
+        "eventFamily": "Tick",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 1000,
+        "events": [
+          [
+            "enter",
+            1000
+          ]
+        ]
+      },
+      "buffInitializer": {
+        "row3B1": 1,
+        "levelD72": 0,
+        "levelD73": 0,
+        "frameDeltaMs": 66,
+        "validAction": true,
+        "owner60": 1,
+        "calls": [
+          {
+            "operation": "post-duration",
+            "duration": 2000
+          },
+          {
+            "operation": "initial-update",
+            "delta": 66
+          }
+        ]
+      },
+      "childDurationRunner": {
+        "eventFamily": "Duration",
+        "startMs": 0,
+        "freshPreviousTrackTimeMs": 0,
+        "currentMs": 66,
+        "events": [
+          [
+            "enter",
+            66
+          ],
+          [
+            "update",
+            66
+          ]
+        ]
+      },
+      "expected": {
+        "selfHitEntered": true,
+        "effectContextRequested": true,
+        "initialUpdate": true,
+        "initialDeltaMs": 66,
+        "initialStartZeroEventsEntered": true
+      }
+    }
+  ],
+  "fixtureGenerators": [
+    {
+      "path": "tools/extraction/build_native_hou_yi_passive_zero_startup.py",
+      "sha256": "eee8a523fcfbfa4d4c01a0953b3bdc2598fc80e00bc32686d1467b22ee8caba3"
+    },
+    {
+      "path": "tools/extraction/build_native_buff_context_startup.py",
+      "sha256": "258e5b12d190d01675ec3b6d32f1a2790844ad3947d7f09625c65268c532baab"
+    }
+  ],
+  "code": [
+    {
+      "rva": "0x2d1f39c",
+      "length": 916,
+      "bytesHex": "ff8301d1fe1300f9f85f03a9f65704a9f44f05a9081840b9f303012af50300aa16700091097d1e5369000035e80316aa02000014c80240f9080140f9083140b91f01136bcc190054f40315aa970e45f888025cf8ea0e40f90bad41394a0940f958a941396b0f003449000034d60240f9c00240f9a96e40b90a3040b95f01136b6a0000543f010a6bcd000054eb2241b97f010a6b4c0600547f01136b0c0600547804003408b1413928040034c8e900b00900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00317aa2200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9080040f9e10314aa085940f900013fd648f500d0a0d20091e10316aa08a544f900013fd6c00240f9a96e40b90a3040b9083440b908010a0b1f01136b2a0e00543f01086bec0d005448f500d0b7d20091e00317aae10316aa08dd44f900013fd61f040031e00c005498040034a80a40f908b1413928040034c8e900b0b82a40f90900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00318aa4200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9e10314aa080040f9086140f900013fd648f500d0e00317aae10316aa08b544f900013fd63600001449000034d60240f9c00240f9093040b93f01136b8a000054aa6e40b95f01096bcd000054ea2241b95f01096b8c0500545f01136b4c0500547804003408b1413928040034c8e900b00900eed2ffff00a9084143f9e90f00f9e0230091e10315aa00013fd6a82a412989ed00b008050011296942f9ea1300b9a80a00b9e1230091e00317aa6200805220013fd6e00740f9800100b4080c40b9e91340b91f01096b01010054080840b908050071080800b981000054080040f9080940f900013fd6c00240f9080040f9e10314aa085940f900013fd628008052a8f20139a83640b9093900123f05007121020054a98e43f8087d1e531f010071a802899a000140f9083040b91f01136b8d000054890240f9292141b93301130b090040f96202084be10314aa286940f900013fd6f44f45a9f65744a9f85f43a9fe1340f9ff830191c0035fd6",
+      "sha256": "b89e0617b8319f8104c7f90c77be7af582c997cfa6dfb792ea5b60604fcbdbc0",
+      "instructions": [
+        "2d1f39c: sub sp, sp, #0x60",
+        "2d1f3a0: str x30, [sp, #0x20]",
+        "2d1f3a4: stp x24, x23, [sp, #0x30]",
+        "2d1f3a8: stp x22, x21, [sp, #0x40]",
+        "2d1f3ac: stp x20, x19, [sp, #0x50]",
+        "2d1f3b0: ldr w8, [x0, #0x18]",
+        "2d1f3b4: mov w19, w1",
+        "2d1f3b8: mov x21, x0",
+        "2d1f3bc: add x22, x0, #0x1c",
+        "2d1f3c0: lsr w9, w8, #0x1e",
+        "2d1f3c4: cbnz w9, #0x2d1f3d0",
+        "2d1f3c8: mov x8, x22",
+        "2d1f3cc: b #0x2d1f3d4",
+        "2d1f3d0: ldr x8, [x22]",
+        "2d1f3d4: ldr x8, [x8]",
+        "2d1f3d8: ldr w8, [x8, #0x30]",
+        "2d1f3dc: cmp w8, w19",
+        "2d1f3e0: b.gt #0x2d1f718",
+        "2d1f3e4: mov x20, x21",
+        "2d1f3e8: ldr x23, [x20, #0x50]!",
+        "2d1f3ec: ldur x8, [x20, #-0x40]",
+        "2d1f3f0: ldr x10, [x23, #0x18]",
+        "2d1f3f4: ldrb w11, [x8, #0x6b]",
+        "2d1f3f8: ldr x10, [x10, #0x10]",
+        "2d1f3fc: ldrb w24, [x10, #0x6a]",
+        "2d1f400: cbz w11, #0x2d1f5ec",
+        "2d1f404: cbz w9, #0x2d1f40c",
+        "2d1f408: ldr x22, [x22]",
+        "2d1f40c: ldr x0, [x22]",
+        "2d1f410: ldr w9, [x21, #0x6c]",
+        "2d1f414: ldr w10, [x0, #0x30]",
+        "2d1f418: cmp w10, w19",
+        "2d1f41c: b.ge #0x2d1f428",
+        "2d1f420: cmp w9, w10",
+        "2d1f424: b.le #0x2d1f43c",
+        "2d1f428: ldr w11, [x23, #0x120]",
+        "2d1f42c: cmp w11, w10",
+        "2d1f430: b.gt #0x2d1f4f8",
+        "2d1f434: cmp w11, w19",
+        "2d1f438: b.gt #0x2d1f4f8",
+        "2d1f43c: cbz w24, #0x2d1f4c8",
+        "2d1f440: ldrb w8, [x8, #0x6c]",
+        "2d1f444: cbz w8, #0x2d1f4c8",
+        "2d1f448: adrp x8, #0x4a58000",
+        "2d1f44c: mov x9, #0x7000000000000000",
+        "2d1f450: stp xzr, xzr, [sp, #8]",
+        "2d1f454: ldr x8, [x8, #0x680]",
+        "2d1f458: str x9, [sp, #0x18]",
+        "2d1f45c: add x0, sp, #8",
+        "2d1f460: mov x1, x21",
+        "2d1f464: blr x8",
+        "2d1f468: ldp w8, w10, [x21, #8]",
+        "2d1f46c: adrp x9, #0x4ad0000",
+        "2d1f470: add w8, w8, #1",
+        "2d1f474: ldr x9, [x9, #0x4d0]",
+        "2d1f478: str w10, [sp, #0x10]",
+        "2d1f47c: str w8, [x21, #8]",
+        "2d1f480: add x1, sp, #8",
+        "2d1f484: mov x0, x23",
+        "2d1f488: mov w2, #1",
+        "2d1f48c: blr x9",
+        "2d1f490: ldr x0, [sp, #8]",
+        "2d1f494: cbz x0, #0x2d1f4c4",
+        "2d1f498: ldr w8, [x0, #0xc]",
+        "2d1f49c: ldr w9, [sp, #0x10]",
+        "2d1f4a0: cmp w8, w9",
+        "2d1f4a4: b.ne #0x2d1f4c4",
+        "2d1f4a8: ldr w8, [x0, #8]",
+        "2d1f4ac: subs w8, w8, #1",
+        "2d1f4b0: str w8, [x0, #8]",
+        "2d1f4b4: b.ne #0x2d1f4c4",
+        "2d1f4b8: ldr x8, [x0]",
+        "2d1f4bc: ldr x8, [x8, #0x10]",
+        "2d1f4c0: blr x8",
+        "2d1f4c4: ldr x0, [x22]",
+        "2d1f4c8: ldr x8, [x0]",
+        "2d1f4cc: mov x1, x20",
+        "2d1f4d0: ldr x8, [x8, #0xb0]",
+        "2d1f4d4: blr x8",
+        "2d1f4d8: adrp x8, #0x4bc9000",
+        "2d1f4dc: add x0, x21, #0x34",
+        "2d1f4e0: mov x1, x22",
+        "2d1f4e4: ldr x8, [x8, #0x948]",
+        "2d1f4e8: blr x8",
+        "2d1f4ec: ldr x0, [x22]",
+        "2d1f4f0: ldr w9, [x21, #0x6c]",
+        "2d1f4f4: ldr w10, [x0, #0x30]",
+        "2d1f4f8: ldr w8, [x0, #0x34]",
+        "2d1f4fc: add w8, w8, w10",
+        "2d1f500: cmp w8, w19",
+        "2d1f504: b.ge #0x2d1f6c8",
+        "2d1f508: cmp w9, w8",
+        "2d1f50c: b.gt #0x2d1f6c8",
+        "2d1f510: adrp x8, #0x4bc9000",
+        "2d1f514: add x23, x21, #0x34",
+        "2d1f518: mov x0, x23",
+        "2d1f51c: mov x1, x22",
+        "2d1f520: ldr x8, [x8, #0x9b8]",
+        "2d1f524: blr x8",
+        "2d1f528: cmn w0, #1",
+        "2d1f52c: b.eq #0x2d1f6c8",
+        "2d1f530: cbz w24, #0x2d1f5c0",
+        "2d1f534: ldr x8, [x21, #0x10]",
+        "2d1f538: ldrb w8, [x8, #0x6c]",
+        "2d1f53c: cbz w8, #0x2d1f5c0",
+        "2d1f540: adrp x8, #0x4a58000",
+        "2d1f544: ldr x24, [x21, #0x50]",
+        "2d1f548: mov x9, #0x7000000000000000",
+        "2d1f54c: stp xzr, xzr, [sp, #8]",
+        "2d1f550: ldr x8, [x8, #0x680]",
+        "2d1f554: str x9, [sp, #0x18]",
+        "2d1f558: add x0, sp, #8",
+        "2d1f55c: mov x1, x21",
+        "2d1f560: blr x8",
+        "2d1f564: ldp w8, w10, [x21, #8]",
+        "2d1f568: adrp x9, #0x4ad0000",
+        "2d1f56c: add w8, w8, #1",
+        "2d1f570: ldr x9, [x9, #0x4d0]",
+        "2d1f574: str w10, [sp, #0x10]",
+        "2d1f578: str w8, [x21, #8]",
+        "2d1f57c: add x1, sp, #8",
+        "2d1f580: mov x0, x24",
+        "2d1f584: mov w2, #2",
+        "2d1f588: blr x9",
+        "2d1f58c: ldr x0, [sp, #8]",
+        "2d1f590: cbz x0, #0x2d1f5c0",
+        "2d1f594: ldr w8, [x0, #0xc]",
+        "2d1f598: ldr w9, [sp, #0x10]",
+        "2d1f59c: cmp w8, w9",
+        "2d1f5a0: b.ne #0x2d1f5c0",
+        "2d1f5a4: ldr w8, [x0, #8]",
+        "2d1f5a8: subs w8, w8, #1",
+        "2d1f5ac: str w8, [x0, #8]",
+        "2d1f5b0: b.ne #0x2d1f5c0",
+        "2d1f5b4: ldr x8, [x0]",
+        "2d1f5b8: ldr x8, [x8, #0x10]",
+        "2d1f5bc: blr x8",
+        "2d1f5c0: ldr x0, [x22]",
+        "2d1f5c4: mov x1, x20",
+        "2d1f5c8: ldr x8, [x0]",
+        "2d1f5cc: ldr x8, [x8, #0xc0]",
+        "2d1f5d0: blr x8",
+        "2d1f5d4: adrp x8, #0x4bc9000",
+        "2d1f5d8: mov x0, x23",
+        "2d1f5dc: mov x1, x22",
+        "2d1f5e0: ldr x8, [x8, #0x968]",
+        "2d1f5e4: blr x8",
+        "2d1f5e8: b #0x2d1f6c0",
+        "2d1f5ec: cbz w9, #0x2d1f5f4",
+        "2d1f5f0: ldr x22, [x22]",
+        "2d1f5f4: ldr x0, [x22]",
+        "2d1f5f8: ldr w9, [x0, #0x30]",
+        "2d1f5fc: cmp w9, w19",
+        "2d1f600: b.ge #0x2d1f610",
+        "2d1f604: ldr w10, [x21, #0x6c]",
+        "2d1f608: cmp w10, w9",
+        "2d1f60c: b.le #0x2d1f624",
+        "2d1f610: ldr w10, [x23, #0x120]",
+        "2d1f614: cmp w10, w9",
+        "2d1f618: b.gt #0x2d1f6c8",
+        "2d1f61c: cmp w10, w19",
+        "2d1f620: b.gt #0x2d1f6c8",
+        "2d1f624: cbz w24, #0x2d1f6b0",
+        "2d1f628: ldrb w8, [x8, #0x6c]",
+        "2d1f62c: cbz w8, #0x2d1f6b0",
+        "2d1f630: adrp x8, #0x4a58000",
+        "2d1f634: mov x9, #0x7000000000000000",
+        "2d1f638: stp xzr, xzr, [sp, #8]",
+        "2d1f63c: ldr x8, [x8, #0x680]",
+        "2d1f640: str x9, [sp, #0x18]",
+        "2d1f644: add x0, sp, #8",
+        "2d1f648: mov x1, x21",
+        "2d1f64c: blr x8",
+        "2d1f650: ldp w8, w10, [x21, #8]",
+        "2d1f654: adrp x9, #0x4ad0000",
+        "2d1f658: add w8, w8, #1",
+        "2d1f65c: ldr x9, [x9, #0x4d0]",
+        "2d1f660: str w10, [sp, #0x10]",
+        "2d1f664: str w8, [x21, #8]",
+        "2d1f668: add x1, sp, #8",
+        "2d1f66c: mov x0, x23",
+        "2d1f670: mov w2, #3",
+        "2d1f674: blr x9",
+        "2d1f678: ldr x0, [sp, #8]",
+        "2d1f67c: cbz x0, #0x2d1f6ac",
+        "2d1f680: ldr w8, [x0, #0xc]",
+        "2d1f684: ldr w9, [sp, #0x10]",
+        "2d1f688: cmp w8, w9",
+        "2d1f68c: b.ne #0x2d1f6ac",
+        "2d1f690: ldr w8, [x0, #8]",
+        "2d1f694: subs w8, w8, #1",
+        "2d1f698: str w8, [x0, #8]",
+        "2d1f69c: b.ne #0x2d1f6ac",
+        "2d1f6a0: ldr x8, [x0]",
+        "2d1f6a4: ldr x8, [x8, #0x10]",
+        "2d1f6a8: blr x8",
+        "2d1f6ac: ldr x0, [x22]",
+        "2d1f6b0: ldr x8, [x0]",
+        "2d1f6b4: mov x1, x20",
+        "2d1f6b8: ldr x8, [x8, #0xb0]",
+        "2d1f6bc: blr x8",
+        "2d1f6c0: mov w8, #1",
+        "2d1f6c4: strb w8, [x21, #0x7c]",
+        "2d1f6c8: ldr w8, [x21, #0x34]",
+        "2d1f6cc: and w9, w8, #0x7fff",
+        "2d1f6d0: cmp w9, #1",
+        "2d1f6d4: b.ne #0x2d1f718",
+        "2d1f6d8: ldr x9, [x21, #0x38]!",
+        "2d1f6dc: lsr w8, w8, #0x1e",
+        "2d1f6e0: cmp w8, #0",
+        "2d1f6e4: csel x8, x21, x9, eq",
+        "2d1f6e8: ldr x0, [x8]",
+        "2d1f6ec: ldr w8, [x0, #0x30]",
+        "2d1f6f0: cmp w8, w19",
+        "2d1f6f4: b.le #0x2d1f704",
+        "2d1f6f8: ldr x9, [x20]",
+        "2d1f6fc: ldr w9, [x9, #0x120]",
+        "2d1f700: add w19, w9, w19",
+        "2d1f704: ldr x9, [x0]",
+        "2d1f708: sub w2, w19, w8",
+        "2d1f70c: mov x1, x20",
+        "2d1f710: ldr x8, [x9, #0xd0]",
+        "2d1f714: blr x8",
+        "2d1f718: ldp x20, x19, [sp, #0x50]",
+        "2d1f71c: ldp x22, x21, [sp, #0x40]",
+        "2d1f720: ldp x24, x23, [sp, #0x30]",
+        "2d1f724: ldr x30, [sp, #0x20]",
+        "2d1f728: add sp, sp, #0x60",
+        "2d1f72c: ret "
+      ]
+    },
+    {
+      "rva": "0x36ad6d0",
+      "length": 16,
+      "bytesHex": "28c54e391f050071e8179f1a68820139",
+      "sha256": "879933635489444c79768ec804cfdccb4820affecf326d71e67086207324ee55",
+      "instructions": [
+        "36ad6d0: ldrb w8, [x9, #0x3b1]",
+        "36ad6d4: cmp w8, #1",
+        "36ad6d8: cset w8, eq",
+        "36ad6dc: strb w8, [x19, #0x60]"
+      ]
+    },
+    {
+      "rva": "0x36acc54",
+      "length": 148,
+      "bytesHex": "e00240f9800400b4080c40b9693240b91f01096ba1010054682640f949a400f0012041b902c1049103610491285d46f9e00313aa00013fd6e00240f9c00200b4080c40b9693240b91f01096b410200546882413928010035e80b40f949a400f0080140f9000142f9282542f900013fd620010036e00240f9e80b40f929a10090080140f908d141f9015940b928c141f900013fd6",
+      "sha256": "3aa9c4fac6159c5915016202d5f20a55882587e6f77012fdb31a37e7897d0287",
+      "instructions": [
+        "36acc54: ldr x0, [x23]",
+        "36acc58: cbz x0, #0x36acce8",
+        "36acc5c: ldr w8, [x0, #0xc]",
+        "36acc60: ldr w9, [x19, #0x30]",
+        "36acc64: cmp w8, w9",
+        "36acc68: b.ne #0x36acc9c",
+        "36acc6c: ldr x8, [x19, #0x48]",
+        "36acc70: adrp x9, #0x4b37000",
+        "36acc74: ldr w1, [x0, #0x120]",
+        "36acc78: add x2, x8, #0x130",
+        "36acc7c: add x3, x8, #0x118",
+        "36acc80: ldr x8, [x9, #0xcb8]",
+        "36acc84: mov x0, x19",
+        "36acc88: blr x8",
+        "36acc8c: ldr x0, [x23]",
+        "36acc90: cbz x0, #0x36acce8",
+        "36acc94: ldr w8, [x0, #0xc]",
+        "36acc98: ldr w9, [x19, #0x30]",
+        "36acc9c: cmp w8, w9",
+        "36acca0: b.ne #0x36acce8",
+        "36acca4: ldrb w8, [x19, #0x60]",
+        "36acca8: cbnz w8, #0x36acccc",
+        "36accac: ldr x8, [sp, #0x10]",
+        "36accb0: adrp x9, #0x4b37000",
+        "36accb4: ldr x8, [x8]",
+        "36accb8: ldr x0, [x8, #0x400]",
+        "36accbc: ldr x8, [x9, #0x448]",
+        "36accc0: blr x8",
+        "36accc4: tbz w0, #0, #0x36acce8",
+        "36accc8: ldr x0, [x23]",
+        "36acccc: ldr x8, [sp, #0x10]",
+        "36accd0: adrp x9, #0x4ad0000",
+        "36accd4: ldr x8, [x8]",
+        "36accd8: ldr x8, [x8, #0x3a0]",
+        "36accdc: ldr w1, [x8, #0x58]",
+        "36acce0: ldr x8, [x9, #0x380]",
+        "36acce4: blr x8"
+      ]
+    },
+    {
+      "rva": "0x36a6de4",
+      "length": 16,
+      "bytesHex": "00c87539c0035fd600cc7539c0035fd6",
+      "sha256": "d2d61a31ca51eb6c818e21af5ffe8241e30ce99dd12188ea85c17f23958c10e7",
+      "instructions": [
+        "36a6de4: ldrb w0, [x0, #0xd72]",
+        "36a6de8: ret ",
+        "36a6dec: ldrb w0, [x0, #0xd73]",
+        "36a6df0: ret "
+      ]
+    }
+  ],
+  "observations": [
+    "Root ordinary unconditional HitTriggerTick track5 has local time0/self142310. In the selected fresh previous0 runner, current0 does not enter; positive1/16/66/1000 enters.",
+    "After separately admitted successful combine allocation, row immediate1 writes owner60 and the actual valid-Action Buff tail requests Action.Update with whole FrameSynchr58. D73 does not veto row1.",
+    "The initial child interval is the frame input, not root current time or parent event overshoot. Root1/frame66 and root66/frame16 retain66 and16 respectively.",
+    "A requested child initial update of0 does not enter its fresh start0 Duration events. Positive frame input enters and updates the prepared3300-duration event at that relative time.",
+    "Invalid child Action generation prevents the post-duration/update requests even after parent entry. Context request, successful Action update and effect-event entry are distinct boundaries."
+  ],
+  "hostExecution": {
+    "engine": "Unicorn ARM64 host only",
+    "targetCalls": 0,
+    "composition": "Separate original parent runner, row flag producer/complete Buff tail, child runner; event Enter/Update and post-duration are nonmutating recorders.",
+    "fixturePreparation": "Shared runner harness writes the supplied Action length for both families:3750 for parent Tick,3300 for child Duration. Original native runner instructions are unchanged.",
+    "excluded": [
+      "Actual HitTrigger consumer/candidate dispatch",
+      "Buff allocation/admission and dynamic row replacement",
+      "Whole Action rate/track installation and manager snapshot iteration",
+      "Shield amount/installation and control callback effects"
+    ]
+  },
+  "limits": [
+    "This does not prove acceptance synchronously updates the native root, nor impose a render-frame delay. Any eligible positive inline root update counts as entry.",
+    "Fresh previous0, unchanged enabled tracks, unit rate, valid source/target/selected142310 and nonmutating callbacks are explicit prepared admissions.",
+    "No complete child birth/manager traversal or double-tick exclusion is inferred. Later normal Action visits require their own manager snapshot evidence.",
+    "Game acceptance-time self-effect birth remains provisional at77a6dbf. This source addendum and typed helper are staged and do not change Game.",
+    "Shield amount, successful installation, depletion, immunity and complete cancellation/death cleanup remain separate."
+  ],
+  "generator": {
+    "path": "tools/extraction/build_native_angela_r_self_effect_startup.py",
+    "sha256": "17b9603c683893c0c7d9f0263ca09411172caa9db088f876b4d06f9e24872d8a"
+  }
+}

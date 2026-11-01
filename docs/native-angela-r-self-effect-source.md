@@ -1,0 +1,17 @@
+# Angela R self-effect source checkpoint
+
+Five successor ledgers now separate the remaining R effect questions. They preserve all preceding proofs, generators, integration stages and Game bytes.
+
+| Boundary | Retained evidence | Result |
+| --- | --- | --- |
+| Self-effect birth | `angela-r-self-effect-startup.json`, 12 composed original-machine cases | Fresh root time0 does not enter self-hit track5. After positive entry and separately admitted allocation, immediate142310 initialization forwards the whole current frame interval to the child Action; a zero initial child interval leaves its start0 events pending. |
+| Shield amount | `angela-s3-shield-amount.json`, 13 original-machine cases | Originating slot3 rank gives850/1300/1750 at zero AP. Source coefficient8800 uses a supplied effective AP snapshot. Two signed32 post-packet stages remain explicit. Zero packed source words contribute0; neutral shield properties and an empty reduction list are required for the baseline. |
+| Shield exhaustion | `angela-s3-shield-depletion.json`, 6 arithmetic and4 whole-stop cases | Equality and overshoot zero the remaining amount. After absorption traversal, the originating Buff receives forced0/reason0 stop. It queues its owning Action and clears its context handle. SuperArmor's contribution is removed when queued cleanup reaches its Leave. |
+| Control suppression | `superarmor-control.json`, 223 original-machine cases and19 source rows | Holder kind3 suppresses incoming effectType CONTROL2, subject to ignore-mask bit3 and caster-rule exemptions. It does not establish damage invulnerability, purge existing controls, or define the complete holder lifetime. |
+| Pre-execution observers | `event493-source-observers.json`, 4 producer and16 observer cases | Three positively identified source observer families can enter mutable operations. The selected current Angela instance's registrations remain unobserved; event493 cannot be assumed universally inert. |
+
+The new typed startup, amount and control helpers are staged against these original-machine results. `nativeAngelaRShieldBaselinePrepared` accepts skill rank1–3 and an effective signed32 AP snapshot, with explicit single-layer, unchanged-row, neutral-property, neutral-packet-factor and empty-reduction admissions. It uses BigInt truncation and low32 wrapping to preserve the original arithmetic, including negative and overflow fixtures. It does not install a shield, infer live property defaults, or convert soul level into skill rank.
+
+The actual Game at `77a6dbf` still uses its previously disclosed acceptance-time shield/control proxy. Its existing R cooldown/root integration is unchanged. These source findings now support the next gameplay work: enter the self effect from the source Action phase, use the admitted rank/AP baseline, distinguish its control contribution, and queue child cleanup when its shield is exhausted. Complete manager snapshot ordering, live property defaults, successful installation/arbitration, mutable observers and owner-loss behavior still need their own explicit source or browser policies. No full native shield/skill parity is claimed.
+
+`native-angela-r-self-effect-source-validation.json` binds the five proofs, staged helpers, exact preceding implementation, generator outputs, full suite and both production builds. The checks run retained ARM64 code offline under host Unicorn; no target process or VM was launched, and no new live cast evidence was collected.
