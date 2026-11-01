@@ -1,18 +1,29 @@
 import {parseArgs} from 'node:util';
-import {writeFile, mkdir} from 'node:fs/promises';
+import {writeFile, mkdir, readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {dirname} from 'node:path';
-import {heroes, loadSimulation, simulate, measureProjection} from './simulation.mjs';
+import {heroes, loadSimulation, compileSimulation, simulate, measureProjection} from './simulation.mjs';
 
 const {values} = parseArgs({options: {
   hero: {type: 'string', default: 'all'}, seconds: {type: 'string', default: '60'},
   seed: {type: 'string', default: '1'}, perf: {type: 'boolean', default: false}, out: {type: 'string'},
+  replay: {type: 'string'},
 }});
+if(values.replay&&process.argv.slice(2).some(a=>/^--(?:hero|seed|seconds)(?:=|$)/.test(a)))throw Error('--replay uses the saved hero, seed and frames; omit --hero/--seed/--seconds');
 const selected = values.hero === 'all' ? heroes : [values.hero];
 const started = performance.now();
-const {Game} = await loadSimulation();
+const module = values.replay ? await compileSimulation("export{SimulationSession}from'../tools/interaction/simulation-session';") : await loadSimulation();
 const bundleAndLoadMs = performance.now() - started;
-const results = selected.map(hero => {
-  const {game, report} = simulate(Game, {hero, seconds: Number(values.seconds), seed: Number(values.seed)});
+const replay=values.replay?JSON.parse(await readFile(values.replay,'utf8')):null;
+const results = (values.replay ? [null] : selected).map(hero => {
+  let game,report;
+  if(values.replay){
+    const result=module.SimulationSession.fromReplay(replay);
+    game=result.session.game;report=result.session.report();
+    report.expectedMatched=result.matched;
+    report.digest=createHash('sha256').update(result.session.fingerprint()).digest('hex');
+    if(result.matched===false)process.exitCode=1;
+  }else ({game,report}=simulate(module.Game,{hero,seconds:Number(values.seconds),seed:Number(values.seed)}));
   if (values.perf) {
     report.diagnostics = measureProjection(game, 'renderState');
     if (game.sceneState) report.scene = measureProjection(game, 'sceneState');

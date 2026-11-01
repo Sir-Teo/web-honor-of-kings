@@ -20,10 +20,13 @@ npm run check                      # Three-hero smoke tests + TypeScript
 npm run test:smoke                  # All three heroes, deterministic replay, under a second locally
 npm run test:game -- angela         # Browser gameplay tests matching a name
 npm run sim -- --hero angela --seconds 120 --seed 42
+npm run sim -- --replay /path/to/replay.json # Reproduce a saved lab scenario; fail on changed result
 npm run perf -- --hero angela       # Simulation and scene/diagnostic CPU timings
 ```
 
 With the dev server running, open [the simulation lab](http://127.0.0.1:5173/tools/interaction/simulation-lab.html). It runs the full simulation without loading 3D assets, supports single-frame stepping and one-minute runs, and compares seeded replays. The lab also fits a phone viewport. For a phone on the same trusted Wi-Fi network, run `npm run dev:mobile` and open the printed **Network** URL. Use landscape orientation for the game; append `/tools/interaction/simulation-lab.html` to that origin for fast simulation. Asset integrity checks work over ordinary Wi-Fi HTTP as well as HTTPS/localhost.
+
+**Save replay** exports settings, ordered commands and the expected diagnostic state. **Load replay** restores it in the lab; the same JSON runs through the CLI and returns a failing exit status if the result changes. [Replay format and checks](docs/simulation-replays.md) cover all five scenarios, including commands at the final frame.
 
 Normal play uses a scene-only projection and a 10Hz HUD. Add `?diagnostics` to the game URL to enable the full native inspection report and DOM receipts. Historical source seals authenticate the archived revision in `test-fixtures/runtime-history/`; current gameplay has behavioral regression tests. The complete `npm test` and production build remain release checks. See [the performance audit](docs/runtime-performance.md) for measurements and remaining work.
 
