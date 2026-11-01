@@ -145,7 +145,9 @@ export class NativeHeroAnimator {
         this.mixer.stats.actions.total===this.actions.size&&
         ![...this.actions].some(action=>action!==this.active&&action.isScheduled())&&this.sourceClips.has('Idle');
       const idleTime=idleEntry?this.active!.time:0;
-      if (state.animationName) this.startAction(state.animationName,true,!!idleEntry);
+      const requestedLoop=state.basicAnimation?.clipName===state.animationName&&state.basicAnimation.loop===true;
+      if (state.animationName) this.startAction(state.animationName,!requestedLoop,!!idleEntry);
+      else {this.active?.stop();this.active=null;this.once=false;this.angelaEntry=null;}
       const basic=state.basicAnimation;
       if(basic&&state.animationName===basic.clipName&&this.active?.getClip().name===basic.clipName){
         const source=this.sourceClips.get(basic.clipName);
@@ -172,7 +174,8 @@ export class NativeHeroAnimator {
         }
       }
     }
-    if (!this.once || !this.active?.isRunning()) {
+    const heldLoop=state.basicAnimation?.loop===true&&state.animationName===this.active?.getClip().name;
+    if ((!this.once&&!heldLoop) || !this.active?.isRunning()) {
       const desired = state.stun > 0 ? 'Stun' : state.channel > 0 && this.clips.has('Spell3_2') ? 'Spell3_2' : moving ? 'Run' : 'Idle';
       this.play(desired);
     }

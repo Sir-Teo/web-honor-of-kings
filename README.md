@@ -60,6 +60,8 @@ Its [initial control lifecycle](docs/native-angela-s2-initial-control.md#game-li
 
 [Fountain recovery](docs/native-fountain-gameplay.md) uses fixed camp regions, a shared250ms query timer per camp and integer5%-of-maximum HP/Magic packets. Open the lab with `?scenario=fountain` to select a hero, step, leave/re-enter, empty resources and replay without loading graphics. `npm run test:game -- fountain` exercises the same Game path.
 
+[Arthur Whirling Strike](docs/native-arthur-spin-gameplay.md) now separates root, spawned child, ring and delayed hurt Actions. Its looping950ms Spell2 request ends independently of the five-second ring. Open the lab with `?scenario=arthur-s2` to cast, step all clocks, move the caster and replay at any S2 rank.
+
 Angela S1/S2 now request the shared deferred142101 auxiliary children. S2 uses independent query tracks and source mode0 candidate selection with an explicit browser range policy; R’s ordinary lane-unit auxiliary filtering is corrected. [Cross-skill integration](docs/native-angela-auxiliary-gameplay.md) records2,747 passing tests, both builds, actual cast checks and a controlled65-target query. Native RNG/vector construction, full dispatch/receiver scheduling and presentation remain qualified.
 
 Angela’s passive movement now uses its own142901 layers, capped replacement, full-frame immediate birth and strict-past3000ms Action expiry. Its saved percentage contribution combines with equipment and source slows before speed calculation. [Movement integration](docs/native-angela-movement-gameplay.md) records2,732 passing tests, both builds and rendered checks, including actual S1 production and walking. Native context/scheduling, full Property15 and effect/audio parity remain qualified.

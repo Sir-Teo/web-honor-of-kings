@@ -32,8 +32,9 @@ test('normal melee166130 waits through trigger, P5 and magical action snapshots'
 
 test('Whirling Strike requests the same delayed P5 chain after its physical hit',()=>{
   const q=fixture();mark(q);q.p.skillRanks[1]=1;q.g.skillEffect(q.p,'whirling-strike',q.p.pos,100);
-  q.g.updateAreas(.001,1);const afterPhysical=q.t.hp;assert.ok(afterPhysical<50000);assert.equal(q.g.renderState().arthurMarks.appliedMagicalRequests,0);
-  frame(q.g,1);frame(q.g,1);assert.equal(q.t.hp,afterPhysical);frame(q.g,1);assert.equal(q.t.hp,afterPhysical-500);
+  for(let i=0;i<3;i++){frame(q.g,1);q.g.updateAreas(.001,1);}assert.equal(q.t.hp,50000);
+  frame(q.g,1);const afterPhysical=q.t.hp;assert.ok(afterPhysical<50000);assert.equal(q.g.renderState().arthurMarks.appliedMagicalRequests,0);
+  frame(q.g,1);assert.equal(q.t.hp,afterPhysical);frame(q.g,1);assert.equal(q.t.hp,afterPhysical-500);
 });
 
 test('present mark is source-grouped and repeated cost0 triggers remain eligible',()=>{

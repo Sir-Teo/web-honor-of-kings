@@ -19,4 +19,5 @@ export function prepareBrowserBasicAction(skillId:number,effectiveProperty18:num
 export interface BrowserBasicAnimation {
   skillId:number;clipName:string;clipSha256:string;legacy:boolean;
   clipStartSeconds:number;clipEndSeconds:number;clipLengthSeconds:number;speed:number;
+  loop?:boolean;
 }

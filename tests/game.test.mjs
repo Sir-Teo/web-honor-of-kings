@@ -304,8 +304,8 @@ test('Arthur charge empowers his next attack rather than immediately dashing', (
 });
 test('Arthur spin follows him and damages enemies over multiple ticks without moving structures', () => {
   const game = isolate('arthur');game.player.skillRanks[1]=1; const target = enemy(game, { x: 1050, y: 800 }); const tower = game.createUnit('tower', 'red', { x: 1060, y: 800 }); const fixed = { ...tower.pos };
-  game.skillEffect(game.player, 'whirling-strike', target.pos, 100); game.updateAreas(.01); const health = target.hp;
-  game.player.pos.x += 10; game.updateAreas(.75); assert.equal(target.hp, health); game.updateAreas(.3); assert.ok(target.hp < health); assert.equal(game.areas[0].pos.x, game.player.pos.x); assert.deepEqual(tower.pos, fixed);
+  game.createArthurSpinEffect(game.player); game.updateAreas(.01); game.advanceArthurSpinHurts(1); const health = target.hp;
+  game.player.pos.x += 10; game.updateAreas(.75); assert.equal(target.hp, health); game.updateAreas(.3); game.advanceArthurSpinHurts(1); assert.ok(target.hp < health); assert.equal(game.areas[0].pos.x, game.player.pos.x); assert.deepEqual(tower.pos, fixed);
 });
 test('Angela fires multiple fireballs and her cinder stuns then leaves a slow pool', () => {
   const game = isolate('angela'); const target = enemy(game, { x: 1200, y: 800 }, {speed:3600});

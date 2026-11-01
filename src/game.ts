@@ -93,6 +93,7 @@ import {prepareNativeS2PoolMotion,advanceNativeS2PoolMotion,type NativeS2PoolMot
 import {BROWSER_ANGELA_S2_FLIGHT,BROWSER_ANGELA_S2_CONDITIONAL,BROWSER_ANGELA_S2_POOL} from './browser-angela-s2-policy';
 import {nativeS2PoolEntryDirection} from './native-angela-s2-pool-entry-policy';
 import {nativeArthurSpinBaseline,createNativeArthurSpinEffect,advanceNativeArthurSpinEffect,nativeArthurSpinRepeatRejected,nativeArthurSpinSphere3D,type NativeArthurSpinEffectState} from './native-arthur-s2-combat';
+import {BrowserArthurSpin,type BrowserArthurSpinHost} from './browser-arthur-spin';
 import {nativeHouYiS2OrdinaryAmount,NATIVE_HOU_YI_S2_PROFILE} from './native-hou-yi-s2';
 import {nativeHouYiS2SectorSphere3D} from './native-hou-yi-s2-sector';
 import {nativeHouYiS2TargetHistoryRejects} from './native-hou-yi-s2-hit-policy';
@@ -329,7 +330,7 @@ interface Area {
   angle?: number; length?: number;
   nativeBeam?:{query:BrowserAngelaBeamQuery;ownerLifeId:string};
   nativePool?:{relativeMs:number;firstFrameDeltaMs?:number;motion:NativeS2PoolMotionState;query:BrowserAngelaPoolQuery;ended:boolean;centerYRaw:number;radiusWorld:2.2;ownerLifeId:string};
-  nativeSpin?:{effect:NativeArthurSpinEffectState;radiusWorld:3.5;history:Map<number,{acceptedCount:number;lastAcceptedRelativeMs?:number}>};
+  nativeSpin?:{effect:NativeArthurSpinEffectState;radiusWorld:3.5;history:Map<number,{acceptedCount:number;lastAcceptedRelativeMs?:number}>;ownerLifeId:string;pending:boolean;entered:boolean};
   nativeAfterglow?:BrowserHouYiS2Action;
   nativeSunArrow?:true;
 }
@@ -419,6 +420,19 @@ export class Game {
   private afterglowSlowDiagnostics={requests:0,auxiliaryAdds:0,auxiliaryRemoves:0,ownerLoss:0};
   private fountainAreas=NATIVE_FOUNTAIN_PROFILE.areas.map(area=>({...area,clock:createNativeFountainClock()}));
   private fountainDiagnostics={candidateVisits:0,hpPackets:0,manaPackets:0,appliedHealth:0,appliedMana:0,integerBridgeLoss:0};
+  private arthurSpin=new BrowserArthurSpin();
+  private arthurSpinHurts=new Map<number,{source:number;target:number;sourceLife:string;targetLife:string}>();
+  private arthurSpinDiagnostics={effectRequests:0,hurtRequests:0,hurtPackets:0,ownerLoss:0};
+  private arthurSpinHost:BrowserArthurSpinHost={
+    ownerValid:(id,life)=>{const unit=this.units.find(u=>u.id===id);return !!unit&&!unit.dead&&this.jungleLifeId(unit)===life;},
+    playAnimation:id=>{const unit=this.units.find(u=>u.id===id)!;
+      unit.basicAnimation={skillId:16620,clipName:'Spell2',clipSha256:'2df6399c7a3ac3ddd86ae6b23fe8f0df63f2db9708c9c2adf121948c8cd47c8e',legacy:false,
+        clipStartSeconds:0,clipEndSeconds:1,clipLengthSeconds:1,speed:1,loop:true};
+      unit.animationName='Spell2';return ++unit.animationSequence;},
+    releaseAnimation:(id,token)=>{const unit=this.units.find(u=>u.id===id);if(unit?.animationSequence!==token||unit.animationName!=='Spell2')return;
+      unit.animationName='';unit.basicAnimation=undefined;unit.animationSequence++;},
+    requestEffect:(id,life)=>{const unit=this.units.find(u=>u.id===id);if(unit)this.createArthurSpinEffect(unit,life,true);},
+  };
   private basicReplacements=new WeakMap<Unit,NativeBasicReplacement>();
   private basicCooldowns=new WeakMap<Unit,NativeBasicCooldownState>();
   private structureCounters=new WeakMap<Unit,BrowserStructureCounter>();
@@ -3114,8 +3128,7 @@ export class Game {
         this.basicCooldowns.set(unit,next);unit.attackTimer=next.remainingMs/1000;
       }
     }
-    else if (kind === 'whirling-strike') this.areas.push({ pos: { ...unit.pos }, radius: Math.abs(sourceToSimulation({x:3.5,z:0}).x-sourceToSimulation({x:0,z:0}).x), team: unit.team as Team, source: unit.id, delay: 0, duration: 5, tick: 0, damage: nativeArthurSpinBaseline(unit.skillRanks[1],Math.trunc(unit.attack)), damageType:NATIVE_DAMAGE_TYPE.physical, color, kind: 'spin',
-      nativeSpin:{effect:createNativeArthurSpinEffect(),radiusWorld:3.5,history:new Map()}});
+    else if (kind === 'whirling-strike') this.arthurSpin.accept(unit.id,this.jungleLifeId(unit));
     else if (kind === 'excalibur') {
       const aim=this.movementRawPosition(target),aimDistance=(candidate:Unit)=>{const p=this.movementRawPosition(candidate.pos);return(p.x-aim.x)**2+(p.z-aim.z)**2;};
       const victim = this.enemiesOf(unit).filter(enemy=>this.preparedArthurUltimateTarget(unit,enemy)).sort((a,b)=>aimDistance(a)-aimDistance(b))[0];
@@ -3171,7 +3184,7 @@ export class Game {
       (95 + unit.skillRanks[index] * 38 + unit.attack * .65 + unit.power * .7) * (index === 2 ? 1.45 : 1);
     if (!this.skillEffect(unit, skill.kind, target, damage)) return false;
     if(unit.player&&skill.kind==='excalibur')this.playerNavigation.reset();
-    if(skill.kind!=='excalibur'&&skill.kind!=='burning-sun-arrow'){
+    if(skill.kind!=='excalibur'&&skill.kind!=='burning-sun-arrow'&&skill.kind!=='whirling-strike'){
       if(skill.kind!=='blazing-brilliance')unit.forbidMove = Math.max(unit.forbidMove, nativeSkillMovementSeconds(skill.nativeSkillId));
       unit.animationName = unit.heroId === 'angela' && index === 2 ? 'Spell3_1' : `Spell${index + 1}`; unit.animationSequence++;
     }
@@ -3334,6 +3347,7 @@ export class Game {
     this.updateArthurChargedRoots(integerDeltaMs);
     this.advanceArthurMarks(integerDeltaMs);
     this.advanceArthurChargedPrimary(integerDeltaMs);
+    this.advanceArthurSpinHurts(integerDeltaMs);
     const oldArthurBasicHurts=this.arthurBasicHurts;this.arthurBasicHurts=[];
     this.advanceArthurBasicHurts(oldArthurBasicHurts,integerDeltaMs);
     this.updateArthurBasicActions(integerDeltaMs);
@@ -3437,22 +3451,45 @@ export class Game {
     if (consume) projectile.life = 0;
   }
 
+  private createArthurSpinEffect(unit:Unit,life=this.jungleLifeId(unit),pending=false){
+    for(const area of this.areas)if(area.nativeSpin&&area.source===unit.id)area.nativeSpin.effect.ended=true;
+    const area:Area={pos:{...unit.pos},radius:Math.abs(sourceToSimulation({x:3.5,z:0}).x-sourceToSimulation({x:0,z:0}).x),team:unit.team as Team,source:unit.id,
+      delay:0,duration:5,tick:0,damage:1,damageType:NATIVE_DAMAGE_TYPE.physical,color:getHero('arthur').color,kind:'spin',
+      nativeSpin:{effect:createNativeArthurSpinEffect(),radiusWorld:3.5,history:new Map(),ownerLifeId:life,pending,entered:!pending}};
+    this.areas.push(area);this.arthurSpinDiagnostics.effectRequests++;return area;
+  }
+
+  private advanceArthurSpinHurts(deltaMs:number){
+    if(deltaMs<=0||!this.arthurSpinHurts.size)return;
+    const snapshot=this.arthurSpinHurts;this.arthurSpinHurts=new Map();
+    for(const hurt of snapshot.values()){
+      const source=this.units.find(u=>u.id===hurt.source),target=this.units.find(u=>u.id===hurt.target);
+      if(!source||!target||target.dead||this.jungleLifeId(source)!==hurt.sourceLife||this.jungleLifeId(target)!==hurt.targetLife){this.arthurSpinDiagnostics.ownerLoss++;continue;}
+      const amount=nativeArthurSpinBaseline(source.skillRanks[1],Math.trunc(source.attack));
+      const armor=nativeArmorStage({amount,defense:Math.trunc(target.armor),targetLevel:target.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.physical});
+      this.applyDamageAmount(source,target,armor.damage);this.arthurSpinDiagnostics.hurtPackets++;
+    }
+  }
+
   private updateAreas(dt: number,integerDeltaMs=Math.trunc(dt*1000)) {
+    this.arthurSpin.advance(integerDeltaMs,this.arthurSpinHost);
     const newAfterglowChildren=this.releaseAfterglowCasts(integerDeltaMs);
     for (const area of this.areas) {
       if(area.nativeBeam){this.updateAngelaBeam(area,dt,integerDeltaMs);continue;}
       if(area.nativePool){this.updateAngelaPool(area,integerDeltaMs);continue;}
       if(area.nativeAfterglow){if(!newAfterglowChildren.has(area.nativeAfterglow))this.updateAfterglowArea(area,integerDeltaMs);continue;}
       const spin=area.nativeSpin;
+      if(spin?.pending){spin.pending=false;continue;}
+      if(spin?.effect.ended)continue;
+      if(spin&&!spin.entered){if(integerDeltaMs===0)continue;spin.entered=true;}
       let spinQuery=false,spinRelativeMs=0;
       area.delay -= dt;area.tick -= dt;
       const source = this.units.find((unit) => unit.id === area.source);
-      if (!source || source.dead) { area.duration = 0;if(spin)spin.effect.ended=true;continue; }
+      if (!source || source.dead || (spin&&this.jungleLifeId(source)!==spin.ownerLifeId)) { area.duration = 0;if(spin)spin.effect.ended=true;continue; }
       if (area.kind === 'spin') area.pos = { ...source.pos };
       if(spin){
-        // Browser starts a fresh self effect at cast and follows the current
-        // caster in the common flat frame. Native startup/parent phases remain
-        // separate. Its OWN action clamps a crossing update to5000 then stops.
+        // Separate non-immediate S2E5 Action follows the selected current pose.
+        // Its own clock clamps a crossing update to5000 before stopping.
         const step=advanceNativeArthurSpinEffect(spin.effect,spin.effect.requestedActionMs+integerDeltaMs,true,true);
         spin.effect=step.state;spinQuery=step.workerInvoked;spinRelativeMs=step.queryRelativeMs??5000;
       }
@@ -3479,9 +3516,10 @@ export class Game {
               const history=spin.history.get(enemy.id)??{acceptedCount:0};
               if(nativeArthurSpinRepeatRejected(spinRelativeMs,history))continue;
               spin.history.set(enemy.id,{acceptedCount:history.acceptedCount+1,lastAcceptedRelativeMs:spinRelativeMs});
-              const amount=nativeArthurSpinBaseline(source.skillRanks[1],Math.trunc(source.attack));
-              const armor=nativeArmorStage({amount,defense:Math.trunc(enemy.armor),targetLevel:enemy.level,flatPenetration:0,percentPenetrationBasisPoints:0,damageType:NATIVE_DAMAGE_TYPE.physical});
-              this.applyDamageAmount(source,enemy,armor.damage);
+              // Rule3/max1 pending166200 contexts replace by target, across
+              // casters. New non-immediate children wait for a later Action.
+              this.arthurSpinHurts.delete(enemy.id);this.arthurSpinHurts.set(enemy.id,{source:source.id,target:enemy.id,sourceLife:this.jungleLifeId(source),targetLife:this.jungleLifeId(enemy)});
+              this.arthurSpinDiagnostics.hurtRequests++;
               this.arthurMarks.request(166130,source.id,enemy.id,integerDeltaMs);
               continue;
             }
@@ -3974,6 +4012,8 @@ export class Game {
   /** Explicit inspection snapshot. Avoid collecting source histories in the render loop. */
   renderState() {
     return { ...this.sceneState(), recallChannel:this.recallChannel.inspect(),
+      arthurSpin:{...this.arthurSpinDiagnostics,casts:this.arthurSpin.inspect(),pendingHurts:this.arthurSpinHurts.size,
+        policy:'ordinary16600-unit-rate;D72-D73false;separate-fixed-Action-snapshots;Game-candidate-order-and-neutral-hurt' as const},
       fountain:{...this.fountainDiagnostics,areas:this.fountainAreas.map(area=>({...area,clock:{...area.clock}})),
         policy:NATIVE_FOUNTAIN_PROFILE.policy},
       recovery:{...this.recovery.inspect(),...this.recoveryDiagnostics,selectedMapId:20011 as const,
