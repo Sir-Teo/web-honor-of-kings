@@ -17,6 +17,8 @@ Quote fields are `price`, `canBuy`, optional `reason`, `salePrice`, and `canSell
 
 ## Preserved geometry and visuals
 
+The normal match mounts this view only on the first shop opening. It retains the view for later openings, refreshes current gold/inventory and disposes it with the match. An unopened match creates no shop DOM or equipment icon/chrome requests. Explicit standalone mounts retain their existing behavior. [The performance audit](runtime-performance.md#build-the-equipment-shop-on-first-use) records the resource counts and purchase/reopen/restart checks.
+
 The selected logical source is `UGUI/SystemRes/012_Battle/Form/Form_Battle_Equip.prefab`, registry root `a9f107c3dbd457ed`, as retained in `public/reference/native-equipment-layout/form-selection.json`. The generated `src/native-equipment-layout.ts` contains only selected controls and their full ancestor chains, reduced to the fields consumed by the shared `native-ui-geometry.ts` solver. The generator retains hashes of both input files. Run `python3 tools/extraction/generate_native_equipment_layout_module.py` after changing source layout evidence.
 
 The form reference is1280×720. Main panel is1280×650 at top35.6; category menu140×575; Buy button216×48; each source item template94×92 with vertical list spacing6; item icons76×76. The source inventory HorizontalLayoutGroup has left padding7, spacing18, and child preferred width86/height102; the parent expands child height. Inventory icons78×78 and empty background80×80 come from serialized children. The view uses the form's fit scaling and centers the reference canvas when the containing aspect differs. Outer controls use the shared authored-chain solver, rather than hand-entered panel coordinates.

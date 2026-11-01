@@ -180,12 +180,9 @@ async function startMatch(heroId: HeroId) {
   let overlay: 'shop' | 'scores' | null = null;
   let inventoryKey = 'initial';
   const ui = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-  const equipmentShop = mountNativeEquipmentShop(ui('shop-panel'), {
-    close: () => closeOverlay(), buy: id => { game?.buyItem(String(id)); }, sell: index => { game?.sellItem(index); },
-    quote: id => game?.getEquipmentQuote(String(id)),
-  });
+  let equipmentShop:ReturnType<typeof mountNativeEquipmentShop>|null=null;
   let shopStateKey = '';
-  signal.addEventListener('abort', () => equipmentShop.dispose(), { once: true });
+  signal.addEventListener('abort', () => equipmentShop?.dispose(), { once: true });
   const killQueue = new PracticeKillQueue();
   const killBanner = mountNativeKillBanner(canvas.parentElement!);
   signal.addEventListener('abort', () => killBanner.dispose(), { once: true });
@@ -277,7 +274,18 @@ async function startMatch(heroId: HeroId) {
     if (overlay === kind) { closeOverlay(); return; }
     closeOverlay(); overlay = kind;
     ui(kind === 'shop' ? 'shop-panel' : 'score-modal').classList.remove('hidden');
-    if (kind === 'shop') { equipmentShop.update({ gold: game.snapshot().gold, inventory: game.snapshot().inventory.map(Number) }); ui('shop-panel').querySelector<HTMLButtonElement>('.native-equip-close')?.focus(); }
+    if (kind === 'shop') {
+      // Hidden image elements still fetch. Build the shop only on first use,
+      // then retain its category/selection and DOM for later openings.
+      equipmentShop??=mountNativeEquipmentShop(ui('shop-panel'), {
+        close: () => closeOverlay(), buy: id => { game?.buyItem(String(id)); }, sell: index => { game?.sellItem(index); },
+        quote: id => game?.getEquipmentQuote(String(id)),
+      });
+      const state=game.snapshot();
+      equipmentShop.update({gold:state.gold,inventory:state.inventory.map(Number)});
+      shopStateKey=`${state.gold}:${state.inventory.join('|')}:${state.result??''}`;
+      ui('shop-panel').querySelector<HTMLButtonElement>('.native-equip-close')?.focus();
+    }
   }
   app.querySelectorAll<HTMLButtonElement>('[data-upgrade]').forEach((button) => button.addEventListener('pointerdown', (event) => {
     event.preventDefault(); event.stopPropagation();
@@ -377,7 +385,7 @@ async function startMatch(heroId: HeroId) {
       const state = game.snapshot();
       ui('gold-count').textContent = String(state.gold);
       const nextShopKey = `${state.gold}:${state.inventory.join('|')}:${state.result ?? ''}`;
-      if (overlay === 'shop' && shopStateKey !== nextShopKey) { shopStateKey = nextShopKey; equipmentShop.update({ gold: state.gold, inventory: state.inventory.map(Number) }); }
+      if (overlay === 'shop' && shopStateKey !== nextShopKey) { shopStateKey = nextShopKey; equipmentShop?.update({ gold: state.gold, inventory: state.inventory.map(Number) }); }
       ui('tower-count').textContent = `♜ ${state.blueTowers} : ${state.redTowers}`;
       ui('wave-time').textContent = `Wave in ${Math.ceil(state.nextWave)}s`;
       ui('recall-progress').classList.toggle('hidden', state.recall <= 0);
