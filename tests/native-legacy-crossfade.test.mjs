@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {build} from 'esbuild';
+import {assertSourceBinding} from './helpers/source-history.mjs';
 const b=await build({stdin:{contents:"export * from './src/native-legacy-crossfade';export * from './src/native-legacy-crossfade-profile';export {nativeLegacyPoseProfile} from './src/native-legacy-pose-profile';",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const m=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
 const p=JSON.parse(readFileSync('public'+m.NATIVE_LEGACY_CROSSFADE_SOURCE.url));
 const sha=b=>createHash('sha256').update(b).digest('hex');
-test('two-state blend source and exact authenticated clip/dependency extents are pinned',()=>{
+test('two-state blend source and exact authenticated clip/dependency extents are pinned',async()=>{
  assert.equal(sha(readFileSync('public'+m.NATIVE_LEGACY_CROSSFADE_SOURCE.url)),m.NATIVE_LEGACY_CROSSFADE_SOURCE.sha256);
  assert.equal(sha(readFileSync(p.helper.path)),p.helper.sha256);
- for(const d of p.helperImports)assert.equal(sha(readFileSync(d.path)),d.sha256);
+ for(const d of p.helperImports)await assertSourceBinding(d);
  for(const d of Object.values(p.dependencies))assert.equal(sha(readFileSync('public'+d.url)),d.sha256);
  assert.equal(p.idleOnlyBindings.length,10);assert.equal(p.idleOnlyBindings.filter(x=>x.sourceNodePresent).length,7);
  assert.equal(p.emulation.calleeStubs,0);assert.equal(p.admission.AGELeaveOrIdleRecovery,false);

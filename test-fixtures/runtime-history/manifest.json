@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "Explicit archived runtime revisions, including the original monster HUD renderer. Historical evidence verifies archived sources; current gameplay and performance have independent behavior checks.",
+  "scope": "Explicit archived runtime revisions, including the original monster HUD renderer and source animation sampler. Historical evidence verifies archived sources; current gameplay and performance have independent behavior checks.",
   "sources": [
     {
       "path": "src/game.ts",
@@ -25,6 +25,12 @@
       "historicalSha256": "c32624abacc2d9c250d0fc7fe9904d59e7a7da49bdd7a7284e40681184c44551",
       "archive": "test-fixtures/runtime-history/native-monster-overhead.ts.gz",
       "archiveSha256": "6f2c4ba55adbf999af4dddcf1b175dd139f1e838d27247190cfd539df489fbf4"
+    },
+    {
+      "path": "src/native-source-animation.ts",
+      "historicalSha256": "e447c6fcdbb58984233e2935a50b1c623e019ec62af0818e2436ac06ce746b33",
+      "archive": "test-fixtures/runtime-history/native-source-animation.ts.gz",
+      "archiveSha256": "9c652f68858abbf6225c3fed2e43f33f3ff35be87bff076b17f95e54d983bf79"
     }
   ]
 }

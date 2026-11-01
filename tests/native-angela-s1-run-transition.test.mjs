@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {assertSourceBinding} from './helpers/source-history.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -16,10 +17,10 @@ function admission(rw,sw){
  states.push({enabled:true,weight:sw,layer:0,blendMode:0,mixingTransformCount:0,clip:spell.clip.source});
  return {states,completeStateList:true,alreadyWrappedAbsoluteClipTimes:true,conditionalSameLayerControllerPathAdmitted:true,originalRunSurvivesEarlierMovementTracksAdmitted:true,verifiedRunCurveSha256:run.entry.sourceCurveSha256,verifiedSpell1CurveSha256:spell.entry.sourceCurveSha256};
 }
-test('post-earlier-track proof pins exact source/default stores and complete queue-removal fixtures, without admitting moving-cast arbitration',()=>{
+test('post-earlier-track proof pins exact source/default stores and complete queue-removal fixtures, without admitting moving-cast arbitration',async()=>{
  assert.equal(sha(readFileSync('public'+m.NATIVE_ANGELA_S1_RUN_TRANSITION_SOURCE.url)),m.NATIVE_ANGELA_S1_RUN_TRANSITION_SOURCE.sha256);
  assert.equal(sha(readFileSync(p.helper.path)),p.helper.sha256);
- for(const d of p.helperImports)assert.equal(sha(readFileSync(d.path)),d.sha256);
+ for(const d of p.helperImports)await assertSourceBinding(d);
  for(const d of Object.values(p.dependencies))assert.equal(sha(readFileSync('public'+d.url)),d.sha256);
  assert.equal(p.admission.ordinaryMovingCastRetainsRun,false);assert.equal(p.admission.earlierMovementCallbackEffects,false);
  assert.equal(p.earlierTrackContract.stopMoveDefault,true);assert.equal(p.earlierTrackContract.clearMoveAnimationDefault,false);

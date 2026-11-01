@@ -68,7 +68,8 @@ export function sampleNativeSourceAnimation(clip: NativeSourceAnimationClip, abs
   for (let index = 0; index < clip.bindings.length; index++) {
     const binding = clip.bindings[index];
     if (!Number.isInteger(binding.width) || binding.width < 1 || binding.width > 4 || binding.scalarStart < 0 || binding.scalarStart + binding.width > clip.constantScalarStart + clip.constants.length) throw new Error('Native source binding extent mismatch');
-    const values = Array.from({length: binding.width}, (_, component) => value(binding.scalarStart + component));
+    const values:number[]=[];
+    for(let component=0;component<binding.width;component++)values.push(value(binding.scalarStart+component));
     if (!values.every(Number.isFinite)) throw new Error('Nonfinite native source channel');
     result.channels.push({bindingIndex: index, path: binding.path, pathHash: binding.pathHash, attribute: binding.attribute, kind: binding.kind, targetClass: binding.targetClass, values});
     if (binding.path === null) result.unresolvedBindings.push(index);
