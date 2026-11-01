@@ -1,0 +1,15 @@
+# Angela ultimate self effect
+
+Root U1's unconditional track5 requests self combine142310 at action time0. The source row gives it3300ms duration, immediate execution, overlay rule3/max1, maintain-dependency0 and clear-rule0. Its separate program U1E2 (`479aea64355e79eb`) declares1000ms, with unconditional0..1000ms SkillFuncDuration27 and SuperArmorDuration tracks.
+
+[angela-s3-self-effect.json](../public/reference/native-combat/angela-s3-self-effect.json) binds that graph and the actual registered consumers. The row-backed original Buff duration calculator returns3300 for the explicit neutral-modifier branch. The ordinary Action duration setter rescales a prepared0..1000ms scalable event to0..3300ms. SuperArmor's actual virtualE0 resolves through `2ac8c44 → 4ab2b18 → 2ac8c3c`, returningtrue. This supports a qualified3300ms self-effect clock, independent of the root's beam track or a browser three-second channel timer.
+
+Function27's source parameters begin `[3,850,0,8800]`, with growth `[0,450]`. Its registered callback is `4134914 → 4be02f8 → 4131ed4`. This is a multi-phase shield context/list consumer. It calls the common shield amount packet builder `412ffa8`, applies shield-property modifier `4130dfc` and reduction `4130f5c`, and retains context/overlay bookkeeping. The literal tuple alone does not establish final shield HP, rank selection, AP snapshot or the final absorption pipeline; a simple850+450-per-rank+88%-AP formula remains unadmitted by this checkpoint.
+
+The named SuperArmor factory resolves through descriptor factory slot49bd658, `3a0476c → 4b6f2b0 → 3a046b4`, member pair49e7550, `3a77074 → 4b7a2d0 → 3a77064`, initializer4a062f0 and constructor2dfa60c. The constructor installs vtable474fd78. Its actual Enter resolves `2dfa2ec → 4ad8af0 → 2df9e10`; Leave resolves `2dfa58c → 4ad8b00 → 2dfa2f8`.
+
+Enter saves the selected target0 generation-qualified handle, then adds this event to the target controller holder under kind3 through2e8ea10. Leave removes the matching kind3 contribution through2e8eaac. The complete control-holder kind3 consumer remains unclosed. This class name and registration do not justify mapping the effect to universal damage invulnerability.
+
+A complete audit of the root's serialized RemoveBuffTick tracks finds no142310 removal. That bounded negative result means root cancellation alone is insufficient evidence to clear the independent shield/SuperArmor action. It does not prove that arbitrary native force-stop, death, owner notifications or shield-depletion callbacks preserve it. Those downstream paths remain separate questions. The browser may retain provisional shield/control behavior while porting the root lifecycle, but must label those decisions separately from native cancellation fidelity.
+
+Reproduce with `hok-reference/.venv/bin/python tools/extraction/build_native_angela_s3_self_effect.py`. It checks original graph/program/table hashes, exact registration/relocation slots, class-name reference and source scalability code, and executes the original duration arithmetic offline. No native process is invoked and no production Game code changes.

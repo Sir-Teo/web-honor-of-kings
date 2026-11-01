@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "Source-bound R stop queue, abort windows/context, separate self effect and staged cooldown coordinator",
+  "generator": {
+    "path": "tools/reference/build_angela_r_lifecycle_source_validation.py",
+    "sha256": "b964ff8bfcaa5fc511d89d4334d62032ce5749dd619a54d4e54fadeab2e06271"
+  },
+  "previousGameSeal": {
+    "path": "public/reference/native-combat/hero-cooldown-integration.json",
+    "sha256": "a790c6ca9943031ddd9bd2c0d6afdfdb9905b30b80ec475f276ff0e94b9c6c6d"
+  },
+  "previousValidation": {
+    "path": "docs/native-hero-cooldown-validation.json",
+    "sha256": "c261439cf6bdda63f0ce5becf714b38905cf44fb5ee4607635b5172e2a55b6df"
+  },
+  "normalGameUnchanged": {
+    "role": "game",
+    "path": "src/game.ts",
+    "sha256": "d3dff32b0dc1105b1dc402333843897905a80bec51a736249d93f2b39afa6bca"
+  },
+  "tests": {
+    "command": "npm test",
+    "counts": {
+      "tests": 2640,
+      "pass": 2640,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "builds": [
+    "npm run build",
+    "npm run build:pages",
+    "node scripts/verify-pages-build.mjs"
+  ],
+  "pages": {
+    "base": "/web-honor-of-kings/",
+    "entry": "/web-honor-of-kings/assets/index-BvIe_nxA.js",
+    "files": 5031,
+    "bytes": 756488847,
+    "verified": true
+  },
+  "proofs": [
+    {
+      "path": "public/reference/native-combat/skill-rank-cache-refresh.json",
+      "sha256": "122841a312022e949aa3237b654d5cf4dedcc2c025d3def436fc218d1eba0c66"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-abort-windows.json",
+      "sha256": "6c5d7278bdcd46166b09303925c8a81774a10f895bfe13abd5dbb02cbf047fd4"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-queued-stop.json",
+      "sha256": "ab9c9c6688e293c81d0b40c43ea08fba341ac67e854576116cee65f51aa62c04"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-context-stop.json",
+      "sha256": "8003ad7612192b6064090ff1230b6b20ad9c94485ae66eddd5a78dc29586d469"
+    },
+    {
+      "path": "public/reference/native-combat/angela-r-stop-callback-flag.json",
+      "sha256": "429069aa3f53e853fb1f6d6efdd3e92fc7e9f2d41f2276dd775c90ca07fe4a92"
+    },
+    {
+      "path": "public/reference/native-combat/angela-s3-self-effect.json",
+      "sha256": "82802be40c8ba605260bd8302e85a42c3b1148e3bc40eaaf908ee8f26d3d8ad0"
+    }
+  ],
+  "stagedSources": [
+    {
+      "path": "src/browser-angela-r-cooldown-lifecycle.ts",
+      "sha256": "17bfb6d8ef45610c17e9fe8aae54913a0e2c004a1d207f46e2bbe2537e44412d"
+    },
+    {
+      "path": "src/native-angela-r-lifecycle-profile.ts",
+      "sha256": "634c51d3a4b5783ef50a039a247980d0bf93a994621b7cb676f239f08e61ccca"
+    },
+    {
+      "path": "tests/browser-angela-r-cooldown-lifecycle.test.mjs",
+      "sha256": "c505b2257e609f11afe47a4cb2e642e7e1b73b67602935f46652d8f7c0cb569f"
+    },
+    {
+      "path": "tools/reference/build_angela_r_lifecycle_profile.py",
+      "sha256": "4bbadd99218fc49dd8aee334eb4fe7cf92026ad682c872b8d568e98dc2f822ed"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/verification/angela-r-lifecycle-source-1031/build.log",
+      "sha256": "8ade30e28be61211634d3a031e1f4dfee6b443dc90fd120d79e6a2016775571c"
+    },
+    {
+      "path": "docs/verification/angela-r-lifecycle-source-1031/pages-verifier.json",
+      "sha256": "cdafb06f3efa76a9bc6567853732975b6055832cc3cb5fd58841b86dcdb6f382"
+    },
+    {
+      "path": "docs/verification/angela-r-lifecycle-source-1031/pages.log",
+      "sha256": "db608f96dae95509e59aa3af68850066a46703f73a365b818f406df1a9cafcb0"
+    },
+    {
+      "path": "docs/verification/angela-r-lifecycle-source-1031/tests.log",
+      "sha256": "388c481e29966a734b7f2bb2d1ffd6634e4043d1a28d91e97080a3f2f3fffa50"
+    }
+  ],
+  "findings": [
+    "Native rank setter writes rawSlot10 then refreshes cache synchronously.180 original setter/cache/GetCD fixtures preserve remaining,total,ready under declared nonmutating endpoints.",
+    "Original whole Forbid helper and actual Slot predicate close reason3 abort-mask selection. Exact500 retains initial restriction; the later event enters past500 and remains through3300.",
+    "Original ActionManager drains stops both before and after active updates; a natural crossing executes stop-only track37 in the same post-action drain.11 original composed manager fixtures retain reason1 suppression.",
+    "Same-slot reason3 reaches Skill/ActionStop as forcedfalse/reason0, then reaches the replacement recovery guard as original3 after the old Action handle clears.",
+    "Fresh ordinary U1 optional stop callback6c isfalse from ctor/reset and454 inline property discriminators; it is not inferred solely from headerflags0.",
+    "Independent self combine142310 has3300 duration and a rescaled self Action containing shield-function27 and SuperArmor tracks. Root cancellation alone does not prove their removal.",
+    "Staged coordinator composes all11 manager fixtures and all9 Slot clock-order fixtures with shared CD state, current-cache use and explicit later execution boundary."
+  ],
+  "limits": [
+    "Game remains at de5d9c0: Q/E and integer CD state are integrated; AngelaR still uses its previous immediate browser start until the staged coordinator is wired.",
+    "Action-end/notification mutation, native live caster/controller state, alternate skins/rates, source input replay and complete U11 execution remain separate. The staged same-slot route assumes current base14230; actual UI routing and possible promotion before that route still need positive caller proof.",
+    "Shield final amount/modifiers, depletion/control-immunity semantics and complete cancellation/death cleanup remain unresolved; source literals are not substituted for final native output.",
+    "The coordinator owns root/replacement/CD requests only and does not synthesize beam or self-effect removal. Native/managed runtime was not launched or invoked for this checkpoint.",
+    "Prepared source/helper fixtures and green builds do not establish whole AngelaR or whole-game parity. The active development goal remains open."
+  ]
+}
