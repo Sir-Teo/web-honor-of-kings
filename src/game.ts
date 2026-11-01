@@ -114,6 +114,7 @@ import {nativeOrdinaryBasicBirth,type NativeRangedBasicRoot} from './native-basi
 import {nativeOrdinaryBasicDestination} from './native-basic-attack-destination';
 import {NATIVE_BASIC_TARGET_INPUTS} from './native-basic-attack-target-profile';
 import {nativeAttackSearchReachRaw} from './native-attack-search-reach';
+import {nativeRouteWaypointAdvanceRaw} from './native-route-waypoint';
 import {NATIVE_BASIC_ATTACK_METRIC_INPUTS} from './native-attack-metric-profile';
 import {NATIVE_CYCLE_BASIC_ATTACK_SEARCH_CONFIG} from './native-cycle-search-config';
 import {NATIVE_ARTHUR_CHARGE_SEARCH_CONFIG} from './native-arthur-charge-search-config';
@@ -3166,7 +3167,15 @@ export class Game {
     if (unit.routePoints) {
       const points = unit.routePoints;
       if (!points.length) return;
-      if (distance(unit.pos, points[unit.pathIndex]) < 70 && unit.pathIndex < points.length - 1) unit.pathIndex++;
+      if(unit.kind==='minion'&&configuredMinionAttack(unit.nativeUnitKey)!==undefined){
+        const speed=this.moveSpeed(unit);if(speed<=0)return;
+        // Prepared finite same-cell route. Segment/half-base-speed progress
+        // runs before an inclusive arrival test of the newly selected goal.
+        // Game's admitted ordinary speed is its base; linked native movement
+        // overrides and full controller/BT visitation remain separate.
+        if(unit.pathIndex<points.length-1)unit.pathIndex+=nativeRouteWaypointAdvanceRaw(this.movementRawPosition(unit.pos),
+          this.movementRawPosition(points[unit.pathIndex]),this.movementRawPosition(points[unit.pathIndex+1]),speed,unit.pathIndex+2<points.length);
+      }else if(distance(unit.pos,points[unit.pathIndex])<70&&unit.pathIndex<points.length-1)unit.pathIndex++;
       this.moveUniform(unit, points[unit.pathIndex], deltaMs);
       return;
     }

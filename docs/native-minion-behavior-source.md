@@ -4,6 +4,8 @@ All31 selected lane-unit ActorInfo resources now resolve to two byte-complete au
 
 Subsequent checkpoints connect [normal nearest ranking](native-minion-nearest-gameplay.md) and the primary selector's [structure attack-route filter](native-minion-line-gameplay.md). Numeric siege priority2 is now source-bound; its initialized category dispatch remains unresolved. The source-map findings and validation below retain their original checkpoint scope.
 
+The later [waypoint integration](native-minion-waypoint-gameplay.md) connects the ordinary finite-route getter's two ordered advancement stages for all31 keys. Native route/cache installation, route-distance abandonment and complete BT scheduling remain separate.
+
 | Selected family | Units | Program key | Nodes |
 | --- | ---: | --- | ---: |
 | Normal |23|`a10b779693106ed2`|160|
