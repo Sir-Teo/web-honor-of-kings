@@ -6,18 +6,23 @@ const families = ['map-full/', 'entities/tower-blue/', 'entities/tower-red/', 'e
 
 /** Server-independent gzip transport for unchanged recovered mesh text. Paths
  * outside the prepared families keep their ordinary inspection/test loaders. */
-export async function loadNativeMeshText(url: string): Promise<string> {
+export async function loadNativeMeshText(url: string, signal?: AbortSignal): Promise<string> {
+  signal?.throwIfAborted();
   const source = url.startsWith(sourceRoot) ? url.slice(sourceRoot.length) : '';
   if (typeof DecompressionStream !== 'undefined' && source.endsWith('.obj') && families.some(family => source.startsWith(family))) {
-    const response = await fetch(packedRoot + source + '.bin');
+    const response = await fetch(packedRoot + source + '.bin', {signal});
+    signal?.throwIfAborted();
     if (response.ok) {
       if (!response.body) throw new Error('Empty native mesh response: ' + url);
       // Gzip CRC/size validation also rejects truncated or damaged generated files.
-      return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
+      const text = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
+      signal?.throwIfAborted(); return text;
     }
     if (response.status !== 404) throw new Error(`Native packed OBJ ${response.status}: ${url}`);
   }
-  const response = await fetch(url);
+  signal?.throwIfAborted();
+  const response = await fetch(url, {signal});
+  signal?.throwIfAborted();
   if (!response.ok) throw new Error(`Native OBJ ${response.status}: ${url}`);
-  return response.text();
+  const text = await response.text(); signal?.throwIfAborted(); return text;
 }

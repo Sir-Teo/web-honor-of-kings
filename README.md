@@ -27,6 +27,8 @@ Normal play uses a scene-only projection and a 10Hz HUD. Add `?diagnostics` to t
 
 Dev, build and full-test commands automatically prepare lossless compressed map/structure meshes. Unchanged preparation takes about 70 ms locally; generated transport files are ignored by Git. The original recovered assets remain unchanged. Use `npm run assets:mesh` to prepare them explicitly or `node scripts/pack-native-meshes.mjs --check` to verify the cache.
 
+The loading screen includes **Back to heroes** for touch cancellation. Leaving aborts scene/config/mesh loading and stops queued map work; pause menus also remain usable above the loading curtain. [Cancellation checks](docs/runtime-performance.md#cancelled-match-loading) cover resource cleanup, restart and a fresh successful match.
+
 ## GitHub Pages
 
 Play the published build at [teozeng.dev/web-honor-of-kings](https://teozeng.dev/web-honor-of-kings/).

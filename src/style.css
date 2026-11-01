@@ -119,7 +119,9 @@ kbd { font: 10px Arial, sans-serif; }
 #native-evidence { display: flex; flex-direction: column; gap: 6px; padding: 15px 24px 20px; border-top: 1px solid #7896b239; }#native-evidence b { font-size: 12px; font-weight: 400; color: #e4c991; }#native-evidence span,#native-evidence code { font-size: 10px; color: #9bb5cc; overflow-wrap: anywhere; }#native-evidence small { font-size: 9px; color: #6886a3; }
 .native-battlefield { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #game-canvas { position: relative; }
-.battlefield-loading { position: absolute; z-index: 70; inset: 0; display: grid; place-items: center; background: #071a2df2; color: #ccd9e8; font-size: 17px; letter-spacing: .5px; }
+.battlefield-loading { position: absolute; z-index: 40; inset: 0; display: grid; place-items: center; background: #071a2df2; color: #ccd9e8; font-size: 17px; letter-spacing: .5px; text-align: center; }
+.battlefield-loading p { margin: 0 0 18px; }
+.battlefield-loading button { min-height: 44px; }
 
 /* Exact recovered APK attack and joystick thumb sprites. Layout remains under calibration. */
 .attack-button { border: 0; background: transparent; box-shadow: none; padding: 0; }

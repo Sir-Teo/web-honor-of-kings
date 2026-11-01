@@ -76,8 +76,9 @@ const nativeWrap = (value: number) => {
   if (value === 2) return THREE.MirroredRepeatWrapping;
   throw new Error(`Unsupported native lightmap wrap mode ${value}`);
 };
-async function nativeJson<T>(url: string): Promise<T> {
-  const response = await fetch(url); if (!response.ok) throw new Error(`Native source ${url}: ${response.status}`);
+async function nativeJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+  signal?.throwIfAborted();
+  const response = await fetch(url, {signal}); if (!response.ok) throw new Error(`Native source ${url}: ${response.status}`);
   return await response.json() as T;
 }
 
@@ -110,9 +111,9 @@ export function nativeMaterialSlots(objectName: string, instanceSlots: string[],
   });
 }
 
-export function disposeNativeObject(group: THREE.Object3D) {
-  const textures = new Set<THREE.Texture>();
-  const materials = new Set<THREE.Material>();
+function disposeNativeResources(group: THREE.Object3D, ownedMaterials: Iterable<THREE.Material>, ownedTextures: Iterable<THREE.Texture>) {
+  const textures = new Set<THREE.Texture>(ownedTextures);
+  const materials = new Set<THREE.Material>(ownedMaterials);
   const geometries = new Set<THREE.BufferGeometry>();
   group.traverse((object) => {
     if (!(object instanceof THREE.Mesh)) return;
@@ -120,22 +121,30 @@ export function disposeNativeObject(group: THREE.Object3D) {
     if (object instanceof THREE.SkinnedMesh) object.skeleton.dispose();
     for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
       materials.add(material);
-      if ('map' in material && material.map instanceof THREE.Texture) textures.add(material.map);
-      for (const texture of material.userData.nativeExtraTextures ?? []) if (texture instanceof THREE.Texture) textures.add(texture);
     }
   });
+  for (const material of materials) {
+    if ('map' in material && material.map instanceof THREE.Texture) textures.add(material.map);
+    for (const texture of material.userData.nativeExtraTextures ?? []) if (texture instanceof THREE.Texture) textures.add(texture);
+  }
   textures.forEach((texture) => texture.dispose());
   materials.forEach((material) => material.dispose());
   geometries.forEach((geometry) => geometry.dispose());
 }
 
+export function disposeNativeObject(group: THREE.Object3D) {
+  disposeNativeResources(group, [], []);
+}
+
 /** Source geometry and diffuse bindings. Native SH, water, grass, visibility,
  * and shadow shaders are pending; this deliberately uses an unlit inspection
  * material so invented lighting cannot conceal a bad atlas/UV association. */
-export async function loadNativeScene(base: string, onProgress?: (loaded: number, total: number) => void) {
-  const response = await fetch(`${base}manifest.json`);
+export async function loadNativeScene(base: string, onProgress?: (loaded: number, total: number) => void, signal?: AbortSignal) {
+  signal?.throwIfAborted();
+  const response = await fetch(`${base}manifest.json`, {signal});
   if (!response.ok) throw new Error(`Native map manifest: ${response.status}`);
   const manifest = await response.json() as NativeMapManifest;
+  signal?.throwIfAborted();
   const group = new THREE.Group(); group.name = manifest.variant;
   const textureLoader = new THREE.TextureLoader();
   const textures = new Map<string, Promise<THREE.Texture>>();
@@ -144,7 +153,7 @@ export async function loadNativeScene(base: string, onProgress?: (loaded: number
   const extraTextures = new Set<THREE.Texture>();
   const rawObjects = new Map<string, Promise<string>>();
   const loadRawObject = (file: string) => {
-    if (!rawObjects.has(file)) rawObjects.set(file, loadNativeMeshText(base + file));
+    if (!rawObjects.has(file)) rawObjects.set(file, loadNativeMeshText(base + file, signal));
     return rawObjects.get(file)!;
   };
   const channels = new Map<string, Promise<NativeMeshChannels>>();
@@ -155,10 +164,10 @@ export async function loadNativeScene(base: string, onProgress?: (loaded: number
   try {
     if (manifest.variant === 'packaged static scene 180d2e4ecac9edbb') {
       lightingBase = new URL('../lighting-high/', new URL(base, globalThis.location?.href ?? 'http://localhost/')).href;
-      highLighting = await nativeJson<NativeHighLightmaps>(lightingBase + 'manifest.json');
-      const proof = await nativeJson<{ status: string; ordinal5: { fileKey: string; pathId: string; sourceSha256: string } }>(highLighting.referenceProof.path);
+      highLighting = await nativeJson<NativeHighLightmaps>(lightingBase + 'manifest.json', signal);
+      const proof = await nativeJson<{ status: string; ordinal5: { fileKey: string; pathId: string; sourceSha256: string } }>(highLighting.referenceProof.path, signal);
       if (proof.status !== 'verified' || highLighting.referenceProof.ordinal !== 5 || proof.ordinal5.fileKey !== highLighting.source.fileKey || proof.ordinal5.pathId !== highLighting.source.pathId || proof.ordinal5.sourceSha256 !== highLighting.source.sha256) throw new Error('Native HIGH lightmap reference proof mismatch');
-      const shaders = await nativeJson<{ shaders: { file_key: string; path_id: string; materials: string[] }[] }>(base + 'shaders/manifest.json');
+      const shaders = await nativeJson<{ shaders: { file_key: string; path_id: string; materials: string[] }[] }>(base + 'shaders/manifest.json', signal);
       const shader = shaders.shaders.find((record) => record.file_key === NATIVE_HIGH_FOLIAGE_SHADER);
       if (!shader || shader.path_id !== '-7202594480069842405') throw new Error('Native HIGH foliage shader identity mismatch');
       for (const name of shader.materials) {
@@ -167,12 +176,14 @@ export async function loadNativeScene(base: string, onProgress?: (loaded: number
       }
     }
     for (const [name, record] of Object.entries(manifest.materials)) {
+      signal?.throwIfAborted();
       const binding = record.textures.find((entry) => ['_AlbedoMap', '_MainTex', '_BaseMap'].includes(entry.slot));
       let map: THREE.Texture | null = null;
       if (binding?.file) {
         // Each material retains its own UV scale/offset; share the source image.
         if (!textures.has(binding.file)) textures.set(binding.file, textureLoader.loadAsync(base + binding.file));
         const source = await textures.get(binding.file)!;
+        signal?.throwIfAborted();
         map = source.clone(); map.colorSpace = THREE.SRGBColorSpace;
         map.wrapS = map.wrapT = THREE.RepeatWrapping;
         map.repeat.set(binding.scale.x, binding.scale.y); map.offset.set(binding.offset.x, binding.offset.y);
@@ -196,6 +207,7 @@ export async function loadNativeScene(base: string, onProgress?: (loaded: number
     let next = 0;
     const workers = await Promise.allSettled(Array.from({ length: Math.min(6, manifest.objects.length) }, async () => {
       while (next < manifest.objects.length) {
+        signal?.throwIfAborted();
         const record = manifest.objects[next++];
         const lightEntry = highLighting && record.instance_name && record.materials.some((name) => highFoliageMaterials.has(name))
           ? matchNativeFoliageLightmap(NATIVE_HIGH_FOLIAGE_SHADER, record.instance_name, highLighting.entries) : undefined;
@@ -204,7 +216,7 @@ export async function loadNativeScene(base: string, onProgress?: (loaded: number
         let rawObject: string, nativeChannels: NativeMeshChannels | undefined, correctionTexture: THREE.Texture | undefined;
         if (lightEntry) {
           if (!record.attributes || !record.source || !record.vertex_count) throw new Error('Native HIGH foliage has no exact UV1 source');
-          if (!channels.has(record.attributes.file)) channels.set(record.attributes.file, nativeJson<NativeMeshChannels>(base + record.attributes.file));
+          if (!channels.has(record.attributes.file)) channels.set(record.attributes.file, nativeJson<NativeMeshChannels>(base + record.attributes.file, signal));
           [rawObject, nativeChannels] = await Promise.all([loadRawObject(record.file), channels.get(record.attributes.file)!]);
           if (nativeChannels.vertex_count !== record.vertex_count || nativeChannels.source.file_key !== record.source.file_key || nativeChannels.source.file_sha256 !== record.source.file_sha256 || nativeChannels.source.path_id !== record.source.path_id || !nativeChannels.channels.uv1) throw new Error('Native HIGH foliage UV1 source mismatch');
           const textureRecord = highLighting!.textures[lightEntry.textureIdentity]; if (!textureRecord) throw new Error('Native HIGH lightmap texture identity missing');
@@ -216,7 +228,10 @@ export async function loadNativeScene(base: string, onProgress?: (loaded: number
           }));
           correctionTexture = await lightmapTextures.get(lightEntry.textureIdentity)!;
         } else rawObject = await loadRawObject(record.file);
+        signal?.throwIfAborted();
         const object = loader.parse(rawObject);
+        // Own parsed resources before transform/material validation can fail.
+        group.add(object);
         object.name = record.name; object.visible = record.enabled !== false;
         const world = new THREE.Matrix4();
         for (const ancestor of [...record.transform_chain].reverse()) world.multiply(unityObjMatrix({ m_LocalPosition: ancestor.position, m_LocalRotation: ancestor.rotation, m_LocalScale: ancestor.scale }));
@@ -260,20 +275,21 @@ export async function loadNativeScene(base: string, onProgress?: (loaded: number
           const resolved = originals.map((material, index) => {
             const result = materials.get(instanceSlots[index]);
             if (!result) throw new Error(`Unresolved native material ${material.name} on ${record.name}`);
-            material.dispose();
             if (correctedSlots[index]) {
               if (!(result instanceof THREE.MeshBasicMaterial) || !lightEntry || !correctionTexture) throw new Error('Native foliage material binding mismatch');
               const corrected = nativeFoliageLightmapMaterial(result, correctionTexture, lightEntry); correctedMaterials.add(corrected); return corrected;
             }
             return result;
           });
+          originals.forEach(material => material.dispose());
           child.material = Array.isArray(child.material) ? resolved : resolved[0];
         });
-        group.add(object); onProgress?.(++completed, manifest.objects.length);
+        onProgress?.(++completed, manifest.objects.length);
       }
     }));
     const failed = workers.find((result) => result.status === 'rejected');
     if (failed?.status === 'rejected') throw failed.reason;
+    signal?.throwIfAborted();
     // TextureLoader's source textures are separate from the material clones.
     for (const source of textures.values()) (await source).dispose();
     const retainedMaterials = new Set<THREE.Material>();
@@ -292,16 +308,11 @@ export async function loadNativeScene(base: string, onProgress?: (loaded: number
     if (bounds.isEmpty()) bounds.setFromObject(group);
     return { group, manifest, bounds };
   } catch (error) {
-    disposeNativeObject(group);
-    materials.forEach((material) => material.dispose());
-    correctedMaterials.forEach((material) => {
-      if ('map' in material && material.map instanceof THREE.Texture) material.map.dispose();
-      material.dispose();
-    });
-    extraTextures.forEach((texture) => texture.dispose());
-    for (const source of textures.values()) (await source.catch(() => null))?.dispose();
+    const sources = await Promise.allSettled([...textures.values(), ...lightmapTextures.values()]);
+    disposeNativeResources(group, [...materials.values(), ...correctedMaterials],
+      [...extraTextures, ...sources.flatMap(source => source.status === 'fulfilled' ? [source.value] : [])]);
     throw error;
   }
 }
 
-export const loadNativeMap = (onProgress?: (loaded: number, total: number) => void, variant: 'low' | 'high' = 'low') => loadNativeScene(variant === 'high' ? '/assets/native/map-high/' : '/assets/native/map-full/', onProgress);
+export const loadNativeMap = (onProgress?: (loaded: number, total: number) => void, variant: 'low' | 'high' = 'low', signal?: AbortSignal) => loadNativeScene(variant === 'high' ? '/assets/native/map-high/' : '/assets/native/map-full/', onProgress, signal);

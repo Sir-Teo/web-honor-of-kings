@@ -123,14 +123,18 @@ function startMatch(heroId: HeroId) {
   const ctx = canvas.getContext('2d')!;
   let battlefieldLoading = true;
   const loading = document.createElement('div'); loading.className = 'battlefield-loading';
-  loading.setAttribute('role', 'status'); loading.textContent = 'Loading battlefield…'; canvas.after(loading);
+  const loadingPanel = document.createElement('div'), loadingLabel = document.createElement('p');
+  loadingLabel.setAttribute('role', 'status'); loadingLabel.textContent = 'Loading battlefield…';
+  const cancelLoading = document.createElement('button'); cancelLoading.className = 'secondary-small'; cancelLoading.textContent = 'Back to heroes';
+  cancelLoading.addEventListener('click', () => {if(generation===matchGeneration)showLanding();}, {signal});
+  loadingPanel.append(loadingLabel,cancelLoading);loading.append(loadingPanel);canvas.after(loading);
   void import('./native-battlefield').then(async ({ NativeBattlefield }) => {
     if (generation !== matchGeneration) return;
     const battlefield = new NativeBattlefield(); nativeBattlefield = battlefield;
     canvas.before(battlefield.canvas); battlefield.resize(canvas.clientWidth, canvas.clientHeight);
-    await battlefield.load(() => { if (generation === matchGeneration) loading.textContent = 'Loading battlefield…'; });
+    await battlefield.load(() => { if (generation === matchGeneration) loadingLabel.textContent = 'Loading battlefield…'; });
     if (generation !== matchGeneration) return;
-    await battlefield.loadJungleTemplates(jungleTemplateKeys,() => { if (generation === matchGeneration) loading.textContent = 'Loading jungle camps…'; });
+    await battlefield.loadJungleTemplates(jungleTemplateKeys,() => { if (generation === matchGeneration) loadingLabel.textContent = 'Loading jungle camps…'; });
     if (generation !== matchGeneration) return;
     battlefieldLoading = false; loading.remove();
   }).catch((error: unknown) => {
@@ -191,6 +195,7 @@ function startMatch(heroId: HeroId) {
     if (['INPUT', 'TEXTAREA'].includes((event.target as HTMLElement).tagName)) return;
     const key = event.key.toLowerCase();
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'q', 'e', 'r', '1', '2', '3', ' ', 'escape', 'b', 'f', 'g', 'h', 'z', 'c', 'tab'].includes(key)) event.preventDefault();
+    if (battlefieldLoading && key !== 'escape') return;
     if (down) keys.add(key); else keys.delete(key);
     if (down && !event.repeat) {
       if (event.shiftKey && /^Digit[123]$/.test(event.code)) game?.upgradeSkill(Number(event.code.slice(-1)) - 1);
@@ -215,7 +220,7 @@ function startMatch(heroId: HeroId) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); attackPointers.clear(); input.attack = false; togglePause(true); } }, { signal });
 
   function castSkill(index: number) {
-    if (!game || game.isPaused || overlay) return;
+    if (!game || game.isPaused || overlay || battlefieldLoading) return;
     if (!game.castSkill(index)) return;
     document.querySelector(`[data-skill="${index}"]`)?.classList.add('cast');
     setTimeout(() => { if (generation === matchGeneration) document.querySelector(`[data-skill="${index}"]`)?.classList.remove('cast'); }, 180);

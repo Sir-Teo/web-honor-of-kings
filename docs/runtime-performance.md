@@ -60,9 +60,23 @@ The production Wi-Fi HTTP test confirmed `isSecureContext=false` and no SubtleCr
 
 Regression coverage compares native/fallback digests with known vectors and Node's reference over Unicode, binary, SHA block boundaries and a 1 MiB input. A real source clip still rejects corrupt bytes, retries successfully and caches only the verified result without Web Crypto. All 2,765 tests, TypeScript checks and the Pages build/artifact verifier passed.
 
-## Remaining mobile work
+## Cancelled match loading
+
+Match loading now includes a touch-sized **Back to heroes** button and keeps pause dialogs above the loading curtain. Gameplay key requests are ignored during loading. Previously the curtain intercepted clicks even on the visible pause menu, and disposal alone did not stop the scene loader's remaining map work.
+
+Each battlefield owns a load AbortController. Disposal aborts scene configuration, map and structure-scene fetches, including compressed/raw mesh bodies and HIGH-channel metadata. The six-worker scene queue checks cancellation before starting another object and before parsing a fetched object. Mesh transport preserves the abort reason and never uses raw fallback after a cancelled packed request. Existing generations still prevent a stale load from attaching to another match.
+
+Scene failure/cancellation now releases parsed objects even if transform/material validation failed before normal insertion. Cleanup deduplicates all owned materials/textures, including clones created before any mesh uses them. Disposing a battlefield is idempotent and clears scene/animation references. In a30-object fixture, cancellation after the first parsed object starts only the six current mesh requests, rejects the five pending requests and disposes the parsed geometry once. Other fixtures cover pre-cancelled loads, pending manifests, final-progress cancellation, an outstanding image, unattached texture clones, material-binding failure and packed404/decompression races.
+
+This cancellation boundary covers scene/config/mesh loading. Three's current image decode may finish before its result is disposed; the loader starts no subsequent scene work. Other hero/animation/jungle loaders still finish their current stage and use the existing closed checks before advancing. This is not a claim that all shared asset requests are abortable or that physical-phone memory/frame-time costs are established.
+
+All 2,813 tests, TypeScript checks, the Pages production build and its237-mesh artifact verifier passed. The eight focused scene tests, including the existing mesh-sharing regression, took177ms. In a cold-cache production browser at an actual844×390 CSS viewport, the new button received pointer input and cancelled an active map load. Hero selection returned with zero native canvases/loading panels, and a bounded five-second observation saw zero new scene requests. A subsequent native match loaded and advanced normally. Restarting that match and opening pause during loading also left its exit button clickable above the curtain. Both exit routes returned to selection with no captured console errors or horizontal overflow. Local evidence is saved in `artifacts/performance/loading-cancellation-browser.json` and `loading-cancel-phone.png`; browser network/viewport overrides were restored after the check.
+
+## Renderer receipts
 
 A follow-up production renderer audit found six remaining per-frame diagnostic attributes outside the inspection gate: jungle visuals, actor heights, projectile/ultimate visual counts and monster HUD draw/fallback receipts. A canvas-scoped MutationObserver recorded720 writes over120 frames before the fix and zero over120 frames afterwards. Normal rendering now also skips the diagnostic list projections and HUD receipt allocations. Actual projectile, beam, actor and HUD drawing stays frame driven. `?diagnostics` retained all six receipts at120 writes each and112 distinct attributes overall, with actors advancing and no console errors in either mode. This measures removed DOM work, not a frame-time or physical-phone speedup. The production build,237-mesh artifact verification and all2783 tests passed. The local comparison is saved in `artifacts/performance/render-diagnostic-writes.json`.
+
+## Remaining mobile work
 
 The production main chunk is still about 1.82 MB minified / 348 KB gzip. Public assets total roughly 734 MiB, including unused roster/audio variants and source evidence. The measured match load is now about 29.9 MB and still needs improvement for a lightweight mobile startup. Animation samples/source curves, textures and the number of startup requests remain substantial. Asset requests, shader compilation, draw calls, texture memory and frame times must be measured on actual phones before setting quality defaults or declaring the application fast. Native rendering currently caps device pixel ratio at 2; that still has four times the pixel count of a ratio-1 render target.
 

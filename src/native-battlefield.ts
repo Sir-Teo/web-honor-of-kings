@@ -62,6 +62,7 @@ export class NativeBattlefield {
   private plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   private width = 1; private height = 1;
   private closed = false;
+  private readonly loadAbort = new AbortController();
   private ready = false;
   private overhead = new NativeOverheadRenderer();
   private monsterOverhead = new NativeMonsterOverheadRenderer();
@@ -82,7 +83,7 @@ export class NativeBattlefield {
   }
 
   async load(progress: (message: string) => void) {
-    const response = await fetch('/reference/native-scene/config.json');
+    const response = await fetch('/reference/native-scene/config.json', {signal:this.loadAbort.signal});
     if (!response.ok) throw new Error(`Native scene configuration: ${response.status}`);
     const nativeConfig = await response.json() as { camera: { serializedVerticalFovDegrees: number; nearClip: number; farClip: number; settings: { rotation: { defualtRotation: { x: number } } } } };
     this.camera.fov = nativeConfig.camera.serializedVerticalFovDegrees;
@@ -90,7 +91,7 @@ export class NativeBattlefield {
     this.nativePitchDegrees = nativeConfig.camera.settings.rotation.defualtRotation.x;
     this.camera.updateProjectionMatrix();
     if (this.closed) return;
-    const recovered = await loadNativeMap((loaded, total) => progress(`Loading valley ${loaded}/${total}`));
+    const recovered = await loadNativeMap((loaded, total) => progress(`Loading valley ${loaded}/${total}`), 'low', this.loadAbort.signal);
     if (this.closed) { disposeNativeObject(recovered.group); return; }
     this.terrainBounds.copy(recovered.bounds);
     if (Math.abs(this.terrainBounds.min.x - OBJ_GROUND_EXTENT.minX) > .0001 || Math.abs(this.terrainBounds.max.x - OBJ_GROUND_EXTENT.maxX) > .0001 || Math.abs(this.terrainBounds.min.z - OBJ_GROUND_EXTENT.minZ) > .0001 || Math.abs(this.terrainBounds.max.z - OBJ_GROUND_EXTENT.maxZ) > .0001) {
@@ -133,7 +134,7 @@ export class NativeBattlefield {
       this.entityPrototypes.set(id, entity.group); this.animationSources.set(id, entity.animations);
     }
     for (const id of ['tower-blue', 'tower-red', 'station-blue', 'station-red']) {
-      const entity = await loadNativeScene(`/assets/native/entities/${id}/`);
+      const entity = await loadNativeScene(`/assets/native/entities/${id}/`, undefined, this.loadAbort.signal);
       if (this.closed) { disposeNativeObject(entity.group); return; }
       this.staticPrototypes.set(id, entity.group);
     }
@@ -521,7 +522,9 @@ export class NativeBattlefield {
     skeletons.forEach(skeleton => skeleton.dispose());
   }
   dispose() {
+    if(this.closed)return;
     this.closed = true; this.ready = false;
+    this.loadAbort.abort();
     this.animators.forEach((animator) => animator.dispose()); this.animators.clear(); this.actorPositions.clear();this.actorMoving.clear(); this.deathTimes.clear();
     // Clones share prototype buffers/materials; release once through prototypes.
     for(const[id,actor]of this.actors)this.disposeActorVisual(id,actor);
@@ -533,6 +536,6 @@ export class NativeBattlefield {
     this.heroOutlineMaterials.forEach(material => material.dispose()); this.heroOutlineMaterials.clear();
     this.projectileVisuals?.dispose();this.projectileVisuals=null;
     this.beamVisuals?.dispose();this.beamVisuals=null;
-    this.overhead.dispose();this.monsterOverhead.dispose(); disposeNativeObject(this.scene); this.renderer.dispose(); this.canvas.remove();
+    this.overhead.dispose();this.monsterOverhead.dispose(); disposeNativeObject(this.scene); this.scene.clear();this.terrainGroup=null;this.animationSources.clear(); this.renderer.dispose(); this.canvas.remove();
   }
 }
